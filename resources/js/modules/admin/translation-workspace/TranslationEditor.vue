@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, defineAsyncComponent, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { useAuthStore } from '@/stores/auth';
@@ -12,8 +13,11 @@ import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
+import InputActionButton from '@/components/forms/InputActionButton.vue';
+import FormCopyAction from '@/components/forms/FormCopyAction.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -160,7 +164,7 @@ function shortcuts(event: KeyboardEvent) {
 function targetField() {
     return editor.value?.querySelector<HTMLTextAreaElement>('#translation-text');
 }
-function useMemory(text: string) {
+function replaceDraftText(text: string) {
     if (!mayEdit.value || busy.value) return;
     value.value = text;
     void nextTick(() => targetField()?.focus());
@@ -206,7 +210,7 @@ watch(() => props.row, (row) => {
       <div class="flex flex-wrap items-center gap-3">
         <bdi class="min-w-0 break-all text-sm text-secondary">{{ record.key }}</bdi>
         <UiBadge :variant="statusTone(record.status)">{{ statusLabel(record.status) }}</UiBadge>
-        <bdi class="text-sm text-secondary">{{ record.locale }}</bdi>
+        <UiFlagLabel class="text-sm text-secondary" :locale="record.locale"><bdi>{{ record.locale }}</bdi></UiFlagLabel>
       </div>
       <UiAlert v-if="message" variant="success" :message="message" announce />
       <UiAlert v-if="problem" variant="danger" :message="problem" announce />
@@ -247,8 +251,18 @@ watch(() => props.row, (row) => {
             </section>
             <form class="space-y-4" @submit.prevent="save()">
               <FormErrorSummary :errors="errors" focus-on-error />
-              <FormField id="translation-text" name="text" :label="t('admin.translations.target')" :error="errors.text" :disabled="busy" :readonly="!mayEdit">
-                <FormTextarea v-model="value" dir="auto" rows="5" :maxlength="adapter ? undefined : 4000" />
+              <FormField id="translation-text" name="text" :label="t('admin.translations.target')" :error="errors.text" :disabled="busy" :readonly="!mayEdit"
+                data-test="translation-text-group">
+                <FormTextarea v-model="value" dir="auto" rows="5" :maxlength="adapter ? undefined : 4000">
+                  <template #actions>
+                    <FormCopyAction :value="value" :disabled="busy" />
+                    <InputActionButton v-if="mayEdit && record.source_text" action="paste" :label="t('admin.translations.copySource')"
+                      :disabled="busy || value === record.source_text" aria-controls="translation-text" @click="replaceDraftText(record.source_text)" />
+                    <InputActionButton v-if="!adapter" action="translate" :label="t('admin.translations.suggestions')"
+                      :aria-expanded="suggestionsOpen" aria-controls="translation-suggestions" data-test="translation-suggestions-open"
+                      @click="suggestionsOpen = !suggestionsOpen" />
+                  </template>
+                </FormTextarea>
               </FormField>
               <FormField v-if="mayComment" id="translation-comment" name="comment" :label="t('editor.scorecardComment')" :error="errors.comment" :disabled="busy">
                 <FormTextarea v-model="comment" rows="2" maxlength="2000" dir="auto" />
@@ -260,20 +274,11 @@ watch(() => props.row, (row) => {
                 <UiButton v-if="!adapter" variant="secondary" :disabled="!allowSave" aria-keyshortcuts="Control+Shift+S Meta+Shift+S" @click="save(true)">
                   {{ t('admin.translations.saveNext') }}
                 </UiButton>
-                <UiButton variant="secondary" :disabled="busy || value === record.source_text" @click="value = record.source_text">
-                  {{ t('admin.translations.copySource') }}
-                </UiButton>
               </div>
             </form>
             <p v-if="dirty" class="text-sm text-warning" role="status">{{ t('admin.translations.unsaved') }}</p>
-            <section v-if="!adapter" class="space-y-3">
-              <UiButton variant="secondary" :aria-expanded="suggestionsOpen" aria-controls="translation-suggestions"
-                data-test="translation-suggestions-open" @click="suggestionsOpen = !suggestionsOpen">
-                {{ t('admin.translations.suggestions') }}
-              </UiButton>
-              <div v-show="suggestionsOpen" id="translation-suggestions">
-                <TranslationSuggestions v-if="suggestionsOpen" :row="record" :editable="mayEdit" :busy="busy" @use="useMemory" @insert="insertTerm" />
-              </div>
+            <section v-if="!adapter" v-show="suggestionsOpen" id="translation-suggestions">
+                <TranslationSuggestions v-if="suggestionsOpen" :row="record" :editable="mayEdit" :busy="busy" @use="replaceDraftText" @insert="insertTerm" />
             </section>
             <section v-if="value.trim()" class="space-y-2 rounded-lg border border-subtle bg-canvas p-4">
               <UiHeading as="h3" size="sm">{{ t('common.ui.preview') }}</UiHeading>
@@ -303,6 +308,10 @@ watch(() => props.row, (row) => {
                 <div class="flex flex-wrap items-center gap-3">
                   <UiHeading as="h3" size="sm">{{ t('admin.translations.revision', undefined, { number: revision.revision }) }}</UiHeading>
                   <UiBadge :variant="statusTone(revision.status)">{{ statusLabel(revision.status) }}</UiBadge>
+                  <span v-if="revision.author" class="inline-flex min-w-0 items-center gap-2 text-sm text-secondary">
+                    <UiAvatar :name="revision.author.name" :src="revision.author.avatar_url" :size="24" decorative />
+                    <span class="min-w-0 wrap-anywhere">{{ revision.author.name }}</span>
+                  </span>
                   <time v-if="revision.updated_at" class="text-sm text-secondary" :datetime="revision.updated_at">{{ date(revision.updated_at) }}</time>
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -328,7 +337,7 @@ watch(() => props.row, (row) => {
         <template #compare>
           <div class="space-y-4">
             <FormField id="translation-compare-locale" :label="t('admin.translations.chooseLanguage')">
-              <FormSelect v-model="comparisonLocale" :options="compareOptions" />
+              <FormSelect v-model="comparisonLocale" flag-kind="language" :options="compareOptions" />
             </FormField>
             <StateBlock v-if="comparisonLocale && comparison.isPending.value" state="loading" />
             <StateBlock v-else-if="comparison.error.value" state="error" :message="errorMessage(comparison.error.value)"
@@ -342,7 +351,7 @@ watch(() => props.row, (row) => {
       </UiTabs>
     </div>
     <template #footer>
-      <UiButton variant="secondary" :disabled="busy" @click="requestClose">{{ t('components.dialog.close') }}</UiButton>
+      <UiButton icon="close" variant="secondary" :disabled="busy" @click="requestClose">{{ t('components.dialog.close') }}</UiButton>
       <UiButton v-if="canReview" variant="secondary" :disabled="changedText || busy" data-test="translation-review" @click="transition(TranslationTransition.Review)">
         {{ t('admin.translations.requestReview') }}
       </UiButton>

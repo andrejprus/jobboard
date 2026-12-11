@@ -1,104 +1,25 @@
 import { mount } from '@vue/test-utils';
-import * as lucide from 'lucide-vue-next';
+import { IconBriefcase, IconHome, IconSearch, IconX } from '@tabler/icons-vue';
 import { createPinia } from 'pinia';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import FlashNotice from '@/components/feedback/FlashNotice.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { iconRegistry } from '@/components/icons/registry';
 
-const required = {
-    home: 'House',
-    'work-from-home': 'House',
-    dashboard: 'LayoutDashboard',
-    jobs: 'BriefcaseBusiness',
-    search: 'Search',
-    'advanced-search': 'SlidersHorizontal',
-    filters: 'Filter',
-    candidates: 'UsersRound',
-    candidate: 'UserRound',
-    'candidate-search': 'UserRoundSearch',
-    companies: 'Building2',
-    resume: 'FileUser',
-    documents: 'FileText',
-    upload: 'Upload',
-    download: 'Download',
-    attachment: 'Paperclip',
-    view: 'Eye',
-    hide: 'EyeOff',
-    edit: 'Pencil',
-    delete: 'Trash2',
-    archive: 'Archive',
-    draft: 'FilePenLine',
-    pause: 'CirclePause',
-    add: 'Plus',
-    close: 'X',
-    confirm: 'Check',
-    success: 'CircleCheck',
-    error: 'CircleX',
-    warning: 'TriangleAlert',
-    info: 'Info',
-    help: 'CircleHelp',
-    settings: 'Settings',
-    security: 'ShieldCheck',
-    password: 'LockKeyhole',
-    favorites: 'Bookmark',
-    notifications: 'Bell',
-    messages: 'MessageCircle',
-    send: 'Send',
-    phone: 'Phone',
-    email: 'Mail',
-    location: 'MapPin',
-    map: 'Map',
-    remote: 'Laptop',
-    salary: 'Wallet',
-    calendar: 'CalendarDays',
-    time: 'Clock',
-    education: 'GraduationCap',
-    skills: 'Wrench',
-    portfolio: 'FolderOpen',
-    analytics: 'ChartNoAxesCombined',
-    statistics: 'ChartColumn',
-    interview: 'CalendarCheck',
-    languages: 'Languages',
-    website: 'Globe',
-    external: 'ExternalLink',
-    copy: 'Copy',
-    share: 'Share2',
-    sort: 'ArrowUpDown',
-    refresh: 'RefreshCw',
-    more: 'Ellipsis',
-    menu: 'Menu',
-    back: 'ArrowLeft',
-    forward: 'ArrowRight',
-    expand: 'ChevronDown',
-    collapse: 'ChevronUp',
-    logout: 'LogOut',
-    login: 'LogIn',
-    register: 'UserRoundPlus',
-    drag: 'GripVertical',
-    'keyboard-help': 'Keyboard',
-    ats: 'Kanban',
-    tasks: 'ListChecks',
-    verification: 'BadgeCheck',
-    admin: 'ShieldCheck',
-    monitoring: 'Activity',
-    history: 'History',
-    backup: 'DatabaseBackup',
-    'chevron-left': 'ChevronLeft',
-    'chevron-right': 'ChevronRight',
-    'sidebar-close': 'PanelLeftClose',
-    'sidebar-open': 'PanelLeftOpen',
-    'trend-up': 'ArrowUp',
-    'trend-down': 'ArrowDown',
-};
+describe('shared Tabler icons', () => {
+    it('keeps stable navigation and action keys attached to the native Vue exports', () => {
+        expect(iconRegistry.home).toBe(IconHome);
+        expect(iconRegistry['work-from-home']).toBe(IconHome);
+        expect(iconRegistry.jobs).toBe(IconBriefcase);
+        expect(iconRegistry.search).toBe(IconSearch);
+        expect(iconRegistry.close).toBe(IconX);
+    });
 
-describe('shared Lucide icons', () => {
-    it('matches each required key to the precise export in the installed Vue package', () => {
-        expect(Object.keys(iconRegistry).sort()).toEqual(Object.keys(required).sort());
-        for (const [key, exportName] of Object.entries(required)) {
-            expect(lucide[exportName], exportName).toBeDefined();
-            expect(iconRegistry[key], key).toBe(lucide[exportName]);
-        }
+    it('renders the workspace dashboard icon from the lazy semantic registry', async () => {
+        expect(iconRegistry).not.toHaveProperty('dashboard');
+        const icon = mount(UiIcon, { props: { name: 'dashboard' } });
+        await vi.waitFor(() => expect(icon.find('svg.tabler-icon-dashboard').exists()).toBe(true));
+        icon.unmount();
     });
 
     it('renders decorative or named SVGs through the same component', async () => {
@@ -107,7 +28,7 @@ describe('shared Lucide icons', () => {
             attrs: { class: 'test-icon', color: 'red', 'stroke-width': '1.5' },
         });
         const svg = icon.get('svg');
-        expect(svg.classes()).toContain('lucide-file-user');
+        expect(svg.classes()).toContain('tabler-icon-file-cv');
         expect(svg.classes()).toContain('test-icon');
         expect(svg.attributes('data-size')).toBe('button');
         expect(svg.attributes('width')).toBe('18');
@@ -128,7 +49,7 @@ describe('shared Lucide icons', () => {
     it('sets a standard SVG size for each named role and its numeric equivalent', async () => {
         const icon = mount(UiIcon, { props: { name: 'search' } });
         const svg = icon.get('svg');
-        for (const [pixels, role] of [[16, 'inline'], [18, 'button'], [20, 'navigation'], [24, 'primary']]) {
+        for (const [pixels, role] of [[12, 'metadata'], [16, 'inline'], [18, 'button'], [20, 'navigation'], [24, 'primary'], [32, 'category'], [48, 'information'], [64, 'empty']]) {
             for (const size of [role, pixels]) {
                 await icon.setProps({ size });
                 expect(svg.attributes('data-size')).toBe(role);
@@ -139,6 +60,23 @@ describe('shared Lucide icons', () => {
         await icon.setProps({ size: 'text' });
         expect(svg.attributes('data-size')).toBe('inline');
         expect(svg.attributes('width')).toBe('16');
+    });
+
+    it('loads allowed native catalog icons on demand and preserves their variants', async () => {
+        const icon = mount(UiIcon, { props: { name: 'tabler:acorn', size: 'lg', title: 'Acorn', stroke: 1.5, color: 'success' } });
+        await vi.waitFor(() => expect(icon.find('svg.tabler-icon-acorn').exists()).toBe(true));
+        expect(icon.get('svg').attributes('stroke-width')).toBe('1.5');
+        expect(icon.get('svg').attributes('stroke')).toBe('var(--ui-color-success)');
+        expect(icon.get('svg').attributes('aria-label')).toBe('Acorn');
+        await icon.setProps({ name: 'favorites', variant: 'filled', decorative: true });
+        expect(icon.get('svg').classes()).toContain('tabler-icon-bookmark-filled');
+        expect(icon.get('svg').attributes('aria-hidden')).toBe('true');
+        await icon.setProps({ loading: true, disabled: true });
+        expect(icon.get('svg').classes()).toContain('tabler-icon-loader-2');
+        expect(icon.get('svg').attributes('aria-busy')).toBe('true');
+        expect(icon.get('svg').attributes('aria-disabled')).toBe('true');
+        await icon.setProps({ loading: false, name: 'tabler:../payload' });
+        expect(icon.find('svg').exists()).toBe(false);
     });
 
     it('uses the dismiss icon while keeping the notice action accessible', async () => {
@@ -154,12 +92,12 @@ describe('shared Lucide icons', () => {
         });
         const status = notice.get('[role="status"]');
         expect(status.text()).toContain('Saved');
-        expect(status.get('svg.lucide-circle-check').attributes('aria-hidden')).toBe('true');
+        expect(status.get('svg.tabler-icon-circle-check').attributes('aria-hidden')).toBe('true');
         const problem = notice.get('[role="alert"]');
         expect(problem.text()).toContain('Could not save');
-        expect(problem.get('svg.lucide-circle-x').attributes('aria-hidden')).toBe('true');
+        expect(problem.get('svg.tabler-icon-alert-circle').attributes('aria-hidden')).toBe('true');
         const button = notice.get('button[aria-label="Dismiss notification"]');
-        expect(button.get('svg.lucide-x').attributes('aria-hidden')).toBe('true');
+        expect(button.get('svg.tabler-icon-x').attributes('aria-hidden')).toBe('true');
         expect(button.text()).toBe('');
         await button.trigger('click');
         expect(notice.emitted('dismiss')).toEqual([[8]]);

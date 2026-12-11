@@ -6,6 +6,7 @@ test('public page content and the changelog panels line up with the header', asy
         await page.setViewportSize({ width, height: 900 });
         for (const route of ['/changelog', '/jobs', '/about', '/contact']) {
             await page.goto(route);
+            await expect(page.getByRole('navigation', { name: 'Global' })).toBeVisible();
             await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
 
             const layout = await page.evaluate(() => {
@@ -145,4 +146,15 @@ test('finds a Lithuanian update with combined filters and restores a shared addr
     await expect(filters.getByLabel('Sritis')).toHaveValue('');
     await expect(filters.getByLabel('Data')).toHaveValue('');
     await expect(journal.locator('time[datetime="2026-12-09"]')).toBeVisible();
+});
+
+test('publishes the Tabler update and changelog note in Lithuanian', async ({ page }) => {
+    await page.goto('/changelog');
+    await expect(page.getByText('Svetainės meniu, formose ir darbo aplinkose naudojamos vienodos piktogramos.', { exact: false })).toBeVisible();
+    await expect(page.getByText('Pakeitimų žurnale aprašyta, kur atnaujintos piktogramos ir kaip išvalyti laukus.', { exact: false })).toBeVisible();
+});
+
+test('publishes the official avatar collection update in the Lithuanian changelog', async ({ page }) => {
+    await page.goto('/changelog');
+    await expect(page.getByText('Medijos kataloge yra 510 „Tabler“ portretų.', { exact: false })).toBeVisible();
 });

@@ -14,8 +14,9 @@ final class TalentEntryResource extends JsonResource
 
         return [
             'id' => $row->id, 'application_id' => $row->application_id, 'candidate_name' => $row->candidate_name,
-            'tags' => json_decode($row->tags ?? '[]', true, flags: JSON_THROW_ON_ERROR), 'note' => $row->note,
-            'note_document' => $this->whenNotNull($row->note_document === null ? null : json_decode($row->note_document, true, flags: JSON_THROW_ON_ERROR)),
+            'candidate_avatar_url' => $this->whenNotNull($row->candidate_avatar_url ?? null),
+            'tags' => $row->tags ?? [], 'note' => $row->note,
+            'note_document' => $this->whenNotNull($row->note_document),
             'processing_basis' => $row->processing_basis,
             'retain_until' => ApiDate::iso($row->retain_until),
             'remind_at' => ApiDate::iso($row->remind_at),

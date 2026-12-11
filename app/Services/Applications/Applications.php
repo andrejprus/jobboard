@@ -5,9 +5,9 @@ namespace App\Services\Applications;
 use App\Enums\Applications\ApplicationStatus;
 use App\Enums\Applications\CandidateApplicationStatus;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 final class Applications
 {
@@ -16,7 +16,7 @@ final class Applications
         $transitions = collect();
 
         if ($applications->isNotEmpty()) {
-            $transitions = DB::table('recruitment_stage_transitions')
+            $transitions = RecruitmentStageTransition::query()
                 ->whereIn('application_id', $applications->modelKeys())->whereNotNull('public_status')
                 ->oldest('created_at')->orderBy('id')
                 ->get(['application_id', 'public_status', 'created_at'])->groupBy('application_id');

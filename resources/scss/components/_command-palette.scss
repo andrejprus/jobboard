@@ -1,0 +1,9 @@
+.ui-command-results { display: grid; gap: var(--ui-space-1); max-block-size: var(--ui-command-results-max-height); margin-block-start: var(--ui-space-2); overflow: auto; }
+.ui-command-option { display: grid; align-content: center; min-block-size: var(--ui-control-height); padding: var(--ui-space-2) var(--ui-space-3); border-radius: var(--ui-radius-md); cursor: pointer; }
+.ui-command-option[aria-selected='true'] {
+  color: var(--ui-color-selected);
+  background: var(--ui-color-selected-bg);
+  font-weight: var(--ui-weight-semibold);
+}
+.ui-command-option[aria-disabled='true'] { color: var(--ui-color-text-muted); cursor: not-allowed; }
+.ui-command-option small, .ui-command-empty { color: var(--ui-color-text-secondary); font-size: var(--ui-font-secondary); }

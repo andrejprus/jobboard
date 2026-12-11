@@ -1,10 +1,11 @@
 <script setup>
-import { computed, provide, reactive, ref, shallowRef, watch } from 'vue';
+import { computed, provide, reactive, ref, watch } from 'vue';
+import { useLanguageStore } from '@/stores/language';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormError from '@/components/forms/FormError.vue';
 import { fieldProps, formFieldKey, useFormControl } from '@/components/forms/formContext';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
-import UiButton from '@/components/ui/UiButton.vue';
+import InputActionButton from './InputActionButton.vue';
 import { fetchGeography, geographyDetail, geographyPath } from '@/modules/geography/api';
 import { geographicName, useGeographyLabels } from '@/modules/geography/labels';
 import { useGeographyPage } from '@/modules/geography/composables/useGeographyPage';
@@ -32,6 +33,7 @@ const { id, name, readonly, unavailable, required, loading } = control;
 provide(formFieldKey, null);
 
 const { locale, text } = useGeographyLabels(() => props.locale);
+const language = useLanguageStore();
 const scope = computed(() => props.scope);
 const visible = computed(() => fields.slice(0, fields.indexOf(props.maxLevel) + 1));
 const values = computed(() => ({
@@ -44,8 +46,9 @@ const selectedLocale = reactive({});
 const query = reactive({ country: '', region: '', city: '' });
 const detailError = reactive({});
 const detailPending = reactive({});
-const revision = ref(0);
-const cityResolved = shallowRef(null);
+const revisions = reactive({ country: 0, region: 0, city: 0 });
+const recoveringCity = ref(false);
+const inputs = {};
 const knownCountry = computed(() => selected.country?.code === values.value.country ? selected.country : null);
 const direct = computed(() => knownCountry.value?.allows_direct_cities === true);
 const parents = {
@@ -89,7 +92,7 @@ const sources = Object.fromEntries(fields.map((field) => {
     const selectedLabel = computed(() => matches(field, selected[field]) ? geographicName(selected[field]) : undefined);
 
     watch(path, () => { query[field] = ''; }, { flush: 'sync' });
-    watch([detailsPath, () => values.value[field], locale, scope, revision], async ([url, key, language, audience], _, onCleanup) => {
+    watch([detailsPath, () => values.value[field], locale, scope, () => revisions[field]], async ([url, key, language, audience], _, onCleanup) => {
         detailError[field] = false;
         if (!url) {
             selected[field] = null;
@@ -128,18 +131,20 @@ const sources = Object.fromEntries(fields.map((field) => {
     return [field, { ...page, path, options, selectedLabel }];
 }));
 
-watch(() => [values.value.country, values.value.region, values.value.city, locale.value, props.scope, revision.value],
-    async ([country, region, city, language, audience], _, onCleanup) => {
-        if (props.maxLevel !== 'city' || !city || (country && (region || direct.value))) return;
-        if (cityResolved.value === city || sources.city.path.value) return;
+watch(() => [values.value.country, values.value.city, locale.value, scope.value, props.maxLevel, sources.city.path.value, revisions.city],
+    async ([country, city, language, audience, maxLevel, cityPath], _, onCleanup) => {
+        if (maxLevel !== 'city' || !city || cityPath) return;
         const controller = new AbortController();
         const { signal } = controller;
-        onCleanup(() => controller.abort());
+        onCleanup(() => {
+            controller.abort();
+            recoveringCity.value = false;
+        });
+        recoveringCity.value = true;
         try {
             const { data } = await fetchGeography(audience, geographyDetail('cities', city), { params: { locale: language }, signal });
             if (signal.aborted || (country && data.country?.code !== country)) return;
             if (!data.country?.code) return;
-            cityResolved.value = city;
             selected.city = data;
             selectedLocale.city = language;
             if (data.country) {
@@ -153,6 +158,8 @@ watch(() => [values.value.country, values.value.region, values.value.city, local
             model.value = { country: data.country.code, region: data.region_id, city };
         } catch {
             if (!signal.aborted) detailError.city = true;
+        } finally {
+            if (!signal.aborted) recoveringCity.value = false;
         }
     }, { immediate: true });
 
@@ -186,8 +193,23 @@ function inputId(field) {
 }
 
 function retry(field) {
-    sources[field].reload();
-    revision.value += 1;
+    if (pending(field)) return;
+    if (sources[field].path.value) inputs[field]?.focus(false);
+    else inputs.country?.focus(false);
+    if (sources[field].error.value) sources[field].reload();
+    if (detailError[field]) revisions[field] += 1;
+}
+
+function fieldLabel(field) {
+    return props[`${field}Label`] || text(field);
+}
+
+function failed(field) {
+    return detailError[field] || sources[field].error.value;
+}
+
+function pending(field) {
+    return sources[field].loading.value || detailPending[field] || (field === 'city' && recoveringCity.value);
 }
 </script>
 
@@ -198,23 +220,30 @@ function retry(field) {
         <div class="form-grid">
             <div v-for="field in visible" :key="field" class="form-stack">
                 <label class="form-label" :for="inputId(field)">
-                    {{ props[`${field}Label`] || text(field) }}
+                    {{ fieldLabel(field) }}
                 </label>
                 <FormCombobox
-                    v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: detailError[field] || sources[field].error.value ? `${id}-${field}-error` : undefined }) }"
+                    :ref="(element) => { inputs[field] = element; }"
+                    v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: failed(field) ? `${id}-${field}-error` : undefined }) }"
                     :id="inputId(field)"
                     :name="name ? `${name}[${field}]` : undefined"
-                    :aria-label="props[`${field}Label`] || text(field)"
+                    :aria-label="fieldLabel(field)"
                     :aria-autocomplete="'list'"
-                    :aria-busy="sources[field].loading.value || detailPending[field] || undefined"
+                    :aria-busy="pending(field) || undefined"
+                    :options-loading="Boolean(pending(field))"
                     :model-value="values[field]" :options="sources[field].options.value" :selected-label="sources[field].selectedLabel.value"
                     :disabled="unavailable || !sources[field].path.value"
                     :readonly="readonly" :required="isRequired(field)"
-                    :filter="false" :clearable="!isRequired(field)"
-                    :required-message="text('choose')" :clear-label="text('clear')"
+                    :filter="false" clear-required
+                    :required-message="text('choose')" :clear-label="language.text('components.selection.clearNamed', undefined, { name: fieldLabel(field) })"
                     :empty-message="text(sources[field].loading.value ? 'loading' : 'empty')"
                     @search="query[field] = $event" @open="query[field] = ''" @update:model-value="choose(field, $event)">
                     <template v-if="field === 'country'" #prefix><UiCountryFlag :code="values.country" /></template>
+                    <template v-if="failed(field) && !pending(field)" #actions>
+                        <InputActionButton action="refresh" :disabled="unavailable"
+                            :label="language.text('components.selection.retryNamed', undefined, { name: fieldLabel(field) })"
+                            :aria-describedby="`${id}-${field}-error`" @click="retry(field)" />
+                    </template>
                     <template #option="{ option }">
                         <span class="flex items-center gap-2">
                             <UiCountryFlag v-if="field === 'country'" :code="option.code" />
@@ -222,12 +251,7 @@ function retry(field) {
                         </span>
                     </template>
                 </FormCombobox>
-                <template v-if="detailError[field] || sources[field].error.value">
-                    <FormError :id="`${id}-${field}-error`" :messages="text('fetchError')" />
-                    <UiButton variant="ghost" size="sm" :disabled="unavailable" :aria-describedby="`${id}-${field}-error`" @click="retry(field)">
-                        {{ text('retry') }}
-                    </UiButton>
-                </template>
+                <FormError v-if="failed(field)" :id="`${id}-${field}-error`" :messages="text('fetchError')" />
             </div>
         </div>
     </fieldset>

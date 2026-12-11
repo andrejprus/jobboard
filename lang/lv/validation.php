@@ -159,6 +159,8 @@ return [
     'uuid' => ':Attribute jābūt derīgam UUID.',
     'custom' => [],
     'attributes' => [
+        'candidate_headline_max' => 'profesionālā virsraksta garuma ierobežojums',
+        'public_header_order' => 'publiskās navigācijas secība',
         'ui_brand_icon' => 'zīmola ikona',
         'ui_card_radius' => 'kartīšu stūri',
         'ui_company_navigation' => 'uzņēmumi publiskajā navigācijā',

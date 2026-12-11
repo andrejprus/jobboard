@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'Nie zalogowano.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'Wymagane logowanie',
+            '403' => 'Brak dostępu',
+            '404' => 'Nie znaleziono strony',
+            '419' => 'Sesja wygasła',
+            '429' => 'Zbyt wiele żądań',
+            '500' => 'Wystąpił błąd',
+            '503' => 'Chwilowo niedostępne',
+        ],
+        'generic' => 'Strona niedostępna',
+        'job_not_found' => 'Nie znaleziono oferty',
+        'sign_in' => 'Zaloguj się',
+        'jobs' => 'Wszystkie oferty',
+        'help' => 'Centrum pomocy',
         'home' => 'Wróć na stronę główną',
     ],
     'mail' => [

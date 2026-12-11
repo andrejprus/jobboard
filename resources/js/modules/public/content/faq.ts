@@ -6,18 +6,9 @@ export interface FaqQuestion {
 export const faqSlug = 'faq';
 
 export function starterQuestions(text: (key: string) => string): FaqQuestion[] {
-    const questions = (topics: string[]) => topics.map((topic) => ({
-        question: text(`faq.entries.${topic}.question`),
-        answer: text(`faq.entries.${topic}.answer`),
-    }));
-    return [
-        { question: text('home.faq.browseTitle'), answer: text('home.faq.browseText') },
-        ...questions(['register', 'password', 'verification', 'language', 'security', 'filters', 'directories', 'saveJob', 'savedSearch', 'share', 'closing']),
-        { question: text('home.faq.applyTitle'), answer: text('home.faq.applyText') },
-        ...questions(['resume', 'resumeAccess', 'profileVisibility', 'applications', 'interviews', 'offers', 'privacyRequests']),
-        { question: text('home.faq.publishTitle'), answer: text('home.faq.publishText') },
-        ...questions(['invitation', 'switchCompany', 'manageJobs', 'pipeline', 'verifyCompany', 'findCandidates', 'reportJob', 'contact', 'changes']),
-    ];
+    return topics.map((topic) => topic.startsWith('home.faq.')
+        ? { question: text(`${topic}Title`), answer: text(`${topic}Text`) }
+        : { question: text(`faq.entries.${topic}.question`), answer: text(`faq.entries.${topic}.answer`) });
 }
 
 function node(value: unknown): Record<string, unknown> | null {
@@ -67,3 +58,4 @@ export function writeFaq(questions: FaqQuestion[]) {
         ]),
     };
 }
+import topics from './faq-topics.json';

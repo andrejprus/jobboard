@@ -4,8 +4,8 @@ namespace Tests\Feature\Content;
 
 use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CabinetNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -47,7 +47,7 @@ final class AdministrationRichTextTest extends TestCase
         $bad['content'][0]['content'][1]['marks'] = [['type' => 'link', 'attrs' => ['href' => 'javascript:open()']]];
         $this->patchJson($url, [...$notice, 'message_document' => $bad])->assertUnprocessable()->assertJsonValidationErrors('message_document');
         $this->patchJson($url, [...$notice, 'message_document' => ['type' => 'doc']])->assertUnprocessable()->assertJsonValidationErrors('message_document');
-        $this->assertDatabaseCount('cabinet_notifications', 1);
+        $this->assertDatabaseCount(CabinetNotification::class, 1);
 
         Sanctum::actingAs($candidate);
         $this->getJson('/api/v1/candidate/notifications')->assertOk()->assertJsonPath('data.0.message', 'For your account')
@@ -65,7 +65,7 @@ final class AdministrationRichTextTest extends TestCase
         $this->patchJson('/api/v1/admin/users/'.$employer->id, [
             'action' => 'notify', 'title' => 'Notice', 'message_document' => $document,
         ])->assertOk();
-        $id = 'notice-'.DB::table('cabinet_notifications')->where('user_id', $employer->id)->value('id');
+        $id = 'notice-'.CabinetNotification::query()->where('user_id', $employer->id)->first(['id'])?->getRawOriginal('id');
 
         Sanctum::actingAs($other);
         $this->getJson('/api/v1/employer/notifications')->assertOk()->assertJsonMissing(['id' => $id]);

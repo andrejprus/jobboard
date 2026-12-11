@@ -2,12 +2,12 @@
 import { onScopeDispose, ref, watch } from 'vue';
 import { searchDebounceMs } from '@/composables/searchDebounce';
 import FormField from '@/components/forms/FormField.vue';
-import FormInput from '@/components/forms/FormInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 
-const props = withDefaults(defineProps<{ keyword: string; errors?: string[]; debounce?: number }>(), { debounce: searchDebounceMs });
+const props = withDefaults(defineProps<{ keyword: string; errors?: string[]; debounce?: number; pending?: boolean }>(), { debounce: searchDebounceMs });
 const emit = defineEmits<{ search: [keyword: string] }>();
 const keyword = ref(props.keyword);
 const { text: t } = useLanguageStore();
@@ -36,7 +36,8 @@ onScopeDispose(() => clearTimeout(timer));
 <template>
     <form class="job-search-bar" role="search" :aria-label="t('jobs.search.title')" @submit.prevent="submit">
         <FormField id="search" :label="t('home.search.keyword')" :error="keyword === props.keyword ? errors : undefined">
-            <FormInput :model-value="keyword" maxlength="150" type="search" :placeholder="t('home.search.keywordPrompt')" @update:model-value="input" />
+            <FormSearchInput :model-value="keyword" maxlength="150" :pending="pending" :placeholder="t('home.search.keywordPrompt')"
+                @update:model-value="input" @clear="submit" />
         </FormField>
         <UiButton type="submit"><UiIcon name="search" size="button" />{{ t('common.ui.search') }}</UiButton>
     </form>

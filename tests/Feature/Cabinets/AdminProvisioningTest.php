@@ -2,17 +2,23 @@
 
 namespace Tests\Feature\Cabinets;
 
+use App\Enums\Identity\AdminLevel;
 use App\Models\Audit\AuditLog;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use Database\Seeders\AdminSeeder;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DevelopmentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Tests\Support\UsesGeographySeedFixture;
 use Tests\TestCase;
 
 class AdminProvisioningTest extends TestCase
 {
     use RefreshDatabase;
+    use UsesGeographySeedFixture;
 
     private const PASSWORD = 'a-long-secret-password';
 
@@ -68,7 +74,7 @@ class AdminProvisioningTest extends TestCase
             ->expectsOutputToContain('No password given')
             ->assertFailed();
 
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount(User::class, 0);
     }
 
     public function test_the_command_refuses_duplicates_bad_emails_bad_levels_and_short_passwords(): void
@@ -82,8 +88,8 @@ class AdminProvisioningTest extends TestCase
             ->expectsOutputToContain('at least 12 characters')
             ->assertFailed();
 
-        $this->assertDatabaseCount('users', 1);
-        $this->assertDatabaseCount('audit_logs', 0);
+        $this->assertDatabaseCount(User::class, 1);
+        $this->assertDatabaseCount(AuditLog::class, 0);
         $this->assertSame(0, User::where('is_admin', true)->count());
     }
 
@@ -125,13 +131,14 @@ class AdminProvisioningTest extends TestCase
         }
     }
 
-    public function test_the_database_seeder_includes_the_admin_without_disturbing_the_other_accounts(): void
+    public function test_the_development_seeder_includes_the_admin_without_disturbing_the_other_accounts(): void
     {
-        $this->seed(DatabaseSeeder::class);
+        $this->useGeographySeedFixture();
+        $this->seed(DevelopmentSeeder::class);
 
-        $this->assertSame(1, User::where('is_admin', true)->count());
+        $this->assertSame(1, User::where('is_admin', true)->where('admin_level', AdminLevel::Owner)->count());
         $this->assertSame('admin', User::where('email', 'admin@example.com')->firstOrFail()->cabinet());
-        $this->assertSame(11, User::candidates()->count());
+        $this->assertSame(12, User::candidates()->count());
         $this->assertSame(0, User::where('is_admin', true)->has('company')->count());
     }
 
@@ -142,20 +149,21 @@ class AdminProvisioningTest extends TestCase
         $this->seed(AdminSeeder::class);
 
         $candidate->refresh();
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount(User::class, 1);
         $this->assertTrue($candidate->isSeeker());
         $this->assertTrue(Hash::check(self::PASSWORD, $candidate->password));
     }
 
     public function test_the_database_seeder_keeps_non_development_databases_free_of_demo_data(): void
     {
+        $this->useGeographySeedFixture();
         foreach (['production', 'staging'] as $environment) {
             $this->app['env'] = $environment;
             (new DatabaseSeeder)->setContainer($this->app)->run();
 
-            $this->assertDatabaseCount('users', 0);
-            $this->assertDatabaseCount('companies', 0);
-            $this->assertDatabaseCount('job_listings', 0);
+            $this->assertDatabaseCount(User::class, 0);
+            $this->assertDatabaseCount(Company::class, 0);
+            $this->assertDatabaseCount(JobListing::class, 0);
         }
     }
 }

@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
-import { onboardingFocus } from '../steps';
+import { onboardingFocus } from '../focus';
 
 const route = useRoute();
 const { text: t } = useLanguageStore();

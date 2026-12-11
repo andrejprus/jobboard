@@ -1,0 +1,637 @@
+# JobBoard branch terms and reviewed preferred ESCO occupation labels.
+# root code | branch names separated by semicolons | ESCO names separated by semicolons
+software-development|Full stack development;Web development|web developer
+software-development|Desktop development;Enterprise software|software developer
+software-development|Embedded development;Firmware development|embedded systems software developer
+software-development|Game development|digital games developer
+software-development|Smart contracts|blockchain developer
+software-development|Enterprise software;ERP development;CRM development;Software integration|ICT system integration consultant
+software-development|CMS development|webmaster
+software-development|E-commerce development|web developer
+software-development|Database development|database developer
+software-development|Manual QA;Automated QA;Performance testing;Test engineering|software tester;ICT test analyst
+software-development|Software maintenance|software developer;software analyst
+software-development|Technical documentation|ICT documentation manager
+it-infrastructure|Linux administration;Windows administration;macOS administration;Server administration;Backup management|ICT system administrator
+it-infrastructure|DevOps;Container infrastructure;Kubernetes;Docker infrastructure;DevSecOps;Site Reliability Engineering;Platform engineering|cloud DevOps engineer
+it-infrastructure|Virtualization;Cloud engineering|cloud engineer
+it-infrastructure|Storage administration|data centre operator
+it-infrastructure|IT monitoring|ICT operations manager
+it-infrastructure|IT support;Desktop support;Help desk;Technical support|ICT help desk agent
+it-infrastructure|IT service management;Disaster recovery|ICT operations manager
+artificial-intelligence-data|Artificial intelligence;Machine learning;Deep learning;Generative AI;Large language models;Natural language processing;Computer vision;AI agents;AI engineering;AI evaluation;Responsible AI|artificial intelligence engineer
+artificial-intelligence-data|AI research|ICT research manager;artificial intelligence engineer
+artificial-intelligence-data|MLOps|cloud DevOps engineer;data scientist
+artificial-intelligence-data|Big data;Data architecture|data engineer;data warehouse designer
+artificial-intelligence-data|Data governance|chief data officer
+artificial-intelligence-data|Data annotation|data entry clerk
+artificial-intelligence-data|Data visualization;Predictive analytics;Business intelligence|data analyst
+artificial-intelligence-data|Statistical analysis;Mathematical modeling;Operations research|statistician
+artificial-intelligence-data|Knowledge engineering|knowledge engineer
+artificial-intelligence-data|AI product management|ICT product manager
+cybersecurity|Application security;Cloud security;Endpoint security;Security operations;Incident response|ICT security technician
+cybersecurity|Identity and access management|cloud identity manager
+cybersecurity|Security architecture;Information security management;Security compliance;Security awareness|chief ICT security officer
+cybersecurity|Privacy engineering|data protection officer
+telecommunications|5G infrastructure;Mobile communications;Antenna systems;Radio communications|telecommunications engineer
+telecommunications|Fiber optic networks;Telecommunications equipment|telecommunications technician
+telecommunications|Internet infrastructure;Network planning|ICT network engineer
+telecommunications|Network installation;Network maintenance;VoIP;SIP telephony;Telecommunications support|ICT network technician
+design|UI design;UX design;Interaction design;UX research;Service design;Accessibility design;Information design|user experience analyst
+design|Accessibility design|ICT accessibility tester
+design|Branding;Visual identity;Typography;Presentation design|graphic designer
+design|Motion design;Animation|animator
+design|3D design|3D modeller
+design|Design systems|web designer
+design|Packaging design|industrial designer
+design|Creative direction|art director
+marketing|Performance marketing;Growth marketing;SEM;PPC;Email marketing;Affiliate marketing;Mobile marketing;Marketing automation;Customer acquisition|digital marketing manager
+marketing|Product marketing|marketing manager
+marketing|Influencer marketing;Social media marketing|digital marketing manager
+marketing|B2B marketing;B2C marketing;Customer retention;Loyalty marketing;Trade marketing;Marketing strategy|marketing manager
+marketing|Marketing analytics|market research analyst
+marketing|Media buying;Media planning|advertising media buyer
+marketing|Event marketing|event manager
+communications-pr|Corporate communications;Internal communications;External communications;Communication strategy;Reputation management;Crisis communications|communication manager
+communications-pr|Media relations;Public affairs;Press office;Government relations|public relations officer
+communications-pr|Employer branding|human resources manager
+communications-pr|Community management|online community manager
+communications-pr|Corporate events|event manager
+sales-business-development|Enterprise sales;SaaS sales|ICT account manager
+sales-business-development|B2B sales;Field sales;Lead generation|commercial sales representative
+sales-business-development|B2C sales;Inside sales|sales assistant
+sales-business-development|Technical sales|technical sales representative
+sales-business-development|International sales;Export sales|import export manager
+sales-business-development|Telesales|call centre agent
+sales-business-development|Key account management|sales account manager
+sales-business-development|Business development;Partnership management|ICT business development manager
+sales-business-development|Sales operations;Sales analytics|sales manager
+sales-business-development|Distribution management;Channel sales|distribution manager
+retail|Shop sales assistants|sales assistant
+retail|Supermarkets;Retail operations;Store management;Retail pricing;Retail inventory;Retail customer service|shop manager
+retail|Clothing stores|clothing shop manager
+retail|Electronics stores|audio and video equipment shop manager;computer shop manager
+retail|Building materials stores|building materials shop manager
+retail|Cosmetics stores|cosmetics and perfume shop manager
+retail|Furniture stores|furniture shop manager
+retail|Automotive goods stores|motor vehicle shop manager
+retail|Category management|retail department manager
+customer-service|Customer support;Customer success;Client relations;Online chat support;Email support;Customer experience;Customer onboarding;Customer retention;Multilingual support|customer service representative
+customer-service|Call center;Contact center;Complaint management|customer contact centre information clerk
+customer-service|Technical customer support;Service desk;Help center management|ICT help desk agent
+customer-service|Customer service quality assurance;Customer service management|contact centre supervisor
+ecommerce|Online store management;Marketplace management;Amazon operations;EBay operations;Shopify operations;WooCommerce operations;Marketplace seller support;Digital merchandising;Dropshipping operations;Cross-border e-commerce|online sales channel manager
+ecommerce|E-commerce analytics;Conversion optimization|digital marketing manager
+ecommerce|Online order management;E-commerce fulfillment|sales processor
+ecommerce|Product catalog management;Product content management|online sales channel manager
+executive-management|General management;Chief executive management;Strategic management;Corporate governance;Business transformation;Change management|chief executive officer
+executive-management|Operations management;Business operations;Branch management|chief operating officer
+executive-management|Financial leadership|financial manager
+executive-management|Technical leadership|chief technology officer
+executive-management|Commercial leadership|sales manager
+executive-management|Entrepreneurship;Startup management|retail entrepreneur
+project-product-management|Program management;Portfolio management;Project coordination;Project planning;Project control;PMO|project manager
+project-product-management|Product ownership;Product operations;Product strategy|product manager
+project-product-management|Requirements management;Process management|business analyst
+project-product-management|Delivery management;Release management;Implementation management|ICT project manager
+consulting|IT consulting;Digital transformation|ICT consultant
+consulting|Management consulting;Business consulting;Strategy consulting;Operations consulting;Process consulting;Organizational consulting;Business optimization|business consultant
+consulting|Financial consulting|asset manager
+consulting|Sustainability consulting|environmental expert
+human-resources|Recruitment;IT recruitment;International recruitment;Executive search;Talent acquisition;Sourcing|recruitment consultant
+human-resources|Personnel administration|human resources assistant
+human-resources|HR business partnering;Employee relations;Compensation and benefits;Workforce planning;Organizational development;Employee engagement;Onboarding;Employer branding|human resources manager
+human-resources|Payroll administration|payroll clerk
+human-resources|Learning and development;Talent management;Career development|corporate training manager
+administration-office|Office coordination;Document processing;Administrative support;Business correspondence;Scheduling;Travel coordination;Back office|administrative assistant
+administration-office|Office procurement|purchaser
+administration-office|Archive management;Records management;Document management|archivist
+accounting-finance|Accounting;Chief accounting;Financial accounting;International accounting;IFRS reporting;Accounts receivable;Accounts payable;Financial operations|accountant
+accounting-finance|Payroll|payroll clerk
+accounting-finance|Tax accounting;Tax consulting|tax advisor
+accounting-finance|Financial reporting;Financial controlling;Budgeting;Cost accounting;Cash management|financial controller
+accounting-finance|Internal audit;External audit|financial auditor
+banking-investment|Asset management;Wealth management;Portfolio management|investment fund manager
+banking-investment|Credit analysis;Lending;Mortgage services|credit analyst
+banking-investment|Banking operations;Retail banking|bank teller
+insurance|Life insurance;Health insurance;Vehicle insurance;Property insurance;Commercial insurance;Travel insurance;Insurance sales|insurance broker
+insurance|Underwriting;Reinsurance;Insurance risk management|insurance underwriter
+insurance|Claims management;Claims assessment|insurance claims handler
+insurance|Insurance operations;Insurance customer support|insurance clerk
+legal|Corporate law;Commercial law;Contract law;Employment law;Tax law;Civil law;Criminal law;Family law;Administrative law;Technology law;Immigration law;Real estate law;International law;Litigation;Legal consulting|lawyer
+legal|Intellectual property law|patent engineer
+legal|Data protection;GDPR compliance|data protection officer
+legal|Legal operations;Legal assistance|legal assistant
+legal|Notarial services|notary
+public-administration|State institutions;Civil service;Public service operations|public administration manager
+public-administration|Municipal administration;Municipal government;Urban administration|public administration manager
+public-administration|Public records management|archivist
+public-administration|Public sector digitalization|ICT project manager
+public-administration|Public procurement|standalone public buyer
+education|Early childhood education|early years teacher
+education|Primary education|primary school teacher
+education|Secondary education|secondary school teacher
+education|Higher education|higher education lecturer
+education|Vocational education;Vocational training|vocational teacher
+education|Special education;Inclusive education|special educational needs teacher
+education|Language education|language school teacher
+education|Individual instruction;Tutoring|tutor
+education|Online education;E-learning;Instructional design;Educational technology;Curriculum development|instructional designer
+education|Academic administration|education administrator
+education|School management|headteacher
+education|University administration|university department head
+education|Corporate training;Adult education|further education teacher
+education|Educational research|educational researcher
+education|Career education|educational counsellor
+education|Educational support|learning support teacher
+science-research|Laboratory research|scientific laboratory technician
+science-research|Clinical research|clinical trial assistant
+science-research|Scientific writing|medical writer
+science-research|Research administration|university research assistant
+healthcare-medicine|Family medicine;General medicine|general practitioner
+healthcare-medicine|Internal medicine;Surgery;Cardiology;Neurology;Pediatrics;Dermatology;Ophthalmology;Otorhinolaryngology;Endocrinology;Gastroenterology;Pulmonology;Oncology;Gynecology;Urology;Nephrology;Orthopedics;Traumatology;Anesthesiology;Intensive care medicine;Emergency medicine;Occupational medicine;Preventive medicine|specialised doctor
+healthcare-medicine|Radiology;Ultrasound diagnostics|diagnostic radiographer
+healthcare-medicine|Laboratory diagnostics|biomedical scientist
+healthcare-medicine|Dentistry;Orthodontics|dental practitioner
+healthcare-medicine|Public health|public health policy officer
+healthcare-medicine|Medical administration|medical practice manager;medical records manager
+healthcare-medicine|Medical research|biomedical scientist;clinical trial assistant
+nursing-rehabilitation|General patient care;Nursing;Home healthcare|nurse responsible for general care
+nursing-rehabilitation|Intensive nursing care;Surgical nursing care;Pediatric nursing;Geriatric nursing;Palliative care|specialist nurse
+nursing-rehabilitation|Rehabilitation;Physiotherapy|physiotherapist
+nursing-rehabilitation|Speech therapy|speech and language therapist
+nursing-rehabilitation|Audiology|audiologist
+nursing-rehabilitation|Orthopedic technology|orthopaedic footwear technician
+nursing-rehabilitation|Medical assistance;Clinical assistance|nurse assistant
+nursing-rehabilitation|Hospital operations;Patient care coordination|advanced nurse practitioner
+nursing-rehabilitation|Medical equipment support|medical device engineering technician
+pharmaceutical|Pharmacy|pharmacist;pharmacy technician
+pharmaceutical|Clinical pharmacy;Medical affairs|hospital pharmacist
+pharmaceutical|Pharmaceutical manufacturing;Pharmaceutical development;Pharmaceutical packaging|industrial pharmacist
+pharmaceutical|Clinical trials|clinical trial assistant
+pharmaceutical|Pharmacovigilance;Drug safety|pharmacologist
+pharmaceutical|Pharmaceutical quality control;Pharmaceutical quality assurance;Pharmaceutical regulatory affairs;Pharmaceutical laboratory|pharmaceutical quality specialist
+pharmaceutical|Pharmaceutical sales|medical sales representative
+pharmaceutical|Pharmaceutical logistics|pharmaceutical goods distribution manager
+pharmaceutical|Biopharmaceutical research|biomedical scientist
+psychology-mental-health|Clinical psychology;Counseling psychology;Child psychology;Neuropsychology;Psychological assessment;Behavioral therapy|clinical psychologist
+psychology-mental-health|Educational psychology|educational psychologist
+psychology-mental-health|Organizational psychology|psychologist
+psychology-mental-health|Psychiatry|specialised doctor
+psychology-mental-health|Psychotherapy;Family counseling|psychotherapist
+psychology-mental-health|Mental health support;Addiction rehabilitation;Rehabilitation counseling|mental health support worker
+psychology-mental-health|Crisis support|crisis situation social worker
+psychology-mental-health|Psychological research|psychology lecturer
+social-services|Social work;Case management|social worker
+social-services|Family support|family support worker
+social-services|Child support services;Youth services|child care social worker
+social-services|Older adult support|gerontology social worker
+social-services|Disability support;Social rehabilitation;Social integration;Community services;Social housing support|community social worker
+social-services|Refugee support|migrant social worker
+social-services|Social program coordination;Social service administration|social work supervisor
+social-services|Social education|social work practice educator
+veterinary-animal-care|Veterinary medicine|general veterinarian
+veterinary-animal-care|Veterinary surgery;Veterinary diagnostics|specialised veterinarian
+veterinary-animal-care|Veterinary assistance|veterinary technician;veterinary nurse
+veterinary-animal-care|Veterinary pharmacy|veterinary technician
+veterinary-animal-care|Veterinary laboratories|veterinary scientist
+veterinary-animal-care|Pet care;Farm animal care;Pet hotels|animal care attendant
+veterinary-animal-care|Dog training|animal trainer
+veterinary-animal-care|Animal rehabilitation|animal physiotherapist
+veterinary-animal-care|Veterinary clinic management|animal facility manager
+construction|General construction;Residential construction;Commercial construction;Industrial construction|building construction worker;construction general contractor
+construction|Road construction|road construction worker;road construction supervisor
+construction|Bridge construction|bridge construction supervisor
+construction|Foundation work;Concrete work|construction engineer;concrete finisher
+construction|Masonry|bricklayer;stonemason
+construction|Structural installation|construction scaffolder
+construction|Roofing|roofer;roofing supervisor
+construction|Facade work|building construction worker
+construction|Drywall installation;Plastering|plasterer
+construction|Painting|construction painter
+construction|Tiling|tile fitter
+construction|Finishing work;Window and door installation;Joinery|carpenter
+construction|Demolition|dismantling engineer
+construction|Construction supervision;Construction management|construction general supervisor;construction manager
+construction|Cost estimation|quantity surveyor
+construction|Construction equipment|construction equipment technician
+construction|Construction inspection|construction quality inspector
+construction|Construction safety|construction safety inspector
+construction|Electrical installation|building electrician;industrial electrician;electrical engineering technician
+construction|Plumbing|plumber;heating technician;pipe welder
+architecture-planning|Building architecture;Building restoration;Architectural project management|architect
+architecture-planning|BIM modeling|building information modelling consultant
+architecture-planning|CAD drafting;Technical drawings|civil engineering technician
+architecture-planning|Interior planning|interior architect
+architecture-planning|Construction planning|construction engineer
+engineering|Control systems engineering;Instrumentation engineering|instrumentation engineer
+engineering|Hydraulic engineering|fluid power engineer
+engineering|Pneumatic systems|pneumatic engineering technician
+engineering|Technical design;CAD engineering|design engineer
+engineering|CAM engineering;CNC programming|numerical tool and process control programmer
+engineering|Maintenance engineering|maintenance and repair engineer
+engineering|Reliability engineering|dependability engineer
+engineering|Safety engineering|health and safety engineer
+engineering|Engineering project management|project manager
+energy|Electrical power;Power generation|electric power generation engineer
+energy|Thermal power;District heating|thermal engineer
+energy|Nuclear energy|nuclear engineer
+energy|Solar energy|solar energy engineer
+energy|Wind energy|onshore wind energy engineer;offshore renewable energy engineer
+energy|Hydroelectric energy|hydropower engineer
+energy|Energy storage;Battery systems|battery system engineer
+energy|Power distribution;Smart grids|power distribution engineer
+energy|Power transmission;Electrical substations|substation engineer
+energy|Energy efficiency;Energy auditing;Energy management|energy engineer
+energy|Gas distribution|gas distribution engineer
+energy|Energy infrastructure|energy systems engineer
+energy|Power plant maintenance|power plant control room operator
+manufacturing|Industrial production;Production lines;Production planning;Production supervision;Production management;Factory operations|industrial production manager
+manufacturing|Product assembly|electromechanical equipment assembler
+manufacturing|Mechanical manufacturing|manufacturing engineer
+manufacturing|Metalworking;Sheet metal working|metal production manager
+manufacturing|Welding|welder
+manufacturing|Turning|lathe and turning machine operator
+manufacturing|CNC operations|numerical tool and process control programmer
+manufacturing|Industrial maintenance|industrial maintenance supervisor
+manufacturing|Industrial automation|automation engineer
+manufacturing|Quality control;Quality assurance|quality engineer
+manufacturing|Lean manufacturing;Process improvement|industrial engineer
+manufacturing|Packaging operations|packaging production manager
+electronics-robotics|Semiconductor engineering;FPGA engineering|integrated circuit design engineer
+electronics-robotics|PCB design;Electronic manufacturing|electronics engineer
+electronics-robotics|Electronics assembly|electromechanical equipment assembler
+electronics-robotics|Electronics repair;Laboratory electronics|electronics engineering technician
+electronics-robotics|Industrial robotics;Robot programming;Automation equipment|robotics engineer
+electronics-robotics|Embedded systems|embedded systems software developer
+electronics-robotics|Hardware design;Hardware testing|computer hardware engineer
+electronics-robotics|Telecommunications hardware|telecommunications engineering technician
+electronics-robotics|Instrumentation|instrumentation engineering technician
+electronics-robotics|Electronic quality control|quality engineering technician
+automotive|Automotive mechanics;Automotive diagnostics;Engine repair;Transmission repair;Brake systems maintenance|vehicle technician
+automotive|Automotive electrical systems;Electric vehicle maintenance;Hybrid vehicle maintenance|automotive electrician
+automotive|Vehicle painting|transport equipment painter
+automotive|Vehicle inspection|vehicle maintenance supervisor
+automotive|Truck repair;Heavy vehicle maintenance|diesel engine mechanic
+automotive|Automotive sales;Dealership management|motor vehicle shop manager
+automotive|Fleet maintenance|vehicle maintenance supervisor
+automotive|Automotive customer service|motor vehicle aftersales manager
+road-transport|Car driving;Minibus driving;Food delivery;Parcel delivery|car and van delivery driver
+road-transport|Truck driving;International road transport;Regional road transport|cargo vehicle driver
+road-transport|Bus driving;Urban road transport|bus driver
+road-transport|Taxi driving|taxi driver
+road-transport|Special transport|tow truck driver
+road-transport|Transport dispatching|freight transport dispatcher
+road-transport|Fleet management;Road transport operations|road transport division manager
+road-transport|Transport safety|transport health and safety inspector
+railway|Train operations;Locomotive operation|train driver
+railway|Passenger railway services|railway passenger service agent
+railway|Freight railway services|rail logistics coordinator
+railway|Railway dispatching|train dispatcher
+railway|Railway maintenance|rail maintenance technician
+railway|Railway engineering|rail project engineer
+railway|Railway signaling|railway electronic technician
+railway|Railway infrastructure;Railway safety|railway infrastructure inspector
+railway|Railway electrical systems|rolling stock electrician
+railway|Rolling stock maintenance|rolling stock engineering technician
+railway|Railway construction|rail construction supervisor
+railway|Station management|railway station manager
+railway|Tram operations|tram driver
+aviation-aerospace|Pilots|aircraft pilot;airline transport pilot
+aviation-aerospace|Cabin crew|flight attendant
+aviation-aerospace|Airport operations|airport operations officer
+aviation-aerospace|Aviation ground handling|aircraft marshaller;airport baggage handler
+aviation-aerospace|Aircraft maintenance|aircraft maintenance technician
+aviation-aerospace|Aircraft engineering|aircraft maintenance engineer;aerospace engineer
+aviation-aerospace|Flight dispatch;Airline operations|flight operations officer;aircraft dispatcher
+aviation-aerospace|Aviation logistics|aircraft cargo operations coordinator
+aviation-aerospace|Aviation security|airport security officer
+aviation-aerospace|Space research|aerospace engineer;satellite engineer
+maritime|Commercial shipping;Sea transport;Vessel management|ship captain
+maritime|Inland water transport;Ferry services|inland water transport general manager
+maritime|Deck operations|deck officer
+maritime|Marine electrical systems|marine electrician
+maritime|Ship maintenance;Shipbuilding;Ship repair|marine mechanic;marine engineer
+maritime|Port operations;Terminal operations;Maritime logistics;Maritime agency;Cargo handling|port coordinator;ship planner
+logistics-supply-chain|International logistics;Transport logistics;Distribution logistics|logistics and distribution manager;intermodal logistics manager
+logistics-supply-chain|Import operations;Export operations|import export specialist
+logistics-supply-chain|Last mile delivery|freight transport dispatcher
+logistics-supply-chain|Route planning|transport planner
+logistics-supply-chain|Inventory planning;Demand planning;Supply planning|supply chain manager
+logistics-supply-chain|Logistics coordination;Logistics customer service|supply chain assistant
+warehousing|Warehouse work;Warehouse dispatch;Warehouse receiving;Fulfillment operations|warehouse worker
+warehousing|Order picking|warehouse order picker
+warehousing|Warehouse equipment operation;Forklift operations|forklift operator
+warehousing|Inventory control;Stocktaking;Warehouse quality control|raw materials warehouse specialist
+warehousing|Warehouse administration;Warehouse supervision;Automated warehouse systems;Distribution center operations|warehouse manager
+procurement|Strategic sourcing;Supplier management;Vendor management;International procurement;Indirect procurement;Direct procurement;Supply management|purchaser
+procurement|Operational procurement;Procurement operations;Procurement analytics|procurement support officer
+procurement|Public procurement;Tender management|standalone public buyer
+procurement|Materials planning|supply chain assistant
+agriculture|Crop production;Cereal crops;Organic farming;Precision agriculture;Agricultural research|agronomist
+agriculture|Livestock farming;Dairy farming;Pig farming;Seasonal agricultural work|livestock worker
+agriculture|Horticulture;Vegetable growing;Fruit crops;Greenhouse production|horticulture production manager
+agriculture|Poultry farming|poultry breeder
+agriculture|Sheep farming|sheep breeder
+agriculture|Horse breeding|horse breeder
+agriculture|Beekeeping|bee breeder
+agriculture|Agricultural machinery|agricultural machinery technician
+agriculture|Irrigation systems|agricultural engineer
+agriculture|Agricultural quality control|agronomic crop production team leader
+forestry-fisheries|Forestry;Reforestation;Logging;Forest maintenance|forest worker
+forestry-fisheries|Forest inventory;Forestry engineering|forestry technician
+forestry-fisheries|Forestry equipment|forestry equipment operator
+forestry-fisheries|Commercial fishing|deep-sea fishery worker;fisheries deckhand
+forestry-fisheries|Fish farming|aquaculture husbandry worker
+forestry-fisheries|Fish processing operations|fish production operator
+forestry-fisheries|Marine resource management;Water resource monitoring|aquaculture environmental analyst
+forestry-fisheries|Fisheries management|fisheries adviser
+food-production|Food production;Frozen foods;Prepared foods;Canned foods;Vegetable processing;Fruit processing|food production operator
+food-production|Meat processing|butcher
+food-production|Fish processing|fish production operator
+food-production|Dairy production|dairy processing operator
+food-production|Bakery production|baker
+food-production|Confectionery production|pastry chef
+food-production|Beverage production|brew house operator;canning and bottling line operator
+food-production|HACCP management;Food quality control|food safety specialist;food grader
+food-production|Food laboratory|food analyst
+food-production|Food packaging|food and beverage packaging technologist
+hospitality|Hotel reception;Hotel reservations;Guest relations|hospitality establishment receptionist
+hospitality|Hotel administration;Hotel operations;Accommodation management;Resort operations;Spa hotel operations;Revenue management;Hospitality sales;Hostel operations|accommodation manager
+hospitality|Hotel housekeeping|housekeeping supervisor
+hospitality|Concierge services|hotel concierge
+hospitality|Hospitality events;Conference services|event manager
+hospitality|Hotel maintenance|building caretaker
+restaurants-catering|Cooks;Sushi chefs;Pizza chefs|cook
+restaurants-catering|Head chefs;Sous chefs;Kitchen management|head chef
+restaurants-catering|Assistant cooks;Kitchen assistants;Dishwashing|kitchen assistant
+restaurants-catering|Pastry chefs|pastry chef
+restaurants-catering|Bakers|baker
+restaurants-catering|Grill chefs|grill cook
+restaurants-catering|Waiting staff;Restaurant reception;Banquet services|waiter/waitress
+restaurants-catering|Bartenders|bartender
+restaurants-catering|Restaurant cashiers;Fast food|food service worker
+restaurants-catering|Catering;Restaurant management;Food service management|restaurant manager
+restaurants-catering|Restaurant purchasing|purchaser
+restaurants-catering|Restaurant quality control|food safety specialist
+restaurants-catering|Prepared food delivery|car and van delivery driver
+tourism-events|Travel agencies;Travel reservations;Ticketing;Business travel|travel agent
+tourism-events|Tour operations;Tourism management|travel agency manager
+tourism-events|Travel consulting;Tourism customer service|travel consultant
+tourism-events|Tour guides;Excursion services|tourist guide
+tourism-events|Destination management|tourist information centre manager
+tourism-events|Conference management;Exhibition management;Event planning;Event coordination;Festival management;Wedding planning|event manager
+tourism-events|Entertainment services|tourist animator
+beauty-personal-care|Hairdressing;Barber services;Hair care|hairdresser
+beauty-personal-care|Cosmetology;Makeup artistry;Brow styling;Lash styling;Skin care;Aesthetic care;Beauty consulting|aesthetician
+beauty-personal-care|Manicure;Pedicure|manicurist
+beauty-personal-care|Spa services;Massage services;Wellness services|massage therapist
+beauty-personal-care|Tattoo services|body artist
+beauty-personal-care|Beauty salon management|beauty salon manager
+cleaning-facilities|Office cleaning;Industrial cleaning;Healthcare cleaning;Post-construction cleaning|building cleaner
+cleaning-facilities|Residential cleaning|domestic cleaner
+cleaning-facilities|Hotel cleaning;Cleaning supervision|housekeeping supervisor
+cleaning-facilities|Window cleaning|window cleaner
+cleaning-facilities|Dry cleaning|laundry and dry cleaning manager
+cleaning-facilities|Laundry services|laundry worker
+cleaning-facilities|Pest control|pest management worker
+cleaning-facilities|Facility management;Building maintenance|building caretaker
+cleaning-facilities|Waste collection services|solid waste operator
+security-emergency|Physical security;Site security;Access control;Security monitoring;Video surveillance operations;Event security|security guard
+security-emergency|Security administration;Security management|security guard supervisor
+security-emergency|Fire safety|fire prevention and protection engineer
+security-emergency|Occupational safety;Industrial safety;Safety inspection|health and safety inspector
+security-emergency|Emergency response;Firefighting;Rescue services|firefighter
+security-emergency|Emergency dispatch|emergency medical dispatcher
+security-emergency|Transport security|airport security officer
+media-content|Editing;Publishing|copy editor;book editor
+media-content|Copywriting|advertising copywriter
+media-content|Technical writing|ICT documentation manager
+media-content|Content creation;Content management;Digital media;Social media content|blogger
+media-content|Photography|photographer
+media-content|Videography;Livestream production;Television production;Documentary production|camera operator
+media-content|Video editing|video and motion picture editor
+media-content|Radio production;Podcast production|radio producer
+media-content|Sound engineering|sound mastering engineer
+media-content|News production|journalist
+arts-culture|Theatre;Acting|actor/actress
+arts-culture|Dance|dancer
+arts-culture|Instrumental performance|musician
+arts-culture|Vocal performance|singer
+arts-culture|Film;Directing|video and motion picture director
+arts-culture|Stage production;Scenography|stage director
+arts-culture|Costume design|costume designer
+arts-culture|Visual arts;Painting|artistic painter
+arts-culture|Sculpture|sculptor
+arts-culture|Museum services;Gallery management;Cultural management|exhibition curator
+arts-culture|Library services|library manager
+arts-culture|Cultural heritage;Restoration|conservator
+arts-culture|Artistic education|fine arts instructor
+sports-fitness|Personal training;Group fitness;Athletic preparation;Strength and conditioning|fitness instructor
+sports-fitness|Swimming instruction|swimming teacher
+sports-fitness|Sports coaching;Professional sports|sports coach
+sports-fitness|Sports management;Sports administration|sport administrator
+sports-fitness|Sports event management|sports programme coordinator
+sports-fitness|Outdoor activities;Recreation services|outdoor activities instructor
+sports-fitness|Pilates instruction|pilates teacher
+sports-fitness|Sports facility management|sport facility manager
+sports-fitness|Sports equipment services|sports equipment repair technician
+environment-sustainability|Environmental monitoring;Environmental laboratory|environmental technician
+environment-sustainability|Environmental protection;Sustainability management;Environmental compliance;Environmental auditing|environmental protection manager
+environment-sustainability|Waste management;Recycling;Circular economy|waste management officer
+environment-sustainability|Wastewater treatment|wastewater treatment operator
+environment-sustainability|Drinking water treatment;Water supply management|water treatment plant manager
+environment-sustainability|Air quality monitoring;Soil remediation|environmental engineer
+environment-sustainability|Biodiversity conservation;Ecology|environmental scientist
+mining-extraction|Quarry operations|quarry manager
+mining-extraction|Mineral extraction;Mining operations management|mine production manager
+mining-extraction|Geological exploration|geological engineer
+mining-extraction|Drilling operations|drilling engineer
+mining-extraction|Mining equipment;Mining maintenance|mining equipment mechanic
+mining-extraction|Oil extraction;Gas extraction|oil and gas production manager
+mining-extraction|Extraction safety|mine health and safety engineer
+mining-extraction|Geotechnical engineering|mining geotechnical engineer
+real-estate|Residential real estate;Commercial real estate;Real estate brokerage;Property sales;Property marketing|real estate agent
+real-estate|Property rental;Lease administration|real estate leasing manager
+real-estate|Property valuation;Real estate analytics|real estate surveyor
+real-estate|Property management;Housing administration;Building administration;Real estate consulting;Property operations|real estate manager
+real-estate|Real estate development|property developer
+nonprofit-humanitarian|Fundraising;Donor relations|fundraising manager
+nonprofit-humanitarian|Community development;Social projects|community development social worker
+nonprofit-humanitarian|Nonprofit management;Charity administration;NGO administration|social entrepreneur
+nonprofit-humanitarian|Humanitarian aid;International development;Program evaluation|humanitarian advisor
+nonprofit-humanitarian|Volunteer coordination|volunteer manager
+translation-localization|Written translation;Legal translation;Medical translation;Technical translation;Financial translation;Literary translation;Software localization;Website localization;Game localization;Audiovisual translation;Subtitling;Linguistic quality assurance;Terminology management;Translation project management;Multilingual content editing|translator
+translation-localization|Interpreting;Simultaneous interpreting|interpreter
+translation-localization|Language technology|language engineer
+skilled-trades-maintenance|Electrical trades;Electrical maintenance|electrician
+skilled-trades-maintenance|Plumbing trades;Plumbing maintenance|plumber
+skilled-trades-maintenance|Welding trades|welder
+skilled-trades-maintenance|Joinery;Carpentry|carpenter
+skilled-trades-maintenance|Electronics repair|electronics engineering technician
+skilled-trades-maintenance|Mobile device repair|mobile phone repair technician
+skilled-trades-maintenance|Industrial equipment repair;General maintenance;Repair technicians|industrial machinery mechanic
+skilled-trades-maintenance|Air conditioning installation;HVAC maintenance;Ventilation systems|heating and ventilation service installer
+skilled-trades-maintenance|Heating systems|heating technician
+skilled-trades-maintenance|Installation services;Field service engineering|installation engineer
+fashion-textile|Fashion design;Clothing design|fashion designer
+fashion-textile|Textile manufacturing;Fabric production|textile machine operator
+fashion-textile|Sewing production;Garment production;Pattern making;Costume production|tailor
+fashion-textile|Textile technology|textile technologist
+fashion-textile|Garment quality control|textile quality inspector
+fashion-textile|Fashion merchandising;Fashion buying|textile sourcing merchandiser
+fashion-textile|Textile production management|textile operations manager
+domestic-care|Domestic staff;Housekeeping;Household assistance;Household management;Private home maintenance|domestic housekeeper
+domestic-care|Childcare;Governess and governor services|child care worker
+domestic-care|Older adult care;Individual care;Residential care;Companion services|home care aide
+domestic-care|Personal assistance|executive assistant
+domestic-care|Domestic cooking|private chef
+domestic-care|Gardening|garden labourer
+domestic-care|Family support services|family support worker
+printing-advertising-production|Print production;Printing equipment operations|digital printer;offset printer;flexographic press operator
+printing-advertising-production|Digital printing;Large-format printing|digital printer
+printing-advertising-production|Offset printing|offset printer
+printing-advertising-production|Prepress|prepress technician
+printing-advertising-production|Textile printing|printing textile technician
+printing-advertising-production|Postpress;Bookbinding|print folding operator
+printing-advertising-production|Print design|graphic designer
+printing-advertising-production|Packaging production;Label production|packaging production manager
+printing-advertising-production|Sign production;Outdoor advertising;Advertising installation|sign maker
+printing-advertising-production|Print quality control;Print production management|print studio supervisor
+software-development|Low-code development;No-code development;Open source development|software developer
+it-infrastructure|Cloud architecture|cloud architect
+it-infrastructure|Data center operations|data centre operator
+artificial-intelligence-data|Data analytics|data analyst
+artificial-intelligence-data|Data quality|data quality specialist
+cybersecurity|Network security;Industrial cybersecurity|ICT security technician
+cybersecurity|Threat intelligence|ICT security administrator
+cybersecurity|Digital forensics|digital forensics expert
+cybersecurity|Security auditing|IT auditor
+cybersecurity|Cryptography|chief ICT security officer
+cybersecurity|Fraud prevention|financial fraud examiner
+telecommunications|Satellite communications|satellite engineer
+design|Product design|industrial designer
+design|Illustration|illustrator
+marketing|Digital marketing;SEO;Content marketing|digital marketing manager
+communications-pr|Speechwriting|speechwriter
+sales-business-development|Wholesale sales|wholesale merchant
+sales-business-development|Retail sales management|retail department manager
+sales-business-development|Account management|sales account manager
+sales-business-development|Sales training|corporate training manager
+retail|Grocery stores|fruit and vegetables shop manager;delicatessen shop manager
+retail|Merchandising;Visual merchandising|visual merchandiser
+retail|Retail loss prevention|security guard supervisor;shop manager
+retail|Shopping center operations|facilities manager
+ecommerce|Pricing management|pricing specialist
+ecommerce|Payment operations|billing clerk
+executive-management|Regional management;Country management;Franchise management|chief operating officer
+executive-management|Organizational development|human resources manager
+project-product-management|Agile management;Scrum management|ICT project manager
+consulting|HR consulting|human resources officer
+consulting|Risk consulting|insurance risk consultant
+consulting|Compliance consulting|compliance engineer
+consulting|Procurement consulting|procurement support officer
+consulting|Technical consulting|ICT system integration consultant
+consulting|Quality management consulting|quality engineer
+human-resources|HR analytics;HR information systems|human resources officer
+human-resources|Occupational wellbeing|health psychologist
+administration-office|Personal assistance|executive assistant
+administration-office|Secretarial work|secretary
+administration-office|Reception|receptionist
+accounting-finance|Management accounting|accounting manager
+accounting-finance|Treasury|bank treasurer
+accounting-finance|Corporate finance|financial manager
+accounting-finance|Financial compliance|financial auditor
+banking-investment|Corporate banking|corporate banking adviser
+banking-investment|Private banking|relationship banking manager
+banking-investment|Payment services;Electronic payments;Fintech|banking products manager
+banking-investment|Regulatory compliance;AML compliance;KYC operations|financial fraud examiner
+banking-investment|Securities operations|investment clerk
+banking-investment|Fund administration|investment fund management assistant
+insurance|Insurance brokerage|insurance broker
+insurance|Actuarial analysis|actuarial consultant
+legal|Dispute resolution|mediator
+legal|Debt collection|debt collector
+legal|Enforcement administration|court bailiff
+legal|Regulatory affairs|regulatory affairs manager
+public-administration|Public administration|public administration manager
+public-administration|Diplomatic services;International organizations|diplomat
+public-administration|Government project management|project manager;public administration manager
+science-research|Mathematics;Scientific computing|mathematician
+science-research|Microbiology|microbiologist
+science-research|Geology|geologist
+science-research|Geographic research|geographer
+science-research|Social research|social work researcher
+science-research|Materials science|materials engineer
+science-research|Nanotechnology|nanoengineer
+science-research|Laboratory management|medical laboratory manager
+nursing-rehabilitation|Occupational therapy|occupational therapist
+nursing-rehabilitation|Medical transport|patient transport services driver
+social-services|Employment support|employment support worker
+veterinary-animal-care|Animal grooming|animal groomer
+veterinary-animal-care|Animal shelters|animal shelter worker
+veterinary-animal-care|Animal nutrition|animal feed nutritionist
+architecture-planning|City planning|urban planner
+architecture-planning|Architectural visualization|architectural drafter
+architecture-planning|Civil engineering design;Structural design|civil engineer
+architecture-planning|Heritage conservation|conservator
+engineering|Systems engineering|ICT system architect;industrial engineer
+energy|Energy trading|electricity sales representative
+manufacturing|Milling|milling machine operator
+manufacturing|Foundry production|foundry operative;foundry manager
+manufacturing|Plastics manufacturing|plastic products assembler
+manufacturing|Rubber manufacturing|rubber products machine operator
+manufacturing|Glass manufacturing|glass forming machine operator
+manufacturing|Ceramic manufacturing|ceramicist
+manufacturing|Furniture manufacturing|furniture assembler
+electronics-robotics|Electrical equipment|electromechanical equipment assembler
+automotive|Vehicle body repair|vehicle technician;vehicle glazier
+automotive|Tire services|tyre fitter
+automotive|Motorcycle repair|vehicle technician
+automotive|Automotive parts|motor vehicles parts advisor
+automotive|Vehicle rental|rental service representative in cars and light motor vehicles
+railway|Metro operations|train driver
+aviation-aerospace|Avionics;UAV maintenance|avionics technician
+aviation-aerospace|Aviation safety|avionics inspector
+aviation-aerospace|Aviation customer service|airport operations officer
+aviation-aerospace|Drone operations|drone pilot
+maritime|Maritime safety|maritime instructor
+maritime|Offshore operations|marine engineer;offshore renewable energy plant operator
+logistics-supply-chain|Customs brokerage|customs officer
+logistics-supply-chain|Logistics analytics|logistics analyst
+logistics-supply-chain|Reverse logistics;Cold chain logistics|logistics and distribution manager
+procurement|Contract procurement;Category purchasing|purchaser
+forestry-fisheries|Forestry management|forestry adviser
+food-production|Food technology|food technologist
+food-production|Food engineering|food production engineer
+food-production|Food safety|food safety specialist
+restaurants-catering|Baristas|barista
+beauty-personal-care|Personal styling|personal stylist
+cleaning-facilities|Disinfection|building cleaner
+cleaning-facilities|Grounds maintenance;Seasonal maintenance|garden labourer
+cleaning-facilities|Cleaning management|housekeeping supervisor
+security-emergency|Civil protection|firefighter
+media-content|Media management|radio producer;communication manager
+arts-culture|Music|musician
+sports-fitness|Fitness training|fitness instructor
+sports-fitness|Yoga instruction|fitness instructor
+sports-fitness|Sports analytics|sports programme coordinator
+environment-sustainability|ESG reporting|environmental programme coordinator
+environment-sustainability|Carbon accounting|environmental engineer
+mining-extraction|Mineral processing|mineral processing engineer
+mining-extraction|Mining logistics|mine production manager
+real-estate|Real estate investment|real estate investor
+nonprofit-humanitarian|Grant management;Grant writing|grants management officer
+nonprofit-humanitarian|Humanitarian logistics|logistics and distribution manager
+nonprofit-humanitarian|Nonprofit communications;Advocacy|public relations officer
+skilled-trades-maintenance|Fitting and mechanics|precision mechanic
+skilled-trades-maintenance|Installation trades|installation engineer
+skilled-trades-maintenance|Appliance repair|household appliances repair technician
+skilled-trades-maintenance|Computer repair|computer hardware repair technician
+skilled-trades-maintenance|Refrigeration systems|refrigeration air condition and heat pump technician
+skilled-trades-maintenance|Elevator maintenance|lift technician
+fashion-textile|Tailoring|tailor
+fashion-textile|Footwear manufacturing|footwear production manager
+fashion-textile|Leather goods manufacturing|leather goods production manager
+fashion-textile|Fashion styling|personal stylist
+domestic-care|Pet sitting|animal care attendant

@@ -159,6 +159,8 @@ return [
     'uuid' => 'Lauko :attribute reikšmė turi būti galiojantis UUID.',
     'custom' => [],
     'attributes' => [
+        'candidate_headline_max' => 'profesinės antraštės ilgio riba',
+        'public_header_order' => 'viešosios navigacijos tvarka',
         'ui_brand_icon' => 'prekės ženklo piktograma',
         'ui_card_radius' => 'kortelių kampai',
         'ui_company_navigation' => 'įmonės viešajame meniu',

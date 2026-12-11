@@ -1,12 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, signIn, horizontalOverflow } from './helpers';
+import { chooseCountry, fixturePng, flagAssetPattern, signIn, horizontalOverflow } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
-
-const officeImage = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=',
-    'base64',
-);
 
 test('employer updates the public company profile and manages its office images @company-profile', async ({ page, browser, baseURL }) => {
     await signIn(page, 'employer', '/employer/company');
@@ -19,20 +14,27 @@ test('employer updates the public company profile and manages its office images 
     await page.getByLabel('Public address', { exact: true }).fill('14 Public Avenue');
     await page.getByLabel('Registered address', { exact: true }).fill('Private registration address');
     await page.getByRole('textbox', { name: 'Benefits', exact: true }).fill('Professional training budget.');
+    await page.getByRole('combobox', { name: 'Working languages' }).fill('Lithuanian');
+    const lithuanian = page.getByRole('option', { name: 'Lithuanian', exact: true });
+    await expect(lithuanian.locator('img')).toHaveAttribute('src', flagAssetPattern('lt'));
+    await lithuanian.click();
     const saved = responseFor(page, 'PATCH', '/api/v1/employer/company');
     await page.getByRole('button', { name: 'Save company profile', exact: true }).click();
     const { data: company } = await jsonFrom(await saved);
     expect(company.profile.company_size).toBe('50-249');
+    expect(company.profile.company_languages).toContain('lt');
     await expect(page.getByText('Company profile saved.', { exact: true })).toBeVisible();
 
     const officeUpload = page.getByLabel('Office photo', { exact: true });
-    await officeUpload.setInputFiles({ name: 'office.png', mimeType: 'image/png', buffer: officeImage });
+    await officeUpload.setInputFiles({ name: 'office.png', mimeType: 'image/png', buffer: fixturePng });
     const uploaded = responseFor(page, 'POST', '/api/v1/employer/company/media');
     await page.locator('div').filter({ has: officeUpload }).filter({
         has: page.getByRole('button', { name: 'Upload a file', exact: true }),
     }).last().getByRole('button', { name: 'Upload a file', exact: true }).click();
     const { data: image } = await jsonFrom(await uploaded, 201);
-    await expect(page.getByRole('img', { name: 'Office photo 1', exact: true })).toBeVisible();
+    const uploadedPhoto = page.locator(`img[src="${image.url}"]`);
+    const uploadedItem = page.getByRole('listitem').filter({ has: uploadedPhoto });
+    await expect(uploadedPhoto).toBeVisible();
 
     const visitor = await browser.newContext({ baseURL, viewport: { width: 320, height: 844 } });
     try {
@@ -45,6 +47,8 @@ test('employer updates the public company profile and manages its office images 
         const contact = sections.getByRole('tab', { name: 'Contact', exact: true });
         await expect(overview).toHaveAttribute('aria-selected', 'true');
         await expect(profile.getByText('Vilnius, Vilnius County, Lithuania')).toBeVisible();
+        await expect(profile.getByTestId('company-brand-header').locator('img.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('lt'));
+        await expect(profile.getByRole('tabpanel', { name: 'Overview' }).locator('img.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('lt'));
         await expect(profile.getByText('50–249 employees', { exact: true })).toBeVisible();
         await overview.focus();
         await overview.press('End');
@@ -56,16 +60,28 @@ test('employer updates the public company profile and manages its office images 
         await contact.press('ArrowLeft');
         await expect(about).toHaveAttribute('aria-selected', 'true');
         await expect(profile.getByText('Professional training budget.')).toBeVisible();
-        await expect(profile.getByRole('img', { name: 'Office photos 1' })).toHaveAttribute('src', image.url);
+        const gallery = profile.getByTestId('media-gallery');
+        const photoSelector = `img[src="${image.url}?w=480"]`;
+        const officePhoto = gallery.locator(photoSelector);
+        await expect(officePhoto).toBeAttached();
+        await officePhoto.scrollIntoViewIfNeeded();
+        await expect.poll(() => officePhoto.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+        const photoButton = gallery.getByRole('button').filter({ has: profile.locator(photoSelector) });
+        await photoButton.press('Enter');
+        const fullPhoto = profile.getByRole('dialog', { name: 'Office photos' });
+        await expect(fullPhoto.getByRole('img')).toHaveAttribute('src', image.url);
+        await profile.keyboard.press('Escape');
+        await expect(photoButton).toBeFocused();
         expect(await horizontalOverflow(profile)).toBe(0);
         const accessibility = await new AxeBuilder({ page: profile }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(accessibility.violations).toEqual([]);
 
         const removed = responseFor(page, 'DELETE', `/api/v1/employer/company/media/${image.id}`);
-        await page.getByRole('button', { name: 'Remove Office photo 1', exact: true }).click();
+        await uploadedItem.getByRole('button', { name: /^Remove Office photo/ }).click();
+        await page.getByRole('alertdialog', { name: 'Delete' }).getByRole('button', { name: 'Delete', exact: true }).click();
         expect((await removed).status()).toBe(204);
-        await expect(page.getByRole('img', { name: 'Office photo 1', exact: true })).toHaveCount(0);
+        await expect(uploadedPhoto).toHaveCount(0);
         expect((await profile.request.get(image.url)).status()).toBe(404);
     } finally {
         await visitor.close();

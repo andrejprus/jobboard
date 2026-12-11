@@ -3,9 +3,10 @@
 namespace Tests\Feature\IndividualActions\Leaf113;
 
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\RecruitmentActivity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -27,8 +28,8 @@ final class PipelineActionsTest extends TestCase
         $this->patchJson("$url/assignment", ['assigned_to' => $owner->id])->assertOk();
         $this->patchJson("$url/assignment", ['assigned_to' => $owner->id])->assertOk();
 
-        $this->assertSame(1, DB::table('recruitment_stage_transitions')->where('application_id', $application->id)->count());
-        $this->assertSame(1, DB::table('recruitment_activities')
+        $this->assertSame(1, RecruitmentStageTransition::query()->where('application_id', $application->id)->count());
+        $this->assertSame(1, RecruitmentActivity::query()
             ->where(['action' => 'application.assigned', 'subject_id' => $application->id])->count());
     }
 }

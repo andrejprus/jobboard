@@ -4,15 +4,16 @@ namespace App\Rules\Candidates;
 
 use App\Enums\Candidates\CandidateSearchMode;
 use App\Enums\Candidates\SkillProficiency;
+use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\Geography\LocationFilters;
+use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\CandidateProfiles\ValidLanguageLevel;
 use App\Rules\Fields;
 use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
-use App\Services\JobCategories\ReferenceCatalog;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use SanderMuller\FluentValidation\FluentRule;
@@ -21,9 +22,15 @@ final class CandidateSearchFilters
 {
     public static function rules(): array
     {
-        $catalogCode = fn (string $kind) => FluentRule::string()->nullable()->max(80)->bail()
-            ->rule(Rule::exists('reference_entries', 'code')->where('kind', $kind)->where('active', true)
-                ->where(fn (Builder $query) => ReferenceCatalog::excludeInactiveAncestors($query, $kind)));
+        $catalogCode = static function (string $kind) {
+            $rule = Rule::exists(ReferenceEntry::class, 'code')->where('kind', $kind)->where('active', true);
+            if ($kind === ReferenceKind::Professions->value) {
+                $rule->where(fn ($query) => $query->whereIn('id', ReferenceEntry::query()
+                    ->where('kind', $kind)->withoutInactiveAncestors()->select('id')));
+            }
+
+            return FluentRule::string()->nullable()->max(80)->bail()->rule($rule);
+        };
 
         return [
             ...LocationFilters::rules(),
@@ -40,7 +47,7 @@ final class CandidateSearchFilters
             'profession' => FluentRule::string()
                 ->nullable()
                 ->max(100),
-            'profession_code' => $catalogCode('professions'),
+            'profession_code' => $catalogCode(ReferenceKind::Professions->value),
             'country' => FluentRule::string()
                 ->nullable()
                 ->max(100),
@@ -74,7 +81,7 @@ final class CandidateSearchFilters
                 ->nullable()
                 ->max(150),
             'work_format_code' => $catalogCode('work_formats'),
-            'employment_type_id' => Fields::id()->nullable()->bail()->rule(NativeReferences::exists('job_types', 'employment_types')),
+            'employment_type_id' => Fields::id()->nullable()->bail()->rule(NativeReferences::exists(JobType::class)),
             'updated_since' => FluentRule::date()->nullable()->format('Y-m-d'),
             'has_resume' => FluentRule::boolean()->nullable(),
             'has_portfolio' => FluentRule::boolean()->nullable(),

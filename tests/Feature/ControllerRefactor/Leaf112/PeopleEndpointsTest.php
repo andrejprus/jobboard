@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\ControllerRefactor\Leaf112;
 
+use App\Models\Audit\AuditLog;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CabinetNotification;
+use App\Models\Notifications\CandidateActivityEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -21,7 +24,7 @@ final class PeopleEndpointsTest extends TestCase
 
         Sanctum::actingAs($this->employer());
         $this->postJson($url, $payload)->assertForbidden();
-        $this->assertDatabaseCount('cabinet_notifications', 0);
+        $this->assertDatabaseCount(CabinetNotification::class, 0);
 
         Sanctum::actingAs($owner);
         $this->postJson($url, $payload)->assertCreated()->assertExactJson([
@@ -29,9 +32,9 @@ final class PeopleEndpointsTest extends TestCase
         ]);
         $this->postJson($url, $payload)->assertOk();
 
-        $this->assertDatabaseCount('candidate_activity_events', 1);
-        $this->assertDatabaseCount('cabinet_notifications', 1);
-        $this->assertDatabaseHas('cabinet_notifications', [
+        $this->assertDatabaseCount(CandidateActivityEvent::class, 1);
+        $this->assertDatabaseCount(CabinetNotification::class, 1);
+        $this->assertDatabaseHas(CabinetNotification::class, [
             'user_id' => $candidate->id,
             'title' => 'Invitation to apply',
             'message' => $owner->company->name.' invited you to apply for '.$job->title.'.',
@@ -50,7 +53,7 @@ final class PeopleEndpointsTest extends TestCase
         $this->assertSame(['ID', 'Name', 'Email', 'Role', 'Status', 'Registration'], str_getcsv($rows[0], escape: ''));
         $this->assertSame("'=2+2", str_getcsv($rows[1], escape: '')[1]);
         $this->assertSame((string) $candidate->id, str_getcsv($rows[1], escape: '')[0]);
-        $this->assertDatabaseHas('audit_logs', ['actor_id' => $admin->id, 'action' => 'user.catalog_exported']);
+        $this->assertDatabaseHas(AuditLog::class, ['actor_id' => $admin->id, 'action' => 'user.catalog_exported']);
     }
 
     public function test_admin_user_csv_with_selected_ids_does_not_export_other_records(): void
@@ -82,7 +85,7 @@ final class PeopleEndpointsTest extends TestCase
         $this->postJson("/api/v1/employer/candidates/{$candidate->id}/invite", ['job_id' => $job->id], ['Accept-Language' => 'en'])
             ->assertCreated();
 
-        $this->assertDatabaseHas('cabinet_notifications', [
+        $this->assertDatabaseHas(CabinetNotification::class, [
             'user_id' => $candidate->id,
             'title' => 'Приглашение откликнуться',
             'message' => $owner->company->name.' приглашает вас откликнуться на вакансию «'.$job->title.'».',

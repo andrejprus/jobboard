@@ -4,85 +4,104 @@ namespace App\Queries\Jobs;
 
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Filters\Geography\LocationFilters;
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\Geography\Region;
+use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
-use App\Services\JobCategories\ReferenceCatalog;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use App\Queries\Geography\SearchLocationsQuery;
+use Illuminate\Database\Eloquent\Builder;
 
 final readonly class JobDiscoveryGeography
 {
-    public function __construct(private ReferenceCatalog $references) {}
+    private const BRANCH_FIELDS = ['id', 'name', 'labels', 'description', 'description_labels', 'sort_order as discovery_sort_order'];
+
+    public function __construct(private SearchLocationsQuery $locations) {}
 
     /** @return list<array{kind: JobDiscoveryKind, entry: object}> */
     public function hierarchy(JobDiscoveryKind $kind, int $id): array
     {
-        $entry = DB::query()->fromSub($this->references->entries($kind->value)->reorder(), 'entry')
-            ->where('id', $id)->first() ?? abort(404);
+        $entry = match ($kind) {
+            JobDiscoveryKind::Countries => $this->locations->available('country')->find($id),
+            JobDiscoveryKind::Regions => $this->locations->available('region')->with('country')->find($id),
+            JobDiscoveryKind::Cities => $this->locations->available('city')->with(['country', 'region', 'coverImage.asset'])->find($id),
+            default => null,
+        } ?? abort(404);
 
-        $ancestors = match ($entry->parent_kind) {
-            'countries' => $this->hierarchy(JobDiscoveryKind::Countries, (int) $entry->parent_id),
-            'regions' => $this->hierarchy(JobDiscoveryKind::Regions, (int) $entry->parent_id),
-            default => [],
-        };
-
-        return [...$ancestors, ['kind' => $kind, 'entry' => $entry]];
-    }
-
-    public function countries(): Builder
-    {
-        $country = "json_extract(job_form_details.data, '$.location.country')";
-        $counts = JobListing::query()->available()->toBase()
-            ->leftJoin('job_form_details', 'job_form_details.job_id', '=', 'job_listings.id')
-            ->selectRaw("COALESCE({$country}, job_listings.country) AS country, {$country} IS NULL AS legacy, COUNT(*) AS jobs_count")
-            ->groupByRaw("COALESCE({$country}, job_listings.country), {$country} IS NULL");
-        $entries = $this->references->entries('countries')->reorder();
-
-        return DB::query()->fromSub($entries, 'entry')->join('countries', 'countries.id', '=', 'entry.id')
-            ->joinSub($counts, 'counts', fn ($join) => $join
-                ->on('counts.country', '=', 'countries.code')
-                ->orOn(fn ($legacy) => $legacy->where('counts.legacy', true)
-                    ->where(fn ($names) => $names->on('counts.country', '=', 'countries.name')->orOn('counts.country', '=', 'countries.native_name'))))
-            ->select('entry.*')->selectRaw('SUM(counts.jobs_count) AS jobs_count')->groupBy('entry.id');
-    }
-
-    public function branches(JobDiscoveryKind $kind, array $location, bool $allCities = false): Builder
-    {
-        $parent = $location['region'] ?? $location['country'];
-        $parentKind = $location['region'] === null ? 'countries' : 'regions';
-        $field = $kind->filter();
-        $available = LocationFilters::jobsAt(JobListing::query()->available(), $location)->toBase();
-        $counts = $available->join('job_form_details', 'job_form_details.job_id', '=', 'job_listings.id')
-            ->selectRaw("CAST(json_extract(job_form_details.data, '$.location.{$field}') AS INTEGER) AS entry_id, COUNT(*) AS jobs_count")
-            ->groupBy('entry_id');
-        if ($kind === JobDiscoveryKind::Cities) {
-            $counts = $this->withLegacyCityCounts($counts, $location);
+        $hierarchy = [];
+        if ($entry instanceof City || $entry instanceof Region) {
+            $hierarchy[] = ['kind' => JobDiscoveryKind::Countries, 'entry' => $entry->country];
         }
-        $entries = $this->references->entries($kind->value)->reorder();
-        $query = DB::query()->fromSub($entries, 'entry')
-            ->joinSub($counts, 'counts', 'counts.entry_id', '=', 'entry.id')
-            ->select('entry.*', 'counts.jobs_count');
+        if ($entry instanceof City && $entry->region !== null) {
+            $hierarchy[] = ['kind' => JobDiscoveryKind::Regions, 'entry' => $entry->region];
+        }
 
-        return $allCities
-            ? $query->join('cities', 'cities.id', '=', 'entry.id')->where('cities.country_id', $parent->id)
-            : $query->where('entry.parent_id', $parent->id)->where('entry.parent_kind', $parentKind);
+        return [...$hierarchy, ['kind' => $kind, 'entry' => $entry]];
     }
 
-    private function withLegacyCityCounts(Builder $counts, array $location): Builder
+    /** @return Builder<Country> */
+    public function countries(bool $indexableOnly = false): Builder
+    {
+        $filter = fn (Builder $jobs) => JobListing::constrainDiscovery($jobs, $indexableOnly);
+        $structured = JobFormDetails::query()->whereHas('job', $filter)
+            ->whereNotNull('data->location->country')->select('data->location->country');
+        $legacy = $filter(JobListing::query())->whereDoesntHave('jobFormDetails',
+            fn (Builder $form) => $form->whereNotNull('data->location->country'))->select('country');
+
+        return Country::query()->where('is_active', true)->select([...self::BRANCH_FIELDS, 'code'])
+            ->where(fn (Builder $countries) => $countries->whereIn('code', $structured)
+                ->orWhereIn('code', clone $legacy)->orWhereIn('name', clone $legacy)->orWhereIn('native_name', $legacy))
+            ->withCount(['discoveryJobs as jobs_count' => $filter]);
+    }
+
+    /**
+     * @param  array{country: Country, region: ?Region, city: ?City}  $location
+     * @return Builder<Region>|Builder<City>
+     */
+    public function branches(JobDiscoveryKind $kind, array $location, bool $allCities = false, bool $indexableOnly = false): Builder
     {
         $country = $location['country'];
-        $legacy = LocationFilters::legacyJobs(JobListing::query()->available(), $country)->toBase()
-            ->whereNotNull('job_listings.city')
-            ->selectRaw('job_listings.city AS name, COUNT(*) AS jobs_count')->groupBy('job_listings.city');
-        // Check ambiguity after joining the small set of legacy job locations to geographic records.
-        $matches = DB::table('cities as matched')->joinSub($legacy, 'legacy', 'legacy.name', '=', 'matched.name')
-            ->where('matched.country_id', $country->id)
-            ->when($location['region'] !== null, fn (Builder $query) => $query->where('matched.region_id', $location['region']->id))
-            ->selectRaw('matched.id AS entry_id, CASE WHEN matched.region_id IS NULL OR NOT EXISTS (
-                SELECT 1 FROM cities AS duplicate WHERE duplicate.country_id = matched.country_id
-                AND duplicate.search_name = matched.search_name AND duplicate.id <> matched.id
-            ) THEN legacy.jobs_count ELSE 0 END AS jobs_count');
+        $region = $location['region'];
+        if ($kind === JobDiscoveryKind::Regions) {
+            // Both the branch subquery and the through relationship already have the form row in scope.
+            $structuredCountry = (new JobFormDetails)->qualifyColumn('data->location->country');
+            $filter = fn (Builder $jobs) => JobListing::constrainDiscovery($jobs, $indexableOnly)
+                ->where(fn (Builder $address) => $address->where($structuredCountry, $country->code)
+                    ->orWhere(fn (Builder $legacy) => $legacy->whereNull($structuredCountry)
+                        ->whereIn($jobs->getModel()->qualifyColumn('country'), [$country->code, $country->name, $country->native_name])));
+            $structured = JobFormDetails::query()->whereHas('job', $filter)->select('data->location->region_id');
 
-        return DB::query()->fromSub($counts->unionAll($matches), 'city_counts')
-            ->selectRaw('entry_id, SUM(jobs_count) AS jobs_count')->groupBy('entry_id')->havingRaw('SUM(jobs_count) > 0');
+            return Region::query()->whereBelongsTo($country)->where('is_active', true)
+                ->whereRelation('country', 'is_active', true)
+                ->select([...self::BRANCH_FIELDS, 'country_id', 'code'])
+                ->whereIn('id', $structured)
+                ->withCount(['discoveryJobs as jobs_count' => $filter]);
+        }
+
+        $filter = fn (Builder $jobs) => JobListing::constrainDiscovery($jobs, $indexableOnly);
+        $legacy = LocationFilters::legacyJobs($filter(JobListing::query()), $country);
+        $structured = JobFormDetails::query()->whereHas('job', $filter)
+            ->where(function (Builder $form) use ($country, $region, $legacy): void {
+                $form->where('data->location->country', $country->code);
+                if ($region === null) {
+                    $form->orWhereIn('job_id', (clone $legacy)->select('id'));
+                } else {
+                    $form->whereIn('data->location->region_id', [$region->id, (string) $region->id]);
+                }
+            })->select('data->location->city_id');
+        $cities = City::query()->whereBelongsTo($country)->where('is_active', true)
+            ->whereRelation('country', 'is_active', true)
+            ->where(fn (Builder $query) => $query->whereNull('region_id')->orWhereRelation('region', 'is_active', true))
+            ->when($region !== null, fn (Builder $query) => $query->whereBelongsTo($region))
+            ->when(! $allCities && $region === null, fn (Builder $query) => $query->whereNull('region_id'));
+
+        $relation = $region === null ? 'discoveryJobs' : 'regionalDiscoveryJobs';
+
+        return $cities->select([...self::BRANCH_FIELDS, 'country_id', 'region_id'])
+            ->where(fn (Builder $query) => $query->whereIn('id', $structured)
+                ->orWhere(fn (Builder $city) => $city->whereIn('name', $legacy->whereNotNull('city')->select('city'))
+                    ->where(fn (Builder $names) => $names->whereNull('region_id')
+                        ->orWhere(fn (Builder $regional) => $regional->withoutDiscoveryNamesakes()))))
+            ->withCount([$relation.' as jobs_count' => $filter]);
     }
 }

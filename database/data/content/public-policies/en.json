@@ -1,0 +1,33 @@
+{
+  "privacy": [
+    "Privacy policy",
+    "This policy explains how JobBoard uses personal data when you browse jobs, create an account, recruit or contact support.",
+    ["What data we use", "We receive your name, contact details, account settings and the information you enter in profiles, résumés, applications, vacancy listings, messages or support requests. The site also generates session, security and activity records when you use these features. A message or application may contain information about another person. Share only information you have permission to provide."],
+    ["Why we use it", "We use this information to operate accounts, publish vacancies, deliver applications and messages, verify addresses, respond to requests and protect the service against abuse. The relevant grounds can include providing the service, protecting its security, complying with a legal obligation and consent where requested, such as for optional updates."],
+    ["Who can see it", "Visitors see published listings and profile information shared publicly. Employers see applications sent to them, and access to other candidate information depends on the candidate's settings and the employer's permissions. Authorised staff and technical providers may handle data to operate the service. We may disclose data when legally required. External application sites have their own privacy policies."],
+    ["Retention and security", "Retention depends on the purpose, account or application status, security needs and legal obligations. Access to private information is controlled by permissions. Removing access in JobBoard cannot recall a copy someone already downloaded. Use the account controls to manage visibility and review your active sessions. An application can include a specific résumé version. The company may keep access to that version under the application’s permissions even if you later change profile visibility. After an approved account deletion, the profile is removed and sign-in is disabled. Hiring records may remain linked to an anonymised identifier."],
+    ["Your choices and rights", "Manage profile visibility, résumé sharing and optional updates in your account. Candidates can request an export or account deletion in Privacy settings. Under applicable law you may also request access, correction, erasure, restriction or portability, object to processing, withdraw consent or complain to a data protection authority. Use the privacy contact category for questions or requests concerning your data."]
+  ],
+  "terms": [
+    "JobBoard terms of use",
+    "Use JobBoard to look for jobs, post vacancies and communicate about applications. These terms apply to visitors, candidates and employer teams.",
+    ["Accounts and access", "Give accurate information and use an email address you control. Keep your login details private. If you represent an employer, use the correct company account and invite team members with permissions suited to their work. Tell support if you suspect someone else is using your account."],
+    ["Listings, applications and contact", "Publish genuine vacancies with accurate information about the role, employer and application process. Keep listings current and close filled roles. Submit relevant applications and communicate respectfully. An application does not guarantee an interview, an offer or employment. Check the destination before applying on an external site."],
+    ["Content and prohibited conduct", "Share only information and files you have permission to use. Do not impersonate others, post deceptive offers, request improper payments, send unsolicited bulk messages, harass people or attempt to access private data. Use the reporting option on a listing or the contact form if something looks suspicious."],
+    ["Moderation, account changes and revisions", "JobBoard may review reports and restrict content or accounts to protect users and enforce these rules. You can contact support about a decision. Candidates can request account deletion in Privacy settings. The current published terms remain available here and the registration form records the version you accept."]
+  ],
+  "cookies": [
+    "Cookie settings",
+    "JobBoard uses cookies and browser storage to keep the site working and remember the choices you make.",
+    ["Session and security cookies", "The session cookie keeps you signed in and links requests to your session. XSRF-TOKEN helps protect forms and account changes from forged requests. Session cookies expire under the site's session settings. Blocking them can prevent sign-in or form submission."],
+    ["Language and interface preferences", "When language memory is enabled, your browser keeps the language for later visits. When disabled, the language stays in the current tab's session storage. Some account tables also remember layout choices on that device. The switch below controls language memory. The cookie jobboard_locale_memory records that language memory is disabled for up to one year. Turning memory back on removes that cookie. The key jobboard-locale stores the language code in the browser."],
+    ["Offline files and clearing storage", "Where offline browsing is available, the browser may keep public vacancy previews and app files. Use your browser's site settings to clear cookies, preferences and offline files. Clearing this data can sign you out and reset local choices. It does not delete your JobBoard account."]
+  ],
+  "accessibility": [
+    "Accessibility statement",
+    "JobBoard aims to make job search, registration and recruitment usable by people with different access needs. WCAG 2.2 Level AA guides our work.",
+    ["Ways to use the site", "You can navigate with a keyboard, use the skip link to reach the main content, enlarge text and change the interface language. Forms provide labels and validation messages. Vacancy listings, public information and account forms are designed to adapt to smaller screens."],
+    ["Testing and known limits", "We check selected journeys with automated tools and keyboard interaction. Results are specific to those journeys. Content posted by employers, uploaded documents, external application sites and combinations of browsers and assistive tools can still present barriers."],
+    ["Report a barrier or ask for help", "Choose Accessibility in the contact form. Describe the page, the action you were trying to complete and, if relevant, your browser or assistive technology. Do not include passwords or private documents. You can ask for help with a specific action or for information in an alternative format."]
+  ]
+}

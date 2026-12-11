@@ -19,8 +19,8 @@ export const duplicateJob = (jobId: string | number, ...request: [input?: unknow
 export const listJobEditorCompanies = (...request: [options?: RequestOptions]) =>
     api.get('/v1/employer/companies', ...request);
 
-export const loadJobEditorChoicePage = (...request: [options?: RequestOptions]) =>
-    employerApi.get('/job-form/options', ...request);
+export const loadJobEditorChoicePage = (options?: RequestOptions) =>
+    employerApi.get('/job-form/options', { ...options, params: { ...options?.params, compact_taxonomy: 1 } });
 
 export const loadLegacyEmployerJob = (jobId: string | number, ...request: [options?: RequestOptions]) =>
     api.get(`/v1/employer/jobs/${jobId}`, ...request);

@@ -4,10 +4,10 @@ namespace App\Services\Settings;
 
 use App\Enums\Settings\ProfileAudience;
 use App\Models\Companies\Company;
+use App\Models\Settings\UserSetting;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 
 final class CandidateVisibility
 {
@@ -17,24 +17,16 @@ final class CandidateVisibility
 
     private const DEFAULT_PUBLIC_FIELDS = ['avatar', 'work_history', 'education', 'portfolio'];
 
-    public static function query(?Company $company, ?User $viewer = null): Builder
+    /** @return Builder<User> */
+    public static function query(?Company $company): Builder
     {
-        $query = User::query()->candidates()->whereNull('users.blocked_at')
-            ->whereNull('users.account_deleted_at')
-            ->whereNotExists(fn (QueryBuilder $reviews) => $reviews->selectRaw('1')
-                ->from('candidate_profile_reviews')->whereColumn('user_id', 'users.id')->where('hidden', true))
+        $query = User::query()->candidates()->whereNull('blocked_at')
+            ->whereNull('account_deleted_at')
+            ->whereDoesntHave('candidateProfileReview', fn (Builder $reviews) => $reviews->where('hidden', true))
             ->whereDoesntHave('settings', fn (Builder $settings) => $settings->where('data->profile_visibility', false));
 
         if ($company === null) {
-            $query->whereHas('settings', fn (Builder $settings) => $settings->where('data->profile_audience', ProfileAudience::Public->value));
-            if ($viewer?->isEmployer()) {
-                $query->whereDoesntHave('settings',
-                    fn (Builder $settings) => $settings->whereExists(fn (QueryBuilder $hidden) => $hidden
-                        ->selectRaw('1')->fromRaw("json_each(user_settings.data, '$.hidden_company_ids') as hidden")
-                        ->whereIn($hidden->raw('CAST(hidden.value AS INTEGER)'), CompanyAccess::companies($viewer)->select('companies.id'))));
-            }
-
-            return $query;
+            return $query->whereHas('settings', fn (Builder $settings) => $settings->where('data->profile_audience', ProfileAudience::Public->value));
         }
 
         return self::withoutHiddenCompany($query, $company)
@@ -45,6 +37,40 @@ final class CandidateVisibility
                 ->orWhereHas('applications', fn (Builder $applications) => self::relevantApplications($applications, $company)));
     }
 
+    /** @return Builder<User> */
+    public static function forCandidate(?Company $company, int $id, ?User $viewer): Builder
+    {
+        $query = self::query($company)->whereKey($id);
+        if ($company !== null || ! $viewer?->isEmployer()) {
+            return $query;
+        }
+
+        $snapshot = UserSetting::query()->where('user_id', $id)->first(['data']);
+        if ($snapshot === null) {
+            return $query->whereKey([]);
+        }
+        $hidden = array_filter(array_map(self::legacyCompanyId(...), (array) ($snapshot->data['hidden_company_ids'] ?? [])));
+        if ($hidden !== []) {
+            $query->whereNotExists(CompanyAccess::companies($viewer)->whereKey($hidden)->select('id'));
+        }
+
+        // A concurrent privacy edit invalidates the settings used for this access decision.
+        return $query->whereHas('settings', fn (Builder $settings) => $settings->where('data', $snapshot->getRawOriginal('data')));
+    }
+
+    private static function legacyCompanyId(mixed $value): int
+    {
+        if (is_string($value)) {
+            return preg_match('/^\s*([+-]?\d+)/', $value, $match) === 1 ? (int) $match[1] : 0;
+        }
+
+        return is_scalar($value) ? (int) $value : 0;
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
     public static function withoutHiddenCompany(Builder $query, Company $company): Builder
     {
         return $query->whereDoesntHave('settings', fn (Builder $settings) => $settings
@@ -52,6 +78,10 @@ final class CandidateVisibility
             ->orWhereJsonContains('data->hidden_company_ids', (string) $company->id));
     }
 
+    /**
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
     public static function withApplicationContext(Builder $query, Company $company): Builder
     {
         return $query->withExists(['applications as privacy_applied' => fn (Builder $applications) => self::relevantApplications($applications, $company)]);

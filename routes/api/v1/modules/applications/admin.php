@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('can:admin.jobs')->group(function () {
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
+    Route::get('/applications/{application}', [ApplicationController::class, 'show'])
+        ->where(RouteId::constraints('application'))->name('applications.show');
 });
 
 Route::post('/applications/{application}/resume', [ApplicationResumeController::class, 'adminDownload'])

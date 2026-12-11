@@ -37,7 +37,7 @@ test('public navigation, forms and vacancy search fit every requested viewport',
 const cabinetRoutes = {
     seeker: ['/candidate', '/candidate/profile', '/candidate/applications', '/candidate/messages'],
     employer: ['/employer', '/employer/jobs', '/employer/pipeline', '/employer/calendar'],
-    admin: ['/admin', '/admin/users', '/admin/geography'],
+    admin: ['/admin', '/admin/users', '/admin/geography', '/admin/themes', '/admin/platform-quality'],
 };
 
 for (const [account, routes] of Object.entries(cabinetRoutes)) {
@@ -49,6 +49,8 @@ for (const [account, routes] of Object.entries(cabinetRoutes)) {
             await expect(page.locator('main')).toBeVisible();
             if (route === '/employer/jobs') await expect(page.getByRole('button', { name: 'Cards', exact: true })).toBeVisible();
             if (route === '/admin/users') await expect(page.getByTestId('data-table')).toBeVisible();
+            if (route === '/admin/themes') await expect(page.getByRole('region', { name: 'Publication history' })).toBeVisible();
+            if (route === '/admin/platform-quality') await expect(page.getByRole('region', { name: 'System datasets' })).toBeVisible();
             for (const width of widths) {
                 await fit(page, route, width);
                 if (account === 'seeker') {

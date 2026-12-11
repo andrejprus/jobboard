@@ -4,12 +4,13 @@ namespace Tests\Feature\Contracts;
 
 use App\Http\Middleware\Identity\EnsureAccountIsActive;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
@@ -51,6 +52,16 @@ final class ApiCoreContractTest extends TestCase
             $name = $route->getName();
             $middleware = $route->gatherMiddleware();
             $roles = array_values(array_filter($middleware, static fn (string $item): bool => str_starts_with($item, 'role:')));
+            if ($audience === 'config') {
+                $this->assertContains($name, ['config.pages.job-details', 'config.public', 'config.theme'], $route->uri());
+                $this->assertContains('api', $middleware, $name);
+                $this->assertNotContains('auth:sanctum', $middleware, $name);
+                $this->assertNotContains(EnsureAccountIsActive::class, $middleware, $name);
+                $this->assertSame([], $roles, $name);
+                $this->assertSame(['GET', 'HEAD'], $route->methods(), $name);
+
+                continue;
+            }
             if (in_array($audience, ['countries', 'regions', 'cities', 'locations'], true)) {
                 $this->assertIsString($name, $route->uri());
                 $this->assertStringStartsWith('geography.', $name);
@@ -256,14 +267,14 @@ final class ApiCoreContractTest extends TestCase
 
         Sanctum::actingAs($owner);
         $this->patchJson($move, ['stage_key' => 'unconfigured'])->assertUnprocessable()->assertJsonValidationErrors('stage_key');
-        $this->assertDatabaseMissing('recruitment_cases', ['application_id' => $application->id]);
+        $this->assertDatabaseMissing(RecruitmentCase::class, ['application_id' => $application->id]);
         $this->contractRequest('audience.employer.applications.move', $params, ['stage_key' => 'review'])
             ->assertJsonPath('data.stage_key', 'review')->assertJsonPath('data.status', 'reviewed');
         $this->contractRequest('audience.employer.pipeline', ['job_id' => $job->id])
             ->assertJsonPath('data.1.applications.0.allowed_stage_keys.0', 'new')
             ->assertJsonMissingPath('data.1.applications.0.candidate.email');
         $this->contractRequest('audience.employer.applications.move', $params, ['stage_key' => 'review']);
-        $this->assertSame(1, DB::table('recruitment_stage_transitions')->where('application_id', $application->id)->count());
+        $this->assertSame(1, RecruitmentStageTransition::query()->where('application_id', $application->id)->count());
 
         $this->postJson($move, ['stage_key' => 'interview'])->assertMethodNotAllowed();
         $this->postJson(route('audience.employer.applications.notes.store', $params, false), ['body' => 'Internal fixture note.'])->assertCreated();
@@ -285,7 +296,7 @@ final class ApiCoreContractTest extends TestCase
 
         Sanctum::actingAs($owner);
         $this->patchJson($move, ['stage_key' => 'interview'])->assertConflict();
-        $this->assertDatabaseHas('recruitment_cases', ['application_id' => $application->id, 'stage_key' => 'review']);
+        $this->assertDatabaseHas(RecruitmentCase::class, ['application_id' => $application->id, 'stage_key' => 'review']);
     }
 
     public function test_candidate_timeline_distinguishes_public_states_views_and_private_stages(): void
@@ -379,7 +390,7 @@ final class ApiCoreContractTest extends TestCase
         $this->patchJson($otherMove, ['stage_key' => 'seen'])->assertOk()
             ->assertJsonPath('data.status', 'rejected')->assertJsonPath('data.stage_key', 'reject');
         $this->patchJson($otherMove, ['stage_key' => 'seen'])->assertOk();
-        self::assertSame(1, DB::table('recruitment_stage_transitions')->where('application_id', $otherApplication->id)
+        self::assertSame(1, RecruitmentStageTransition::query()->where('application_id', $otherApplication->id)
             ->where('public_status', 'viewed')->count());
         Sanctum::actingAs($otherCandidate);
         $otherPath = "/api/v1/candidate/applications/{$otherApplication->id}";

@@ -24,6 +24,7 @@ use App\Enums\System\SortDirection;
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Enums\TranslationManagement\TranslationExchangeFormat;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Http\Requests\Applications\SearchAdminApplicationsRequest;
 use App\Http\Requests\Media\ImageVariantRequest;
 
 $id = ['type' => 'integer', 'minimum' => 1];
@@ -121,7 +122,8 @@ return [
         'audience.employer.team.ownership'], ['company_id' => $id]),
     'audience.employer.team.eligible' => [...$page, 'company_id' => $id, 'job_id' => $id,
         'ability' => $enum('applications.manage', 'applications.view', 'tasks.manage')],
-    'audience.employer.job-form.options' => [...$page, 'company_id' => $id, 'department_id' => $id, 'recruiter_id' => $id],
+    'audience.employer.job-form.options' => [...$page, 'company_id' => $id, 'department_id' => $id, 'recruiter_id' => $id,
+        'compact_taxonomy' => ['type' => 'integer', 'enum' => [0, 1]]],
     'auth.tokens.index' => [...$boundedPage, 'per_page' => [...$id, 'maximum' => 50, 'default' => 25]],
     'audience.employer.onboarding.show' => ['company_id' => ['type' => 'integer', 'minimum' => 1]],
     'audience.employer.onboarding.update' => ['company_id' => ['type' => 'integer', 'minimum' => 1]],
@@ -153,9 +155,11 @@ return [
     'audience.admin.translation-workspace.machine.index' => [...$page, 'locale' => $text(42)],
     'audience.admin.content.revisions' => $page,
     'audience.public.references.index' => [...$boundedPage, 'locale' => $text(42), 'parent_id' => $id,
+        'include_narrower' => ['type' => 'integer', 'enum' => [0, 1]],
         'ids[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
         'q' => [...$text(100), 'description' => 'Поиск по коду, основному названию и его переводам.']],
-    'audience.admin.references.index' => $boundedPage,
+    'audience.public.references.professions.recommendations' => ['locale' => $text(42), 'specialization_id' => $id],
+    'audience.admin.references.index' => [...$boundedPage, 'q' => $text(100)],
     'audience.public.translations.show' => [
         'groups[]' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 24, 'uniqueItems' => true,
             'items' => ['type' => 'string'], 'description' => 'Группы общих словарей. При отсутствии параметра выдаются импортированные строки.'],
@@ -246,5 +250,9 @@ return [
         'status' => $backed(JobLifecycle::class),
         'moderation_status' => $backed(ModerationStatus::class),
         'sort' => $backed(JobAdminSort::class), 'direction' => $backed(SortDirection::class),
+    ],
+    'audience.admin.applications.index' => [
+        ...$boundedPage, 'company' => $id,
+        'status' => $enum(...array_column(SearchAdminApplicationsRequest::STATUSES, 'value')),
     ],
 ];

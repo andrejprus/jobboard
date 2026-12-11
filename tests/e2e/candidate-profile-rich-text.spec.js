@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, currentAccount, pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { chooseCountry, currentAccount, fixturePng, pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 async function enterBold(page, label, value) {
@@ -162,16 +162,20 @@ test('candidate edits personal, contact and regional settings from a mobile prof
     await expect(main.getByRole('status')).toHaveText('Profile saved.');
     await main.getByLabel('Profile photo', { exact: true }).setInputFiles({
         name: 'portrait.png', mimeType: 'image/png',
-        buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aHzcAAAAASUVORK5CYII=', 'base64'),
+        buffer: fixturePng,
     });
     const uploaded = responseFor(page, 'POST', '/api/v1/candidate/profile/avatar');
     await main.getByRole('button', { name: 'Upload photo', exact: true }).click();
     expect((await jsonFrom(await uploaded)).data.profile.avatar).toBe('/api/v1/candidate/profile/avatar');
     await expect(main.getByRole('img', { name: 'Your profile photo' })).toBeVisible();
-    await expect(main.locator('[aria-labelledby="candidate-profile-name"] img')).toHaveAttribute('src', '/api/v1/candidate/profile/avatar?v=1');
+    const avatar = main.locator('[aria-labelledby="candidate-profile-name"] img');
+    await expect(avatar).toHaveAttribute('src', '/api/v1/candidate/profile/avatar?v=1&w=96');
+    await avatar.scrollIntoViewIfNeeded();
+    await expect.poll(() => avatar.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
 
     await main.getByRole('link', { name: 'Professional profile', exact: true }).click();
-    await expect(main.getByLabel('Professional headline')).toHaveAttribute('maxlength', '150');
+    await expect(main.getByRole('textbox', { name: 'Professional headline' }))
+        .toHaveAccessibleDescription('Use 150 characters or fewer.');
     const summary = main.getByRole('textbox', { name: 'Professional summary', exact: true });
     await summary.fill('a'.repeat(5001));
     await save.click();

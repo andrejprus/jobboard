@@ -1,0 +1,33 @@
+{
+  "privacy": [
+    "Polityka prywatności",
+    "Ta polityka wyjaśnia, jak JobBoard korzysta z danych osobowych podczas przeglądania ofert, zakładania konta, prowadzenia rekrutacji i kontaktu z pomocą.",
+    ["Jakie dane wykorzystujemy", "Otrzymujemy imię i nazwisko, dane kontaktowe, ustawienia konta oraz informacje z profili, CV, aplikacji, ogłoszeń, wiadomości i zgłoszeń. Przy korzystaniu ze strony powstają też dane o sesjach, bezpieczeństwie i aktywności. Udostępniaj dane innych osób wyłącznie wtedy, gdy masz do tego prawo."],
+    ["Cele i podstawy przetwarzania", "Dane służą do obsługi kont, publikowania ogłoszeń, przekazywania aplikacji i wiadomości, weryfikacji adresów, obsługi zapytań i zwalczania nadużyć. Podstawą, zależnie od celu, może być świadczenie usługi, ochrona jej bezpieczeństwa, obowiązek prawny lub zgoda, np. na opcjonalne wiadomości."],
+    ["Kto ma dostęp", "Odwiedzający widzą opublikowane oferty i publiczne dane profilu. Pracodawcy widzą przesłane im aplikacje. Dostęp do pozostałych danych zależy od ustawień kandydata i uprawnień pracodawcy. Dane mogą przetwarzać upoważnieni pracownicy i dostawcy techniczni. Przepisy mogą wymagać ich ujawnienia. Zewnętrzne strony aplikacji mają własne zasady prywatności."],
+    ["Przechowywanie i bezpieczeństwo", "Czas przechowywania zależy od celu, statusu konta lub aplikacji, bezpieczeństwa i obowiązków prawnych. Dane prywatne są chronione uprawnieniami. Cofnięcie dostępu nie usuwa już pobranych kopii. W koncie możesz zarządzać widocznością i sprawdzać aktywne sesje. Aplikacja może zawierać konkretną wersję CV. Firma może ją widzieć zgodnie z uprawnieniami dotyczącymi aplikacji także po zmianie widoczności profilu. Po zatwierdzeniu usunięcia konta profil jest usuwany, a logowanie wyłączane. Dane rekrutacyjne mogą pozostać przypisane do zanonimizowanego identyfikatora."],
+    ["Twoje wybory i prawa", "W koncie ustawisz widoczność profilu i CV oraz opcjonalne wiadomości. Kandydaci mogą poprosić o eksport danych lub usunięcie konta w ustawieniach prywatności. Zgodnie z prawem możesz także żądać dostępu, sprostowania, usunięcia, ograniczenia i przeniesienia danych, wnieść sprzeciw, cofnąć zgodę lub złożyć skargę do organu ochrony danych. W formularzu kontaktowym wybierz Prywatność."]
+  ],
+  "terms": [
+    "Zasady korzystania z JobBoard",
+    "JobBoard służy do szukania pracy, publikowania ofert i kontaktu w sprawie aplikacji. Zasady obowiązują odwiedzających, kandydatów i zespoły pracodawców.",
+    ["Konto i dostęp", "Podawaj dokładne informacje, korzystaj z dostępnego adresu e-mail i chroń dane logowania. Reprezentując pracodawcę, korzystaj z właściwego konta firmy i przydzielaj członkom zespołu potrzebne uprawnienia. Jeśli podejrzewasz obcy dostęp, zawiadom pomoc."],
+    ["Oferty, aplikacje i kontakt", "Publikuj rzeczywiste oferty i dokładnie opisuj stanowisko, pracodawcę i sposób aplikowania. Aktualizuj informacje i zamykaj obsadzone wakaty. Wysyłaj trafne aplikacje i komunikuj się z szacunkiem. Aplikacja nie gwarantuje rozmowy, oferty ani zatrudnienia. Sprawdź adres zewnętrznej strony przed aplikowaniem."],
+    ["Treści i zakazane działania", "Udostępniaj tylko informacje i pliki, których możesz używać. Nie wolno podszywać się pod inne osoby, zamieszczać mylących ofert, żądać nieuzasadnionych płatności, wysyłać spamu, nękać ani próbować dostać się do prywatnych danych. Podejrzane treści zgłoś z ogłoszenia lub w formularzu kontaktowym."],
+    ["Moderacja, konto i wersje", "JobBoard może rozpatrywać zgłoszenia i ograniczać treści lub konta, aby chronić użytkowników i egzekwować zasady. W sprawie decyzji można skontaktować się z pomocą. Kandydaci mogą poprosić o usunięcie konta w ustawieniach prywatności. Tu jest bieżąca wersja, a przy rejestracji zapisujemy wersję zaakceptowaną."]
+  ],
+  "cookies": [
+    "Ustawienia plików cookie",
+    "JobBoard używa plików cookie i pamięci przeglądarki do działania strony i zapamiętywania wyborów.",
+    ["Sesja i bezpieczeństwo", "Plik cookie sesji utrzymuje zalogowanie i powiązanie żądań z sesją. XSRF-TOKEN chroni formularze i zmiany konta przed sfałszowanymi żądaniami. Pliki wygasają według ustawień witryny. Zablokowanie ich może uniemożliwić logowanie lub wysyłanie formularzy."],
+    ["Język i ustawienia wyglądu", "Włączone zapamiętywanie przechowuje język na kolejne wizyty. Po wyłączeniu język pozostaje w sesji bieżącej karty. Niektóre tabele konta też zapisują układ na tym urządzeniu. Poniżej można zmienić zapamiętywanie języka. Plik cookie jobboard_locale_memory zapamiętuje przez maksymalnie rok decyzję o wyłączeniu pamięci języka. Ponowne włączenie usuwa ten plik. Klucz jobboard-locale przechowuje kod języka w przeglądarce."],
+    ["Pliki offline i czyszczenie", "Jeśli dostępny jest tryb offline, przeglądarka może przechować publiczne podglądy ofert oraz pliki aplikacji. W ustawieniach przeglądarki usuniesz pliki cookie, preferencje i dane offline. Może być konieczne ponowne logowanie i ustawienie preferencji. Konto JobBoard pozostaje."]
+  ],
+  "accessibility": [
+    "Deklaracja dostępności",
+    "JobBoard dąży do tego, aby wyszukiwanie pracy, rejestracja i rekrutacja były dostępne dla osób o różnych potrzebach. Kierujemy się WCAG 2.2 na poziomie AA.",
+    ["Korzystanie ze strony", "Możesz poruszać się klawiaturą, przejść do treści głównej, powiększyć tekst i zmienić język. Formularze mają etykiety i komunikaty o błędach. Oferty, treść publiczna i formularze dostosowują się do małych ekranów."],
+    ["Sprawdzanie i znane ograniczenia", "Wybrane czynności sprawdzamy automatycznie i za pomocą klawiatury. Wyniki dotyczą sprawdzonych czynności. Materiały pracodawców, przesłane dokumenty, zewnętrzne strony i niektóre połączenia przeglądarek i technologii wspomagających mogą stwarzać bariery."],
+    ["Zgłoszenie bariery lub prośba o pomoc", "W formularzu kontaktowym wybierz Dostępność. Wskaż stronę, zamierzoną czynność oraz w razie potrzeby przeglądarkę lub technologię wspomagającą. Nie podawaj haseł ani prywatnych dokumentów. Możesz prosić o pomoc lub o informacje w innym formacie."]
+  ]
+}

@@ -45,7 +45,7 @@ function remove() {
           <p v-if="search.filters?.search" class="text-sm text-secondary">{{ search.filters.search }}</p>
           <time :datetime="search.created_at" class="text-xs text-muted">{{ formatDate(search.created_at) }}</time>
         </div>
-        <UiButton variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: search.name })"
+        <UiButton icon="delete" variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: search.name })"
           @click="deleting = search">{{ t('common.ui.remove') }}</UiButton>
       </li>
     </ul>

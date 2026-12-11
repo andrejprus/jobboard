@@ -3,7 +3,7 @@ import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput } from '@/components/forms';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { AdminLevel, ReportPriority } from '@/generated/enums';
-import { accessPrivateRecordResource, downloadVerificationFile, executePrivacyDeletion, loadAdminRecord, updateAdminRecord, updatePrivacyRequest } from '@/modules/admin/api';
+import { accessPrivateRecordResource, downloadVerificationFile, executePrivacyDeletion, loadAdminApplication, loadAdminRecord, updateAdminRecord, updatePrivacyRequest } from '@/modules/admin/api';
 import { computed, defineAsyncComponent, onMounted, reactive, ref, useId } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { categories, notificationCategories } from '@/modules/notifications/types';
@@ -34,9 +34,12 @@ const language = useLanguageStore();
 const { text: t } = language;
 const endpoint = `${props.path}/${props.row.id}`;
 const isApplication = props.path === '/applications';
-const { data, loading, error: detailError, load } = useAdminQuery((signal) => loadAdminRecord(endpoint, { signal }));
+const { data, loading, error: detailError, errorState: detailErrorState, load } = useAdminQuery((signal) => isApplication
+    ? loadAdminApplication(props.row.id, { signal })
+    : loadAdminRecord(endpoint, { signal }));
 const record = computed(() => data.value ?? props.row);
-const title = computed(() => record.value.name ?? record.value.title ?? t('admin.record.identifier', undefined, { id: props.row.id }));
+const title = computed(() => record.value.name ?? record.value.title ?? (isApplication ? record.value.job : null)
+    ?? t('admin.record.identifier', undefined, { id: props.row.id }));
 const form = reactive({ action: '', note: '', role: 'candidate', admin_level: AdminLevel.Moderator, title: '', message: '', category: 'system', priority: 'normal', assignee_id: '' });
 const justification = ref('');
 const result = ref('');
@@ -79,7 +82,7 @@ const needsNote = computed(() => ['block', 'reject', 'request_documents', 'restr
 
 const canReadSensitive = computed(() => {
     if (props.path === '/moderation') return props.row.target_type === 'message' && auth.can('admin.messages.review');
-    if (isApplication) return props.row.has_resume && auth.can('admin.pii');
+    if (isApplication) return !detailError.value && data.value?.has_resume && auth.can('admin.pii');
     return props.path === '/candidates' && auth.can('admin.pii');
 });
 
@@ -224,15 +227,13 @@ function readSensitive() {
     }, t('admin.record.feedback.accessRecorded'));
 }
 
-onMounted(() => {
-    if (!isApplication) load();
-});
+onMounted(load);
 </script>
 
 <template>
   <UiDrawer open size="lg" :title="title" :close-label="t('common.ui.close')" :busy="busy" @close="emit('close')">
   <div class="space-y-4">
-    <StateBlock v-if="detailError" state="error" :message="detailError" :action-label="t('common.retry')" @action="load" />
+    <StateBlock v-if="detailError" :state="detailErrorState" :message="detailError" :action-label="t('common.retry')" @action="load" />
     <StateBlock v-else-if="loading && !data" state="loading" />
     <template v-else>
       <dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
@@ -263,7 +264,7 @@ onMounted(() => {
           <ul class="divide-y divide-subtle rounded-md border border-subtle">
             <li v-for="file in record.verification_documents" :key="file.id" class="flex flex-wrap items-center justify-between gap-2 p-2">
               <span>{{ file.name }} · {{ displayValue('created_at', file.created_at) }}</span>
-              <UiButton type="button" variant="secondary" size="sm" :disabled="busy || justification.length < 10" @click="readVerificationDocument(file)">{{ t('common.ui.download') }}</UiButton>
+              <UiButton icon="download" type="button" variant="secondary" size="sm" :disabled="busy || justification.length < 10" @click="readVerificationDocument(file)">{{ t('common.ui.download') }}</UiButton>
             </li>
           </ul>
         </template>
@@ -274,6 +275,17 @@ onMounted(() => {
           <li v-for="(session, index) in record.active_sessions.sessions" :key="index">{{ displayValue('last_activity_at', session.last_activity_at) }}</li>
         </ul>
         <p v-else class="mt-1 text-muted">{{ record.active_sessions.available ? t('admin.ui.no-active-browser-sessions') : t('admin.sessions.inventoryUnavailable') }}</p>
+      </section>
+
+      <section v-if="record.status_history" class="text-sm">
+        <h3 class="font-semibold">{{ t('common.ui.change-history') }}</h3>
+        <ul v-if="record.status_history.length" class="mt-2 divide-y divide-subtle rounded-md border border-subtle">
+          <li v-for="event in record.status_history" :key="event.id" class="flex flex-wrap justify-between gap-3 px-3 py-2">
+            <strong class="font-medium">{{ displayValue('status', event.status) }}</strong>
+            <time :datetime="event.created_at" class="text-secondary">{{ displayValue('created_at', event.created_at) }}</time>
+          </li>
+        </ul>
+        <p v-else class="mt-1 text-muted">{{ t('admin.ui.no-changes-recorded') }}</p>
       </section>
 
       <section v-if="record.history" class="text-sm">

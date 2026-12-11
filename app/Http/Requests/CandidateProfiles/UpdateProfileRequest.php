@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\CandidateProfiles;
 
+use App\Models\Settings\PlatformSetting;
 use App\Rules\CandidateProfiles\ProfileSchema;
 use App\Rules\CandidateProfiles\ProfileTaxonomy;
 use App\Rules\Fields;
@@ -32,7 +33,9 @@ class UpdateProfileRequest extends FormRequest
 
     public function rules(): array
     {
-        $rules = ProfileSchema::profileRules();
+        $rules = ProfileSchema::profileRules($this->exists('headline')
+            ? PlatformSetting::candidateHeadlineMax()
+            : PlatformSetting::CANDIDATE_HEADLINE_MAX);
         if ($this->strictLocale) {
             $rules['locale'] = Fields::text(SupportedLocale::MAX_LENGTH)->nullable()->bail()->rule(SupportedLocale::rule());
         }

@@ -5,6 +5,7 @@ namespace App\Services\Companies;
 use App\Enums\Companies\CompanyReviewAction;
 use App\Enums\Companies\CompanyVerificationStatus;
 use App\Models\Companies\Company;
+use App\Models\Companies\CompanyAdminReview;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ final readonly class CompanyReview
         DB::transaction(function () use ($actor, $company, $action, $note): void {
             Gate::forUser($actor)->authorize('admin.companies');
             $currentCompany = Company::query()->lockForUpdate()->findOrFail($company->id);
-            $current = DB::table('company_admin_reviews')->where('company_id', $currentCompany->id)->first();
+            $current = CompanyAdminReview::query()->where('company_id', $currentCompany->id)->first();
             $status = $current === null
                 ? CompanyVerificationStatus::fromVerifiedFlag($currentCompany->verified_at !== null)
                 : CompanyVerificationStatus::from($current->status);
@@ -39,7 +40,7 @@ final readonly class CompanyReview
             }
 
             $now = now();
-            DB::table('company_admin_reviews')->upsert([[
+            CompanyAdminReview::query()->upsert([[
                 'company_id' => $currentCompany->id, 'status' => $nextStatus->value, 'publishing_restricted' => $nextRestriction,
                 'note' => $note, 'updated_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now,
             ]], ['company_id'], ['status', 'publishing_restricted', 'note', 'updated_by', 'updated_at']);

@@ -16,6 +16,7 @@ final class PublicReferenceFilters extends AdminPageRequest
             'locale' => Fields::text(ManagedLanguage::MAX_CODE_LENGTH)->nullable(),
             'parent_id' => Fields::id()->nullable(),
             'q' => Fields::text(100)->nullable(),
+            'include_narrower' => FluentRule::boolean()->sometimes(),
             'ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
         ];
     }

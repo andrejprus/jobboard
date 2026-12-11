@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Validation;
 
+use App\Models\Audit\AuditLog;
 use App\Models\Companies\Company;
 use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
+use App\Models\Localization\TranslationVersion;
 use App\Models\Moderation\Report;
+use App\Models\Verification\CompanyVerificationDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -68,8 +71,8 @@ final class AdminValidationTest extends TestCase
             'entries' => ['buttons.save' => 'Save'],
         ])->assertNotFound();
 
-        $this->assertDatabaseCount('translation_versions', 0);
-        $this->assertDatabaseMissing('audit_logs', ['action' => 'language.imported']);
+        $this->assertDatabaseCount(TranslationVersion::class, 0);
+        $this->assertDatabaseMissing(AuditLog::class, ['action' => 'language.imported']);
     }
 
     public function test_company_verification_upload_checks_company_access_and_real_file_type(): void
@@ -92,12 +95,12 @@ final class AdminValidationTest extends TestCase
         $wrongExtension = new UploadedFile($fixture->getPathname(), 'proof.txt', 'application/pdf', test: true);
         $this->postJson($path, ['document' => $wrongExtension])
             ->assertUnprocessable()->assertJsonValidationErrors(['document']);
-        $this->assertDatabaseCount('company_verification_documents', 0);
+        $this->assertDatabaseCount(CompanyVerificationDocument::class, 0);
 
         $document = new UploadedFile($fixture->getPathname(), 'proof.pdf', 'application/pdf', test: true);
         $this->postJson($path, ['document' => $document])
             ->assertCreated()->assertJsonPath('data.name', 'proof.pdf')->assertJsonPath('data.mime_type', 'application/pdf');
-        $this->assertDatabaseCount('company_verification_documents', 1);
+        $this->assertDatabaseCount(CompanyVerificationDocument::class, 1);
     }
 
     public function test_report_assignment_resolves_the_active_admin_once(): void
@@ -137,6 +140,6 @@ final class AdminValidationTest extends TestCase
         Sanctum::actingAs($this->admin());
         $this->postJson('/api/v1/admin/users/export', ['justification' => null])
             ->assertUnprocessable()->assertJsonValidationErrors(['justification']);
-        $this->assertFalse(DB::table('audit_logs')->where('action', 'user.catalog_exported')->exists());
+        $this->assertFalse(AuditLog::query()->where('action', 'user.catalog_exported')->exists());
     }
 }

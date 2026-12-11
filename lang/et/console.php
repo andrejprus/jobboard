@@ -82,6 +82,11 @@ return [
         'text_column' => 'CSV veerupäis tõlgitud teksti jaoks',
         'apply' => 'Salvesta kontrollitud kirjed mustanditena',
     ],
+    'icons_sync' => [
+        'force' => 'Luba import tootmiskeskkonnas',
+        'requires_force' => 'Tootmiskeskkonnas importimiseks määra --force.',
+        'synced' => 'Tableri kataloogis uuendati :count kirjet.',
+    ],
     'translation_scan' => [
         'description' => 'Kontrolli kataloogide süntaksit, parameetreid ja viiteid PHP-s, Blade’is, Vue’s ja TypeScriptis',
         'json' => 'Kuva viited ja kontrollitulemused JSON-vormingus',

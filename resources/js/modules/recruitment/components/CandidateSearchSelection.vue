@@ -1,10 +1,12 @@
 <script setup>
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { onScopeDispose, ref, watch } from 'vue';
 import { useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
 import { useLanguageStore } from '@/stores/language';
 import { useRoute } from 'vue-router';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
@@ -88,7 +90,7 @@ onScopeDispose(() => lookup?.abort());
   <div class="flex flex-wrap items-center gap-2">
     <span v-if="ids.length" role="status" class="text-sm text-secondary">{{ t('candidate.search.selected', undefined, { count: ids.length }) }}</span>
     <UiButton variant="secondary" :disabled="ids.length < 2" @click="compare">{{ t('candidate.search.compare') }}</UiButton>
-    <UiButton variant="secondary" :disabled="!ids.length" @click="openLists()">{{ t('candidate.search.addToList') }}</UiButton>
+    <UiButton icon="add" variant="secondary" :disabled="!ids.length" @click="openLists()">{{ t('candidate.search.addToList') }}</UiButton>
     <OperationNotice :notice="result" />
   </div>
 
@@ -97,7 +99,8 @@ onScopeDispose(() => lookup?.abort());
       <p v-if="compared.length < ids.length" class="mb-3 text-sm text-secondary" role="status">{{ t('candidate.search.selectionUnavailable') }}</p>
       <div v-if="compared.length" class="grid gap-3 md:grid-cols-2">
         <article v-for="candidate in compared" :key="candidate.id" class="min-w-0 wrap-anywhere rounded-lg border border-subtle bg-surface p-4">
-          <h3 class="font-semibold text-strong">
+          <h3 class="flex items-center gap-2 font-semibold text-strong">
+            <UiAvatar :name="candidate.name" :src="candidate.profile?.avatar_url ?? candidate.profile?.avatar ?? candidate.avatar_url" :size="48" decorative />
             <RouterLink :to="scoped('/employer/candidates/' + candidate.id)" class="text-info hover:underline">{{ candidate.name }}</RouterLink>
           </h3>
           <dl class="mt-3 grid gap-2 text-sm">
@@ -108,7 +111,7 @@ onScopeDispose(() => lookup?.abort());
             <div v-if="candidate.profile?.experience_years != null"><dt class="font-medium text-strong">{{ t('candidate.profile.yearsOfExperience') }}</dt><dd class="text-secondary">{{ candidate.profile.experience_years }}</dd></div>
             <div v-if="candidate.profile?.city || candidate.profile?.country">
               <dt class="font-medium text-strong">{{ t('common.ui.location') }}</dt>
-              <dd class="text-secondary">{{ [candidate.profile.city, candidate.profile.country].filter(Boolean).join(', ') }}</dd>
+              <dd class="text-secondary"><UiFlagLabel :code="candidate.country_code ?? candidate.profile.country" :label="[candidate.profile.city, candidate.profile.country].filter(Boolean).join(', ')" /></dd>
             </div>
             <div v-if="candidate.skills?.length"><dt class="font-medium text-strong">{{ t('components.ui.professional-skills') }}</dt><dd class="text-secondary">{{ candidate.skills.map(({ name }) => name).join(', ') }}</dd></div>
           </dl>

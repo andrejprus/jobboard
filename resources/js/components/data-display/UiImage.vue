@@ -1,4 +1,5 @@
 <script setup>
+import '../../../scss/components/_image.scss';
 import { ref, watch } from 'vue';
 
 const props = defineProps({
@@ -20,7 +21,7 @@ watch(() => props.src, () => { failed.value = false; });
 
 <template>
   <div class="ui-image" :data-radius="radius" :data-ratio="aspectRatio.replace(/\s+/g, '')" :data-fit="fit">
-    <img v-if="!failed" :src="src" :srcset="srcset" :sizes="sizes" :alt="alt" :width="width" :height="height" :loading="loading" decoding="async"
+    <img v-if="!failed" :loading="loading" :width="width" :height="height" :sizes="sizes" :srcset="srcset" :src="src" :alt="alt" decoding="async"
       @load="emit('load', $event)" @error="failed = true; emit('error', $event)">
     <div v-else class="ui-image-fallback" :role="alt ? 'img' : undefined" :aria-label="alt || undefined" :aria-hidden="alt ? undefined : true">
       <slot name="fallback" />

@@ -42,7 +42,10 @@ test('public contact keeps data on a failed submission and delivers to the admin
     await expect(message).toHaveCSS('border-radius', await name.evaluate((element) => getComputedStyle(element).borderRadius));
     await name.fill('Browser Contact Fixture');
     await email.fill('contact-fixture@example.test');
+    await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption('general');
+    await page.getByRole('textbox', { name: 'Subject', exact: true }).fill('Browser contact fixture');
     await message.fill('Test message for the administrator from the public contact page.');
+    await page.locator('input[name="privacy_accepted"]').check();
     const endpoint = '**/api/v1/public/contact';
     await page.route(endpoint, (route) => route.fulfill({ status: 422, json: {
         message: 'The given data was invalid.',
@@ -129,11 +132,19 @@ test('the admin content editor opens within the viewport and publishes from its 
     const dialog = page.getByRole('dialog', { name: 'New content' });
     const slug = dialog.getByRole('textbox', { name: 'Slug' });
     await expect(slug).toBeFocused();
-    await slug.fill('a-ui-audit-fixture');
-    await dialog.getByRole('textbox', { name: 'Title' }).fill('Browser fixture content');
+    const title = dialog.getByRole('textbox', { name: 'Title' });
+    await title.fill('A UI audit fixture');
+    await expect(slug).toHaveValue('');
+    await dialog.getByRole('button', { name: 'Generate', exact: true }).press('Enter');
+    await expect(slug).toHaveValue('a-ui-audit-fixture');
+    await expect(slug).toBeFocused();
+    await title.fill('Browser fixture content');
+    await expect(slug).toHaveValue('a-ui-audit-fixture');
     await dialog.locator('[contenteditable="true"]').fill('A published synthetic article for browser verification.');
     await dialog.getByRole('button', { name: 'Save content' }).click();
     const editor = page.getByRole('dialog', { name: 'Public content' });
+    await expect(editor.getByRole('textbox', { name: 'Slug' })).toHaveAttribute('readonly', '');
+    await expect(editor.getByRole('button', { name: 'Generate', exact: true })).toHaveCount(0);
     const publicContent = '/api/v1/public/content/a-ui-audit-fixture';
     await expect(editor.getByRole('button', { name: 'Request review', exact: true })).toBeVisible();
     expect((await page.request.get(publicContent, { headers: { Accept: 'application/json' } })).status()).toBe(404);

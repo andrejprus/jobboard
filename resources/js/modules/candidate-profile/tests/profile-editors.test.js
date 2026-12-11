@@ -26,6 +26,27 @@ function resources(url) {
 }
 
 describe('professional profile editors', () => {
+    it('updates the signed-in avatar after removing a profile photo', async () => {
+        const avatar = '/api/v1/candidate/profile/avatar';
+        const user = { ...USERS.candidate, avatar, avatar_url: avatar };
+        const account = { ...person, id: user.id };
+        api.get.mockImplementation(async (url) => url === `${base}/profile`
+            ? { data: { data: { ...account, profile: { ...account.profile, avatar } } } } : resources(url));
+        api.delete.mockResolvedValue({ data: { data: account } });
+        const { wrapper, auth } = await mountApp({ path: '/candidate/profile', user });
+        const summary = wrapper.get('[aria-labelledby="candidate-profile-name"]');
+        expect(summary.get('img').attributes('src')).toContain(avatar);
+        expect(wrapper.get('[role=img][aria-label="Your profile photo"]').find('img').exists()).toBe(true);
+
+        await wrapper.findAll('button').find((item) => item.text() === 'Remove photo').trigger('click');
+        await flushPromises();
+
+        expect(api.delete).toHaveBeenCalledWith(`${base}/profile/avatar`, undefined);
+        expect(summary.find('img').exists()).toBe(false);
+        expect(auth.user.avatar_url).toBeNull();
+        expect(auth.user.avatar).toBeNull();
+    });
+
     it('saves identity separately from verified account information', async () => {
         api.get.mockImplementation(resources);
         api.patch.mockResolvedValue({ data: { data: { ...person, profile: { ...person.profile, first_name: 'Aistė' } } } });

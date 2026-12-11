@@ -74,7 +74,7 @@ final class ApplicationsRichTextTest extends TestCase
             $letter = $required ? 'Literally <b>text</b> with line breaks.' : null;
             $id = $this->postJson("/api/v1/candidate/jobs/{$job->id}/apply", $required ? ['cover_letter' => $letter] : [])
                 ->assertCreated()->assertJsonPath('application.cover_letter', $letter)->json('application.id');
-            $this->assertDatabaseHas('applications', ['id' => $id, 'cover_letter_document' => null]);
+            $this->assertDatabaseHas(Application::class, ['id' => $id, 'cover_letter_document' => null]);
         }
     }
 

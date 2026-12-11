@@ -4,6 +4,7 @@ namespace App\Actions\AtsPipeline;
 
 use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
 use App\Queries\Applications\ApplicationQuery;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -26,11 +27,11 @@ final class AssignApplication
 
             $stages = RecruitmentStage::forCompany($scope->company->id);
             $now = now();
-            $case = DB::table('recruitment_cases')->where('application_id', $record->id);
+            $case = RecruitmentCase::query()->where('application_id', $record->id);
             if ($case->exists()) {
                 $case->update(['assigned_to' => $assignedTo, 'updated_at' => $now]);
             } else {
-                DB::table('recruitment_cases')->insert([
+                RecruitmentCase::query()->insert([
                     'application_id' => $record->id, 'company_id' => $scope->company->id,
                     'stage_key' => RecruitmentStage::currentKey($record, $stages), 'public_status' => $record->status->value,
                     'assigned_to' => $assignedTo, 'stage_changed_at' => $record->created_at,

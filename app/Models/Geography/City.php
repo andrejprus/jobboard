@@ -2,12 +2,17 @@
 
 namespace App\Models\Geography;
 
+use App\Models\Media\MediaAttachment;
 use Database\Factories\Geography\CityFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 /**
+ * @property string|null $search_name
  * @property string $name
  * @property string|null $native_name
  */
@@ -34,13 +39,47 @@ class City extends Model
         ];
     }
 
+    /** @return BelongsTo<Region, $this> */
     public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class);
     }
 
+    /** @return BelongsTo<Country, $this> */
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
+    }
+
+    /** @return DiscoveryJobs<$this> */
+    public function discoveryJobs(): DiscoveryJobs
+    {
+        return new DiscoveryJobs($this);
+    }
+
+    /** @return DiscoveryJobs<$this> */
+    public function regionalDiscoveryJobs(): DiscoveryJobs
+    {
+        return new DiscoveryJobs($this, regional: true);
+    }
+
+    /** @return HasMany<self, $this> */
+    public function sameSearchName(): HasMany
+    {
+        return $this->hasMany(self::class, 'search_name', 'search_name');
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeWithoutDiscoveryNamesakes(Builder $query): void
+    {
+        $query->whereDoesntHave('sameSearchName', fn (Builder $names) => $names
+            ->whereColumn($names->getModel()->qualifyColumn('country_id'), $this->qualifyColumn('country_id'))
+            ->whereColumn($names->getModel()->getQualifiedKeyName(), '<>', $this->getQualifiedKeyName()));
+    }
+
+    /** @return MorphOne<MediaAttachment, $this> */
+    public function coverImage(): MorphOne
+    {
+        return $this->morphOne(MediaAttachment::class, 'attachable')->where('slot', MediaAttachment::COVER);
     }
 }

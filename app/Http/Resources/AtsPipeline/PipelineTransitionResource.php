@@ -13,6 +13,7 @@ final class PipelineTransitionResource extends JsonResource
         return [
             'id' => $this->id,
             'actor_id' => $this->actor_id,
+            'actor' => $this->whenNotNull($this->resource->actor ?? null),
             'from_stage' => $this->from_stage,
             'to_stage' => $this->to_stage,
             'public_status' => $this->public_status,

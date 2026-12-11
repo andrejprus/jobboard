@@ -12,19 +12,17 @@ use App\Enums\Jobs\JobStatus;
 use App\Enums\System\SortDirection;
 use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
+use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Jobs\JobFormDepartment;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Jobs\JobPublication;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\JoinClause;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 final class JobManagementQuery
 {
-    private const PRIORITY = "COALESCE(recruitment.priority, '".JobPriority::Normal->value."')";
-
     /** @return LengthAwarePaginator<int, JobListing> */
     public function page(User $actor, Company $company, array $filters): LengthAwarePaginator
     {
@@ -43,32 +41,52 @@ final class JobManagementQuery
         abort_if($sort === JobManagementSort::ApplicationsCount && ! $readApplications, 403);
         $direction = isset($filters['direction']) ? SortDirection::from($filters['direction']) : SortDirection::Desc;
         match ($sort) {
-            JobManagementSort::Title => $jobs->orderByRaw('job_listings.title COLLATE NOCASE '.$direction->value),
-            JobManagementSort::ExpiresAt => $jobs->orderByRaw('job_listings.expires_at IS NULL')->orderBy('job_listings.expires_at', $direction->value),
-            JobManagementSort::ViewsCount => $jobs->orderBy('job_listings.views_count', $direction->value),
+            JobManagementSort::Title => $jobs->orderBy('title_sort_key', $direction->value),
+            JobManagementSort::ExpiresAt => $jobs->withExists(['ownListing as has_expiry' => fn (Builder $listing) => $listing->whereNotNull('expires_at')])
+                ->orderByDesc('has_expiry')->orderBy('expires_at', $direction->value),
+            JobManagementSort::ViewsCount => $jobs->orderBy('views_count', $direction->value),
             JobManagementSort::ApplicationsCount => $jobs->orderBy('applications_count', $direction->value),
             JobManagementSort::Priority => $this->orderByPriority($jobs, $direction),
-            JobManagementSort::PublishedAt => $jobs->orderByRaw('COALESCE(job_listings.published_at, job_listings.created_at) '.$direction->value),
+            JobManagementSort::PublishedAt => $jobs->orderByPublication($direction->value),
         };
-        $page = $jobs->orderByDesc('job_listings.id')->paginate((int) ($filters['per_page'] ?? 15), page: (int) ($filters['page'] ?? 1));
-        $ids = $page->getCollection()->modelKeys();
-        if ($ids === []) {
+        $page = $jobs->orderByDesc('id')->paginate((int) ($filters['per_page'] ?? 15), page: (int) ($filters['page'] ?? 1));
+        $rows = $page->getCollection();
+        if ($rows->isEmpty()) {
             return $page;
         }
 
-        $saves = DB::table('candidate_favorites')->whereIn('job_id', $ids)->groupBy('job_id')
-            ->selectRaw('job_id, count(*) as total')->pluck('total', 'job_id');
-        $hires = $readApplications ? $this->hires($company->id, $ids) : [];
-        $interviews = $readApplications ? $this->interviews($company->id, $ids) : [];
-        $offers = $readOffers ? $this->offers($company->id, $ids) : [];
+        $counts = ['favorites as saves_count'];
+        if ($readApplications) {
+            $counts['applications as hired_count'] = fn (Builder $applications) => $applications->whereNull('withdrawn_at')
+                ->where(fn (Builder $status) => $status
+                    ->whereRelation('recruitmentCase', 'public_status', ApplicationStatus::Hired)
+                    ->orWhere(fn (Builder $legacy) => $legacy->whereDoesntHave('recruitmentCase')
+                        ->where('status', ApplicationStatus::Hired)));
+            $counts['interviews'] = fn (Builder $interviews) => $interviews
+                ->where($interviews->getModel()->qualifyColumn('company_id'), $company->id)
+                ->whereNotIn($interviews->getModel()->qualifyColumn('status'), [InterviewStatus::Cancelled, InterviewStatus::Declined]);
+        }
+        if ($readOffers) {
+            $counts['applications as offers_count'] = fn (Builder $applications) => $applications->whereHas(
+                'stageTransitions', fn (Builder $history) => $history->where('company_id', $company->id)
+                    ->where('public_status', ApplicationStatus::Offer),
+            );
+        }
+        $rows->loadCount($counts);
+
         $canPublish = $manage && $page->getCollection()->contains(fn (JobListing $job) => JobCommand::Publish->visibleFor($job->lifecycleStatus()))
             && JobPublication::canPublishAnother($company);
-        foreach ($page->getCollection() as $job) {
+        foreach ($rows as $job) {
+            $recruitment = $job->recruitmentDetail;
+            $form = $job->jobFormDetails;
+            $department = $form?->editorDepartment;
+            $recruiter = $recruitment?->recruiter;
             $job->forceFill([
-                'saves_count' => (int) ($saves[$job->id] ?? 0),
-                'hired_count' => $readApplications ? ($hires[$job->id] ?? 0) : null,
-                'interviews_count' => $readApplications ? ($interviews[$job->id] ?? 0) : null,
-                'offers_count' => $readOffers ? ($offers[$job->id] ?? 0) : null,
+                'priority' => $recruitment?->priority ?? JobPriority::Normal,
+                'openings' => $recruitment?->openings ?? 1,
+                'department_id' => $department?->id, 'department_name' => $department?->name,
+                'recruiter_id' => $recruiter?->id, 'recruiter_name' => $recruiter?->name,
+                'editor_salary' => $form?->editor_salary,
                 'management_actions' => self::actions($job, $access['can_create_jobs'], $manage, $readApplications,
                     isset($can[CompanyAccess::ANALYTICS_VIEW]), $canPublish),
             ]);
@@ -80,58 +98,55 @@ final class JobManagementQuery
     /** @return Builder<JobListing> */
     private function selection(User $actor, Company $company, array $filters): Builder
     {
-        $jobs = JobListing::query()->where('job_listings.company_id', $company->id)
+        $team = CompanyMember::query()->where('company_id', $company->id)->select('user_id');
+        $jobs = JobListing::query()->where('company_id', $company->id)
             ->when(CompanyAccess::isAssignedOnly($actor, $company), fn (Builder $query) => $query
-                ->whereIn('job_listings.id', CompanyAccess::assignedJobIds($actor, $company)))
-            ->leftJoin('recruitment_job_details as recruitment', function (JoinClause $join): void {
-                $join->on('recruitment.job_id', 'job_listings.id')->on('recruitment.company_id', 'job_listings.company_id');
-            })
-            ->leftJoin('job_form_details as form', 'form.job_id', '=', 'job_listings.id')
-            ->leftJoin('job_form_departments as department', function (JoinClause $join): void {
-                $join->on('department.company_id', 'job_listings.company_id')->whereRaw("department.id = json_extract(form.data, '$.department_id')");
-            })
-            ->leftJoin('users as recruiter', function (JoinClause $join) use ($company): void {
-                $join->on('recruiter.id', 'recruitment.assigned_to')
-                    ->where(fn (JoinClause $team) => $team->where('recruiter.id', $company->user_id)
-                        ->orWhereExists(DB::table('company_members')->selectRaw('1')
-                            ->whereColumn('company_members.user_id', 'recruiter.id')
-                            ->where('company_members.company_id', $company->id)));
-            })
+                ->whereIn('id', CompanyAccess::assignedJobIds($actor, $company)))
             ->select([
-                'job_listings.id', 'job_listings.title', 'job_listings.status', 'job_listings.moderation_status',
-                'job_listings.is_draft', 'job_listings.archived_at', 'job_listings.paused_at',
-                'job_listings.created_at', 'job_listings.published_at', 'job_listings.expires_at', 'job_listings.location',
-                'job_listings.salary_range', 'job_listings.currency', 'job_listings.views_count',
-                'department.id as department_id', 'department.name as department_name',
-                'recruiter.id as recruiter_id', 'recruiter.name as recruiter_name',
-            ])->selectRaw(self::PRIORITY.' as priority')
-            ->selectRaw('COALESCE(recruitment.openings, 1) as openings')
-            ->selectRaw("json_extract(form.data, '$.salary') as editor_salary")
-            ->withCasts(['editor_salary' => 'array', 'priority' => JobPriority::class])
-            ->when(isset($filters['status']), fn (Builder $query) => $query->where('job_listings.status', JobStatus::from($filters['status'])))
-            ->when(isset($filters['priority']), fn (Builder $query) => $query->whereRaw(self::PRIORITY.' = ?', [JobPriority::from($filters['priority'])->value]))
-            ->when(isset($filters['department_id']), fn (Builder $query) => $query->where('department.id', $filters['department_id']))
-            ->when(isset($filters['recruiter_id']), fn (Builder $query) => $query->where('recruitment.assigned_to', $filters['recruiter_id']));
+                'id', 'company_id', 'title', 'status', 'moderation_status', 'is_draft', 'archived_at',
+                'paused_at', 'created_at', 'published_at', 'expires_at', 'location', 'salary_range',
+                'currency', 'views_count',
+            ])
+            ->with([
+                'recruitmentDetail:job_id,company_id,assigned_to,priority,openings',
+                'recruitmentDetail.recruiter' => fn ($recruiters) => $recruiters->select('id', 'name')->where(
+                    fn (Builder $eligible) => $eligible->whereKey($company->user_id)->orWhereIn('id', $team),
+                ),
+                'jobFormDetails' => fn ($form) => $form->select('job_id', 'data->department_id as editor_department_id', 'data->salary as editor_salary')
+                    ->withCasts(['editor_salary' => 'array']),
+                'jobFormDetails.editorDepartment' => fn ($departments) => $departments->select('id', 'name')->where('company_id', $company->id),
+            ])
+            ->when(isset($filters['status']), fn (Builder $query) => $query->where('status', JobStatus::from($filters['status'])))
+            ->when(isset($filters['priority']), function (Builder $query) use ($filters): void {
+                $priority = JobPriority::from($filters['priority']);
+                $query->where(fn (Builder $matches) => $matches->whereRelation('recruitmentDetail', 'priority', $priority)
+                    ->when($priority === JobPriority::Normal, fn (Builder $normal) => $normal->orWhereDoesntHave('recruitmentDetail')));
+            })
+            ->when(isset($filters['department_id']), fn (Builder $query) => $query->whereHas('jobFormDetails', fn (Builder $form) => $form
+                ->whereIn('data->department_id', JobFormDepartment::query()->where('company_id', $company->id)
+                    ->whereKey($filters['department_id'])->select('id'))))
+            ->when(isset($filters['recruiter_id']), fn (Builder $query) => $query
+                ->whereRelation('recruitmentDetail', 'assigned_to', $filters['recruiter_id']));
 
         if (isset($filters['lifecycle'])) {
             $jobs->lifecycle(JobLifecycle::from($filters['lifecycle']), requireApproval: false);
         }
         if (filled($filters['search'] ?? null)) {
-            BooleanSearch::whereContainsAny($jobs, ['job_listings.title', 'job_listings.location'], [$filters['search']]);
+            BooleanSearch::whereContainsAny($jobs, ['title', 'location'], [$filters['search']]);
         }
 
         return $jobs;
     }
 
+    /** @param Builder<JobListing> $jobs */
     private function orderByPriority(Builder $jobs, SortDirection $direction): void
     {
-        $priorities = JobPriority::cases();
-        $order = 'CASE '.self::PRIORITY.' '.str_repeat('WHEN ? THEN ? ', count($priorities)).'ELSE ? END '.$direction->value;
-        $bindings = [];
-        foreach ($priorities as $priority) {
-            array_push($bindings, $priority->value, $priority->rank());
-        }
-        $jobs->orderByRaw($order, [...$bindings, JobPriority::Low->rank()]);
+        $jobs->withExists([
+            'recruitmentDetail as urgent_priority' => fn (Builder $detail) => $detail->where('priority', JobPriority::Urgent),
+            'recruitmentDetail as high_priority' => fn (Builder $detail) => $detail->where('priority', JobPriority::High),
+            'recruitmentDetail as non_normal_priority' => fn (Builder $detail) => $detail->where('priority', '<>', JobPriority::Normal),
+        ])->orderBy('urgent_priority', $direction->value)->orderBy('high_priority', $direction->value)
+            ->orderBy('non_normal_priority', $direction === SortDirection::Asc ? 'desc' : 'asc');
     }
 
     public function actionsFor(User $actor, JobListing $job): array
@@ -149,33 +164,6 @@ final class JobManagementQuery
         );
 
         return isset($can[CompanyAccess::CANDIDATES_SEARCH]) ? [...$actions, 'matches'] : $actions;
-    }
-
-    private function hires(int $company, array $ids): array
-    {
-        return DB::table('applications as applications')->whereIn('applications.job_id', $ids)
-            ->leftJoin('recruitment_cases as cases', fn (JoinClause $join) => $join
-                ->on('cases.application_id', 'applications.id')->where('cases.company_id', $company))
-            ->whereNull('applications.withdrawn_at')->whereRaw('COALESCE(cases.public_status, applications.status) = ?', [ApplicationStatus::Hired->value])
-            ->groupBy('applications.job_id')->selectRaw('applications.job_id, count(*) as total')->pluck('total', 'job_id')->all();
-    }
-
-    private function interviews(int $company, array $ids): array
-    {
-        return DB::table('recruitment_interviews as interviews')
-            ->join('applications', 'applications.id', '=', 'interviews.application_id')
-            ->where('interviews.company_id', $company)->whereIn('applications.job_id', $ids)
-            ->whereNotIn('interviews.status', [InterviewStatus::Cancelled, InterviewStatus::Declined])
-            ->groupBy('applications.job_id')->selectRaw('applications.job_id, count(*) as total')->pluck('total', 'job_id')->all();
-    }
-
-    private function offers(int $company, array $ids): array
-    {
-        return DB::table('recruitment_stage_transitions as stages')
-            ->join('applications', 'applications.id', '=', 'stages.application_id')
-            ->where('stages.company_id', $company)->whereIn('applications.job_id', $ids)->where('stages.public_status', ApplicationStatus::Offer)
-            ->groupBy('applications.job_id')->selectRaw('applications.job_id, count(distinct stages.application_id) as total')
-            ->pluck('total', 'job_id')->all();
     }
 
     private static function actions(JobListing $job, bool $canCopy, bool $manage, bool $applications, bool $analytics, bool $publish): array

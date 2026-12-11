@@ -6,7 +6,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import FormField from '@/components/forms/FormField.vue';
-import FormInput from '@/components/forms/FormInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { readFailure } from '@/api/errors';
 import { hasBundledMessages } from '@/localization/messages';
@@ -74,14 +74,14 @@ onMounted(() => document.getElementById('faq-title')?.focus({ preventScroll: tru
 
     <div v-if="failed" class="flex flex-wrap items-center gap-3">
       <UiAlert variant="warning" :message="t('public.faq.unavailable')" />
-      <UiButton variant="secondary" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>
+      <UiButton icon="refresh" variant="secondary" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>
     </div>
 
     <div class="grid items-start gap-5 lg:grid-cols-3 lg:gap-6">
       <section class="ui-surface grid min-w-0 gap-4 p-4 sm:p-5 lg:col-span-2" aria-labelledby="faq-questions">
         <UiHeading as="h2" id="faq-questions" class="sr-only">{{ t('public.faq.questions') }}</UiHeading>
         <FormField v-if="questions?.length" id="faq-query" :label="t('public.faq.search')">
-          <FormInput v-model="query" type="search" />
+          <FormSearchInput v-model="query" />
         </FormField>
         <UiAccordion v-if="matches?.length" v-model="expanded" :items="matches" :lang="entry?.locale" multiple class="whitespace-pre-line wrap-anywhere">
           <template #title="{ item }">
@@ -98,7 +98,7 @@ onMounted(() => document.getElementById('faq-title')?.focus({ preventScroll: tru
           <UiHeading id="faq-contact" as="h2" size="sm" class="wrap-anywhere">{{ t('public.faq.contactTitle') }}</UiHeading>
         </div>
         <p class="text-sm text-secondary">{{ t('public.faq.contactText') }}</p>
-        <UiButton :to="{ name: 'contact' }" variant="secondary" class="justify-self-start">{{ t('navigation.public.contact') }}</UiButton>
+        <UiButton icon="email" :to="{ name: 'contact' }" variant="secondary" class="justify-self-start">{{ t('navigation.public.contact') }}</UiButton>
       </aside>
     </div>
   </section>

@@ -6,6 +6,8 @@ use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\RemoteWorkPreference;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Enums\Jobs\SalaryTaxType;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
 use App\Rules\CandidateProfiles\ProfileTaxonomy;
 use App\Rules\Fields;
 use App\Rules\ValidCurrencyAmount;
@@ -25,8 +27,8 @@ final class UpdateWorkPreferencesRequest extends FormRequest
     private const MAX_CHOICES = 20;
 
     private const CATALOGS = [
-        'desired_categories' => ['categories', 'categories'],
-        'preferred_employment_types' => ['job_types', 'employment_types'],
+        'desired_categories' => Category::class,
+        'preferred_employment_types' => JobType::class,
     ];
 
     private const REFERENCES = [

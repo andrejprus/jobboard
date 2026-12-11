@@ -60,7 +60,7 @@ watch(() => [props.options, locale.value, props.valueKey], async (_, __, onClean
 
 <template>
     <div class="form-stack">
-        <FormSelect v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-language-error` : undefined }) }"
+        <FormSelect v-model="model" flag-kind="language" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-language-error` : undefined }) }"
             :options="optionsWithSelection" :loading="loading || pending" :placeholder="placeholder ?? language.text('common.selectLanguage')">
             <template v-if="$slots.options" #options><slot name="options" /></template>
         </FormSelect>

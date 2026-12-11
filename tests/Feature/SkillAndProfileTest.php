@@ -41,7 +41,7 @@ class SkillAndProfileTest extends TestCase
         $this->postJson('/api/skills', ['name' => 'Rust'])
             ->assertCreated()
             ->assertJsonPath('name', 'Rust');
-        $this->assertDatabaseHas('skills', ['name' => 'Rust']);
+        $this->assertDatabaseHas(Skill::class, ['name' => 'Rust']);
 
         $this->postJson('/api/skills', ['name' => 'Rust'])->assertUnprocessable()->assertJsonValidationErrors(['name']);
         $this->postJson('/api/skills', [])->assertUnprocessable()->assertJsonValidationErrors(['name']);
@@ -72,7 +72,7 @@ class SkillAndProfileTest extends TestCase
                 'message' => 'Skills updated successfully.',
                 'skills' => [['id' => $php->id, 'name' => 'PHP'], ['id' => $vue->id, 'name' => 'Vue']],
             ]);
-        $this->assertEqualsCanonicalizing([$php->id, $vue->id], $seeker->skills()->pluck('skills.id')->all());
+        $this->assertEqualsCanonicalizing([$php->id, $vue->id], $seeker->skills()->pluck((new Skill)->getQualifiedKeyName())->all());
 
         $this->postJson('/api/profile/skills', ['skills' => []])
             ->assertOk()
@@ -109,8 +109,8 @@ class SkillAndProfileTest extends TestCase
         $this->assertNull($removedLegacyEntry->fresh());
         $this->assertNotNull($experience->fresh());
         $this->assertNotNull($foreignEntry->fresh());
-        $this->assertSame([$removed->id], $other->skills()->pluck('skills.id')->all());
-        $this->assertSame([$selected->id], $seeker->skills()->pluck('skills.id')->all());
+        $this->assertSame([$removed->id], $other->skills()->pluck((new Skill)->getQualifiedKeyName())->all());
+        $this->assertSame([$selected->id], $seeker->skills()->pluck((new Skill)->getQualifiedKeyName())->all());
         $this->getJson('/api/v1/candidate/profile/entries?type=skill')->assertOk()
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $keptEntry->id);
 
@@ -132,7 +132,7 @@ class SkillAndProfileTest extends TestCase
         $this->postJson('/api/profile/skills', ['skills' => [999]])->assertUnprocessable()->assertJsonValidationErrors(['skills.0']);
 
         // A rejected request leaves the existing skills alone.
-        $this->assertSame([$skill->id], $seeker->skills()->pluck('skills.id')->all());
+        $this->assertSame([$skill->id], $seeker->skills()->pluck((new Skill)->getQualifiedKeyName())->all());
     }
 
     public function test_update_skills_requires_authentication(): void

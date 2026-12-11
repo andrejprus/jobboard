@@ -1,12 +1,12 @@
 import base64
-from contextlib import closing
 from hashlib import sha256
 from ftplib import error_perm
 import json
 from pathlib import Path, PurePosixPath
 from secrets import token_hex
 import shlex
-import sqlite3
+import os
+import subprocess
 from time import time
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -21,11 +21,7 @@ OPERATIONAL = frozenset({
     'migrations', 'password_reset_tokens', 'personal_access_tokens', 'sessions', 'security_events',
     'deployment_data_links', 'translation_provider_credentials', 'idempotency_keys',
 })
-GEOGRAPHY = {'country_id': 'countries', 'region_id': 'regions', 'city_id': 'cities'}
-USER_SECRETS = frozenset({
-    'password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes',
-    'two_factor_last_step', 'two_factor_confirmed_at', 'two_factor_version',
-})
+
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -58,77 +54,36 @@ def linked_files(table, row):
     return []
 
 
-def geography_ids(obj, ids):
-    if isinstance(obj, dict):
-        for field, value in obj.items():
-            if field in GEOGRAPHY and isinstance(value, (int, str)) and str(value).isdigit() and int(value) > 0:
-                ids[GEOGRAPHY[field]].add(int(value))
-            elif isinstance(value, (dict, list)):
-                geography_ids(value, ids)
-            elif isinstance(value, str) and value.startswith(('{', '[')):
-                try:
-                    decoded = json.loads(value)
-                except ValueError:
-                    continue
-                geography_ids(decoded, ids)
-    elif isinstance(obj, list):
-        for value in obj:
-            geography_ids(value, ids)
-
-
 def collect_data(project, source):
     db_path = database_path(project)
-    registry = load_registry()
-    payload = {'source': source, 'tables': {}, 'files': {}, 'geography': {}}
-    ids = {table: set() for table in GEOGRAPHY.values()}
+    extracted = subprocess.run(
+        [os.environ.get('PHP_BIN', 'php'), str(TOOLS / 'export-release-data.php'), str(db_path)],
+        input=json.dumps(sorted(OPERATIONAL)), text=True, capture_output=True, check=False,
+    )
+    if extracted.returncode:
+        raise ValueError(extracted.stderr.strip() or 'Локальная SQLite недоступна для чтения.')
+    database = json.loads(extracted.stdout)
+    excluded = database['excluded']
+    payload = {'source': source, 'tables': database['tables'], 'files': {}, 'geography': database['geography']}
     size = 0
     missing_files = 0
-    excluded = []
-    with closing(sqlite3.connect(db_path.as_uri() + '?mode=ro', uri=True)) as db:
-        db.row_factory = sqlite3.Row
-        db.execute('PRAGMA query_only=ON')
-        db.execute('BEGIN')
-        tables = {row[0]: row[1] for row in db.execute("SELECT name, sql FROM sqlite_master WHERE type='table'")}
-        for table in (name for name in registry if name in tables):
-            rows = payload['tables'][table] = []
-            primary = sorted((column for column in db.execute(f'PRAGMA table_info("{table}")') if column['pk']), key=lambda column: column['pk'])
-            ordering = ', '.join('"' + column['name'].replace('"', '""') + '"' for column in primary) or 'rowid'
-            for record in db.execute(f'SELECT * FROM "{table}" ORDER BY {ordering}'):
-                row = dict(record)
-                if table == 'users':
-                    row = {name: value for name, value in row.items() if name not in USER_SECRETS}
-                rows.append(row)
-                geography_ids(row, ids)
-                for path in filter(None, linked_files(table, row)):
-                    if path in payload['files']:
-                        continue
-                    relative = PurePosixPath(path)
-                    if relative.is_absolute() or '..' in relative.parts or relative.as_posix() != path:
-                        raise ValueError('Обнаружен неожиданный путь вложения.')
-                    storage = (project / 'storage/app/private').resolve()
-                    file = storage / relative
-                    if not file.resolve().is_relative_to(storage) or not file.is_file():
-                        missing_files += 1
-                        continue
-                    size += file.stat().st_size
-                    if size * 4 // 3 > MAX_PAYLOAD:
-                        raise ValueError('Вложения превышают размер одной безопасной передачи.')
-                    payload['files'][path] = base64.b64encode(file.read_bytes()).decode('ascii')
-        for table, keys in ids.items():
-            columns = ('id', 'iso2') if table == 'countries' else ('id', 'source', 'external_id')
-            statements = ', '.join(columns)
-            for key in sorted(keys):
-                record = db.execute(f'SELECT {statements} FROM "{table}" WHERE id=?', (key,)).fetchone()
-                if record is None:
-                    raise ValueError(f'Локальная географическая ссылка {table}/{key} отсутствует.')
-                payload['geography'].setdefault(table, []).append(dict(record))
-        for name, statement in sorted(tables.items()):
-            if name in OPERATIONAL or name in registry or name in ids or name.startswith(('sqlite_', 'geography_city_search', 'job_listing_search')):
-                continue
-            if not name.replace('_', '').isalnum() or statement is None or 'VIRTUAL TABLE' in statement.upper():
-                continue
-            if db.execute(f'SELECT 1 FROM "{name}" LIMIT 1').fetchone():
-                excluded.append(name)
+    storage = (project / 'storage/app/private').resolve()
+    for table, rows in payload['tables'].items():
+        for row in rows:
+            for path in filter(None, linked_files(table, row)):
+                if path in payload['files']:
+                    continue
+                relative = PurePosixPath(path)
+                if relative.is_absolute() or '..' in relative.parts or relative.as_posix() != path:
+                    raise ValueError('Обнаружен неожиданный путь вложения.')
+                file = storage / relative
+                if not file.resolve().is_relative_to(storage) or not file.is_file():
+                    missing_files += 1
+                    continue
+                size += file.stat().st_size
+                if size * 4 // 3 > MAX_PAYLOAD:
+                    raise ValueError('Вложения превышают размер одной безопасной передачи.')
+                payload['files'][path] = base64.b64encode(file.read_bytes()).decode('ascii')
     count = sum(map(len, payload['tables'].values()))
     print(f'Из локальной SQLite подготовлено {count} записей и {len(payload["files"])} файлов.')
     if missing_files:
@@ -138,9 +93,7 @@ def collect_data(project, source):
     return payload, excluded
 
 
-def send_data(remote, url, body):
-    token = token_hex(32)
-    name = f'jobboard-stage-{uuid4().hex}.php'
+def render_merge_handler(body, token):
     engine = (TOOLS / 'merge-release-data.php').read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
     handler = (TOOLS / 'run-release-data.php').read_text(encoding='utf-8')
     replacements = {
@@ -150,6 +103,14 @@ def send_data(remote, url, body):
     }
     for marker, value in replacements.items():
         handler = handler.replace(marker, value, 1)
+
+    return handler
+
+
+def send_data(remote, url, body):
+    token = token_hex(32)
+    name = f'jobboard-stage-{uuid4().hex}.php'
+    handler = render_merge_handler(body, token)
     remote.put_bytes(name, handler.encode())
     try:
         request = Request(f'{url}/{name}', method='POST', data=body,

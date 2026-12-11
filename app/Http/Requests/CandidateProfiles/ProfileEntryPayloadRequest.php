@@ -4,6 +4,7 @@ namespace App\Http\Requests\CandidateProfiles;
 
 use App\Data\CandidateProfiles\ProfileEntryChanges;
 use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Skills\Skill;
 use App\Rules\CandidateProfiles\ProfileSchema;
 use App\Rules\CandidateProfiles\ProfileTaxonomy;
 use App\Rules\Resumes\ResumeFields;
@@ -79,7 +80,7 @@ abstract class ProfileEntryPayloadRequest extends FormRequest
                 }
             }
             if ($entry !== null && $type === 'skill' && (int) ($stored['skill_id'] ?? 0) === (int) ($changes['skill_id'] ?? $stored['skill_id'] ?? 0)) {
-                $rules['skill_id'] = FluentRule::integer()->required()->exists('skills', 'id');
+                $rules['skill_id'] = FluentRule::integer()->required()->exists(Skill::class, 'id');
             }
             if ($type === 'education') {
                 $rules['locale'] = ResumeFields::catalogLanguage($stored['locale'] ?? null)->nullable();

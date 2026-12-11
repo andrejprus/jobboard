@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Geography;
 
+use App\Models\Geography\Country;
 use App\Rules\Fields;
 use App\Rules\Geography\ValidCountryCode;
 use App\Rules\Geography\ValidLocationHierarchy;
@@ -58,9 +59,9 @@ abstract class SaveGeographyRequest extends FormRequest
                 ->max(100000),
             ...match ($kind) {
                 'countries' => [
-                    'code' => $create ? Fields::countryCode()->required()->bail()->rule(new ValidCountryCode)->unique('countries', 'code') : ['prohibited'],
+                    'code' => $create ? Fields::countryCode()->required()->bail()->rule(new ValidCountryCode)->unique(Country::class, 'code') : ['prohibited'],
                     'code_alpha3' => FluentRule::field()->bail()->nullable()->rule('regex:/^[A-Z]{3}$/D')
-                        ->rule(Rule::unique('countries', 'code_alpha3')->ignore($create ? null : (int) $this->route('entry'))),
+                        ->rule(Rule::unique(Country::class, 'code_alpha3')->ignore($create ? null : (int) $this->route('entry'))),
                     'currency_code' => FluentRule::field()->nullable()->rule(new ValidCurrencyCode),
                     'phone_code' => ['nullable', 'regex:/^\+?[0-9][0-9 -]{0,20}$/D'],
                     'allows_direct_cities' => FluentRule::boolean()->sometimes(),

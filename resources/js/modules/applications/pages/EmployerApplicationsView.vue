@@ -1,9 +1,10 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import { FormCheckbox, FormField, FormInput, FormSelect } from '@/components/forms';
+import { FormCheckbox, FormField, FormSearchInput, FormSelect } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import { formatDate, humanize, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
@@ -49,7 +50,7 @@ const { text: uiText } = useLanguageStore();
     </template>
   </PageHeader>
   <form class="mb-4 flex flex-wrap items-end gap-3" @submit.prevent="apply">
-    <FormField :label="uiText('employer.ui.candidate-name')"><FormInput v-model="search" type="search" /></FormField>
+    <FormField :label="uiText('employer.ui.candidate-name')"><FormSearchInput v-model="search" /></FormField>
     <FormField :label="uiText('common.ui.vacancy')">
       <FormSelect v-model="selected" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
     </FormField>
@@ -63,7 +64,10 @@ const { text: uiText } = useLanguageStore();
         :aria-label="uiText('employer.applications.compareCandidate', undefined, { name: row.candidate.name })" />
     </template>
     <template #cell-candidate="{ row }">
-      <RouterLink :to="scoped(`/employer/applications/${row.id}`)" class="font-semibold text-info hover:underline">{{ row.candidate.name }}</RouterLink>
+      <RouterLink :to="scoped(`/employer/applications/${row.id}`)" class="inline-flex items-center gap-2 font-semibold text-info hover:underline">
+        <UiAvatar :name="row.candidate.name" :src="row.candidate.avatar_url" :size="32" decorative />
+        <span class="min-w-0 wrap-anywhere">{{ row.candidate.name }}</span>
+      </RouterLink>
     </template>
     <template #cell-job="{ row }">{{ row.job.title }}</template>
     <template #cell-status="{ row }">{{ humanize(row.status) }}</template>

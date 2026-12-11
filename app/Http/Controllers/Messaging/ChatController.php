@@ -115,6 +115,14 @@ class ChatController extends Controller
         return PrivateFileResponse::download($file->storage_path, $file->name, $file->mime);
     }
 
+    public function previewAttachment(ConversationRequest $request, Conversation $conversation, int $attachment, ConversationAttachment $attachments): StreamedResponse
+    {
+        $file = $attachments->find($conversation, $attachment);
+        abort_unless($file->supportsInlinePreview(), 404);
+
+        return PrivateFileResponse::inline($file->storage_path, $file->mime);
+    }
+
     private function response(JsonResource $resource, int $status = 200, ?string $next = null): JsonResponse
     {
         $response = $resource->response()->setStatusCode($status)->header('Cache-Control', 'private, no-store');

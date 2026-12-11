@@ -13,6 +13,7 @@ export default {
 };
 
 export const Default = {};
+
 export const ImagePreview = {
     globals: mobile,
     async play({ canvasElement }) {
@@ -28,4 +29,5 @@ export const ImagePreview = {
         await expect(canvas.getByRole('img', { name: 'Profile photo preview: profile-photo.png' })).toBeVisible();
     },
 };
+
 export const States = { render: fieldStates({ error: 'Choose a supported image format.' }) };

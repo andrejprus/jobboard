@@ -3,12 +3,12 @@
 namespace App\Rules\Resumes;
 
 use App\Enums\Resumes\ResumeVisibility;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Rules\Fields;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Resumes\ResumeDocument;
 use Closure;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\Rules\ArrayRule;
@@ -38,7 +38,7 @@ final class ResumeFields
 
             $code = strtolower(str_replace('_', '-', $value));
             $base = explode('-', $code, 2)[0];
-            $known = DB::table('reference_entries')->where('kind', 'languages')->whereIn('code', array_unique([$code, $base]))
+            $known = ReferenceEntry::query()->where('kind', 'languages')->whereIn('code', array_unique([$code, $base]))
                 ->pluck('active', 'code');
             // Existing clients can submit regional variants outside the enabled catalog.
             $allowUnlisted = ! $requireKnown || $code !== $base;

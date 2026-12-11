@@ -42,6 +42,7 @@ final readonly class JobFormController
         return new JobFormOptionsResource($this->query->options(
             $company, $request->user(), app()->getLocale(), $request->pageNumber(),
             $selection->nullableInteger('department_id'), $selection->nullableInteger('recruiter_id'),
+            $selection->boolean('compact_taxonomy'),
         ));
     }
 

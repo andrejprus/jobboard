@@ -3,6 +3,12 @@
 namespace App\Http\Resources\Jobs;
 
 use App\Enums\Jobs\JobDiscoveryKind;
+use App\Http\Resources\Media\PublicImageResource;
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\JobCategories\Category;
+use App\Models\Media\MediaAsset;
+use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -13,14 +19,15 @@ final class JobDiscoveryResource extends JsonResource
     {
         $page = $this->resource;
         $locale = app()->getLocale();
+        $cover = self::cover($page['hierarchy'][0]['entry'] ?? null);
 
         return [
             'kind' => $page['kind']->value,
             'root' => $page['root']->value,
-            'hierarchy' => array_map(fn (array $node) => self::node($node['kind'], $node['entry'], $locale), $page['hierarchy']),
+            'hierarchy' => array_map(fn (array $node) => self::node($node['kind'], $node['entry'], $locale, $cover), $page['hierarchy']),
             'filters' => (object) $page['filters'],
             'children_kind' => $page['children_kind']?->value,
-            'children' => $this->nodes($page['children_kind'], $page['children'], $locale),
+            'children' => $this->nodes($page['children_kind'], $page['children'], $locale, $cover),
             'page' => $page['page'],
             'last_page' => $page['last_page'],
             'jobs_count' => $page['jobs_count'],
@@ -35,29 +42,47 @@ final class JobDiscoveryResource extends JsonResource
                 'verified' => $company->verified_at !== null,
                 'jobs_count' => (int) $company->jobs_count,
             ], is_array($page['companies']) ? $page['companies'] : $page['companies']->all())),
-            'skills' => array_values(array_map(fn (object $skill) => [
+            'skills' => array_values(array_map(fn (Skill $skill) => [
                 'id' => (int) $skill->id,
-                'name' => ReferenceCatalog::label($skill, $locale, config('app.fallback_locale')),
+                'name' => ReferenceCatalog::label($skill->getRelation('referenceEntry') ?? $skill, $locale, config('app.fallback_locale'), fallbackName: $skill->name),
             ], is_array($page['skills']) ? $page['skills'] : $page['skills']->all())),
         ];
     }
 
-    private function nodes(?JobDiscoveryKind $kind, iterable $entries, string $locale): array
+    private function nodes(?JobDiscoveryKind $kind, iterable $entries, string $locale, ?MediaAsset $cover = null): array
     {
         return $kind === null ? [] : collect($entries)
-            ->map(fn (object $entry) => self::node(isset($entry->kind) ? JobDiscoveryKind::from($entry->kind) : $kind, $entry, $locale))->values()->all();
+            ->map(fn (object $entry) => self::node(isset($entry->kind) ? JobDiscoveryKind::from($entry->kind) : $kind, $entry, $locale, $cover))->values()->all();
     }
 
-    public static function node(JobDiscoveryKind $kind, object $entry, string $locale): array
+    public static function node(JobDiscoveryKind $kind, object $entry, string $locale, ?MediaAsset $inherited = null): array
     {
         $fallback = config('app.fallback_locale');
+        $reference = $entry instanceof Category && $entry->relationLoaded('referenceEntry')
+            ? $entry->getRelation('referenceEntry') ?? $entry
+            : $entry;
+
+        $cover = self::cover($entry) ?? $inherited;
 
         return [
+            ...($cover === null ? [] : ['image' => new PublicImageResource($cover)]),
             'id' => (int) $entry->id,
             'kind' => $kind->value,
-            'name' => ReferenceCatalog::label($entry, $locale, $fallback),
-            'description' => ReferenceCatalog::description($entry, $locale, $fallback),
+            ...($entry instanceof Country ? ['country_code' => $entry->code] : []),
+            'name' => ReferenceCatalog::label($reference, $locale, $fallback, fallbackName: $entry->name),
+            'description' => ReferenceCatalog::description($reference, $locale, $fallback),
+            'icon' => ReferenceCatalog::icon($reference, $kind->value),
             'jobs_count' => isset($entry->jobs_count) ? (int) $entry->jobs_count : null,
         ];
+    }
+
+    private static function cover(?object $entry): ?MediaAsset
+    {
+        if ((! $entry instanceof Category && ! $entry instanceof City) || ! $entry->relationLoaded('coverImage')) {
+            return null;
+        }
+        $attachment = $entry->getRelation('coverImage');
+
+        return $attachment?->relationLoaded('asset') ? $attachment->getRelation('asset') : null;
     }
 }

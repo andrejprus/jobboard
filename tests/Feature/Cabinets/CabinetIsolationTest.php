@@ -4,14 +4,16 @@ namespace Tests\Feature\Cabinets;
 
 use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Applications\Application;
+use App\Models\Audit\AuditLog;
+use App\Models\Companies\CompanyAdminReview;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CandidateActivityEvent;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\Settings\UserSetting;
 use App\Services\Resumes\ResumeDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
@@ -102,10 +104,10 @@ class CabinetIsolationTest extends TestCase
         Sanctum::actingAs($owner);
         $this->postJson($url)->assertUnprocessable();
         $this->postJson($url, ['justification' => 'Candidate asked to review the submitted document.'])->assertDownload();
-        $this->assertDatabaseHas('audit_logs', [
+        $this->assertDatabaseHas(AuditLog::class, [
             'actor_id' => $owner->id, 'action' => 'applications.resume.downloaded', 'subject_id' => $application->id,
         ]);
-        $this->assertDatabaseCount('candidate_activity_events', 0);
+        $this->assertDatabaseCount(CandidateActivityEvent::class, 0);
     }
 
     public function test_legacy_resume_is_relocated_in_place_and_can_be_downloaded_without_the_public_disk(): void
@@ -197,11 +199,11 @@ class CabinetIsolationTest extends TestCase
             ->assertCreated()->assertJsonPath('data.lifecycle', 'draft')->json('data');
         $this->getJson("/api/v1/public/jobs/{$copy['slug']}")->assertNotFound();
 
-        DB::table('company_admin_reviews')->insert([
+        CompanyAdminReview::query()->insert([
             'company_id' => $employer->company->id, 'status' => 'pending', 'publishing_restricted' => true,
         ]);
         $this->postJson("/api/v1/employer/jobs/{$copy['id']}/actions", ['action' => 'publish'])->assertForbidden();
-        DB::table('company_admin_reviews')->where('company_id', $employer->company->id)->update(['publishing_restricted' => false]);
+        CompanyAdminReview::query()->where('company_id', $employer->company->id)->update(['publishing_restricted' => false]);
         $this->postJson("/api/v1/employer/jobs/{$copy['id']}/actions", ['action' => 'publish'])->assertOk()
             ->assertJsonPath('data.lifecycle', 'active');
         $this->getJson("/api/v1/public/jobs/{$copy['slug']}")->assertOk();

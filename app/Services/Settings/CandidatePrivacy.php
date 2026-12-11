@@ -54,7 +54,7 @@ final class CandidatePrivacy
         return [
             'profile_audience' => FluentRule::enum(ProfileAudience::class, fn ($rule) => $rule->except([ProfileAudience::Inherit]))->sometimes(),
             'hidden_company_ids' => FluentRule::array()->sometimes()->max(200)
-                ->each(FluentRule::integer()->required()->distinct()->exists('companies', 'id')),
+                ->each(FluentRule::integer()->required()->distinct()->exists(Company::class, 'id')),
             'show_contact_to_employers' => FluentRule::boolean()->sometimes(),
             'visible_contacts' => FluentRule::array()->sometimes()->max(8)
                 ->each(FluentRule::string()->required()->distinct()->in(self::CONTACTS)),

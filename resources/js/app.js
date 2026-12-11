@@ -4,7 +4,8 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router, { scrollBehavior } from './router'
 import { useLanguageStore } from './stores/language'
-import { useAuthStore } from './stores/auth'
+import { logoutMarker, useAuthStore } from './stores/auth'
+import { startPwa } from './composables/pwa'
 import { routeLanguageGroups } from './localization/groups'
 import { installQuery, setSessionExpiredHandler } from './api/client'
 import { useFlashStore } from './stores/flash'
@@ -14,6 +15,17 @@ const app = createApp(App)
 app.use(createPinia())
 const language = useLanguageStore()
 const auth = useAuthStore()
+startPwa();
+window.addEventListener('storage', (event) => {
+    if (event.key !== logoutMarker) return;
+    auth.updateLogoutPending(event.newValue === '1', false);
+    if (auth.logoutPending) {
+        auth.clearLocalSession();
+        if (navigator.onLine && (router.currentRoute.value.meta.requiresAuth || router.currentRoute.value.meta.cabinet)) {
+            void router.replace('/').catch(() => undefined);
+        }
+    }
+});
 const publicGuest = document.getElementById('app')?.hasAttribute('data-public-guest');
 if (publicGuest) {
     auth.loaded = true;
@@ -22,7 +34,7 @@ if (publicGuest) {
     } catch { /* The localization API supplies the fallback on a missing or invalid document payload. */ }
 }
 language.install(app)
-const prepareLanguage = (route) => language.prepare(routeLanguageGroups(route), auth.user, route.meta.discovery ? route.query.lang : undefined);
+const prepareLanguage = (route) => language.prepare(routeLanguageGroups(route), auth.user, route.meta.localized ? route.query.lang : undefined);
 let initialLanguage;
 router.beforeEach((route, from) => {
     if (publicGuest && from === START_LOCATION && !route.meta.requiresAuth && !route.meta.cabinet) {
@@ -32,8 +44,24 @@ router.beforeEach((route, from) => {
     }
 });
 router.beforeResolve((route) => initialLanguage?.route === route ? initialLanguage.ready : prepareLanguage(route));
+
+const documentPath = window.location.pathname + window.location.search;
+const documentTitle = document.title;
+const siteTitle = document.getElementById('site-identity')?.content;
+const pageMetadata = document.head.querySelectorAll('title ~ :not(#site-identity, #site-identity ~ *)');
 router.afterEach(async (to, from, failure) => {
-    if (failure || from === START_LOCATION || !scrollBehavior(to, from)) return;
+    if (failure || from === START_LOCATION) return;
+    const path = to.fullPath.split('#')[0];
+    if (path !== from.fullPath.split('#')[0]) {
+        const original = path === documentPath;
+        for (const tag of pageMetadata) {
+            if (original && !tag.isConnected) document.head.append(tag);
+            if (!original) tag.remove();
+        }
+        if (original || siteTitle) document.title = original ? documentTitle : siteTitle;
+    }
+
+    if (!await scrollBehavior(to, from)) return;
     await nextTick();
     if (router.currentRoute.value !== to) return;
 

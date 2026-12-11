@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { computed } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -42,7 +43,7 @@ const status = computed(() => {
             <UiHeading id="candidate-profile-name" as="h2" size="lg" class="wrap-anywhere">{{ name }}</UiHeading>
             <p v-if="data.profile.headline" class="mt-1 wrap-anywhere text-secondary">{{ data.profile.headline }}</p>
             <p class="mt-2 flex min-w-0 items-start gap-2 text-sm text-secondary">
-              <UiIcon name="location" />
+              <UiCountryFlag :code="data.profile.country_code"><UiIcon name="location" /></UiCountryFlag>
               <span class="wrap-anywhere">{{ location || t('jobs.location.unspecified') }}</span>
             </p>
           </div>

@@ -14,6 +14,7 @@ final class TeamAssignmentResource extends JsonResource
         return [
             'application_id' => $entry->application_id,
             'candidate_name' => $entry->candidate_name,
+            'candidate_avatar_url' => $this->whenNotNull($entry->candidate_avatar_url ?? null),
             'job_title' => $entry->job_title,
         ];
     }

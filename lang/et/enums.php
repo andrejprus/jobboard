@@ -117,6 +117,14 @@ return [
         'verified' => ['label' => 'Kinnitatud'],
         'rejected' => ['label' => 'Tagasi lükatud'],
     ],
+    'contact_message_category' => [
+        'general' => ['label' => 'Üldine küsimus'],
+        'account' => ['label' => 'Kontole ligipääs'],
+        'vacancy' => ['label' => 'Tööpakkumised ja kandideerimine'],
+        'content' => ['label' => 'Sisust teatamine'],
+        'privacy' => ['label' => 'Isikuandmed'],
+        'accessibility' => ['label' => 'Ligipääsetavus'],
+    ],
     'contact_message_status' => [
         'open' => ['label' => 'avatud'],
         'resolved' => ['label' => 'Lahendatud'],
@@ -453,6 +461,17 @@ return [
         'two_factor_enabled' => ['label' => 'Kaheastmeline autentimine lubatud'],
         'two_factor_disabled' => ['label' => 'Kaheastmeline autentimine keelatud'],
         'two_factor_recovery_changed' => ['label' => 'Taastekoodid muudetud'],
+    ],
+    'seo_indexing_status' => [
+        'pending' => ['label' => 'Järjekorras'],
+        'processing' => ['label' => 'Töötlemisel'],
+        'sent' => ['label' => 'Saadetud'],
+        'failed' => ['label' => 'Nurjus'],
+        'superseded' => ['label' => 'Uuema päringuga asendatud'],
+    ],
+    'seo_indexing_type' => [
+        'url_updated' => ['label' => 'URL uuendatud'],
+        'url_deleted' => ['label' => 'URL eemaldatud'],
     ],
     'skill_proficiency' => [
         'beginner' => ['label' => 'Algaja'],

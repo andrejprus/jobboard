@@ -7,6 +7,7 @@ import { safeRichTextUrl } from '@/components/forms/richTextContent';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormImageUpload from '@/components/forms/FormImageUpload.vue';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { button, card, failure, link, primary } from '../../../../composables/candidateWorkspace';
 import { identityFields, identitySections, narrativeLengthErrors } from './editorFields';
 import EditorFields from '@/components/candidates/EditorFields.vue';
@@ -28,9 +29,15 @@ const notice = ref('');
 const busy = ref(false);
 const savingProfile = ref(false);
 const uploadProgress = useUploadProgress();
-const fields = computed(() => identityFields[props.section]);
 const language = useLanguageStore();
 const { text: uiText } = language;
+const headlineMax = computed(() => props.profile.field_limits?.headline);
+const fields = computed(() => {
+    const registered = props.section === 'professional' ? props.profile.professional_form?.fields : undefined;
+    return (registered ?? identityFields[props.section]).map((field) => field.key === 'headline' && Number.isInteger(headlineMax.value)
+        ? { ...field, maxlength: undefined, description: uiText('candidate.profile.maxCharacters', undefined, { limit: headlineMax.value }) }
+        : field);
+});
 
 watch(() => props.section, () => {
     data.value = { ...props.profile.profile };
@@ -96,6 +103,9 @@ function upload() {
 async function save() {
     const changes = input();
     const invalid = narrativeLengthErrors(fields.value, changes, uiText);
+    if (typeof changes.headline === 'string' && Array.from(changes.headline.trim()).length > headlineMax.value) {
+        invalid.headline = [uiText('candidate.profile.maxCharacters', undefined, { limit: headlineMax.value })];
+    }
     for (const { key, type } of fields.value) {
         const value = changes[key];
         const urls = type === 'url' && value ? [value] : key === 'additional_professional_links' && Array.isArray(value) ? value : [];
@@ -132,7 +142,7 @@ async function save() {
         </p>
 
         <form v-if="section === 'identity'" class="grid items-start gap-4 rounded-lg border border-subtle bg-canvas p-4 sm:layout-icon-content" @submit.prevent="upload">
-            <img v-if="avatarSrc" :src="avatarSrc" :alt="uiText('candidate.ui.your-profile-photo')" class="size-24 rounded-xl border border-subtle object-cover">
+            <UiAvatar v-if="avatarSrc" :src="avatarSrc" :name="profile.name" :aria-label="uiText('candidate.ui.your-profile-photo')" size="xl" />
             <div class="space-y-3">
                 <FormField id="candidate-profile-avatar" :label="uiText('candidate.ui.profile-photo')" name="avatar" :description="uiText('candidate.avatar.fileRequirements')" :error="errors.avatar" :disabled="busy">
                     <FormImageUpload v-model="avatar" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880" :preview-label="uiText('candidate.ui.profile-photo')" />

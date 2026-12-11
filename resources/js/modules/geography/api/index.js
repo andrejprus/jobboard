@@ -18,9 +18,16 @@ export function geographyDetail(kind, key) {
     return key ? `/${kind}/${encodeURIComponent(key)}` : null;
 }
 
+/**
+ * @template T
+ * @param {string} scope
+ * @param {string} path
+ * @param {import('@/api/client').RequestOptions} [config]
+ * @returns {Promise<T>}
+ */
 export async function fetchGeography(scope, path, config) {
     const { data } = await api.get(`${prefix(scope)}${path}`, config);
-    return data;
+    return /** @type {T} */ (data);
 }
 
 export function saveGeography(kind, id, fields) {

@@ -4,6 +4,7 @@ namespace App\Actions\Localization;
 
 use App\Enums\Localization\LocaleDirection;
 use App\Models\Localization\ManagedLocale;
+use App\Models\Localization\TranslationVersion;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\Localization\ManagedLanguage;
@@ -24,7 +25,7 @@ final class ManageLanguages
             }
 
             if ($default) {
-                DB::table('managed_languages')->where('code', '!=', $locale)->where('is_default', true)
+                ManagedLocale::query()->whereKeyNot($locale)->where('is_default', true)
                     ->update(['is_default' => false, 'updated_at' => now()]);
             }
 
@@ -56,7 +57,7 @@ final class ManageLanguages
 
             $this->audit->record('language.saved', null, ['locale' => $locale, 'active' => (bool) $data['active'], 'is_default' => $default]);
 
-            return DB::table('managed_languages')->where('code', $locale)->firstOrFail();
+            return (object) $record->refresh()->getRawOriginal();
         }, 3);
 
         return $this->languages->coverage($language);
@@ -64,11 +65,11 @@ final class ManageLanguages
 
     private function validateFallback(string $locale, ?string $fallback, bool $active): void
     {
-        $graph = DB::table('managed_languages')->pluck('fallback_locale', 'code');
-        if (! $active && DB::table('managed_languages')->where('active', true)->where('fallback_locale', $locale)->exists()) {
+        $graph = ManagedLocale::query()->pluck('fallback_locale', 'code');
+        if (! $active && ManagedLocale::query()->where('active', true)->where('fallback_locale', $locale)->exists()) {
             throw ValidationException::withMessages(['active' => [__('translations.errors.fallback_in_use')]]);
         }
-        if ($fallback !== null && ! DB::table('managed_languages')->where('code', $fallback)->where('active', true)->exists()) {
+        if ($fallback !== null && ! ManagedLocale::query()->whereKey($fallback)->where('active', true)->exists()) {
             throw ValidationException::withMessages(['fallback_locale' => [__('validation.exists', ['attribute' => __('translations.fields.fallback')])]]);
         }
 
@@ -90,10 +91,9 @@ final class ManageLanguages
             $current = $this->languages->latest($locale);
             $version = ($current->version ?? 0) + 1;
             $entries = $data['entries'] + $this->languages->vendorOverrides($current);
-            DB::table('translation_versions')->insert([
+            TranslationVersion::query()->create([
                 'locale' => $locale, 'version' => $version,
-                'entries' => json_encode((object) $entries, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-                'actor_id' => $actor->id, 'created_at' => now(),
+                'entries' => (object) $entries, 'actor_id' => $actor->id,
             ]);
             $this->audit->record('language.imported', null, ['locale' => $locale, 'version' => $version, 'key_count' => count($data['entries'])]);
 

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Pirms prasmes pievienošanas noņemiet to no otras prasmju grupas.',
+    'occupation_branch' => 'Izvēlieties iespēju no atlasītās profesiju grupas.',
     'safe_url' => 'Norādiet derīgu HTTP vai HTTPS adresi.',
     'phone' => 'Ievadiet derīgu tālruņa numuru ar valsts tālruņa kodu.',
     'country_code' => 'Izvēlieties derīgu valsts kodu.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'Šai vakancei pieņem tikai saglabātus CV.',
     'cover_letter_required' => 'Ievadiet motivācijas vēstuli.',
     'readable_attachment' => 'Izvēlieties nolasāmu PDF, DOCX, JPEG, PNG vai WebP pielikumu.',
-    'attachment_extension' => 'Izmantojiet derīgu PDF, DOCX, JPEG, PNG vai WebP pielikumu ar atbilstošu faila paplašinājumu.',
+    'attachment_extension' => 'Izmantojiet derīgu PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG vai WebP pielikumu ar atbilstošu faila paplašinājumu.',
     'reference_code' => 'Izmantojiet nemainīgu kodu, kas nepārsniedz 80 rakstzīmes.',
     'reference_duplicate' => 'Šis kods jau tiek izmantots šajā uzziņu sarakstā.',
     'skill_duplicate' => 'Šāds prasmes nosaukums jau pastāv.',

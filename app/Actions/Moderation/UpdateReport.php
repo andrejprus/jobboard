@@ -30,9 +30,7 @@ final readonly class UpdateReport
 
             $assignment = array_intersect_key($data, ['assignee_id' => true, 'priority' => true]);
             if ($assignment !== []) {
-                DB::table('report_assignments')->upsert([[
-                    'report_id' => $report->id, ...$assignment, 'created_at' => now(), 'updated_at' => now(),
-                ]], ['report_id'], [...array_keys($assignment), 'updated_at']);
+                $report->assignment()->upsert([$assignment], ['report_id'], array_keys($assignment));
             }
 
             $this->audit->record('report.updated', $report, array_intersect_key($data, ['status' => true, ...$assignment]));

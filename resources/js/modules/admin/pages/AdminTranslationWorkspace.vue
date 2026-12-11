@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, defineAsyncComponent, onScopeDispose, reactive, ref, watch } from 'vue';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { useAuthStore } from '@/stores/auth';
@@ -8,7 +9,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { TranslationDomain, TranslationPermission, TranslationStatus, TranslationTransition, translationTransitions } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
-import FormInput from '@/components/forms/FormInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -78,8 +79,8 @@ const translation = (row: unknown) => row as TranslationRow;
 const count = (value: number) => formatNumber(value, undefined, language.current);
 const statusLabel = (value: TranslationStatus) => t(`enums.translation_status.${value}.label`, value);
 const domainLabel = (value: string) => t(`admin.translations.domain.${value}`, value);
-const languageNames = computed(() => new Map<string, string>(language.languages.map(({ code, labels, native_name, name }) => [
-    code, labels?.[language.current] || native_name || name,
+const languageNames = computed(() => new Map<string, string>(language.languages.map(({ code, native_name, name }) => [
+    code, name || native_name || code,
 ])));
 const options = computed(() => languages.value.map(({ code, name }) => ({
     value: code, label: `${languageNames.value.get(code) ?? name} (${code})`,
@@ -314,7 +315,7 @@ async function openEnumEditor(key: string) {
           <div v-show="overviewOpen" id="translation-language-coverage" class="border-t border-subtle pt-4">
             <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <li v-for="item in languages" :key="item.code" class="min-w-0 space-y-2 rounded-lg border border-subtle p-3">
-                <UiButton variant="ghost" size="sm" :aria-pressed="item.code === locale" @click="chooseLanguage(item)"><bdi>{{ item.name }}</bdi></UiButton>
+                <UiButton variant="ghost" size="sm" :aria-pressed="item.code === locale" @click="chooseLanguage(item)"><UiFlagLabel :locale="item.code"><bdi>{{ item.name }}</bdi></UiFlagLabel></UiButton>
                 <UiProgress :value="item.translated" :max="item.total" :label="item.name" show-value size="sm" />
                 <p class="text-sm text-secondary">{{ t('admin.translations.languageCounts', undefined, {
                     translated: count(item.translated), total: count(item.total), missing: count(item.enum_missing),
@@ -335,7 +336,7 @@ async function openEnumEditor(key: string) {
         <form class="space-y-3" @submit.prevent="filterSearch">
           <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <FormField id="translation-language" :label="t('candidate.settings.language')">
-              <FormSelect v-model="locale" :options="options" />
+              <FormSelect v-model="locale" flag-kind="language" :options="options" />
             </FormField>
             <FormField id="translation-domain" :label="t('admin.translations.domainLabel')">
               <FormSelect v-model="filters.domain" :options="domainOptions" />
@@ -349,10 +350,10 @@ async function openEnumEditor(key: string) {
           </div>
           <div class="flex flex-wrap items-end gap-3">
             <FormField id="translation-search" class="min-w-0 flex-1" :label="t('admin.translations.search')">
-              <FormInput v-model="search" type="search" maxlength="160" />
+              <FormSearchInput v-model="search" maxlength="160" />
             </FormField>
-            <UiButton type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
-            <UiButton variant="ghost" @click="setQueue()">{{ t('admin.translations.clearFilters') }}</UiButton>
+            <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+            <UiButton icon="restore" variant="ghost" @click="setQueue()">{{ t('admin.translations.clearFilters') }}</UiButton>
           </div>
         </form>
         <div class="mt-4 flex flex-wrap gap-2">
@@ -416,7 +417,7 @@ async function openEnumEditor(key: string) {
           <UiBadge :variant="statusTone(translation(row).status)">{{ statusLabel(translation(row).status) }}</UiBadge>
         </template>
         <template #cell-actions="{ row }">
-          <UiButton variant="secondary" size="sm" data-test="translation-open"
+          <UiButton icon="view" variant="secondary" size="sm" data-test="translation-open"
             :aria-label="t('admin.translations.openKey', undefined, { key: translation(row).key })" @click="selected = translation(row)">
             {{ t('common.ui.open') }}
           </UiButton>

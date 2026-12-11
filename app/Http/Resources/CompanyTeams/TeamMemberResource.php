@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\CompanyTeams;
 
+use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -23,7 +24,7 @@ final class TeamMemberResource extends JsonResource
             'assigned_candidates_count' => $member->getAttribute('assigned_candidates_count'),
             'assigned_jobs' => $jobs,
             'joined_at' => $member->joined_at->toIso8601String(),
-            'user' => $this->whenLoaded('user', fn ($user) => $user->only(['id', 'name', 'email']), null),
+            'user' => $this->whenLoaded('user', fn ($user) => AvatarUrls::identity($user, ['id', 'name', 'email']), null),
             'jobs' => $jobs,
         ];
     }

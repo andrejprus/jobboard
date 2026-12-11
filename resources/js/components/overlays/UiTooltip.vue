@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref, useId, watch } from 'vue';
-import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 
@@ -44,22 +43,35 @@ watch([visible, () => props.placement], ([shown, placement], _, onCleanup) => {
     // Keep an eight-pixel gap at the default font size, matching the pointer bridge in CSS.
     const gap = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) / 2;
     let active = true;
-    const stop = autoUpdate(root, tooltip, async () => {
-        const position = await computePosition(root, tooltip, {
-            placement,
-            strategy: 'fixed',
-            middleware: [offset(gap), flip({ padding: gap }), shift({ padding: gap })],
-        });
-        if (!active) return;
-        tooltip.style.setProperty('--ui-tooltip-x', `${position.x}px`);
-        tooltip.style.setProperty('--ui-tooltip-y', `${position.y}px`);
-        tooltip.dataset.position = position.placement.split('-')[0];
-    });
-
+    let stop;
+    tooltip.dataset.positioning = '';
     onCleanup(() => {
         active = false;
-        stop();
+        stop?.();
+        delete tooltip.dataset.positioning;
         delete tooltip.dataset.position;
+        tooltip.style.removeProperty('--ui-tooltip-x');
+        tooltip.style.removeProperty('--ui-tooltip-y');
+    });
+
+    import('@floating-ui/dom').then(({ autoUpdate, computePosition, flip, offset, shift }) => {
+        if (!active) return;
+
+        stop = autoUpdate(root, tooltip, async () => {
+            const position = await computePosition(root, tooltip, {
+                placement,
+                strategy: 'fixed',
+                middleware: [offset(gap), flip({ padding: gap }), shift({ padding: gap })],
+            });
+            if (!active) return;
+            tooltip.style.setProperty('--ui-tooltip-x', `${position.x}px`);
+            tooltip.style.setProperty('--ui-tooltip-y', `${position.y}px`);
+            tooltip.dataset.position = position.placement.split('-')[0];
+            delete tooltip.dataset.positioning;
+        });
+    }, () => {
+        // Keep the CSS anchor usable when the positioning chunk is unavailable.
+        if (active) delete tooltip.dataset.positioning;
     });
 }, { flush: 'post' });
 </script>
@@ -72,7 +84,7 @@ watch([visible, () => props.placement], ([shown, placement], _, onCleanup) => {
         <UiIcon name="info" size="button" />
       </button>
     </slot>
-    <span v-show="visible" :id="id" ref="panel" class="ui-tooltip" role="tooltip">
+    <span v-show="visible" :id="id" ref="panel" class="ui-tooltip" :data-placement="placement" role="tooltip">
       <slot name="content">{{ text }}</slot>
     </span>
   </span>

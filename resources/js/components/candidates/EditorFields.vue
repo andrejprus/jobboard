@@ -22,6 +22,7 @@ import { useLanguageStore } from '@/stores/language';
 import ProfileEvidenceSelect from './ProfileEvidenceSelect.vue';
 
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
+const FormCopyAction = defineAsyncComponent(() => import('@/components/forms/FormCopyAction.vue'));
 
 const props = defineProps({
     fields: { type: Array, required: true },
@@ -59,6 +60,8 @@ function setLocation(value) {
 function setNarrative(key, document) {
     model.value = { ...model.value, [key]: richTextPlain(document), [`${key}_document`]: document };
 }
+
+const actionSlot = (field) => field.copyFirst ? 'before-actions' : 'actions';
 
 function referenced(field) {
     if (field.type === 'managed-language') return interfaceLanguages.value;
@@ -131,10 +134,17 @@ function issue(field) {
             :label="field.type === 'checkbox' ? undefined : (field.labelKey ? languageStore.text(field.labelKey) : field.label)" :name="field.key"
             :description="field.descriptionKey ? languageStore.text(field.descriptionKey, undefined, { domain: field.domain, limit: field.maxlength }) : field.description"
             :error="issue(field)" :required="field.required && !(field.type === 'language' && model.language && !model.language_code)" :disabled="busy"
+            :action-appearance="field"
             :class="{ 'md:col-span-2': ['rich-text', 'text-list', 'skills', 'location', 'image', 'file', 'tags'].includes(field.type) }">
-            <FormInput v-if="['text', 'url'].includes(field.type)" :model-value="model[field.key]"
-                :type="field.type" :maxlength="field.maxlength" :autocomplete="field.autocomplete" @update:model-value="set(field.key, $event)" />
+            <component :is="field.type === 'number' ? FormNumberInput : FormInput" v-if="['text', 'url', 'number'].includes(field.type)" :model-value="model[field.key]"
+                :type="field.type" :maxlength="field.maxlength" :autocomplete="field.autocomplete" :clearable="field.clearable ?? true"
+                :min="field.min" :max="field.max" @update:model-value="set(field.key, $event)">
+                <template v-if="field.copyable && model[field.key] != null && model[field.key] !== ''" #[actionSlot(field)]="{ locked }">
+                    <FormCopyAction :value="model[field.key]" :disabled="locked" />
+                </template>
+            </component>
             <FormRichTextEditor v-else-if="field.type === 'rich-text'" format="json"
+                :clearable="field.clearable ?? true"
                 :model-value="model[`${field.key}_document`] ?? model[field.key] ?? ''"
                 @update:model-value="setNarrative(field.key, $event)" />
             <FormTextList v-else-if="field.type === 'text-list'" :model-value="model[field.key] ?? []"
@@ -143,8 +153,6 @@ function issue(field) {
                 @update:model-value="set(field.key, $event)" />
             <FormPhoneInput v-else-if="field.type === 'phone'" :model-value="model[field.key]"
                 maxlength="30" :autocomplete="field.autocomplete" @update:model-value="set(field.key, $event)" />
-            <FormNumberInput v-else-if="field.type === 'number'" :model-value="model[field.key]" :min="field.min" :max="field.max"
-                @update:model-value="set(field.key, $event)" />
             <FormDatePicker v-else-if="field.type === 'date'" :model-value="model[field.key]" :min="field.minFrom ? model[field.minFrom] : undefined"
                 @update:model-value="set(field.key, $event)" />
             <FormCheckbox v-else-if="field.type === 'checkbox'" :model-value="Boolean(model[field.key])"
@@ -152,11 +160,14 @@ function issue(field) {
                 @update:model-value="set(field.key, $event)" />
             <FormSelect v-else-if="['choices', 'reference', 'managed-language'].includes(field.type)"
                 :model-value="model[field.key] ?? ''" :options="choices(field)" :loading="fetching.has(field.catalog)"
+                :flag-kind="field.type === 'managed-language' || field.catalog === 'languages' ? 'language' : undefined"
+                :clearable="field.clearable ?? true"
                 :placeholder="languageStore.text('candidate.ui.choose')" @update:model-value="set(field.key, $event)" />
             <ProfileEvidenceSelect v-else-if="field.type === 'evidence'" :id="`candidate-entry-${field.key}`"
                 :kind="field.entryType" :selected="evidence" :model-value="model[field.key]" :multiple="field.multiple"
                 :busy="busy" @update:model-value="set(field.key, $event)" />
             <FormMultiSelect v-else-if="field.type === 'reference-multi'" :model-value="model[field.key] ?? []"
+                :clearable="field.clearable ?? true"
                 :options="choices(field)" :loading="fetching.has(field.catalog)" @update:model-value="set(field.key, $event)" />
             <FormLanguageSelect v-else-if="field.type === 'language'" :model-value="model[field.key] ?? ''"
                 @update:model-value="set(field.key, $event)" />
@@ -165,6 +176,7 @@ function issue(field) {
             <FormSkillsSelect v-else-if="['skill', 'skills'].includes(field.type)" :model-value="selectedSkills(field)"
                 :max-skills="field.type === 'skill' ? 1 : 50" :suggest-on-open="field.type === 'skill'" @update:model-value="setSkills(field, $event)" />
             <FormTagInput v-else-if="field.type === 'tags'" :model-value="model[field.key] ?? []"
+                :clearable="field.clearable ?? true"
                 :max-tags="field.maxTags ?? 30" :max-length="field.maxlength ?? 150" @update:model-value="set(field.key, $event)" />
             <FormImageUpload v-else-if="field.type === 'image'" :model-value="model[field.key] ?? null" accept=".jpg,.jpeg,.png,.webp"
                 :max-size="5242880" @update:model-value="set(field.key, $event)" />

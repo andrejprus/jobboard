@@ -5,14 +5,6 @@ import { legalDocuments } from '@/modules/public/nav'
 import { discoveryRoots } from '@/modules/jobs/utils/discoveryRoutes'
 import { LEGACY_REDIRECTS } from '@/modules/audiences'
 
-const errorPage = globalThis.document?.getElementById('http-error');
-export const initialHttpError = errorPage ? {
-    path: globalThis.location.pathname,
-    status: errorPage.dataset.status,
-    message: errorPage.querySelector('p')?.textContent,
-    locale: globalThis.document.documentElement.lang,
-} : null;
-
 // meta.requiresAuth: any logged-in user; meta.cabinet: only users of that cabinet ('admin' |
 // 'employer' | 'candidate', implies auth, set once on the cabinet's root route and inherited by
 // its children); meta.ability: an ability the server must have granted; meta.role: only users
@@ -32,7 +24,7 @@ const legacyRoutes = LEGACY_REDIRECTS.map((entry) => ({
 const discoveryRoutes = Object.entries(discoveryRoots).flatMap(([root, config]) => {
     const component = () => import('@/modules/jobs/pages/JobDiscoveryView.vue');
     const props = { root };
-    const meta = { discovery: true };
+    const meta = { discovery: true, localized: true };
     return [
         { path: config.path.slice(1), name: config.name, component, props, meta },
         { path: config.path.slice(1) + '/:kind/:entry', name: config.name + '-detail', component, props, meta },
@@ -45,19 +37,23 @@ export const routes = [
         path: '/',
         component: () => import('@/components/layouts/PublicLayout.vue'),
         children: [
-            { path: '', name: 'home', component: () => import('@/modules/public/pages/HomeView.vue') },
-            { path: 'jobs', name: 'jobs', component: () => import('../modules/jobs/pages/JobIndex.vue') },
-            { path: 'jobs/:slug', name: 'job-details', component: () => import('../modules/jobs/pages/JobShow.vue') },
+            { path: '', name: 'home', component: () => import('@/modules/public/pages/HomeView.vue'), meta: { localized: true } },
+            { path: 'jobs', name: 'jobs', component: () => import('../modules/jobs/pages/JobIndex.vue'), meta: { localized: true } },
+            { path: 'jobs/:slug', name: 'job-details', component: () => import('../modules/jobs/pages/JobShow.vue'), meta: { localized: true } },
             ...discoveryRoutes,
-            { path: 'companies', name: 'companies', component: () => import('../modules/companies/pages/CompanyIndexView.vue') },
-            { path: 'companies/:slug', name: 'company-details', component: () => import('../modules/companies/pages/CompanyShow.vue') },
+            { path: 'companies', name: 'companies', component: () => import('../modules/companies/pages/CompanyIndexView.vue'), meta: { localized: true } },
+            { path: 'companies/:slug', name: 'company-details', component: () => import('../modules/companies/pages/CompanyShow.vue'), meta: { localized: true } },
             { path: 'candidates/:id', name: 'candidate-public', component: () => import('../modules/candidate-profile/pages/CandidateDetail.vue') },
             { path: 'about', name: 'about', component: () => import('../modules/public/pages/AboutView.vue') },
+            { path: 'help', name: 'help', component: () => import('../modules/public/pages/HelpCenterView.vue') },
             { path: 'contact', name: 'contact', component: () => import('../modules/public/pages/ContactView.vue') },
+            { path: 'report-content', name: 'report-content', component: () => import('../modules/public/pages/ContactView.vue'), props: { report: true } },
+            { path: 'cookies', name: 'cookies', component: () => import('../modules/public/pages/CookieSettingsView.vue'), meta: { localized: true } },
+            { path: 'accessibility', name: 'accessibility', component: () => import('../modules/public/pages/AccessibilityStatementView.vue'), meta: { localized: true } },
             { path: 'faq', name: 'faq', component: () => import('../modules/public/pages/FaqView.vue') },
             { path: 'changelog', name: 'changelog', component: () => import('@/modules/public/pages/ChangelogView.vue') },
             ...legalDocuments.map(({ slug, labelKey }) => ({
-                path: slug, name: slug, props: { slug, labelKey },
+                path: slug, name: slug, props: { slug, labelKey }, meta: { localized: true },
                 component: () => import('@/modules/public/pages/LegalDocumentView.vue'),
             })),
             ...legacyRoutes,
@@ -75,8 +71,7 @@ export const routes = [
                 { path: 'account/security', name: 'account-security', component: () => import('../modules/identity/pages/AccountSecurityView.vue'), meta: { requiresAuth: true } },
             ].map((route) => ({ ...route, meta: { ...route.meta, identityPage: true } })),
             {
-                path: ':pathMatch(.*)*', name: 'not-found', component: () => import('../modules/public/pages/NotFoundView.vue'),
-                props: (route) => ({ httpError: initialHttpError?.path === route.path ? initialHttpError : null }),
+                path: ':pathMatch(.*)*', name: 'not-found', component: () => import('../modules/public/pages/NotFoundView.vue'), meta: { localized: true },
             },
         ],
     },

@@ -1,9 +1,10 @@
 <script setup>
+import '../../../scss/components/_data-table.scss';
 import {
-    columnFilteringFeature, columnOrderingFeature, columnVisibilityFeature, functionalUpdate, globalFilteringFeature,
+    columnFilteringFeature, columnOrderingFeature, columnPinningFeature, columnVisibilityFeature, functionalUpdate, globalFilteringFeature,
     rowPaginationFeature, rowSelectionFeature, rowSortingFeature, tableFeatures, useTable,
 } from '@tanstack/vue-table';
-import { computed, nextTick, onScopeDispose, ref, watch, watchPostEffect } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, onScopeDispose, ref, useId, watch, watchPostEffect } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import StateBlock from '../feedback/StateBlock.vue';
@@ -12,6 +13,7 @@ import UiSkeleton from '../feedback/UiSkeleton.vue';
 import FormCheckbox from '../forms/FormCheckbox.vue';
 import FormField from '../forms/FormField.vue';
 import FormInput from '../forms/FormInput.vue';
+import FormSearchInput from '../forms/FormSearchInput.vue';
 import FormSelect from '../forms/FormSelect.vue';
 import UiIcon from '../icons/UiIcon.vue';
 import UiButton from '../ui/UiButton.vue';
@@ -19,6 +21,10 @@ import UiIconButton from '../ui/UiIconButton.vue';
 import UiConfirmDialog from '../overlays/UiConfirmDialog.vue';
 import UiPopover from '../overlays/UiPopover.vue';
 import { useComponentCopy } from '../copy';
+import {
+    columnWidths, defaultTableDensity, readTablePreferences, tableDensities, tablePreferenceKey, tableViewLimit, tableViewName, tableViewNameLimit,
+    writeTablePreferences,
+} from './tableViewPreferences';
 
 const props = defineProps({
     columns: { type: Array, required: true },
@@ -96,40 +102,167 @@ function applyQuery() {
 
 const order = ref([]);
 const visibility = ref({});
-const storageKey = computed(() => props.tableKey && auth.user?.id != null
-    ? `jobboard:table:v1:${encodeURIComponent(auth.user.id)}:${encodeURIComponent(props.tableKey)}` : '');
-watch(storageKey, (key) => {
-    order.value = [];
-    visibility.value = {};
-    if (!key) return;
-    try {
-        const saved = JSON.parse(localStorage.getItem(key));
-        if (Array.isArray(saved?.order)) order.value = saved.order.filter((item) => typeof item === 'string');
-        if (Array.isArray(saved?.hidden)) {
-            visibility.value = Object.fromEntries(saved.hidden.filter((item) => typeof item === 'string').map((item) => [item, false]));
-        }
-    } catch { /* The table remains usable when storage is unavailable. */ }
-}, { immediate: true, flush: 'sync' });
-
-function savePreferences() {
-    if (!storageKey.value) return;
-    try {
-        localStorage.setItem(storageKey.value, JSON.stringify({
-            order: order.value, hidden: Object.keys(visibility.value).filter((key) => visibility.value[key] === false),
-        }));
-    } catch { /* Browser settings may prevent writing. */ }
-}
-
-const primary = computed(() => props.columns.find(({ key }) => !['actions', 'detail', 'details', 'select'].includes(key)));
+const columnSizes = ref({});
+const pinnedColumn = ref('');
+const editedColumn = ref('');
+const density = ref(defaultTableDensity);
+const views = ref([]);
+const activeView = ref('');
+const viewName = ref('');
+const viewError = ref('');
+const viewMessage = ref('');
+const storageAvailable = ref(true);
+const viewSelectId = useId();
+const storageKey = computed(() => tablePreferenceKey(auth.user?.id, props.tableKey));
+const layoutEnabled = computed(() => Boolean(storageKey.value) && props.manageColumns !== false);
+const utilityColumns = ['actions', 'detail', 'details', 'select'];
+const primary = computed(() => props.columns.find(({ key }) => !utilityColumns.includes(key)));
 const columnDefs = computed(() => props.columns.map((column) => ({
     id: column.key,
     accessorFn: (row) => row[column.key],
     meta: column,
     enableSorting: Boolean(column.sortable),
     sortDescFirst: false,
-    enableHiding: column !== primary.value && !['actions', 'detail', 'details', 'select'].includes(column.key)
-        && column.hideable !== false,
+    enableHiding: column !== primary.value && !utilityColumns.includes(column.key)
+        && column.hideable !== false && column.required !== true,
+    enablePinning: layoutEnabled.value && !utilityColumns.includes(column.key),
 })));
+const columnOptions = computed(() => columnDefs.value.filter(({ id, enablePinning }) => enablePinning && visibility.value[id] !== false)
+    .map(({ id, meta }) => ({ value: id, label: label(meta) })));
+const currentColumn = computed(() => columnOptions.value.some(({ value }) => value === editedColumn.value)
+    ? editedColumn.value : columnOptions.value[0]?.value);
+const activePin = computed(() => !cards.value && !compact.value && columnOptions.value.some(({ value }) => value === pinnedColumn.value)
+    ? pinnedColumn.value : '');
+const widthOptions = computed(() => [
+    { value: 'auto', label: t('components.table.widthAuto') },
+    { value: 'narrow', label: t('components.table.widthNarrow') },
+    { value: 'standard', label: t('components.table.widthStandard') },
+    { value: 'wide', label: t('components.table.widthWide') },
+]);
+const densityOptions = computed(() => [
+    { value: 'compact', label: t('components.table.compact') },
+    { value: 'comfortable', label: t('components.table.comfortable') },
+    { value: 'spacious', label: t('components.table.spacious') },
+]);
+
+function applyPresentation(presentation) {
+    order.value = presentation.order;
+    visibility.value = Object.fromEntries(presentation.hidden.map((key) => [key, false]));
+    columnSizes.value = { ...presentation.sizes };
+    pinnedColumn.value = presentation.pinned ?? '';
+    density.value = presentation.density;
+}
+
+function readPreferences() {
+    const saved = readTablePreferences(storageKey.value, columnDefs.value);
+    applyPresentation(saved);
+    views.value = saved.views;
+    activeView.value = saved.active;
+    viewError.value = '';
+    viewMessage.value = '';
+    storageAvailable.value = true;
+}
+
+watch(storageKey, () => {
+    viewName.value = '';
+    editedColumn.value = '';
+    readPreferences();
+}, { immediate: true });
+
+function otherTabChangedPreferences(event) {
+    if (storageKey.value && event.key === storageKey.value) readPreferences();
+}
+
+onMounted(() => window.addEventListener('storage', otherTabChangedPreferences));
+onBeforeUnmount(() => window.removeEventListener('storage', otherTabChangedPreferences));
+
+function currentPresentation() {
+    return {
+        order: [...order.value],
+        hidden: columnDefs.value.filter(({ id, enableHiding }) => enableHiding && visibility.value[id] === false).map(({ id }) => id),
+        density: density.value,
+        sizes: { ...columnSizes.value },
+        pinned: pinnedColumn.value,
+    };
+}
+
+function savePreferences() {
+    if (storageKey.value) storageAvailable.value = writeTablePreferences(storageKey.value, {
+        ...currentPresentation(), views: views.value, active: activeView.value,
+    }, columnDefs.value);
+}
+
+function layoutChanged() {
+    activeView.value = '';
+    viewMessage.value = '';
+    savePreferences();
+}
+
+function selectView(name) {
+    if (locked.value) return;
+    const view = views.value.find((candidate) => candidate.name === name);
+    if (view) applyPresentation(view);
+    activeView.value = view?.name ?? '';
+    viewMessage.value = '';
+    savePreferences();
+}
+
+function selectDensity(value) {
+    if (locked.value || !tableDensities.includes(value) || density.value === value) return;
+    density.value = value;
+    layoutChanged();
+}
+
+function changeWidth(value) {
+    const id = currentColumn.value;
+    if (locked.value || !id || (value !== 'auto' && !columnWidths.includes(value))) return;
+    const next = { ...columnSizes.value };
+    if (value === 'auto') delete next[id];
+    else next[id] = value;
+    columnSizes.value = next;
+    layoutChanged();
+}
+
+function pinColumn(checked) {
+    if (locked.value || !currentColumn.value) return;
+    pinnedColumn.value = checked ? currentColumn.value : '';
+    layoutChanged();
+}
+
+function saveView() {
+    if (locked.value) return;
+    const name = tableViewName(viewName.value);
+    viewMessage.value = '';
+    if (!name) viewError.value = 'components.table.viewNameInvalid';
+    else if (views.value.some((view) => view.name.toLowerCase() === name.toLowerCase())) viewError.value = 'components.table.viewNameUsed';
+    else if (views.value.length >= tableViewLimit) viewError.value = 'components.table.viewLimit';
+    else {
+        views.value = [...views.value, { name, ...currentPresentation() }];
+        viewName.value = '';
+        viewError.value = '';
+        activeView.value = name;
+        savePreferences();
+        if (storageAvailable.value) viewMessage.value = 'components.table.viewSaved';
+    }
+}
+
+async function removeView() {
+    if (locked.value || !activeView.value) return;
+    views.value = views.value.filter((view) => view.name !== activeView.value);
+    activeView.value = '';
+    savePreferences();
+    viewMessage.value = storageAvailable.value ? 'components.table.viewRemoved' : '';
+    await nextTick();
+    document.getElementById(viewSelectId)?.focus();
+}
+
+function resetView() {
+    if (locked.value) return;
+    applyPresentation({ order: [], hidden: [], density: defaultTableDensity });
+    layoutChanged();
+    viewMessage.value = storageAvailable.value ? 'components.table.viewReset' : '';
+}
+
 const sortable = computed(() => props.sort?.key ? [{ id: props.sort.key, desc: props.sort.dir === 'desc' }] : []);
 const pagination = computed(() => ({ pageIndex: props.page - 1, pageSize: props.pageSize }));
 const rowId = (row) => row[props.rowKey];
@@ -140,6 +273,7 @@ const state = computed(() => ({
     sorting: sortable.value,
     pagination: pagination.value,
     columnOrder: order.value,
+    columnPinning: { start: activePin.value ? [activePin.value] : [], end: [] },
     columnVisibility: Object.fromEntries(columnDefs.value
         .filter((column) => column.enableHiding && visibility.value[column.id] === false)
         .map((column) => [column.id, false])),
@@ -149,7 +283,7 @@ const state = computed(() => ({
 }));
 const table = useTable({
     features: tableFeatures({
-        columnFilteringFeature, columnOrderingFeature, columnVisibilityFeature, globalFilteringFeature,
+        columnFilteringFeature, columnOrderingFeature, columnPinningFeature, columnVisibilityFeature, globalFilteringFeature,
         rowPaginationFeature, rowSelectionFeature, rowSortingFeature,
     }),
     data: computed(() => props.rows),
@@ -175,11 +309,12 @@ const table = useTable({
     },
     onColumnOrderChange: (update) => {
         order.value = functionalUpdate(update, order.value);
-        savePreferences();
+        layoutChanged();
     },
     onColumnVisibilityChange: (update) => {
-        visibility.value = { ...visibility.value, ...functionalUpdate(update, state.value.columnVisibility) };
-        savePreferences();
+        visibility.value = functionalUpdate(update, state.value.columnVisibility);
+        if (visibility.value[pinnedColumn.value] === false) pinnedColumn.value = '';
+        layoutChanged();
     },
     onRowSelectionChange: (update) => {
         if (mutationsLocked.value) return;
@@ -190,7 +325,9 @@ const table = useTable({
 });
 
 const modelRows = computed(() => table.getRowModel().rows);
-const visibleColumns = computed(() => table.getVisibleLeafColumns());
+const visibleColumns = computed(() => activePin.value
+    ? [...table.getStartVisibleLeafColumns(), ...table.getCenterVisibleLeafColumns()]
+    : table.getVisibleLeafColumns());
 const orderedColumns = computed(() => table.getAllLeafColumns());
 const showColumnOptions = computed(() => props.manageColumns ?? (Boolean(props.tableKey) && props.columns.length > 1
     || props.columns.length > 4 && columnDefs.value.some((column) => column.enableHiding)));
@@ -291,13 +428,14 @@ watchPostEffect((cleanup) => {
 </script>
 
 <template>
-  <div class="ui-table rounded-lg bg-surface ring-1 ring-subtle" :aria-busy="loading || refreshing || undefined" data-test="data-table">
+  <div class="ui-table rounded-lg bg-surface ring-1 ring-subtle" :data-density="density" :aria-busy="loading || refreshing || undefined"
+    data-test="data-table">
     <span v-if="(loading && !$slots.loading) || refreshing" class="sr-only" role="status">{{ loadingText ?? defaults.loading }}</span>
     <StateBlock v-if="!loading && (retained || (partial && !error))" class="m-2" :state="retained ? 'stale' : 'partial'"
       :message="error" :action-label="locked ? undefined : retryLabel ?? defaults.retry" @action="retry" />
     <form v-if="query" class="flex flex-wrap items-end gap-3 border-b border-subtle p-4" :aria-label="t('components.table.filterRecords')" @submit.prevent="applyQuery">
       <FormField v-if="typeof query.search === 'string'" :label="t('common.ui.search')" class="w-full min-w-0 sm:flex-1">
-        <FormInput v-model="search" type="search" :maxlength="searchLimit" />
+        <FormSearchInput v-model="search" :maxlength="searchLimit" :pending="refreshing" @clear="applyQuery" />
       </FormField>
       <slot name="filters" :filters="filters" :set-filter="setFilter" :disabled="locked" />
       <UiButton type="submit" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton>
@@ -325,8 +463,9 @@ watchPostEffect((cleanup) => {
           :disabled="locked" @update:model-value="pickSortChoice" />
       </FormField>
     </div>
-    <div v-if="showColumnOptions && (!cards || !$slots.card)" class="flex justify-end border-b border-subtle px-2 py-1">
-      <UiPopover placement="bottom-end">
+    <div v-if="(showColumnOptions || layoutEnabled) && (!cards || !$slots.card)"
+      class="ui-table-presentation flex flex-wrap justify-end gap-2 border-b border-subtle px-2 py-1">
+      <UiPopover v-if="showColumnOptions" placement="bottom-end">
         <template #trigger="{ attrs }">
           <UiButton v-bind="attrs" variant="ghost" size="sm">
             <UiIcon name="filters" size="inline" />{{ t('components.table.columns') }}
@@ -344,7 +483,51 @@ watchPostEffect((cleanup) => {
                 :aria-disabled="locked || index === orderedColumns.length - 1" @click="moveColumn(index, 1, $event)"><UiIcon name="expand" /></UiIconButton>
             </div>
           </div>
+          <div v-if="!cards && !compact && columnOptions.length" class="grid gap-2 border-t border-subtle pt-2">
+            <FormField :label="t('components.table.columnLayout')" :disabled="locked">
+              <FormSelect :model-value="currentColumn" :options="columnOptions" :clearable="false" @update:model-value="editedColumn = $event" />
+            </FormField>
+            <FormField :label="t('components.table.columnWidth')" :disabled="locked">
+              <FormSelect :model-value="columnSizes[currentColumn] ?? 'auto'" :options="widthOptions" :clearable="false" @update:model-value="changeWidth" />
+            </FormField>
+            <FormCheckbox :model-value="activePin === currentColumn" :label="t('components.table.pinColumn')" :disabled="locked"
+              @update:model-value="pinColumn" />
+          </div>
         </fieldset>
+      </UiPopover>
+      <UiPopover v-if="layoutEnabled" placement="bottom-end">
+        <template #trigger="{ attrs }">
+          <UiButton v-bind="attrs" variant="ghost" size="sm">
+            <UiIcon name="view" size="inline" />{{ t('components.table.views') }}
+          </UiButton>
+        </template>
+        <div class="ui-table-views grid gap-3">
+          <FormField :label="t('components.table.savedView')" :id="viewSelectId" :disabled="locked">
+            <FormSelect :model-value="activeView" :options="views.map(({ name }) => ({ label: name, value: name }))"
+              :placeholder="t('components.table.customView')" :clearable="false" @update:model-value="selectView" />
+          </FormField>
+          <FormField :label="t('components.table.density')" :disabled="locked">
+            <FormSelect :model-value="density" :options="densityOptions" :clearable="false" @update:model-value="selectDensity" />
+          </FormField>
+          <form class="grid gap-2" @submit.prevent="saveView">
+            <FormField :label="t('components.table.viewName')" :disabled="locked" :error="viewError ? t(viewError) : undefined">
+              <FormInput :model-value="viewName" :maxlength="tableViewNameLimit" :clearable="false" autocomplete="off"
+                @update:model-value="viewName = $event; viewError = ''" />
+            </FormField>
+            <div class="flex flex-wrap gap-2">
+              <UiButton type="submit" size="sm" :disabled="locked || !viewName.trim()">{{ t('components.table.saveView') }}</UiButton>
+              <UiButton type="button" size="sm" variant="secondary" :disabled="locked || !activeView" @click="removeView">
+                {{ t('components.table.removeView') }}
+              </UiButton>
+              <UiButton type="button" size="sm" variant="ghost" :disabled="locked" @click="resetView">
+                {{ t('components.table.resetView') }}
+              </UiButton>
+            </div>
+          </form>
+          <p class="text-meta text-secondary" :class="{ 'sr-only': !viewMessage && storageAvailable }" role="status">
+            {{ !storageAvailable ? t('components.table.viewStorageUnavailable') : viewMessage ? t(viewMessage) : '' }}
+          </p>
+        </div>
       </UiPopover>
     </div>
     <div v-if="cards" class="p-3">
@@ -352,7 +535,7 @@ watchPostEffect((cleanup) => {
         <li v-for="row in modelRows" :key="row.id" class="min-w-0">
           <slot name="card" :row="row.original" :disabled="mutationsLocked" :selectable="row.getCanSelect()"
             :selected="row.getIsSelected()" :selection-disabled="selectionDisabled(row)" :toggle="row.toggleSelected">
-            <details class="rounded-lg border border-subtle p-3">
+            <details class="ui-table-card rounded-lg border border-subtle">
               <summary class="ui-table-sort cursor-pointer wrap-anywhere">{{ rowName(row.original) }}</summary>
               <FormCheckbox v-if="row.getCanSelect()" class="mt-2" :model-value="row.getIsSelected()" :disabled="selectionDisabled(row)"
                 :label="selectRowLabel(row.original)" @update:model-value="row.toggleSelected($event)" />
@@ -380,12 +563,14 @@ watchPostEffect((cleanup) => {
     <div v-else ref="scrollRegion" class="ui-table-scroll focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-focus"
       :role="overflow ? 'region' : undefined" :aria-label="overflow ? caption : undefined" :tabindex="overflow ? 0 : undefined"
       @keydown="scrollHorizontally">
-      <table ref="tableElement" class="min-w-full divide-y divide-subtle text-sm">
+      <table ref="tableElement" class="min-w-full divide-y divide-subtle text-sm" :data-pinned-column="activePin || undefined"
+        :data-sticky-selection="selectable && activePin ? true : undefined">
         <caption class="sr-only">{{ caption }}</caption>
         <thead class="bg-canvas" :class="{ 'ui-table-sticky': stickyHeader }">
           <tr>
-            <th v-if="selectable" scope="col" class="ui-table-heading"><span class="sr-only">{{ t('components.table.selection') }}</span></th>
+            <th v-if="selectable" scope="col" class="ui-table-heading ui-table-selection-cell"><span class="sr-only">{{ t('components.table.selection') }}</span></th>
             <th v-for="column in visibleColumns" :key="column.id" scope="col" :aria-sort="sortedDirection(column)"
+              :data-column-width="layoutEnabled ? columnSizes[column.id] : undefined" :data-pinned="activePin === column.id || undefined"
               class="ui-table-heading font-semibold text-secondary" :class="alignClass(column.columnDef.meta)">
               <button v-if="column.getCanSort()" type="button" class="ui-table-sort font-semibold" :disabled="locked" data-test="sort-button" @click="column.toggleSorting()">
                 {{ label(column.columnDef.meta) }}
@@ -394,16 +579,19 @@ watchPostEffect((cleanup) => {
                 <span v-if="column.getIsSorted()" class="sr-only">({{ column.getIsSorted() === 'desc' ? tableLabels.sortedDescending : tableLabels.sortedAscending }})</span>
               </button>
               <template v-else>{{ label(column.columnDef.meta) }}</template>
+              <UiIcon v-if="activePin === column.id" name="tabler:pinned" size="inline" class="ms-1 inline-block text-secondary" />
             </th>
           </tr>
         </thead>
         <tbody v-if="showRows" class="divide-y divide-subtle">
           <tr v-for="row in modelRows" :key="row.id" class="hover:bg-canvas" data-test="data-row">
-            <td v-if="selectable" class="ui-table-cell">
+            <td v-if="selectable" class="ui-table-cell ui-table-selection-cell">
               <FormCheckbox v-if="row.getCanSelect()" :model-value="row.getIsSelected()" :disabled="selectionDisabled(row)"
                 :aria-label="selectRowLabel(row.original)" @update:model-value="row.toggleSelected($event)" />
             </td>
-            <td v-for="cell in row.getVisibleCells()" :key="cell.id" class="ui-table-cell text-strong" :class="alignClass(cell.column.columnDef.meta)">
+            <td v-for="cell in row.getVisibleCells()" :key="cell.id" class="ui-table-cell text-strong"
+              :data-column-width="layoutEnabled ? columnSizes[cell.column.id] : undefined"
+              :data-pinned="activePin === cell.column.id || undefined" :class="alignClass(cell.column.columnDef.meta)">
               <slot :name="`cell-${cell.column.id}`" :row="row.original" :value="cell.getValue()" :disabled="mutationsLocked">{{ cell.getValue() }}</slot>
             </td>
           </tr>

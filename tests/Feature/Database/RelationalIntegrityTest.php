@@ -3,12 +3,19 @@
 namespace Tests\Feature\Database;
 
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
 use App\Models\CompanyTeams\CompanyMember;
+use App\Models\CompanyTeams\CompanyMemberJob;
 use App\Models\Jobs\JobListing;
+use App\Models\Recruitment\RecruitmentScorecard;
+use App\Models\Recruitment\RecruitmentScorecardTemplate;
 use App\Models\Skills\Skill;
+use App\Models\TalentPools\RecruitmentTalentEntry;
+use App\Models\TalentPools\RecruitmentTalentList;
+use App\Models\Tasks\RecruitmentTask;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -48,8 +55,10 @@ final class RelationalIntegrityTest extends TestCase
             $this->assertStringContainsString('skill_user', $exception->getMessage());
         }
 
-        $this->assertDatabaseCount('skill_user', 2);
-        $this->assertSame(0, (int) DB::scalar("SELECT [unique] FROM pragma_index_list('skill_user') WHERE name = 'skill_user_candidate_skill'"));
+        $this->assertSame(2, $user->skills()->count());
+        $index = collect(Schema::getIndexes($user->skills()->getTable()))
+            ->firstWhere('name', 'skill_user_candidate_skill');
+        $this->assertFalse($index['unique']);
     }
 
     public function test_company_foreign_keys_cannot_point_at_individually_valid_rows_from_different_tenants(): void
@@ -60,11 +69,11 @@ final class RelationalIntegrityTest extends TestCase
         $candidate = $application->user;
         $review = ['application_id' => $application->id, 'stage_key' => 'review', 'public_status' => 'reviewed', 'stage_changed_at' => now()];
 
-        $this->assertConstraintRejects(fn () => DB::table('recruitment_cases')->insert([...$review, 'company_id' => $other->id]));
-        DB::table('recruitment_cases')->insert([...$review, 'company_id' => $job->company_id]);
-        $this->assertConstraintRejects(fn () => DB::table('recruitment_cases')->where('application_id', $application->id)->update(['company_id' => $other->id]));
+        $this->assertConstraintRejects(fn () => RecruitmentCase::query()->insert([...$review, 'company_id' => $other->id]));
+        RecruitmentCase::query()->insert([...$review, 'company_id' => $job->company_id]);
+        $this->assertConstraintRejects(fn () => RecruitmentCase::query()->where('application_id', $application->id)->update(['company_id' => $other->id]));
         $this->assertConstraintRejects(fn () => $job->update(['company_id' => $other->id]));
-        $this->assertSame($job->refresh()->company_id, (int) DB::table('recruitment_cases')->where('application_id', $application->id)->value('company_id'));
+        $this->assertSame($job->refresh()->company_id, (int) RecruitmentCase::query()->where('application_id', $application->id)->first(['company_id'])?->getRawOriginal('company_id'));
         $this->assertSame($candidate->id, $application->refresh()->user_id);
     }
 
@@ -77,7 +86,7 @@ final class RelationalIntegrityTest extends TestCase
         $this->assertConstraintRejects(fn () => $member->jobs()->attach($other));
         $member->jobs()->attach($job);
         $this->assertConstraintRejects(fn () => $member->update(['company_id' => $other->company_id]));
-        $this->assertConstraintRejects(fn () => DB::table('company_member_jobs')->where('job_id', $job->id)->update(['job_id' => $other->id]));
+        $this->assertConstraintRejects(fn () => CompanyMemberJob::query()->where('job_id', $job->id)->update(['job_id' => $other->id]));
 
         $this->assertTrue($member->jobs()->sole()->is($job));
     }
@@ -89,17 +98,17 @@ final class RelationalIntegrityTest extends TestCase
         $application = Application::factory()->for($job, 'job')->create();
         $task = ['company_id' => $job->company_id, 'title' => 'Review', 'priority' => 'normal', 'status' => 'pending'];
 
-        $unassigned = DB::table('recruitment_tasks')->insertGetId($task);
-        $this->assertDatabaseHas('recruitment_tasks', ['id' => $unassigned, 'job_id' => null, 'application_id' => null]);
+        $unassigned = RecruitmentTask::query()->insertGetId($task);
+        $this->assertDatabaseHas(RecruitmentTask::class, ['id' => $unassigned, 'job_id' => null, 'application_id' => null]);
 
-        $this->assertConstraintRejects(fn () => DB::table('recruitment_tasks')->insert([
+        $this->assertConstraintRejects(fn () => RecruitmentTask::query()->insert([
             ...$task, 'job_id' => $secondJob->id, 'application_id' => $application->id,
         ]));
-        $linked = DB::table('recruitment_tasks')->insertGetId([
+        $linked = RecruitmentTask::query()->insertGetId([
             ...$task, 'job_id' => $job->id, 'application_id' => $application->id,
         ]);
         $this->assertConstraintRejects(fn () => $application->update(['job_id' => $secondJob->id]));
-        DB::table('recruitment_tasks')->where('id', $linked)->update(['job_id' => null]);
+        RecruitmentTask::query()->where('id', $linked)->update(['job_id' => null]);
 
         $this->assertTrue($application->update(['job_id' => $secondJob->id]));
         $this->assertSame($secondJob->id, $application->refresh()->job_id);
@@ -110,20 +119,20 @@ final class RelationalIntegrityTest extends TestCase
         $job = JobListing::factory()->create();
         $application = Application::factory()->for($job, 'job')->create();
         $other = $this->employer()->company;
-        $list = DB::table('recruitment_talent_lists')->insertGetId(['company_id' => $job->company_id, 'name' => 'Talent']);
-        $template = DB::table('recruitment_scorecard_templates')->insertGetId([
+        $list = RecruitmentTalentList::query()->insertGetId(['company_id' => $job->company_id, 'name' => 'Talent']);
+        $template = RecruitmentScorecardTemplate::query()->insertGetId([
             'company_id' => $job->company_id, 'name' => 'Review', 'criteria' => '[]',
         ]);
-        DB::table('recruitment_talent_entries')->insert([
+        RecruitmentTalentEntry::query()->insert([
             'list_id' => $list, 'application_id' => $application->id,
             'processing_basis' => 'submitted_application', 'retain_until' => now()->addMonth(),
         ]);
-        DB::table('recruitment_scorecards')->insert([
+        RecruitmentScorecard::query()->insert([
             'template_id' => $template, 'application_id' => $application->id, 'ratings' => '[]',
         ]);
 
-        $this->assertConstraintRejects(fn () => DB::table('recruitment_talent_lists')->where('id', $list)->update(['company_id' => $other->id]));
-        $this->assertConstraintRejects(fn () => DB::table('recruitment_scorecard_templates')->where('id', $template)->update(['company_id' => $other->id]));
+        $this->assertConstraintRejects(fn () => RecruitmentTalentList::query()->where('id', $list)->update(['company_id' => $other->id]));
+        $this->assertConstraintRejects(fn () => RecruitmentScorecardTemplate::query()->where('id', $template)->update(['company_id' => $other->id]));
     }
 
     public function test_migration_reports_existing_mismatches_before_adding_guards(): void
@@ -133,7 +142,7 @@ final class RelationalIntegrityTest extends TestCase
         $job = JobListing::factory()->create();
         $other = $this->employer()->company;
         $link = ['job_id' => $job->id, 'company_member_id' => CompanyMember::factory()->for($other)->create()->id];
-        DB::table('company_member_jobs')->insert($link);
+        CompanyMemberJob::query()->insert($link);
 
         try {
             $migration->up();
@@ -142,8 +151,10 @@ final class RelationalIntegrityTest extends TestCase
             $this->assertStringContainsString('company_member_jobs', $exception->getMessage());
         }
 
-        $this->assertDatabaseHas('company_member_jobs', $link);
-        $this->assertSame(0, (int) DB::scalar("SELECT COUNT(*) FROM sqlite_schema WHERE type = 'trigger' AND name GLOB 'guard_company_*'"));
+        $this->assertDatabaseHas(CompanyMemberJob::class, $link);
+        $second = ['job_id' => $job->id, 'company_member_id' => CompanyMember::factory()->for($other)->create()->id];
+        CompanyMemberJob::query()->insert($second);
+        $this->assertDatabaseHas(CompanyMemberJob::class, $second);
     }
 
     private function assertConstraintRejects(callable $write): void

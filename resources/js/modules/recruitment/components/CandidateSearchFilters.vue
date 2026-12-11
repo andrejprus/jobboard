@@ -144,7 +144,7 @@ function reloadCatalogs() {
     <div v-if="open" class="mt-4 grid min-w-0 gap-6">
       <div v-if="catalogError" class="flex flex-wrap items-center gap-2" role="status">
         <p class="text-sm text-danger">{{ t('common.reference.unavailable') }}</p>
-        <UiButton variant="secondary" size="sm" @click="reloadCatalogs">{{ t('jobs.search.retry') }}</UiButton>
+        <UiButton icon="refresh" variant="secondary" size="sm" @click="reloadCatalogs">{{ t('jobs.search.retry') }}</UiButton>
       </div>
       <div>
         <FormLocationSelect v-model="location" id="candidate-search-location" :label="geography('location')" />

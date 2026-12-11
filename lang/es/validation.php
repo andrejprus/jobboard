@@ -159,6 +159,8 @@ return [
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
     'custom' => [],
     'attributes' => [
+        'candidate_headline_max' => 'límite de longitud del titular profesional',
+        'public_header_order' => 'orden de la navegación pública',
         'ui_brand_icon' => 'icono de la marca',
         'ui_card_radius' => 'esquinas de las tarjetas',
         'ui_company_navigation' => 'empresas en la navegación pública',

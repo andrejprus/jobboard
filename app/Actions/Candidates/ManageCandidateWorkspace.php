@@ -2,18 +2,18 @@
 
 namespace App\Actions\Candidates;
 
+use App\Models\Candidates\RecruitmentCandidateList;
 use App\Models\Notifications\ResumeAlert;
 use App\Queries\Candidates\CandidateWorkspace;
 use App\Services\Recruitment\RecruitmentScope;
 use App\Services\Settings\CandidateVisibility;
 use Illuminate\Support\Facades\DB;
-use stdClass;
 
 final class ManageCandidateWorkspace
 {
     public function saveCandidate(RecruitmentScope $scope, int $candidate): void
     {
-        CandidateVisibility::query($scope->company)->whereKey($candidate)->firstOrFail(['users.id']);
+        CandidateVisibility::query($scope->company)->whereKey($candidate)->firstOrFail(['id']);
         CandidateWorkspace::favorites($scope)->insertOrIgnore([
             'company_id' => $scope->company->id, 'user_id' => $scope->actor->id,
             'candidate_id' => $candidate, 'created_at' => now(),
@@ -25,14 +25,12 @@ final class ManageCandidateWorkspace
         CandidateWorkspace::favorites($scope)->where('candidate_id', $candidate)->delete();
     }
 
-    public function createList(RecruitmentScope $scope, string $name): stdClass
+    public function createList(RecruitmentScope $scope, string $name): RecruitmentCandidateList
     {
-        $id = CandidateWorkspace::lists($scope)->insertGetId([
+        return CandidateWorkspace::lists($scope)->create([
             'company_id' => $scope->company->id, 'user_id' => $scope->actor->id,
-            'name' => $name, 'created_at' => now(), 'updated_at' => now(),
+            'name' => $name,
         ]);
-
-        return (object) ['id' => $id, 'name' => $name];
     }
 
     public function removeList(RecruitmentScope $scope, int $list): void

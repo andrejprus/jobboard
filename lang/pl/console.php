@@ -82,6 +82,11 @@ return [
         'text_column' => 'Nagłówek kolumny CSV zawierającej przetłumaczony tekst',
         'apply' => 'Zapisz sprawdzone wpisy jako wersje robocze',
     ],
+    'icons_sync' => [
+        'force' => 'Zezwól na import w środowisku produkcyjnym',
+        'requires_force' => 'Aby importować w środowisku produkcyjnym, użyj --force.',
+        'synced' => 'Zaktualizowano :count rekordów w katalogu Tabler.',
+    ],
     'translation_scan' => [
         'description' => 'Sprawdź składnię katalogów, parametry i odwołania w PHP, Blade, Vue i TypeScript',
         'json' => 'Wyświetl odwołania i wyniki sprawdzenia w formacie JSON',

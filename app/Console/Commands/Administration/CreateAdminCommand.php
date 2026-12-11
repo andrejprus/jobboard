@@ -58,7 +58,7 @@ class CreateAdminCommand extends Command
         $minimum = app()->environment('local') ? 8 : 12;
 
         $result = RuleSet::from([
-            'email' => Fields::email(255)->required()->rule(Rule::unique('users', 'email')),
+            'email' => Fields::email(255)->required()->rule(Rule::unique(User::class, 'email')),
             'password' => FluentRule::string()->required()->min($minimum),
             'level' => FluentRule::field()->required()->rule(Rule::enum(AdminLevel::class)),
         ])->check([

@@ -27,7 +27,7 @@ final class SharedHostingProfileTest extends TestCase
         $connection = DB::connection('sqlite');
 
         self::assertSame('IMMEDIATE', $connection->getConfig('transaction_mode'));
-        self::assertSame(5000, (int) $connection->selectOne('PRAGMA busy_timeout')->timeout);
+        self::assertSame(5000, $connection->getConfig('busy_timeout'));
     }
 
     public function test_production_routes_can_be_cached_without_merging_reports_and_complaints(): void

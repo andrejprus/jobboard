@@ -4,6 +4,7 @@ namespace App\Rules\Companies;
 
 use App\Enums\Companies\CompanySize;
 use App\Models\Companies\CompanyProfile;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Rules\Fields;
 use App\Rules\ValidPhoneNumber;
 use App\Services\ContentManagement\RichTextDocument;
@@ -79,7 +80,7 @@ final class CompanyFields
             'office_address' => Fields::text(255)->nullable(),
             'public_address' => Fields::text(255)->nullable(),
             'industry' => Fields::text(255)->nullable(),
-            'industry_id' => Fields::id()->nullable()->rule(Rule::exists('reference_entries', 'id')->where('kind', 'industries')
+            'industry_id' => Fields::id()->nullable()->rule(Rule::exists(ReferenceEntry::class, 'id')->where('kind', 'industries')
                 ->where(fn ($query) => $query->where('active', true)->orWhere('id', $current?->industry_id))),
             'size' => Fields::text(100)->nullable(),
             'company_size' => Fields::text(20)->nullable()->rule(Rule::enum(CompanySize::class)),
@@ -93,7 +94,7 @@ final class CompanyFields
             'facebook_url' => $site('facebook.com'),
             'social_links' => FluentRule::array()->nullable()->max(12)->each(Fields::safeUrl(255)->required()),
             'company_languages' => FluentRule::array()->nullable()->max(20)->each(Fields::text(32)->required()->rule('distinct')
-                ->rule(Rule::exists('reference_entries', 'code')->where('kind', 'languages')->where(
+                ->rule(Rule::exists(ReferenceEntry::class, 'code')->where('kind', 'languages')->where(
                     fn ($query) => $query->where('active', true)->orWhereIn('code', $current->company_languages ?? []),
                 ))),
             'cover_url' => Fields::safeUrl(255)->nullable(),

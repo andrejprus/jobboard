@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { loadCandidateProfile } from '@/modules/candidate-profile/api';
+import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -13,6 +14,7 @@ import { identitySections } from './editors/editorFields';
 
 const route = useRoute();
 const router = useRouter();
+const auth = useAuthStore();
 const careerSections = {
     work: 'settings.ui.work-history', education: 'candidate.profile.section.education',
     certificate: 'candidate.profile.section.certificates', skill: 'candidate.profile.section.skills',
@@ -31,13 +33,23 @@ const { text: t } = useLanguageStore();
 const firstNameId = 'candidate-profile-first_name';
 const avatarRevision = ref(0);
 const avatarSrc = computed(() => {
-    const avatar = data.value?.profile.avatar;
-    return avatar && avatarRevision.value ? `${avatar}?v=${avatarRevision.value}` : avatar ?? undefined;
+    const profile = data.value?.profile;
+    const avatar = profile?.avatar_url ?? profile?.avatar ?? data.value?.avatar_url;
+    if (!avatar || !avatarRevision.value) return avatar ?? undefined;
+    const [url, query] = avatar.split('?', 2);
+    const params = new URLSearchParams(query);
+    params.set('v', String(avatarRevision.value));
+    return `${url}?${params}`;
 });
 
 function saved(profile, photoChanged) {
     data.value = profile;
-    if (photoChanged) avatarRevision.value++;
+    if (!photoChanged) return;
+    avatarRevision.value++;
+    if (auth.user && auth.user.id === profile.id) {
+        const avatar = avatarSrc.value ?? null;
+        auth.setUser({ ...auth.user, avatar_url: avatar, avatar });
+    }
 }
 
 async function edit() {

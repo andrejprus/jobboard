@@ -5,12 +5,13 @@ namespace Tests\Feature\Identity;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Identity\OnboardingProgress;
 use App\Models\Jobs\JobListing;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\Skills\Skill;
+use App\Models\Verification\CompanyVerificationDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class OnboardingTest extends TestCase
@@ -35,14 +36,14 @@ final class OnboardingTest extends TestCase
             ->assertJsonPath('data.current_step', 'privacy')->assertJsonPath('data.version', 0)
             ->assertJsonPath('data.steps.0.status', 'done')->assertJsonPath('data.steps.6.status', 'done')
             ->assertJsonPath('data.steps.7.status', 'pending');
-        $this->assertDatabaseCount('onboarding_progress', 0);
+        $this->assertDatabaseCount(OnboardingProgress::class, 0);
         $this->patchJson(self::CANDIDATE, ['operation' => 'finish', 'version' => 0])->assertUnprocessable();
         $this->patchJson(self::CANDIDATE, ['operation' => 'review', 'step' => 'privacy', 'version' => 0])
             ->assertOk()->assertJsonPath('data.steps.7.status', 'done')->assertJsonPath('data.can_finish', true);
         $this->patchJson(self::CANDIDATE, ['operation' => 'finish', 'version' => 1])->assertOk()
             ->assertJsonPath('data.version', 2)->assertJsonStructure(['data' => ['finished_at']]);
         $this->getJson(self::CANDIDATE)->assertOk()->assertJsonPath('data.version', 2);
-        $this->assertDatabaseHas('onboarding_progress', ['user_id' => $user->id, 'workspace' => 'candidate', 'version' => 2]);
+        $this->assertDatabaseHas(OnboardingProgress::class, ['user_id' => $user->id, 'workspace' => 'candidate', 'version' => 2]);
 
         $other = $this->seeker(['first_name' => 'Jonas', 'last_name' => 'Kairys']);
         $this->actingAs($other)->getJson(self::CANDIDATE)->assertOk()
@@ -59,7 +60,7 @@ final class OnboardingTest extends TestCase
         $this->patchJson(self::CANDIDATE, ['operation' => 'visit', 'version' => 0])->assertUnprocessable()->assertJsonValidationErrors('step');
         $this->patchJson(self::CANDIDATE, ['operation' => 'visit', 'step' => 'skills', 'version' => 0, 'company_id' => 1])
             ->assertUnprocessable()->assertJsonValidationErrors('company_id');
-        $this->assertDatabaseCount('onboarding_progress', 0);
+        $this->assertDatabaseCount(OnboardingProgress::class, 0);
 
         $this->patchJson(self::CANDIDATE, ['operation' => 'visit', 'step' => 'skills', 'version' => 0])
             ->assertOk()->assertJsonPath('data.current_step', 'skills')->assertJsonPath('data.version', 1);
@@ -80,7 +81,7 @@ final class OnboardingTest extends TestCase
         CompanyMember::factory()->for($company)->for($reviewer)->create(['role' => TeamMemberRole::Recruiter]);
 
         $company->publicProfile()->create(['country_code' => 'LT', 'legal_name' => 'Example incorporated']);
-        DB::table('company_verification_documents')->insert([
+        CompanyVerificationDocument::query()->insert([
             'company_id' => $company->id, 'name' => 'fixture.pdf', 'mime_type' => 'application/pdf', 'size_bytes' => 10,
             'path' => 'private-fixture.pdf', 'created_at' => now(),
         ]);
@@ -97,6 +98,6 @@ final class OnboardingTest extends TestCase
         $this->getJson(self::EMPLOYER.'?company_id='.$foreign->id)->assertForbidden();
         $this->patchJson(self::EMPLOYER.'?company_id='.$foreign->id, ['operation' => 'skip', 'step' => 'legal', 'version' => 0])->assertForbidden();
         $this->actingAs($reviewer)->getJson(self::EMPLOYER.'?company_id='.$company->id)->assertForbidden();
-        $this->assertDatabaseCount('onboarding_progress', 1);
+        $this->assertDatabaseCount(OnboardingProgress::class, 1);
     }
 }

@@ -8,14 +8,14 @@ test('the startup shell stays visible until Vue can render the page', async ({ p
         await startup.promise;
         await route.continue();
     });
-    await page.goto('/jobs', { waitUntil: 'commit' });
+    await page.goto('/login', { waitUntil: 'commit' });
     try {
         await expect(page.getByTestId('startup-skeleton')).toBeVisible();
         await expect(page.getByTestId('startup-skeleton').getByRole('status')).toContainText('Loading');
     } finally {
         startup.resolve();
     }
-    await expect(page.getByRole('searchbox', { name: 'Profession or skill' })).toBeVisible();
+    await expect(page.getByLabel('Email address')).toBeVisible();
     await expect(page.getByTestId('startup-skeleton')).toHaveCount(0);
 });
 

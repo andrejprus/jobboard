@@ -38,7 +38,8 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteCond %{HTTP:x-xsrf-token} .
 RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [END]
-RewriteRule ^(?:jobboard-(?:check|stage)-[0-9a-f]{32}\.php|index\.php|favicon\.png|robots\.txt|build/.*)$ - [END]
+RewriteRule ^robots\.txt$ index.php [END]
+RewriteRule ^(?:jobboard-(?:check|stage)-[0-9a-f]{32}\.php|index\.php|favicon\.png|pwa/(?:jobboard-share|icon-512)\.png|build/.*)$ - [END]
 RewriteRule ^deploy\.command(?:/|$) - [F,END,NC]
 RewriteRule ^(?:\.|(?:app|bootstrap|config|database|docs|jobboard|lang|public_html|resources|routes|storage|vendor)(?:/|$)|artisan$|composer\.) - [F,END,NC]
 RewriteRule ^$ index.php [END]
@@ -47,7 +48,10 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [F,END]
 RewriteRule ^ index.php [END]
 '''
-PREVIOUS_DIRECT_RULES = DIRECT_RULES.replace(br'RewriteRule ^deploy\.command(?:/|$) - [F,END,NC]' + b'\n', b'')
+PREVIOUS_DIRECT_RULES = DIRECT_RULES.replace(br'RewriteRule ^robots\.txt$ index.php [END]' + b'\n', b'').replace(
+    br'|pwa/(?:jobboard-share|icon-512)\.png|', br'|robots\.txt|',
+)
+LEGACY_DIRECT_RULES = PREVIOUS_DIRECT_RULES.replace(br'RewriteRule ^deploy\.command(?:/|$) - [F,END,NC]' + b'\n', b'')
 APP_ROOTS = (
     'app/', 'config/', 'lang/', 'resources/', 'routes/', 'vendor/',
     'database/data/', 'database/factories/', 'database/migrations/', 'database/seeders/',
@@ -56,7 +60,7 @@ APP_FILES = frozenset((
     'artisan', 'composer.json', 'composer.lock', 'bootstrap/app.php',
     'bootstrap/providers.php', 'docs/api-contracts/openapi.json',
 ))
-WEB_FILES = frozenset(('.htaccess', 'index.php', 'favicon.png', 'robots.txt'))
+WEB_FILES = frozenset(('.htaccess', 'index.php', 'favicon.png', 'robots.txt', 'pwa/jobboard-share.png', 'pwa/icon-512.png'))
 REQUIRED_FILES = frozenset((
     'jobboard/app/Providers/AppServiceProvider.php', 'jobboard/bootstrap/app.php',
     'jobboard/composer.lock', 'jobboard/config/app.php', 'jobboard/routes/web.php',
@@ -309,7 +313,7 @@ def make_plan(remote, files, web_root=False):
 
 def public_router_status(remote):
     content = remote.read_file('.htaccess', limit=64 * 1024)
-    if content not in (None, DIRECT_RULES, PREVIOUS_DIRECT_RULES):
+    if content not in (None, DIRECT_RULES, PREVIOUS_DIRECT_RULES, LEGACY_DIRECT_RULES):
         raise ValueError('В веб-корне уже есть собственные правила Apache. Согласуйте их перед публикацией.')
     return content
 
@@ -520,7 +524,7 @@ def initialize_site(remote, release, url):
         database.touch()
         environment = {key: value for key, value in os.environ.items() if not key.startswith('DEPLOY_FTP_')}
         environment.update({**config, 'DB_DATABASE': str(database), 'DB_URL': '', 'APP_CONFIG_CACHE': str(data / 'config.php')})
-        for command in (('migrate', '--force'), ('db:seed', '--class=GeographySeeder', '--force')):
+        for command in (('migrate', '--force'), ('db:seed', '--class=SystemSeeder', '--force')):
             subprocess.run(['php', 'artisan', *command], cwd=release / 'jobboard', env=environment, check=True)
         encoded = ''.join(f'{name}={value}\n' for name, value in config.items()).encode()
         remote.put_bytes(settings_path, encoded)

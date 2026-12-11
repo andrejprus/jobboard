@@ -10,10 +10,11 @@ async function mutationHeaders(page) {
     return { ...sessionHeaders(page), 'X-XSRF-TOKEN': decodeURIComponent(token.value) };
 }
 
-async function openTranslation(page, locale, key) {
+async function openTranslation(page, locale, key, { compact = false } = {}) {
     await page.locator('#translation-language').selectOption(locale);
     await page.locator('#translation-search').fill(key);
     await page.locator('#translation-search').press('Enter');
+    if (compact) await page.locator('summary').filter({ hasText: key }).click();
     await page.getByRole('button', { name: `Open translation for ${key}`, exact: true }).click();
     return page.getByRole('dialog', { name: 'Translation editor' });
 }
@@ -27,6 +28,45 @@ async function reviewTranslation(page, headers, locale, key, text) {
         expect(update.ok(), await update.text()).toBe(true);
     }
 }
+
+test('translation input actions replace and clear the draft without submitting or publishing', async ({ browserName, context, page }) => {
+    if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.setViewportSize({ width: 320, height: 900 });
+    await signIn(page, 'admin', workspace);
+    const editor = await openTranslation(page, 'lt', 'dashboard.candidate.welcome', { compact: true });
+    const text = editor.getByRole('textbox', { name: 'Translated text', exact: true });
+    const group = editor.getByTestId('translation-text-group');
+    const copySource = group.getByRole('button', { name: 'Copy source text', exact: true });
+    const clear = group.getByRole('button', { name: 'Clear field', exact: true });
+    const writes = [];
+    page.on('request', (request) => {
+        if (new URL(request.url()).pathname.startsWith(api + '/translation-workspace/') && request.method() !== 'GET') {
+            writes.push(request.method());
+        }
+    });
+
+    await expect(text).toHaveValue('Sveiki sugrįžę, {name}');
+    const copy = group.getByRole('button', { name: 'Copy', exact: true });
+    if (browserName === 'chromium') {
+        await copy.press('Space');
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('Sveiki sugrįžę, {name}');
+    }
+    await expect(copySource).toHaveAttribute('type', 'button');
+    await expect(copySource).toHaveAttribute('aria-controls', 'translation-text');
+    await copySource.press('Enter');
+    await expect(text).toHaveValue('Welcome back, {name}');
+    await expect(text).toBeFocused();
+    await expect(copySource).toBeDisabled();
+    await expect(editor.getByText('You have unsaved changes.', { exact: true })).toBeVisible();
+    await clear.press('Space');
+    await expect(text).toHaveValue('');
+    await expect(text).toBeFocused();
+    await expect(clear).toHaveCount(0);
+    await expect(copy).toHaveCount(0);
+    await expect(editor.getByTestId('translation-save')).toBeDisabled();
+    await expect.poll(() => horizontalOverflow(page)).toBe(0);
+    expect(writes).toEqual([]);
+});
 
 test('loads scoped hints and inserts reviewed text and glossary terms into the unsaved draft', async ({ page }) => {
     await signIn(page, 'admin', workspace);

@@ -1,6 +1,6 @@
 import type { ReferenceEntry } from '@/components/forms/formCatalog';
 import type { JobContactVisibility, JobPriority, JobScheduleType, ProbationPeriodUnit, SalaryPeriod, SalaryTaxType, ScreeningQuestionType } from '@/generated/enums';
-import type { JobEditorDraftResponse } from '@/types/openapi.generated';
+import type { JobEditorDraftResponse, JobFieldActions } from '@/types/openapi.generated';
 
 interface EditorChoice {
     id: number;
@@ -9,6 +9,7 @@ interface EditorChoice {
 
 export interface JobEditorOptions {
     company: EditorChoice;
+    field_actions: JobFieldActions;
     can_create: boolean;
     departments: EditorChoice[];
     recruiters: EditorChoice[];

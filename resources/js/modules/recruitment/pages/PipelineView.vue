@@ -1,4 +1,5 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { ApplicationStatusPipeline } from '@/generated/enums';
 import { loadRecruitmentPipeline, replacePipelineStages } from '@/modules/recruitment/api';
 import { ApiError } from '@/api/errors';
@@ -144,7 +145,7 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
           <div class="self-end flex flex-wrap gap-1">
             <UiButton variant="secondary" size="sm" :disabled="index === 0" @click="reorder(index, -1)">{{ uiText('employer.ui.up') }}</UiButton>
             <UiButton variant="secondary" size="sm" :disabled="index === stageDraft.length - 1" @click="reorder(index, 1)">{{ uiText('employer.ui.down') }}</UiButton>
-            <UiButton variant="secondary" size="sm" :disabled="stageDraft.length <= 2" @click="removeStage(index)">{{ uiText('common.ui.remove') }}</UiButton>
+            <UiButton icon="delete" variant="secondary" size="sm" :disabled="stageDraft.length <= 2" @click="removeStage(index)">{{ uiText('common.ui.remove') }}</UiButton>
           </div>
         </li>
       </ul>
@@ -177,7 +178,11 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
           <h3 class="font-semibold">{{ uiText('employer.ui.internal-notes') }}</h3>
           <ul class="mt-2 divide-y divide-subtle">
             <li v-for="entry in preview.data.value.notes" :key="entry.id" class="py-2 text-sm">
-              <RichTextContent :value="entry.body_document ?? entry.body" />
+              <div v-if="entry.author" class="mb-1 flex items-center gap-2">
+                  <UiAvatar :src="entry.author.avatar_url" :name="entry.author.name" :size="24" decorative />
+                  <span>{{ entry.author.name }}</span>
+                </div>
+                <RichTextContent :value="entry.body_document ?? entry.body" />
               <p class="text-xs text-muted">{{ formatDate(entry.created_at) }}</p>
             </li>
           </ul>

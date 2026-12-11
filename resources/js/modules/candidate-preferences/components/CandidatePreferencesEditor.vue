@@ -5,6 +5,7 @@ import { loadWorkPreferences, saveWorkPreferences } from '../api';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
+import FormCurrencyInput from '@/components/forms/FormCurrencyInput.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -13,11 +14,12 @@ import { useGeographyLabels } from '@/modules/geography/labels';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormNumberInput from '@/components/forms/FormNumberInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
+import InputActionButton from '@/components/forms/InputActionButton.vue';
+import InputSelections from '@/components/forms/InputSelections.vue';
 import { fetchReferenceOptions } from '@/components/forms/formCatalog';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import SettingsSection from '@/components/layouts/SettingsSection.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
@@ -71,7 +73,10 @@ const fieldIds = computed(() => Object.fromEntries(Object.keys(errors.value).map
 ])));
 
 function focusPreference(field) {
-    const target = fieldIds.value[field];
+    focusControl(fieldIds.value[field]);
+}
+
+function focusControl(target) {
     const locationIds = Object.values(locationFieldIds);
     const locationIndex = locationIds.indexOf(target);
     const candidates = locationIndex === -1 ? [target] : locationIds.slice(0, locationIndex + 1).reverse();
@@ -173,11 +178,16 @@ function removeLocation(kind, value) {
     if (kind === 'regions') {
         form.preferred_cities = form.preferred_cities.filter((id) => locations.cities[id]?.region_id !== value);
     }
+    focusControl(locationFieldIds[key]);
 }
 
-function placeName(kind, value) {
-    const record = locations[kind][value];
-    return record?.labels?.[locale.value] ?? record?.name ?? String(value);
+function locationItems(kind) {
+    return form[`preferred_${kind}`].map((value) => {
+        const record = locations[kind][value];
+        const label = record?.labels?.[locale.value] ?? record?.name ?? String(value);
+
+        return { value, label, removeLabel: geoText('removePreference', { name: label }) };
+    });
 }
 
 function approximateLocation() {
@@ -195,6 +205,13 @@ function approximateLocation() {
         geoError.value = uiText('candidate.preferences.locationUnavailable');
         locating.value = false;
     }, { enableHighAccuracy: false, maximumAge: 300000, timeout: 8000 });
+}
+
+function clearSearchOrigin(id) {
+    origin.latitude = null;
+    origin.longitude = null;
+    geoError.value = '';
+    document.getElementById(id)?.focus();
 }
 
 async function save() {
@@ -264,16 +281,12 @@ onUnmounted(() => catalogRequest?.abort());
           <div v-for="{ kind } in locationFields" :key="kind">
             <template v-if="form[`preferred_${kind}`].length">
               <p class="form-label mb-2">{{ geoText(kind) }}</p>
-              <ul class="flex flex-wrap gap-2">
-                <li v-for="value in form[`preferred_${kind}`]" :key="value">
-                  <UiButton variant="secondary" size="sm" :aria-label="geoText('removePreference', { name: placeName(kind, value) })"
-                    @click="removeLocation(kind, value)">
-                    <template v-if="kind === 'countries'" #leading><UiCountryFlag :code="value" /></template>
-                    {{ placeName(kind, value) }}
-                    <template #trailing><UiIcon name="close" /></template>
-                  </UiButton>
-                </li>
-              </ul>
+              <InputSelections :items="locationItems(kind)" :label="geoText(kind)" :locked="saving"
+                @remove="removeLocation(kind, $event.value)">
+                <template v-if="kind === 'countries'" #default="{ item }">
+                  <span class="inline-flex items-center gap-2"><UiCountryFlag :code="item.value" />{{ item.label }}</span>
+                </template>
+              </InputSelections>
             </template>
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
@@ -289,15 +302,19 @@ onUnmounted(() => catalogRequest?.abort());
             <p class="mt-2 text-sm text-muted">{{ uiText('candidate.preferences.coordinatesPrivacy') }}</p>
             <div class="mt-2 flex flex-wrap gap-2">
               <UiButton type="button" size="sm" variant="secondary" :disabled="locating" @click="approximateLocation">{{ locating ? uiText('candidate.ui.locating') : uiText('candidate.ui.use-my-approximate-location') }}</UiButton>
-              <UiButton v-if="originState" type="button" size="sm" variant="secondary" @click="origin.latitude = null; origin.longitude = null">{{ uiText('candidate.ui.clear-location') }}</UiButton>
             </div>
             <p v-if="geoError" class="mt-2 text-sm text-danger" role="alert">{{ geoError }}</p>
             <div class="mt-3 grid gap-3 sm:grid-cols-2">
               <FormField id="search_origin" name="search_origin.latitude" :label="uiText('candidate.ui.approximate-latitude')" :error="errors['search_origin.latitude'] ?? errors.search_origin">
-                <FormNumberInput v-model="origin.latitude" :min="-90" :max="90" :step="0.001" />
+                <FormNumberInput v-model="origin.latitude" :min="-90" :max="90" :step="0.001" :clearable="false" />
               </FormField>
               <FormField id="search_origin_longitude" name="search_origin.longitude" :label="uiText('candidate.ui.approximate-longitude')" :error="errors['search_origin.longitude']">
-                <FormNumberInput v-model="origin.longitude" :min="-180" :max="180" :step="0.001" />
+                <FormNumberInput v-model="origin.longitude" :min="-180" :max="180" :step="0.001" :clearable="false">
+                  <template #actions="{ id, locked }">
+                    <InputActionButton v-if="originState" action="clear" :label="uiText('candidate.ui.clear-location')"
+                      :disabled="locked || locating" @click="clearSearchOrigin(id)" />
+                  </template>
+                </FormNumberInput>
               </FormField>
             </div>
           </details>
@@ -331,10 +348,10 @@ onUnmounted(() => catalogRequest?.abort());
         <SettingsSection :title="uiText('candidate.ui.expected-salary')" :description="uiText('candidate.preferences.salaryCurrencyHint')">
           <div class="grid gap-4 sm:grid-cols-2">
             <FormField id="expected_salary_min" name="expected_salary_min" :label="uiText('candidate.ui.minimum')" :error="matches('expected_salary_min')">
-              <FormInput v-model.trim="form.expected_salary_min" inputmode="decimal" maxlength="15" pattern="[0-9]{1,10}([.,][0-9]{1,4})?" />
+              <FormCurrencyInput v-model="form.expected_salary_min" :currency="form.expected_salary_currency ?? ''" decimal-text maxlength="15" pattern="[0-9]{1,10}([.,][0-9]{1,4})?" />
             </FormField>
             <FormField id="expected_salary_max" name="expected_salary_max" :label="uiText('candidate.ui.maximum')" :error="matches('expected_salary_max')">
-              <FormInput v-model.trim="form.expected_salary_max" inputmode="decimal" maxlength="15" pattern="[0-9]{1,10}([.,][0-9]{1,4})?" />
+              <FormCurrencyInput v-model="form.expected_salary_max" :currency="form.expected_salary_currency ?? ''" decimal-text maxlength="15" pattern="[0-9]{1,10}([.,][0-9]{1,4})?" />
             </FormField>
           </div>
           <div class="grid gap-4 sm:grid-cols-3">

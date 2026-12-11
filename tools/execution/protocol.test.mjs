@@ -33,6 +33,36 @@ test('benchmark selects a bounded synthetic vacancy dataset size', () => {
     assert.equal(artisan(...command, '--job-scale=3').status, 2);
 });
 
+test('platform and menu diagnostics select registered checks and real navigation entries', () => {
+    const plan = artisan('jobboard:platform:audit', '--full', '--strict', '--dry-run');
+    assert.equal(plan.status, 0, plan.stderr || plan.stdout);
+    const names = JSON.parse(plan.stdout).gates.map(({ name }) => name);
+    for (const name of ['menus', 'seeders', 'api', 'security', 'platform-acceptance']) assert.ok(names.includes(name), name);
+
+    const menu = artisan('jobboard:menus:check', '--menu=admin', '--json');
+    assert.equal(menu.status, 0, menu.stderr || menu.stdout);
+    const [admin] = JSON.parse(menu.stdout);
+    assert.equal(admin.menu, 'admin');
+    assert.ok(admin.items > 0);
+    assert.ok(admin.expected.permissions > 0);
+    assert.deepEqual(admin.found, admin.expected);
+    assert.equal(artisan('jobboard:menus:check', '--menu=unknown').status, 2);
+});
+
+test('platform coverage measures installed enum labels and factory files independently of route coverage', () => {
+    const report = JSON.parse(readFileSync('docs/execution/PLATFORM_COVERAGE.json', 'utf8'));
+    const locales = Object.keys(JSON.parse(readFileSync('database/data/system/locales.json', 'utf8')).locales).sort();
+    const catalog = JSON.parse(artisan('enums:discover').stdout);
+    const cases = Object.values(catalog.groups).flatMap(group => group.cases);
+    const labels = cases.reduce((total, entry) => total + (entry.description_key ? 2 : 1), 0);
+    assert.deepEqual(report.enumLocales.map(({ locale }) => locale), locales);
+    assert.ok(report.enumLocales.every(({ expected, found, missing }) =>
+        expected === labels + Object.keys(catalog.technical).length && found + missing.length === expected));
+    const offers = report.modules.find(({ module }) => module === 'job-offers');
+    assert.equal(offers.factories, 1);
+    assert.ok(offers.enumCases > 0);
+});
+
 test('chooses executable tasks by priority and dependencies', async () => {
     const { nextTask } = await import('./tasks.mjs');
     const tasks = [
@@ -125,9 +155,12 @@ test('execution report includes task attempts and preserves the registry decisio
         startedAt, finishedAt: startedAt, exitCode: 0, gates: [{ name: 'job-details', status: 'passed' }],
     }));
 
-    const report = artisan('jobboard:execution:report');
+    const reportPath = join(directory, 'registry.json');
+    const report = artisan('jobboard:execution:report', '--report=' + reportPath);
     assert.equal(report.status, 0, report.stderr || report.stdout);
-    const task = JSON.parse(report.stdout).tasks.find(({ id }) => id === 'JOB-001');
+    const parsed = JSON.parse(report.stdout);
+    assert.deepEqual(parsed, JSON.parse(readFileSync(reportPath, 'utf8')));
+    const task = parsed.tasks.find(({ id }) => id === 'JOB-001');
     assert.ok(task.attempts.some(attempt => attempt.finishedAt === startedAt && attempt.exitCode === 0));
     assert.ok(Date.parse(task.started_at) <= Date.parse(startedAt));
     assert.equal(task.completed_at, registered.completed_at);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Jobs\Web;
 
 use App\Http\Resources\Jobs\JobPageMetadata;
 use App\Queries\Jobs\JobQuery;
+use App\Support\PublicPage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -16,10 +17,10 @@ final class JobPageController
 
         $page = $metadata->resolve($request);
         if ($job !== null) {
-            $page['publicEntry'] = 'resources/js/modules/jobs/pages/JobShow.vue';
-            $page['publicRoute'] = 'job-details';
+            $page['publicContent']['relatedJobs'] = $jobs->relatedSeoJobs($job);
+            $page['publicContent']['links'] = $jobs->relatedSeoDirectories($job, app()->getLocale());
         }
 
-        return response()->view('app', $page, $job === null ? 404 : 200);
+        return PublicPage::render($page, $job === null ? 404 : 200);
     }
 }

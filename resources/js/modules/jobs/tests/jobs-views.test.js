@@ -149,6 +149,8 @@ describe('HomeView', () => {
             '/v1/locations/search': { data: [{ id: 4, kind: 'city', name: 'Vilnius', country: { code: 'LT', name: 'Lithuania' }, region: { id: 3, name: 'Vilnius County' } }] },
         });
         const { wrapper, router } = await mountPage(HomeView, { path: '/' });
+        await vi.dynamicImportSettled();
+        await flushPromises();
         expect(wrapper.text()).toContain('No vacancies are open right now.');
         expect(wrapper.find('#home-companies').exists()).toBe(false);
         const keyword = wrapper.get('input[name="q"]');
@@ -156,10 +158,24 @@ describe('HomeView', () => {
         await keyword.setValue('API developer');
         await wrapper.get('input[role="combobox"]').setValue('Viln');
         await vi.advanceTimersByTimeAsync(250);
+        await vi.dynamicImportSettled();
+        await flushPromises();
         await wrapper.get('[role="option"]').trigger('click');
+        const revealFilters = wrapper.get('button[aria-controls="home-job-filters"]');
+        expect(revealFilters.attributes('aria-expanded')).toBe('false');
+        expect(wrapper.find('#category').exists()).toBe(false);
+        await revealFilters.trigger('click');
+        await vi.dynamicImportSettled();
+        await flushPromises();
+        expect(revealFilters.attributes('aria-expanded')).toBe('true');
         await wrapper.get('#category').setValue('1');
         await wrapper.get('#type').setValue('2');
         await wrapper.get('#work-mode').setValue('hybrid');
+        await revealFilters.trigger('click');
+        await revealFilters.trigger('click');
+        await vi.dynamicImportSettled();
+        await flushPromises();
+        expect(wrapper.get('#category').element.value).toBe('1');
         await wrapper.get('form').trigger('submit');
         await flushPromises();
         expect(router.currentRoute.value.query).toEqual({

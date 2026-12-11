@@ -2,6 +2,8 @@
 
 namespace App\Actions\CandidateProfiles;
 
+use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -14,12 +16,21 @@ final class ReplaceProfileSkills
 
         return DB::transaction(function () use ($user, $skillIds) {
             $user->skills()->sync($skillIds);
-            // Older detailed records can store the skill ID as a JSON string.
-            $user->careerEntries()->where('type', 'skill')
-                ->whereNotIn(DB::raw("CAST(json_extract(data, '$.skill_id') AS INTEGER)"), $skillIds)
-                ->delete();
+            $details = $user->careerEntries()->where('type', 'skill');
+            if ($skillIds === []) {
+                $details->delete();
+            } else {
+                $keep = array_fill_keys($skillIds, true);
+                (clone $details)->whereNotNull('data->skill_id')->select(['id', 'data->skill_id as stored_skill_id'])
+                    ->chunkById(100, static function ($entries) use ($details, $keep): void {
+                        $remove = $entries->reject(static fn (ProfileEntry $entry): bool => isset($keep[(int) $entry->getAttribute('stored_skill_id')]));
+                        if ($remove->isNotEmpty()) {
+                            (clone $details)->whereKey($remove->modelKeys())->delete();
+                        }
+                    });
+            }
 
-            return $user->skills()->orderBy('skills.name')->limit(count($skillIds))->get(['skills.id', 'skills.name']);
+            return $user->skills()->orderBy((new Skill)->qualifyColumn('name'))->limit(count($skillIds))->get([(new Skill)->qualifyColumn('id'), (new Skill)->qualifyColumn('name')]);
         }, attempts: 3);
     }
 }

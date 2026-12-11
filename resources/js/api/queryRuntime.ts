@@ -64,3 +64,8 @@ export function forget(scope: number) {
     void client.cancelQueries(filters);
     client.removeQueries(filters);
 }
+
+export function forgetSession() {
+    void client.cancelQueries();
+    client.clear();
+}

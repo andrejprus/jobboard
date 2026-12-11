@@ -117,6 +117,14 @@ return [
         'verified' => ['label' => 'Vérifié'],
         'rejected' => ['label' => 'Rejeté'],
     ],
+    'contact_message_category' => [
+        'general' => ['label' => 'Question générale'],
+        'account' => ['label' => 'Accès au compte'],
+        'vacancy' => ['label' => 'Offres et candidatures'],
+        'content' => ['label' => 'Signalement de contenu'],
+        'privacy' => ['label' => 'Données personnelles'],
+        'accessibility' => ['label' => 'Accessibilité'],
+    ],
     'contact_message_status' => [
         'open' => ['label' => 'ouvert'],
         'resolved' => ['label' => 'Résolu'],
@@ -453,6 +461,17 @@ return [
         'two_factor_enabled' => ['label' => 'Authentification à deux facteurs activée'],
         'two_factor_disabled' => ['label' => 'Authentification à deux facteurs désactivée'],
         'two_factor_recovery_changed' => ['label' => 'Codes de récupération modifiés'],
+    ],
+    'seo_indexing_status' => [
+        'pending' => ['label' => 'En attente'],
+        'processing' => ['label' => 'En cours de traitement'],
+        'sent' => ['label' => 'Envoyée'],
+        'failed' => ['label' => 'Échec'],
+        'superseded' => ['label' => 'Remplacée par une demande plus récente'],
+    ],
+    'seo_indexing_type' => [
+        'url_updated' => ['label' => 'URL mise à jour'],
+        'url_deleted' => ['label' => 'URL supprimée'],
     ],
     'skill_proficiency' => [
         'beginner' => ['label' => 'Débutant'],

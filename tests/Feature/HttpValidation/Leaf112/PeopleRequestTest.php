@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\HttpValidation\Leaf112;
 
+use App\Models\Notifications\CandidateActivityEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -115,9 +116,9 @@ final class PeopleRequestTest extends TestCase
 
         Sanctum::actingAs($employer);
         $this->getJson($endpoint.'?preview[]=true')->assertUnprocessable()->assertJsonValidationErrors('preview');
-        $this->assertDatabaseCount('candidate_activity_events', 0);
+        $this->assertDatabaseCount(CandidateActivityEvent::class, 0);
         $this->get($endpoint.'?preview=1')->assertOk()->assertHeader('Content-Type', 'text/html; charset=UTF-8');
-        $this->assertDatabaseHas('candidate_activity_events', [
+        $this->assertDatabaseHas(CandidateActivityEvent::class, [
             'actor_id' => $employer->id, 'subject_id' => $version, 'kind' => 'resume_view',
         ]);
         $this->get($endpoint)->assertDownload();

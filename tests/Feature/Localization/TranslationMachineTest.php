@@ -5,6 +5,10 @@ namespace Tests\Feature\Localization;
 use App\Actions\TranslationManagement\SaveTranslationDraft;
 use App\Data\TranslationManagement\TranslationDraftData;
 use App\Enums\Identity\AdminLevel;
+use App\Models\Localization\ManagedLocale;
+use App\Models\Localization\TranslationVersion;
+use App\Models\TranslationManagement\TranslationRevision;
+use App\Models\TranslationManagement\TranslationTask;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,11 +53,11 @@ final class TranslationMachineTest extends TestCase
         $this->postJson($task.'/process')->assertOk()->assertJsonPath('data.status', 'completed')
             ->assertJsonPath('data.completed', 1)->assertJsonPath('data.characters', 0);
 
-        $this->assertDatabaseHas('translation_revisions', [
+        $this->assertDatabaseHas(TranslationRevision::class, [
             'locale' => 'nl', 'key' => $target, 'text' => 'Sollicitaties',
             'status' => 'machine_translated', 'source' => 'translation_memory',
         ]);
-        $this->assertDatabaseCount('translation_versions', 0);
+        $this->assertDatabaseCount(TranslationVersion::class, 0);
         $this->getJson(self::API.'/tasks?locale=nl')->assertOk()->assertJsonPath('data.0.id', $id);
         $this->actingAs($this->admin())->getJson($task)->assertNotFound();
         Http::assertNothingSent();
@@ -83,7 +87,7 @@ final class TranslationMachineTest extends TestCase
         $completed = $this->postJson($task.'/process')->assertOk()->assertJsonPath('data.status', 'completed')
             ->assertJsonPath('data.can_process', false);
         $this->assertGreaterThan(0, $completed->json('data.characters'));
-        $this->assertDatabaseHas('translation_revisions', [
+        $this->assertDatabaseHas(TranslationRevision::class, [
             'key' => $key, 'status' => 'machine_translated', 'source' => 'machine_translation', 'text' => 'Welkom {name}.',
         ]);
         Http::assertSent(static fn (Request $request): bool => $request->hasHeader('Authorization', 'DeepL-Auth-Key test-key:fx')
@@ -106,7 +110,7 @@ final class TranslationMachineTest extends TestCase
         $this->postJson(self::API.'/tasks/'.$id.'/confirm')->assertOk();
         $this->postJson(self::API.'/tasks/'.$id.'/process')->assertOk()->assertJsonPath('data.status', 'completed')
             ->assertJsonPath('data.skipped', 1)->assertJsonPath('data.errors.0.code', 'revision_changed');
-        $this->assertDatabaseCount('translation_revisions', 1);
+        $this->assertDatabaseCount(TranslationRevision::class, 1);
         Http::assertNothingSent();
     }
 
@@ -127,12 +131,12 @@ final class TranslationMachineTest extends TestCase
         ])->assertCreated()->json('data.id');
         $task = self::API.'/tasks/'.$id;
         $this->postJson($task.'/confirm')->assertOk();
-        DB::table('translation_tasks')->where('id', $id)->update([
+        TranslationTask::query()->where('id', $id)->update([
             'status' => 'processing', 'lease_token' => 'existing-claim', 'lease_characters' => 15, 'lease_expires_at' => now()->addMinute(),
         ]);
         $this->postJson($task.'/process')->assertConflict();
         Http::assertNothingSent();
-        DB::table('translation_tasks')->where('id', $id)->update(['lease_expires_at' => now()->subSecond()]);
+        TranslationTask::query()->where('id', $id)->update(['lease_expires_at' => now()->subSecond()]);
 
         $this->postJson($task.'/process')->assertOk()->assertJsonPath('data.status', 'ready')
             ->assertJsonPath('data.completed', 1)->assertJsonPath('data.remaining', 1)->assertJsonPath('data.uncertain_characters', 15);
@@ -163,8 +167,8 @@ final class TranslationMachineTest extends TestCase
         $this->postJson(self::API.'/tasks/'.$id.'/confirm')->assertOk();
         $this->postJson(self::API.'/tasks/'.$id.'/process')->assertOk()->assertJsonPath('data.skipped', 1)
             ->assertJsonPath('data.errors.0.code', 'revision_changed')->assertJsonPath('data.characters', 9);
-        $this->assertDatabaseCount('translation_revisions', 1);
-        $this->assertDatabaseHas('translation_revisions', ['key' => self::JOB_KEY, 'text' => 'Mijn vacaturetekst', 'status' => 'draft']);
+        $this->assertDatabaseCount(TranslationRevision::class, 1);
+        $this->assertDatabaseHas(TranslationRevision::class, ['key' => self::JOB_KEY, 'text' => 'Mijn vacaturetekst', 'status' => 'draft']);
     }
 
     public function test_unconfigured_provider_and_invalid_provider_response_write_no_revision(): void
@@ -189,12 +193,12 @@ final class TranslationMachineTest extends TestCase
         $this->postJson(self::API.'/tasks/'.$id.'/confirm')->assertOk();
         $this->postJson(self::API.'/tasks/'.$id.'/process')->assertOk()->assertJsonPath('data.status', 'failed')
             ->assertJsonPath('data.errors.0.code', 'invalid_output')->assertJsonPath('data.can_retry', false);
-        $this->assertDatabaseCount('translation_revisions', 0);
+        $this->assertDatabaseCount(TranslationRevision::class, 0);
     }
 
     private function registerDutch(): void
     {
-        DB::table('managed_languages')->insert([
+        ManagedLocale::query()->insert([
             'code' => 'nl', 'name' => 'Nederlands', 'active' => false, 'is_default' => false, 'created_at' => now(), 'updated_at' => now(),
         ]);
     }

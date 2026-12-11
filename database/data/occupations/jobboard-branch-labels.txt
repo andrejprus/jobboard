@@ -1,0 +1,176 @@
+software-development--backend-development|Serverio dalies kūrimas|Бэкенд-разработка
+software-development--frontend-development|Naudotojo sąsajų kūrimas|Фронтенд-разработка
+software-development--full-stack-development|Viso ciklo programavimas|Фулстек-разработка
+software-development--web-development|Žiniatinklio programavimas|Веб-разработка
+software-development--mobile-development|Mobiliųjų programėlių kūrimas|Мобильная разработка
+software-development--android-development|„Android“ programėlių kūrimas|Разработка для Android
+software-development--ios-development|„iOS“ programėlių kūrimas|Разработка для iOS
+software-development--desktop-development|Stalinių programų kūrimas|Разработка настольных приложений
+software-development--embedded-development|Įterptinių sistemų programavimas|Разработка встраиваемых систем
+software-development--firmware-development|Įrenginių programinės įrangos kūrimas|Разработка микропрограмм
+software-development--game-development|Žaidimų kūrimas|Разработка игр
+software-development--blockchain-development|Blokų grandinių technologijų kūrimas|Блокчейн-разработка
+software-development--smart-contracts|Išmaniosios sutartys|Смарт-контракты
+software-development--api-development|API kūrimas|Разработка API
+software-development--software-architecture|Programinės įrangos architektūra|Архитектура программного обеспечения
+software-development--enterprise-software|Įmonių programinė įranga|Корпоративное программное обеспечение
+software-development--erp-development|ERP sistemų kūrimas|Разработка ERP-систем
+software-development--crm-development|CRM sistemų kūrimas|Разработка CRM-систем
+software-development--cms-development|Turinio valdymo sistemų kūrimas|Разработка CMS
+software-development--e-commerce-development|Elektroninės prekybos sistemų kūrimas|Разработка систем электронной торговли
+software-development--database-development|Duomenų bazių kūrimas|Разработка баз данных
+software-development--low-code-development|Kūrimas naudojant mažai kodo|Разработка с минимумом кода
+software-development--no-code-development|Kūrimas be kodo|Разработка без кода
+software-development--software-integration|Programinės įrangos integravimas|Интеграция программного обеспечения
+software-development--software-testing|Programinės įrangos testavimas|Тестирование программного обеспечения
+software-development--manual-qa|Rankinis testavimas|Ручное тестирование
+software-development--automated-qa|Automatizuotas testavimas|Автоматизированное тестирование
+software-development--performance-testing|Našumo testavimas|Тестирование производительности
+software-development--test-engineering|Testavimo inžinerija|Инженерия тестирования
+software-development--software-maintenance|Programinės įrangos priežiūra|Сопровождение программного обеспечения
+software-development--technical-documentation|Techninė dokumentacija|Техническая документация
+software-development--open-source-development|Atvirojo kodo kūrimas|Разработка открытого ПО
+it-infrastructure--system-administration|Sistemų administravimas|Системное администрирование
+it-infrastructure--linux-administration|„Linux“ administravimas|Администрирование Linux
+it-infrastructure--windows-administration|„Windows“ administravimas|Администрирование Windows
+it-infrastructure--macos-administration|„macOS“ administravimas|Администрирование macOS
+it-infrastructure--network-infrastructure|Tinklų infrastruktūra|Сетевая инфраструктура
+it-infrastructure--devops|„DevOps“|DevOps
+it-infrastructure--devsecops|„DevSecOps“|DevSecOps
+it-infrastructure--site-reliability-engineering|Sistemų patikimumo inžinerija|Инженерия надёжности систем
+it-infrastructure--cloud-engineering|Debesijos inžinerija|Облачная инженерия
+it-infrastructure--cloud-architecture|Debesijos architektūra|Облачная архитектура
+it-infrastructure--platform-engineering|Platformų inžinerija|Платформенная инженерия
+it-infrastructure--virtualization|Virtualizavimas|Виртуализация
+it-infrastructure--container-infrastructure|Konteinerių infrastruktūra|Контейнерная инфраструктура
+it-infrastructure--kubernetes|„Kubernetes“|Kubernetes
+it-infrastructure--docker-infrastructure|„Docker“ infrastruktūra|Инфраструктура Docker
+it-infrastructure--database-administration|Duomenų bazių administravimas|Администрирование баз данных
+it-infrastructure--server-administration|Serverių administravimas|Администрирование серверов
+it-infrastructure--storage-administration|Duomenų saugyklų administravimas|Администрирование хранилищ данных
+it-infrastructure--data-center-operations|Duomenų centrų eksploatavimas|Эксплуатация центров обработки данных
+it-infrastructure--it-monitoring|IT sistemų stebėsena|Мониторинг ИТ-систем
+it-infrastructure--it-support|IT pagalba|ИТ-поддержка
+it-infrastructure--desktop-support|Darbo vietų IT pagalba|Поддержка рабочих станций
+it-infrastructure--help-desk|Pagalbos tarnyba|Служба поддержки
+it-infrastructure--technical-support|Techninė pagalba|Техническая поддержка
+it-infrastructure--it-service-management|IT paslaugų valdymas|Управление ИТ-услугами
+it-infrastructure--disaster-recovery|Sistemų atkūrimas po avarijų|Аварийное восстановление
+it-infrastructure--backup-management|Atsarginių kopijų valdymas|Управление резервным копированием
+artificial-intelligence-data--artificial-intelligence|Dirbtinis intelektas|Искусственный интеллект
+artificial-intelligence-data--machine-learning|Mašininis mokymasis|Машинное обучение
+artificial-intelligence-data--deep-learning|Gilusis mokymasis|Глубокое обучение
+artificial-intelligence-data--generative-ai|Generatyvinis dirbtinis intelektas|Генеративный ИИ
+artificial-intelligence-data--large-language-models|Didieji kalbos modeliai|Большие языковые модели
+artificial-intelligence-data--natural-language-processing|Natūraliosios kalbos apdorojimas|Обработка естественного языка
+artificial-intelligence-data--computer-vision|Kompiuterinė rega|Компьютерное зрение
+artificial-intelligence-data--ai-agents|Dirbtinio intelekto agentai|ИИ-агенты
+artificial-intelligence-data--ai-engineering|Dirbtinio intelekto inžinerija|Инженерия ИИ
+artificial-intelligence-data--ai-research|Dirbtinio intelekto tyrimai|Исследования ИИ
+artificial-intelligence-data--mlops|Mašininio mokymosi sistemų eksploatavimas (MLOps)|Эксплуатация систем машинного обучения (MLOps)
+artificial-intelligence-data--data-science|Duomenų mokslas|Наука о данных
+artificial-intelligence-data--data-engineering|Duomenų inžinerija|Инженерия данных
+artificial-intelligence-data--data-analytics|Duomenų analitika|Аналитика данных
+artificial-intelligence-data--business-intelligence|Verslo analitika|Бизнес-аналитика
+artificial-intelligence-data--big-data|Didieji duomenys|Большие данные
+artificial-intelligence-data--data-architecture|Duomenų architektūra|Архитектура данных
+artificial-intelligence-data--data-governance|Duomenų valdymo politika|Управление данными
+artificial-intelligence-data--data-quality|Duomenų kokybė|Качество данных
+artificial-intelligence-data--data-annotation|Duomenų žymėjimas|Разметка данных
+artificial-intelligence-data--data-visualization|Duomenų vizualizavimas|Визуализация данных
+artificial-intelligence-data--predictive-analytics|Prognozinė analitika|Предиктивная аналитика
+artificial-intelligence-data--statistical-analysis|Statistinė analizė|Статистический анализ
+artificial-intelligence-data--mathematical-modeling|Matematinis modeliavimas|Математическое моделирование
+artificial-intelligence-data--operations-research|Operacijų tyrimas|Исследование операций
+artificial-intelligence-data--knowledge-engineering|Žinių inžinerija|Инженерия знаний
+artificial-intelligence-data--ai-product-management|Dirbtinio intelekto produktų valdymas|Управление ИИ-продуктами
+artificial-intelligence-data--responsible-ai|Atsakingas dirbtinis intelektas|Ответственный ИИ
+artificial-intelligence-data--ai-evaluation|Dirbtinio intelekto vertinimas|Оценка систем ИИ
+cybersecurity--cybersecurity-engineering|Kibernetinio saugumo inžinerija|Инженерия кибербезопасности
+cybersecurity--network-security|Tinklų saugumas|Сетевая безопасность
+cybersecurity--application-security|Programų saugumas|Безопасность приложений
+telecommunications--mobile-communications|Mobilusis ryšys|Мобильная связь
+telecommunications--fiber-optic-networks|Šviesolaidiniai tinklai|Волоконно-оптические сети
+design--ui-design|Naudotojo sąsajų dizainas|Дизайн пользовательских интерфейсов
+design--ux-design|Naudotojų patirties dizainas|Проектирование пользовательского опыта
+design--graphic-design|Grafinis dizainas|Графический дизайн
+marketing--digital-marketing|Skaitmeninė rinkodara|Цифровой маркетинг
+marketing--market-research|Rinkos tyrimai|Исследования рынка
+communications-pr--public-relations|Viešieji ryšiai|Связи с общественностью
+sales-business-development--b2b-sales|Pardavimas verslo klientams|Продажи корпоративным клиентам
+retail--shop-sales-assistants|Parduotuvių pardavėjai konsultantai|Продавцы-консультанты
+retail--cashiers|Kasininkai|Кассиры
+customer-service--customer-support|Pagalba klientams|Поддержка клиентов
+customer-service--call-center|Skambučių centrai|Колл-центры
+ecommerce--online-store-management|Internetinių parduotuvių valdymas|Управление интернет-магазинами
+executive-management--general-management|Bendrasis valdymas|Общее руководство
+project-product-management--project-management|Projektų valdymas|Управление проектами
+project-product-management--product-management|Produktų valdymas|Управление продуктами
+consulting--management-consulting|Valdymo konsultacijos|Управленческий консалтинг
+human-resources--recruitment|Darbuotojų atranka|Подбор персонала
+human-resources--personnel-administration|Personalo administravimas|Кадровое администрирование
+administration-office--office-administration|Biuro administravimas|Офисное администрирование
+accounting-finance--accounting|Buhalterinė apskaita|Бухгалтерский учёт
+accounting-finance--payroll|Darbo užmokesčio apskaita|Расчёт заработной платы
+banking-investment--retail-banking|Mažmeninė bankininkystė|Розничное банковское обслуживание
+insurance--life-insurance|Gyvybės draudimas|Страхование жизни
+legal--corporate-law|Įmonių teisė|Корпоративное право
+public-administration--civil-service|Valstybės tarnyba|Государственная служба
+education--early-childhood-education|Ikimokyklinis ugdymas|Дошкольное образование
+education--primary-education|Pradinis ugdymas|Начальное образование
+science-research--mathematics|Matematika|Математика
+science-research--physics|Fizika|Физика
+healthcare-medicine--family-medicine|Šeimos medicina|Семейная медицина
+healthcare-medicine--general-medicine|Bendroji medicina|Общая медицина
+healthcare-medicine--surgery|Chirurgija|Хирургия
+nursing-rehabilitation--general-patient-care|Bendroji pacientų priežiūra|Общий уход за пациентами
+nursing-rehabilitation--nursing|Slauga|Сестринское дело
+pharmaceutical--pharmacy|Farmacija|Аптечное дело
+psychology-mental-health--clinical-psychology|Klinikinė psichologija|Клиническая психология
+social-services--social-work|Socialinis darbas|Социальная работа
+veterinary-animal-care--veterinary-medicine|Veterinarinė medicina|Ветеринарная медицина
+construction--general-construction|Bendrieji statybos darbai|Общестроительные работы
+construction--residential-construction|Gyvenamųjų pastatų statyba|Жилищное строительство
+architecture-planning--building-architecture|Pastatų architektūra|Архитектура зданий
+architecture-planning--landscape-architecture|Kraštovaizdžio architektūra|Ландшафтная архитектура
+engineering--mechanical-engineering|Mechanikos inžinerija|Машиностроительная инженерия
+engineering--electrical-engineering|Elektros inžinerija|Электротехника
+energy--electrical-power|Elektros energetika|Электроэнергетика
+manufacturing--industrial-production|Pramoninė gamyba|Промышленное производство
+electronics-robotics--electronics-engineering|Elektronikos inžinerija|Инженерия электроники
+automotive--automotive-mechanics|Automobilių mechanika|Автомеханика
+road-transport--car-driving|Lengvųjų automobilių vairavimas|Вождение легковых автомобилей
+road-transport--truck-driving|Sunkvežimių vairavimas|Вождение грузовых автомобилей
+railway--train-operations|Traukinių eismo organizavimas|Организация движения поездов
+aviation-aerospace--pilots|Pilotai|Пилоты
+maritime--commercial-shipping|Komercinė laivyba|Коммерческое судоходство
+logistics-supply-chain--supply-chain-management|Tiekimo grandinės valdymas|Управление цепочками поставок
+logistics-supply-chain--logistics-management|Logistikos valdymas|Управление логистикой
+warehousing--warehouse-work|Sandėlio darbai|Складские работы
+warehousing--order-picking|Užsakymų komplektavimas|Комплектация заказов
+procurement--strategic-sourcing|Strateginė tiekėjų atranka|Стратегический выбор поставщиков
+agriculture--crop-production|Augalininkystė|Растениеводство
+agriculture--livestock-farming|Gyvulininkystė|Животноводство
+forestry-fisheries--forestry|Miškininkystė|Лесное хозяйство
+food-production--food-production|Maisto gamyba|Производство продуктов питания
+hospitality--hotel-reception|Viešbučio registratūra|Приём гостей в гостинице
+restaurants-catering--cooks|Virėjai|Повара
+restaurants-catering--head-chefs|Virtuvės šefai|Шеф-повара
+tourism-events--travel-agencies|Kelionių agentūros|Туристические агентства
+beauty-personal-care--hairdressing|Kirpyklų paslaugos|Парикмахерские услуги
+cleaning-facilities--office-cleaning|Biurų valymas|Уборка офисов
+security-emergency--physical-security|Fizinė apsauga|Физическая охрана
+media-content--journalism|Žurnalistika|Журналистика
+arts-culture--music|Muzika|Музыка
+sports-fitness--fitness-training|Fizinio pasirengimo treniruotės|Фитнес-тренировки
+environment-sustainability--environmental-engineering|Aplinkos inžinerija|Инженерия окружающей среды
+mining-extraction--mining-engineering|Kasybos inžinerija|Горное дело
+real-estate--residential-real-estate|Gyvenamasis nekilnojamasis turtas|Жилая недвижимость
+nonprofit-humanitarian--nonprofit-management|Ne pelno organizacijų valdymas|Управление некоммерческими организациями
+translation-localization--written-translation|Vertimas raštu|Письменный перевод
+translation-localization--interpreting|Vertimas žodžiu|Устный перевод
+skilled-trades-maintenance--electrical-trades|Elektros darbai|Электромонтажные работы
+skilled-trades-maintenance--plumbing-trades|Santechnikos darbai|Сантехнические работы
+fashion-textile--clothing-design|Drabužių dizainas|Дизайн одежды
+domestic-care--domestic-staff|Namų ūkio personalas|Домашний персонал
+printing-advertising-production--print-production|Spaudos gamyba|Полиграфическое производство

@@ -2,7 +2,7 @@
 import { JobWorkMode } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, shallowRef } from 'vue';
-import { FormCheckbox, FormField, FormLocationSelect, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
+import { FormCheckbox, FormCurrencyInput, FormField, FormLocationSelect, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
@@ -79,8 +79,10 @@ const { text: uiText } = useLanguageStore();
       <UiHeading as="h2" size="md">{{ uiText('jobForm.ui.salary') }}</UiHeading>
       <p class="text-sm text-secondary">{{ uiText('jobForm.salary.amountHint') }}</p>
       <div class="grid gap-4 sm:grid-cols-2">
-        <JobField v-model="form.salary.min" name="salary.min" :label="uiText('jobForm.ui.minimum-salary')" :errors="errors" inputmode="decimal" :maxlength="15" />
-        <JobField v-model="form.salary.max" name="salary.max" :label="uiText('jobForm.ui.maximum-salary')" :errors="errors" inputmode="decimal" :maxlength="15" />
+        <JobField v-model="form.salary.min" name="salary.min" :label="uiText('jobForm.ui.minimum-salary')" :errors="errors"
+          :control="FormCurrencyInput" :currency="form.salary.currency ?? ''" decimal-text :maxlength="15" />
+        <JobField v-model="form.salary.max" name="salary.max" :label="uiText('jobForm.ui.maximum-salary')" :errors="errors"
+          :control="FormCurrencyInput" :currency="form.salary.currency ?? ''" decimal-text :maxlength="15" />
         <JobField v-model="form.salary.currency" name="salary.currency" :label="uiText('common.ui.currency')" :errors="errors"
           :control="FormSelect" :options="optionRows(data.currencies, 'code')" />
         <JobField v-model="form.salary.period" name="salary.period" :label="uiText('common.ui.pay-period')" :errors="errors"

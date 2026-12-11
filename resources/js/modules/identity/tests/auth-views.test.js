@@ -38,6 +38,29 @@ describe('reference language selection', () => {
 });
 
 describe('LoginView', () => {
+    it('fills only the selected test account and waits for the visitor to submit', async () => {
+        const fixture = document.createElement('script');
+        fixture.id = 'development-sign-in';
+        fixture.type = 'application/json';
+        fixture.textContent = JSON.stringify({
+            admin: { email: 'admin@example.com', password: 'password' },
+            candidate: { email: 'seeker@example.com', password: 'password' },
+            employer: { email: 'employer@example.com', password: 'password' },
+        });
+        document.head.append(fixture);
+        const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
+        try {
+            expect(wrapper.findAll('[data-test="demo-account"]')).toHaveLength(3);
+            await wrapper.get('[data-account-role="employer"] button').trigger('click');
+            expect(wrapper.get('#email').element.value).toBe('employer@example.com');
+            expect(wrapper.get('#password').element.value).toBe('password');
+            expect(api.post).not.toHaveBeenCalled();
+        } finally {
+            fixture.remove();
+            wrapper.unmount();
+        }
+    });
+
     it('keeps the user signed out during a second-factor prompt and submits the pasted code', async () => {
         api.get.mockResolvedValue({ data: {} });
         api.post.mockRejectedValueOnce(httpError(422, { errors: { two_factor_code: ['Enter your code.'] } }));
@@ -151,7 +174,13 @@ describe('LoginView', () => {
         api.post.mockRejectedValueOnce(httpError(422, { errors: { email: ['The provided credentials do not match our records.'] } }));
         await wrapper.find('form').trigger('submit');
         await flushPromises();
-        expect(wrapper.find('[data-test="field-errors"]').text()).toContain('The provided credentials do not match our records.');
+        const summary = wrapper.get('[data-test="field-errors"]');
+        expect(summary.attributes('role')).toBe('alert');
+        expect(summary.get('h2').text()).toBe('Please check the form and try again.');
+        expect(summary.get('button').text()).toBe('The provided credentials do not match our records.');
+        expect(wrapper.get('#email').attributes('aria-invalid')).toBe('true');
+        expect(wrapper.get('#email-error').classes()).toContain('sr-only');
+        expect(wrapper.get('#email-error').attributes('role')).toBeUndefined();
         expect(wrapper.find('[data-test="general-error"]').exists()).toBe(false);
 
         api.post.mockRejectedValueOnce(httpError(419, { message: 'CSRF token mismatch.' }));

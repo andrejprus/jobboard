@@ -1,5 +1,6 @@
 <script setup>
 import { FormField, FormInput, FormSelect } from '@/components/forms';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import { formatNumber } from '@/localization/format';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -187,7 +188,7 @@ watch(() => props.page, () => {
   <section class="space-y-4">
     <PageHeader :title="copy.pages[page].title" :description="copy.pages[page].description">
       <template v-if="canExport" #actions>
-        <UiButton variant="secondary" :loading="countingExport" @click="confirmCatalogExport">{{ uiText('admin.ui.export-csv') }}</UiButton>
+        <UiButton icon="export" variant="secondary" :loading="countingExport" @click="confirmCatalogExport">{{ uiText('admin.ui.export-csv') }}</UiButton>
       </template>
     </PageHeader>
 
@@ -200,8 +201,8 @@ watch(() => props.page, () => {
         </FormField>
         <p v-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</p>
         <div class="flex flex-wrap justify-end gap-2">
-          <UiButton variant="secondary" data-autofocus :disabled="exporting" @click="cancelExport">{{ uiText('editor.cancel') }}</UiButton>
-          <UiButton type="submit" :loading="exporting" :disabled="justification.length < 10 || !exportSelection.count">{{ uiText('admin.ui.download-catalog') }}</UiButton>
+          <UiButton icon="close" variant="secondary" data-autofocus :disabled="exporting" @click="cancelExport">{{ uiText('editor.cancel') }}</UiButton>
+          <UiButton icon="download" type="submit" :loading="exporting" :disabled="justification.length < 10 || !exportSelection.count">{{ uiText('admin.ui.download-catalog') }}</UiButton>
         </div>
       </form>
     </UiModal>
@@ -232,9 +233,22 @@ watch(() => props.page, () => {
           {{ uiText('admin.ui.export-selected') }}
         </UiButton>
       </template>
-      <template v-for="column in definition.columns" :key="column.key" #[`cell-${column.key}`]="{ value }">{{ displayValue(column.key, value) }}</template>
+      <template v-for="column in definition.columns" :key="column.key" #[`cell-${column.key}`]="{ row, value }">
+        <span v-if="page === 'users' && column.key === 'name'" class="flex items-center gap-2">
+          <UiAvatar :name="row.name" :src="row.avatar_url" :size="32" decorative />
+          <span class="min-w-0 wrap-anywhere">{{ displayValue(column.key, value) }}</span>
+        </span>
+        <span v-else-if="page === 'audit-log' && column.key === 'actor_id' && row.actor?.name" class="flex items-center gap-2">
+          <UiAvatar :name="row.actor.name" :src="row.actor.avatar_url" :size="32" decorative />
+          <span class="min-w-0 wrap-anywhere">
+            {{ row.actor.name }}
+            <span class="block text-xs text-secondary">{{ displayValue(column.key, value) }}</span>
+          </span>
+        </span>
+        <template v-else>{{ displayValue(column.key, value) }}</template>
+      </template>
       <template #cell-detail="{ row, disabled }">
-        <UiButton type="button" variant="secondary" size="sm" :disabled="disabled" :aria-expanded="selected?.id === row.id" @click="selected = selected?.id === row.id ? null : row">{{ uiText('common.ui.open') }}</UiButton>
+        <UiButton icon="view" type="button" variant="secondary" size="sm" :disabled="disabled" :aria-expanded="selected?.id === row.id" @click="selected = selected?.id === row.id ? null : row">{{ uiText('common.ui.open') }}</UiButton>
       </template>
     </UiDataTable>
 

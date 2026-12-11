@@ -6,6 +6,10 @@ use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
+use App\Models\Notifications\CabinetNotification;
+use App\Models\Notifications\RecruitmentActivity;
+use App\Models\Notifications\ResumeAlert;
+use App\Support\SystemHealth\SqliteQueryPlan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -69,6 +73,7 @@ final class FeedPaginationTest extends TestCase
         }
         Sanctum::actingAs($staff);
         $endpoint = '/api/v1/employer/messages';
+        $this->getJson("$endpoint?limit=1")->assertOk();
 
         DB::enableQueryLog();
         try {
@@ -104,11 +109,11 @@ final class FeedPaginationTest extends TestCase
         $other = $this->seeker();
         $newest = 0;
         for ($i = 0; $i < 3; $i++) {
-            $newest = DB::table('cabinet_notifications')->insertGetId([
+            $newest = CabinetNotification::query()->insertGetId([
                 'user_id' => $candidate->id, 'title' => 'Notice', 'message' => 'My notification', 'created_at' => now(),
             ]);
         }
-        DB::table('cabinet_notifications')->insert([
+        CabinetNotification::query()->insert([
             'user_id' => $other->id, 'title' => 'Foreign notice', 'message' => 'Foreign notification', 'created_at' => now(),
         ]);
         Sanctum::actingAs($candidate);
@@ -142,11 +147,11 @@ final class FeedPaginationTest extends TestCase
         $now = now();
         $newest = 0;
         for ($i = 0; $i < 3; $i++) {
-            $newest = DB::table('recruitment_activities')->insertGetId([
+            $newest = RecruitmentActivity::query()->insertGetId([
                 'company_id' => $owner->company->id, 'action' => 'job.updated', 'subject_type' => 'job', 'subject_id' => $i + 1, 'created_at' => $now,
             ]);
         }
-        DB::table('recruitment_activities')->insert([
+        RecruitmentActivity::query()->insert([
             'company_id' => $other->company->id, 'action' => 'job.updated', 'subject_type' => 'job', 'subject_id' => 999, 'created_at' => $now,
         ]);
         Sanctum::actingAs($owner);
@@ -195,9 +200,9 @@ final class FeedPaginationTest extends TestCase
         $other = $this->employer();
         $time = now();
         foreach (['One', 'Two', 'Three'] as $name) {
-            DB::table('resume_alerts')->insert(['user_id' => $owner->id, 'name' => $name, 'created_at' => $time]);
+            ResumeAlert::query()->insert(['user_id' => $owner->id, 'name' => $name, 'created_at' => $time]);
         }
-        DB::table('resume_alerts')->insert(['user_id' => $other->id, 'name' => 'Private', 'created_at' => $time]);
+        ResumeAlert::query()->insert(['user_id' => $other->id, 'name' => 'Private', 'created_at' => $time]);
         Sanctum::actingAs($owner);
 
         $first = $this->getJson('/api/alerts?limit=2')->assertOk()->assertJsonCount(2)->assertJsonPath('0.name', 'Three');
@@ -207,14 +212,14 @@ final class FeedPaginationTest extends TestCase
     public function test_sqlite_can_seek_the_new_feed_indexes_without_a_temporary_sort(): void
     {
         $plans = [
-            'chat_legacy_message_timeline' => 'SELECT id FROM messages WHERE conversation_id = ? ORDER BY created_at, id LIMIT 51',
-            'cabinet_notifications_inbox' => 'SELECT id FROM cabinet_notifications WHERE user_id = ? AND id < 100 ORDER BY id DESC LIMIT 21',
-            'resume_alert_owner_timeline' => 'SELECT id FROM resume_alerts WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 51',
+            'chat_legacy_message_timeline' => Message::query()->where('conversation_id', 1)->orderBy('created_at')->orderBy('id')->limit(51),
+            'cabinet_notifications_inbox' => CabinetNotification::query()->where('user_id', 1)->where('id', '<', 100)->orderByDesc('id')->limit(21),
+            'resume_alert_owner_timeline' => ResumeAlert::query()->where('user_id', 1)->orderByDesc('created_at')->orderByDesc('id')->limit(51),
         ];
-        foreach ($plans as $index => $sql) {
-            $detail = implode("\n", array_column(DB::select('EXPLAIN QUERY PLAN '.$sql, [1]), 'detail'));
-            $this->assertStringContainsString($index, $detail);
-            $this->assertStringNotContainsString('TEMP B-TREE', $detail);
+        foreach ($plans as $index => $query) {
+            $plan = SqliteQueryPlan::inspect($query->select('id'));
+            $this->assertContains($index, array_column($plan['indexes'], 'index'));
+            $this->assertFalse($plan['temporary_sort']);
         }
     }
 

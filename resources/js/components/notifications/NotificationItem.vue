@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { computed } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
@@ -67,7 +68,10 @@ const target = computed<RouteLocationRaw | undefined>(() => {
                     <time v-if="created" :datetime="entry.created_at ?? undefined">{{ created }}</time>
                     <UiBadge v-if="!entry.read_at" size="sm" variant="info">{{ t('navigation.ui.unread') }}</UiBadge>
                 </div>
-                <p v-if="!compact && entry.actor" class="wrap-anywhere text-sm text-secondary">{{ entry.actor }}</p>
+                <div v-if="!compact && entry.actor" class="flex items-center gap-2 text-sm text-secondary">
+                  <UiAvatar :src="entry.actor_avatar_url" :name="entry.actor" size="sm" decorative />
+                  <span class="wrap-anywhere">{{ entry.actor }}</span>
+                </div>
                 <RichTextContent v-if="!compact && (entry.message_document || entry.message)"
                     :value="entry.message_document ?? entry.message" class="wrap-anywhere text-sm text-secondary" />
                 <UiButton v-if="!entry.read_at" size="sm" variant="secondary" :disabled="busy" @click="$emit('read', entry.id)">

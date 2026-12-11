@@ -1,4 +1,5 @@
 <script setup>
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import { computed, reactive, ref } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -71,7 +72,9 @@ const descriptors = {
 const flagLabels = { is_active: 'active', allows_direct_cities: 'direct', is_capital: 'capital', is_regional_capital: 'regionalCapital' };
 const fields = ['name', 'native_name', ...kindDefinition[props.kind].fields, 'sort_order'];
 const flags = ['is_active', ...kindDefinition[props.kind].flags];
-const crumbs = computed(() => [{ label: text('title') }, ...props.trail.map((row) => ({ label: geographicName(row) }))]);
+const crumbs = computed(() => [{ label: text('title') }, ...props.trail.map((row) => ({
+    label: geographicName(row), country: 'phone_code' in row ? row.code : undefined,
+}))]);
 const languages = computed(() => new Intl.DisplayNames([locale.value], { type: 'language' }));
 const translationLocales = computed(() => {
     const configured = languageStore.languages.map(({ code }) => code);
@@ -158,6 +161,7 @@ async function submit() {
                 <div class="mt-2 grid gap-3 sm:grid-cols-2">
                     <FormField v-for="language in translationLocales" :key="language"
                         :name="`labels.${language}`" :loading="busy" :label="languageName(language)" :error="errors[`labels.${language}`]">
+                        <template #label><UiFlagLabel :locale="language" :label="languageName(language)" /></template>
                         <FormInput v-model.trim="labels[language]" maxlength="150" />
                     </FormField>
                 </div>

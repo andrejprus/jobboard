@@ -3,6 +3,8 @@
 namespace App\Actions\AtsPipeline;
 
 use App\Enums\Applications\ApplicationStatus;
+use App\Models\AtsPipeline\RecruitmentCase;
+use App\Models\AtsPipeline\RecruitmentStageDefinition;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\Notifications\RecruitmentActivity;
 use App\Services\Recruitment\RecruitmentScope;
@@ -19,15 +21,15 @@ final class UpdatePipelineStages
 
         DB::transaction(function () use ($company, $stages, $scope) {
             $keys = array_column($stages, 'key');
-            if (DB::table('recruitment_cases')->where('company_id', $company->id)->whereNotIn('stage_key', $keys)->exists()) {
+            if (RecruitmentCase::query()->where('company_id', $company->id)->whereNotIn('stage_key', $keys)->exists()) {
                 throw ValidationException::withMessages(['stages' => __('recruitment_validation.pipeline.stage_in_use')]);
             }
             $rows = [];
             foreach ($stages as $position => $stage) {
                 $rows[] = [...$stage, 'public_status' => $stage['public_status']?->value, 'company_id' => $company->id, 'position' => $position];
             }
-            DB::table('recruitment_stages')->where('company_id', $company->id)->whereNotIn('key', $keys)->delete();
-            DB::table('recruitment_stages')->upsert($rows, ['company_id', 'key'], ['name', 'public_status', 'position']);
+            RecruitmentStageDefinition::query()->whereBelongsTo($company)->whereNotIn('key', $keys)->delete();
+            RecruitmentStageDefinition::query()->upsert($rows, ['company_id', 'key'], ['name', 'public_status', 'position']);
             RecruitmentActivity::record($company->id, $scope->actor->id, 'pipeline.stages_updated', 'company', $company->id, ['stages' => $keys]);
         });
 

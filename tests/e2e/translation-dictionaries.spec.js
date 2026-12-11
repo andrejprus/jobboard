@@ -95,6 +95,11 @@ test('publishes a nested dictionary description and keeps a safe editor at 320 p
     await expect(source).toHaveAttribute('dir', 'auto');
     await expect(source).not.toHaveAttribute('lang', 'en');
     const target = editor.getByLabel('Translated text', { exact: true });
+    const copySource = editor.getByTestId('translation-text-group').getByRole('button', { name: 'Copy source text', exact: true });
+    await target.fill('Tarpinis tekstas');
+    await copySource.press('Enter');
+    await expect(target).toHaveValue(baseline.description);
+    await expect(target).toBeFocused();
     await target.fill('<em>Stebėjimai</em>');
     await editor.getByRole('button', { name: 'Preview context', exact: true }).click();
     const preview = editor.getByTestId('translation-preview-surface');

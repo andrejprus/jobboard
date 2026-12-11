@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'Jūs neesat pierakstījies.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'Jāpierakstās',
+            '403' => 'Piekļuve liegta',
+            '404' => 'Lapa nav atrasta',
+            '419' => 'Sesija ir beigusies',
+            '429' => 'Pārāk daudz pieprasījumu',
+            '500' => 'Radās kļūda',
+            '503' => 'Pagaidām nav pieejams',
+        ],
+        'generic' => 'Lapa nav pieejama',
+        'job_not_found' => 'Vakance nav atrasta',
+        'sign_in' => 'Pierakstīties',
+        'jobs' => 'Visas vakances',
+        'help' => 'Palīdzības centrs',
         'home' => 'Atgriezties sākumlapā',
     ],
     'mail' => [

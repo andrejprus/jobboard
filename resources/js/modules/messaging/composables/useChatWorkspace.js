@@ -24,6 +24,7 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
     const listPrevious = computed(() => listPage.value > 0);
     const cached = ref({});
     const history = ref([]);
+    const firstUnread = ref(null);
     const context = ref(null);
     const older = ref(null);
     const listBusy = ref(true);
@@ -152,6 +153,10 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
         const last = response.meta?.next_after ?? response.data?.at(-1)?.id;
         if (last != null) readThrough = Math.max(readThrough ?? 0, last);
         const changed = append(response.data, id);
+        const boundary = asId(response.meta?.first_unread_id);
+        if (firstUnread.value == null && boundary && history.value.some((message) => message.id === boundary)) {
+            firstUnread.value = boundary;
+        }
         return applyUnread(id, response) || changed;
     }
 
@@ -166,6 +171,7 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
         pollingRequest?.abort();
         earlierBusy.value = false;
         history.value = [];
+        firstUnread.value = null;
         context.value = null;
         older.value = null;
         readThrough = null;
@@ -375,7 +381,7 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
 
     return {
         desktop, mobileDetail, role, company, routeTo, selected, currentKey, threads, thread, partner, context, client,
-        history, older, search, listBusy, threadBusy, earlierBusy, blockBusy, listError, threadError, earlierError, blockError,
+        history, firstUnread, older, search, listBusy, threadBusy, earlierBusy, blockBusy, listError, threadError, earlierError, blockError,
         canSend, outboundRevision, threadRevision, loadList, loadThread, loadEarlier, block, onConfirmed, listNext, listPrevious, nextList, previousList,
         observeMessages(callback) { messageObserved = callback; },
     };

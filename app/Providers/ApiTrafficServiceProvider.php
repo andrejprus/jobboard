@@ -21,5 +21,9 @@ final class ApiTrafficServiceProvider extends ServiceProvider
             return Limit::perMinute(max(1, (int) config('api.rate_limits.anonymous_per_minute')))
                 ->by('ip:'.$request->ip());
         });
+
+        RateLimiter::for('public-media', fn (Request $request): Limit => Limit::perMinute(
+            max(1, (int) config('api.rate_limits.public_media_per_minute')),
+        )->by((string) $request->ip()));
     }
 }

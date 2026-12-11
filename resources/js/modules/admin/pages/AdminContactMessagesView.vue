@@ -85,8 +85,10 @@ async function resolve(id: number) {
           <div class="space-y-4">
             <header class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <UiHeading as="h2" size="sm">{{ row.name }}</UiHeading>
+                <UiHeading as="h2" size="sm">{{ row.subject || row.name }}</UiHeading>
+                <p v-if="row.subject" class="text-sm text-secondary">{{ row.name }}</p>
                 <p class="text-sm text-secondary">{{ row.email }}</p>
+                <p v-if="row.category" class="text-sm text-secondary">{{ t(`enums.contact_message_category.${row.category}.label`) }}</p>
               </div>
               <time v-if="row.created_at" :datetime="row.created_at" class="text-sm text-muted">
                 {{ formatDate(row.created_at, dateOptions, language.current) }}

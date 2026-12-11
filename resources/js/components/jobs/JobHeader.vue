@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -10,6 +11,7 @@ defineProps<{
     title: string;
     company?: { name?: string; logo?: string | null; slug?: string; verified?: boolean } | null;
     place?: string;
+    country?: string | null;
     labels?: string[];
     preview?: boolean;
 }>();
@@ -34,7 +36,7 @@ const { text: t } = useLanguageStore();
         </div>
         <div v-if="place || labels?.length || $slots.status" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-secondary">
             <span v-if="place" class="flex min-w-0 items-center gap-1">
-                <UiIcon name="location" class="shrink-0" /><span>{{ place }}</span>
+                <UiCountryFlag :code="country"><UiIcon name="location" class="shrink-0" /></UiCountryFlag><span>{{ place }}</span>
             </span>
             <span v-for="label in labels" :key="label" class="rounded-md bg-surface-muted px-2 py-1">{{ label }}</span>
             <slot name="status" />

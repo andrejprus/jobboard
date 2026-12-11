@@ -29,13 +29,6 @@ final class CandidateInvitationJobs
     /** @return Builder<JobListing> */
     private function query(RecruitmentScope $scope): Builder
     {
-        $deadline = "json_extract(job_form_details.data, '$.conditions.application_deadline')";
-        $now = now();
-
-        return $scope->jobs()->available()->whereDoesntHave('jobFormDetails', fn (Builder $form) => $form
-            ->where(fn (Builder $unavailable) => $unavailable->where('data->application->method', 'external')
-                ->orWhere(fn (Builder $closed) => $closed->whereRaw("$deadline is not null")
-                    ->whereRaw("case when length($deadline) = 10 then $deadline < ?
-                        else coalesce(julianday($deadline) < julianday(?), 1) end", [$now->toDateString(), $now->toIso8601String()]))));
+        return $scope->jobs()->acceptsInternalApplications();
     }
 }

@@ -44,6 +44,11 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => ['role' => UserRole::Seeker]);
     }
 
+    public function demo(): static
+    {
+        return $this->state(['is_demo' => app()->environment(['local', 'testing'])]);
+    }
+
     /**
      * An employer account.
      */

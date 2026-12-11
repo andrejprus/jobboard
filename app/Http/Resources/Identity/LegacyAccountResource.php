@@ -6,6 +6,7 @@ use App\Enums\Identity\Cabinet;
 use App\Http\Resources\Support\UnwrappedResource;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
+use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 
@@ -27,6 +28,7 @@ final class LegacyAccountResource extends UnwrappedResource
                 'country_code', 'created_at', 'updated_at',
             ]),
             'role' => $user->isAdmin() ? Cabinet::Admin->value : $user->role?->value,
+            'avatar_url' => $this->whenNotNull(AvatarUrls::account($user)),
             'company' => $this->whenLoaded('company', fn ($company) => Arr::only($company->attributesToArray(), [
                 'id', 'user_id', 'name', 'slug', 'description', 'logo', 'website', 'created_at', 'updated_at', 'verified_at',
             ]), null),

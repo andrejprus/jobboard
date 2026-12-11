@@ -2,46 +2,67 @@
 
 namespace App\Filters\Jobs;
 
+use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\JobDateFilter;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\BooleanSearch;
 use App\Filters\Geography\LocationFilters;
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Rules\Jobs\JobFormRules;
 use App\Support\MinorUnits;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as Subquery;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @phpstan-type SearchLocation array{city: ?City, country: ?Country}
+ * @phpstan-type RadiusResults array{job_ids: list<int>, city_ids: list<int|string>}
+ */
 final class JobSearchFilters
 {
-    private const PUBLISHED = 'COALESCE(job_listings.published_at, job_listings.created_at)';
-
-    public static function apply(Builder $query, array $filters, array $location): Builder
+    /**
+     * @param  Builder<JobListing>  $query
+     * @param  array<int, list<string>>|null  $professions
+     * @param  RadiusResults|null  $radiusResults
+     * @return Builder<JobListing>
+     */
+    public static function apply(Builder $query, array $filters, array $location, ?array $professions = null, ?array $radiusResults = null): Builder
     {
         $query->filter([
             'search' => $filters['q'] ?? $filters['search'] ?? null,
-            'category_id' => $filters['category_id'] ?? null,
             'type' => $filters['employment_type'] ?? $filters['type'] ?? null,
         ], publicIndex: true);
 
+        if (isset($filters['category_id'])) {
+            $category = (int) $filters['category_id'];
+            $query->where(fn (Builder $listing) => $listing->where('category_id', $category)
+                ->orWhereHas('jobFormDetails', fn (Builder $details) => $details->whereJsonContains('data->additional_category_ids', $category)));
+        }
+
         foreach (['country', 'city', 'company_id'] as $field) {
             if (isset($filters[$field])) {
-                $query->where('job_listings.'.$field, $filters[$field]);
+                $query->where($query->getModel()->qualifyColumn($field), $filters[$field]);
             }
         }
         if (isset($filters['location'])) {
-            BooleanSearch::whereContains($query, 'job_listings.location', $filters['location']);
+            BooleanSearch::whereContains($query, $query->getModel()->qualifyColumn('location'), $filters['location']);
         }
 
         if (isset($filters['radius_km'])) {
-            self::withinRadius($query, $location, (int) $filters['radius_km']);
+            $radiusResults ??= self::radiusMatches([['location' => $location, 'radius' => (int) $filters['radius_km']]])[0];
+            self::withinRadius($query, $location, $radiusResults);
         } else {
             LocationFilters::jobsAt($query, $location);
         }
         if (isset($filters['profession_id'])) {
-            self::profession($query, (int) $filters['profession_id']);
+            $id = (int) $filters['profession_id'];
+            $professions ??= self::professionTitles(ReferenceEntry::query()->whereKey($id));
+            self::matchProfessionTitles($query, [$id => $professions[$id] ?? []]);
         }
 
         $publicationWindow = $filters['published_within'] ?? null;
@@ -51,7 +72,7 @@ final class JobSearchFilters
                 $publishedWithin->value ?? JobDateFilter::Month->value,
                 ($filters['only_new'] ?? false) ? JobListing::NEW_DAYS : JobDateFilter::Month->value,
             );
-            $query->whereRaw(self::PUBLISHED.' >= ?', [now()->subDays($days)]);
+            $query->publishedSince(now()->subDays($days));
         }
 
         if ($filters['verified_company'] ?? false) {
@@ -60,10 +81,9 @@ final class JobSearchFilters
         if ($filters['internship'] ?? false) {
             $query->whereHas('jobType', fn (Builder $type) => $type
                 ->where(function (Builder $codes): void {
-                    $codes->whereIn('job_types.slug', ['internship', 'intern'])
-                        ->orWhereExists(fn (Subquery $registry) => $registry->selectRaw('1')->from('reference_entries')
-                            ->whereColumn('native_id', 'job_types.id')->where('kind', 'employment_types')
-                            ->where('active', true)->whereIn('code', ['internship', 'intern']));
+                    $codes->whereIn('slug', ['internship', 'intern'])
+                        ->orWhereHas('referenceEntry', fn (Builder $entry) => $entry->where('active', true)
+                            ->whereIn('code', ['internship', 'intern']));
                 }));
         }
         if (! empty($filters['skills'])) {
@@ -94,10 +114,14 @@ final class JobSearchFilters
                     }
                 }
                 foreach ($filters['languages'] ?? [] as $language) {
-                    $form->whereRaw("EXISTS (SELECT 1 FROM json_each(data, '$.languages') WHERE json_extract(value, '$.language') = ?)", [$language]);
+                    $form->where(function (Builder $matches) use ($language): void {
+                        for ($index = 0; $index < JobFormRules::MAX_LANGUAGES; $index++) {
+                            $matches->orWhere("data->languages[{$index}]->language", $language);
+                        }
+                    });
                 }
                 foreach ($filters['benefits'] ?? [] as $benefit) {
-                    $form->whereRaw("EXISTS (SELECT 1 FROM json_each(data, '$.benefit_codes') WHERE value = ?)", [$benefit]);
+                    $form->whereJsonContains('data->benefit_codes', $benefit);
                 }
                 if ($salary) {
                     self::salary($form, $filters);
@@ -108,22 +132,34 @@ final class JobSearchFilters
         return $query;
     }
 
+    /**
+     * @param  Builder<JobListing>  $query
+     * @return Builder<JobListing>
+     */
     public static function order(Builder $query, array $filters): Builder
     {
         $sort = self::sort($filters);
         $term = trim($filters['q'] ?? $filters['search'] ?? '');
         if ($sort === JobSearchSort::Relevance && $term !== '') {
-            $query->orderByRaw("CASE WHEN LOWER(job_listings.title) = LOWER(?) THEN 0
-                WHEN job_listings.title LIKE ? ESCAPE '\\' THEN 1 ELSE 2 END",
-                [$term, '%'.addcslashes($term, '%_\\').'%']);
+            $query->withExists([
+                'ownListing as exact_title_match' => fn (Builder $listing) => $listing->where('title_sort_key', strtolower($term)),
+                'ownListing as partial_title_match' => fn (Builder $listing) => BooleanSearch::whereContains(
+                    $listing, $listing->getModel()->qualifyColumn('title'), $term,
+                ),
+            ])->orderByDesc('exact_title_match')->orderByDesc('partial_title_match');
         }
         if ($sort->sortsSalary()) {
             $descending = $sort === JobSearchSort::SalaryDesc;
-            $amount = $descending ? 'COALESCE(salary_max_minor, salary_min_minor)' : 'COALESCE(salary_min_minor, salary_max_minor)';
-            $query->orderBy(DB::table('job_form_details')->selectRaw($amount)->whereColumn('job_id', 'job_listings.id'), $descending ? 'desc' : 'asc');
+            [$preferred, $alternative] = $descending
+                ? ['salary_max_minor', 'salary_min_minor']
+                : ['salary_min_minor', 'salary_max_minor'];
+            $details = JobFormDetails::query()->whereColumn('job_id', $query->getModel()->getQualifiedKeyName());
+            $amount = (clone $details)->select($preferred)->whereNotNull($preferred)
+                ->unionAll($details->select($alternative)->whereNull($preferred));
+            $query->orderBy($amount, $descending ? 'desc' : 'asc');
         }
 
-        return $query->orderByRaw(self::PUBLISHED.($sort === JobSearchSort::Oldest ? ' ASC' : ' DESC'))->orderByDesc('job_listings.id');
+        return $query->orderByPublication($sort === JobSearchSort::Oldest ? 'asc' : 'desc')->orderByDesc($query->getModel()->qualifyColumn('id'));
     }
 
     private static function sort(array $filters): JobSearchSort
@@ -146,53 +182,191 @@ final class JobSearchFilters
         $minimum = MinorUnits::of($filters['salary_min'] ?? null, $currency);
         $maximum = MinorUnits::of($filters['salary_max'] ?? null, $currency);
         if ($minimum !== null) {
-            $query->whereRaw('COALESCE(salary_max_minor, salary_min_minor) >= ?', [$minimum]);
+            $query->where(fn (Builder $salary) => $salary->where('salary_max_minor', '>=', $minimum)
+                ->orWhere(fn (Builder $oneSided) => $oneSided->whereNull('salary_max_minor')->where('salary_min_minor', '>=', $minimum)));
         }
         if ($maximum !== null) {
-            $query->whereRaw('COALESCE(salary_min_minor, salary_max_minor) <= ?', [$maximum]);
+            $query->where(fn (Builder $salary) => $salary->where('salary_min_minor', '<=', $maximum)
+                ->orWhere(fn (Builder $oneSided) => $oneSided->whereNull('salary_min_minor')->where('salary_max_minor', '<=', $maximum)));
         }
     }
 
-    private static function profession(Builder $query, int $id): void
+    /**
+     * @param  Builder<ReferenceEntry>  $entries
+     * @return array<int, list<string>>
+     */
+    public static function professionTitles(Builder $entries): array
     {
-        $query->whereExists(fn (Subquery $entries) => $entries->selectRaw('1')->from('reference_entries as profession')
-            ->where('profession.id', $id)->where('profession.kind', 'professions')->where('profession.active', true)
-            ->whereExists(fn (Subquery $titles) => self::professionTitles($titles, 'profession.id')));
+        return $entries->where('kind', ReferenceKind::Professions)->where('active', true)->withoutEagerLoads()
+            ->select(['id', 'name', 'labels'])
+            ->with(['children' => fn (HasMany $positions) => $positions->where('kind', ReferenceKind::Positions)
+                ->where('active', true)->select(['id', 'parent_id', 'name', 'labels'])])
+            ->get()->mapWithKeys(static function (ReferenceEntry $profession): array {
+                $terms = [];
+                foreach ([$profession, ...$profession->children] as $entry) {
+                    $labels = json_decode((string) $entry->labels, true);
+                    foreach ([$entry->name, ...array_values(is_array($labels) ? $labels : [])] as $title) {
+                        if (is_string($title) && $title !== '') {
+                            $terms[] = strtolower($title);
+                        }
+                    }
+                }
+
+                return [(int) $profession->getKey() => array_values(array_unique($terms))];
+            })->all();
     }
 
-    public static function professionTitles(Subquery $titles, string $professionColumn): Subquery
+    /**
+     * @param  Builder<JobListing>  $jobs
+     * @param  array<int, list<string>>  $professions
+     */
+    public static function matchProfessionTitles(Builder $jobs, array $professions, ?string $professionColumn = null): void
     {
-        return $titles->selectRaw('1')->from('reference_entries as title')
-            ->where(fn (Subquery $scope) => $scope->whereColumn('title.id', $professionColumn)
-                ->orWhere(fn (Subquery $positions) => $positions->whereColumn('title.parent_id', $professionColumn)->where('title.kind', 'positions')))
-            ->where('title.active', true)
-            ->where(fn (Subquery $matches) => $matches
-                ->whereRaw("title.name <> '' AND instr(LOWER(job_listings.title), LOWER(title.name)) > 0")
-                ->orWhereRaw("EXISTS (SELECT 1 FROM json_each(title.labels)
-                    WHERE value <> '' AND instr(LOWER(job_listings.title), LOWER(value)) > 0)"));
-    }
-
-    private static function withinRadius(Builder $query, array $location, int $radius): void
-    {
-        $center = $location['city'];
-        if ($center?->latitude === null || $center?->longitude === null) {
-            $query->whereRaw('1 = 0');
+        $professions = array_filter($professions);
+        if ($professions === []) {
+            $jobs->whereKey([]);
 
             return;
         }
 
-        $latitude = "json_extract(job_form_details.data, '$.location.latitude')";
-        $longitude = "json_extract(job_form_details.data, '$.location.longitude')";
-        $lat = "CASE WHEN {$latitude} IS NOT NULL AND {$longitude} IS NOT NULL THEN {$latitude} ELSE city.latitude END";
-        $lon = "CASE WHEN {$latitude} IS NOT NULL AND {$longitude} IS NOT NULL THEN {$longitude} ELSE city.longitude END";
-        $distance = "12742.0176 * asin(sqrt(MIN(1.0, MAX(0.0, pow(sin(radians(({$lat} - ?) / 2.0)), 2)
-            + cos(radians(?)) * cos(radians({$lat})) * pow(sin(radians(({$lon} - ?) / 2.0)), 2)))))";
+        $title = $jobs->getModel()->qualifyColumn('title');
+        $jobs->where(static function (Builder $matches) use ($professions, $professionColumn, $title): void {
+            $matches->whereHas('jobFormDetails', static fn (Builder $form) => $form
+                ->whereIn('profession_id', array_keys($professions))
+                ->when($professionColumn !== null, fn (Builder $correlated) => $correlated->whereColumn('profession_id', $professionColumn)));
+            $matches->orWhere(static fn (Builder $legacy) => $legacy
+                ->whereDoesntHave('jobFormDetails', static fn (Builder $form) => $form->whereNotNull('profession_id'))
+                ->where(static fn (Builder $titles) => self::matchLegacyProfessionTitles($titles, $professions, $professionColumn, $title)));
+        });
+    }
+
+    private static function matchLegacyProfessionTitles(Builder $matches, array $professions, ?string $professionColumn, string $title): void
+    {
+        foreach (array_chunk($professions, 32, true) as $group) {
+            $matches->orWhere(static function (Builder $branches) use ($group, $professionColumn, $title): void {
+                foreach ($group as $id => $terms) {
+                    $branches->orWhere(static function (Builder $branch) use ($professionColumn, $id, $terms, $title): void {
+                        if ($professionColumn !== null) {
+                            $branch->where($professionColumn, $id);
+                        }
+                        $branch->where(static function (Builder $labels) use ($terms, $title): void {
+                            foreach (array_chunk($terms, 32) as $batch) {
+                                $labels->orWhere(static function (Builder $phrases) use ($batch, $title): void {
+                                    foreach ($batch as $term) {
+                                        BooleanSearch::whereContains($phrases, $title, $term, 'or');
+                                    }
+                                });
+                            }
+                        });
+                    });
+                }
+            });
+        }
+    }
+
+    /**
+     * @param  Builder<JobListing>  $query
+     * @param  SearchLocation  $location
+     * @param  RadiusResults  $results
+     */
+    private static function withinRadius(Builder $query, array $location, array $results): void
+    {
+        if ($results['job_ids'] === [] && $results['city_ids'] === []) {
+            $query->whereKey([]);
+
+            return;
+        }
 
         $query->whereHas('jobFormDetails', fn (Builder $form) => $form
-            ->leftJoin('cities as city', fn ($join) => $join
-                ->on('city.id', '=', DB::raw("json_extract(job_form_details.data, '$.location.city_id')"))
-                ->where('city.is_active', true))
-            ->where('job_form_details.data->location->country', $location['country']?->code)
-            ->whereRaw("{$distance} <= ?", [$center->latitude, $center->latitude, $center->longitude, $radius]));
+            ->where('data->location->country', $location['country']?->code)
+            ->where(fn (Builder $matches) => $matches->whereKey($results['job_ids'])
+                ->orWhere(fn (Builder $fallback) => $fallback
+                    ->whereIn('data->location->city_id', $results['city_ids'])
+                    ->where(fn (Builder $missing) => $missing->whereNull('data->location->latitude')
+                        ->orWhereNull('data->location->longitude')))));
+    }
+
+    /**
+     * @param  array<int, array{location: SearchLocation, radius: int}>  $ranges
+     * @return array<int, RadiusResults>
+     */
+    public static function radiusMatches(array $ranges): array
+    {
+        $results = array_fill_keys(array_keys($ranges), ['job_ids' => [], 'city_ids' => []]);
+        $centers = [];
+        $byCountry = [];
+        foreach ($ranges as $key => ['location' => $location, 'radius' => $radius]) {
+            $city = $location['city'];
+            $country = $location['country']?->code;
+            $center = self::coordinates($city?->latitude, $city?->longitude);
+            if ($center !== null && $country !== null && $radius >= 0) {
+                $centers[$key] = [$center, $radius];
+                $byCountry[$country][] = $key;
+            }
+        }
+        if ($centers === []) {
+            return $results;
+        }
+
+        $forms = JobFormDetails::query()->whereHas('job', fn (Builder $job) => $job->available())
+            ->whereIn('data->location->country', array_keys($byCountry));
+        $coordinates = (clone $forms)->whereNotNull('data->location->latitude')->whereNotNull('data->location->longitude')->select([
+            'job_id', 'data->location->country as location_country',
+            'data->location->latitude as location_latitude', 'data->location->longitude as location_longitude',
+        ]);
+        foreach ($coordinates->cursor() as $form) {
+            $point = self::coordinates($form->getAttribute('location_latitude'), $form->getAttribute('location_longitude'));
+            if ($point === null) {
+                continue;
+            }
+            foreach ($byCountry[$form->getAttribute('location_country')] as $key) {
+                [$center, $radius] = $centers[$key];
+                if (self::withinDistance($center, $point, $radius)) {
+                    $results[$key]['job_ids'][] = (int) $form->getKey();
+                }
+            }
+        }
+
+        $fallbackCities = City::query()->where('is_active', true)
+            ->whereIn('id', $forms->where(fn (Builder $missing) => $missing->whereNull('data->location->latitude')
+                ->orWhereNull('data->location->longitude'))->select('data->location->city_id'))
+            ->whereNotNull('latitude')->whereNotNull('longitude')->select(['id', 'latitude', 'longitude']);
+        foreach ($fallbackCities->cursor() as $city) {
+            $point = self::coordinates($city->latitude, $city->longitude);
+            if ($point === null) {
+                continue;
+            }
+            foreach ($centers as $key => [$center, $radius]) {
+                if (self::withinDistance($center, $point, $radius)) {
+                    $results[$key]['city_ids'][] = (int) $city->getKey();
+                    $results[$key]['city_ids'][] = (string) $city->getKey();
+                }
+            }
+        }
+
+        return $results;
+    }
+
+    /** @return array{float, float}|null */
+    private static function coordinates(mixed $latitude, mixed $longitude): ?array
+    {
+        if (! is_numeric($latitude) || ! is_numeric($longitude) || abs((float) $latitude) > 90 || abs((float) $longitude) > 180) {
+            return null;
+        }
+
+        return [(float) $latitude, (float) $longitude];
+    }
+
+    /**
+     * @param  array{float, float}  $center
+     * @param  array{float, float}  $point
+     */
+    private static function withinDistance(array $center, array $point, int $radius): bool
+    {
+        $latitude = deg2rad($point[0] - $center[0]);
+        $longitude = deg2rad($point[1] - $center[1]);
+        $arc = sin($latitude / 2) ** 2 + cos(deg2rad($center[0])) * cos(deg2rad($point[0])) * sin($longitude / 2) ** 2;
+
+        return 12_742.0176 * asin(sqrt(min(1.0, max(0.0, $arc)))) <= $radius;
     }
 }

@@ -1,6 +1,6 @@
 @use '../abstracts/mixins' as ui;
 
-:is(button, a, input, select, textarea, summary, [tabindex='0']):focus-visible {
+:is(button, a, input, select, textarea, summary, [tabindex='0']):not(.form-control):focus-visible {
   @include ui.focus-ring;
 }
 

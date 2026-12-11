@@ -20,6 +20,7 @@ use App\Enums\Companies\CompanyVerificationStatus;
 use App\Enums\CompanyTeams\CompanyInvitationStatus;
 use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
+use App\Enums\ContentManagement\ContactMessageCategory;
 use App\Enums\ContentManagement\ContactMessageStatus;
 use App\Enums\Geography\LocationKind;
 use App\Enums\Geography\LocationSort;
@@ -35,6 +36,8 @@ use App\Enums\Interviews\InterviewFormat;
 use App\Enums\Interviews\InterviewResponse;
 use App\Enums\Interviews\InterviewStatus;
 use App\Enums\Interviews\InterviewType;
+use App\Enums\JobCategories\OccupationLinkKind;
+use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\JobOffers\OfferAction;
 use App\Enums\JobOffers\OfferResponse;
 use App\Enums\JobOffers\OfferStatus;
@@ -70,6 +73,7 @@ use App\Enums\Moderation\ReportTarget;
 use App\Enums\Notifications\CandidateActivityKind;
 use App\Enums\Notifications\DigestFrequency;
 use App\Enums\Notifications\NotificationCategory;
+use App\Enums\Notifications\RecruitmentNotificationSource;
 use App\Enums\Recruitment\ScorecardRating;
 use App\Enums\Reports\ExportFormat;
 use App\Enums\Reports\RecruitmentMetric;
@@ -78,6 +82,8 @@ use App\Enums\Resumes\ResumeFormat;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Enums\Resumes\ResumeVisibility;
 use App\Enums\Security\SecurityEventType;
+use App\Enums\Seo\IndexingStatus;
+use App\Enums\Seo\IndexingType;
 use App\Enums\Settings\ProfileAudience;
 use App\Enums\System\SortDirection;
 use App\Enums\Tasks\TaskPriority;
@@ -116,6 +122,7 @@ return [
         'company_review_action' => CompanyReviewAction::class,
         'company_size' => CompanySize::class,
         'company_verification_status' => CompanyVerificationStatus::class,
+        'contact_message_category' => ContactMessageCategory::class,
         'contact_message_status' => ContactMessageStatus::class,
         'dashboard_period' => DashboardPeriod::class,
         'digest_frequency' => DigestFrequency::class,
@@ -167,6 +174,8 @@ return [
         'scorecard_rating' => ScorecardRating::class,
         'screening_question_type' => ScreeningQuestionType::class,
         'security_event_type' => SecurityEventType::class,
+        'seo_indexing_status' => IndexingStatus::class,
+        'seo_indexing_type' => IndexingType::class,
         'skill_proficiency' => SkillProficiency::class,
         'sort_direction' => SortDirection::class,
         'task_priority' => TaskPriority::class,
@@ -194,6 +203,9 @@ return [
         OnboardingStepState::class => 'onboarding_protocol',
         JobDiscoveryKind::class => 'job_discovery_kind',
         BusinessModule::class => 'business_module',
+        ReferenceKind::class => 'reference_kind',
+        OccupationLinkKind::class => 'occupation_link_kind',
+        RecruitmentNotificationSource::class => 'recruitment_notification_source',
         AuthenticationAttempt::class => 'authentication_attempt',
         DeviceTokenAbility::class => 'device_token_ability',
         MatchingSalaryPeriod::class => 'matching_salary_period',
@@ -204,6 +216,18 @@ return [
         TranslationStatus::class => [TranslationStatus::MachineTranslated->value, TranslationStatus::Approved->value, TranslationStatus::Outdated->value],
     ],
     'presentation' => [
+        AccountStatus::class => [
+            AccountStatus::Active->value => ['success', 'success'],
+            AccountStatus::Blocked->value => ['danger', 'blocked'],
+        ],
+        InterviewStatus::class => [
+            InterviewStatus::Invited->value => ['info', 'calendar'],
+            InterviewStatus::Accepted->value => ['success', 'success'],
+            InterviewStatus::Declined->value => ['danger', 'reject'],
+            InterviewStatus::RescheduleRequested->value => ['warning', 'calendar'],
+            InterviewStatus::Cancelled->value => ['neutral', 'close'],
+            InterviewStatus::Completed->value => ['success', 'confirm'],
+        ],
         NotificationCategory::class => [
             NotificationCategory::Applications->value => ['neutral', 'documents'],
             NotificationCategory::Jobs->value => ['neutral', 'jobs'],
@@ -231,26 +255,26 @@ return [
             CompanyVerificationStatus::Verified->value => ['success', 'verification'],
             CompanyVerificationStatus::Pending->value => ['warning', 'time'],
             CompanyVerificationStatus::DocumentsRequested->value => ['warning', 'documents'],
-            CompanyVerificationStatus::Rejected->value => ['danger', 'error'],
+            CompanyVerificationStatus::Rejected->value => ['danger', 'reject'],
         ],
         TranslationStatus::class => [
             TranslationStatus::Missing->value => ['warning', 'warning'],
             TranslationStatus::Draft->value => ['neutral', 'draft'],
             TranslationStatus::MachineTranslated->value => ['info', 'languages'],
-            TranslationStatus::NeedsReview->value => ['warning', 'time'],
+            TranslationStatus::NeedsReview->value => ['warning', 'review'],
             TranslationStatus::Approved->value => ['success', 'success'],
-            TranslationStatus::Published->value => ['success', 'confirm'],
+            TranslationStatus::Published->value => ['success', 'website'],
             TranslationStatus::Outdated->value => ['warning', 'warning'],
-            TranslationStatus::Rejected->value => ['danger', 'error'],
+            TranslationStatus::Rejected->value => ['danger', 'reject'],
         ],
         CandidateApplicationStatus::class => [
             CandidateApplicationStatus::Submitted->value => ['info', 'send'],
-            CandidateApplicationStatus::Reviewing->value => ['info', 'search'],
+            CandidateApplicationStatus::Reviewing->value => ['info', 'review'],
             CandidateApplicationStatus::Shortlisted->value => ['info', 'tasks'],
             CandidateApplicationStatus::Interview->value => ['info', 'interview'],
-            CandidateApplicationStatus::Offer->value => ['info', 'documents'],
+            CandidateApplicationStatus::Offer->value => ['info', 'offer'],
             CandidateApplicationStatus::Hired->value => ['success', 'success'],
-            CandidateApplicationStatus::Rejected->value => ['danger', 'error'],
+            CandidateApplicationStatus::Rejected->value => ['danger', 'reject'],
             CandidateApplicationStatus::Withdrawn->value => ['neutral', 'archive'],
             CandidateApplicationStatus::Closed->value => ['neutral', 'archive'],
         ],

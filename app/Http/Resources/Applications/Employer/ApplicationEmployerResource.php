@@ -4,6 +4,7 @@ namespace App\Http\Resources\Applications\Employer;
 
 use App\Enums\Applications\ApplicationStatus;
 use App\Http\Resources\Support\ApiDate;
+use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,7 +15,11 @@ class ApplicationEmployerResource extends JsonResource
         return [
             'id' => $this->id,
             'created_at' => $this->created_at->toIso8601String(),
-            'candidate' => $this->whenLoaded('user', fn ($user) => $user->only(['id', 'name']), null),
+            'candidate' => $this->whenLoaded('user', fn ($user) => $user->only(['id', 'name']) + (
+                $this->avatar_visible && $this->resource->relationLoaded('job') && $this->job?->company_id
+                    ? ['avatar_url' => AvatarUrls::companyCandidate($user->id, $this->job->company_id)]
+                    : []
+            ), null),
             'job' => $this->whenLoaded('job', fn ($job) => $job->only(['id', 'title', 'slug']), null),
             'stage_key' => $this->stage_key,
             'stage_changed_at' => ApiDate::iso($this->stage_changed_at),

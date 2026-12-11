@@ -2,19 +2,23 @@
 
 namespace App\Queries\ContentManagement;
 
+use App\Models\ContentManagement\EditorialPublication;
+use App\Models\Localization\ManagedLocale;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use stdClass;
 
 final class PlatformContent
 {
+    public const POLICIES = ['privacy', 'terms', 'cookies', 'accessibility'];
+
     public function __construct(private readonly ManagedLanguage $languages) {}
 
     /** @return LengthAwarePaginator<int, stdClass> */
     public function paginate(int $page): LengthAwarePaginator
     {
-        return DB::table('platform_content')->orderBy('slug')->orderBy('locale')->paginate(20, page: $page);
+        return EditorialPublication::query()->orderBy('slug')->orderBy('locale')->paginate(20, page: $page)
+            ->through(static fn (EditorialPublication $publication): stdClass => (object) $publication->getRawOriginal());
     }
 
     public function published(string $slug, ?string $locale): stdClass
@@ -22,18 +26,39 @@ final class PlatformContent
         return $this->findPublished($slug, $locale) ?? abort(404);
     }
 
+    /** @return list<string> */
+    public function publishedLocales(string $slug): array
+    {
+        return EditorialPublication::query()->where('slug', $slug)
+            ->whereRelation('language', 'active', true)->whereNotNull('published_at')
+            ->orderBy('locale')->pluck('locale')->all();
+    }
+
+    /** @return array<string, array<string, string>> */
+    public function policySitemapPaths(): array
+    {
+        $paths = [];
+        $publications = EditorialPublication::query()->whereIn('slug', self::POLICIES)
+            ->whereRelation('language', 'active', true)->whereNotNull('published_at')
+            ->orderBy('slug')->get(['slug', 'locale', 'published_at']);
+        foreach ($publications as $publication) {
+            $paths[$publication->getAttribute('locale')]['/'.$publication->getAttribute('slug')] = $publication->published_at->toAtomString();
+        }
+
+        return $paths;
+    }
+
     public function findPublished(string $slug, ?string $locale): ?stdClass
     {
-        $default = DB::table('managed_languages')->where('is_default', true)->value('code');
+        $default = ManagedLocale::query()->where('is_default', true)->value('code');
         $locales = array_reverse($this->languages->fallbacks($locale ?? app()->getLocale(), $default));
-        $translations = DB::table('platform_content')
-            ->join('managed_languages', 'managed_languages.code', '=', 'platform_content.locale')
-            ->where('managed_languages.active', true)->whereNotNull('published_at')
+        $translations = EditorialPublication::query()
+            ->whereRelation('language', 'active', true)->whereNotNull('published_at')
             ->where('slug', $slug)->whereIn('locale', $locales)
-            ->get(['slug', 'locale', 'title', 'body', 'body_document', 'platform_content.published_at'])->keyBy('locale');
+            ->get(['slug', 'locale', 'title', 'body', 'body_document', 'published_at'])->keyBy('locale');
         foreach ($locales as $code) {
             if ($translations->has($code)) {
-                $entry = $translations->get($code);
+                $entry = (object) $translations->get($code)->getRawOriginal();
                 if ($slug === 'terms') {
                     $entry->version = hash('sha256', json_encode([
                         $entry->slug, $entry->locale, $entry->title, $entry->body, $entry->body_document, $entry->published_at,

@@ -4,8 +4,8 @@ namespace Tests\Feature\ApiResources\Leaf111;
 
 use App\Models\Audit\AuditLog;
 use App\Models\Jobs\JobListing;
+use App\Models\Localization\TranslationVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class CatalogResourceTest extends TestCase
@@ -62,7 +62,7 @@ final class CatalogResourceTest extends TestCase
     public function test_admin_translation_versions_emit_iso_dates_and_keep_public_translation_metadata_private(): void
     {
         $actor = $this->admin();
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             'locale' => 'fr',
             'version' => 1,
             'actor_id' => $actor->id,

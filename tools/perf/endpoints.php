@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Models\Companies\Company;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Endpoint manifest for tools/perf/measure.php.
@@ -106,7 +106,7 @@ return static function (array $ctx): array {
         ], 201, 'create a company for an employer (the setup step deletes the light employer\'s company inside the rolled-back transaction)', [
             'token' => 'employer_light',
             'setup' => static function (array $ctx): void {
-                DB::table('companies')->where('user_id', $ctx['employer_light']['id'])->delete();
+                Company::query()->whereKey($ctx['employer_light']['company']['id'])->delete();
             },
         ]),
         $write('companies.update', 'PUT', '/api/companies/'.$employer['company']['id'], 'employer', ['description' => 'Updated by the harness.'], 200, 'update the employer\'s own company'),

@@ -11,6 +11,7 @@ final class JobFormOptionsResource extends JsonResource
     {
         return [
             'company' => $this->resource['company'],
+            'field_actions' => $this->resource['field_actions'],
             'can_create' => $this->resource['can_create'],
             'can_manage_departments' => $this->resource['can_manage_departments'],
             'references' => $this->resource['references'],

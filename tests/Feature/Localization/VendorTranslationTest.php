@@ -5,9 +5,11 @@ namespace Tests\Feature\Localization;
 use App\Enums\Identity\AdminLevel;
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Http\Middleware\Localization\UseManagedLanguage;
+use App\Models\Localization\TranslationVersion;
+use App\Models\Localization\TranslatorGrant;
+use App\Models\TranslationManagement\TranslationRevision;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Route;
@@ -73,7 +75,7 @@ final class VendorTranslationTest extends TestCase
     public function test_a_base_file_for_the_exact_locale_wins_over_a_published_fallback(): void
     {
         $this->registerFixture();
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             'locale' => 'en', 'version' => 1,
             'entries' => json_encode([self::KEY => 'Published English hello, :name.'], JSON_THROW_ON_ERROR),
             'created_at' => now(),
@@ -93,20 +95,20 @@ final class VendorTranslationTest extends TestCase
         }
         $this->putJson('/api/v1/admin/translations/lt', ['entries' => [self::KEY => 'Directly imported, :name.']])
             ->assertUnprocessable();
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             'locale' => 'lt', 'version' => 1,
             'entries' => json_encode(['unused-package::messages.greeting' => 'Hidden greeting, :name.'], JSON_THROW_ON_ERROR),
             'created_at' => now(),
         ]);
         $this->assertSame('Paketo labas, Aistė.', $this->message('lt', 'unused-package::messages.greeting'));
-        $this->assertDatabaseCount('translation_revisions', 0);
+        $this->assertDatabaseCount(TranslationRevision::class, 0);
     }
 
     public function test_vendor_entries_respect_translator_locale_and_domain_grants(): void
     {
         $this->registerFixture();
         $translator = $this->admin(AdminLevel::Translator);
-        DB::table('translator_grants')->insert([
+        TranslatorGrant::query()->insert([
             'user_id' => $translator->id,
             'locales' => json_encode(['lt'], JSON_THROW_ON_ERROR),
             'domains' => json_encode([TranslationDomain::Frontend->value], JSON_THROW_ON_ERROR),
@@ -115,7 +117,7 @@ final class VendorTranslationTest extends TestCase
         $input = ['locale' => 'lt', 'key' => self::KEY, 'expected_revision' => 0, 'text' => 'Labas, :name.'];
         $this->putJson(self::API.'/drafts', $input)->assertForbidden();
 
-        DB::table('translator_grants')->where('user_id', $translator->id)->update([
+        TranslatorGrant::query()->where('user_id', $translator->id)->update([
             'domains' => json_encode([TranslationDomain::Vendor->value], JSON_THROW_ON_ERROR),
         ]);
         $this->getJson(self::API.'?locale=lt&domain=vendor')->assertOk()->assertJsonPath('data.0.key', self::KEY);

@@ -34,7 +34,10 @@ test('server errors keep the field, hint, name and entered value together', asyn
     const name = page.getByRole('textbox', { name: 'Name', exact: true });
     await name.fill('Accessible fixture');
     await email.fill('fixture@example.test');
+    await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption('general');
+    await page.getByRole('textbox', { name: 'Subject', exact: true }).fill('Accessibility feedback');
     await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Synthetic feedback about the hiring workflow.');
+    await page.locator('input[name="privacy_accepted"]').check();
     await page.route('**/api/v1/public/contact', (route) => route.fulfill({ status: 422, json: {
         message: 'Please check the form.',
         errors: { email: ['Check this email address.'] },

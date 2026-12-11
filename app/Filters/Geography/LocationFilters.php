@@ -39,7 +39,7 @@ final class LocationFilters
     {
         $place = self::resolve($filters, fail: $fail);
         if ($place['errors'] !== []) {
-            return $query->whereRaw('1 = 0');
+            return $query->whereKey([]);
         }
 
         return self::jobsAt($query, $place);
@@ -62,7 +62,7 @@ final class LocationFilters
             if ($region === null || $city !== null) {
                 $matches->orWhere(fn (Builder $legacy) => self::legacyJobs($legacy, $country)
                     ->when($region !== null, fn (Builder $location) => $location->whereNotExists(self::duplicateCity($city)))
-                    ->when($city !== null, fn (Builder $location) => $location->where('job_listings.city', $city->name)));
+                    ->when($city !== null, fn (Builder $location) => $location->where('city', $city->name)));
             }
         });
     }
@@ -70,7 +70,7 @@ final class LocationFilters
     public static function legacyJobs(Builder $query, Country $country): Builder
     {
         return $query->whereDoesntHave('jobFormDetails', fn (Builder $form) => $form->whereNotNull('data->location->country'))
-            ->whereIn('job_listings.country', [$country->code, $country->name, $country->native_name]);
+            ->whereIn('country', [$country->code, $country->name, $country->native_name]);
     }
 
     public static function candidates(Builder $query, array $place): Builder
@@ -100,7 +100,7 @@ final class LocationFilters
 
     private static function duplicateCity(City $city): Builder
     {
-        return City::query()->selectRaw('1')->where('country_id', $city->country_id)
+        return City::query()->select('id')->where('country_id', $city->country_id)
             ->where('search_name', $city->search_name)->whereKeyNot($city->id);
     }
 }

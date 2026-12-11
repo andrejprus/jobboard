@@ -2,9 +2,12 @@
 
 namespace App\Console\Commands\Resumes;
 
+use App\Models\Applications\Application;
+use App\Models\Resumes\ResumeVersion;
 use App\Services\Applications\ApplicationDocuments;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Symfony\Component\Console\Input\InputOption;
@@ -38,8 +41,8 @@ class RelocateApplicationDocuments extends Command
                 }
             }
 
-            [$missingApplications, $updatedApplications] = $this->checkReferences('applications', 'resume_path', $dryRun);
-            [$missingVersions, $updatedVersions] = $this->checkReferences('resume_versions', 'path', $dryRun);
+            [$missingApplications, $updatedApplications] = $this->checkReferences(Application::query(), 'resume_path', $dryRun);
+            [$missingVersions, $updatedVersions] = $this->checkReferences(ResumeVersion::query(), 'path', $dryRun);
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
 
@@ -62,19 +65,26 @@ class RelocateApplicationDocuments extends Command
         return self::SUCCESS;
     }
 
-    /** @return array{int, int} */
-    private function checkReferences(string $table, string $column, bool $dryRun): array
+    /**
+     * @template T of Model
+     *
+     * @param  Builder<T>  $records
+     * @return array{int, int}
+     */
+    private function checkReferences(Builder $records, string $column, bool $dryRun): array
     {
         $missing = $updated = 0;
-        $references = DB::table($table)->whereNotNull($column)->where($column, '<>', '')
-            ->select(['id', $column])->lazyById(250);
+        $model = $records->getModel();
+        $references = (clone $records)->whereNotNull($column)->where($column, '<>', '')
+            ->select([$model->getKeyName(), $column])->lazyById(250);
         foreach ($references as $row) {
             $reference = $row->{$column};
             $path = ApplicationDocuments::canonicalLegacyPath($reference);
             if ($path === null || ! ApplicationDocuments::relocate($path, $dryRun)) {
                 $missing++;
             } elseif ($path !== $reference) {
-                $updated += $dryRun ? 1 : DB::table($table)->where('id', $row->id)->where($column, $reference)->update([$column => $path]);
+                $updated += $dryRun ? 1 : $model::withoutTimestamps(fn () => (clone $records)
+                    ->whereKey($row->getKey())->where($column, $reference)->update([$column => $path]));
             }
         }
 

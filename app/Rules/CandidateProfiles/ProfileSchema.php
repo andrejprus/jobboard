@@ -2,6 +2,10 @@
 
 namespace App\Rules\CandidateProfiles;
 
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
+use App\Models\Skills\Skill;
+use App\Queries\JobCategories\NativeReferences;
 use App\Rules\CareerFiles;
 use App\Rules\Education\EducationEntry;
 use App\Rules\EntryFields;
@@ -19,11 +23,11 @@ use SanderMuller\FluentValidation\Rules\StringRule;
 final class ProfileSchema
 {
     public const PROFILE_CATALOGS = [
-        'preferences.category_ids' => ['categories', 'categories'],
-        'preferences.job_type_ids' => ['job_types', 'employment_types'],
+        'preferences.category_ids' => Category::class,
+        'preferences.job_type_ids' => JobType::class,
     ];
 
-    public const ENTRY_CATALOGS = ['skill_ids' => ['skills', 'skills']];
+    public const ENTRY_CATALOGS = ['skill_ids' => Skill::class];
 
     public const PROFESSIONAL_REFERENCES = [
         'profession_code' => ['professions', 'code'],
@@ -52,13 +56,13 @@ final class ProfileSchema
         'portfolio' => ['description' => 5000],
     ];
 
-    public static function profileRules(): array
+    public static function profileRules(int $headlineMax): array
     {
         $rules = [
             'first_name' => Fields::text(100)->nullable(),
             'last_name' => Fields::text(100)->nullable(),
             'avatar' => FluentRule::field()->missing(),
-            'headline' => Fields::text(150)->nullable(),
+            'headline' => Fields::text($headlineMax)->nullable(),
             ...self::narrativeRules(self::PROFILE_NARRATIVE_LIMITS),
             'contact_email' => Fields::email(254)->rfcCompliant()->nullable(),
             ...EntryFields::location(),
@@ -118,7 +122,7 @@ final class ProfileSchema
                 'position' => Fields::text(150)->required(),
                 'position_code' => Fields::text(80)->nullable(),
                 'company' => Fields::text(150)->required(),
-                'job_type_id' => FluentRule::integer()->nullable()->rule(ProfileTaxonomy::activeNative('job_types', 'employment_types')),
+                'job_type_id' => FluentRule::integer()->nullable()->rule(NativeReferences::exists(JobType::class)),
                 'current' => FluentRule::boolean()->nullable(),
                 ...self::narrativeRules(self::ENTRY_NARRATIVE_LIMITS['work']),
                 'achievement_items' => FluentRule::list()->nullable()->max(WorkAchievements::MAX_ITEMS)
@@ -147,7 +151,7 @@ final class ProfileSchema
                 'certificate_id' => Fields::id()->nullable(),
             ],
             'skill' => [
-                'skill_id' => FluentRule::integer()->required()->rule(ProfileTaxonomy::activeNative('skills', 'skills')),
+                'skill_id' => FluentRule::integer()->required()->rule(NativeReferences::exists(Skill::class)),
                 'proficiency' => Fields::text(100)->nullable(),
                 'years' => FluentRule::numeric()->nullable()->min(0)->max(100),
                 'last_used_at' => FluentRule::date()->nullable()->format('Y-m-d')->rule('before_or_equal:today'),

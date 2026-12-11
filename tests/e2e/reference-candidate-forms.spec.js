@@ -21,8 +21,9 @@ async function createProfession(browser, baseURL) {
         await admin.locator('#reference-description-labels').fill('{"lt":"Naršyklių sistemų analizė"}');
         const parentField = admin.locator('#reference-parent');
         await parentField.fill('Browser systems taxonomy');
-        await expect(admin.getByRole('option', { name: 'Browser systems taxonomy', exact: true })).toBeVisible();
-        await parentField.press('ArrowDown');
+        const options = admin.getByRole('listbox', { name: 'Parent category or profession' }).getByRole('option');
+        await expect(options).toHaveText(['Browser systems taxonomy']);
+        await expect(parentField).toHaveAttribute('aria-activedescendant', await options.first().getAttribute('id'));
         await parentField.press('Enter');
         const saved = admin.waitForResponse((response) => response.request().method() === 'POST'
             && new URL(response.url()).pathname === '/api/v1/admin/references/professions');

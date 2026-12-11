@@ -25,6 +25,8 @@ use App\Http\Resources\CompanyTeams\TeamInvitationPreviewResource;
 use App\Http\Resources\CompanyTeams\TeamInvitationResource;
 use App\Http\Resources\CompanyTeams\TeamMemberResource;
 use App\Http\Resources\Jobs\JobDepartmentResource;
+use App\Queries\Avatars\NotificationAvatars;
+use App\Queries\Avatars\VisibleAvatar;
 use App\Queries\CompanyTeams\CompanyTeam;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\CompanyContext;
@@ -98,19 +100,25 @@ final class TeamController
         return response()->noContent();
     }
 
-    public function history(CompanyPageRequest $request, CompanyContext $context, CompanyTeam $team): AnonymousResourceCollection
+    public function history(CompanyPageRequest $request, CompanyContext $context, CompanyTeam $team, NotificationAvatars $avatars): AnonymousResourceCollection
     {
         $company = $context->require($request->user(), $request->companyId(), CompanyAccess::TEAM_MANAGE);
 
-        return TeamActivityResource::collection($team->history($company, $request->pageNumber())->appends($request->validated()));
+        $history = $team->history($company, $request->pageNumber())->appends($request->validated());
+        $avatars->attach($history->getCollection(), $request->user(), $company);
+
+        return TeamActivityResource::collection($history);
     }
 
-    public function assignments(CompanyPageRequest $request, int $member, CompanyContext $context, CompanyTeam $team): AnonymousResourceCollection
+    public function assignments(CompanyPageRequest $request, int $member, CompanyContext $context, CompanyTeam $team, VisibleAvatar $avatars): AnonymousResourceCollection
     {
         $company = $context->require($request->user(), $request->companyId(), CompanyAccess::TEAM_MANAGE);
         abort_unless(CompanyAccess::hasAbility($request->user(), $company, CompanyAccess::APPLICATIONS_VIEW), 403);
 
-        return TeamAssignmentResource::collection($team->assignments($company, $member, $request->pageNumber())->appends($request->validated()));
+        $assignments = $team->assignments($company, $member, $request->pageNumber())->appends($request->validated());
+        $avatars->attachCandidates($assignments->getCollection(), $request->user(), $company);
+
+        return TeamAssignmentResource::collection($assignments);
     }
 
     public function transfer(TransferTeamOwnershipRequest $request, TransferCompanyOwnership $transfer): Response

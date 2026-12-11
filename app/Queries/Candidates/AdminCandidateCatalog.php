@@ -2,16 +2,19 @@
 
 namespace App\Queries\Candidates;
 
+use App\Enums\CandidateProfiles\ProfileEntryType;
 use App\Enums\Candidates\CandidateAdminStatus;
 use App\Enums\Identity\Cabinet;
 use App\Filters\BooleanSearch;
+use App\Models\CandidateProfiles\Profile;
+use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Resumes\Resume;
 use App\Models\Users\User;
 use App\Queries\Audit\AdminHistory;
 use App\Queries\CandidateProfiles\CareerProfile;
 use App\Services\Users\AdminUsers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 final class AdminCandidateCatalog
@@ -34,10 +37,16 @@ final class AdminCandidateCatalog
     {
         $profile = json_decode($candidate->profile_data ?? '{}', true, flags: JSON_THROW_ON_ERROR);
         $settings = $candidate->settings?->data ?? [];
+        $entryTypes = [];
+        foreach (ProfileEntryType::cases() as $type) {
+            if ($candidate->getAttribute('has_entry_'.$type->value)) {
+                $entryTypes[] = $type->value;
+            }
+        }
         $candidate->profile_category = $profile['profession'] ?? $profile['specialization'] ?? null;
         $candidate->profile_visibility = ($settings['profile_visibility'] ?? true) ? ($settings['profile_audience'] ?? 'public') : 'private';
         $candidate->profile_completion_percent = CareerProfile::completion(
-            $profile, (bool) $candidate->skills_exists, explode(',', $candidate->entry_types ?? ''), (int) $candidate->resume_count > 0,
+            $profile, (bool) $candidate->skills_exists, $entryTypes, (int) $candidate->resume_count > 0,
         )['percent'];
 
         return $candidate;
@@ -48,36 +57,35 @@ final class AdminCandidateCatalog
         $search = $filters['search'] ?? null;
         unset($filters['search']);
         $candidates = $this->users->catalog([...$filters, 'role' => Cabinet::Candidate->value])
-            ->with('settings:user_id,data')->withExists('skills')->leftJoin('candidate_profile_reviews', 'candidate_profile_reviews.user_id', '=', 'users.id')
-            ->addSelect('candidate_profile_reviews.hidden as profile_hidden');
+            ->with('settings:user_id,data')->withExists('skills')
+            ->withAggregate('candidateProfileReview as profile_hidden', 'hidden');
 
         if ($search) {
-            BooleanSearch::whereContains($candidates, 'users.name', $search);
+            BooleanSearch::whereContains($candidates, $candidates->qualifyColumn('name'), $search);
         }
 
-        if (Schema::hasTable('candidate_profiles')) {
-            $candidates->addSelect('candidate_profiles.updated_at as profile_updated_at');
+        if (Schema::hasTable((new Profile)->getTable())) {
+            $candidates->withAggregate('careerProfile as profile_updated_at', 'updated_at');
         }
 
-        if (Schema::hasTable('candidate_profile_entries')) {
-            $candidates->addSelect([
-                'entry_types' => DB::table('candidate_profile_entries')->selectRaw('group_concat(DISTINCT type)')->whereColumn('user_id', 'users.id'),
-            ]);
+        if (Schema::hasTable((new ProfileEntry)->getTable())) {
+            $entryChecks = [];
+            foreach (ProfileEntryType::cases() as $type) {
+                $entryChecks['careerEntries as has_entry_'.$type->value] = static fn (Builder $entries) => $entries->where('type', $type);
+            }
+            $candidates->withExists($entryChecks);
         }
 
-        if (Schema::hasTable('candidate_resumes')) {
-            $candidates->addSelect([
-                'resume_count' => DB::table('candidate_resumes')->selectRaw('count(*)')->whereNull('deleted_at')->whereColumn('user_id', 'users.id'),
-            ]);
+        if (Schema::hasTable((new Resume)->getTable())) {
+            $candidates->withCount('resumes as resume_count');
         }
 
         $status = isset($filters['status']) ? CandidateAdminStatus::from($filters['status']) : null;
         if ($status === CandidateAdminStatus::Hidden) {
-            $candidates->where('candidate_profile_reviews.hidden', true);
+            $candidates->whereRelation('candidateProfileReview', 'hidden', true);
         }
         if ($status === CandidateAdminStatus::Active) {
-            $candidates->where(fn (Builder $q) => $q
-                ->whereNull('candidate_profile_reviews.hidden')->orWhere('candidate_profile_reviews.hidden', false));
+            $candidates->whereDoesntHave('candidateProfileReview', static fn (Builder $reviews) => $reviews->where('hidden', true));
         }
 
         return $candidates;

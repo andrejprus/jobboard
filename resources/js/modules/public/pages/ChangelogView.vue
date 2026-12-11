@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import type { LocationQuery } from 'vue-router';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormField from '@/components/forms/FormField.vue';
-import FormInput from '@/components/forms/FormInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -107,7 +107,7 @@ function clearFilters() {
       <form :aria-label="copy.filters.label" class="ui-surface grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
         @submit.prevent="applyFilters">
         <FormField id="changelog-query" :label="copy.filters.query" class="min-w-0 sm:col-span-2">
-          <FormInput v-model="draft.q" type="search" :clearable="false" />
+          <FormSearchInput v-model="draft.q" :clearable="false" />
         </FormField>
         <FormField id="changelog-section" :label="copy.filters.section" class="min-w-0">
           <FormSelect v-model="draft.section" :options="sectionOptions" />

@@ -3,6 +3,7 @@ import { ApplicationMethod, JobStatus } from '@/generated/enums';
 import { computed, defineAsyncComponent, nextTick, onScopeDispose, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { richTextPlain } from '@/components/forms/richTextContent';
+import { useJobDetailSections } from '@/modules/jobs/composables/useJobDetailSections';
 import { useJobResults } from '@/modules/jobs/composables/useJobResults';
 import { relativeJobDate } from '@/modules/jobs/utils/jobDate';
 import { formatApplicationDeadline } from '@/modules/jobs/utils/jobDates';
@@ -29,6 +30,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 
 const JobApplicationDialog = defineAsyncComponent(() => import('@/components/applications/JobApplicationDialog.vue'));
 const JobList = defineAsyncComponent(() => import('@/components/jobs/JobList.vue'));
+const MediaGallery = defineAsyncComponent(() => import('@/components/data-display/MediaGallery.vue'));
 const ReportContent = defineAsyncComponent(() => import('@/components/feedback/ReportContent.vue'));
 
 const route = useRoute();
@@ -37,6 +39,7 @@ const jobResults = useJobResults();
 const authStore = useAuthStore();
 const language = useLanguageStore();
 const { text: t } = language;
+const { order: sectionOrder, loading: sectionsLoading } = useJobDetailSections(() => typeof route.params.slug === 'string' ? route.params.slug : undefined);
 
 const job = computed(() => jobResults.job);
 const postedAt = computed(() => job.value?.posted_at ?? job.value?.created_at);
@@ -44,6 +47,7 @@ const place = computed(() => job.value ? jobPlace(job.value, language.current) :
 const work = computed(() => jobWorkLabels(job.value?.type, job.value?.form?.work_format, t).filter((label) => label !== place.value));
 const notFound = computed(() => jobResults.errorStatus === 404);
 const isPublic = computed(() => job.value?.is_public !== false);
+const loadingDetails = computed(() => jobResults.loading || (Boolean(job.value) && isPublic.value && sectionsLoading.value));
 const applicationOptions = computed(() => job.value?.form?.application ?? {});
 const externalMethod = computed(() => applicationOptions.value.method === ApplicationMethod.External);
 const externalApplication = computed(() => externalMethod.value ? publicHttpUrl(applicationOptions.value.external_url) : null);
@@ -83,6 +87,8 @@ const companyDescription = computed(() => {
     const company = job.value?.company;
     return richTextPlain(company?.description_document).trim() ? company.description_document : company?.description;
 });
+const companySectionTitle = computed(() => job.value?.company?.name && (companyWebsite.value || richTextPlain(companyDescription.value).trim())
+    ? t('jobs.ui.about-value1', undefined, { value1: job.value.company.name }) : undefined);
 
 const similar = ref([]);
 const similarError = ref('');
@@ -238,8 +244,8 @@ function focusTarget(action) {
     if (!report && !applicationLookupFailed.value) showApplicationDialog();
 }
 
-watch([job, action, checkingApplication], async ([loaded, requested]) => {
-    if (!loaded || !requested || (requested === 'apply' && checkingApplication.value)) return;
+watch([job, action, checkingApplication, loadingDetails], async ([loaded, requested, checking, loading]) => {
+    if (!loaded || !requested || loading || (requested === 'apply' && checking)) return;
     await nextTick();
     if (job.value?.id === loaded.id && action.value === requested) focusTarget(requested);
 }, { flush: 'post' });
@@ -290,7 +296,7 @@ function goToApplication() {
         <template #item="{ item }"><UiIcon v-if="item.id === 'jobs'" name="back" /> {{ item.label }}</template>
       </UiBreadcrumbs>
 
-      <div v-if="jobResults.loading" class="mt-6" data-test="loading">
+      <div v-if="loadingDetails" class="mt-6" data-test="loading">
         <StateBlock state="loading" layout="detail" :title="t('jobs.ui.loading-job')" />
       </div>
 
@@ -306,7 +312,7 @@ function goToApplication() {
       </div>
 
       <div v-else-if="job" class="job-detail-page mt-5 space-y-5">
-        <JobHeader :title="job.title" :company="job.company" :place="place" :labels="work">
+        <JobHeader :title="job.title" :company="job.company" :place="place" :country="job.form?.location?.country ?? job.country" :labels="work">
           <template v-if="showApplyShortcut" #primary>
             <div class="job-detail-desktop-apply"><UiButton @click="goToApplication">{{ applyLabel }}</UiButton></div>
           </template>
@@ -318,7 +324,7 @@ function goToApplication() {
           <aside ref="sidebar" class="job-detail-sidebar min-w-0 space-y-4" :class="{ 'job-detail-sidebar-sticky': sidebarFits }"
               :aria-label="t('jobs.detail.overview')" data-test="job-detail-sidebar">
             <section v-if="facts.length || salary" class="job-detail-panel" aria-labelledby="job-overview">
-              <div v-if="salary" class="space-y-1 rounded-lg bg-info-surface p-3">
+              <div v-if="salary" class="space-y-1 border-b border-subtle pb-3 tabular-nums">
                 <UiHeading as="h2" size="sm" id="job-compensation">{{ t('jobs.detail.compensation') }}</UiHeading>
                 <JobSalary :source="job.form?.salary" :legacy="job.salary_range" :currency="job.currency" />
               </div>
@@ -385,16 +391,18 @@ function goToApplication() {
           </aside>
 
           <div class="job-detail-body min-w-0 space-y-4">
-            <JobDetailContent :job="job" />
-            <section v-if="job.company?.name && (companyWebsite || richTextPlain(companyDescription).trim())"
-                class="job-detail-panel" aria-labelledby="job-company" data-test="company">
-              <UiHeading as="h2" id="job-company">{{ t('jobs.ui.about-value1', undefined, { value1: job.company.name }) }}</UiHeading>
-              <a v-if="companyWebsite" :href="companyWebsite" target="_blank" rel="noopener noreferrer"
-                  class="wrap-anywhere text-caption font-medium text-primary hover:underline">{{ job.company.website }}</a>
-              <RichTextContent v-if="richTextPlain(companyDescription).trim()" :value="companyDescription" class="text-secondary" />
-              <UiButton v-if="job.company.slug" variant="secondary" class="justify-self-start"
-                  :to="{ name: 'company-details', params: { slug: job.company.slug } }">{{ t('company.directory.profile') }}</UiButton>
-            </section>
+            <JobDetailContent :job="job" :section-order="isPublic ? sectionOrder : undefined" :company-section-title="companySectionTitle" show-section-navigation>
+              <template #company>
+                <section class="job-detail-section" aria-labelledby="job-company" data-test="company">
+                  <UiHeading as="h2" id="job-company" tabindex="-1">{{ companySectionTitle }}</UiHeading>
+                  <a v-if="companyWebsite" :href="companyWebsite" target="_blank" rel="noopener noreferrer"
+                      class="wrap-anywhere text-caption font-medium text-primary hover:underline">{{ job.company.website }}</a>
+                  <RichTextContent v-if="richTextPlain(companyDescription).trim()" :value="companyDescription" class="text-secondary" />
+                  <UiButton v-if="job.company.slug" variant="secondary" class="justify-self-start"
+                      :to="{ name: 'company-details', params: { slug: job.company.slug } }">{{ t('company.directory.profile') }}</UiButton>
+                </section>
+              </template>
+            </JobDetailContent>
 
             <div v-if="mayReport" id="report" ref="reportPanel" tabindex="-1" class="job-detail-report">
               <ReportContent v-if="authStore.isAuthenticated" target-type="job" :target-id="job.id" :label="t('jobs.detail.report')" />
@@ -404,6 +412,9 @@ function goToApplication() {
             </div>
           </div>
         </div>
+
+            <MediaGallery v-if="job.cover_image" :images="[job.cover_image]" :title="t('media.workplace')"
+                :synthetic="job.cover_image.synthetic" class="mx-auto max-w-3xl" />
 
         <div v-if="isPublic" :key="job.id" ref="similarAnchor" data-test="job-related-anchor"></div>
         <section v-if="similar.length || similarError || similarPending" aria-labelledby="job-similar" class="space-y-3">

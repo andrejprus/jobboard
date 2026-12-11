@@ -3,6 +3,7 @@
 namespace Tests\Feature\Content;
 
 use App\Models\Applications\Application;
+use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -84,7 +85,7 @@ final class OfferRichTextTest extends TestCase
             $this->postJson($url, [...$fields, 'terms' => 'Legacy fallback', 'terms_document' => $invalidDocument])
                 ->assertUnprocessable()->assertJsonValidationErrors('terms_document');
         }
-        $this->assertDatabaseCount('recruitment_offers', 0);
+        $this->assertDatabaseCount(RecruitmentOffer::class, 0);
     }
 
     public function test_legacy_strings_remain_literal_and_a_changed_string_replaces_formatted_terms(): void

@@ -2,7 +2,7 @@ import { adminApi } from '@/api/admin';
 import { candidateApi } from '@/api/candidate';
 import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
-import type { CandidatePrivacyChanges, CandidatePrivacyResponse } from '@/types/openapi.generated';
+import type { CandidatePrivacyChanges, CandidatePrivacyResponse, SystemDatasetStatusResponse } from '@/types/openapi.generated';
 
 export const createPrivacyRequest = (...request: [input?: unknown, options?: RequestOptions]) =>
     candidateApi.post('/privacy/requests', ...request);
@@ -15,6 +15,9 @@ export const loadNotificationSettings = (...request: [options?: RequestOptions])
 
 export const loadPlatformSettings = (...request: [options?: RequestOptions]) =>
     adminApi.get('/settings', ...request);
+
+export const loadSystemDatasetStatus = (options?: RequestOptions) =>
+    adminApi.get<SystemDatasetStatusResponse>('/system-data', options);
 
 export const loadPrivacySettings = (...request: [options?: RequestOptions]) =>
     candidateApi.get<CandidatePrivacyResponse>('/privacy', ...request);

@@ -165,7 +165,7 @@ function save() {
         <template #option="{ option }">{{ option.label }}</template>
       </FormMultiSelect>
     </FormField>
-    <UiButton v-if="team.hasNext.value" variant="ghost" size="sm" :loading="team.loading.value" @click="team.loadNext()">{{ t('interviews.form.moreInterviewers') }}</UiButton>
+    <UiButton icon="add" v-if="team.hasNext.value" variant="ghost" size="sm" :loading="team.loading.value" @click="team.loadNext()">{{ t('interviews.form.moreInterviewers') }}</UiButton>
     <p v-if="team.error.value" class="text-sm text-danger" role="alert">{{ team.error.value }}</p>
     <FormField id="interview-description" name="description" :loading="saving" :label="t('candidate.profile.description')" :error="fieldError('description')">
       <FormTextarea v-model="form.description" :maxlength="5000" :rows="3" />

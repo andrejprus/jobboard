@@ -7,7 +7,6 @@ use App\Enums\Resumes\ResumeVisibility;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class ResumeEnumTest extends TestCase
@@ -20,7 +19,7 @@ final class ResumeEnumTest extends TestCase
         $resume = Resume::factory()->for($user, 'owner')->create(['visibility' => 'shared']);
 
         $this->assertSame(ResumeVisibility::LegacyShared, $resume->fresh()->visibility);
-        $this->assertSame('shared', DB::table('candidate_resumes')->where('id', $resume->id)->value('visibility'));
+        $this->assertSame('shared', Resume::query()->where('id', $resume->id)->first(['visibility'])?->getRawOriginal('visibility'));
 
         $url = '/api/v1/candidate/resumes/'.$resume->id;
         $this->actingAs($user)->patchJson($url, ['title' => 'Updated title'])

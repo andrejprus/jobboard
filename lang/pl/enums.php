@@ -117,6 +117,14 @@ return [
         'verified' => ['label' => 'Zweryfikowany'],
         'rejected' => ['label' => 'Odrzucono'],
     ],
+    'contact_message_category' => [
+        'general' => ['label' => 'Pytanie ogólne'],
+        'account' => ['label' => 'Dostęp do konta'],
+        'vacancy' => ['label' => 'Oferty i zgłoszenia'],
+        'content' => ['label' => 'Zgłoszenie treści'],
+        'privacy' => ['label' => 'Dane osobowe'],
+        'accessibility' => ['label' => 'Dostępność'],
+    ],
     'contact_message_status' => [
         'open' => ['label' => 'Otwarte'],
         'resolved' => ['label' => 'Rozwiązane'],
@@ -453,6 +461,17 @@ return [
         'two_factor_enabled' => ['label' => 'Włączono uwierzytelnianie dwuskładnikowe'],
         'two_factor_disabled' => ['label' => 'Wyłączono uwierzytelnianie dwuskładnikowe'],
         'two_factor_recovery_changed' => ['label' => 'Zmieniono kody odzyskiwania'],
+    ],
+    'seo_indexing_status' => [
+        'pending' => ['label' => 'W kolejce'],
+        'processing' => ['label' => 'W trakcie przetwarzania'],
+        'sent' => ['label' => 'Wysłano'],
+        'failed' => ['label' => 'Niepowodzenie'],
+        'superseded' => ['label' => 'Zastąpiono nowszym żądaniem'],
+    ],
+    'seo_indexing_type' => [
+        'url_updated' => ['label' => 'Zaktualizowano adres URL'],
+        'url_deleted' => ['label' => 'Usunięto adres URL'],
     ],
     'skill_proficiency' => [
         'beginner' => ['label' => 'Początkujący'],

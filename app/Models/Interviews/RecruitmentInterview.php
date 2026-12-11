@@ -36,7 +36,7 @@ class RecruitmentInterview extends Model
 
     public function scopeForHiringMetrics(Builder $query): void
     {
-        $query->whereNotIn('recruitment_interviews.status', [InterviewStatus::Cancelled, InterviewStatus::Declined]);
+        $query->whereNotIn((new RecruitmentInterview)->qualifyColumn('status'), [InterviewStatus::Cancelled, InterviewStatus::Declined]);
     }
 
     /** @return BelongsTo<Application, $this> */
@@ -55,6 +55,12 @@ class RecruitmentInterview extends Model
     public function organizer(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<self, $this> */
+    public function ownInterview(): BelongsTo
+    {
+        return $this->belongsTo(self::class, $this->getKeyName());
     }
 
     /** @return BelongsToMany<User, $this> */

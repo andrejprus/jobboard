@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import UiIcon from '../icons/UiIcon.vue';
 import UiSpinner from '../feedback/UiSpinner.vue';
 
 const props = defineProps({
@@ -11,6 +12,7 @@ const props = defineProps({
     readonly: Boolean,
     loading: Boolean,
     loadingLabel: String,
+    icon: String,
     to: { type: [String, Object], default: undefined },
     href: { type: String, default: undefined },
 });
@@ -28,7 +30,7 @@ const attributes = computed(() => {
   <component :is="element" v-bind="attributes" class="ui-button" :data-variant="variant" :data-size="size"
     :aria-busy="loading || undefined" @click="!inactive && emit('click', $event)">
     <UiSpinner v-if="loading" size="sm" :label="loadingLabel" />
-    <slot v-else name="leading" />
+    <slot v-else name="leading"><UiIcon v-if="icon" :name="icon" :size="size === 'sm' ? 'inline' : 'button'" /></slot>
     <slot />
     <slot v-if="!loading" name="trailing" />
   </component>

@@ -27,6 +27,7 @@ export interface NotificationEntry {
     related_id?: number;
     related_slug?: string;
     actor?: string | null;
+    actor_avatar_url?: string | null;
     title?: string;
     message?: string;
     message_document?: object | null;

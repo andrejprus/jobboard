@@ -4,6 +4,7 @@ namespace Tests\Feature\Cabinets;
 
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -33,8 +34,8 @@ class AccountStatusTest extends TestCase
         }
 
         $this->assertGuest('web');
-        $this->assertDatabaseCount('personal_access_tokens', 0);
-        $this->assertDatabaseMissing('users', ['last_login_at' => now()->toDateTimeString()]);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
+        $this->assertDatabaseMissing(User::class, ['last_login_at' => now()->toDateTimeString()]);
         $this->assertSame(0, User::whereNotNull('last_login_at')->count());
     }
 
@@ -75,7 +76,7 @@ class AccountStatusTest extends TestCase
             ->getJson('/api/user')
             ->assertForbidden()
             ->assertExactJson(['message' => 'This account is suspended.']);
-        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
 
         $this->forgetAuthentication();
         $this->withToken($token)->getJson('/api/user')->assertUnauthorized();

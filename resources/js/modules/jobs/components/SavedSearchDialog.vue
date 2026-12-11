@@ -53,7 +53,7 @@ async function submit() {
             </FormField>
             <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
             <div class="flex flex-wrap justify-end gap-2">
-                <UiButton variant="secondary" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
+                <UiButton icon="close" variant="secondary" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
                 <UiButton type="submit" :loading="busy" :disabled="!title.trim()">{{ t('candidate.ui.save-search') }}</UiButton>
             </div>
         </form>

@@ -115,7 +115,7 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
           <FormSelect v-model="filter.period" :options="periodOptions" />
         </FormField>
         <FormField :label="uiText('candidate.settings.language')">
-          <FormInput v-model.trim="filter.locale" maxlength="12" dir="ltr" spellcheck="false" />
+          <FormInput v-model.trim="filter.locale" maxlength="12" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="filter.locale" /></template></FormInput>
         </FormField>
         <FormField :label="uiText('common.ui.category')" :loading="filtersLoading" :disabled="!!filtersError">
           <FormSelect v-model="filter.category" :placeholder="uiText('admin.ui.all-categories-2')" :options="filterData?.categories ?? []" />
@@ -124,12 +124,12 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
           <FormSelect v-model="filter.company" :placeholder="uiText('admin.ui.all-companies')" :options="filterData?.companies ?? []" />
         </FormField>
         <UiAlert v-if="filtersError" variant="danger" :message="filtersError" class="sm:col-span-3 2xl:col-span-7" announce>
-          <template #actions><UiButton variant="secondary" size="sm" @click="loadFilters">{{ uiText('common.retry') }}</UiButton></template>
+          <template #actions><UiButton icon="refresh" variant="secondary" size="sm" @click="loadFilters">{{ uiText('common.retry') }}</UiButton></template>
         </UiAlert>
         <div class="sm:col-span-3 2xl:col-span-7">
           <FormLocationSelect v-model="location" :label="text('location')" />
         </div>
-        <UiButton type="submit" :loading="loading" :loading-label="uiText('components.loading')">{{ uiText('common.ui.apply-filters') }}</UiButton>
+        <UiButton icon="filters" type="submit" :loading="loading" :loading-label="uiText('components.loading')">{{ uiText('common.ui.apply-filters') }}</UiButton>
       </form>
 
       <StateBlock v-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="load" />

@@ -44,7 +44,22 @@ jobs:
       - run: npm ci --strict-peer-deps --ignore-scripts
       - run: npm exec --no -- playwright install chromium firefox webkit
       - run: node --test tools/execution/quality.test.mjs tools/execution/protocol.test.mjs tools/testing/fixture.test.mjs
-      - run: npm run quality -- --ci
+      - run: npm run quality -- --ci --dashboard-report=test-results/execution/platform-dashboard.json
+      - name: Database architecture
+        if: ${{ !cancelled() }}
+        run: composer check:eloquent
+      - name: PHPStan and Larastan
+        if: ${{ !cancelled() }}
+        run: php vendor/bin/phpstan analyse --no-progress
+      - name: PHP formatting
+        if: ${{ !cancelled() }}
+        run: php vendor/bin/pint --test
+      - name: Laravel regression tests
+        if: ${{ !cancelled() }}
+        run: php artisan test
+      - name: Git whitespace
+        if: ${{ !cancelled() }}
+        run: git diff --check
       - name: Save quality results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

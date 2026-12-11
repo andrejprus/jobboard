@@ -1,4 +1,5 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormTextarea } from '@/components/forms';
 import { ApplicationStatus } from '@/generated/enums';
@@ -105,6 +106,9 @@ function addNote() {
 
 <template>
   <PageHeader :title="data?.candidate.name ?? t('common.ui.application-details')" :description="data?.job.title ?? ''">
+    <template v-if="data?.candidate" #leading>
+      <UiAvatar :name="data.candidate.name" :src="data.candidate.avatar_url" :size="48" decorative />
+    </template>
     <template v-if="data" #actions>
       <RouterLink :to="scoped('/employer/candidates')" :class="secondaryButton">{{ t('employer.ui.all-applicants') }}</RouterLink>
       <RouterLink :to="scoped('/employer/calendar', { application_id: id })" :class="primaryButton">{{ t('navigation.candidate.interviews') }}</RouterLink>
@@ -174,6 +178,10 @@ function addNote() {
             <h2 class="font-semibold">{{ t('employer.ui.internal-notes') }}</h2>
             <ul v-if="data.notes.length" class="my-3 divide-y divide-subtle">
               <li v-for="entry in data.notes" :key="entry.id" class="py-2 text-sm">
+                <div v-if="entry.author" class="mb-1 flex items-center gap-2">
+                  <UiAvatar :src="entry.author.avatar_url" :name="entry.author.name" :size="24" decorative />
+                  <span>{{ entry.author.name }}</span>
+                </div>
                 <RichTextContent :value="entry.body_document ?? entry.body" />
                 <p class="text-xs text-muted">{{ formatDate(entry.created_at) }}</p>
               </li>

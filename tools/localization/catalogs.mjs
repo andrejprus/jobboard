@@ -19,7 +19,8 @@ export function phpCatalogs(root, catalogsOnly = false) {
 }
 
 export function phpFrontendEntries(messages) {
-    return Object.entries(messages ?? {}).filter(([key]) => key.startsWith('enums.') || key.startsWith('translations.settings.')
+    return Object.entries(messages ?? {}).filter(([key]) => key.startsWith('enums.') || key.startsWith('icons.') || key.startsWith('translations.settings.')
+        || /^(platform_theme|platform_sections|platform_datasets|platform_quality|seo_admin)\./u.test(key)
         || key.startsWith('translations.machine.errors.')
         || key === 'translations.fields.fallback' || key === 'translations.fields.localized_names');
 }

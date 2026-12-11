@@ -26,22 +26,27 @@
 | [CandidateRecentApplications.vue](../../resources/js/components/dashboard/CandidateRecentApplications.vue) | `components/dashboard` | Общий | TypeScript | — |
 | [CandidateSavedSearches.vue](../../resources/js/components/dashboard/CandidateSavedSearches.vue) | `components/dashboard` | Общий | TypeScript | — |
 | [MetricBreakdown.vue](../../resources/js/components/dashboard/MetricBreakdown.vue) | `components/dashboard` | Общий | JavaScript или шаблон | — |
+| [FileIcon.vue](../../resources/js/components/data-display/FileIcon.vue) | `components/data-display` | Общий | TypeScript | — |
+| [MediaGallery.vue](../../resources/js/components/data-display/MediaGallery.vue) | `components/data-display` | Общий | TypeScript | — |
 | [RichTextContent.vue](../../resources/js/components/data-display/RichTextContent.vue) | `components/data-display` | Общий | JavaScript или шаблон | — |
 | [RichTextNode.vue](../../resources/js/components/data-display/RichTextNode.vue) | `components/data-display` | Общий | JavaScript или шаблон | — |
-| [UiAvatar.vue](../../resources/js/components/data-display/UiAvatar.vue) | `components/data-display` | Общий | JavaScript или шаблон | — |
+| [UiAvatar.vue](../../resources/js/components/data-display/UiAvatar.vue) | `components/data-display` | Общий | TypeScript | — |
 | [UiBadge.vue](../../resources/js/components/data-display/UiBadge.vue) | `components/data-display` | Общий | JavaScript или шаблон | — |
 | [UiCalendar.vue](../../resources/js/components/data-display/UiCalendar.vue) | `components/data-display` | Общий | JavaScript или шаблон | — |
 | [UiCountryFlag.vue](../../resources/js/components/data-display/UiCountryFlag.vue) | `components/data-display` | Общий | TypeScript | — |
 | [UiDescriptionList.vue](../../resources/js/components/data-display/UiDescriptionList.vue) | `components/data-display` | Общий | TypeScript | — |
+| [UiFlagLabel.vue](../../resources/js/components/data-display/UiFlagLabel.vue) | `components/data-display` | Общий | TypeScript | — |
 | [UiImage.vue](../../resources/js/components/data-display/UiImage.vue) | `components/data-display` | Общий | JavaScript или шаблон | — |
 | [UiKanbanBoard.vue](../../resources/js/components/data-display/UiKanbanBoard.vue) | `components/data-display` | Общий | JavaScript или шаблон | — |
 | [UiStatusBadge.vue](../../resources/js/components/data-display/UiStatusBadge.vue) | `components/data-display` | Общий | JavaScript или шаблон | — |
 | [UiTimeline.vue](../../resources/js/components/data-display/UiTimeline.vue) | `components/data-display` | Общий | JavaScript или шаблон | — |
 | [AuthFeedback.vue](../../resources/js/components/feedback/AuthFeedback.vue) | `components/feedback` | Общий | JavaScript или шаблон | — |
 | [FlashNotice.vue](../../resources/js/components/feedback/FlashNotice.vue) | `components/feedback` | Общий | JavaScript или шаблон | — |
+| [OfflineBanner.vue](../../resources/js/components/feedback/OfflineBanner.vue) | `components/feedback` | Общий | JavaScript или шаблон | — |
 | [OperationNotice.vue](../../resources/js/components/feedback/OperationNotice.vue) | `components/feedback` | Общий | JavaScript или шаблон | — |
 | [ReportContent.vue](../../resources/js/components/feedback/ReportContent.vue) | `components/feedback` | Общий | JavaScript или шаблон | — |
 | [StateBlock.vue](../../resources/js/components/feedback/StateBlock.vue) | `components/feedback` | Общий | JavaScript или шаблон | — |
+| [StateIllustration.vue](../../resources/js/components/feedback/StateIllustration.vue) | `components/feedback` | Общий | TypeScript | — |
 | [UiAlert.vue](../../resources/js/components/feedback/UiAlert.vue) | `components/feedback` | Общий | JavaScript или шаблон | — |
 | [UiEmptyState.vue](../../resources/js/components/feedback/UiEmptyState.vue) | `components/feedback` | Общий | JavaScript или шаблон | — |
 | [UiErrorState.vue](../../resources/js/components/feedback/UiErrorState.vue) | `components/feedback` | Общий | JavaScript или шаблон | — |
@@ -55,6 +60,8 @@
 | [FormCheckbox.vue](../../resources/js/components/forms/FormCheckbox.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormClearButton.vue](../../resources/js/components/forms/FormClearButton.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormCombobox.vue](../../resources/js/components/forms/FormCombobox.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
+| [FormContactActions.vue](../../resources/js/components/forms/FormContactActions.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
+| [FormCopyAction.vue](../../resources/js/components/forms/FormCopyAction.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormCurrencyInput.vue](../../resources/js/components/forms/FormCurrencyInput.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormDatePicker.vue](../../resources/js/components/forms/FormDatePicker.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormDateRangePicker.vue](../../resources/js/components/forms/FormDateRangePicker.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
@@ -64,6 +71,8 @@
 | [FormErrorSummary.vue](../../resources/js/components/forms/FormErrorSummary.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormField.vue](../../resources/js/components/forms/FormField.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormFileUpload.vue](../../resources/js/components/forms/FormFileUpload.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
+| [FormIdentifierInput.vue](../../resources/js/components/forms/FormIdentifierInput.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
+| [FormImageEditor.vue](../../resources/js/components/forms/FormImageEditor.vue) | `components/forms` | Общий | TypeScript | — |
 | [FormImageUpload.vue](../../resources/js/components/forms/FormImageUpload.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormInput.vue](../../resources/js/components/forms/FormInput.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormLabel.vue](../../resources/js/components/forms/FormLabel.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
@@ -72,10 +81,12 @@
 | [FormMultiSelect.vue](../../resources/js/components/forms/FormMultiSelect.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormNumberInput.vue](../../resources/js/components/forms/FormNumberInput.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormPasswordInput.vue](../../resources/js/components/forms/FormPasswordInput.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
+| [FormPhoneCountries.vue](../../resources/js/components/forms/FormPhoneCountries.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormPhoneInput.vue](../../resources/js/components/forms/FormPhoneInput.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormRadioGroup.vue](../../resources/js/components/forms/FormRadioGroup.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormRichTextEditor.vue](../../resources/js/components/forms/FormRichTextEditor.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormSalaryRange.vue](../../resources/js/components/forms/FormSalaryRange.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
+| [FormSearchInput.vue](../../resources/js/components/forms/FormSearchInput.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormSelect.vue](../../resources/js/components/forms/FormSelect.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormSkillsSelect.vue](../../resources/js/components/forms/FormSkillsSelect.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormStepper.vue](../../resources/js/components/forms/FormStepper.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
@@ -84,6 +95,10 @@
 | [FormTextList.vue](../../resources/js/components/forms/FormTextList.vue) | `components/forms` | Общий | TypeScript | — |
 | [FormTextarea.vue](../../resources/js/components/forms/FormTextarea.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
 | [FormTimePicker.vue](../../resources/js/components/forms/FormTimePicker.vue) | `components/forms` | Общий | JavaScript или шаблон | — |
+| [InputActionButton.vue](../../resources/js/components/forms/InputActionButton.vue) | `components/forms` | Общий | TypeScript | — |
+| [InputGroup.vue](../../resources/js/components/forms/InputGroup.vue) | `components/forms` | Общий | TypeScript | — |
+| [InputSelections.vue](../../resources/js/components/forms/InputSelections.vue) | `components/forms` | Общий | TypeScript | — |
+| [IconPicker.vue](../../resources/js/components/icon-picker/IconPicker.vue) | `components/icon-picker` | Общий | TypeScript | — |
 | [UiIcon.vue](../../resources/js/components/icons/UiIcon.vue) | `components/icons` | Общий | TypeScript | — |
 | [JobCard.vue](../../resources/js/components/jobs/JobCard.vue) | `components/jobs` | Общий | TypeScript | — |
 | [JobDetailContent.vue](../../resources/js/components/jobs/JobDetailContent.vue) | `components/jobs` | Общий | TypeScript | — |
@@ -109,8 +124,9 @@
 | [Footer.vue](../../resources/js/components/navigation/Footer.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [LanguageSelect.vue](../../resources/js/components/navigation/LanguageSelect.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [PublicHeader.vue](../../resources/js/components/navigation/PublicHeader.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
+| [PublicHeaderAccountData.vue](../../resources/js/components/navigation/PublicHeaderAccountData.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [SkipLink.vue](../../resources/js/components/navigation/SkipLink.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
-| [UiBreadcrumbs.vue](../../resources/js/components/navigation/UiBreadcrumbs.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
+| [UiBreadcrumbs.vue](../../resources/js/components/navigation/UiBreadcrumbs.vue) | `components/navigation` | Общий | TypeScript | — |
 | [UiPagination.vue](../../resources/js/components/navigation/UiPagination.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [UiTabs.vue](../../resources/js/components/navigation/UiTabs.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [WorkspaceNavigationSearch.vue](../../resources/js/components/navigation/WorkspaceNavigationSearch.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
@@ -144,7 +160,13 @@
 | [UiStack.vue](../../resources/js/components/ui/UiStack.vue) | `components/ui` | Общий | JavaScript или шаблон | — |
 | [UiText.vue](../../resources/js/components/ui/UiText.vue) | `components/ui` | Общий | JavaScript или шаблон | — |
 | [AdminRecordDetail.vue](../../resources/js/modules/admin/components/AdminRecordDetail.vue) | `modules/admin/components` | Модульный | JavaScript или шаблон | — |
+| [AvatarAssignmentsPanel.vue](../../resources/js/modules/admin/components/AvatarAssignmentsPanel.vue) | `modules/admin/components` | Модульный | JavaScript или шаблон | — |
+| [AvatarCatalogPanel.vue](../../resources/js/modules/admin/components/AvatarCatalogPanel.vue) | `modules/admin/components` | Модульный | JavaScript или шаблон | — |
+| [AvatarMaintenancePanel.vue](../../resources/js/modules/admin/components/AvatarMaintenancePanel.vue) | `modules/admin/components` | Модульный | JavaScript или шаблон | — |
 | [FaqQuestionsEditor.vue](../../resources/js/modules/admin/components/FaqQuestionsEditor.vue) | `modules/admin/components` | Модульный | TypeScript | — |
+| [OccupationLinksEditor.vue](../../resources/js/modules/admin/components/OccupationLinksEditor.vue) | `modules/admin/components` | Модульный | TypeScript | — |
+| [PublicImageLibraryPanel.vue](../../resources/js/modules/admin/components/PublicImageLibraryPanel.vue) | `modules/admin/components` | Модульный | TypeScript | — |
+| [AdminAvatarMediaView.vue](../../resources/js/modules/admin/pages/AdminAvatarMediaView.vue) | `modules/admin/pages` | Страница | JavaScript или шаблон | `admin.avatar-media` |
 | [AdminBackupView.vue](../../resources/js/modules/admin/pages/AdminBackupView.vue) | `modules/admin/pages` | Страница | JavaScript или шаблон | `admin.backup` |
 | [AdminCatalogView.vue](../../resources/js/modules/admin/pages/AdminCatalogView.vue) | `modules/admin/pages` | Страница | JavaScript или шаблон | `admin.users`, `admin.candidates`, `admin.companies`, `admin.jobs`, `admin.applications`, `admin.moderation`, `admin.verification`, `admin.audit-log` |
 | [AdminContactMessagesView.vue](../../resources/js/modules/admin/pages/AdminContactMessagesView.vue) | `modules/admin/pages` | Страница | TypeScript | `admin.contact-messages` |
@@ -157,6 +179,11 @@
 | [AdminReferenceView.vue](../../resources/js/modules/admin/pages/AdminReferenceView.vue) | `modules/admin/pages` | Страница | JavaScript или шаблон | `admin.references` |
 | [AdminTranslationTerminology.vue](../../resources/js/modules/admin/pages/AdminTranslationTerminology.vue) | `modules/admin/pages` | Страница | TypeScript | `admin.translation-terminology` |
 | [AdminTranslationWorkspace.vue](../../resources/js/modules/admin/pages/AdminTranslationWorkspace.vue) | `modules/admin/pages` | Страница | TypeScript | `admin.translations` |
+| [AdminSeoView.vue](../../resources/js/modules/admin/seo/AdminSeoView.vue) | `modules/admin/seo` | Модульный | JavaScript или шаблон | `admin.seo` |
+| [SeoDashboardPanel.vue](../../resources/js/modules/admin/seo/SeoDashboardPanel.vue) | `modules/admin/seo` | Модульный | JavaScript или шаблон | — |
+| [SeoDocumentEditor.vue](../../resources/js/modules/admin/seo/SeoDocumentEditor.vue) | `modules/admin/seo` | Модульный | JavaScript или шаблон | — |
+| [SeoIndexingPanel.vue](../../resources/js/modules/admin/seo/SeoIndexingPanel.vue) | `modules/admin/seo` | Модульный | JavaScript или шаблон | — |
+| [SeoSearchReports.vue](../../resources/js/modules/admin/seo/SeoSearchReports.vue) | `modules/admin/seo` | Модульный | JavaScript или шаблон | — |
 | [DictionaryTranslationEditor.vue](../../resources/js/modules/admin/translation-workspace/DictionaryTranslationEditor.vue) | `modules/admin/translation-workspace` | Модульный | TypeScript | — |
 | [EnumTranslationTree.vue](../../resources/js/modules/admin/translation-workspace/EnumTranslationTree.vue) | `modules/admin/translation-workspace` | Модульный | TypeScript | — |
 | [TranslationAudit.vue](../../resources/js/modules/admin/translation-workspace/TranslationAudit.vue) | `modules/admin/translation-workspace` | Модульный | TypeScript | — |
@@ -174,6 +201,8 @@
 | [ApplicationView.vue](../../resources/js/modules/applications/pages/ApplicationView.vue) | `modules/applications/pages` | Страница | JavaScript или шаблон | `employer.applications.show` |
 | [CandidateApplicationsView.vue](../../resources/js/modules/applications/pages/CandidateApplicationsView.vue) | `modules/applications/pages` | Страница | JavaScript или шаблон | `candidate.applications` |
 | [EmployerApplicationsView.vue](../../resources/js/modules/applications/pages/EmployerApplicationsView.vue) | `modules/applications/pages` | Страница | JavaScript или шаблон | `employer.candidates` |
+| [AvatarMediaResults.vue](../../resources/js/modules/avatars/components/AvatarMediaResults.vue) | `modules/avatars/components` | Модульный | JavaScript или шаблон | — |
+| [AvatarPicker.vue](../../resources/js/modules/avatars/components/AvatarPicker.vue) | `modules/avatars/components` | Модульный | JavaScript или шаблон | — |
 | [CandidatePreferencesEditor.vue](../../resources/js/modules/candidate-preferences/components/CandidatePreferencesEditor.vue) | `modules/candidate-preferences/components` | Модульный | JavaScript или шаблон | — |
 | [PreferencesView.vue](../../resources/js/modules/candidate-preferences/pages/PreferencesView.vue) | `modules/candidate-preferences/pages` | Страница | JavaScript или шаблон | `candidate.preferences` |
 | [CandidateInvitationForm.vue](../../resources/js/modules/candidate-profile/components/CandidateInvitationForm.vue) | `modules/candidate-profile/components` | Модульный | TypeScript | — |
@@ -192,6 +221,7 @@
 | [ProfileView.vue](../../resources/js/modules/candidate-profile/pages/ProfileView.vue) | `modules/candidate-profile/pages` | Страница | JavaScript или шаблон | `candidate.profile` |
 | [CandidateDashboard.vue](../../resources/js/modules/candidate/pages/CandidateDashboard.vue) | `modules/candidate/pages` | Страница | JavaScript или шаблон | `candidate.dashboard` |
 | [CandidateStatisticsView.vue](../../resources/js/modules/candidate/pages/CandidateStatisticsView.vue) | `modules/candidate/pages` | Страница | JavaScript или шаблон | `candidate.statistics` |
+| [CompanyBrandHeader.vue](../../resources/js/modules/companies/components/CompanyBrandHeader.vue) | `modules/companies/components` | Модульный | TypeScript | — |
 | [CompanyDirectoryCard.vue](../../resources/js/modules/companies/components/CompanyDirectoryCard.vue) | `modules/companies/components` | Модульный | TypeScript | — |
 | [CompanyDirectoryFilters.vue](../../resources/js/modules/companies/components/CompanyDirectoryFilters.vue) | `modules/companies/components` | Модульный | TypeScript | — |
 | [TeamActivityPanels.vue](../../resources/js/modules/companies/components/TeamActivityPanels.vue) | `modules/companies/components` | Модульный | JavaScript или шаблон | — |
@@ -205,6 +235,7 @@
 | [GeographyBranch.vue](../../resources/js/modules/geography/components/GeographyBranch.vue) | `modules/geography/components` | Модульный | JavaScript или шаблон | — |
 | [GeographyEditor.vue](../../resources/js/modules/geography/components/GeographyEditor.vue) | `modules/geography/components` | Модульный | JavaScript или шаблон | — |
 | [AuthPanel.vue](../../resources/js/modules/identity/components/AuthPanel.vue) | `modules/identity/components` | Модульный | TypeScript | — |
+| [DemoSignInPanel.vue](../../resources/js/modules/identity/components/DemoSignInPanel.vue) | `modules/identity/components` | Модульный | TypeScript | — |
 | [PasswordSetupFields.vue](../../resources/js/modules/identity/components/PasswordSetupFields.vue) | `modules/identity/components` | Модульный | TypeScript | — |
 | [RegistrationDetails.vue](../../resources/js/modules/identity/components/RegistrationDetails.vue) | `modules/identity/components` | Модульный | TypeScript | — |
 | [RegistrationOverview.vue](../../resources/js/modules/identity/components/RegistrationOverview.vue) | `modules/identity/components` | Модульный | TypeScript | — |
@@ -231,11 +262,14 @@
 | [JobQuickPreview.vue](../../resources/js/modules/jobs/components/JobQuickPreview.vue) | `modules/jobs/components` | Модульный | TypeScript | — |
 | [JobResultsHeader.vue](../../resources/js/modules/jobs/components/JobResultsHeader.vue) | `modules/jobs/components` | Модульный | TypeScript | — |
 | [JobSearchBar.vue](../../resources/js/modules/jobs/components/JobSearchBar.vue) | `modules/jobs/components` | Модульный | TypeScript | — |
+| [JobShareDialog.vue](../../resources/js/modules/jobs/components/JobShareDialog.vue) | `modules/jobs/components` | Модульный | TypeScript | — |
 | [JobSortSelect.vue](../../resources/js/modules/jobs/components/JobSortSelect.vue) | `modules/jobs/components` | Модульный | TypeScript | — |
 | [SavedSearchDialog.vue](../../resources/js/modules/jobs/components/SavedSearchDialog.vue) | `modules/jobs/components` | Модульный | TypeScript | — |
 | [JobAdditionalLocations.vue](../../resources/js/modules/jobs/components/editor/JobAdditionalLocations.vue) | `modules/jobs/components/editor` | Модульный | TypeScript | — |
 | [JobApplication.vue](../../resources/js/modules/jobs/components/editor/JobApplication.vue) | `modules/jobs/components/editor` | Модульный | JavaScript или шаблон | — |
 | [JobBasics.vue](../../resources/js/modules/jobs/components/editor/JobBasics.vue) | `modules/jobs/components/editor` | Модульный | JavaScript или шаблон | — |
+| [JobCategorySelector.vue](../../resources/js/modules/jobs/components/editor/JobCategorySelector.vue) | `modules/jobs/components/editor` | Модульный | JavaScript или шаблон | — |
+| [JobCertificationSelect.vue](../../resources/js/modules/jobs/components/editor/JobCertificationSelect.vue) | `modules/jobs/components/editor` | Модульный | TypeScript | — |
 | [JobCompanyField.vue](../../resources/js/modules/jobs/components/editor/JobCompanyField.vue) | `modules/jobs/components/editor` | Модульный | TypeScript | — |
 | [JobCompensation.vue](../../resources/js/modules/jobs/components/editor/JobCompensation.vue) | `modules/jobs/components/editor` | Модульный | JavaScript или шаблон | — |
 | [JobConditions.vue](../../resources/js/modules/jobs/components/editor/JobConditions.vue) | `modules/jobs/components/editor` | Модульный | JavaScript или шаблон | — |
@@ -263,9 +297,12 @@
 | [ContactHelp.vue](../../resources/js/modules/public/components/ContactHelp.vue) | `modules/public/components` | Модульный | TypeScript | — |
 | [HomeJobSearch.vue](../../resources/js/modules/public/components/HomeJobSearch.vue) | `modules/public/components` | Модульный | TypeScript | — |
 | [AboutView.vue](../../resources/js/modules/public/pages/AboutView.vue) | `modules/public/pages` | Страница | JavaScript или шаблон | `about` |
+| [AccessibilityStatementView.vue](../../resources/js/modules/public/pages/AccessibilityStatementView.vue) | `modules/public/pages` | Страница | JavaScript или шаблон | `accessibility` |
 | [ChangelogView.vue](../../resources/js/modules/public/pages/ChangelogView.vue) | `modules/public/pages` | Страница | TypeScript | `changelog` |
-| [ContactView.vue](../../resources/js/modules/public/pages/ContactView.vue) | `modules/public/pages` | Страница | TypeScript | `contact` |
+| [ContactView.vue](../../resources/js/modules/public/pages/ContactView.vue) | `modules/public/pages` | Страница | TypeScript | `contact`, `report-content` |
+| [CookieSettingsView.vue](../../resources/js/modules/public/pages/CookieSettingsView.vue) | `modules/public/pages` | Страница | JavaScript или шаблон | `cookies` |
 | [FaqView.vue](../../resources/js/modules/public/pages/FaqView.vue) | `modules/public/pages` | Страница | TypeScript | `faq` |
+| [HelpCenterView.vue](../../resources/js/modules/public/pages/HelpCenterView.vue) | `modules/public/pages` | Страница | JavaScript или шаблон | `help` |
 | [HomeView.vue](../../resources/js/modules/public/pages/HomeView.vue) | `modules/public/pages` | Страница | TypeScript | `home` |
 | [LegalDocumentView.vue](../../resources/js/modules/public/pages/LegalDocumentView.vue) | `modules/public/pages` | Страница | TypeScript | `privacy`, `terms` |
 | [NotFoundView.vue](../../resources/js/modules/public/pages/NotFoundView.vue) | `modules/public/pages` | Страница | JavaScript или шаблон | `not-found` |
@@ -292,10 +329,18 @@
 | [ResumeAlerts.vue](../../resources/js/modules/resumes/pages/ResumeAlerts.vue) | `modules/resumes/pages` | Страница | JavaScript или шаблон | `employer.alerts` |
 | [ResumesView.vue](../../resources/js/modules/resumes/pages/ResumesView.vue) | `modules/resumes/pages` | Страница | JavaScript или шаблон | `candidate.resumes` |
 | [CandidatePrivacyEditor.vue](../../resources/js/modules/settings/components/CandidatePrivacyEditor.vue) | `modules/settings/components` | Модульный | JavaScript или шаблон | — |
+| [FieldActionsEditor.vue](../../resources/js/modules/settings/components/FieldActionsEditor.vue) | `modules/settings/components` | Модульный | JavaScript или шаблон | — |
+| [PublicHeaderOrderEditor.vue](../../resources/js/modules/settings/components/PublicHeaderOrderEditor.vue) | `modules/settings/components` | Модульный | JavaScript или шаблон | — |
+| [SystemDatasetStatusPanel.vue](../../resources/js/modules/settings/components/SystemDatasetStatusPanel.vue) | `modules/settings/components` | Модульный | TypeScript | — |
+| [AdminJobDetailSectionsView.vue](../../resources/js/modules/settings/pages/AdminJobDetailSectionsView.vue) | `modules/settings/pages` | Страница | TypeScript | `admin.page-sections` |
+| [AdminPlatformQualityView.vue](../../resources/js/modules/settings/pages/AdminPlatformQualityView.vue) | `modules/settings/pages` | Страница | TypeScript | `admin.platform-quality` |
 | [AdminSettingsView.vue](../../resources/js/modules/settings/pages/AdminSettingsView.vue) | `modules/settings/pages` | Страница | JavaScript или шаблон | `admin.settings` |
+| [AdminThemeView.vue](../../resources/js/modules/settings/pages/AdminThemeView.vue) | `modules/settings/pages` | Страница | TypeScript | `admin.themes` |
 | [CandidatePrivacyView.vue](../../resources/js/modules/settings/pages/CandidatePrivacyView.vue) | `modules/settings/pages` | Страница | JavaScript или шаблон | `candidate.privacy` |
 | [CandidateSettingsView.vue](../../resources/js/modules/settings/pages/CandidateSettingsView.vue) | `modules/settings/pages` | Страница | JavaScript или шаблон | `candidate.settings` |
 | [EmployerSettingsView.vue](../../resources/js/modules/settings/pages/EmployerSettingsView.vue) | `modules/settings/pages` | Страница | JavaScript или шаблон | `employer.settings` |
+| [ThemePlayground.vue](../../resources/js/modules/settings/theme/ThemePlayground.vue) | `modules/settings/theme` | Модульный | TypeScript | — |
+| [ThemePreview.vue](../../resources/js/modules/settings/theme/ThemePreview.vue) | `modules/settings/theme` | Модульный | TypeScript | — |
 | [TalentPoolView.vue](../../resources/js/modules/talent-pool/pages/TalentPoolView.vue) | `modules/talent-pool/pages` | Страница | JavaScript или шаблон | `employer.talent-pool` |
 
 [Контракты компонентов](../design-system/components.md) · [Формы](../design-system/forms.md) · [Токены](../design-system/tokens.md) · [Проверки](TEST_RESULTS.md)

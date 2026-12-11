@@ -2,8 +2,15 @@ import { onBeforeUnmount, ref, shallowRef } from 'vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { readFailure } from '@/api/errors';
 
+/**
+ * @template Data
+ * @template Meta
+ * @param {(signal: AbortSignal) => Promise<{ data: Data, meta?: Meta }>} read
+ */
 export function useAdminQuery(read) {
+    /** @type {import('vue').ShallowRef<Data|null>} */
     const data = shallowRef(null);
+    /** @type {import('vue').ShallowRef<Meta|null>} */
     const meta = shallowRef(null);
     const loading = ref(false);
     const error = ref('');

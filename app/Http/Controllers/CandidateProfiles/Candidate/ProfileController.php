@@ -14,7 +14,7 @@ class ProfileController
 
     public function show(Request $request): CandidatePrivateResource
     {
-        return new CandidatePrivateResource($this->career->describe($request->user()));
+        return new CandidatePrivateResource($this->career->describeForEdit($request->user()));
     }
 
     public function update(UpdateProfileRequest $request, UpdateCareerProfile $update): CandidatePrivateResource
@@ -22,6 +22,6 @@ class ProfileController
         $user = $request->user();
         $update($user, $request->changes(), $request->preferredLocale());
 
-        return new CandidatePrivateResource($this->career->describe($user));
+        return new CandidatePrivateResource($this->career->describeForEdit($user));
     }
 }

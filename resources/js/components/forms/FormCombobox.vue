@@ -3,6 +3,9 @@ import { computed, nextTick, ref, watch, watchEffect } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { fieldProps, optionList, useFormControl } from './formContext';
 import FormClearButton from './FormClearButton.vue';
+import InputGroup from './InputGroup.vue';
+import InputActionButton from './lazyInputActionButton';
+import UiSpinner from '../feedback/UiSpinner.vue';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -10,15 +13,19 @@ const props = defineProps({
     options: { type: Array, default: () => [] },
     selectedLabel: String,
     filter: { type: Boolean, default: true },
-    clearable: Boolean,
+    clearable: { type: Boolean, default: true },
+    clearableSelection: Boolean,
+    clearRequired: Boolean,
+    optionsLoading: Boolean,
     resetOnSelect: Boolean,
     satisfied: Boolean,
     emptyMessage: String,
     requiredMessage: String,
     clearLabel: String,
+    clearSelectionLabel: String,
 });
 const model = defineModel({ type: [String, Number, Boolean], default: null });
-const emit = defineEmits(['search', 'select', 'clear', 'open', 'close']);
+const emit = defineEmits(['search', 'select', 'clear', 'clear-selection', 'open', 'close']);
 const control = useFormControl(props);
 const { text: t } = useLanguageStore();
 const { id, name, unavailable, locked, required, readonly } = control;
@@ -27,6 +34,7 @@ const text = ref('');
 const opened = ref(false);
 const filtered = ref(false);
 const active = ref(-1);
+let focusOpensList = true;
 
 const options = computed(() => optionList(props.options));
 const selected = computed(() => options.value.find((option) => Object.is(option.value, model.value)));
@@ -38,6 +46,10 @@ const visibleChoices = computed(() => {
 const listId = computed(() => `${id.value}-listbox`);
 const itemId = (index) => `${listId.value}-${index}`;
 const activeId = computed(() => opened.value && active.value >= 0 ? itemId(active.value) : undefined);
+const hasDraft = computed(() => filtered.value && (Boolean(text.value) || text.value !== displayedValue.value));
+const hasSelection = computed(() => model.value != null && model.value !== '');
+const canClear = computed(() => props.clearable && !locked.value
+    && (hasDraft.value || ((!required.value || props.clearRequired) && (hasSelection.value || props.clearableSelection))));
 
 watch(displayedValue, (value) => {
     if (!opened.value || !filtered.value) text.value = value;
@@ -103,14 +115,31 @@ function choose(item) {
 }
 
 function clear() {
-    if (locked.value) return;
-    model.value = null;
+    if (!canClear.value) return;
+    const clearSelection = !hasDraft.value && props.clearableSelection;
+    const retainRequiredSelection = required.value && !props.clearRequired && hasSelection.value;
+    if (!retainRequiredSelection) model.value = null;
     close();
-    text.value = '';
+    if (!retainRequiredSelection) text.value = '';
     emit('search', '');
-    emit('clear');
-    searchInput.value?.focus();
+    if (clearSelection) emit('clear-selection');
+    else if (!retainRequiredSelection) emit('clear');
+    focus(false);
 }
+
+function focus(open = true) {
+    focusOpensList = open;
+    searchInput.value?.focus();
+    focusOpensList = true;
+}
+
+function toggleList() {
+    if (opened.value) dismiss();
+    else begin();
+    focus(false);
+}
+
+defineExpose({ focus });
 
 async function move(direction, boundary = false) {
     begin();
@@ -147,18 +176,29 @@ function keyboard(event) {
 
 <template>
     <div class="form-combobox" @focusout="leave">
-        <div class="form-input-layout">
-            <span v-if="$slots.prefix && model != null && !filtered" class="form-affix"><slot name="prefix" /></span>
+        <InputGroup>
+            <template #prefix>
+                <span v-if="$slots.prefix && model != null && !filtered" class="form-affix"><slot name="prefix" /></span>
+            </template>
+            <template v-if="$slots.leading" #leading><slot name="leading" /></template>
             <input ref="searchInput" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :name="undefined"
                 :data-validation-field="$attrs['data-validation-field'] || name"
                 :required="required && !satisfied && !readonly" autocomplete="off" type="text" role="combobox"
                 :aria-expanded="opened" :aria-controls="listId" :aria-activedescendant="activeId"
-                :aria-autocomplete="$attrs['aria-autocomplete'] || (filter ? 'list' : 'none')" class="form-control" :value="text"
-                @focus="begin" @input="search" @keydown="keyboard"
+                :aria-autocomplete="$attrs['aria-autocomplete'] || (filter ? 'list' : 'none')"
+                :aria-busy="optionsLoading || control.loading.value || $attrs['aria-busy'] || undefined"
+                class="form-control" :value="text"
+                @focus="focusOpensList && begin()" @input="search" @keydown="keyboard"
                 @compositionend="emit('search', text)">
-            <FormClearButton v-if="clearable && (model != null || text) && !locked"
-                :label="clearLabel ?? t('components.combobox.clear')" @click="clear" />
-        </div>
+            <template #actions>
+                <UiSpinner v-if="optionsLoading" size="sm" class="form-input-spinner" />
+                <slot name="actions" :locked="locked" />
+                <FormClearButton v-if="canClear"
+                    :label="!hasDraft && clearableSelection && clearSelectionLabel ? clearSelectionLabel : clearLabel ?? t('components.combobox.clear')" @click="clear" />
+                <InputActionButton :action="opened ? 'collapse' : 'expand'" :disabled="locked" :aria-expanded="opened"
+                    :aria-controls="listId" keep-focus @click="toggleList" />
+            </template>
+        </InputGroup>
         <div v-show="opened" class="form-option-panel">
             <ul :id="listId" role="listbox" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">
                 <li v-for="(item, index) in visibleChoices" :id="itemId(index)" :key="index" role="option"

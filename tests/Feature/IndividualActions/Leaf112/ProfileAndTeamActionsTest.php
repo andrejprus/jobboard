@@ -9,6 +9,11 @@ use App\Actions\Identity\RegisterUser;
 use App\Data\Companies\CompanyData;
 use App\Data\Identity\RegistrationData;
 use App\Enums\Identity\Cabinet;
+use App\Models\CandidateProfiles\Profile;
+use App\Models\Companies\Company;
+use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Notifications\RecruitmentActivity;
+use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -36,7 +41,7 @@ final class ProfileAndTeamActionsTest extends TestCase
         $retried = $create($candidate, $region->id, $city->id);
         $this->assertTrue($profile->is($retried));
         $this->assertSame('Software engineer', $retried->data['headline']);
-        $this->assertDatabaseCount('candidate_profiles', 1);
+        $this->assertDatabaseCount(Profile::class, 1);
     }
 
     public function test_stale_candidate_cannot_recreate_a_profile_after_deactivation(): void
@@ -56,7 +61,7 @@ final class ProfileAndTeamActionsTest extends TestCase
             }
         }
 
-        $this->assertDatabaseCount('candidate_profiles', 0);
+        $this->assertDatabaseCount(Profile::class, 0);
     }
 
     public function test_company_creation_rechecks_a_stale_user_inside_the_action(): void
@@ -72,8 +77,8 @@ final class ProfileAndTeamActionsTest extends TestCase
             $this->assertSame(409, $exception->getStatusCode());
         }
 
-        $this->assertDatabaseCount('companies', 1);
-        $this->assertDatabaseMissing('companies', ['name' => 'Duplicate Company']);
+        $this->assertDatabaseCount(Company::class, 1);
+        $this->assertDatabaseMissing(Company::class, ['name' => 'Duplicate Company']);
     }
 
     public function test_registration_in_a_rolled_back_transaction_does_not_send_verification(): void
@@ -93,8 +98,8 @@ final class ProfileAndTeamActionsTest extends TestCase
             $this->assertSame('Roll back registration', $exception->getMessage());
         }
 
-        $this->assertDatabaseCount('users', 0);
-        $this->assertDatabaseCount('candidate_profiles', 0);
+        $this->assertDatabaseCount(User::class, 0);
+        $this->assertDatabaseCount(Profile::class, 0);
         Notification::assertNothingSent();
     }
 
@@ -116,11 +121,11 @@ final class ProfileAndTeamActionsTest extends TestCase
         $this->patchJson($url, ['role' => 'viewer'])->assertOk()
             ->assertJsonPath('data.role', 'viewer')->assertJsonPath('data.position', 'Hiring partner');
         $this->patchJson($url, ['role' => 'viewer'])->assertOk();
-        $this->assertDatabaseCount('company_members', 1);
-        $this->assertDatabaseCount('recruitment_activities', 3);
+        $this->assertDatabaseCount(CompanyMember::class, 1);
+        $this->assertDatabaseCount(RecruitmentActivity::class, 3);
 
         $this->patchJson($url, ['position' => 'Compliance reviewer'])->assertOk()
             ->assertJsonPath('data.role', 'viewer')->assertJsonPath('data.position', 'Compliance reviewer');
-        $this->assertDatabaseCount('recruitment_activities', 4);
+        $this->assertDatabaseCount(RecruitmentActivity::class, 4);
     }
 }

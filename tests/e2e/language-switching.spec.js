@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { sessionHeaders, signIn, selectInterfaceLanguage, openInterfaceLanguages } from './helpers';
+import { sessionHeaders, signIn, selectInterfaceLanguage, openInterfaceLanguages, flagAssetPattern } from './helpers';
 
 const supported = ['en', 'lt', 'lv', 'et', 'ru', 'pl', 'uk', 'de', 'fr', 'es', 'it', 'pt'];
 const dictionary = (locale) => JSON.parse(readFileSync(new URL(`../../resources/js/localization/locales/${locale}.json`, import.meta.url), 'utf8'));
@@ -40,7 +40,7 @@ test('shows flags and native language names in the header and footer menus', asy
     for (const id of ['interface-language', 'footer-language']) {
         const trigger = page.getByTestId(id);
         await expect(trigger).toContainText('English');
-        await expect(trigger.locator('.ui-country-flag')).toHaveAttribute('src', /\/gb-[^/]+\.svg$/);
+        await expect(trigger.locator('.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('gb'));
         await trigger.press('ArrowDown');
         const menu = page.getByRole('menu');
         await expect(menu.getByRole('menuitemradio')).toHaveCount(supported.length);
@@ -50,7 +50,7 @@ test('shows flags and native language names in the header and footer menus', asy
             const option = menu.getByRole('menuitemradio', { name: native_name || name, exact: true });
             await expect(option.getByText(native_name || name, { exact: true })).toHaveAttribute('lang', code);
             const flag = option.locator('.ui-country-flag');
-            await expect(flag).toHaveAttribute('src', new RegExp(`/${countries[code]}-[^/]+\\.svg$`));
+            await expect(flag).toHaveAttribute('src', flagAssetPattern(countries[code]));
             await expect.poll(() => flag.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
         }
         await menu.press('End');
@@ -142,7 +142,7 @@ test('shows a local country flag and clears the location by keyboard on mobile',
     const location = form.getByRole('combobox', { name: dictionary('lt')['geography.location'] });
     await location.fill('Lithuania');
     const country = form.getByRole('option', { name: /^(Lietuva|Lithuania)$/ });
-    await expect(country.locator('img')).toHaveAttribute('src', /\/build\/assets\/lt-.*\.svg$/);
+    await expect(country.locator('img')).toHaveAttribute('src', flagAssetPattern('lt'));
     await country.click();
     const clear = form.getByRole('button', { name: dictionary('lt')['components.combobox.clear'], exact: true });
     const field = location.locator('..');

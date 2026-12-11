@@ -9,6 +9,7 @@ use App\Enums\Notifications\NotificationCategory;
 use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CandidateActivityEvent;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Localization\ManagedLanguage;
@@ -28,8 +29,8 @@ final readonly class InviteCandidate
             abort_if(ChatBlocks::blockedContacts($actor->id, [$candidate]) !== [], 403, __('jobboard_messages.candidate_contact_forbidden'));
             $job = $company->jobs()->with('jobFormDetails')->lockForUpdate()->findOrFail($job->id);
             abort_unless(CompanyAccess::allows($actor, $company, CompanyAccess::JOBS_VIEW, $job->id), 403);
-            $key = ['user_id' => $profile->id, 'company_id' => $company->id, 'kind' => 'application_invite', 'subject_id' => $job->id];
-            if (DB::table('candidate_activity_events')->where($key)->exists()) {
+            $key = ['user_id' => $profile->id, 'company_id' => $company->id, 'kind' => CandidateActivityKind::ApplicationInvite, 'subject_id' => $job->id];
+            if (CandidateActivityEvent::query()->where($key)->exists()) {
                 return false;
             }
             $form = $job->jobFormDetails?->data ?? [];

@@ -1,4 +1,5 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput } from '@/components/forms';
 import { TaskPriority, TaskStatus } from '@/generated/enums';
@@ -87,6 +88,10 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
         <template #cell-title="{ row }">
           <button type="button" class="font-semibold text-info hover:underline" @click="edit(row)">{{ row.title }}</button>
           <RichTextContent v-if="row.description" :value="row.description_document ?? row.description" class="mt-1 text-xs text-secondary" />
+          <p v-if="row.assignee?.name" class="mt-2 flex items-center gap-2 text-sm text-secondary">
+            <UiAvatar :name="row.assignee.name" :src="row.assignee.avatar_url" :size="24" decorative />
+            <span class="min-w-0 wrap-anywhere">{{ uiText('employer.ui.assignee') }} · {{ row.assignee.name }}</span>
+          </p>
         </template>
         <template #cell-status="{ row }">{{ taskStatusLabel(row.status) }}</template>
         <template #cell-priority="{ row }">{{ priorityLabel(row.priority) }}</template>

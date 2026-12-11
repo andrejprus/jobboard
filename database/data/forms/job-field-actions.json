@@ -1,0 +1,26 @@
+{
+    "fields": [
+        { "key": "title", "type": "text", "labelKey": "jobForm.ui.job-title", "copy": true },
+        { "key": "category_id", "type": "select", "labelKey": "common.ui.professional-category" },
+        { "key": "subcategory_id", "type": "select", "labelKey": "jobForm.ui.subcategory" },
+        { "key": "job_type_id", "type": "select", "labelKey": "jobForm.ui.employment-type" },
+        { "key": "language", "type": "select", "labelKey": "jobForm.ui.vacancy-language" },
+        { "key": "work_format", "type": "select", "labelKey": "jobForm.ui.work-format" },
+        { "key": "career_level", "type": "select", "labelKey": "jobForm.ui.career-level" },
+        { "key": "openings", "type": "number", "labelKey": "jobForm.ui.open-positions", "reset": 1 },
+        { "key": "priority", "type": "select", "labelKey": "jobForm.ui.recruitment-priority" },
+        { "key": "department_id", "type": "select", "labelKey": "jobForm.ui.department" },
+        { "key": "recruiter_id", "type": "select", "labelKey": "common.ui.responsible-recruiter" },
+        { "key": "location.address", "type": "text", "labelKey": "jobForm.fields.address", "copy": true },
+        { "key": "location.postal_code", "type": "text", "labelKey": "jobForm.ui.postal-code" },
+        { "key": "salary.min", "type": "number", "labelKey": "jobForm.ui.minimum-salary" },
+        { "key": "salary.max", "type": "number", "labelKey": "jobForm.ui.maximum-salary" },
+        { "key": "salary.currency", "type": "select", "labelKey": "common.ui.currency" },
+        { "key": "salary.period", "type": "select", "labelKey": "common.ui.pay-period" },
+        { "key": "salary.basis", "type": "select", "labelKey": "jobForm.ui.gross-or-net" },
+        { "key": "conditions.weekly_hours", "type": "number", "labelKey": "jobForm.ui.hours-per-week" },
+        { "key": "conditions.schedule", "type": "text", "labelKey": "jobForm.ui.work-schedule", "copy": true },
+        { "key": "conditions.starts_on", "type": "date", "labelKey": "jobForm.ui.expected-start-date" },
+        { "key": "expires_on", "type": "date", "labelKey": "jobForm.fields.expiresOn" }
+    ]
+}

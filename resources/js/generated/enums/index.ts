@@ -53,6 +53,9 @@ export type AuthenticationAttempt = (typeof AuthenticationAttempt)[keyof typeof 
 export const BusinessModule = {
     Identity: "identity",
     Users: "users",
+    Avatars: "avatars",
+    Media: "media",
+    Icons: "icons",
     Administration: "administration",
     Candidates: "candidates",
     CandidateProfiles: "candidate-profiles",
@@ -90,6 +93,7 @@ export const BusinessModule = {
     System: "system",
     ContentManagement: "content-management",
     Geography: "geography",
+    Seo: "seo",
 } as const;
 export type BusinessModule = (typeof BusinessModule)[keyof typeof BusinessModule];
 
@@ -208,6 +212,16 @@ export const CompanyVerificationStatus = {
 } as const;
 export type CompanyVerificationStatus = (typeof CompanyVerificationStatus)[keyof typeof CompanyVerificationStatus];
 
+export const ContactMessageCategory = {
+    General: "general",
+    Account: "account",
+    Vacancy: "vacancy",
+    Content: "content",
+    Privacy: "privacy",
+    Accessibility: "accessibility",
+} as const;
+export type ContactMessageCategory = (typeof ContactMessageCategory)[keyof typeof ContactMessageCategory];
+
 export const ContactMessageStatus = {
     Open: "open",
     Resolved: "resolved",
@@ -254,6 +268,21 @@ export const ExportFormat = {
     Pdf: "pdf",
 } as const;
 export type ExportFormat = (typeof ExportFormat)[keyof typeof ExportFormat];
+
+export const IndexingStatus = {
+    Pending: "pending",
+    Processing: "processing",
+    Sent: "sent",
+    Failed: "failed",
+    Superseded: "superseded",
+} as const;
+export type IndexingStatus = (typeof IndexingStatus)[keyof typeof IndexingStatus];
+
+export const IndexingType = {
+    Updated: "URL_UPDATED",
+    Deleted: "URL_DELETED",
+} as const;
+export type IndexingType = (typeof IndexingType)[keyof typeof IndexingType];
 
 export const InterviewFormat = {
     Remote: "remote",
@@ -476,6 +505,18 @@ export const NotificationCategory = {
 } as const;
 export type NotificationCategory = (typeof NotificationCategory)[keyof typeof NotificationCategory];
 
+export const OccupationLinkKind = {
+    Category: "category",
+    EssentialSkill: "essential_skill",
+    OptionalSkill: "optional_skill",
+    Certification: "certification",
+    Industry: "industry",
+    Classification: "classification",
+    Broader: "broader",
+    Related: "related",
+} as const;
+export type OccupationLinkKind = (typeof OccupationLinkKind)[keyof typeof OccupationLinkKind];
+
 export const OfferAction = {
     Submit: "submit",
     Approve: "approve",
@@ -620,6 +661,14 @@ export const RecruitmentMetric = {
 } as const;
 export type RecruitmentMetric = (typeof RecruitmentMetric)[keyof typeof RecruitmentMetric];
 
+export const RecruitmentNotificationSource = {
+    Activity: "event",
+    Application: "application",
+    Task: "task",
+    Notice: "notice",
+} as const;
+export type RecruitmentNotificationSource = (typeof RecruitmentNotificationSource)[keyof typeof RecruitmentNotificationSource];
+
 export const RecruitmentReportGroup = {
     Summary: "summary",
     Month: "month",
@@ -627,6 +676,17 @@ export const RecruitmentReportGroup = {
     Source: "source",
 } as const;
 export type RecruitmentReportGroup = (typeof RecruitmentReportGroup)[keyof typeof RecruitmentReportGroup];
+
+export const ReferenceKind = {
+    Categories: "categories",
+    Skills: "skills",
+    EmploymentTypes: "employment_types",
+    Subcategories: "subcategories",
+    Professions: "professions",
+    Positions: "positions",
+    ExperienceLevels: "experience_levels",
+} as const;
+export type ReferenceKind = (typeof ReferenceKind)[keyof typeof ReferenceKind];
 
 export const RemoteWorkPreference = {
     Preferred: "preferred",

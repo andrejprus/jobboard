@@ -4,6 +4,7 @@ namespace App\Actions\Users;
 
 use App\Enums\Users\PrivacyRequestStatus;
 use App\Exceptions\ApiProblem;
+use App\Models\Users\CandidatePrivacyRequest;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,7 @@ final readonly class ReviewPrivacyRequest
 
         return DB::transaction(function () use ($actor, $requestId, $status, $note): stdClass {
             Gate::forUser($actor)->authorize('admin.users.export');
-            $query = DB::table('candidate_privacy_requests')->where('id', $requestId);
+            $query = CandidatePrivacyRequest::query()->whereKey($requestId);
             $entry = $query->firstOrFail();
             $changed = (clone $query)->where('status', PrivacyRequestStatus::Pending->value)->update([
                 'status' => $status->value, 'resolved_by' => $actor->id,
@@ -35,7 +36,7 @@ final readonly class ReviewPrivacyRequest
                 'request_id' => $requestId, 'kind' => $entry->kind, 'status' => $status->value,
             ]);
 
-            return $query->firstOrFail(['id', 'kind', 'status', 'resolution_note']);
+            return (object) $query->firstOrFail(['id', 'kind', 'status', 'resolution_note'])->getRawOriginal();
         }, attempts: 3);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Actions\Localization;
 
 use App\Enums\Identity\AdminLevel;
+use App\Models\Localization\TranslatorGrant;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ final readonly class SaveTranslatorGrant
                 throw ValidationException::withMessages(['user' => [__('translations.errors.invalid_translator')]]);
             }
 
-            DB::table('translator_grants')->upsert([[
+            TranslatorGrant::query()->upsert([[
                 'user_id' => $account->id,
                 'locales' => json_encode($locales, JSON_THROW_ON_ERROR),
                 'domains' => json_encode($domains, JSON_THROW_ON_ERROR),

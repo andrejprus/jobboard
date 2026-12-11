@@ -2,12 +2,16 @@
 
 namespace App\Services\CandidateProfiles;
 
+use App\Enums\Geography\LocationKind;
+use App\Filters\BooleanSearch;
 use App\Models\CandidateProfiles\Profile;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Users\User;
-use App\Queries\Geography\GeographicReferences;
 use App\Queries\Geography\SearchLocationsQuery;
 use App\Rules\ValidSalaryRange;
 use App\Support\MinorUnits;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -163,14 +167,52 @@ final class WorkPreferences
             return [];
         }
 
-        $keys = array_map(fn (string $value) => mb_strtolower(trim($value)), $values);
+        $keys = array_unique(array_map(static fn (string $value) => mb_strtolower(trim($value)), $values));
+        $location = match ($kind) {
+            'countries' => LocationKind::Country,
+            'cities' => LocationKind::City,
+            default => null,
+        };
+        $catalog = app(SearchLocationsQuery::class);
+        $results = match ($location) {
+            LocationKind::City => self::matchLegacyOptions($catalog->available('city'), $keys, $location),
+            LocationKind::Country => self::matchLegacyOptions($catalog->available('country'), $keys, $location),
+            default => self::matchLegacyOptions(ReferenceEntry::query()->where(['kind' => $kind, 'active' => true]), $keys),
+        };
+        if ($location !== null) {
+            $results->orderBy('sort_order')->orderBy('name')->orderBy('id');
+        }
+        if ($resultField === 'id' || $location === null) {
+            return $results->pluck($resultField)->all();
+        }
 
-        $entries = isset(GeographicReferences::KINDS[$kind])
-            ? GeographicReferences::entries($kind)
-            : DB::table('reference_entries')->where(['kind' => $kind, 'active' => true]);
+        return $results->get(['id', 'code'])->map(static function (Model $entry) use ($location): string {
+            $code = $entry->getAttribute('code');
 
-        return $entries->where(fn ($query) => $query->whereIn(DB::raw('LOWER(code)'), $keys)->orWhereIn(DB::raw('LOWER(name)'), $keys))
-            ->pluck($resultField)->all();
+            return $code === null || $code === '' ? $location->value.'-'.$entry->getKey() : $code;
+        })->all();
+    }
+
+    /**
+     * @template T of Model
+     *
+     * @param  Builder<T>  $entries
+     * @return Builder<T>
+     */
+    private static function matchLegacyOptions(Builder $entries, array $keys, ?LocationKind $location = null): Builder
+    {
+        return $entries->where(static function (Builder $matches) use ($keys, $location): void {
+            foreach ($keys as $key) {
+                if ($location === null || $key !== '') {
+                    BooleanSearch::whereCaseInsensitiveEquals($matches, 'code', $key, 'or');
+                }
+                BooleanSearch::whereCaseInsensitiveEquals($matches, 'name', $key, 'or');
+                if ($location !== null && preg_match('/\A'.$location->value.'-([1-9][0-9]{0,17})\z/', $key, $id) === 1) {
+                    $matches->orWhere(static fn (Builder $fallback) => $fallback->whereKey((int) $id[1])
+                        ->where(static fn (Builder $missing) => $missing->whereNull('code')->orWhere('code', '')));
+                }
+            }
+        });
     }
 
     private static function salaryErrors(array $data): array
@@ -222,7 +264,7 @@ final class WorkPreferences
             $country = $record?->country_id;
             $regionsForCountry = $regionsByCountry[$country] ?? null;
             if ($country === null || ($countryIds !== [] && ! in_array($country, $countryIds, true))
-                || ($regionsForCountry !== null && ! $regionsForCountry->has($record?->region_id))) {
+                || ($regionsForCountry !== null && ! $regionsForCountry->has($record->region_id))) {
                 $errors["preferred_cities.{$index}"] = __('geography.invalid_city');
             }
         }

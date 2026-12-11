@@ -4,20 +4,26 @@ namespace App\Http\Responses;
 
 use App\Exceptions\ApiProblem;
 use App\Exceptions\Identity\AccountSuspended;
-use Illuminate\Foundation\Vite;
+use Illuminate\Foundation\ViteException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
+use Illuminate\View\ViewException;
 use Symfony\Component\HttpFoundation\AcceptHeader;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class LocalizedHttpError
 {
+    /**
+     * @template T of Response
+     *
+     * @param  T  $response
+     * @return T
+     */
     public static function forPage(Request $request, Response $response): Response
     {
         if ($request->is('api', 'api/*') || $request->expectsJson()
             || (! $response->isClientError() && ! $response->isServerError())
-            || ($response->isServerError() && config('app.debug'))
             || ! str_starts_with((string) $response->headers->get('Content-Type'), 'text/html')) {
             return $response;
         }
@@ -25,13 +31,34 @@ final class LocalizedHttpError
         $status = $response->getStatusCode();
         $locale = self::locale($request);
         $message = __('api_errors.'.self::code($response), locale: $locale);
-        $page = compact('status', 'locale', 'message');
-        $content = app(Vite::class)->isRunningHot() || is_file(public_path('build/manifest.json'))
-            ? view('app', ['httpError' => $page, 'pageTitle' => "$status · $message", 'noIndex' => true])
-            : view('errors.localized', $page);
-        $response->setContent($content->render());
+        $missingJob = $status === 404 && $request->routeIs('web.jobs.show');
+        $publicNotFound = $status === 404 && $request->routeIs('web.jobs.show', 'web.public.company', 'web.discovery.*');
+        $robots = $publicNotFound ? 'noindex, follow' : 'noindex, nofollow';
+        $titleKey = 'runtime.error_page.'.($missingJob ? 'job_not_found' : 'titles.'.$status);
+        $title = Lang::has($titleKey, $locale) ? __($titleKey, locale: $locale) : __('runtime.error_page.generic', locale: $locale);
+        $retry = in_array($status, [419, 429, 500, 503], true) && $request->isMethod('GET');
+        $signIn = $status === 401;
+        $recovery = compact('status', 'locale', 'robots', 'title', 'message', 'retry', 'signIn');
+        $content = '';
+        if (! $request->isMethod('HEAD')) {
+            if ($request->isMethod('GET') && ($status === 403 || ($status === 404 && $request->routeIs('web.public.not-found')))) {
+                try {
+                    $content = view('app', ['pageTitle' => $title, 'noIndex' => true, 'robotsDirective' => $robots, 'recovery' => $recovery])->render();
+                } catch (ViewException $error) {
+                    throw_unless($error->getPrevious() instanceof ViteException, $error);
+                    // The recovery document stays available if the compiled application is unavailable.
+                }
+            }
+            $content = $content === '' ? view('errors.localized', $recovery)->render() : $content;
+        }
+        $response->setContent($content);
         $response->headers->remove('Content-Length');
         $response->headers->set('Content-Language', $locale);
+        $response->headers->set('X-Robots-Tag', $robots);
+        $response->headers->set('Cache-Control', 'private, no-store');
+        if ($status === 403) {
+            $response->headers->set('Referrer-Policy', 'no-referrer');
+        }
         $response->setVary('Accept-Language', false);
 
         return $response;

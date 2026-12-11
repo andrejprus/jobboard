@@ -2,7 +2,7 @@
 
 return [
     'countries.json' => [
-        ['code' => 'LT', 'code_alpha3' => 'LTU', 'name' => 'Lithuania', 'native_name' => 'Lietuva', 'labels' => ['en' => 'Lithuania']],
+        ['code' => 'LT', 'code_alpha3' => 'LTU', 'name' => 'Lithuania', 'native_name' => 'Lietuva', 'phone_code' => '+370', 'labels' => ['en' => 'Lithuania']],
     ],
     'LT/regions.json' => [
         ['country_code' => 'LT', 'code' => 'LT-VL', 'name' => 'Vilniaus apskritis', 'type' => 'county',

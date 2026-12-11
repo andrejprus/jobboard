@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Перш ніж додати навичку, видаліть її з іншої групи.',
+    'occupation_branch' => 'Виберіть варіант із вибраної професійної гілки.',
     'safe_url' => 'Введіть дійсну адресу HTTP або HTTPS.',
     'phone' => 'Введіть дійсний номер телефону з міжнародним кодом країни.',
     'country_code' => 'Виберіть дійсний код країни.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'Для цієї вакансії можна вибрати лише збережене резюме.',
     'cover_letter_required' => 'Введіть супровідний лист.',
     'readable_attachment' => 'Виберіть файл PDF, DOCX, JPEG, PNG або WebP, який можна прочитати.',
-    'attachment_extension' => 'Використайте дійсний файл PDF, DOCX, JPEG, PNG або WebP із відповідним розширенням.',
+    'attachment_extension' => 'Використайте дійсний файл PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG або WebP із відповідним розширенням.',
     'reference_code' => 'Використайте сталий код завдовжки до 80 символів.',
     'reference_duplicate' => 'Цей код уже використовується в цьому довіднику.',
     'skill_duplicate' => 'Така назва навички вже існує.',

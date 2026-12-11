@@ -13,6 +13,7 @@ use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\RecruitmentJobDetail;
 use App\Models\Users\User;
 use App\Rules\Jobs\JobFormValidation;
 use App\Services\Audit\AuditLogger;
@@ -161,7 +162,7 @@ final readonly class CommitJobDraft
 
     private function updateRecruitment(Company $company, JobListing $job, JobPriority $priority, int $openings, ?int $recruiter): void
     {
-        DB::table('recruitment_job_details')->upsert([[
+        RecruitmentJobDetail::query()->upsert([[
             'company_id' => $company->id, 'job_id' => $job->id,
             'assigned_to' => $recruiter, 'priority' => $priority->value, 'openings' => $openings,
             'created_at' => now(), 'updated_at' => now(),
@@ -170,7 +171,7 @@ final readonly class CommitJobDraft
         if ($recruiter !== null) {
             $member = CompanyMember::query()->where(['company_id' => $company->id, 'user_id' => $recruiter, 'active' => true])->first();
             if ($member !== null) {
-                DB::table('company_member_jobs')->insertOrIgnore(['company_member_id' => $member->id, 'job_id' => $job->id]);
+                $member->jobs()->syncWithoutDetaching([$job->id]);
             }
         }
     }

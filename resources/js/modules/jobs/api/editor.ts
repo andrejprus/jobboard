@@ -10,7 +10,7 @@ type DraftResponse = ApiEnvelope<JobEditorDraft>;
 const base = '/job-form';
 
 export const jobEditorApi = {
-    options: (context: Request) => employerApi.get<ApiEnvelope<JobEditorOptions>>(`${base}/options`, context),
+    options: (context: Request) => employerApi.get<ApiEnvelope<JobEditorOptions>>(`${base}/options`, { ...context, fresh: true }),
     readDraft: (id: number, context: Request) => employerApi.get<DraftResponse>(`${base}/drafts/${id}`, context),
     readJob: (id: number, context: Request) => employerApi.get<DraftResponse>(`${base}/jobs/${id}`, context),
     create: (form: JobEditorFormInput, jobId: number | null, clientKey: string | undefined, context: Request) =>

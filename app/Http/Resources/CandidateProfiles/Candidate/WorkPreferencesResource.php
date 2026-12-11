@@ -24,7 +24,9 @@ final class WorkPreferencesResource extends UnwrappedResource
                 'expected_salary_tax_type', 'availability_date', 'notice_period', 'willing_to_relocate',
                 'willing_to_travel', 'remote_work_preference', 'job_search_status',
             ]),
-            'places' => Arr::only($this->places, ['countries', 'regions', 'cities']),
+            // These are lookups by country code or record ID, including numeric keys.
+            'places' => array_map(static fn (array $places): array|object => $places === [] ? [] : (object) $places,
+                Arr::only($this->places, ['countries', 'regions', 'cities'])),
         ];
     }
 }

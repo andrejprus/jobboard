@@ -117,6 +117,14 @@ return [
         'verified' => ['label' => 'Подтверждена'],
         'rejected' => ['label' => 'Отклонено'],
     ],
+    'contact_message_category' => [
+        'general' => ['label' => 'Общий вопрос'],
+        'account' => ['label' => 'Доступ к аккаунту'],
+        'vacancy' => ['label' => 'Вакансии и отклики'],
+        'content' => ['label' => 'Жалоба на контент'],
+        'privacy' => ['label' => 'Персональные данные'],
+        'accessibility' => ['label' => 'Доступность'],
+    ],
     'contact_message_status' => [
         'open' => ['label' => 'Открыто'],
         'resolved' => ['label' => 'Решено'],
@@ -453,6 +461,17 @@ return [
         'two_factor_enabled' => ['label' => 'Включена двухфакторная аутентификация'],
         'two_factor_disabled' => ['label' => 'Отключена двухфакторная аутентификация'],
         'two_factor_recovery_changed' => ['label' => 'Изменены коды восстановления'],
+    ],
+    'seo_indexing_status' => [
+        'pending' => ['label' => 'В очереди'],
+        'processing' => ['label' => 'Обрабатывается'],
+        'sent' => ['label' => 'Отправлено'],
+        'failed' => ['label' => 'Ошибка'],
+        'superseded' => ['label' => 'Заменено новым запросом'],
+    ],
+    'seo_indexing_type' => [
+        'url_updated' => ['label' => 'URL обновлён'],
+        'url_deleted' => ['label' => 'URL удалён'],
     ],
     'skill_proficiency' => [
         'beginner' => ['label' => 'Начальный'],

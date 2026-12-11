@@ -4,33 +4,41 @@ namespace Tests\Feature;
 
 use App\Enums\Identity\UserRole;
 use App\Models\Companies\Company;
+use App\Models\CompanyTeams\CompanyMember;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
+use App\Models\SystemHealth\SqliteForeignKeyViolation;
 use App\Models\Users\User;
+use App\Support\Settings\SystemSeedCatalog;
+use Database\Seeders\DevelopmentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Tests\Support\UsesGeographySeedFixture;
 use Tests\TestCase;
 
 class DatabaseSeederTest extends TestCase
 {
     use RefreshDatabase;
+    use UsesGeographySeedFixture;
 
     public function test_regression_seeder_runs_and_every_company_is_owned_by_an_employer(): void
     {
-        $this->seed();
+        $this->useGeographySeedFixture();
+        $this->seed(DevelopmentSeeder::class);
 
-        $this->assertSame(21, Company::count());
+        $this->assertSame(22, Company::count());
         $owners = User::whereIn('id', Company::pluck('user_id'))->pluck('role');
-        $this->assertCount(21, $owners);
+        $this->assertCount(22, $owners);
         $this->assertSame([UserRole::Employer], $owners->unique()->values()->all());
         $this->assertSame(0, User::where('role', 'seeker')->has('company')->count());
     }
 
     public function test_seeder_creates_the_test_accounts_and_reference_data(): void
     {
-        $this->seed();
+        $this->useGeographySeedFixture();
+        $this->seed(DevelopmentSeeder::class);
 
         $employer = User::where('email', 'employer@example.com')->firstOrFail();
         $this->assertSame(UserRole::Employer, $employer->role);
@@ -44,16 +52,37 @@ class DatabaseSeederTest extends TestCase
         $this->assertEqualsCanonicalizing(['PHP', 'Laravel', 'Vue.js'], $seeker->skills->pluck('name')->all());
         $this->assertNull($seeker->company);
 
-        $this->assertSame(5, JobType::count());
-        $this->assertSame(8, Category::count());
+        $this->assertEqualsCanonicalizing(array_keys(SystemSeedCatalog::references()['employment_types']), JobType::pluck('slug')->all());
+        $editorialCategories = array_map(fn (string $row) => explode('|', $row, 2)[0],
+            file(database_path('data/occupations/jobboard-branches.txt'), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+        $this->assertCount(65, $editorialCategories);
+        $this->assertEqualsCanonicalizing(array_values(array_unique([
+            ...array_keys(SystemSeedCatalog::references()['categories']),
+            ...$editorialCategories,
+        ])), Category::pluck('slug')->all());
         $this->assertSame(15, Skill::count());
-        $this->assertSame(11, User::where('role', 'seeker')->count());
+        $this->assertSame(12, User::where('role', 'seeker')->count());
         $this->assertSame(0, User::where('role', 'seeker')->doesntHave('skills')->count());
 
         $jobs = JobListing::count();
-        $this->assertGreaterThanOrEqual(5 + 20 * 2, $jobs);
-        $this->assertLessThanOrEqual(5 + 20 * 6, $jobs);
+        $this->assertGreaterThanOrEqual(6 + 20 * 2, $jobs);
+        $this->assertLessThanOrEqual(6 + 20 * 6, $jobs);
         $this->assertSame(0, JobListing::doesntHave('skills')->count());
         $this->assertSame($jobs, JobListing::active()->count());
+    }
+
+    public function test_development_reseed_keeps_demo_team_members_and_job_ids(): void
+    {
+        $this->useGeographySeedFixture();
+        $this->seed(DevelopmentSeeder::class);
+        $members = CompanyMember::query()->orderBy('id')->pluck('id')->all();
+        $jobs = JobListing::query()->orderBy('id')->pluck('id')->all();
+        $this->assertNotEmpty($members);
+
+        $this->seed(DevelopmentSeeder::class);
+
+        $this->assertSame($members, CompanyMember::query()->orderBy('id')->pluck('id')->all());
+        $this->assertSame($jobs, JobListing::query()->orderBy('id')->pluck('id')->all());
+        $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
     }
 }

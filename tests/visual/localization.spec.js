@@ -11,8 +11,8 @@ const overlays = {
     'ui-tooltip--default': ['About recruiter notes', 'tooltip'],
 };
 
-for (const direction of ['ltr', 'rtl']) {
-    test(`component stories fit 320px with expanded ${direction} labels`, async ({ page, request }) => {
+for (const direction of ['ltr', 'rtl']) for (const extension of [30, 50, 100]) {
+    test(`component stories fit 320px with ${extension}% longer ${direction} labels`, async ({ page, request }) => {
         test.setTimeout(180_000);
         await page.setViewportSize({ width: 320, height: 640 });
         const response = await request.get('/index.json');
@@ -40,7 +40,7 @@ for (const direction of ['ltr', 'rtl']) {
                 else await trigger.click();
                 await expect(role ? page.getByRole(role) : page.locator('.ui-popover')).toBeVisible();
             }
-            const result = await page.evaluate(async (dir) => {
+            const result = await page.evaluate(async ({ dir, extraPercent }) => {
                 await document.fonts.ready;
                 const textRoot = document.querySelector('#storybook-root');
                 const portals = [...document.querySelectorAll('[role=dialog], [role=alertdialog]')]
@@ -49,8 +49,12 @@ for (const direction of ['ltr', 'rtl']) {
                     const words = value.trim().match(/\p{L}[\p{L}\p{M}]*/gu);
                     if (!words?.length) return value;
                     const phrase = dir === 'rtl' ? 'إعدادات عملية التوظيف' : 'Options for this workspace';
-                    let suffix = '';
-                    while ([...suffix].length < Math.ceil([...value.trim()].length / 2)) suffix += ` ${phrase}`;
+                    const target = Math.ceil([...value.trim()].length * extraPercent / 100);
+                    let suffix = ` ${phrase}`;
+                    while ([...suffix].length < target) suffix += ` ${phrase}`;
+                    suffix = [...suffix].slice(0, target).join('');
+                    if (!suffix.trim()) suffix = ' ' + [...phrase][0];
+                    else if (suffix.endsWith(' ')) suffix += [...phrase][0];
                     return value.replace(/\s*$/u, (space) => suffix + space);
                 };
                 let count = 0;
@@ -60,8 +64,10 @@ for (const direction of ['ltr', 'rtl']) {
                         if (node.parentElement.closest('script, style, svg, [aria-hidden=true]')) continue;
                         const padded = expand(node.data);
                         if (padded === node.data) continue;
-                        if ([...padded.trim()].length < Math.ceil([...node.data.trim()].length * 1.5)) {
-                            throw new Error('Story text expansion is below 50%.');
+                        const length = [...node.data.trim()].length;
+                        const minimum = length + Math.ceil(length * extraPercent / 100);
+                        if ([...padded.trim()].length < minimum) {
+                            throw new Error(`Story text expansion is below ${extraPercent}%.`);
                         }
                         node.data = padded;
                         count++;
@@ -75,7 +81,7 @@ for (const direction of ['ltr', 'rtl']) {
                 await document.fonts.ready;
                 const { scrollWidth, clientWidth } = document.documentElement;
                 return { count, overflow: scrollWidth - clientWidth };
-            }, direction);
+            }, { dir: direction, extraPercent: extension });
             expanded += result.count;
             if (result.overflow > 0) overflow.push({ title, pixels: result.overflow });
         }

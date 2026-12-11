@@ -4,6 +4,8 @@ namespace Tests\Feature\IndividualActions;
 
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Conversation;
+use App\Models\Messaging\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -27,7 +29,7 @@ final class ConversationActionTest extends TestCase
             ->assertJsonPath('message.id', $initial->json('message.id'));
         $this->postJson('/api/conversations', [...$data, 'message' => 'Changed message'])->assertConflict();
 
-        $this->assertDatabaseCount('conversations', 1);
-        $this->assertDatabaseCount('messages', 1);
+        $this->assertDatabaseCount(Conversation::class, 1);
+        $this->assertDatabaseCount(Message::class, 1);
     }
 }

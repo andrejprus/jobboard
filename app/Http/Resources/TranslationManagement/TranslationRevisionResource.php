@@ -4,6 +4,7 @@ namespace App\Http\Resources\TranslationManagement;
 
 use App\Http\Resources\Support\ApiDate;
 use App\Models\TranslationManagement\TranslationRevision;
+use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,6 +28,7 @@ final class TranslationRevisionResource extends JsonResource
             'comment' => $revision->comment,
             'updated_at' => ApiDate::iso($revision->created_at),
             'updated_by' => $revision->actor_id,
+            'author' => $this->whenLoaded('author', fn ($author) => AvatarUrls::identity($author)),
             'reviewed_by' => $revision->reviewer_id,
             'published_at' => ApiDate::iso($revision->published_at),
         ];

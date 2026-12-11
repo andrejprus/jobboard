@@ -4,7 +4,8 @@ namespace App\Actions\AtsPipeline;
 
 use App\Enums\Applications\ApplicationStatus;
 use App\Models\Applications\Application;
-use Illuminate\Support\Facades\DB;
+use App\Models\AtsPipeline\RecruitmentCase;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
 
 final class TransitionApplicationStage
 {
@@ -15,8 +16,8 @@ final class TransitionApplicationStage
             'actor_id' => $actorId, 'from_stage' => $stage, 'to_stage' => $stage,
             'public_status' => ApplicationStatus::Viewed->value,
         ];
-        if (! DB::table('recruitment_stage_transitions')->where($event)->exists()) {
-            DB::table('recruitment_stage_transitions')->insert([...$event, 'created_at' => now()]);
+        if (! RecruitmentStageTransition::query()->where($event)->exists()) {
+            RecruitmentStageTransition::query()->insert([...$event, 'created_at' => now()]);
         }
     }
 
@@ -37,7 +38,7 @@ final class TransitionApplicationStage
 
         $changed = now();
         $key = ['application_id' => $application->id];
-        $case = DB::table('recruitment_cases')->where($key);
+        $case = RecruitmentCase::query()->where($key);
         $values = [
             'company_id' => $companyId,
             'stage_key' => $stage,
@@ -50,10 +51,10 @@ final class TransitionApplicationStage
         if ($case->exists()) {
             $case->update($values);
         } else {
-            DB::table('recruitment_cases')->insert([...$key, ...$values, 'created_at' => $changed]);
+            RecruitmentCase::query()->insert([...$key, ...$values, 'created_at' => $changed]);
         }
 
-        DB::table('recruitment_stage_transitions')->insert([
+        RecruitmentStageTransition::query()->insert([
             ...$key,
             'company_id' => $companyId,
             'actor_id' => $actorId,

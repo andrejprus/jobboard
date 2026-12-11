@@ -2,9 +2,9 @@
 
 namespace App\Actions\Candidates;
 
+use App\Models\CandidateProfiles\Profile;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 final class AccessCandidateContacts
@@ -15,8 +15,8 @@ final class AccessCandidateContacts
     {
         $user = User::query()->candidates()->findOrFail($candidate);
 
-        $profile = Schema::hasTable('candidate_profiles')
-            ? json_decode(DB::table('candidate_profiles')->where('user_id', $user->id)->value('data') ?? '{}', true, flags: JSON_THROW_ON_ERROR)
+        $profile = Schema::hasTable((new Profile)->getTable())
+            ? Profile::query()->whereBelongsTo($user)->value('data') ?? []
             : [];
 
         $this->audit->recordSensitive('candidate.contacts_accessed', $user, $justification);

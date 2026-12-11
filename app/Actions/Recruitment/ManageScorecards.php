@@ -3,6 +3,8 @@
 namespace App\Actions\Recruitment;
 
 use App\Models\Applications\Application;
+use App\Models\Recruitment\RecruitmentScorecard;
+use App\Models\Recruitment\RecruitmentScorecardTemplate;
 use App\Queries\Recruitment\Scorecards;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Notifications\RecruitmentActivity;
@@ -19,7 +21,7 @@ final readonly class ManageScorecards
     public function createTemplate(RecruitmentScope $scope, array $data): array
     {
         $data['criteria'] = json_encode(array_values($data['criteria']), JSON_THROW_ON_ERROR);
-        $id = DB::table('recruitment_scorecard_templates')->insertGetId([
+        $id = RecruitmentScorecardTemplate::query()->insertGetId([
             ...$data, 'company_id' => $scope->company->id, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -45,7 +47,7 @@ final readonly class ManageScorecards
             $ratings[] = RichTextDocument::withPlainFields($rating, ['comment' => self::COMMENT_LIMIT], "ratings.$index.");
         }
         DB::transaction(function () use ($scope, $ratings, $key, $application) {
-            DB::table('recruitment_scorecards')->upsert([[
+            RecruitmentScorecard::query()->upsert([[
                 ...$key, 'ratings' => json_encode($ratings, JSON_THROW_ON_ERROR),
                 'created_at' => now(), 'updated_at' => now(),
             ]], ['application_id', 'template_id', 'author_id'], ['ratings', 'updated_at']);

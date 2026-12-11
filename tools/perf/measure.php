@@ -3,8 +3,11 @@
 
 declare(strict_types=1);
 
+use App\Models\Applications\Application as JobApplication;
+use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Message;
+use App\Models\Users\User;
 use Illuminate\Contracts\Http\Kernel;
-use Illuminate\Database\Connection;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
@@ -26,7 +29,7 @@ use Illuminate\Support\Facades\Storage;
  *   --out=<file>        write the results as JSON (relative paths resolve against the project root)
  *   --runs=<n>          timed runs per endpoint after one warmup run (default 5); medians are reported
  *   --job-scale=<n>     1 or 2. Scale the vacancy and application corpus (default 1)
- *   --explain           also write EXPLAIN QUERY PLAN of every distinct statement to docs/perf/plans-<label>.txt
+ *   --explain           write a grouped trace of Laravel's captured statements to docs/perf/plans-<label>.txt
  *   --endpoint=<text>   only endpoints whose name or path contains <text> (comma separated list allowed)
  *   --api=v1            use path_v1 instead of path; entries without a path_v1 are skipped
  *   --keep-db           keep the temporary directory (database, uploads) and print its location
@@ -218,7 +221,7 @@ function perf_build_request(array $entry, string $path, ?array $query, ?array $b
  * @param  array<string, mixed>  $state  shared listener state: capturing(bool), queries(list)
  * @return array<string, mixed>
  */
-function perf_run_once(Kernel $kernel, array &$state, Request $request, ?Closure $setup, bool $explain): array
+function perf_run_once(Kernel $kernel, array &$state, Request $request, ?Closure $setup): array
 {
     $db = DB::connection();
     $db->beginTransaction();
@@ -240,7 +243,8 @@ function perf_run_once(Kernel $kernel, array &$state, Request $request, ?Closure
 
         $content = $response->getContent();
         $queries = $state['queries'];
-        $result = [
+
+        return [
             'status' => $response->getStatusCode(),
             'body' => is_string($content) ? $content : '',
             'wall_ms' => $wallMs,
@@ -248,11 +252,6 @@ function perf_run_once(Kernel $kernel, array &$state, Request $request, ?Closure
             'peak_bytes' => max(0, $peak),
             'queries' => $queries,
         ];
-        if ($explain) {
-            $result['plans'] = perf_explain($db, $queries);
-        }
-
-        return $result;
     } finally {
         $state['capturing'] = false;
         app('auth')->forgetGuards();
@@ -260,44 +259,6 @@ function perf_run_once(Kernel $kernel, array &$state, Request $request, ?Closure
             $db->rollBack();
         }
     }
-}
-
-/**
- * EXPLAIN QUERY PLAN for every distinct SQL text (first binding set), listener muted.
- *
- * @return array<string, array{count: int, plan: list<array{depth: int, detail: string}>}>
- */
-function perf_explain(Connection $db, array $queries): array
-{
-    $distinct = [];
-    foreach ($queries as $q) {
-        $distinct[$q['sql']] ??= ['count' => 0, 'bindings' => $q['bindings']];
-        $distinct[$q['sql']]['count']++;
-    }
-    $plans = [];
-    foreach ($distinct as $sql => $info) {
-        if (preg_match('/^\s*(select|insert|update|delete|with)\b/i', $sql) !== 1) {
-            continue;
-        }
-        try {
-            $rows = $db->select('EXPLAIN QUERY PLAN '.$sql, $db->prepareBindings($info['bindings']));
-        } catch (Throwable $e) {
-            $plans[$sql] = ['count' => $info['count'], 'plan' => [['depth' => 0, 'detail' => 'EXPLAIN failed: '.$e->getMessage()]]];
-
-            continue;
-        }
-        $depth = [0 => 0];
-        $plan = [];
-        foreach ($rows as $row) {
-            $row = (array) $row;
-            $d = ($depth[$row['parent']] ?? 0) + (($row['parent'] ?? 0) === 0 ? 0 : 1);
-            $depth[$row['id']] = $d;
-            $plan[] = ['depth' => $d, 'detail' => (string) $row['detail']];
-        }
-        $plans[$sql] = ['count' => $info['count'], 'plan' => $plan];
-    }
-
-    return $plans;
 }
 
 // ---------------------------------------------------------------------------- environment + boot
@@ -351,7 +312,9 @@ Carbon::setTestNow(Carbon::parse(PerfDataset::FIXED_NOW, 'UTC'));
 
 $say('Building dataset (seed '.PerfDataset::SEED.') ...');
 $ctx = PerfDataset::build($paths, $jobScale);
-$say('Dataset ready in '.$ctx['build_ms'].' ms: '.$ctx['counts']['users'].' users, '.$ctx['counts']['job_listings'].' jobs, '.$ctx['counts']['applications'].' applications, '.$ctx['counts']['messages'].' messages');
+$counts = $ctx['counts'];
+$say('Dataset ready in '.$ctx['build_ms'].' ms: '.$counts[(new User)->getTable()].' users, '.$counts[(new JobListing)->getTable()].' jobs, '
+    .$counts[(new JobApplication)->getTable()].' applications, '.$counts[(new Message)->getTable()].' messages');
 
 if ($opts['dataset-only']) {
     echo json_encode(['counts' => $ctx['counts'], 'fingerprint' => $ctx['fingerprint'], 'auto_filled' => $ctx['auto_filled'], 'build_ms' => $ctx['build_ms'], 'fixtures' => array_diff_key($ctx, array_flip(['tokens', 'counts', 'fingerprint', 'auto_filled']))], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
@@ -361,7 +324,7 @@ if ($opts['dataset-only']) {
 
 $environment = [
     'php' => PHP_VERSION,
-    'sqlite' => DB::selectOne('select sqlite_version() as v')->v,
+    'sqlite' => DB::connection()->getServerVersion(),
     'laravel' => $app->version(),
     'os' => php_uname('s').' '.php_uname('r').' '.php_uname('m'),
     'opcache_cli' => (bool) filter_var(ini_get('opcache.enable_cli'), FILTER_VALIDATE_BOOL),
@@ -422,7 +385,7 @@ DB::listen(static function (QueryExecuted $event) use (&$state): void {
 
 $kernel = $app->make(Kernel::class);
 $results = [];
-$planText = [];
+$traceText = [];
 $sanitize = static fn (string $text): string => str_replace([$paths['dir'], $root, sys_get_temp_dir()], ['<tmp>', '<root>', '<tmp>'], $text);
 
 foreach ($selected as $entry) {
@@ -433,10 +396,10 @@ foreach ($selected as $entry) {
     $setup = isset($entry['setup']) ? static fn () => ($entry['setup'])($ctx) : null;
 
     $timed = [];
-    $plans = [];
+    $warmupStatements = [];
     for ($i = 0; $i <= $runs; $i++) {
         $request = perf_build_request($entry, $entry['_path'], $query, $body, $token, $ctx);
-        $one = perf_run_once($kernel, $state, $request, $setup, $opts['explain'] && $i === 0);
+        $one = perf_run_once($kernel, $state, $request, $setup);
         if ($opts['dump-sql']) {
             fwrite(STDERR, "--- {$entry['name']} run {$i}".($i === 0 ? ' (warmup)' : '').': '.count($one['queries'])." queries\n");
             foreach ($one['queries'] as $n => $q) {
@@ -444,7 +407,9 @@ foreach ($selected as $entry) {
             }
         }
         if ($i === 0) {
-            $plans = $one['plans'] ?? [];
+            if ($opts['explain']) {
+                $warmupStatements = array_count_values(array_column($one['queries'], 'sql'));
+            }
             $warmupQueries = count($one['queries']);
 
             continue;
@@ -494,21 +459,14 @@ foreach ($selected as $entry) {
         'runs' => $runs,
     ];
     if ($opts['explain']) {
-        $scans = 0;
-        $temp = 0;
-        $lines = ["== {$entry['name']}  {$entry['method']} {$entry['_path']}  ({$row['queries']} queries, {$summary['distinct']} distinct) =="];
-        foreach ($plans as $sql => $info) {
+        $lines = ["== {$entry['name']}  {$entry['method']} {$entry['_path']}  ({$warmupQueries} warmup queries) =="];
+        foreach ($warmupStatements as $sql => $count) {
             $lines[] = '';
-            $lines[] = "-- executed x{$info['count']}";
+            $lines[] = "-- executed x{$count}";
             $lines[] = $sanitize($sql);
-            foreach ($info['plan'] as $p) {
-                $lines[] = str_repeat('  ', $p['depth'] + 1).$p['detail'];
-                $scans += preg_match('/^SCAN\b/', $p['detail']) === 1 ? 1 : 0;
-                $temp += str_contains($p['detail'], 'TEMP B-TREE') ? 1 : 0;
-            }
         }
-        $row['explain'] = ['full_scans' => $scans, 'temp_btree' => $temp, 'statements_explained' => count($plans)];
-        $planText[] = implode("\n", $lines);
+        $row['sql_trace'] = ['statements_captured' => count($warmupStatements)];
+        $traceText[] = implode("\n", $lines);
     }
     $results[] = $row;
 
@@ -590,14 +548,14 @@ if ($opts['out'] !== null) {
     }
 }
 if ($opts['explain']) {
-    $planFile = $root.'/docs/perf/plans-'.$opts['label'].'.txt';
-    if (! is_dir(dirname($planFile))) {
-        mkdir(dirname($planFile), 0775, true);
+    $traceFile = $root.'/docs/perf/plans-'.$opts['label'].'.txt';
+    if (! is_dir(dirname($traceFile))) {
+        mkdir(dirname($traceFile), 0775, true);
     }
-    $header = "EXPLAIN QUERY PLAN of every distinct statement per endpoint\nlabel: {$opts['label']}   api: {$report['api']}   sqlite: {$environment['sqlite']}   dataset fingerprint: {$ctx['fingerprint']['all']}\nSCAN = full table or index scan; SEARCH = indexed lookup; TEMP B-TREE = extra sort / distinct pass.\n";
-    $text = $header."\n".implode("\n\n", $planText)."\n";
-    file_put_contents($planFile, str_replace([$paths['dir'], $root, sys_get_temp_dir()], ['<tmp>', '<root>', '<tmp>'], $text));
-    $say('Plans written to docs/perf/plans-'.$opts['label'].'.txt');
+    $header = "Laravel SQL trace per endpoint during warmup (without bound values)\nlabel: {$opts['label']}   api: {$report['api']}   sqlite: {$environment['sqlite']}   dataset fingerprint: {$ctx['fingerprint']['all']}\n";
+    $text = $header."\n".implode("\n\n", $traceText)."\n";
+    file_put_contents($traceFile, str_replace([$paths['dir'], $root, sys_get_temp_dir()], ['<tmp>', '<root>', '<tmp>'], $text));
+    $say('SQL trace written to docs/perf/plans-'.$opts['label'].'.txt');
 }
 
 $say(sprintf('%d endpoints, %d queries, %d duplicate statements, %d unexpected status, %d server errors; live database %s; storage changes: %d',

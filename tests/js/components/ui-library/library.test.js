@@ -213,8 +213,8 @@ describe('shared UI library', () => {
     it('provides different status symbols by default and preserves a custom icon slot', () => {
         const warning = render(ui.UiAlert, { props: { variant: 'warning', message: 'Enter the missing details' } });
         const success = render(ui.UiAlert, { props: { variant: 'success', message: 'Details saved' } });
-        expect(warning.get('svg.ui-icon').classes()).toContain('lucide-triangle-alert');
-        expect(success.get('svg.ui-icon').classes()).toContain('lucide-circle-check');
+        expect(warning.get('svg.ui-icon').classes()).toContain('tabler-icon-alert-triangle');
+        expect(success.get('svg.ui-icon').classes()).toContain('tabler-icon-circle-check');
         const custom = render(ui.UiAlert, { slots: { icon: '<span data-test="custom-status-icon">!</span>' } });
         expect(custom.find('[data-test="custom-status-icon"]').exists()).toBe(true);
         expect(custom.find('svg').exists()).toBe(false);

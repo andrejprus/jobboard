@@ -1,4 +1,5 @@
 <script setup>
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormCheckbox, FormInput, FormSelect } from '@/components/forms';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
@@ -6,10 +7,13 @@ import { createReferenceEntry, listReferenceEntries, listReferenceGroups, update
 import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from 'vue';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormField from '@/components/forms/FormField.vue';
+import FormIdentifierInput from '@/components/forms/FormIdentifierInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { useLanguageStore } from '@/stores/language';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -22,11 +26,14 @@ const { text } = useGeographyLabels();
 const language = useLanguageStore();
 const { text: t } = language;
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
+const IconPicker = defineAsyncComponent(() => import('@/components/icon-picker/IconPicker.vue'));
+const OccupationLinksEditor = defineAsyncComponent(() => import('../components/OccupationLinksEditor.vue'));
 const geographicKinds = ['countries', 'regions', 'cities'];
 const readOnlyKinds = ['application_statuses', 'skill_synonyms'];
 const parentKinds = {
     subcategories: ['categories'], professions: ['categories', 'subcategories'],
     positions: ['categories', 'subcategories', 'professions'],
+    industries: ['industries'],
 };
 const kind = ref('categories');
 const page = ref(1);
@@ -37,20 +44,26 @@ const fieldErrors = ref({});
 const validation = useFieldValidation(fieldErrors);
 const busy = ref(false);
 const parentSearch = ref('');
+const search = ref('');
+const appliedSearch = ref('');
 const parentQuery = ref('');
 const parentLabel = ref('');
 const editing = computed(() => record.value !== null);
 const canEdit = computed(() => !readOnlyKinds.includes(kind.value));
+const hasTaxonomyIcon = computed(() => ['categories', 'subcategories', 'professions', 'positions'].includes(kind.value));
+const inheritedIcon = computed(() => !form.icon_code && form.parent_id === (record.value?.parent_id ?? null) ? record.value?.default_icon : null);
 const allowedParents = computed(() => editing.value ? parentKinds[kind.value] ?? [] : []);
-const parentSources = ['categories', 'subcategories', 'professions'].map((source) => useReferenceOptions(
+const parentSources = ['categories', 'subcategories', 'professions', 'industries'].map((source) => useReferenceOptions(
     () => allowedParents.value.includes(source) ? source : null,
     { locale: () => language.current, valueKey: 'registry_id', query: parentQuery, maxPages: 1 },
 ));
-const parentChoices = computed(() => parentSources.flatMap(({ options }) => options.value.filter(({ value }) => value != null)));
-const loadingParents = computed(() => parentSources.some(({ loading }) => loading.value));
+const pendingParentSearch = computed(() => parentSearch.value.trim() !== parentQuery.value);
+const parentChoices = computed(() => pendingParentSearch.value ? []
+    : parentSources.flatMap(({ options }) => options.value.filter(({ value }) => value != null && value !== record.value?.registry_id)));
+const loadingParents = computed(() => pendingParentSearch.value || parentSources.some(({ loading }) => loading.value));
 const parentError = computed(() => parentSources.some(({ error }) => error.value));
 const filters = useAdminQuery((signal) => listReferenceGroups({ signal }));
-const entries = useAdminQuery((signal) => listReferenceEntries(kind.value, { params: { page: page.value }, signal }));
+const entries = useAdminQuery((signal) => listReferenceEntries(kind.value, { params: { page: page.value, q: appliedSearch.value || undefined }, signal }));
 const columns = computed(() => [
     { key: 'id', labelKey: 'admin.ui.id' }, { key: 'code', labelKey: 'admin.ui.stable-code' }, { key: 'name', labelKey: 'common.ui.name' },
     { key: 'sort_order', labelKey: 'admin.ui.order' }, { key: 'active', labelKey: 'common.ui.active' }, { key: 'registry_id', labelKey: 'admin.ui.registry-id' },
@@ -60,6 +73,14 @@ const synonymError = computed(() => fieldErrors.value.synonyms
     ?? Object.entries(fieldErrors.value).find(([field]) => field.startsWith('synonyms.'))?.[1]);
 watch(parentSearch, (value, _, onCleanup) => {
     const timer = setTimeout(() => { parentQuery.value = value.trim(); }, 180);
+    onCleanup(() => clearTimeout(timer));
+});
+watch(search, (value, _, onCleanup) => {
+    const timer = setTimeout(() => {
+        appliedSearch.value = value.trim();
+        page.value = 1;
+        entries.load();
+    }, value ? 180 : 0);
     onCleanup(() => clearTimeout(timer));
 });
 
@@ -91,6 +112,7 @@ function edit(entry = {}) {
         labels: JSON.stringify(entry.labels ?? {}, null, 2), active: entry.active ?? true,
         description_labels: JSON.stringify(entry.description_labels ?? {}, null, 2),
         synonyms: (entry.synonyms ?? []).join('\n'),
+        icon_code: entry.icon_code ?? '',
     });
 }
 
@@ -110,9 +132,10 @@ async function save() {
 
     busy.value = true;
     try {
-        const { code, description, description_labels, synonyms, ...fields } = form;
+        const { code, description, description_labels, synonyms, icon_code, ...fields } = form;
         const content = typeof description === 'string' ? { description: description || null } : { description_document: description };
         const payload = { ...fields, ...content, labels, description_labels: descriptionLabels };
+        if (hasTaxonomyIcon.value && icon_code !== (record.value.icon_code ?? '')) payload.icon_code = icon_code || null;
         if (kind.value === 'skills') payload.synonyms = synonyms.split(/\r?\n/u).map((name) => name.trim()).filter(Boolean);
         if (record.value.id) {
             await updateReferenceEntry(kind.value, record.value.id, payload);
@@ -137,18 +160,29 @@ onMounted(() => { filters.load(); entries.load(); });
     <PageHeader :title="copy.pages.references.title" :description="copy.pages.references.description">
       <template #actions><UiButton to="/admin/geography" variant="secondary">{{ text('title') }}</UiButton><UiButton v-if="canEdit" type="button" @click="edit()">{{ t('admin.ui.add-entry') }}</UiButton></template>
     </PageHeader>
-    <FormField :label="t('admin.ui.reference-list')">
-      <FormSelect v-model="kind" @change="changeKind">
-        <template #options>
-          <option v-for="item in (filters.data.value ?? ['categories']).filter((item) => !geographicKinds.includes(item))" :key="item" :value="item">{{ catalogLabel(item) }}</option>
-        </template>
-      </FormSelect>
-    </FormField>
+    <div class="grid gap-3 sm:grid-cols-2">
+      <FormField :label="t('admin.ui.reference-list')">
+        <FormSelect v-model="kind" @change="changeKind">
+          <template #options>
+            <option v-for="item in (filters.data.value ?? ['categories']).filter((item) => !geographicKinds.includes(item))" :key="item" :value="item">{{ catalogLabel(item) }}</option>
+          </template>
+        </FormSelect>
+      </FormField>
+      <FormField :label="t('common.ui.search')">
+        <FormSearchInput v-model="search" :pending="entries.loading.value" maxlength="100" />
+      </FormField>
+    </div>
     <UiDataTable table-key="admin.reference" :columns="columns" :rows="entries.data.value ?? []" :caption="t('admin.ui.reference-entries')"
       :error="entries.error.value" :error-state="entries.errorState.value" :loading="entries.loading.value" :page="entries.meta.value?.current_page ?? 1"
       :last-page="entries.meta.value?.last_page ?? 1" :total="entries.meta.value?.total ?? null"
       @retry="entries.load" @update:page="showPage">
-      <template #cell-name="{ row }">{{ row.labels?.[language.current] ?? row.name }}</template>
+      <template #cell-name="{ row }">
+        <span class="inline-flex items-center gap-2">
+          <UiIcon v-if="row.icon" :name="row.icon" class="shrink-0 text-primary" />
+          <UiFlagLabel v-if="kind === 'languages'" :locale="row.code" :label="row.labels?.[language.current] ?? row.name" />
+          <span v-else>{{ row.labels?.[language.current] ?? row.name }}</span>
+        </span>
+      </template>
       <template #cell-active="{ value }">{{ t(value ? 'admin.references.active' : 'admin.references.inactive') }}</template>
       <template v-if="canEdit" #cell-edit="{ row }"><UiButton type="button" variant="secondary" size="sm" @click="edit(row)">{{ t('common.ui.edit') }}</UiButton></template>
     </UiDataTable>
@@ -160,7 +194,7 @@ onMounted(() => { filters.load(); entries.load(); });
         <FormInput v-model.trim="form.name" maxlength="150" />
       </FormField>
       <FormField :label="t('admin.ui.stable-code')" name="code" :error="fieldErrors.code" :loading="busy">
-        <FormInput v-model.trim="form.code" :disabled="!!record.id" maxlength="80" pattern="[a-z0-9][a-z0-9_\-]*" :placeholder="t('admin.ui.generated-from-the-name')" />
+        <FormIdentifierInput v-model="form.code" :source="form.name" :readonly="!!record.id" :maxlength="80" pattern="[a-z0-9][a-z0-9_\-]*" :placeholder="t('admin.ui.generated-from-the-name')" />
       </FormField>
       <FormField :label="t('admin.ui.sort-order')" required name="sort_order" :error="fieldErrors.sort_order" :loading="busy">
         <FormInput v-model.number="form.sort_order" type="number" min="0" max="100000" />
@@ -170,6 +204,12 @@ onMounted(() => { filters.load(); entries.load(); });
           clearable maxlength="100" @search="parentSearch = $event" @select="parentLabel = $event.label" @clear="parentLabel = ''" />
         <p v-if="loadingParents" role="status" class="text-secondary">{{ t('components.loading') }}</p>
         <p v-if="parentError" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
+      </FormField>
+      <FormField v-if="hasTaxonomyIcon" id="reference-icon" name="icon_code" :label="t('icons.reference')" :error="fieldErrors.icon_code" :disabled="busy">
+        <div class="flex min-w-0 items-center gap-2">
+          <UiIcon v-if="inheritedIcon" :name="inheritedIcon" class="shrink-0 text-primary" />
+          <IconPicker v-model="form.icon_code" :label="t('icons.picker.open')" :disabled="busy" />
+        </div>
       </FormField>
       <FormField id="reference-description" name="description_document" :label="t('editor.referenceDescription')" class="sm:col-span-2"
         :error="fieldErrors.description_document ?? fieldErrors.description" :disabled="busy">
@@ -194,5 +234,6 @@ onMounted(() => { filters.load(); entries.load(); });
       </div>
       <p v-if="error" role="alert" class="text-danger sm:col-span-2">{{ error }}</p>
     </form>
+    <OccupationLinksEditor v-if="kind === 'professions' && record?.registry_id" :key="record.registry_id" :profession="record.registry_id" />
   </section>
 </template>

@@ -18,8 +18,8 @@ const knownFiles = new Set();
 const dependencyNames = new Set();
 const imports = new Map();
 const graph = new Map();
-const iconPackage = 'lucide-vue-next';
-const registryPath = 'resources/js/components/icons/registry.ts';
+const iconPackage = '@tabler/icons-vue';
+const registryPaths = ['resources/js/components/icons/registry.ts', 'resources/js/components/icons/extraRegistry.ts'];
 const chartPath = 'resources/js/components/charts/UiChart.vue';
 const requiredDirectories = [
     'api', 'composables', 'modules', 'router', 'stores', 'types', 'utils', 'localization',
@@ -52,13 +52,13 @@ function report(code, file, value) {
 }
 
 function reference(file, specifier, dynamic) {
-    if (!specifier) return;
-    if (/^(?:@heroicons\/|heroicons(?:\/|$)|@lucide\/vue(?:\/|$))/.test(specifier)) {
+    if (!specifier || /^(?:node:|virtual:)/.test(specifier)) return;
+    if (/^(?:lucide-vue-next(?:\/|$)|@heroicons\/|heroicons(?:\/|$)|@lucide\/vue(?:\/|$))/.test(specifier)) {
         invalid.push(`Use ${iconPackage} through UiIcon instead of ${specifier} in ${relative(file)}`);
     }
     if ((specifier === iconPackage || specifier.startsWith(iconPackage + '/'))
-        && (relative(file) !== registryPath || dynamic || specifier !== iconPackage)) {
-        invalid.push(`Lucide imports belong in ${registryPath} and must be static in ${relative(file)}`);
+        && (!registryPaths.includes(relative(file)) || dynamic || specifier !== iconPackage)) {
+        invalid.push(`Tabler imports belong in the central icon registry and must be static in ${relative(file)}`);
     }
     if (!specifier.startsWith('.') && !specifier.startsWith('@/')) {
         const parts = specifier.split('/');
@@ -105,7 +105,7 @@ function importsIn(file, content, template = '') {
             if (node.moduleSpecifier.text === iconPackage
                 && (clause?.name || !clause?.namedBindings || !ts.isNamedImports(clause.namedBindings)
                     || clause.namedBindings.elements.some((binding) => (binding.propertyName ?? binding.name).text === 'icons'))) {
-                invalid.push(`Import individual Lucide icons by name in ${relative(file)}`);
+                invalid.push(`Import individual Tabler icons by name in ${relative(file)}`);
             }
             if (clause?.name) declared.push(clause.name.text);
             if (clause?.namedBindings && ts.isNamespaceImport(clause.namedBindings)) declared.push(clause.namedBindings.name.text);
@@ -122,15 +122,19 @@ function importsIn(file, content, template = '') {
             reference(file, node.arguments[0].text, true);
         }
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
-            && node.expression.name.text === 'glob' && ts.isMetaProperty(node.expression.expression)
+            && ts.isMetaProperty(node.expression.expression)
             && node.expression.expression.keywordToken === ts.SyntaxKind.ImportKeyword) {
-            const [glob] = node.arguments;
+            const [specifier] = node.arguments;
+            const method = node.expression.name.text;
             const installedPackage = '/node_modules/';
-            if (glob && ts.isStringLiteral(glob) && glob.text.startsWith(installedPackage)) {
-                if (globSync(glob.text.slice(1), { cwd: root }).length === 0) {
-                    invalid.push(`Unresolved installed asset glob ${relative(file)} → ${glob.text}`);
+            if (specifier && ts.isStringLiteral(specifier) && method === 'resolve') {
+                reference(file, specifier.text, false);
+            }
+            if (specifier && ts.isStringLiteral(specifier) && method === 'glob' && specifier.text.startsWith(installedPackage)) {
+                if (globSync(specifier.text.slice(1), { cwd: root }).length === 0) {
+                    invalid.push(`Unresolved installed asset glob ${relative(file)} → ${specifier.text}`);
                 } else {
-                    reference(file, glob.text.slice(installedPackage.length), true);
+                    reference(file, specifier.text.slice(installedPackage.length), true);
                 }
             }
         }
@@ -218,7 +222,8 @@ for (const file of knownFiles) {
 }
 
 const storyFiles = files(path.join(root, 'stories')).filter((file) => /\.(?:vue|js|ts)$/.test(file));
-for (const file of [...knownFiles, ...storyFiles]) {
+const assetTools = files(path.join(root, 'tools/assets')).filter((file) => file.endsWith('.mjs'));
+for (const file of [...knownFiles, ...storyFiles, ...assetTools]) {
     const raw = read(file);
     if (file.endsWith('.vue')) {
         const { descriptor, errors } = parse(raw, { filename: file });
@@ -284,8 +289,8 @@ for (const file of files(path.join(root, 'resources/css')).filter((source) => so
         if (!/^(?:[a-z][\w+.-]*:|\/|#)/i.test(specifier)) reference(file, specifier, false);
     }
 }
-if (Object.keys(installed).some((entry) => /(?:^|\/)node_modules\/(?:@heroicons\/|heroicons$|@lucide\/vue$)/.test(entry))) {
-    invalid.push(`The lock file must use only ${iconPackage} for Lucide and contain no Heroicons`);
+if (Object.keys(installed).some((entry) => /(?:^|\/)node_modules\/(?:lucide-vue-next$|@heroicons\/|heroicons$|@lucide\/vue$)/.test(entry))) {
+    invalid.push(`The lock file must use ${iconPackage} and contain no other icon library`);
 }
 for (const dependency of Object.keys(dependencies)) {
     if (!dependencyNames.has(dependency)) invalid.push(`Runtime dependency has no source import: ${dependency}`);

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -103,7 +103,7 @@ class CandidateTest extends TestCase
             'experience_levels' => ['advanced', 'Advanced'],
             'education_levels' => ['masters', 'Master’s degree'],
             'languages' => ['sv', 'Swedish']] as $kind => [$code, $label]) {
-            DB::table('reference_entries')->insertOrIgnore(['kind' => $kind, 'code' => $code, 'name' => $label, 'active' => true]);
+            ReferenceEntry::query()->insertOrIgnore(['kind' => $kind, 'code' => $code, 'name' => $label, 'active' => true]);
         }
         $alice = $this->people['alice'];
         $bob = $this->people['bob'];

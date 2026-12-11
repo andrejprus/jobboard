@@ -5,6 +5,7 @@ namespace Tests\Feature\Cabinets\Employer;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Enums\JobOffers\OfferStatus;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
@@ -39,7 +40,34 @@ class RecruitmentTest extends TestCase
             $this->getJson($detail)->assertOk()->assertJsonPath('data.allowed_stage_keys', []);
             $this->patchJson($detail.'/stage', ['stage_key' => 'review'])->assertConflict();
         }
-        $this->assertDatabaseCount('recruitment_stage_transitions', 0);
+        $this->assertDatabaseCount(RecruitmentStageTransition::class, 0);
+    }
+
+    public function test_pipeline_counts_all_matching_pages_and_prefers_an_explicit_case_stage(): void
+    {
+        $owner = $this->employer();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $explicit = Application::factory()->for($job, 'job')->create(['status' => 'pending']);
+        Application::factory()->for($job, 'job')->count(61)->create(['status' => 'reviewed']);
+        Application::factory()->for($job, 'job')->create(['status' => 'viewed']);
+        Application::factory()->for($job, 'job')->create(['status' => 'reviewed', 'withdrawn_at' => now()]);
+        Application::factory()->for(JobListing::factory()->for($owner->company), 'job')->create(['status' => 'reviewed']);
+        Application::factory()->create(['status' => 'reviewed']);
+        Sanctum::actingAs($owner);
+
+        $this->putJson(self::API.'/pipeline/stages', ['stages' => [
+            ['key' => 'new', 'name' => 'New', 'public_status' => 'pending'],
+            ['key' => 'review', 'name' => 'Review', 'public_status' => 'reviewed'],
+            ['key' => 'final-review', 'name' => 'Final review', 'public_status' => 'reviewed'],
+        ]])->assertOk();
+        $this->patchJson(self::API.'/applications/'.$explicit->id.'/stage', ['stage_key' => 'final-review'])->assertOk();
+
+        $path = self::API.'/pipeline?job_id='.$job->id;
+        $first = $this->getJson($path)->assertOk()->assertJsonPath('meta.total', 64)->assertJsonPath('meta.last_page', 2);
+        $second = $this->getJson($path.'&page=2')->assertOk()->assertJsonPath('meta.current_page', 2);
+        $counts = ['new' => 1, 'review' => 61, 'final-review' => 1, 'status:withdrawn' => 1];
+        $this->assertSame($counts, array_column($first->json('data'), 'count', 'key'));
+        $this->assertSame($counts, array_column($second->json('data'), 'count', 'key'));
     }
 
     public function test_manual_hiring_requires_offer_acceptance_in_board_and_application_details(): void
@@ -56,7 +84,7 @@ class RecruitmentTest extends TestCase
             self::assertNotContains($target, $board);
             $this->patchJson($detail.'/stage', ['stage_key' => $target])->assertConflict();
         }
-        $this->assertDatabaseCount('recruitment_stage_transitions', 0);
+        $this->assertDatabaseCount(RecruitmentStageTransition::class, 0);
         foreach (['offer', 'offer-accepted', 'hired'] as $target) {
             $this->patchJson($detail.'/stage', ['stage_key' => $target])->assertOk()->assertJsonPath('data.stage_key', $target);
         }
@@ -99,6 +127,7 @@ class RecruitmentTest extends TestCase
         RecruitmentOffer::factory()->for($application)->create(['status' => OfferStatus::Sent]);
 
         Sanctum::actingAs($owner);
+        $this->getJson(self::API.'/pipeline?job_id='.$job->id)->assertOk();
         DB::enableQueryLog();
         $response = $this->getJson(self::API.'/pipeline?job_id='.$job->id)->assertOk();
         $single = count(DB::getQueryLog());
@@ -215,7 +244,7 @@ class RecruitmentTest extends TestCase
             ->assertOk()->assertJsonPath('data.stage_key', 'technical');
         $this->postJson(self::API.'/applications/'.$application->id.'/notes', ['body' => 'Internal assessment'])
             ->assertCreated();
-        $this->assertDatabaseHas('recruitment_stage_transitions', [
+        $this->assertDatabaseHas(RecruitmentStageTransition::class, [
             'application_id' => $application->id, 'actor_id' => $owner->id,
             'from_stage' => 'new', 'to_stage' => 'technical', 'public_status' => 'interview',
         ]);

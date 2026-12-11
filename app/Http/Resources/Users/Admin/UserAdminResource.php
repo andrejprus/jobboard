@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Users\Admin;
 
+use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,6 +18,7 @@ final class UserAdminResource extends JsonResource
             'name' => $this->name,
             'first_name' => $profile['first_name'] ?? $parts[0],
             'last_name' => $profile['last_name'] ?? ($parts[1] ?? null),
+            'avatar_url' => $this->whenNotNull(AvatarUrls::contact($this->resource)),
             'email' => $this->email,
             'email_verified' => $this->email_verified_at !== null,
             'two_factor_enabled' => isset($this->two_factor_confirmed_at),

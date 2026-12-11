@@ -19,7 +19,7 @@ test('display typography uses the local Inter face across writing systems and vi
         .reduce((total, { encodedBodySize }) => total + encodedBodySize, 0));
     expect(initialFontBytes).toBeGreaterThan(0);
     expect(initialFontBytes).toBeLessThan(160_000);
-    for (const [width, minimum, maximum] of [[320, 28, 28], [390, 28, 28], [1024, 30, 31], [1440, 32, 32]]) {
+    for (const [width, minimum, maximum] of [[320, 32, 33], [390, 32, 33], [1024, 48, 50], [1440, 52, 52]]) {
         await page.setViewportSize({ width, height: 900 });
         const size = await heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
         expect(size).toBeGreaterThanOrEqual(minimum);
@@ -101,13 +101,14 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
     await expectWrapped(page.getByRole('heading', { name: title, exact: true }));
     const cardSalary = page.locator('[data-test="job-salary"]').filter({ hasText: salary });
     await expectWrapped(cardSalary);
-    await expect(cardSalary).toHaveCSS('font-size', '14px');
+    await expect(cardSalary).toHaveCSS('font-size', '20px');
     const details = page.getByRole('link', { name: 'View Details', exact: true });
-    await expect(details.locator('svg.lucide-arrow-right')).toHaveAttribute('aria-hidden', 'true');
+    await expect(details).toHaveAttribute('href', `/jobs/${job.slug}`);
     await details.focus();
+    await expect(details).toBeFocused();
     await page.keyboard.press('Enter');
     await expectWrapped(page.getByRole('heading', { name: title, exact: true }));
-    await expect(page.getByRole('link', { name: 'Back to jobs', exact: true }).locator('svg.lucide-arrow-left')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to jobs', exact: true }).locator('svg.tabler-icon-arrow-left')).toBeVisible();
     await expectWrapped(page.locator('.ui-breadcrumbs [aria-current="page"]'));
     await expectWrapped(page.locator('[data-test="job-salary"]').filter({ hasText: salary }));
     await expectWrapped(page.getByRole('link', { name: website, exact: true }));
@@ -142,17 +143,18 @@ test('a sign-in field keeps a visible border and an independent keyboard focus r
     await expect(surface).toHaveCSS('outline-style', 'solid');
     await expect(surface).toHaveCSS('outline-width', '2px');
     await expect(surface).toHaveCSS('outline-color', 'rgb(37, 99, 235)');
+    await expect(email).toHaveCSS('outline-style', 'none');
 
     const password = page.locator('#password');
     await expect(password).toHaveAccessibleName('Password');
     const reveal = page.getByRole('button', { name: 'Show password' });
     await expect(reveal).toHaveAttribute('aria-controls', 'password');
-    await expect(reveal.locator('svg.lucide-eye')).toHaveAttribute('aria-hidden', 'true');
+    await expect(reveal.locator('svg.tabler-icon-eye')).toHaveAttribute('aria-hidden', 'true');
     await password.fill('a synthetic value for the visibility check');
     await reveal.press('Enter');
     await expect(password).toHaveAttribute('type', 'text');
     const conceal = page.getByRole('button', { name: 'Hide password' });
-    await expect(conceal.locator('svg.lucide-eye-off')).toHaveAttribute('aria-hidden', 'true');
+    await expect(conceal.locator('svg.tabler-icon-eye-off')).toHaveAttribute('aria-hidden', 'true');
     await conceal.press('Enter');
     await expect(password).toHaveAttribute('type', 'password');
     await expect(password).toHaveValue('a synthetic value for the visibility check');
@@ -189,6 +191,19 @@ test('the mobile navigation has no overlap, supports keyboard opening and restor
     await expect(dialog).toHaveCount(0);
     await expect(button).toBeFocused();
     expect(await horizontalOverflow(page)).toBe(0);
+
+    const header = page.getByRole('navigation', { name: 'Global' });
+    const jobs = header.getByRole('link', { name: 'Find Jobs', exact: true, includeHidden: true });
+    await expect(jobs).toHaveCount(0);
+    await button.click();
+    await expect(dialog.getByRole('link', { name: 'Find Jobs', exact: true })).toBeVisible();
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expect(dialog).toHaveCount(0);
+    await expect(jobs).toBeVisible();
+    await expect(header.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(jobs).toHaveCount(0);
+    await expect(button).toBeVisible();
 });
 
 test('workspaces respect the shared breakpoint and preserve accessible sidebar labels', async ({ page }) => {

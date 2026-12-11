@@ -3,6 +3,7 @@ import { computed, reactive, watch } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
@@ -44,9 +45,9 @@ function clear() {
         @submit.prevent="emit('apply', { ...draft })">
         <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <FormField id="company-directory-query" name="q" :label="t('common.ui.search')" :error="errors.q">
-                <FormInput v-model="draft.q" type="search" maxlength="100">
+                <FormSearchInput v-model="draft.q" maxlength="100">
                     <template #prefix><UiIcon name="search" /></template>
-                </FormInput>
+                </FormSearchInput>
             </FormField>
             <FormField id="company-directory-country" name="country_code" :error="errors.country_code">
                 <FormLocationSelect v-model="location" max-level="country" />
@@ -54,7 +55,7 @@ function clear() {
             <FormField id="company-directory-industry" name="industry_id" :label="t('company.editor.field.industry')"
                 :loading="industry.loading.value" :error="errors.industry_id ?? (industry.error.value ? t('common.reference.unavailable') : undefined)">
                 <FormSelect v-model="industryId" :options="industry.options.value" :placeholder="t('company.editor.selectIndustry')" />
-                <UiButton v-if="industry.error.value" variant="ghost" size="sm" @click="industry.reload">{{ t('common.retry') }}</UiButton>
+                <UiButton icon="refresh" v-if="industry.error.value" variant="ghost" size="sm" @click="industry.reload">{{ t('common.retry') }}</UiButton>
             </FormField>
             <FormField id="company-directory-size" name="size" :label="t('company.editor.field.size')"
                 :description="t('company.directory.sizeHint')" :error="errors.size">
@@ -67,8 +68,8 @@ function clear() {
                 <FormCheckbox v-model="draft.has_jobs" :label="t('company.directory.hiringOnly')" />
             </div>
             <div class="flex flex-wrap gap-2">
-                <UiButton type="submit" :disabled="busy">{{ t('common.ui.apply-filters') }}</UiButton>
-                <UiButton v-if="canClear" variant="secondary" @click="clear">{{ t('jobs.search.reset') }}</UiButton>
+                <UiButton icon="filters" type="submit" :disabled="busy">{{ t('common.ui.apply-filters') }}</UiButton>
+                <UiButton icon="restore" v-if="canClear" variant="secondary" @click="clear">{{ t('jobs.search.reset') }}</UiButton>
             </div>
         </div>
     </form>

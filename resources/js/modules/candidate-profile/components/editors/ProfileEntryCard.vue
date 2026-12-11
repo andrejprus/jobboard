@@ -1,4 +1,5 @@
 <script setup>
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, useId } from 'vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { safeRichTextUrl } from '@/components/forms/richTextContent';
@@ -72,10 +73,10 @@ const urlLabels = {
     <div class="min-w-0 space-y-3 rounded-lg border border-subtle bg-canvas p-4">
         <div class="flex flex-wrap justify-between gap-3">
             <div class="min-w-0 wrap-anywhere">
-                <h3 :id="titleId" class="font-semibold text-strong">{{ title }}</h3>
+                <h3 :id="titleId" class="font-semibold text-strong"><UiFlagLabel v-if="record.type === 'language'" :locale="catalog.language_code ?? details.language" :label="title" /><template v-else>{{ title }}</template></h3>
                 <p v-if="subtitle" class="text-sm text-secondary">{{ subtitle }}</p>
                 <p v-if="(isWork || record.type === 'education') && (record.employment_type_label || location)" class="text-sm text-secondary">
-                    {{ [record.employment_type_label, location].filter(Boolean).join(' · ') }}
+                    <UiFlagLabel :code="catalog.country_code ?? details.country" :label="[record.employment_type_label, location].filter(Boolean).join(' · ')" />
                 </p>
                 <p v-if="details.start_date || details.end_date || details.currently_working || details.currently_studying" class="text-sm text-secondary">
                     <time v-if="details.start_date" :datetime="details.start_date">{{ day(details.start_date) }}</time>

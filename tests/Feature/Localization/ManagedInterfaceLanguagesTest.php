@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Localization;
 
+use App\Models\Localization\ManagedLocale;
+use App\Models\Localization\TranslationVersion;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +35,7 @@ final class ManagedInterfaceLanguagesTest extends TestCase
             'active' => $number !== 40,
             'is_default' => false,
         ], range(0, 40));
-        DB::table('managed_languages')->insert($extra);
+        ManagedLocale::query()->insert($extra);
 
         $endpoint = '/api/v1/public/languages';
         $first = $this->getJson($endpoint)->assertOk()->assertJsonCount(50, 'data')
@@ -46,7 +48,7 @@ final class ManagedInterfaceLanguagesTest extends TestCase
         $this->getJson($endpoint.'?page=0')->assertUnprocessable()->assertJsonValidationErrors('page');
 
         $this->getJson($endpoint, ['If-None-Match' => $first->headers->get('ETag')])->assertStatus(304);
-        DB::table('managed_languages')->whereIn('code', array_column(array_slice($extra, 38), 'code'))->update(['active' => false]);
+        ManagedLocale::query()->whereKey(array_column(array_slice($extra, 38), 'code'))->update(['active' => false]);
         $this->getJson($endpoint, ['If-None-Match' => $first->headers->get('ETag')])
             ->assertOk()->assertHeaderMissing('Link')->assertExactJson($first->json());
     }
@@ -140,6 +142,49 @@ final class ManagedInterfaceLanguagesTest extends TestCase
         $entries = $this->getJson('/api/v1/public/translations/zz?groups[]=common')
             ->assertOk()->json('data.entries');
         $this->assertSame('Bandykite iš naujo', $entries['common.retry']);
+    }
+
+    public function test_grouped_translations_read_only_the_latest_active_versions_in_fixed_queries(): void
+    {
+        ManagedLocale::query()->forceCreate([
+            'code' => 'zz', 'name' => 'Query budget fixture', 'active' => true, 'fallback_locale' => 'lt',
+        ]);
+        ManagedLocale::query()->whereKey('lt')->update(['fallback_locale' => 'fr']);
+        ManagedLocale::query()->whereKey('fr')->update(['active' => false]);
+        $key = 'navigation.public.jobs';
+        foreach ([
+            ['locale' => 'lt', 'version' => 2, 'entries' => (object) [$key => 'Galiojantis vertimas']],
+            ['locale' => 'lt', 'version' => 1, 'entries' => (object) [$key => 'Ankstesnis vertimas']],
+            ['locale' => 'fr', 'version' => 9, 'entries' => (object) ['navigation.public.companies' => 'Inactive locale override']],
+        ] as $version) {
+            TranslationVersion::query()->create($version);
+        }
+
+        $languages = app(ManagedLanguage::class);
+        $table = (new TranslationVersion)->getTable();
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        try {
+            $languages->clearFallbackCache();
+            $this->assertSame($languages->activeLanguages(), $languages->activeLanguages());
+            $this->assertCount(1, DB::getQueryLog());
+
+            DB::flushQueryLog();
+            $overrides = $languages->publicOverrides(['lt', 'fr']);
+            $this->assertSame(['lt' => [$key => 'Galiojantis vertimas']], $overrides->all());
+            $this->assertCount(1, DB::getQueryLog());
+
+            DB::flushQueryLog();
+            $entries = $this->getJson('/api/v1/public/translations/zz?groups[]=navigation')
+                ->assertOk()->assertHeader('Content-Language', 'zz')->json('data.entries');
+            $this->assertSame('Galiojantis vertimas', $entries[$key]);
+            $this->assertNotContains('Inactive locale override', $entries);
+            $this->assertCount(2, array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], $table)));
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
     }
 
     public function test_unknown_and_malformed_translation_groups_are_rejected(): void
@@ -257,23 +302,23 @@ final class ManagedInterfaceLanguagesTest extends TestCase
 
     public function test_registry_upgrade_preserves_admin_name_activation_and_default(): void
     {
-        DB::table('managed_languages')->where('code', 'en')->update(['is_default' => false]);
-        DB::table('managed_languages')->where('code', 'pl')->update([
+        ManagedLocale::query()->whereKey('en')->update(['is_default' => false]);
+        ManagedLocale::query()->whereKey('pl')->update([
             'name' => 'Polski (JobBoard)',
             'active' => true,
             'is_default' => true,
         ]);
-        DB::table('managed_languages')->where('code', 'lv')->update(['active' => false]);
-        DB::table('managed_languages')->where('code', 'de')->delete();
+        ManagedLocale::query()->whereKey('lv')->update(['active' => false]);
+        ManagedLocale::query()->whereKey('de')->delete();
 
         $migration = require database_path('migrations/2026_12_22_000100_register_supported_interface_languages.php');
         $migration->up();
         $migration->up();
 
-        $this->assertDatabaseHas('managed_languages', ['code' => 'de', 'name' => 'Deutsch', 'active' => true, 'is_default' => false]);
-        $this->assertDatabaseHas('managed_languages', ['code' => 'pl', 'name' => 'Polski (JobBoard)', 'active' => true, 'is_default' => true]);
-        $this->assertDatabaseHas('managed_languages', ['code' => 'lv', 'active' => false]);
-        $this->assertSame(['pl'], DB::table('managed_languages')->where('is_default', true)->pluck('code')->all());
+        $this->assertDatabaseHas(ManagedLocale::class, ['code' => 'de', 'name' => 'Deutsch', 'active' => true, 'is_default' => false]);
+        $this->assertDatabaseHas(ManagedLocale::class, ['code' => 'pl', 'name' => 'Polski (JobBoard)', 'active' => true, 'is_default' => true]);
+        $this->assertDatabaseHas(ManagedLocale::class, ['code' => 'lv', 'active' => false]);
+        $this->assertSame(['pl'], ManagedLocale::query()->where('is_default', true)->pluck('code')->all());
     }
 
     public function test_admin_coverage_recognizes_installed_validation_catalogs(): void

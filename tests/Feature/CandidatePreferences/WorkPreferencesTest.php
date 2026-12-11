@@ -5,6 +5,7 @@ namespace Tests\Feature\CandidatePreferences;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,6 +18,23 @@ class WorkPreferencesTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/candidate';
+
+    public function test_private_preferences_resolve_legacy_location_codes_and_names(): void
+    {
+        $candidate = $this->seeker();
+        $region = $this->geographicRegion('LT', 'LT-VL', 'Vilnius County');
+        $city = $this->geographicCity($region, 'First example city');
+        $city->update(['code' => null]);
+        $named = $this->geographicCity($region, 'N%_ City');
+        $this->geographicCity($region, 'N other City')->update(['code' => null]);
+        Profile::query()->create(['user_id' => $candidate->id, 'data' => ['preferences' => [
+            'countries' => [' lt '], 'cities' => ['CITY-'.$city->id, 'n%_ city', ''],
+        ]]]);
+
+        Sanctum::actingAs($candidate);
+        $response = $this->getJson(self::API.'/preferences')->assertOk()->assertJsonPath('data.preferred_countries', ['LT']);
+        self::assertEqualsCanonicalizing([$city->id, $named->id], $response->json('data.preferred_cities'));
+    }
 
     public function test_private_preferences_accept_optional_fields_without_overwriting_legacy_data(): void
     {
@@ -95,8 +113,12 @@ class WorkPreferencesTest extends TestCase
             'willing_to_relocate' => true,
         ];
 
-        $this->patchJson(self::API.'/preferences', $patch)->assertOk();
-        $this->getJson(self::API.'/preferences')->assertOk()->assertJson(['data' => $patch]);
+        $this->patchJson(self::API.'/preferences', $patch)->assertOk()
+            ->assertJsonPath("places.regions.$region.country_id", $county->country_id)
+            ->assertJsonPath("places.cities.$city.region_id", $region);
+        $this->getJson(self::API.'/preferences')->assertOk()->assertJson(['data' => $patch])
+            ->assertJsonPath("places.regions.$region.name", 'Vilniaus apskritis')
+            ->assertJsonPath("places.cities.$city.name", 'Vilnius');
         $this->patchJson(self::API.'/preferences', ['willing_to_relocate' => null, 'preferred_cities' => []])
             ->assertOk()->assertJsonPath('data.willing_to_relocate', null)->assertJsonPath('data.preferred_cities', []);
     }
@@ -363,6 +385,74 @@ class WorkPreferencesTest extends TestCase
             ->assertJsonPath('data.1.id', $unknown->id)->assertJsonPath('data.2.id', $far->id);
     }
 
+    public function test_directory_uses_numeric_experience_and_canonical_employment_overrides(): void
+    {
+        $employment = JobType::factory()->create();
+        $candidate = $this->seeker();
+        $hidden = $this->seeker();
+        $hidden->settings()->create(['data' => ['profile_audience' => 'private']]);
+        $legacy = ['job_type_ids' => [(string) $employment->id]];
+        $profile = Profile::query()->create(['user_id' => $candidate->id, 'data' => [
+            'experience_years' => '2.75', 'preferences' => $legacy,
+        ]]);
+        foreach ([$this->seeker()->id => '10', $this->seeker()->id => null, $hidden->id => '2.75'] as $user => $experience) {
+            Profile::query()->create(['user_id' => $user, 'data' => [
+                'experience_years' => $experience, 'preferences' => $legacy,
+            ]]);
+        }
+
+        Sanctum::actingAs($this->employer());
+        $search = '/api/v1/employer/candidate-search?'.http_build_query([
+            'experience' => 2.7, 'experience_max' => 2.9, 'employment_type_id' => $employment->id,
+        ]);
+        $this->getJson($search)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $candidate->id)
+            ->assertJsonMissingPath('data.0.profile.directory_employment_types');
+
+        $profile->update(['data' => [...$profile->data, 'job_preferences' => ['preferred_employment_types' => null]]]);
+        $this->getJson($search)->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_recommendations_order_by_the_sum_of_matching_signals(): void
+    {
+        $type = JobType::factory()->create();
+        $category = Category::factory()->create();
+        $titleMatch = $this->job('Platform architect', null);
+        $combinedMatch = $this->job('Infrastructure engineer', ['work_format' => 'remote'], [
+            'job_type_id' => $type->id, 'category_id' => $category->id,
+        ]);
+
+        Sanctum::actingAs($this->seeker());
+        $this->patchJson(self::API.'/preferences', [
+            'desired_job_title' => 'Platform architect', 'desired_categories' => [$category->id],
+            'preferred_employment_types' => [$type->id], 'remote_work_preference' => 'preferred',
+        ])->assertOk();
+        $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.id', $combinedMatch->id)->assertJsonPath('data.1.id', $titleMatch->id)
+            ->assertJsonMissingPath('data.0.preference_score');
+    }
+
+    public function test_radius_crosses_the_antimeridian_and_uses_updated_job_coordinates(): void
+    {
+        $near = $this->job('Engineer across the antimeridian', ['location' => ['latitude' => 0, 'longitude' => -179.99]], [
+            'published_at' => now()->subDay(),
+        ]);
+        $far = $this->job('Engineer farther away', ['location' => ['latitude' => 0, 'longitude' => -178]], [
+            'published_at' => now()->subDays(2),
+        ]);
+        $unknown = $this->job('Engineer without a location', null, ['published_at' => now()->subDays(3)]);
+        Sanctum::actingAs($this->seeker());
+        $this->patchJson(self::API.'/preferences', [
+            'desired_job_title' => 'Engineer', 'search_radius' => 20,
+            'search_origin' => ['latitude' => 0, 'longitude' => 179.99],
+        ])->assertOk();
+        $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('data.0.id', $near->id)
+            ->assertJsonPath('data.1.id', $unknown->id)->assertJsonPath('data.2.id', $far->id);
+
+        $near->jobFormDetails()->firstOrFail()->update(['data' => ['location' => ['latitude' => 0, 'longitude' => -177]]]);
+        $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('data.0.id', $unknown->id)
+            ->assertJsonPath('data.1.id', $near->id)->assertJsonPath('data.2.id', $far->id);
+    }
+
     private function job(string $title, ?array $form, array $attributes = []): JobListing
     {
         $job = JobListing::factory()->create(['title' => $title, 'status' => 'active', ...$attributes]);
@@ -375,9 +465,9 @@ class WorkPreferencesTest extends TestCase
 
     private function reference(string $kind, string $code, string $name, ?int $parent = null): int
     {
-        return DB::table('reference_entries')->insertGetId([
+        return ReferenceEntry::query()->forceCreate([
             'kind' => $kind, 'code' => $code, 'name' => $name, 'parent_id' => $parent,
-            'active' => true, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+            'active' => true,
+        ])->getKey();
     }
 }

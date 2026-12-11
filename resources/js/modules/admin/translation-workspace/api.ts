@@ -66,6 +66,7 @@ export interface TranslationRow {
 export interface TranslationRevision extends Omit<TranslationRow, 'group' | 'domain' | 'source_text' | 'published_text'> {
     previous_text: string | null;
     previous_status: TranslationStatus | null;
+    author?: { id: number; name: string; avatar_url?: string } | null;
 }
 
 export interface EnumGroup {

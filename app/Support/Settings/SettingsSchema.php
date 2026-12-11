@@ -12,7 +12,7 @@ use SanderMuller\FluentValidation\RuleSet;
 final class SettingsSchema
 {
     /**
-     * @param  array<string, array{type: 'bool'|'int'|'string', default: mixed, rules: list<mixed>}>  $fields
+     * @param  array<string, array{type: 'bool'|'int'|'string'|'list'|'map', default: mixed, rules: list<mixed>}>  $fields
      */
     public function __construct(private readonly array $fields) {}
 
@@ -76,6 +76,8 @@ final class SettingsSchema
         return match ($type) {
             'bool' => filter_var($value, FILTER_VALIDATE_BOOL),
             'int' => (int) $value,
+            'list' => array_values($value),
+            'map' => $value,
             default => $value === null || trim((string) $value) === '' ? null : trim((string) $value),
         };
     }

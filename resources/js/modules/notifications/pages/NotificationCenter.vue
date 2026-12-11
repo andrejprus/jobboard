@@ -89,7 +89,7 @@ async function mark(id?: string | number) {
     </PageHeader>
 
     <nav ref="filters" :aria-label="t('navigation.notifications')" class="mb-4 flex flex-wrap items-center gap-2" tabindex="-1">
-        <UiButton :to="destination(false, category)" :variant="onlyUnread ? 'secondary' : 'primary'"
+        <UiButton icon="notifications" :to="destination(false, category)" :variant="onlyUnread ? 'secondary' : 'primary'"
             :aria-current-value="onlyUnread ? 'false' : 'page'">{{ t('candidate.dashboard.allNotifications') }}</UiButton>
         <UiButton :to="destination(true, category)" :variant="onlyUnread ? 'primary' : 'secondary'"
             :aria-current-value="onlyUnread ? 'page' : 'false'">{{ t('candidate.dashboard.unreadNotifications') }}</UiButton>

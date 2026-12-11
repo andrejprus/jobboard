@@ -23,6 +23,7 @@ final class NotificationResource extends JsonResource
             'subject_type' => $this->when($activity, fn () => $entry->subject_type),
             'subject_id' => $this->when($activity, fn () => $entry->subject_id),
             'actor' => $this->when($activity, fn () => $entry->actor),
+            'actor_avatar_url' => $this->whenNotNull($entry->actor_avatar_url ?? null),
             'title' => $this->when($notice, fn () => $entry->title),
             'message' => $this->when($notice, fn () => $entry->message),
             'message_document' => $this->when($notice && isset($entry->message_document),

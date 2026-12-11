@@ -7,10 +7,11 @@ use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
+use App\Models\Messaging\MessageAttachment;
+use App\Models\Moderation\Report;
 use App\Services\Reports\ReportFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -43,17 +44,20 @@ class ChatWorkspaceTest extends TestCase
         $this->getJson($url.'?limit=2')->assertOk()->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.content', 'Second')->assertJsonPath('data.1.content', 'Third')
             ->assertJsonPath('meta.older_before', $messages[1]->id)
+            ->assertJsonPath('meta.first_unread_id', $messages[2]->id)
             ->assertJsonPath('context.contact.id', $conversation->employer_id);
         $this->getJson(self::CANDIDATE)->assertJsonPath('0.unread_count', 0);
         $this->getJson($url.'?before='.$messages[1]->id)->assertOk()->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.content', 'First')->assertJsonPath('meta.older_before', null);
+            ->assertJsonPath('data.0.content', 'First')->assertJsonPath('meta.older_before', null)
+            ->assertJsonPath('meta.first_unread_id', null);
         $this->getJson($url.'?before='.$messages[1]->id.'&after='.$messages[0]->id)->assertUnprocessable();
         $this->assertNull($messages[1]->fresh()->read_at);
 
         $new = Message::factory()->for($conversation)->create(['sender_id' => $conversation->employer_id, 'content' => 'New incoming message']);
         $this->getJson(self::CANDIDATE)->assertJsonPath('0.unread_count', 1);
         $this->getJson($url.'?after='.$messages[2]->id)->assertOk()->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $new->id)->assertJsonPath('meta.older_before', null);
+            ->assertJsonPath('data.0.id', $new->id)->assertJsonPath('meta.older_before', null)
+            ->assertJsonPath('meta.first_unread_id', $new->id);
         $this->getJson($url.'?after='.$new->id)->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('meta.has_more_after', false);
         $this->getJson(self::CANDIDATE)->assertJsonPath('0.unread_count', 0);
     }
@@ -69,18 +73,22 @@ class ChatWorkspaceTest extends TestCase
         $first = $this->post($url, $payload, ['Accept' => 'application/json'])->assertCreated();
         $messageId = $first->json('id');
         $download = $first->json('attachments.0.download_url');
+        $preview = $first->json('attachments.0.preview_url');
         $first->assertJsonPath('content', '')->assertJsonPath('attachments.0.mime', 'image/png')
             ->assertJsonMissingPath('attachments.0.storage_path')->assertJsonMissingPath('client_nonce');
 
         $this->post($url, $payload, ['Accept' => 'application/json'])->assertOk()->assertJsonPath('id', $messageId);
         $this->postJson($url, ['body' => 'Changed payload', 'client_nonce' => 'shipment-unique-01'])->assertConflict();
-        $this->assertDatabaseCount('messages', 1);
-        $this->assertDatabaseCount('message_attachments', 1);
+        $this->assertDatabaseCount(Message::class, 1);
+        $this->assertDatabaseCount(MessageAttachment::class, 1);
         $this->assertCount(1, Storage::disk('local')->allFiles('chat-attachments'));
         $this->get($download)->assertDownload('Diagram.png')->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get($preview)->assertOk()->assertHeader('Content-Type', 'image/png')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
 
         Sanctum::actingAs($this->seeker());
         $this->get($download)->assertForbidden();
+        $this->get($preview)->assertForbidden();
         $this->getJson($url.'/history')->assertForbidden();
     }
 
@@ -146,8 +154,8 @@ class ChatWorkspaceTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('attachments.0');
         $this->postJson($url, ['body' => str_repeat('a', 10001)])->assertUnprocessable()->assertJsonValidationErrors('body');
         $this->postJson($url, ['body' => '   '])->assertUnprocessable()->assertJsonValidationErrors('body');
-        $this->assertDatabaseCount('messages', 0);
-        $this->assertDatabaseCount('message_attachments', 0);
+        $this->assertDatabaseCount(Message::class, 0);
+        $this->assertDatabaseCount(MessageAttachment::class, 0);
         $this->assertSame([], Storage::disk('local')->allFiles('chat-attachments'));
     }
 
@@ -222,7 +230,7 @@ class ChatWorkspaceTest extends TestCase
         $this->postJson(self::EMPLOYER.'/'.$conversation->id, ['body' => 'Blocked'])->assertForbidden();
         $this->postJson('/api/conversations/'.$conversation->id.'/messages', ['content' => 'Legacy retry'])->assertForbidden();
         $this->postJson(self::EMPLOYER, ['seeker_id' => $seeker->id, 'job_listing_id' => $job->id, 'message' => 'Different thread'])->assertForbidden();
-        $this->assertDatabaseCount('messages', 0);
+        $this->assertDatabaseCount(Message::class, 0);
 
         Sanctum::actingAs($seeker);
         $this->putJson(self::CANDIDATE.'/'.$conversation->id.'/block', ['blocked' => false])->assertOk()->assertJsonPath('data.sending_allowed', true);
@@ -254,9 +262,9 @@ class ChatWorkspaceTest extends TestCase
         $reportUrl = self::CANDIDATE.'/'.$conversation->id.'/reports';
         $this->postJson($reportUrl, ['message_id' => $otherMessage->id, 'reason' => 'spam'])->assertNotFound();
         $this->postJson($reportUrl, ['message_id' => $message->id, 'reason' => 'spam'])->assertCreated();
-        $this->assertDatabaseHas('reports', ['reportable_type' => (new Message)->getMorphClass(), 'reportable_id' => $message->id, 'reporter_id' => $seeker->id]);
+        $this->assertDatabaseHas(Report::class, ['reportable_type' => (new Message)->getMorphClass(), 'reportable_id' => $message->id, 'reporter_id' => $seeker->id]);
 
-        DB::table('conversations')->where('id', $conversation->id)->update(['company_id' => null, 'job_listing_id' => null]);
+        Conversation::query()->where('id', $conversation->id)->update(['company_id' => null, 'job_listing_id' => null]);
         Sanctum::actingAs($owner);
         $this->getJson($url)->assertForbidden();
         Sanctum::actingAs($seeker);

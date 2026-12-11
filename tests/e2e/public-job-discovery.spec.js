@@ -17,13 +17,16 @@ test('robots publishes an XML sitemap for the public site', async ({ request }) 
     const index = await request.get(indexUrl.href);
     expect(index.ok()).toBe(true);
     expect(index.headers()['content-type']).toContain('application/xml');
-    const pagesUrl = new URL('/sitemap-pages.xml', indexUrl);
-    expect(await index.text()).toContain(pagesUrl.href);
+    const pagesUrl = new URL('/sitemaps/pages.xml', indexUrl);
+    const categoriesUrl = new URL('/sitemaps/categories.xml', indexUrl);
+    const sitemap = await index.text();
+    expect(sitemap).toContain(pagesUrl.href);
+    expect(sitemap).toContain(categoriesUrl.href);
 
-    const pages = await request.get(pagesUrl.href);
+    const categories = await request.get(categoriesUrl.href);
     const catalogUrl = new URL('/job-categories?lang=en', indexUrl);
-    expect(pages.ok()).toBe(true);
-    expect(await pages.text()).toContain(catalogUrl.href);
+    expect(categories.ok()).toBe(true);
+    expect(await categories.text()).toContain(catalogUrl.href);
     const catalog = await request.get(catalogUrl.href);
     expect(catalog.ok()).toBe(true);
     const markup = await catalog.text();
@@ -77,6 +80,11 @@ test('geography only opens related branches and explicit locale links work on re
     await page.getByRole('link', { name: /^Vilnius County Vacancies/ }).click();
     await page.getByRole('link', { name: /^Vilnius Vacancies/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Vilnius' })).toBeVisible();
+    const gallery = page.getByTestId('media-gallery');
+    const photo = gallery.getByRole('button', { name: 'Panorama of Vilnius from Gediminas Castle Tower' });
+    await expect(photo).toBeVisible();
+    await expect.poll(() => photo.locator('img').evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+    await expect(gallery.getByRole('link', { name: 'CC BY 2.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/2.0/');
     await expect(page.getByRole('heading', { name: 'Companies hiring now' })).toBeVisible();
     await expect(page.getByRole('link', { name: /^Tech Corp/ })).toHaveAttribute('href', '/companies/tech-corp');
 
@@ -84,6 +92,7 @@ test('geography only opens related branches and explicit locale links work on re
     city.searchParams.set('lang', 'lt');
     await page.goto(city.href);
     await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+    await expect(gallery.getByRole('button', { name: 'Vilniaus panorama nuo Gedimino pilies bokšto' })).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', city.href);
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
 

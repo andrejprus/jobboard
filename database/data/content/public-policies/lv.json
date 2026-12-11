@@ -1,0 +1,33 @@
+{
+  "privacy": [
+    "Privātuma politika",
+    "Šajā politikā skaidrots, kā JobBoard izmanto personas datus, kad pārlūkojat vakances, veidojat kontu, pieņemat darbā vai sazināties ar atbalstu.",
+    ["Kādus datus izmantojam", "Saņemam vārdu, kontaktinformāciju, konta iestatījumus un ziņas, ko sniedzat profilā, CV, pieteikumā, sludinājumā, ziņojumā vai pieprasījumā. Vietne ģenerē arī sesiju, drošības un darbību ierakstus. Citu cilvēku datus kopīgojiet tikai tad, ja jums ir tiesības to darīt."],
+    ["Nolūki un tiesiskais pamats", "Izmantojam datus kontu darbībai, sludinājumu publicēšanai, pieteikumu un ziņojumu nogādāšanai, adrešu pārbaudei, pieprasījumu izskatīšanai un ļaunprātīgas izmantošanas novēršanai. Atkarībā no nolūka pamats var būt pakalpojuma sniegšana, drošība, juridisks pienākums vai piekrišana, piemēram, brīvprātīgai jaunumu saņemšanai."],
+    ["Kam ir piekļuve", "Apmeklētāji redz publicētus sludinājumus un profila publisko informāciju. Darba devēji redz tiem nosūtītos pieteikumus. Cita piekļuve atkarīga no kandidāta iestatījumiem un darba devēja tiesībām. Pakalpojuma nodrošināšanai datus var apstrādāt pilnvaroti darbinieki un tehniskie pakalpojumu sniedzēji. Datus var atklāt, ja to prasa likums. Ārējās pieteikšanās vietnēs ir savas privātuma politikas."],
+    ["Glabāšana un drošība", "Glabāšanas ilgums atkarīgs no nolūka, konta vai pieteikuma statusa, drošības vajadzībām un juridiskiem pienākumiem. Privātus datus aizsargā piekļuves tiesības. Atsaucot piekļuvi, jau lejupielādētās kopijas netiek dzēstas. Kontā var mainīt redzamību un pārskatīt aktīvās sesijas. Pieteikumā var būt pievienota konkrēta CV versija. Uzņēmums to var redzēt saskaņā ar pieteikuma piekļuves tiesībām arī pēc profila redzamības maiņas. Apstiprinot konta dzēšanu, profils tiek noņemts un pierakstīšanās bloķēta. Atlases ieraksti var palikt saistīti ar anonimizētu identifikatoru."],
+    ["Jūsu izvēles un tiesības", "Kontā var iestatīt profila un CV redzamību un brīvprātīgo jaunumu saņemšanu. Kandidāti privātuma iestatījumos var pieprasīt datu eksportu vai konta dzēšanu. Saskaņā ar piemērojamo likumu var lūgt piekļuvi, labošanu, dzēšanu, ierobežošanu vai pārnesamību, iebilst, atsaukt piekrišanu vai iesniegt sūdzību uzraudzības iestādei. Saziņas veidlapā izvēlieties privātuma kategoriju."]
+  ],
+  "terms": [
+    "JobBoard lietošanas noteikumi",
+    "JobBoard paredzēts darba meklēšanai, vakanču publicēšanai un saziņai par pieteikumiem. Noteikumi attiecas uz apmeklētājiem, kandidātiem un darba devēju komandām.",
+    ["Konts un piekļuve", "Sniedziet precīzu informāciju, izmantojiet pieejamu e-pasta adresi un sargājiet pierakstīšanās datus. Pārstāvot darba devēju, lietojiet pareizo uzņēmuma kontu un piešķiriet kolēģiem darbam nepieciešamās tiesības. Par aizdomām par svešu piekļuvi ziņojiet atbalstam."],
+    ["Sludinājumi, pieteikumi un saziņa", "Publicējiet reālas vakances un precīzi aprakstiet amatu, darba devēju un pieteikšanās kārtību. Atjauniniet informāciju un slēdziet aizpildītas vakances. Sūtiet atbilstošus pieteikumus un sazinieties cieņpilni. Pieteikums negarantē interviju, piedāvājumu vai darbu. Pirms ārējas pieteikšanās pārbaudiet vietnes adresi."],
+    ["Saturs un aizliegtā rīcība", "Kopīgojiet tikai tās ziņas un failus, ko drīkstat izmantot. Aizliegts uzdoties par citu personu, publicēt maldinošus piedāvājumus, pieprasīt nepamatotus maksājumus, sūtīt nevēlamus masveida ziņojumus, aizskart citus vai mēģināt piekļūt privātiem datiem. Par aizdomīgu saturu ziņojiet sludinājumā vai saziņas veidlapā."],
+    ["Moderēšana, konts un redakcijas", "JobBoard var izskatīt ziņojumus un ierobežot saturu vai kontus, lai aizsargātu lietotājus un ievērotu noteikumus. Par lēmumu varat jautāt atbalstam. Kandidāti var pieprasīt konta dzēšanu privātuma iestatījumos. Šeit pieejama spēkā esošā redakcija, un reģistrējoties tiek saglabāta pieņemtā versija."]
+  ],
+  "cookies": [
+    "Sīkdatņu iestatījumi",
+    "JobBoard izmanto sīkdatnes un pārlūka krātuvi vietnes darbībai un jūsu izvēļu saglabāšanai.",
+    ["Sesijas un drošības sīkdatnes", "Sesijas sīkdatne ļauj palikt pierakstītam un sasaista pieprasījumus ar sesiju. XSRF-TOKEN aizsargā veidlapas un konta izmaiņas pret viltotiem pieprasījumiem. Sesijas sīkdatņu termiņš atkarīgs no vietnes iestatījumiem. Bloķēšana var liegt pierakstīties vai nosūtīt veidlapu."],
+    ["Valoda un saskarne", "Ja valodas saglabāšana ir ieslēgta, pārlūks to atceras nākamajiem apmeklējumiem. Pretējā gadījumā valoda paliek pašreizējās cilnes sesijas krātuvē. Dažas konta tabulas ierīcē saglabā arī izkārtojumu. Zemāk varat mainīt valodas saglabāšanu. Sīkdatne jobboard_locale_memory līdz vienam gadam saglabā izvēli neatcerēties valodu. Ieslēdzot valodas saglabāšanu, sīkdatni noņem. Atslēga jobboard-locale glabā valodas kodu pārlūkā."],
+    ["Bezsaistes faili un tīrīšana", "Ja pieejama bezsaiste, pārlūks var glabāt publiskus vakanču priekšskatījumus un lietotnes failus. Sīkdatnes, izvēles un bezsaistes failus var dzēst pārlūka iestatījumos. Iespējams, vajadzēs pierakstīties vēlreiz un atjaunot vietējās izvēles. JobBoard konts tiek saglabāts."]
+  ],
+  "accessibility": [
+    "Piekļūstamības paziņojums",
+    "JobBoard cenšas padarīt darba meklēšanu, reģistrāciju un atlasi pieejamu cilvēkiem ar dažādām vajadzībām. Darbā vadāmies pēc WCAG 2.2 AA līmeņa.",
+    ["Vietnes lietošana", "Varat lietot tastatūru, ar pārejas saiti nonākt galvenajā saturā, palielināt tekstu un mainīt valodu. Veidlapās ir lauku nosaukumi un kļūdu paziņojumi. Sludinājumi, publiskais saturs un konta veidlapas pielāgojas mazākiem ekrāniem."],
+    ["Pārbaudes un zināmie ierobežojumi", "Izvēlētus procesus pārbaudām ar automātiskiem rīkiem un tastatūru. Rezultāti attiecas uz pārbaudītajiem procesiem. Darba devēju saturs, augšupielādētie dokumenti, ārējās vietnes un dažas pārlūku un palīgtehnoloģiju kombinācijas var radīt šķēršļus."],
+    ["Ziņojiet par šķērsli vai lūdziet palīdzību", "Saziņas veidlapā atlasiet piekļūstamību. Norādiet lapu, vajadzīgo darbību un, ja svarīgi, pārlūku vai palīgtehnoloģiju. Nepievienojiet paroles vai privātus dokumentus. Varat lūgt palīdzību vai informāciju citā formātā."]
+  ]
+}

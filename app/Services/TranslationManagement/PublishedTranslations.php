@@ -2,10 +2,10 @@
 
 namespace App\Services\TranslationManagement;
 
+use App\Models\Localization\TranslationVersion;
 use App\Models\Users\User;
 use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\ManagedLanguage;
-use Illuminate\Support\Facades\DB;
 
 final class PublishedTranslations
 {
@@ -36,12 +36,11 @@ final class PublishedTranslations
             return;
         }
 
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->create([
             'locale' => $locale,
             'version' => ($current->version ?? 0) + 1,
-            'entries' => json_encode((object) $entries, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+            'entries' => (object) $entries,
             'actor_id' => $actor->id,
-            'created_at' => now(),
         ]);
     }
 }

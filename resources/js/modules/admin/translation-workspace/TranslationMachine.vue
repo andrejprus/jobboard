@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, onMounted, onScopeDispose, ref } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -106,14 +107,14 @@ onScopeDispose(() => controller.abort());
             <FormSelect v-model="selection" :options="selectionOptions" />
           </FormField>
         </div>
-        <p class="text-sm text-secondary"><bdi>{{ locale }}</bdi><template v-if="group"> · <bdi>{{ group }}</bdi></template></p>
+        <p class="text-sm text-secondary"><UiFlagLabel :locale="locale"><bdi>{{ locale }}</bdi></UiFlagLabel><template v-if="group"> · <bdi>{{ group }}</bdi></template></p>
         <p v-if="provider?.external" class="text-sm text-secondary">{{ t('admin.translations.machine.externalNotice') }}</p>
         <UiButton type="submit" :disabled="busy || !provider?.configured">{{ t('admin.translations.machine.prepare') }}</UiButton>
       </form>
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
       <section v-if="task" class="space-y-3 rounded-lg border border-subtle p-4" aria-live="polite">
         <div class="flex flex-wrap items-center gap-2">
-          <UiHeading as="h3" size="sm">{{ providerName(task.provider) }} · <bdi>{{ task.locale }}</bdi></UiHeading>
+          <UiHeading as="h3" size="sm">{{ providerName(task.provider) }} · <UiFlagLabel :locale="task.locale"><bdi>{{ task.locale }}</bdi></UiFlagLabel></UiHeading>
           <UiBadge>{{ statusName(task.status) }}</UiBadge>
         </div>
         <UiProgress :value="task.total - task.remaining" :max="task.total" :label="t('admin.translations.machine.progress')" show-value />

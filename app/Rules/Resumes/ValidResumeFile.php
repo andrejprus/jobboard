@@ -40,6 +40,12 @@ final class ValidResumeFile implements ValidationRule
         }
     }
 
+    public static function isValidPdfFile(string $path): bool
+    {
+        return self::acceptableSize($path) && (new \finfo(FILEINFO_MIME_TYPE))->file($path) === 'application/pdf'
+            && self::validPdf((string) file_get_contents($path));
+    }
+
     public static function docxText(string $path): ?array
     {
         $document = self::document($path);

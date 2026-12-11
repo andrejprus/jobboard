@@ -22,8 +22,16 @@ if (is_string($performanceFixture) && preg_match('/^[a-f0-9]{32}$/D', $performan
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $file = realpath($public.rawurldecode($uri ?: '/'));
 if (is_string($file) && is_file($file) && (
-    str_starts_with($file, $public.'/build/') || $file === $public.'/favicon.png'
+    str_starts_with($file, $public.'/build/') || str_starts_with($file, $public.'/pwa/')
+    || in_array($file, [$public.'/favicon.png', $public.'/manifest.webmanifest', $public.'/service-worker.js'], true)
 )) {
+    if ($file === $public.'/manifest.webmanifest') {
+        header('Content-Type: application/manifest+json');
+        readfile($file);
+
+        return true;
+    }
+
     if (getenv('JOBBOARD_LAB_COMPRESSION') === '1') {
         $type = match (pathinfo($file, PATHINFO_EXTENSION)) {
             'js' => 'text/javascript',

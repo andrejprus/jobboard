@@ -3,10 +3,10 @@
 namespace App\Queries\Administration;
 
 use App\Enums\Analytics\DashboardPeriod;
+use App\Models\Companies\Company;
 use App\Queries\Analytics\DashboardStatistics;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\SystemHealth\SystemHealth;
-use Illuminate\Support\Facades\DB;
 
 final class DashboardOverview
 {
@@ -25,9 +25,9 @@ final class DashboardOverview
             'categories' => $this->catalog->entries('categories')->limit(500)->get()
                 ->map(fn ($item) => [
                     'id' => $item->id,
-                    'name' => ReferenceCatalog::label($item, $locale, $fallbackLocale),
+                    'name' => ReferenceCatalog::label(ReferenceCatalog::present($item, 'categories'), $locale, $fallbackLocale),
                 ]),
-            'companies' => DB::table('companies')->orderBy('name')->limit(500)->get(['id', 'name']),
+            'companies' => Company::query()->orderBy('name')->limit(500)->get(['id', 'name']),
         ];
     }
 

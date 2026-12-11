@@ -31,6 +31,19 @@ afterEach(() => {
 });
 
 describe('chat workspace', () => {
+    it('uses the authorized candidate avatar variant in the employer inbox', async () => {
+        const url = '/api/v1/employer/candidates/7/avatar?company_id=11';
+        serve({
+            '/v1/employer/messages': () => ({ data: [{ ...conversation, contact: { id: 7, name: 'Aistė Jonaitė', avatar_url: url } }] }),
+        });
+        const { wrapper } = await mountPage(ChatView, { path: '/employer/messages?company_id=11', user: employer });
+        const image = wrapper.get('[data-test=conversation] img');
+
+        expect(image.attributes('src')).toBe(`${url}&w=32`);
+        expect(image.attributes('srcset')).toContain(`${url}&w=64 2x`);
+        expect(image.element.parentElement.getAttribute('aria-hidden')).toBe('true');
+    });
+
     it('shows the last message date and local time in the inbox', async () => {
         serve({ [base]: () => ({ data: [{ ...conversation, messages: [first] }] }) });
         const { wrapper, pinia } = await mountPage(ChatView, { path: '/candidate/messages', user: seeker });
@@ -342,7 +355,7 @@ describe('chat workspace', () => {
             new File(['<html>'], 'disallowed.pdf', { type: 'text/html' }),
         ] });
         await input.trigger('change');
-        expect(wrapper.get('[role=alert]').text()).toContain('must be a PDF, DOCX, JPEG, PNG or WebP file');
+        expect(wrapper.get('[role=alert]').text()).toContain('must be a PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG or WebP file');
         expect(wrapper.get('textarea').element.value).toBe('Draft text');
         expect(wrapper.find('ul[aria-label="Pending attachments"]').exists()).toBe(false);
         expect(api.post).not.toHaveBeenCalled();

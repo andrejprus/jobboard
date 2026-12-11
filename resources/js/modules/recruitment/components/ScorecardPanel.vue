@@ -1,4 +1,5 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput, FormSelect, FormTextarea } from '@/components/forms';
 import { ScorecardRating } from '@/generated/enums';
@@ -123,7 +124,10 @@ function addTemplate() {
     <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
       <ul v-if="scores?.length" class="divide-y divide-subtle border-t border-subtle">
         <li v-for="score in scores" :key="score.id" class="py-3 text-sm">
-          <p class="font-semibold">{{ score.template }} · {{ score.author ?? t('employer.ui.deleted-account') }}</p>
+          <p class="flex items-center gap-2 font-semibold">
+            <UiAvatar v-if="score.author" :name="score.author" :src="score.author_avatar_url" :size="24" decorative />
+            <span class="min-w-0 wrap-anywhere">{{ score.template }} · {{ score.author ?? t('employer.ui.deleted-account') }}</span>
+          </p>
           <p class="text-xs text-muted">{{ formatDate(score.created_at) }}</p>
           <dl class="mt-2 space-y-1">
             <div v-for="rating in score.ratings" :key="rating.criterion">

@@ -5,10 +5,10 @@ namespace App\Queries\TranslationManagement;
 use App\Data\TranslationManagement\TranslationEntry;
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Models\Localization\TranslationVersion;
 use App\Models\Users\User;
 use App\Services\TranslationManagement\TranslationCatalog;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 final readonly class TranslationAuditQuery
 {
@@ -60,17 +60,17 @@ final readonly class TranslationAuditQuery
 
         $publications = [];
         $previous = null;
-        $versions = DB::table('translation_versions')->where('locale', $locale)->latest('version')
+        $versions = TranslationVersion::query()->where('locale', $locale)->latest('version')
             ->limit(self::AUDITED_SNAPSHOTS + 1)->get(['version', 'entries', 'created_at'])->reverse();
         foreach ($versions as $version) {
-            $current = array_intersect_key($this->catalog->published($version), $allowedKeys);
+            $current = array_intersect_key($this->catalog->published((object) $version->getRawOriginal()), $allowedKeys);
             if ($previous !== null || (int) $version->version === 1) {
                 $visibleBefore = $previous ?? [];
                 $changes = array_diff_assoc($current, $visibleBefore) + array_diff_key($visibleBefore, $current);
                 if ($changes !== []) {
                     $publications[] = [
                         'version' => (int) $version->version,
-                        'published_at' => $version->created_at,
+                        'published_at' => $version->getRawOriginal('created_at'),
                         'translated_keys' => count($changes),
                     ];
                 }

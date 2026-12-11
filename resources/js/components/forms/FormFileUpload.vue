@@ -5,6 +5,9 @@ import { computed, ref, watch, watchEffect } from 'vue';
 import { fieldProps, useFormControl } from './formContext';
 import FormError from './FormError.vue';
 import FormClearButton from './FormClearButton.vue';
+import InputActionButton from './lazyInputActionButton';
+import InputGroup from './InputGroup.vue';
+import FileIcon from '@/components/data-display/FileIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -13,6 +16,7 @@ const props = defineProps({
     multiple: Boolean,
     maxSize: Number,
     maxFiles: Number,
+    clearable: { type: Boolean, default: true },
     clearLabel: String,
     dropzone: Boolean,
     picker: Boolean,
@@ -27,6 +31,13 @@ const dragging = ref(false);
 const chosen = computed(() => Array.isArray(model.value) ? model.value : model.value ? [model.value] : []);
 const acceptList = computed(() => props.accept.toLowerCase().split(',').map((item) => item.trim()).filter(Boolean));
 const { text: uiText } = useLanguageStore();
+const canReplaceFiles = typeof DataTransfer === 'function';
+
+function displaySize(bytes) {
+    if (!Number.isFinite(bytes) || bytes < 0) return '';
+    const [divisor, unit] = bytes >= 1024 ** 2 ? [1024 ** 2, 'megabyte'] : bytes >= 1024 ? [1024, 'kilobyte'] : [1, 'byte'];
+    return formatNumber(bytes / divisor, { style: 'unit', unit, maximumFractionDigits: 1 });
+}
 
 watch(chosen, (files) => {
     if (!files.length && input.value) input.value.value = '';
@@ -57,7 +68,35 @@ function clearSelection() {
     input.value?.focus();
 }
 
-function update(files) {
+function reflectFiles(files) {
+    if (!input.value || !canReplaceFiles) return;
+    const selection = new DataTransfer();
+    files.forEach((file) => selection.items.add(file));
+    input.value.files = selection.files;
+}
+
+function removeFile(index) {
+    if (locked.value) return;
+    const remaining = chosen.value.filter((_, position) => position !== index);
+    reflectFiles(remaining);
+    model.value = remaining;
+    error.value = '';
+    input.value?.focus();
+}
+
+function replaceFile() {
+    if (!locked.value) input.value?.click();
+}
+
+function replaceDraftFile(file) {
+    if (locked.value || props.picker || props.multiple || !canReplaceFiles || !accepted(file)
+        || (props.maxSize != null && file.size > props.maxSize)) return;
+    update([file], true);
+}
+
+defineExpose({ replaceDraftFile });
+
+function update(files, fromDrop = false) {
     if (locked.value) return;
     if (props.picker) {
         if (input.value) input.value.value = '';
@@ -78,6 +117,7 @@ function update(files) {
     }
 
     error.value = '';
+    if (fromDrop) reflectFiles(files);
     model.value = props.multiple ? files : (files[0] ?? null);
 }
 
@@ -98,7 +138,7 @@ function drop(event) {
     dragging.value = false;
     if (locked.value) return;
     if (input.value) input.value.value = '';
-    update(Array.from(event.dataTransfer.files));
+    update(Array.from(event.dataTransfer.files), true);
 }
 
 </script>
@@ -107,18 +147,34 @@ function drop(event) {
     <div class="form-stack" :class="{ 'form-file-drop': dropzone }" :data-dragging="dragging || undefined"
         @dragover="drag" @dragleave="leave" @drop="drop">
         <p v-if="dropzone" :id="`${id}-drop-hint`" class="form-description">{{ uiText('components.files.dropHint') }}</p>
-        <div class="form-input-layout">
+        <InputGroup>
             <input ref="input" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-file-error` : undefined, describedBy: dropzone ? `${id}-drop-hint` : undefined }) }"
                 type="file" :class="picker && $slots.trigger ? 'peer sr-only' : 'form-control form-file'" :disabled="locked"
                 :required="!picker && required && !chosen.length && !readonly"
                 :accept="accept" :multiple="multiple" @change="update(Array.from($event.target.files ?? []))">
             <slot v-if="picker" name="trigger" :id="id" />
-            <FormClearButton v-if="chosen.length && !locked" :label="clearLabel ?? uiText('components.combobox.clear')" @click="clearSelection" />
-        </div>
+            <template #actions>
+                <FormClearButton v-if="clearable && chosen.length && !locked" :label="clearLabel ?? uiText('components.inputActions.clearFile')" @click="clearSelection" />
+                <InputActionButton v-if="!picker && chosen.length && !locked" action="replace" @click="replaceFile" />
+                <slot name="actions" :locked="locked" />
+            </template>
+        </InputGroup>
         <FormError v-if="error" :id="`${id}-file-error`" :messages="error" />
         <template v-if="chosen.length">
             <ul class="form-stack form-description" :aria-label="uiText('components.ui.selected-files')">
-                <li v-for="(file, index) in chosen" :key="index"><slot name="file" :file="file">{{ file.name }}</slot></li>
+                <li v-for="(file, index) in chosen" :key="index" class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <slot name="file" :file="file">
+                            <span class="flex min-w-0 items-center gap-2">
+                                <FileIcon :mime="file.type" :filename="file.name" />
+                                <span class="min-w-0 wrap-anywhere">{{ file.name }}</span>
+                                <span v-if="displaySize(file.size)" class="shrink-0 text-muted">{{ displaySize(file.size) }}</span>
+                            </span>
+                        </slot>
+                    </div>
+                    <InputActionButton v-if="multiple && chosen.length > 1 && clearable && !locked && canReplaceFiles"
+                        action="remove" :label="uiText('common.actions.removeNamed', undefined, { name: file.name })" @click="removeFile(index)" />
+                </li>
             </ul>
         </template>
     </div>

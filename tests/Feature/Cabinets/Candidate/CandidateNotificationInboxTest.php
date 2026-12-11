@@ -3,6 +3,7 @@
 namespace Tests\Feature\Cabinets\Candidate;
 
 use App\Enums\Identity\DeviceTokenAbility;
+use App\Models\Notifications\CabinetNotification;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
@@ -70,7 +71,7 @@ final class CandidateNotificationInboxTest extends TestCase
         }
         $this->assertSame([now()->toDateTimeString()], $this->readTimes($owned)->unique()->values()->all());
         $this->assertSame($original, $this->readTimes([$previouslyRead])->first());
-        $this->assertDatabaseHas('cabinet_notifications', ['id' => $foreign, 'read_at' => null]);
+        $this->assertDatabaseHas(CabinetNotification::class, ['id' => $foreign, 'read_at' => null]);
         $this->getJson(self::API.'?unread=1&limit=1')
             ->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('meta.unread', 0);
 
@@ -97,12 +98,12 @@ final class CandidateNotificationInboxTest extends TestCase
 
         $this->withToken($token->plainTextToken)->getJson(self::API)->assertOk()->assertJsonPath('meta.unread', 1);
         $this->patchJson(self::API.'/read-all')->assertForbidden();
-        $this->assertDatabaseHas('cabinet_notifications', ['id' => $notice, 'read_at' => null]);
+        $this->assertDatabaseHas(CabinetNotification::class, ['id' => $notice, 'read_at' => null]);
     }
 
     private function notice(User $candidate, bool $read = false): int
     {
-        return DB::table('cabinet_notifications')->insertGetId([
+        return CabinetNotification::query()->insertGetId([
             'user_id' => $candidate->id,
             'title' => 'Application received',
             'message' => 'Your application was sent.',
@@ -113,6 +114,6 @@ final class CandidateNotificationInboxTest extends TestCase
 
     private function readTimes(array $ids): Collection
     {
-        return DB::table('cabinet_notifications')->whereIn('id', $ids)->pluck('read_at');
+        return CabinetNotification::query()->whereIn('id', $ids)->pluck('read_at');
     }
 }

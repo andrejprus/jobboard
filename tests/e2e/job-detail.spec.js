@@ -2,23 +2,29 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { registerCandidate, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
-test('a vacancy presents its sections, related vacancies and mobile actions', async ({ context, page }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }));
+test('a vacancy presents its sections, related vacancies and mobile actions', async ({ browserName, context, page }) => {
+    const nativeClipboard = browserName === 'chromium';
+    if (nativeClipboard) await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.addInitScript((useNativeClipboard) => {
+        Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+        if (useNativeClipboard) return;
+        let copied = '';
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: { writeText: async (value) => { copied = value; }, readText: async () => copied },
+        });
+    }, nativeClipboard);
     await page.setViewportSize({ width: 390, height: 844 });
     const answer = await page.request.get('/api/v1/public/jobs?q=Platform+Engineer+E2E');
     expect(answer.ok()).toBe(true);
     const { data: [job] } = await answer.json();
     const path = '/jobs/' + job.slug;
-    await registerCandidate(page, 'vacancy-detail-browser@example.test');
+    await registerCandidate(page, `vacancy-detail-${browserName}@example.test`);
     await page.goto(path);
 
-    const posting = JSON.parse(await page.locator('head script[type="application/ld+json"]').textContent());
-    expect(posting).toMatchObject({
-        '@type': 'JobPosting', title: job.title, url: new URL(path, page.url()).href,
-        jobLocation: [{ address: { addressLocality: 'Vilnius', addressCountry: 'LT' } }],
-    });
-    expect(posting.jobLocationType).toBeUndefined();
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
+    expect(await page.locator('head script[type="application/ld+json"]').evaluateAll((scripts) =>
+        scripts.some(({ textContent }) => JSON.parse(textContent)['@type'] === 'JobPosting'))).toBe(false);
 
     const breadcrumbs = page.getByRole('navigation', { name: 'Vacancy navigation' });
     await expect(breadcrumbs.getByText(job.title)).toHaveAttribute('aria-current', 'page');
@@ -65,13 +71,17 @@ test('a vacancy presents its sections, related vacancies and mobile actions', as
     await expect(page.getByTestId('apply-panel')).toBeFocused();
 
     await page.getByTestId('job-copy-link').click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(path, page.url()).href);
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(path, page.url()).href);
     await expect(page.getByText('Link copied.', { exact: true })).toBeVisible();
-    await page.getByTestId('job-share').click();
+    const shareTrigger = page.getByTestId('job-share');
+    await shareTrigger.press('Enter');
     const share = page.getByRole('dialog', { name: 'Share' });
-    await expect(share.getByLabel('Vacancy link')).toHaveValue(new URL(path, page.url()).href);
+    const shareLink = share.getByLabel('Vacancy link');
+    await expect(shareLink).toHaveValue(new URL(path, page.url()).href);
+    await expect(shareLink).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(share).toBeHidden();
+    await expect(shareTrigger).toBeFocused();
 
     const favorite = page.getByTestId('job-detail-favorite');
     await expect(favorite).toBeEnabled();
@@ -95,6 +105,16 @@ test('a vacancy presents its sections, related vacancies and mobile actions', as
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(sticky).toBeHidden();
     await expect(page.getByTestId('job-detail-sidebar').getByRole('heading', { name: 'Vacancy overview' })).toBeVisible();
+});
+
+test('the signed-in vacancy page passes the desktop accessibility audit', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const response = await page.request.get('/api/v1/public/jobs?q=Platform+Engineer+E2E');
+    expect(response.ok()).toBe(true);
+    const { data: [job] } = await response.json();
+    await signIn(page, 'seeker', `/jobs/${job.slug}`);
+    await expect(page.getByTestId('job-detail-header')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Work schedule' })).toBeVisible();
     const accessibility = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);
@@ -106,6 +126,10 @@ test('a vacancy deep link focuses the sign-in action for a report on a narrow sc
     expect(answer.ok()).toBe(true);
     const { data: [job] } = await answer.json();
     const path = '/jobs/' + job.slug + '?action=report';
+    await page.route('**/api/v1/config/pages/job-details', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        await route.continue();
+    });
     await page.goto(path);
     const report = page.getByRole('link', { name: 'Report vacancy', exact: true });
     await expect(report).toBeFocused();

@@ -159,6 +159,8 @@ return [
     'uuid' => 'Поле :attribute має бути коректним UUID ідентифікатором.',
     'custom' => [],
     'attributes' => [
+        'candidate_headline_max' => 'межа довжини професійного заголовка',
+        'public_header_order' => 'порядок публічної навігації',
         'ui_brand_icon' => 'піктограма бренду',
         'ui_card_radius' => 'кути карток',
         'ui_company_navigation' => 'компанії в публічному меню',

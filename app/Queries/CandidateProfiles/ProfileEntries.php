@@ -2,7 +2,12 @@
 
 namespace App\Queries\CandidateProfiles;
 
+use App\Filters\BooleanSearch;
 use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Geography\Country;
+use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Support\CandidateProfiles\ProfileEvidence;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,17 +16,19 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 final class ProfileEntries
 {
-    public const ORDER = "sort_order IS NULL, sort_order, json_extract(data, '$.current') DESC, json_extract(data, '$.starts_at') DESC, id DESC";
-
-    public function __construct(private readonly ReferenceCatalog $references) {}
-
+    /** @return LengthAwarePaginator<int, ProfileEntry> */
     public function paginate(int $userId, ?string $type, int $page, ?string $search = null): LengthAwarePaginator
     {
-        $entries = $this->ordered(ProfileEntry::query()->where('user_id', $userId)
+        $entries = ProfileEntry::query()->where('user_id', $userId)
             ->when($type, fn ($query, $type) => $query->where('type', $type))
-            ->when($search !== null && $search !== '', fn ($query) => $query
-                ->whereRaw("instr(lower(coalesce(json_extract(data, '$.name'), json_extract(data, '$.title'), '')), lower(?)) > 0", [$search])))
-            ->paginate(25, page: $page);
+            ->when($search !== null && $search !== '', fn (Builder $query) => $query
+                ->where(function (Builder $text) use ($search): void {
+                    BooleanSearch::whereContains($text, 'data->name', $search);
+                    $text->orWhere(fn (Builder $title) => BooleanSearch::whereContains(
+                        $title->whereNull('data->name'), 'data->title', $search,
+                    ));
+                }))
+            ->inTimelineOrder()->paginate(25, page: $page);
         $this->loadDetails($entries->getCollection());
 
         return $entries;
@@ -39,6 +46,7 @@ final class ProfileEntries
         return $entry;
     }
 
+    /** @param Collection<int, ProfileEntry> $entries */
     private function loadDetails(Collection $entries): void
     {
         $this->loadSkills($entries);
@@ -50,21 +58,22 @@ final class ProfileEntries
             return;
         }
 
-        $labels = $this->references->entries('employment_types', includeInactive: true)->whereIn('native.id', $ids)
-            ->select(['native.id', 'native.name', 'registry.labels'])->get()
-            ->mapWithKeys(fn (object $entry) => [$entry->id => ReferenceCatalog::label($entry, app()->getLocale(), config('app.fallback_locale'))]);
+        $labels = JobType::query()->whereKey($ids->all())->select(['id', 'name'])
+            ->withAggregate('referenceEntry as labels', 'labels')->get()
+            ->mapWithKeys(fn (JobType $entry) => [$entry->id => ReferenceCatalog::label($entry, app()->getLocale(), config('app.fallback_locale'))]);
         foreach ($work as $entry) {
             $entry->setAttribute('employment_type_label', $labels->get($entry->data['job_type_id'] ?? 0));
         }
     }
 
+    /** @param Collection<int, ProfileEntry> $entries */
     private function loadSkills(Collection $entries): void
     {
         $idsFor = fn (ProfileEntry $entry) => $entry->type === 'skill' ? (array) ($entry->data['skill_id'] ?? []) : ($entry->data['skill_ids'] ?? []);
         $ids = $entries->flatMap($idsFor)->map(fn ($id) => (int) $id)->unique();
-        $skills = $ids->isEmpty() ? collect() : $this->references->entries('skills', includeInactive: true)
-            ->whereIn('native.id', $ids)->select(['native.id', 'native.name', 'registry.labels'])->get()
-            ->mapWithKeys(fn (object $skill) => [$skill->id => [
+        $skills = $ids->isEmpty() ? collect() : Skill::query()->whereKey($ids->all())
+            ->select(['id', 'name'])->withAggregate('referenceEntry as labels', 'labels')->get()
+            ->mapWithKeys(fn (Skill $skill) => [$skill->id => [
                 'id' => $skill->id, 'name' => ReferenceCatalog::label($skill, app()->getLocale(), config('app.fallback_locale')),
             ]]);
 
@@ -74,6 +83,7 @@ final class ProfileEntries
         }
     }
 
+    /** @param Collection<int, ProfileEntry> $entries */
     private function loadCatalogLabels(Collection $entries): void
     {
         $education = $entries->where('type', 'education');
@@ -93,9 +103,17 @@ final class ProfileEntries
             if ($codes->isEmpty()) {
                 continue;
             }
-            $labels = $this->references->entries($kind, includeInactive: true)->whereIn('registry.code', $codes)
-                ->select(['registry.code', 'registry.name', 'registry.labels'])->get()
-                ->mapWithKeys(fn (object $row) => [$row->code => ReferenceCatalog::label($row, app()->getLocale(), config('app.fallback_locale'), $kind)]);
+            $catalog = $kind === 'countries'
+                ? Country::query()->where(static function (Builder $countries) use ($codes): void {
+                    foreach ($codes as $code) {
+                        BooleanSearch::whereCaseInsensitiveEquals($countries, 'code', $code, 'or');
+                    }
+                })
+                : ReferenceEntry::query()->where('kind', $kind)->whereIn('code', $codes);
+            $labels = $catalog->get(['code', 'name', 'labels'])
+                ->mapWithKeys(fn (Country|ReferenceEntry $row) => [mb_strtolower($row->code) => ReferenceCatalog::label(
+                    $row, app()->getLocale(), config('app.fallback_locale'), $kind,
+                )]);
             foreach ($records as $entry) {
                 $catalogLabels = $entry->getAttribute('catalog_labels') ?? [];
                 foreach ($fields as $field => $output) {
@@ -111,6 +129,7 @@ final class ProfileEntries
         }
     }
 
+    /** @param Collection<int, ProfileEntry> $entries */
     private function loadEvidence(Collection $entries): void
     {
         $owners = $entries->whereIn('type', ['skill', 'language']);
@@ -122,23 +141,18 @@ final class ProfileEntries
         $ids = $links->flatMap(fn (array $items) => array_column($items, 0))->unique()->values();
         $targets = $ids->isEmpty() ? collect() : ProfileEntry::query()
             ->where('user_id', $owners->first()->user_id)->whereKey($ids->all())
-            ->select(['id', 'type'])
-            ->selectRaw("coalesce(json_extract(data, '$.name'), json_extract(data, '$.title')) AS evidence_title")
+            ->select(['id', 'type', 'data->name as evidence_name', 'data->title as evidence_title'])
             ->get()->keyBy('id');
         foreach ($owners as $entry) {
             $evidence = [];
             foreach ($links[$entry->id] as [$id, $type]) {
                 $target = $targets->get($id);
-                if ($target?->type === $type && is_string($target->getAttribute('evidence_title'))) {
-                    $evidence[] = ['id' => $id, 'type' => $type, 'title' => $target->getAttribute('evidence_title')];
+                $title = $target?->getAttribute('evidence_name') ?? $target?->getAttribute('evidence_title');
+                if ($target?->type === $type && is_string($title)) {
+                    $evidence[] = ['id' => $id, 'type' => $type, 'title' => $title];
                 }
             }
             $entry->setAttribute('evidence_options', $evidence);
         }
-    }
-
-    private function ordered(Builder $entries): Builder
-    {
-        return $entries->orderByRaw(self::ORDER);
     }
 }

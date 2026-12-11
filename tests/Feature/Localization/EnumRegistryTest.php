@@ -10,10 +10,11 @@ use App\Enums\Jobs\JobLifecycle;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Notifications\NotificationCategory;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Models\Localization\ManagedLocale;
+use App\Models\Localization\TranslationVersion;
 use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\EnumTranslationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Tests\TestCase;
 
@@ -106,7 +107,7 @@ final class EnumRegistryTest extends TestCase
         $this->assertSame('enums.interview_format.remote.label', $registry->translationKey(InterviewFormat::Remote));
         $this->assertSame(InterviewFormat::Remote, InterviewType::Online->format());
 
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             'locale' => 'lt', 'version' => 1,
             'entries' => json_encode(['enums.interview_type.onsite.label' => 'Susitikimas gyvai'], JSON_THROW_ON_ERROR),
             'created_at' => now(),
@@ -124,7 +125,7 @@ final class EnumRegistryTest extends TestCase
         $this->assertSame($key, $registry->translationKey($category));
         $this->assertSame('Išsaugotos paieškos', app(EnumTranslationService::class)->label($category, 'lt'));
 
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             'locale' => 'lt', 'version' => 1,
             'entries' => json_encode([$key => 'Paieškų pranešimai'], JSON_THROW_ON_ERROR),
             'created_at' => now(),
@@ -137,7 +138,7 @@ final class EnumRegistryTest extends TestCase
 
     public function test_public_options_use_published_label_and_retain_the_scalar_contract(): void
     {
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             'locale' => 'lt', 'version' => 1,
             'entries' => json_encode(['enums.work_mode.office.label' => 'Darbas biure'], JSON_THROW_ON_ERROR),
             'created_at' => now(),
@@ -151,7 +152,7 @@ final class EnumRegistryTest extends TestCase
 
     public function test_an_explicit_locale_resolves_its_own_override_without_changing_the_app_locale(): void
     {
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             'locale' => 'lt', 'version' => 1,
             'entries' => json_encode(['enums.work_mode.office.label' => 'Darbas biure'], JSON_THROW_ON_ERROR),
             'created_at' => now(),
@@ -180,8 +181,8 @@ final class EnumRegistryTest extends TestCase
 
     public function test_active_locale_coverage_credits_its_own_override_and_reports_other_keys(): void
     {
-        DB::table('managed_languages')->insert(['code' => 'sv', 'name' => 'Svenska', 'active' => true, 'fallback_locale' => 'en']);
-        DB::table('translation_versions')->insert([
+        ManagedLocale::query()->insert(['code' => 'sv', 'name' => 'Svenska', 'active' => true, 'fallback_locale' => 'en']);
+        TranslationVersion::query()->insert([
             'locale' => 'sv', 'version' => 1,
             'entries' => json_encode(['enums.work_mode.office.label' => 'På kontoret'], JSON_THROW_ON_ERROR),
             'created_at' => now(),

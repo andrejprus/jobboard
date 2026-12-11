@@ -21,27 +21,28 @@ const auth = useAuthStore();
 const { text: t } = useLanguageStore();
 const { data, busy, error, errorState, refresh } = useCandidateResource(() => loadCandidateDashboard());
 const metrics = [
+    { key: 'interviews', icon: 'interview', label: 'candidate.dashboard.upcomingInterviews', to: '/candidate/interviews' },
+    { key: 'open_offers', icon: 'send', label: 'candidate.dashboard.openOffers', to: '/candidate/offers' },
+    { key: 'unread_messages', icon: 'messages', label: 'candidate.dashboard.unreadMessages', to: '/candidate/messages' },
     { key: 'active_applications', icon: 'documents', label: 'candidate.dashboard.activeApplications', to: { name: 'candidate.applications', query: { status_group: 'active' } } },
     { key: 'in_review', icon: 'view', label: 'candidate.status.reviewed', to: { name: 'candidate.applications', query: { status_group: 'in_review' } } },
-    { key: 'interviews', icon: 'interview', label: 'candidate.dashboard.upcomingInterviews', to: '/candidate/interviews' },
-    { key: 'unread_messages', icon: 'messages', label: 'candidate.dashboard.unreadMessages', to: '/candidate/messages' },
-    { key: 'favorites', icon: 'favorites', label: 'navigation.candidate.favorites', to: '/candidate/favorites' },
-    { key: 'open_offers', icon: 'send', label: 'candidate.dashboard.openOffers', to: '/candidate/offers' },
     { key: 'unread_notifications', icon: 'notifications', label: 'candidate.dashboard.unreadNotifications', to: { name: 'candidate.notifications', query: { unread: '1' } } },
+    { key: 'favorites', icon: 'favorites', label: 'navigation.candidate.favorites', to: '/candidate/favorites' },
 ];
+const activeMetrics = computed(() => metrics.filter(({ key }) => data.value?.stats[key] > 0));
 const suggestions = {
-    headline: 'candidate.dashboard.completion.headline',
-    summary: 'candidate.dashboard.completion.summary',
-    profession: 'candidate.dashboard.completion.profession',
-    skills: 'candidate.dashboard.completion.skills',
-    experience: 'candidate.dashboard.completion.experience',
-    education: 'candidate.dashboard.completion.education',
-    languages: 'candidate.dashboard.completion.languages',
-    preferences: 'candidate.dashboard.completion.preferences',
-    resume: 'candidate.dashboard.completion.resume',
+    headline: { label: 'candidate.dashboard.completion.headline', section: 'professional' },
+    summary: { label: 'candidate.dashboard.completion.summary', section: 'professional' },
+    profession: { label: 'candidate.dashboard.completion.profession', section: 'professional' },
+    skills: { label: 'candidate.dashboard.completion.skills', section: 'skill' },
+    experience: { label: 'candidate.dashboard.completion.experience', section: 'work' },
+    education: { label: 'candidate.dashboard.completion.education', section: 'education' },
+    languages: { label: 'candidate.dashboard.completion.languages', section: 'language' },
+    preferences: { label: 'candidate.dashboard.completion.preferences', section: 'preferences' },
+    resume: { label: 'candidate.dashboard.completion.resume', section: 'resumes' },
 };
-const profileSuggestions = computed(() => (data.value?.completion.missing ?? []).filter((item) => Object.hasOwn(suggestions, item))
-    .slice(0, 3).map((item) => suggestions[item]));
+const profileSuggestions = computed(() => (data.value?.completion.missing ?? [])
+    .filter((item) => Object.hasOwn(suggestions, item)).slice(0, 3).map((item) => suggestions[item]));
 const resumeSuggestions = {
     add_resume: 'candidate.dashboard.resume.add',
     choose_default: 'candidate.dashboard.resume.default',
@@ -84,21 +85,23 @@ function updateFavorites(id, saved) {
     <StateBlock v-if="busy" state="loading" layout="dashboard" />
     <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
     <template v-else-if="data">
-        <section class="grid gap-4 lg:layout-candidate-dashboard">
+        <section class="grid gap-4" :class="{ 'lg:layout-candidate-dashboard': activeMetrics.length }">
             <UiCard variant="muted" padding="lg" aria-labelledby="candidate-dashboard-completion">
                 <UiProgress :value="data.completion.percent" :label="t('candidate.ui.profile-completeness')" show-value>
                     <template #label><h2 id="candidate-dashboard-completion" class="text-card-title text-strong">{{ t('candidate.ui.profile-completeness') }}</h2></template>
                 </UiProgress>
                 <ul v-if="profileSuggestions.length" class="mt-3 list-disc space-y-1 ps-4 text-sm text-secondary">
-                    <li v-for="suggestion in profileSuggestions" :key="suggestion">{{ t(suggestion) }}</li>
+                    <li v-for="suggestion in profileSuggestions" :key="suggestion.label">
+                        <RouterLink :to="{ name: 'candidate.profile', query: { section: suggestion.section } }" :class="link">{{ t(suggestion.label) }}</RouterLink>
+                    </li>
                 </ul>
                 <p v-else class="mt-3 text-sm text-secondary">{{ t('candidate.ui.your-profile-is-complete') }}</p>
                 <UiButton :to="{ name: 'candidate.profile', query: { focus: 'identity' } }" class="mt-4" variant="secondary">
                     <UiIcon name="edit" size="button" />{{ t('candidate.ui.edit-profile') }}
                 </UiButton>
             </UiCard>
-            <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
-                <RouterLink v-for="metric in metrics" :key="metric.key" :to="metric.to" class="rounded-xl focus-visible:outline-2 focus-visible:outline-action-hover">
+            <div v-if="activeMetrics.length" class="grid gap-3" :class="{ 'grid-cols-2 md:grid-cols-3': activeMetrics.length > 1 }" data-test="candidate-active-metrics">
+                <RouterLink v-for="metric in activeMetrics" :key="metric.key" :to="metric.to" class="rounded-xl focus-visible:outline-2 focus-visible:outline-action-hover">
                     <UiStatCard :label="t(metric.label)" :value="data.stats[metric.key]" :icon="metric.icon" class="h-full" />
                 </RouterLink>
             </div>

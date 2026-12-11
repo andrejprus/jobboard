@@ -4,121 +4,227 @@ namespace App\Queries\Notifications;
 
 use App\Data\Notifications\RecruitmentNotificationAudience;
 use App\Enums\Notifications\NotificationCategory;
+use App\Enums\Notifications\RecruitmentNotificationSource as Source;
+use App\Models\Applications\Application;
+use App\Models\Interviews\RecruitmentInterview;
+use App\Models\JobOffers\RecruitmentOffer;
+use App\Models\Jobs\JobListing;
+use App\Models\Notifications\RecruitmentActivity;
+use App\Models\Notifications\RecruitmentNotificationRead;
+use App\Models\Tasks\RecruitmentTask;
+use App\Models\Users\User;
 use App\Services\Notifications\NotificationPreferences;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\LazyCollection;
+use stdClass;
 
-final class RecruitmentNotificationFeed
+final readonly class RecruitmentNotificationFeed
 {
-    /** @return array{LengthAwarePaginator, int} */
+    public function __construct(
+        private RecruitmentNotificationTimeline $timeline,
+        private CandidateNotificationFeed $personal,
+    ) {}
+
+    /** @return array{LengthAwarePaginator<int, stdClass>, int} */
     public function paginate(RecruitmentNotificationAudience $audience, int $page, bool $unreadOnly = false, ?NotificationCategory $category = null): array
     {
-        $entries = $this->orderedEntries($audience, $unreadOnly, $category)->paginate(30, page: $page);
+        $enabled = $this->enabledSources($audience);
+        $sources = $this->listingSources($enabled, $audience, $unreadOnly, $category);
+        $count = $this->count($sources);
+        $perPage = 30;
+        $offset = ($page - 1) * $perPage;
+        $items = $offset < $count ? $this->timeline->items($sources, $offset, $perPage) : [];
+        $entries = new LengthAwarePaginator($this->hydrate($items, $audience), $count, $perPage, $page, ['path' => Paginator::resolveCurrentPath()]);
+        $unread = $unreadOnly && $category === null ? $count : $this->count($this->unreadSources($enabled, $audience));
 
-        return [$entries, $unreadOnly && $category === null ? $entries->total() : $this->unreadEntries($audience)->count()];
+        return [$entries, $unread];
     }
 
-    /** @return array{CursorPaginator, int} */
+    /** @return array{CursorPaginator<int, stdClass>, int} */
     public function cursor(RecruitmentNotificationAudience $audience, int $limit, ?string $cursor, bool $unreadOnly = false, ?NotificationCategory $category = null): array
     {
-        return [
-            $this->orderedEntries($audience, $unreadOnly, $category)->cursorPaginate($limit, cursor: $cursor),
-            $this->unreadEntries($audience)->count(),
-        ];
+        $enabled = $this->enabledSources($audience);
+        $boundary = $cursor === null ? null : Cursor::fromEncoded($cursor);
+        $sources = $this->listingSources($enabled, $audience, $unreadOnly, $category);
+        $entries = new CursorPaginator(
+            $this->hydrate($this->timeline->items($sources, 0, $limit + 1, $boundary), $audience),
+            $limit,
+            $boundary,
+            ['path' => Paginator::resolveCurrentPath(), 'parameters' => ['feed.created_at', 'feed.id']],
+        );
+
+        return [$entries, $this->count($this->unreadSources($enabled, $audience))];
     }
 
-    public function unreadEntries(RecruitmentNotificationAudience $audience): Builder
+    /** @return LazyCollection<int, array{source: Source, source_id: int}> */
+    public function unreadRecruitmentEntries(RecruitmentNotificationAudience $audience): LazyCollection
     {
-        return $this->enabled($audience)->whereNull(DB::raw('COALESCE(notices.read_at, reads.read_at)'));
+        $sources = $this->unreadSources($this->enabledSources($audience), $audience);
+        unset($sources[Source::Notice->value]);
+
+        return LazyCollection::make(static function () use ($sources) {
+            foreach ($sources as $name => $query) {
+                $source = Source::from($name);
+                $key = $query->getModel()->getKeyName();
+                foreach ($query->select($key)->lazyById(150) as $record) {
+                    yield ['source' => $source, 'source_id' => (int) $record->getKey()];
+                }
+            }
+        });
     }
 
-    private function orderedEntries(RecruitmentNotificationAudience $audience, bool $unreadOnly, ?NotificationCategory $category): Builder
+    public function contains(RecruitmentNotificationAudience $audience, Source $source, int $id): bool
     {
-        $entries = $unreadOnly ? $this->unreadEntries($audience) : $this->enabled($audience);
+        $sources = $this->visibleSources($audience);
 
-        return $entries->when($category, fn (Builder $query) => $query->where('feed.category', $category->value))->latest('feed.created_at')->orderByDesc('feed.id');
+        return isset($sources[$source->value]) && $sources[$source->value]->whereKey($id)->exists();
     }
 
-    public function contains(RecruitmentNotificationAudience $audience, string $notification): bool
+    /** @return array<string, Builder<covariant Model>> */
+    private function visibleSources(RecruitmentNotificationAudience $audience): array
     {
-        return $this->feed($audience)->where('feed.id', $notification)->exists();
+        $sources = [Source::Activity->value => $this->activity($audience)];
+        if ($audience->visibleApplications !== null) {
+            $sources[Source::Application->value] = (clone $audience->visibleApplications)->whereNull('withdrawn_at')->has('user');
+        }
+        if ($audience->canManageTasks) {
+            $sources[Source::Task->value] = RecruitmentTask::query()->where('company_id', $audience->company->id)
+                ->where('assigned_to', $audience->actor->id)->due()
+                ->when($audience->assignedTaskJobs !== null, fn (Builder $tasks) => $tasks
+                    ->whereIn('job_id', (clone $audience->assignedTaskJobs)->select((new JobListing)->getQualifiedKeyName())));
+        }
+        $sources[Source::Notice->value] = $this->personal->for($audience->actor, $audience->company->id);
+
+        return $sources;
     }
 
-    private function enabled(RecruitmentNotificationAudience $audience): Builder
+    /** @return Builder<RecruitmentActivity> */
+    private function activity(RecruitmentNotificationAudience $audience): Builder
     {
-        return $this->feed($audience)->whereNotIn('feed.category', NotificationPreferences::hidden($audience->actor));
-    }
-
-    private function feed(RecruitmentNotificationAudience $audience): Builder
-    {
-        $activity = DB::table('recruitment_activities as activity')->where('activity.company_id', $audience->company->id)
-            ->leftJoin('users AS actors', 'actors.id', '=', 'activity.actor_id')
-            ->selectRaw("'event-' || activity.id AS id, activity.action, activity.subject_type, activity.subject_id, activity.created_at, actors.name AS actor")
-            ->selectRaw(<<<'SQL'
-                CASE activity.subject_type
-                    WHEN 'application' THEN 'applications'
-                    WHEN 'offer' THEN 'applications'
-                    WHEN 'interview' THEN 'interviews'
-                    WHEN 'job' THEN 'jobs'
-                    WHEN 'saved_search' THEN 'saved_searches'
-                    ELSE 'system'
-                END AS category
-                SQL);
-
-        $applications = $audience->visibleApplications;
-        $visibleOffers = $audience->applicationsWithVisibleOffers !== null
-            ? DB::table('recruitment_offers')->where('company_id', $audience->company->id)->select('id')
-                ->whereIn('application_id', (clone $audience->applicationsWithVisibleOffers)->select('applications.id'))
-            : null;
-        $activity->where(fn (Builder $query) => $query->where('activity.subject_type', '!=', 'offer')
-            ->when($visibleOffers, fn (Builder $query) => $query->orWhere(fn (Builder $offers) => $offers
-                ->where('activity.subject_type', 'offer')->whereIn('activity.subject_id', $visibleOffers))));
+        $offers = $audience->applicationsWithVisibleOffers === null ? null : RecruitmentOffer::query()
+            ->where('company_id', $audience->company->id)->select('id')
+            ->whereIn('application_id', (clone $audience->applicationsWithVisibleOffers)->select((new Application)->getQualifiedKeyName()));
+        $activity = RecruitmentActivity::query()->where('company_id', $audience->company->id)
+            ->where(fn (Builder $scope) => $scope->where('subject_type', '!=', 'offer')
+                ->when($offers !== null, fn (Builder $scope) => $scope->orWhere(fn (Builder $permitted) => $permitted
+                    ->where('subject_type', 'offer')->whereIn('subject_id', $offers))));
 
         if (! $audience->canManageTeam) {
-            $activity->where(function (Builder $query) use ($audience, $applications, $visibleOffers) {
-                $query->where('activity.actor_id', $audience->actor->id);
-                if ($applications) {
-                    $query->orWhere(fn (Builder $response) => $response->where('activity.action', 'interview.responded')
-                        ->whereIn('activity.subject_id', DB::table('recruitment_interviews')->where('company_id', $audience->company->id)
-                            ->whereIn('application_id', (clone $applications)->select('applications.id'))
-                            ->select('recruitment_interviews.id')));
+            $activity->where(function (Builder $scope) use ($audience, $offers): void {
+                $scope->where('actor_id', $audience->actor->id);
+                if ($audience->visibleApplications !== null) {
+                    $interviews = RecruitmentInterview::query()->where('company_id', $audience->company->id)->select('id')
+                        ->whereIn('application_id', (clone $audience->visibleApplications)->select((new Application)->getQualifiedKeyName()));
+                    $scope->orWhere(fn (Builder $response) => $response->where('action', 'interview.responded')
+                        ->whereIn('subject_id', $interviews));
                 }
-                if ($visibleOffers) {
-                    $query->orWhere(fn (Builder $response) => $response->where('activity.subject_type', 'offer')
-                        ->whereIn('activity.action', ['offer.accepted', 'offer.declined']));
+                if ($offers !== null) {
+                    $scope->orWhere(fn (Builder $response) => $response->where('subject_type', 'offer')
+                        ->whereIn('action', ['offer.accepted', 'offer.declined']));
                 }
             });
         }
 
-        if ($applications) {
-            $activity->unionAll((clone $applications)->whereNull('applications.withdrawn_at')
-                ->join('users AS candidates', 'candidates.id', '=', 'applications.user_id')
-                ->select([])->selectRaw("'application-' || applications.id AS id, 'application.received' AS action, 'application' AS subject_type, applications.id AS subject_id, applications.created_at, candidates.name AS actor, 'applications' AS category")
-                ->toBase());
-        }
-        if ($audience->canManageTasks) {
-            $activity->unionAll(DB::table('recruitment_tasks')->where('company_id', $audience->company->id)
-                ->where('assigned_to', $audience->actor->id)->where('due_at', '<=', now())->where('status', '!=', 'done')
-                ->when($audience->assignedTaskJobs !== null, fn (Builder $query) => $query
-                    ->whereIn('job_id', (clone $audience->assignedTaskJobs)->select('id')))
-                ->selectRaw("'task-' || recruitment_tasks.id AS id, 'task.due' AS action, 'task' AS subject_type, recruitment_tasks.id AS subject_id, recruitment_tasks.due_at AS created_at, NULL AS actor, 'system' AS category"));
-        }
-        $activity->unionAll(DB::table('cabinet_notifications')->where('user_id', $audience->actor->id)
-            ->where(fn (Builder $scope) => $scope->whereNull('company_id')->orWhere('company_id', $audience->company->id))
-            ->selectRaw("'notice-' || id AS id, 'platform.notification' AS action, 'notification' AS subject_type, id AS subject_id, created_at, NULL AS actor, category"));
+        return $activity;
+    }
 
-        return DB::query()->fromSub($activity, 'feed')
-            ->leftJoin('recruitment_notification_reads as reads', function ($join) use ($audience) {
-                $join->on('reads.notification_key', '=', 'feed.id')
-                    ->where('reads.user_id', $audience->actor->id)->where('reads.company_id', $audience->company->id);
-            })
-            ->leftJoin('cabinet_notifications as notices', function ($join) use ($audience) {
-                $join->on('notices.id', '=', 'feed.subject_id')
-                    ->where('feed.subject_type', 'notification')->where('notices.user_id', $audience->actor->id);
-            })
-            ->select(['feed.*', 'notices.title', 'notices.message', 'notices.message_document', 'notices.related_id'])
-            ->selectRaw('COALESCE(notices.read_at, reads.read_at) AS read_at');
+    /** @return array<string, Builder<covariant Model>> */
+    private function enabledSources(RecruitmentNotificationAudience $audience): array
+    {
+        $hidden = NotificationPreferences::hidden($audience->actor);
+        $visible = array_filter(NotificationCategory::cases(), static fn (NotificationCategory $category): bool => ! in_array($category->value, $hidden, true));
+
+        return $this->withCategories($this->visibleSources($audience), $visible);
+    }
+
+    /**
+     * @param  array<string, Builder<covariant Model>>  $sources
+     * @param  array<NotificationCategory>  $categories
+     * @return array<string, Builder<covariant Model>>
+     */
+    private function withCategories(array $sources, array $categories): array
+    {
+        $subjects = array_keys(array_filter(Source::ACTIVITY_CATEGORIES, static fn (NotificationCategory $category): bool => in_array($category, $categories, true)));
+        $allowSystem = in_array(NotificationCategory::System, $categories, true);
+        foreach ($sources as $name => $query) {
+            $source = Source::from($name);
+            $query = clone $query;
+            $sources[$name] = match ($source) {
+                Source::Activity => $query->where(fn (Builder $category) => $category->whereIn('subject_type', $subjects)
+                    ->when($allowSystem, fn (Builder $category) => $category->orWhereNotIn('subject_type', array_keys(Source::ACTIVITY_CATEGORIES)))),
+                Source::Notice => $query->whereIn('category', $categories),
+                Source::Application => in_array(NotificationCategory::Applications, $categories, true) ? $query : null,
+                Source::Task => $allowSystem ? $query : null,
+            };
+        }
+
+        return array_filter($sources);
+    }
+
+    /**
+     * @param  array<string, Builder<covariant Model>>  $enabled
+     * @return array<string, Builder<covariant Model>>
+     */
+    private function listingSources(array $enabled, RecruitmentNotificationAudience $audience, bool $unreadOnly, ?NotificationCategory $category): array
+    {
+        $sources = $unreadOnly ? $this->unreadSources($enabled, $audience) : $enabled;
+
+        return $category === null ? $sources : $this->withCategories($sources, [$category]);
+    }
+
+    /**
+     * @param  array<string, Builder<covariant Model>>  $enabled
+     * @return array<string, Builder<covariant Model>>
+     */
+    private function unreadSources(array $enabled, RecruitmentNotificationAudience $audience): array
+    {
+        foreach ($enabled as $source => $query) {
+            $query = (clone $query)->whereNotIn($query->getModel()->getKeyName(), $this->reads($audience)
+                ->where('source', $source)->whereNotNull('source_id')->select('source_id'));
+            if ($source === Source::Notice->value) {
+                $query->whereNull('read_at');
+            }
+            $enabled[$source] = $query;
+        }
+
+        return $enabled;
+    }
+
+    /** @return Builder<RecruitmentNotificationRead> */
+    private function reads(RecruitmentNotificationAudience $audience): Builder
+    {
+        return RecruitmentNotificationRead::query()->where(['user_id' => $audience->actor->id, 'company_id' => $audience->company->id]);
+    }
+
+    /** @param array<string, Builder<covariant Model>> $sources */
+    private function count(array $sources): int
+    {
+        return array_sum(array_map(static fn (Builder $query): int => $query->count(), $sources));
+    }
+
+    /**
+     * @param  list<stdClass>  $items
+     * @return list<stdClass>
+     */
+    private function hydrate(array $items, RecruitmentNotificationAudience $audience): array
+    {
+        if ($items === []) {
+            return [];
+        }
+
+        $reads = $this->reads($audience)->whereIn('notification_key', array_column($items, 'id'))->pluck('read_at', 'notification_key');
+        $actorIds = array_values(array_unique(array_filter(array_column($items, 'avatar_actor_id'))));
+        $names = $actorIds === [] ? collect() : User::query()->whereKey($actorIds)->pluck('name', 'id');
+        foreach ($items as $item) {
+            $item->read_at ??= $reads->get($item->id);
+            $item->actor = $item->avatar_actor_id === null ? null : $names->get($item->avatar_actor_id);
+        }
+
+        return $items;
     }
 }

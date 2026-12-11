@@ -8,6 +8,7 @@ use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Enums\Identity\UserRole;
 use App\Models\CompanyTeams\CompanyInvitation;
 use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -22,7 +23,7 @@ final class AccountEnumTest extends TestCase
         $this->assertInstanceOf(UserRole::class, $candidate->fresh()->role);
         $this->assertSame(UserRole::Seeker, $candidate->fresh()->role);
         $this->assertNull($candidate->fresh()->admin_level);
-        $this->assertDatabaseHas('users', ['id' => $candidate->id, 'role' => 'seeker']);
+        $this->assertDatabaseHas(User::class, ['id' => $candidate->id, 'role' => 'seeker']);
         Sanctum::actingAs($candidate);
         $this->getJson('/api/user')
             ->assertOk()->assertJsonPath('role', 'seeker')->assertJsonPath('cabinet', 'candidate')

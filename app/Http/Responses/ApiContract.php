@@ -24,6 +24,14 @@ final class ApiContract
 
     public static function apply(Request $request, Response $response, ?Throwable $exception = null): Response
     {
+        if ($exception !== null && $response instanceof JsonResponse && ($response->isClientError() || $response->isServerError())) {
+            $body = $response instanceof LaravelJsonResponse ? $response->getData() : json_decode((string) $response->getContent());
+            if (is_object($body) && isset($body->exception, $body->file, $body->line)) {
+                unset($body->exception, $body->file, $body->line, $body->trace);
+                $response->setData($body);
+            }
+        }
+
         if (! $request->is('api/v1', 'api/v1/*')) {
             if (($request->is('api', 'api/*') || $request->expectsJson()) && $response instanceof JsonResponse) {
                 self::localizeStandardError($request, $response, $exception);
@@ -72,7 +80,7 @@ final class ApiContract
 
         $status = $response->getStatusCode();
         $genericStatus = in_array($status, [400, 401, 403, 404, 405, 419, 429], true);
-        $explicitMessage = $exception instanceof HttpExceptionInterface
+        $explicitMessage = ! $response->isServerError() && $exception instanceof HttpExceptionInterface
             && $exception->getPrevious() === null && $exception->getMessage() !== ''
             && ! in_array($status, [400, 401, 404, 405, 419, 429], true);
         if ($explicitMessage || (! $genericStatus && ! $response->isServerError() && $exception->getMessage() !== '')) {

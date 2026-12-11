@@ -16,6 +16,17 @@ test('the public home searches by all selected filters and provides real shortcu
     const totals = await page.request.get('/api/v1/public/home');
     expect(totals.ok()).toBe(true);
     const { data: home } = await totals.json();
+    const company = home.companies.find(({ logo }) => logo);
+    expect(company).toBeDefined();
+    const companyLogoPath = new URL(company.logo, totals.url()).pathname;
+    const companyLogoRequests = [];
+    const isCompanyLogo = (url) => {
+        const { pathname, searchParams } = new URL(url);
+        return pathname === companyLogoPath && ['40', '80'].includes(searchParams.get('w'));
+    };
+    page.on('request', (request) => {
+        if (isCompanyLogo(request.url())) companyLogoRequests.push(request.url());
+    });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
@@ -26,6 +37,16 @@ test('the public home searches by all selected filters and provides real shortcu
 
     await expect(page.getByRole('link', { name: 'Open frequently asked questions' })).toHaveAttribute('href', '/faq');
     expect(await horizontalOverflow(page)).toBe(0);
+
+    const companyCard = page.getByRole('region', { name: 'Companies hiring now' }).getByRole('link').filter({ hasText: company.name });
+    await expect(companyCard.locator('.ui-avatar > img')).toHaveCount(0);
+    expect(companyLogoRequests).toEqual([]);
+    const logoResponse = page.waitForResponse((response) => isCompanyLogo(response.url()));
+    await companyCard.scrollIntoViewIfNeeded();
+    expect((await logoResponse).ok()).toBe(true);
+    const logo = companyCard.locator('.ui-avatar > img');
+    await expect.poll(() => logo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+    expect(companyLogoRequests).toHaveLength(1);
 
     const form = page.getByRole('form', { name: 'Vacancy search' });
     await form.getByLabel('Profession or skill').fill('Platform Engineer E2E');
@@ -54,20 +75,32 @@ test('the public home searches by all selected filters and provides real shortcu
 });
 
 test('advanced search retains the current filters and opens the controls for the viewport', async ({ page }) => {
+    const filterRequests = [];
+    page.on('request', (request) => {
+        const path = new URL(request.url()).pathname;
+        if (/^\/api\/v1\/public\/references\/(categories|employment_types|work_formats)$/u.test(path)) filterRequests.push(path);
+    });
     for (const width of [390, 1280]) {
+        filterRequests.length = 0;
         await page.setViewportSize({ width, height: 900 });
         await page.goto('/');
         const form = page.getByRole('form', { name: 'Vacancy search' });
         const keyword = form.getByLabel('Profession or skill');
         await expect(keyword).toHaveAttribute('maxlength', '150');
         await keyword.fill('Platform Engineer E2E');
-        const revealFilters = form.getByRole('button', { name: 'Search filters' });
-        if (width < 640) {
-            await revealFilters.click();
-        } else {
-            await expect(revealFilters).toBeHidden();
-        }
-        await form.getByLabel('Work format').selectOption('hybrid');
+        const revealFilters = form.getByRole('button', { name: /^Search filters/ });
+        const workMode = form.getByLabel('Work format');
+        await expect(page.getByTestId('job-card').first()).toBeVisible();
+        expect(filterRequests).toEqual([]);
+        await expect(revealFilters).toHaveAttribute('aria-expanded', 'false');
+        await expect(workMode).toHaveCount(0);
+        await revealFilters.press('Enter');
+        await expect(revealFilters).toHaveAttribute('aria-expanded', 'true');
+        await workMode.selectOption('hybrid');
+        expect(filterRequests).toContain('/api/v1/public/references/work_formats');
+        await expect(revealFilters).toHaveAccessibleName('Search filters (1)');
+        await revealFilters.click();
+        await expect(workMode).toBeHidden();
         await form.getByRole('link', { name: 'Advanced search' }).click();
         await expect(page).toHaveURL(/\/jobs\?.*\badvanced=1(?:&|$)/);
         const parameters = new URL(page.url()).searchParams;

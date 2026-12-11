@@ -2,8 +2,9 @@
 
 namespace Tests\Feature\ApiResources;
 
+use App\Models\SystemHealth\ApiRequestMetric;
+use App\Models\SystemHealth\FailedJob;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -13,10 +14,10 @@ final class AdminResourceTest extends TestCase
 
     public function test_monitoring_serializes_instants_and_excludes_queue_payloads(): void
     {
-        DB::table('api_request_metrics')->insert([
+        ApiRequestMetric::query()->insert([
             'hour' => '2025-01-02 12:00:00', 'route' => 'api/example', 'status' => 500, 'requests' => 3,
         ]);
-        DB::table('failed_jobs')->insert([
+        FailedJob::query()->insert([
             'uuid' => 'fixture', 'connection' => 'sync', 'queue' => 'default',
             'payload' => 'private input', 'exception' => 'private error', 'failed_at' => '2025-01-02 12:05:06',
         ]);

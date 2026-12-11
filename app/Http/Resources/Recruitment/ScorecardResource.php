@@ -23,6 +23,8 @@ final class ScorecardResource extends JsonResource
             ),
             'created_at' => ApiDate::iso($scorecard['created_at']),
             'author' => $scorecard['author'],
+            'author_avatar_url' => $this->whenNotNull($scorecard['author_avatar_url'] ?? null),
+            'candidate' => $this->whenNotNull($scorecard['candidate'] ?? null),
             'template' => $scorecard['template'],
         ];
     }

@@ -4,9 +4,13 @@ import { EditorContent, useEditor } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import { useLanguageStore } from '@/stores/language';
+import UiIcon from '../icons/UiIcon.vue';
 import { descriptionIds, fieldProps, useFormControl } from './formContext';
 import { inputRichText, richTextFromPlain, safeRichTextUrl, sanitizeRichText, sanitizeRichTextDocument } from './richTextContent';
 import FormError from './FormError.vue';
+import FormClearButton from './FormClearButton.vue';
+import FormField from './FormField.vue';
+import FormInput from './FormInput.vue';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -15,6 +19,7 @@ const props = defineProps({
     placeholder: String,
     toolbarLabel: String,
     requiredMessage: String,
+    clearable: { type: Boolean, default: true },
 });
 const language = useLanguageStore();
 const t = (key) => language.text(`editor.${key}`);
@@ -71,15 +76,15 @@ const editor = useEditor({
 });
 
 const actions = [
-    { labelKey: 'bold', active: 'bold', command: 'toggleBold' },
-    { labelKey: 'italic', active: 'italic', command: 'toggleItalic' },
-    { labelKey: 'heading2', active: 'heading', command: 'toggleHeading', options: { level: 2 } },
-    { labelKey: 'heading3', active: 'heading', command: 'toggleHeading', options: { level: 3 } },
-    { labelKey: 'bullets', active: 'bulletList', command: 'toggleBulletList' },
-    { labelKey: 'numbers', active: 'orderedList', command: 'toggleOrderedList' },
-    { labelKey: 'quote', active: 'blockquote', command: 'toggleBlockquote' },
-    { labelKey: 'undo', command: 'undo' },
-    { labelKey: 'redo', command: 'redo' },
+    { labelKey: 'bold', icon: 'format-bold', active: 'bold', command: 'toggleBold' },
+    { labelKey: 'italic', icon: 'format-italic', active: 'italic', command: 'toggleItalic' },
+    { labelKey: 'heading2', icon: 'format-heading-2', active: 'heading', command: 'toggleHeading', options: { level: 2 } },
+    { labelKey: 'heading3', icon: 'format-heading-3', active: 'heading', command: 'toggleHeading', options: { level: 3 } },
+    { labelKey: 'bullets', icon: 'format-bullets', active: 'bulletList', command: 'toggleBulletList' },
+    { labelKey: 'numbers', icon: 'format-numbers', active: 'orderedList', command: 'toggleOrderedList' },
+    { labelKey: 'quote', icon: 'format-quote', active: 'blockquote', command: 'toggleBlockquote' },
+    { labelKey: 'undo', icon: 'undo', command: 'undo' },
+    { labelKey: 'redo', icon: 'redo', command: 'redo' },
 ];
 const empty = computed(() => {
     void change.value;
@@ -157,6 +162,10 @@ function apply(action) {
     if (!locked.value) editor.value?.chain().focus()[action.command](action.options).run();
 }
 
+function clear() {
+    if (!locked.value) editor.value?.chain().focus().clearContent(true).run();
+}
+
 async function beginLink() {
     if (locked.value || !editor.value) return;
     linkError.value = false;
@@ -207,25 +216,28 @@ defineExpose({ editor, focus: () => editor.value?.commands.focus() });
             <slot name="toolbar" :editor="editor" :disabled="locked">
                 <button v-for="action in actionState" :key="action.labelKey" type="button" class="form-action"
                     :aria-pressed="action.pressed" :disabled="locked || !action.enabled"
-                    @mousedown.prevent @click="apply(action)">{{ t(action.labelKey) }}</button>
+                    @mousedown.prevent @click="apply(action)">
+                    <UiIcon :name="action.icon" />
+                    <span class="min-w-0">{{ t(action.labelKey) }}</span>
+                </button>
                 <button ref="linkButton" type="button" class="form-action" :disabled="locked || !editor" :aria-expanded="showingLink"
                     :aria-controls="showingLink ? `${id}-link` : undefined" @mousedown.prevent @click="beginLink">
-                    {{ linkActive ? t('editLink') : t('addLink') }}
+                    <UiIcon name="link" />
+                    <span class="min-w-0">{{ linkActive ? t('editLink') : t('addLink') }}</span>
                 </button>
             </slot>
+            <FormClearButton v-if="clearable && !locked && !empty" class="ms-auto" @click="clear" />
         </div>
 
         <div v-if="showingLink" :id="`${id}-link`" class="form-stack" @keydown.esc.stop.prevent="cancelLink">
-            <div class="form-input-layout">
-                <label :for="`${id}-link-url`" class="form-label">{{ t('address') }}</label>
-                <input :id="`${id}-link-url`" ref="linkInput" v-model="linkValue" type="url" class="form-control"
-                    :disabled="locked" :aria-invalid="linkError ? 'true' : undefined"
-                    :aria-describedby="linkError ? `${id}-link-error` : undefined" @keydown.enter.prevent="saveLink">
+            <FormField :id="`${id}-link-url`" name="" :label="t('address')" :error="linkError ? t('invalidUrl') : undefined">
+                <FormInput ref="linkInput" v-model="linkValue" type="url" :disabled="locked" @keydown.enter.prevent="saveLink" />
+            </FormField>
+            <div class="form-actions">
                 <button type="button" class="form-action form-action-primary" :disabled="locked" @click="saveLink">{{ t('apply') }}</button>
                 <button v-if="linkActive" type="button" class="form-action" :disabled="locked" @click="removeLink">{{ t('remove') }}</button>
                 <button type="button" class="form-action" @click="cancelLink">{{ t('cancel') }}</button>
             </div>
-            <FormError v-if="linkError" :id="`${id}-link-error`" :messages="t('invalidUrl')" />
         </div>
 
         <div class="relative">

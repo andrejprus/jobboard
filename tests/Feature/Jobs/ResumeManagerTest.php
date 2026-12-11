@@ -6,6 +6,7 @@ use App\Enums\Notifications\CandidateActivityKind;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Models\Resumes\Resume;
 use App\Models\Users\User;
 use App\Services\Notifications\CandidateActivity;
 use App\Services\Reports\ReportFile;
@@ -37,7 +38,7 @@ class ResumeManagerTest extends TestCase
             ->assertHeader('Content-Type', 'application/pdf')->assertHeader('Content-Disposition', 'inline; filename="resume.pdf"');
         $this->assertStringStartsWith('%PDF-', $preview->getContent());
         $this->assertStringContainsString('no-store', $preview->headers->get('Cache-Control'));
-        $this->assertDatabaseCount('candidate_resumes', 0);
+        $this->assertDatabaseCount(Resume::class, 0);
         Storage::disk('local')->assertDirectoryEmpty('/');
         $this->postJson(self::API.'/preview', ['content' => ['name' => 'Aistė', 'languages' => str_repeat('a', 4001)]] + $draft)
             ->assertUnprocessable()->assertJsonValidationErrors(['content.languages']);

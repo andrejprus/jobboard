@@ -1,4 +1,5 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { CompanyInvitationStatus } from '@/generated/enums';
 import { ref, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
@@ -68,7 +69,10 @@ function revoke(invitation) {
           <li v-for="entry in history.data.value" :key="entry.id" class="wrap-anywhere py-2">
             <p class="font-medium">{{ t(actions[entry.action] ?? 'employer.team.updatedEvent') }}</p>
             <p v-if="entry.subject" class="text-sm text-strong">{{ entry.subject }}</p>
-            <p class="text-sm text-secondary">{{ [entry.actor, formatDate(entry.created_at)].filter(Boolean).join(' · ') }}</p>
+            <div class="flex items-center gap-2 text-sm text-secondary">
+              <UiAvatar v-if="entry.actor" :name="entry.actor" :src="entry.actor_avatar_url" :size="24" decorative />
+              <span>{{ [entry.actor, formatDate(entry.created_at)].filter(Boolean).join(' · ') }}</span>
+            </div>
           </li>
         </ol>
         <UiPagination class="mt-4" :page="history.meta.value.current_page ?? historyPage" :last-page="history.meta.value.last_page" size="md" compact @update:page="historyPage = $event" />

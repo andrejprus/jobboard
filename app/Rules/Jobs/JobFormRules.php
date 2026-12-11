@@ -12,6 +12,9 @@ use App\Enums\Jobs\ProbationPeriodUnit;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Enums\Jobs\SalaryTaxType;
 use App\Enums\Jobs\ScreeningQuestionType;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\Fields;
 use App\Rules\ValidCurrencyAmount;
@@ -25,6 +28,8 @@ use SanderMuller\FluentValidation\FluentRule;
 final class JobFormRules
 {
     public const MAX_ADDITIONAL_WORKPLACES = 9;
+
+    public const MAX_LANGUAGES = 20;
 
     /** @param list<string> $fields */
     public static function schema(array $fields, bool $complete, array $futureDates = []): array
@@ -43,10 +48,13 @@ final class JobFormRules
 
         $rules = [
             'title' => $presence($minTitle(150)),
-            'category_id' => $presence(Fields::id())->when($complete, fn ($rule) => $rule->rule(NativeReferences::exists('categories', 'categories'))),
+            'category_id' => $presence(Fields::id())->when($complete, fn ($rule) => $rule->rule(NativeReferences::exists(Category::class))),
             'subcategory_id' => Fields::id()->nullable()->when($complete,
-                fn ($rule) => $rule->rule(Rule::exists('reference_entries', 'id')->where('kind', 'subcategories')->where('active', true))),
-            'job_type_id' => $presence(Fields::id())->when($complete, fn ($rule) => $rule->rule(NativeReferences::exists('job_types', 'employment_types'))),
+                fn ($rule) => $rule->rule(Rule::exists(ReferenceEntry::class, 'id')->where('kind', 'subcategories')->where('active', true))),
+            'profession_id' => Fields::id()->nullable(),
+            'specialization_id' => Fields::id()->nullable(),
+            'additional_category_ids' => FluentRule::list()->nullable()->max(10)->each(Fields::id()->required()->distinct()),
+            'job_type_id' => $presence(Fields::id())->when($complete, fn ($rule) => $rule->rule(NativeReferences::exists(JobType::class))),
             'language' => $presence($locale()),
             'work_mode' => FluentRule::enum(JobWorkMode::class)->sometimes()->required(),
             'work_format' => $presence($referenceCode()),
@@ -97,7 +105,9 @@ final class JobFormRules
             ),
             'required_skill_ids' => $skills(),
             'preferred_skill_ids' => $skills(),
-            'languages' => FluentRule::list()->nullable()->max(20)->each(FluentRule::array(['language', 'level', 'required'])->children([
+            'required_certification_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
+            'preferred_certification_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
+            'languages' => FluentRule::list()->nullable()->max(self::MAX_LANGUAGES)->each(FluentRule::array(['language', 'level', 'required'])->children([
                 'language' => $presence($locale())->rule('distinct'),
                 'level' => $presence(FluentRule::enum(LanguageProficiency::class)),
                 'required' => $bool(),

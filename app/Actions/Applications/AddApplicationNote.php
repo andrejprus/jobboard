@@ -2,9 +2,9 @@
 
 namespace App\Actions\Applications;
 
+use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Recruitment\RecruitmentScope;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class AddApplicationNote
@@ -20,12 +20,12 @@ final class AddApplicationNote
             ]);
         }
 
-        return DB::table('recruitment_notes')->insertGetId([
-            'application_id' => $application,
+        $record = $scope->applications(CompanyAccess::APPLICATIONS_MANAGE)->findOrFail($application, ['id']);
+
+        return $record->recruitmentNotes()->create([
             'author_id' => $scope->actor->id,
             'body' => $fields['body'],
-            'body_document' => $fields['body_document'] === null ? null : json_encode($fields['body_document'], JSON_THROW_ON_ERROR),
-            'created_at' => now(),
-        ]);
+            'body_document' => $fields['body_document'],
+        ])->getKey();
     }
 }

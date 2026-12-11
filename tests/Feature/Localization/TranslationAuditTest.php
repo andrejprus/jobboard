@@ -4,8 +4,10 @@ namespace Tests\Feature\Localization;
 
 use App\Enums\Identity\AdminLevel;
 use App\Enums\TranslationManagement\TranslationDomain;
+use App\Models\Localization\TranslationVersion;
+use App\Models\Localization\TranslatorGrant;
+use App\Models\TranslationManagement\TranslationRevision;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class TranslationAuditTest extends TestCase
@@ -45,16 +47,16 @@ final class TranslationAuditTest extends TestCase
     {
         $this->publishUsage([self::KEY => [['file' => 'resources/js/components/Search.vue', 'line' => 28, 'kind' => 'static']]]);
         $translator = $this->admin(AdminLevel::Translator);
-        DB::table('translator_grants')->insert([
+        TranslatorGrant::query()->insert([
             'user_id' => $translator->id,
             'locales' => json_encode(['lt'], JSON_THROW_ON_ERROR),
             'domains' => json_encode([TranslationDomain::Frontend->value], JSON_THROW_ON_ERROR),
         ]);
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             $this->publication(1, [self::KEY => 'Ieškoti', 'validation.required' => 'Privalomas laukas :attribute']),
             $this->publication(2, [self::KEY => 'Ieškoti', 'validation.required' => 'Įrašykite :attribute']),
         ]);
-        DB::table('translation_revisions')->insert([
+        TranslationRevision::query()->insert([
             'locale' => 'lt', 'key' => self::KEY, 'revision' => 1,
             'status' => 'published', 'previous_status' => 'approved', 'source' => 'manual',
             'text' => 'Ieškoti', 'source_hash' => str_repeat('0', 64), 'created_at' => now(),

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Cabinets;
 
 use App\Enums\Moderation\ModerationStatus;
+use App\Models\Applications\Application;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
@@ -115,10 +116,10 @@ class JobModerationVisibilityTest extends TestCase
         $resume = fn () => UploadedFile::fake()->create('resume.pdf', 100, 'application/pdf');
 
         $this->postJson("/api/jobs/{$this->hidden->id}/apply", ['resume' => $resume()])->assertNotFound();
-        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount(Application::class, 0);
 
         $this->postJson("/api/jobs/{$this->visible->id}/apply", ['resume' => $resume()])->assertCreated();
-        $this->assertDatabaseCount('applications', 1);
+        $this->assertDatabaseCount(Application::class, 1);
     }
 
     public function test_the_owner_still_manages_the_hidden_job(): void

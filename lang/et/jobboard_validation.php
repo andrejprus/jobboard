@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Enne oskuse lisamist eemaldage see teisest oskuste rühmast.',
+    'occupation_branch' => 'Valige valitud ametirühma kuuluv valik.',
     'safe_url' => 'Sisestage kehtiv HTTP- või HTTPS-aadress.',
     'phone' => 'Sisestage kehtiv telefoninumber koos riigi suunakoodiga.',
     'country_code' => 'Valige kehtiv riigikood.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'Sellele töökohale saab kandideerida ainult salvestatud CV-ga.',
     'cover_letter_required' => 'Sisestage kaaskiri.',
     'readable_attachment' => 'Valige loetav PDF-, DOCX-, JPEG-, PNG- või WebP-manus.',
-    'attachment_extension' => 'Kasutage kehtivat PDF-, DOCX-, JPEG-, PNG- või WebP-manust ja sellele vastavat faililaiendit.',
+    'attachment_extension' => 'Kasutage kehtivat PDF-, DOCX, XLSX, CSV, TXT-, JPEG-, PNG- või WebP-manust ja sellele vastavat faililaiendit.',
     'reference_code' => 'Kasutage püsivat koodi, mis sisaldab kuni 80 märki.',
     'reference_duplicate' => 'See kood on selles teatmikus juba kasutusel.',
     'skill_duplicate' => 'Selle nimega oskus on juba olemas.',

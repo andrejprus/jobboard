@@ -159,6 +159,8 @@ return [
     'uuid' => 'Pole :attribute musi być poprawnym identyfikatorem UUID.',
     'custom' => [],
     'attributes' => [
+        'candidate_headline_max' => 'limit długości nagłówka zawodowego',
+        'public_header_order' => 'kolejność nawigacji publicznej',
         'ui_brand_icon' => 'ikona marki',
         'ui_card_radius' => 'narożniki kart',
         'ui_company_navigation' => 'firmy w publicznej nawigacji',

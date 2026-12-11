@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError } from 'axios';
-import api, { setApiSession, setSessionExpiredHandler } from '@/api/client';
+import { createApp } from 'vue';
+import { useQueryClient } from '@tanstack/vue-query';
+import api, { installQuery, setApiSession, setSessionExpiredHandler } from '@/api/client';
 import { ApiError, readFailure } from '@/api/errors';
 import { useUploadProgress } from '@/composables/useUploadProgress';
 import { validationErrors } from '@/components/forms/validationErrors';
@@ -92,6 +94,30 @@ describe('API transport and TanStack server state', () => {
         setApiSession(43);
         await api.get('/v1/candidate/resumes', { adapter });
         expect(adapter).toHaveBeenCalledTimes(4);
+    });
+
+    it('drops direct query data and discards private responses that arrive after sign-out', async () => {
+        const app = createApp({});
+        await installQuery(app);
+        const queries = app.runWithContext(() => useQueryClient());
+        const privateKey = ['candidate', 'profile'];
+        queries.setQueryData(privateKey, { notes: 'Session fixture' });
+
+        const pending = defer();
+        const started = defer();
+        const read = api.get('/v1/candidate/resumes', {
+            cache: false,
+            adapter: (config) => {
+                started.resolve();
+                return pending.promise.then(() => response(config, { data: ['Private fixture'] }));
+            },
+        });
+        const cancelled = expect(read).rejects.toMatchObject({ kind: 'cancelled' });
+        await started.promise;
+        setApiSession(null, true);
+        pending.resolve();
+        await cancelled;
+        await vi.waitFor(() => expect(queries.getQueryData(privateKey)).toBeUndefined());
     });
 
     it('normalizes the versioned 422 envelope and never retries a write', async () => {

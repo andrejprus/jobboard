@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import { TranslationExchangeFormat } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
@@ -121,7 +122,7 @@ onScopeDispose(() => cancellation.abort());
   <UiModal open size="lg" :busy="busy" :title="t('admin.translations.import')"
     :description="t(format === jsonFormat ? 'admin.translations.importHelp' : 'admin.translations.importFileHelp')" @close="$emit('close')">
     <div class="space-y-4">
-      <p class="text-sm text-secondary"><bdi>{{ locale }}</bdi></p>
+      <p class="text-sm text-secondary"><UiFlagLabel :locale="locale"><bdi>{{ locale }}</bdi></UiFlagLabel></p>
       <FormField id="translation-import-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
         <FormSelect :model-value="format" :options="formatOptions" @update:model-value="changeFormat" />
       </FormField>
@@ -158,7 +159,7 @@ onScopeDispose(() => cancellation.abort());
       </div>
     </div>
     <template #footer>
-      <UiButton variant="secondary" :disabled="busy" @click="$emit('close')">{{ t('components.dialog.close') }}</UiButton>
+      <UiButton icon="close" variant="secondary" :disabled="busy" @click="$emit('close')">{{ t('components.dialog.close') }}</UiButton>
       <UiButton variant="secondary" :loading="action === 'validate' && !uploadProgress.active.value" :disabled="busy || !hasInput" @click="submit(true)">{{ t('admin.translations.validateImport') }}</UiButton>
       <UiButton :loading="action === 'import' && !uploadProgress.active.value" :disabled="busy || !result?.dry_run || result.invalid > 0 || !result.valid" @click="submit(false)">{{ t('admin.translations.importDrafts') }}</UiButton>
     </template>

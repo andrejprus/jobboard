@@ -28,11 +28,12 @@ test('keeps favorite and application state visible on shared vacancy cards', asy
     await page.getByLabel('Resume title').fill('Platform engineering CV');
     await page.locator('form input[type=file]').setInputFiles({ name: 'resume.pdf', mimeType: 'application/pdf', buffer: pdfDocument() });
     await page.getByRole('button', { name: 'Save resume' }).click();
-    await expect(page.getByRole('heading', { name: 'Platform engineering CV' })).toBeVisible();
-    await page.getByRole('button', { name: 'New version', exact: true }).click();
+    const resume = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Platform engineering CV' }) });
+    await expect(resume).toBeVisible();
+    await resume.getByRole('button', { name: 'New version', exact: true }).click();
     await page.locator('form input[type=file]').setInputFiles({ name: 'resume-updated.pdf', mimeType: 'application/pdf', buffer: pdfDocument() });
     await page.getByRole('button', { name: 'Save resume' }).click();
-    await expect(page.getByText('Version 2', { exact: true })).toBeVisible();
+    await expect(resume.getByText('Version 2', { exact: true })).toBeVisible();
 
     const jobs = await page.request.get('/api/v1/public/jobs?search=Platform%20Engineer%20E2E');
     const [job] = (await jobs.json()).data;

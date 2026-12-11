@@ -11,7 +11,7 @@ final class ImageVariantRequest extends FormRequest
 {
     use HasFluentRules;
 
-    public const WIDTHS = [32, 40, 64, 80, 96, 128, 192, 256, 480, 768, 1024, 1440];
+    public const WIDTHS = [24, 32, 40, 48, 64, 80, 96, 128, 160, 192, 256, 320, 480, 768, 1024, 1440];
 
     public function rules(): array
     {

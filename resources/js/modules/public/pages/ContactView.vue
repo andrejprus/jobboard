@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onScopeDispose, reactive, ref } from 'vue';
+import { nextTick, onScopeDispose, reactive, ref, watch } from 'vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -10,6 +10,9 @@ import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormEmailInput from '@/components/forms/FormEmailInput.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
+import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import { useRoute } from 'vue-router';
 import { apiValidationErrors } from '@/api/errors';
 import { errorMessage } from '@/localization/apiErrors';
 import { formatNumber } from '@/localization/format';
@@ -17,13 +20,20 @@ import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { sendContactMessage } from '../api';
 import ContactHelp from '../components/ContactHelp.vue';
+import { contactCategories, contactCategory, type ContactCategory } from '../content/support';
 import type { AccountResponse, ContactMessageRequest } from '@/types/openapi.generated';
 
 const language = useLanguageStore();
+const route = useRoute();
+const props = defineProps<{ report?: boolean }>();
 const { text: t } = language;
 const auth = useAuthStore();
-const messageLimit = 4000;
-const form = reactive<ContactMessageRequest>(emptyMessage());
+const messageLimit = 10_000;
+type ContactForm = { name: string; email: string; subject: string; message: string; category: ContactCategory | ''; privacy_accepted: boolean; contact_website: string };
+const form = reactive<ContactForm>(emptyMessage());
+watch([() => props.report, () => route.query.category], ([report, category]) => {
+    form.category = report ? 'content' : contactCategory(category);
+});
 const fields = ref<Record<string, string[]>>({});
 const error = ref('');
 const sent = ref(false);
@@ -33,9 +43,10 @@ const sentAction = ref<{ $el: HTMLElement } | null>(null);
 const request = new AbortController();
 onScopeDispose(() => request.abort());
 
-function emptyMessage(): ContactMessageRequest {
+function emptyMessage(): ContactForm {
     const account = auth.user as AccountResponse['data'] | null;
-    return { name: account?.name ?? '', email: account?.email ?? '', message: '' };
+    return { name: account?.name ?? '', email: account?.email ?? '', message: '', subject: '',
+        category: props.report ? 'content' : contactCategory(route.query.category), privacy_accepted: false, contact_website: '' };
 }
 
 async function submit() {
@@ -45,7 +56,8 @@ async function submit() {
     error.value = '';
 
     try {
-        await sendContactMessage({ ...form }, { signal: request.signal });
+        const payload: ContactMessageRequest = { ...form, form_version: 2, category: form.category || undefined };
+        await sendContactMessage(payload, { signal: request.signal });
         if (request.signal.aborted) return;
         sent.value = true;
         Object.assign(form, emptyMessage());
@@ -76,8 +88,8 @@ async function startAgain() {
         <UiIcon name="email" size="primary" />
       </span>
       <div class="min-w-0 space-y-2">
-        <UiHeading as="h1" size="xl" id="contact-title" class="wrap-anywhere">{{ t('navigation.public.contact') }}</UiHeading>
-        <p class="max-w-prose text-secondary">{{ t('public.contact.description') }}</p>
+        <UiHeading as="h1" size="xl" id="contact-title" class="wrap-anywhere">{{ t(report ? 'navigation.footer.reportContent' : 'navigation.public.contact') }}</UiHeading>
+        <p class="max-w-prose text-secondary">{{ t(report ? 'public.support.reportDescription' : 'public.contact.description') }}</p>
       </div>
     </header>
 
@@ -94,22 +106,32 @@ async function startAgain() {
           <form v-else ref="formElement" class="space-y-5" :aria-busy="busy || undefined" @submit.prevent="submit">
             <div class="grid items-start gap-5 sm:grid-cols-2">
               <FormField id="contact-name" name="name" :label="t('common.ui.name')" :error="fields.name" :readonly="busy" required>
-                <FormInput v-model.trim="form.name" autocomplete="name" maxlength="120" />
+                <FormInput v-model.trim="form.name" autocomplete="name" maxlength="150" />
               </FormField>
               <FormField id="contact-email" name="email" :label="t('common.email')" :error="fields.email" :readonly="busy" required>
                 <FormEmailInput v-model="form.email" maxlength="254" aria-describedby="contact-reply-email" />
                 <p id="contact-reply-email" class="text-sm text-secondary">{{ t('public.contact.replyEmail') }}</p>
               </FormField>
             </div>
+            <FormField id="contact-category" name="category" :label="t('public.support.category')" :error="fields.category" :readonly="busy" required>
+              <FormSelect v-model="form.category" :placeholder="t('public.support.selectCategory')"
+                :options="contactCategories.map((value) => ({ value, label: t(`enums.contact_message_category.${value}.label`) }))" />
+            </FormField>
+            <FormField id="contact-subject" name="subject" :label="t('public.support.subject')" :error="fields.subject" :readonly="busy" required>
+              <FormInput v-model.trim="form.subject" maxlength="200" />
+            </FormField>
             <div class="space-y-2">
               <FormField id="contact-message" name="message" :label="t('editor.notificationMessage')" :description="t('public.contact.messageHint')"
                 :error="fields.message" :readonly="busy" required>
-                <FormTextarea v-model="form.message" dir="auto" rows="6" :maxlength="messageLimit" aria-describedby="contact-message-count" />
+                <FormTextarea v-model="form.message" dir="auto" rows="6" minlength="10" :maxlength="messageLimit" aria-describedby="contact-message-count" />
               </FormField>
               <p id="contact-message-count" class="text-end text-sm text-secondary tabular-nums">{{ t('public.contact.characterCount', undefined, {
                 count: form.message.length,
                 limit: formatNumber(messageLimit, undefined, language.current),
               }) }}</p>
+            </div>
+            <div hidden>
+              <FormInput v-model="form.contact_website" autocomplete="off" tabindex="-1" name="contact_website" :clearable="false" />
             </div>
             <UiAlert v-if="error" variant="danger" :message="error" tabindex="-1" announce />
             <div class="space-y-4 border-t border-subtle pt-4">
@@ -120,6 +142,9 @@ async function startAgain() {
                   <UiLink :to="{ name: 'privacy' }">{{ t('navigation.public.privacy') }}</UiLink>
                 </span>
               </p>
+              <FormField id="contact-privacy" name="privacy_accepted" :error="fields.privacy_accepted" :readonly="busy" required>
+                <FormCheckbox v-model="form.privacy_accepted" :label="t('public.support.privacyAgreement')" />
+              </FormField>
               <UiButton type="submit" :loading="busy" :loading-label="t('components.loading')" class="w-full sm:w-auto">
                 <template #leading><UiIcon name="email" size="button" /></template>
                 {{ t('common.ui.send-message') }}

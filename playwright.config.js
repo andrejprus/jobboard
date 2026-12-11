@@ -42,6 +42,7 @@ export default defineConfig({
         command: `node tools/testing/serve-app.mjs ${port}`,
         url: `http://127.0.0.1:${port}/up`,
         timeout: 120_000,
+        gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
         reuseExistingServer: false,
         stderr: 'ignore',
     },

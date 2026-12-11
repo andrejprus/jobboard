@@ -7,12 +7,15 @@ use App\Enums\Jobs\ApplicationMethod;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\ProbationPeriodUnit;
 use App\Enums\Jobs\ScreeningQuestionType;
+use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
 use App\Models\Geography\Country;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobFormDepartment;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Models\Skills\Skill;
 use App\Models\Users\User;
-use App\Queries\JobCategories\NativeReferences;
 use App\Rules\BatchedIds;
 use App\Rules\Geography\ValidLocationHierarchy;
 use App\Rules\ValidSalaryRange;
@@ -22,8 +25,8 @@ use App\Support\Jobs\ApplicationDeadline;
 use App\Support\MinorUnits;
 use Carbon\CarbonInterface;
 use CommerceGuys\Addressing\AddressFormat\AddressFormatRepository;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use SanderMuller\FluentValidation\RuleSet;
 
@@ -32,11 +35,13 @@ final class JobFormValidation
     public const DESCRIPTION_MAX_LENGTH = 30_000;
 
     private const FIELDS = [
-        'title', 'category_id', 'subcategory_id', 'job_type_id', 'language', 'work_mode', 'work_format', 'career_level',
+        'title', 'category_id', 'subcategory_id', 'profession_id', 'specialization_id', 'additional_category_ids',
+        'job_type_id', 'language', 'work_mode', 'work_format', 'career_level',
         'department_id', 'recruiter_id', 'priority', 'openings', 'summary', 'description',
         'responsibilities', 'requirements', 'preferred_qualifications', 'benefits', 'benefit_codes', 'hiring_process', 'hiring_process_document',
         'education_level', 'salary', 'location', 'additional_locations', 'required_skill_ids', 'preferred_skill_ids', 'languages',
-        'experience_min', 'experience_max', 'certificates', 'conditions', 'application', 'contact', 'screening_questions', 'expires_on',
+        'experience_min', 'experience_max', 'certificates', 'required_certification_ids', 'preferred_certification_ids',
+        'conditions', 'application', 'contact', 'screening_questions', 'expires_on',
     ];
 
     public static function draft(array $form): array
@@ -55,10 +60,11 @@ final class JobFormValidation
     public static function prepareValidatedDraft(array $form): array
     {
         unset($form['work_mode']);
-        $form = self::documents($form, complete: false);
+        $form = JobOccupationRules::normalize(self::documents($form, complete: false));
         $errors = [];
         self::location($form, $errors, complete: false);
         self::additionalLocations($form, $errors);
+        JobOccupationRules::validate($form, $errors);
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
@@ -83,9 +89,10 @@ final class JobFormValidation
         $valid = RuleSet::from($rules)->validate(['form' => self::normalize($form)])['form'];
         unset($valid['work_mode']);
         self::assertSkillLists($valid);
-        $form = self::documents($valid, complete: true);
+        $form = JobOccupationRules::normalize(self::documents($valid, complete: true));
         $errors = [];
         self::references($form, $company, $actor, $job, $previous, $errors);
+        JobOccupationRules::validate($form, $errors);
         $country = self::location($form, $errors);
         self::additionalLocations($form, $errors);
         $checkCurrentTime = in_array('conditions.application_deadline', $dates, true);
@@ -190,7 +197,7 @@ final class JobFormValidation
         }
         $benefits = $form['benefit_codes'] ?? [];
         if ($benefits !== []) {
-            $activeBenefits = DB::table('reference_entries')->where(['kind' => 'benefits', 'active' => true])
+            $activeBenefits = ReferenceEntry::query()->where(['kind' => 'benefits', 'active' => true])
                 ->whereIn('code', $benefits)->pluck('code')->all();
             $allowedBenefits = [...$activeBenefits, ...($previous['benefit_codes'] ?? [])];
             foreach ($benefits as $index => $code) {
@@ -212,13 +219,7 @@ final class JobFormValidation
         if ($contract !== null && ! self::referenceCode('contract_types', $contract)) {
             $errors['form.conditions.contract_type'] = __('jobboard_validation.active_contract');
         }
-        if (isset($form['subcategory_id'])) {
-            $parent = DB::table('reference_entries')->where(['kind' => 'categories', 'native_id' => $form['category_id'], 'active' => true])->value('id');
-            if ($parent === null || ! DB::table('reference_entries')->where(['kind' => 'subcategories', 'id' => $form['subcategory_id'], 'parent_id' => $parent])->exists()) {
-                $errors['form.subcategory_id'] = __('jobboard_validation.subcategory');
-            }
-        }
-        if (isset($form['department_id']) && ! DB::table('job_form_departments')->where(['id' => $form['department_id'], 'company_id' => $company->id])->exists()) {
+        if (isset($form['department_id']) && ! JobFormDepartment::query()->where('company_id', $company->id)->whereKey($form['department_id'])->exists()) {
             $errors['form.department_id'] = __('jobboard_validation.company_department');
         }
         if (isset($form['recruiter_id'])) {
@@ -232,9 +233,13 @@ final class JobFormValidation
         $languages = $form['languages'] ?? [];
         if ($languages !== []) {
             $codes = array_map(strtolower(...), [...array_column($languages, 'language'), ...array_column($languages, 'level')]);
-            $available = DB::table('reference_entries')->where('active', true)
+            $available = ReferenceEntry::query()->where('active', true)
                 ->whereIn('kind', ['languages', 'language_levels'])
-                ->whereIn(DB::raw('LOWER(code)'), array_unique($codes))->get(['kind', 'code'])
+                ->where(static function (Builder $entries) use ($codes): void {
+                    foreach (array_unique($codes) as $code) {
+                        BooleanSearch::whereCaseInsensitiveEquals($entries, 'code', $code, 'or');
+                    }
+                })->get(['kind', 'code'])
                 ->mapWithKeys(fn ($row) => [$row->kind.':'.strtolower($row->code) => true])->all();
             foreach ($languages as $index => $language) {
                 if (! isset($available['languages:'.strtolower($language['language'])])) {
@@ -252,7 +257,7 @@ final class JobFormValidation
                 $ids["form.{$field}.{$index}"] = $id;
             }
         }
-        foreach (BatchedIds::missing($ids, NativeReferences::active(DB::table('skills'), 'skills', 'skills')) as $field) {
+        foreach (BatchedIds::missing($ids, Skill::query()->visibleForDiscovery()) as $field) {
             $attribute = substr($field, 0, strrpos($field, '.'));
             $errors[$field] = __('validation.exists', ['attribute' => __('validation.attributes')[$attribute]]);
         }
@@ -403,8 +408,10 @@ final class JobFormValidation
         }
     }
 
-    public static function referenceCode(string $kind, string $code): ?object
+    public static function referenceCode(string $kind, string $code): ?ReferenceEntry
     {
-        return DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])->whereRaw('LOWER(code) = ?', [mb_strtolower($code)])->first();
+        $entries = ReferenceEntry::query()->where(['kind' => $kind, 'active' => true]);
+
+        return BooleanSearch::whereCaseInsensitiveEquals($entries, 'code', mb_strtolower($code))->first();
     }
 }

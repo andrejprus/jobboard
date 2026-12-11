@@ -1,4 +1,5 @@
 <script setup>
+import '../../../scss/components/_kanban.scss';
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
 import UiBadge from './UiBadge.vue';

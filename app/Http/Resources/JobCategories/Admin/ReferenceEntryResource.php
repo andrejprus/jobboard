@@ -12,6 +12,9 @@ final class ReferenceEntryResource extends JsonResource
     {
         return [
             'id' => (int) $this->id,
+            'icon' => ReferenceCatalog::icon($this->resource, $request->route('kind')),
+            'icon_code' => $this->icon_code ?? null,
+            'default_icon' => ReferenceCatalog::defaultIcon($this->resource, $request->route('kind')),
             'registry_id' => $this->registry_id === null ? null : (int) $this->registry_id,
             'code' => $this->code,
             'name' => $this->name,

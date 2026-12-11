@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Jobs;
 
 use App\Data\Jobs\JobCreationData;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\Fields;
 use App\Rules\Jobs\JobFormValidation;
@@ -66,10 +68,10 @@ class StoreJobRequest extends FormRequest
                 ->max(255),
             'category_id' => FluentRule::integer()
                 ->required()
-                ->rule(NativeReferences::exists('categories', 'categories')),
+                ->rule(NativeReferences::exists(Category::class)),
             'job_type_id' => FluentRule::integer()
                 ->required()
-                ->rule(NativeReferences::exists('job_types', 'employment_types')),
+                ->rule(NativeReferences::exists(JobType::class)),
             'skills' => FluentRule::array()->nullable()->max(50)->each(FluentRule::integer()->distinct()),
         ];
     }

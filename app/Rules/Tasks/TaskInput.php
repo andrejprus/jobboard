@@ -4,14 +4,15 @@ namespace App\Rules\Tasks;
 
 use App\Enums\Tasks\TaskPriority;
 use App\Enums\Tasks\TaskStatus;
+use App\Models\Applications\Application;
+use App\Models\Tasks\RecruitmentTask;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Recruitment\RecruitmentScope;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use SanderMuller\FluentValidation\FluentRule;
 
@@ -40,9 +41,10 @@ final class TaskInput
         ];
     }
 
+    /** @return Builder<RecruitmentTask> */
     public static function query(RecruitmentScope $scope): Builder
     {
-        return DB::table('recruitment_tasks')->where('company_id', $scope->company->id)
+        return RecruitmentTask::query()->where('company_id', $scope->company->id)
             ->when(CompanyAccess::isAssignedOnly($scope->actor, $scope->company),
                 fn (Builder $query) => $query->whereIn('job_id', $scope->jobs(CompanyAccess::TASKS_MANAGE)->select('id')));
     }
@@ -66,7 +68,7 @@ final class TaskInput
 
         if (isset($data['application_id'])) {
             $applicationJob = $scope->applications(CompanyAccess::TASKS_MANAGE)
-                ->whereKey($data['application_id'])->value('applications.job_id');
+                ->whereKey($data['application_id'])->value((new Application)->qualifyColumn('job_id'));
             if ($applicationJob === null || ($job !== null && (int) $job !== (int) $applicationJob)) {
                 throw ValidationException::withMessages(['application_id' => __('recruitment_validation.task.application_job')]);
             }

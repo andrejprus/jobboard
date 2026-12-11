@@ -9,6 +9,8 @@ use Illuminate\Validation\Rules\Enum;
 
 final class SearchAdminApplicationsRequest extends AdminPageRequest
 {
+    public const array STATUSES = [...ApplicationStatus::PIPELINE, ApplicationStatus::Withdrawn];
+
     public function rules(): array
     {
         return [
@@ -16,7 +18,7 @@ final class SearchAdminApplicationsRequest extends AdminPageRequest
             'company' => Fields::id()->nullable(),
             'status' => Fields::text(32)->nullable()->enum(
                 ApplicationStatus::class,
-                static fn (Enum $rule) => $rule->only(ApplicationStatus::PIPELINE),
+                static fn (Enum $rule) => $rule->only(self::STATUSES),
             ),
         ];
     }

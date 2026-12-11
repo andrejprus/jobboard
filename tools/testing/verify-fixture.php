@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Models\SystemHealth\SqliteForeignKeyViolation;
+use App\Models\SystemHealth\SqliteIntegrityCheck;
 use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Support\Facades\DB;
 use Pdo\Sqlite;
 
 $root = dirname(__DIR__, 2);
@@ -86,11 +87,10 @@ if (in_array($check, ['--schema', '--integrity'], true)) {
 }
 
 if ($check === '--integrity') {
-    $checks = DB::select('PRAGMA integrity_check');
-    if (count($checks) !== 1 || ($checks[0]->integrity_check ?? null) !== 'ok') {
+    if (! SqliteIntegrityCheck::passes()) {
         $reject('целостность SQLite');
     }
-    if (DB::select('PRAGMA foreign_key_check') !== []) {
+    if (SqliteForeignKeyViolation::query()->exists()) {
         $reject('внешние ключи SQLite');
     }
 }

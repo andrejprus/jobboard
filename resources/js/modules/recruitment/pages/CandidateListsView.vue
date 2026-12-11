@@ -104,7 +104,7 @@ function removeMember(candidate) {
               <UiButton class="min-w-0 flex-1 justify-start wrap-anywhere text-start"
                 :aria-pressed="selectedList?.id === list.id" :variant="selectedList?.id === list.id ? 'secondary' : 'ghost'"
                 @click="selectList(list)">{{ list.name }}</UiButton>
-              <UiButton variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: list.name })"
+              <UiButton icon="delete" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: list.name })"
                 @click="deleting = list">{{ t('common.ui.remove') }}</UiButton>
             </li>
           </ul>
@@ -119,7 +119,7 @@ function removeMember(candidate) {
         <ul v-if="members.data.value?.length" class="divide-y divide-subtle">
           <li v-for="candidate in members.data.value" :key="candidate.id" class="flex min-w-0 flex-wrap items-start gap-2">
             <CandidateSummary :candidate="candidate" class="min-w-0 flex-1 wrap-anywhere" />
-            <UiButton class="m-2" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: candidate.name })"
+            <UiButton icon="delete" class="m-2" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: candidate.name })"
               :disabled="saving" @click="removeMember(candidate)">{{ t('common.ui.remove') }}</UiButton>
           </li>
         </ul>

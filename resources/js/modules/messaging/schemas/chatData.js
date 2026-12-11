@@ -14,6 +14,9 @@ export const uploadLimits = {
 const fileTypes = {
     pdf: 'application/pdf',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    csv: 'text/csv',
+    txt: 'text/plain',
     jpg: 'image/jpeg',
     jpeg: 'image/jpeg',
     png: 'image/png',
@@ -30,7 +33,8 @@ export function attachmentError(files, translate) {
         const extension = file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase();
         const reportedType = file.type;
         const supportedType = !reportedType || reportedType === 'application/octet-stream' || reportedType === fileTypes[extension]
-            || (extension === 'docx' && reportedType === 'application/zip');
+            || (['docx', 'xlsx'].includes(extension) && reportedType === 'application/zip')
+            || (extension === 'csv' && reportedType === 'text/plain');
         if (!file.name.includes('.') || !Object.hasOwn(fileTypes, extension) || !supportedType) {
             return translate('messages.attachments.invalidType', undefined, values);
         }
@@ -62,7 +66,7 @@ export function safeAttachmentLink(url) {
     if (typeof url !== 'string' || !url.trim()) return null;
     try {
         const link = new URL(url, window.location.origin);
-        const path = /^\/api\/v1\/(?:candidate|employer)\/messages\/\d+\/attachments\/\d+$/;
+        const path = /^\/api\/v1\/(?:candidate|employer)\/messages\/\d+\/attachments\/\d+(?:\/preview)?$/;
         return link.origin === window.location.origin && path.test(link.pathname)
             ? link.pathname + link.search : null;
     } catch {
@@ -74,7 +78,9 @@ export function safeAvatar(url) {
     if (typeof url !== 'string' || !url.trim()) return undefined;
     try {
         const target = new URL(url, window.location.origin);
-        return ['http:', 'https:'].includes(target.protocol) && !target.username && !target.password ? target.href : undefined;
+        if (!['http:', 'https:'].includes(target.protocol) || target.username || target.password) return undefined;
+        return target.origin === window.location.origin && target.pathname.startsWith('/api/v1/')
+            ? target.pathname + target.search + target.hash : target.href;
     } catch {
         return undefined;
     }
@@ -89,19 +95,27 @@ export function fileSize(bytes) {
     return format(size, 'byte');
 }
 
+function normalizedTimestamp(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2} \d/.test(value) ? `${value.replace(' ', 'T')}Z` : value;
+}
+
 export function displayDate(value, options = { dateStyle: 'medium' }, locale) {
-    const timestamp = typeof value === 'string' && /^\d{4}-\d{2}-\d{2} \d/.test(value) ? `${value.replace(' ', 'T')}Z` : value;
-    return formatDate(timestamp, options, locale);
+    return formatDate(normalizedTimestamp(value), options, locale);
 }
 
 export const messageTime = (value) => displayDate(value, { hour: '2-digit', minute: '2-digit' });
 
-export function dateGroups(messages, locale) {
+export function dateGroups(messages, locale, firstUnread) {
     const groups = [];
     for (const message of messages) {
         const date = displayDate(message.created_at, { year: 'numeric', month: 'long', day: 'numeric' }, locale);
         if (groups.at(-1)?.date !== date) groups.push({ date, messages: [] });
-        groups.at(-1).messages.push(message);
+        const rows = groups.at(-1).messages;
+        const previous = rows.at(-1)?.message;
+        const gap = Date.parse(normalizedTimestamp(message.created_at)) - Date.parse(normalizedTimestamp(previous?.created_at));
+        const unread = message.id === firstUnread;
+        const continuation = !unread && previous?.sender_id === message.sender_id && gap >= 0 && gap <= 5 * 60 * 1000;
+        rows.push({ message, unread, continuation });
     }
 
     return groups;

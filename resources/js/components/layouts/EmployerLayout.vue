@@ -33,6 +33,7 @@ const flash = useFlashStore();
 const route = useRoute();
 const router = useRouter();
 const platform = usePlatformUi();
+const mobileCommandTarget = ref(null);
 const collapsedOverride = ref(null);
 const collapsed = computed({
     get: () => collapsedOverride.value ?? platform.settings.ui_sidebar_default === 'collapsed',
@@ -92,7 +93,7 @@ watch(() => route.fullPath, () => {
 async function logout() {
     hideMenu();
     await auth.logout();
-    router.push('/');
+    if (!auth.logoutPending) router.push('/');
 }
 </script>
 
@@ -130,6 +131,7 @@ async function logout() {
       </div>
 
       <div class="col-span-2 flex min-w-0 flex-wrap items-center justify-end gap-1 sm:ms-auto sm:flex-nowrap">
+        <div ref="mobileCommandTarget" class="me-auto sm:me-0 lg:hidden"></div>
         <NotificationBell v-if="shortcuts.notifications" audience="employer" :company-id="selectedCompany?.id"
                 :destination="companyRoute(shortcuts.notifications.to)" :unread="indicators.notifications.value" :can-configure="auth.can('settings.own')" />
         <RouterLink v-if="shortcuts.inbox" v-slot="{ href, navigate }" :to="companyRoute(shortcuts.inbox.to)" custom>
@@ -158,7 +160,7 @@ async function logout() {
             data-test="user-menu-toggle"
             @click="flipMenu()"
           >
-            <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
+            <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar_url ?? auth.user?.avatar" size="sm" decorative />
             <span class="sr-only max-w-40 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
             <span class="sr-only">{{ language.text('navigation.accountMenu', copy.layout.userMenu) }}</span>
             <span class="hidden sm:inline-flex"><UiIcon name="expand" size="inline" /></span>
@@ -184,7 +186,7 @@ async function logout() {
         class="employer-sidebar workspace-sidebar workspace-navigation hidden lg:sticky lg:block lg:shrink-0 lg:overflow-y-auto"
         data-test="employer-sidebar"
       >
-        <WorkspaceNavigationSearch :sections="sections" :destination="companyRoute" class="mx-2 mt-2" />
+        <WorkspaceNavigationSearch :sections="sections" :destination="companyRoute" :mobile-target="mobileCommandTarget" class="mx-2 mt-2" />
         <EmployerNavigation :sections="sections" :company-route="companyRoute" :unread-messages="indicators.messages.value" :collapsed="collapsed" />
       </aside>
 

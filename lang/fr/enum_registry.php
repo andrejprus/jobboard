@@ -3,6 +3,9 @@
 return [
     'discovery_help' => 'Lister les groupes de traduction et les exceptions techniques des énumérations',
     'technical' => [
+        'occupation_link_kind' => 'Liens internes entre les métiers, les classifications et les entrées de référence.',
+        'recruitment_notification_source' => 'Identifiants internes de regroupement des sources de notifications de recrutement.',
+        'reference_kind' => 'Codes techniques des types de référentiels.',
         'candidate_application_group' => 'Groupes de filtres internes du récapitulatif des candidatures.',
         'onboarding_protocol' => 'Valeurs internes du protocole de configuration. L’assistant utilise les libellés localisés des liens vers les éditeurs.',
         'job_discovery_kind' => 'Identifiants fixes des routes des catalogues publics. Le texte provient des titres de catalogue et des entrées localisées.',

@@ -37,7 +37,7 @@ class ChatTest extends TestCase
             ->assertJsonPath('message.sender_id', $employer->id)
             ->assertJsonPath('message.sender.id', $employer->id);
 
-        $this->assertDatabaseHas('messages', ['conversation_id' => $response->json('conversation.id'), 'sender_id' => $employer->id]);
+        $this->assertDatabaseHas(Message::class, ['conversation_id' => $response->json('conversation.id'), 'sender_id' => $employer->id]);
     }
 
     public function test_starting_the_same_conversation_again_reuses_it(): void

@@ -2,21 +2,144 @@
 
 namespace Tests\Feature\Cabinets\Admin;
 
+use App\Enums\Identity\AdminLevel;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\Audit\AuditLog;
 use App\Models\Companies\Company;
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\Geography\Region;
 use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
+use App\Models\Localization\TranslatorGrant;
 use App\Models\Messaging\Message;
 use App\Models\Moderation\Report;
+use App\Models\Verification\CompanyVerificationDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AdminCabinetTest extends TestCase
 {
     use RefreshDatabase;
+
+    #[DataProvider('adminCabinetAccess')]
+    public function test_admin_sections_follow_the_assigned_level(?AdminLevel $level, array $allowed): void
+    {
+        $admin = $level === null ? $this->admin(attributes: ['admin_level' => null]) : $this->admin($level);
+        if (in_array($level, [AdminLevel::Translator, AdminLevel::TranslationReviewer], true)) {
+            TranslatorGrant::query()->insert([
+                'user_id' => $admin->id,
+                'locales' => json_encode(['lt'], JSON_THROW_ON_ERROR),
+                'domains' => '[]',
+                'updated_at' => now(),
+            ]);
+        }
+        Sanctum::actingAs($admin);
+
+        $sections = [
+            'dashboard' => 'dashboard',
+            'users' => 'users',
+            'companies' => 'companies',
+            'candidates' => 'candidates',
+            'jobs' => 'jobs',
+            'applications' => 'applications',
+            'moderation' => 'moderation',
+            'content' => 'content',
+            'geography' => 'geography/countries',
+            'categories' => 'references/categories',
+            'skills' => 'references/skills',
+            'languages' => 'languages',
+            'translations' => 'translation-workspace/overview?locale=lt',
+            'providers' => 'translation-workspace/provider-settings/deepl',
+            'monitoring' => 'monitoring',
+            'audit' => 'audit-log',
+            'settings' => 'settings',
+        ];
+        foreach ($sections as $section => $path) {
+            $this->getJson('/api/v1/admin/'.$path)->assertStatus(in_array($section, $allowed, true) ? 200 : 403);
+        }
+    }
+
+    public static function adminCabinetAccess(): array
+    {
+        return [
+            'owner' => [AdminLevel::Owner, [
+                'dashboard', 'users', 'companies', 'candidates', 'jobs', 'applications', 'moderation', 'content', 'geography', 'categories', 'skills', 'languages',
+                'translations', 'providers', 'monitoring', 'audit', 'settings',
+            ]],
+            'moderator' => [AdminLevel::Moderator, ['dashboard', 'users', 'companies', 'candidates', 'jobs', 'applications', 'moderation', 'content', 'geography', 'categories', 'skills']],
+            'technical' => [AdminLevel::Technical, ['dashboard', 'monitoring', 'audit']],
+            'analyst' => [AdminLevel::Analyst, ['dashboard']],
+            'translator' => [AdminLevel::Translator, ['translations']],
+            'translation reviewer' => [AdminLevel::TranslationReviewer, ['translations']],
+            'translation manager' => [AdminLevel::TranslationManager, ['translations', 'languages']],
+            'unassigned level' => [null, []],
+        ];
+    }
+
+    public function test_application_detail_is_separate_from_private_applicant_materials_and_bounded(): void
+    {
+        $employer = $this->employer();
+        $job = JobListing::factory()->for($employer->company)->create();
+        $application = Application::factory()->for($job, 'job')->create([
+            'cover_letter' => 'Private fixture letter', 'screening_answers' => ['Private fixture answer'],
+        ]);
+        $otherCompany = $this->employer()->company;
+        $otherJob = JobListing::factory()->for($otherCompany)->create();
+        $otherApplication = Application::factory()->for($otherJob, 'job')->create();
+        $path = '/api/v1/admin/applications/'.$application->id;
+        $now = now()->startOfSecond();
+        RecruitmentCase::query()->insert([
+            'application_id' => $application->id, 'company_id' => $employer->company->id,
+            'stage_key' => 'interview', 'public_status' => 'interview', 'stage_changed_at' => $now,
+            'closing_reason' => 'Private fixture reasoning',
+        ]);
+        $transition = [
+            'application_id' => $application->id, 'company_id' => $employer->company->id,
+            'actor_id' => $employer->id, 'from_stage' => 'internal-stage-a', 'to_stage' => 'internal-stage-b',
+            'public_status' => 'reviewed', 'created_at' => $now->copy()->subHour(),
+        ];
+        RecruitmentStageTransition::query()->insert(array_fill(0, 27, $transition));
+        $latest = RecruitmentStageTransition::query()->insertGetId([...$transition, 'public_status' => 'interview', 'created_at' => $now]);
+        RecruitmentStageTransition::query()->insert([...$transition, 'application_id' => $otherApplication->id, 'company_id' => $otherCompany->id,
+            'public_status' => 'rejected', 'created_at' => $now]);
+        RecruitmentStageTransition::query()->insert([...$transition, 'public_status' => null, 'created_at' => $now]);
+
+        $this->getJson($path)->assertUnauthorized();
+        foreach ([$application->user, $employer, $this->admin(AdminLevel::Analyst)] as $denied) {
+            Sanctum::actingAs($denied);
+            $this->getJson($path)->assertForbidden();
+        }
+
+        Sanctum::actingAs($this->admin(AdminLevel::Moderator));
+        $response = $this->getJson($path)->assertOk()
+            ->assertJsonPath('data.job', $job->title)
+            ->assertJsonPath('data.status', 'interview')
+            ->assertJsonCount(25, 'data.status_history')
+            ->assertJsonPath('data.status_history.0', ['id' => $latest, 'status' => 'interview', 'created_at' => $now->toIso8601String()])
+            ->assertJsonMissingPath('data.status_history.0.actor_id')
+            ->assertJsonMissingPath('data.resume_path')
+            ->assertDontSee('Private fixture')
+            ->assertDontSee('internal-stage');
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control') ?? '');
+        $this->assertNotContains('rejected', array_column($response->json('data.status_history'), 'status'));
+        $this->getJson('/api/v1/admin/applications/99999999')->assertNotFound();
+        $this->postJson($path.'/resume', ['justification' => 'Check a private application file'])->assertForbidden();
+        $this->getJson('/api/v1/admin/applications?status=interview')->assertOk()
+            ->assertJsonPath('data.0.id', $application->id)->assertJsonMissingPath('data.0.status_history');
+
+        $application->update(['withdrawn_at' => $now]);
+        $this->getJson($path)->assertOk()->assertJsonPath('data.status', 'withdrawn')
+            ->assertJsonPath('data.withdrawn_at', $now->toIso8601String());
+        $this->getJson('/api/v1/admin/applications?status=withdrawn')->assertOk()->assertJsonPath('data.0.id', $application->id);
+        $this->getJson('/api/v1/admin/applications?status=interview')->assertOk()->assertJsonCount(0, 'data');
+    }
 
     public function test_dashboard_uses_real_figures_and_does_not_give_analysts_technical_information(): void
     {
@@ -44,14 +167,14 @@ class AdminCabinetTest extends TestCase
 
     public function test_dashboard_filters_by_canonical_geography_with_repeated_city_names(): void
     {
-        $country = DB::table('countries')->where('code', 'LT')->value('id');
+        $country = Country::query()->where('code', 'LT')->first(['id'])?->getRawOriginal('id');
         $places = [];
         foreach (['LT-SA' => 'Šiaulių apskritis', 'LT-VL' => 'Vilniaus apskritis'] as $code => $name) {
-            $region = DB::table('regions')->insertGetId([
+            $region = Region::query()->insertGetId([
                 'country_id' => $country, 'code' => $code, 'name' => $name,
                 'native_name' => $name, 'slug' => strtolower($code), 'type' => 'county', 'search_name' => strtolower($code),
             ]);
-            $city = DB::table('cities')->insertGetId([
+            $city = City::query()->insertGetId([
                 'country_id' => $country, 'region_id' => $region, 'name' => 'Šiauliai',
                 'native_name' => 'Šiauliai', 'slug' => 'siauliai', 'type' => 'city', 'search_name' => 'siauliai',
             ]);
@@ -95,8 +218,8 @@ class AdminCabinetTest extends TestCase
             ->assertForbidden();
         $this->patchJson("/api/v1/admin/users/{$candidate->id}", ['action' => 'block', 'reason' => 'Fixture case'])->assertOk();
         $this->assertNotNull($candidate->fresh()->blocked_at);
-        $this->assertDatabaseCount('personal_access_tokens', 0);
-        $this->assertDatabaseHas('audit_logs', ['action' => 'user.block', 'subject_id' => $candidate->id]);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
+        $this->assertDatabaseHas(AuditLog::class, ['action' => 'user.block', 'subject_id' => $candidate->id]);
     }
 
     public function test_company_verification_and_vacancy_moderation_have_separate_attributable_states(): void
@@ -154,9 +277,9 @@ class AdminCabinetTest extends TestCase
         $this->postJson("/api/v1/admin/moderation/{$report->id}/message", ['justification' => 'short'])->assertUnprocessable();
         $this->postJson("/api/v1/admin/moderation/{$report->id}/message", ['justification' => 'Investigate misconduct'])
             ->assertOk()->assertJsonPath('data.content', 'Fixture complaint evidence');
-        $this->assertDatabaseHas('audit_logs', ['action' => 'report.message_reviewed', 'subject_id' => $report->id]);
+        $this->assertDatabaseHas(AuditLog::class, ['action' => 'report.message_reviewed', 'subject_id' => $report->id]);
 
-        DB::table('reports')->where('id', $report->id)->update(['reportable_type' => (new JobListing)->getMorphClass()]);
+        Report::query()->where('id', $report->id)->update(['reportable_type' => (new JobListing)->getMorphClass()]);
         $this->postJson("/api/v1/admin/moderation/{$report->id}/message", ['justification' => 'Investigate misconduct'])->assertNotFound();
     }
 
@@ -167,7 +290,7 @@ class AdminCabinetTest extends TestCase
         $other = Company::factory()->create();
         $path = 'company-verification/test-proof.pdf';
         Storage::disk('local')->put($path, '%PDF-1.4 fixture proof');
-        $id = DB::table('company_verification_documents')->insertGetId([
+        $id = CompanyVerificationDocument::query()->insertGetId([
             'company_id' => $company->id, 'name' => 'proof.pdf', 'path' => $path,
             'mime_type' => 'application/pdf', 'size_bytes' => 22, 'created_at' => now(),
         ]);
@@ -184,7 +307,7 @@ class AdminCabinetTest extends TestCase
         $response = $this->postJson("/api/v1/admin/companies/{$company->id}/verification-documents/{$id}", $request);
         $response->assertOk()->assertDownload('proof.pdf');
         $this->assertSame('%PDF-1.4 fixture proof', $response->streamedContent());
-        $this->assertDatabaseHas('audit_logs', ['action' => 'company.verification_document_downloaded', 'subject_id' => $company->id]);
+        $this->assertDatabaseHas(AuditLog::class, ['action' => 'company.verification_document_downloaded', 'subject_id' => $company->id]);
     }
 
     public function test_platform_updates_and_candidate_profile_moderation_have_separate_permissions(): void
@@ -205,10 +328,10 @@ class AdminCabinetTest extends TestCase
         Sanctum::actingAs($this->admin());
         $this->patchJson('/api/v1/admin/settings', ['registration_enabled' => false])->assertOk()
             ->assertJsonPath('data.registration_enabled', false);
-        $this->assertDatabaseHas('audit_logs', ['action' => 'platform.settings_updated']);
+        $this->assertDatabaseHas(AuditLog::class, ['action' => 'platform.settings_updated']);
         $this->postJson("/api/v1/admin/candidates/{$candidate->id}/contacts", ['justification' => 'Investigate reported abuse'])
             ->assertOk()->assertJsonPath('data.email', $candidate->email);
-        $this->assertDatabaseHas('audit_logs', ['action' => 'candidate.contacts_accessed', 'subject_id' => $candidate->id]);
+        $this->assertDatabaseHas(AuditLog::class, ['action' => 'candidate.contacts_accessed', 'subject_id' => $candidate->id]);
     }
 
     public function test_only_published_content_and_active_reference_entries_are_served_publicly(): void

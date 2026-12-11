@@ -3,6 +3,9 @@
 return [
     'discovery_help' => 'Kuva loendite tõlkerühmad ja tehnilised erandid',
     'technical' => [
+        'occupation_link_kind' => 'Ametite, klassifikaatorite ja registrikirjete sisemised seosed.',
+        'recruitment_notification_source' => 'Värbamisteadete allikate ühendamise sisemised tunnused.',
+        'reference_kind' => 'Teatmikuliikide tehnilised koodid.',
         'candidate_application_group' => 'Kandideerimiste kokkuvõtte sisemised filtrirühmad.',
         'onboarding_protocol' => 'Seadistusprotokolli sisemised väärtused. Viisard kasutab redaktorilinkide tõlgitud pealkirju.',
         'job_discovery_kind' => 'Avalike kataloogide marsruutide püsitunnused. Tekst pärineb kataloogide pealkirjadest ja lokaliseeritud kirjetest.',

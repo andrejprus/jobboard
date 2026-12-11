@@ -1,0 +1,100 @@
+<?php
+
+namespace Tests\Feature\Database;
+
+use App\Models\Companies\Company;
+use App\Models\Geography\City;
+use App\Models\Geography\Region;
+use App\Models\Icons\IconEntry;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobListing;
+use App\Models\Localization\ManagedLocale;
+use App\Models\Settings\PlatformSetting;
+use App\Models\SystemHealth\SqliteForeignKeyViolation;
+use App\Models\Users\User;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DevelopmentSeeder;
+use Database\Seeders\SystemSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\Support\UsesGeographySeedFixture;
+use Tests\TestCase;
+
+final class SystemSeederTest extends TestCase
+{
+    use RefreshDatabase;
+    use UsesGeographySeedFixture;
+
+    public function test_default_seeder_installs_system_data_without_demo_accounts_in_local_environment(): void
+    {
+        $this->useGeographySeedFixture();
+        $this->app['env'] = 'local';
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertDatabaseCount(User::class, 0);
+        $this->assertDatabaseCount(Company::class, 0);
+        $this->assertDatabaseCount(JobListing::class, 0);
+        $this->assertEqualsCanonicalizing(array_keys(PlatformSetting::defaults()), PlatformSetting::query()->pluck('key')->all());
+        $this->assertDatabaseHas(ManagedLocale::class, ['code' => 'lt', 'active' => true]);
+        $this->assertDatabaseHas(ReferenceEntry::class, ['kind' => 'currencies', 'code' => 'eur']);
+        $this->assertDatabaseHas(Region::class, ['code' => 'LT-VL']);
+        $this->assertDatabaseHas(City::class, ['name' => 'Vilnius', 'region_id' => Region::query()->where('code', 'LT-VL')->first(['id'])?->getRawOriginal('id')]);
+        $this->getJson('/api/v1/public/references/categories?locale=fr&q=Ingénierie')
+            ->assertOk()->assertJsonPath('data.0.name', 'Ingénierie');
+    }
+
+    public function test_reseed_fills_missing_defaults_and_preserves_admin_changes_and_stable_ids(): void
+    {
+        $this->useGeographySeedFixture();
+        $this->seed(SystemSeeder::class);
+        $admin = $this->admin();
+        Sanctum::actingAs($admin);
+        $this->patchJson('/api/v1/admin/settings', ['ui_home_companies' => false])->assertOk();
+
+        $categories = ReferenceEntry::query()->where(['kind' => 'categories', 'code' => 'engineering']);
+        $entry = $categories->sole();
+        $this->patchJson('/api/v1/admin/references/categories/'.$entry->native_id, [
+            'name' => 'Engineering and research', 'labels' => ['fr' => 'Recherche et ingénierie'],
+            'active' => false, 'sort_order' => 80,
+        ])->assertOk();
+        ManagedLocale::query()->where('code', 'lt')->update(['active' => false]);
+        ManagedLocale::query()->where('code', 'it')->delete();
+        City::query()->where('name', 'Vilnius')->update([
+            'labels' => json_encode(['en' => 'Vilnius (edited)'], JSON_THROW_ON_ERROR), 'sort_order' => 999,
+        ]);
+        $icon = IconEntry::query()->where('code', 'tabler:acorn');
+        $icon->update(['is_active' => false, 'sort_order' => 999]);
+        $iconId = $icon->soleValue('id');
+        PlatformSetting::query()->where('key', 'ui_job_preview')->delete();
+        $cityIds = City::query()->orderBy('id')->pluck('id')->all();
+        $expected = $categories->sole();
+
+        $this->seed(SystemSeeder::class);
+        $this->seed(SystemSeeder::class);
+
+        $this->assertEquals($expected, $categories->sole());
+        $this->assertSame($cityIds, City::query()->orderBy('id')->pluck('id')->all());
+        $this->assertDatabaseHas(City::class, ['name' => 'Vilnius', 'labels->en' => 'Vilnius (edited)', 'sort_order' => 999]);
+        $this->assertDatabaseHas(ManagedLocale::class, ['code' => 'lt', 'active' => false]);
+        $this->assertDatabaseHas(ManagedLocale::class, ['code' => 'it', 'active' => true]);
+        $this->assertDatabaseHas(IconEntry::class, ['id' => $iconId, 'code' => 'tabler:acorn', 'is_active' => false, 'sort_order' => 999]);
+        $this->assertDatabaseHas(PlatformSetting::class, ['key' => 'ui_home_companies', 'updated_by' => $admin->id]);
+        $this->getJson('/api/v1/public/settings')->assertOk()
+            ->assertJsonPath('data.ui_home_companies', false)->assertJsonPath('data.ui_job_preview', true);
+        $this->assertDatabaseCount(User::class, 1);
+        $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
+    }
+
+    public function test_development_seeder_stops_even_with_force_in_non_development_environment(): void
+    {
+        $this->app['env'] = 'production';
+
+        $this->artisan('db:seed', ['--class' => DevelopmentSeeder::class, '--force' => true])->assertSuccessful();
+
+        $this->assertDatabaseCount(User::class, 0);
+        $this->assertDatabaseCount(Company::class, 0);
+        $this->assertDatabaseCount(JobListing::class, 0);
+        $this->assertDatabaseCount(PlatformSetting::class, 0);
+    }
+}

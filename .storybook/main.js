@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { mergeConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
+import { tablerCatalogPlugin } from '../tools/icons/vite-plugin.mjs';
+import { countryFlagAssets } from '../tools/assets/country-flags.mjs';
 
 /**
  * @type {import('@storybook/vue3-vite').StorybookConfig}
@@ -22,7 +24,7 @@ const config = {
         return mergeConfig(config, {
             publicDir: false,
             resolve: { alias: { '@': fileURLToPath(new URL('../resources/js', import.meta.url)) } },
-            plugins: [vue({ template: { transformAssetUrls: { base: null, includeAbsolute: false } } }), tailwindcss()],
+            plugins: [tablerCatalogPlugin(), countryFlagAssets(), vue({ template: { transformAssetUrls: { base: null, includeAbsolute: false } } }), tailwindcss()],
         });
     },
 };

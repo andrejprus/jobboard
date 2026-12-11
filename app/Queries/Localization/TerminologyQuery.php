@@ -3,11 +3,11 @@
 namespace App\Queries\Localization;
 
 use App\Models\Localization\GlossaryEntry;
+use App\Models\Localization\ManagedLocale;
 use App\Models\Users\User;
 use App\Services\Localization\TranslationAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 final readonly class TerminologyQuery
 {
@@ -16,8 +16,8 @@ final readonly class TerminologyQuery
     /** @return list<array{code: string, name: string, available_as_target: bool}> */
     public function languages(User $actor): array
     {
-        return DB::table('managed_languages')->orderByDesc('is_default')->orderBy('sort_order')->orderBy('name')
-            ->limit(100)->get(['code', 'name', 'native_name'])->map(static fn (object $locale): array => [
+        return ManagedLocale::query()->orderByDesc('is_default')->orderBy('sort_order')->orderBy('name')
+            ->limit(100)->get(['code', 'name', 'native_name'])->map(static fn (ManagedLocale $locale): array => [
                 'code' => $locale->code,
                 'name' => $locale->native_name ?? $locale->name,
                 'available_as_target' => TranslationAccess::allows($actor, $locale->code),
@@ -30,33 +30,39 @@ final readonly class TerminologyQuery
         TranslationAccess::assert($actor, $locale);
         $entries = GlossaryEntry::query()->where('target_locale', $locale)
             ->when($source !== null, fn ($builder) => $builder->where('source_locale', $source));
-        if ($query !== null) {
-            $search = GlossaryEntry::normalize($query);
-            $entries->whereRaw('(instr(source_normalized, ?) > 0 OR instr(preferred_normalized, ?) > 0)', [$search, $search]);
+        $search = $query === null ? null : GlossaryEntry::normalize($query);
+        $literal = $search !== null && strpbrk($search, '%_') !== false ? $search : null;
+        if ($search !== null && $search !== '') {
+            $pattern = '%'.$search.'%';
+            $entries->where(static fn (Builder $terms) => $terms->whereLike('source_normalized', $pattern)
+                ->orWhereLike('preferred_normalized', $pattern));
         }
 
         if ($sourceText !== null) {
-            return $this->contextPage($entries, GlossaryEntry::normalize($sourceText), $page);
+            $entries->where('source_locale', 'en')->orderByDesc('is_required');
         }
+        $entries->orderBy('source_normalized')->orderBy('id');
 
-        return $entries->orderBy('source_normalized')->orderBy('id')->paginate(self::PAGE_SIZE, page: $page);
+        return $sourceText === null && $literal === null
+            ? $entries->paginate(self::PAGE_SIZE, page: $page)
+            : $this->filteredPage($entries, $literal, $sourceText === null ? null : GlossaryEntry::normalize($sourceText), $page);
     }
 
     /**
      * @param  Builder<GlossaryEntry>  $entries
      * @return LengthAwarePaginator<int, GlossaryEntry>
      */
-    private function contextPage(Builder $entries, string $text, int $page): LengthAwarePaginator
+    private function filteredPage(Builder $entries, ?string $literal, ?string $text, int $page): LengthAwarePaginator
     {
         $start = ($page - 1) * self::PAGE_SIZE;
         $total = 0;
         $items = [];
-        $candidates = $entries->where('source_locale', 'en')
-            ->whereRaw('instr(?, source_normalized) > 0', [$text])
-            ->orderByDesc('is_required')->orderBy('source_normalized')->orderBy('id')->cursor();
-        foreach ($candidates as $entry) {
-            $term = preg_quote(GlossaryEntry::normalize($entry->source_term), '/');
-            if (preg_match('/(?<![\p{L}\p{M}\p{N}])'.$term.'(?![\p{L}\p{M}\p{N}])/u', $text) !== 1) {
+        foreach ($entries->cursor() as $entry) {
+            if ($literal !== null && ! str_contains($entry->source_normalized, $literal)
+                && ! str_contains($entry->preferred_normalized, $literal)) {
+                continue;
+            }
+            if ($text !== null && ! $this->appearsInContext($entry, $text)) {
                 continue;
             }
             if ($total >= $start && count($items) < self::PAGE_SIZE) {
@@ -66,5 +72,11 @@ final readonly class TerminologyQuery
         }
 
         return new LengthAwarePaginator($items, $total, self::PAGE_SIZE, $page);
+    }
+
+    private function appearsInContext(GlossaryEntry $entry, string $text): bool
+    {
+        return str_contains($text, $entry->source_normalized)
+            && preg_match('/(?<![\p{L}\p{M}\p{N}])'.preg_quote(GlossaryEntry::normalize($entry->source_term), '/').'(?![\p{L}\p{M}\p{N}])/u', $text) === 1;
     }
 }

@@ -6,7 +6,7 @@ const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const names = [
     'MASTER_PLAN', 'TASKS', 'PROGRESS', 'BASELINE', 'DECISIONS', 'BLOCKERS', 'TEST_RESULTS',
-    'ROUTE_MATRIX', 'COMPONENT_REGISTRY', 'API_REGISTRY', 'DATABASE_CHANGES', 'TRANSLATION_COVERAGE',
+    'ROUTE_MATRIX', 'COMPONENT_REGISTRY', 'API_REGISTRY', 'DATABASE_CHANGES', 'TRANSLATION_COVERAGE', 'PLATFORM_COVERAGE', 'VISUAL_COVERAGE',
     'DEPENDENCIES', 'COMMANDS', 'FINAL_REPORT',
 ];
 for (const name of names) {
@@ -36,5 +36,5 @@ for (const [label, count] of [
 assert.ok(read('AGENTS.md').includes('docs/execution/MASTER_PLAN.md'));
 assert.ok(read('GATES.md').includes('docs/execution/TEST_RESULTS.md'));
 assert.ok(read('README.md').includes('docs/execution/FINAL_REPORT.md'));
-assert.match(read('.github/workflows/verification.yml'), /^\s+- run: npm run quality(?: -- --ci)?$/mu);
+assert.match(read('.github/workflows/verification.yml'), /^\s+- run: npm run quality -- --ci --dashboard-report=test-results\/execution\/platform-dashboard\.json$/mu);
 console.log('EXECUTION DOCUMENTATION VERIFIED');

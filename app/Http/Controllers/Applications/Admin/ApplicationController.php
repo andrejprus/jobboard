@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Applications\Admin;
 
 use App\Enums\Applications\ApplicationStatus;
 use App\Http\Requests\Applications\SearchAdminApplicationsRequest;
+use App\Http\Resources\Applications\Admin\ApplicationAdminDetailResource;
 use App\Http\Resources\Applications\Admin\ApplicationAdminResource;
 use App\Queries\Applications\AdminApplications;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class ApplicationController
@@ -16,5 +18,11 @@ final class ApplicationController
         $status = isset($filters['status']) ? ApplicationStatus::from($filters['status']) : null;
 
         return ApplicationAdminResource::collection($applications->page($filters, $request->pageSize(), $status)->appends($filters));
+    }
+
+    public function show(int $application, AdminApplications $applications): JsonResponse
+    {
+        return (new ApplicationAdminDetailResource($applications->details($application)))
+            ->response()->header('Cache-Control', 'private, no-store');
     }
 }

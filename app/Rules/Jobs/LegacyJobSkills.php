@@ -2,9 +2,8 @@
 
 namespace App\Rules\Jobs;
 
-use App\Queries\JobCategories\NativeReferences;
+use App\Models\Skills\Skill;
 use App\Rules\BatchedIds;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Validator;
 
 final class LegacyJobSkills
@@ -19,7 +18,7 @@ final class LegacyJobSkills
             fn ($id, $index) => ! $validator->errors()->has("skills.{$index}"),
             ARRAY_FILTER_USE_BOTH,
         );
-        foreach (BatchedIds::missing($ids, NativeReferences::active(DB::table('skills'), 'skills', 'skills')) as $index) {
+        foreach (BatchedIds::missing($ids, Skill::query()->visibleForDiscovery()) as $index) {
             $field = "skills.{$index}";
             $validator->errors()->add($field, __('validation.exists', ['attribute' => $validator->getDisplayableAttribute($field)]));
         }

@@ -48,6 +48,166 @@ test('desktop search restores URL filters and the quick preview through browser 
     await expect(page.getByRole('searchbox', { name: 'Profession or skill' })).toHaveValue(fixture);
 });
 
+test('switching inline previews keeps results loaded and restores the previous vacancy from history', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await page.goto('/jobs?q=E2E&lang=en');
+    const first = page.getByRole('button', { name: 'Quick preview ' + fixture });
+    const secondTitle = 'Infrastructure Specialist E2E';
+    const second = page.getByRole('button', { name: 'Quick preview ' + secondTitle });
+    await expect(first).toBeVisible();
+    await expect(second).toBeVisible();
+    const listRequests = [];
+    page.on('request', (request) => {
+        if (new URL(request.url()).pathname === '/api/jobs') listRequests.push(request.url());
+    });
+    const panel = page.getByRole('complementary', { name: 'Quick preview' });
+    await first.click();
+    await expect(panel.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
+    const firstUrl = page.url();
+    await second.click();
+    await expect(panel.getByRole('heading', { name: secondTitle, exact: true })).toBeVisible();
+    await expect(second).toHaveAttribute('aria-pressed', 'true');
+    await expect(first).toHaveAttribute('aria-pressed', 'false');
+    await expect(page).not.toHaveURL(firstUrl);
+    expect(listRequests).toEqual([]);
+
+    const detail = panel.getByRole('link', { name: 'View Details' });
+    const secondUrl = page.url();
+    await detail.scrollIntoViewIfNeeded();
+    const offset = await page.evaluate(() => window.scrollY);
+    await detail.click();
+    await expect(page.getByRole('heading', { level: 1, name: secondTitle, exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(secondUrl);
+    await expect(panel.getByRole('heading', { name: secondTitle, exact: true })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(offset);
+    await page.goBack();
+    await expect(page).toHaveURL(firstUrl);
+    await expect(panel.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('medium screens keep the vacancy in a keyboard-operated drawer and reuse it across layouts', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1024, height: 650 });
+    const listRequests = [];
+    const previewRequests = [];
+    page.on('request', (request) => {
+        const { pathname } = new URL(request.url());
+        if (pathname === '/api/jobs') listRequests.push(request.url());
+        if (/^\/api\/v1\/public\/jobs\/[^/]+$/u.test(pathname)) previewRequests.push(request.url());
+    });
+    await page.goto('/jobs?q=Platform+Engineer+E2E&work_mode=hybrid&lang=en');
+    const card = page.getByTestId('job-card').filter({ has: page.getByRole('heading', { name: fixture, exact: true }) });
+    const link = card.getByRole('link', { name: fixture, exact: true });
+    const trigger = card.getByRole('button', { name: 'Quick preview ' + fixture });
+    await expect(trigger).toBeVisible();
+    await trigger.scrollIntoViewIfNeeded();
+    const scrollPosition = await page.evaluate(() => window.scrollY);
+    expect(scrollPosition).toBeGreaterThan(0);
+    const searchRequestCount = listRequests.length;
+    const slug = (await link.getAttribute('href')).split('/').at(-1);
+
+    await trigger.press('Enter');
+    const drawer = page.getByRole('dialog', { name: 'Quick preview' });
+    const drawerTitle = drawer.getByRole('heading', { name: 'Quick preview', exact: true });
+    await expect(drawerTitle).toBeFocused();
+    await expect(drawer.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
+    await expect(drawer.getByText('Hybrid', { exact: true })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Quick preview' })).toHaveCount(0);
+    expect(Object.fromEntries(new URL(page.url()).searchParams)).toMatchObject({
+        q: fixture, work_mode: 'hybrid', lang: 'en', preview: slug,
+    });
+    const accessibility = await new AxeBuilder({ page }).include('dialog[open]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(accessibility.violations).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath('preview-drawer-1024.png'), animations: 'disabled' });
+
+    const close = drawer.getByRole('button', { name: 'Close', exact: true });
+    const fullDetails = drawer.getByRole('link', { name: 'View Details' });
+    await close.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(fullDetails).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(page).not.toHaveURL(/preview=/u);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollPosition);
+
+    await page.goBack();
+    await expect(drawer.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
+    const openedUrl = page.url();
+    const requestCount = previewRequests.length;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const sidebar = page.getByRole('complementary', { name: 'Quick preview' });
+    await expect(sidebar.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
+    await expect(sidebar.getByRole('heading', { name: 'Quick preview', exact: true })).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-pressed', 'true');
+    await expect(drawer).toHaveCount(0);
+    await expect(page).toHaveURL(openedUrl);
+    await page.screenshot({ path: testInfo.outputPath('preview-inline-1440.png'), animations: 'disabled' });
+
+    await page.setViewportSize({ width: 3440, height: 1440 });
+    await expect(sidebar.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
+    const sidebarWidth = await sidebar.evaluate((element) => element.getBoundingClientRect().width);
+    expect(sidebarWidth).toBeGreaterThanOrEqual(420);
+    expect(sidebarWidth).toBeLessThanOrEqual(600);
+    expect(await horizontalOverflow(page)).toBe(0);
+
+    await page.setViewportSize({ width: 1024, height: 650 });
+    await expect(drawer.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
+    await expect(drawerTitle).toBeFocused();
+    expect(previewRequests).toHaveLength(requestCount);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(drawer).toHaveCount(0);
+    await expect(sidebar).toHaveCount(0);
+    await expect(trigger).toHaveCount(0);
+    await expect(link).toBeFocused();
+    await expect(link).toHaveAttribute('href', '/jobs/' + slug);
+    await expect(page).toHaveURL(openedUrl);
+    expect(listRequests).toHaveLength(searchRequestCount);
+    expect(previewRequests).toHaveLength(requestCount);
+    expect(await horizontalOverflow(page)).toBe(0);
+});
+
+test('a failed drawer preview can retry without reloading vacancy results', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto('/jobs?q=Platform+Engineer+E2E');
+    const card = page.getByTestId('job-card').filter({ has: page.getByRole('heading', { name: fixture, exact: true }) });
+    const title = card.getByRole('link', { name: fixture, exact: true });
+    const slug = (await title.getAttribute('href')).split('/').at(-1);
+    const endpoint = (url) => new URL(url).pathname === '/api/v1/public/jobs/' + slug;
+    let releaseFailure;
+    const pending = new Promise((resolve) => { releaseFailure = resolve; });
+    await page.route(endpoint, async (route) => {
+        await pending;
+        await route.fulfill({ status: 503, json: { message: 'Preview temporarily unavailable.' } });
+    }, { times: 1 });
+    const listRequests = [];
+    page.on('request', (request) => {
+        if (new URL(request.url()).pathname === '/api/jobs') listRequests.push(request.url());
+    });
+    const trigger = card.getByRole('button', { name: 'Quick preview ' + fixture });
+    const drawer = page.getByRole('dialog', { name: 'Quick preview' });
+    try {
+        await trigger.click();
+        await expect(drawer.getByRole('status')).toBeVisible();
+        await expect(drawer.getByRole('button', { name: 'Close', exact: true })).toBeEnabled();
+    } finally {
+        releaseFailure();
+    }
+    await expect(drawer.getByRole('alert')).toContainText('Preview temporarily unavailable.');
+    const refreshed = page.waitForResponse((response) => endpoint(response.url()) && response.ok());
+    await drawer.getByRole('button', { name: 'Try again', exact: true }).click();
+    await refreshed;
+    await expect(drawer.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
+    await drawer.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(trigger).toBeFocused();
+    expect(listRequests).toEqual([]);
+});
+
 test('a narrow screen skips the preview request and can reset an empty search', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const previewRequests = [];
@@ -62,6 +222,8 @@ test('a narrow screen skips the preview request and can reset an empty search', 
     await page.goto('/jobs?q=Platform+Engineer+E2E&preview=' + slug);
     await expect(card).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Quick preview' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Quick preview' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Quick preview ' + fixture })).toHaveCount(0);
     expect(previewRequests).toEqual([]);
     await expect(link).toHaveAttribute('href', '/jobs/' + slug);
 
@@ -72,7 +234,8 @@ test('a narrow screen skips the preview request and can reset an empty search', 
     await empty.getByRole('button', { name: 'Clear all', exact: true }).click();
     await expect(page).toHaveURL(/\/jobs$/);
     await expect(page.locator('#job-search-results')).toBeFocused();
-    await expect(card).toBeVisible();
+    await expect(page.getByRole('searchbox', { name: 'Profession or skill' })).toHaveValue('');
+    await expect(page.getByTestId('job-card').first()).toBeVisible();
     await page.goBack();
     await expect(empty).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);

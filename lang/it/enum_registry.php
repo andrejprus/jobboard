@@ -3,6 +3,9 @@
 return [
     'discovery_help' => 'Elenca i gruppi di traduzione e le eccezioni tecniche delle enumerazioni',
     'technical' => [
+        'occupation_link_kind' => 'Collegamenti interni tra professioni, classificazioni e voci di riferimento.',
+        'recruitment_notification_source' => 'Identificatori interni per unire le fonti delle notifiche di selezione.',
+        'reference_kind' => 'Codici tecnici dei tipi di catalogo.',
         'candidate_application_group' => 'Gruppi di filtri interni del riepilogo delle candidature.',
         'onboarding_protocol' => 'Valori interni del protocollo di configurazione. La procedura guidata usa le etichette localizzate dei collegamenti agli editor.',
         'job_discovery_kind' => 'Identificatori fissi dei percorsi dei cataloghi pubblici. I testi provengono dalle intestazioni dei cataloghi e dai record localizzati.',

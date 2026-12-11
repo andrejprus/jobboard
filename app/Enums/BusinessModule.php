@@ -9,6 +9,9 @@ enum BusinessModule: string
 {
     case Identity = 'identity';
     case Users = 'users';
+    case Avatars = 'avatars';
+    case Media = 'media';
+    case Icons = 'icons';
     case Administration = 'administration';
     case Candidates = 'candidates';
     case CandidateProfiles = 'candidate-profiles';
@@ -46,6 +49,7 @@ enum BusinessModule: string
     case System = 'system';
     case ContentManagement = 'content-management';
     case Geography = 'geography';
+    case Seo = 'seo';
 
     public function mount(string $surface): void
     {

@@ -4,6 +4,7 @@ export type AccountResponse = {
     "data": {
         "id": number;
         "name": string;
+        "avatar_url"?: string;
         "email": string;
         "first_name": string | null;
         "last_name": string | null;
@@ -13,6 +14,31 @@ export type AccountResponse = {
         "admin_level": string | null;
         "abilities": Array<string>;
     };
+};
+
+export type AdminApplicationDetail = AdminApplicationSummary & {
+    "updated_at": string | null;
+    "withdrawn_at": string | null;
+    "status_history": Array<{
+        "id": number;
+        "status": string;
+        "created_at": string;
+    }>;
+};
+
+export type AdminApplicationDetailResponse = {
+    "data": AdminApplicationDetail;
+};
+
+export type AdminApplicationSummary = {
+    "id": number;
+    "candidate_id": number;
+    "job_id": number;
+    "job": string | null;
+    "company": string | null;
+    "status": string;
+    "has_resume": boolean;
+    "created_at": string | null;
 };
 
 export type AdminDashboardResponse = {
@@ -59,9 +85,55 @@ export type AdminDashboardResponse = {
     };
 };
 
+export type AdminOccupationLink = {
+    "id": number;
+    "kind": string;
+    "name": string;
+    "parent_name": string | null;
+    "active": boolean;
+};
+
+export type AdminOccupationLinksInput = {
+    "revision": string;
+    "reference_ids": Array<number>;
+};
+
+export type AdminOccupationLinksResponse = {
+    "data": {
+        "revision": string;
+        "entries": Array<AdminOccupationLink>;
+    };
+};
+
 export type AdminPlatformSettings = PublicPlatformSettings & {
+    "revision": string;
     "registration_enabled": boolean;
     "max_active_jobs_per_employer": number;
+    "candidate_headline_max": number;
+    "candidate_headline_label": string;
+    "candidate_headline_clearable": boolean;
+    "candidate_field_actions": CandidateFieldActions;
+    "job_field_actions": JobFieldActions;
+    "candidate_headline_bounds": {
+        "min": number;
+        "max": number;
+    };
+};
+
+export type AdminReferenceEntry = PublicReferenceEntry & {
+    "labels": Record<string, unknown>;
+    "description_labels": Record<string, unknown>;
+    "description_document"?: Record<string, unknown>;
+    "parent_name": string | null;
+    "synonyms"?: Array<string>;
+    "icon_code": string | null;
+    "default_icon": string | null;
+};
+
+export type AdminReferencePage = {
+    "data": Array<AdminReferenceEntry>;
+    "links": PageLinks;
+    "meta": PageMeta;
 };
 
 export type AdminUserExportInput = {
@@ -127,6 +199,12 @@ export type ApplicationSubmissionResponse = {
             "name": string;
         };
     };
+};
+
+export type AvatarPerson = {
+    "id": number;
+    "name": string;
+    "avatar_url"?: string;
 };
 
 export type BulkJobActionRequest = {
@@ -286,6 +364,32 @@ export type CandidateEducationDetails = {
 };
 
 export type CandidateEvidenceIds = Array<number>;
+
+export type CandidateFieldActionChanges = {
+    "hide_clear"?: Array<string>;
+    "enable_copy"?: Array<string>;
+    "variant"?: "ghost" | "outline";
+    "clear_icon"?: "close" | "tabler:circle-x";
+    "copy_first"?: boolean;
+    "overrides"?: Array<CandidateFieldActionOverride>;
+};
+
+export type CandidateFieldActionOverride = {
+    "field": "headline" | "professional_summary" | "profession" | "specialization" | "profession_code" | "additional_professions" | "qualification" | "additional_profession_codes" | "experience_level_code" | "experience_years" | "technologies" | "industries" | "industry_ids" | "achievements" | "recommendations";
+    "variant"?: "ghost" | "outline";
+    "clear_icon"?: "close" | "tabler:circle-x";
+    "clear_tooltip"?: "action" | "field";
+    "copy_first"?: true | false;
+};
+
+export type CandidateFieldActions = {
+    "hide_clear": Array<string>;
+    "enable_copy": Array<string>;
+    "variant": "ghost" | "outline";
+    "clear_icon": "close" | "tabler:circle-x";
+    "copy_first": boolean;
+    "overrides": Array<CandidateFieldActionOverride>;
+};
 
 export type CandidateInterviewPage = {
     "data": Array<Interview>;
@@ -465,7 +569,36 @@ export type CandidatePrivateProfileResponse = {
             "id": number;
             "name": string;
         }>;
+        "field_limits": {
+            "headline": number;
+        };
+        "professional_form": CandidateProfessionalForm;
     };
+};
+
+export type CandidateProfessionalField = {
+    "key": string;
+    "type": string;
+    "labelKey": string;
+    "maxlength"?: number;
+    "min"?: number;
+    "max"?: number;
+    "catalog"?: string;
+    "valueKey"?: string;
+    "allowLegacy"?: boolean;
+    "descriptionKey"?: string;
+    "clearable"?: boolean;
+    "copyable"?: boolean;
+    "actionVariant"?: "ghost" | "outline";
+    "clearIcon"?: "close" | "tabler:circle-x";
+    "clearTooltip"?: "action" | "field";
+    "copyFirst"?: boolean;
+};
+
+export type CandidateProfessionalForm = {
+    "code": string;
+    "version": number;
+    "fields": Array<CandidateProfessionalField>;
 };
 
 export type CandidateProfessionalLanguageDetails = {
@@ -724,6 +857,7 @@ export type ChatHistoryMessage = {
         "mime": string;
         "size_bytes": number;
         "download_url": string;
+        "preview_url"?: string;
     }>;
 };
 
@@ -734,6 +868,7 @@ export type ChatHistoryResponse = {
         "next_after": number | null;
         "has_more_after": boolean;
         "unread_count": number;
+        "first_unread_id": number | null;
     };
     "context": {
         "blocked_by_me": boolean;
@@ -918,6 +1053,8 @@ export type ContactMessage = {
     "name": string;
     "email": string;
     "message": string;
+    "category": "general" | "account" | "vacancy" | "content" | "privacy" | "accessibility" | null;
+    "subject": string | null;
     "created_at": string | null;
     "resolved_at": string | null;
 };
@@ -935,6 +1072,11 @@ export type ContactMessageRequest = {
     "name": string;
     "email": string;
     "message": string;
+    "form_version"?: number;
+    "category"?: "general" | "account" | "vacancy" | "content" | "privacy" | "accessibility";
+    "subject"?: string;
+    "privacy_accepted"?: boolean;
+    "contact_website"?: string | null;
 };
 
 export type ContactMessageResponse = {
@@ -977,7 +1119,7 @@ export type DictionaryTranslationHistoryPage = {
 };
 
 export type DictionaryTranslationKind = {
-    "id": "categories" | "subcategories" | "professions" | "positions" | "skills" | "industries" | "currencies" | "languages" | "language_levels" | "education_levels" | "experience_levels" | "employment_types" | "work_formats" | "contract_types" | "benefits" | "rejection_reasons" | "countries" | "regions" | "cities";
+    "id": "categories" | "subcategories" | "professions" | "positions" | "skills" | "industries" | "currencies" | "languages" | "language_levels" | "education_levels" | "experience_levels" | "employment_types" | "work_formats" | "contract_types" | "benefits" | "rejection_reasons" | "certifications" | "countries" | "regions" | "cities";
     "fields": Array<"name" | "description">;
 };
 
@@ -1024,6 +1166,7 @@ export type DictionaryTranslationRevision = {
     "updated_by": number | null;
     "reviewed_by": number | null;
     "published_at": string | null;
+    "author"?: AvatarPerson | null;
 };
 
 export type DictionaryTranslationRow = TranslationEntry & {
@@ -1053,6 +1196,7 @@ export type EmployerApplication = {
     "candidate": {
         "id": number;
         "name": string;
+        "avatar_url"?: string;
     };
     "job": {
         "id": number;
@@ -1076,6 +1220,7 @@ export type EmployerApplicationDetail = EmployerApplication & {
     "notes": Array<{
         "id": number;
         "author_id": number | null;
+        "author"?: AvatarPerson;
         "body": string;
         "body_document"?: Record<string, unknown> | null;
         "created_at": string | null;
@@ -1083,6 +1228,7 @@ export type EmployerApplicationDetail = EmployerApplication & {
     "history": Array<{
         "id": number;
         "actor_id": number | null;
+        "actor"?: AvatarPerson;
         "from_stage": string | null;
         "to_stage": string;
         "public_status": string | null;
@@ -1338,6 +1484,7 @@ export type EmployerSavedCandidate = {
     "id": number;
     "name": string;
     "profile": Record<string, unknown> | Array<unknown>;
+    "country_code"?: string;
     "email"?: string | null;
     "skills": Array<{
         "id": number;
@@ -1572,12 +1719,29 @@ export type JobCardStatesResponse = {
     "data": Array<JobCardState>;
 };
 
+export type JobDetailSectionLayout = {
+    "revision": number;
+    "sections": Array<JobDetailSectionSetting>;
+};
+
+export type JobDetailSectionSetting = {
+    "key": string;
+    "visible": boolean;
+};
+
+export type JobDetailSectionsResponse = {
+    "data": JobDetailSectionLayout;
+};
+
 export type JobDiscoveryNode = {
     "id": number;
     "kind": "categories" | "subcategories" | "professions" | "countries" | "regions" | "cities";
     "name": string;
     "description": string | null;
+    "icon": string | null;
     "jobs_count": number | null;
+    "image"?: PublicMediaImage;
+    "country_code"?: string;
 };
 
 export type JobDiscoveryResponse = {
@@ -1615,6 +1779,10 @@ export type JobDiscoveryResponse = {
         }>;
     };
 };
+
+export type JobEditorAdditionalCategories = Array<number>;
+
+export type JobEditorCertifications = Array<number>;
 
 export type JobEditorChoice = {
     "id": number;
@@ -1657,6 +1825,11 @@ export type JobEditorForm = {
     "category_id"?: number | null;
     "subcategory_id"?: number | null;
     "job_type_id"?: number | null;
+    "profession_id"?: number | null;
+    "specialization_id"?: number | null;
+    "additional_category_ids"?: JobEditorAdditionalCategories | null;
+    "required_certification_ids"?: JobEditorCertifications | null;
+    "preferred_certification_ids"?: JobEditorCertifications | null;
     "language"?: string | null;
     "work_format"?: string | null;
     "career_level"?: string | null;
@@ -1713,6 +1886,34 @@ export type JobEditorWorkplace = {
 };
 
 export type JobEditorWorkplaces = Array<JobEditorWorkplace>;
+
+export type JobFieldActionChanges = {
+    "hide_clear"?: Array<"title" | "category_id" | "subcategory_id" | "job_type_id" | "language" | "work_format" | "career_level" | "openings" | "priority" | "department_id" | "recruiter_id" | "location.address" | "location.postal_code" | "salary.min" | "salary.max" | "salary.currency" | "salary.period" | "salary.basis" | "conditions.weekly_hours" | "conditions.schedule" | "conditions.starts_on" | "expires_on">;
+    "enable_copy"?: Array<"title" | "location.address" | "conditions.schedule">;
+    "enable_reset"?: Array<"openings">;
+    "variant"?: "ghost" | "outline";
+    "clear_icon"?: "close" | "tabler:circle-x";
+    "copy_first"?: boolean;
+    "overrides"?: Array<JobFieldActionOverride>;
+};
+
+export type JobFieldActionOverride = {
+    "field": "title" | "category_id" | "subcategory_id" | "job_type_id" | "language" | "work_format" | "career_level" | "openings" | "priority" | "department_id" | "recruiter_id" | "location.address" | "location.postal_code" | "salary.min" | "salary.max" | "salary.currency" | "salary.period" | "salary.basis" | "conditions.weekly_hours" | "conditions.schedule" | "conditions.starts_on" | "expires_on";
+    "variant"?: "ghost" | "outline";
+    "clear_icon"?: "close" | "tabler:circle-x";
+    "clear_tooltip"?: "action" | "field";
+    "copy_first"?: true | false;
+};
+
+export type JobFieldActions = {
+    "hide_clear": Array<"title" | "category_id" | "subcategory_id" | "job_type_id" | "language" | "work_format" | "career_level" | "openings" | "priority" | "department_id" | "recruiter_id" | "location.address" | "location.postal_code" | "salary.min" | "salary.max" | "salary.currency" | "salary.period" | "salary.basis" | "conditions.weekly_hours" | "conditions.schedule" | "conditions.starts_on" | "expires_on">;
+    "enable_copy": Array<"title" | "location.address" | "conditions.schedule">;
+    "enable_reset": Array<"openings">;
+    "variant": "ghost" | "outline";
+    "clear_icon": "close" | "tabler:circle-x";
+    "copy_first": boolean;
+    "overrides": Array<JobFieldActionOverride>;
+};
 
 export type JobRecruitmentChanges = {
     "assigned_to"?: number | null;
@@ -1836,6 +2037,15 @@ export type NotificationPreferencesResponse = {
     };
 };
 
+export type OccupationRecommendationsResponse = {
+    "data": {
+        "essential_skills": Array<JobEditorChoice>;
+        "optional_skills": Array<JobEditorChoice>;
+        "certifications": Array<JobEditorChoice>;
+        "qualification_review": boolean;
+    };
+};
+
 export type OnboardingResponse = {
     "data": {
         "company_id": number | null;
@@ -1920,15 +2130,52 @@ export type PlatformContentTransitionInput = {
     "restore_revision"?: number;
 };
 
+export type PlatformQualityDataset = {
+    "code": string;
+    "version": string | null;
+    "expected": number;
+    "present": number;
+    "missing_count": number;
+    "missing_keys": Array<string>;
+};
+
+export type PlatformQualityReport = {
+    "checked_at": string;
+    "revision": string;
+    "environment": string;
+    "worktree_dirty"?: boolean;
+    "gates": Array<{
+        "code": string;
+        "status": string;
+    }>;
+};
+
+export type PlatformQualityResponse = {
+    "data": {
+        "observed_at": string;
+        "datasets": Array<PlatformQualityDataset>;
+        "latest_report": PlatformQualityReport | null;
+    };
+};
+
 export type PlatformSettingsChanges = {
+    "revision"?: string;
     "registration_enabled"?: boolean;
     "maintenance_banner"?: string | null;
     "max_active_jobs_per_employer"?: number;
+    "candidate_headline_max"?: number;
+    "candidate_headline_label"?: string;
+    "candidate_headline_clearable"?: boolean;
+    "public_header_order"?: Array<"home" | "jobs" | "companies" | "about" | "contact">;
+    "public_header_icons"?: PublicHeaderIcons;
+    "public_header_hidden"?: Array<string>;
+    "candidate_field_actions"?: CandidateFieldActionChanges;
+    "job_field_actions"?: JobFieldActionChanges;
     "ui_density"?: "compact" | "comfortable";
     "ui_card_radius"?: "standard" | "soft";
     "ui_motion"?: "standard" | "fast";
     "ui_sidebar_default"?: "expanded" | "collapsed";
-    "ui_brand_icon"?: "jobs" | "companies";
+    "ui_brand_icon"?: string;
     "ui_navigation_search"?: boolean;
     "ui_home_categories"?: boolean;
     "ui_home_companies"?: boolean;
@@ -1941,12 +2188,74 @@ export type PlatformSettingsResponse = {
     "data": AdminPlatformSettings;
 };
 
+export type PlatformThemeDraftRequest = {
+    "revision": number;
+    "tokens": PlatformThemeTokens;
+    "typography"?: PlatformThemeDraftTypography;
+};
+
+export type PlatformThemeDraftTypography = {
+    "page_heading": number;
+    "section_heading": number;
+    "card_heading"?: number;
+    "body_text"?: number;
+};
+
+export type PlatformThemePublication = {
+    "id": number;
+    "published_at": string;
+    "restored_from_id": number | null;
+    "typography": PlatformThemeTypography;
+};
+
+export type PlatformThemePublishRequest = {
+    "revision": number;
+};
+
+export type PlatformThemeResponse = {
+    "data": {
+        "revision": number;
+        "tokens": PlatformThemeTokens;
+        "typography": PlatformThemeTypography;
+        "publication": PlatformThemePublication | null;
+        "history": Array<PlatformThemePublication>;
+        "history_page": number;
+        "history_has_next": boolean;
+    };
+};
+
+export type PlatformThemeRestoreRequest = {
+    "revision": number;
+    "publication_id": number;
+};
+
+export type PlatformThemeTokens = {
+    "primary": string;
+    "primary-hover": string;
+    "primary-active": string;
+    "on-primary": string;
+    "canvas": string;
+    "surface": string;
+    "surface-muted": string;
+    "text": string;
+    "text-secondary": string;
+    "text-muted": string;
+    "input-border": string;
+};
+
+export type PlatformThemeTypography = {
+    "page_heading": number;
+    "section_heading": number;
+    "card_heading": number;
+    "body_text": number;
+};
+
 export type PlatformUiPreferences = {
     "ui_density": "compact" | "comfortable";
     "ui_card_radius": "standard" | "soft";
     "ui_motion": "standard" | "fast";
     "ui_sidebar_default": "expanded" | "collapsed";
-    "ui_brand_icon": "jobs" | "companies";
+    "ui_brand_icon": string;
     "ui_navigation_search": boolean;
     "ui_home_categories": boolean;
     "ui_home_companies": boolean;
@@ -2033,6 +2342,7 @@ export type PublicCompanyResponse = {
         "logo": string | null;
         "verified": boolean;
         "profile": PublicCompanyProfile | null;
+        "demonstration"?: boolean;
         "jobs_count": number;
         "jobs": Array<Record<string, unknown>>;
     };
@@ -2044,6 +2354,14 @@ export type PublicCompanyResponse = {
             "total": number;
         };
     };
+};
+
+export type PublicHeaderIcons = {
+    "home": string;
+    "jobs": string;
+    "companies": string;
+    "about": string;
+    "contact": string;
 };
 
 export type PublicHomeJob = {
@@ -2074,6 +2392,7 @@ export type PublicHomeResponse = {
         "categories": Array<{
             "id": number;
             "name": string;
+            "icon": string | null;
             "jobs_count": number;
         }>;
         "companies": Array<{
@@ -2128,13 +2447,26 @@ export type PublicJob = {
     "type": string | null;
     "job_type_id": number | null;
     "taxonomy"?: Array<JobDiscoveryNode>;
+    "cover_image"?: PublicMediaImage | null;
     "skills": Array<{
         "id": number;
         "name": string;
     }>;
 };
 
+export type PublicJobDetailSectionsResponse = {
+    "data": {
+        "sections": Array<string>;
+    };
+};
+
 export type PublicJobForm = {
+    "subcategory_id"?: number | null;
+    "profession_id"?: number | null;
+    "specialization_id"?: number | null;
+    "additional_category_ids"?: Array<number>;
+    "required_certification_ids"?: Array<number>;
+    "preferred_certification_ids"?: Array<number>;
     "language"?: string | null;
     "work_format"?: string | null;
     "career_level"?: string | null;
@@ -2187,8 +2519,25 @@ export type PublicJobWorkplace = {
     "city_name": string;
 };
 
+export type PublicMediaImage = {
+    "url": string;
+    "width": number;
+    "height": number;
+    "alt": string;
+    "synthetic": boolean;
+    "credit"?: {
+        "name": string;
+        "source_url": string;
+        "license": string;
+        "license_url": string;
+    };
+};
+
 export type PublicPlatformSettings = PlatformUiPreferences & {
     "maintenance_banner": string | null;
+    "public_header_order": Array<"home" | "jobs" | "companies" | "about" | "contact">;
+    "public_header_icons": PublicHeaderIcons;
+    "public_header_hidden": Array<string>;
 };
 
 export type PublicPlatformSettingsResponse = {
@@ -2201,6 +2550,7 @@ export type PublicReferenceEntry = {
     "code": string;
     "name": string;
     "description": string | null;
+    "icon": string | null;
     "parent_id": number | null;
     "parent_kind": string | null;
     "sort_order": number;
@@ -2374,6 +2724,38 @@ export type SubmittedApplicationJob = {
     "company": ApplicationRecipient | null;
 };
 
+export type SystemDatasetStatus = {
+    "complete": boolean;
+    "datasets": Array<SystemDatasetStatusEntry>;
+};
+
+export type SystemDatasetStatusEntry = {
+    "code": string;
+    "version": string | null;
+    "expected": number;
+    "present": number;
+    "missing": Array<string>;
+};
+
+export type SystemDatasetStatusResponse = {
+    "data": SystemDatasetStatus;
+};
+
+export type SystemDatasetSyncRequest = {
+    "revision": string;
+};
+
+export type SystemDatasetSyncResponse = {
+    "data": {
+        "code": string;
+        "revision": string;
+        "expected": number;
+        "present": number;
+        "missing": Array<string>;
+        "inserted": Array<string>;
+    };
+};
+
 export type TranslationAuditCounts = {
     "total": number;
     "translated": number;
@@ -2430,6 +2812,7 @@ export type TranslationEntry = {
     "updated_by": number | null;
     "reviewed_by": number | null;
     "published_at": string | null;
+    "author"?: AvatarPerson | null;
 };
 
 export type TranslationMemoryMatch = {

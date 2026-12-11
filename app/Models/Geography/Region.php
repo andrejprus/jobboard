@@ -2,11 +2,14 @@
 
 namespace App\Models\Geography;
 
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
 use Database\Factories\Geography\RegionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * @property string $name
@@ -30,13 +33,21 @@ class Region extends Model
         ];
     }
 
+    /** @return BelongsTo<Country, $this> */
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
     }
 
+    /** @return HasMany<City, $this> */
     public function cities(): HasMany
     {
         return $this->hasMany(City::class);
+    }
+
+    /** @return HasManyThrough<JobListing, JobFormDetails, $this> */
+    public function discoveryJobs(): HasManyThrough
+    {
+        return $this->hasManyThrough(JobListing::class, JobFormDetails::class, 'data->location->region_id', 'id', 'id', 'job_id');
     }
 }

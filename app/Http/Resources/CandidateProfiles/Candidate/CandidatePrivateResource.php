@@ -19,8 +19,13 @@ class CandidatePrivateResource extends JsonResource
             $data['preferred_locale'] = $user->preferred_locale;
         }
         $data += array_filter($user->only(['first_name', 'last_name', 'country_code']), fn ($value) => $value !== null);
-        if ($avatar = ProfileAssets::avatarUrl($this->resource['profile'], $this->resource['user']->id, 'candidate')) {
+        $profile = $this->resource['profile'];
+        $avatar = ProfileAssets::avatarUrl($profile, $user->id, 'candidate');
+        if ($avatar !== null) {
             $data['avatar'] = $avatar;
+        }
+        if ($avatar !== null || ($user->is_demo && $user->avatar_asset_id !== null)) {
+            $data['avatar_url'] = $avatar ?? ProfileAssets::avatarUrl($profile, $user->id, 'candidate', hasCatalogAvatar: true);
         }
 
         return [
@@ -31,6 +36,8 @@ class CandidatePrivateResource extends JsonResource
             'profile' => $data ?: new \stdClass,
             'completion' => $this->resource['completion'],
             'skills' => $this->resource['skills'],
+            'field_limits' => $this->when(isset($this->resource['field_limits']), fn () => ['headline' => $this->resource['field_limits']['headline']]),
+            'professional_form' => $this->when(isset($this->resource['professional_form']), fn () => $this->resource['professional_form']),
         ];
     }
 }

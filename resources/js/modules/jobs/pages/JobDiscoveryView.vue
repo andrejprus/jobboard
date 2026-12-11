@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
+import MediaGallery from '@/components/data-display/MediaGallery.vue';
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ApiError } from '@/api/errors';
@@ -59,7 +61,7 @@ const directProfessions = computed(() => data.value?.kind === 'categories'
 const breadcrumbs = computed(() => [
     { label: t('navigation.public.home'), to: { name: 'home' } },
     { label: rootTitle.value, to: discoveryLink(props.root, localizedUrl.value) },
-    ...(data.value?.hierarchy ?? []).map((node) => ({ label: node.name, to: discoveryLink(props.root, localizedUrl.value, node) })),
+    ...(data.value?.hierarchy ?? []).map((node) => ({ label: node.name, to: discoveryLink(props.root, localizedUrl.value, node), country: node.country_code })),
     ...(notFound.value ? [{ label: title.value }] : []),
 ]);
 
@@ -102,10 +104,14 @@ function changePage(next: number) {
     <div class="space-y-6 py-6 sm:py-8">
         <UiBreadcrumbs :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
         <PageHeader :title="title" :description="activeNode?.description ?? ''">
+            <template v-if="activeNode?.country_code" #leading><UiCountryFlag :code="activeNode.country_code" /></template>
             <template v-if="data?.jobs_count" #actions>
-                <UiButton :to="{ name: 'jobs', query: data.filters }">{{ t('navigation.browseJobs') }}</UiButton>
+                <UiButton icon="jobs" :to="{ name: 'jobs', query: data.filters }">{{ t('navigation.browseJobs') }}</UiButton>
             </template>
         </PageHeader>
+
+        <MediaGallery v-if="root === 'countries' && activeNode?.image" :images="[activeNode.image]" :title="activeNode.name"
+            :synthetic="activeNode.image.synthetic" featured />
 
         <StateBlock v-if="notFound" :title="t('errors.notFound.description')">
             <template #action><UiButton :to="discoveryLink(root, localizedUrl)" variant="secondary">{{ rootTitle }}</UiButton></template>
@@ -115,7 +121,7 @@ function changePage(next: number) {
         <template v-else-if="data">
             <StateBlock v-if="data.page > data.last_page" :action-label="t('jobs.search.previous')" @action="changePage(data.last_page)" />
             <StateBlock v-else-if="!entry && !data.children.length" :title="t('jobs.discovery.emptyDirectory')">
-                <template #action><UiButton :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
+                <template #action><UiButton icon="jobs" :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
             </StateBlock>
             <div v-else class="space-y-8" :aria-busy="loading || undefined">
                 <JobDiscoveryBranches :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry)" />
@@ -132,7 +138,7 @@ function changePage(next: number) {
                     <JobList :jobs="data.latest_jobs" :columns="3" />
                 </section>
                 <StateBlock v-else-if="entry" :title="t('jobs.discovery.emptyNode')">
-                    <template #action><UiButton :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
+                    <template #action><UiButton icon="jobs" :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
                 </StateBlock>
 
                 <JobDiscoveryBranches :title="t('jobs.discovery.categories')" :nodes="data.categories" :search-filters="data.filters" heading />

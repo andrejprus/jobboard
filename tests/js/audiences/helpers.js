@@ -14,7 +14,7 @@ export { flushPromises, seeker, employer };
 
 export const ADMIN_ABILITIES = [
     'admin.overview', 'admin.users', 'admin.companies', 'admin.jobs', 'admin.moderation',
-    'admin.quality', 'admin.security', 'admin.technical', 'admin.settings', 'admin.audit',
+    'admin.quality', 'admin.security', 'admin.technical', 'admin.avatar-media', 'admin.seo', 'admin.settings', 'admin.audit',
     'admin.candidates', 'admin.references', 'admin.languages', ...Object.values(TranslationPermission),
 ];
 

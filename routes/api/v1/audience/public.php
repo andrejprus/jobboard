@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 BusinessModule::Jobs->mount('public');
+BusinessModule::Media->mount('public');
 BusinessModule::Companies->mount('public');
 BusinessModule::JobCategories->mount('public');
 BusinessModule::CandidateProfiles->mount('public');

@@ -1,0 +1,780 @@
+{
+  "schema": 1,
+  "modules": [
+    {
+      "module": "admin",
+      "pages": 23,
+      "components": 35,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "administration",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 2,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "analytics",
+      "pages": 1,
+      "components": 1,
+      "apiOperations": 1,
+      "factories": 0,
+      "translatedEnums": 1,
+      "enumCases": 5
+    },
+    {
+      "module": "applications",
+      "pages": 3,
+      "components": 6,
+      "apiOperations": 14,
+      "factories": 1,
+      "translatedEnums": 2,
+      "enumCases": 21
+    },
+    {
+      "module": "ats-pipeline",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 4,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "audit",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 1,
+      "factories": 1,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "avatars",
+      "pages": 0,
+      "components": 2,
+      "apiOperations": 10,
+      "factories": 1,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "candidate",
+      "pages": 2,
+      "components": 2,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "candidate-matching",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 2,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "candidate-preferences",
+      "pages": 1,
+      "components": 2,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "candidate-profile",
+      "pages": 3,
+      "components": 14,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "candidate-profiles",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 19,
+      "factories": 2,
+      "translatedEnums": 4,
+      "enumCases": 20
+    },
+    {
+      "module": "candidates",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 23,
+      "factories": 0,
+      "translatedEnums": 3,
+      "enumCases": 9
+    },
+    {
+      "module": "companies",
+      "pages": 5,
+      "components": 9,
+      "apiOperations": 12,
+      "factories": 2,
+      "translatedEnums": 5,
+      "enumCases": 19
+    },
+    {
+      "module": "company-teams",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 12,
+      "factories": 1,
+      "translatedEnums": 3,
+      "enumCases": 28
+    },
+    {
+      "module": "content-management",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 9,
+      "factories": 0,
+      "translatedEnums": 2,
+      "enumCases": 8
+    },
+    {
+      "module": "employer",
+      "pages": 1,
+      "components": 2,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "favorites",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 3,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "geography",
+      "pages": 0,
+      "components": 2,
+      "apiOperations": 27,
+      "factories": 3,
+      "translatedEnums": 2,
+      "enumCases": 5
+    },
+    {
+      "module": "identity",
+      "pages": 10,
+      "components": 12,
+      "apiOperations": 38,
+      "factories": 0,
+      "translatedEnums": 3,
+      "enumCases": 12
+    },
+    {
+      "module": "integrations",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 1,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "interviews",
+      "pages": 3,
+      "components": 4,
+      "apiOperations": 7,
+      "factories": 1,
+      "translatedEnums": 4,
+      "enumCases": 15
+    },
+    {
+      "module": "job-categories",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 10,
+      "factories": 2,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "job-offers",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 8,
+      "factories": 1,
+      "translatedEnums": 3,
+      "enumCases": 15
+    },
+    {
+      "module": "jobs",
+      "pages": 16,
+      "components": 36,
+      "apiOperations": 27,
+      "factories": 2,
+      "translatedEnums": 19,
+      "enumCases": 76
+    },
+    {
+      "module": "legacy",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 30,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "localization",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 16,
+      "factories": 0,
+      "translatedEnums": 2,
+      "enumCases": 16
+    },
+    {
+      "module": "media",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 6,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "messaging",
+      "pages": 2,
+      "components": 1,
+      "apiOperations": 17,
+      "factories": 3,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "moderation",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 6,
+      "factories": 1,
+      "translatedEnums": 5,
+      "enumCases": 21
+    },
+    {
+      "module": "notifications",
+      "pages": 2,
+      "components": 3,
+      "apiOperations": 10,
+      "factories": 1,
+      "translatedEnums": 3,
+      "enumCases": 15
+    },
+    {
+      "module": "offers",
+      "pages": 2,
+      "components": 2,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "onboarding",
+      "pages": 2,
+      "components": 2,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "public",
+      "pages": 12,
+      "components": 12,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "recruitment",
+      "pages": 9,
+      "components": 16,
+      "apiOperations": 8,
+      "factories": 0,
+      "translatedEnums": 1,
+      "enumCases": 5
+    },
+    {
+      "module": "reports",
+      "pages": 1,
+      "components": 1,
+      "apiOperations": 1,
+      "factories": 0,
+      "translatedEnums": 3,
+      "enumCases": 27
+    },
+    {
+      "module": "resumes",
+      "pages": 2,
+      "components": 5,
+      "apiOperations": 14,
+      "factories": 3,
+      "translatedEnums": 3,
+      "enumCases": 11
+    },
+    {
+      "module": "saved-searches",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 4,
+      "factories": 1,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "security",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 1,
+      "factories": 1,
+      "translatedEnums": 1,
+      "enumCases": 11
+    },
+    {
+      "module": "seo",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 13,
+      "factories": 0,
+      "translatedEnums": 2,
+      "enumCases": 7
+    },
+    {
+      "module": "settings",
+      "pages": 7,
+      "components": 13,
+      "apiOperations": 22,
+      "factories": 2,
+      "translatedEnums": 1,
+      "enumCases": 8
+    },
+    {
+      "module": "shared",
+      "pages": 0,
+      "components": 155,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "skills",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 0,
+      "factories": 2,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "system",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 1,
+      "enumCases": 2
+    },
+    {
+      "module": "system-health",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 2,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "talent-pool",
+      "pages": 1,
+      "components": 1,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "talent-pools",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 5,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
+      "module": "tasks",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 3,
+      "factories": 0,
+      "translatedEnums": 2,
+      "enumCases": 7
+    },
+    {
+      "module": "translation-management",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 31,
+      "factories": 0,
+      "translatedEnums": 9,
+      "enumCases": 47
+    },
+    {
+      "module": "users",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 9,
+      "factories": 1,
+      "translatedEnums": 5,
+      "enumCases": 18
+    },
+    {
+      "module": "verification",
+      "pages": 0,
+      "components": 0,
+      "apiOperations": 3,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    }
+  ],
+  "metrics": [
+    {
+      "key": "page-components",
+      "label": "Компонент страницы найден",
+      "unit": "Маршруты Vue без перенаправлений",
+      "numerator": 108,
+      "denominator": 108,
+      "missing": []
+    },
+    {
+      "key": "layouts",
+      "label": "Файл макета найден",
+      "unit": "Уникальные ссылки на макеты маршрутов Vue",
+      "numerator": 4,
+      "denominator": 4,
+      "missing": []
+    },
+    {
+      "key": "api-schemas",
+      "label": "Схема ответа в core.json",
+      "unit": "Зарегистрированные операции API",
+      "numerator": 204,
+      "denominator": 431
+    },
+    {
+      "key": "api-resource-references",
+      "label": "Явная ссылка на Resource в методе",
+      "unit": "Зарегистрированные операции API",
+      "numerator": 358,
+      "denominator": 431
+    }
+  ],
+  "enumLocales": [
+    {
+      "locale": "de",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "en",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "es",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "et",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "fr",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "it",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "lt",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "lv",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "pl",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "pt",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "ru",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    },
+    {
+      "locale": "uk",
+      "expected": 445,
+      "found": 445,
+      "missing": []
+    }
+  ],
+  "unclassifiedEnums": [],
+  "seeders": [
+    "AdminSeeder.php",
+    "CitiesSeeder.php",
+    "CountriesSeeder.php",
+    "DatabaseSeeder.php",
+    "DemoUsersSeeder.php",
+    "DevelopmentMediaSeeder.php",
+    "DevelopmentSeeder.php",
+    "GeographySeeder.php",
+    "HiringScenarioSeeder.php",
+    "IconRegistrySeeder.php",
+    "JobCategoryTreeSeeder.php",
+    "JobDetailSectionsSeeder.php",
+    "OccupationCatalogSeeder.php",
+    "PlatformThemeSeeder.php",
+    "PlatformUiSettingsSeeder.php",
+    "PublicPoliciesSeeder.php",
+    "RegionsSeeder.php",
+    "RegistrationTermsSeeder.php",
+    "SeoSettingsSeeder.php",
+    "SeoTemplatesSeeder.php",
+    "SystemImagesSeeder.php",
+    "SystemLanguagesSeeder.php",
+    "SystemReferencesSeeder.php",
+    "SystemSeeder.php",
+    "SystemSettingsSeeder.php",
+    "TablerAvatarsSeeder.php",
+    "TablerIconsSeeder.php",
+    "TalentPoolSeeder.php",
+    "UserAvatarsSeeder.php"
+  ],
+  "navigation": [
+    {
+      "menu": "public",
+      "source": "resources/js/modules/public/nav.ts",
+      "items": 5,
+      "found": {
+        "routes": 5,
+        "icons": 5,
+        "translations": 60,
+        "permissions": 0,
+        "relationships": 5
+      },
+      "expected": {
+        "routes": 5,
+        "icons": 5,
+        "translations": 60,
+        "permissions": 0,
+        "relationships": 5
+      },
+      "problems": []
+    },
+    {
+      "menu": "guest",
+      "source": "resources/js/modules/public/nav.ts",
+      "items": 2,
+      "found": {
+        "routes": 2,
+        "icons": 2,
+        "translations": 24,
+        "permissions": 0,
+        "relationships": 2
+      },
+      "expected": {
+        "routes": 2,
+        "icons": 2,
+        "translations": 24,
+        "permissions": 0,
+        "relationships": 2
+      },
+      "problems": []
+    },
+    {
+      "menu": "footer",
+      "source": "resources/js/modules/public/nav.ts",
+      "items": 15,
+      "found": {
+        "routes": 15,
+        "icons": 11,
+        "translations": 216,
+        "permissions": 0,
+        "relationships": 15
+      },
+      "expected": {
+        "routes": 15,
+        "icons": 11,
+        "translations": 216,
+        "permissions": 0,
+        "relationships": 15
+      },
+      "problems": []
+    },
+    {
+      "menu": "candidate",
+      "source": "resources/js/modules/candidate/nav.js",
+      "items": 17,
+      "found": {
+        "routes": 17,
+        "icons": 17,
+        "translations": 288,
+        "permissions": 3,
+        "relationships": 17
+      },
+      "expected": {
+        "routes": 17,
+        "icons": 17,
+        "translations": 288,
+        "permissions": 3,
+        "relationships": 17
+      },
+      "problems": []
+    },
+    {
+      "menu": "employer",
+      "source": "resources/js/modules/employer/nav.js",
+      "items": 22,
+      "found": {
+        "routes": 22,
+        "icons": 22,
+        "translations": 324,
+        "permissions": 19,
+        "relationships": 22
+      },
+      "expected": {
+        "routes": 22,
+        "icons": 22,
+        "translations": 324,
+        "permissions": 19,
+        "relationships": 22
+      },
+      "problems": []
+    },
+    {
+      "menu": "admin",
+      "source": "resources/js/modules/admin/nav.js",
+      "items": 27,
+      "found": {
+        "routes": 27,
+        "icons": 27,
+        "translations": 396,
+        "permissions": 27,
+        "relationships": 27
+      },
+      "expected": {
+        "routes": 27,
+        "icons": 27,
+        "translations": 396,
+        "permissions": 27,
+        "relationships": 27
+      },
+      "problems": []
+    }
+  ],
+  "managedConfiguration": {
+    "lightTheme": {
+      "editableColors": 11,
+      "directColors": 26,
+      "editableHeadingSizes": 3
+    },
+    "jobDetails": {
+      "seededSections": 15
+    },
+    "publicHeader": {
+      "hideableLinks": 2
+    },
+    "professionalForm": {
+      "code": "candidate-professional",
+      "version": 1,
+      "fields": 15,
+      "configurableFields": 1
+    }
+  },
+  "unmeasured": [
+    {
+      "key": "menu-coverage",
+      "task": "UI-006",
+      "label": "Посеянные меню и пункты"
+    },
+    {
+      "key": "page-registry",
+      "task": "UI-007",
+      "label": "Административные страницы, секции, таблицы и фильтры"
+    },
+    {
+      "key": "field-coverage",
+      "task": "VAL-003",
+      "label": "Формы, поля и сквозная валидация"
+    },
+    {
+      "key": "design-token-coverage",
+      "task": "UI-005",
+      "label": "Управляемые токены и варианты компонентов"
+    },
+    {
+      "key": "system-data-coverage",
+      "task": "ADMIN-002",
+      "label": "Все установленные наборы, фабрики и управляемые параметры"
+    },
+    {
+      "key": "localized-registries",
+      "task": "I18N-002",
+      "label": "Локализация новых управляемых реестров"
+    },
+    {
+      "key": "authorization-coverage",
+      "task": "TEST-003",
+      "label": "Сквозная матрица ролей, разрешений и маршрутов"
+    }
+  ]
+}

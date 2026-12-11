@@ -117,6 +117,14 @@ return [
         'verified' => ['label' => 'Verifiziert'],
         'rejected' => ['label' => 'Abgelehnt'],
     ],
+    'contact_message_category' => [
+        'general' => ['label' => 'Allgemeine Frage'],
+        'account' => ['label' => 'Kontozugriff'],
+        'vacancy' => ['label' => 'Stellen und Bewerbungen'],
+        'content' => ['label' => 'Inhaltsmeldung'],
+        'privacy' => ['label' => 'Personenbezogene Daten'],
+        'accessibility' => ['label' => 'Barrierefreiheit'],
+    ],
     'contact_message_status' => [
         'open' => ['label' => 'Offen'],
         'resolved' => ['label' => 'Gelöst'],
@@ -453,6 +461,17 @@ return [
         'two_factor_enabled' => ['label' => 'Zwei-Faktor-Authentifizierung aktiviert'],
         'two_factor_disabled' => ['label' => 'Zwei-Faktor-Authentifizierung deaktiviert'],
         'two_factor_recovery_changed' => ['label' => 'Wiederherstellungscodes geändert'],
+    ],
+    'seo_indexing_status' => [
+        'pending' => ['label' => 'In der Warteschlange'],
+        'processing' => ['label' => 'In Bearbeitung'],
+        'sent' => ['label' => 'Gesendet'],
+        'failed' => ['label' => 'Fehlgeschlagen'],
+        'superseded' => ['label' => 'Durch neuere Anfrage ersetzt'],
+    ],
+    'seo_indexing_type' => [
+        'url_updated' => ['label' => 'URL aktualisiert'],
+        'url_deleted' => ['label' => 'URL entfernt'],
     ],
     'skill_proficiency' => [
         'beginner' => ['label' => 'Grundkenntnisse'],

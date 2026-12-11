@@ -82,6 +82,11 @@ return [
         'text_column' => 'Intestazione della colonna CSV con il testo tradotto',
         'apply' => 'Salvare le voci verificate come bozze',
     ],
+    'icons_sync' => [
+        'force' => 'Consenti l’importazione in produzione',
+        'requires_force' => 'Usa --force per importare in produzione.',
+        'synced' => 'Nel catalogo Tabler sono state aggiornate :count voci.',
+    ],
     'translation_scan' => [
         'description' => 'Verificare sintassi dei cataloghi, parametri e riferimenti in PHP, Blade, Vue e TypeScript',
         'json' => 'Mostrare riferimenti e risultati della verifica in formato JSON',

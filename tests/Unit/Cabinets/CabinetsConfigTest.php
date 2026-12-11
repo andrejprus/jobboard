@@ -15,7 +15,7 @@ class CabinetsConfigTest extends TestCase
     private const ADMIN_ABILITIES = [
         'admin.overview', 'admin.users', 'admin.users.roles', 'admin.users.export', 'admin.users.delete', 'admin.candidates',
         'admin.companies', 'admin.jobs', 'admin.moderation', 'admin.references', 'admin.languages',
-        'admin.quality', 'admin.security', 'admin.audit', 'admin.technical', 'admin.settings',
+        'admin.quality', 'admin.security', 'admin.audit', 'admin.technical', 'admin.avatar-media', 'admin.seo', 'admin.settings',
         'admin.pii', 'admin.messages.review',
     ];
 
@@ -68,6 +68,9 @@ class CabinetsConfigTest extends TestCase
         $this->assertNotContains('admin.technical', Cabinets::levelAbilities(AdminLevel::Analyst));
         $this->assertContains('admin.moderation', Cabinets::levelAbilities(AdminLevel::Moderator));
         $this->assertNotContains('admin.moderation', Cabinets::levelAbilities(AdminLevel::Technical));
+        foreach (AdminLevel::cases() as $level) {
+            $this->assertSame($level === AdminLevel::Owner, in_array('admin.seo', Cabinets::levelAbilities($level), true));
+        }
         $this->assertSame([], Cabinets::levelAbilities(null));
     }
 

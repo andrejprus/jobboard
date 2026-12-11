@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -27,10 +28,13 @@ const chips = computed(() => [
         <ul class="flex min-w-0 flex-wrap gap-2" :aria-label="t('home.search.filters')">
             <li v-for="chip in chips" :key="chip.key + (chip.value ?? '')" class="min-w-0 max-w-full">
                 <UiButton variant="secondary" size="sm" :aria-label="t('common.actions.removeNamed', undefined, { name: chip.label })" @click="emit('remove', chip.key, chip.value)">
-                    <span class="wrap-anywhere">{{ chip.label }}</span><UiIcon name="close" size="inline" />
+                    <UiFlagLabel v-if="chip.key === 'languages'" :locale="chip.value" :label="chip.label" />
+                    <UiFlagLabel v-else-if="chip.key === 'country' || chip.key === 'country_code'" :code="filters[chip.key]" :label="chip.label" />
+                    <span v-else class="wrap-anywhere">{{ chip.label }}</span>
+                    <UiIcon name="close" size="inline" />
                 </UiButton>
             </li>
         </ul>
-        <UiButton variant="ghost" size="sm" @click="emit('reset')">{{ t('jobs.search.reset') }}</UiButton>
+        <UiButton icon="restore" variant="ghost" size="sm" @click="emit('reset')">{{ t('jobs.search.reset') }}</UiButton>
     </div>
 </template>

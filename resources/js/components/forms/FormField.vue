@@ -10,6 +10,8 @@ const props = defineProps({
     label: String,
     description: String,
     error: [String, Array],
+    hideErrorText: Boolean,
+    actionAppearance: Object,
 });
 
 const slots = useSlots();
@@ -27,6 +29,8 @@ provide(formFieldKey, {
     disabled: computed(() => props.disabled),
     readonly: computed(() => props.readonly),
     loading: computed(() => props.loading),
+    label: computed(() => props.label),
+    actionAppearance: computed(() => props.actionAppearance),
     required: computed(() => props.required),
 });
 const controlProps = computed(() => ({
@@ -47,6 +51,8 @@ const controlProps = computed(() => ({
         <FormLabel v-if="labelId"><slot name="label">{{ label }}</slot></FormLabel>
         <FormDescription v-if="descriptionId"><slot name="description">{{ description }}</slot></FormDescription>
         <slot :control-props="controlProps" :id="id" />
-        <FormError v-if="errorId" :messages="errors"><template v-if="$slots.error" #default><slot name="error" :errors="errors" /></template></FormError>
+        <FormError v-if="errorId" :messages="errors" :visually-hidden="hideErrorText">
+            <template v-if="$slots.error" #default><slot name="error" :errors="errors" /></template>
+        </FormError>
     </div>
 </template>

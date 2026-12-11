@@ -3,6 +3,7 @@
 namespace Tests\Feature\Cabinets;
 
 use App\Http\Middleware\Identity\EnsureAccountIsActive;
+use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
 use App\Models\Notifications\ResumeAlert;
 use App\Models\Users\User;
@@ -110,7 +111,7 @@ class CabinetAccessMatrixTest extends TestCase
             }
         }
 
-        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount(Application::class, 0);
     }
 
     public function test_the_cabinet_probe_routes_admit_exactly_their_own_cabinet(): void

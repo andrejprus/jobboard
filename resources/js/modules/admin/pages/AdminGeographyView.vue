@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
-import FormInput from '@/components/forms/FormInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
@@ -22,7 +22,9 @@ const editor = ref(null);
 const revision = ref(0);
 const exporting = ref(false);
 const exportError = ref(false);
-const crumbs = computed(() => [{ label: text('title') }, ...selected.value.map((row) => ({ label: geographicName(row) }))]);
+const crumbs = computed(() => [{ label: text('title') }, ...selected.value.map((row) => ({
+    label: geographicName(row), country: 'phone_code' in row ? row.code : undefined,
+}))]);
 
 watch(term, () => { selected.value = []; });
 
@@ -78,9 +80,9 @@ async function exportRows() {
         <div class="mb-4 space-y-3">
             <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
             <FormField :label="text('search')" class="max-w-md">
-                <FormInput v-model="query" type="search" :placeholder="text('searchPlaceholder')" maxlength="100">
+                <FormSearchInput v-model="query" :placeholder="text('searchPlaceholder')" maxlength="100">
                     <template #prefix><UiIcon name="search" /></template>
-                </FormInput>
+                </FormSearchInput>
             </FormField>
         </div>
         <UiCard>

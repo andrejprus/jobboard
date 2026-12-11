@@ -3,6 +3,9 @@
 return [
     'discovery_help' => 'List designated enum translation groups and technical exclusions',
     'technical' => [
+        'occupation_link_kind' => 'Internal links between occupations, classifications and reference records.',
+        'recruitment_notification_source' => 'Internal identifiers for combining recruitment notification sources.',
+        'reference_kind' => 'Technical codes for reference catalog types.',
         'candidate_application_group' => 'Internal filter groups for the application summary.',
         'onboarding_protocol' => 'Internal setup protocol values. The wizard resolves the corresponding labels through its localized editor links.',
         'job_discovery_kind' => 'Fixed public discovery route identifiers. Display text comes from catalog headings and localized records.',

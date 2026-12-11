@@ -25,8 +25,8 @@ final class ReadConversation
     public function history(User $viewer, Conversation $conversation, ?int $before, ?int $after, int $limit): array
     {
         $messages = $this->messages($conversation, showOwnNonce: true)
-            ->when($before !== null, fn ($query) => $query->where('messages.id', '<', $before))
-            ->when($after !== null, fn ($query) => $query->where('messages.id', '>', $after)->oldest('messages.id'), fn ($query) => $query->latest('messages.id'))
+            ->when($before !== null, fn ($query) => $query->where((new Message)->qualifyColumn('id'), '<', $before))
+            ->when($after !== null, fn ($query) => $query->where((new Message)->qualifyColumn('id'), '>', $after)->oldest((new Message)->qualifyColumn('id')), fn ($query) => $query->latest((new Message)->qualifyColumn('id')))
             ->limit($limit + 1)->get();
         $more = $messages->count() > $limit;
         $messages = $messages->take($limit);
@@ -34,6 +34,7 @@ final class ReadConversation
             $messages = $messages->reverse();
         }
 
+        $firstUnread = $messages->first(fn (Message $message) => (int) $message->sender_id !== (int) $viewer->id && $message->read_at === null)?->id;
         $this->markRead($viewer->id, $conversation, $messages);
 
         return [
@@ -43,6 +44,7 @@ final class ReadConversation
                 'has_more_after' => $after !== null && $more,
                 'next_after' => $messages->last()?->id ?? $after,
                 'unread_count' => $conversation->messages()->where('sender_id', '!=', $viewer->id)->whereNull('read_at')->count(),
+                'first_unread_id' => $firstUnread,
             ],
             ChatContext::for($viewer, $conversation),
         ];
@@ -67,7 +69,7 @@ final class ReadConversation
             return;
         }
         $when = now();
-        $conversation->messages()->where('sender_id', '!=', $viewer)->where('messages.id', '<=', $messages->max('id'))
+        $conversation->messages()->where('sender_id', '!=', $viewer)->where((new Message)->qualifyColumn('id'), '<=', $messages->max('id'))
             ->whereNull('read_at')->update(['read_at' => $when]);
 
         foreach ($messages as $message) {

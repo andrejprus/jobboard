@@ -7,12 +7,20 @@ use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\UserRole;
 use App\Enums\Users\AccountStatus;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\Audit\AuditLog;
+use App\Models\Avatars\AvatarAsset;
+use App\Models\CandidateProfiles\CandidateProfileReview;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
+use App\Models\Moderation\Report;
+use App\Models\Notifications\CandidateActivityEvent;
 use App\Models\Notifications\ResumeAlert;
+use App\Models\Resumes\Resume;
 use App\Models\Settings\UserSetting;
 use App\Models\Skills\Skill;
 use App\Notifications\Identity\ResetPasswordMail;
@@ -21,13 +29,17 @@ use Database\Factories\Users\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/** @property AdminLevel|null $admin_level */
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -66,6 +78,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'terms_accepted_at',
         'marketing_opt_in',
         'account_deleted_at',
+        'is_demo',
+        'avatar_asset_id',
+        'avatar_managed_at',
+        'email_exact_match',
     ];
 
     /**
@@ -90,6 +106,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'terms_accepted_at' => 'datetime',
             'marketing_opt_in' => 'boolean',
             'account_deleted_at' => 'datetime',
+            'is_demo' => 'boolean',
+            'avatar_managed_at' => 'datetime',
         ];
     }
 
@@ -139,6 +157,22 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->blocked_at !== null || $this->account_deleted_at !== null;
     }
 
+    public function canBeIndexed(): bool
+    {
+        return $this->is_demo === false && ! $this->isBlocked();
+    }
+
+    public function scopeSearchIndexable(Builder $query): void
+    {
+        $query->where('is_demo', false)->accountAvailable();
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeAccountAvailable(Builder $query): void
+    {
+        $query->whereNull('blocked_at')->whereNull('account_deleted_at');
+    }
+
     public function accountStatus(): AccountStatus
     {
         return $this->isBlocked() ? AccountStatus::Blocked : AccountStatus::Active;
@@ -178,16 +212,48 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(UserSetting::class);
     }
 
+    /** @return HasOne<CandidateProfileReview, $this> */
+    public function candidateProfileReview(): HasOne
+    {
+        return $this->hasOne(CandidateProfileReview::class);
+    }
+
     public function careerProfile(): HasOne
     {
         return $this->hasOne(Profile::class);
     }
 
+    /** @return BelongsTo<AvatarAsset, $this> */
+    public function avatarAsset(): BelongsTo
+    {
+        return $this->belongsTo(AvatarAsset::class);
+    }
+
+    /** @return HasMany<ProfileEntry, $this> */
     public function careerEntries(): HasMany
     {
         return $this->hasMany(ProfileEntry::class);
     }
 
+    /** @return HasMany<RecruitmentStageTransition, $this> */
+    public function recruitmentStageTransitions(): HasMany
+    {
+        return $this->hasMany(RecruitmentStageTransition::class, 'actor_id');
+    }
+
+    /** @return HasMany<CandidateActivityEvent, $this> */
+    public function candidateActivityEvents(): HasMany
+    {
+        return $this->hasMany(CandidateActivityEvent::class);
+    }
+
+    /** @return HasMany<Resume, $this> */
+    public function resumes(): HasMany
+    {
+        return $this->hasMany(Resume::class);
+    }
+
+    /** @return HasMany<Application, $this> */
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
@@ -198,11 +264,36 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(Company::class);
     }
 
+    /** @return HasManyThrough<JobListing, Company, $this> */
+    public function ownedJobs(): HasManyThrough
+    {
+        return $this->hasManyThrough(JobListing::class, Company::class);
+    }
+
+    /** @return BelongsTo<self, $this> */
+    public function ownIdentity(): BelongsTo
+    {
+        return $this->belongsTo(self::class, $this->getKeyName());
+    }
+
+    /** @return MorphMany<Report, $this> */
+    public function reports(): MorphMany
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
+
+    /** @return MorphMany<AuditLog, $this> */
+    public function administrativeActions(): MorphMany
+    {
+        return $this->morphMany(AuditLog::class, 'subject');
+    }
+
     public function teamCompanies(): BelongsToMany
     {
         return $this->belongsToMany(Company::class, 'company_members')->withPivot(['role', 'active', 'joined_at', 'department_id', 'position', 'permissions']);
     }
 
+    /** @return BelongsToMany<Skill, $this> */
     public function skills(): BelongsToMany
     {
         return $this->belongsToMany(Skill::class, 'skill_user');

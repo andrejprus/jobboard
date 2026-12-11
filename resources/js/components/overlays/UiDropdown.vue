@@ -1,5 +1,4 @@
 <script setup>
-import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
 import { computed, nextTick, ref, useId, watchPostEffect } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import UiButton from '../ui/UiButton.vue';
@@ -20,6 +19,7 @@ const id = useId();
 const triggerId = useId();
 const language = useLanguageStore();
 const menu = ref(null);
+const positioned = ref(false);
 const { open, root, trigger, set } = useFloatingState(props, emit);
 const locked = computed(() => props.disabled || props.readonly);
 
@@ -29,25 +29,44 @@ const menuItems = () => [...(menu.value?.querySelectorAll('[role="menuitem"], [r
 watchPostEffect((onCleanup) => {
     const anchor = trigger.value?.firstElementChild;
     const panel = menu.value;
+    const placement = props.placement;
     if (!props.fitViewport || !anchor || !panel) return;
 
-    const padding = 8;
-    const stop = autoUpdate(anchor, panel, async () => {
-        const { x, y } = await computePosition(anchor, panel, {
-            placement: props.placement,
-            strategy: 'fixed',
-            middleware: [
-                offset(padding),
-                flip({ padding }),
-                shift({ padding, crossAxis: true }),
-                size({ padding, apply({ availableHeight }) {
-                    panel.style.maxHeight = `${Math.max(0, availableHeight)}px`;
-                } }),
-            ],
-        });
-        Object.assign(panel.style, { left: `${x}px`, top: `${y}px` });
+    let active = true;
+    let stop;
+    onCleanup(() => {
+        active = false;
+        stop?.();
+        positioned.value = false;
+        panel.style.removeProperty('left');
+        panel.style.removeProperty('top');
+        panel.style.removeProperty('max-height');
     });
-    onCleanup(stop);
+
+    import('@floating-ui/dom').then(({ autoUpdate, computePosition, flip, offset, shift, size }) => {
+        if (!active) return;
+
+        const padding = 8;
+        stop = autoUpdate(anchor, panel, async () => {
+            const { x, y } = await computePosition(anchor, panel, {
+                placement,
+                strategy: 'fixed',
+                middleware: [
+                    offset(padding),
+                    flip({ padding }),
+                    shift({ padding, crossAxis: true }),
+                    size({ padding, apply({ availableHeight }) {
+                        if (active) panel.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+                    } }),
+                ],
+            });
+            if (!active) return;
+            Object.assign(panel.style, { left: `${x}px`, top: `${y}px` });
+            positioned.value = true;
+        });
+    }, () => {
+        // Keep the CSS anchor usable when the positioning chunk is unavailable.
+    });
 });
 
 function reveal(last = false) {
@@ -111,7 +130,7 @@ function select(item) {
       <slot name="trigger" :attrs="triggerAttrs" :open="open"><UiButton v-bind="triggerAttrs" variant="secondary" :disabled="locked">{{ label ?? language.text('common.ui.actions') }}</UiButton></slot>
     </span>
     <div v-if="open" :id="id" ref="menu" class="ui-float-panel ui-dropdown" :data-placement="placement"
-      :data-fit-viewport="fitViewport || undefined"
+      :data-fit-viewport="positioned || undefined"
       role="menu" :aria-labelledby="triggerId" @keydown="keydown">
       <slot :select="select" :close="() => set(false, true)" :disabled="locked">
         <UiDropdownItem v-for="item in items" :key="item.id ?? item.label" :label="item.label" :disabled="locked || item.disabled" :danger="item.danger" :checked="item.checked"

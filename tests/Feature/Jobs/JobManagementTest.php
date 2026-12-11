@@ -5,10 +5,17 @@ namespace Tests\Feature\Jobs;
 use App\Enums\Interviews\InterviewStatus;
 use App\Enums\Jobs\JobLifecycle;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\Companies\CompanyAdminReview;
 use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Favorites\CandidateFavorite;
 use App\Models\Interviews\RecruitmentInterview;
+use App\Models\Jobs\JobFormDepartment;
 use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobFormDraft;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\RecruitmentJobDetail;
+use App\Models\Notifications\RecruitmentActivity;
 use App\Models\Settings\PlatformSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +41,7 @@ final class JobManagementTest extends TestCase
         self::assertNotContains('publish', $this->getJson($url)->assertOk()->json('data.0.actions'));
         $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'publish'])->assertUnprocessable();
         PlatformSetting::set('max_active_jobs_per_employer', 0);
-        DB::table('company_admin_reviews')->insert([
+        CompanyAdminReview::query()->insert([
             'company_id' => $owner->company->id, 'status' => 'restricted', 'publishing_restricted' => true,
         ]);
 
@@ -45,7 +52,7 @@ final class JobManagementTest extends TestCase
         $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'publish'])->assertForbidden();
         $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'close'])->assertOk();
         $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'close'])->assertOk();
-        $this->assertDatabaseCount('recruitment_activities', 1);
+        $this->assertDatabaseCount(RecruitmentActivity::class, 1);
         $this->getJson('/api/v1/employer/dashboard')->assertOk()
             ->assertJsonPath('data.activity.0.action', 'job.close')->assertJsonPath('data.activity.0.job', $job->title);
 
@@ -67,7 +74,7 @@ final class JobManagementTest extends TestCase
             [$other->id, null, 'Platform Private'],
             [$owner->id, null, 'Sales'],
         ] as [$actor, $jobId, $title]) {
-            DB::table('job_form_drafts')->insert([
+            JobFormDraft::query()->insert([
                 'company_id' => $owner->company->id, 'created_by' => $actor, 'job_id' => $jobId,
                 'data' => json_encode(['title' => $title], JSON_THROW_ON_ERROR),
                 'created_at' => now(), 'updated_at' => now(),
@@ -90,16 +97,16 @@ final class JobManagementTest extends TestCase
         $role = JobListing::factory()->for($company)->create(['title' => 'Platform engineer', 'views_count' => 17]);
         JobListing::factory()->for($company)->create(['title' => 'Engineering manager']);
         JobListing::factory()->for($foreign->company)->create(['title' => 'Platform engineer private']);
-        $department = DB::table('job_form_departments')->insertGetId(['company_id' => $company->id, 'name' => 'Platform']);
+        $department = JobFormDepartment::query()->insertGetId(['company_id' => $company->id, 'name' => 'Platform']);
         JobFormDetails::factory()->for($role, 'job')->create(['data' => ['department_id' => $department]]);
-        DB::table('recruitment_job_details')->insert([
+        RecruitmentJobDetail::query()->insert([
             'job_id' => $role->id, 'company_id' => $company->id, 'assigned_to' => $owner->id, 'priority' => 'high', 'openings' => 4,
         ]);
         $application = Application::factory()->for($role, 'job')->create(['status' => 'hired']);
-        DB::table('candidate_favorites')->insert(['job_id' => $role->id, 'user_id' => $application->user_id, 'created_at' => now()]);
+        CandidateFavorite::query()->insert(['job_id' => $role->id, 'user_id' => $application->user_id, 'created_at' => now()]);
         RecruitmentInterview::factory()->for($application)->for($company)->create(['status' => InterviewStatus::Accepted]);
         RecruitmentInterview::factory()->for($application)->for($company)->create(['status' => InterviewStatus::Cancelled]);
-        DB::table('recruitment_stage_transitions')->insert([
+        RecruitmentStageTransition::query()->insert([
             'application_id' => $application->id, 'company_id' => $company->id, 'from_stage' => 'interview',
             'to_stage' => 'offer', 'public_status' => 'offer', 'created_at' => now(),
         ]);
@@ -125,6 +132,7 @@ final class JobManagementTest extends TestCase
         Application::factory()->for($first, 'job')->create();
         Sanctum::actingAs($owner);
         $url = self::API.'?view=management&per_page=25';
+        $this->getJson($url)->assertOk();
 
         $queries = function (int $rows) use ($url): int {
             DB::enableQueryLog();
@@ -143,6 +151,22 @@ final class JobManagementTest extends TestCase
             Application::factory()->for($job, 'job')->create();
         }
         self::assertSame($baseline, $queries(11));
+    }
+
+    public function test_management_title_sort_is_case_insensitive_and_updates_on_edit(): void
+    {
+        $owner = $this->employer();
+        $company = $owner->company;
+        $alpha = JobListing::factory()->for($company)->create(['title' => 'alpha']);
+        $zebra = JobListing::factory()->for($company)->create(['title' => 'Zebra']);
+        JobListing::factory()->create(['title' => '000']);
+        Sanctum::actingAs($owner);
+
+        $url = self::API.'?view=management&sort=title&direction=asc&per_page=1';
+        $this->getJson($url)->assertOk()->assertJsonPath('data.0.id', $alpha->id)->assertJsonMissingPath('data.0.title_sort_key');
+        $this->getJson($url.'&page=2')->assertOk()->assertJsonPath('data.0.id', $zebra->id);
+        $zebra->update(['title' => 'Aardvark']);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.0.id', $zebra->id);
     }
 
     public function test_bulk_changes_are_atomic_when_a_vacancy_belongs_to_another_company_or_has_changed_state(): void
@@ -172,7 +196,7 @@ final class JobManagementTest extends TestCase
         Application::factory()->for($job, 'job')->create();
         $viewer = $this->employerWithoutCompany();
         CompanyMember::factory()->for($company)->for($viewer)->create(['role' => 'viewer'])->jobs()->attach($job);
-        DB::table('recruitment_job_details')->insert(['job_id' => $job->id, 'company_id' => $company->id, 'priority' => 'urgent', 'openings' => 3]);
+        RecruitmentJobDetail::query()->insert(['job_id' => $job->id, 'company_id' => $company->id, 'priority' => 'urgent', 'openings' => 3]);
         Sanctum::actingAs($owner);
         $this->patchJson(self::API.'/'.$job->id.'/recruitment', ['assigned_to' => $owner->id])->assertOk()
             ->assertJsonPath('data.assigned_to', $owner->id)->assertJsonPath('data.priority', 'urgent')->assertJsonPath('data.openings', 3);

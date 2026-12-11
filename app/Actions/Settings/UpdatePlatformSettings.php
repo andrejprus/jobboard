@@ -12,10 +12,17 @@ final class UpdatePlatformSettings
 {
     public function __construct(private readonly AuditLogger $audit) {}
 
-    public function handle(User $actor, array $data): array
+    public function handle(User $actor, array $data, ?string $revision = null): array
     {
-        DB::transaction(function () use ($actor, $data) {
-            $previous = array_intersect_key(PlatformSetting::resolved(), $data);
+        DB::transaction(function () use ($actor, $data, $revision) {
+            $current = PlatformSetting::resolved(fresh: true);
+            abort_if($revision !== null && $revision !== PlatformSetting::revision($current), 409, __('api_errors.conflict'));
+            $previous = array_intersect_key($current, $data);
+            foreach (['candidate_field_actions', 'job_field_actions'] as $key) {
+                if (isset($data[$key])) {
+                    $data[$key] = [...$current[$key], ...$data[$key]];
+                }
+            }
 
             foreach ($data as $key => $value) {
                 PlatformSetting::set($key, $value, $actor);

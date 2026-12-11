@@ -9,7 +9,14 @@ test('candidate dashboard links real saved searches and private cabinet pages on
     const searches = main.getByRole('region', { name: 'Saved searches', exact: true });
 
     await expect(main.getByRole('progressbar', { name: 'Profile completeness' })).toBeVisible();
-    await expect(main.getByText('Unread messages', { exact: true })).toBeVisible();
+    const activeMetrics = main.getByTestId('candidate-active-metrics');
+    await expect(activeMetrics.getByRole('link', { name: /unread messages/i })).toHaveAttribute('href', '/candidate/messages');
+    await expect(activeMetrics.getByRole('link', { name: /open offers/i })).toHaveCount(0);
+    const headline = main.getByRole('link', { name: 'Add a professional headline' });
+    await expect(headline).toHaveAttribute('href', '/candidate/profile?section=professional');
+    await headline.click();
+    await expect(main.getByLabel('Professional headline')).toBeVisible();
+    await page.goto('/candidate');
     await expect(searches.getByRole('link', { name: 'Infrastructure watch' })).toHaveAttribute('href', '/candidate/jobs?q=Infrastructure+Specialist+E2E');
     await expect(main.getByText('Resume checklist')).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);

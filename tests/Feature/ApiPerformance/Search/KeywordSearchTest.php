@@ -5,6 +5,7 @@ namespace Tests\Feature\ApiPerformance\Search;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
+use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -36,7 +37,7 @@ final class KeywordSearchTest extends TestCase
         $this->assertEqualsCanonicalizing([$software->id, $developer->id], array_column($response->json('data'), 'id'));
     }
 
-    public function test_public_search_keeps_literal_substrings_and_updates_the_index_on_writes(): void
+    public function test_public_search_keeps_literal_substrings_and_tracks_current_visibility(): void
     {
         $job = JobListing::factory()->create(['title' => 'Media Role', 'description' => 'A 100% remote "Video" role.']);
         JobListing::factory()->create(['title' => 'Onsite Role', 'description' => 'A 100X remote Video role.']);
@@ -52,9 +53,6 @@ final class KeywordSearchTest extends TestCase
 
         $job->forceFill(['moderation_status' => 'hidden'])->save();
         $this->assertSame([], $this->jobIds('Anywhere'));
-        if (Schema::hasTable('job_listing_search')) {
-            $this->assertSame([], $this->indexIds('Anywhere'));
-        }
 
         $job->forceFill(['moderation_status' => 'approved'])->save();
         $this->assertSame([$job->id], $this->jobIds('Anywhere'));
@@ -66,9 +64,6 @@ final class KeywordSearchTest extends TestCase
 
         $job->delete();
         $this->assertSame([], $this->jobIds('Anywhere'));
-        if (Schema::hasTable('job_listing_search')) {
-            $this->assertSame([], $this->indexIds('Anywhere'));
-        }
     }
 
     public function test_candidate_boolean_search_expands_professional_titles_without_exposing_hidden_profiles(): void
@@ -91,55 +86,37 @@ final class KeywordSearchTest extends TestCase
         $this->getJson('/api/v1/employer/candidate-search?'.$query)->assertOk()->assertJsonCount(0, 'data');
     }
 
-    public function test_job_search_uses_the_virtual_table_plan_where_supported(): void
+    public function test_public_keyword_search_uses_bounded_related_queries(): void
     {
-        if (! Schema::hasTable('job_listing_search')) {
-            $this->markTestSkipped('SQLite FTS5 trigram support is unavailable.');
-        }
-
         $job = JobListing::factory()->create(['title' => 'Greenhouse automation']);
+        JobListing::factory()->count(40)->create();
         DB::enableQueryLog();
         try {
             $this->assertSame([$job->id], $this->jobIds('enhouse'));
-            $statement = collect(DB::getQueryLog())->first(fn (array $query) => str_contains($query['query'], 'job_listing_search MATCH'));
+            $queries = DB::getQueryLog();
         } finally {
             DB::disableQueryLog();
             DB::flushQueryLog();
         }
 
-        $this->assertNotNull($statement);
-        $plan = DB::select('EXPLAIN QUERY PLAN '.$statement['query'], $statement['bindings']);
-        $plan = implode("\n", array_column($plan, 'detail'));
-        $this->assertStringContainsString('job_listing_search VIRTUAL TABLE INDEX', $plan);
-        $this->assertStringContainsString('SEARCH job_skill USING COVERING INDEX job_skill_skill_listing', $plan);
+        $this->assertLessThan(17, count($queries));
+        $this->assertFalse(collect($queries)->contains(fn (array $query) => str_contains($query['query'], 'job_listing_search')));
     }
 
-    public function test_candidate_keyword_search_uses_the_reverse_skill_index(): void
+    public function test_candidate_keyword_search_uses_skill_relationship_and_keeps_indexes(): void
     {
-        Sanctum::actingAs($this->employer());
-        DB::enableQueryLog();
-        try {
-            $this->getJson('/api/v1/employer/candidate-search?search=Laravel')->assertOk();
-            $statement = collect(DB::getQueryLog())->first(fn (array $query) => str_contains($query['query'], '"skill_user"')
-                && str_starts_with($query['query'], 'select count'));
-        } finally {
-            DB::disableQueryLog();
-            DB::flushQueryLog();
-        }
+        $employer = $this->employer();
+        $candidate = $this->seeker(['name' => 'Candidate with a matching skill']);
+        $skill = Skill::factory()->create(['name' => 'Laravel']);
+        $candidate->skills()->attach($skill);
 
-        $this->assertNotNull($statement);
-        $plan = DB::select('EXPLAIN QUERY PLAN '.$statement['query'], $statement['bindings']);
-        $this->assertStringContainsString('SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate', implode("\n", array_column($plan, 'detail')));
-    }
+        Sanctum::actingAs($employer);
+        $this->getJson('/api/v1/employer/candidate-search?search=Laravel')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $candidate->id);
 
-    public function test_search_remains_functional_when_the_fts_migration_cannot_add_an_index(): void
-    {
-        $migration = require database_path('migrations/2026_12_24_000100_add_search_index.php');
-        $migration->down();
-        $job = JobListing::factory()->create(['title' => 'Фронтенд разработчик']);
-
-        $this->assertFalse(Schema::hasTable('job_listing_search'));
-        $this->assertSame([$job->id], $this->jobIds('frontend developer'));
+        $relation = (new User)->skills();
+        $this->assertContains([$relation->getRelatedPivotKeyName(), $relation->getForeignPivotKeyName()],
+            array_column(Schema::getIndexes($relation->getTable()), 'columns'));
     }
 
     private function jobIds(string $search): array
@@ -147,10 +124,5 @@ final class KeywordSearchTest extends TestCase
         $response = $this->getJson('/api/v1/public/jobs?'.http_build_query(['search' => $search]))->assertOk();
 
         return array_column($response->json('data'), 'id');
-    }
-
-    private function indexIds(string $term): array
-    {
-        return DB::table('job_listing_search')->whereRaw('job_listing_search MATCH ?', [$term])->pluck('rowid')->all();
     }
 }

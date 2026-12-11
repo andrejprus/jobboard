@@ -7,7 +7,6 @@ use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Settings\PlatformSetting;
-use Illuminate\Support\Facades\DB;
 
 final class JobPublication
 {
@@ -26,7 +25,7 @@ final class JobPublication
 
     private static function isRestricted(Company $company): bool
     {
-        return DB::table('company_admin_reviews')->where('company_id', $company->id)->where('publishing_restricted', true)->exists();
+        return $company->adminReview()->where('publishing_restricted', true)->exists();
     }
 
     private static function atLimit(Company $company, ?int $except = null): bool

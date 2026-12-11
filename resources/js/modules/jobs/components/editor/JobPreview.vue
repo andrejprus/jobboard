@@ -71,7 +71,8 @@ const expiry = computed(() => formatDate(props.form.expires_on, { dateStyle: 'me
     <UiCard id="job-editor-preview" variant="muted" padding="md" as="article" class="job-editor-preview"
         :data-preview-size="previewSize">
     <div class="grid gap-4">
-      <JobHeader :title="form.title || uiText('jobForm.draft.untitled')" :company="options.company" :place="location" :labels="labels" preview>
+      <JobHeader :title="form.title || uiText('jobForm.draft.untitled')" :company="options.company" :place="location"
+        :country="form.location.country" :labels="labels" preview>
         <JobSalary :source="form.salary" compact />
       </JobHeader>
       <JobDetailContent :job="preview" :references="options.references" />

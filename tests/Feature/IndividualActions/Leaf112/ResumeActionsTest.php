@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\IndividualActions\Leaf112;
 
+use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeVersion;
+use App\Models\Resumes\ResumeWriteRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -36,14 +38,14 @@ final class ResumeActionsTest extends TestCase
         $this->postJson($url, $version, $headers)->assertCreated()->assertJsonPath('data.versions.0.id', $versionId);
         $this->postJson($url, $this->document('Different version'), $headers)->assertConflict();
 
-        $this->assertDatabaseCount('candidate_resumes', 1);
-        $this->assertDatabaseCount('resume_versions', 2);
+        $this->assertDatabaseCount(Resume::class, 1);
+        $this->assertDatabaseCount(ResumeVersion::class, 2);
         $this->assertCount(2, Storage::disk('local')->files('resumes'));
 
         Sanctum::actingAs($this->seeker());
         $this->postJson($url, $version, $headers)->assertNotFound();
         $this->postJson(self::API, $upload, $headers)->assertCreated();
-        $this->assertDatabaseCount('candidate_resumes', 2);
+        $this->assertDatabaseCount(Resume::class, 2);
     }
 
     public function test_explicit_uploads_without_retry_keys_remain_independent(): void
@@ -58,7 +60,7 @@ final class ResumeActionsTest extends TestCase
 
         $this->postJson(self::API, $upload, ['Idempotency-Key' => 'contains spaces'])
             ->assertUnprocessable()->assertJsonValidationErrors('idempotency_key');
-        $this->assertDatabaseCount('candidate_resumes', 2);
+        $this->assertDatabaseCount(Resume::class, 2);
     }
 
     public function test_a_failed_version_write_rolls_back_the_resume_and_cleans_the_staged_file(): void
@@ -77,8 +79,8 @@ final class ResumeActionsTest extends TestCase
             $this->assertSame('Deliberate version write failure', $exception->getMessage());
         }
 
-        $this->assertDatabaseCount('candidate_resumes', 0);
-        $this->assertDatabaseCount('resume_write_requests', 0);
+        $this->assertDatabaseCount(Resume::class, 0);
+        $this->assertDatabaseCount(ResumeWriteRequest::class, 0);
         $this->assertSame([], Storage::disk('local')->files('resumes'));
     }
 
@@ -97,8 +99,8 @@ final class ResumeActionsTest extends TestCase
             $this->assertSame('Roll back parent', $exception->getMessage());
         }
 
-        $this->assertDatabaseCount('candidate_resumes', 0);
-        $this->assertDatabaseCount('resume_write_requests', 0);
+        $this->assertDatabaseCount(Resume::class, 0);
+        $this->assertDatabaseCount(ResumeWriteRequest::class, 0);
         $this->assertSame([], Storage::disk('local')->files('resumes'));
     }
 

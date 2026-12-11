@@ -3,6 +3,8 @@
 namespace App\Queries\Messaging;
 
 use App\Filters\BooleanSearch;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
 use App\Models\Users\User;
@@ -14,7 +16,7 @@ use Illuminate\Pagination\CursorPaginator;
 final class ConversationInbox
 {
     private const RELATIONS = [
-        'employer:id,name',
+        'employer:id,name,role,is_admin,is_demo,avatar_asset_id',
         'seeker:id,name',
         'jobListing:id,title,slug,company_id',
         'jobListing.company:id,name,logo,verified_at',
@@ -23,7 +25,7 @@ final class ConversationInbox
 
     public function prepareSummary(Conversation $conversation): void
     {
-        $conversation->loadMissing(['employer:id,name', 'seeker:id,name', 'jobListing:id,title,slug']);
+        $conversation->loadMissing(['employer:id,name,role,is_admin,is_demo,avatar_asset_id', 'seeker:id,name', 'jobListing:id,title,slug']);
     }
 
     /** @return CursorPaginator<int, Conversation> */
@@ -50,7 +52,7 @@ final class ConversationInbox
 
     public function unread(User $user, ?int $companyId, bool $includeUnbound = true): int
     {
-        return Message::query()->whereIn('conversation_id', $this->visibleTo($user, $companyId, $includeUnbound)->select('conversations.id'))
+        return Message::query()->whereIn('conversation_id', $this->visibleTo($user, $companyId, $includeUnbound)->select('id'))
             ->where('sender_id', '!=', $user->id)->whereNull('read_at')->count();
     }
 
@@ -59,27 +61,30 @@ final class ConversationInbox
     {
         $threads = Conversation::query();
         if ($user->isBlocked() || (! $user->isEmployer() && ! $user->isSeeker())) {
-            return $threads->whereRaw('1 = 0');
+            return $threads->whereKey([]);
         }
         if ($user->isSeeker()) {
             return $threads->where('seeker_id', $user->id);
         }
 
         $company = ChatAccess::selectedCompany($user, $companyId);
+        $companyKey = (new Company)->getQualifiedKeyName();
+        $job = new JobListing;
+        $threadCompany = $threads->getModel()->qualifyColumn('company_id');
 
         return $threads->where('employer_id', $user->id)->where(fn (Builder $owned) => $owned
-            ->whereHas('jobListing', fn (Builder $job) => $job
-                ->whereExists(CompanyAccess::permittedCompanyIds($user, CompanyAccess::JOBS_VIEW, 'job_listings.id')
-                    ->whereColumn('companies.id', 'job_listings.company_id'))
-                ->when($company, fn (Builder $filtered) => $filtered->where('job_listings.company_id', $company->id))
-                ->where(fn (Builder $binding) => $binding->whereNull('conversations.company_id')
-                    ->orWhereColumn('conversations.company_id', 'job_listings.company_id')))
+            ->whereHas('jobListing', fn (Builder $listings) => $listings
+                ->whereExists(CompanyAccess::permittedCompanyIds($user, CompanyAccess::JOBS_VIEW, $job->getQualifiedKeyName())
+                    ->whereColumn($companyKey, $job->qualifyColumn('company_id')))
+                ->when($company, fn (Builder $filtered) => $filtered->where('company_id', $company->id))
+                ->where(fn (Builder $binding) => $binding->whereNull($threadCompany)
+                    ->orWhereColumn($threadCompany, $job->qualifyColumn('company_id'))))
             ->orWhere(fn (Builder $withoutJob) => $withoutJob->whereDoesntHave('jobListing')
                 ->where(fn (Builder $direct) => $direct
                     ->where(fn (Builder $bound) => $bound
                         ->whereExists(CompanyAccess::permittedCompanyIds($user, CompanyAccess::CANDIDATES_SEARCH)
-                            ->whereColumn('companies.id', 'conversations.company_id'))
-                        ->when($company, fn (Builder $filtered) => $filtered->where('conversations.company_id', $company->id)))
+                            ->whereColumn($companyKey, $threadCompany))
+                        ->when($company, fn (Builder $filtered) => $filtered->where('company_id', $company->id)))
                     ->when($includeUnbound && ($company === null || CompanyAccess::isOwner($user, $company)), fn (Builder $legacy) => $legacy
                         ->orWhere(fn (Builder $unbound) => $unbound->whereNull('company_id')->where('company_bound', false))))));
     }

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Quita esta competencia del otro grupo antes de añadirla aquí.',
+    'occupation_branch' => 'Elige una opción de la rama profesional seleccionada.',
     'safe_url' => 'Usa una dirección HTTP o HTTPS válida.',
     'phone' => 'Introduce un número de teléfono válido con el prefijo internacional.',
     'country_code' => 'Selecciona un código de país válido.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'Esta oferta solo admite currículums guardados.',
     'cover_letter_required' => 'Escribe una carta de presentación.',
     'readable_attachment' => 'Selecciona un archivo adjunto legible en formato PDF, DOCX, JPEG, PNG o WebP.',
-    'attachment_extension' => 'Usa un archivo adjunto válido en formato PDF, DOCX, JPEG, PNG o WebP con la extensión correspondiente.',
+    'attachment_extension' => 'Usa un archivo adjunto válido en formato PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG o WebP con la extensión correspondiente.',
     'reference_code' => 'Usa un código estable de hasta 80 caracteres.',
     'reference_duplicate' => 'Este código ya se usa en esta lista de referencia.',
     'skill_duplicate' => 'Ya existe una competencia con este nombre.',

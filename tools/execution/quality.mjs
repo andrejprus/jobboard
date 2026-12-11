@@ -33,9 +33,16 @@ export const gates = {
         ['python3', '-m', 'unittest', 'discover', '-s', 'tools/geography', '-p', 'test_*.py'],
         ['python3', 'tools/geography/verify.py'],
     ],
+    seeders: [phpTest('tests/Feature/Database/SystemSeederTest.php', 'tests/Feature/Database/SystemDatasetStatusTest.php', 'tests/Feature/Settings/SystemDatasetSyncTest.php')],
+    'platform-quality': [phpTest('tests/Feature/Settings/PlatformQualityTest.php'), [process.execPath, '--test', 'tools/execution/quality.test.mjs']],
+    menus: [[process.execPath, 'tools/execution/navigation.mjs'], phpTest('tests/Feature/Settings/PublicHeaderOrderTest.php')],
+    pages: [phpTest('tests/Feature/Settings/JobDetailSectionsTest.php', 'tests/Feature/Content/PublicRecoveryTest.php')],
+    forms: [phpTest('tests/Feature/Settings/FormRegistryTest.php', 'tests/Feature/Settings/CandidateHeadlineSettingTest.php')],
+    fields: [phpTest('tests/Feature/Settings/FormRegistryTest.php', '--filter=registered_field')],
+    'design-system': [[php, 'tools/execution/platform-theme.php'], phpTest('tests/Feature/Settings/PlatformThemeTest.php', 'tests/Feature/Settings/PublicThemeConfigurationTest.php'), npm('check:input-actions')],
     api: [
         [php, 'tools/api/openapi.php', '--check'], npm('check:api-types'), [php, 'tools/perf/inventory.php', '--check'],
-        phpTest('tests/Feature/Contracts', 'tests/Feature/VersionedApi'),
+        phpTest('tests/Feature/Contracts', 'tests/Feature/VersionedApi', 'tests/Feature/Settings'),
     ],
     security: [
         ...audits,
@@ -49,7 +56,11 @@ export const gates = {
     compatibility: ['firefox', 'webkit', 'desktop', 'tablet', 'mobile'].map((projectName) =>
         npm('test:e2e', '--', 'tests/e2e/execution-smoke.spec.js', '--project=' + projectName, '--output=test-results/compatibility/' + projectName)),
     accessibility: [npm('test:a11y')],
-    visual: [npm('test:visual', '--', '--reporter=line')],
+    visual: [npm('test:visual', '--', '--reporter=line'), npm('check:responsive'), npm('check:visual-coverage')],
+    'visual-routes': [npm('check:visual-coverage'), npm('check:visual-routes')],
+    seo: [phpTest('tests/Feature/Seo', 'tests/Feature/Jobs/PublicSeoTest.php', 'tests/Feature/Jobs/JobPostingSeoTest.php',
+        'tests/Feature/Jobs/PublicJobDiscoveryTest.php', 'tests/Feature/WebRoutesTest.php')],
+    'structured-data': [phpTest('tests/Feature/Jobs/JobPostingSeoTest.php', 'tests/Feature/Seo/SeoPlatformTest.php')],
     performance: [phpTest('tests/Feature/ApiPerformance', 'tests/Feature/Performance'), npm('measure:browser'), npm('measure:lighthouse')],
     documentation: [npm('execution:inventory', '--', '--check'), npm('check:changelog'), [process.execPath, 'tools/execution/check-docs.mjs']],
     git: [['git', 'diff', '--check'], ['git', 'diff', '--cached', '--check']],
@@ -61,7 +72,7 @@ export const gates = {
 
 export const profiles = {
     quick: ['environment', 'architecture', 'documentation', 'git'],
-    full: ['environment', 'frontend', 'architecture', 'php', 'database', 'api', 'security', 'localization', 'design', 'browser', 'compatibility', 'accessibility', 'visual', 'performance', 'documentation', 'git'],
+    full: ['environment', 'frontend', 'architecture', 'php', 'database', 'seeders', 'platform-quality', 'menus', 'pages', 'forms', 'fields', 'api', 'security', 'localization', 'design-system', 'design', 'browser', 'compatibility', 'accessibility', 'visual', 'visual-routes', 'seo', 'structured-data', 'performance', 'documentation', 'git'],
 };
 
 function windowsPackageCli(program, args) {
@@ -89,8 +100,7 @@ function execute([program, ...args], { ci = false } = {}) {
 }
 
 export function selection(arguments_, catalog = gates, profile = 'full') {
-    const resolveName = (name) => name === 'design-system' && !Object.hasOwn(catalog, name) ? 'design' : name;
-    const names = arguments_.length ? [...new Set(arguments_.map(resolveName))] : profiles[profile];
+    const names = arguments_.length ? [...new Set(arguments_)] : profiles[profile];
     const unknown = names.filter((name) => !Object.hasOwn(catalog, name));
     if (unknown.length) throw new RangeError('Неизвестные проверки: ' + unknown.join(', '));
     return names;
@@ -158,11 +168,21 @@ export function writeResult(path, content) {
     try { linkSync(temporary, path); } finally { rmSync(temporary, { force: true }); }
 }
 
+function gitProvenance() {
+    const [commit, worktree] = [['rev-parse', 'HEAD'], ['status', '--porcelain']].map((args) =>
+        spawnSync('git', args, { cwd: project, encoding: 'utf8' }));
+    const revision = commit.stdout?.trim();
+    if (commit.status !== 0 || worktree.status !== 0 || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(revision)) {
+        throw new Error('Для выгрузки сводки требуется доступная ревизия Git.');
+    }
+    return { revision, dirty: worktree.stdout.trim().length > 0 };
+}
+
 export function runQuality(argv, { catalog = gates, preferred, context } = {}) {
     const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
         list: { type: 'boolean' }, quick: { type: 'boolean' }, full: { type: 'boolean' }, strict: { type: 'boolean' }, ci: { type: 'boolean' },
         gate: { type: 'string', multiple: true }, 'dry-run': { type: 'boolean' }, 'stop-on-failure': { type: 'boolean' },
-        'continue-on-failure': { type: 'boolean' }, report: { type: 'string' },
+        'continue-on-failure': { type: 'boolean' }, report: { type: 'string' }, 'dashboard-report': { type: 'string' },
     } });
     if ((values.quick && values.full) || (values['stop-on-failure'] && values['continue-on-failure'])) throw new TypeError('Указаны конфликтующие режимы.');
     if (values.list) {
@@ -179,6 +199,11 @@ export function runQuality(argv, { catalog = gates, preferred, context } = {}) {
     const output = resolve(project, values.report ?? join('test-results/execution', runId, 'result.json'));
     if (!output.endsWith('.json') || existsSync(output)) throw new TypeError('Отчёт требует нового пути с расширением .json.');
     const prefix = join(dirname(output), basename(output, '.json'));
+    const dashboard = values['dashboard-report'] ? resolve(project, values['dashboard-report']) : null;
+    if (dashboard && (!dashboard.endsWith('.json') || dashboard === output || dashboard.startsWith(prefix + '-') || existsSync(dashboard))) {
+        throw new TypeError('Сводка для кабинета требует отдельного нового пути с расширением .json.');
+    }
+    const provenance = dashboard ? gitProvenance() : null;
     const run = { schema: 1, profile, context, ci: Boolean(values.ci), strict: Boolean(values.strict || values.ci), startedAt: new Date() };
     writeResult(prefix + '-start.json', run);
     const record = (gate) => {
@@ -190,7 +215,21 @@ export function runQuality(argv, { catalog = gates, preferred, context } = {}) {
     };
     const results = verify(names, execute, console.log, { catalog, detailed: true, ci: values.ci, stopOnFailure: values['stop-on-failure'], onGate: record });
     const ok = results.every(({ status }) => status === 'passed' || (!values.strict && !values.ci && status === 'not_applicable'));
-    writeResult(output, { ...run, finishedAt: new Date(), gates: results, exitCode: ok ? 0 : 1 });
+    const finishedAt = new Date();
+    writeResult(output, { ...run, finishedAt, gates: results, exitCode: ok ? 0 : 1 });
+    if (dashboard && provenance) {
+        const current = gitProvenance();
+        if (provenance.revision !== current.revision) throw new Error('Ревизия Git изменилась во время проверки. Обычный отчёт сохранён.');
+        writeResult(dashboard, {
+            schema: 1,
+            checked_at: finishedAt.toISOString(),
+            revision: provenance.revision,
+            environment: values.ci ? 'ci' : 'local',
+            worktree_dirty: provenance.dirty || current.dirty,
+            gates: results.map(({ name, status }) => ({ code: name, status })),
+        });
+        console.log('Сводка для кабинета ' + dashboard);
+    }
     console.log(JSON.stringify(results.map(({ name, status }) => ({ name, status }))));
     console.log('Отчёт ' + output);
     if (ok) console.log('QUALITY VERIFIED');

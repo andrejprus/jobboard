@@ -2,7 +2,7 @@ import api from './client';
 import type { LocaleDirection } from '@/generated/enums';
 import type { ApiEnvelope } from '@/types/api';
 
-interface ManagedLanguage {
+export interface ManagedLanguage {
     code: string;
     name: string;
     native_name?: string;

@@ -59,11 +59,11 @@ describe.each(Object.entries(MODULES))('%s route tree', (audience, module) => {
         const withComponent = records.filter((r) => r.component);
         // no eager component object anywhere in the tree
         for (const record of withComponent) expect(typeof record.component, record.name ?? record.path).toBe('function');
-        // each of them is a literal `component: () => import('...')` in the file (so the check below sees every one)
-        expect(source.match(/component:\s*\(\)\s*=>\s*import\(/g)?.length).toBe(withComponent.length);
+        const loaders = new Set(withComponent.map((record) => record.component));
+        expect(source.match(/\(\)\s*=>\s*import\(/g)?.length).toBe(loaders.size);
 
         const specifiers = specifiersOf(source).filter((specifier) => specifier !== '@/generated/enums');
-        expect(specifiers.length).toBe(withComponent.length);
+        expect(specifiers.length).toBe(loaders.size);
         for (const specifier of specifiers) {
             const target = resolveOnDisk(specifier, routesFile);
             expect(fs.existsSync(target), `${specifier} -> ${path.relative(ROOT, target)}`).toBe(true);
@@ -164,7 +164,7 @@ describe('the pages the brief names', () => {
 
     it('has the route paths of the target model', () => {
         const paths = (audience) => Object.keys(tree(audience)).map((p) => p.replace(`/${audience}`, '') || '').sort();
-        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/contact-messages', '/content', '/faq', '/geography', '/jobs', '/languages', '/moderation', '/monitoring', '/references', '/settings', '/translation-dictionaries', '/translation-terminology', '/translations', '/users', '/verification'].sort());
+        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/avatar-media', '/backup', '/candidates', '/companies', '/contact-messages', '/content', '/faq', '/geography', '/jobs', '/languages', '/moderation', '/monitoring', '/page-sections', '/platform-quality', '/references', '/seo', '/settings', '/themes', '/translation-dictionaries', '/translation-terminology', '/translations', '/users', '/verification'].sort());
         expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/offers', '/onboarding', '/preferences', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/saved-searches/matches', '/settings', '/statistics'].sort());
         expect(paths('employer')).toEqual(expect.arrayContaining(['', '/alerts', '/analytics', '/calendar', '/candidate-search', '/candidates', '/company', '/jobs', '/jobs/:id/matches', '/jobs/new', '/messages', '/notifications', '/pipeline', '/reports', '/settings', '/tasks', '/talent-pool', '/team']));
     });

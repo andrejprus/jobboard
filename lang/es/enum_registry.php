@@ -3,6 +3,9 @@
 return [
     'discovery_help' => 'Enumerar los grupos de traducción y las excepciones técnicas de las enumeraciones',
     'technical' => [
+        'occupation_link_kind' => 'Vínculos internos entre ocupaciones, clasificaciones y registros de referencia.',
+        'recruitment_notification_source' => 'Identificadores internos para combinar las fuentes de notificaciones de selección.',
+        'reference_kind' => 'Códigos técnicos de los tipos de catálogos.',
         'candidate_application_group' => 'Grupos internos de filtros del resumen de candidaturas.',
         'onboarding_protocol' => 'Valores internos del protocolo de configuración. El asistente utiliza las etiquetas localizadas de los enlaces a los editores.',
         'job_discovery_kind' => 'Identificadores fijos de las rutas de los catálogos públicos. El texto se obtiene de los encabezados de los catálogos y los registros localizados.',

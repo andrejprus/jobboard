@@ -1,0 +1,31 @@
+{
+    "schema_version": 1,
+    "version": 1,
+    "code": "candidate-professional",
+    "source": "JobBoard",
+    "data_source": "user_input",
+    "headline_labels": {
+        "headline": "candidate.profile.headline",
+        "profile_title": "candidate.profile.profileTitle"
+    },
+    "input_actions": {
+        "copy_types": ["text", "number"]
+    },
+    "fields": [
+        { "key": "headline", "type": "text", "labelKey": "candidate.profile.headline" },
+        { "key": "professional_summary", "type": "rich-text", "labelKey": "candidate.profile.summary", "maxlength": 5000, "descriptionKey": "candidate.profile.maxCharacters" },
+        { "key": "profession", "type": "text", "labelKey": "candidate.profile.mainProfession", "maxlength": 150 },
+        { "key": "specialization", "type": "text", "labelKey": "candidate.profile.specialization", "maxlength": 150 },
+        { "key": "profession_code", "type": "reference", "labelKey": "candidate.profile.professionCatalogLabel", "catalog": "professions", "valueKey": "code", "allowLegacy": true },
+        { "key": "additional_professions", "type": "tags", "labelKey": "candidate.profile.additionalProfessions" },
+        { "key": "qualification", "type": "text", "labelKey": "candidate.profile.qualification", "maxlength": 100 },
+        { "key": "additional_profession_codes", "type": "reference-multi", "labelKey": "candidate.profile.additionalProfessionsCatalogLabel", "catalog": "professions", "valueKey": "code", "allowLegacy": true },
+        { "key": "experience_level_code", "type": "reference", "labelKey": "candidate.profile.experienceLevelLabel", "catalog": "experience_levels", "valueKey": "code", "allowLegacy": true },
+        { "key": "experience_years", "type": "number", "labelKey": "candidate.profile.yearsOfExperience", "min": 0, "max": 100 },
+        { "key": "technologies", "type": "tags", "labelKey": "candidate.profile.technologies" },
+        { "key": "industries", "type": "tags", "labelKey": "candidate.profile.industries" },
+        { "key": "industry_ids", "type": "reference-multi", "labelKey": "candidate.profile.industryCatalogLabel", "catalog": "industries", "allowLegacy": true },
+        { "key": "achievements", "type": "rich-text", "labelKey": "candidate.profile.achievements", "maxlength": 4000 },
+        { "key": "recommendations", "type": "rich-text", "labelKey": "candidate.profile.recommendations", "maxlength": 4000 }
+    ]
+}

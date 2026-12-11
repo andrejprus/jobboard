@@ -1,4 +1,4 @@
-import type { AdminDashboardResponse, AdminUserExportInput, ContactMessagePage, ContactMessageResponse, PlatformContentDraftInput,
+import type { AdminApplicationDetailResponse, AdminDashboardResponse, AdminReferencePage, AdminUserExportInput, ContactMessagePage, ContactMessageResponse, PlatformContentDraftInput,
     PlatformContentRevisionPage, PlatformContentRevisionResponse, PlatformContentTransitionInput } from '@/types/openapi.generated';
 import { adminApi } from '@/api/admin';
 import type { RequestOptions } from '@/api/client';
@@ -28,7 +28,7 @@ export const listManagedLanguages = (...request: [options?: RequestOptions]) =>
     adminApi.get('/languages', ...request);
 
 export const listReferenceEntries = (kind: string, ...request: [options?: RequestOptions]) =>
-    adminApi.get(`/references/${kind}`, ...request);
+    adminApi.get<AdminReferencePage>(`/references/${kind}`, ...request);
 
 export const listReferenceGroups = (...request: [options?: RequestOptions]) =>
     adminApi.get('/references', ...request);
@@ -38,6 +38,9 @@ export const listSecurityEvents = (...request: [options?: RequestOptions]) =>
 
 export const loadAdminDashboard = (...request: [options?: RequestOptions]) =>
     adminApi.get<AdminDashboardResponse>('/dashboard', ...request);
+
+export const loadAdminApplication = (id: number, options?: RequestOptions) =>
+    adminApi.get<AdminApplicationDetailResponse>(`/applications/${id}`, { ...options, cache: false });
 
 export const loadAdminRecord = (path: `/${string}`, ...request: [options?: RequestOptions]) =>
     adminApi.get(path, ...request);

@@ -9,8 +9,11 @@ use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobListing;
 use App\Models\Resumes\Resume;
 use App\Models\SavedSearches\SavedSearch;
+use App\Models\Users\CandidatePrivacyRequest;
 use App\Queries\Jobs\JobDiscovery;
+use App\Queries\Resumes\CandidateResumes;
 use App\Services\CompanyTeams\CompanyAccess;
+use App\Support\SystemHealth\SqliteQueryPlan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -29,6 +32,7 @@ final class BatchedQueriesTest extends TestCase
             'joined_at' => now(), 'permissions' => [CompanyAccess::COMPANY_MANAGE, CompanyAccess::SCORECARDS_WRITE],
         ]);
         Sanctum::actingAs($actor);
+        $this->getJson('/api/v1/employer/companies')->assertOk();
         $baseline = $this->queries(fn () => $this->getJson('/api/v1/employer/companies')
             ->assertOk()->assertJsonCount(2, 'data')
             ->assertJsonPath('default_company_id', $actor->company->id));
@@ -63,7 +67,7 @@ final class BatchedQueriesTest extends TestCase
         ]);
         $member->jobs()->attach([$allowed->id, $foreign->id]);
 
-        $ids = JobListing::query()->whereIn('job_listings.company_id',
+        $ids = JobListing::query()->whereIn((new JobListing)->qualifyColumn('company_id'),
             CompanyAccess::permittedCompanyIds($recruiter, CompanyAccess::JOBS_VIEW, 'job_listings.id'))
             ->pluck('id')->all();
         $this->assertSame([$allowed->id], $ids);
@@ -105,7 +109,7 @@ final class BatchedQueriesTest extends TestCase
         Sanctum::actingAs($actor);
         $url = '/api/v1/candidate/privacy/requests';
         $id = $this->postJson($url, ['kind' => 'export'])->assertCreated()->json('data.id');
-        DB::table('candidate_privacy_requests')->where('id', $id)->update(['status' => 'approved']);
+        CandidatePrivacyRequest::query()->where('id', $id)->update(['status' => 'approved']);
 
         $initial = $this->queries(function () use ($url, $id, &$export): void {
             $export = $this->get("$url/$id/export")->assertDownload('jobboard-account.json');
@@ -144,12 +148,11 @@ final class BatchedQueriesTest extends TestCase
         $this->getJson("$url?page=2")->assertOk()->assertJsonCount(3, 'data')->assertJsonPath('data.0.title', 'Resume 4');
         $this->getJson("$url?page=0")->assertUnprocessable()->assertJsonValidationErrors('page');
 
-        $select = collect($queries)->first(fn (array $statement) => str_contains($statement['query'], 'from "candidate_resumes"')
-            && str_contains($statement['query'], 'order by'));
-        $this->assertNotNull($select);
-        $plan = implode("\n", array_column(DB::select('EXPLAIN QUERY PLAN '.$select['query'], $select['bindings']), 'detail'));
-        $this->assertStringContainsString('candidate_resumes_owner_timeline', $plan);
-        $this->assertStringNotContainsString('TEMP B-TREE', $plan);
+        $query = app(CandidateResumes::class)->timeline($actor)->forPage(1, 20);
+        $this->assertContains($query->toSql(), array_column($queries, 'query'));
+        $plan = SqliteQueryPlan::inspect($query);
+        $this->assertContains('candidate_resumes_owner_timeline', array_column($plan['indexes'], 'index'));
+        $this->assertFalse($plan['temporary_sort']);
     }
 
     public function test_legacy_application_page_preserves_the_unwrapped_list_and_link(): void

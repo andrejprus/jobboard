@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\QueryException as ReleaseQueryException;
 
 $expectedKeyHash = '__KEY_HASH__';
 $expectedBodyHash = '__BODY_HASH__';
@@ -42,19 +43,19 @@ try {
     }
     $phase = 'merge';
     $registry = json_decode('__DATA_REGISTRY__', true, flags: JSON_THROW_ON_ERROR);
-    $result = mergeDeploymentData($app->make('db')->connection()->getPdo(), $payload, config('filesystems.disks.local.root'), $registry);
+    $result = mergeDeploymentData($app->make('db')->connection(), $payload, config('filesystems.disks.local.root'), $registry);
     echo deploymentDataJson(['complete' => true, ...$result]);
 } catch (Throwable $error) {
     $issue = match ($error->getMessage()) {
         'Geography references require a versioned update' => 'geography-version',
         'Foreign key check failed' => 'foreign-keys',
         'Migration failed' => 'migration-failed',
-        default => $error instanceof PDOException ? (string) ($error->errorInfo[0] ?? 'database') : 'runtime',
+        default => $error instanceof ReleaseQueryException ? (string) ($error->errorInfo[0] ?? 'database') : 'runtime',
     };
     if (str_starts_with($error->getMessage(), 'Deployment schema mismatch for ')) {
         $issue = $error->getMessage();
     }
-    if ($error instanceof PDOException && in_array((int) ($error->errorInfo[1] ?? 0), [5, 6], true)) {
+    if ($error instanceof ReleaseQueryException && in_array((int) ($error->errorInfo[1] ?? 0), [5, 6], true)) {
         $issue = 'sqlite-busy';
     }
     echo json_encode(['complete' => false, 'phase' => $phase, 'issue' => $issue], JSON_THROW_ON_ERROR);

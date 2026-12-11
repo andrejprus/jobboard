@@ -36,6 +36,11 @@ const widths = [
 const context = ref<(typeof contexts)[number]['value']>('text');
 const width = ref<(typeof widths)[number]['value']>('wide');
 const dialog = ref(false);
+
+function showDialog(event: MouseEvent) {
+    if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+    dialog.value = true;
+}
 const nameValues = reactive<Record<string, string>>({});
 const count = ref<number | null>(2);
 const contextOptions = computed(() => contexts.map(({ value, label }) => ({ value, label: t(label) })));
@@ -106,7 +111,7 @@ watch(() => props.row.key, () => {
       </UiCard>
       <div v-else-if="context === 'dialog'" class="space-y-3">
         <p class="whitespace-pre-wrap wrap-anywhere">{{ display }}</p>
-        <UiButton variant="secondary" @click="dialog = true">{{ t('common.ui.open') }}</UiButton>
+        <UiButton icon="view" variant="secondary" @click="showDialog">{{ t('common.ui.open') }}</UiButton>
         <UiModal :open="dialog" :title="t('admin.translations.previewDialog')" :size="width === 'compact' ? 'sm' : 'md'" @close="dialog = false">
           <p :lang="row.locale" :dir="direction" class="whitespace-pre-wrap wrap-anywhere">{{ display }}</p>
         </UiModal>

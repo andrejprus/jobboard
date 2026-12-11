@@ -1,4 +1,5 @@
 <script setup>
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { useLanguageStore } from '@/stores/language';
 import { useRoute } from 'vue-router';
 
@@ -20,7 +21,7 @@ const { text: uiText } = useLanguageStore();
       <p v-if="candidate.profile?.headline" class="mt-1 text-sm text-secondary">{{ candidate.profile.headline }}</p>
       <p v-if="candidate.email" class="mt-1 wrap-anywhere text-caption text-secondary">{{ candidate.email }}</p>
       <p v-if="candidate.profile?.city || candidate.profile?.country" class="mt-1 text-sm text-secondary">
-        {{ [candidate.profile.city, candidate.profile.country].filter(Boolean).join(', ') }}
+        <UiFlagLabel :code="candidate.country_code ?? candidate.profile.country" :label="[candidate.profile.city, candidate.profile.country].filter(Boolean).join(', ')" />
       </p>
       <ul v-if="candidate.skills?.length" class="mt-2 flex flex-wrap gap-2" :aria-label="uiText('components.ui.professional-skills')">
         <li v-for="skill in candidate.skills" :key="skill.id" class="rounded-md bg-surface-muted px-2 py-1 text-xs font-medium text-secondary">{{ skill.name }}</li>

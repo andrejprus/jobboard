@@ -13,6 +13,7 @@ vi.mock('@/api/client', async (importOriginal) => ({
 
 describe('CandidateSearch', () => {
     const directoryUrl = '/v1/employer/candidate-search';
+    const defaultCompany = { company_id: String(employer.company.id) };
     const candidates = [
         { id: 7, name: 'Sam Seeker', email: 'sam@example.com', skills: [{ id: 1, name: 'PHP' }], skills_count: 1, matched_skill_ids: [1] },
         { id: 8, name: 'Kim', email: 'kim@example.com', skills: [] },
@@ -40,7 +41,7 @@ describe('CandidateSearch', () => {
         api.get.mockResolvedValue({ data: { data: candidates } });
         const { wrapper } = await mountPage(CandidateSearch, { path: '/employer/search', user: employer });
 
-        expect(api.get).toHaveBeenCalledWith(directoryUrl, { params: {}, signal: expect.any(AbortSignal) });
+        expect(api.get).toHaveBeenCalledWith(directoryUrl, { params: defaultCompany, signal: expect.any(AbortSignal) });
         const rows = wrapper.findAll('[data-test="candidate"]');
         expect(rows).toHaveLength(2);
         expect(rows[0].text()).toContain('1 Matched Skills');
@@ -50,7 +51,9 @@ describe('CandidateSearch', () => {
         await wrapper.find('#keywords').setValue(' PHP AND Laravel ');
         await wrapper.get('form').trigger('submit');
         await flushPromises();
-        expect(api.get).toHaveBeenLastCalledWith(directoryUrl, { params: { search: 'PHP AND Laravel', search_mode: 'keyword' }, signal: expect.any(AbortSignal) });
+        expect(api.get).toHaveBeenLastCalledWith(directoryUrl, {
+            params: { ...defaultCompany, search: 'PHP AND Laravel', search_mode: 'keyword' }, signal: expect.any(AbortSignal),
+        });
     });
 
     it('searches by the picked skills', async () => {
@@ -67,7 +70,7 @@ describe('CandidateSearch', () => {
 
         await wrapper.get('form').trigger('submit');
         await flushPromises();
-        expect(api.get).toHaveBeenLastCalledWith(directoryUrl, { params: { skills: [3] }, signal: expect.any(AbortSignal) });
+        expect(api.get).toHaveBeenLastCalledWith(directoryUrl, { params: { ...defaultCompany, skills: [3] }, signal: expect.any(AbortSignal) });
     });
 
     it('shows loading and error states', async () => {

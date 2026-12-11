@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'Neprisijungta.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'Reikia prisijungti',
+            '403' => 'Prieiga uždrausta',
+            '404' => 'Puslapis nerastas',
+            '419' => 'Seansas baigėsi',
+            '429' => 'Per daug užklausų',
+            '500' => 'Įvyko klaida',
+            '503' => 'Laikinai nepasiekiama',
+        ],
+        'generic' => 'Puslapis nepasiekiamas',
+        'job_not_found' => 'Darbo skelbimas nerastas',
+        'sign_in' => 'Prisijungti',
+        'jobs' => 'Visi darbo pasiūlymai',
+        'help' => 'Pagalbos centras',
         'home' => 'Grįžti į pradžią',
     ],
     'mail' => [

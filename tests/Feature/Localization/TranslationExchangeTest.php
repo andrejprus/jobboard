@@ -3,6 +3,9 @@
 namespace Tests\Feature\Localization;
 
 use App\Enums\Identity\AdminLevel;
+use App\Models\Audit\AuditLog;
+use App\Models\Localization\TranslationVersion;
+use App\Models\TranslationManagement\TranslationRevision;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
@@ -28,18 +31,18 @@ final class TranslationExchangeTest extends TestCase
 
         $this->upload('csv', $csv)->assertOk()
             ->assertJsonPath('data.valid', 1)->assertJsonPath('data.imported', 0);
-        $this->assertDatabaseCount('translation_revisions', 0);
+        $this->assertDatabaseCount(TranslationRevision::class, 0);
         $this->upload('csv', $csv, dryRun: false)->assertOk()->assertJsonPath('data.imported', 1);
-        $this->assertDatabaseHas('translation_revisions', [
+        $this->assertDatabaseHas(TranslationRevision::class, [
             'locale' => 'lt', 'key' => self::KEY, 'status' => 'draft', 'text' => 'Darbai, prie kurių verta prisijungti',
         ]);
-        $this->assertDatabaseCount('translation_versions', 0);
+        $this->assertDatabaseCount(TranslationVersion::class, 0);
 
         $this->upload('csv', "key,text\n".self::KEY.",Pirmas\n".self::KEY.",Antras\n", dryRun: false)
             ->assertUnprocessable()->assertJsonValidationErrors('file');
         $this->upload('csv', "key,text\n".self::KEY.',"Neužbaigtas įrašas')->assertUnprocessable()
             ->assertJsonValidationErrors('file');
-        $this->assertDatabaseCount('translation_revisions', 1);
+        $this->assertDatabaseCount(TranslationRevision::class, 1);
     }
 
     public function test_csv_export_escapes_spreadsheet_prefixes_and_pages_explicitly(): void
@@ -62,10 +65,10 @@ final class TranslationExchangeTest extends TestCase
         $this->upload('csv', $file)->assertUnprocessable()->assertJsonValidationErrors('file');
         $this->upload('csv', $file, mapping: $mapping)->assertOk()
             ->assertJsonPath('data.valid', 1)->assertJsonPath('data.imported', 0);
-        $this->assertDatabaseCount('translation_revisions', 0);
+        $this->assertDatabaseCount(TranslationRevision::class, 0);
         $this->upload('csv', $file, dryRun: false, mapping: $mapping)->assertOk()->assertJsonPath('data.imported', 1);
-        $this->assertDatabaseHas('translation_revisions', ['key' => self::KEY, 'text' => 'Nauji darbo pasiūlymai', 'status' => 'draft']);
-        $this->assertDatabaseCount('translation_versions', 0);
+        $this->assertDatabaseHas(TranslationRevision::class, ['key' => self::KEY, 'text' => 'Nauji darbo pasiūlymai', 'status' => 'draft']);
+        $this->assertDatabaseCount(TranslationVersion::class, 0);
 
         $this->upload('csv', $file, mapping: ['key_column' => 'Message key'])
             ->assertUnprocessable()->assertJsonValidationErrors('text_column');
@@ -102,16 +105,16 @@ final class TranslationExchangeTest extends TestCase
             ];
             $this->artisan('translations:import', [...$import, '--as-user' => $translator->id])->assertFailed();
             $this->artisan('translations:import', $import)->expectsOutputToContain('"dry_run":true')->assertSuccessful();
-            $this->assertDatabaseCount('translation_revisions', 0);
+            $this->assertDatabaseCount(TranslationRevision::class, 0);
             $this->artisan('translations:import', [
                 'locale' => 'lt', 'file' => $duplicate, '--as-user' => $actor->id,
             ])->assertFailed();
             $this->artisan('translations:import', [...$import, '--apply' => true])->assertSuccessful();
-            $this->assertDatabaseHas('translation_revisions', [
+            $this->assertDatabaseHas(TranslationRevision::class, [
                 'key' => self::KEY, 'text' => 'Naujausi pasiūlymai', 'status' => 'draft', 'actor_id' => $actor->id,
             ]);
-            $this->assertDatabaseHas('audit_logs', ['action' => 'translation.draft', 'actor_id' => $actor->id]);
-            $this->assertDatabaseCount('translation_versions', 0);
+            $this->assertDatabaseHas(AuditLog::class, ['action' => 'translation.draft', 'actor_id' => $actor->id]);
+            $this->assertDatabaseCount(TranslationVersion::class, 0);
 
             $export = ['locale' => 'lt', 'file' => $output, '--as-user' => $actor->id, '--group' => 'navigation'];
             $this->artisan('translations:export', [...$export, '--as-user' => $translator->id])->assertFailed();
@@ -138,7 +141,7 @@ final class TranslationExchangeTest extends TestCase
         $this->actingAs($this->admin());
         $xml = $this->xliff('lt', 'Darbai &amp; galimybės');
         $this->upload('xliff', $xml, dryRun: false)->assertOk()->assertJsonPath('data.imported', 1);
-        $this->assertDatabaseHas('translation_revisions', ['key' => self::KEY, 'text' => 'Darbai & galimybės']);
+        $this->assertDatabaseHas(TranslationRevision::class, ['key' => self::KEY, 'text' => 'Darbai & galimybės']);
         $this->upload('xliff', $this->xliff('en', 'Jobs'))->assertUnprocessable()->assertJsonValidationErrors('file');
         $this->upload('xliff', '<!DOCTYPE xliff>'.$xml)->assertUnprocessable()->assertJsonValidationErrors('file');
         $this->upload('xliff', $this->xliff('lt', '<ph id="x"/>'))->assertUnprocessable()->assertJsonValidationErrors('file');
@@ -159,7 +162,7 @@ final class TranslationExchangeTest extends TestCase
         $result = $this->get(self::API.'/export?locale=lt&format=zip&group=navigation')->assertOk()
             ->assertHeader('Content-Type', 'application/zip');
         $this->upload('zip', $result->getContent())->assertOk()->assertJsonPath('data.invalid', 0);
-        $this->assertDatabaseCount('translation_revisions', 0);
+        $this->assertDatabaseCount(TranslationRevision::class, 0);
     }
 
     public function test_xlsx_round_trips_workbook_strings_and_rejects_formulas(): void
@@ -174,10 +177,10 @@ final class TranslationExchangeTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('file');
         $this->upload('xlsx', $this->spreadsheet('<c r="B3" t="s"><v>3</v></c>'))
             ->assertUnprocessable()->assertJsonValidationErrors('file');
-        $this->assertDatabaseCount('translation_revisions', 0);
+        $this->assertDatabaseCount(TranslationRevision::class, 0);
 
         $this->upload('xlsx', $archive, dryRun: false)->assertOk()->assertJsonPath('data.imported', 1);
-        $this->assertDatabaseHas('translation_revisions', ['key' => self::KEY, 'text' => 'Nauji darbo pasiūlymai', 'status' => 'draft']);
+        $this->assertDatabaseHas(TranslationRevision::class, ['key' => self::KEY, 'text' => 'Nauji darbo pasiūlymai', 'status' => 'draft']);
     }
 
     private function spreadsheet(string $cell): string

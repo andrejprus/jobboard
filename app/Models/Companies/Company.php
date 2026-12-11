@@ -2,15 +2,21 @@
 
 namespace App\Models\Companies;
 
+use App\Models\Applications\Application;
 use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Jobs\JobListing;
+use App\Models\Moderation\Report;
 use App\Models\Users\User;
+use App\Models\Verification\CompanyVerificationDocument;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Company extends Model
 {
@@ -40,12 +46,37 @@ class Company extends Model
         return $this->hasOne(CompanyProfile::class);
     }
 
+    /** @return HasOne<CompanyAdminReview, $this> */
+    public function adminReview(): HasOne
+    {
+        return $this->hasOne(CompanyAdminReview::class);
+    }
+
     /** @return HasMany<JobListing, $this> */
     public function jobs(): HasMany
     {
         return $this->hasMany(JobListing::class);
     }
 
+    /** @return HasManyThrough<Application, JobListing, $this> */
+    public function applications(): HasManyThrough
+    {
+        return $this->hasManyThrough(Application::class, JobListing::class, 'company_id', 'job_id');
+    }
+
+    /** @return HasMany<RecruitmentInterview, $this> */
+    public function interviews(): HasMany
+    {
+        return $this->hasMany(RecruitmentInterview::class);
+    }
+
+    /** @return MorphMany<Report, $this> */
+    public function reports(): MorphMany
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
+
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -64,5 +95,11 @@ class Company extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /** @return HasMany<CompanyVerificationDocument, $this> */
+    public function verificationDocuments(): HasMany
+    {
+        return $this->hasMany(CompanyVerificationDocument::class);
     }
 }

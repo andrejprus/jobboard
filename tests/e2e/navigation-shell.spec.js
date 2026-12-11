@@ -90,6 +90,15 @@ test('public footer links reach help and published legal documents on a phone', 
         title: 'Published privacy fixture', body: 'The current published privacy document.',
     } } }));
     await page.goto('/jobs');
+    const header = page.getByTestId('site-header');
+    const language = header.getByTestId('interface-language');
+    const menu = header.getByRole('button', { name: 'Open main menu', exact: true });
+    await expect(language).toHaveAccessibleName(/English/u);
+    await expect(menu).toBeVisible();
+    const languageBox = await language.boundingBox();
+    const menuBox = await menu.boundingBox();
+    expect(languageBox.height).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(languageBox.y + languageBox.height / 2 - menuBox.y - menuBox.height / 2)).toBeLessThan(3);
     await expect(page.getByTestId('skip-link')).toBeAttached();
     await page.keyboard.press('Tab');
     await expect(page.getByTestId('skip-link')).toBeFocused();

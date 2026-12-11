@@ -3,9 +3,10 @@
 namespace Tests\Feature\IndividualActions\Leaf111;
 
 use App\Enums\Jobs\JobStatus;
+use App\Models\Audit\AuditLog;
+use App\Models\Jobs\JobFormDraft;
 use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -23,7 +24,7 @@ final class JobLifecycleActionsTest extends TestCase
         Event::listen('eloquent.retrieved: '.JobListing::class, function (JobListing $selected) use ($job, &$archived): void {
             if ($selected->is($job) && ! $archived) {
                 $archived = true;
-                DB::table('job_listings')->where('id', $job->id)->update(['archived_at' => now()]);
+                JobListing::query()->where('id', $job->id)->update(['archived_at' => now()]);
             }
         });
 
@@ -31,7 +32,7 @@ final class JobLifecycleActionsTest extends TestCase
         $this->postJson($this->actions($job), ['action' => 'publish'])->assertUnprocessable();
         $this->assertTrue($archived);
         $this->assertSame(JobStatus::Closed, $job->fresh()->status);
-        $this->assertDatabaseMissing('audit_logs', ['action' => 'job.lifecycle', 'subject_id' => $job->id]);
+        $this->assertDatabaseMissing(AuditLog::class, ['action' => 'job.lifecycle', 'subject_id' => $job->id]);
     }
 
     public function test_repeating_the_same_transition_keeps_the_first_timestamps_and_audit(): void
@@ -45,7 +46,7 @@ final class JobLifecycleActionsTest extends TestCase
         $this->postJson($this->actions($job), ['action' => 'pause'])->assertOk()->assertJsonPath('data.lifecycle', 'paused');
         $this->assertEquals($paused->paused_at, $job->fresh()->paused_at);
         $this->assertEquals($paused->updated_at, $job->fresh()->updated_at);
-        $this->assertDatabaseCount('audit_logs', 1);
+        $this->assertDatabaseCount(AuditLog::class, 1);
     }
 
     public function test_close_and_archive_keep_the_extended_deadline_and_block_republication(): void
@@ -67,7 +68,7 @@ final class JobLifecycleActionsTest extends TestCase
         $this->postJson($url, ['action' => 'publish'])->assertUnprocessable();
         $this->postJson($url, ['action' => 'extend', 'expires_at' => now()->addWeek()->toIso8601String()])->assertUnprocessable();
         $this->assertSame($deadline->toIso8601String(), $job->fresh()->expires_at->toIso8601String());
-        $this->assertDatabaseCount('audit_logs', 3);
+        $this->assertDatabaseCount(AuditLog::class, 3);
     }
 
     public function test_a_draft_session_key_replays_its_original_record(): void
@@ -78,8 +79,8 @@ final class JobLifecycleActionsTest extends TestCase
         $payload = ['form' => ['title' => 'Draft vacancy'], 'client_key' => (string) Str::uuid()];
         $first = $this->postJson($url, $payload)->assertCreated()->assertJsonPath('data.reused', false)->json('data.id');
         $this->postJson($url, $payload)->assertOk()->assertJsonPath('data.reused', true)->assertJsonPath('data.id', $first);
-        $this->assertDatabaseCount('job_form_drafts', 1);
-        $this->assertDatabaseCount('audit_logs', 1);
+        $this->assertDatabaseCount(JobFormDraft::class, 1);
+        $this->assertDatabaseCount(AuditLog::class, 1);
     }
 
     public function test_deletion_requires_the_current_draft_revision_and_audits_the_removed_draft(): void
@@ -91,10 +92,10 @@ final class JobLifecycleActionsTest extends TestCase
         $this->patchJson("$url/$draft", ['form' => ['title' => 'Updated vacancy'], 'revision' => 1])->assertOk();
 
         $this->deleteJson("$url/$draft", ['revision' => 1])->assertConflict();
-        $this->assertDatabaseHas('job_form_drafts', ['id' => $draft, 'revision' => 2]);
+        $this->assertDatabaseHas(JobFormDraft::class, ['id' => $draft, 'revision' => 2]);
         $this->deleteJson("$url/$draft", ['revision' => 2])->assertOk()->assertExactJson(['data' => null]);
-        $this->assertDatabaseMissing('job_form_drafts', ['id' => $draft]);
-        $this->assertDatabaseHas('audit_logs', ['action' => 'job.draft_deleted']);
+        $this->assertDatabaseMissing(JobFormDraft::class, ['id' => $draft]);
+        $this->assertDatabaseHas(AuditLog::class, ['action' => 'job.draft_deleted']);
     }
 
     private function actions(JobListing $job): string

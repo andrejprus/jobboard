@@ -8,6 +8,8 @@ import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
 import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormEmailInput from '@/components/forms/FormEmailInput.vue';
 import AuthPanel from '../components/AuthPanel.vue';
 
 const props = defineProps({ verified: Boolean });
@@ -57,6 +59,9 @@ const { text: t } = useLanguageStore();
       <UiButton type="button" :loading="sending" @click="resend">{{ sending ? t('common.sending') : t('auth.resend') }}</UiButton>
     </template>
     <p v-else class="text-sm text-muted">{{ t('auth.signInDescription') }}</p>
+    <FormField v-if="auth.user?.email_verified_at && auth.user?.email" :label="t('common.email')" readonly>
+      <FormEmailInput :model-value="auth.user.email" verified />
+    </FormField>
     <template #footer>
       <RouterLink :to="auth.isAuthenticated ? next : '/login'" class="font-semibold text-primary hover:underline">{{ auth.isAuthenticated ? t('auth.continue') : t('auth.signIn') }}</RouterLink>
     </template>

@@ -110,19 +110,19 @@
         flex: 1 1 var(--ui-grid-column-sm);
     }
 
-    .form-input-layout:has(> .form-control):has(> .form-affix, > .form-clear-button) {
+    .form-input-layout:has(> .form-control):has(> .form-affix, > .form-input-actions > *) {
         flex-wrap: nowrap;
         gap: 0;
         border: var(--ui-border-width) solid var(--ui-color-input-border);
         border-radius: var(--ui-radius-md);
         background-color: var(--ui-color-surface);
 
-        &:focus-within {
+        &:has(> .form-control:focus) {
             border-color: var(--ui-color-focus);
             @include ui.focus-ring(var(--ui-focus-offset-compact));
         }
 
-        &:has(> .form-control[aria-invalid='true']) { border-color: var(--ui-color-danger); }
+        &[data-invalid], &:has(> .form-control[aria-invalid='true']) { border-color: var(--ui-color-danger); }
         &:has(> .form-control:is(:disabled, [readonly])) { background-color: var(--ui-color-surface-muted); }
 
         > .form-control {
@@ -140,16 +140,82 @@
         }
 
         > .form-affix:first-child { padding-inline-end: 0; }
-        > .form-clear-button { margin-inline-end: var(--ui-space-1); }
-        &:has(> textarea) > .form-clear-button { margin-block-start: var(--ui-space-1); }
     }
 
-    .form-input-layout:has(> .form-clear-button) > input[type='search']::-webkit-search-cancel-button {
+    .form-input-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: var(--ui-space-1);
+        padding-inline: var(--ui-space-1);
+
+        &:not(:has(> *)) { display: none; }
+    }
+
+    .form-textarea-layout > .form-input-actions {
+        align-self: flex-start;
+        padding-block-start: var(--ui-space-1);
+    }
+
+    .form-input-spinner { margin-inline: var(--ui-space-2); }
+
+    .form-input-layout > input[type='search']::-webkit-search-cancel-button {
         appearance: none;
     }
 
-    .form-clear-button {
-        flex: none;
+    .form-input-layout.form-select-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0;
+
+        > .form-control {
+            grid-area: 1 / 1;
+            appearance: none;
+            padding-inline-end: var(--ui-control-height-compact);
+        }
+
+        > .form-select-indicator {
+            grid-area: 1 / 1;
+            justify-self: end;
+            margin-inline-end: var(--ui-space-3);
+            color: var(--ui-color-text-secondary);
+            pointer-events: none;
+        }
+
+        > .form-control:has(~ .form-select-flag) {
+            padding-inline-start: calc(var(--ui-space-3) * 2 + var(--ui-icon-navigation));
+        }
+
+        > .form-select-flag {
+            grid-area: 1 / 1;
+            align-self: center;
+            justify-self: start;
+            margin-inline-start: var(--ui-space-3);
+            pointer-events: none;
+        }
+
+        > .form-input-actions { grid-area: 1 / 2; }
+    }
+
+    @supports (appearance: base-select) {
+        .form-input-layout.form-select-layout > .form-control[data-flag-kind] {
+            appearance: base-select;
+
+            &::picker(select) {
+                appearance: base-select;
+                border: var(--ui-border-width) solid var(--ui-color-input-border);
+                border-radius: var(--ui-radius-md);
+                background-color: var(--ui-color-surface);
+                color: var(--ui-color-text);
+            }
+
+            &::picker-icon { display: none; }
+
+            > option {
+                gap: var(--ui-space-2);
+                padding: var(--ui-space-2) var(--ui-space-3);
+            }
+        }
     }
 
     .form-grid {
@@ -200,7 +266,7 @@
         background-color: var(--ui-color-primary-hover);
     }
 
-    .form-summary {
+    .form-summary:not(.ui-alert) {
         display: grid;
         gap: var(--ui-space-2);
         padding: var(--ui-space-3);
@@ -214,6 +280,28 @@
     .form-summary ul {
         padding-inline-start: var(--ui-space-5);
         list-style: disc;
+    }
+
+    .form-summary.ui-alert {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .form-summary-title {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-semibold);
+    }
+
+    .form-summary .form-summary-list {
+        display: grid;
+        gap: var(--ui-space-1);
+        margin-block-start: var(--ui-space-1);
+        padding-inline-start: 0;
+        list-style: none;
+    }
+
+    .form-summary-list button {
+        min-block-size: var(--ui-hit-area-min, 1.5rem);
     }
 
     .form-summary button {

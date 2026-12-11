@@ -36,7 +36,7 @@ final class CandidateFactoriesTest extends TestCase
         $this->assertTrue($search->user->is($candidate));
         $this->assertSame($certificate->id, $language->fresh()->data['certificate_id']);
         $this->assertSame($portfolio->id, $skillEntry->fresh()->data['portfolio_id']);
-        $this->assertSame([$skill->id], $candidate->skills()->pluck('skills.id')->all());
+        $this->assertSame([$skill->id], $candidate->skills()->pluck((new Skill)->getQualifiedKeyName())->all());
         $this->assertSame(
             ['certificate', 'education', 'language', 'portfolio', 'skill', 'work'],
             $candidate->careerEntries()->orderBy('type')->pluck('type')->all(),

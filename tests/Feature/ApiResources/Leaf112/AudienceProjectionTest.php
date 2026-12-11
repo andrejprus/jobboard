@@ -3,6 +3,8 @@
 namespace Tests\Feature\ApiResources\Leaf112;
 
 use App\Http\Resources\Candidates\CandidatePublicResource;
+use App\Models\Notifications\CabinetNotification;
+use App\Models\Users\CandidatePrivacyRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +20,8 @@ final class AudienceProjectionTest extends TestCase
         $candidate = $this->seeker(['email' => 'private-candidate@example.test']);
         $candidate->careerProfile()->create(['data' => [
             'headline' => 'Fixture candidate',
+            'country' => 'Lithuania',
+            'country_code' => 'LT',
             'contact_email' => 'private-profile@example.test',
             'phone' => '+12025550180',
             'linkedin' => 'https://example.test/allowed',
@@ -40,6 +44,7 @@ final class AudienceProjectionTest extends TestCase
 
         $this->getJson('/api/v1/public/candidates/'.$candidate->id)
             ->assertOk()->assertJsonPath('data.profile.headline', 'Fixture candidate')
+            ->assertJsonPath('data.country_code', 'LT')
             ->assertJsonPath('data.portfolio.0.details.visibility', 'public')
             ->assertJsonCount(1, 'data.portfolio')
             ->assertJsonCount(0, 'data.history')
@@ -49,14 +54,19 @@ final class AudienceProjectionTest extends TestCase
         Sanctum::actingAs($this->employer());
         $this->getJson('/api/v1/employer/candidates/'.$candidate->id)
             ->assertOk()->assertJsonCount(2, 'data.portfolio')->assertJsonCount(0, 'data.history')
+            ->assertJsonPath('data.country_code', 'LT')
             ->assertJsonPath('data.contacts.linkedin', 'https://example.test/allowed')
             ->assertJsonMissingPath('data.contacts.phone')->assertJsonMissingPath('data.email');
 
         $this->getJson('/api/v1/employer/candidate-search?search=Fixture')
             ->assertOk()->assertJsonPath('current_page', 1)->assertJsonPath('total', 1)
             ->assertJsonPath('data.0.id', $candidate->id)
+            ->assertJsonPath('data.0.country_code', 'LT')
             ->assertJsonMissingPath('data.0.profile.about_document')
             ->assertJsonMissingPath('data.0.email')->assertJsonMissingPath('data.0.contacts');
+
+        $candidate->careerProfile()->update(['data' => ['headline' => 'Fixture candidate', 'country_code' => 'LT']]);
+        $this->getJson('/api/v1/public/candidates/'.$candidate->id)->assertOk()->assertJsonMissingPath('data.country_code');
     }
 
     public function test_public_projection_does_not_load_unavailable_relationships(): void
@@ -81,15 +91,15 @@ final class AudienceProjectionTest extends TestCase
         $candidate = $this->seeker();
         $other = $this->seeker();
         $createdAt = '2026-03-04 10:11:12';
-        $id = DB::table('cabinet_notifications')->insertGetId([
+        $id = CabinetNotification::query()->insertGetId([
             'user_id' => $candidate->id, 'title' => 'Fixture notification', 'message' => 'Visible',
             'created_at' => $createdAt,
         ]);
-        DB::table('cabinet_notifications')->insert([
+        CabinetNotification::query()->insert([
             'user_id' => $other->id, 'title' => 'Another account', 'message' => 'Hidden',
             'created_at' => $createdAt,
         ]);
-        DB::table('candidate_privacy_requests')->insert([
+        CandidatePrivacyRequest::query()->insert([
             'user_id' => $candidate->id, 'kind' => 'export', 'status' => 'pending',
             'created_at' => $createdAt, 'updated_at' => $createdAt,
         ]);

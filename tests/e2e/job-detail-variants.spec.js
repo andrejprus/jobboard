@@ -89,6 +89,7 @@ test('public vacancy keeps its external application and ordinary closed state', 
     const guest = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
     try {
         const visitor = await guest.newPage();
+        await visitor.route(/\/api\/v1\/public\/company-media\//u, (route) => route.abort());
         const path = `/jobs/${job.slug}`;
         expect((await visitor.goto(path)).status()).toBe(200);
         await expect(visitor.getByTestId('description')).toHaveText(minimumDescription);

@@ -4,8 +4,10 @@ namespace Tests\Feature\Cabinets\Employer;
 
 use App\Models\CandidateProfiles\Profile;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Models\Messaging\ChatContactBlock;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeGrant;
 use App\Models\Skills\Skill;
@@ -42,7 +44,7 @@ final class CandidateSearchCenterTest extends TestCase
             ->assertJsonMissingPath('data.0.email')->assertJsonMissingPath('data.0.phone')->assertJsonMissingPath('data.0.resumes');
 
         $candidate->settings()->create(['data' => ['field_visibility' => ['salary_expectations' => 'private', 'work_history' => 'private']]]);
-        DB::table('chat_contact_blocks')->insert(['blocker_id' => $candidate->id, 'blocked_id' => $owner->id, 'created_at' => now()]);
+        ChatContactBlock::query()->insert(['blocker_id' => $candidate->id, 'blocked_id' => $owner->id, 'created_at' => now()]);
         $this->getJson($url)->assertOk()->assertJsonMissingPath('data.0.preferences.minimum_salary')
             ->assertJsonMissingPath('data.0.profile.experience_years')
             ->assertJsonPath('data.0.search_actions', ['is_favorite' => true, 'can_message' => false, 'can_invite' => false]);
@@ -69,7 +71,7 @@ final class CandidateSearchCenterTest extends TestCase
         foreach ([$draft, $external, $deadline] as $unavailable) {
             $this->postJson($url.'/invite', ['job_id' => $unavailable->id])->assertUnprocessable();
         }
-        DB::table('chat_contact_blocks')->insert(['blocker_id' => $candidate->id, 'blocked_id' => $owner->id, 'created_at' => now()]);
+        ChatContactBlock::query()->insert(['blocker_id' => $candidate->id, 'blocked_id' => $owner->id, 'created_at' => now()]);
         $this->postJson($url.'/invite', ['job_id' => $job->id])->assertForbidden();
     }
 
@@ -96,6 +98,36 @@ final class CandidateSearchCenterTest extends TestCase
         } finally {
             DB::disableQueryLog();
         }
+    }
+
+    public function test_invitation_deadlines_keep_dates_and_local_timestamp_offsets(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 11)->setTime(12, 0));
+        $owner = $this->employer();
+        $candidate = $this->profile('Engineer');
+        $day = now()->toDateString();
+        $conditions = [
+            'Closed by offset' => $day.'T13:00:00+02:00',
+            'Invalid date' => '2026-02-31',
+            'Open by offset' => $day.'T09:00:00-04:00',
+            'Until tonight' => $day,
+        ];
+        $jobs = [];
+        foreach ($conditions as $title => $deadline) {
+            $job = JobListing::factory()->for($owner->company)->create(['title' => $title]);
+            $job->jobFormDetails()->create(['data' => ['conditions' => ['application_deadline' => $deadline]]]);
+            $jobs[$title] = $job;
+        }
+        Sanctum::actingAs($owner);
+
+        $url = self::API.'/candidates/'.$candidate->id.'/invitation-jobs';
+        $this->getJson($url)->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.id', $jobs['Open by offset']->id)
+            ->assertJsonPath('data.1.id', $jobs['Until tonight']->id);
+        $jobs['Open by offset']->jobFormDetails()->firstOrFail()->update([
+            'data' => ['conditions' => ['application_deadline' => $conditions['Closed by offset']]],
+        ]);
+        $this->getJson($url)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $jobs['Until tonight']->id);
     }
 
     public function test_boolean_grouping_literal_phrases_and_negation_respect_visibility(): void
@@ -249,7 +281,7 @@ final class CandidateSearchCenterTest extends TestCase
 
     private function reference(string $kind, string $code, ?int $native = null): void
     {
-        DB::table('reference_entries')->insertOrIgnore(['kind' => $kind, 'code' => $code, 'name' => $code,
+        ReferenceEntry::query()->insertOrIgnore(['kind' => $kind, 'code' => $code, 'name' => $code,
             'active' => true, 'native_id' => $native]);
     }
 }

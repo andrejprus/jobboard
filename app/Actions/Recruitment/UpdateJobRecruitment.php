@@ -4,6 +4,7 @@ namespace App\Actions\Recruitment;
 
 use App\Enums\Jobs\JobPriority;
 use App\Exceptions\ApiProblem;
+use App\Models\Jobs\RecruitmentJobDetail;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Notifications\RecruitmentActivity;
 use App\Services\Recruitment\RecruitmentScope;
@@ -30,8 +31,8 @@ final class UpdateJobRecruitment
                 $scope->assertAssignable(isset($data['assigned_to']) ? (int) $data['assigned_to'] : null, $job);
             }
             $keys = ['job_id' => $job, 'company_id' => $scope->company->id];
-            $previous = DB::table('recruitment_job_details')->where($keys)->first(['assigned_to', 'priority', 'openings']);
-            $original = $previous === null ? ['assigned_to' => null, 'priority' => JobPriority::Normal->value, 'openings' => 1] : (array) $previous;
+            $previous = RecruitmentJobDetail::query()->where($keys)->first(['assigned_to', 'priority', 'openings']);
+            $original = $previous?->getRawOriginal() ?? ['assigned_to' => null, 'priority' => JobPriority::Normal->value, 'openings' => 1];
             if (isset($data['priority'])) {
                 $data['priority'] = $data['priority']->value;
             }
@@ -40,7 +41,7 @@ final class UpdateJobRecruitment
                 return;
             }
 
-            DB::table('recruitment_job_details')->upsert([[
+            RecruitmentJobDetail::query()->upsert([[
                 ...$keys, ...$values, 'created_at' => now(), 'updated_at' => now(),
             ]], ['job_id'], ['assigned_to', 'priority', 'openings', 'updated_at']);
             RecruitmentActivity::record($scope->company->id, $scope->actor->id, 'job.recruitment_updated', 'job', $job, $data);

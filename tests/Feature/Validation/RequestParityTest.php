@@ -3,6 +3,7 @@
 namespace Tests\Feature\Validation;
 
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CabinetNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -45,7 +46,7 @@ final class RequestParityTest extends TestCase
         $this->postJson($url, ['job_id' => $otherJob->id])->assertForbidden();
         $this->postJson($url, ['job_id' => $job->id])->assertCreated()->assertJsonPath('data.job_id', $job->id);
         $this->postJson($url, ['job_id' => $job->id])->assertOk();
-        $this->assertDatabaseCount('cabinet_notifications', 1);
+        $this->assertDatabaseCount(CabinetNotification::class, 1);
     }
 
     public function test_geography_filters_reject_invalid_bounds_and_legacy_skill_ids_report_index(): void

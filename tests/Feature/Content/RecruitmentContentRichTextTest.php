@@ -4,8 +4,8 @@ namespace Tests\Feature\Content;
 
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
+use App\Models\TalentPools\RecruitmentTalentEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -95,11 +95,11 @@ final class RecruitmentContentRichTextTest extends TestCase
         $entry = [...$retention, 'note_document' => $document];
         $entryId = $this->putJson($entryUrl, $entry)->assertOk()
             ->assertJsonPath('data.note', 'Discuss the next opening')->assertJsonPath('data.note_document', $document)->json('data.id');
-        $stored = DB::table('recruitment_talent_entries')->where('id', $entryId);
-        $updatedAt = $stored->value('updated_at');
+        $stored = RecruitmentTalentEntry::query()->where('id', $entryId);
+        $updatedAt = $stored->firstOrFail(['updated_at'])->getRawOriginal('updated_at');
         $this->travel(2)->seconds();
         $this->putJson($entryUrl, $entry)->assertOk()->assertJsonPath('data.id', $entryId);
-        $this->assertSame($updatedAt, $stored->value('updated_at'));
+        $this->assertSame($updatedAt, $stored->firstOrFail(['updated_at'])->getRawOriginal('updated_at'));
 
         $retention['retain_until'] = now()->addDays(3)->toDateString();
         $this->putJson($entryUrl, $retention)->assertOk()->assertJsonPath('data.note_document', $document);

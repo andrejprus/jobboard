@@ -12,7 +12,6 @@ use App\Services\Applications\ApplicationDocuments;
 use App\Services\Applications\Applications;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Query\JoinClause;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class CandidateApplications
@@ -29,19 +28,29 @@ final readonly class CandidateApplications
         ?CandidateApplicationGroup $group = null,
         ?int $applicationId = null,
     ): LengthAwarePaginator {
-        $query = $candidate->applications()->getQuery()->with(self::RELATIONS)
-            ->when($job !== null, fn (Builder $applications) => $applications->where('applications.job_id', $job));
+        $page = $this->timeline($candidate, $job, $group, $applicationId)->paginate(20, page: $pageNumber);
+        self::prepare($page->getCollection());
+
+        return $page;
+    }
+
+    /** @return Builder<Application> */
+    public function timeline(
+        User $candidate,
+        ?int $job = null,
+        ?CandidateApplicationGroup $group = null,
+        ?int $applicationId = null,
+    ): Builder {
+        $query = Application::query()->whereBelongsTo($candidate, 'user')->with(self::RELATIONS)
+            ->when($job !== null, fn (Builder $applications) => $applications->where((new Application)->qualifyColumn('job_id'), $job));
         if ($applicationId !== null) {
             $query->whereKey($applicationId);
         }
         if ($group !== null) {
-            self::joinStatus($query)->whereRaw(self::statusCondition($group), $group->statuses());
+            self::filterGroup($query, $group);
         }
-        $page = $query->latest('applications.created_at')->orderByDesc('applications.id')
-            ->paginate(20, ['applications.*'], page: $pageNumber);
-        self::prepare($page->getCollection());
 
-        return $page;
+        return $query->latest((new Application)->qualifyColumn('created_at'))->orderByDesc((new Application)->qualifyColumn('id'));
     }
 
     /** @return Collection<int, Application> */
@@ -56,39 +65,25 @@ final readonly class CandidateApplications
     /** @return array{applications: int, active_applications: int, in_review: int} */
     public static function counts(User $candidate): array
     {
-        $active = CandidateApplicationGroup::Active;
-        $inReview = CandidateApplicationGroup::InReview;
-        $counts = self::joinStatus($candidate->applications()->getQuery())
-            ->selectRaw('COUNT(*) AS applications')
-            ->selectRaw('COUNT(CASE WHEN '.self::statusCondition($active).' THEN 1 END) AS active_applications', $active->statuses())
-            ->selectRaw('COUNT(CASE WHEN '.self::statusCondition($inReview).' THEN 1 END) AS in_review', $inReview->statuses())
-            ->firstOrFail();
+        $candidate->loadCount([
+            'applications',
+            'applications as active_applications_count' => fn (Builder $query) => self::filterGroup($query, CandidateApplicationGroup::Active),
+            'applications as in_review_count' => fn (Builder $query) => self::filterGroup($query, CandidateApplicationGroup::InReview),
+        ]);
 
         return [
-            'applications' => (int) $counts->applications,
-            'active_applications' => (int) $counts->active_applications,
-            'in_review' => (int) $counts->in_review,
+            'applications' => (int) $candidate->getAttribute('applications_count'),
+            'active_applications' => (int) $candidate->getAttribute('active_applications_count'),
+            'in_review' => (int) $candidate->getAttribute('in_review_count'),
         ];
     }
 
-    /**
-     * @param  Builder<Application>  $query
-     * @return Builder<Application>
-     */
-    private static function joinStatus(Builder $query): Builder
+    /** @param Builder<Application> $query */
+    private static function filterGroup(Builder $query, CandidateApplicationGroup $group): void
     {
-        return $query->leftJoin('job_listings', 'job_listings.id', '=', 'applications.job_id')
-            ->leftJoin('recruitment_cases', fn (JoinClause $case) => $case
-                ->on('recruitment_cases.application_id', '=', 'applications.id')
-                ->on('recruitment_cases.company_id', '=', 'job_listings.company_id'));
-    }
-
-    private static function statusCondition(CandidateApplicationGroup $group): string
-    {
-        $parameters = implode(', ', array_fill(0, count($group->statuses()), '?'));
-
-        return "applications.withdrawn_at IS NULL AND job_listings.status != 'closed'
-            AND COALESCE(recruitment_cases.public_status, applications.status) IN ($parameters)";
+        $query->whereNull($query->getModel()->qualifyColumn('withdrawn_at'))
+            ->whereHas('job', fn (Builder $job) => $job->notClosed())
+            ->whereRecruitmentStatuses($group->statuses());
     }
 
     public function detail(User $candidate, int $id): Application
@@ -102,6 +97,7 @@ final readonly class CandidateApplications
         return $application;
     }
 
+    /** @param Collection<int, Application> $applications */
     public static function prepare(Collection $applications): void
     {
         if ($applications->isEmpty()) {

@@ -4,6 +4,8 @@ namespace Tests\Feature\HttpValidation\Leaf111;
 
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\Jobs\JobFormDepartment;
+use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -108,7 +110,7 @@ final class CatalogHttpValidationTest extends TestCase
 
         Sanctum::actingAs($second);
         $this->postJson($path, ['name' => 'Engineering'])->assertCreated();
-        $this->assertDatabaseCount('job_form_departments', 2);
+        $this->assertDatabaseCount(JobFormDepartment::class, 2);
     }
 
     public function test_legacy_salary_fields_keep_accepting_display_strings(): void
@@ -122,6 +124,6 @@ final class CatalogHttpValidationTest extends TestCase
             'company_name' => 'Fixture company', 'category_id' => $category->id, 'job_type_id' => $type->id,
             'salary_range' => 'Negotiable depending on experience', 'currency' => 'TBD',
         ])->assertCreated();
-        $this->assertDatabaseHas('job_listings', ['salary_range' => 'Negotiable depending on experience', 'currency' => 'TBD']);
+        $this->assertDatabaseHas(JobListing::class, ['salary_range' => 'Negotiable depending on experience', 'currency' => 'TBD']);
     }
 }

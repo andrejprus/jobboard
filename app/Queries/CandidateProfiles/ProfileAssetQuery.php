@@ -12,16 +12,21 @@ final class ProfileAssetQuery
 {
     public function visibleUser(?Company $company, int $candidate, string $field, ?User $viewer = null): int
     {
-        return CandidateVisibility::whereField(CandidateVisibility::query($company, $viewer), $field, $company)
-            ->findOrFail($candidate)->id;
+        return CandidateVisibility::whereField(CandidateVisibility::forCandidate($company, $candidate, $viewer), $field, $company)
+            ->firstOrFail()->id;
     }
 
     public function avatar(int $userId): array
     {
         $profile = Profile::query()->where('user_id', $userId)->value('data') ?? [];
-        abort_unless(isset($profile['avatar_path'], $profile['avatar_mime']), 404);
+        if (isset($profile['avatar_path'], $profile['avatar_mime'])) {
+            return ['path' => $profile['avatar_path'], 'mime' => $profile['avatar_mime'], 'name' => 'avatar'];
+        }
 
-        return ['path' => $profile['avatar_path'], 'mime' => $profile['avatar_mime'], 'name' => 'avatar'];
+        $person = User::query()->where('is_demo', true)->with('avatarAsset')->findOrFail($userId);
+        abort_unless($person->avatarAsset !== null, 404);
+
+        return ['catalog' => $person->avatarAsset];
     }
 
     public function portfolio(int $userId, int $id, string $asset, array $visibility): array

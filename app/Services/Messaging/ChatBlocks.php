@@ -2,25 +2,28 @@
 
 namespace App\Services\Messaging;
 
+use App\Models\Messaging\ChatContactBlock;
 use App\Models\Messaging\Conversation;
 use App\Models\Users\User;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
 
 final class ChatBlocks
 {
     /** @param list<int> $contacts @return list<int> */
     public static function blockedContacts(int $actor, array $contacts): array
     {
-        return DB::table('chat_contact_blocks')
-            ->where(fn ($query) => $query->where('blocker_id', $actor)->whereIn('blocked_id', $contacts))
-            ->orWhere(fn ($query) => $query->where('blocked_id', $actor)->whereIn('blocker_id', $contacts))
-            ->selectRaw('CASE WHEN blocker_id = ? THEN blocked_id ELSE blocker_id END AS contact_id', [$actor])
-            ->distinct()->pluck('contact_id')->map(intval(...))->all();
+        return ChatContactBlock::query()
+            ->where(fn (Builder $query) => $query->where('blocker_id', $actor)->whereIn('blocked_id', $contacts))
+            ->orWhere(fn (Builder $query) => $query->where('blocked_id', $actor)->whereIn('blocker_id', $contacts))
+            ->get(['blocker_id', 'blocked_id'])
+            ->map(static fn (ChatContactBlock $block): int => (int) (
+                (int) $block->blocker_id === $actor ? $block->blocked_id : $block->blocker_id
+            ))->unique()->values()->all();
     }
 
     public static function state(int $actor, int $contact): array
     {
-        $rows = DB::table('chat_contact_blocks')->where(function ($query) use ($actor, $contact) {
+        $rows = ChatContactBlock::query()->where(function (Builder $query) use ($actor, $contact) {
             $query->where(['blocker_id' => $actor, 'blocked_id' => $contact])
                 ->orWhere(['blocker_id' => $contact, 'blocked_id' => $actor]);
         })->pluck('blocker_id');
@@ -47,9 +50,9 @@ final class ChatBlocks
     {
         $condition = ['blocker_id' => $actor, 'blocked_id' => $contact];
         if ($blocked) {
-            DB::table('chat_contact_blocks')->insertOrIgnore([...$condition, 'created_at' => now()]);
+            ChatContactBlock::query()->insertOrIgnore([...$condition, 'created_at' => now()]);
         } else {
-            DB::table('chat_contact_blocks')->where($condition)->delete();
+            ChatContactBlock::query()->where($condition)->delete();
         }
     }
 }

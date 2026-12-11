@@ -13,8 +13,9 @@ final class PipelineNoteResource extends JsonResource
         return [
             'id' => $this->id,
             'author_id' => $this->author_id,
+            'author' => $this->whenNotNull($this->resource->author ?? null),
             'body' => $this->body,
-            'body_document' => $this->body_document === null ? null : json_decode($this->body_document, true, flags: JSON_THROW_ON_ERROR),
+            'body_document' => $this->body_document,
             'created_at' => ApiDate::iso($this->created_at),
         ];
     }

@@ -6,6 +6,7 @@
 @import './tokens.css';
 @import './theme.css';
 @import './layouts.css';
+@import '../../public/pwa/offline.css' layer(components);
 
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';

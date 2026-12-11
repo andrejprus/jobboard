@@ -62,7 +62,7 @@ class ApplicationTest extends TestCase
         $this->assertStringStartsWith('resumes/', $path);
         Storage::disk('local')->assertExists($path);
         Storage::disk('public')->assertMissing($path);
-        $this->assertDatabaseHas('applications', ['job_id' => $this->job->id, 'user_id' => $seeker->id, 'resume_path' => $path]);
+        $this->assertDatabaseHas(Application::class, ['job_id' => $this->job->id, 'user_id' => $seeker->id, 'resume_path' => $path]);
 
         Mail::assertSent(JobAppliedMail::class, function (JobAppliedMail $mail) use ($seeker) {
             return $mail->hasTo('boss@example.com') && $mail->application->user_id === $seeker->id;
@@ -93,7 +93,7 @@ class ApplicationTest extends TestCase
             ->assertUnprocessable()
             ->assertExactJson(['message' => 'This job is no longer accepting applications.']);
 
-        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount(Application::class, 0);
         Mail::assertNothingSent();
     }
 
@@ -131,7 +131,7 @@ class ApplicationTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['cover_letter']);
 
-        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount(Application::class, 0);
     }
 
     public function test_apply_requires_authentication_and_an_existing_job(): void
@@ -150,7 +150,7 @@ class ApplicationTest extends TestCase
 
         $this->postJson("/api/jobs/{$this->job->id}/apply", ['resume' => $this->resume()])->assertCreated();
 
-        $this->assertDatabaseCount('applications', 1);
+        $this->assertDatabaseCount(Application::class, 1);
         Log::shouldHaveReceived('error')->once()->with('Failed to send job application email: SMTP down');
     }
 

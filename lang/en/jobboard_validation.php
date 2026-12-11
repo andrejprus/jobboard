@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Remove this skill from the other skill group before adding it here.',
+    'occupation_branch' => 'Choose an option from the selected occupational branch.',
     'safe_url' => 'Use a valid HTTP or HTTPS address.',
     'phone' => 'Enter a valid telephone number with the country calling code.',
     'country_code' => 'Choose a valid country code.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'This vacancy accepts saved résumés only.',
     'cover_letter_required' => 'Enter a cover letter.',
     'readable_attachment' => 'Choose a readable PDF, DOCX, JPEG, PNG or WebP attachment.',
-    'attachment_extension' => 'Use a valid PDF, DOCX, JPEG, PNG or WebP attachment with a matching file extension.',
+    'attachment_extension' => 'Use a valid PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG or WebP attachment with a matching file extension.',
     'reference_code' => 'Use a stable code of up to 80 characters.',
     'reference_duplicate' => 'This code is already in use for this reference list.',
     'skill_duplicate' => 'This skill name already exists.',

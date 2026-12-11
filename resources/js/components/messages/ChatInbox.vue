@@ -5,7 +5,7 @@ import { ref } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import CursorControls from '@/components/navigation/CursorControls.vue';
-import FormInput from '@/components/forms/FormInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { conversationPartner, displayDate, safeAvatar } from '@/modules/messaging/schemas/chatData.js';
 
@@ -53,9 +53,9 @@ function moveFocus(event) {
     <aside class="flex min-h-0 min-w-0 flex-col bg-surface" aria-labelledby="chat-inbox-heading" data-test="conversation-list">
         <div class="space-y-3 border-b border-subtle p-4">
             <UiHeading as="h1" size="lg" id="chat-inbox-heading" tabindex="-1">{{ uiText('navigation.employer.section.messages') }}</UiHeading>
-            <FormInput v-model="search" type="search" :aria-label="uiText('messages.ui.search-conversations')" :placeholder="uiText('messages.ui.search-conversations')" maxlength="150">
+            <FormSearchInput v-model="search" :aria-label="uiText('messages.ui.search-conversations')" :placeholder="uiText('messages.ui.search-conversations')" maxlength="150">
                 <template #prefix><UiIcon name="search" size="button" /></template>
-            </FormInput>
+            </FormSearchInput>
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto p-2" :aria-busy="loading || undefined">

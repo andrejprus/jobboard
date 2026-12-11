@@ -52,6 +52,6 @@ export function useFormControl(props) {
 
 export function optionList(options) {
     return options.map((option) => typeof option === 'object' && option !== null
-        ? { ...option, value: option.value ?? option.id ?? option.code, label: String(option.label ?? option.name ?? option.value ?? '') }
+        ? { ...option, value: Object.hasOwn(option, 'value') ? option.value : option.id ?? option.code, label: String(option.label ?? option.name ?? option.value ?? '') }
         : { value: option, label: String(option ?? '') });
 }

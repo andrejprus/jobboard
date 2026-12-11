@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Przed dodaniem umiejętności usuń ją z drugiej grupy.',
+    'occupation_branch' => 'Wybierz pozycję z wybranej grupy zawodowej.',
     'safe_url' => 'Podaj poprawny adres HTTP lub HTTPS.',
     'phone' => 'Wpisz poprawny numer telefonu z numerem kierunkowym kraju.',
     'country_code' => 'Wybierz prawidłowy kod kraju.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'W tej ofercie akceptowane są wyłącznie zapisane CV.',
     'cover_letter_required' => 'Wpisz treść listu motywacyjnego.',
     'readable_attachment' => 'Wybierz załącznik PDF, DOCX, JPEG, PNG lub WebP, który można odczytać.',
-    'attachment_extension' => 'Użyj poprawnego załącznika PDF, DOCX, JPEG, PNG lub WebP z odpowiednim rozszerzeniem.',
+    'attachment_extension' => 'Użyj poprawnego załącznika PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG lub WebP z odpowiednim rozszerzeniem.',
     'reference_code' => 'Użyj stałego kodu składającego się z najwyżej 80 znaków.',
     'reference_duplicate' => 'Ten kod jest już używany w tym słowniku.',
     'skill_duplicate' => 'Ta nazwa umiejętności już istnieje.',

@@ -5,6 +5,7 @@ namespace App\Services\Resumes;
 use App\Data\Resumes\ResumeDocumentData;
 use App\Exceptions\ApiProblem;
 use App\Models\Resumes\Resume;
+use App\Models\Resumes\ResumeWriteRequest;
 use App\Models\Users\User;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -40,7 +41,7 @@ final class ResumeVersionWriter
                 $resume->versions()->create([...$document, 'version' => (int) $resume->versions()->max('version') + 1]);
                 $resume->touch();
                 if ($request !== null) {
-                    DB::table('resume_write_requests')->insert([...$request, 'resume_id' => $resume->id]);
+                    ResumeWriteRequest::query()->insert([...$request, 'resume_id' => $resume->id]);
                 }
 
                 return [$resume, true];
@@ -67,7 +68,7 @@ final class ResumeVersionWriter
     /** @param array{user_id: int, key_hash: string, payload_hash: string} $request */
     private function replay(array $request): ?Resume
     {
-        $written = DB::table('resume_write_requests')->where('user_id', $request['user_id'])
+        $written = ResumeWriteRequest::query()->where('user_id', $request['user_id'])
             ->where('key_hash', $request['key_hash'])->first(['payload_hash', 'resume_id']);
         if ($written === null) {
             return null;

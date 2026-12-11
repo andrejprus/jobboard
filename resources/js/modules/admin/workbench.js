@@ -1,4 +1,4 @@
-import { AccountStatus, Cabinet, CandidateAdminStatus,
+import { AccountStatus, ApplicationStatus, Cabinet, CandidateAdminStatus,
     CompanyVerificationStatus, JobLifecycle, ReportStatus } from '@/generated/enums';
 import { formatDate, formatNumber } from '@/localization/format';
 
@@ -24,7 +24,7 @@ export const catalogs = {
     },
     applications: {
         columns: [column('id', 'admin.ui.id'), column('job', 'common.ui.vacancy'), column('company', 'navigation.employer.section.company'), column('candidate_id', 'admin.record.fields.candidateID'), column('status', 'common.ui.status'), column('created_at', 'admin.record.fields.submitted')],
-        detail: '/applications',
+        statuses: Object.values(ApplicationStatus).filter((status) => status !== ApplicationStatus.Sent), detail: '/applications',
     },
     moderation: {
         columns: [column('id', 'admin.ui.id'), column('target_type', 'admin.record.fields.target'), column('reason', 'common.ui.reason'), column('priority', 'common.ui.priority'), column('status', 'common.ui.status'), column('assignee_id', 'admin.ui.assignee-id'), column('created_at', 'admin.record.fields.filed')],
@@ -51,6 +51,7 @@ export const recordFields = {
     candidate_id: 'admin.record.fields.candidateID', has_resume: 'admin.record.fields.resumeAttached', target_type: 'admin.record.fields.targetType', target_id: 'admin.record.fields.targetID',
     reporter_id: 'admin.record.fields.reporterID', reason: 'common.ui.reason', details: 'common.ui.details', priority: 'common.ui.priority', assignee_id: 'admin.ui.assignee-id',
     resolved_at: 'admin.record.fields.resolved', resolution_note: 'admin.record.fields.decision', description: 'editor.referenceDescription',
+    updated_at: 'admin.record.fields.updated', withdrawn_at: 'enums.application_status.withdrawn.label',
 };
 
 export function readableValue(key, value, language, enumGroup) {

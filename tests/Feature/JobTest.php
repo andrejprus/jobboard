@@ -259,7 +259,7 @@ class JobTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['category_id', 'job_type_id', 'skills.0', 'title']);
 
-        $this->assertDatabaseCount('job_listings', 0);
+        $this->assertDatabaseCount(JobListing::class, 0);
     }
 
     public function test_store_is_for_employers_only(): void
@@ -271,7 +271,7 @@ class JobTest extends TestCase
             ->assertForbidden()
             ->assertJson(['message' => 'This action is only available to employers.']);
 
-        $this->assertDatabaseCount('job_listings', 0);
+        $this->assertDatabaseCount(JobListing::class, 0);
     }
 
     // ---- update ------------------------------------------------------------------------
@@ -323,7 +323,7 @@ class JobTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.location', 'Berlin')
             ->assertJsonCount(1, 'data.skills');
-        $this->assertSame([$skill->id], $job->skills()->pluck('skills.id')->all());
+        $this->assertSame([$skill->id], $job->skills()->pluck((new Skill)->getQualifiedKeyName())->all());
 
         $this->putJson("/api/jobs/{$job->id}", ['skills' => []])
             ->assertOk()

@@ -7,8 +7,8 @@ use App\Models\Jobs\JobListing;
 use App\Models\Moderation\Report;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
 
 final class BackendLayoutTest extends TestCase
@@ -57,7 +57,7 @@ final class BackendLayoutTest extends TestCase
         self::assertTrue($audit->subject->is($user));
 
         $secret = str_repeat('a', 48);
-        $tokenId = DB::table('personal_access_tokens')->insertGetId([
+        $tokenId = PersonalAccessToken::query()->insertGetId([
             'tokenable_type' => 'App\\Models\\User', 'tokenable_id' => $user->id,
             'name' => 'Legacy fixture', 'token' => hash('sha256', $secret), 'abilities' => '["*"]',
             'created_at' => now(), 'updated_at' => now(),

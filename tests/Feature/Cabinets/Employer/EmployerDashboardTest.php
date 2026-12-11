@@ -3,11 +3,13 @@
 namespace Tests\Feature\Cabinets\Employer;
 
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
+use App\Models\Tasks\RecruitmentTask;
 use App\Services\Notifications\RecruitmentActivity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -57,7 +59,7 @@ final class EmployerDashboardTest extends TestCase
         $foreign = JobListing::factory()->for($other->company)->create(['title' => 'Foreign dashboard job']);
         $application = Application::factory()->for($job, 'job')->for($candidate, 'user')->create(['status' => 'viewed']);
         $shortlisted = Application::factory()->for($job, 'job')->create(['status' => 'pending']);
-        DB::table('recruitment_cases')->insert([
+        RecruitmentCase::query()->insert([
             'company_id' => $company->id, 'application_id' => $shortlisted->id,
             'stage_key' => 'shortlist', 'public_status' => 'pending', 'stage_changed_at' => now(),
         ]);
@@ -72,7 +74,7 @@ final class EmployerDashboardTest extends TestCase
         $contact = $this->seeker();
         $unbound = Conversation::query()->create(['employer_id' => $owner->id, 'seeker_id' => $contact->id]);
         Message::query()->create(['conversation_id' => $unbound->id, 'sender_id' => $contact->id, 'content' => 'Legacy update']);
-        DB::table('recruitment_tasks')->insert([
+        RecruitmentTask::query()->insert([
             'company_id' => $company->id, 'job_id' => $job->id, 'title' => 'Call applicant',
             'priority' => 'normal', 'status' => 'open', 'due_at' => now()->subDay(),
         ]);

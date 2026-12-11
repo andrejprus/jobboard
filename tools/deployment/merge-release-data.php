@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Filters\BooleanSearch;
+use App\Models\Settings\DeploymentDataLink;
+use App\Models\SystemHealth\SqliteForeignKeyViolation;
+use App\Support\Settings\ReferenceSearchTerms;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
+
 final class DeploymentDataConflict extends RuntimeException {}
 
 function deploymentDataJson(mixed $value): string
@@ -9,22 +18,22 @@ function deploymentDataJson(mixed $value): string
     return json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
 }
 
-function deploymentDataIdentifier(string $name): string
+/** @return Builder<Model> */
+function deploymentDataQuery(Connection $database, string $table): Builder
 {
-    if (! preg_match('/^[a-z][a-z0-9_]*$/D', $name)) {
+    if (! preg_match('/^[a-z][a-z0-9_]*$/D', $table)) {
         throw new RuntimeException('Invalid deployment data identifier');
     }
 
-    return '"'.$name.'"';
+    return (new class extends Model
+    {
+        public $timestamps = false;
+    })->setConnection($database->getName())->setTable($table)->newQuery();
 }
 
-function deploymentDataSelect(PDO $database, string $table, array $key): ?array
+function deploymentDataSelect(Connection $database, string $table, array $key): ?array
 {
-    $conditions = array_map(fn ($column) => deploymentDataIdentifier($column).' IS ?', array_keys($key));
-    $statement = $database->prepare('SELECT * FROM '.deploymentDataIdentifier($table).' WHERE '.implode(' AND ', $conditions));
-    $statement->execute(array_values($key));
-
-    return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+    return deploymentDataQuery($database, $table)->where($key)->first()?->getAttributes();
 }
 
 function deploymentDataForeignId(array $ids, string $table, mixed $value): mixed
@@ -65,9 +74,10 @@ function deploymentDataJsonReferences(array $data, array $ids): array
 function deploymentDataRow(string $table, array $row, array $references, array $ids): array
 {
     foreach ($references as $reference) {
-        $column = $reference['from'];
-        if (isset($row[$column]) && $reference['to'] === 'id') {
-            $row[$column] = deploymentDataForeignId($ids, $reference['table'], $row[$column]);
+        foreach ($reference['columns'] as $index => $column) {
+            if (isset($row[$column]) && $reference['foreign_columns'][$index] === 'id') {
+                $row[$column] = deploymentDataForeignId($ids, $reference['foreign_table'], $row[$column]);
+            }
         }
     }
     if ($table === 'reference_entries' && isset($row['native_id'])) {
@@ -174,7 +184,7 @@ function deploymentDataWriteFiles(string $table, array $row, array $files, strin
     }
 }
 
-function mergeDeploymentData(PDO $database, array $payload, string $storage, ?array $registry = null): array
+function mergeDeploymentData(Connection $database, array $payload, string $storage, ?array $registry = null): array
 {
     $registry ??= json_decode(file_get_contents(__DIR__.'/data-sync-tables.json'), true, flags: JSON_THROW_ON_ERROR);
     $source = $payload['source'] ?? '';
@@ -193,139 +203,146 @@ function mergeDeploymentData(PDO $database, array $payload, string $storage, ?ar
             $ids[$table][(string) $record['id']] = $record['id'];
         }
     }
-    $database->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $database->exec('PRAGMA foreign_keys = ON');
-    $database->exec('PRAGMA busy_timeout = 15000');
-    $links = $database->prepare('SELECT target_key, field_hashes FROM deployment_data_links WHERE source=? AND table_name=? AND source_key=?');
-    $save = $database->prepare('INSERT INTO deployment_data_links(source, table_name, source_key, target_key, field_hashes) VALUES (?, ?, ?, ?, ?) ON CONFLICT(source, table_name, source_key) DO UPDATE SET target_key=excluded.target_key, field_hashes=excluded.field_hashes');
+    if (! $database->getConfig('foreign_key_constraints')) {
+        throw new RuntimeException('Foreign key check failed');
+    }
+    $schema = $database->getSchemaBuilder();
     $result = ['inserted' => 0, 'updated' => 0, 'unchanged' => 0, 'conflicts' => 0, 'details' => []];
     $written = [];
-    $database->exec('BEGIN IMMEDIATE');
     try {
-        foreach ($registry as $table => $identity) {
-            $rows = $payload['tables'][$table] ?? [];
-            if (! $rows) {
-                continue;
-            }
-            if ($table === 'reference_entries') {
-                usort($rows, fn ($left, $right) => [$left['parent_id'] !== null, $left['id']] <=> [$right['parent_id'] !== null, $right['id']]);
-            }
-            $quoted = deploymentDataIdentifier($table);
-            $columns = $database->query('PRAGMA table_info('.$quoted.')')->fetchAll(PDO::FETCH_ASSOC);
-            $primary = array_column(array_filter($columns, fn ($column) => $column['pk'] > 0), 'name');
-            $allowed = array_fill_keys(array_column($columns, 'name'), true);
-            $references = $database->query('PRAGMA foreign_key_list('.$quoted.')')->fetchAll(PDO::FETCH_ASSOC);
-            if (! $primary) {
-                throw new RuntimeException('Deployment schema mismatch for '.$table);
-            }
-            foreach ($rows as $sourceRow) {
-                if (array_diff_key($sourceRow, $allowed)) {
+        $database->transaction(function () use ($database, $schema, $registry, $payload, $storage, $source, &$ids, &$result, &$written, &$rowWrites): void {
+            foreach ($registry as $table => $identity) {
+                $rows = $payload['tables'][$table] ?? [];
+                if (! $rows) {
+                    continue;
+                }
+                if ($table === 'reference_entries') {
+                    usort($rows, fn ($left, $right) => [$left['parent_id'] !== null, $left['id']] <=> [$right['parent_id'] !== null, $right['id']]);
+                }
+                $columns = $schema->getColumns($table);
+                $primary = collect($schema->getIndexes($table))->firstWhere('primary', true)['columns'] ?? [];
+                $allowed = array_fill_keys(array_column($columns, 'name'), true);
+                $generated = array_column(array_filter($columns, fn (array $column): bool => $column['generation'] !== null), 'name');
+                $references = $schema->getForeignKeys($table);
+                if (! $primary) {
                     throw new RuntimeException('Deployment schema mismatch for '.$table);
                 }
-                $localKey = array_intersect_key($sourceRow, array_flip($primary));
-                $map = deploymentDataJson($localKey + (isset($sourceRow['created_at']) ? ['created_at' => $sourceRow['created_at']] : []));
-                $links->execute([$source, $table, $map]);
-                $link = $links->fetch(PDO::FETCH_ASSOC) ?: null;
-                $rowWrites = [];
-                $database->exec('SAVEPOINT deployment_row');
-                try {
-                    $row = deploymentDataRow($table, $sourceRow, $references, $ids);
-                    $key = $link ? json_decode($link['target_key'], true, flags: JSON_THROW_ON_ERROR) : [];
-                    $base = $link ? json_decode($link['field_hashes'], true, flags: JSON_THROW_ON_ERROR) : [];
-                    $remote = $key ? deploymentDataSelect($database, $table, $key) : null;
-                    if ($link && ! $remote) {
-                        throw new DeploymentDataConflict('deleted-on-server');
+                foreach ($rows as $sourceRow) {
+                    if (array_diff_key($sourceRow, $allowed)) {
+                        throw new RuntimeException('Deployment schema mismatch for '.$table);
                     }
-                    if (! $link && $identity) {
-                        $remote = deploymentDataSelect($database, $table, array_intersect_key($row, array_flip($identity)));
-                    }
-                    if (! $remote) {
-                        if ($primary === ['id'] && deploymentDataSelect($database, $table, ['id' => $row['id']])) {
-                            unset($row['id']);
-                        }
-                        if ($table === 'users') {
-                            $matchingEmail = $database->prepare('SELECT 1 FROM users WHERE lower(email) = lower(?)');
-                            $matchingEmail->execute([$row['email']]);
-                            if ($matchingEmail->fetchColumn()) {
-                                throw new DeploymentDataConflict('existing-account');
+                    $sourceRow = array_diff_key($sourceRow, array_flip($generated));
+                    $localKey = array_intersect_key($sourceRow, array_flip($primary));
+                    $map = deploymentDataJson($localKey + (isset($sourceRow['created_at']) ? ['created_at' => $sourceRow['created_at']] : []));
+                    $identityKey = ['source' => $source, 'table_name' => $table, 'source_key' => $map];
+                    $links = DeploymentDataLink::on($database->getName());
+                    $link = (clone $links)->where($identityKey)->first()?->getAttributes();
+                    $rowWrites = [];
+                    try {
+                        [$status, $key] = $database->transaction(function () use ($database, $links, $identityKey, $sourceRow, $references,
+                            $ids, $link, $identity, $primary, $table, $payload, $storage, &$rowWrites, &$result): array {
+                            $row = deploymentDataRow($table, $sourceRow, $references, $ids);
+                            if ($table === 'reference_entries') {
+                                unset($row['search_terms']);
                             }
-                            $row['password'] = password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT);
-                        }
-                        deploymentDataWriteFiles($table, $row, $payload['files'] ?? [], $storage, $rowWrites);
-                        $names = array_map('deploymentDataIdentifier', array_keys($row));
-                        $database->prepare('INSERT INTO '.$quoted.' ('.implode(',', $names).') VALUES ('.implode(',', array_fill(0, count($row), '?')).')')->execute(array_values($row));
-                        $key = array_intersect_key($row, array_flip($primary));
-                        if ($primary === ['id'] && ! isset($key['id'])) {
-                            $key['id'] = (int) $database->lastInsertId();
-                        }
-                        $base = array_map(function ($value) {
-                            $hash = hash('sha256', deploymentDataJson($value));
+                            $key = $link ? json_decode($link['target_key'], true, flags: JSON_THROW_ON_ERROR) : [];
+                            $base = $link ? json_decode($link['field_hashes'], true, flags: JSON_THROW_ON_ERROR) : [];
+                            $remote = $key ? deploymentDataSelect($database, $table, $key) : null;
+                            if ($link && ! $remote) {
+                                throw new DeploymentDataConflict('deleted-on-server');
+                            }
+                            if (! $link && $identity) {
+                                $remote = deploymentDataSelect($database, $table, array_intersect_key($row, array_flip($identity)));
+                            }
+                            if (! $remote) {
+                                if ($primary === ['id'] && deploymentDataSelect($database, $table, ['id' => $row['id']])) {
+                                    unset($row['id']);
+                                }
+                                if ($table === 'users') {
+                                    $matchingEmail = deploymentDataQuery($database, $table);
+                                    BooleanSearch::whereCaseInsensitiveEquals($matchingEmail, 'email', $row['email']);
+                                    if ($matchingEmail->exists()) {
+                                        throw new DeploymentDataConflict('existing-account');
+                                    }
+                                    $row['password'] = password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT);
+                                }
+                                deploymentDataWriteFiles($table, $row, $payload['files'] ?? [], $storage, $rowWrites);
+                                $key = array_intersect_key($row, array_flip($primary));
+                                $insert = deploymentDataQuery($database, $table);
+                                $values = deploymentReferenceSearchTerms($table, $row);
+                                if ($primary === ['id'] && ! isset($key['id'])) {
+                                    $key['id'] = $insert->insertGetId($values);
+                                } else {
+                                    $insert->insert($values);
+                                }
+                                $base = array_map(function ($value) {
+                                    $hash = hash('sha256', deploymentDataJson($value));
 
-                            return [$hash, $hash];
-                        }, $row);
-                        $status = 'inserted';
-                    } else {
-                        $key = array_intersect_key($remote, array_flip([...$primary, 'created_at']));
-                        $changes = [];
-                        $immutable = [...$primary, 'created_at', 'updated_at', 'password'];
-                        if ($table === 'users') {
-                            array_push($immutable, 'email', 'role');
-                        }
-                        foreach (array_diff_key($row, array_flip($immutable)) as $column => $value) {
-                            $local = hash('sha256', deploymentDataJson($value));
-                            $current = hash('sha256', deploymentDataJson($remote[$column]));
-                            [$previousLocal, $previousServer] = $base[$column] ?? [null, null];
-                            if ($local === $current) {
-                                $base[$column] = [$local, $current];
-                            } elseif (($local !== $previousLocal && $current === $previousServer)
-                                || ($previousLocal === null && $remote[$column] === null)) {
-                                $changes[$column] = $value;
-                                $base[$column] = [$local, $local];
-                            } elseif ($previousLocal === null) {
-                                $base[$column] = [$local, $current];
-                            } elseif ($local !== $previousLocal) {
-                                $result['conflicts']++;
-                                $result['details'][] = ['table' => $table, 'record' => $key, 'field' => $column, 'reason' => 'server-edit'];
+                                    return [$hash, $hash];
+                                }, $row);
+                                $status = 'inserted';
+                            } else {
+                                $key = array_intersect_key($remote, array_flip([...$primary, 'created_at']));
+                                $changes = [];
+                                $immutable = [...$primary, 'created_at', 'updated_at', 'password'];
+                                if ($table === 'users') {
+                                    array_push($immutable, 'email', 'role');
+                                }
+                                foreach (array_diff_key($row, array_flip($immutable)) as $column => $value) {
+                                    $local = hash('sha256', deploymentDataJson($value));
+                                    $current = hash('sha256', deploymentDataJson($remote[$column]));
+                                    [$previousLocal, $previousServer] = $base[$column] ?? [null, null];
+                                    if ($local === $current) {
+                                        $base[$column] = [$local, $current];
+                                    } elseif (($local !== $previousLocal && $current === $previousServer)
+                                        || ($previousLocal === null && $remote[$column] === null)) {
+                                        $changes[$column] = $value;
+                                        $base[$column] = [$local, $local];
+                                    } elseif ($previousLocal === null) {
+                                        $base[$column] = [$local, $current];
+                                    } elseif ($local !== $previousLocal) {
+                                        $result['conflicts']++;
+                                        $result['details'][] = ['table' => $table, 'record' => $key, 'field' => $column, 'reason' => 'server-edit'];
+                                    }
+                                }
+                                if ($changes) {
+                                    deploymentDataWriteFiles($table, array_replace($remote, $changes), $payload['files'] ?? [], $storage, $rowWrites);
+                                    deploymentDataQuery($database, $table)->where($key)->update(deploymentReferenceSearchTerms($table, $changes));
+                                }
+                                $status = $changes ? 'updated' : 'unchanged';
                             }
+                            if ($status === 'inserted' && isset($row['created_at'])) {
+                                $key['created_at'] = $row['created_at'];
+                            }
+                            $links->upsert([$identityKey + [
+                                'target_key' => deploymentDataJson($key), 'field_hashes' => deploymentDataJson($base),
+                            ]], array_keys($identityKey), ['target_key', 'field_hashes']);
+
+                            return [$status, $key];
+                        });
+                        $result[$status]++;
+                        array_push($written, ...$rowWrites);
+                        $rowWrites = [];
+                        if (isset($sourceRow['id'], $key['id'])) {
+                            $ids[$table][(string) $sourceRow['id']] = $key['id'];
                         }
-                        if ($changes) {
-                            deploymentDataWriteFiles($table, array_replace($remote, $changes), $payload['files'] ?? [], $storage, $rowWrites);
-                            $set = array_map(fn ($column) => deploymentDataIdentifier($column).' = ?', array_keys($changes));
-                            $where = array_map(fn ($column) => deploymentDataIdentifier($column).' IS ?', array_keys($key));
-                            $database->prepare('UPDATE '.$quoted.' SET '.implode(',', $set).' WHERE '.implode(' AND ', $where))->execute([...array_values($changes), ...array_values($key)]);
+                    } catch (DeploymentDataConflict|QueryException $error) {
+                        foreach ($rowWrites as $path) {
+                            unlink($path);
                         }
-                        $status = $changes ? 'updated' : 'unchanged';
+                        if ($error instanceof QueryException && ($error->errorInfo[0] ?? '') !== '23000') {
+                            throw $error;
+                        }
+                        $result['conflicts']++;
+                        $result['details'][] = ['table' => $table, 'record' => $localKey, 'reason' => $error instanceof QueryException ? 'constraint' : $error->getMessage()];
                     }
-                    if ($status === 'inserted' && isset($row['created_at'])) {
-                        $key['created_at'] = $row['created_at'];
-                    }
-                    $save->execute([$source, $table, $map, deploymentDataJson($key), deploymentDataJson($base)]);
-                    $database->exec('RELEASE deployment_row');
-                    $result[$status]++;
-                    array_push($written, ...$rowWrites);
-                    if (isset($sourceRow['id'], $key['id'])) {
-                        $ids[$table][(string) $sourceRow['id']] = $key['id'];
-                    }
-                } catch (DeploymentDataConflict|PDOException $error) {
-                    $database->exec('ROLLBACK TO deployment_row');
-                    $database->exec('RELEASE deployment_row');
-                    foreach ($rowWrites as $path) {
-                        unlink($path);
-                    }
-                    if ($error instanceof PDOException && ($error->errorInfo[0] ?? '') !== '23000') {
-                        throw $error;
-                    }
-                    $result['conflicts']++;
-                    $result['details'][] = ['table' => $table, 'record' => $localKey, 'reason' => $error instanceof PDOException ? 'constraint' : $error->getMessage()];
                 }
             }
-        }
-        if ($database->query('PRAGMA foreign_key_check')->fetch()) {
-            throw new RuntimeException('Foreign key check failed');
-        }
-        $database->exec('COMMIT');
+            if (SqliteForeignKeyViolation::on($database->getName())->exists()) {
+                throw new RuntimeException('Foreign key check failed');
+            }
+        });
     } catch (Throwable $error) {
-        $database->exec('ROLLBACK');
         foreach ([...$written, ...($rowWrites ?? [])] as $path) {
             if (is_file($path)) {
                 unlink($path);
@@ -335,4 +352,13 @@ function mergeDeploymentData(PDO $database, array $payload, string $storage, ?ar
     }
 
     return $result;
+}
+
+function deploymentReferenceSearchTerms(string $table, array $values): array
+{
+    if ($table === 'reference_entries' && array_key_exists('labels', $values)) {
+        $values['search_terms'] = ReferenceSearchTerms::flatten(json_decode($values['labels'] ?? '{}', true, flags: JSON_THROW_ON_ERROR) ?? []);
+    }
+
+    return $values;
 }

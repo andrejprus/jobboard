@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands\Localization;
 
+use App\Models\Localization\ManagedLocale;
 use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Input\InputOption;
 
 final class EnumTranslationCheckCommand extends Command
@@ -36,7 +36,7 @@ final class EnumTranslationCheckCommand extends Command
         $stale = $registry->staleInstalledLabels();
 
         if ($this->option('active')) {
-            $codes = DB::table('managed_languages')->where('active', true)->orderBy('code')->pluck('code')->all();
+            $codes = ManagedLocale::query()->where('active', true)->orderBy('code')->pluck('code')->all();
             $keys = array_keys($registry->keys());
             $overrides = $languages->publicOverrides($codes);
             foreach ($codes as $code) {

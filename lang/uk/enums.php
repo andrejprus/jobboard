@@ -117,6 +117,14 @@ return [
         'verified' => ['label' => 'Підтверджено'],
         'rejected' => ['label' => 'Відхилено'],
     ],
+    'contact_message_category' => [
+        'general' => ['label' => 'Загальне питання'],
+        'account' => ['label' => 'Доступ до облікового запису'],
+        'vacancy' => ['label' => 'Вакансії та відгуки'],
+        'content' => ['label' => 'Скарга на вміст'],
+        'privacy' => ['label' => 'Персональні дані'],
+        'accessibility' => ['label' => 'Доступність'],
+    ],
     'contact_message_status' => [
         'open' => ['label' => 'Відкритий'],
         'resolved' => ['label' => 'Вирішено'],
@@ -453,6 +461,17 @@ return [
         'two_factor_enabled' => ['label' => 'Увімкнено двофакторну автентифікацію'],
         'two_factor_disabled' => ['label' => 'Вимкнено двофакторну автентифікацію'],
         'two_factor_recovery_changed' => ['label' => 'Змінено коди відновлення'],
+    ],
+    'seo_indexing_status' => [
+        'pending' => ['label' => 'У черзі'],
+        'processing' => ['label' => 'Обробляється'],
+        'sent' => ['label' => 'Надіслано'],
+        'failed' => ['label' => 'Помилка'],
+        'superseded' => ['label' => 'Замінено новішим запитом'],
+    ],
+    'seo_indexing_type' => [
+        'url_updated' => ['label' => 'URL оновлено'],
+        'url_deleted' => ['label' => 'URL видалено'],
     ],
     'skill_proficiency' => [
         'beginner' => ['label' => 'Початковий'],

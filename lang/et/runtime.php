@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'Te pole sisse loginud.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'Logi sisse',
+            '403' => 'Juurdepääs puudub',
+            '404' => 'Lehte ei leitud',
+            '419' => 'Seanss aegus',
+            '429' => 'Liiga palju päringuid',
+            '500' => 'Ilmnes viga',
+            '503' => 'Ajutiselt pole saadaval',
+        ],
+        'generic' => 'Leht pole saadaval',
+        'job_not_found' => 'Tööpakkumist ei leitud',
+        'sign_in' => 'Logi sisse',
+        'jobs' => 'Kõik tööpakkumised',
+        'help' => 'Abikeskus',
         'home' => 'Tagasi avalehele',
     ],
     'mail' => [

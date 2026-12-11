@@ -1,18 +1,6 @@
 import type { RouteLocationRaw } from 'vue-router';
 import type { OnboardingStep } from './api';
-
-const focusTargets = {
-    salary: { name: 'candidate.preferences', id: 'expected_salary_min' },
-    identity: { name: 'employer.company', id: 'company-details' },
-    legal: { name: 'employer.company', id: 'company-legal-details' },
-    industry: { name: 'employer.company', id: 'company-industry' },
-    size: { name: 'employer.company', id: 'company-size' },
-    media: { name: 'employer.company', id: 'company-media-uploads' },
-    description: { name: 'employer.company', id: 'company-public-profile' },
-    verification: { name: 'employer.company', id: 'company-verification-documents' },
-} as const;
-
-type FocusTarget = keyof typeof focusTargets;
+import type { FocusTarget } from './focus';
 type StepDestination = { name: string; section?: string; focus?: FocusTarget };
 type Step = { title: string; to: StepDestination };
 
@@ -36,12 +24,6 @@ export const onboardingSteps: Record<OnboardingStep, Step> = {
     verification: { title: 'common.ui.verification-documents', to: { name: 'employer.company', focus: 'verification' } },
     vacancy: { title: 'onboarding.firstVacancy', to: { name: 'employer.jobs.new' } },
 };
-
-export function onboardingFocus(routeName: unknown, focus: unknown): string | undefined {
-    if (typeof focus !== 'string' || !Object.hasOwn(focusTargets, focus)) return;
-    const target = focusTargets[focus as FocusTarget];
-    return target.name === routeName ? target.id : undefined;
-}
 
 export function destination(step: OnboardingStep, companyId?: number | null, resolved = false): RouteLocationRaw {
     const { name, section, focus } = onboardingSteps[step].to;

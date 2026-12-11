@@ -121,7 +121,7 @@ function translationArgument(Node $node): ?Expr
     }
     if ($node instanceof Expr\StaticCall && $node->class instanceof Node\Name && $node->name instanceof Node\Identifier
         && in_array($node->class->getLast(), ['Lang', 'Translator'], true)
-        && in_array($node->name->toString(), ['get', 'choice'], true)) {
+        && in_array($node->name->toString(), ['get', 'string', 'choice'], true)) {
         return $node->args[0]->value ?? null;
     }
     if ($node instanceof Expr\MethodCall && $node->name instanceof Node\Identifier && $node->name->toString() === 'translate'

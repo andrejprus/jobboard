@@ -3,12 +3,17 @@
 namespace Tests\Feature\Notifications;
 
 use App\Enums\Notifications\NotificationCategory;
+use App\Enums\Tasks\TaskStatus;
+use App\Models\Applications\Application;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
+use App\Models\Notifications\CabinetNotification;
+use App\Models\Notifications\RecruitmentActivity;
+use App\Models\Notifications\RecruitmentNotificationRead;
+use App\Models\Tasks\RecruitmentTask;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -43,6 +48,22 @@ final class NotificationCenterTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('category');
     }
 
+    public function test_candidate_notices_only_expose_a_related_slug_for_public_jobs(): void
+    {
+        $candidate = $this->seeker();
+        $public = JobListing::factory()->published()->create();
+        $expired = JobListing::factory()->published()->create(['expires_at' => now()->subDay()]);
+        $activeNotice = $this->notice($candidate, NotificationCategory::Jobs, relatedId: $public->id);
+        $expiredNotice = $this->notice($candidate, NotificationCategory::Jobs, relatedId: $expired->id);
+        $message = $this->notice($candidate, NotificationCategory::Messages, relatedId: $public->id);
+        Sanctum::actingAs($candidate);
+
+        $items = collect($this->getJson(self::CANDIDATE)->assertOk()->json('data'))->keyBy('id');
+        $this->assertSame($public->slug, $items[$activeNotice]['related_slug']);
+        $this->assertArrayNotHasKey('related_slug', $items[$expiredNotice]);
+        $this->assertArrayNotHasKey('related_slug', $items[$message]);
+    }
+
     public function test_preferences_control_visibility_and_match_existing_settings_without_enabling_push(): void
     {
         $actor = $this->seeker();
@@ -56,8 +77,8 @@ final class NotificationCenterTest extends TestCase
         $this->getJson('/api/v1/candidate/settings')->assertOk()->assertJsonPath('data.notify_messages', false);
         $this->getJson(self::CANDIDATE)->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $system)->assertJsonPath('meta.unread', 1);
         $this->patchJson(self::CANDIDATE.'/read-all')->assertOk();
-        $this->assertDatabaseHas('cabinet_notifications', ['id' => $disabled, 'read_at' => null]);
-        $this->assertDatabaseHas('cabinet_notifications', ['id' => $foreign, 'read_at' => null]);
+        $this->assertDatabaseHas(CabinetNotification::class, ['id' => $disabled, 'read_at' => null]);
+        $this->assertDatabaseHas(CabinetNotification::class, ['id' => $foreign, 'read_at' => null]);
         $this->patchJson('/api/v1/candidate/settings', ['notify_messages' => true])->assertOk();
         $this->getJson(self::CANDIDATE.'/preferences')->assertJsonPath('data.in_app.messages', true)
             ->assertJsonPath('data.in_app.saved_searches', false);
@@ -107,8 +128,77 @@ final class NotificationCenterTest extends TestCase
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', 'notice-'.$notice)->assertJsonPath('meta.unread', 1);
         $this->patchJson(self::EMPLOYER.'/notice-'.$otherNotice.'/read?company_id='.$owner->company->id)->assertNotFound();
         $this->patchJson(self::EMPLOYER.'/read-all?company_id='.$owner->company->id)->assertOk();
-        $this->assertNotNull(DB::table('cabinet_notifications')->find($notice)->read_at);
-        $this->assertDatabaseHas('cabinet_notifications', ['id' => $otherNotice, 'read_at' => null]);
+        $this->assertNotNull(CabinetNotification::query()->findOrFail($notice)->read_at);
+        $this->assertDatabaseHas(CabinetNotification::class, ['id' => $otherNotice, 'read_at' => null]);
+    }
+
+    public function test_employer_timeline_keeps_all_sources_and_lexical_ties_across_cursor_pages(): void
+    {
+        $this->freezeTime();
+        $owner = $this->employer();
+        $otherEmployer = $this->employer();
+        $job = JobListing::factory()->published()->for($owner->company)->create();
+        $application = Application::factory()->for($job, 'job')->create();
+        $task = RecruitmentTask::query()->create([
+            'company_id' => $owner->company->id, 'assigned_to' => $owner->id, 'job_id' => $job->id,
+            'title' => 'Check the hiring notes', 'priority' => 'normal', 'status' => TaskStatus::Open->value, 'due_at' => now(),
+        ]);
+        $notice = $this->notice($owner, NotificationCategory::System);
+        $foreign = $this->notice($otherEmployer, NotificationCategory::Jobs, $otherEmployer->company->id);
+        $visible = ["application-{$application->id}", "task-{$task->id}", "notice-{$notice}"];
+        for ($count = 0; $count < 11; $count++) {
+            $activity = RecruitmentActivity::query()->create([
+                'company_id' => $owner->company->id, 'actor_id' => $owner->id,
+                'subject_type' => 'job', 'subject_id' => $job->id, 'action' => 'job.updated',
+            ]);
+            $visible[] = "event-{$activity->id}";
+        }
+        rsort($visible, SORT_STRING);
+        Sanctum::actingAs($owner);
+
+        $first = $this->getJson(self::EMPLOYER.'?pagination=cursor&limit=5')->assertOk()->assertJsonPath('meta.unread', count($visible));
+        $this->assertSame(array_slice($visible, 0, 5), array_column($first->json('data'), 'id'));
+        $second = $this->getJson(self::EMPLOYER.'?limit=5&cursor='.$first->json('meta.next_cursor'))->assertOk();
+        $this->assertSame(array_slice($visible, 5, 5), array_column($second->json('data'), 'id'));
+        $third = $this->getJson(self::EMPLOYER.'?limit=5&cursor='.$second->json('meta.next_cursor'))
+            ->assertOk()->assertJsonPath('meta.next_cursor', null);
+        $this->assertSame(array_slice($visible, 10), array_column($third->json('data'), 'id'));
+        $previous = $this->getJson(self::EMPLOYER.'?limit=5&cursor='.$third->json('meta.prev_cursor'))->assertOk();
+        $this->assertSame(array_slice($visible, 5, 5), array_column($previous->json('data'), 'id'));
+
+        $this->patchJson(self::EMPLOYER.'/event-'.$activity->id.'/read')->assertOk();
+        $this->assertDatabaseHas(RecruitmentNotificationRead::class, ['source' => 'event', 'source_id' => $activity->id]);
+        $this->getJson(self::EMPLOYER.'?category=jobs&unread=1')
+            ->assertJsonCount(10, 'data')
+            ->assertJsonPath('meta.unread', count($visible) - 1);
+        $this->patchJson(self::EMPLOYER.'/read-all')->assertOk();
+        $this->getJson(self::EMPLOYER.'?unread=1')->assertJsonCount(0, 'data');
+        $this->assertDatabaseHas(CabinetNotification::class, ['id' => $foreign, 'read_at' => null]);
+    }
+
+    public function test_read_markers_keep_existing_notifications_read_after_source_keys_are_backfilled(): void
+    {
+        $this->freezeTime();
+        $owner = $this->employer();
+        $job = JobListing::factory()->published()->for($owner->company)->create();
+        $event = RecruitmentActivity::query()->create([
+            'company_id' => $owner->company->id, 'actor_id' => $owner->id,
+            'subject_type' => 'job', 'subject_id' => $job->id, 'action' => 'job.updated',
+        ]);
+        $migration = require database_path('migrations/2026_12_26_000040_normalize_recruitment_notification_reads.php');
+        $migration->down();
+        $identity = ['user_id' => $owner->id, 'company_id' => $owner->company->id, 'read_at' => now()];
+        $oldKeys = array_map(static fn (int $id): array => $identity + ['notification_key' => "application-{$id}"], range(1, 154));
+        $oldKeys[] = $identity + ['notification_key' => 'event-'.$event->id];
+        RecruitmentNotificationRead::query()->insert($oldKeys);
+        $migration->up();
+        $this->assertDatabaseHas(RecruitmentNotificationRead::class, ['source' => 'event', 'source_id' => $event->id]);
+        $this->assertSame(count($oldKeys), RecruitmentNotificationRead::query()->whereNotNull('source_id')->count());
+
+        Sanctum::actingAs($owner);
+        $this->getJson(self::EMPLOYER.'?unread=1')->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('meta.unread', 0);
+        $this->getJson(self::EMPLOYER)->assertOk()->assertJsonPath('data.0.id', 'event-'.$event->id)
+            ->assertJsonPath('data.0.read_at', now()->toAtomString());
     }
 
     public function test_admin_notification_category_is_validated_and_part_of_idempotency(): void
@@ -130,10 +220,10 @@ final class NotificationCenterTest extends TestCase
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'Account settings');
     }
 
-    private function notice(User $actor, NotificationCategory $category, ?int $company = null): int
+    private function notice(User $actor, NotificationCategory $category, ?int $company = null, ?int $relatedId = null): int
     {
-        return DB::table('cabinet_notifications')->insertGetId([
-            'user_id' => $actor->id, 'company_id' => $company, 'category' => $category->value,
+        return CabinetNotification::query()->insertGetId([
+            'user_id' => $actor->id, 'company_id' => $company, 'category' => $category->value, 'related_id' => $relatedId,
             'title' => 'Notification fixture', 'message' => 'Account update', 'created_at' => now(),
         ]);
     }

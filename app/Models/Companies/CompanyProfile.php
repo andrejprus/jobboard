@@ -2,6 +2,10 @@
 
 namespace App\Models\Companies;
 
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\Geography\Region;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Services\ContentManagement\RichTextDocument;
 use Database\Factories\Companies\CompanyProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -56,6 +60,30 @@ class CompanyProfile extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /** @return BelongsTo<ReferenceEntry, $this> */
+    public function industryReference(): BelongsTo
+    {
+        return $this->belongsTo(ReferenceEntry::class, 'industry_id')->where('kind', 'industries');
+    }
+
+    /** @return BelongsTo<Country, $this> */
+    public function countryReference(): BelongsTo
+    {
+        return $this->belongsTo(Country::class, 'country_code', 'code');
+    }
+
+    /** @return BelongsTo<Region, $this> */
+    public function regionReference(): BelongsTo
+    {
+        return $this->belongsTo(Region::class, 'region_id');
+    }
+
+    /** @return BelongsTo<City, $this> */
+    public function cityReference(): BelongsTo
+    {
+        return $this->belongsTo(City::class, 'city_id');
     }
 
     public function descriptionDocumentMatching(?string $description): ?array

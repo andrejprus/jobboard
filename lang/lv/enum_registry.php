@@ -3,6 +3,9 @@
 return [
     'discovery_help' => 'Uzskaitīt tulkojumu grupas un tehniskos izņēmumus',
     'technical' => [
+        'occupation_link_kind' => 'Iekšējās saites starp profesijām, klasifikācijām un uzziņu ierakstiem.',
+        'recruitment_notification_source' => 'Iekšējie identifikatori atlases paziņojumu avotu apvienošanai.',
+        'reference_kind' => 'Tehniskie uzziņu katalogu veidu kodi.',
         'candidate_application_group' => 'Pieteikumu kopsavilkuma iekšējās filtru grupas.',
         'onboarding_protocol' => 'Iekšējās iestatīšanas protokola vērtības. Vednis izmanto lokalizētus redaktoru saišu nosaukumus.',
         'job_discovery_kind' => 'Fiksēti publisko katalogu maršrutu identifikatori. Teksts tiek ņemts no katalogu virsrakstiem un lokalizētiem ierakstiem.',

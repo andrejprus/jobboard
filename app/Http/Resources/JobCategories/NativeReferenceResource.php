@@ -13,6 +13,7 @@ final class NativeReferenceResource extends JsonResource
             'id' => $this->resource['id'],
             'name' => $this->resource['name'],
             'slug' => $this->resource['slug'],
+            'icon' => $this->resource['icon'] ?? null,
         ];
     }
 }

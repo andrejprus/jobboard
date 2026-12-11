@@ -12,26 +12,22 @@ use Illuminate\Database\UniqueConstraintViolationException;
  */
 class AdminSeeder extends Seeder
 {
-    private const string EMAIL = 'admin@example.com';
-
     public function run(): void
     {
         if (! app()->environment(['local', 'testing'])) {
             return;
         }
 
-        if (User::query()->where('email', self::EMAIL)->exists()) {
+        $credentials = config('identity.development_sign_in.admin');
+        $email = $credentials['email'];
+        if (User::query()->where('email', $email)->exists()) {
             return;
         }
 
         try {
-            User::factory()->admin()->create([
-                'name' => 'Test Admin',
-                'email' => self::EMAIL,
-                'password' => 'password',
-            ]);
+            User::factory()->admin()->demo()->create(['name' => 'Test Admin', ...$credentials]);
         } catch (UniqueConstraintViolationException $exception) {
-            if (! User::query()->where('email', self::EMAIL)->exists()) {
+            if (! User::query()->where('email', $email)->exists()) {
                 throw $exception;
             }
         }

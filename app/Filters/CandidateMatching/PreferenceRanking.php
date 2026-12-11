@@ -2,317 +2,414 @@
 
 namespace App\Filters\CandidateMatching;
 
+use App\Filters\BooleanSearch;
+use App\Models\Companies\CompanyProfile;
 use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
+use App\Models\Jobs\JobPreferenceWeight;
 use App\Services\CandidateProfiles\WorkPreferences;
-use App\Services\JobCategories\ReferenceCatalog;
 use App\Support\MinorUnits;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 final class PreferenceRanking
 {
-    /** @var list<array{sql: string, values: array, weight: int}> */
-    private array $signals = [];
+    private const EARTH_RADIUS_KM = 6371.0088;
 
-    /** @var list<array{sql: string, values: array, weight: int}> */
-    private array $conflicts = [];
-
-    private string $jobData = 'NULL';
-
-    private string $industry = 'NULL';
-
-    public function __construct(private readonly ReferenceCatalog $references) {}
-
+    /**
+     * @param  Builder<JobListing>  $jobs
+     * @return Builder<JobListing>
+     */
     public function apply(Builder $jobs, array $profile, array $skills): Builder
     {
         $preferences = WorkPreferences::resolve($profile);
         if (in_array($preferences['job_search_status'], ['temporarily_unavailable', 'not_interested'], true)) {
-            return $jobs->whereRaw('0 = 1');
+            return $jobs->whereKey([]);
         }
 
-        if (Schema::hasTable('job_form_details')) {
-            $jobs->leftJoinSub(DB::table('job_form_details')->select('job_id', 'data', 'salary_min_minor', 'salary_max_minor'), 'preference_job', 'preference_job.job_id', '=', 'job_listings.id');
-            $this->jobData = 'preference_job.data';
-        }
-
-        if ($preferences['preferred_industries'] !== [] || ! empty($profile['preferences']['industries'])) {
-            $jobs->leftJoinSub(DB::table('company_profiles')->select('company_id', 'industry'), 'preference_company', 'preference_company.company_id', '=', 'job_listings.company_id');
-            $this->industry = 'preference_company.industry';
-        }
-
-        $this->positionsAndSkills($profile, $preferences, $skills);
-        $this->location($preferences, $profile, $jobs);
-        $this->conditions($preferences);
-        $this->salary($preferences);
-
-        if ($this->signals === []) {
+        $job = $jobs->getModel();
+        [$location, $locationConflicts] = $this->location($jobs, $profile, $preferences);
+        [$conditions, $conditionConflicts] = $this->conditions($job, $preferences);
+        [$salary, $salaryConflicts] = $this->salary($job, $preferences);
+        $matches = [...$this->positionsAndSkills($job, $profile, $preferences, $skills), ...$location, ...$conditions, ...$salary];
+        if ($matches === []) {
             return $jobs;
         }
 
-        $positive = implode(' OR ', array_map(fn (array $signal) => '('.$signal['sql'].')', $this->signals));
-        $score = [...$this->signals, ...$this->conflicts];
-        $order = implode(' + ', array_map(fn (array $signal) => 'CASE WHEN '.$signal['sql'].' THEN '.$signal['weight'].' ELSE 0 END', $score));
+        $rules = [...$matches, ...$locationConflicts, ...$conditionConflicts, ...$salaryConflicts];
+        $score = JobPreferenceWeight::query()->where('signal', JobPreferenceWeight::POLICY)->select([])
+            ->withSum(['signals as preference_score' => static function (Builder $signals) use ($rules): void {
+                $signals->where(static function (Builder $weights) use ($rules): void {
+                    foreach ($rules as $name => $rule) {
+                        $weights->orWhere(static fn (Builder $signal) => $signal->where('signal', $name)->where($rule));
+                    }
+                });
+            }], 'weight')->limit(1);
 
-        return $jobs->whereRaw('('.$positive.')', array_merge(...array_column($this->signals, 'values')))
-            ->orderByRaw('('.$order.') DESC', array_merge(...array_column($score, 'values')));
+        return $jobs->where(static function (Builder $eligible) use ($matches): void {
+            foreach ($matches as $match) {
+                $eligible->orWhere($match);
+            }
+        })->addSelect(['preference_score' => $score])->orderByDesc('preference_score');
     }
 
-    private function positionsAndSkills(array $profile, array $preferences, array $skills): void
+    /** @return array<string, Closure(Builder): mixed> */
+    private function positionsAndSkills(JobListing $job, array $profile, array $preferences, array $skills): array
     {
-        $this->choice('job_listings.category_id', $preferences['desired_categories'], 3);
-        $this->choice('job_listings.job_type_id', $preferences['preferred_employment_types'], 2);
-
-        $positionList = array_key_exists('desired_job_title', (array) ($profile['job_preferences'] ?? []))
-            ? [$preferences['desired_job_title']]
-            : (array) ($profile['preferences']['desired_positions'] ?? []);
-        $this->containsAny('job_listings.title', $positionList, 6);
-
-        if ($skills !== []) {
-            $this->match('EXISTS (SELECT 1 FROM job_skill WHERE job_skill.job_listing_id = job_listings.id AND job_skill.skill_id IN ('.$this->parameters($skills).'))', $skills, 3);
-        }
-
-        $industries = $this->labels('industries', $preferences['preferred_industries']);
-        if (! array_key_exists('preferred_industries', (array) ($profile['job_preferences'] ?? []))) {
-            $industries = [...$industries, ...(array) ($profile['preferences']['industries'] ?? [])];
-        }
-        $this->choice("LOWER({$this->industry})", array_values(array_unique(array_map(mb_strtolower(...), $industries))), 2);
-    }
-
-    private function location(array $preferences, array $profile, Builder $jobs): void
-    {
-        $country = $this->jobField('location.country');
-        $region = $this->jobField('location.region_id');
-        $city = $this->jobField('location.city_id');
-        $cityName = $this->jobField('location.city_name');
-
-        $countryCodes = $preferences['preferred_countries'];
-        $remoteCountries = $this->jobField('location.remote_countries');
-        $restrictedRemote = 'COALESCE('.$this->workMode().", '') = 'remote' AND COALESCE(json_array_length({$remoteCountries}), 0) > 0";
-        if ($countryCodes !== []) {
-            $params = $this->parameters($countryCodes);
-            $countryNames = array_map(mb_strtolower(...), $this->codeLabels('countries', $countryCodes));
-            $describedCountry = $countryNames === [] ? '0 = 1' : 'LOWER(job_listings.country) IN ('.$this->parameters($countryNames).')';
-            $eligible = "EXISTS (SELECT 1 FROM json_each({$remoteCountries}) WHERE UPPER(value) IN ({$params}))";
-            $this->match("({$restrictedRemote} AND {$eligible}) OR (NOT ({$restrictedRemote}) AND (UPPER({$country}) IN ({$params}) OR ({$country} IS NULL AND {$describedCountry})))",
-                [...$countryCodes, ...$countryCodes, ...$countryNames], 2);
-            $this->conflict("{$restrictedRemote} AND NOT ({$eligible})", $countryCodes, -3);
-        }
-
-        if ($preferences['preferred_regions'] !== []) {
-            $regions = $preferences['preferred_regions'];
-            $this->match("NOT ({$restrictedRemote}) AND CAST({$region} AS INTEGER) IN (".$this->parameters($regions).')', $regions, 2);
-        }
-        $cityIds = $preferences['preferred_cities'];
-        if ($cityIds !== []) {
-            $names = array_map(mb_strtolower(...), $this->labels('cities', $cityIds));
-            $namedCity = $names === [] ? '0 = 1' : "LOWER(COALESCE({$cityName}, job_listings.city)) IN (".$this->parameters($names).')';
-            $this->match("NOT ({$restrictedRemote}) AND (CAST({$city} AS INTEGER) IN (".$this->parameters($cityIds).") OR ({$city} IS NULL AND {$namedCity}))", [...$cityIds, ...$names], 3);
-        }
-
-        $legacy = (array) ($profile['preferences'] ?? []);
-        $stored = (array) ($profile['job_preferences'] ?? []);
-        $legacyLocations = [];
-        foreach (['preferred_cities' => 'cities', 'preferred_countries' => 'countries'] as $field => $legacyField) {
-            if (! array_key_exists($field, $stored)) {
-                $legacyLocations = [...$legacyLocations, ...(array) ($legacy[$legacyField] ?? [])];
+        $matches = [];
+        foreach (['category' => ['category_id', 'desired_categories'], 'employment_type' => ['job_type_id', 'preferred_employment_types']] as $name => [$column, $preference]) {
+            if ($preferences[$preference] !== []) {
+                $matches[$name] = static fn (Builder $query) => $query->whereIn($job->qualifyColumn($column), $preferences[$preference]);
             }
         }
-        $this->containsAny("CASE WHEN NOT ({$restrictedRemote}) THEN job_listings.location END", $legacyLocations, 2);
+        $stored = (array) ($profile['job_preferences'] ?? []);
+        $legacy = (array) ($profile['preferences'] ?? []);
+        $positions = array_key_exists('desired_job_title', $stored) ? [$preferences['desired_job_title']] : (array) ($legacy['desired_positions'] ?? []);
+        if (($titles = self::searchWords($positions)) !== []) {
+            $matches['title'] = static fn (Builder $query) => BooleanSearch::whereContainsAny($query, [$job->qualifyColumn('title')], $titles);
+        }
+        if ($skills !== []) {
+            $matches['skills'] = static function (Builder $query) use ($job, $skills): void {
+                $relation = Relation::noConstraints(fn () => $job->skills());
+                $choices = $relation->whereIn($relation->getQualifiedRelatedKeyName(), $skills)->select($relation->getQualifiedForeignPivotKeyName());
+                $query->whereIn($job->getQualifiedKeyName(), $choices);
+            };
+        }
 
+        $industries = self::referenceValues('industries', $preferences['preferred_industries']);
+        if (! array_key_exists('preferred_industries', $stored)) {
+            $industries = [...$industries, ...(array) ($legacy['industries'] ?? [])];
+        }
+        if ($industries !== []) {
+            $matches['industry'] = static fn (Builder $query) => $query->whereExists(
+                CompanyProfile::query()->select('company_id')->whereColumn('company_id', $job->qualifyColumn('company_id'))
+                    ->where(static fn (Builder $companies) => self::whereFoldedIn($companies, 'industry', $industries)),
+            );
+        }
+
+        return $matches;
+    }
+
+    /** @param Builder<JobListing> $jobs */
+    private function location(Builder $jobs, array $profile, array $preferences): array
+    {
+        $job = $jobs->getModel();
+        $matches = $conflicts = [];
+        $restricted = static fn (Builder $query) => self::whereMode($query, $job, ['remote'])
+            ->whereExists(self::form($job)->whereJsonLength('data->location->remote_countries', '>', 0));
+        if (($countries = $preferences['preferred_countries']) !== []) {
+            $names = Country::query()->whereIn('code', $countries)->pluck('name')->all();
+            $remoteCountries = array_values(array_unique(array_merge(...array_map(static function (string $code): array {
+                $lower = strtolower($code);
+
+                return [$code, $lower, ucfirst($lower), lcfirst($code)];
+            }, $countries))));
+            $admitted = static function (Builder $query) use ($job, $remoteCountries): void {
+                $query->whereExists(self::form($job)->where(static function (Builder $form) use ($remoteCountries): void {
+                    foreach ($remoteCountries as $country) {
+                        $form->orWhereJsonContains('data->location->remote_countries', $country);
+                    }
+                }));
+            };
+            $matches['country'] = static fn (Builder $query) => $query
+                ->where(static fn (Builder $remote) => $remote->where($restricted)->where($admitted))
+                ->orWhere(static fn (Builder $local) => $local->whereNot($restricted)
+                    ->where(static fn (Builder $place) => $place->whereExists(self::form($job)
+                        ->where(static fn (Builder $form) => self::whereFoldedIn($form, 'data->location->country', $countries)))
+                        ->when($names !== [], static fn (Builder $known) => $known->orWhere(static fn (Builder $legacy) => $legacy
+                            ->whereNotExists(self::form($job)->whereNotNull('data->location->country'))
+                            ->where(static fn (Builder $named) => self::whereFoldedIn($named, $job->qualifyColumn('country'), $names))))));
+            $conflicts['country_conflict'] = static fn (Builder $query) => $query->where($restricted)->whereNot($admitted);
+        }
+        if (($regions = $preferences['preferred_regions']) !== []) {
+            $matches['region'] = static fn (Builder $query) => $query->whereNot($restricted)->whereExists(
+                self::form($job)->whereIn('data->location->region_id', self::jsonIdentifiers($regions)),
+            );
+        }
+        if (($cities = $preferences['preferred_cities']) !== []) {
+            $names = City::query()->whereKey($cities)->get(['id', 'code', 'name'])
+                ->flatMap(static fn (City $city) => [$city->code ?: 'city-'.$city->getKey(), $city->name])->unique()->all();
+            $matches['city'] = static fn (Builder $query) => $query->whereNot($restricted)
+                ->where(static fn (Builder $places) => $places
+                    ->whereExists(self::form($job)->whereIn('data->location->city_id', self::jsonIdentifiers($cities)))
+                    ->when($names !== [], static fn (Builder $named) => $named->orWhere(static fn (Builder $legacy) => $legacy
+                        ->whereNotExists(self::form($job)->whereNotNull('data->location->city_id'))
+                        ->where(static fn (Builder $location) => $location
+                            ->whereExists(self::form($job)->where(static fn (Builder $form) => self::whereFoldedIn($form, 'data->location->city_name', $names)))
+                            ->orWhere(static fn (Builder $saved) => $saved
+                                ->whereNotExists(self::form($job)->whereNotNull('data->location->city_name'))
+                                ->where(static fn (Builder $display) => self::whereFoldedIn($display, $job->qualifyColumn('city'), $names)))))));
+        }
+
+        $legacyLocations = [];
+        $stored = (array) ($profile['job_preferences'] ?? []);
+        $legacy = (array) ($profile['preferences'] ?? []);
+        foreach (['preferred_cities' => 'cities', 'preferred_countries' => 'countries'] as $name => $oldName) {
+            if (! array_key_exists($name, $stored)) {
+                $legacyLocations = [...$legacyLocations, ...(array) ($legacy[$oldName] ?? [])];
+            }
+        }
+        if (($terms = self::searchWords($legacyLocations)) !== []) {
+            $matches['legacy_location'] = static function (Builder $query) use ($job, $terms, $restricted): void {
+                $query->whereNot($restricted);
+                BooleanSearch::whereContainsAny($query, [$job->qualifyColumn('location')], $terms);
+            };
+        }
         if ($preferences['willing_to_relocate'] === true) {
-            $this->match($this->jobField('location.relocation').' = 1', [], 1);
+            $matches['relocation'] = static fn (Builder $query) => $query->whereExists(self::form($job)->where('data->location->relocation', true));
         }
 
-        $this->radius($jobs, $preferences);
+        [$radius, $radiusConflict] = $this->radius($jobs, $preferences);
+        if ($radius !== null) {
+            $matches['radius'] = $radius;
+            $conflicts['radius_conflict'] = $radiusConflict;
+        }
+
+        return [$matches, $conflicts];
     }
 
-    private function radius(Builder $jobs, array $preferences): void
+    /**
+     * @param  Builder<JobListing>  $jobs
+     * @return array{?Closure, ?Closure}
+     */
+    private function radius(Builder $jobs, array $preferences): array
     {
-        if ($preferences['search_radius'] === null || $this->jobData === 'NULL') {
-            return;
+        $distance = $preferences['search_radius'];
+        if ($distance === null || $distance < 0) {
+            return [null, null];
         }
 
-        $center = $preferences['search_origin'];
-        if ($center === null && count($preferences['preferred_cities']) === 1) {
-            $center = City::query()->where('is_active', true)->find($preferences['preferred_cities'][0], ['latitude', 'longitude'])?->only(['latitude', 'longitude']);
+        $origin = $preferences['search_origin'];
+        if ($origin === null && count($preferences['preferred_cities']) === 1) {
+            $origin = City::query()->where('is_active', true)->find($preferences['preferred_cities'][0], ['latitude', 'longitude'])
+                ?->only(['latitude', 'longitude']);
         }
-        if (! isset($center['latitude'], $center['longitude'])) {
-            return;
+        $center = JobFormDetails::coordinatePair($origin['latitude'] ?? null, $origin['longitude'] ?? null);
+        if ($center === null) {
+            return [null, null];
         }
 
-        $jobs->leftJoin('cities as preference_city', fn ($join) => $join
-            ->on('preference_city.id', '=', DB::raw($this->jobField('location.city_id')))
-            ->where('preference_city.is_active', true));
-        $latitude = $this->jobField('location.latitude');
-        $longitude = $this->jobField('location.longitude');
-        $lat = "CASE WHEN {$latitude} IS NOT NULL AND {$longitude} IS NOT NULL THEN {$latitude} ELSE preference_city.latitude END";
-        $lon = "CASE WHEN {$latitude} IS NOT NULL AND {$longitude} IS NOT NULL THEN {$longitude} ELSE preference_city.longitude END";
-        $workMode = $this->workMode();
-        // Haversine distance. Clamp the intermediate value against floating-point rounding at the antipode.
-        $distance = "12742.0176 * asin(sqrt(MIN(1.0, MAX(0.0, pow(sin(radians((CAST({$lat} AS REAL) - CAST(? AS REAL)) / 2.0)), 2)
-            + cos(radians(CAST(? AS REAL))) * cos(radians(CAST({$lat} AS REAL)))
-            * pow(sin(radians((CAST({$lon} AS REAL) - CAST(? AS REAL)) / 2.0)), 2)))))";
-        $known = "{$lat} IS NOT NULL AND {$lon} IS NOT NULL AND COALESCE({$workMode}, '') <> 'remote'";
-        $values = [$center['latitude'], $center['latitude'], $center['longitude'], $preferences['search_radius']];
-        $this->match("{$known} AND ({$distance}) <= CAST(? AS REAL)", $values, 4);
+        $job = $jobs->getModel();
+        $visible = (clone $jobs)->withoutEagerLoads()->reorder()->select($job->getQualifiedKeyName());
+        $availableForms = JobFormDetails::query()->whereIn('job_id', $visible);
+        $knownCities = City::query()->where('is_active', true)->whereNotNull('latitude')->whereNotNull('longitude');
+        $selectedCities = (clone $availableForms)->whereNull('preference_latitude')->select('data->location->city_id');
+        $citiesNear = self::boundingBox((clone $knownCities)->whereIn('id', $selectedCities), 'latitude', 'longitude', $center, $distance)
+            ->select(['id', 'latitude', 'longitude'])->lazyById(256)
+            ->filter(static fn (City $city) => self::withinDistance($center, $city->latitude, $city->longitude, $distance))
+            ->map(static fn (City $city): int => (int) $city->getKey())->all();
+        $jobsNear = self::boundingBox($availableForms, 'preference_latitude', 'preference_longitude', $center, $distance)
+            ->select(['job_id', 'preference_latitude', 'preference_longitude'])->lazyById(256)
+            ->filter(static fn (JobFormDetails $form) => self::withinDistance(
+                $center, $form->getAttribute('preference_latitude'), $form->getAttribute('preference_longitude'), $distance,
+            ))->map(static fn (JobFormDetails $form): int => (int) $form->getKey())->all();
+        $inRange = static fn (Builder $query) => $query
+            ->whereNot(static fn (Builder $remote) => self::whereMode($remote, $job, ['remote']))
+            ->whereExists(self::form($job)->where(static fn (Builder $places) => $places->whereKey($jobsNear)
+                ->orWhere(static fn (Builder $byCity) => $byCity->whereNull('preference_latitude')
+                    ->whereIn('data->location->city_id', self::jsonIdentifiers($citiesNear)))));
+        $outside = static fn (Builder $query) => $query
+            ->whereNot(static fn (Builder $remote) => self::whereMode($remote, $job, ['remote']))
+            ->whereExists(self::form($job)->where(static fn (Builder $known) => $known->whereNotNull('preference_latitude')
+                ->orWhereIn('data->location->city_id', $knownCities->select('id'))))
+            ->whereNot($inRange)
+            ->when($preferences['willing_to_relocate'] === true, static fn (Builder $supported) => $supported
+                ->whereNotExists(self::form($job)->where('data->location->relocation', true)));
 
-        $relocation = $preferences['willing_to_relocate'] === true ? ' AND COALESCE('.$this->jobField('location.relocation').', 0) <> 1' : '';
-        $this->conflict("{$known}{$relocation} AND ({$distance}) > CAST(? AS REAL)", $values, -3);
+        return [$inRange, $outside];
     }
 
-    private function conditions(array $preferences): void
+    /**
+     * @template T of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<T>  $points
+     * @param  array{float, float}  $center
+     * @return Builder<T>
+     */
+    private static function boundingBox(Builder $points, string $latitude, string $longitude, array $center, int $distance): Builder
     {
-        $mode = $this->workMode();
-        $modes = $preferences['preferred_work_modes'];
-        $this->choice($mode, $modes, 2);
-        if ($modes !== []) {
-            $this->conflict("{$mode} IS NOT NULL AND {$mode} NOT IN (".$this->parameters($modes).')', $modes, -1);
+        $angularDistance = $distance / self::EARTH_RADIUS_KM;
+        $latitudeDelta = rad2deg($angularDistance);
+        [$south, $north] = [$center[0] - $latitudeDelta, $center[0] + $latitudeDelta];
+        $points->whereBetween($latitude, [$south, $north]);
+        if ($south <= -90 || $north >= 90) {
+            return $points;
         }
 
-        match ($preferences['remote_work_preference']) {
-            'preferred' => $this->match("{$mode} = 'remote'", [], 2),
-            'required' => $this->matchRemoteOnly($mode),
-            'not_preferred' => $this->match("{$mode} IN ('onsite', 'hybrid')", [], 2),
-            default => null,
+        $longitudeDelta = rad2deg(asin(min(1.0, sin($angularDistance) / cos(deg2rad($center[0])))));
+        [$west, $east] = [$center[1] - $longitudeDelta, $center[1] + $longitudeDelta];
+
+        return match (true) {
+            $west < -180 => $points->where(static fn (Builder $across) => $across
+                ->where($longitude, '>=', $west + 360)->orWhere($longitude, '<=', $east)),
+            $east > 180 => $points->where(static fn (Builder $across) => $across
+                ->where($longitude, '>=', $west)->orWhere($longitude, '<=', $east - 360)),
+            default => $points->whereBetween($longitude, [$west, $east]),
         };
+    }
 
-        $contracts = $preferences['preferred_contract_types'];
-        if ($contracts !== []) {
-            $contractNames = $this->codeLabels('contract_types', $contracts);
-            $values = array_values(array_unique(array_map(mb_strtolower(...), [...$contracts, ...$contractNames])));
-            $this->choice('LOWER('.$this->jobField('conditions.contract_type').')', $values, 2);
-        }
-        $this->containsAny($this->jobField('conditions.schedule'), [$preferences['preferred_schedule']], 2);
-
-        $travel = $this->jobField('conditions.travel_percent');
-        $requiresTravel = 'COALESCE('.$this->jobField('conditions.business_travel_required').", CASE WHEN {$travel} IS NOT NULL THEN CAST({$travel} AS INTEGER) > 0 END)";
-        if ($preferences['willing_to_travel'] === false) {
-            $this->match("{$requiresTravel} = 0", [], 1);
-            $this->conflict("{$requiresTravel} = 1", [], -2);
-        } elseif ($preferences['willing_to_travel'] === true) {
-            $this->match("{$requiresTravel} = 1", [], 1);
+    /** @param array{float, float} $center */
+    private static function withinDistance(array $center, mixed $latitude, mixed $longitude, int $distance): bool
+    {
+        $point = JobFormDetails::coordinatePair($latitude, $longitude);
+        if ($point === null) {
+            return false;
         }
 
-        $availableAt = $preferences['availability_date'];
+        $latDifference = deg2rad($point[0] - $center[0]);
+        $lonDifference = deg2rad($point[1] - $center[1]);
+        $arc = sin($latDifference / 2) ** 2 + cos(deg2rad($center[0])) * cos(deg2rad($point[0])) * sin($lonDifference / 2) ** 2;
+
+        return 2 * self::EARTH_RADIUS_KM * asin(sqrt(min(1.0, max(0.0, $arc)))) <= $distance;
+    }
+
+    private function conditions(JobListing $job, array $preferences): array
+    {
+        $matches = $conflicts = [];
+        $atOffice = ['onsite', 'hybrid'];
+        if (($modes = $preferences['preferred_work_modes']) !== []) {
+            $mode = static fn (Builder $query) => self::whereMode($query, $job, $modes);
+            $matches['work_mode'] = $mode;
+            $conflicts['work_mode_conflict'] = static fn (Builder $query) => $query
+                ->where(static fn (Builder $known) => $known->whereNotNull($job->qualifyColumn('matching_requirements->work_format'))
+                    ->orWhereExists(self::form($job)->whereNotNull('data->work_format')))
+                ->whereNot($mode);
+        }
+
+        $remote = $preferences['remote_work_preference'];
+        if ($remote === 'not_preferred') {
+            $matches['office_preference'] = static fn (Builder $query) => self::whereMode($query, $job, $atOffice);
+        } elseif (in_array($remote, ['preferred', 'required'], true)) {
+            $matches[$remote === 'required' ? 'remote_requirement' : 'remote_preference'] = static fn (Builder $query) => self::whereMode($query, $job, ['remote']);
+            if ($remote === 'required') {
+                $conflicts['remote_conflict'] = static fn (Builder $query) => self::whereMode($query, $job, $atOffice);
+            }
+        }
+
+        if (($contracts = $preferences['preferred_contract_types']) !== []) {
+            $contracts = [...$contracts, ...ReferenceEntry::query()->where('kind', 'contract_types')->whereIn('code', $contracts)->pluck('name')->all()];
+            $matches['contract'] = static fn (Builder $query) => $query->whereExists(
+                self::form($job)->where(static fn (Builder $form) => self::whereFoldedIn($form, 'data->conditions->contract_type', $contracts)),
+            );
+        }
+        if (($schedule = self::searchWords([$preferences['preferred_schedule']])) !== []) {
+            $matches['schedule'] = static fn (Builder $query) => $query->whereExists(self::form($job)
+                ->where(static fn (Builder $form) => BooleanSearch::whereContainsAny($form, ['data->conditions->schedule'], $schedule)));
+        }
+
+        $hasTravel = static fn (Builder $query) => $query->whereExists(self::form($job)
+            ->where(static fn (Builder $form) => $form->where('data->conditions->business_travel_required', true)
+                ->orWhere(static fn (Builder $legacy) => $legacy->whereNull('data->conditions->business_travel_required')
+                    ->whereIn('data->conditions->travel_percent', self::jsonIdentifiers(range(1, 100))))));
+        if ($preferences['willing_to_travel'] === true) {
+            $matches['travel'] = $hasTravel;
+        } elseif ($preferences['willing_to_travel'] === false) {
+            $matches['no_travel'] = static fn (Builder $query) => $query->whereExists(self::form($job)
+                ->where(static fn (Builder $form) => $form->where('data->conditions->business_travel_required', false)
+                    ->orWhere(static fn (Builder $legacy) => $legacy->whereNull('data->conditions->business_travel_required')
+                        ->whereIn('data->conditions->travel_percent', [0, '0']))));
+            $conflicts['travel_conflict'] = $hasTravel;
+        }
+
+        $available = $preferences['availability_date'];
         if ($preferences['notice_period'] !== null) {
             $noticeEnds = today()->addDays($preferences['notice_period'])->toDateString();
-            $availableAt = $availableAt === null ? $noticeEnds : max($availableAt, $noticeEnds);
+            $available = $available === null ? $noticeEnds : max($available, $noticeEnds);
         }
-        if ($availableAt !== null) {
-            $start = $this->jobField('conditions.starts_on');
-            $this->match("{$start} >= ?", [$availableAt], 2);
-            $this->conflict("{$start} >= ? AND {$start} < ?", [today()->toDateString(), $availableAt], -2);
+        if ($available !== null) {
+            $today = today()->toDateString();
+            $matches['availability'] = static fn (Builder $query) => $query->whereExists(self::form($job)
+                ->where('data->conditions->starts_on', '>=', $available));
+            $conflicts['availability_conflict'] = static fn (Builder $query) => $query->whereExists(self::form($job)
+                ->where('data->conditions->starts_on', '>=', $today)->where('data->conditions->starts_on', '<', $available));
         }
+
+        return [$matches, $conflicts];
     }
 
-    private function matchRemoteOnly(string $mode): void
+    private function salary(JobListing $job, array $preferences): array
     {
-        $this->match("{$mode} = 'remote'", [], 3);
-        $this->conflict("{$mode} IN ('onsite', 'hybrid')", [], -4);
-    }
-
-    private function salary(array $preferences): void
-    {
-        $preferredCurrency = $preferences['expected_salary_currency'];
-        $minimum = MinorUnits::of($preferences['expected_salary_min'], $preferredCurrency);
-        $maximum = MinorUnits::of($preferences['expected_salary_max'], $preferredCurrency);
-        if ($this->jobData === 'NULL' || ($minimum === null && $maximum === null) || $preferences['expected_salary_period'] === null) {
-            return;
+        $currency = $preferences['expected_salary_currency'];
+        $period = $preferences['expected_salary_period'];
+        $minimum = MinorUnits::of($preferences['expected_salary_min'], $currency);
+        $maximum = MinorUnits::of($preferences['expected_salary_max'], $currency);
+        if ($period === null || ($minimum === null && $maximum === null)) {
+            return [[], []];
         }
 
-        $minMinor = 'preference_job.salary_min_minor';
-        $maxMinor = 'preference_job.salary_max_minor';
-        $visible = $this->jobField('salary.visible');
-        $currency = $this->jobField('salary.currency');
-        $period = $this->jobField('salary.period');
-        $basis = $this->jobField('salary.basis');
-        // Compare only public salary ranges on the same currency, period and tax basis when specified.
-        $scope = "{$visible} = 1 AND UPPER({$currency}) = ? AND LOWER({$period}) = ?";
-        $scopeValues = [strtoupper($preferredCurrency), $preferences['expected_salary_period']];
-        if ($preferences['expected_salary_tax_type'] !== null) {
-            $scope .= " AND LOWER({$basis}) = ?";
-            $scopeValues[] = $preferences['expected_salary_tax_type'];
-        }
-
-        $parts = [];
-        $numbers = [];
+        $basis = $preferences['expected_salary_tax_type'];
+        $salary = static fn (): Builder => self::form($job)->where('data->salary->visible', true)
+            ->whereLike('data->salary->currency', strtoupper($currency))
+            ->whereLike('data->salary->period', $period)
+            ->when($basis !== null, static fn (Builder $form) => $form->whereLike('data->salary->basis', $basis));
+        $matches = ['salary' => static fn (Builder $query) => $query->whereExists($salary()
+            ->when($minimum !== null, static fn (Builder $form) => self::whereSalaryBound($form, 'salary_max_minor', 'salary_min_minor', '>=', $minimum))
+            ->when($maximum !== null, static fn (Builder $form) => self::whereSalaryBound($form, 'salary_min_minor', 'salary_max_minor', '<=', $maximum)))];
+        $conflicts = [];
         if ($minimum !== null) {
-            $parts[] = "COALESCE({$maxMinor}, {$minMinor}) >= CAST(? AS INTEGER)";
-            $numbers[] = $minimum;
-            $this->conflict("{$scope} AND {$maxMinor} < CAST(? AS INTEGER)", [...$scopeValues, $minimum], -3);
+            $conflicts['salary_below'] = static fn (Builder $query) => $query->whereExists($salary()->where('salary_max_minor', '<', $minimum));
         }
         if ($maximum !== null) {
-            $parts[] = "COALESCE({$minMinor}, {$maxMinor}) <= CAST(? AS INTEGER)";
-            $numbers[] = $maximum;
-            $this->conflict("{$scope} AND {$minMinor} > CAST(? AS INTEGER)", [...$scopeValues, $maximum], -3);
+            $conflicts['salary_above'] = static fn (Builder $query) => $query->whereExists($salary()->where('salary_min_minor', '>', $maximum));
         }
 
-        $this->match($scope.' AND '.implode(' AND ', $parts), [...$scopeValues, ...$numbers], 3);
+        return [$matches, $conflicts];
     }
 
-    private function workMode(): string
+    private static function whereSalaryBound(Builder $form, string $main, string $fallback, string $operator, int $limit): Builder
     {
-        $structured = $this->jobField('work_format');
-        $legacy = "json_extract(job_listings.matching_requirements, '$.work_format')";
-
-        return "CASE LOWER(COALESCE({$structured}, {$legacy})) WHEN 'office' THEN 'onsite' WHEN 'on-site' THEN 'onsite' ELSE LOWER(COALESCE({$structured}, {$legacy})) END";
+        return $form->where(static fn (Builder $range) => $range->where($main, $operator, $limit)
+            ->orWhere(static fn (Builder $oneEnd) => $oneEnd->whereNull($main)->where($fallback, $operator, $limit)));
     }
 
-    private function jobField(string $path): string
+    private static function whereMode(Builder $query, JobListing $job, array $modes): Builder
     {
-        return "json_extract({$this->jobData}, '$.{$path}')";
-    }
-
-    private function labels(string $kind, array $ids): array
-    {
-        if ($ids === []) {
-            return [];
+        if (in_array('onsite', $modes, true)) {
+            $modes = [...$modes, 'office', 'on-site'];
         }
+        $legacyMode = $job->qualifyColumn('matching_requirements->work_format');
 
-        $entries = $this->references->entries($kind, includeInactive: true);
-        $column = $kind === 'cities' ? 'id' : 'registry.id';
-
-        return $entries->whereIn($column, $ids)
-            ->get(['code', 'name'])->flatMap(fn ($entry) => [$entry->code, $entry->name])->unique()->values()->all();
+        return $query->where(static fn (Builder $formats) => $formats
+            ->whereExists(self::form($job)->where(static fn (Builder $form) => self::whereFoldedIn($form, 'data->work_format', $modes)))
+            ->orWhere(static fn (Builder $legacy) => $legacy->whereNotNull($legacyMode)->whereNotExists(self::form($job)->whereNotNull('data->work_format'))
+                ->where(static fn (Builder $saved) => self::whereFoldedIn($saved, $legacyMode, $modes))));
     }
 
-    private function codeLabels(string $kind, array $codes): array
+    /** @return Builder<JobFormDetails> */
+    private static function form(JobListing $job): Builder
     {
-        $entries = $this->references->entries($kind, includeInactive: true);
-        $column = $kind === 'countries' ? 'code' : 'registry.code';
-
-        return $entries->whereIn($column, array_map(mb_strtolower(...), $codes))->pluck('name')->all();
+        return JobFormDetails::query()->whereColumn('job_id', $job->getQualifiedKeyName())->select('job_id');
     }
 
-    private function choice(string $field, array $values, int $weight): void
+    /** @return list<string> */
+    private static function referenceValues(string $kind, array $ids): array
     {
-        if ($values !== []) {
-            $this->match("{$field} IN (".$this->parameters($values).')', $values, $weight);
+        return $ids === [] ? [] : ReferenceEntry::query()->where('kind', $kind)->whereKey($ids)
+            ->get(['id', 'code', 'name'])->flatMap(static fn (ReferenceEntry $entry) => [$entry->code, $entry->name])->unique()->values()->all();
+    }
+
+    private static function whereFoldedIn(Builder $query, string $field, array $values): void
+    {
+        foreach (array_unique($values) as $value) {
+            BooleanSearch::whereCaseInsensitiveEquals($query, $field, $value, 'or');
         }
     }
 
-    private function containsAny(string $field, array $words, int $weight): void
+    /** @return list<string> */
+    private static function searchWords(array $values): array
     {
-        $words = array_values(array_unique(array_filter($words, fn ($word) => is_string($word) && trim($word) !== '')));
-        if ($words !== []) {
-            $this->match(implode(' OR ', array_fill(0, count($words), "{$field} LIKE ? ESCAPE '\\'")),
-                array_map(fn (string $word) => '%'.addcslashes(trim($word), '%_\\').'%', $words), $weight);
-        }
+        return array_values(array_unique(array_filter(array_map(static fn ($value) => is_string($value) ? trim($value) : '', $values),
+            static fn (string $value): bool => $value !== '',
+        )));
     }
 
-    private function parameters(array $values): string
+    /** @return list<int|string> */
+    private static function jsonIdentifiers(array $values): array
     {
-        return implode(', ', array_fill(0, count($values), '?'));
-    }
-
-    private function match(string $sql, array $values, int $weight): void
-    {
-        $this->signals[] = compact('sql', 'values', 'weight');
-    }
-
-    private function conflict(string $sql, array $values, int $weight): void
-    {
-        $this->conflicts[] = compact('sql', 'values', 'weight');
+        return [...$values, ...array_map(strval(...), $values)];
     }
 }

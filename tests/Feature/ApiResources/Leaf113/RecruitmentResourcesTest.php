@@ -4,7 +4,10 @@ namespace Tests\Feature\ApiResources\Leaf113;
 
 use App\Http\Resources\Applications\Employer\ApplicationEmployerResource;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
+use App\Models\AtsPipeline\RecruitmentNote;
 use App\Models\Jobs\JobListing;
+use App\Models\Verification\CompanyVerificationDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +52,7 @@ final class RecruitmentResourcesTest extends TestCase
         $application = Application::factory()->for($job, 'job')->for($candidate)->create();
         $date = '2025-06-10 08:30:00';
 
-        DB::table('recruitment_cases')->insert([
+        RecruitmentCase::query()->insert([
             'application_id' => $application->id,
             'company_id' => $owner->company->id,
             'stage_key' => 'review',
@@ -58,7 +61,7 @@ final class RecruitmentResourcesTest extends TestCase
             'created_at' => $date,
             'updated_at' => $date,
         ]);
-        DB::table('recruitment_notes')->insert([
+        RecruitmentNote::query()->insert([
             'application_id' => $application->id,
             'author_id' => $owner->id,
             'body' => 'Internal assessment',
@@ -109,7 +112,7 @@ final class RecruitmentResourcesTest extends TestCase
     {
         $owner = $this->employer();
         $company = $owner->company;
-        $document = DB::table('company_verification_documents')->insertGetId([
+        $document = CompanyVerificationDocument::query()->insertGetId([
             'company_id' => $company->id,
             'uploaded_by' => $owner->id,
             'name' => 'Company registration.pdf',

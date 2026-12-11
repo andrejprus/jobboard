@@ -1,0 +1,10 @@
+@layer components {
+    @media (max-width: 39.99rem) {
+        .form-input-layout.form-textarea-layout:has(> .form-input-actions > *) {
+            flex-wrap: wrap;
+
+            > .form-control { flex-basis: 100%; }
+            > .form-input-actions { margin-inline-start: auto; padding-block: var(--ui-space-1); }
+        }
+    }
+}

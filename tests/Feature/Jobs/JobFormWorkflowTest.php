@@ -3,12 +3,18 @@
 namespace Tests\Feature\Jobs;
 
 use App\Enums\Jobs\JobStatus;
+use App\Models\Applications\Application;
+use App\Models\Companies\CompanyAdminReview;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobFormDepartment;
 use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobFormDraft;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\RecruitmentJobDetail;
 use App\Models\Settings\PlatformSetting;
 use App\Models\Users\User;
 use App\Support\Jobs\ScreeningQuestions;
@@ -24,11 +30,56 @@ class JobFormWorkflowTest extends TestCase
 
     private const API = '/api/v1/employer/job-form';
 
+    public function test_occupation_branch_is_validated_and_search_uses_the_published_identity(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $form = $this->complete();
+        $category = $this->catalogEntry('categories', 'fixture-category', null, $form['category_id']);
+        $branch = $this->catalogEntry('subcategories', 'fixture-branch', $category);
+        $other = $this->catalogEntry('subcategories', 'fixture-other', $category);
+        $extraCategory = Category::factory()->create()->id;
+        $profession = $this->catalogEntry('professions', 'fixture-occupation', $branch);
+        $specialization = $this->catalogEntry('positions', 'fixture-specialization', $profession);
+        $certificate = $this->catalogEntry('certifications', 'fixture-certification');
+        $form += [
+            'subcategory_id' => $branch,
+            'profession_id' => $profession,
+            'specialization_id' => $specialization,
+            'additional_category_ids' => [(string) $extraCategory],
+            'required_certification_ids' => [$certificate],
+        ];
+        $this->postJson(self::API.'/drafts', ['form' => [...$form, 'subcategory_id' => $other]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.profession_id');
+        $this->postJson(self::API.'/drafts', ['form' => [...$form, 'specialization_id' => $other]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.specialization_id');
+        $this->postJson(self::API.'/drafts', ['form' => [...$form, 'preferred_certification_ids' => [$certificate]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.preferred_certification_ids.0');
+
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()
+            ->assertJsonPath('data.form.profession_id', $profession)
+            ->assertJsonPath('data.form.specialization_id', $specialization)
+            ->json('data');
+        $job = $this->postJson(self::API.'/drafts/'.$draft['id'].'/publish', ['revision' => $draft['revision']])
+            ->assertOk()->json('data.published_job');
+        $this->assertSame($profession, JobFormDetails::query()->findOrFail($job['id'])->profession_id);
+        $this->getJson('/api/v1/public/jobs?profession_id='.$profession)->assertOk()
+            ->assertJsonPath('data.0.id', $job['id']);
+        $this->getJson('/api/v1/public/jobs?category_id='.$extraCategory)->assertOk()
+            ->assertJsonPath('data.0.id', $job['id']);
+    }
+
+    private function catalogEntry(string $kind, string $code, ?int $parent = null, ?int $native = null): int
+    {
+        return ReferenceEntry::query()->insertGetId([
+            'kind' => $kind, 'code' => $code, 'name' => $code, 'parent_id' => $parent, 'native_id' => $native,
+        ]);
+    }
+
     public function test_editor_uses_localized_active_catalog_codes_and_retains_previous_values(): void
     {
         $owner = $this->employer();
         Sanctum::actingAs($owner);
-        $catalog = DB::table('reference_entries');
+        $catalog = ReferenceEntry::query();
         foreach (['experience_levels' => 'principal', 'benefits' => 'home_office_budget'] as $kind => $code) {
             $catalog->insert(['kind' => $kind, 'code' => $code, 'name' => 'Default '.$code, 'labels' => json_encode(['lt' => 'LT '.$code]), 'active' => true]);
         }
@@ -58,7 +109,7 @@ class JobFormWorkflowTest extends TestCase
     public function test_editor_publishes_dynamic_work_formats_and_keeps_existing_inactive_codes(): void
     {
         Sanctum::actingAs($this->employer());
-        $catalog = DB::table('reference_entries');
+        $catalog = ReferenceEntry::query();
         $catalog->insert(['kind' => 'work_formats', 'code' => 'field_based', 'name' => 'Field based', 'active' => true]);
         $form = [...$this->complete(), 'work_format' => 'field_based', 'location' => ['country' => 'LT', 'city_name' => 'Vilnius']];
 
@@ -96,9 +147,9 @@ class JobFormWorkflowTest extends TestCase
         $company = $owner->company->id;
         $departments = [];
         foreach (range(1, 51) as $number) {
-            $departments[] = DB::table('job_form_departments')->insertGetId(['company_id' => $company, 'name' => sprintf('Department %02d', $number)]);
+            $departments[] = JobFormDepartment::query()->insertGetId(['company_id' => $company, 'name' => sprintf('Department %02d', $number)]);
         }
-        $foreign = DB::table('job_form_departments')->insertGetId(['company_id' => $other->company->id, 'name' => 'Foreign department']);
+        $foreign = JobFormDepartment::query()->insertGetId(['company_id' => $other->company->id, 'name' => 'Foreign department']);
         foreach (range(1, 50) as $number) {
             $recruiter = User::factory()->employer()->create(['name' => sprintf('Recruiter %02d', $number)]);
             CompanyMember::query()->create([
@@ -129,7 +180,7 @@ class JobFormWorkflowTest extends TestCase
             ->assertCreated()->assertJsonPath('data.revision', 1)->json('data.id');
         $url = self::API.'/drafts/'.$draft;
         $this->getJson(self::API.'/drafts')->assertOk()->assertJsonCount(1, 'data');
-        $this->assertDatabaseCount('job_listings', 0);
+        $this->assertDatabaseCount(JobListing::class, 0);
         $this->postJson($url.'/publish', ['revision' => 1])->assertUnprocessable()
             ->assertJsonValidationErrors(['form.description', 'form.category_id', 'form.job_type_id']);
         $this->patchJson($url, ['revision' => 1, 'form' => $this->complete()])->assertOk()->assertJsonPath('data.revision', 2);
@@ -144,9 +195,9 @@ class JobFormWorkflowTest extends TestCase
         $job = $this->postJson($url.'/publish', ['revision' => 2])->assertOk()
             ->assertJsonPath('data.status', 'published')->json('data.published_job.id');
         $this->postJson($url.'/publish', ['revision' => 2])->assertOk()->assertJsonPath('data.published_job.id', $job);
-        $this->assertDatabaseCount('job_listings', 1);
-        $this->assertDatabaseHas('job_listings', ['id' => $job, 'company_id' => $owner->company->id, 'status' => 'active']);
-        $this->assertDatabaseHas('recruitment_job_details', ['job_id' => $job, 'priority' => 'high', 'openings' => 3]);
+        $this->assertDatabaseCount(JobListing::class, 1);
+        $this->assertDatabaseHas(JobListing::class, ['id' => $job, 'company_id' => $owner->company->id, 'status' => 'active']);
+        $this->assertDatabaseHas(RecruitmentJobDetail::class, ['job_id' => $job, 'priority' => 'high', 'openings' => 3]);
     }
 
     public function test_separate_publication_and_application_dates_preserve_the_editor_fields(): void
@@ -185,7 +236,7 @@ class JobFormWorkflowTest extends TestCase
         $this->postJson(self::API.'/drafts/'.$edit.'/publish', ['revision' => 1, 'intent' => 'save'])->assertOk();
         Sanctum::actingAs($this->seeker());
         $this->postJson('/api/v1/candidate/jobs/'.$job['id'].'/apply')->assertUnprocessable();
-        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount(Application::class, 0);
     }
 
     public function test_draft_postal_format_and_publication_cross_field_limits(): void
@@ -323,7 +374,7 @@ class JobFormWorkflowTest extends TestCase
 
         Sanctum::actingAs($this->seeker());
         $this->postJson('/api/v1/candidate/jobs/'.$job['id'].'/apply')->assertUnprocessable();
-        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount(Application::class, 0);
     }
 
     public function test_editor_rejects_malformed_deadlines_and_fractional_years_and_accepts_positive_working_hours(): void
@@ -418,7 +469,7 @@ class JobFormWorkflowTest extends TestCase
                 ->assertJsonPath('data.currency', null)->assertJsonPath('data.form.salary.negotiable', true);
         }
         $this->getJson('/api/v1/public/jobs/'.$source['slug'])->assertOk()->assertJsonPath('data.form.salary.min', '3500.25');
-        $this->assertDatabaseHas('job_form_details', ['job_id' => $published['id'], 'salary_min_minor' => null, 'salary_max_minor' => null]);
+        $this->assertDatabaseHas(JobFormDetails::class, ['job_id' => $published['id'], 'salary_min_minor' => null, 'salary_max_minor' => null]);
 
         $legacy = JobListing::factory()->for($owner->company)->create(['salary_range' => 'Salary depends on experience', 'currency' => 'EUR']);
         $legacyDraft = $this->postJson(self::API.'/drafts', ['job_id' => $legacy->id, 'form' => $this->complete()])->assertCreated()->json('data.id');
@@ -434,7 +485,7 @@ class JobFormWorkflowTest extends TestCase
         $publish = self::API.'/drafts/'.$draft.'/publish';
         $this->postJson($publish, ['revision' => 1])->assertUnprocessable()
             ->assertJsonValidationErrors(['form.salary.currency', 'form.salary.period']);
-        $this->assertDatabaseCount('job_listings', 0);
+        $this->assertDatabaseCount(JobListing::class, 0);
 
         $this->patchJson(self::API.'/drafts/'.$draft, ['revision' => 1, 'form' => [
             'salary' => ['min' => null, 'negotiable' => true, 'visible' => true],
@@ -491,7 +542,7 @@ class JobFormWorkflowTest extends TestCase
         $draft = $this->postJson(self::API.'/drafts', ['form' => $data])->assertCreated()->json('data.id');
         $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertUnprocessable()
             ->assertJsonValidationErrors(['form.recruiter_id', 'form.salary.max', 'form.experience_max']);
-        $this->assertDatabaseCount('job_listings', 0);
+        $this->assertDatabaseCount(JobListing::class, 0);
     }
 
     public function test_edit_keeps_lifecycle_and_duplicate_is_an_unpublished_draft_with_company_cap(): void
@@ -508,10 +559,10 @@ class JobFormWorkflowTest extends TestCase
 
         $duplicate = $this->postJson(self::API.'/jobs/'.$job->id.'/duplicate')->assertCreated()->json('data');
         $this->assertNull($duplicate['job_id']);
-        $this->assertDatabaseCount('job_listings', 1);
-        DB::table('company_admin_reviews')->insert(['company_id' => $owner->company->id, 'status' => 'restricted', 'publishing_restricted' => true]);
+        $this->assertDatabaseCount(JobListing::class, 1);
+        CompanyAdminReview::query()->insert(['company_id' => $owner->company->id, 'status' => 'restricted', 'publishing_restricted' => true]);
         $this->postJson(self::API.'/drafts/'.$duplicate['id'].'/publish', ['revision' => 1])->assertForbidden();
-        DB::table('company_admin_reviews')->delete();
+        CompanyAdminReview::query()->delete();
         PlatformSetting::set('max_active_jobs_per_employer', 1);
         JobListing::factory()->for($owner->company)->create(['status' => 'active']);
         $this->postJson(self::API.'/drafts/'.$duplicate['id'].'/publish', ['revision' => 1])->assertUnprocessable();
@@ -570,7 +621,7 @@ class JobFormWorkflowTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('form.description');
         $this->postJson(self::API.'/drafts', ['form' => ['application' => ['method' => 'external', 'external_url' => 'javascript:open()']]])
             ->assertUnprocessable()->assertJsonValidationErrors('form.application.external_url');
-        $this->assertDatabaseCount('job_form_drafts', 0);
+        $this->assertDatabaseCount(JobFormDraft::class, 0);
     }
 
     public function test_description_keeps_supported_formatting_and_drops_inline_styles(): void

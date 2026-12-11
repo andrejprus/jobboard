@@ -7,6 +7,8 @@ import { changelogLink, footerGroups, publicLinks } from '@/modules/public/nav';
 import UiContainer from '@/components/ui/UiContainer.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import { installPrompt, installPwa, pwaReady } from '@/composables/pwa';
 import LanguageSelect from './LanguageSelect.vue';
 
 const { text: t } = useLanguageStore();
@@ -42,8 +44,8 @@ function currentValue(destination) {
           <ul role="list" :class="{ 'grid grid-cols-2 gap-x-5 sm:block': group.labelKey === 'navigation.footer.aboutPlatform' }">
             <li v-for="item in group.links" :key="item.to">
               <RouterLink :to="item.to" :aria-current-value="currentValue(item.to)"
-                class="inline-flex min-h-11 max-w-full items-center rounded-sm py-1 text-sm text-secondary wrap-anywhere hover:text-primary hover:underline underline-offset-4">
-                <span>{{ t(item.labelKey) }}</span>
+                class="inline-flex min-h-11 max-w-full rounded-sm py-2 text-sm text-secondary wrap-anywhere hover:text-primary hover:underline underline-offset-4">
+                {{ t(item.labelKey) }}
               </RouterLink>
             </li>
           </ul>
@@ -59,6 +61,8 @@ function currentValue(destination) {
             <span class="min-w-0 wrap-anywhere">{{ changelogLink.label }}</span>
           </RouterLink>
           <LanguageSelect footer />
+          <a v-if="pwaReady" href="/pwa/jobs" class="ui-button" data-size="sm" data-variant="ghost">{{ t('components.pwa.snapshot') }}</a>
+          <UiButton v-if="installPrompt" variant="secondary" size="sm" @click="installPwa">{{ t('components.pwa.install') }}</UiButton>
         </div>
         <p class="min-w-0 py-2 text-sm text-secondary wrap-anywhere">{{ t('navigation.footer.copyright') }}</p>
       </UiContainer>

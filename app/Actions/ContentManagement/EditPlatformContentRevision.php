@@ -6,6 +6,7 @@ use App\Enums\TranslationManagement\TranslationStatus;
 use App\Enums\TranslationManagement\TranslationTransition;
 use App\Exceptions\ApiProblem;
 use App\Models\ContentManagement\PlatformContentRevision;
+use App\Models\Localization\ManagedLocale;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\ContentManagement\PlatformContentRevisions;
@@ -19,7 +20,7 @@ final readonly class EditPlatformContentRevision
     public function save(User $actor, string $slug, string $locale, int $expected, string $title, string $body, ?array $document): PlatformContentRevision
     {
         return DB::transaction(function () use ($actor, $slug, $locale, $expected, $title, $body, $document) {
-            abort_unless(DB::table('managed_languages')->where('code', $locale)->exists(), 404);
+            abort_unless(ManagedLocale::query()->where('code', $locale)->exists(), 404);
             $current = $this->latest($slug, $locale, $expected);
             $encoded = $document === null ? null : json_encode($document, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
             if ($current === null) {

@@ -3,6 +3,7 @@
 namespace Tests\Feature\VersionedApi\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
 
 final class BrowserAuthenticationTest extends TestCase
@@ -21,7 +22,7 @@ final class BrowserAuthenticationTest extends TestCase
         $headers = $this->spaHeaders();
         $login = $this->withHeaders($headers)->postJson('/api/v1/auth/login', $credentials)
             ->assertOk()->assertJsonPath('user.id', $user->id)->assertJsonMissingPath('token');
-        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
 
         $this->forgetAuthentication();
         $this->withCredentials()->withCookie(config('session.cookie'), $login->getCookie(config('session.cookie'))->getValue());

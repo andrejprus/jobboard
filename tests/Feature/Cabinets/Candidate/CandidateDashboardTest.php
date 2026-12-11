@@ -7,12 +7,12 @@ use App\Models\Applications\Application;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CabinetNotification;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\SavedSearches\SavedSearch;
 use App\Services\Notifications\CandidateActivity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -39,7 +39,7 @@ final class CandidateDashboardTest extends TestCase
         $foreign = RecruitmentOffer::factory()->for($otherApplication, 'application')->for($company)->create([
             'title' => 'Other account offer', 'status' => 'sent', 'sent_at' => now(),
         ]);
-        DB::table('cabinet_notifications')->insert([
+        CabinetNotification::query()->insert([
             ['user_id' => $candidate->id, 'title' => 'Own notice', 'message' => 'Private notice body', 'created_at' => now()],
             ['user_id' => $other->id, 'title' => 'Other account notice', 'message' => 'Other body', 'created_at' => now()],
         ]);

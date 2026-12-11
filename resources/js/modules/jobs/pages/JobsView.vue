@@ -12,7 +12,7 @@ import UiCard from '@/components/ui/UiCard.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
-import FormInput from '@/components/forms/FormInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import JobManagementDialog from '../components/JobManagementDialog.vue';
@@ -151,7 +151,7 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
   </PageHeader>
   <form class="workspace-panel mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" @submit.prevent="apply">
     <FormField id="job-management-search" :label="t('common.ui.search')" class="xl:col-span-2">
-      <FormInput v-model="current.search" type="search" :maxlength="150" />
+      <FormSearchInput v-model="current.search" :maxlength="150" />
     </FormField>
     <FormField id="job-management-status" :label="t('common.ui.status')">
       <FormSelect v-model="current.lifecycle" :options="[{ value: '', label: t('common.ui.all-statuses') }, ...jobLifecycleStates.map((value) => ({ value, label: lifecycleLabel(value) }))]" />
@@ -160,7 +160,7 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
       <FormSelect v-model="current.priority" :options="[{ value: '', label: t('jobs.ui.any') }, ...jobPriorities.map((value) => ({ value, label: humanize(value) }))]" />
     </FormField>
     <div class="flex flex-wrap items-end gap-2">
-      <UiButton type="submit">{{ t('common.ui.apply-filters') }}</UiButton>
+      <UiButton icon="filters" type="submit">{{ t('common.ui.apply-filters') }}</UiButton>
       <UiButton variant="secondary" @click="clear">{{ t('employer.jobs.reset') }}</UiButton>
     </div>
   </form>

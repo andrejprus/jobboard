@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\JobCategories\Admin;
 
 use App\Actions\JobCategories\WriteReference;
-use App\Http\Requests\Administration\AdminPageRequest;
+use App\Http\Requests\JobCategories\OccupationRecommendationsRequest;
 use App\Http\Requests\JobCategories\PublicReferenceFilters;
 use App\Http\Requests\JobCategories\StoreReferenceRequest;
 use App\Http\Requests\JobCategories\UpdateReferenceRequest;
 use App\Http\Resources\JobCategories\Admin\ReferenceEntryResource;
 use App\Http\Resources\JobCategories\Admin\ReferenceKindsResource;
+use App\Http\Resources\JobCategories\OccupationRecommendationsResource;
 use App\Http\Resources\JobCategories\PublicReferenceEntryResource;
 use App\Http\Resources\Support\CompactPageCollection;
+use App\Queries\JobCategories\OccupationRecommendations;
 use App\Queries\JobCategories\ReferenceEntries;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -22,10 +24,11 @@ final class ReferenceController
         return new ReferenceKindsResource(null);
     }
 
-    public function index(AdminPageRequest $request, ReferenceEntries $references, string $kind): AnonymousResourceCollection
+    public function index(PublicReferenceFilters $request, ReferenceEntries $references, string $kind): AnonymousResourceCollection
     {
         return ReferenceEntryResource::collection(
-            $references->paginate($kind, $request->pageSize(), $request->pageNumber(), includeInactive: true)
+            $references->paginate($kind, $request->pageSize(), $request->pageNumber(), includeInactive: true,
+                parentId: $request->safe()->nullableInteger('parent_id'), search: $request->validated('q'))
                 ->appends($request->validated()),
         );
     }
@@ -37,10 +40,22 @@ final class ReferenceController
         $locale = $data['locale'] ?? $request->attributes->get('api_locale') ?? $defaultLocale;
         $entries = $references->paginate(
             $kind, $request->pageSize(), $request->pageNumber(), parentId: $request->safe()->nullableInteger('parent_id'), search: $data['q'] ?? null, ids: $data['ids'] ?? [],
+            includeNarrower: $request->safe()->boolean('include_narrower'),
         );
         $entries->through(fn (object $entry) => new PublicReferenceEntryResource($entry, $locale, $defaultLocale));
 
         return new CompactPageCollection($entries, PublicReferenceEntryResource::class);
+    }
+
+    public function recommendations(OccupationRecommendationsRequest $request, ReferenceEntries $references, OccupationRecommendations $recommendations, int $profession): OccupationRecommendationsResource
+    {
+        $fallback = $references->defaultLocale();
+        $locale = $request->validated('locale') ?? $request->attributes->get('api_locale') ?? $fallback;
+        $specialization = $request->validated('specialization_id');
+
+        return new OccupationRecommendationsResource(
+            $recommendations->forProfession($profession, $specialization === null ? null : (int) $specialization), $locale, $fallback,
+        );
     }
 
     public function store(StoreReferenceRequest $request, WriteReference $write, string $kind): JsonResponse

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Entfernen Sie die Kompetenz aus der anderen Gruppe, bevor Sie sie hier hinzufügen.',
+    'occupation_branch' => 'Wählen Sie einen Eintrag aus der ausgewählten Berufsgruppe.',
     'safe_url' => 'Geben Sie eine gültige HTTP- oder HTTPS-Adresse ein.',
     'phone' => 'Geben Sie eine gültige Telefonnummer mit internationaler Vorwahl ein.',
     'country_code' => 'Wählen Sie einen gültigen Ländercode.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'Für diese Stelle werden nur gespeicherte Lebensläufe akzeptiert.',
     'cover_letter_required' => 'Geben Sie ein Anschreiben ein.',
     'readable_attachment' => 'Wählen Sie einen lesbaren Anhang im Format PDF, DOCX, JPEG, PNG oder WebP.',
-    'attachment_extension' => 'Verwenden Sie einen gültigen Anhang im Format PDF, DOCX, JPEG, PNG oder WebP mit passender Dateiendung.',
+    'attachment_extension' => 'Verwenden Sie einen gültigen Anhang im Format PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG oder WebP mit passender Dateiendung.',
     'reference_code' => 'Verwenden Sie einen beständigen Code mit höchstens 80 Zeichen.',
     'reference_duplicate' => 'Dieser Code wird bereits in dieser Referenzliste verwendet.',
     'skill_duplicate' => 'Dieser Name für eine Kenntnis ist bereits vorhanden.',

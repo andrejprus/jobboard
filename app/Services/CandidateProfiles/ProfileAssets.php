@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\Route;
 
 final class ProfileAssets
 {
-    public static function avatarUrl(array $profile, int $userId, string $audience, ?int $companyId = null): ?string
+    public static function avatarUrl(array $profile, int $userId, string $audience, ?int $companyId = null, bool $hasCatalogAvatar = false): ?string
     {
-        if (empty($profile['avatar_path'])) {
+        if (empty($profile['avatar_path']) && ! $hasCatalogAvatar) {
             return $profile['avatar'] ?? null;
         }
 

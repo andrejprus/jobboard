@@ -12,6 +12,9 @@ final class PublicSettingsResource extends JsonResource
     {
         return [
             'maintenance_banner' => $this->resource['maintenance_banner'],
+            'public_header_order' => $this->resource['public_header_order'],
+            'public_header_icons' => $this->resource['public_header_icons'],
+            'public_header_hidden' => $this->resource['public_header_hidden'],
             ...PlatformUiSettings::values($this->resource),
         ];
     }

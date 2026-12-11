@@ -26,6 +26,11 @@ final class UiLanguageCatalog
             $loader = app('translator')->getLoader();
             $files = $loader instanceof PublishedTranslationManager ? $loader->filesOnly() : $loader;
             $enums = $files->load($locale, 'enums');
+            $icons = $files->load($locale, 'icons');
+            $platform = [];
+            foreach (['platform_theme', 'platform_sections', 'platform_datasets', 'platform_quality', 'seo_admin'] as $group) {
+                $platform[$group] = $files->load($locale, $group);
+            }
             $translations = $files->load($locale, 'translations');
             $frontendTranslations = [
                 'settings' => $translations['settings'] ?? [],
@@ -33,7 +38,7 @@ final class UiLanguageCatalog
                 'machine' => ['errors' => $translations['machine']['errors'] ?? []],
             ];
 
-            return array_filter([...$frontend, ...Arr::dot(['enums' => $enums, 'translations' => $frontendTranslations])], self::translated(...));
+            return array_filter([...$frontend, ...Arr::dot(['enums' => $enums, 'icons' => $icons, 'translations' => $frontendTranslations, ...$platform])], self::translated(...));
         });
     }
 

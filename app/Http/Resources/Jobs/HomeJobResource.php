@@ -15,7 +15,7 @@ final class HomeJobResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'slug' => $this->slug,
-            'description' => $this->description,
+            'description' => $this->description === null ? null : mb_substr($this->description, 0, 1000),
             'location' => JobCardResource::locationText($this->resource),
             'country' => $this->country,
             'city' => $this->city,

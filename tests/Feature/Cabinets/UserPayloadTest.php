@@ -4,6 +4,7 @@ namespace Tests\Feature\Cabinets;
 
 use App\Models\Settings\PlatformSetting;
 use App\Models\Skills\Skill;
+use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -108,7 +109,7 @@ class UserPayloadTest extends TestCase
         $this->postJson('/api/register', $registration)
             ->assertForbidden()
             ->assertExactJson(['message' => 'Registration is currently closed.']);
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount(User::class, 0);
 
         PlatformSetting::set('registration_enabled', true);
         $this->postJson('/api/register', $registration)->assertCreated();

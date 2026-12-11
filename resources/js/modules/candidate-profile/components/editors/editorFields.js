@@ -1,3 +1,5 @@
+import professionalProfileForm from '../../../../../../database/data/forms/candidate-professional.json';
+
 const field = (key, label, type = 'text', options = {}) => ({ key, label, type, ...options });
 const reference = (key, label, catalog, options) => field(key, label, 'reference', { catalog, ...options });
 const localized = (key, labelKey, type, options) => field(key, null, type, { labelKey, ...options });
@@ -25,30 +27,7 @@ export const identityFields = {
         localized('first_name', 'candidate.profile.firstName', 'text', { maxlength: 100, autocomplete: 'given-name' }),
         localized('last_name', 'candidate.profile.lastName', 'text', { maxlength: 100, autocomplete: 'family-name' }),
     ],
-    professional: [
-        localized('headline', 'candidate.profile.headline', 'text', { maxlength: 150 }),
-        localized('professional_summary', 'candidate.profile.summary', 'rich-text', { maxlength: 5000, descriptionKey: 'candidate.profile.maxCharacters' }),
-        localized('profession', 'candidate.profile.mainProfession', 'text', { maxlength: 150 }),
-        localized('specialization', 'candidate.profile.specialization', 'text', { maxlength: 150 }),
-        reference('profession_code', null, 'professions', {
-            labelKey: 'candidate.profile.professionCatalogLabel', valueKey: 'code', allowLegacy: true,
-        }),
-        localized('additional_professions', 'candidate.profile.additionalProfessions', 'tags'),
-        localized('qualification', 'candidate.profile.qualification', 'text', { maxlength: 100 }),
-        field('additional_profession_codes', null, 'reference-multi', {
-            labelKey: 'candidate.profile.additionalProfessionsCatalogLabel', catalog: 'professions', valueKey: 'code', allowLegacy: true,
-        }),
-        reference('experience_level_code', null, 'experience_levels', {
-            labelKey: 'candidate.profile.experienceLevelLabel', valueKey: 'code', allowLegacy: true,
-        }),
-        localized('experience_years', 'candidate.profile.yearsOfExperience', 'number', { min: 0, max: 100 }),
-        localized('technologies', 'candidate.profile.technologies', 'tags'), localized('industries', 'candidate.profile.industries', 'tags'),
-        field('industry_ids', null, 'reference-multi', {
-            labelKey: 'candidate.profile.industryCatalogLabel', catalog: 'industries', allowLegacy: true,
-        }),
-        localized('achievements', 'candidate.profile.achievements', 'rich-text', { maxlength: 4000 }),
-        localized('recommendations', 'candidate.profile.recommendations', 'rich-text', { maxlength: 4000 }),
-    ],
+    professional: professionalProfileForm.fields,
     contact: [
         localized('contact_email', 'candidate.profile.contactEmail', 'email', { maxlength: 254, autocomplete: 'email' }),
         localized('phone', 'candidate.profile.phone', 'phone', { descriptionKey: 'candidate.profile.phoneHint', autocomplete: 'tel' }),

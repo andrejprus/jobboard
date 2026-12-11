@@ -2,46 +2,54 @@
 
 namespace App\Queries\Jobs;
 
+use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
+use App\Models\Localization\ManagedLocale;
 use App\Queries\Companies\CompanyCatalog;
-use App\Queries\JobCategories\NativeReferences;
 use App\Services\JobCategories\ReferenceCatalog;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
 
 final readonly class PublicHomeQuery
 {
     public function __construct(private JobQuery $jobs, private CompanyCatalog $companies) {}
 
-    public function read(string $locale): array
+    public function read(string $locale, bool $indexableOnly = false): array
     {
-        $available = JobListing::query()->available();
-        $fallback = DB::table('managed_languages')->where('is_default', true)->value('code');
-        $categories = NativeReferences::active(DB::table('categories'), 'categories', 'categories')
-            ->joinSub((clone $available)->selectRaw('category_id, COUNT(*) AS jobs_count')->groupBy('category_id'), 'counts', 'counts.category_id', '=', 'categories.id')
-            ->leftJoin('reference_entries as registry', fn ($join) => $join->on('registry.native_id', '=', 'categories.id')->where('registry.kind', 'categories'))
-            ->orderByDesc('counts.jobs_count')->orderBy('categories.id')->limit(6)
-            ->get(['categories.id', 'categories.name', 'registry.labels', 'counts.jobs_count'])
-            ->map(static fn (object $row): array => [
-                'id' => (int) $row->id,
-                'name' => ReferenceCatalog::label($row, $locale, $fallback),
-                'jobs_count' => (int) $row->jobs_count,
-            ]);
+        $available = JobListing::query()->availableForDiscovery($indexableOnly);
+        $fallback = ManagedLocale::query()->where('is_default', true)->value('code');
+        $countJobs = fn (Builder $jobs) => JobListing::constrainDiscovery($jobs, $indexableOnly);
+        $categories = Category::query()->select(['id', 'name'])->visibleForDiscovery()
+            ->with('referenceEntry:id,kind,native_id,labels,icon_code,default_icon_code')
+            ->whereHas('jobs', $countJobs)->withCount(['jobs' => $countJobs])
+            ->orderByDesc('jobs_count')->orderBy('id')->limit(6)->get()
+            ->map(static function (Category $category) use ($locale, $fallback): array {
+                $reference = $category->getRelation('referenceEntry') ?? $category;
 
-        $cities = (clone $available)->toBase()->whereNotNull('city')->where('city', '<>', '')
+                return [
+                    'id' => (int) $category->id,
+                    'name' => ReferenceCatalog::label($reference, $locale, $fallback, fallbackName: $category->name),
+                    'jobs_count' => (int) $category->jobs_count,
+                    'icon' => ReferenceCatalog::icon($reference, 'categories'),
+                ];
+            });
+
+        $listing = new JobListing;
+        $sameLocation = fn (Builder $jobs): Builder => $countJobs($jobs)->whereColumn(
+            $jobs->getModel()->qualifyColumn('country'), $listing->qualifyColumn('country'),
+        );
+        $cities = (clone $available)->whereNotNull('city')->where('city', '<>', '')
             ->whereNotNull('country')->where('country', '<>', '')
-            ->selectRaw('city AS name, country, COUNT(*) AS jobs_count')->groupBy('city', 'country')
+            ->select('city as name', 'country')->withCount(['jobsInSameCity as jobs_count' => $sameLocation])
+            ->whereDoesntHave('jobsInSameCity', fn (Builder $jobs) => $sameLocation($jobs)
+                ->whereColumn($jobs->getModel()->getQualifiedKeyName(), '<', $listing->getQualifiedKeyName()))
             ->orderByDesc('jobs_count')->orderBy('city')->orderBy('country')->limit(8)->get();
 
-        $totals = (clone $available)->toBase()
-            ->selectRaw('COUNT(*) AS total_jobs, COUNT(DISTINCT company_id) AS total_hiring_companies')
-            ->first();
-
         return [
-            'total_jobs' => (int) $totals->total_jobs,
-            'total_hiring_companies' => (int) $totals->total_hiring_companies,
-            'latest_jobs' => $this->jobs->latestPublic(),
+            'total_jobs' => (clone $available)->count(),
+            'total_hiring_companies' => (clone $available)->distinct()->count('company_id'),
+            'latest_jobs' => $this->jobs->latestPublic(indexableOnly: $indexableOnly),
             'categories' => $categories,
-            'companies' => $this->companies->hiring(),
+            'companies' => $this->companies->hiring($indexableOnly),
             'cities' => $cities,
         ];
     }

@@ -20,6 +20,6 @@ export const workspaceLinks = {
         messages: { to: '/employer/messages', labelKey: 'navigation.employer.inbox', icon: 'messages' },
         notifications: { to: '/employer/notifications', labelKey: 'navigation.employer.notifications', icon: 'notifications' },
         candidateSearch: { to: '/employer/candidate-search', labelKey: 'navigation.employer.candidate-search', icon: 'candidate-search', companyAbility: 'candidates.search' },
-        publish: { to: '/employer/jobs/new', labelKey: 'navigation.postJob', icon: 'add' },
+        publish: { to: '/employer/jobs/new', labelKey: 'navigation.postJob', icon: 'jobs' },
     },
 } as const satisfies Record<string, Record<string, WorkspaceLink>>;

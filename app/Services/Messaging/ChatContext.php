@@ -8,6 +8,7 @@ use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Messaging\Conversation;
 use App\Models\Users\User;
 use App\Services\Applications\Applications;
+use App\Services\Avatars\AvatarUrls;
 use App\Services\CandidateProfiles\ProfileAssets;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Settings\CandidateVisibility;
@@ -52,10 +53,10 @@ final class ChatContext
         $company = $conversation->jobListing?->company ?? $conversation->company;
         $avatar = null;
         if ($actor->isEmployer() && $company && CompanyAccess::allows($actor, $company, CompanyAccess::CANDIDATES_SEARCH)) {
-            $profile = self::visibleAvatars($company)->whereKey($contact->id)->toBase()->first();
-            $avatar = self::avatar((array) $profile, $contact->id, $company->id);
+            $person = self::visibleAvatars($company)->whereKey($contact->id)->first();
+            $avatar = self::avatar($person, $company->id);
         } elseif ($actor->isSeeker()) {
-            $avatar = self::safeUrl($company?->logo);
+            $avatar = AvatarUrls::contact($contact);
         }
 
         return [...$contact->only(['id', 'name']), 'avatar_url' => $avatar];
@@ -84,7 +85,7 @@ final class ChatContext
                 $profile = $company ? $avatars->get($company->id)?->get($contact->id) : null;
                 $contacts[$thread->id] = [
                     ...$contact->only(['id', 'name']),
-                    'avatar_url' => $profile ? self::avatar((array) $profile, $contact->id, $company->id) : null,
+                    'avatar_url' => ($company ? self::avatar($profile, $company->id) : null),
                 ];
             }
         }
@@ -100,35 +101,35 @@ final class ChatContext
         }
 
         $permitted = CompanyAccess::permittedCompanyIds($actor, CompanyAccess::CANDIDATES_SEARCH)
-            ->whereIntegerInRaw('companies.id', $ids)->pluck('companies.id');
+            ->whereIntegerInRaw('companies.id', $ids)->pluck((new Company)->qualifyColumn('id'));
         $visible = null;
         foreach ($permitted as $id) {
             $threads = $threadsByCompany->get($id);
             $query = self::visibleAvatars($companyFor($threads->first()))
-                ->whereIntegerInRaw('users.id', $threads->pluck('seeker_id')->unique()->all())
-                ->selectRaw('? as company_id', [$id])->toBase();
-            if ($visible === null) {
-                $visible = $query;
-            } else {
-                $visible->unionAll($query);
-            }
+                ->whereKey($threads->pluck('seeker_id')->unique()->all())
+                ->addSelect(['company_id' => Company::query()->whereKey($id)->select('id')]);
+            $visible = $visible === null ? $query : $visible->unionAll($query);
         }
 
         return $visible === null ? collect() : $visible->get()->groupBy('company_id')
-            ->map(static fn (SupportCollection $profiles) => $profiles->keyBy('id'));
+            ->map(static fn (SupportCollection $people) => $people->keyBy('id'));
     }
 
     /** @return Builder<User> */
     private static function visibleAvatars(Company $company): Builder
     {
         return CandidateVisibility::whereField(CandidateVisibility::query($company), 'avatar', $company)
-            ->join('candidate_profiles', 'candidate_profiles.user_id', '=', 'users.id')
-            ->select('users.id', 'candidate_profiles.data->avatar as avatar', 'candidate_profiles.data->avatar_path as avatar_path');
+            ->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('is_demo'), (new User)->qualifyColumn('avatar_asset_id')])->with('careerProfile:user_id,data');
     }
 
-    private static function avatar(array $profile, int $contactId, int $companyId): ?string
+    private static function avatar(?User $person, int $companyId): ?string
     {
-        $url = ProfileAssets::avatarUrl($profile, $contactId, 'employer', $companyId);
+        if ($person === null) {
+            return null;
+        }
+
+        $url = ProfileAssets::avatarUrl($person->careerProfile?->data ?? [], $person->id, 'employer', $companyId,
+            $person->is_demo && $person->avatar_asset_id !== null);
 
         return str_starts_with($url ?? '', '/api/v1/employer/') ? $url : self::safeUrl($url);
     }

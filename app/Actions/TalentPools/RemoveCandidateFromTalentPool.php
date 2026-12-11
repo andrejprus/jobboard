@@ -13,8 +13,8 @@ final readonly class RemoveCandidateFromTalentPool
     public function handle(Company $company, int $list, int $application): void
     {
         DB::transaction(function () use ($company, $list, $application) {
-            $this->query->companyLists($company)->where('id', $list)->lockForUpdate()->firstOrFail(['id']);
-            DB::table('recruitment_talent_entries')->where(['list_id' => $list, 'application_id' => $application])->delete();
+            $record = $this->query->companyLists($company)->whereKey($list)->lockForUpdate()->firstOrFail(['id']);
+            $record->entries()->where('application_id', $application)->delete();
         }, attempts: 3);
     }
 }

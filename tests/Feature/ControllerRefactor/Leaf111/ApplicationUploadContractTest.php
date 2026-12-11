@@ -40,7 +40,7 @@ final class ApplicationUploadContractTest extends TestCase
 
         $this->assertSame([$application->resume_path], $disk->allFiles('resumes'));
         $this->assertSame($bytes, $disk->get($application->resume_path));
-        $this->assertDatabaseCount('applications', 1);
+        $this->assertDatabaseCount(Application::class, 1);
         Mail::assertSentCount(1);
         Mail::assertSent(JobAppliedMail::class, fn (JobAppliedMail $mail) => $mail->hasTo($owner->email));
 

@@ -2,12 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
 use App\Models\Geography\Region;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -15,11 +16,43 @@ final class GeographyApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_mixed_location_pages_keep_every_kind_when_names_and_ids_overlap(): void
+    {
+        $name = 'Shared catalogue location';
+        $attributes = ['name' => $name, 'search_name' => 'shared catalogue location', 'sort_order' => 3];
+        $country = Country::factory()->create($attributes + ['id' => 850]);
+        $region = Region::factory()->for($country)->create($attributes + ['id' => 850]);
+        City::factory()->for($country)->for($region)->create($attributes + ['id' => 850]);
+
+        foreach (['city', 'country', 'region'] as $index => $kind) {
+            $this->getJson('/api/v1/locations/search?'.http_build_query(['q' => $name, 'per_page' => 1, 'page' => $index + 1]))
+                ->assertOk()->assertJsonPath('data.0.kind', $kind)->assertJsonPath('data.0.id', 850)
+                ->assertJsonPath('meta.total', 3);
+        }
+    }
+
     public function test_public_geography_does_not_write_the_spa_session_cookie(): void
     {
         $response = $this->getJson('/api/v1/countries', $this->spaHeaders());
         $response->assertOk();
         $this->assertSame([], $response->headers->getCookies());
+    }
+
+    public function test_city_search_matches_the_start_of_an_internal_word_and_a_localized_alias(): void
+    {
+        $country = Country::factory()->create();
+        $region = Region::factory()->for($country)->create();
+        $city = City::factory()->for($country)->for($region)->create([
+            'name' => 'Nova Aurora',
+            'search_name' => 'nova aurora',
+            'search_aliases' => ' new dawn ',
+        ]);
+
+        foreach (['Aur', 'Daw', 'Nova Aur'] as $term) {
+            $this->getJson('/api/v1/locations/search?'.http_build_query(['kind' => 'city', 'q' => $term]))
+                ->assertOk()->assertJsonPath('data.0.id', $city->id);
+        }
+        $this->getJson('/api/v1/locations/search?kind=city&q=urora')->assertOk()->assertJsonCount(0, 'data');
     }
 
     public function test_country_picker_reuses_a_database_cache_page_with_child_counts(): void
@@ -36,7 +69,7 @@ final class GeographyApiTest extends TestCase
     public function test_bounded_branches_search_localization_and_selected_city_context(): void
     {
         [$country, $region, $city] = $this->places();
-        DB::table('cities')->insert([
+        City::query()->insert([
             'country_id' => $country, 'region_id' => $region, 'name' => 'Anykščiai', 'native_name' => 'Anykščiai',
             'type' => 'city', 'slug' => 'anyksciai', 'search_name' => 'anyksciai', 'source' => 'test', 'external_id' => '2',
         ]);
@@ -57,7 +90,7 @@ final class GeographyApiTest extends TestCase
     public function test_inactive_ancestors_are_enforced_and_admin_can_restore_them(): void
     {
         [$country, $region, $city] = $this->places();
-        DB::table('regions')->where('id', $region)->update(['is_active' => false]);
+        Region::query()->where('id', $region)->update(['is_active' => false]);
 
         $this->getJson("/api/v1/cities/{$city}")->assertNotFound();
         $this->getJson('/api/v1/locations/search?q=Siauliai')->assertOk()->assertJsonCount(0, 'data');
@@ -71,7 +104,7 @@ final class GeographyApiTest extends TestCase
         $this->patchJson("/api/v1/admin/geography/regions/{$region}", ['is_active' => true])->assertOk();
         $this->getJson("/api/v1/cities/{$city}")->assertOk();
 
-        $other = DB::table('countries')->where('code', 'LV')->value('id');
+        $other = Country::query()->where('code', 'LV')->first(['id'])?->getRawOriginal('id');
         $this->postJson('/api/v1/admin/geography/cities', [
             'name' => 'Test', 'country_id' => $other, 'region_id' => $region, 'type' => 'city',
         ])->assertUnprocessable()->assertJsonValidationErrors('region_id');
@@ -85,7 +118,7 @@ final class GeographyApiTest extends TestCase
     {
         [, $region, $city] = $this->places();
         $other = $this->geographicCity(Region::findOrFail($region), 'Amber fixture');
-        DB::table('cities')->where('id', $city)->update(['sort_order' => 1]);
+        City::query()->where('id', $city)->update(['sort_order' => 1]);
         $other->update(['sort_order' => 2]);
 
         $base = '/api/v1/locations/search?kind=city&per_page=1';
@@ -130,9 +163,9 @@ final class GeographyApiTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('country_id');
 
         $this->patchJson("/api/v1/admin/geography/cities/{$city}", ['name' => 'Historical place'])->assertOk();
-        $this->assertDatabaseHas('cities', ['id' => $city, 'name' => 'Historical place', 'region_id' => $region]);
-        $this->assertDatabaseMissing('cities', ['name' => 'New place']);
-        $this->assertDatabaseMissing('regions', ['code' => 'LT-NEW']);
+        $this->assertDatabaseHas(City::class, ['id' => $city, 'name' => 'Historical place', 'region_id' => $region]);
+        $this->assertDatabaseMissing(City::class, ['name' => 'New place']);
+        $this->assertDatabaseMissing(Region::class, ['code' => 'LT-NEW']);
     }
 
     public function test_country_alpha_three_code_must_match_its_country(): void
@@ -147,9 +180,9 @@ final class GeographyApiTest extends TestCase
             ->assertCreated()->json('data.id');
         $this->patchJson($countries.'/'.$id, ['code_alpha3' => 'AND'])
             ->assertUnprocessable()->assertJsonValidationErrors('code_alpha3');
-        $this->assertDatabaseHas('countries', ['id' => $id, 'code' => 'MC', 'code_alpha3' => 'MCO']);
+        $this->assertDatabaseHas(Country::class, ['id' => $id, 'code' => 'MC', 'code_alpha3' => 'MCO']);
         $this->patchJson($countries.'/'.$id, ['code_alpha3' => null])->assertOk();
-        $this->assertDatabaseHas('countries', ['id' => $id, 'code_alpha3' => null]);
+        $this->assertDatabaseHas(Country::class, ['id' => $id, 'code_alpha3' => null]);
 
         $kosovo = $this->postJson($countries, ['code' => 'XK', 'name' => 'Kosovo'])
             ->assertCreated()->json('data.id');
@@ -198,13 +231,13 @@ final class GeographyApiTest extends TestCase
 
     private function places(): array
     {
-        $country = DB::table('countries')->where('code', 'LT')->value('id');
-        $region = DB::table('regions')->insertGetId([
+        $country = Country::query()->where('code', 'LT')->first(['id'])?->getRawOriginal('id');
+        $region = Region::query()->insertGetId([
             'country_id' => $country, 'code' => 'LT-SA', 'name' => 'Šiaulių apskritis',
             'native_name' => 'Šiaulių apskritis', 'type' => 'county', 'slug' => 'siauliu-apskritis',
             'search_name' => 'siauliu apskritis', 'source' => 'test', 'external_id' => 'county',
         ]);
-        $city = DB::table('cities')->insertGetId([
+        $city = City::query()->insertGetId([
             'country_id' => $country, 'region_id' => $region, 'name' => 'Šiauliai', 'native_name' => 'Šiauliai',
             'type' => 'city', 'slug' => 'siauliai', 'search_name' => 'siauliai', 'search_aliases' => ' shavli ',
             'labels' => '{"ru":"Шяуляй"}', 'source' => 'test', 'external_id' => '1',

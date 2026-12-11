@@ -5,6 +5,7 @@ namespace Tests\Feature\Cabinets\Candidate;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Skills\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -53,7 +54,7 @@ class ProfessionalEditorsTest extends TestCase
             ->assertJsonPath('data.profile.experience_level_code', 'senior')
             ->assertJsonPath('data.profile.industry_ids', [$industry]);
 
-        DB::table('reference_entries')->whereIn('id', [$profession, $industry])->update(['active' => false]);
+        ReferenceEntry::query()->whereIn('id', [$profession, $industry])->update(['active' => false]);
         $this->patchJson(self::API.'/profile', ['profession' => 'Backend application engineer'] + $values)
             ->assertOk()->assertJsonPath('data.profile.profession', 'Backend application engineer');
         $this->patchJson(self::API.'/profile', ['additional_profession_codes' => ['technical-writing', 'software-development']])
@@ -77,7 +78,7 @@ class ProfessionalEditorsTest extends TestCase
             ->assertCreated()->assertJsonPath('data.details.degree', 'BSc in Computing')
             ->assertJsonPath('data.details.education_level_code', 'bachelor')->json('data.id');
 
-        DB::table('reference_entries')->where('id', $bachelor)->update(['active' => false]);
+        ReferenceEntry::query()->where('id', $bachelor)->update(['active' => false]);
         $this->patchJson(self::API.'/profile/entries/'.$id, ['data' => ['degree' => 'BSc'] + $data])
             ->assertOk()->assertJsonPath('data.details.degree', 'BSc')->assertJsonPath('data.details.education_level_code', 'bachelor');
         $this->entry('education', $data)->assertUnprocessable()->assertJsonValidationErrors(['education_level_code']);
@@ -87,13 +88,13 @@ class ProfessionalEditorsTest extends TestCase
     {
         $category = $this->reference('categories', 'engineering-fixture');
         $profession = $this->reference('professions', 'engineering-research');
-        DB::table('reference_entries')->where('id', $profession)->update(['parent_id' => $category]);
+        ReferenceEntry::query()->where('id', $profession)->update(['parent_id' => $category]);
         $values = ['profession_code' => 'engineering-research'];
         $owner = $this->seeker();
         Sanctum::actingAs($owner);
         $this->patchJson(self::API.'/profile', $values)->assertOk();
 
-        DB::table('reference_entries')->where('id', $category)->update(['active' => false]);
+        ReferenceEntry::query()->where('id', $category)->update(['active' => false]);
         $this->patchJson(self::API.'/profile', $values)->assertOk();
         Sanctum::actingAs($this->seeker());
         $this->patchJson(self::API.'/profile', $values)->assertUnprocessable()->assertJsonValidationErrors(['profession_code']);
@@ -106,7 +107,7 @@ class ProfessionalEditorsTest extends TestCase
     {
         $type = JobType::factory()->create();
         $reference = $this->reference('employment_types', 'part-time-team');
-        DB::table('reference_entries')->where('id', $reference)->update(['native_id' => $type->id]);
+        ReferenceEntry::query()->where('id', $reference)->update(['native_id' => $type->id]);
         $this->reference('positions', 'engineer');
         Sanctum::actingAs($this->seeker());
         $data = [
@@ -119,7 +120,7 @@ class ProfessionalEditorsTest extends TestCase
         $this->entry('work', ['position_code' => 'unsupported'] + $data)
             ->assertUnprocessable()->assertJsonValidationErrors(['position_code']);
 
-        DB::table('reference_entries')->where('id', $reference)->update(['active' => false]);
+        ReferenceEntry::query()->where('id', $reference)->update(['active' => false]);
         $this->patchJson(self::API.'/profile/entries/'.$id, ['data' => ['job_title' => 'Lead engineer'] + $data])
             ->assertOk()->assertJsonPath('data.details.employment_type_id', $type->id);
         $this->entry('work', $data)->assertUnprocessable()->assertJsonValidationErrors(['employment_type_id']);
@@ -131,7 +132,7 @@ class ProfessionalEditorsTest extends TestCase
         $current = $this->reference('industries', 'manufacturing');
         Sanctum::actingAs($this->seeker());
         $this->patchJson(self::API.'/preferences', ['preferred_industries' => [$prior]])->assertOk();
-        DB::table('reference_entries')->where('id', $prior)->update(['active' => false]);
+        ReferenceEntry::query()->where('id', $prior)->update(['active' => false]);
 
         $this->patchJson(self::API.'/preferences', ['preferred_industries' => [$prior, $current]])->assertOk()
             ->assertJsonPath('data.preferred_industries', [$prior, $current]);
@@ -173,8 +174,11 @@ class ProfessionalEditorsTest extends TestCase
         $this->postJson(self::API.'/profile/avatar', ['avatar' => $image])->assertOk()
             ->assertJsonPath('data.profile.avatar', self::API.'/profile/avatar')->assertJsonMissingPath('data.profile.avatar_path');
         $this->get(self::API.'/profile/avatar')->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get(self::API.'/profile/avatar?w=96')->assertOk()
+            ->assertHeader('Content-Type', 'image/png')->assertHeader('Cache-Control', 'no-store, private');
         Sanctum::actingAs($this->seeker());
         $this->get(self::API.'/profile/avatar')->assertNotFound();
+        $this->get(self::API.'/profile/avatar?w=96')->assertNotFound();
     }
 
     public function test_profile_accepts_requested_contact_names_and_keeps_canonical_language_and_account_email(): void
@@ -304,6 +308,24 @@ class ProfessionalEditorsTest extends TestCase
         $this->assertSame(250, $positions[25]->fresh()->sort_order);
     }
 
+    public function test_timeline_materializes_legacy_dates_before_reordering_selected_entries(): void
+    {
+        $candidate = $this->seeker();
+        $work = ProfileEntry::factory()->for($candidate)->state(['type' => 'work']);
+        $first = $work->create(['sort_order' => 20, 'data' => ['title' => 'Explicit entry']]);
+        $current = $work->create(['data' => ['title' => 'Current entry', 'current' => true, 'starts_at' => '2020-01-01']]);
+        $recent = $work->create(['data' => ['title' => 'Recent entry', 'current' => false, 'starts_at' => '2024-01-01']]);
+        $past = $work->create(['data' => ['title' => 'Past entry', 'current' => false, 'starts_at' => '2020-01-01']]);
+
+        Sanctum::actingAs($candidate);
+        $this->putJson(self::API.'/profile/experience/order', ['ids' => [$recent->id, $current->id]])->assertOk();
+        $entries = $this->getJson(self::API.'/profile/entries?type=work')->assertOk()->json('data');
+
+        self::assertSame([$first->id, $recent->id, $current->id, $past->id], array_column($entries, 'id'));
+        self::assertSame([0, 1, 2, 3], array_column($entries, 'sort_order'));
+        self::assertSame($past->updated_at->toISOString(), $past->fresh()->updated_at->toISOString());
+    }
+
     public function test_skills_languages_and_certificate_links_are_unique_and_owned(): void
     {
         $skill = Skill::factory()->create();
@@ -371,7 +393,7 @@ class ProfessionalEditorsTest extends TestCase
         try {
             $this->getJson(self::API.'/profile/entries?type=skill')->assertOk()
                 ->assertJsonCount(2, 'data')->assertJsonCount(3, 'data.0.evidence')->assertJsonCount(3, 'data.1.evidence');
-            $evidenceQueries = array_filter(DB::getQueryLog(), fn (array $query) => str_contains($query['query'], 'AS evidence_title'));
+            $evidenceQueries = array_filter(DB::getQueryLog(), fn (array $query) => str_contains($query['query'], 'evidence_title'));
             $this->assertCount(1, $evidenceQueries);
         } finally {
             DB::disableQueryLog();
@@ -417,7 +439,7 @@ class ProfessionalEditorsTest extends TestCase
         Sanctum::actingAs($this->admin());
         $this->patchJson('/api/v1/admin/references/skills/'.$skill->id, ['labels' => ['lt' => 'Testavimas']])->assertOk();
         $id = $this->reference('languages', 'en');
-        DB::table('reference_entries')->where('id', $id)->update(['labels' => json_encode(['lt' => 'Anglų kalba'])]);
+        ReferenceEntry::query()->where('id', $id)->update(['labels' => json_encode(['lt' => 'Anglų kalba'])]);
 
         Sanctum::actingAs($this->seeker());
         $this->entry('skill', ['skill_id' => $skill->id, 'proficiency_level' => 'advanced', 'years_of_experience' => 3.5])->assertCreated();
@@ -476,7 +498,7 @@ class ProfessionalEditorsTest extends TestCase
         $id = $this->entry('language', $data)->assertCreated()
             ->assertJsonPath('data.details.proficiency', 'C1')->json('data.id');
 
-        DB::table('reference_entries')->where(['kind' => 'language_levels', 'code' => 'c1'])->update(['active' => false]);
+        ReferenceEntry::query()->where(['kind' => 'language_levels', 'code' => 'c1'])->update(['active' => false]);
         $this->patchJson(self::API.'/profile/entries/'.$id, ['data' => ['speaking' => 'C2'] + $data])
             ->assertOk()->assertJsonPath('data.details.proficiency', 'C1');
         $this->entry('language', ['language_code' => 'en'] + $data)
@@ -546,16 +568,16 @@ class ProfessionalEditorsTest extends TestCase
 
     private function reference(string $kind, string $code, ?int $parent = null): int
     {
-        $existing = DB::table('reference_entries')->where(compact('kind', 'code'))->value('id');
+        $existing = ReferenceEntry::query()->where(compact('kind', 'code'))->first(['id'])?->getRawOriginal('id');
         if ($existing) {
             if ($parent !== null) {
-                DB::table('reference_entries')->where('id', $existing)->update(['parent_id' => $parent]);
+                ReferenceEntry::query()->where('id', $existing)->update(['parent_id' => $parent]);
             }
 
             return $existing;
         }
 
-        return DB::table('reference_entries')->insertGetId([
+        return ReferenceEntry::query()->insertGetId([
             'kind' => $kind, 'code' => $code, 'name' => ucfirst($code), 'parent_id' => $parent,
             'active' => true, 'created_at' => now(), 'updated_at' => now(),
         ]);

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Localization;
 
 use App\Enums\Identity\AdminLevel;
+use App\Models\Localization\TranslationVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -42,7 +43,7 @@ final class DictionaryTranslationTest extends TestCase
             ->assertJsonPath('data.0.status', 'published')->assertJsonPath('data.0.revision', 4);
         $this->postJson($path.'/restore', ['locale' => 'lt', 'expected_revision' => 4, 'restore_revision' => 1])
             ->assertOk()->assertJsonPath('data.status', 'draft');
-        $this->assertDatabaseCount('translation_versions', 0);
+        $this->assertDatabaseCount(TranslationVersion::class, 0);
     }
 
     public function test_scope_and_current_published_value_are_checked_in_each_operation(): void

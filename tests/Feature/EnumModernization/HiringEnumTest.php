@@ -10,6 +10,7 @@ use App\Models\Applications\Application;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\RecruitmentActivity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -33,7 +34,7 @@ final class HiringEnumTest extends TestCase
 
         $this->assertSame(InterviewStatus::Invited, $interview->status);
         $this->assertSame(InterviewFormat::Remote, $interview->format);
-        $this->assertDatabaseHas('recruitment_interviews', ['id' => $interview->id, 'status' => 'invited', 'format' => 'remote']);
+        $this->assertDatabaseHas(RecruitmentInterview::class, ['id' => $interview->id, 'status' => 'invited', 'format' => 'remote']);
     }
 
     public function test_expired_sent_offer_is_presented_as_expired_without_rewriting_history(): void
@@ -42,7 +43,7 @@ final class HiringEnumTest extends TestCase
 
         $this->assertSame(OfferStatus::Sent, $offer->status);
         $this->assertSame(OfferStatus::Expired, $offer->displayStatus());
-        $this->assertDatabaseHas('recruitment_offers', ['id' => $offer->id, 'status' => 'sent']);
+        $this->assertDatabaseHas(RecruitmentOffer::class, ['id' => $offer->id, 'status' => 'sent']);
     }
 
     public function test_terminal_interview_status_can_be_repeated_but_not_reopened(): void
@@ -61,7 +62,7 @@ final class HiringEnumTest extends TestCase
             'status' => 'invited', 'format' => 'phone',
             'starts_at' => now()->addDay()->toIso8601String(), 'ends_at' => now()->addDay()->addHour()->toIso8601String(),
         ])->assertConflict();
-        $this->assertDatabaseMissing('recruitment_activities', ['subject_type' => 'interview', 'subject_id' => $interview->id]);
+        $this->assertDatabaseMissing(RecruitmentActivity::class, ['subject_type' => 'interview', 'subject_id' => $interview->id]);
     }
 
     public function test_task_status_is_validated_and_remains_a_scalar_in_write_and_filtering_paths(): void

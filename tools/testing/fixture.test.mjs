@@ -55,7 +55,8 @@ test('reports file-backed SQLite schema and data checks without changing the pre
     assert.ok(relations.relationships.some(key => key.child === 'applications' && key.parent === 'job_listings'));
     const indexes = audit('indexes');
     assert.ok(indexes.indexes.some(index => index.table === 'applications' && index.unique));
-    assert.ok(indexes.query_plan.some(step => /SEARCH.*applications/i.test(step)));
+    assert.ok(indexes.query_plan.indexes.some(step => step.table === 'applications'));
+    assert.equal(indexes.query_plan.temporary_sort, false);
     const duplicates = audit('duplicates');
     assert.ok(duplicates.keys.some(key => key.table === 'applications' && key.duplicate_groups === 0));
     assert.deepEqual(audit('orphaned-records').violations, []);
@@ -66,12 +67,20 @@ test('reports file-backed SQLite schema and data checks without changing the pre
     assert.equal(digest(file), before);
 
     // Introduce legacy inconsistency only in the disposable test fixture.
-    const simulated = spawnSync(php, ['-r', `
-        $db = new Pdo\\Sqlite('sqlite:'.$argv[1]);
-        $db->exec('PRAGMA foreign_keys = OFF');
-        $db->exec('DROP INDEX company_members_company_id_user_id_unique');
-        $db->exec("INSERT INTO company_members (company_id, user_id, role, permissions, joined_at)
-            VALUES (1000, 1000, 'viewer', '[]', CURRENT_TIMESTAMP), (1000, 1000, 'viewer', '[]', CURRENT_TIMESTAMP)");
+    const simulated = spawnSync(php, ['-r', String.raw`
+        require 'vendor/autoload.php';
+        $capsule = new Illuminate\Database\Capsule\Manager;
+        $capsule->addConnection(['driver' => 'sqlite', 'database' => $argv[1], 'foreign_key_constraints' => false]);
+        $capsule->bootEloquent();
+        $member = new App\Models\CompanyTeams\CompanyMember;
+        $capsule->getConnection()->getSchemaBuilder()->table($member->getTable(),
+            fn (Illuminate\Database\Schema\Blueprint $table) => $table->dropUnique(['company_id', 'user_id']));
+        $orphan = [
+            'company_id' => App\Models\Companies\Company::query()->max('id') + 1,
+            'user_id' => App\Models\Users\User::query()->max('id') + 1,
+            'role' => 'viewer', 'permissions' => '[]', 'joined_at' => date('Y-m-d H:i:s'),
+        ];
+        $member->newQuery()->insert([$orphan, $orphan]);
     `, file], { encoding: 'utf8' });
     assert.equal(simulated.status, 0, simulated.stderr || simulated.stdout);
     const populated = digest(file);

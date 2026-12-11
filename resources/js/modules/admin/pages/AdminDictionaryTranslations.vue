@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
 import FormField from '@/components/forms/FormField.vue';
-import FormInput from '@/components/forms/FormInput.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -108,15 +108,15 @@ function open(row: unknown, field: DictionaryField) {
               <FormSelect v-model="kind" :options="kindOptions" />
             </FormField>
             <FormField id="dictionary-translation-locale" :label="t('candidate.settings.language')">
-              <FormSelect v-model="locale" :options="localeOptions" />
+              <FormSelect v-model="locale" flag-kind="language" :options="localeOptions" />
             </FormField>
           </div>
           <div class="flex flex-wrap items-end gap-3">
             <FormField id="dictionary-translation-search" class="min-w-0 flex-1" :label="t('admin.translations.dictionaries.search')">
-              <FormInput v-model="search" type="search" maxlength="100" />
+              <FormSearchInput v-model="search" maxlength="100" />
             </FormField>
-            <UiButton type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
-            <UiButton v-if="search || query" variant="ghost" @click="clear">{{ t('admin.translations.clearFilters') }}</UiButton>
+            <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+            <UiButton icon="restore" v-if="search || query" variant="ghost" @click="clear">{{ t('admin.translations.clearFilters') }}</UiButton>
           </div>
         </form>
       </UiCard>
@@ -146,7 +146,7 @@ function open(row: unknown, field: DictionaryField) {
               {{ fieldEntry(row, field)?.text }}
             </p>
             <p v-else class="text-sm text-secondary">{{ t('admin.translations.noValue') }}</p>
-            <UiButton variant="secondary" size="sm"
+            <UiButton icon="view" variant="secondary" size="sm"
               :aria-label="[t('common.ui.open'), t('admin.translations.dictionaries.editField', undefined, { field: fieldLabel(field), name: entry(row).name })].join(' · ')"
               @click="open(row, field)">{{ t('common.ui.open') }}</UiButton>
           </div>

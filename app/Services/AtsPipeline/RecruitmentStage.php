@@ -4,8 +4,8 @@ namespace App\Services\AtsPipeline;
 
 use App\Enums\Applications\ApplicationStatus;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageDefinition;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 final class RecruitmentStage
 {
@@ -25,17 +25,17 @@ final class RecruitmentStage
     /** @return Collection<int, array{key: string, name: string, public_status: ?ApplicationStatus}> */
     public static function forCompany(int $companyId): Collection
     {
-        $stages = DB::table('recruitment_stages')->where('company_id', $companyId)
+        $stages = RecruitmentStageDefinition::query()->where('company_id', $companyId)
             ->orderBy('position')->get(['key', 'name', 'public_status'])
-            ->map(fn (object $stage) => [
+            ->map(fn (RecruitmentStageDefinition $stage) => [
                 'key' => $stage->key,
                 'name' => $stage->name,
-                'public_status' => $stage->public_status === null ? null : ApplicationStatus::from($stage->public_status),
+                'public_status' => $stage->public_status,
             ]);
 
         return $stages->isEmpty() ? collect(self::DEFAULTS)->map(fn (?ApplicationStatus $status, string $key) => [
             'key' => $key,
-            'name' => __('runtime.pipeline.'.$key),
+            'name' => (string) __('runtime.pipeline.'.$key),
             'public_status' => $status,
         ])->values() : $stages;
     }

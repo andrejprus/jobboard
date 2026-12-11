@@ -15,19 +15,25 @@ use App\Enums\Analytics\DashboardPeriod;
 use App\Enums\Applications\ApplicationStatus;
 use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
+use App\Enums\CandidateProfiles\ProfileEntryType;
 use App\Enums\Companies\CompanySize;
 use App\Enums\Companies\CompanyVerificationStatus;
+use App\Enums\Geography\LocationKind;
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\UserRole;
 use App\Enums\Interviews\InterviewStatus;
+use App\Enums\JobCategories\ReferenceKind;
+use App\Enums\Jobs\JobDiscoveryKind;
+use App\Enums\Jobs\JobLifecycle;
 use App\Enums\Jobs\JobPriority;
 use App\Enums\Jobs\JobSearchSort;
+use App\Enums\Jobs\JobStatus;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
+use App\Enums\Jobs\SalaryTaxType;
 use App\Enums\Localization\TranslationPermission;
 use App\Enums\Moderation\ModerationStatus;
-use App\Enums\Moderation\ReportStatus;
 use App\Enums\Notifications\CandidateActivityKind;
 use App\Enums\Notifications\NotificationCategory;
 use App\Enums\Reports\RecruitmentReportGroup;
@@ -40,14 +46,17 @@ use App\Enums\TranslationManagement\TranslationTransition;
 use App\Filters\CandidateMatching\DirectoryPreferenceFilters;
 use App\Filters\CandidateMatching\PreferenceRanking;
 use App\Filters\Geography\LocationFilters;
+use App\Filters\Jobs\JobSearchFilters;
 use App\Queries\Analytics\DashboardStatistics;
 use App\Queries\Applications\ApplicationQuery;
 use App\Queries\Applications\CandidateApplications;
 use App\Queries\AtsPipeline\PipelineQuery;
 use App\Queries\Audit\AdminHistory;
+use App\Queries\Avatars\VisibleAvatar;
 use App\Queries\CandidateProfiles\CareerProfile;
 use App\Queries\Companies\CompanyCatalog;
 use App\Queries\ContentManagement\PlatformContent;
+use App\Queries\ContentManagement\PublicEditorial;
 use App\Queries\Geography\GeographicReferences;
 use App\Queries\Geography\SearchLocationsQuery;
 use App\Queries\Interviews\InterviewQuery;
@@ -55,6 +64,8 @@ use App\Queries\JobCategories\NativeReferences;
 use App\Queries\JobCategories\ReferenceEntries;
 use App\Queries\JobOffers\RecruitmentOffers;
 use App\Queries\Jobs\JobDiscovery;
+use App\Queries\Jobs\JobQuery;
+use App\Queries\Jobs\PublicJobDiscovery;
 use App\Queries\Messaging\ConversationInbox;
 use App\Queries\Notifications\CandidateNotificationFeed;
 use App\Queries\Resumes\CandidateResumes;
@@ -64,25 +75,31 @@ use App\Queries\Verification\CompanyVerificationDocuments;
 use App\Rules\CandidateProfiles\ValidLanguageLevel;
 use App\Rules\Companies\CompanyJurisdiction;
 use App\Rules\Education\EducationEntry;
+use App\Rules\Geography\ValidCountryCode;
 use App\Rules\Geography\ValidLocationHierarchy;
+use App\Rules\Messaging\TabularAttachment;
 use App\Rules\Resumes\ResumeFields;
 use App\Rules\Resumes\ValidResumeFile;
 use App\Services\Applications\ApplicationDocuments;
 use App\Services\Applications\Applications;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\Audit\AuditLogger;
+use App\Services\Avatars\AvatarUrls;
 use App\Services\CandidateMatching\CandidateMatchEvidence;
 use App\Services\CandidateProfiles\ProfileAssets;
 use App\Services\CandidateProfiles\WorkPreferences;
 use App\Services\Certifications\CertificationEntry;
+use App\Services\Companies\CompanyMedia;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Favorites\FavoriteJobs;
 use App\Services\Geography\CompanyLocation;
+use App\Services\Geography\ImportGeographyDataset;
 use App\Services\Identity\BrowserSessions;
 use App\Services\Integrations\CareerFileStorage;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Jobs\JobDrafts;
+use App\Services\Jobs\Seo\JobSeoEligibility;
 use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Localization\TranslationAccess;
@@ -100,22 +117,25 @@ use App\Services\SystemHealth\SystemHealth;
 use App\Services\Users\AdminUsers;
 use App\Support\Audit\MetaSanitizer;
 use App\Support\Geography\GeographyNames;
+use App\Support\Icons\TablerIconCatalog;
+// Export the actual operation or value type and name all approved consuming modules.
 use App\Support\Jobs\ScreeningQuestions;
 use App\Support\Jobs\SearchTerms;
 
-// Export the actual operation or value type and name all approved consuming modules.
 return [
+    CompanyMedia::class => ['Media'],
+    TablerIconCatalog::class => ['Settings'],
     CandidateActivityKind::class => ['Analytics', 'Applications', 'Candidates', 'Resumes'],
     RecruitmentReportGroup::class => ['Analytics'],
-    JobWorkMode::class => ['Localization'],
+    JobWorkMode::class => ['Localization', 'Seo'],
     JobSearchSort::class => ['Localization'],
     DashboardPeriod::class => ['Administration', 'SystemHealth'],
     SortDirection::class => ['Companies', 'Jobs', 'Users'],
     ResumeVisibility::class => ['Localization'],
     ResumeTemplate::class => ['Localization'],
-    ReportStatus::class => ['Analytics'],
     ModerationStatus::class => ['Jobs'],
-    SalaryPeriod::class => ['Candidates', 'Localization'],
+    SalaryPeriod::class => ['Candidates', 'Localization', 'Seo'],
+    SalaryTaxType::class => ['Seo'],
     JobPriority::class => ['Recruitment'],
     InterviewStatus::class => ['Jobs'],
     UserRole::class => ['Users'],
@@ -123,7 +143,18 @@ return [
     LanguageProficiency::class => ['Candidates', 'Jobs', 'Localization'],
     JobSearchStatus::class => ['Localization'],
     UpdatePreferredLocale::class => ['CandidateProfiles'],
-    CompanyCatalog::class => ['Jobs'],
+    CompanyCatalog::class => ['Jobs', 'Seo'],
+    PublicEditorial::class => ['Seo'],
+    JobDiscoveryKind::class => ['Seo'],
+    ReferenceKind::class => ['Candidates', 'Jobs', 'Seo'],
+    JobLifecycle::class => ['Analytics'],
+    JobStatus::class => ['Seo'],
+    ProfileEntryType::class => ['Candidates'],
+    JobQuery::class => ['Seo'],
+    PublicJobDiscovery::class => ['Seo'],
+    JobSearchFilters::class => ['Seo'],
+    JobSeoEligibility::class => ['Seo'],
+    ValidCountryCode::class => ['Jobs'],
     ApplicationQuery::class => ['Analytics', 'AtsPipeline', 'JobOffers'],
     ApplicationStatus::class => ['Analytics', 'AtsPipeline', 'JobOffers', 'Jobs', 'Recruitment'],
     CandidateApplications::class => ['Candidates', 'Users'],
@@ -149,7 +180,9 @@ return [
     CandidateMatchEvidence::class => ['Candidates'],
     SkillNameFilter::class => ['Candidates', 'Jobs'],
     CareerProfile::class => ['Candidates'],
-    CandidateVisibility::class => ['Applications', 'AtsPipeline', 'CandidateProfiles', 'Candidates', 'Messaging', 'Moderation', 'Resumes', 'TalentPools'],
+    VisibleAvatar::class => ['Applications', 'Interviews', 'JobOffers', 'Recruitment', 'TalentPools'],
+    AvatarUrls::class => ['AtsPipeline', 'Messaging', 'Recruitment', 'TalentPools', 'Tasks'],
+    CandidateVisibility::class => ['Applications', 'AtsPipeline', 'Avatars', 'CandidateProfiles', 'Candidates', 'Messaging', 'Moderation', 'Resumes', 'TalentPools'],
     ChatBlocks::class => ['Candidates'],
     ProfileAssets::class => ['Messaging'],
     CreateCandidateProfile::class => ['Identity'],
@@ -161,25 +194,27 @@ return [
     WorkPreferences::class => ['CandidateMatching', 'Identity'],
     ValidLanguageLevel::class => ['Candidates'],
     CertificationEntry::class => ['CandidateProfiles'],
-    CompanyAccess::class => ['Analytics', 'Applications', 'AtsPipeline', 'Candidates', 'Identity', 'Interviews', 'JobOffers', 'Jobs', 'Messaging', 'Moderation', 'Recruitment', 'Settings', 'TalentPools', 'Tasks'],
+    CompanyAccess::class => ['Analytics', 'Applications', 'AtsPipeline', 'Avatars', 'Candidates', 'Identity', 'Interviews', 'JobOffers', 'Jobs', 'Messaging', 'Moderation', 'Recruitment', 'Settings', 'TalentPools', 'Tasks'],
     CompanyLocation::class => ['Companies', 'Recruitment'],
     CompanyJurisdiction::class => ['Recruitment'],
     RichTextDocument::class => ['Applications', 'Companies', 'Interviews', 'JobOffers', 'Jobs', 'Recruitment', 'Resumes', 'TalentPools', 'Tasks'],
     EducationEntry::class => ['CandidateProfiles'],
-    FavoriteJobs::class => ['Candidates', 'Jobs'],
-    GeographicReferences::class => ['CandidateProfiles', 'JobCategories', 'Jobs', 'TranslationManagement'],
+    FavoriteJobs::class => ['Candidates'],
+    GeographicReferences::class => ['JobCategories', 'Jobs', 'TranslationManagement'],
+    LocationKind::class => ['CandidateProfiles'],
     GeographyNames::class => ['Jobs'],
-    LocationFilters::class => ['Analytics', 'Candidates', 'Jobs'],
-    SearchLocationsQuery::class => ['CandidateProfiles', 'Jobs'],
+    ImportGeographyDataset::class => ['Settings'],
+    LocationFilters::class => ['Analytics', 'Candidates', 'Jobs', 'Seo'],
+    SearchLocationsQuery::class => ['CandidateProfiles', 'Jobs', 'Seo'],
     ValidLocationHierarchy::class => ['CandidateProfiles', 'Jobs'],
     CareerFileStorage::class => ['CandidateProfiles', 'Certifications'],
-    NativeReferences::class => ['Candidates', 'Jobs', 'Skills'],
-    ReferenceCatalog::class => ['Administration', 'AtsPipeline', 'CandidateMatching', 'CandidateProfiles', 'Candidates', 'Jobs', 'JobOffers', 'TranslationManagement'],
+    NativeReferences::class => ['CandidateProfiles', 'Candidates', 'Jobs'],
+    ReferenceCatalog::class => ['Administration', 'AtsPipeline', 'CandidateProfiles', 'Jobs', 'JobOffers', 'Seo', 'TranslationManagement'],
     ReferenceEntries::class => ['TranslationManagement'],
     WriteReference::class => ['TranslationManagement'],
     WriteGeographyAction::class => ['TranslationManagement'],
-    ManagedLanguage::class => ['Applications', 'Candidates', 'ContentManagement', 'Identity', 'JobCategories', 'JobOffers', 'Messaging', 'Reports', 'Resumes', 'TranslationManagement'],
-    PlatformContent::class => ['Identity'],
+    ManagedLanguage::class => ['Applications', 'Candidates', 'ContentManagement', 'Identity', 'JobCategories', 'JobOffers', 'Messaging', 'Reports', 'Resumes', 'Seo', 'TranslationManagement'],
+    PlatformContent::class => ['Identity', 'Seo'],
     JobDiscovery::class => ['Candidates'],
     ScreeningQuestions::class => ['Applications'],
     SearchTerms::class => ['Candidates'],
@@ -190,7 +225,8 @@ return [
     RecruitmentActivity::class => ['AtsPipeline', 'Companies', 'CompanyTeams', 'Interviews', 'JobOffers', 'Jobs', 'Recruitment', 'Tasks'],
     RecruitmentScope::class => ['Analytics', 'Applications', 'AtsPipeline', 'Candidates', 'Interviews', 'JobOffers', 'TalentPools', 'Tasks'],
     ResumeFields::class => ['CandidateProfiles', 'Education'],
-    ValidResumeFile::class => ['Messaging'],
+    TabularAttachment::class => ['Media'],
+    ValidResumeFile::class => ['Messaging', 'Media'],
     SavedJobSearches::class => ['Candidates', 'Jobs'],
     SecurityEventRecorder::class => ['Identity', 'Users'],
     SecurityEventType::class => ['Identity', 'Users'],

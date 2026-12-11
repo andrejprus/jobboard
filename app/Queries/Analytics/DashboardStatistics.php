@@ -5,14 +5,22 @@ namespace App\Queries\Analytics;
 use App\Enums\Analytics\DashboardPeriod;
 use App\Enums\Applications\ApplicationStatus;
 use App\Enums\Companies\CompanyVerificationStatus;
-use App\Enums\Moderation\ReportStatus;
+use App\Enums\Jobs\JobLifecycle;
 use App\Filters\Geography\LocationFilters;
+use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\CandidateProfiles\Profile;
 use App\Models\Companies\Company;
+use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
+use App\Models\Moderation\Report;
+use App\Models\Resumes\Resume;
+use App\Models\Skills\Skill;
 use App\Models\Users\User;
-use Illuminate\Database\Query\Builder;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 final class DashboardStatistics
@@ -24,151 +32,154 @@ final class DashboardStatistics
         $start = $this->start($period, $now);
         $hasCanonicalLocation = isset($filters['country_code']) || isset($filters['region_id']) || isset($filters['city_id']);
         $hasLocation = $hasCanonicalLocation || isset($filters['country']) || isset($filters['city']);
-        $jobs = $hasCanonicalLocation ? LocationFilters::jobsAt(JobListing::query(), $location)->toBase() : DB::table('job_listings');
-        $companies = DB::table('companies');
-        $users = DB::table('users');
-        $profilesAvailable = Schema::hasTable('candidate_profiles');
+        $jobs = $hasCanonicalLocation ? LocationFilters::jobsAt(JobListing::query(), $location) : JobListing::query();
+        $companies = Company::query();
+        $users = User::query();
+        $profilesAvailable = Schema::hasTable((new Profile)->getTable());
 
         foreach (['company' => 'company_id', 'category' => 'category_id', 'country' => 'country', 'city' => 'city'] as $filter => $column) {
             if (isset($filters[$filter])) {
-                $jobs->where("job_listings.{$column}", $filters[$filter]);
+                $jobs->where($column, $filters[$filter]);
             }
         }
 
-        $jobIds = (clone $jobs)->select('job_listings.id');
-        $applications = DB::table('applications')->whereIn('job_id', clone $jobIds);
-        $companies->when(isset($filters['company']), fn (Builder $q) => $q->where('companies.id', $filters['company']))
-            ->when(isset($filters['category']) || $hasLocation, fn (Builder $q) => $q->whereIn('companies.id', (clone $jobs)->select('company_id')));
+        $jobIds = (clone $jobs)->select($jobs->getModel()->getQualifiedKeyName());
+        $applications = Application::query()->whereIn('job_id', $jobIds);
+        $companies->when(isset($filters['company']), fn (Builder $query) => $query->whereKey($filters['company']))
+            ->when(isset($filters['category']) || $hasLocation, fn (Builder $query) => $query
+                ->whereIn($query->getModel()->getQualifiedKeyName(), (clone $jobs)->select($jobs->getModel()->qualifyColumn('company_id'))));
 
         if (isset($filters['company']) || isset($filters['category'])) {
-            $users->where(fn (Builder $q) => $q
-                ->whereIn('users.id', (clone $companies)->select('user_id'))
-                ->orWhereIn('users.id', (clone $applications)->select('user_id')));
+            $users->where(fn (Builder $query) => $query
+                ->whereIn($query->getModel()->getQualifiedKeyName(), (clone $companies)->select('user_id'))
+                ->orWhereIn($query->getModel()->getQualifiedKeyName(), (clone $applications)->select('user_id')));
         }
 
         if ($profilesAvailable) {
-            $users->leftJoin('candidate_profiles', 'candidate_profiles.user_id', '=', 'users.id');
             if ($hasCanonicalLocation) {
-                $users->whereIn('users.id', LocationFilters::candidates(User::query(), $location)->select('users.id'));
+                LocationFilters::candidates($users, $location);
             }
-            foreach (['country', 'city', 'locale'] as $dimension) {
-                if (isset($filters[$dimension])) {
-                    $users->where("candidate_profiles.data->{$dimension}", $filters[$dimension]);
-                }
+            $dimensions = array_intersect_key($filters, array_flip(['country', 'city', 'locale']));
+            if ($dimensions !== []) {
+                $users->whereHas('careerProfile', function (Builder $profile) use ($dimensions): void {
+                    foreach ($dimensions as $dimension => $value) {
+                        $profile->where("data->{$dimension}", $value);
+                    }
+                });
             }
         } elseif ($hasLocation || isset($filters['locale'])) {
-            $users->whereRaw('1 = 0');
+            $users->whereKey([]);
         }
 
-        $reports = DB::table('reports');
-        if ($hasLocation || count(array_intersect_key($filters, array_flip(['company', 'category', 'locale']))) > 0) {
-            $reports->where(fn (Builder $q) => $q
-                ->where(fn (Builder $r) => $r->where('reportable_type', (new JobListing)->getMorphClass())->whereIn('reportable_id', clone $jobIds))
-                ->orWhere(fn (Builder $r) => $r->where('reportable_type', (new Company)->getMorphClass())->whereIn('reportable_id', (clone $companies)->select('companies.id')))
-                ->orWhere(fn (Builder $r) => $r->where('reportable_type', (new User)->getMorphClass())->whereIn('reportable_id', (clone $users)->select('users.id'))));
+        $reports = Report::query()->open();
+        if ($hasLocation || isset($filters['company']) || isset($filters['category']) || isset($filters['locale'])) {
+            $subjects = [
+                JobListing::class => $jobIds,
+                Company::class => (clone $companies)->select($companies->getModel()->getQualifiedKeyName()),
+                User::class => (clone $users)->select($users->getModel()->getQualifiedKeyName()),
+            ];
+            $reports->whereHasMorph('reportable', array_keys($subjects), fn (Builder $query, string $model) => $query->whereIn(
+                $query->getModel()->getQualifiedKeyName(), $subjects[$model],
+            ));
         }
 
         if ($start !== null) {
-            $users->where('users.created_at', '>=', $start);
-            $companies->where('companies.created_at', '>=', $start);
-            $jobs->where('job_listings.created_at', '>=', $start);
-            $applications->where('applications.created_at', '>=', $start);
-            $reports->where('reports.created_at', '>=', $start);
+            foreach ([$users, $companies, $jobs, $applications, $reports] as $query) {
+                $query->where($query->getModel()->qualifyColumn('created_at'), '>=', $start);
+            }
         }
 
-        [$accounts, $registrations] = $this->accountTotals($users, $now);
-
-        $months = [];
-        $cursor = $now->copy()->startOfMonth()->subMonths(5);
-        $monthlyCounts = (clone $users)->where('users.created_at', '>=', $cursor)
-            ->selectRaw("strftime('%Y-%m', users.created_at) AS bucket, COUNT(*) AS total")
-            ->groupBy('bucket')->pluck('total', 'bucket');
-
-        for ($i = 0; $i < 6; $i++) {
-            $months[] = ['label' => $cursor->toDateString(), 'value' => (int) ($monthlyCounts[$cursor->format('Y-m')] ?? 0)];
-            $cursor->addMonth();
-        }
-
-        $jobTotals = $this->jobTotals($jobs, $now);
-        $submitted = (clone $applications)->whereNotNull('resume_path')->count();
-
-        $hireIds = Schema::hasTable('recruitment_stage_transitions')
-            ? DB::table('recruitment_stage_transitions')->where('public_status', ApplicationStatus::Hired)
-                ->when($start, fn (Builder $q) => $q->where('created_at', '>=', $start))
-                ->select('application_id')
-            : null;
-
-        $totalHires = (clone $applications)->where(fn (Builder $q) => $q
+        $totalHires = (clone $applications)->where(fn (Builder $query) => $query
             ->where('status', ApplicationStatus::Hired)
-            ->when($hireIds, fn (Builder $withRecordedHires) => $withRecordedHires->orWhereIn('applications.id', $hireIds)))->count();
+            ->when(Schema::hasTable((new RecruitmentStageTransition)->getTable()), fn (Builder $history) => $history
+                ->orWhereHas('stageTransitions', fn (Builder $transition) => $transition
+                    ->where('public_status', ApplicationStatus::Hired)
+                    ->when($start, fn (Builder $period) => $period->where('created_at', '>=', $start)))))->count();
+        $filteredJobs = fn (Builder $query): Builder => $query->whereIn($query->getModel()->getQualifiedKeyName(),
+            (clone $jobs)->select($jobs->getModel()->getQualifiedKeyName()));
 
         return [
             'metrics' => [
-                ...$accounts,
+                'users' => (clone $users)->count(),
+                'candidates' => (clone $users)->candidates()->count(),
+                'employers' => (clone $users)->employers()->count(),
+                'users_active' => (clone $users)->whereNull('blocked_at')->count(),
+                'users_blocked' => (clone $users)->whereNotNull('blocked_at')->count(),
                 'companies' => (clone $companies)->count(),
-                'companies_pending' => (clone $companies)->leftJoin('company_admin_reviews', 'company_admin_reviews.company_id', '=', 'companies.id')
-                    ->whereNull('verified_at')
-                    ->where(fn (Builder $q) => $q->whereNull('company_admin_reviews.status')->orWhereIn('company_admin_reviews.status', [CompanyVerificationStatus::Pending, CompanyVerificationStatus::DocumentsRequested]))->count(),
-                ...$jobTotals,
+                'companies_pending' => $companies->whereNull('verified_at')
+                    ->whereDoesntHave('adminReview', fn (Builder $query) => $query
+                        ->whereNotIn('status', [CompanyVerificationStatus::Pending, CompanyVerificationStatus::DocumentsRequested]))->count(),
+                ...$this->jobTotals($jobs),
                 'applications' => (clone $applications)->count(),
-                'submitted_resumes' => $submitted,
-                'managed_resumes' => Schema::hasTable('candidate_resumes')
-                    ? DB::table('candidate_resumes')->whereNull('deleted_at')->whereIn('user_id', (clone $users)->select('users.id'))
-                        ->when($start, fn (Builder $q) => $q->where('created_at', '>=', $start))->count()
+                'submitted_resumes' => $applications->whereNotNull('resume_path')->count(),
+                'managed_resumes' => Schema::hasTable((new Resume)->getTable())
+                    ? Resume::query()->whereIn('user_id', (clone $users)->select($users->getModel()->getQualifiedKeyName()))
+                        ->when($start, fn (Builder $query) => $query->where('created_at', '>=', $start))->count()
                     : null,
                 'hires' => $totalHires,
-                'reports_open' => $reports->where('status', ReportStatus::Open)->count(),
+                'reports_open' => $reports->count(),
             ],
-            'registrations' => $registrations,
-            'registration_trend' => $months,
-            'occupations' => $this->group((clone $jobs)->join('categories', 'categories.id', '=', 'job_listings.category_id'), 'categories.name'),
-            'skills' => $this->group((clone $jobs)->join('job_skill', 'job_skill.job_listing_id', '=', 'job_listings.id')->join('skills', 'skills.id', '=', 'job_skill.skill_id'), 'skills.name'),
-            'countries' => $this->group(clone $jobs, 'job_listings.country'),
-            'cities' => $this->group(clone $jobs, 'job_listings.city'),
-            'languages' => $profilesAvailable ? $this->group(clone $users, "json_extract(candidate_profiles.data, '$.locale')") : [],
+            ...$this->registrations(clone $users, $now),
+            'occupations' => $this->groupsByReference(Category::query()->whereHas('jobsInSameNamedCategories', $filteredJobs), 'jobsInSameNamedCategories', $filteredJobs),
+            'skills' => $this->groupsByReference(Skill::query()->whereHas('jobs', $filteredJobs), 'jobs', $filteredJobs),
+            'countries' => $this->groupsByPlace(clone $jobs, 'country', 'jobsInSameCountry', $filteredJobs),
+            'cities' => $this->groupsByPlace(clone $jobs, 'city', 'jobsInSameCity', $filteredJobs),
+            'languages' => $profilesAvailable ? $this->groupsByLanguage($users) : [],
         ];
     }
 
-    private function accountTotals(Builder $users, Carbon $now): array
+    /** @param Builder<User> $users */
+    private function registrations(Builder $users, Carbon $now): array
     {
-        $summary = (clone $users)->selectRaw("
-            COUNT(*) AS users,
-            COUNT(CASE WHEN COALESCE(users.is_admin, 0) = 0 AND users.role = 'seeker' THEN 1 END) AS candidates,
-            COUNT(CASE WHEN COALESCE(users.is_admin, 0) = 0 AND users.role = 'employer' THEN 1 END) AS employers,
-            COUNT(CASE WHEN users.blocked_at IS NULL THEN 1 END) AS users_active,
-            COUNT(users.blocked_at) AS users_blocked
-        ");
         $periods = [DashboardPeriod::Today, DashboardPeriod::Week, DashboardPeriod::Month, DashboardPeriod::Year];
+        $boundaries = [];
         foreach ($periods as $period) {
-            $summary->selectRaw("COUNT(CASE WHEN users.created_at >= ? THEN 1 END) AS {$period->value}", [$this->start($period, $now)]);
+            $boundaries[$period->value] = $this->start($period, $now);
+        }
+        $registrations = array_fill_keys(array_keys($boundaries), 0);
+        $trend = [];
+        $cursor = $now->copy()->startOfMonth()->subMonths(5);
+        $start = min($cursor->copy(), $boundaries[DashboardPeriod::Year->value]);
+        for ($offset = 0; $offset < 6; $offset++) {
+            $trend[$cursor->format('Y-m')] = ['label' => $cursor->toDateString(), 'value' => 0];
+            $cursor->addMonth();
         }
 
-        $totals = array_map('intval', (array) $summary->first());
-        $registrations = array_intersect_key($totals, array_flip(array_column($periods, 'value')));
+        foreach ($users->where('created_at', '>=', $start)->select('id', 'created_at')->lazyById(1000) as $user) {
+            foreach ($boundaries as $period => $boundary) {
+                $registrations[$period] += (int) ($user->created_at >= $boundary);
+            }
+            $month = $user->created_at->format('Y-m');
+            if (isset($trend[$month])) {
+                $trend[$month]['value']++;
+            }
+        }
 
-        return [array_diff_key($totals, $registrations), $registrations];
+        return ['registrations' => $registrations, 'registration_trend' => array_values($trend)];
     }
 
-    private function jobTotals(Builder $jobs, Carbon $now): array
+    /** @param Builder<JobListing> $jobs */
+    private function jobTotals(Builder $jobs): array
     {
-        $normal = 'archived_at IS NULL AND paused_at IS NULL AND is_draft = 0';
-        $active = "{$normal} AND status = 'active'";
-        $totals = (clone $jobs)->selectRaw("
-            COUNT(CASE WHEN {$active} AND moderation_status = 'approved' AND (expires_at IS NULL OR expires_at > ?) THEN 1 END) AS jobs_active,
-            COUNT(CASE WHEN {$normal} AND status = 'closed' THEN 1 END) AS jobs_closed,
-            COUNT(CASE WHEN {$active} AND expires_at <= ? THEN 1 END) AS jobs_expired,
-            COUNT(archived_at) AS jobs_archived,
-            COUNT(CASE WHEN archived_at IS NULL AND is_draft = 1 THEN 1 END) AS jobs_draft,
-            COUNT(CASE WHEN archived_at IS NULL AND is_draft = 0 AND paused_at IS NOT NULL THEN 1 END) AS jobs_paused,
-            AVG(CASE WHEN closed_at >= COALESCE(published_at, created_at)
-                THEN julianday(closed_at) - julianday(COALESCE(published_at, created_at)) END) AS average_days
-        ", [$now, $now])->first();
-        $data = (array) $totals;
-        unset($data['average_days']);
+        $closed = (clone $jobs)->whereNotNull('closed_at')->where(fn (Builder $period) => $period
+            ->whereColumn('closed_at', '>=', 'published_at')
+            ->orWhere(fn (Builder $unpublished) => $unpublished->whereNull('published_at')->whereColumn('closed_at', '>=', 'created_at')));
+        $seconds = $samples = 0;
+        foreach ($closed->select(['id', 'created_at', 'published_at', 'closed_at'])->lazyById(1000) as $job) {
+            $closedAt = CarbonImmutable::parse($job->getRawOriginal('closed_at'));
+            $startedAt = CarbonImmutable::parse($job->getRawOriginal('published_at') ?? $job->getRawOriginal('created_at'));
+            $seconds += $closedAt->getTimestamp() - $startedAt->getTimestamp();
+            $samples++;
+        }
 
         return [
-            ...array_map('intval', $data),
-            'average_days_to_close' => $totals->average_days === null ? null : round((float) $totals->average_days, 1),
+            'jobs_active' => (clone $jobs)->available()->count(),
+            'jobs_closed' => (clone $jobs)->lifecycle(JobLifecycle::Closed)->count(),
+            'jobs_expired' => (clone $jobs)->lifecycle(JobLifecycle::Expired, requireApproval: false)->count(),
+            'jobs_archived' => (clone $jobs)->lifecycle(JobLifecycle::Archived)->count(),
+            'jobs_draft' => (clone $jobs)->lifecycle(JobLifecycle::Draft)->count(),
+            'jobs_paused' => (clone $jobs)->lifecycle(JobLifecycle::Paused)->count(),
+            'average_days_to_close' => $samples === 0 ? null : round($seconds / $samples / 86400, 1),
         ];
     }
 
@@ -183,10 +194,62 @@ final class DashboardStatistics
         };
     }
 
-    private function group(Builder $query, string $field): array
+    /**
+     * @template TModel of Category|Skill
+     *
+     * @param  Builder<TModel>  $references
+     * @param  \Closure(Builder<JobListing>): Builder<JobListing>  $filteredJobs
+     */
+    private function groupsByReference(Builder $references, string $relation, \Closure $filteredJobs): array
     {
-        return $query->whereRaw("{$field} IS NOT NULL AND {$field} <> ''")
-            ->selectRaw("{$field} AS label, COUNT(*) AS value")->groupByRaw($field)
-            ->orderByDesc('value')->orderBy('label')->limit(8)->get()->all();
+        return $references->select('name as label')->distinct()->where('name', '<>', '')
+            ->withCount([$relation.' as value' => $filteredJobs])
+            ->orderByDesc('value')->orderBy('label')->limit(8)->get()
+            ->map(static fn (Model $row): array => ['label' => $row->getAttribute('label'), 'value' => (int) $row->getAttribute('value')])->all();
+    }
+
+    /**
+     * @param  Builder<JobListing>  $jobs
+     * @param  \Closure(Builder<JobListing>): Builder<JobListing>  $filteredJobs
+     */
+    private function groupsByPlace(Builder $jobs, string $field, string $relation, \Closure $filteredJobs): array
+    {
+        $outerKey = $jobs->getModel()->getQualifiedKeyName();
+
+        return $jobs->whereNotNull($field)->where($field, '<>', '')->select($field.' as label')
+            ->whereDoesntHave($relation, fn (Builder $related) => $filteredJobs($related)
+                ->whereColumn($related->getModel()->getQualifiedKeyName(), '<', $outerKey))
+            ->withCount([$relation.' as value' => $filteredJobs])
+            ->orderByDesc('value')->orderBy('label')->limit(8)->get()
+            ->map(static fn (JobListing $row): array => ['label' => $row->getAttribute('label'), 'value' => (int) $row->getAttribute('value')])->all();
+    }
+
+    /** @param Builder<User> $users */
+    private function groupsByLanguage(Builder $users): array
+    {
+        $counts = [];
+        $profiles = Profile::query()->whereIn('user_id', (clone $users)->select($users->getModel()->getQualifiedKeyName()))
+            ->whereNotNull('data->locale')->where('data->locale', '<>', '')->select('id', 'data->locale as locale_code');
+
+        foreach ($profiles->lazyById(1000) as $profile) {
+            $locale = $profile->getAttribute('locale_code');
+            $counts[$locale] = ($counts[$locale] ?? 0) + 1;
+        }
+
+        return $this->topGroups($counts);
+    }
+
+    /** @param array<string|int, int> $counts */
+    private function topGroups(array $counts): array
+    {
+        ksort($counts, SORT_STRING);
+        arsort($counts);
+
+        $groups = [];
+        foreach (array_slice($counts, 0, 8, preserve_keys: true) as $label => $value) {
+            $groups[] = ['label' => (string) $label, 'value' => $value];
+        }
+
+        return $groups;
     }
 }

@@ -117,6 +117,14 @@ return [
         'verified' => ['label' => 'Pārbaudīts'],
         'rejected' => ['label' => 'Noraidīts'],
     ],
+    'contact_message_category' => [
+        'general' => ['label' => 'Vispārīgs jautājums'],
+        'account' => ['label' => 'Piekļuve kontam'],
+        'vacancy' => ['label' => 'Vakances un pieteikumi'],
+        'content' => ['label' => 'Ziņojums par saturu'],
+        'privacy' => ['label' => 'Personas dati'],
+        'accessibility' => ['label' => 'Piekļūstamība'],
+    ],
     'contact_message_status' => [
         'open' => ['label' => 'Atvērts'],
         'resolved' => ['label' => 'Atrisināts'],
@@ -453,6 +461,17 @@ return [
         'two_factor_enabled' => ['label' => 'Ieslēgta divfaktoru autentifikācija'],
         'two_factor_disabled' => ['label' => 'Izslēgta divfaktoru autentifikācija'],
         'two_factor_recovery_changed' => ['label' => 'Mainīti atkopšanas kodi'],
+    ],
+    'seo_indexing_status' => [
+        'pending' => ['label' => 'Gaida rindā'],
+        'processing' => ['label' => 'Apstrādē'],
+        'sent' => ['label' => 'Nosūtīts'],
+        'failed' => ['label' => 'Neizdevās'],
+        'superseded' => ['label' => 'Aizstāts ar jaunāku pieprasījumu'],
+    ],
+    'seo_indexing_type' => [
+        'url_updated' => ['label' => 'URL atjaunināts'],
+        'url_deleted' => ['label' => 'URL noņemts'],
     ],
     'skill_proficiency' => [
         'beginner' => ['label' => 'Iesācējs'],

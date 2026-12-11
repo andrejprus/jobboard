@@ -4,12 +4,12 @@ namespace App\Services\Localization;
 
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Localization\TranslationPermission;
+use App\Models\Localization\TranslatorGrant;
 use App\Models\Users\User;
-use Illuminate\Support\Facades\DB;
 
 final class TranslationAccess
 {
-    /** @var array<int, object|null> */
+    /** @var array<int, TranslatorGrant|null> */
     private array $grants = [];
 
     public static function allows(User $actor, string $locale, ?string $domain = null): bool
@@ -27,8 +27,8 @@ final class TranslationAccess
             return false;
         }
 
-        $locales = json_decode($grant->locales, true, flags: JSON_THROW_ON_ERROR);
-        $domains = json_decode($grant->domains, true, flags: JSON_THROW_ON_ERROR);
+        $locales = $grant->locales;
+        $domains = $grant->domains;
 
         return ($locales === [] || in_array($locale, $locales, true))
             && ($domain === null || $domains === [] || in_array($domain, $domains, true));
@@ -44,10 +44,10 @@ final class TranslationAccess
         $this->grants = [];
     }
 
-    private function grant(int $userId): ?object
+    private function grant(int $userId): ?TranslatorGrant
     {
         if (! array_key_exists($userId, $this->grants)) {
-            $this->grants[$userId] = DB::table('translator_grants')->where('user_id', $userId)->first();
+            $this->grants[$userId] = TranslatorGrant::query()->find($userId);
         }
 
         return $this->grants[$userId];

@@ -7,7 +7,6 @@ use App\Models\Security\SecurityEvent;
 use App\Services\Security\SecurityEventRecorder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -20,7 +19,7 @@ class SecurityEventsTest extends TestCase
 
     private function assertNoSecretStored(): void
     {
-        $dump = json_encode(DB::table('security_events')->get()->all());
+        $dump = json_encode(SecurityEvent::query()->get()->all());
         $this->assertStringNotContainsString(self::PASSWORD, $dump);
         $this->assertStringNotContainsString('hunter2', $dump);
     }
@@ -90,7 +89,7 @@ class SecurityEventsTest extends TestCase
     {
         $this->postJson('/api/login', ['email' => 'not-an-email'])->assertUnprocessable();
 
-        $this->assertDatabaseCount('security_events', 0);
+        $this->assertDatabaseCount(SecurityEvent::class, 0);
     }
 
     public function test_repeated_failed_logins_are_throttled_and_recorded(): void

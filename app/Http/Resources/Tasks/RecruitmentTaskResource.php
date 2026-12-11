@@ -18,6 +18,7 @@ final class RecruitmentTaskResource extends JsonResource
             'job_id' => $task->job_id,
             'application_id' => $task->application_id,
             'assigned_to' => $task->assigned_to,
+            'assignee' => $this->whenNotNull($task->assignee ?? null),
             'title' => $task->title,
             'description' => $task->description,
             'description_document' => $this->when($task->description_document !== null,

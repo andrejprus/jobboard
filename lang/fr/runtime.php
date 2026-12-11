@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'Vous n’êtes pas connecté.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'Connexion requise',
+            '403' => 'Accès refusé',
+            '404' => 'Page introuvable',
+            '419' => 'Session expirée',
+            '429' => 'Trop de requêtes',
+            '500' => 'Une erreur est survenue',
+            '503' => 'Indisponible temporairement',
+        ],
+        'generic' => 'Page indisponible',
+        'job_not_found' => 'Offre introuvable',
+        'sign_in' => 'Se connecter',
+        'jobs' => 'Voir toutes les offres',
+        'help' => 'Centre d’aide',
         'home' => 'Retour à l’accueil',
     ],
     'mail' => [

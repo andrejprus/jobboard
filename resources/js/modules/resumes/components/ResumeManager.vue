@@ -1,5 +1,5 @@
 <script setup>
-import { FormField, FormInput, FormSelect } from '@/components/forms';
+import { FormField, FormInput, FormSearchInput, FormSelect } from '@/components/forms';
 import { copyResume, deleteResume, grantResumeAccess, listResumes, revokeResumeGrant, searchResumeGrantCompanies, updateResume } from '@/modules/resumes/api';
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
@@ -147,7 +147,7 @@ async function revoke(resume, record) {
                 </ul>
                 <form class="flex flex-wrap items-end gap-2" @submit.prevent="findCompanies">
                     <FormField :label="uiText('auth.companyName')" required class="min-w-40 flex-1">
-                      <FormInput v-model="shareSearch" type="search" :class="input" maxlength="150" />
+                      <FormSearchInput v-model="shareSearch" :class="input" maxlength="150" />
                     </FormField>
                     <button :class="button" :disabled="saving">{{ uiText('resumes.ui.find-companies') }}</button>
                 </form>

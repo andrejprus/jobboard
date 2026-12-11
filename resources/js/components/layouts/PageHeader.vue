@@ -13,7 +13,11 @@ defineProps({
   <header class="mb-4 flex flex-wrap items-start justify-between gap-3" data-test="page-header">
     <div class="min-w-0 max-w-full wrap-anywhere">
       <p v-if="eyebrow" class="text-xs font-semibold uppercase tracking-wide text-muted">{{ eyebrow }}</p>
-      <UiHeading :as="as" :size="as === 'h1' ? 'lg' : 'md'">{{ title }}</UiHeading>
+      <UiHeading :as="as" :size="as === 'h1' ? 'lg' : 'md'" :class="{ 'flex items-center gap-3': $slots.leading }">
+        <slot name="leading" />
+        <span v-if="$slots.leading" class="min-w-0">{{ title }}</span>
+        <template v-else>{{ title }}</template>
+      </UiHeading>
       <p v-if="description" class="mt-1 max-w-3xl text-sm text-secondary">{{ description }}</p>
     </div>
     <div v-if="$slots.actions" class="flex min-w-0 max-w-full flex-wrap items-center gap-2" data-test="page-actions">

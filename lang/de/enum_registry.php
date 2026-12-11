@@ -3,6 +3,9 @@
 return [
     'discovery_help' => 'Übersetzungsgruppen und technische Ausnahmen von Enums auflisten',
     'technical' => [
+        'occupation_link_kind' => 'Interne Verknüpfungen von Berufen, Klassifikationen und Verzeichniseinträgen.',
+        'recruitment_notification_source' => 'Interne Kennungen für die Zusammenführung von Benachrichtigungsquellen im Recruiting.',
+        'reference_kind' => 'Technische Codes für Referenzkatalogtypen.',
         'candidate_application_group' => 'Interne Filtergruppen für die Zusammenfassung der Bewerbungen.',
         'onboarding_protocol' => 'Interne Werte des Einrichtungsprotokolls. Der Assistent verwendet lokalisierte Beschriftungen der Editorlinks.',
         'job_discovery_kind' => 'Feste Routenkennungen öffentlicher Kataloge. Anzeigetexte stammen aus Katalogüberschriften und lokalisierten Einträgen.',

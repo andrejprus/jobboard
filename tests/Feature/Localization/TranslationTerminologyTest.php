@@ -4,10 +4,11 @@ namespace Tests\Feature\Localization;
 
 use App\Enums\Identity\AdminLevel;
 use App\Enums\TranslationManagement\TranslationDomain;
+use App\Models\Localization\TranslatorGrant;
+use App\Models\TranslationManagement\TranslationRevision;
 use App\Services\TranslationManagement\Providers\MemoryProvider;
 use App\Services\TranslationManagement\TranslationCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class TranslationTerminologyTest extends TestCase
@@ -80,9 +81,9 @@ final class TranslationTerminologyTest extends TestCase
         $this->postJson(self::API.'/memory', array_diff_key($lookup, ['domain' => true]))
             ->assertOk()->assertJsonCount(0, 'data');
         $this->actingAs($this->admin());
-        DB::table('translation_revisions')->where('key', self::KEY)->update(['source_hash' => str_repeat('0', 64)]);
+        TranslationRevision::query()->where('key', self::KEY)->update(['source_hash' => str_repeat('0', 64)]);
         $this->postJson(self::API.'/memory', $lookup)->assertOk()->assertJsonCount(0, 'data');
-        DB::table('translation_revisions')->where('key', self::KEY)->update(['source_hash' => $definition->sourceHash()]);
+        TranslationRevision::query()->where('key', self::KEY)->update(['source_hash' => $definition->sourceHash()]);
         $this->postJson('/api/v1/admin/translation-workspace/reject', [...$input, 'expected_revision' => 3])->assertOk();
         $this->postJson(self::API.'/memory', $lookup)->assertOk()->assertJsonCount(0, 'data');
     }
@@ -130,7 +131,7 @@ final class TranslationTerminologyTest extends TestCase
         $this->postJson('/api/v1/admin/translation-workspace/approve', [...$draft, 'expected_revision' => 5])->assertOk();
         $this->postJson(self::API.'/memory', $lookup)->assertOk()->assertJsonPath('data.0.target_text', 'Naujas vertimas');
 
-        $latestReview = DB::table('translation_revisions')->where('key', $key)->where('revision', 6);
+        $latestReview = TranslationRevision::query()->where('key', $key)->where('revision', 6);
         $latestReview->update(['source_hash' => str_repeat('0', 64)]);
         $this->postJson(self::API.'/memory', $lookup)->assertOk()->assertJsonCount(0, 'data');
         $latestReview->update(['source_hash' => app(TranslationCatalog::class)->definition($key)->sourceHash()]);
@@ -160,12 +161,32 @@ final class TranslationTerminologyTest extends TestCase
         $this->actingAs($translator)->getJson($context)->assertForbidden();
     }
 
+    public function test_glossary_queries_treat_percent_and_underscore_as_literal_characters(): void
+    {
+        $this->actingAs($this->admin());
+        foreach ([
+            ['source_term' => 'Internal API', 'preferred_translation' => 'C_ API'],
+            ['source_term' => 'Cx API', 'preferred_translation' => 'Kita sąsaja'],
+            ['source_term' => '100% remote', 'preferred_translation' => 'Visiškai nuotolinis'],
+            ['source_term' => '1000 remote', 'preferred_translation' => 'Kitas įrašas'],
+        ] as $entry) {
+            $this->postJson(self::API.'/glossary', $entry + ['source_locale' => 'en', 'target_locale' => 'lt'])
+                ->assertCreated();
+        }
+
+        $glossary = self::API.'/glossary?target_locale=lt&q=';
+        $this->getJson($glossary.rawurlencode('C_ API'))->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.source_term', 'Internal API');
+        $this->getJson($glossary.rawurlencode('100%'))->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.source_term', '100% remote');
+    }
+
     private function grant(int $userId, string $locale, TranslationDomain $domain): void
     {
-        DB::table('translator_grants')->insert([
+        TranslatorGrant::query()->create([
             'user_id' => $userId,
-            'locales' => json_encode([$locale], JSON_THROW_ON_ERROR),
-            'domains' => json_encode([$domain->value], JSON_THROW_ON_ERROR),
+            'locales' => [$locale],
+            'domains' => [$domain->value],
         ]);
     }
 

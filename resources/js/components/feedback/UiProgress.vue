@@ -1,4 +1,5 @@
 <script setup>
+import '../../../scss/components/_progress.scss';
 import { computed } from 'vue';
 import { formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';

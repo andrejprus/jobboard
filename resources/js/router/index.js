@@ -1,12 +1,11 @@
-import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
+import { createRouter, createWebHistory, loadRouteLocation, START_LOCATION } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useFlashStore } from '@/stores/flash'
 import { safeRedirect } from './redirect'
 import { rememberLegacyInvitation } from './companyInvitation'
 import { LEGACY_REDIRECTS, homePath, legacyTarget } from '@/modules/audiences'
-import { onboardingFocus } from '@/modules/onboarding/steps'
 import { TranslationPermission } from '@/generated/enums'
-import { initialHttpError, routes } from './records'
+import { routes } from './records'
 
 export { routes }
 
@@ -24,7 +23,7 @@ function withoutFragment(to) {
 }
 
 // Vue Router 5 style guard: return a location to redirect, `true` to continue (no `next()`).
-export async function authGuard(to, from) {
+export async function authGuard(to) {
     const clean = withoutFragment(to);
     if (clean) return clean;
     if (to.name === 'home' && to.query.section === 'faq') return { name: 'faq', replace: true };
@@ -33,13 +32,6 @@ export async function authGuard(to, from) {
     // Ask the server who is logged in once per page load, so protected pages and the
     // navigation bar both know the user before anything renders.
     await auth.ensureUser();
-
-    if (from === START_LOCATION && to.path === initialHttpError?.path && to.name !== 'not-found') {
-        const pathMatch = to.path.slice(1).split('/').map((part) => {
-            try { return decodeURIComponent(part); } catch { return part; }
-        });
-        return { name: 'not-found', params: { pathMatch }, query: to.query, replace: true };
-    }
 
     if ((to.meta.requiresAuth || to.meta.role || to.meta.cabinet) && !auth.isAuthenticated) {
         return { name: 'login', query: { redirect: to.fullPath } };
@@ -78,7 +70,10 @@ export function scrollBehavior(to, from, savedPosition) {
     if (to.name === 'jobs' && to.query.advanced === '1') return false;
     if (to.name === 'job-details' && ['apply', 'report'].includes(to.query.action)) return false;
     if (to.name === 'employer.applications.show' && to.query.panel === 'offers') return false;
-    if (to.query.setup === '1' && onboardingFocus(to.name, to.query.focus)) return false;
+    if (to.query.setup === '1' && typeof to.query.focus === 'string') {
+        return import('@/modules/onboarding/focus').then(({ onboardingFocus }) =>
+            onboardingFocus(to.name, to.query.focus) ? false : { top: 0 });
+    }
     return { top: 0 };
 }
 
@@ -89,16 +84,28 @@ export function sweepFlash(to, from, failure) {
 }
 
 const history = createWebHistory();
+export const initialForbiddenPath = document.getElementById('app')?.hasAttribute('data-forbidden-page')
+    ? history.location.split(/[?#]/u, 1)[0] : null;
+export let forbiddenViewRoute = null;
 const router = createRouter({
     history,
     routes,
     scrollBehavior,
 })
 
-const initialRoute = withoutFragment(router.resolve(history.location));
+const initialRoute = initialForbiddenPath ? null : withoutFragment(router.resolve(history.location));
 if (initialRoute) history.replace(router.resolve(initialRoute).fullPath);
 
-router.beforeEach(authGuard);
+router.beforeEach(async (to, from) => {
+    if (initialForbiddenPath === to.path && from === START_LOCATION) {
+        [forbiddenViewRoute] = await Promise.all([
+            loadRouteLocation(router.resolve({ name: 'not-found', params: { pathMatch: to.path.slice(1).split('/') }, query: to.query })),
+            useAuthStore().ensureUser(),
+        ]);
+        return true;
+    }
+    return authGuard(to);
+});
 router.afterEach(sweepFlash);
 
 export default router

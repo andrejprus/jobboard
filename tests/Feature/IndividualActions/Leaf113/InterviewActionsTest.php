@@ -5,15 +5,35 @@ namespace Tests\Feature\IndividualActions\Leaf113;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Applications\Application;
 use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CabinetNotification;
+use App\Models\Notifications\RecruitmentActivity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 final class InterviewActionsTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_employer_interview_pages_keep_upcoming_dates_first_and_break_ties_by_id(): void
+    {
+        $this->travelTo(now()->startOfHour());
+        $owner = $this->employer();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $application = Application::factory()->for($job, 'job')->create();
+        $past = RecruitmentInterview::factory()->for($application)->create(['starts_at' => now()->subDay()]);
+        $sameTime = RecruitmentInterview::factory()->for($application)->count(31)->create(['starts_at' => now()]);
+
+        Sanctum::actingAs($owner);
+        $path = '/api/v1/employer/interviews';
+        $firstPage = $this->getJson($path)->assertOk()->json('data');
+        $secondPage = $this->getJson($path.'?page=2')->assertOk()->json('data');
+
+        self::assertSame($sameTime->take(30)->modelKeys(), array_column($firstPage, 'id'));
+        self::assertSame([$sameTime->last()->id, $past->id], array_column($secondPage, 'id'));
+    }
 
     public function test_calendar_uses_the_viewers_local_day_independently_of_list_pagination(): void
     {
@@ -70,7 +90,7 @@ final class InterviewActionsTest extends TestCase
 
         $this->postJson($base, ['application_id' => $second->id, 'organizer_id' => $interviewer->id] + $input)
             ->assertUnprocessable()->assertJsonValidationErrors('starts_at');
-        $this->assertDatabaseHas('cabinet_notifications', ['user_id' => $candidate->id, 'message' => $input['candidate_message']]);
+        $this->assertDatabaseHas(CabinetNotification::class, ['user_id' => $candidate->id, 'message' => $input['candidate_message']]);
 
         Sanctum::actingAs($candidate);
         $this->getJson('/api/v1/candidate/interviews')->assertOk()->assertJsonPath('data.0.meeting_url', $input['meeting_url'])
@@ -130,7 +150,7 @@ final class InterviewActionsTest extends TestCase
         $this->patchJson("$base/$id", ['status' => 'cancelled'])->assertOk();
         $this->patchJson("$base/$id", ['status' => 'cancelled'])->assertOk();
 
-        $events = DB::table('recruitment_activities')->where('subject_type', 'interview')->where('subject_id', $id)
+        $events = RecruitmentActivity::query()->where('subject_type', 'interview')->where('subject_id', $id)
             ->orderBy('id')->pluck('action')->all();
         $this->assertSame(['interview.scheduled', 'interview.rescheduled', 'interview.responded', 'interview.cancelled'], $events);
     }

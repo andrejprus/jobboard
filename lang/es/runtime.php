@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'No se ha iniciado sesión.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'Debes iniciar sesión',
+            '403' => 'Acceso denegado',
+            '404' => 'Página no encontrada',
+            '419' => 'La sesión ha caducado',
+            '429' => 'Demasiadas solicitudes',
+            '500' => 'Se ha producido un error',
+            '503' => 'No disponible temporalmente',
+        ],
+        'generic' => 'Página no disponible',
+        'job_not_found' => 'Oferta no encontrada',
+        'sign_in' => 'Iniciar sesión',
+        'jobs' => 'Ver todas las ofertas',
+        'help' => 'Centro de ayuda',
         'home' => 'Volver al inicio',
     ],
     'mail' => [

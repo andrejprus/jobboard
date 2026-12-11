@@ -1,64 +1,137 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseCountry, currentAccount, sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { chooseCountry, currentAccount, flagAssetPattern, sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
-for (const audience of ['candidate', 'employer']) {
-    test(`${audience} registration uses its actual account and company workflow`, async ({ page }) => {
-        await page.setViewportSize({ width: 320, height: 900 });
-        const geographyCookies = [];
-        page.on('response', (response) => {
-            if (/\/api\/v1\/(countries|regions|cities)(?:[/?]|$)/.test(response.url())) {
-                geographyCookies.push(response.headerValues('set-cookie'));
-            }
-        });
-        await page.goto(`/register/${audience}`);
-        await page.getByLabel('First name').fill('Marija');
-        await page.getByLabel('Last name').fill('Petrauskaitė');
-        await page.getByRole('textbox', { name: 'Email address', exact: true }).fill(`e2e-${audience}@example.test`);
-        await chooseCountry(page, 'Your country', 'Lithuania');
-        if (audience === 'candidate') {
-            await page.getByRole('combobox', { name: 'Region', exact: true }).fill('Vilnius County');
-            await page.getByRole('listbox', { name: 'Region', exact: true }).getByRole('option', { name: 'Vilnius County LT-VL' }).click();
-            await page.getByRole('combobox', { name: 'City', exact: true }).fill('Vilnius');
-            await page.getByRole('listbox', { name: 'City', exact: true }).getByRole('option', { name: 'Vilnius City', exact: true }).click();
-        }
-        await page.getByLabel('Preferred language').selectOption('en');
-        await page.locator('#password').fill('A private test password');
-        await page.locator('#password_confirmation').fill('A private test password');
-        if (audience === 'employer') {
-            await page.getByLabel('Company name').fill('Workflow Test Company');
-            await chooseCountry(page, 'Registration country', 'Lithuania');
-            await expect(page.locator('#phone')).not.toHaveAttribute('required', '');
-        }
-        await page.getByText('JobBoard terms of use', { exact: true }).click();
-        await expect(page.getByText(/Use JobBoard to look for jobs/)).toBeVisible();
-        await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
-        await expect(page.getByRole('checkbox', { name: /updates and offers/i })).not.toBeChecked();
-        await expect(page.getByRole('progressbar', { name: 'Passphrase strength' })).toBeVisible();
-        expect(await horizontalOverflow(page)).toBe(0);
-        const accessibility = await new AxeBuilder({ page }).include('main')
-            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-        expect(accessibility.violations).toEqual([]);
-        const request = page.waitForRequest((request) => request.url().endsWith(`/api/v1/auth/register/${audience}`));
-        await page.getByRole('button', { name: /create account/i }).click();
-        const submitted = (await request).postDataJSON();
-        expect(submitted.country_code).toBe('LT');
-        expect(submitted.terms_version).toMatch(/^[a-f0-9]{64}$/);
-        if (audience === 'candidate') {
-            expect(submitted.region_id).toEqual(expect.any(Number));
-            expect(submitted.city_id).toEqual(expect.any(Number));
-        }
-        await expect(page).toHaveURL(/\/email\/verify/);
-        const account = await currentAccount(page);
-        expect(geographyCookies.length).toBeGreaterThan(0);
-        expect((await Promise.all(geographyCookies)).flat()).toEqual([]);
-        expect(account.cabinet).toBe(audience);
-        if (audience === 'employer') expect(account.company.name).toBe('Workflow Test Company');
-        await page.getByRole('link', { name: 'Continue to your workspace', exact: true }).click();
-        await expect(page).toHaveURL(new RegExp(`/${audience}/onboarding(?:\\?|$)`));
-        await expect(page.getByRole('heading', { name: 'Getting started', level: 1 })).toBeVisible();
-    });
+test('built sign-in shows working flags and one accessible localized error without demo accounts', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto('/login');
+    await expect(page.getByTestId('demo-sign-in')).toHaveCount(0);
+
+    const language = page.getByTestId('interface-language');
+    const flag = language.locator('img');
+    await expect(flag).toHaveAttribute('src', flagAssetPattern('gb'));
+    await expect.poll(() => flag.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+    await selectInterfaceLanguage(language, 'ru');
+    await expect(flag).toHaveAttribute('src', flagAssetPattern('ru'));
+    await expect.poll(() => flag.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+
+    const email = page.locator('#email');
+    await email.fill('incorrect@example.test');
+    await page.locator('#password').fill('incorrect');
+    await page.getByTestId('login-submit').click();
+    const summary = page.getByTestId('field-errors');
+    await expect(summary).toHaveAttribute('role', 'alert');
+    await expect(summary.getByRole('heading')).toHaveText('Проверьте форму и попробуйте снова.');
+    const error = summary.getByRole('button', { name: 'Введённые данные для входа не совпадают с нашими записями.' });
+    await expect(error).toBeVisible();
+    await expect(email).toBeFocused();
+    await error.press('Enter');
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#email-error')).toHaveClass(/sr-only/u);
+    expect(await horizontalOverflow(page)).toBe(0);
+    const accessibility = await new AxeBuilder({ page }).include('main')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(accessibility.violations).toEqual([]);
+});
+
+async function fillRegistration(page, audience, testInfo) {
+    await page.goto(`/register/${audience}`);
+    await page.getByLabel('First name').fill('Marija');
+    await page.getByLabel('Last name').fill('Petrauskaitė');
+    await page.getByRole('textbox', { name: 'Email address', exact: true }).fill(`e2e-${audience}@example.test`);
+    await chooseCountry(page, 'Your country', 'Lithuania');
+    if (audience === 'candidate') {
+        await page.getByRole('combobox', { name: 'Region', exact: true }).fill('Vilnius County');
+        await page.getByRole('listbox', { name: 'Region', exact: true }).getByRole('option', { name: 'Vilnius County LT-VL' }).click();
+        await page.getByRole('combobox', { name: 'City', exact: true }).fill('Vilnius');
+        await page.getByRole('listbox', { name: 'City', exact: true }).getByRole('option', { name: 'Vilnius City', exact: true }).click();
+    }
+    await page.getByLabel('Preferred language').selectOption('en');
+    await page.locator('#password').fill('A private test password');
+    await page.locator('#password_confirmation').fill('A private test password');
+    if (audience === 'employer') {
+        await page.getByLabel('Company name').fill('Workflow Test Company');
+        await chooseCountry(page, 'Registration country', 'Lithuania');
+        await expect(page.locator('#phone')).not.toHaveAttribute('required', '');
+        const phone = page.getByRole('textbox', { name: 'Company phone' });
+        await phone.fill('61234567');
+        const code = page.getByRole('button', { name: 'Calling code' });
+        await code.press('Enter');
+        const countries = page.getByRole('dialog', { name: 'Calling code' });
+        const search = countries.getByRole('searchbox');
+        await expect(search).toBeFocused();
+        await search.fill('+370');
+        const lithuania = countries.getByRole('button', { name: 'Lithuania +370' });
+        await expect(lithuania).toBeVisible();
+        if (testInfo) await page.screenshot({ path: testInfo.outputPath('calling-code-320.png') });
+        await lithuania.press('Enter');
+        await expect(countries).toBeHidden();
+        await expect(phone).toBeFocused();
+        await expect(phone).toHaveValue('+370 61234567');
+    }
+    await page.getByText('JobBoard terms of use', { exact: true }).click();
+    await expect(page.getByText(/Use JobBoard to look for jobs/)).toBeVisible();
+    await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
+    await expect(page.getByRole('checkbox', { name: /updates and offers/i })).not.toBeChecked();
+    await expect(page.getByRole('progressbar', { name: 'Passphrase strength' })).toBeVisible();
+    expect(await horizontalOverflow(page)).toBe(0);
 }
+
+test.describe('registration forms on a phone', () => {
+    test.use({ viewport: { width: 320, height: 900 } });
+
+    for (const audience of ['candidate', 'employer']) {
+        test(`${audience} registration uses its actual account and company workflow`, async ({ page }, testInfo) => {
+            const geographyCookies = [];
+            page.on('response', (response) => {
+                if (/\/api\/v1\/(countries|regions|cities)(?:[/?]|$)/.test(response.url())) {
+                    geographyCookies.push(response.headerValues('set-cookie'));
+                }
+            });
+            await fillRegistration(page, audience, testInfo);
+            const request = page.waitForRequest((request) => request.url().endsWith(`/api/v1/auth/register/${audience}`));
+            await page.getByRole('button', { name: /create account/i }).click();
+            const submitted = (await request).postDataJSON();
+            expect(submitted.country_code).toBe('LT');
+            expect(submitted.terms_version).toMatch(/^[a-f0-9]{64}$/);
+            if (audience === 'candidate') {
+                expect(submitted.region_id).toEqual(expect.any(Number));
+                expect(submitted.city_id).toEqual(expect.any(Number));
+            }
+            if (audience === 'employer') expect(submitted.phone).toBe('+370 61234567');
+            await expect(page).toHaveURL(/\/email\/verify/);
+            const account = await currentAccount(page);
+            expect(geographyCookies.length).toBeGreaterThan(0);
+            expect((await Promise.all(geographyCookies)).flat()).toEqual([]);
+            expect(account.cabinet).toBe(audience);
+            if (audience === 'employer') expect(account.company.name).toBe('Workflow Test Company');
+            await page.getByRole('link', { name: 'Continue to your workspace', exact: true }).click();
+            await expect(page).toHaveURL(new RegExp(`/${audience}/onboarding(?:\\?|$)`));
+            await expect(page.getByRole('heading', { name: 'Getting started', level: 1 })).toBeVisible();
+        });
+
+        test(`${audience} registration with populated fields meets the accessibility checks`, async ({ page }) => {
+            await fillRegistration(page, audience);
+            const accessibility = await new AxeBuilder({ page }).include('main')
+                .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+            expect(accessibility.violations).toEqual([]);
+        });
+    }
+});
+
+test('only a verified account sees the verified indicator and a copyable login address', async ({ page }) => {
+    await signIn(page, 'seeker', '/email/verify');
+    const account = await currentAccount(page);
+    expect(account.email_verified_at).toBeTruthy();
+    const main = page.getByRole('main');
+    const field = main.getByRole('textbox', { name: 'Email address', exact: true });
+    await expect(field).toHaveValue(account.email);
+    await expect(field).toHaveAttribute('readonly', '');
+    await expect(field).toHaveAccessibleDescription('Email verified');
+    await expect(main.getByRole('button', { name: 'Copy', exact: true })).toBeVisible();
+    await expect(main.getByRole('button', { name: 'Clear field', exact: true })).toHaveCount(0);
+});
 
 test('sign-in restores a permitted destination and sign-out closes the protected account', async ({ page }) => {
     await page.goto('/candidate/resumes');
@@ -77,14 +150,19 @@ test('sign-in restores a permitted destination and sign-out closes the protected
     await expect(page).toHaveURL(/\/login\?redirect=/);
 });
 
-test('a guest can reset a password and sign in with the new passphrase', async ({ page }) => {
+test('a guest can reset a password and sign in with the new passphrase', async ({ page, browserName }) => {
     const email = 'password-recovery@example.test';
     const passphrase = 'time to choose a memorable phrase';
     await page.goto(`/reset-password/${'a'.repeat(64)}?email=${encodeURIComponent(email)}`);
     await expect(page.getByLabel('Email address')).toHaveValue(email);
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.evaluate((value) => navigator.clipboard.writeText(value), passphrase);
-    await page.locator('#password').press('ControlOrMeta+v');
+    const password = page.locator('#password');
+    if (browserName === 'chromium') {
+        await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+        await page.evaluate((value) => navigator.clipboard.writeText(value), passphrase);
+        await password.press('ControlOrMeta+v');
+    } else {
+        await password.fill(passphrase);
+    }
     await expect(page.locator('#password')).toHaveValue(passphrase);
     await page.getByRole('button', { name: 'Show password' }).first().press('Enter');
     await expect(page.locator('#password')).toHaveAttribute('type', 'text');

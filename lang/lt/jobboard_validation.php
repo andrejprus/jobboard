@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Prieš pridėdami šį įgūdį pašalinkite jį iš kitos įgūdžių grupės.',
+    'occupation_branch' => 'Pasirinkite variantą iš pasirinktos profesijų šakos.',
     'safe_url' => 'Naudokite galiojantį HTTP arba HTTPS adresą.',
     'phone' => 'Įveskite galiojantį telefono numerį su šalies kodu.',
     'country_code' => 'Pasirinkite galiojantį šalies kodą.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'Šiame skelbime priimami tik išsaugoti gyvenimo aprašymai.',
     'cover_letter_required' => 'Įveskite motyvacinį laišką.',
     'readable_attachment' => 'Pasirinkite nuskaitomą PDF, DOCX, JPEG, PNG arba WebP priedą.',
-    'attachment_extension' => 'Naudokite galiojantį PDF, DOCX, JPEG, PNG arba WebP priedą su tinkamu plėtiniu.',
+    'attachment_extension' => 'Naudokite galiojantį PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG arba WebP priedą su tinkamu plėtiniu.',
     'reference_code' => 'Naudokite pastovų kodą iki 80 simbolių.',
     'reference_duplicate' => 'Šis kodas jau naudojamas šiame žinyne.',
     'skill_duplicate' => 'Įgūdis tokiu pavadinimu jau yra.',

@@ -1,0 +1,31 @@
+<script setup>
+import { computed, ref } from 'vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
+import UiTabs from '@/components/navigation/UiTabs.vue';
+import { useLanguageStore } from '@/stores/language';
+import AvatarCatalogPanel from '../components/AvatarCatalogPanel.vue';
+import AvatarAssignmentsPanel from '../components/AvatarAssignmentsPanel.vue';
+import PublicImageLibraryPanel from '../components/PublicImageLibraryPanel.vue';
+import AvatarMaintenancePanel from '../components/AvatarMaintenancePanel.vue';
+
+const { text: t } = useLanguageStore();
+const panel = ref('catalog');
+const tabs = computed(() => [
+    { id: 'catalog', label: t('admin.avatar-media.catalog') },
+    { id: 'assignments', label: t('admin.avatar-media.assignments') },
+    { id: 'public-images', label: t('media.library') },
+    { id: 'maintenance', label: t('admin.avatar-media.maintenance') },
+]);
+</script>
+
+<template>
+  <section class="space-y-4">
+    <PageHeader :title="t('admin.avatar-media.title')" :description="t('admin.avatar-media.description')" />
+    <UiTabs v-model="panel" :items="tabs" :label="t('admin.avatar-media.title')">
+      <template #catalog><AvatarCatalogPanel v-if="panel === 'catalog'" /></template>
+      <template #assignments><AvatarAssignmentsPanel v-if="panel === 'assignments'" /></template>
+      <template #public-images><PublicImageLibraryPanel v-if="panel === 'public-images'" /></template>
+      <template #maintenance><AvatarMaintenancePanel v-if="panel === 'maintenance'" /></template>
+    </UiTabs>
+  </section>
+</template>

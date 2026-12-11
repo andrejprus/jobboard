@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers\Jobs\Web;
+
+use App\Http\Requests\Support\PublicPageRequest;
+use App\Queries\Seo\ReferenceSeoCatalog;
+use App\Services\JobCategories\ReferenceCatalog;
+use App\Support\PublicPage;
+use Illuminate\Http\Response;
+
+final class ReferenceSeoPageController
+{
+    public function __invoke(PublicPageRequest $request, ReferenceSeoCatalog $catalog, PublicPage $seo, string $referenceKind, int $entry): Response
+    {
+        $skill = $referenceKind === 'skills' ? $catalog->skill($entry) : null;
+        $position = $referenceKind === 'positions' ? $catalog->position($entry) : null;
+        $reference = $position ?? $skill?->referenceEntry;
+        if ($reference === null) {
+            return PublicPage::render(['noIndex' => true], 404);
+        }
+        $locale = app()->getLocale();
+        $path = '/job-categories/'.$referenceKind.'/'.$entry;
+        $name = ReferenceCatalog::label($reference, $locale, fallbackName: $skill?->name);
+        $body = PublicPage::plain(ReferenceCatalog::description($reference, $locale));
+        $intro = __('seo.discovery.description', ['name' => $name]);
+        $jobs = $skill ? $skill->jobs()->available()->withoutDemoEmployers() : $catalog->positionJobs($position);
+        $page = $jobs->with('company:id,name')->reorder()->orderByDesc('published_at')->paginate(10, page: $request->pageNumber());
+        if (! $request->isValidPage($page->lastPage()) || $page->isEmpty()) {
+            return PublicPage::render(['noIndex' => true], 404);
+        }
+        $breadcrumb = [
+            ['title' => __('seo.pages.home_title'), 'url' => $seo->localizedUrl('/', $locale)],
+            ['title' => __('seo.discovery.categories'), 'url' => $seo->localizedUrl('/job-categories', $locale)],
+        ];
+        if ($position !== null) {
+            $breadcrumb[] = ['title' => ReferenceCatalog::label($position->parent, $locale),
+                'url' => $seo->localizedUrl('/job-categories/professions/'.$position->parent->id, $locale)];
+        }
+        $hasOriginalCopy = $body !== '';
+        $breadcrumb[] = ['title' => $name, 'url' => $hasOriginalCopy ? PublicPage::absoluteUrl($path) : $seo->localizedUrl($path, $locale)];
+
+        return PublicPage::render([
+            ...$seo->metadata($path, $name, $body ?: $intro, ! $request->isSearchVariant(),
+                localized: ! $hasOriginalCopy, page: $request->pageNumber(), type: 'discovery',
+                variables: ['specialization' => $position !== null ? $name : null, 'jobs_count' => $page->total()], breadcrumbs: $breadcrumb),
+            'staticPublicPage' => true,
+            'publicContent' => ['title' => $name, 'intro' => $intro, 'body' => $body, 'jobs' => $page->items(),
+                'pagination' => $page, 'path' => $path, 'breadcrumbs' => $breadcrumb],
+        ]);
+    }
+}

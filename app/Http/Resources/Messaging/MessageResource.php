@@ -33,6 +33,9 @@ final class MessageResource extends UnwrappedResource
             'sender' => $this->whenLoaded('sender', fn () => $this->sender->only(['id', 'name'])),
             'attachments' => $this->whenLoaded('attachments', fn () => $this->attachments->map(fn (MessageAttachment $item) => [
                 'id' => $item->id, 'name' => $item->name, 'mime' => $item->mime, 'size_bytes' => $item->size_bytes,
+                ...($item->supportsInlinePreview() ? ['preview_url' => route("audience.{$audience}.messages.attachments.preview", [
+                    'conversation' => $this->conversation_id, 'attachment' => $item->id, ...$query,
+                ], false)] : []),
                 'download_url' => route("audience.{$audience}.messages.attachments.download", [
                     'conversation' => $this->conversation_id, 'attachment' => $item->id, ...$query,
                 ], false),

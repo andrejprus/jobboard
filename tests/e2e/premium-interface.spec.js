@@ -8,7 +8,7 @@ test('workspace navigation, column controls and the record drawer support keyboa
     await page.getByRole('button', { name: 'Collapse sidebar' }).click();
     await expect(sidebar).toHaveCSS('width', '72px');
     await sidebar.getByRole('button', { name: 'Search menu' }).click();
-    const search = page.getByRole('combobox', { name: 'Search commands' });
+    const search = page.getByRole('dialog', { name: 'Search menu' }).getByRole('combobox');
     await expect(search).toBeFocused();
     await search.fill('Users');
     await search.press('Enter');

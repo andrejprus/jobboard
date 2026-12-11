@@ -4,6 +4,7 @@ import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, watch } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
+import FileIcon from '@/components/data-display/FileIcon.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { dateGroups, fileSize, messageTime, safeAttachmentLink, safeAvatar } from '@/modules/messaging/schemas/chatData.js';
 
@@ -15,6 +16,7 @@ const props = defineProps({
     desktop: Boolean,
     selected: Number,
     older: Number,
+    firstUnread: Number,
     loading: Boolean,
     earlierLoading: Boolean,
     error: String,
@@ -33,10 +35,15 @@ const restoring = ref(false);
 const received = ref(0);
 const language = useLanguageStore();
 const { text: uiText } = language;
-const groups = computed(() => dateGroups(props.messages, language.current));
+const groups = computed(() => dateGroups(props.messages, language.current, props.firstUnread));
 
 const own = (message) => Number(props.userId) === Number(message.sender_id);
 const attachments = (message) => (message.attachments ?? []).filter((item) => safeAttachmentLink(item.download_url));
+
+function openContext(event) {
+    event.currentTarget.focus({ preventScroll: true });
+    emit('context');
+}
 
 function nearBottom() {
     const element = feed.value;
@@ -123,7 +130,7 @@ watch(() => props.outboundRevision, async () => {
             </div>
             <button v-if="!desktop && contextAvailable" type="button"
                 class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-secondary hover:bg-surface-muted"
-                :aria-label="uiText('messages.ui.conversation-details')" data-test="chat-context-toggle" @click="emit('context')"><UiIcon name="info" size="button" /></button>
+                :aria-label="uiText('messages.ui.conversation-details')" data-test="chat-context-toggle" @click="openContext"><UiIcon name="info" size="button" /></button>
         </header>
 
         <StateBlock v-if="loading" class="m-auto" state="loading" :title="uiText('messages.ui.loading-messages')" />
@@ -144,27 +151,38 @@ watch(() => props.outboundRevision, async () => {
                 <p v-if="!messages.length" class="py-6 text-center text-sm text-secondary">{{ uiText('messages.thread.empty') }}</p>
                 <section v-for="group in groups" :key="group.date" :aria-label="group.date || uiText('messages.history.earlier')" class="space-y-2">
                     <h3 class="py-1 text-center text-meta font-medium text-muted" data-test="message-date">{{ group.date || uiText('messages.history.earlier') }}</h3>
-                    <ol class="space-y-2">
-                        <li v-for="message in group.messages" :key="message.id" class="flex min-w-0"
-                            :class="own(message) ? 'justify-end' : 'justify-start'" data-test="message" :data-message-id="message.id">
-                            <div class="min-w-0 chat-bubble space-y-2 rounded-xl border border-subtle px-3 py-2"
-                                :class="own(message) ? 'bg-info-surface' : 'bg-surface'">
-                                <span class="sr-only">{{ own(message) ? uiText('messages.ui.you') : (message.sender?.name || partner.name || uiText('messages.contact')) }}</span>
-                                <p v-if="message.content" class="wrap-anywhere whitespace-pre-wrap text-sm text-strong">{{ message.content }}</p>
-                                <ul v-if="attachments(message).length" :aria-label="uiText('messages.ui.attachments')" class="space-y-1">
-                                    <li v-for="item in attachments(message)" :key="item.id">
-                                        <a :href="safeAttachmentLink(item.download_url)" download
-                                            class="flex min-h-11 min-w-0 items-center gap-2 rounded-md border border-subtle bg-surface px-2 text-sm text-info underline">
-                                            <UiIcon name="download" size="button" class="shrink-0" />
-                                            <span class="min-w-0 wrap-anywhere">{{ item.name || uiText('messages.attachment') }}</span>
-                                            <span v-if="item.size_bytes != null" class="shrink-0 text-xs text-secondary">{{ fileSize(item.size_bytes) }}</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                                <div class="flex flex-wrap items-center justify-between gap-x-3">
-                                    <time :datetime="message.created_at" class="text-xs text-muted">{{ messageTime(message.created_at) }}</time>
-                                    <button v-if="reportsAvailable && !own(message)" type="button" class="min-h-11 rounded px-2 text-xs text-secondary underline hover:bg-surface-muted"
-                                        :aria-label="uiText('messages.ui.report-message')" @click="emit('report', message.id)">{{ uiText('messages.ui.report') }}</button>
+                    <ol>
+                        <li v-for="{ message, unread, continuation } in group.messages" :key="message.id"
+                            :class="continuation ? 'mt-1' : 'mt-3'" data-test="message" :data-message-id="message.id"
+                            :data-message-continuation="continuation || undefined">
+                            <p v-if="unread" class="mb-3 border-b border-subtle pb-2 text-center text-meta font-medium text-info" data-test="unread-boundary">
+                                {{ uiText('messages.thread.unreadBoundary') }}
+                            </p>
+                            <div class="flex min-w-0" :class="own(message) ? 'justify-end' : 'justify-start'">
+                                <div class="min-w-0 chat-bubble space-y-1 rounded-xl border border-subtle px-3 py-2"
+                                    :class="own(message) ? 'bg-info-surface' : 'bg-surface'">
+                                    <span :class="continuation || own(message) ? 'sr-only' : 'block text-meta font-medium text-secondary'">{{ own(message) ? uiText('messages.ui.you') : (message.sender?.name || partner.name || uiText('messages.contact')) }}</span>
+                                    <p v-if="message.content" class="wrap-anywhere whitespace-pre-wrap text-sm text-strong">{{ message.content }}</p>
+                                    <ul v-if="attachments(message).length" :aria-label="uiText('messages.ui.attachments')" class="space-y-1">
+                                        <li v-for="item in attachments(message)" :key="item.id">
+                                            <a :href="safeAttachmentLink(item.download_url)" download
+                                                class="flex min-h-11 min-w-0 items-center gap-2 rounded-md border border-subtle bg-surface px-2 text-sm text-info underline">
+                                                <FileIcon :mime="item.mime" :filename="item.name" size="button" />
+                                                <span class="min-w-0 wrap-anywhere">{{ item.name || uiText('messages.attachment') }}</span>
+                                                <span v-if="item.size_bytes != null" class="shrink-0 text-xs text-secondary">{{ fileSize(item.size_bytes) }}</span>
+                                            </a>
+                                            <a v-if="safeAttachmentLink(item.preview_url)" :href="safeAttachmentLink(item.preview_url)"
+                                                :aria-label="item.name ? `${uiText('common.ui.preview')} ${item.name}` : uiText('common.ui.preview')"
+                                                class="inline-flex min-h-11 items-center gap-2 text-sm text-info underline" target="_blank" rel="noopener noreferrer">
+                                                <UiIcon name="view" size="inline" /> {{ uiText('common.ui.preview') }}
+                                            </a>
+                                        </li>
+                                    </ul>
+                                    <div class="flex flex-wrap items-center justify-between gap-x-3">
+                                        <time :datetime="message.created_at" class="text-xs text-muted">{{ messageTime(message.created_at) }}</time>
+                                        <button v-if="reportsAvailable && !own(message)" type="button" class="min-h-11 rounded px-2 text-xs text-secondary underline hover:bg-surface-muted"
+                                            :aria-label="uiText('messages.ui.report-message')" @click="emit('report', message.id)">{{ uiText('messages.ui.report') }}</button>
+                                    </div>
                                 </div>
                             </div>
                         </li>

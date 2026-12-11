@@ -12,17 +12,25 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 final class SearchLocationsQuery
 {
     public const MODELS = [LocationKind::Country->value => Country::class, LocationKind::Region->value => Region::class, LocationKind::City->value => City::class];
 
-    private ?bool $indexedCitySearch = null;
-
+    /** @return ($kind is 'country' ? Builder<Country> : ($kind is 'region' ? Builder<Region> : Builder<City>)) */
     public function available(string $kind, bool $admin = false): Builder
     {
-        $query = self::MODELS[$kind]::query();
+        return $this->visibleLocations(self::MODELS[$kind]::query(), $kind, $admin);
+    }
+
+    /**
+     * @template TLocation of Model
+     *
+     * @param  Builder<TLocation>  $query
+     * @return Builder<TLocation>
+     */
+    private function visibleLocations(Builder $query, string $kind, bool $admin): Builder
+    {
         if ($admin) {
             return $query;
         }
@@ -114,7 +122,7 @@ final class SearchLocationsQuery
         $kinds = isset($filters['kind']) ? [$filters['kind']] : array_keys(self::MODELS);
         $union = null;
         foreach ($kinds as $kind) {
-            $part = $this->scope($kind, $filters, $admin)->select(['id', 'search_name', 'sort_order'])->selectRaw('? as kind', [$kind])->toBase();
+            $part = $this->scope($kind, $filters, $admin)->select(['id', 'search_name', 'sort_order', 'directory_kind']);
             if ($union === null) {
                 $union = $part;
             } else {
@@ -122,25 +130,25 @@ final class SearchLocationsQuery
             }
         }
 
-        $page = DB::query()->fromSub($union, 'locations')
+        $page = $union
             ->when(($filters['sort'] ?? null) === 'default', fn ($query) => $query->orderBy('sort_order'))
-            ->orderBy('search_name')->orderBy('kind')->orderBy('id')
+            ->orderBy('search_name')->orderBy('directory_kind')->orderBy('id')
             ->paginate((int) ($filters['per_page'] ?? 20), page: (int) ($filters['page'] ?? 1));
-        $groups = $page->getCollection()->groupBy('kind');
+        $groups = $page->getCollection()->groupBy('directory_kind');
         $found = [];
         foreach ($groups as $kind => $rows) {
             $found[$kind] = $this->decorate($this->available($kind, $admin), $kind, $admin, context: true)
                 ->whereKey($rows->pluck('id')->all())->get()->keyBy('id');
         }
 
-        $page->setCollection($page->getCollection()->map(fn ($row) => $found[$row->kind]->get($row->id))->filter()->values());
+        $page->setCollection($page->getCollection()->map(fn ($row) => $found[$row->directory_kind]->get($row->id))->filter()->values());
 
         return $page;
     }
 
     private function scope(string $kind, array $filters, bool $admin, ?Model $parent = null): Builder
     {
-        $query = $this->available($kind, $admin);
+        $query = self::MODELS[$kind]::query();
         if ($parent instanceof Country) {
             $query->where('country_id', $parent->id);
         }
@@ -158,27 +166,20 @@ final class SearchLocationsQuery
         }
 
         $term = GeographyNames::normalize(trim($filters['q'] ?? ''));
-        if ($term !== '' && $kind === 'city' && $this->hasCitySearchIndex()) {
-            $query->whereIn('id', DB::table('geography_city_search')->select('rowid')
-                ->whereRaw('geography_city_search MATCH ?', ['"'.$term.'"*']));
-        } elseif ($term !== '') {
+        if ($term !== '') {
             $query->where(function (Builder $names) use ($kind, $term, $filters): void {
                 $names->where(fn (Builder $prefix) => $prefix->where('search_name', '>=', $term)
                     ->where('search_name', '<', $term."\u{10FFFF}"))
                     ->orWhere('search_aliases', 'like', '% '.$term.'%');
-                if ($kind !== 'city') {
+                if ($kind === 'city') {
+                    $names->orWhereLike('search_name', '% '.$term.'%');
+                } else {
                     $names->orWhere('code', strtoupper(trim($filters['q'])));
                 }
             });
         }
 
-        return $query;
-    }
-
-    private function hasCitySearchIndex(): bool
-    {
-        return $this->indexedCitySearch ??= DB::getDriverName() === 'sqlite'
-            && DB::table('sqlite_schema')->where('name', 'geography_city_search')->exists();
+        return $this->visibleLocations($query, $kind, $admin);
     }
 
     public function decorate(Builder $query, string $kind, bool $admin, bool $context = false): Builder
@@ -190,7 +191,7 @@ final class SearchLocationsQuery
             'country' => $query->withCount([
                 'regions' => $active,
                 'cities' => fn (Builder $cities) => $active($cities)->when(! $admin,
-                    fn (Builder $regional) => $regional->where('regions.is_active', true)),
+                    fn (Builder $regional) => $regional->where((new Region)->qualifyColumn('is_active'), true)),
                 'directCities' => $active,
             ]),
             'region' => $query->withCount(['cities' => $active])->when($context, fn (Builder $region) => $region->with('country')),

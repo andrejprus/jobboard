@@ -159,6 +159,8 @@ return [
     'uuid' => ':Attribute peab olema õige UUID',
     'custom' => [],
     'attributes' => [
+        'candidate_headline_max' => 'ametialase pealkirja pikkuspiirang',
+        'public_header_order' => 'avaliku navigeerimise järjestus',
         'ui_brand_icon' => 'brändi ikoon',
         'ui_card_radius' => 'kaartide nurgad',
         'ui_company_navigation' => 'ettevõtted avalikus menüüs',

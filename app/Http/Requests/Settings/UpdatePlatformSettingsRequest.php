@@ -5,6 +5,7 @@ namespace App\Http\Requests\Settings;
 use App\Models\Settings\PlatformSetting;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 final class UpdatePlatformSettingsRequest extends FormRequest
@@ -13,7 +14,7 @@ final class UpdatePlatformSettingsRequest extends FormRequest
 
     public function rules(): array
     {
-        return PlatformSetting::schema()->rules();
+        return [...PlatformSetting::schema()->rules(), 'revision' => FluentRule::string()->sometimes()->required()->regex('/\A[a-f0-9]{64}\z/')];
     }
 
     public function after(): array

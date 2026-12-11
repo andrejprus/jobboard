@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, ref, watch, watchEffect } from 'vue';
 import { loadReferencePage } from '@/api/references';
 import { JobDateFilter } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import FormCurrencyInput from '@/components/forms/FormCurrencyInput.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
@@ -208,8 +210,8 @@ function apply() {
                         @update:model-value="setSalaryUnit('salary_period', $event)" />
                 </FormField>
                 <FormField v-for="field in ['salary_min', 'salary_max'] as const" :key="field" :id="'job-search-' + field" :label="t(fieldLabels[field])" :error="fieldError(field)">
-                    <FormInput v-model="draft[field]" :disabled="!draft.salary_currency || !draft.salary_period"
-                        inputmode="decimal" maxlength="14" pattern="(?:0|[1-9][0-9]{0,8})(?:[.][0-9]{1,4})?" />
+                    <FormCurrencyInput v-model="draft[field]" :currency="draft.salary_currency ?? ''" :disabled="!draft.salary_currency || !draft.salary_period"
+                        decimal-text maxlength="14" pattern="(?:0|[1-9][0-9]{0,8})(?:[.][0-9]{1,4})?" />
                 </FormField>
                 <FormCheckbox :model-value="Boolean(draft.has_salary)" :label="t(fieldLabels.has_salary)" @update:model-value="toggleFlag('has_salary', $event)" />
             </div>
@@ -227,7 +229,9 @@ function apply() {
                 </FormField>
                 <FormSkillsSelect v-model="skillsModel" id="job-search-skills" :label="t(fieldLabels.skills)" :max-skills="20" />
                 <FormField id="job-search-languages" :label="t(fieldLabels.languages)" :description="t('jobs.search.multiple')" :error="fieldError('languages')">
-                    <FormMultiSelect v-model="draft.languages" :options="languageOptions" :size="4" />
+                    <FormMultiSelect v-model="draft.languages" :options="languageOptions">
+                        <template #option="{ option }"><UiFlagLabel :locale="option.value" :label="option.label" /></template>
+                    </FormMultiSelect>
                 </FormField>
                 <FormField id="job-search-benefits" :label="t(fieldLabels.benefits)" :description="t('jobs.search.multiple')" :error="fieldError('benefits')">
                     <FormMultiSelect v-model="draft.benefits" :options="benefitOptions" :size="4" />
@@ -248,6 +252,6 @@ function apply() {
 
         <p v-if="experience.error.value || education.error.value || currencies.error.value || languages.error.value || benefits.error.value"
             role="alert" class="text-sm text-danger">{{ t('common.reference.unavailable') }}</p>
-        <UiButton v-if="!externalSubmit" type="submit" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
+        <UiButton icon="filters" v-if="!externalSubmit" type="submit" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
     </form>
 </template>

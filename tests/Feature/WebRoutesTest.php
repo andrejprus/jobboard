@@ -28,17 +28,21 @@ class WebRoutesTest extends TestCase
             ->assertSee('<title>'.e(config('app.name')).'</title>', false);
     }
 
-    public function test_spa_pages_are_served_by_the_catch_all_route(): void
+    public function test_known_spa_pages_keep_their_normal_entry_points(): void
     {
-        foreach (['/', '/jobs', '/login', '/register', '/profile', '/employer/dashboard', '/chat/12'] as $uri) {
+        foreach (['/login', '/register', '/profile', '/employer/dashboard', '/chat/12'] as $uri) {
             $this->assertServesSpa($uri);
+        }
+        foreach (['/', '/jobs'] as $uri) {
+            $this->get($uri)->assertOk()->assertSee(self::SPA_MOUNT, false)
+                ->assertSee('id="public-page-content"', false);
         }
     }
 
-    public function test_regression_spa_paths_that_merely_start_with_reserved_words_reach_the_spa(): void
+    public function test_unknown_paths_that_merely_start_with_reserved_words_return_a_public_404(): void
     {
         foreach (['/updates', '/upload', '/apiary', '/api-docs', '/sanctums', '/storagex', '/up/more'] as $uri) {
-            $this->assertServesSpa($uri);
+            $this->get($uri)->assertNotFound()->assertSee('id="http-error"', false);
         }
     }
 
@@ -53,17 +57,21 @@ class WebRoutesTest extends TestCase
         $site = e(config('app.name'));
 
         $this->get("/jobs/{$open->slug}?source=listing")->assertOk()
-            ->assertSee("<title>Platform &amp; infrastructure · $site</title>", false)
+            ->assertSee('<title>Platform &amp; infrastructure — '.e($open->company->name)." · $site</title>", false)
             ->assertSee('<meta name="description" content="Build and support a reliable hiring platform." />', false)
             ->assertSee('<link rel="canonical" href="'.url('/jobs/platform').'" />', false);
-        foreach (["/jobs/{$closed->slug}", '/employer/dashboard', '/candidate/profile', '/admin'] as $uri) {
+        $this->get("/jobs/{$closed->slug}")->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, follow')
+            ->assertSee('<title>Closed role — '.e($closed->company->name)." · $site</title>", false)
+            ->assertDontSee('application/ld+json');
+        foreach (['/employer/dashboard', '/candidate/profile', '/admin'] as $uri) {
             $this->get($uri)->assertOk()
-                ->assertSee('<meta name="robots" content="noindex, follow" />', false)
+                ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
                 ->assertSee("<title>$site</title>", false);
         }
     }
 
-    public function test_unavailable_vacancy_urls_return_a_404_with_the_vue_shell(): void
+    public function test_unavailable_vacancy_urls_return_a_404_with_the_recovery_page(): void
     {
         $draft = JobListing::factory()->draft()->create();
         $expired = JobListing::factory()->published()->create(['expires_at' => now()->subDay()]);
@@ -72,8 +80,8 @@ class WebRoutesTest extends TestCase
         $archived = JobListing::factory()->published()->create(['archived_at' => now()]);
 
         foreach (['missing-role', $draft->slug, $expired->slug, $hidden->slug, $paused->slug, $archived->slug] as $slug) {
-            $this->get('/jobs/'.$slug)->assertNotFound()->assertSee(self::SPA_MOUNT, false)
-                ->assertSee('<meta name="robots" content="noindex, follow" />', false)
+            $this->get('/jobs/'.$slug)->assertNotFound()->assertSee('id="http-error"', false)
+                ->assertHeader('X-Robots-Tag', 'noindex, follow')
                 ->assertDontSee('rel="canonical"', false)->assertDontSee('application/ld+json', false);
         }
     }
@@ -148,12 +156,14 @@ class WebRoutesTest extends TestCase
         $index = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $sitemaps = simplexml_load_string($index->getContent());
         $this->assertSame('sitemapindex', $sitemaps->getName());
-        $this->assertSame([url('/sitemap-pages.xml'), url('/sitemap-jobs-1.xml'), url('/sitemap-jobs-2001.xml')],
-            array_map(fn (\SimpleXMLElement $entry) => (string) $entry->loc, iterator_to_array($sitemaps->sitemap, false)));
+        $shards = array_map(fn (\SimpleXMLElement $entry) => (string) $entry->loc, iterator_to_array($sitemaps->sitemap, false));
+        $this->assertContains(url('/sitemaps/pages.xml'), $shards);
+        $this->assertSame([url('/sitemap-jobs-1.xml'), url('/sitemap-jobs-2001.xml')],
+            array_values(array_filter($shards, static fn (string $url): bool => str_contains($url, '/sitemap-jobs-'))));
 
         $pages = simplexml_load_string($this->get('/sitemap-pages.xml')->assertOk()->getContent());
         $this->assertSame('urlset', $pages->getName());
-        $this->assertContains(url('/jobs'), array_map(fn (\SimpleXMLElement $entry) => (string) $entry->loc, iterator_to_array($pages->url, false)));
+        $this->assertContains(url('/jobs').'?lang=en', array_map(fn (\SimpleXMLElement $entry) => (string) $entry->loc, iterator_to_array($pages->url, false)));
 
         $this->get('/sitemap-jobs-1.xml')->assertOk()->assertSee(url('/jobs/'.$open->slug), false)->assertDontSee($anotherShard->slug);
         $this->get('/sitemap-jobs-2001.xml')->assertOk()->assertSee(url('/jobs/'.$anotherShard->slug), false)

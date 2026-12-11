@@ -3,11 +3,12 @@
 namespace App\Services\Localization;
 
 use App\Enums\Localization\LocaleDirection;
-use Illuminate\Database\Query\JoinClause;
+use App\Models\Localization\ManagedLocale;
+use App\Models\Localization\TranslationVersion;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Illuminate\Translation\FileLoader;
@@ -68,29 +69,33 @@ final class ManagedLanguage
 
     public function adminCatalog(): Collection
     {
-        return $this->coverages(DB::table('managed_languages')->orderByDesc('is_default')->orderBy('code')->get());
+        $languages = ManagedLocale::query()->orderByDesc('is_default')->orderBy('code')->get();
+
+        return $this->coverages($languages->map(static fn (ManagedLocale $language): stdClass => (object) $language->getRawOriginal()));
     }
 
     public function publicCatalog(int $page): Paginator
     {
         $extended = isset($this->activeLanguages()->first()->sort_order);
 
-        return DB::table('managed_languages')->where('active', true)
-            ->orderByDesc('is_default')->when($extended, fn ($query) => $query->orderBy('sort_order'))->orderBy('code')
-            ->simplePaginate(50, $extended ? ['code', 'name', 'native_name', 'labels', 'is_default', 'direction'] : ['code', 'name', 'is_default'], page: $page);
+        return ManagedLocale::query()->where('active', true)
+            ->orderByDesc('is_default')->when($extended, static fn (Builder $query) => $query->orderBy('sort_order'))->orderBy('code')
+            ->simplePaginate(50, $extended ? ['code', 'name', 'native_name', 'labels', 'is_default', 'direction'] : ['code', 'name', 'is_default'], page: $page)
+            ->through(static fn (ManagedLocale $language): stdClass => (object) $language->getRawOriginal());
     }
 
     /** @return Collection<int, stdClass> */
     public function activeLanguages(): Collection
     {
-        return $this->activeLanguages ??= DB::table('managed_languages')->where('active', true)
-            ->orderByDesc('is_default')->orderBy('code')->get();
+        return $this->activeLanguages ??= ManagedLocale::query()->where('active', true)
+            ->orderByDesc('is_default')->orderBy('code')->get()
+            ->map(static fn (ManagedLocale $language): stdClass => (object) $language->getRawOriginal());
     }
 
     public function requireAvailable(string $locale, bool $public = false): void
     {
-        abort_unless(DB::table('managed_languages')->where('code', $locale)
-            ->when($public, fn ($query) => $query->where('active', true))->exists(), 404);
+        abort_unless(ManagedLocale::query()->whereKey($locale)
+            ->when($public, static fn (Builder $query) => $query->where('active', true))->exists(), 404);
     }
 
     public function version(string $locale, ?int $number = null): array
@@ -104,8 +109,9 @@ final class ManagedLanguage
 
         return [
             ...$payload,
-            'versions' => DB::table('translation_versions')->where('locale', $locale)->latest('version')
-                ->limit(100)->get(['version', 'actor_id', 'created_at']),
+            'versions' => TranslationVersion::query()->where('locale', $locale)->latest('version')
+                ->limit(100)->get(['version', 'actor_id', 'created_at'])
+                ->map(static fn (TranslationVersion $version): stdClass => (object) $version->getRawOriginal()),
         ];
     }
 
@@ -129,7 +135,7 @@ final class ManagedLanguage
     /** @param list<string> $groups */
     private function groupedPayload(string $locale, array $groups): array
     {
-        $fallbacks = $this->fallbacks($locale, DB::table('managed_languages')->where('is_default', true)->value('code'));
+        $fallbacks = $this->fallbacks($locale, ManagedLocale::query()->where('is_default', true)->value('code'));
         $versions = $this->latestVersions(collect($fallbacks), public: true);
         $catalogs = [];
         $publicKeys = [];
@@ -206,7 +212,7 @@ final class ManagedLanguage
 
     /**
      * @param  list<string>  $locales
-     * @return Collection<string, array>
+     * @return Collection<string, non-empty-array>
      */
     public function publicOverrides(array $locales): Collection
     {
@@ -219,7 +225,7 @@ final class ManagedLanguage
 
     public function translatorFor(string $locale): Translator
     {
-        $default = DB::table('managed_languages')->where('is_default', true)->value('code');
+        $default = ManagedLocale::query()->where('is_default', true)->value('code');
         $fallbacks = $this->fallbacks($locale, $default);
         $loader = Lang::getLoader();
         $publications = $this->publicOverrides($fallbacks);
@@ -232,7 +238,7 @@ final class ManagedLanguage
         return $translator;
     }
 
-    /** @param Collection<string, array> $overrides */
+    /** @param Collection<string, non-empty-array> $overrides */
     public function configureTranslator(Translator $translator, string $locale, ?string $default, Collection $overrides): void
     {
         $fallbacks = $this->fallbacks($locale, $default);
@@ -253,9 +259,11 @@ final class ManagedLanguage
 
     public function latest(string $locale, ?int $version = null): ?stdClass
     {
-        return DB::table('translation_versions')->where('locale', $locale)
-            ->when($version, fn ($q) => $q->where('version', $version))
+        $record = TranslationVersion::query()->where('locale', $locale)
+            ->when($version, static fn (Builder $query) => $query->where('version', $version))
             ->latest('version')->first(['version', 'entries', 'created_at']);
+
+        return $record === null ? null : (object) $record->getRawOriginal();
     }
 
     public function entries(?stdClass $version): array
@@ -332,7 +340,7 @@ final class ManagedLanguage
     public function coverages(Collection $languages): Collection
     {
         $defaultLocale = $languages->firstWhere('is_default', true)->code
-            ?? DB::table('managed_languages')->where('is_default', true)->value('code');
+            ?? ManagedLocale::query()->where('is_default', true)->value('code');
         $locales = $languages->pluck('code')->when($defaultLocale, fn (Collection $codes) => $codes->push($defaultLocale));
         $versions = $this->latestVersions($locales);
         $baseline = $this->baseline() + $this->entries($versions->get($defaultLocale));
@@ -344,17 +352,16 @@ final class ManagedLanguage
         });
     }
 
-    private function latestVersions(Collection $locales, bool $public = false): Collection
+    /**
+     * @param  Collection<int, string>  $locales
+     * @return Collection<string, stdClass>
+     */
+    public function latestVersions(Collection $locales, bool $public = false): Collection
     {
-        $latest = DB::table('translation_versions as lookup')
-            ->whereColumn('lookup.locale', 'registry.code')
-            ->select('lookup.id')->orderByDesc('lookup.version')->limit(1);
-
-        return DB::table('managed_languages as registry')
-            ->whereIn('registry.code', $locales->unique())
-            ->when($public, fn ($query) => $query->where('registry.active', true))
-            ->join('translation_versions as revisions', fn (JoinClause $join) => $join->where('revisions.id', '=', $latest))
-            ->get(['revisions.locale', 'revisions.version', 'revisions.entries'])->keyBy('locale');
+        return TranslationVersion::query()->latestForLocales($locales->unique()->values()->all(), $public)
+            ->get(['locale', 'version', 'entries'])
+            ->map(static fn (TranslationVersion $version): stdClass => (object) $version->getRawOriginal())
+            ->keyBy('locale');
     }
 
     public function installedEntries(string $locale): array

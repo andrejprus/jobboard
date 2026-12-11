@@ -159,6 +159,8 @@ return [
     'uuid' => 'Значение поля :attribute должно быть корректным UUID.',
     'custom' => [],
     'attributes' => [
+        'candidate_headline_max' => 'предел длины профессионального заголовка',
+        'public_header_order' => 'порядок публичной навигации',
         'ui_brand_icon' => 'иконка бренда',
         'ui_card_radius' => 'углы карточек',
         'ui_company_navigation' => 'компании в публичном меню',

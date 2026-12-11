@@ -1,0 +1,165 @@
+@php
+    $languageQuery = request()->query->has('lang') ? ['lang' => app()->getLocale()] : [];
+    $linkTo = static fn (string $path): string => $languageQuery === [] ? $path : $path.(str_contains($path, '?') ? '&' : '?').http_build_query($languageQuery);
+    $pagination = $content['pagination'] ?? null;
+    $currentPage = $pagination?->currentPage() ?? $content['page'] ?? 1;
+    $lastPage = $pagination?->lastPage() ?? $content['lastPage'] ?? 1;
+@endphp
+<main id="public-page-content" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
+    @if (!empty($content['breadcrumbs']))
+        <nav aria-label="{{ __('seo.pages.breadcrumbs') }}">
+            <ol class="flex flex-wrap gap-3">
+                @foreach ($content['breadcrumbs'] as $crumb)
+                    <li>
+                        @if ($loop->last)
+                            <span aria-current="page">{{ $crumb['title'] }}</span>
+                        @else
+                            <a class="text-primary underline" href="{{ $crumb['url'] }}">{{ $crumb['title'] }}</a>
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
+        </nav>
+    @endif
+    <h1 class="text-page-title wrap-anywhere" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{{ $content['title'] }}</h1>
+    @if (!empty($content['company']))
+        <a class="text-primary underline" href="{{ $linkTo($content['company']['url']) }}">{{ $content['company']['name'] }}</a>
+    @elseif (!empty($content['intro']))
+        <p>{{ $content['intro'] }}</p>
+    @endif
+    @if (!empty($content['closed']))
+        <p>{{ __('seo.pages.job_closed') }}</p>
+    @endif
+    @if (!empty($content['salary']))
+        <p><strong>{{ __('seo.jobs.salary') }}</strong> {{ $content['salary'] }}</p>
+    @endif
+    @if (!empty($content['locations']))
+        @if (!empty($content['remote']))
+            <h2 class="text-section-heading">{{ __('seo.jobs.remote_countries') }}</h2>
+        @endif
+        <ul class="space-y-2">
+            @foreach ($content['locations'] as $location)
+                <li>{{ $location }}</li>
+            @endforeach
+        </ul>
+    @endif
+    @if (!empty($content['bodyHtml']))
+        <div @class(['max-w-prose space-y-3 wrap-anywhere', 'rich-text' => isset($content['language'])]) @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{!! $content['bodyHtml'] !!}</div>
+    @elseif (!empty($content['body']))
+        <div class="max-w-prose whitespace-pre-line wrap-anywhere" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{{ $content['body'] }}</div>
+    @endif
+    @foreach (($content['sections'] ?? []) as $section)
+        <section class="space-y-2">
+            <h2 class="text-section-heading">{{ $section['label'] }}</h2>
+            <ul class="list-disc space-y-1 ps-5">
+                @foreach ($section['items'] as $item)
+                    <li class="whitespace-pre-line wrap-anywhere">{{ $item }}</li>
+                @endforeach
+            </ul>
+        </section>
+    @endforeach
+    @if (!empty($content['postedAt']) || !empty($content['validThrough']))
+        <dl class="flex flex-wrap gap-x-6 gap-y-2">
+            @foreach (['postedAt' => 'seo.jobs.posted', 'validThrough' => 'seo.jobs.deadline'] as $field => $label)
+                @if (filled($content[$field] ?? null))
+                    <div><dt>{{ __($label) }}</dt><dd><time datetime="{{ $content[$field] }}">{{ \Carbon\CarbonImmutable::parse($content[$field])->locale(app()->getLocale())->isoFormat('LL') }}</time></dd></div>
+                @endif
+            @endforeach
+        </dl>
+    @endif
+    @if (!empty($content['apply']))
+        <a class="ui-button" href="{{ $content['apply']['url'] }}" @if ($content['apply']['external']) rel="noopener noreferrer" @endif>
+            {{ __($content['apply']['external'] ? 'seo.jobs.apply_external' : 'seo.jobs.apply') }}
+        </a>
+    @endif
+    @if (!empty($content['searchPath']))
+        <a class="ui-button" href="{{ url()->query($content['searchPath'], $languageQuery) }}">{{ __('seo.pages.jobs_title') }}</a>
+    @endif
+    @isset($content['landingInsights'])
+        @include('seo.landing-insights', ['insights' => $content['landingInsights']])
+    @endisset
+    @if (!empty($content['relatedJobs']))
+        <section class="space-y-3">
+            <h2 class="text-section-heading">{{ __('seo.jobs.related') }}</h2>
+            <ul class="space-y-2">
+                @foreach ($content['relatedJobs'] as $listing)
+                    <li>
+                        <a class="text-primary underline" href="{{ $linkTo($listing['url']) }}">{{ $listing['title'] }}</a>
+                        @if (!empty($listing['company']))<span> · {{ $listing['company'] }}</span>@endif
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+    @if (!empty($content['links']))
+        <ul class="space-y-2">
+            @foreach ($content['links'] as $link)
+                <li><a class="text-primary underline" href="{{ $linkTo($link['path']) }}">{{ $link['title'] }}</a></li>
+            @endforeach
+        </ul>
+    @endif
+    @if (!empty($content['jobs']) && count($content['jobs']) > 0)
+        <section class="space-y-3">
+            <h2 class="text-section-heading">{{ __('seo.pages.jobs_title') }}</h2>
+            <ul class="space-y-2">
+                @foreach ($content['jobs'] as $listing)
+                    <li>
+                        <a class="font-semibold text-primary underline" href="{{ $linkTo('/jobs/'.rawurlencode($listing->slug)) }}">{{ $listing->title }}</a>
+                        @if ($listing->company?->name)
+                            <p>{{ $listing->company->name }}{{ $listing->city ? ' · '.$listing->city : '' }}</p>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+    @if (!empty($content['companies']) && count($content['companies']) > 0)
+        <section class="space-y-3">
+            <h2 class="text-section-heading">{{ __('seo.pages.companies_title') }}</h2>
+            <ul class="space-y-2">
+                @foreach ($content['companies'] as $company)
+                    <li><a class="text-primary underline" href="{{ $linkTo('/companies/'.rawurlencode($company->slug)) }}">{{ $company->name }}</a></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+    @if (!empty($content['categories']) && count($content['categories']) > 0)
+        <section class="space-y-3">
+            <h2 class="text-section-heading">{{ __('seo.discovery.categories') }}</h2>
+            <ul class="space-y-2">
+                @foreach ($content['categories'] as $node)
+                    <li><a class="text-primary underline" href="{{ $linkTo('/job-categories/categories/'.$node['id']) }}">{{ $node['name'] }}</a></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+    @if (!empty($content['nodes']))
+        <ul class="space-y-2">
+            @foreach ($content['nodes'] as $node)
+                <li>
+                    <a class="text-primary underline" href="{{ $linkTo($content['root'].'/'.$node['kind'].'/'.$node['id']) }}">{{ $node['name'] }}</a>
+                    @if (filled($node['description']))
+                        <p>{{ \App\Support\PublicPage::plain($node['description']) }}</p>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    @endif
+    @if ($lastPage > 1)
+        <div class="flex flex-wrap gap-4">
+            @if ($currentPage > 1)
+                <a class="text-primary underline" rel="prev" href="{{ $currentPage === 2 ? $linkTo($content['path']) : url()->query($content['path'], [...$languageQuery, 'page' => $currentPage - 1]) }}">{{ __('seo.pages.previous') }}</a>
+            @endif
+            @if ($currentPage < $lastPage)
+                <a class="text-primary underline" rel="next" href="{{ url()->query($content['path'], [...$languageQuery, 'page' => $currentPage + 1]) }}">{{ __('seo.pages.next') }}</a>
+            @endif
+        </div>
+    @endif
+    <nav class="flex flex-wrap gap-4">
+        @foreach (['/jobs' => 'seo.pages.jobs_title', '/companies' => 'seo.pages.companies_title', '/job-categories' => 'seo.discovery.categories', '/job-locations' => 'seo.discovery.locations'] as $path => $label)
+            @if (request()->path() !== trim($path, '/'))
+                <a class="text-primary underline" href="{{ $linkTo($path) }}">{{ __($label) }}</a>
+            @endif
+        @endforeach
+    </nav>
+</main>

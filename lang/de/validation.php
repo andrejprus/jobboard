@@ -159,6 +159,8 @@ return [
     'uuid' => ':Attribute muss ein UUID sein.',
     'custom' => [],
     'attributes' => [
+        'candidate_headline_max' => 'Längenlimit der beruflichen Überschrift',
+        'public_header_order' => 'Reihenfolge der öffentlichen Navigation',
         'ui_brand_icon' => 'Markensymbol',
         'ui_card_radius' => 'Kartenecken',
         'ui_company_navigation' => 'Unternehmen in der öffentlichen Navigation',

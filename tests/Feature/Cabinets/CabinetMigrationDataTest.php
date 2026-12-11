@@ -4,12 +4,17 @@ namespace Tests\Feature\Cabinets;
 
 use App\Enums\Notifications\NotificationCategory;
 use App\Models\Applications\Application;
+use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
+use App\Models\Notifications\CabinetNotification;
 use App\Models\Skills\Skill;
+use App\Models\SystemHealth\SqliteForeignKeyViolation;
+use App\Models\SystemHealth\SqliteSchemaEntry;
+use App\Models\Users\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -37,8 +42,11 @@ class CabinetMigrationDataTest extends TestCase
     private function rowCounts(): array
     {
         $counts = [];
-        foreach (DB::select("select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not in ('migrations')") as $table) {
-            $counts[$table->name] = DB::table($table->name)->count();
+        $migrationTable = config('database.migrations.table');
+        foreach (array_column(Schema::getTables('main'), 'name') as $table) {
+            if ($table !== $migrationTable) {
+                $counts[$table] = (new class extends Model {})->setTable($table)->newQuery()->count();
+            }
         }
         ksort($counts);
 
@@ -50,7 +58,18 @@ class CabinetMigrationDataTest extends TestCase
         $employer = $this->employer();
         $seeker = $this->seeker();
         $skill = Skill::factory()->create();
-        $jobs = JobListing::factory()->count(3)->for($employer->company)->create();
+        $jobs = JobListing::factory()->count(3)->for($employer->company)
+            ->make(['created_at' => now(), 'updated_at' => now()]);
+        JobListing::withoutTimestamps(function () use ($jobs): void {
+            foreach ($jobs as $job) {
+                $attributes = $job->getAttributes();
+                if (! Schema::hasColumn($job->getTable(), 'title_sort_key')) {
+                    unset($attributes['title_sort_key']);
+                }
+                $job->setRawAttributes($attributes);
+                $job->save();
+            }
+        });
         $jobs->each(fn (JobListing $job) => $job->skills()->attach($skill));
         $seeker->skills()->attach($skill);
         Application::factory()->create(['job_id' => $jobs[0]->id, 'user_id' => $seeker->id]);
@@ -70,21 +89,21 @@ class CabinetMigrationDataTest extends TestCase
         $owner = $this->employer();
         $readAt = '2026-01-02 12:15:00';
         $notice = ['user_id' => $owner->id, 'title' => 'Account update', 'message' => 'Review your account.', 'read_at' => $readAt];
-        $id = DB::table('cabinet_notifications')->insertGetId($notice);
+        $id = CabinetNotification::query()->insertGetId($notice);
 
         $migration->up();
 
-        $this->assertDatabaseHas('cabinet_notifications', $notice + [
+        $this->assertDatabaseHas(CabinetNotification::class, $notice + [
             'id' => $id,
             'category' => NotificationCategory::System->value,
             'company_id' => null,
             'related_id' => null,
         ]);
         $this->assertTrue(Schema::hasIndex('cabinet_notifications', ['user_id', 'category', 'id']));
-        $this->assertSame([], DB::select('pragma foreign_key_check'));
+        $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
     }
 
-    public function test_applying_the_migrations_keeps_every_row_constraint_and_trigger(): void
+    public function test_applying_the_migrations_keeps_every_row_and_constraint(): void
     {
         $this->assertContains('2026_12_20_000800_create_reports_table', $this->ownMigrations());
         $this->rollbackOwnMigrations();
@@ -93,12 +112,13 @@ class CabinetMigrationDataTest extends TestCase
         $this->assertFalse(Schema::hasColumn('job_listings', 'moderated_by'));
 
         $this->populate();
-        DB::statement('create trigger probe_trigger after insert on job_listings begin select 1; end');
         $before = $this->rowCounts();
-        $tableSql = fn (string $table) => DB::scalar("select sql from sqlite_master where type = 'table' and name = ?", [$table]);
-        $sqlBefore = ['job_listings' => $tableSql('job_listings'), 'companies' => $tableSql('companies'), 'users' => $tableSql('users')];
-        $this->assertSame(3, $before['job_listings']);
-        $this->assertSame(1, $before['applications']);
+        $tableSql = fn (string $table) => SqliteSchemaEntry::query()->where('type', 'table')->where('name', $table)->value('sql');
+        $jobTable = (new JobListing)->getTable();
+        $modelTables = array_map(fn (string $model) => (new $model)->getTable(), [JobListing::class, Company::class, User::class]);
+        $sqlBefore = array_combine($modelTables, array_map($tableSql, $modelTables));
+        $this->assertSame(3, $before[$jobTable]);
+        $this->assertSame(1, $before[(new Application)->getTable()]);
 
         $this->artisan('migrate', ['--force' => true])->assertSuccessful();
 
@@ -107,18 +127,42 @@ class CabinetMigrationDataTest extends TestCase
         foreach (['audit_logs', 'platform_settings', 'reports', 'security_events', 'user_settings', 'candidate_profiles', 'company_members', 'recruitment_offers'] as $table) {
             $this->assertSame(0, $after[$table]);
         }
-        $this->assertSame([], DB::select('pragma foreign_key_check'));
-        $this->assertSame(1, (int) DB::scalar('pragma foreign_keys'));
+        $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
+        $this->assertForeignKeysEnabled();
 
         // The tables were altered in place, not rebuilt: their old definition is still there, only extended.
         foreach ($sqlBefore as $table => $sql) {
             $head = substr($sql, 0, (int) strpos($sql, '"updated_at" datetime') + strlen('"updated_at" datetime'));
             $this->assertStringStartsWith($head, $tableSql($table), $table);
         }
-        $this->assertStringContainsString(substr($sqlBefore['job_listings'], (int) strpos($sqlBefore['job_listings'], ', foreign key')), $tableSql('job_listings'));
-        $this->assertSame(1, DB::table('sqlite_master')->where('type', 'trigger')->where('name', 'probe_trigger')->count(), 'a trigger on job_listings must survive');
+        $this->assertStringContainsString(substr($sqlBefore[$jobTable], (int) strpos($sqlBefore[$jobTable], ', foreign key')), $tableSql($jobTable));
+        $this->assertSame(3, JobListing::query()->whereColumn('publication_order_at', 'created_at')->count());
         $this->assertSame(3, JobListing::where('moderation_status', 'approved')->count());
         $this->assertTrue(Schema::hasColumns('companies', ['verified_at', 'verified_by']));
+    }
+
+    public function test_pending_job_migrations_preserve_installed_job_triggers(): void
+    {
+        $triggers = SqliteSchemaEntry::query()->where('type', 'trigger')->where('tbl_name', (new JobListing)->getTable());
+        $installed = $triggers->orderBy('name')->pluck('sql', 'name')->all();
+        $this->assertNotEmpty($installed);
+        $path = ['database/migrations/2026_12_26_000050_index_job_title_order.php'];
+
+        $this->artisan('migrate:rollback', ['--path' => $path, '--force' => true])->assertSuccessful();
+        $this->assertFalse(Schema::hasColumn((new JobListing)->getTable(), 'title_sort_key'));
+        $this->artisan('migrate', ['--path' => $path, '--force' => true])->assertSuccessful();
+        $this->assertTrue(Schema::hasColumn((new JobListing)->getTable(), 'title_sort_key'));
+        $this->assertSame($installed, $triggers->pluck('sql', 'name')->all());
+        $this->assertForeignKeysEnabled();
+    }
+
+    private function assertForeignKeysEnabled(): void
+    {
+        $state = new class extends Model
+        {
+            protected $table = 'pragma_foreign_keys';
+        };
+        $this->assertSame(1, (int) $state->newQuery()->value('foreign_keys'));
     }
 
     public function test_reverting_the_migrations_keeps_every_row(): void
@@ -133,8 +177,8 @@ class CabinetMigrationDataTest extends TestCase
         foreach (['audit_logs', 'platform_settings', 'reports', 'security_events', 'user_settings', 'candidate_profiles', 'company_members', 'recruitment_offers'] as $table) {
             $this->assertArrayNotHasKey($table, $after);
         }
-        $this->assertSame([], DB::select('pragma foreign_key_check'));
-        $this->assertSame(1, (int) DB::scalar('pragma foreign_keys'));
+        $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
+        $this->assertForeignKeysEnabled();
         $this->assertFalse(Schema::hasColumn('job_listings', 'moderation_status'));
         $this->assertFalse(Schema::hasColumn('companies', 'verified_by'));
         $this->assertFalse(Schema::hasColumn('users', 'admin_level'));
@@ -142,6 +186,6 @@ class CabinetMigrationDataTest extends TestCase
         // ...and they can be applied again.
         $this->artisan('migrate', ['--force' => true])->assertSuccessful();
         $this->assertTrue(Schema::hasColumns('job_listings', ['moderation_status', 'moderation_note', 'moderated_by', 'moderated_at']));
-        $this->assertSame([], DB::select('pragma foreign_key_check'));
+        $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
     }
 }

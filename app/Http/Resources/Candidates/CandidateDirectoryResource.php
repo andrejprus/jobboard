@@ -14,25 +14,29 @@ abstract class CandidateDirectoryResource extends JsonResource
     private const PROFESSIONAL_FIELDS = [
         'headline', 'about', 'country', 'city', 'specialization', 'profession',
         'additional_professions', 'qualification', 'experience_years', 'industries',
-        'technologies', 'achievements', 'recommendations', 'avatar',
+        'technologies', 'achievements', 'recommendations', 'avatar', 'avatar_url',
     ];
 
     private const PROFESSIONAL_DOCUMENTS = ['about_document', 'achievements_document', 'recommendations_document'];
 
     protected function summary(array $profile, string $audience, ?int $companyId, bool $includeDocuments = false): array
     {
-        unset($profile['avatar']);
+        unset($profile['avatar'], $profile['avatar_url']);
         if ($this->allowsField('avatar')) {
-            $profile['avatar'] = ProfileAssets::avatarUrl($this->profileData(), $this->id, $audience, $companyId);
+            $avatar = ProfileAssets::avatarUrl($this->profileData(), $this->id, $audience, $companyId,
+                $this->is_demo && $this->avatar_asset_id !== null);
+            $profile['avatar'] = $profile['avatar_url'] = $avatar;
         }
         if (! $this->allowsField('work_history')) {
             unset($profile['experience_years']);
         }
+        $countryCode = $profile['country_code'] ?? null;
 
         return [
             'id' => $this->id,
             'name' => $this->name,
             'role' => UserRole::Seeker->value,
+            'country_code' => $this->when(! empty($profile['country']) && is_string($countryCode) && $countryCode !== '', $countryCode),
             'profile' => Arr::only($profile, $includeDocuments ? [...self::PROFESSIONAL_FIELDS, ...self::PROFESSIONAL_DOCUMENTS] : self::PROFESSIONAL_FIELDS),
             'skills' => $this->whenLoaded('skills', fn ($skills) => $skills->map->only(['id', 'name'])->values()->all(), []),
         ];

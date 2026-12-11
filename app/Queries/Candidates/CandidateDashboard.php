@@ -3,6 +3,10 @@
 namespace App\Queries\Candidates;
 
 use App\Enums\Notifications\CandidateActivityKind;
+use App\Models\Applications\Application;
+use App\Models\Interviews\RecruitmentInterview;
+use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CandidateActivityEvent;
 use App\Models\Users\User;
 use App\Queries\Applications\CandidateApplications;
 use App\Queries\CandidateProfiles\CareerProfile;
@@ -15,8 +19,8 @@ use App\Services\Favorites\FavoriteJobs;
 use App\Services\Notifications\CandidateActivity;
 use App\Services\SavedSearches\SavedJobSearches;
 use App\Services\Settings\CandidatePrivacy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 
 final class CandidateDashboard
 {
@@ -33,7 +37,7 @@ final class CandidateDashboard
         $resumes = $this->resumes->dashboardSummary($user);
         $career = $this->career->describe($user, $resumes['has_version']);
         $recommendationsEnabled = CandidatePrivacy::read($user)['recommendations_enabled'];
-        $favorites = JobDiscovery::query($user)->whereIn('job_listings.id', FavoriteJobs::forUser($user)->select('job_id'));
+        $favorites = JobDiscovery::query($user)->whereIn((new JobListing)->qualifyColumn('id'), FavoriteJobs::forUser($user)->select('job_id'));
         $savedSearches = SavedJobSearches::forMatching($user);
         $savedMatches = JobDiscovery::savedMatches($user, $savedSearches);
         $recommended = $recommendationsEnabled
@@ -43,20 +47,21 @@ final class CandidateDashboard
         $recommendationJobs = $recommended?->withoutEagerLoads()->latest()->orderByDesc('id')->limit(4)->get() ?? new Collection;
         $favoriteJobs = (clone $favorites)->withoutEagerLoads()->latest()->orderByDesc('id')->limit(4)->get();
         $savedJobs = (clone $savedMatches)->withoutEagerLoads()->limit(4)->get();
-        $invitations = DB::table('candidate_activity_events')
-            ->where('user_id', $user->id)->where('kind', CandidateActivityKind::ApplicationInvite)
-            ->select('subject_id')->selectRaw('MAX(id) AS last_invitation_id')->groupBy('subject_id');
+        $invitations = CandidateActivityEvent::query()->where('user_id', $user->id)->where('kind', CandidateActivityKind::ApplicationInvite);
+        $jobKey = (new JobListing)->getQualifiedKeyName();
         $invitedJobs = JobDiscovery::query($user)->withoutEagerLoads()
-            ->joinSub($invitations, 'invitations', 'invitations.subject_id', '=', 'job_listings.id')
-            ->orderByDesc('invitations.last_invitation_id')->limit(5)->get();
+            ->whereIn($jobKey, (clone $invitations)->select('subject_id'))
+            ->orderByDesc($invitations->whereColumn('subject_id', $jobKey)->select('id')->latest('id')->limit(1))->limit(5)->get();
         (new Collection([...$recommendationJobs, ...$favoriteJobs, ...$savedJobs, ...$invitedJobs]))->load($favorites->getEagerLoads());
 
-        $interviews = DB::table('recruitment_interviews')->join('applications', 'applications.id', '=', 'recruitment_interviews.application_id')
-            ->join('job_listings', 'job_listings.id', '=', 'applications.job_id')
-            ->whereColumn('recruitment_interviews.company_id', 'job_listings.company_id')
-            ->where('applications.user_id', $user->id)->whereNull('applications.withdrawn_at')
-            ->where('recruitment_interviews.starts_at', '>=', now())
-            ->whereIn('recruitment_interviews.status', ['invited', 'accepted', 'reschedule_requested']);
+        $interview = new RecruitmentInterview;
+        $interviews = RecruitmentInterview::query()
+            ->whereHas('application', static fn (Builder $applications) => $applications->where('user_id', $user->id)
+                ->whereNull('withdrawn_at')->whereHas('job', static fn (Builder $job) => $job
+                ->whereColumn('company_id', $interview->qualifyColumn('company_id'))))
+            ->where('starts_at', '>=', now())->whereIn('status', ['invited', 'accepted', 'reschedule_requested']);
+        $interviewJob = JobListing::query()->whereIn('id', Application::query()
+            ->whereColumn((new Application)->getQualifiedKeyName(), $interview->qualifyColumn('application_id'))->select('job_id'));
         $offers = $this->offers->candidateSummaries($user);
         $notifications = $this->notifications->enabled($user);
 
@@ -72,8 +77,8 @@ final class CandidateDashboard
                 'recommendations' => $recommended?->reorder()->count() ?? 0,
                 'saved_matches' => $savedMatches->reorder()->count(),
                 'resumes' => $resumes['count'],
-                'open_offers' => (clone $offers)->reorder()->where('recruitment_offers.status', 'sent')
-                    ->where('recruitment_offers.expires_on', '>=', now()->toDateString())->whereNull('applications.withdrawn_at')->count(),
+                'open_offers' => (clone $offers)->reorder()->where('status', 'sent')
+                    ->where('expires_on', '>=', now()->toDateString())->whereRelation('application', 'withdrawn_at', null)->count(),
                 'unread_notifications' => (clone $notifications)->whereNull('read_at')->count(),
                 ...CandidateActivity::stats($user),
             ],
@@ -83,10 +88,9 @@ final class CandidateDashboard
             'favorites' => $favoriteJobs,
             'saved_matches' => $savedJobs,
             'saved_searches' => $savedSearches->take(4),
-            'interview_invitations' => $interviews->where('recruitment_interviews.status', 'invited')
-                ->join('companies', 'companies.id', '=', 'job_listings.company_id')
-                ->orderBy('recruitment_interviews.starts_at')->orderBy('recruitment_interviews.id')->limit(5)
-                ->get(['recruitment_interviews.id', 'recruitment_interviews.starts_at', 'job_listings.title as job', 'companies.name as company']),
+            'interview_invitations' => $interviews->where('status', 'invited')->has('company')
+                ->select(['id', 'starts_at'])->addSelect(['job' => $interviewJob->select('title')->limit(1)])
+                ->withAggregate('company as company', 'name')->orderBy('starts_at')->orderBy('id')->limit(5)->get(),
             'latest_offers' => $offers->limit(4)->get(),
             'recent_notifications' => $notifications->orderByDesc('id')->limit(4)->get(['id', 'title', 'read_at', 'created_at']),
         ];

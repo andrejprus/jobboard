@@ -1,19 +1,10 @@
+import { safeWebUrl as safeRichTextUrl } from './safeWebUrl';
+
+export { safeRichTextUrl };
+
 const allowedTags = new Set(['P', 'BR', 'H2', 'H3', 'STRONG', 'B', 'EM', 'I', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'A']);
 const allowedNodes = new Set(['doc', 'paragraph', 'text', 'hardBreak', 'heading', 'bulletList', 'orderedList', 'listItem', 'blockquote']);
 const allowedMarks = new Set(['bold', 'italic', 'link']);
-
-export function safeRichTextUrl(value) {
-    if (typeof value !== 'string') return null;
-    const address = value.trim();
-    if (!/^https?:\/\//i.test(address) || /[\x00-\x20\x7f\\]/.test(address) || address.length > 2048) return null;
-    try {
-        const url = new URL(address);
-        return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && url.href.length <= 2048
-            ? url.href : null;
-    } catch {
-        return null;
-    }
-}
 
 export function sanitizeRichText(html) {
     const fragment = document.createElement('template');

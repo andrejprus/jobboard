@@ -5,11 +5,13 @@ namespace Tests\Feature\Cabinets\Employer;
 use App\Actions\CompanyTeams\UpdateTeamMember;
 use App\Data\CompanyTeams\TeamMemberData;
 use App\Models\Applications\Application;
+use App\Models\Companies\Company;
+use App\Models\CompanyTeams\CompanyInvitation;
 use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Jobs\JobFormDepartment;
 use App\Models\Jobs\JobListing;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
@@ -31,8 +33,8 @@ final class CompanyTeamWorkflowTest extends TestCase
             'email' => $newUser->email, 'role' => 'recruiter', 'job_title' => 'Technical recruiter',
             'job_ids' => [$job->id],
         ])->assertCreated()->assertJsonPath('data.status', 'pending')->json('data');
-        $this->assertDatabaseMissing('company_members', ['company_id' => $owner->company->id, 'user_id' => $newUser->id]);
-        $this->assertDatabaseHas('company_invitations', ['id' => $invitation['id'], 'token_hash' => hash('sha256', $invitation['token'])]);
+        $this->assertDatabaseMissing(CompanyMember::class, ['company_id' => $owner->company->id, 'user_id' => $newUser->id]);
+        $this->assertDatabaseHas(CompanyInvitation::class, ['id' => $invitation['id'], 'token_hash' => hash('sha256', $invitation['token'])]);
         $this->getJson(self::API.'/team/invitations')->assertOk()->assertJsonMissingPath('data.0.token');
 
         Sanctum::actingAs($other);
@@ -131,7 +133,7 @@ final class CompanyTeamWorkflowTest extends TestCase
         $other = $this->employer();
         $recipient = $this->employerWithoutCompany();
         $membership = CompanyMember::factory()->for($owner->company)->for($recipient)->create(['role' => 'company_administrator']);
-        $department = DB::table('job_form_departments')->insertGetId(['company_id' => $other->company->id, 'name' => 'Foreign']);
+        $department = JobFormDepartment::query()->insertGetId(['company_id' => $other->company->id, 'name' => 'Foreign']);
         Sanctum::actingAs($owner);
         $this->patchJson(self::API.'/team/'.$membership->id, ['department_id' => $department])
             ->assertUnprocessable()->assertJsonValidationErrors('department_id');
@@ -141,7 +143,7 @@ final class CompanyTeamWorkflowTest extends TestCase
 
         Sanctum::actingAs($owner);
         $this->postJson(self::API.'/team/ownership', ['member_id' => $membership->id, 'confirmed' => true])->assertNoContent();
-        $this->assertDatabaseHas('companies', ['id' => $owner->company->id, 'user_id' => $recipient->id]);
+        $this->assertDatabaseHas(Company::class, ['id' => $owner->company->id, 'user_id' => $recipient->id]);
         $this->postJson(self::API.'/team/ownership', ['member_id' => $membership->id, 'confirmed' => true])->assertForbidden();
         Sanctum::actingAs($recipient);
         $this->getJson(self::API.'/team/history')->assertOk()->assertJsonPath('data.0.action', 'team.ownership_transferred');

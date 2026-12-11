@@ -11,8 +11,8 @@ declare(strict_types=1);
  *      array session, array mailer, sync queue, null log channel) BEFORE the app boots, so
  *      nothing ever touches database/database.sqlite or the project's storage/ directory;
  *   2. migrates a fresh temporary SQLite database through Artisan (migrate:fresh);
- *   3. fills it with a fixed-seed dataset using explicit DB inserts (no factories, no
- *      models, no faker, no random_bytes) in one transaction, chunked at 500 rows;
+ *   3. fills it with fixed-seed rows via model and pivot queries in one transaction,
+ *      chunked at 500 rows. Column values and identifiers are explicit for repeatability;
  *   4. returns a "context" array of named fixtures (tokens, ids, slugs) that
  *      tools/perf/endpoints.php uses to build requests.
  *
@@ -35,10 +35,25 @@ declare(strict_types=1);
  *   record the change here, then re-run BOTH the before and after measurements.
  */
 
+use App\Enums\Identity\UserRole;
+use App\Enums\Jobs\JobStatus;
+use App\Models\Applications\Application;
+use App\Models\Companies\Company;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
+use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Conversation;
+use App\Models\Messaging\Message;
+use App\Models\Notifications\ResumeAlert;
+use App\Models\Skills\Skill;
+use App\Models\Users\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Laravel\Sanctum\PersonalAccessToken;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
@@ -250,14 +265,7 @@ final class PerfDataset
         $hash = password_hash(self::PASSWORD, PASSWORD_BCRYPT, ['cost' => self::BCRYPT_ROUNDS]);
 
         DB::connection()->disableQueryLog();
-        DB::beginTransaction();
-        try {
-            $facts = self::insertAll($now, $hash, $jobScale);
-            DB::commit();
-        } catch (Throwable $e) {
-            DB::rollBack();
-            throw $e;
-        }
+        $facts = DB::transaction(static fn (): array => self::insertAll($now, $hash, $jobScale));
 
         $ctx = self::buildContext($facts);
         $ctx['seed'] = self::SEED;
@@ -312,19 +320,19 @@ final class PerfDataset
             $created = $ts(self::int(1 * $day, 365 * $day));
             $users[] = ['id' => $i, 'name' => self::personName($n - 1, 'S'), 'email' => sprintf('seeker%03d@perf.example.test', $n), 'password' => $hash, 'role' => 'seeker', 'created_at' => $created, 'updated_at' => $created];
         }
-        self::insert('users', $users);
-        self::insert('companies', $companies);
+        self::insert(new User, $users);
+        self::insert(new Company, $companies);
 
         $categories = [];
         foreach (self::CATEGORIES as $i => $name) {
             $categories[] = ['id' => $i + 1, 'name' => $name, 'slug' => self::slug($name), 'created_at' => $ts(400 * $day), 'updated_at' => $ts(400 * $day)];
         }
-        self::insert('categories', $categories);
+        self::insert(new Category, $categories);
         $types = [];
         foreach (self::JOB_TYPES as $i => $name) {
             $types[] = ['id' => $i + 1, 'name' => $name, 'slug' => self::slug($name), 'created_at' => $ts(400 * $day), 'updated_at' => $ts(400 * $day)];
         }
-        self::insert('job_types', $types);
+        self::insert(new JobType, $types);
         if (count(self::SKILLS) !== $sizes['skills'] || count(array_unique(self::SKILLS)) !== $sizes['skills']) {
             throw new LogicException('The skill list must hold exactly '.$sizes['skills'].' unique names.');
         }
@@ -332,7 +340,7 @@ final class PerfDataset
         foreach (self::SKILLS as $i => $name) {
             $skills[] = ['id' => $i + 1, 'name' => $name, 'created_at' => $ts(400 * $day), 'updated_at' => $ts(400 * $day)];
         }
-        self::insert('skills', $skills);
+        self::insert(new Skill, $skills);
 
         // --- jobs (+ their skills)
         $closed = array_flip(array_slice(self::$rng->shuffleArray(range(0, $sizes['jobs'] - 1)), 0, $sizes['closed_jobs']));
@@ -373,8 +381,8 @@ final class PerfDataset
             $jobStatus[$jobId] = $status;
             $jobCreated[$jobId] = $created;
         }
-        self::insert('job_listings', $jobs);
-        self::insert('job_skill', $jobSkills);
+        self::insert(new JobListing, $jobs);
+        self::insert((new JobListing)->skills()->newPivot(), $jobSkills);
         unset($jobs, $jobSkills);
 
         // --- seeker skills
@@ -390,7 +398,7 @@ final class PerfDataset
                 $seekerSkills[] = ['id' => ++$rowId, 'user_id' => $i, 'skill_id' => $k + 1, 'created_at' => $users[$i - 1]['created_at'], 'updated_at' => $users[$i - 1]['created_at']];
             }
         }
-        self::insert('skill_user', $seekerSkills);
+        self::insert((new User)->skills()->newPivot(), $seekerSkills);
         unset($seekerSkills);
 
         // --- applications (unique per job + user)
@@ -419,7 +427,7 @@ final class PerfDataset
             $appsPerUser[$userId] = ($appsPerUser[$userId] ?? 0) + 1;
             $appsPerJob[$jobId] = ($appsPerJob[$jobId] ?? 0) + 1;
         }
-        self::insert('applications', $apps);
+        self::insert(new Application, $apps);
         unset($apps, $seen);
 
         // --- who is heavy (derived from the data, so fixtures always match the rows)
@@ -472,8 +480,8 @@ final class PerfDataset
             }
             $convs[] = ['id' => $c + 1, 'employer_id' => $employerId, 'seeker_id' => $seekerId, 'job_listing_id' => $jobId, 'created_at' => gmdate('Y-m-d H:i:s', (int) $first), 'updated_at' => gmdate('Y-m-d H:i:s', $at)];
         }
-        self::insert('conversations', $convs);
-        self::insert('messages', $messages);
+        self::insert(new Conversation, $convs);
+        self::insert(new Message, $messages);
         unset($messages);
 
         // --- resume alerts
@@ -489,21 +497,22 @@ final class PerfDataset
                 'created_at' => $created, 'updated_at' => $created,
             ];
         }
-        self::insert('resume_alerts', $alerts);
+        self::insert(new ResumeAlert, $alerts);
 
         // --- Sanctum tokens (plain text is derived from a fixed string; only its sha256 is stored)
         $tokens = [];
         $plain = [];
+        $tokenableType = (new User)->getMorphClass();
         foreach (['employer' => $heavyCompany, 'seeker' => $heavySeeker, 'employer_light' => $lightCompany, 'seeker_light' => $lightSeeker] as $role => $userId) {
             $entropy = substr(hash('sha256', "perf-token-{$role}"), 0, 40);
             $plain[$role] = $entropy.hash('crc32b', $entropy);
             $tokens[] = [
-                'id' => count($tokens) + 1, 'tokenable_type' => 'App\\Models\\User', 'tokenable_id' => $userId, 'name' => "perf-{$role}",
+                'id' => count($tokens) + 1, 'tokenable_type' => $tokenableType, 'tokenable_id' => $userId, 'name' => "perf-{$role}",
                 'token' => hash('sha256', $plain[$role]), 'abilities' => '["*"]', 'last_used_at' => null, 'expires_at' => null,
                 'created_at' => $ts(60), 'updated_at' => $ts(60),
             ];
         }
-        self::insert('personal_access_tokens', $tokens);
+        self::insert(new PersonalAccessToken, $tokens);
 
         return [
             'heavy_company' => $heavyCompany, 'light_company' => $lightCompany, 'heavy_seeker' => $heavySeeker, 'light_seeker' => $lightSeeker,
@@ -521,64 +530,66 @@ final class PerfDataset
     {
         $employerId = $facts['heavy_company'];
         $seekerId = $facts['heavy_seeker'];
-        $user = static fn (int $id): array => (array) DB::table('users')->where('id', $id)->first(['id', 'name', 'email', 'role']);
-        $company = static fn (int $userId): array => (array) DB::table('companies')->where('user_id', $userId)->first(['id', 'name', 'slug']);
+        $users = User::query()->whereKey([$employerId, $seekerId, $facts['light_company'], $facts['light_seeker']])
+            ->get(['id', 'name', 'email', 'role'])->keyBy('id');
+        $employerUser = $users->get($employerId);
+        $lightEmployerUser = $users->get($facts['light_company']);
+        $seekerUser = $users->get($seekerId);
+        $lightSeekerUser = $users->get($facts['light_seeker']);
+        $company = $employerUser->company()->firstOrFail(['id', 'name', 'slug']);
+        $lightCompany = $lightEmployerUser->company()->firstOrFail(['id', 'name', 'slug']);
 
         $tokens = [];
         foreach ($facts['token_ids'] as $role => $id) {
             $tokens[$role] = $id.'|'.$facts['plain_tokens'][$role];
         }
 
-        $employer = $user($employerId) + ['company' => $company($employerId)];
-        $employer['jobs'] = DB::table('job_listings')->where('company_id', $employer['company']['id'])->count();
-        $employer['applications'] = DB::table('applications')->join('job_listings', 'job_listings.id', '=', 'applications.job_id')->where('job_listings.company_id', $employer['company']['id'])->count();
-        $seeker = $user($seekerId);
-        $seeker['applications'] = DB::table('applications')->where('user_id', $seekerId)->count();
-        $seeker['applied_job_id'] = (int) DB::table('applications')->where('user_id', $seekerId)->orderBy('id')->value('job_id');
-        $seeker['skills'] = DB::table('skill_user')->where('user_id', $seekerId)->count();
-        $employerLight = $user($facts['light_company']) + ['company' => $company($facts['light_company'])];
-        $employerLight['jobs'] = DB::table('job_listings')->where('company_id', $employerLight['company']['id'])->count();
-        $seekerLight = $user($facts['light_seeker']);
-        $seekerLight['applications'] = DB::table('applications')->where('user_id', $facts['light_seeker'])->count();
+        $employer = $employerUser->getRawOriginal() + [
+            'company' => $company->getRawOriginal(),
+            'jobs' => $company->jobs()->count(),
+            'applications' => $company->applications()->count(),
+        ];
+        $seeker = $seekerUser->getRawOriginal() + [
+            'applications' => $seekerUser->applications()->count(),
+            'applied_job_id' => (int) $seekerUser->applications()->orderBy('id')->value('job_id'),
+            'skills' => $seekerUser->skills()->count(),
+        ];
+        $employerLight = $lightEmployerUser->getRawOriginal() + [
+            'company' => $lightCompany->getRawOriginal(),
+            'jobs' => $lightCompany->jobs()->count(),
+        ];
+        $seekerLight = $lightSeekerUser->getRawOriginal() + ['applications' => $lightSeekerUser->applications()->count()];
 
         // Ownership-sensitive fixtures: active jobs of the heavy employer, by application count / skill count.
-        $owned = DB::table('job_listings as j')
-            ->leftJoin('applications as a', 'a.job_id', '=', 'j.id')
-            ->leftJoin('job_skill as s', 's.job_listing_id', '=', 'j.id')
-            ->where('j.company_id', $employer['company']['id'])->where('j.status', 'active')
-            ->groupBy('j.id')
-            ->selectRaw('j.id as id, count(distinct a.id) as apps, count(distinct s.id) as skills')
-            ->get()->map(fn ($r) => (array) $r)->all();
-        usort($owned, static fn (array $x, array $y): int => [$y['apps'], $x['id']] <=> [$x['apps'], $y['id']]);
-        $deleteJob = $owned[0]['id'];
-        $updateJob = $owned[1]['id'];
-        usort($owned, static fn (array $x, array $y): int => [$y['skills'], $x['id']] <=> [$x['skills'], $y['id']]);
-        $matchJob = $owned[0]['id'];
+        $owned = $company->jobs()->active()->select('id');
+        $applicationLeaders = (clone $owned)->withCount('applications')->orderByDesc('applications_count')->orderBy('id')
+            ->limit(2)->get();
+        $deleteJob = $applicationLeaders->first()->id;
+        $updateJob = $applicationLeaders->last()->id;
+        $matchJob = (clone $owned)->withCount('skills')->orderByDesc('skills_count')->orderBy('id')->firstOrFail()->id;
 
-        $hotJob = (array) DB::table('job_listings as j')->join('applications as a', 'a.job_id', '=', 'j.id')
-            ->where('j.status', 'active')->groupBy('j.id', 'j.slug')->orderByRaw('count(a.id) desc')->orderBy('j.id')
-            ->selectRaw('j.id as id, j.slug as slug, count(a.id) as applications')->first();
+        $hotJob = JobListing::query()->active()->has('applications')->select('id', 'slug')->withCount('applications')
+            ->orderByDesc('applications_count')->orderBy('id')->firstOrFail();
 
-        $applyJob = DB::table('job_listings as j')->leftJoin('applications as a', 'a.job_id', '=', 'j.id')
-            ->where('j.status', 'active')
-            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('applications as x')->whereColumn('x.job_id', 'j.id')->where('x.user_id', $facts['light_seeker']))
-            ->groupBy('j.id')->orderByRaw('count(a.id) desc')->orderBy('j.id')->value('j.id');
+        $applyJob = JobListing::query()->active()->whereDoesntHave('applications', static fn (Builder $applications) => $applications->whereBelongsTo($lightSeekerUser, 'user'))
+            ->select('id')->withCount('applications')->orderByDesc('applications_count')->orderBy('id')->firstOrFail()->id;
 
-        $hotConversation = (array) DB::table('messages')->groupBy('conversation_id')->orderByRaw('count(*) desc')->orderBy('conversation_id')
-            ->selectRaw('conversation_id as id, count(*) as messages')->first();
-        $conversationOwnerOk = DB::table('conversations')->where('id', $hotConversation['id'])->where('employer_id', $employerId)->where('seeker_id', $seekerId)->exists();
-        if (! $conversationOwnerOk) {
+        $hotConversation = Conversation::query()->has('messages')->select('id', 'employer_id', 'seeker_id')->withCount('messages')
+            ->orderByDesc('messages_count')->orderBy('id')->firstOrFail();
+        if ((int) $hotConversation->employer_id !== $employerId || (int) $hotConversation->seeker_id !== $seekerId) {
             throw new LogicException('The hot conversation must be between the heavy employer and the heavy seeker.');
         }
 
-        $newConversationSeeker = DB::table('users')->where('role', 'seeker')
-            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('conversations as c')->whereColumn('c.seeker_id', 'users.id')->where('c.employer_id', $employerId))
+        $newConversationSeeker = User::query()->where('role', UserRole::Seeker)
+            ->whereDoesntHave('seekerConversations', static fn (Builder $conversations) => $conversations->whereBelongsTo($employerUser, 'employer'))
             ->orderBy('id')->value('id');
 
-        $alertId = DB::table('resume_alerts')->where('user_id', $employerId)->orderBy('id')->value('id');
-        $categoryId = DB::table('job_listings')->where('status', 'active')->groupBy('category_id')->orderByRaw('count(*) desc')->orderBy('category_id')->value('category_id');
-        $typeId = DB::table('job_listings')->where('status', 'active')->groupBy('job_type_id')->orderByRaw('count(*) desc')->orderBy('job_type_id')->value('job_type_id');
-        $skillId = static fn (string $name): int => (int) DB::table('skills')->where('name', $name)->value('id');
+        $alertId = $employerUser->resumeAlerts()->orderBy('id')->value('id');
+        $active = static fn (Builder $jobs) => $jobs->active();
+        $categoryId = Category::query()->select('id')->withCount(['jobs' => $active])->orderByDesc('jobs_count')->orderBy('id')->firstOrFail()->id;
+        $typeId = JobType::query()->select('id')->withCount(['jobs' => $active])->orderByDesc('jobs_count')->orderBy('id')->firstOrFail()->id;
+        $skillNames = ['PHP', 'Laravel', 'Vue.js', 'Docker', 'SQL', 'Git', 'Tailwind CSS', 'REST APIs'];
+        $skillIds = Skill::query()->whereIn('name', $skillNames)->pluck('id', 'name');
 
         return [
             'tokens' => $tokens,
@@ -587,15 +598,19 @@ final class PerfDataset
             'employer_light' => $employerLight,
             'seeker_light' => $seekerLight,
             'login' => ['email' => $seeker['email'], 'password' => self::PASSWORD],
-            'job' => $hotJob,
+            'job' => ['id' => $hotJob->id, 'slug' => $hotJob->slug, 'applications' => (int) $hotJob->applications_count],
             'owned_job' => ['update' => (int) $updateJob, 'delete' => (int) $deleteJob, 'matches' => (int) $matchJob],
             'apply_job_id' => (int) $applyJob,
-            'conversation' => $hotConversation,
+            'conversation' => ['id' => $hotConversation->id, 'messages' => (int) $hotConversation->messages_count],
             'new_conversation' => ['seeker_id' => (int) $newConversationSeeker, 'job_listing_id' => (int) $updateJob],
             'alert_id' => (int) $alertId,
             'category_id' => (int) $categoryId,
             'job_type_id' => (int) $typeId,
-            'skill_ids' => ['php' => $skillId('PHP'), 'laravel' => $skillId('Laravel'), 'profile' => array_map($skillId, ['PHP', 'Laravel', 'Vue.js', 'Docker', 'SQL', 'Git', 'Tailwind CSS', 'REST APIs'])],
+            'skill_ids' => [
+                'php' => (int) $skillIds->get('PHP'),
+                'laravel' => (int) $skillIds->get('Laravel'),
+                'profile' => array_map(static fn (string $name): int => (int) $skillIds->get($name), $skillNames),
+            ],
             'search' => ['boolean' => 'PHP AND Laravel', 'word' => 'engineer', 'candidate' => 'Laravel'],
         ];
     }
@@ -619,15 +634,36 @@ final class PerfDataset
     private static function counts(): array
     {
         $out = [];
-        foreach (['users', 'companies', 'categories', 'job_types', 'skills', 'job_listings', 'job_skill', 'skill_user', 'applications', 'conversations', 'messages', 'resume_alerts', 'personal_access_tokens'] as $table) {
-            $out[$table] = DB::table($table)->count();
+        foreach (self::fingerprintModels() as [$model]) {
+            $out[$model->getTable()] = $model->newQuery()->count();
         }
-        $out['employers'] = DB::table('users')->where('role', 'employer')->count();
-        $out['seekers'] = DB::table('users')->where('role', 'seeker')->count();
-        $out['active_jobs'] = DB::table('job_listings')->where('status', 'active')->count();
-        $out['closed_jobs'] = DB::table('job_listings')->where('status', 'closed')->count();
+        $tokens = new PersonalAccessToken;
+        $out[$tokens->getTable()] = $tokens->newQuery()->count();
+        $out['employers'] = User::query()->where('role', UserRole::Employer)->count();
+        $out['seekers'] = User::query()->where('role', UserRole::Seeker)->count();
+        $out['active_jobs'] = JobListing::query()->active()->count();
+        $out['closed_jobs'] = JobListing::query()->where('status', JobStatus::Closed)->count();
 
         return $out;
+    }
+
+    /** @return list<array{Model, list<string>}> */
+    private static function fingerprintModels(): array
+    {
+        return [
+            [new User, ['id', 'name', 'email', 'role', 'created_at']],
+            [new Company, ['id', 'user_id', 'name', 'slug', 'description', 'logo', 'website']],
+            [new Category, ['id', 'name', 'slug']],
+            [new JobType, ['id', 'name', 'slug']],
+            [new Skill, ['id', 'name']],
+            [new JobListing, ['id', 'company_id', 'category_id', 'job_type_id', 'title', 'slug', 'description', 'location', 'salary_range', 'status', 'created_at']],
+            [(new JobListing)->skills()->newPivot(), ['id', 'job_listing_id', 'skill_id']],
+            [(new User)->skills()->newPivot(), ['id', 'user_id', 'skill_id']],
+            [new Application, ['id', 'job_id', 'user_id', 'resume_path', 'cover_letter', 'status', 'created_at']],
+            [new Conversation, ['id', 'employer_id', 'seeker_id', 'job_listing_id', 'created_at', 'updated_at']],
+            [new Message, ['id', 'conversation_id', 'sender_id', 'content', 'read_at', 'created_at']],
+            [new ResumeAlert, ['id', 'user_id', 'name', 'keywords', 'search_criteria']],
+        ];
     }
 
     /**
@@ -637,26 +673,13 @@ final class PerfDataset
      */
     private static function fingerprint(): array
     {
-        $specs = [
-            'users' => ['id', 'name', 'email', 'role', 'created_at'],
-            'companies' => ['id', 'user_id', 'name', 'slug', 'description', 'logo', 'website'],
-            'categories' => ['id', 'name', 'slug'],
-            'job_types' => ['id', 'name', 'slug'],
-            'skills' => ['id', 'name'],
-            'job_listings' => ['id', 'company_id', 'category_id', 'job_type_id', 'title', 'slug', 'description', 'location', 'salary_range', 'status', 'created_at'],
-            'job_skill' => ['id', 'job_listing_id', 'skill_id'],
-            'skill_user' => ['id', 'user_id', 'skill_id'],
-            'applications' => ['id', 'job_id', 'user_id', 'resume_path', 'cover_letter', 'status', 'created_at'],
-            'conversations' => ['id', 'employer_id', 'seeker_id', 'job_listing_id', 'created_at', 'updated_at'],
-            'messages' => ['id', 'conversation_id', 'sender_id', 'content', 'read_at', 'created_at'],
-            'resume_alerts' => ['id', 'user_id', 'name', 'keywords', 'search_criteria'],
-        ];
         $all = hash_init('sha1');
         $out = [];
-        foreach ($specs as $table => $columns) {
+        foreach (self::fingerprintModels() as [$model, $columns]) {
+            $table = $model->getTable();
             $h = hash_init('sha1');
-            foreach (DB::table($table)->orderBy('id')->select($columns)->cursor() as $row) {
-                hash_update($h, json_encode(array_values((array) $row), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n");
+            foreach ($model->newQuery()->orderBy($model->getKeyName())->select($columns)->cursor() as $row) {
+                hash_update($h, json_encode(array_values($row->getRawOriginal()), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n");
             }
             $out[$table] = hash_final($h);
             hash_update($all, $table.'='.$out[$table]."\n");
@@ -671,12 +694,12 @@ final class PerfDataset
     /**
      * @param  list<array<string, mixed>>  $rows
      */
-    private static function insert(string $table, array $rows): void
+    private static function insert(Model $model, array $rows): void
     {
         if ($rows === []) {
             return;
         }
-        $extra = self::requiredDefaults($table, array_keys($rows[0]));
+        $extra = self::requiredDefaults($model, array_keys($rows[0]));
         if ($extra !== []) {
             foreach ($rows as &$row) {
                 $row += $extra;
@@ -684,7 +707,7 @@ final class PerfDataset
             unset($row);
         }
         foreach (array_chunk($rows, 500) as $chunk) {
-            DB::table($table)->insert($chunk);
+            $model->newQuery()->insert($chunk);
         }
     }
 
@@ -695,9 +718,10 @@ final class PerfDataset
      * @param  list<string>  $given
      * @return array<string, mixed>
      */
-    private static function requiredDefaults(string $table, array $given): array
+    private static function requiredDefaults(Model $model, array $given): array
     {
         $extra = [];
+        $table = $model->getTable();
         foreach (Schema::getColumns($table) as $column) {
             if (in_array($column['name'], $given, true) || $column['nullable'] || $column['default'] !== null || ($column['auto_increment'] ?? false)) {
                 continue;

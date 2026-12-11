@@ -5,13 +5,13 @@ namespace Tests\Feature;
 use App\Data\Resumes\ResumeDocumentData;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
+use App\Models\Localization\TranslationVersion;
 use App\Notifications\Applications\JobAppliedMail;
 use App\Notifications\Identity\ResetPasswordMail;
 use App\Notifications\Identity\VerifyEmailMail;
 use App\Services\Resumes\ResumeDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -57,7 +57,7 @@ final class LocalizationDocumentsTest extends TestCase
 
     public function test_notifications_use_imported_overrides_without_changing_request_locale(): void
     {
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             'locale' => 'lt',
             'version' => 1,
             'entries' => json_encode([

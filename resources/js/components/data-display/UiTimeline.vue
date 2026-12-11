@@ -1,4 +1,5 @@
 <script setup>
+import '../../../scss/components/_timeline.scss';
 import { useLanguageStore } from '@/stores/language';
 const { text: t } = useLanguageStore();
 defineProps({

@@ -3,13 +3,12 @@
 namespace App\Queries\Notifications;
 
 use App\Enums\Notifications\NotificationCategory;
-use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CabinetNotification;
 use App\Models\Users\User;
 use App\Services\Notifications\NotificationPreferences;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 final class CandidateNotificationFeed
 {
@@ -32,12 +31,15 @@ final class CandidateNotificationFeed
         ];
     }
 
+    /** @return Builder<CabinetNotification> */
     private function orderedEntries(User $actor, bool $unreadOnly, ?NotificationCategory $category): Builder
     {
-        return $this->enabled($actor)->select(self::COLUMNS)
-            ->selectSub(JobListing::query()->publiclyVisible()->select('slug')
-                ->whereColumn('job_listings.id', 'cabinet_notifications.related_id')
-                ->where('cabinet_notifications.category', NotificationCategory::Jobs->value), 'related_slug')
+        $entries = $this->enabled($actor)->select(self::COLUMNS);
+        $entry = $entries->getModel();
+
+        return $entries
+            ->withAggregate(['relatedJob as related_slug' => fn (Builder $jobs) => $jobs
+                ->where($entry->qualifyColumn('category'), NotificationCategory::Jobs->value)], 'slug')
             ->when($category, fn (Builder $entries) => $entries->where('category', $category->value))
             ->when($unreadOnly, fn (Builder $entries) => $entries->whereNull('read_at'))->orderByDesc('id');
     }
@@ -47,14 +49,16 @@ final class CandidateNotificationFeed
         return $this->enabled($actor)->whereNull('read_at')->count();
     }
 
+    /** @return Builder<CabinetNotification> */
     public function enabled(User $actor, ?int $companyId = null): Builder
     {
         return $this->for($actor, $companyId)->whereNotIn('category', NotificationPreferences::hidden($actor));
     }
 
+    /** @return Builder<CabinetNotification> */
     public function for(User $actor, ?int $companyId = null): Builder
     {
-        return DB::table('cabinet_notifications')->where('user_id', $actor->id)
+        return CabinetNotification::query()->where('user_id', $actor->id)
             ->where(fn (Builder $scope) => $scope->whereNull('company_id')
                 ->when($companyId !== null, fn (Builder $scope) => $scope->orWhere('company_id', $companyId)));
     }

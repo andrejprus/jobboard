@@ -17,6 +17,7 @@ final class ManageProfileAvatar
 
         try {
             $oldPath = DB::transaction(function () use ($user, $asset) {
+                $this->preserveManualSelection($user);
                 $profile = Profile::query()->firstOrNew(['user_id' => $user->id]);
                 $data = $profile->data ?? [];
                 $oldPath = $data['avatar_path'] ?? null;
@@ -37,6 +38,7 @@ final class ManageProfileAvatar
     public function remove(User $user): void
     {
         $oldPath = DB::transaction(function () use ($user) {
+            $this->preserveManualSelection($user);
             $profile = Profile::query()->where('user_id', $user->id)->first();
             if (! $profile) {
                 return null;
@@ -51,5 +53,14 @@ final class ManageProfileAvatar
             return $oldPath;
         }, attempts: 3);
         CareerFileStorage::remove($oldPath);
+    }
+
+    private function preserveManualSelection(User $user): void
+    {
+        $account = User::query()->lockForUpdate()->findOrFail($user->id);
+        if ($account->is_demo) {
+            $account->forceFill(['avatar_asset_id' => null, 'avatar_managed_at' => now()])->save();
+            $user->setRawAttributes($account->getAttributes(), true);
+        }
     }
 }

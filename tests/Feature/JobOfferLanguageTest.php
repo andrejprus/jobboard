@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use App\Enums\JobOffers\OfferStatus;
 use App\Models\Applications\Application;
+use App\Models\Notifications\CabinetNotification;
 use App\Services\JobOffers\OfferLifecycle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class JobOfferLanguageTest extends TestCase
@@ -25,7 +25,7 @@ final class JobOfferLanguageTest extends TestCase
 
         $this->assertSame(
             ['Naujas darbo pasiūlymas', 'Darbo pasiūlymas atšauktas'],
-            DB::table('cabinet_notifications')->where('user_id', $candidate->id)->orderBy('id')->pluck('title')->all(),
+            CabinetNotification::query()->where('user_id', $candidate->id)->orderBy('id')->pluck('title')->all(),
         );
         $this->assertSame('en', $this->app->getLocale());
     }

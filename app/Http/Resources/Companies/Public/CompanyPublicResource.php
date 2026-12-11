@@ -26,6 +26,7 @@ class CompanyPublicResource extends CompanyListResource
 
         return [
             ...parent::toArray($request),
+            'demonstration' => $this->whenLoaded('user', fn ($user) => (bool) $user->is_demo),
             'description_document' => $this->whenNotNull($profile instanceof CompanyProfile ? $profile->descriptionDocumentMatching($this->description) : null),
             'profile' => $this->whenLoaded('publicProfile', fn () => $profile instanceof CompanyProfile ? $this->narrativeProfile($profile) : null),
             'jobs' => $this->jobs(),
@@ -80,12 +81,9 @@ class CompanyPublicResource extends CompanyListResource
 
     private function localizedName(CompanyProfile $profile, string $field): ?string
     {
-        $name = $profile->getAttribute($field.'_name');
+        $relation = $field.'Reference';
+        $entry = $profile->relationLoaded($relation) ? $profile->getRelation($relation) : null;
 
-        return $name === null ? null : ReferenceCatalog::label(
-            (object) ['name' => $name, 'labels' => $profile->getAttribute($field.'_labels')],
-            app()->getLocale(),
-            config('app.fallback_locale'),
-        );
+        return $entry === null ? null : ReferenceCatalog::label($entry, app()->getLocale(), config('app.fallback_locale'));
     }
 }

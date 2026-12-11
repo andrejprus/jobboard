@@ -4,6 +4,7 @@ namespace Tests\Feature\Cabinets;
 
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
+use App\Models\Audit\AuditLog;
 use App\Models\Settings\PlatformSetting;
 use App\Models\Settings\UserSetting;
 use App\Models\Users\User;
@@ -11,7 +12,6 @@ use Database\Seeders\PlatformUiSettingsSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -22,6 +22,15 @@ use Tests\TestCase;
 class SettingsTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const DEFAULT_HEADER = ['home', 'jobs', 'companies', 'about', 'contact'];
+
+    private const DEFAULT_HEADER_ICONS = ['home' => 'home', 'jobs' => 'jobs', 'companies' => 'companies', 'about' => 'info', 'contact' => 'email'];
+
+    private const DEFAULT_JOB_ACTIONS = [
+        'hide_clear' => [], 'enable_copy' => [], 'enable_reset' => [],
+        'variant' => 'ghost', 'clear_icon' => 'close', 'copy_first' => false, 'overrides' => [],
+    ];
 
     private const DEFAULT_UI = [
         'ui_density' => 'compact',
@@ -43,6 +52,14 @@ class SettingsTest extends TestCase
             'registration_enabled' => true,
             'maintenance_banner' => null,
             'max_active_jobs_per_employer' => 0,
+            'candidate_headline_max' => 150,
+            'candidate_headline_label' => 'headline',
+            'candidate_headline_clearable' => true,
+            'candidate_field_actions' => ['hide_clear' => [], 'enable_copy' => [], 'variant' => 'ghost', 'clear_icon' => 'close', 'copy_first' => false, 'overrides' => []],
+            'job_field_actions' => self::DEFAULT_JOB_ACTIONS,
+            'public_header_order' => self::DEFAULT_HEADER,
+            'public_header_icons' => self::DEFAULT_HEADER_ICONS,
+            'public_header_hidden' => [],
             ...self::DEFAULT_UI,
         ], PlatformSetting::defaults());
         $this->assertSame(PlatformSetting::defaults(), PlatformSetting::resolved());
@@ -70,7 +87,7 @@ class SettingsTest extends TestCase
 
         // The values are served from the cache until a write clears it.
         $this->assertTrue(Cache::has(PlatformSetting::CACHE_KEY));
-        DB::table('platform_settings')->where('key', 'max_active_jobs_per_employer')->update(['value' => '99']);
+        PlatformSetting::query()->where('key', 'max_active_jobs_per_employer')->update(['value' => '99']);
         $this->assertSame(25, PlatformSetting::get('max_active_jobs_per_employer'));
         PlatformSetting::set('maintenance_banner', '', null);
         $this->assertNull(PlatformSetting::get('maintenance_banner'));
@@ -97,7 +114,7 @@ class SettingsTest extends TestCase
         Sanctum::actingAs($this->admin(AdminLevel::Analyst));
         $this->getJson($url)->assertForbidden();
         $this->patchJson($url, $data)->assertForbidden();
-        $this->assertDatabaseCount('platform_settings', 0);
+        $this->assertDatabaseCount(PlatformSetting::class, 0);
     }
 
     public function test_appearance_changes_persist_and_keep_public_data_allowlisted(): void
@@ -107,9 +124,9 @@ class SettingsTest extends TestCase
         PlatformSetting::set('registration_enabled', false);
         PlatformSetting::set('max_active_jobs_per_employer', 24);
         PlatformSetting::set('maintenance_banner', 'Fixture announcement');
-        DB::table('platform_settings')->insert(['key' => 'internal_config', 'value' => '"private"']);
+        PlatformSetting::query()->insert(['key' => 'internal_config', 'value' => '"private"']);
         $this->getJson($public)->assertOk()->assertExactJson(['data' => [
-            'maintenance_banner' => 'Fixture announcement', ...self::DEFAULT_UI,
+            'maintenance_banner' => 'Fixture announcement', 'public_header_order' => self::DEFAULT_HEADER, 'public_header_icons' => self::DEFAULT_HEADER_ICONS, 'public_header_hidden' => [], ...self::DEFAULT_UI,
         ]]);
         $actor = $this->admin();
         Sanctum::actingAs($actor);
@@ -119,16 +136,28 @@ class SettingsTest extends TestCase
             'ui_home_categories' => false, 'ui_home_companies' => false, 'ui_job_preview' => false,
             'ui_search_salary' => false, 'ui_company_navigation' => false,
         ];
-        $expected = ['registration_enabled' => false, 'maintenance_banner' => 'Fixture announcement', 'max_active_jobs_per_employer' => 24, ...$changes];
-        $this->patchJson($admin, $changes)->assertOk()->assertExactJson(['data' => $expected]);
+        $expected = [
+            'registration_enabled' => false, 'maintenance_banner' => 'Fixture announcement', 'max_active_jobs_per_employer' => 24,
+            'candidate_headline_max' => 150, 'candidate_headline_label' => 'headline', 'candidate_headline_bounds' => ['min' => 20, 'max' => 150],
+            'candidate_headline_clearable' => true,
+            'candidate_field_actions' => ['hide_clear' => [], 'enable_copy' => [], 'variant' => 'ghost', 'clear_icon' => 'close', 'copy_first' => false, 'overrides' => []],
+            'job_field_actions' => self::DEFAULT_JOB_ACTIONS,
+            'public_header_order' => self::DEFAULT_HEADER,
+            'public_header_icons' => self::DEFAULT_HEADER_ICONS,
+            'public_header_hidden' => [],
+            ...$changes,
+        ];
+        $response = $this->patchJson($admin, $changes)->assertOk();
+        $expected['revision'] = PlatformSetting::revision(PlatformSetting::resolved());
+        $response->assertExactJson(['data' => $expected]);
         $this->patchJson($admin, ['ui_density' => 'comfortable'])->assertOk()->assertExactJson(['data' => $expected]);
-        $this->assertDatabaseCount('platform_settings', 4 + count($changes));
-        $this->assertDatabaseHas('platform_settings', ['key' => 'ui_density', 'value' => '"comfortable"', 'updated_by' => $actor->id]);
-        $this->assertDatabaseHas('platform_settings', ['key' => 'ui_home_companies', 'value' => 'false']);
-        $this->assertDatabaseHas('audit_logs', ['actor_id' => $actor->id, 'action' => 'platform.settings_updated']);
+        $this->assertDatabaseCount(PlatformSetting::class, 4 + count($changes));
+        $this->assertDatabaseHas(PlatformSetting::class, ['key' => 'ui_density', 'value' => '"comfortable"', 'updated_by' => $actor->id]);
+        $this->assertDatabaseHas(PlatformSetting::class, ['key' => 'ui_home_companies', 'value' => 'false']);
+        $this->assertDatabaseHas(AuditLog::class, ['actor_id' => $actor->id, 'action' => 'platform.settings_updated']);
         Cache::forget(PlatformSetting::CACHE_KEY);
         $this->getJson($admin)->assertOk()->assertExactJson(['data' => $expected]);
-        $this->getJson($public)->assertOk()->assertExactJson(['data' => ['maintenance_banner' => 'Fixture announcement', ...$changes]]);
+        $this->getJson($public)->assertOk()->assertExactJson(['data' => ['maintenance_banner' => 'Fixture announcement', 'public_header_order' => self::DEFAULT_HEADER, 'public_header_icons' => self::DEFAULT_HEADER_ICONS, 'public_header_hidden' => [], ...$changes]]);
     }
 
     public function test_invalid_appearance_fields_reject_the_entire_update(): void
@@ -141,7 +170,7 @@ class SettingsTest extends TestCase
         ], ['Accept-Language' => 'fr'])->assertUnprocessable()->assertJsonValidationErrors([
             'ui_density', 'ui_card_radius', 'ui_motion', 'ui_sidebar_default', 'ui_brand_icon', 'ui_home_companies', 'ui_custom_css',
         ])->assertJsonPath('errors.ui_card_radius.0', 'Le champ coins des cartes est invalide.');
-        $this->assertDatabaseCount('platform_settings', 0);
+        $this->assertDatabaseCount(PlatformSetting::class, 0);
     }
 
     public function test_appearance_defaults_seed_idempotently_without_replacing_custom_values(): void
@@ -150,15 +179,15 @@ class SettingsTest extends TestCase
         PlatformSetting::set('maintenance_banner', 'Fixture announcement');
         $this->seed(PlatformUiSettingsSeeder::class);
         $this->seed(PlatformUiSettingsSeeder::class);
-        $this->assertDatabaseCount('platform_settings', count(self::DEFAULT_UI) + 1);
+        $this->assertDatabaseCount(PlatformSetting::class, count(self::DEFAULT_UI) + 1);
         $this->getJson('/api/v1/public/settings')->assertOk()->assertExactJson(['data' => [
-            'maintenance_banner' => 'Fixture announcement', ...self::DEFAULT_UI, 'ui_card_radius' => 'soft',
+            'maintenance_banner' => 'Fixture announcement', 'public_header_order' => self::DEFAULT_HEADER, 'public_header_icons' => self::DEFAULT_HEADER_ICONS, 'public_header_hidden' => [], ...self::DEFAULT_UI, 'ui_card_radius' => 'soft',
         ]]);
     }
 
     public function test_resolved_ui_values_ignore_malformed_storage_and_update_the_public_etag(): void
     {
-        DB::table('platform_settings')->insert([
+        PlatformSetting::query()->insert([
             ['key' => 'ui_card_radius', 'value' => '"20px"'],
             ['key' => 'ui_job_preview', 'value' => '"false"'],
         ]);
@@ -199,7 +228,7 @@ class SettingsTest extends TestCase
             $this->assertArrayHasKey($key, $e->errors());
         }
 
-        $this->assertDatabaseCount('platform_settings', 0);
+        $this->assertDatabaseCount(PlatformSetting::class, 0);
     }
 
     public function test_user_setting_defaults_per_cabinet(): void
@@ -265,7 +294,7 @@ class SettingsTest extends TestCase
             }
         }
 
-        $this->assertDatabaseCount('user_settings', 0);
+        $this->assertDatabaseCount(UserSetting::class, 0);
     }
 
     public function test_the_rules_are_ready_for_a_form_request_and_make_every_key_optional(): void
@@ -284,13 +313,13 @@ class SettingsTest extends TestCase
     {
         $user = $this->seeker();
         $other = $this->seeker();
-        DB::table('user_settings')->insert(['user_id' => $other->id, 'created_at' => now(), 'updated_at' => now()]);
-        $this->assertSame('{}', DB::table('user_settings')->where('user_id', $other->id)->value('data'));
+        UserSetting::query()->insert(['user_id' => $other->id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame('{}', UserSetting::query()->where('user_id', $other->id)->first(['data'])?->getRawOriginal('data'));
         $this->assertSame(UserSetting::schema(Cabinet::Candidate)->defaults(), UserSetting::resolve($other));
 
         UserSetting::store($user, ['notify_messages' => false]);
         try {
-            DB::table('user_settings')->insert(['user_id' => $user->id, 'created_at' => now(), 'updated_at' => now()]);
+            UserSetting::query()->insert(['user_id' => $user->id, 'created_at' => now(), 'updated_at' => now()]);
             $this->fail('a second settings row for one user must violate the unique index');
         } catch (QueryException) {
             $this->assertSame(1, UserSetting::where('user_id', $user->id)->count());

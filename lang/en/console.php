@@ -82,6 +82,11 @@ return [
         'text_column' => 'CSV header for the translated text',
         'apply' => 'Save validated entries as drafts',
     ],
+    'icons_sync' => [
+        'force' => 'Allow the import in production',
+        'requires_force' => 'Pass --force to import in production.',
+        'synced' => 'Updated :count entries in the Tabler catalog.',
+    ],
     'translation_scan' => [
         'description' => 'Check catalog syntax, parameters and references in PHP, Blade, Vue and TypeScript',
         'json' => 'Print references and findings as JSON',

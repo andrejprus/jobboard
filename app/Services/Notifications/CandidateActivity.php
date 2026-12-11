@@ -4,17 +4,19 @@ namespace App\Services\Notifications;
 
 use App\Enums\Notifications\CandidateActivityKind;
 use App\Models\Companies\Company;
+use App\Models\Notifications\CandidateActivityEvent;
+use App\Models\Resumes\Resume;
 use App\Models\Users\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 final class CandidateActivity
 {
     public static function record(User $candidate, CandidateActivityKind $kind, ?User $actor = null, ?Company $company = null, ?int $subjectId = null): void
     {
-        DB::table('candidate_activity_events')->insert([
+        CandidateActivityEvent::query()->create([
             'user_id' => $candidate->id,
             'company_id' => $company?->id,
             'actor_id' => $actor?->id,
@@ -24,57 +26,50 @@ final class CandidateActivity
         ]);
     }
 
+    /** @param Collection<int, Resume> $resumes */
     public static function attachResumeHistory(User $candidate, Collection $resumes): void
     {
-        $versions = $resumes->flatMap(fn ($resume) => $resume->versions);
+        $versions = new Collection($resumes->flatMap(fn (Resume $resume) => $resume->versions)->all());
         if ($versions->isEmpty()) {
             return;
         }
 
-        $events = self::resumeEvents($candidate)
-            ->whereIn('event.subject_id', $versions->pluck('id'))
-            ->select(['event.subject_id', 'event.created_at', 'event.kind', 'company.name'])
-            ->selectRaw('SUM(CASE WHEN event.kind = ? THEN 1 ELSE 0 END) OVER (PARTITION BY subject_id) AS downloads', [CandidateActivityKind::ResumeDownload->value])
-            ->selectRaw('SUM(CASE WHEN event.kind = ? THEN 1 ELSE 0 END) OVER (PARTITION BY subject_id) AS views', [CandidateActivityKind::ResumeView->value])
-            ->selectRaw('ROW_NUMBER() OVER (PARTITION BY subject_id ORDER BY event.id DESC) AS position');
-
-        $history = DB::query()->fromSub($events, 'events')->where('position', '<=', 20)
-            ->orderBy('position')->get()->groupBy('subject_id');
+        $versions->loadCount([
+            'resumeAccessEvents as access_history_sum_downloads' => fn (Builder $events) => $events
+                ->where('user_id', $candidate->id)->where('kind', CandidateActivityKind::ResumeDownload),
+            'resumeAccessEvents as access_history_sum_views' => fn (Builder $events) => $events
+                ->where('user_id', $candidate->id)->where('kind', CandidateActivityKind::ResumeView),
+        ])->load(['resumeAccessEvents' => fn (HasMany $events) => $events->where('user_id', $candidate->id)
+            ->select('id', 'subject_id', 'created_at', 'kind')
+            ->withAggregate('company as name', 'name')->latest('id')->limit(20)]);
 
         foreach ($versions as $version) {
-            $entries = $history->get($version->id, collect());
-            $version->access_history_sum_downloads = $entries->first()?->downloads ?? 0;
-            $version->access_history_sum_views = $entries->first()?->views ?? 0;
-            $version->access_history = $entries->map(fn ($entry) => [
-                'company' => $entry->name,
-                'kind' => $entry->kind,
-                'created_at' => Carbon::parse($entry->created_at, 'UTC')->toIso8601String(),
+            $version->access_history = $version->resumeAccessEvents->map(fn (CandidateActivityEvent $event) => [
+                'company' => $event->name,
+                'kind' => $event->kind,
+                'created_at' => Carbon::parse($event->created_at, 'UTC')->toIso8601String(),
             ]);
+            $version->unsetRelation('resumeAccessEvents');
         }
     }
 
+    /** @return Builder<CandidateActivityEvent> */
     public static function resumeEvents(User $candidate): Builder
     {
-        return DB::table('candidate_activity_events as event')
-            ->leftJoin('companies as company', 'company.id', '=', 'event.company_id')
-            ->where('event.user_id', $candidate->id)->whereIn('event.kind', CandidateActivityKind::resumeAccess());
+        return CandidateActivityEvent::query()->where('user_id', $candidate->id)
+            ->whereIn('kind', CandidateActivityKind::resumeAccess());
     }
 
     public static function stats(User $candidate): array
     {
-        $counts = DB::table('candidate_activity_events')->where('user_id', $candidate->id)
-            ->selectRaw(<<<'SQL'
-                COUNT(DISTINCT CASE WHEN kind = ? THEN actor_id END) AS profile_views,
-                COUNT(CASE WHEN kind = ? THEN 1 END) AS resume_views,
-                COUNT(CASE WHEN kind = ? THEN 1 END) AS resume_downloads,
-                COUNT(DISTINCT CASE WHEN kind = ? THEN company_id END) AS companies_invited
-                SQL, [
-                CandidateActivityKind::ProfileView->value,
-                CandidateActivityKind::ResumeView->value,
-                CandidateActivityKind::ResumeDownload->value,
-                CandidateActivityKind::ApplicationInvite->value,
-            ])
-            ->first();
+        $counts = User::query()->select('id')->whereKey($candidate->id)->withCount([
+            'candidateActivityEvents as profile_views' => fn (Builder $events) => self::firstDistinctEvent($events,
+                CandidateActivityKind::ProfileView, 'actor_id', 'fromSameActor'),
+            'candidateActivityEvents as resume_views' => fn (Builder $events) => $events->where('kind', CandidateActivityKind::ResumeView),
+            'candidateActivityEvents as resume_downloads' => fn (Builder $events) => $events->where('kind', CandidateActivityKind::ResumeDownload),
+            'candidateActivityEvents as companies_invited' => fn (Builder $events) => self::firstDistinctEvent($events,
+                CandidateActivityKind::ApplicationInvite, 'company_id', 'fromSameCompany'),
+        ])->firstOrFail();
 
         return [
             'profile_views' => (int) $counts->profile_views,
@@ -82,5 +77,15 @@ final class CandidateActivity
             'resume_downloads' => (int) $counts->resume_downloads,
             'companies_invited' => (int) $counts->companies_invited,
         ];
+    }
+
+    /** @param Builder<CandidateActivityEvent> $events */
+    private static function firstDistinctEvent(Builder $events, CandidateActivityKind $kind, string $key, string $relation): void
+    {
+        $event = $events->getModel();
+        $events->where('kind', $kind)->whereNotNull($key)
+            ->whereDoesntHave($relation, fn (Builder $earlier) => $earlier->where('kind', $kind)
+                ->whereColumn($earlier->getModel()->qualifyColumn('user_id'), $event->qualifyColumn('user_id'))
+                ->whereColumn($earlier->getModel()->getQualifiedKeyName(), '<', $event->getQualifiedKeyName()));
     }
 }

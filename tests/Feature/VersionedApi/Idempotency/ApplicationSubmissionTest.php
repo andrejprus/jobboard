@@ -4,6 +4,7 @@ namespace Tests\Feature\VersionedApi\Idempotency;
 
 use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Applications\Application;
+use App\Models\Applications\ApplicationWriteRequest;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Resumes\Resume;
@@ -42,7 +43,7 @@ final class ApplicationSubmissionTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('job_id');
         $this->postJson($apply, [...$payload, 'confirmation' => true, 'resume_id' => $foreign->id])->assertNotFound();
         $this->postJson($apply, [...$payload, 'confirmation' => true, 'resume_version_id' => $foreignVersion->id])->assertNotFound();
-        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount(Application::class, 0);
 
         $headers = ['Idempotency-Key' => 'dialog-original'];
         $payload['confirmation'] = true;
@@ -53,7 +54,7 @@ final class ApplicationSubmissionTest extends TestCase
         ]);
         $this->postJson($apply, $payload, $headers)->assertCreated()->assertJsonPath('application.id', $id)
             ->assertJsonPath('application.resume_version_id', $version->id);
-        $this->assertDatabaseCount('applications', 1);
+        $this->assertDatabaseCount(Application::class, 1);
     }
 
     public function test_vacancy_controls_upload_and_requires_only_its_configured_fields(): void
@@ -115,9 +116,9 @@ final class ApplicationSubmissionTest extends TestCase
         $application = Application::findOrFail($first['id']);
         $this->assertSame([$application->resume_path], $disk->allFiles('resumes'));
         $this->assertSame($bytes, $disk->get($application->resume_path));
-        $this->assertDatabaseCount('applications', 1);
-        $this->assertDatabaseCount('application_write_requests', 1);
-        $this->assertDatabaseHas('application_write_requests', [
+        $this->assertDatabaseCount(Application::class, 1);
+        $this->assertDatabaseCount(ApplicationWriteRequest::class, 1);
+        $this->assertDatabaseHas(ApplicationWriteRequest::class, [
             'application_id' => $first['id'], 'key_hash' => hash('sha256', $headers['Idempotency-Key']),
         ]);
         Mail::assertSentCount(1);
@@ -149,7 +150,7 @@ final class ApplicationSubmissionTest extends TestCase
         $job->forceFill(['moderation_status' => 'approved'])->save();
         $candidate->forceFill(['blocked_at' => now()])->save();
         $this->postJson($apply, $payload, $headers)->assertForbidden();
-        $this->assertDatabaseCount('applications', 3);
+        $this->assertDatabaseCount(Application::class, 3);
     }
 
     public function test_headers_are_validated_and_only_a_header_can_enable_replay(): void
@@ -162,10 +163,10 @@ final class ApplicationSubmissionTest extends TestCase
             $this->postJson($apply, [], ['Idempotency-Key' => $invalidKey])
                 ->assertUnprocessable()->assertJsonValidationErrors('idempotency_key');
         }
-        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount(Application::class, 0);
 
         $this->postJson($apply, ['idempotency_key' => 'body-only'])->assertCreated();
-        $this->assertDatabaseCount('application_write_requests', 0);
+        $this->assertDatabaseCount(ApplicationWriteRequest::class, 0);
         $this->postJson($apply, [], ['Idempotency-Key' => 'body-only'])
             ->assertConflict()->assertJsonPath('message', __('jobboard_messages.application_duplicate'));
 
@@ -226,7 +227,7 @@ final class ApplicationSubmissionTest extends TestCase
             ]]],
         ], $headers)->assertConflict();
         $this->assertSame([], $disk->allFiles('resumes'));
-        $this->assertDatabaseCount('applications', 1);
+        $this->assertDatabaseCount(Application::class, 1);
     }
 
     public function test_rollback_cleans_the_file_and_leaves_the_key_available_for_retry(): void
@@ -244,14 +245,14 @@ final class ApplicationSubmissionTest extends TestCase
             $id = $this->postJson($apply, ['resume' => UploadedFile::fake()->createWithContent('cv.pdf', $bytes)], $headers)
                 ->assertCreated()->json('application.id');
             $disk->assertExists(Application::findOrFail($id)->resume_path);
-            $this->assertDatabaseHas('application_write_requests', ['application_id' => $id]);
+            $this->assertDatabaseHas(ApplicationWriteRequest::class, ['application_id' => $id]);
             Mail::assertNothingSent();
         } finally {
             DB::rollBack();
         }
 
-        $this->assertDatabaseCount('applications', 0);
-        $this->assertDatabaseCount('application_write_requests', 0);
+        $this->assertDatabaseCount(Application::class, 0);
+        $this->assertDatabaseCount(ApplicationWriteRequest::class, 0);
         $this->assertSame([], $disk->allFiles('resumes'));
         Mail::assertNothingSent();
 
@@ -259,7 +260,7 @@ final class ApplicationSubmissionTest extends TestCase
         $this->postJson($apply, ['resume' => UploadedFile::fake()->createWithContent('cv.pdf', $bytes)], $headers)
             ->assertCreated();
         $this->assertCount(1, $disk->allFiles('resumes'));
-        $this->assertDatabaseCount('applications', 1);
+        $this->assertDatabaseCount(Application::class, 1);
         Mail::assertSentCount(1);
     }
 

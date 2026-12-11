@@ -12,6 +12,7 @@ interface ReferenceOption {
     registry_id: number | null;
     value: ReferenceEntry[ReferenceValueKey];
     label: string;
+    code?: string | null;
     parent_id: number | null;
 }
 
@@ -45,6 +46,7 @@ export async function fetchReferenceOptions(kind: string, { locale, parentId, va
             registry_id: row.registry_id,
             value: row[valueKey],
             label: row.name,
+            code: row.code,
             parent_id: row.parent_id,
         })));
         lastPage = response.data.meta?.last_page ?? 1;

@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'Nicht angemeldet.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'Anmeldung erforderlich',
+            '403' => 'Zugriff verweigert',
+            '404' => 'Seite nicht gefunden',
+            '419' => 'Sitzung abgelaufen',
+            '429' => 'Zu viele Anfragen',
+            '500' => 'Ein Fehler ist aufgetreten',
+            '503' => 'Vorübergehend nicht verfügbar',
+        ],
+        'generic' => 'Seite nicht verfügbar',
+        'job_not_found' => 'Stellenanzeige nicht gefunden',
+        'sign_in' => 'Anmelden',
+        'jobs' => 'Alle Stellenangebote',
+        'help' => 'Hilfezentrum',
         'home' => 'Zur Startseite',
     ],
     'mail' => [

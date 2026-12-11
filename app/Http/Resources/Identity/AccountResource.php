@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Identity;
 
 use App\Models\Users\User;
+use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,6 +20,7 @@ final class AccountResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'avatar_url' => $this->whenNotNull(AvatarUrls::account($this->resource)),
             'email' => $this->email,
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,

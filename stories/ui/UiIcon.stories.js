@@ -22,9 +22,9 @@ export const WorkplaceAndKeyboard = {
         </UiStack>
     `),
     play: async ({ canvas }) => {
-        await expect(canvas.getByRole('img', { name: 'Work from home' })).toHaveClass('lucide-house');
-        await expect(canvas.getByRole('img', { name: 'Remote work' })).toHaveClass('lucide-laptop');
-        await expect(canvas.getByRole('img', { name: 'Keyboard shortcuts' })).toHaveClass('lucide-keyboard');
+        await expect(canvas.getByRole('img', { name: 'Work from home' })).toHaveClass('tabler-icon-home');
+        await expect(canvas.getByRole('img', { name: 'Remote work' })).toHaveClass('tabler-icon-device-laptop');
+        await expect(canvas.getByRole('img', { name: 'Keyboard shortcuts' })).toHaveClass('tabler-icon-keyboard');
     },
 };
 

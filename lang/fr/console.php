@@ -82,6 +82,11 @@ return [
         'text_column' => 'En-tête de la colonne CSV contenant le texte traduit',
         'apply' => 'Enregistrer les entrées vérifiées comme brouillons',
     ],
+    'icons_sync' => [
+        'force' => 'Autoriser l’importation en production',
+        'requires_force' => 'Utilisez --force pour importer en production.',
+        'synced' => 'Entrées mises à jour dans le catalogue Tabler — :count.',
+    ],
     'translation_scan' => [
         'description' => 'Vérifier la syntaxe des catalogues, les paramètres et les références dans PHP, Blade, Vue et TypeScript',
         'json' => 'Afficher les références et les résultats de la vérification au format JSON',

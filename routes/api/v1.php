@@ -10,7 +10,9 @@ Route::prefix('v1')->name('geography.')->withoutMiddleware(EnsureFrontendRequest
     ->group(fn () => BusinessModule::Geography->mount('api'));
 Route::prefix('v1/account')->name('account.')->group(base_path('routes/api/v1/account.php'));
 Route::prefix('v1/auth')->name('auth.')->group(fn () => BusinessModule::Identity->mount('auth'));
+Route::prefix('v1/auth')->name('auth.')->group(fn () => BusinessModule::Avatars->mount('auth'));
 Route::prefix('v1/public')->name('audience.public.')->group(base_path('routes/api/v1/audience/public.php'));
+Route::prefix('v1/config')->name('config.')->group(fn () => BusinessModule::Settings->mount('config'));
 
 Route::middleware(['auth:sanctum', EnsureAccountIsActive::class, RequireApiAbility::class])->group(function () {
     BusinessModule::Messaging->mount('authenticated');

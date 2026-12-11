@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Companies;
 
 use App\Http\Resources\Support\MessageResource;
+use App\Models\Companies\Company;
 use App\Rules\Companies\CompanyFields;
 use App\Rules\Fields;
 use Illuminate\Foundation\Http\FormRequest;
@@ -39,7 +40,7 @@ final class StoreCompanyRequest extends FormRequest
         return [
             ...CompanyFields::profileRules(true, CompanyFields::country($this->input('country_code'))),
             'slug' => Fields::text(200)->nullable()->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/D')
-                ->rule(Rule::unique('companies', 'slug')),
+                ->rule(Rule::unique(Company::class, 'slug')),
         ];
     }
 }

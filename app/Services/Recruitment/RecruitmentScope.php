@@ -8,7 +8,6 @@ use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\JoinClause;
 use Illuminate\Validation\ValidationException;
 
 final readonly class RecruitmentScope
@@ -30,20 +29,18 @@ final readonly class RecruitmentScope
     /** @return Builder<Application> */
     public function applications(string $ability = CompanyAccess::APPLICATIONS_VIEW): Builder
     {
-        return Application::query()->whereIn('applications.job_id', $this->jobs($ability)->select('id'));
+        return Application::query()->whereIn((new Application)->qualifyColumn('job_id'), $this->jobs($ability)->select('id'));
     }
 
     /** @return Builder<Application> */
     public function applicationsWithCases(string $ability = CompanyAccess::APPLICATIONS_VIEW): Builder
     {
         return $this->applications($ability)
-            ->leftJoin('recruitment_cases as cases', function (JoinClause $join) {
-                $join->on('cases.application_id', '=', 'applications.id')->where('cases.company_id', $this->company->id);
-            })
-            ->select([
-                'applications.*', 'cases.stage_key', 'cases.public_status', 'cases.stage_changed_at',
-                'cases.closing_reason', 'cases.assigned_to',
-            ]);
+            ->withAggregate('recruitmentCase as stage_key', 'stage_key')
+            ->withAggregate('recruitmentCase as public_status', 'public_status')
+            ->withAggregate('recruitmentCase as stage_changed_at', 'stage_changed_at')
+            ->withAggregate('recruitmentCase as closing_reason', 'closing_reason')
+            ->withAggregate('recruitmentCase as assigned_to', 'assigned_to');
     }
 
     public function assertAssignable(?int $userId, int $jobId): void

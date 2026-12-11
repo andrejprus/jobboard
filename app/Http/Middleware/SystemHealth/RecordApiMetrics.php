@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware\SystemHealth;
 
+use App\Models\SystemHealth\ApiRequestMetric;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -52,14 +53,14 @@ final class RecordApiMetrics
             $duration = (int) ((hrtime(true) - $started) / 1_000_000);
 
             try {
-                DB::statement(
-                    'INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
-                    VALUES (?, ?, ?, 1, ?, ?, ?)
-                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
-                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
-                    slow_queries = slow_queries + excluded.slow_queries',
-                    [now()->startOfHour()->toDateTimeString(), $request->method().' '.$route, $status, $duration, $stats['sql_ms'], $stats['slow_queries']],
-                );
+                $bucket = ['hour' => now()->startOfHour(), 'route' => $request->method().' '.$route, 'status' => $status];
+                $increments = ['requests' => 1, 'duration_ms' => $duration, ...$stats];
+                DB::transaction(static function () use ($bucket, $increments): void {
+                    // A write starts the SQLite transaction before checking for a missing bucket.
+                    if (ApiRequestMetric::query()->where($bucket)->incrementEach($increments) === 0) {
+                        ApiRequestMetric::query()->create($bucket + $increments);
+                    }
+                }, 3);
             } catch (Throwable $error) {
                 // Storage failures must not change the result of the application request.
                 // Keep bindings, route parameters and exception text out of diagnostics.

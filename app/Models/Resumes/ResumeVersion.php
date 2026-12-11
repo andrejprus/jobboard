@@ -2,12 +2,15 @@
 
 namespace App\Models\Resumes;
 
+use App\Enums\Notifications\CandidateActivityKind;
 use App\Enums\Resumes\ResumeFormat;
 use App\Enums\Resumes\ResumeTemplate;
+use App\Models\Notifications\CandidateActivityEvent;
 use Database\Factories\Resumes\ResumeVersionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ResumeVersion extends Model
 {
@@ -29,6 +32,12 @@ class ResumeVersion extends Model
     public function resume(): BelongsTo
     {
         return $this->belongsTo(Resume::class);
+    }
+
+    /** @return HasMany<CandidateActivityEvent, $this> */
+    public function resumeAccessEvents(): HasMany
+    {
+        return $this->hasMany(CandidateActivityEvent::class, 'subject_id')->whereIn('kind', CandidateActivityKind::resumeAccess());
     }
 
     public function safeFilename(): string

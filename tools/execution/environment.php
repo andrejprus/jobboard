@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 use Composer\InstalledVersions;
+use Illuminate\Database\Capsule\Manager;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
 $requiredExtensions = ['pdo_sqlite', 'zip', 'mbstring', 'intl', 'dom', 'fileinfo'];
 $missing = array_values(array_filter($requiredExtensions, static fn (string $extension): bool => ! extension_loaded($extension)));
-$sqlite = extension_loaded('pdo_sqlite') ? (new PDO('sqlite::memory:'))->query('SELECT sqlite_version()')->fetchColumn() : null;
+$sqlite = null;
+if (extension_loaded('pdo_sqlite')) {
+    $capsule = new Manager;
+    $capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
+    $sqlite = $capsule->getConnection()->getServerVersion();
+}
 $result = [
     'os' => PHP_OS_FAMILY,
     'php' => PHP_VERSION,

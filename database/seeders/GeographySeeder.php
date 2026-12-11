@@ -8,12 +8,12 @@ use Illuminate\Database\Seeder;
 
 class GeographySeeder extends Seeder
 {
-    public function run(ImportGeographyAction $import): void
+    public function run(ImportGeographyAction $import, bool $missingOnly = false): void
     {
         $import->run(seed: function (ImportGeographyDataset $dataset): void {
             $this->callWith(CountriesSeeder::class, ['dataset' => $dataset]);
             $this->callWith(RegionsSeeder::class, ['dataset' => $dataset]);
             $this->callWith(CitiesSeeder::class, ['dataset' => $dataset]);
-        });
+        }, missingOnly: $missingOnly);
     }
 }

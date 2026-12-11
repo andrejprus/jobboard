@@ -6,33 +6,37 @@ use App\Enums\Applications\ApplicationStatus;
 use App\Enums\JobOffers\OfferStatus;
 use App\Models\Applications\Application;
 use App\Models\JobOffers\RecruitmentOffer;
+use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Queries\Applications\ApplicationQuery;
+use App\Queries\Avatars\VisibleAvatar;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\JobOffers\OfferLifecycle;
 use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final class RecruitmentOffers
 {
+    /** @return Builder<RecruitmentOffer> */
     public function candidateSummaries(User $candidate): Builder
     {
-        return RecruitmentOffer::query()
-            ->join('applications', 'applications.id', '=', 'recruitment_offers.application_id')
-            ->join('job_listings', 'job_listings.id', '=', 'applications.job_id')
-            ->join('companies', 'companies.id', '=', 'job_listings.company_id')
-            ->where('applications.user_id', $candidate->id)
-            ->whereColumn('recruitment_offers.company_id', 'job_listings.company_id')
-            ->whereNotNull('recruitment_offers.sent_at')
-            ->whereIn('recruitment_offers.status', OfferStatus::CANDIDATE_VISIBLE)
-            ->select([
-                'recruitment_offers.id', 'recruitment_offers.application_id', 'recruitment_offers.title',
-                'recruitment_offers.status', 'recruitment_offers.expires_on', 'recruitment_offers.sent_at',
-                'job_listings.title as job', 'companies.name as company',
-            ])->orderByDesc('recruitment_offers.sent_at')->orderByDesc('recruitment_offers.id');
+        $offer = new RecruitmentOffer;
+        $application = new Application;
+        $job = JobListing::query()->whereIn('id', Application::query()
+            ->whereColumn($application->getQualifiedKeyName(), $offer->qualifyColumn('application_id'))->select('job_id'));
+
+        return RecruitmentOffer::query()->has('company')
+            ->whereHas('application', fn (Builder $applications) => $applications->where('user_id', $candidate->id)
+                ->whereHas('job', fn (Builder $jobs) => $jobs->whereColumn('company_id', $offer->qualifyColumn('company_id'))))
+            ->whereNotNull('sent_at')->whereIn('status', OfferStatus::CANDIDATE_VISIBLE)
+            ->select(['id', 'application_id', 'title', 'status', 'expires_on', 'sent_at'])
+            ->addSelect(['job' => $job->select('title')->limit(1)])
+            ->withAggregate('company as company', 'name')->orderByDesc('sent_at')->orderByDesc('id');
     }
 
+    /** @return LengthAwarePaginator<int, RecruitmentOffer> */
     public function candidateInbox(User $candidate, ?int $offerId, int $page): LengthAwarePaginator
     {
         return $this->candidateSummaries($candidate)
@@ -45,7 +49,7 @@ final class RecruitmentOffers
         $record = self::candidateApplication($candidate, $application);
 
         return [
-            'page' => self::forApplication($record, $record->company_id)->whereNotNull('sent_at')
+            'page' => self::forApplication($record, $record->getAttribute('company_id'))->whereNotNull('sent_at')
                 ->when($offerId !== null, fn (Builder $offers) => $offers->whereKey($offerId))->orderByDesc('version')
                 ->paginate(10, page: $page)->appends($offerId === null ? [] : ['offer_id' => $offerId])
                 ->through(self::prepareForDisplay(...)),
@@ -74,14 +78,19 @@ final class RecruitmentOffers
         ];
     }
 
+    /** @return LengthAwarePaginator<int, RecruitmentOffer> */
     public function companyPage(RecruitmentScope $scope, int $page): LengthAwarePaginator
     {
+        $visible = VisibleAvatar::candidates($scope->actor, $scope->company)->select((new User)->getQualifiedKeyName());
+
         return RecruitmentOffer::query()->where('company_id', $scope->company->id)
-            ->whereIn('application_id', $scope->applications(CompanyAccess::OFFERS_VIEW)->select('applications.id'))
+            ->whereIn('application_id', $scope->applications(CompanyAccess::OFFERS_VIEW)->select((new Application)->getQualifiedKeyName()))
+            ->withExists(['application as avatar_visible' => static fn (Builder $applications) => $applications->whereIn('user_id', $visible)])
             ->with(['application:id,job_id,user_id', 'application.job:id,title', 'application.user:id,name'])
             ->latest('updated_at')->orderByDesc('id')->paginate(25, page: $page)->through(self::prepareForDisplay(...));
     }
 
+    /** @return Builder<RecruitmentOffer> */
     public static function forApplication(Application $application, int $company): Builder
     {
         return RecruitmentOffer::query()->where('application_id', $application->id)->where('company_id', $company);
@@ -97,15 +106,15 @@ final class RecruitmentOffers
             return [];
         }
 
-        $offers = RecruitmentOffer::query()->where('company_id', $company)
-            ->whereIntegerInRaw('recruitment_offers.application_id', $applicationIds);
-        $versions = (clone $offers)->select('application_id')->selectRaw('MAX(version) AS version')->groupBy('application_id');
+        return Application::query()->whereKey($applicationIds)->whereRelation('job', 'company_id', $company)
+            ->with(['latestRecruitmentOffer' => static fn (HasOne $offers) => $offers
+                ->select($offers->getRelated()->qualifyColumns(['id', 'application_id', 'status', 'expires_on']))])
+            ->get(['id'])
+            ->mapWithKeys(static function (Application $application): array {
+                $offer = $application->latestRecruitmentOffer;
 
-        return $offers->joinSub($versions, 'latest', fn ($join) => $join
-            ->on('latest.application_id', '=', 'recruitment_offers.application_id')
-            ->on('latest.version', '=', 'recruitment_offers.version'))
-            ->get(['recruitment_offers.application_id', 'status', 'expires_on'])
-            ->mapWithKeys(fn (RecruitmentOffer $offer) => [$offer->application_id => $offer->displayStatus()])->all();
+                return $offer === null ? [] : [$application->id => $offer->displayStatus()];
+            })->all();
     }
 
     public static function prepareForDisplay(RecruitmentOffer $offer): RecruitmentOffer
@@ -115,10 +124,10 @@ final class RecruitmentOffers
 
     public static function candidateApplication(User $candidate, int $id, bool $lock = false): Application
     {
-        return $candidate->applications()
-            ->join('job_listings as offer_jobs', 'offer_jobs.id', '=', 'applications.job_id')
-            ->leftJoin('recruitment_cases as cases', 'cases.application_id', '=', 'applications.id')
-            ->select(['applications.*', 'offer_jobs.company_id', 'cases.stage_key', 'cases.public_status'])
+        return Application::query()->whereBelongsTo($candidate, 'user')
+            ->has('job')->withAggregate('job as company_id', 'company_id')
+            ->withAggregate('recruitmentCase as stage_key', 'stage_key')
+            ->withAggregate('recruitmentCase as public_status', 'public_status')
             ->when($lock, fn ($query) => $query->lockForUpdate())
             ->findOrFail($id);
     }

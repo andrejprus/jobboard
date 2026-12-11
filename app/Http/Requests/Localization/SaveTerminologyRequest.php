@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Localization;
 
+use App\Models\Localization\ManagedLocale;
 use App\Rules\Fields;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,8 +22,8 @@ final class SaveTerminologyRequest extends FormRequest
         };
 
         return [
-            'source_locale' => FluentRule::string()->required()->regex(Fields::LOCALE_PATTERN)->exists('managed_languages', 'code'),
-            'target_locale' => FluentRule::string()->required()->regex(Fields::LOCALE_PATTERN)->different('source_locale')->exists('managed_languages', 'code'),
+            'source_locale' => FluentRule::string()->required()->regex(Fields::LOCALE_PATTERN)->exists(ManagedLocale::class, 'code'),
+            'target_locale' => FluentRule::string()->required()->regex(Fields::LOCALE_PATTERN)->different('source_locale')->exists(ManagedLocale::class, 'code'),
             'source_term' => [FluentRule::string()->required()->max(200), $plainText],
             'preferred_translation' => [FluentRule::string()->required()->max(200), $plainText],
             'context' => [FluentRule::string()->nullable()->max(160), $plainText],

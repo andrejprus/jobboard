@@ -1,8 +1,10 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { InterviewStatus, InterviewType } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormField from '@/components/forms/FormField.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiCalendar from '@/components/data-display/UiCalendar.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -20,6 +22,7 @@ import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import { formatDate, panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
+import { asDay, dayKey, offsetDays, offsetMonths, startOfMonth } from '@/utils/calendar';
 import InterviewForm from '../components/InterviewForm.vue';
 import InterviewHistory from '../components/InterviewHistory.vue';
 import { listEmployerInterviews, loadInterviewCalendar, scheduleInterview, updateInterview } from '../api';
@@ -31,13 +34,31 @@ const auth = useAuthStore();
 const language = useLanguageStore();
 const { text: t } = language;
 const viewerZone = browserZone();
-const month = ref(localInput(new Date(), viewerZone).slice(0, 7));
+const today = localInput(new Date(), viewerZone).slice(0, 10);
+const month = ref(today.slice(0, 7));
+const anchorDay = ref(today);
+const view = ref(globalThis.matchMedia?.('(width < 40rem)').matches ? 'agenda' : 'month');
+const viewOptions = computed(() => [
+    { value: 'month', label: t('interviews.calendar.month') },
+    { value: 'week', label: t('interviews.calendar.week') },
+    { value: 'day', label: t('interviews.calendar.day') },
+    { value: 'agenda', label: t('interviews.calendar.agenda') },
+]);
 const page = ref(1);
 const mine = ref(false);
 const from = ref('');
 const to = ref('');
 const dates = ref({});
 const selectedDay = ref('');
+const timedView = computed(() => view.value === 'week' || view.value === 'day');
+const periodLabel = computed(() => {
+    if (!timedView.value) return '';
+    const start = asDay(from.value);
+    const end = asDay(to.value);
+    if (!start || !end) return '';
+    const formatter = new Intl.DateTimeFormat(language.current, { dateStyle: 'medium', timeZone: 'UTC' });
+    return from.value === to.value ? formatter.format(start) : formatter.formatRange(start, end);
+});
 const selectedApplication = computed(() => {
     const id = Number(route.query.application_id);
     return Number.isSafeInteger(id) && id > 0 ? id : null;
@@ -54,7 +75,7 @@ const { data, meta, loading, error, errorState, load, params, scoped } = useWork
 const calendar = useQuery({
     queryKey: computed(() => ['employer-interview-calendar', auth.user?.id, params.value.company_id, language.current, month.value, calendarFilters.value]),
     queryFn: ({ signal }) => loadInterviewCalendar({ signal, params: { ...params.value, ...calendarFilters.value, month: month.value } }),
-    enabled: () => Boolean(route.meta.calendar),
+    enabled: () => Boolean(route.meta.calendar) && view.value === 'month',
 });
 const events = computed(() => calendar.data.value?.data.map(({ date, count }) => ({
     id: date, date, count, label: t('interviews.calendar.dayCount', undefined, { count }),
@@ -88,22 +109,51 @@ function applyDates() {
 
 function showDay(day) {
     selectedDay.value = day;
+    anchorDay.value = day;
     from.value = day;
     to.value = day;
     applyDates();
 }
 
 function showMonth(day) {
-    const [year, selectedMonth] = day.split('-').map(Number);
+    const first = asDay(day);
+    if (!first) return;
     month.value = day.slice(0, 7);
+    anchorDay.value = day;
     selectedDay.value = '';
     from.value = day;
-    to.value = `${day.slice(0, 8)}${new Date(year, selectedMonth, 0).getDate()}`;
+    to.value = dayKey(offsetDays(offsetMonths(first, 1), -1));
     applyDates();
 }
 
+function showPeriod(day) {
+    const date = asDay(day);
+    if (!date) return;
+    anchorDay.value = day;
+    const week = view.value === 'week';
+    const start = week ? offsetDays(date, -((date.getUTCDay() + 6) % 7)) : date;
+    from.value = dayKey(start);
+    to.value = dayKey(week ? offsetDays(start, 6) : start);
+    applyDates();
+}
+
+function chooseView(value) {
+    view.value = value;
+    if (timedView.value) showPeriod(anchorDay.value);
+    else if (value === 'month') showMonth(dayKey(startOfMonth(asDay(anchorDay.value))));
+    else {
+        from.value = '';
+        to.value = '';
+        applyDates();
+    }
+}
+
+function stepPeriod(direction) {
+    showPeriod(dayKey(offsetDays(asDay(anchorDay.value), direction * (view.value === 'week' ? 7 : 1))));
+}
+
 function reload() {
-    return Promise.all([load(), ...(route.meta.calendar ? [calendar.refetch()] : [])]);
+    return Promise.all([load(), ...(route.meta.calendar && view.value === 'month' ? [calendar.refetch()] : [])]);
 }
 
 function save(input) {
@@ -137,23 +187,46 @@ function updateStatus(row, status) {
       <UiButton :to="scoped('/employer/calendar')" variant="secondary">{{ t('interviews.ui.all-interviews') }}</UiButton>
     </template>
   </PageHeader>
-  <div v-if="route.meta.calendar" class="mb-5 max-w-lg">
-    <UiCalendar :model-value="selectedDay" :events="events" :locale="language.current"
+  <div v-if="route.meta.calendar" class="mb-5 space-y-3">
+    <div class="flex flex-wrap items-end gap-3">
+      <FormField id="recruitment-calendar-view" :label="t('interviews.calendar.view')">
+        <FormSelect :model-value="view" :options="viewOptions" :clearable="false" @update:model-value="chooseView" />
+      </FormField>
+      <p class="pb-2 text-sm text-secondary wrap-anywhere">{{ t('interviews.calendar.displayZone', undefined, { zone: viewerZone }) }}</p>
+    </div>
+    <UiCalendar v-if="view === 'month'" :model-value="selectedDay" :initial-month="anchorDay" :events="events"
+      class="max-w-lg" :locale="language.current"
       :label="t('common.ui.interview-calendar')" :previous-label="t('employer.workspace.previousMonth')"
-      :next-label="t('employer.workspace.nextMonth')" @change="showDay" @month-change="showMonth" />
-    <StateBlock v-if="calendar.isError.value" state="error" :message="errorMessage(calendar.error.value)"
+      :next-label="t('employer.workspace.nextMonth')" @change="showDay" @month-change="showMonth">
+      <template #event="{ event }">
+        <span class="text-sm text-secondary">{{ event.label }}</span>
+      </template>
+    </UiCalendar>
+    <div v-else-if="timedView" class="flex flex-wrap items-center gap-2">
+      <UiButton variant="secondary" @click="stepPeriod(-1)">{{ t('interviews.calendar.previousPeriod') }}</UiButton>
+      <p aria-live="polite" class="font-medium tabular-nums wrap-anywhere">{{ periodLabel }}</p>
+      <UiButton variant="secondary" @click="stepPeriod(1)">{{ t('interviews.calendar.nextPeriod') }}</UiButton>
+    </div>
+    <StateBlock v-if="view === 'month' && calendar.isError.value" state="error" :message="errorMessage(calendar.error.value)"
       :action-label="t('jobs.search.retry')" @action="calendar.refetch()" />
   </div>
   <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
   <div class="grid items-start gap-5" :class="{ 'xl:layout-main-side': meta.can_manage }">
     <section :class="panel" class="min-w-0" aria-labelledby="scheduled-interviews">
       <h2 id="scheduled-interviews" class="font-semibold">{{ t('employer.ui.scheduled-interviews') }}</h2>
-      <form class="my-4 flex flex-wrap items-end gap-3" @submit.prevent="applyDates">
-        <FormField :label="t('employer.ui.from')"><FormDatePicker v-model="from" /></FormField>
-        <FormField :label="t('employer.ui.through')"><FormDatePicker v-model="to" /></FormField>
-        <UiButton type="submit" variant="secondary">{{ t('employer.ui.apply-dates') }}</UiButton>
+      <div class="my-4 flex flex-wrap items-center gap-3">
+        <component v-if="!route.meta.calendar || !timedView" :is="route.meta.calendar && view === 'agenda' ? 'details' : 'div'">
+          <summary v-if="route.meta.calendar && view === 'agenda'" class="cursor-pointer rounded-sm py-2 text-sm font-medium">
+            {{ t('candidate.search.filters') }}
+          </summary>
+          <form class="flex flex-wrap items-end gap-3" @submit.prevent="applyDates">
+            <FormField :label="t('employer.ui.from')"><FormDatePicker v-model="from" /></FormField>
+            <FormField :label="t('employer.ui.through')"><FormDatePicker v-model="to" /></FormField>
+            <UiButton type="submit" variant="secondary">{{ t('employer.ui.apply-dates') }}</UiButton>
+          </form>
+        </component>
         <FormCheckbox v-model="mine" @change="page = 1">{{ t('employer.ui.my-calendar') }}</FormCheckbox>
-      </form>
+      </div>
       <WorkspaceStatus layout="list" :loading="loading" :error="error" :error-state="errorState" @retry="load">
         <StateBlock v-if="!data?.length" :title="t('employer.interviews.filteredEmpty')" />
         <ul v-else class="divide-y divide-subtle">
@@ -162,6 +235,10 @@ function updateStatus(row, status) {
               <div>
                 <h3 class="font-semibold">{{ row.title ?? row.job?.title }}</h3>
                 <p v-if="row.job?.title && row.job.title !== row.title" class="text-secondary">{{ row.job.title }}</p>
+                <p v-if="row.candidate?.name" class="mt-1 flex items-center gap-2 text-secondary">
+                  <UiAvatar :name="row.candidate.name" :src="row.candidate.avatar_url" :size="32" decorative />
+                  <span class="min-w-0 wrap-anywhere">{{ row.candidate.name }}</span>
+                </p>
               </div>
               <UiBadge variant="info">{{ t(interviewStatusKey(row.status)) }}</UiBadge>
             </div>
@@ -176,7 +253,15 @@ function updateStatus(row, status) {
                 <span> · </span><a :href="row.meeting_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('interviews.ui.open-meeting-link') }}</a>
               </template>
             </p>
-            <p v-if="row.interviewers.length" class="text-secondary">{{ t('interviews.form.interviewers') }} · {{ row.interviewers.map(({ name }) => name).join(', ') }}</p>
+            <div v-if="row.interviewers.length" class="flex flex-wrap items-center gap-2 text-secondary">
+              <span aria-hidden="true">{{ t('interviews.form.interviewers') }}</span>
+              <ul class="flex min-w-0 flex-wrap gap-2" role="list" :aria-label="t('interviews.form.interviewers')">
+                <li v-for="person in row.interviewers" :key="person.id" class="flex min-w-0 items-center gap-1">
+                  <UiAvatar :name="person.name" :src="person.avatar_url" :size="24" decorative />
+                  <span class="min-w-0 wrap-anywhere">{{ person.name }}</span>
+                </li>
+              </ul>
+            </div>
             <p v-if="row.description" class="whitespace-pre-line text-secondary">{{ row.description }}</p>
             <RichTextContent v-if="row.instructions" :value="row.instructions_document ?? row.instructions" class="text-secondary" />
             <div class="flex flex-wrap gap-2">

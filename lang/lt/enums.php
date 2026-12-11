@@ -117,6 +117,14 @@ return [
         'verified' => ['label' => 'Patvirtinta'],
         'rejected' => ['label' => 'Atmesta'],
     ],
+    'contact_message_category' => [
+        'general' => ['label' => 'Bendras klausimas'],
+        'account' => ['label' => 'Prisijungimas prie paskyros'],
+        'vacancy' => ['label' => 'Darbo skelbimai ir paraiškos'],
+        'content' => ['label' => 'Pranešimas apie turinį'],
+        'privacy' => ['label' => 'Asmens duomenys'],
+        'accessibility' => ['label' => 'Prieinamumas'],
+    ],
     'contact_message_status' => [
         'open' => ['label' => 'Atviras'],
         'resolved' => ['label' => 'Išspręsta'],
@@ -453,6 +461,17 @@ return [
         'two_factor_enabled' => ['label' => 'Įjungtas dviejų veiksnių autentifikavimas'],
         'two_factor_disabled' => ['label' => 'Išjungtas dviejų veiksnių autentifikavimas'],
         'two_factor_recovery_changed' => ['label' => 'Pakeisti atkūrimo kodai'],
+    ],
+    'seo_indexing_status' => [
+        'pending' => ['label' => 'Laukia eilėje'],
+        'processing' => ['label' => 'Apdorojama'],
+        'sent' => ['label' => 'Išsiųsta'],
+        'failed' => ['label' => 'Nepavyko'],
+        'superseded' => ['label' => 'Pakeista naujesne užklausa'],
+    ],
+    'seo_indexing_type' => [
+        'url_updated' => ['label' => 'URL atnaujintas'],
+        'url_deleted' => ['label' => 'URL pašalintas'],
     ],
     'skill_proficiency' => [
         'beginner' => ['label' => 'Pradedantysis'],

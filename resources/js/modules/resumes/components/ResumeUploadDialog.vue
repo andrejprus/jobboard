@@ -142,7 +142,7 @@ async function save() {
             <template v-if="type !== 'metadata'">
                 <div class="flex flex-wrap gap-2">
                     <UiButton type="button" :variant="mode === 'upload' ? 'primary' : 'secondary'" :aria-pressed="mode === 'upload'" :disabled="pending" @click="mode = 'upload'">{{ t('common.ui.upload-a-file') }}</UiButton>
-                    <UiButton type="button" :variant="mode === 'build' ? 'primary' : 'secondary'" :aria-pressed="mode === 'build'" :disabled="pending" @click="mode = 'build'">{{ t('resumes.ui.build-a-resume') }}</UiButton>
+                    <UiButton icon="add" type="button" :variant="mode === 'build' ? 'primary' : 'secondary'" :aria-pressed="mode === 'build'" :disabled="pending" @click="mode = 'build'">{{ t('resumes.ui.build-a-resume') }}</UiButton>
                 </div>
                 <FormField v-if="mode === 'upload'" id="candidate-resume-file" name="file" :label="t('resumes.library.file')" :error="errors.file" required :disabled="pending">
                     <FormFileUpload v-model="file" accept=".pdf,.docx" :max-size="10485760" :max-files="1" dropzone />
@@ -155,8 +155,8 @@ async function save() {
             <div class="flex flex-wrap gap-2">
                 <UiButton v-if="saveAvailable" type="submit" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
                     :loading-label="t('common.saving')">{{ t(pending && !fileUpload ? 'common.saving' : 'resumes.ui.save-resume') }}</UiButton>
-                <UiButton v-if="pending && fileUpload" type="button" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
-                <UiButton v-else type="button" variant="secondary" :disabled="pending" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
+                <UiButton icon="close" v-if="pending && fileUpload" type="button" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
+                <UiButton icon="close" v-else type="button" variant="secondary" :disabled="pending" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
             </div>
         </form>
     </UiModal>

@@ -10,10 +10,11 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 final class ReportedContent
 {
+    /** @return LengthAwarePaginator<int, Report> */
     public function paginate(?ReportStatus $status, int $pageSize, int $page): LengthAwarePaginator
     {
-        return $this->query()->when($status, fn (Builder $query) => $query->where('reports.status', $status))
-            ->latest('reports.created_at')->latest('reports.id')->paginate($pageSize, page: $page);
+        return $this->query()->when($status, fn (Builder $query) => $query->where((new Report)->qualifyColumn('status'), $status))
+            ->latest((new Report)->qualifyColumn('created_at'))->latest((new Report)->qualifyColumn('id'))->paginate($pageSize, page: $page);
     }
 
     /** @return array{Report, array} */
@@ -24,10 +25,11 @@ final class ReportedContent
         return [$record, AdminHistory::for($record, ['report'])];
     }
 
+    /** @return Builder<Report> */
     private function query(): Builder
     {
-        return Report::query()->select('reports.*')
-            ->leftJoin('report_assignments', 'report_assignments.report_id', '=', 'reports.id')
-            ->addSelect('report_assignments.assignee_id', 'report_assignments.priority');
+        return Report::query()
+            ->withAggregate('assignment as assignee_id', 'assignee_id')
+            ->withAggregate('assignment as priority', 'priority');
     }
 }

@@ -2,38 +2,43 @@
 
 namespace App\Queries\JobCategories;
 
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
+use App\Models\Localization\ManagedLocale;
+use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
 final class NativeReferences
 {
-    public static function active(Builder $query, string $table, string $kind): Builder
+    /** @param class-string<Category|JobType|Skill> $model */
+    public static function exists(string $model): Exists
     {
-        return $query->whereNotExists(fn (Builder $inactive) => $inactive->selectRaw('1')
-            ->from('reference_entries as registry')->whereColumn('registry.native_id', $table.'.id')
-            ->where('registry.kind', $kind)->where('registry.active', false));
+        return Rule::exists($model, 'id')->where(fn ($query) => $query->whereIn('id', $model::query()->visibleForDiscovery()->select('id')));
     }
 
-    public static function exists(string $table, string $kind): Exists
+    /** @param class-string<Category|JobType> $model */
+    public function choices(string $model, string $locale): array
     {
-        return Rule::exists($table, 'id')->where(fn (Builder $query) => self::active($query, $table, $kind));
-    }
+        $default = ManagedLocale::query()->where('is_default', true)->value('code');
 
-    public function choices(string $table, string $kind, string $locale): array
-    {
-        $default = DB::table('managed_languages')->where('is_default', true)->value('code');
+        $kind = $model === Category::class ? 'categories' : 'employment_types';
 
-        return self::active(DB::table($table), $table, $kind)->leftJoin('reference_entries as registry', fn ($join) => $join
-            ->on('registry.native_id', '=', $table.'.id')->where('registry.kind', $kind))
-            ->orderByRaw('COALESCE(registry.sort_order, 0)')->orderBy($table.'.id')
-            ->get([$table.'.id', $table.'.name', $table.'.slug', 'registry.labels'])
-            ->map(fn (object $record): array => [
-                'id' => $record->id,
-                'name' => ReferenceCatalog::label($record, $locale, $default),
-                'slug' => $record->slug,
-            ])->all();
+        return $model::query()->visibleForDiscovery()->select(['id', 'name', 'slug'])
+            ->with('referenceEntry:id,kind,native_id,labels,icon_code,default_icon_code')
+            ->withAggregate(['referenceEntry as reference_sort_order' => fn (Builder $entry) => $entry->where('sort_order', '>', 0)], 'sort_order')
+            ->orderBy('reference_sort_order')->orderBy('id')->get()
+            ->map(static function (Category|JobType $record) use ($locale, $default, $kind): array {
+                $reference = $record->getRelation('referenceEntry') ?? $record;
+
+                return [
+                    'id' => $record->id,
+                    'name' => ReferenceCatalog::label($reference, $locale, $default, fallbackName: $record->name),
+                    'slug' => $record->slug,
+                    'icon' => ReferenceCatalog::icon($reference, $kind),
+                ];
+            })->all();
     }
 }

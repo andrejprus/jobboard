@@ -1,4 +1,6 @@
 <script setup>
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { localizationApi } from '@/api/localization';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { contentRevisions, listContent, saveContentDraft, transitionContent } from '@/modules/admin/api';
@@ -14,6 +16,7 @@ import UiDataTable from '@/components/tables/UiDataTable.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
+import FormIdentifierInput from '@/components/forms/FormIdentifierInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { TranslationTransition, translationTransitions } from '@/generated/enums';
@@ -201,12 +204,12 @@ const { text: uiText } = useLanguageStore();
     <UiAlert v-if="saved" variant="success" :message="uiText('admin.content.saved')" announce />
     <section v-if="faq" class="ui-surface grid gap-4 p-4 sm:p-5">
       <FormField id="faq-language" :label="uiText('candidate.settings.language')" :disabled="busy" class="max-w-xs" required>
-        <FormSelect v-model="faqLocale" :options="faqLocales" />
+        <FormSelect v-model="faqLocale" flag-kind="language" :options="faqLocales" />
       </FormField>
       <p v-if="loading" role="status" class="text-secondary">{{ uiText('common.ui.loading') }}</p>
       <template v-else-if="resultError">
         <UiAlert variant="danger" :message="resultError" announce />
-        <UiButton variant="secondary" class="justify-self-start" @click="load">{{ uiText('jobs.search.retry') }}</UiButton>
+        <UiButton icon="refresh" variant="secondary" class="justify-self-start" @click="load">{{ uiText('jobs.search.retry') }}</UiButton>
       </template>
       <template v-else>
         <p v-if="faqRevision" class="text-secondary">{{ uiText(`enums.translation_status.${faqRevision.status}.label`) }}</p>
@@ -220,18 +223,19 @@ const { text: uiText } = useLanguageStore();
     </section>
     <UiDataTable table-key="admin.content" v-else :columns="columns" :rows="data ?? []" :loading="loading" :error="resultError" :caption="uiText('admin.ui.public-content')"
       :page="meta?.current_page ?? 1" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" @retry="load" @update:page="showPage">
+      <template #cell-locale="{ value }"><UiFlagLabel :locale="value" :label="value" /></template>
       <template #cell-published_at="{ value }">{{ value ? uiText('common.ui.published') : uiText('offers.status.draft') }}</template>
-      <template #cell-edit="{ row }"><UiButton variant="secondary" size="sm" @click="edit(row)">{{ uiText('common.ui.edit') }}</UiButton></template>
+      <template #cell-edit="{ row }"><UiButton icon="edit" variant="secondary" size="sm" @click="edit(row)">{{ uiText('common.ui.edit') }}</UiButton></template>
     </UiDataTable>
     <UiModal v-model:open="editing" size="lg" :busy="busy" :close-label="uiText('common.ui.close')"
       :title="uiText(faq ? 'navigation.footer.help' : newContent ? 'admin.ui.new-content' : 'admin.ui.public-content')">
       <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="save">
         <FormErrorSummary :errors="fieldErrors" :field-ids="{ body_document: 'platform-content-body' }" focus-on-error class="sm:col-span-2" />
         <FormField v-if="!faq" id="platform-content-slug" name="slug" :label="uiText('admin.ui.slug')" :error="fieldErrors.slug" :readonly="!newContent || busy" required>
-          <FormInput v-model.trim="form.slug" maxlength="80" pattern="[a-z0-9][a-z0-9\-]{0,79}" :data-autofocus="newContent ? '' : undefined" />
+          <FormIdentifierInput v-model="form.slug" :source="form.title" :maxlength="80" pattern="[a-z0-9][a-z0-9\-]{0,79}" :data-autofocus="newContent ? '' : undefined" />
         </FormField>
         <FormField v-if="!faq" id="platform-content-locale" name="locale" :label="uiText('admin.ui.locale')" :error="fieldErrors.locale" :readonly="!newContent || busy" required>
-          <FormInput v-model.trim="form.locale" maxlength="42" dir="ltr" spellcheck="false" />
+          <FormInput v-model.trim="form.locale" maxlength="42" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="form.locale" /></template></FormInput>
         </FormField>
         <FormField id="platform-content-title" name="title" class="sm:col-span-2" :label="uiText('common.ui.title')" :error="fieldErrors.title" :readonly="busy" required>
           <FormInput v-model.trim="form.title" maxlength="150" :data-autofocus="newContent && !faq ? undefined : ''" />
@@ -246,7 +250,7 @@ const { text: uiText } = useLanguageStore();
         <p v-if="current" class="sm:col-span-2 text-sm text-secondary">{{ uiText(`enums.translation_status.${current.status}.label`) }}</p>
         <UiAlert v-if="error" variant="danger" :message="error" class="sm:col-span-2" announce />
         <div class="flex flex-wrap justify-end gap-2 sm:col-span-2">
-          <UiButton variant="secondary" :disabled="busy" @click="editing = false">{{ uiText('editor.cancel') }}</UiButton>
+          <UiButton icon="close" variant="secondary" :disabled="busy" @click="editing = false">{{ uiText('editor.cancel') }}</UiButton>
           <UiButton type="submit" :loading="busy" :loading-label="uiText('components.loading')">{{ uiText('admin.ui.save-content') }}</UiButton>
           <UiButton v-for="operation in actions" :key="operation" variant="secondary" :disabled="busy || dirty"
             @click="operation === TranslationTransition.Publish ? confirmation = true : move(operation)">{{ uiText(`enums.translation_transition.${operation}.label`) }}</UiButton>
@@ -261,7 +265,7 @@ const { text: uiText } = useLanguageStore();
               <time v-if="faq && revision.created_at" :datetime="revision.created_at" class="text-sm text-secondary">
                 {{ formatDate(revision.created_at, { dateStyle: 'medium', timeStyle: 'short' }, language.current) }}
               </time>
-              <UiButton size="sm" variant="ghost" :disabled="busy" @click="preview = revision">{{ uiText('common.ui.preview') }}</UiButton>
+              <UiButton icon="view" size="sm" variant="ghost" :disabled="busy" @click="preview = revision">{{ uiText('common.ui.preview') }}</UiButton>
               <UiButton v-if="revision.version !== current.version && allowed(TranslationTransition.Restore)" size="sm" variant="secondary" :disabled="busy || dirty"
                 @click="move(TranslationTransition.Restore, revision.version)">{{ uiText('admin.translations.restoreDraft') }}</UiButton>
             </li>

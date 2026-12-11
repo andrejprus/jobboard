@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\IndividualActions;
 
+use App\Models\Audit\AuditLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -23,6 +23,6 @@ final class VerifyCompanyTest extends TestCase
         $this->patchJson($url, ['action' => 'verify'])->assertOk();
 
         $this->assertEquals($verifiedAt, $company->fresh()->verified_at);
-        $this->assertSame(1, DB::table('audit_logs')->where('action', 'company.verify')->count());
+        $this->assertSame(1, AuditLog::query()->where('action', 'company.verify')->count());
     }
 }

@@ -10,27 +10,36 @@ use App\Enums\Jobs\ProbationPeriodUnit;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Enums\Jobs\SalaryTaxType;
 use App\Enums\Jobs\ScreeningQuestionType;
+use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
+use App\Models\Jobs\JobFormDepartment;
+use App\Models\Jobs\JobFormDraft;
+use App\Models\Settings\PlatformSetting;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Jobs\JobDrafts;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 final readonly class JobFormQuery
 {
     public function __construct(private ReferenceCatalog $catalog) {}
 
-    public function options(Company $company, User $actor, string $locale, int $page, ?int $department, ?int $recruiter): array
+    public function options(Company $company, User $actor, string $locale, int $page, ?int $department, ?int $recruiter, bool $compactTaxonomy = false): array
     {
         $reference = [];
         foreach ([
             'categories', 'subcategories', 'employment_types', 'work_formats', 'countries',
             'currencies', 'languages', 'language_levels', 'education_levels', 'contract_types', 'experience_levels', 'benefits',
         ] as $kind) {
-            $reference[$kind] = $this->catalog->entries($kind)->get()->map(static function (object $entry) use ($kind, $locale): array {
+            if ($kind === 'subcategories' && $compactTaxonomy) {
+                $reference[$kind] = [];
+
+                continue;
+            }
+            $reference[$kind] = $this->catalog->entries($kind)->get()->map(static function ($model) use ($kind, $locale): array {
+                $entry = ReferenceCatalog::present($model, $kind);
                 $code = in_array($kind, ['countries', 'currencies'], true) ? strtoupper($entry->code) : $entry->code;
 
                 return [
@@ -43,13 +52,14 @@ final readonly class JobFormQuery
 
         $reference += ['regions' => [], 'cities' => []];
 
-        $departmentOptions = DB::table('job_form_departments')->where('company_id', $company->id)->select('id', 'name');
-        $recruiterOptions = CompanyAccess::eligibleStaff($company, null, CompanyAccess::APPLICATIONS_MANAGE)->toBase()->select('id', 'name');
+        $departmentOptions = JobFormDepartment::query()->where('company_id', $company->id)->select('id', 'name');
+        $recruiterOptions = CompanyAccess::eligibleStaff($company, null, CompanyAccess::APPLICATIONS_MANAGE)->select('id', 'name');
         $departments = (clone $departmentOptions)->orderBy('name')->orderBy('id')->simplePaginate(50, page: $page);
         $recruiters = (clone $recruiterOptions)->orderBy('name')->orderBy('id')->simplePaginate(50, page: $page);
 
         return [
             'company' => $company->only(['id', 'name']),
+            'field_actions' => PlatformSetting::get('job_field_actions'),
             'can_create' => CompanyAccess::allows($actor, $company, CompanyAccess::JOBS_MANAGE),
             'can_manage_departments' => CompanyAccess::hasAbility($actor, $company, CompanyAccess::COMPANY_MANAGE),
             'references' => $reference,
@@ -69,7 +79,7 @@ final readonly class JobFormQuery
         ];
     }
 
-    /** @return LengthAwarePaginator<int, \stdClass> */
+    /** @return LengthAwarePaginator<int, JobFormDraft> */
     public function drafts(JobDrafts $drafts, int $page, bool $newOnly = false, ?string $search = null): LengthAwarePaginator
     {
         $query = $drafts->query()->where('status', JobDraftStatus::Draft);
@@ -77,7 +87,7 @@ final readonly class JobFormQuery
             $query->whereNull('job_id');
         }
         if (filled($search)) {
-            $query->whereRaw("COALESCE(json_extract(data, '$.title'), '') LIKE ? ESCAPE '\\'", ['%'.addcslashes($search, '%_\\').'%']);
+            BooleanSearch::whereContains($query, 'data->title', $search);
         }
 
         return $query->latest('updated_at')->orderByDesc('id')->paginate(25, page: $page);

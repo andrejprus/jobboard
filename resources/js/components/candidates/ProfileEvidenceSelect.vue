@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormError from '@/components/forms/FormError.vue';
+import InputSelections from '@/components/forms/InputSelections.vue';
 import { listProfileEntries } from '@/modules/candidate-profile/api';
 import { useLanguageStore } from '@/stores/language';
 import type { CandidateProfileEvidence } from '@/types/openapi.generated';
@@ -18,6 +19,7 @@ const props = defineProps<{
 const model = defineModel<number | number[] | null>();
 const { text: t } = useLanguageStore();
 const language = useLanguageStore();
+const selector = ref<InstanceType<typeof FormCombobox> | null>(null);
 const focused = ref(false);
 const term = ref('');
 const results = ref<Choice[]>([]);
@@ -25,6 +27,10 @@ const added = ref<Record<number, string>>({});
 const pending = ref(false);
 const error = ref(false);
 const ids = computed(() => Array.isArray(model.value) ? model.value : model.value == null ? [] : [model.value]);
+const selections = computed(() => ids.value.map((value) => ({
+    value,
+    label: added.value[value] ?? props.selected.find((option) => option.type === props.kind && option.id === value)?.title ?? String(value),
+})));
 const available = computed(() => results.value.filter(({ value }) => !ids.value.includes(value)));
 const limit = computed(() => ids.value.length >= (props.multiple ? 20 : 1));
 
@@ -59,18 +65,16 @@ function choose(choice: Choice) {
     model.value = props.multiple ? [...ids.value, choice.value] : choice.value;
 }
 
-function remove(id: number) {
+async function remove({ value: id }: Choice) {
     model.value = props.multiple ? ids.value.filter((value) => value !== id) : null;
-}
-
-function title(id: number) {
-    return added.value[id] ?? props.selected.find((option) => option.type === props.kind && option.id === id)?.title ?? String(id);
+    await nextTick();
+    selector.value?.focus(false);
 }
 </script>
 
 <template>
     <div class="form-stack">
-        <FormCombobox :id="id" :options="available" maxlength="150" :disabled="busy || limit" :filter="false" aria-autocomplete="list"
+        <FormCombobox ref="selector" :id="id" :options="available" maxlength="150" :disabled="busy || limit" :filter="false" aria-autocomplete="list"
             :aria-busy="pending || undefined" :aria-describedby="error ? `${id}-lookup-error` : undefined"
             :placeholder="t('candidate.records.fields.searchEvidence')" reset-on-select
             @open="focused = true" @search="term = $event" @select="choose">
@@ -80,12 +84,6 @@ function title(id: number) {
             </template>
         </FormCombobox>
         <FormError v-if="error" :id="`${id}-lookup-error`" :messages="t('common.reference.unavailable')" />
-        <ul v-if="ids.length" class="form-chip-list" :aria-label="t('candidate.records.supportingEvidence')">
-            <li v-for="value in ids" :key="value" class="form-chip">
-                <span class="wrap-anywhere">{{ title(value) }}</span>
-                <button type="button" class="form-action" :disabled="busy" :aria-label="t('common.actions.removeNamed', undefined, { name: title(value) })"
-                    @click="remove(value)">{{ t('common.ui.remove') }}</button>
-            </li>
-        </ul>
+        <InputSelections :items="selections" :label="t('candidate.records.supportingEvidence')" :locked="busy" @remove="remove" />
     </div>
 </template>

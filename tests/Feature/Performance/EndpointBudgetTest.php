@@ -9,6 +9,10 @@ use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
+use App\Queries\Applications\CandidateApplications;
+use App\Queries\Candidates\CandidateDirectory;
+use App\Services\Localization\ManagedLanguage;
+use App\Support\SystemHealth\SqliteQueryPlan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -42,25 +46,19 @@ class EndpointBudgetTest extends TestCase
 
     public function test_candidate_search_uses_indexed_privacy_and_skill_lookups(): void
     {
-        Sanctum::actingAs($this->employer());
+        $employer = $this->employer();
+        Sanctum::actingAs($employer);
         $skill = Skill::create(['name' => 'Candidate search fixture']);
+        $this->seeker()->skills()->attach($skill);
+        $filters = ['skills' => [$skill->id]];
+        $uri = '/api/v1/employer/candidate-search?'.http_build_query($filters);
+        $queries = $this->queries(fn () => $this->getJson($uri)->assertOk());
+        $query = app(CandidateDirectory::class)->filtered($employer->company, $filters, [])->forPage(1, 15);
 
-        DB::enableQueryLog();
-        DB::flushQueryLog();
-        try {
-            $this->getJson('/api/v1/employer/candidate-search?'.http_build_query(['skills' => [$skill->id]]))->assertOk();
-            $queries = DB::getQueryLog();
-        } finally {
-            DB::disableQueryLog();
-            DB::flushQueryLog();
-        }
-
-        $count = collect($queries)->first(fn (array $statement) => str_contains($statement['query'], 'candidate_profile_reviews')
-            && str_contains($statement['query'], 'skill_user') && str_starts_with($statement['query'], 'select count'));
-        $this->assertNotNull($count);
-        $plan = implode("\n", array_column(DB::select('EXPLAIN QUERY PLAN '.$count['query'], $count['bindings']), 'detail'));
-        $this->assertMatchesRegularExpression('/SEARCH skill_user USING (?:COVERING )?INDEX skill_user_(?:candidate_skill|skill_candidate)/', $plan);
-        $this->assertMatchesRegularExpression('/SEARCH applications USING (?:COVERING )?INDEX applications_candidate_job/', $plan);
+        $this->assertContains($query->toSql(), array_column($queries, 'query'));
+        $indexes = array_column(SqliteQueryPlan::inspect($query)['indexes'], 'index');
+        $this->assertNotEmpty(array_intersect(['skill_user_candidate_skill', 'skill_user_skill_candidate'], $indexes));
+        $this->assertContains('applications_candidate_job', $indexes);
     }
 
     public function test_matching_preference_evidence_does_not_add_queries_per_candidate(): void
@@ -78,6 +76,8 @@ class EndpointBudgetTest extends TestCase
         $url = "/api/v1/employer/jobs/{$job->id}/matches";
         $addCandidates(1);
         Sanctum::actingAs($employer);
+        app(ManagedLanguage::class)->clearFallbackCache();
+        $this->getJson($url)->assertOk();
         $baseline = $this->queryCount(fn () => $this->getJson($url)->assertOk()->assertJsonCount(1, 'candidates.data'));
         $addCandidates(14);
 
@@ -104,13 +104,11 @@ class EndpointBudgetTest extends TestCase
         Application::factory()->for($candidate)->create();
         Sanctum::actingAs($candidate);
         $queries = $this->queries(fn () => $this->getJson('/api/v1/candidate/applications')->assertOk());
-        $history = collect($queries)->first(fn (array $statement) => str_contains($statement['query'], 'from "applications"')
-            && str_contains($statement['query'], 'order by'));
-        $this->assertNotNull($history);
-        $plan = implode("\n", array_column(DB::select('EXPLAIN QUERY PLAN '.$history['query'], $history['bindings']), 'detail'));
-
-        $this->assertStringContainsString('applications_candidate_created_id', $plan);
-        $this->assertStringNotContainsString('TEMP B-TREE', $plan);
+        $query = app(CandidateApplications::class)->timeline($candidate)->forPage(1, 20);
+        $this->assertContains($query->toSql(), array_column($queries, 'query'));
+        $plan = SqliteQueryPlan::inspect($query);
+        $this->assertContains('applications_candidate_created_id', array_column($plan['indexes'], 'index'));
+        $this->assertFalse($plan['temporary_sort']);
     }
 
     private function queryCount(callable $request): int

@@ -4,6 +4,7 @@ namespace Tests\Feature\Cabinets;
 
 use App\Enums\Identity\UserRole;
 use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Conversation;
 use App\Models\Settings\UserSetting;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
@@ -63,7 +64,7 @@ class CabinetIdentityTest extends TestCase
         $this->postJson('/api/register', [...$registration, 'role' => 'candidate'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['role']);
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount(User::class, 0);
 
         $this->postJson('/api/register', [...$registration, 'role' => 'seeker', 'is_admin' => 1, 'admin_level' => 'owner'])
             ->assertCreated()
@@ -126,7 +127,7 @@ class CabinetIdentityTest extends TestCase
         $this->postJson('/api/conversations', ['seeker_id' => $admin->id, 'message' => 'Hello'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['seeker_id']);
-        $this->assertDatabaseCount('conversations', 0);
+        $this->assertDatabaseCount(Conversation::class, 0);
 
         // The nested user of any employer-facing response carries none of the internal columns.
         $row = collect($search->json('data'))->first();

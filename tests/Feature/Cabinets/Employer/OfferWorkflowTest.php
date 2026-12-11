@@ -3,9 +3,13 @@
 namespace Tests\Feature\Cabinets\Employer;
 
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CabinetNotification;
+use App\Models\Users\CandidatePrivacyRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -56,8 +60,8 @@ class OfferWorkflowTest extends TestCase
             ->assertJsonPath('data.status', 'accepted');
         $this->postJson("$candidateUrl/$offerId/response", ['response' => 'accept'])->assertOk();
         $this->postJson("$candidateUrl/$offerId/response", ['response' => 'decline'])->assertConflict();
-        $this->assertDatabaseHas('recruitment_cases', ['application_id' => $application->id, 'public_status' => 'offer_accepted']);
-        $this->assertSame(1, DB::table('recruitment_stage_transitions')->where([
+        $this->assertDatabaseHas(RecruitmentCase::class, ['application_id' => $application->id, 'public_status' => 'offer_accepted']);
+        $this->assertSame(1, RecruitmentStageTransition::query()->where([
             'application_id' => $application->id, 'public_status' => 'offer_accepted',
         ])->count());
     }
@@ -103,7 +107,7 @@ class OfferWorkflowTest extends TestCase
         $this->postJson($actionUrl, ['action' => 'approve', 'revision' => 4])->assertOk();
         $this->postJson($actionUrl, ['action' => 'send', 'revision' => 5])->assertOk();
         $this->patchJson("$base/stage", ['stage_key' => 'hired'])->assertConflict();
-        $this->assertDatabaseHas('cabinet_notifications', ['user_id' => $candidate->id, 'title' => 'New job offer']);
+        $this->assertDatabaseHas(CabinetNotification::class, ['user_id' => $candidate->id, 'title' => 'New job offer']);
 
         Sanctum::actingAs($candidate);
         $this->postJson("/api/v1/candidate/applications/{$application->id}/offers/$id/response", ['response' => 'decline'])
@@ -116,7 +120,7 @@ class OfferWorkflowTest extends TestCase
 
         Sanctum::actingAs($candidate);
         $request = $this->postJson('/api/v1/candidate/privacy/requests', ['kind' => 'export'])->assertCreated()->json('data.id');
-        DB::table('candidate_privacy_requests')->where('id', $request)->update(['status' => 'approved']);
+        CandidatePrivacyRequest::query()->where('id', $request)->update(['status' => 'approved']);
         $export = $this->get("/api/v1/candidate/privacy/requests/$request/export")->assertDownload('jobboard-account.json');
         $offers = json_decode($export->streamedContent(), true, flags: JSON_THROW_ON_ERROR)['job_offers'];
         $this->assertSame([$id], array_column($offers, 'id'));
@@ -154,7 +158,7 @@ class OfferWorkflowTest extends TestCase
         $new = $this->postJson($url, [...$fields, 'expires_on' => now()->toDateString(), 'terms' => 'Revised terms'])
             ->assertCreated()->assertJsonPath('data.version', 2)->json('data.id');
         $send($new);
-        $this->assertDatabaseHas('recruitment_offers', ['id' => $expired, 'status' => 'expired']);
+        $this->assertDatabaseHas(RecruitmentOffer::class, ['id' => $expired, 'status' => 'expired']);
 
         Sanctum::actingAs($candidate);
         $this->patchJson("$applicationUrl/withdraw")->assertOk();

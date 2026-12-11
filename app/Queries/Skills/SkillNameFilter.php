@@ -16,8 +16,14 @@ final class SkillNameFilter
     public static function apply(Builder $skills, array $terms): void
     {
         $skills->where(function (Builder $matches) use ($terms): void {
-            BooleanSearch::whereContainsAny($matches, ['skills.name'], $terms);
-            $matches->orWhereIn('skills.id', SkillSynonym::matchingSkills($terms));
+            BooleanSearch::whereContainsAny($matches, [$matches->qualifyColumn('name')], $terms);
+            $matches->orWhereIn($matches->getModel()->getQualifiedKeyName(), SkillSynonym::matchingSkills($terms));
+            $matches->orWhereHas('referenceEntry', function (Builder $reference) use ($terms): void {
+                BooleanSearch::whereContainsAny($reference, [$reference->qualifyColumn('search_terms')], $terms);
+                $reference->orWhereHas('sourceRecords', fn (Builder $source) => BooleanSearch::whereContainsAny(
+                    $source, [$source->qualifyColumn('search_terms')], $terms,
+                ));
+            });
         });
     }
 }

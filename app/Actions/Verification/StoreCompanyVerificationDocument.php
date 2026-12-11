@@ -4,7 +4,7 @@ namespace App\Actions\Verification;
 
 use App\Models\Companies\Company;
 use App\Models\Users\User;
-use App\Queries\Verification\CompanyVerificationDocuments;
+use App\Models\Verification\CompanyVerificationDocument;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -13,9 +13,9 @@ use Throwable;
 
 final readonly class StoreCompanyVerificationDocument
 {
-    public function __construct(private CompanyVerificationDocuments $documents, private AuditLogger $audit) {}
+    public function __construct(private AuditLogger $audit) {}
 
-    public function run(User $actor, Company $company, string $source, string $filename, ?string $mime, int $size): object
+    public function run(User $actor, Company $company, string $source, string $filename, ?string $mime, int $size): CompanyVerificationDocument
     {
         $name = str_replace(['/', '\\'], '', $filename);
         $name = preg_replace('/[[:cntrl:]]/u', '', $name) ?: 'verification-document';
@@ -25,9 +25,8 @@ final readonly class StoreCompanyVerificationDocument
         abort_if($path === false, 503, __('admin_validation.verification_storage_unavailable'));
 
         try {
-            return DB::transaction(function () use ($actor, $company, $mime, $size, $name, $path): object {
-                $id = DB::table('company_verification_documents')->insertGetId([
-                    'company_id' => $company->id,
+            return DB::transaction(function () use ($actor, $company, $mime, $size, $name, $path): CompanyVerificationDocument {
+                $document = $company->verificationDocuments()->create([
                     'uploaded_by' => $actor->id,
                     'name' => Str::limit($name, 245, ''),
                     'path' => $path,
@@ -36,9 +35,9 @@ final readonly class StoreCompanyVerificationDocument
                     'created_at' => now(),
                 ]);
 
-                $this->audit->record('company.verification_document_uploaded', $company, ['document_id' => $id]);
+                $this->audit->record('company.verification_document_uploaded', $company, ['document_id' => $document->id]);
 
-                return $this->documents->metadata($company, $id);
+                return $document;
             }, 3);
         } catch (Throwable $failure) {
             $disk->delete($path);

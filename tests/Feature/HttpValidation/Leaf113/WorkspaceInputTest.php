@@ -6,6 +6,7 @@ use App\Actions\Interviews\ScheduleInterview;
 use App\Data\Interviews\InterviewSchedule;
 use App\Enums\Interviews\InterviewFormat;
 use App\Models\Applications\Application;
+use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Services\Recruitment\RecruitmentScope;
@@ -124,7 +125,7 @@ final class WorkspaceInputTest extends TestCase
         } catch (ValidationException $error) {
             $this->assertArrayHasKey('ends_at', $error->errors());
         }
-        $this->assertDatabaseEmpty('recruitment_interviews');
+        $this->assertDatabaseEmpty(RecruitmentInterview::class);
     }
 
     public function test_offer_listing_validates_pages_in_both_audiences(): void

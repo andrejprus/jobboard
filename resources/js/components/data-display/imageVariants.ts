@@ -1,4 +1,4 @@
-const localMedia = /^\/api\/v1\/(?:public\/company-media\/\d+\/[0-9a-f-]+\.(?:jpg|png|webp)|(?:public|employer)\/candidates\/\d+\/avatar|candidate\/profile\/avatar)$/u;
+const localMedia = /^\/api\/v1\/(?:public\/media\/images\/[0-9a-f]{64}|public\/company-media\/\d+\/[0-9a-f-]+\.(?:jpg|png|webp)|(?:public|employer)\/candidates\/\d+\/avatar|candidate\/profile\/avatar|auth\/(?:avatar|avatars\/\d+)|admin\/avatar-media\/assets\/\d+\/preview)$/u;
 
 export function imageVariant(source: string, width: number): string {
     if (!localMedia.test(source.split(/[?#]/u, 1)[0])) return source;

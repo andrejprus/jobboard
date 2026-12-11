@@ -12,6 +12,6 @@ enum UserCatalogSort: string
 
     public function column(): string
     {
-        return $this === self::Status ? 'users.blocked_at' : 'users.'.$this->value;
+        return $this === self::Status ? 'blocked_at' : $this->value;
     }
 }

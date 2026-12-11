@@ -1,12 +1,12 @@
 <script setup>
 import UiButton from '@/components/ui/UiButton.vue';
-import FormError from '@/components/forms/FormError.vue';
+import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
-import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
+import { validationErrors } from '@/components/forms/validationErrors';
 import { submitContentReport } from '@/modules/reports/api';
 import { useLanguageStore } from '@/stores/language';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { errorMessage } from '@/localization/apiErrors';
 
@@ -31,9 +31,10 @@ const pending = ref(false);
 const sent = ref(false);
 const failure = ref('');
 const errors = ref({});
-const validation = useFieldValidation(errors);
+const form = ref(null);
 
 async function submit() {
+    if (pending.value || sent.value) return;
     pending.value = true;
     failure.value = '';
     errors.value = {};
@@ -55,6 +56,10 @@ async function submit() {
     } finally {
         pending.value = false;
     }
+    if (!sent.value) {
+        await nextTick();
+        form.value?.querySelector('[aria-invalid="true"], [role="alert"]')?.focus();
+    }
 }
 
 const { text: uiText } = useLanguageStore();
@@ -64,23 +69,19 @@ const { text: uiText } = useLanguageStore();
   <details v-if="capable" class="ui-surface p-3 text-sm">
     <summary class="cursor-pointer font-medium text-secondary">{{ label || uiText('components.ui.report-content') }}</summary>
     <p v-if="sent" class="mt-3 text-success" role="status">{{ uiText('components.moderation.reportSent') }}</p>
-    <form v-else class="mt-3 grid gap-2" @submit.prevent="submit">
-      <label class="grid gap-1">
-        {{ uiText('common.ui.reason') }}
-        <FormSelect v-model="reason" v-bind="validation.attrs('reason')" required :placeholder="uiText('components.ui.select-reason')">
+    <form v-else ref="form" class="mt-3 grid gap-3" :aria-busy="pending || undefined" @submit.prevent="submit">
+      <FormField name="reason" :label="uiText('common.ui.reason')" :error="errors.reason" :disabled="pending" required>
+        <FormSelect v-model="reason" :placeholder="uiText('components.ui.select-reason')">
           <template #options>
             <option v-for="(label, value) in reasons" :key="value" :value="value">{{ uiText(label) }}</option>
           </template>
         </FormSelect>
-      </label>
-      <FormError :id="validation.id('reason')" :messages="validation.messages('reason')" />
-      <label class="grid gap-1">
-        {{ uiText('common.ui.details') }}
-        <FormTextarea v-model="details" v-bind="validation.attrs('details')" maxlength="2000" rows="3" />
-      </label>
-      <FormError :id="validation.id('details')" :messages="validation.messages('details')" />
-      <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
-      <UiButton :disabled="pending" type="submit" variant="secondary" size="sm" class="justify-self-start">{{ uiText('components.ui.send-report') }}</UiButton>
+      </FormField>
+      <FormField name="details" :label="uiText('common.ui.details')" :error="errors.details" :readonly="pending">
+        <FormTextarea v-model="details" maxlength="2000" rows="3" />
+      </FormField>
+      <p v-if="failure" role="alert" tabindex="-1" class="text-danger">{{ failure }}</p>
+      <UiButton :loading="pending" type="submit" variant="secondary" class="justify-self-start">{{ uiText('components.ui.send-report') }}</UiButton>
     </form>
   </details>
 </template>

@@ -5,9 +5,11 @@ namespace Tests\Feature\Jobs;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
+use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -81,6 +83,60 @@ final class JobSearchCenterTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('radius_km');
     }
 
+    public function test_radius_uses_complete_valid_coordinates_and_wraps_the_date_line(): void
+    {
+        $country = Country::factory()->create(['code' => 'XY', 'allows_direct_cities' => true]);
+        $center = City::factory()->for($country)->create(['latitude' => 0, 'longitude' => 179.85, 'region_id' => null]);
+        $neighbor = City::factory()->for($country)->create(['latitude' => 0, 'longitude' => -179.95, 'region_id' => null]);
+        $inactive = City::factory()->for($country)->create(['latitude' => 0, 'longitude' => -179.95, 'region_id' => null, 'is_active' => false]);
+        $form = ['country' => 'XY', 'city_id' => $neighbor->id];
+        $fallback = $this->vacancy([], ['location' => ['latitude' => 75, ...$form]]);
+        $explicit = $this->vacancy([], ['location' => ['latitude' => '0.0', 'longitude' => '179.95', ...$form]]);
+        $this->vacancy([], ['location' => ['latitude' => 0, 'longitude' => 1, ...$form]]);
+        $this->vacancy([], ['location' => ['latitude' => 'invalid', 'longitude' => 179.95, ...$form]]);
+        $this->vacancy([], ['location' => ['country' => 'XY', 'city_id' => $inactive->id]]);
+
+        $result = $this->getJson(self::PUBLIC_JOBS."?country_code=XY&city_id={$center->id}&radius_km=25")
+            ->assertOk()->assertJsonPath('meta.total', 2)->json('data');
+        $this->assertEqualsCanonicalizing([$fallback->id, $explicit->id], array_column($result, 'id'));
+    }
+
+    public function test_saved_matches_batch_profession_and_radius_lookups(): void
+    {
+        $this->freezeTime();
+        $catalog = app(ReferenceCatalog::class);
+        $category = $catalog->write('categories', null, ['name' => 'Operations']);
+        $profession = $catalog->write('professions', null, ['name' => 'Platform engineer', 'parent_id' => $category->registry_id]);
+        $catalog->write('positions', null, [
+            'name' => 'System engineer', 'parent_id' => $profession->id, 'labels' => ['lt' => 'Auditas 100%_A'],
+        ]);
+        $country = Country::factory()->create(['code' => 'XY', 'allows_direct_cities' => true]);
+        $east = City::factory()->for($country)->create(['latitude' => 0, 'longitude' => 0, 'region_id' => null]);
+        $west = City::factory()->for($country)->create(['latitude' => 0, 'longitude' => -30, 'region_id' => null]);
+        $this->actingAs(User::factory()->seeker()->create());
+        $filters = ['country_code' => 'XY', 'city_id' => $east->id, 'radius_km' => 25, 'profession_id' => $profession->id];
+        $save = self::CANDIDATE.'/saved-searches';
+        $this->postJson($save, ['title' => 'East search', ...$filters])->assertCreated();
+
+        $easternJob = $this->vacancy([], ['location' => ['country' => 'XY', 'city_id' => (string) $east->id]]);
+        $easternJob->update(['title' => 'Vyresnysis auditas 100%_a']);
+        $westernJob = $this->vacancy([], ['location' => ['country' => 'XY', 'latitude' => 0, 'longitude' => -30]]);
+        $westernJob->update(['title' => 'Senior platform engineer']);
+        $irrelevant = $this->vacancy([], ['location' => ['country' => 'XY', 'city_id' => $west->id]]);
+        $irrelevant->update(['title' => 'Platform security architect']);
+
+        $matches = self::CANDIDATE.'/saved-matches';
+        $this->getJson($matches)->assertOk()->assertJsonPath('data.0.id', $easternJob->id);
+        $baseline = $this->countQueries(fn () => $this->getJson($matches)->assertOk()->assertJsonPath('meta.total', 1));
+
+        for ($number = 1; $number <= 9; $number++) {
+            $this->postJson($save, ['title' => 'West search '.$number, ...$filters, 'city_id' => $west->id])->assertCreated();
+        }
+        $expanded = $this->countQueries(fn () => $this->getJson($matches)->assertOk()->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.id', $westernJob->id)->assertJsonPath('data.1.id', $easternJob->id));
+        $this->assertSame($baseline, $expanded);
+    }
+
     public function test_relevance_and_latest_use_stable_bounded_pages(): void
     {
         $exact = $this->vacancy([], ['summary' => 'Exact title']);
@@ -103,6 +159,35 @@ final class JobSearchCenterTest extends TestCase
             ->assertJsonPath('data.0.id', $partial->id)->assertJsonPath('data.1.id', $exact->id);
     }
 
+    public function test_relevance_ranks_literal_exact_and_partial_titles_before_description_matches(): void
+    {
+        $exact = JobListing::factory()->published()->create(['title' => 'platform_100%', 'published_at' => now()->subDays(3)]);
+        $partial = JobListing::factory()->published()->create(['title' => 'Senior PLATFORM_100%', 'published_at' => now()->subDays(2)]);
+        $description = JobListing::factory()->published()->create([
+            'title' => 'Generic vacancy', 'description' => 'Our opening is Platform_100%.',
+        ]);
+        JobListing::factory()->published()->create(['title' => 'PlatformX100ABC']);
+
+        $result = $this->getJson(self::PUBLIC_JOBS.'?'.http_build_query(['q' => 'Platform_100%']))
+            ->assertOk()->assertJsonPath('meta.total', 3)->json('data');
+        $this->assertSame([$exact->id, $partial->id, $description->id], array_column($result, 'id'));
+    }
+
+    public function test_publication_order_uses_creation_time_for_legacy_jobs(): void
+    {
+        $earlier = JobListing::factory()->published()->create(['published_at' => now()->subDays(3)]);
+        $legacy = JobListing::factory()->published()->create(['published_at' => null, 'created_at' => now()->subDays(2)]);
+        $later = JobListing::factory()->published()->create(['published_at' => now()->subDay()]);
+
+        $query = self::PUBLIC_JOBS.'?sort=';
+        $this->getJson($query.'latest')->assertOk()->assertJsonPath('data.0.id', $later->id)
+            ->assertJsonPath('data.1.id', $legacy->id)->assertJsonPath('data.2.id', $earlier->id);
+        $this->getJson($query.'oldest')->assertOk()->assertJsonPath('data.0.id', $earlier->id)
+            ->assertJsonPath('data.1.id', $legacy->id)->assertJsonPath('data.2.id', $later->id);
+        $legacy->update(['published_at' => now()]);
+        $this->getJson($query.'latest')->assertOk()->assertJsonPath('data.0.id', $legacy->id);
+    }
+
     public function test_structured_filters_match_active_references_and_all_selected_values(): void
     {
         $matching = $this->vacancy([], [
@@ -117,17 +202,16 @@ final class JobSearchCenterTest extends TestCase
         $skills = Skill::factory()->count(2)->create();
         $matching->skills()->attach($skills->modelKeys());
 
-        $registry = DB::table('reference_entries');
-        $category = $registry->insertGetId([
+        $category = ReferenceEntry::query()->insertGetId([
             'kind' => 'categories', 'code' => 'engineering-fixture', 'name' => 'Engineering', 'native_id' => $matching->category_id,
         ]);
-        $subcategory = $registry->insertGetId([
+        $subcategory = ReferenceEntry::query()->insertGetId([
             'kind' => 'subcategories', 'code' => 'platform-fixture', 'name' => 'Platform', 'parent_id' => $category,
         ]);
-        $profession = $registry->insertGetId([
+        $profession = ReferenceEntry::query()->insertGetId([
             'kind' => 'professions', 'code' => 'platform-fixture', 'name' => 'Site Reliability Engineer', 'parent_id' => $subcategory,
         ]);
-        $registry->insert([
+        ReferenceEntry::query()->insert([
             'kind' => 'positions', 'code' => 'platform-intern-fixture', 'name' => 'Platform Engineering Intern', 'parent_id' => $profession,
         ]);
         $form = $matching->jobFormDetails;
@@ -164,5 +248,20 @@ final class JobSearchCenterTest extends TestCase
         ]]);
 
         return $job;
+    }
+
+    private function countQueries(callable $request): int
+    {
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        try {
+            $request();
+
+            return count(DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
     }
 }

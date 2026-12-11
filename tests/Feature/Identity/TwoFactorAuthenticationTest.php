@@ -2,12 +2,13 @@
 
 namespace Tests\Feature\Identity;
 
+use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\PersonalAccessToken;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
@@ -40,9 +41,9 @@ final class TwoFactorAuthenticationTest extends TestCase
         ])->assertOk()->assertJsonCount(8, 'data.recovery_codes');
         $this->keepBrowserSession($confirmation);
         $backup = $confirmation->json('data.recovery_codes');
-        $this->assertDatabaseCount('personal_access_tokens', 0);
-        $this->assertNotSame($secret, DB::table('users')->where('id', $user->id)->value('two_factor_secret'));
-        $this->assertStringNotContainsString($backup[0], DB::table('users')->where('id', $user->id)->value('two_factor_recovery_codes'));
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
+        $this->assertNotSame($secret, User::query()->where('id', $user->id)->first(['two_factor_secret'])?->getRawOriginal('two_factor_secret'));
+        $this->assertStringNotContainsString($backup[0], User::query()->where('id', $user->id)->first(['two_factor_recovery_codes'])?->getRawOriginal('two_factor_recovery_codes'));
         $this->getJson(self::PREFIX.'/two-factor')->assertOk()->assertJsonPath('data.enabled', true)
             ->assertJsonMissingPath('data.secret')->assertJsonMissingPath('data.recovery_codes');
         $this->getJson(self::PREFIX.'/me')->assertOk()->assertJsonMissingPath('two_factor_secret');
@@ -87,7 +88,7 @@ final class TwoFactorAuthenticationTest extends TestCase
         $this->postJson('/api/v1/account/tokens', [...$device, 'two_factor_code' => $backup[1]])
             ->assertUnprocessable()->assertJsonValidationErrors('two_factor_code');
         $this->postJson('/api/login', $credentials)->assertUnprocessable()->assertJsonValidationErrors('two_factor_code');
-        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
         $token = $this->postJson(self::PREFIX.'/tokens', [...$device, 'two_factor_code' => $replacement[1]])
             ->assertCreated()->json('data.token');
         $this->forgetAuthentication();

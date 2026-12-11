@@ -2,6 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Models\Applications\Application;
+use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Geography\City;
+use App\Models\Geography\Region;
+use App\Models\Resumes\ResumeGrant;
+use App\Models\SystemHealth\SqliteForeignKeyViolation;
+use App\Models\SystemHealth\SqliteIndex;
+use App\Models\SystemHealth\SqliteIndexColumn;
+use App\Models\SystemHealth\SqliteSchemaEntry;
+use App\Support\SystemHealth\SqliteQueryPlan;
+use Illuminate\Database\Capsule\Manager;
+use Illuminate\Database\Connection;
 use Pdo\Sqlite;
 
 $path = $argv[1] ?? '';
@@ -12,66 +24,123 @@ if (! is_file($path) || ! in_array($check, ['relationships', 'indexes', 'duplica
     exit(2);
 }
 
-$db = new Sqlite('sqlite:'.$path, options: [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READONLY, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
-$db->exec('PRAGMA query_only = ON');
-$tables = "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT GLOB 'sqlite_*'";
+require dirname(__DIR__, 2).'/vendor/autoload.php';
+$capsule = new Manager;
+$capsule->addConnection(['driver' => 'sqlite', 'database' => $path, 'options' => [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READONLY]]);
+$capsule->bootEloquent();
+$database = $capsule->getConnection();
 
 $report = match ($check) {
-    'relationships' => ['relationships' => $db->query("
-        SELECT tables.name AS child, fk.\"table\" AS parent, fk.id AS constraint_id,
-            fk.seq AS position, fk.\"from\" AS child_column, fk.\"to\" AS parent_column,
-            fk.on_update, fk.on_delete
-        FROM ($tables) AS tables JOIN pragma_foreign_key_list(tables.name) AS fk
-        ORDER BY tables.name, fk.id, fk.seq
-    ")->fetchAll()],
-    'indexes' => [
-        'indexes' => $db->query("
-            SELECT tables.name AS \"table\", idx.name, idx.\"unique\", idx.origin, idx.partial,
-                col.seqno AS position, col.name AS column_name, col.desc AS descending, col.coll AS collation
-            FROM ($tables) AS tables
-            JOIN pragma_index_list(tables.name) AS idx
-            JOIN pragma_index_xinfo(idx.name) AS col ON col.\"key\" = 1
-            ORDER BY tables.name, idx.name, col.seqno
-        ")->fetchAll(),
-        'query_plan' => $db->query('EXPLAIN QUERY PLAN SELECT id FROM applications WHERE job_id = 1')->fetchAll(PDO::FETCH_COLUMN, 3),
-    ],
-    'orphaned-records' => ['violations' => $db->query('
-        SELECT "table" AS child, parent, fkid AS constraint_id, COUNT(*) AS orphan_count
-        FROM pragma_foreign_key_check
-        GROUP BY "table", parent, fkid
-        ORDER BY "table", parent, fkid
-    ')->fetchAll()],
-    'duplicates' => ['keys' => duplicateGroups($db)],
+    'relationships' => ['relationships' => databaseRelationships($database)],
+    'indexes' => databaseIndexes(),
+    'orphaned-records' => ['violations' => orphanedRecords()],
+    'duplicates' => ['keys' => duplicateGroups()],
 };
 
 $passed = match ($check) {
     'duplicates' => array_sum(array_column($report['keys'], 'duplicate_groups')) === 0,
     'orphaned-records' => $report['violations'] === [],
     'relationships' => $report['relationships'] !== [],
-    'indexes' => $report['indexes'] !== [] && $report['query_plan'] !== [],
+    'indexes' => $report['indexes'] !== [] && $report['query_plan']['indexes'] !== [] && ! $report['query_plan']['temporary_sort'],
 };
 $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE;
 echo json_encode(['passed' => $passed, ...$report], $flags | (in_array('--json', $argv, true) ? 0 : JSON_PRETTY_PRINT)).PHP_EOL;
 exit($passed ? 0 : 1);
 
+function databaseRelationships(Connection $database): array
+{
+    $schema = $database->getSchemaBuilder();
+    $tables = array_column($schema->getTables('main'), 'name');
+    sort($tables);
+    $relationships = [];
+    foreach ($tables as $table) {
+        foreach ($schema->getForeignKeys($table) as $constraint => $foreignKey) {
+            foreach ($foreignKey['columns'] as $position => $column) {
+                $relationships[] = [
+                    'child' => $table, 'parent' => $foreignKey['foreign_table'], 'constraint_id' => $constraint,
+                    'position' => $position, 'child_column' => $column, 'parent_column' => $foreignKey['foreign_columns'][$position],
+                    'on_update' => strtoupper($foreignKey['on_update']), 'on_delete' => strtoupper($foreignKey['on_delete']),
+                ];
+            }
+        }
+    }
+
+    return $relationships;
+}
+
+function databaseIndexes(): array
+{
+    $tables = SqliteSchemaEntry::query()->where('type', 'table')->pluck('name')
+        ->reject(fn (string $name): bool => str_starts_with($name, 'sqlite_'))->all();
+    $entries = SqliteIndex::query()->whereIn('arg', $tables)->orderBy('arg')->orderBy('name')
+        ->get(['arg', 'name', 'unique', 'origin', 'partial']);
+    $columns = SqliteIndexColumn::query()->whereIn('arg', $entries->pluck('name')->all())->where('key', 1)
+        ->orderBy('seqno')->get(['arg', 'name', 'seqno', 'desc', 'coll'])->groupBy('arg');
+    $indexes = [];
+    foreach ($entries as $entry) {
+        $name = $entry->getAttribute('name');
+        foreach ($columns->get($name, []) as $column) {
+            $indexes[] = [
+                'table' => $entry->getAttribute('arg'), 'name' => $name, 'unique' => $entry->getAttribute('unique'),
+                'origin' => $entry->getAttribute('origin'), 'partial' => $entry->getAttribute('partial'),
+                'position' => $column->getAttribute('seqno'), 'column_name' => $column->getAttribute('name'),
+                'descending' => $column->getAttribute('desc'), 'collation' => $column->getAttribute('coll'),
+            ];
+        }
+    }
+
+    return ['indexes' => $indexes, 'query_plan' => SqliteQueryPlan::inspect(Application::query()->where('job_id', 1)->select('id'))];
+}
+
+function orphanedRecords(): array
+{
+    $groups = [];
+    foreach (SqliteForeignKeyViolation::query()->cursor() as $row) {
+        $child = $row->getAttribute('table');
+        $parent = $row->getAttribute('parent');
+        $constraint = $row->getAttribute('fkid');
+        $key = serialize([$child, $parent, $constraint]);
+        $groups[$key] ??= ['child' => $child, 'parent' => $parent, 'constraint_id' => $constraint, 'orphan_count' => 0];
+        $groups[$key]['orphan_count']++;
+    }
+    $result = array_values($groups);
+    usort($result, fn (array $left, array $right): int => [$left['child'], $left['parent'], $left['constraint_id']]
+        <=> [$right['child'], $right['parent'], $right['constraint_id']]);
+
+    return $result;
+}
+
 /** @return list<array{table: string, columns: list<string>, duplicate_groups: int}> */
-function duplicateGroups(Sqlite $db): array
+function duplicateGroups(): array
 {
     $keys = [
-        'applications' => ['job_id', 'user_id'],
-        'company_members' => ['company_id', 'user_id'],
-        'cities' => ['source', 'external_id'],
-        'regions' => ['country_id', 'code'],
-        'candidate_resume_grants' => ['resume_version_id', 'company_id'],
+        Application::class => ['job_id', 'user_id'],
+        CompanyMember::class => ['company_id', 'user_id'],
+        City::class => ['source', 'external_id'],
+        Region::class => ['country_id', 'code'],
+        ResumeGrant::class => ['resume_version_id', 'company_id'],
     ];
 
     $result = [];
-    foreach ($keys as $table => $columns) {
-        $group = implode(', ', $columns);
-        $defined = implode(' IS NOT NULL AND ', $columns).' IS NOT NULL';
-        $groups = $db->query("SELECT COUNT(*) FROM (SELECT 1 FROM $table WHERE $defined GROUP BY $group HAVING COUNT(*) > 1)")
-            ->fetchColumn();
-        $result[] = ['table' => $table, 'columns' => $columns, 'duplicate_groups' => (int) $groups];
+    foreach ($keys as $model => $columns) {
+        $query = $model::query()->withoutGlobalScopes()->select($columns)->whereNotNull($columns);
+        foreach ($columns as $column) {
+            $query->orderBy($column);
+        }
+        $previous = null;
+        $duplicate = false;
+        $groups = 0;
+        foreach ($query->cursor() as $row) {
+            $values = $row->getAttributes();
+            if ($values !== $previous) {
+                $previous = $values;
+                $duplicate = false;
+            } elseif (! $duplicate) {
+                $duplicate = true;
+                $groups++;
+            }
+        }
+        $result[] = ['table' => $query->getModel()->getTable(), 'columns' => $columns, 'duplicate_groups' => $groups];
     }
 
     return $result;

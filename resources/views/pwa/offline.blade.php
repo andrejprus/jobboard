@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{ app()->getLocale() }}" dir="{{ \App\Services\Localization\ManagedLanguage::direction(app()->getLocale()) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ __($snapshot ? 'pwa.snapshot_title' : 'pwa.offline_title') . ' · ' . config('app.name') }}</title>
+    <link rel="stylesheet" href="/pwa/offline.css">
+    <script defer src="/pwa/offline.js"></script>
+</head>
+<body class="recovery-document">
+    <main class="recovery-shell">
+      <a class="recovery-brand" href="/">{{ config('app.name') }}</a>
+      <div class="recovery-panel">
+        <h1 class="recovery-title">{{ __($snapshot ? 'pwa.snapshot_title' : 'pwa.offline_title') }}</h1>
+        @if ($snapshot)
+            <p>{{ __('pwa.snapshot_hint') }} <time datetime="{{ $generatedAt->toIso8601String() }}" data-pwa-snapshot-time>{{ $generatedAt->locale(app()->getLocale())->isoFormat('LLL') }}</time></p>
+            @if ($jobs)
+                <ul>
+                    @foreach ($jobs as $job)
+                        <li>
+                            <a href="/jobs/{{ rawurlencode($job['slug']) }}">{{ $job['title'] }}</a>
+                            @if ($job['company'] || $job['location'])
+                                <p>{{ implode(' · ', array_filter([$job['company'], $job['location']])) }}</p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @else
+                <p>{{ __('pwa.snapshot_empty') }}</p>
+            @endif
+        @else
+            <p class="recovery-message">{{ __('pwa.offline_hint') }}</p>
+        @endif
+        <div class="recovery-actions">
+            <button class="recovery-action recovery-primary" type="button" data-pwa-retry hidden>{{ __('pwa.retry') }}</button>
+            <a class="recovery-action" href="{{ $snapshot ? '/jobs' : '/pwa/jobs' }}">{{ __($snapshot ? 'pwa.open_jobs' : 'pwa.open_snapshot') }}</a>
+        </div>
+      </div>
+    </main>
+</body>
+</html>

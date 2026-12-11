@@ -8,5 +8,7 @@ Route::get('messages/{conversation}/history', [ChatController::class, 'history']
 Route::put('messages/{conversation}/block', [ChatController::class, 'block'])->where(RouteId::constraints('conversation'))->name('messages.block');
 Route::get('messages/{conversation}/attachments/{attachment}', [ChatController::class, 'download'])
     ->where(RouteId::constraints('conversation', 'attachment'))->name('messages.attachments.download');
+Route::get('messages/{conversation}/attachments/{attachment}/preview', [ChatController::class, 'previewAttachment'])
+    ->where(RouteId::constraints('conversation', 'attachment'))->name('messages.attachments.preview');
 Route::post('messages/{conversation}/reports', [ChatController::class, 'report'])
     ->where(RouteId::constraints('conversation'))->middleware('throttle:10,1')->name('messages.reports.store');

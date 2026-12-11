@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Remova esta competência do outro grupo antes de a adicionar aqui.',
+    'occupation_branch' => 'Selecione uma opção do ramo profissional escolhido.',
     'safe_url' => 'Introduza um endereço HTTP ou HTTPS válido.',
     'phone' => 'Introduza um número de telefone válido com o indicativo internacional.',
     'country_code' => 'Selecione um código de país válido.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'Esta vaga aceita apenas currículos guardados.',
     'cover_letter_required' => 'Introduza uma carta de apresentação.',
     'readable_attachment' => 'Selecione um anexo PDF, DOCX, JPEG, PNG ou WebP legível.',
-    'attachment_extension' => 'Use um anexo PDF, DOCX, JPEG, PNG ou WebP válido cuja extensão corresponda ao formato.',
+    'attachment_extension' => 'Use um anexo PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG ou WebP válido cuja extensão corresponda ao formato.',
     'reference_code' => 'Use um código estável com até 80 caracteres.',
     'reference_duplicate' => 'Este código já está em uso nesta lista de referência.',
     'skill_duplicate' => 'Já existe uma competência com este nome.',

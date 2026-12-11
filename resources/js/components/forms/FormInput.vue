@@ -1,18 +1,28 @@
 <script setup>
-import { computed, ref, useSlots } from 'vue';
+import { computed, defineAsyncComponent, ref, useSlots } from 'vue';
 import { descriptionIds, fieldProps, useFormControl } from './formContext';
+import InputGroup from './InputGroup.vue';
 import FormClearButton from './FormClearButton.vue';
 import UiIcon from '../icons/UiIcon.vue';
+import UiSpinner from '../feedback/UiSpinner.vue';
 
 defineOptions({ inheritAttrs: false });
-const props = defineProps({ ...fieldProps, type: { type: String, default: 'text' }, clearable: { type: Boolean, default: true } });
+const FormContactActions = defineAsyncComponent(() => import('./FormContactActions.vue'));
+const props = defineProps({
+    ...fieldProps, type: { type: String, default: 'text' }, clearable: { type: Boolean, default: true },
+    pending: Boolean,
+});
 const [model, modifiers] = defineModel();
+const emit = defineEmits(['clear']);
 const slots = useSlots();
 const control = useFormControl(props);
 const { id, locked } = control;
 const field = ref(null);
-const typeIcons = { search: 'search', email: 'email', tel: 'phone' };
+defineExpose({ focus: () => field.value?.focus() });
+const typeIcons = { search: 'search', email: 'email', tel: 'phone', url: 'link' };
 const prefixIcon = computed(() => typeIcons[props.type]);
+const showContactActions = computed(() => !control.unavailable.value && typeof model.value === 'string' && model.value !== ''
+    && (props.type === 'url' || (control.readonly.value && ['email', 'tel'].includes(props.type))));
 const numeric = computed(() => props.type === 'number' || modifiers.number);
 const clearableTypes = ['text', 'search', 'email', 'tel', 'url', 'password', 'number', 'date', 'time', 'datetime-local', 'month', 'week'];
 const canClear = computed(() => props.clearable && clearableTypes.includes(props.type) && model.value != null && model.value !== '' && !locked.value);
@@ -20,6 +30,7 @@ const canClear = computed(() => props.clearable && clearableTypes.includes(props
 function clear() {
     model.value = numeric.value ? null : '';
     field.value?.focus();
+    emit('clear');
 }
 
 function update(event) {
@@ -39,13 +50,23 @@ function finishComposition(event) {
 </script>
 
 <template>
-    <div class="form-input-layout">
-        <span v-if="slots.prefix" :id="`${id}-prefix`" class="form-affix"><slot name="prefix" /></span>
-        <span v-else-if="prefixIcon" class="form-affix" aria-hidden="true"><UiIcon :name="prefixIcon" size="button" /></span>
+    <InputGroup>
+        <template #prefix>
+            <span v-if="slots.prefix" :id="`${id}-prefix`" class="form-affix"><slot name="prefix" /></span>
+            <span v-else-if="prefixIcon" class="form-affix" aria-hidden="true"><UiIcon :name="prefixIcon" size="button" /></span>
+        </template>
+        <template v-if="$slots.leading" #leading><slot name="leading" /></template>
         <input ref="field" v-bind="{ ...$attrs, ...control.attributes($attrs, { describedBy: descriptionIds(slots.prefix && `${id}-prefix`, slots.suffix && `${id}-suffix`) }) }"
+            :aria-busy="pending || control.loading.value || $attrs['aria-busy'] || undefined"
             :type="type" :value="model ?? ''" class="form-control" @input="update"
             @compositionstart="$event.target.composing = true" @compositionend="finishComposition">
-        <span v-if="slots.suffix" :id="`${id}-suffix`" class="form-affix"><slot name="suffix" /></span>
-        <FormClearButton v-if="canClear" @click="clear" />
-    </div>
+        <template v-if="slots.suffix" #suffix><span :id="`${id}-suffix`" class="form-affix"><slot name="suffix" /></span></template>
+        <template #actions>
+            <UiSpinner v-if="pending" size="sm" class="form-input-spinner" />
+            <slot name="before-actions" :id="id" :locked="locked" />
+            <FormClearButton v-if="canClear" @click="clear" />
+            <slot name="actions" :id="id" :locked="locked" />
+            <FormContactActions v-if="showContactActions" :type="type" :value="model" />
+        </template>
+    </InputGroup>
 </template>

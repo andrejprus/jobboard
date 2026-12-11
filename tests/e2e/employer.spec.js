@@ -322,12 +322,13 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await expect(member.getByText('No vacancies found')).toBeVisible();
         await expect(assigned).toHaveCount(0);
 
-        await page.getByRole('button', { name: 'Edit access' }).click();
+        const invitedMember = page.getByRole('listitem').filter({ hasText: 'External hiring reviewer' });
+        await invitedMember.getByRole('button', { name: 'Edit access' }).click();
         await page.getByRole('checkbox', { name: 'Active membership' }).uncheck();
         const revoked = responseFor(page, 'PATCH', `/api/v1/employer/team/${membership.id}`);
         await page.getByRole('button', { name: 'Save membership', exact: true }).click();
         expect((await jsonFrom(await revoked)).data.active).toBe(false);
-        await expect(page.getByText('(Inactive)', { exact: true })).toBeVisible();
+        await expect(invitedMember.getByText('(Inactive)', { exact: true })).toBeVisible();
 
         const denied = responseFor(member, 'GET', '/api/v1/employer/jobs');
         await member.goto(`/employer/jobs?company_id=${companyId}`);
@@ -337,14 +338,14 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await expect(member.getByRole('link', { name: /create vacancy|post a job/i })).toHaveCount(0);
         expect((await audienceGet(member, `/api/v1/employer/jobs?company_id=${companyId}`)).status()).toBe(403);
 
-        await page.getByRole('button', { name: 'Edit access' }).click();
+        await invitedMember.getByRole('button', { name: 'Edit access' }).click();
         await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption('company_administrator');
         await page.getByRole('checkbox', { name: 'Active membership' }).check();
         const promoted = responseFor(page, 'PATCH', `/api/v1/employer/team/${membership.id}`);
         await page.getByRole('button', { name: 'Save membership', exact: true }).click();
         expect((await jsonFrom(await promoted)).data.role).toBe('company_administrator');
 
-        await page.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
+        await invitedMember.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
         const transfer = page.getByRole('alertdialog', { name: 'Transfer ownership', exact: true });
         await expect(transfer).toContainText('Asta Recruiter');
         const transferred = responseFor(page, 'POST', '/api/v1/employer/team/ownership');

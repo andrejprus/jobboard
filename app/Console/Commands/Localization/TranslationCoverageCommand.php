@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands\Localization;
 
+use App\Models\Localization\ManagedLocale;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\TranslationManagement\TranslationCatalog;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Input\InputOption;
 
 final class TranslationCoverageCommand extends Command
@@ -32,7 +32,7 @@ final class TranslationCoverageCommand extends Command
     public function handle(TranslationCatalog $catalog, ManagedLanguage $languages): int
     {
         $selected = $this->option('locale');
-        $codes = DB::table('managed_languages')
+        $codes = ManagedLocale::query()
             ->when($selected, fn ($query) => $query->where('code', $selected), fn ($query) => $query->where('active', true))
             ->orderBy('code')->pluck('code');
 

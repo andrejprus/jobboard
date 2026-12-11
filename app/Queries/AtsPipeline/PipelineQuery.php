@@ -5,17 +5,25 @@ namespace App\Queries\AtsPipeline;
 use App\Enums\Applications\ApplicationStatus;
 use App\Filters\BooleanSearch;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Companies\Company;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Skills\Skill;
+use App\Models\Users\User;
 use App\Queries\Applications\ApplicationQuery;
 use App\Queries\Interviews\InterviewQuery;
 use App\Services\Applications\ApplicationDocuments;
 use App\Services\AtsPipeline\RecruitmentStage;
+use App\Services\Avatars\AvatarUrls;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Recruitment\RecruitmentScope;
 use App\Services\Settings\CandidateVisibility;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 
 final class PipelineQuery
 {
@@ -26,37 +34,44 @@ final class PipelineQuery
     {
         $query = ApplicationQuery::cards($scope);
         if (! empty($filters['job_id'])) {
-            $query->where('applications.job_id', $filters['job_id']);
+            $query->where((new Application)->qualifyColumn('job_id'), $filters['job_id']);
         }
         if (! empty($filters['search'])) {
             $query->whereHas('user', fn ($user) => BooleanSearch::whereContains($user, 'name', $filters['search']));
         }
 
-        return $query->latest('applications.created_at')->orderByDesc('applications.id')->paginate((int) ($filters['per_page'] ?? 20), page: (int) ($filters['page'] ?? 1));
+        return $query->latest((new Application)->qualifyColumn('created_at'))->orderByDesc((new Application)->qualifyColumn('id'))->paginate((int) ($filters['per_page'] ?? 20), page: (int) ($filters['page'] ?? 1));
     }
 
     public function details(RecruitmentScope $scope, int $application): array
     {
         $record = ApplicationQuery::cards($scope)
-            ->leftJoin('reference_entries as closing_reference', 'closing_reference.id', '=', 'cases.closing_reason_reference_id')
-            ->addSelect(['closing_reference.code as closing_reason_code', 'closing_reference.name as closing_reason_name', 'closing_reference.labels as closing_reason_labels'])
+            ->with(['recruitmentCase:id,application_id,closing_reason_reference_id', 'recruitmentCase.closingReason:id,code,name,labels'])
             ->findOrFail($application);
         $notesVisible = $scope->can(CompanyAccess::NOTES_VIEW);
         $canManage = $scope->can(CompanyAccess::APPLICATIONS_MANAGE);
         $notes = $notesVisible
-            ? DB::table('recruitment_notes')->where('application_id', $record->id)->latest('id')
+            ? $record->recruitmentNotes()->latest('id')
                 ->limit(100)->get(['id', 'author_id', 'body', 'body_document', 'created_at'])
             : [];
-        $history = DB::table('recruitment_stage_transitions as steps')
-            ->leftJoin('reference_entries as closing_reference', 'closing_reference.id', '=', 'steps.closing_reason_reference_id')
-            ->where('steps.company_id', $scope->company->id)->where('steps.application_id', $record->id)
-            ->latest('steps.id')->limit(100)
-            ->get(['steps.id', 'steps.actor_id', 'steps.from_stage', 'steps.to_stage', 'steps.public_status', 'steps.created_at',
-                'closing_reference.code as closing_reason_code', 'closing_reference.name as closing_reason_name', 'closing_reference.labels as closing_reason_labels']);
+        $history = $record->stageTransitions()->where('company_id', $scope->company->id)
+            ->with('closingReason:id,code,name,labels')->latest('id')->limit(100)
+            ->get(['id', 'actor_id', 'from_stage', 'to_stage', 'public_status', 'created_at', 'closing_reason_reference_id']);
+
+        $people = User::query()->whereKey(collect($notes)->pluck('author_id')->merge($history->pluck('actor_id'))->filter()->unique()->all())
+            ->get(explode(',', AvatarUrls::CONTACT_COLUMNS))->keyBy('id');
+        foreach ($notes as $note) {
+            $author = $people->get($note->author_id);
+            $note->setAttribute('author', $author ? AvatarUrls::identity($author) : null);
+        }
+        foreach ($history as $step) {
+            $actor = $people->get($step->actor_id);
+            $step->setAttribute('actor', $actor ? AvatarUrls::identity($actor) : null);
+        }
 
         $locale = app()->getLocale();
-        $this->localizeReason($record, $locale);
-        $history->each(fn (object $step) => $this->localizeReason($step, $locale));
+        $this->localizeReason($record, $record->recruitmentCase?->closingReason, $locale);
+        $history->each(fn (RecruitmentStageTransition $step) => $this->localizeReason($step, $step->closingReason, $locale));
 
         return [
             'application' => $record,
@@ -74,45 +89,39 @@ final class PipelineQuery
 
     private function professionalProfile(RecruitmentScope $scope, Application $record): ?array
     {
-        $visible = CandidateVisibility::query($scope->company)->whereKey($record->user_id)->select('users.id');
+        $visible = CandidateVisibility::query($scope->company)->whereKey($record->user_id)->select((new User)->qualifyColumn('id'));
         $profile = CandidateVisibility::withApplicationContext($visible, $scope->company)->with('settings:user_id,data')->first();
-        if ($profile === null) {
+        if (! $profile instanceof User) {
             return null;
         }
 
         $work = in_array('work_history', CandidateVisibility::fieldsFor($profile, $scope->company), true)
-            ? $profile->careerEntries()->where('type', 'work')->orderBy('sort_order')->orderByDesc('id')->limit(10)->get(['id', 'data'])
-                ->map(fn ($entry) => ['id' => $entry->id, ...Arr::only($entry->data, ['position', 'company', 'starts_at', 'ends_at', 'current'])])->all()
+            ? ProfileEntry::query()->whereBelongsTo($profile, 'user')->where('type', 'work')
+                ->orderBy('sort_order')->orderByDesc('id')->limit(10)->get(['id', 'data'])
+                ->map(fn (ProfileEntry $entry) => ['id' => $entry->id, ...Arr::only($entry->data ?? [], ['position', 'company', 'starts_at', 'ends_at', 'current'])])->all()
             : [];
 
-        $skills = $profile->skills()->orderBy('skills.id')->limit(50)->get(['skills.id', 'skills.name']);
+        $skills = $profile->skills()->orderBy((new Skill)->qualifyColumn('id'))->limit(50)->get([(new Skill)->qualifyColumn('id'), (new Skill)->qualifyColumn('name')]);
 
         return ['skills' => $skills->map->only(['id', 'name'])->all(), 'work_history' => $work];
     }
 
-    private function localizeReason(object $record, string $locale): void
+    private function localizeReason(Application|RecruitmentStageTransition $record, ?ReferenceEntry $reason, string $locale): void
     {
-        if ($record->closing_reason_code !== null) {
-            $record->closing_reason_name = ReferenceCatalog::label((object) [
-                'name' => $record->closing_reason_name,
-                'labels' => $record->closing_reason_labels,
-            ], $locale);
+        if ($reason !== null) {
+            $record->setAttribute('closing_reason_code', $reason->code);
+            $record->setAttribute('closing_reason_name', ReferenceCatalog::label($reason, $locale));
         }
     }
 
     public function board(RecruitmentScope $scope, array $filters): array
     {
         $query = ApplicationQuery::cards($scope)
-            ->when(! empty($filters['job_id']), fn ($query) => $query->where('applications.job_id', $filters['job_id']));
+            ->when(! empty($filters['job_id']), fn ($query) => $query->where((new Application)->qualifyColumn('job_id'), $filters['job_id']));
         $stages = RecruitmentStage::forCompany($scope->company->id);
-        $withdrawn = DB::raw('applications.withdrawn_at IS NOT NULL AS is_withdrawn');
-        $stageCounts = (clone $query)->withoutEagerLoads()
-            ->select(['cases.stage_key', 'applications.status', $withdrawn, DB::raw('COUNT(*) AS aggregate')])
-            ->groupBy('cases.stage_key', 'applications.status', DB::raw('applications.withdrawn_at IS NOT NULL'))->get()
-            ->groupBy(fn (Application $row) => RecruitmentStage::boardKey($row, $stages))
-            ->map(fn ($rows) => $rows->sum('aggregate'));
+        $stageCounts = $this->stageCounts($scope, $stages, $filters['job_id'] ?? null);
 
-        $stageCards = $query->latest('applications.created_at')->orderByDesc('applications.id')
+        $stageCards = $query->latest((new Application)->qualifyColumn('created_at'))->orderByDesc((new Application)->qualifyColumn('id'))
             ->paginate(60, page: (int) ($filters['page'] ?? 1));
 
         $cards = $stageCards->getCollection()
@@ -128,5 +137,47 @@ final class PipelineQuery
             'can_manage_stages' => $scope->can(CompanyAccess::STAGES_MANAGE),
             'can_move_cards' => $scope->can(CompanyAccess::APPLICATIONS_MANAGE),
         ];
+    }
+
+    /**
+     * @param  Collection<int, array{key: string, name: string, public_status: ?ApplicationStatus}>  $stages
+     * @return Collection<string, int>
+     */
+    private function stageCounts(RecruitmentScope $scope, Collection $stages, ?int $jobId): Collection
+    {
+        $application = new Application;
+        $applicationKey = $application->getQualifiedKeyName();
+        $status = $application->qualifyColumn('status');
+        $withdrawnAt = $application->qualifyColumn('withdrawn_at');
+        $allowed = $scope->applications()->when($jobId !== null, fn (Builder $allowed) => $allowed->where('job_id', $jobId))
+            ->select($applicationKey);
+        $fallbackStages = $stages->filter(fn (array $stage) => $stage['public_status'] !== null)->unique('public_status')->keyBy('key');
+        $first = $stages->first()['key'];
+        $laterStatuses = $fallbackStages->except($first)->pluck('public_status')->all();
+        $counts = [];
+        $aliases = [];
+        foreach ($stages as $position => $stage) {
+            $key = $stage['key'];
+            $alias = 'stage_total_'.$position;
+            $aliases[$key] = $alias;
+            $counts['applications as '.$alias] = static fn (Builder $applications) => $applications
+                ->whereIn($applicationKey, $allowed)->whereNull($withdrawnAt)
+                ->where(static fn (Builder $match) => $match
+                    ->whereHas('recruitmentCase', static fn (Builder $case) => $case->where('stage_key', $key)
+                        ->where('public_status', '<>', ApplicationStatus::Withdrawn))
+                    ->when($key === $first || $fallbackStages->has($key), static fn (Builder $options) => $options
+                        ->orWhere(static fn (Builder $legacy) => $legacy->doesntHave('recruitmentCase')
+                            ->where($status, '<>', ApplicationStatus::Withdrawn)
+                            ->when($key === $first, static fn (Builder $unmapped) => $unmapped->whereNotIn($status, $laterStatuses),
+                                static fn (Builder $mapped) => $mapped->where($status, $stage['public_status'])))));
+        }
+        $aliases[RecruitmentStage::WITHDRAWN_COLUMN] = 'withdrawn_total';
+        $counts['applications as withdrawn_total'] = static fn (Builder $applications) => $applications
+            ->whereIn($applicationKey, $allowed)->where(static fn (Builder $match) => $match
+            ->whereNotNull($withdrawnAt)->orWhereRelation('recruitmentCase', 'public_status', ApplicationStatus::Withdrawn)
+            ->orWhere(static fn (Builder $legacy) => $legacy->doesntHave('recruitmentCase')->where($status, ApplicationStatus::Withdrawn)));
+        $record = Company::query()->whereKey($scope->company->id)->select('id')->withCount($counts)->firstOrFail();
+
+        return collect($aliases)->map(static fn (string $alias): int => (int) $record->getAttribute($alias));
     }
 }

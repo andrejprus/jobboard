@@ -2,11 +2,16 @@
 
 namespace App\Models\Jobs;
 
+use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\ApplicationMethod;
 use App\Enums\Jobs\JobContactVisibility;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Observers\Seo\JobFormIndexingObserver;
 use App\Services\ContentManagement\RichTextDocument;
+use App\Support\Jobs\ApplicationDeadline;
 use App\Support\SalaryAmounts;
 use Database\Factories\Jobs\JobFormDetailsFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
 
 /** @property array<string, mixed> $data */
+#[ObservedBy(JobFormIndexingObserver::class)]
 class JobFormDetails extends Model
 {
     /** @use HasFactory<JobFormDetailsFactory> */
@@ -25,11 +31,14 @@ class JobFormDetails extends Model
 
     protected $fillable = ['job_id', 'data'];
 
-    protected $hidden = ['salary_min_minor', 'salary_max_minor'];
+    protected $hidden = ['salary_min_minor', 'salary_max_minor', 'application_deadline_micros', 'preference_latitude', 'preference_longitude', 'profession_id'];
 
     protected function casts(): array
     {
-        return ['data' => 'array', 'salary_min_minor' => 'integer', 'salary_max_minor' => 'integer'];
+        return [
+            'data' => 'array', 'salary_min_minor' => 'integer', 'salary_max_minor' => 'integer', 'application_deadline_micros' => 'integer',
+            'preference_latitude' => 'double', 'preference_longitude' => 'double',
+        ];
     }
 
     protected static function booted(): void
@@ -37,8 +46,26 @@ class JobFormDetails extends Model
         static::saving(static function (self $model): void {
             if ($model->isDirty('data')) {
                 $model->forceFill(SalaryAmounts::jobForm($model->data ?? []));
+                $model->setAttribute('application_deadline_micros', ApplicationDeadline::filterTimestamp(
+                    $model->data['conditions']['application_deadline'] ?? null,
+                ));
+                [$latitude, $longitude] = self::coordinatePair(
+                    $model->data['location']['latitude'] ?? null,
+                    $model->data['location']['longitude'] ?? null,
+                ) ?? [null, null];
+                $model->forceFill(['preference_latitude' => $latitude, 'preference_longitude' => $longitude]);
             }
         });
+    }
+
+    /** @return array{float, float}|null */
+    public static function coordinatePair(mixed $latitude, mixed $longitude): ?array
+    {
+        if (! is_numeric($latitude) || ! is_numeric($longitude) || abs((float) $latitude) > 90 || abs((float) $longitude) > 180) {
+            return null;
+        }
+
+        return [(float) $latitude, (float) $longitude];
     }
 
     /** @return BelongsTo<JobListing, $this> */
@@ -47,26 +74,60 @@ class JobFormDetails extends Model
         return $this->belongsTo(JobListing::class);
     }
 
+    /** @return BelongsTo<JobFormDepartment, $this> */
+    public function editorDepartment(): BelongsTo
+    {
+        return $this->belongsTo(JobFormDepartment::class, 'editor_department_id');
+    }
+
+    /** @return BelongsTo<ReferenceEntry, $this> */
+    public function profession(): BelongsTo
+    {
+        return $this->belongsTo(ReferenceEntry::class)->where('kind', ReferenceKind::Professions);
+    }
+
+    private const CARD_FIELDS = [
+        'summary' => 'summary',
+        'work_format' => 'work_format',
+        'career_level' => 'career_level',
+        'required_skill_ids' => 'required_skill_ids',
+        'salary' => 'salary',
+        'application_deadline' => 'conditions->application_deadline',
+        'application_method' => 'application->method',
+        'external_application_url' => 'application->external_url',
+    ];
+
+    /** @return BelongsTo<ReferenceEntry, $this> */
+    public function experienceLevel(): BelongsTo
+    {
+        return $this->belongsTo(ReferenceEntry::class, 'card_career_level', 'code')
+            ->where('kind', ReferenceKind::ExperienceLevels);
+    }
+
+    /** @param Builder<self> $query */
     public function scopeCardFields(Builder $query): void
     {
-        $query->leftJoin('reference_entries as level', function ($join): void {
-            $join->where('level.kind', 'experience_levels')
-                ->whereRaw("level.code = json_extract(job_form_details.data, '$.career_level')");
-        })->select([
-            'job_form_details.job_id', 'job_form_details.salary_min_minor', 'job_form_details.salary_max_minor',
-            'level.name as experience_name', 'level.labels as experience_labels',
-        ])->selectRaw(<<<'SQL'
-            json_object(
-                'summary', json_extract(job_form_details.data, '$.summary'),
-                'work_format', json_extract(job_form_details.data, '$.work_format'),
-                'career_level', json_extract(job_form_details.data, '$.career_level'),
-                'required_skill_ids', json_extract(job_form_details.data, '$.required_skill_ids'),
-                'salary', json_extract(job_form_details.data, '$.salary'),
-                'application_deadline', json_extract(job_form_details.data, '$.conditions.application_deadline'),
-                'application_method', json_extract(job_form_details.data, '$.application.method'),
-                'external_application_url', json_extract(job_form_details.data, '$.application.external_url')
-            ) AS data
-            SQL);
+        $columns = ['job_id', 'salary_min_minor', 'salary_max_minor'];
+        foreach (self::CARD_FIELDS as $attribute => $path) {
+            $columns[] = 'data->'.$path.' as card_'.$attribute;
+        }
+
+        $query->select($columns)->withCasts(['card_salary' => 'array', 'card_required_skill_ids' => 'array'])
+            ->with('experienceLevel:id,code,name,labels');
+    }
+
+    public function cardData(): array
+    {
+        if (! array_key_exists('card_summary', $this->getAttributes())) {
+            return $this->data ?? [];
+        }
+
+        $data = [];
+        foreach (self::CARD_FIELDS as $attribute => $path) {
+            $data[$attribute] = $this->getAttribute('card_'.$attribute);
+        }
+
+        return $data;
     }
 
     public static function forJob(JobListing $job): ?self
@@ -108,7 +169,8 @@ class JobFormDetails extends Model
                 'language', 'work_format', 'career_level', 'summary', 'description', 'responsibilities', 'requirements',
                 'preferred_qualifications', 'benefits', 'benefit_codes', 'hiring_process', 'hiring_process_document', 'education_level',
                 'required_skill_ids', 'preferred_skill_ids', 'languages', 'experience_min', 'experience_max',
-                'certificates',
+                'certificates', 'required_certification_ids', 'preferred_certification_ids',
+                'subcategory_id', 'profession_id', 'specialization_id', 'additional_category_ids',
             ]),
             'salary' => $salary,
             'location' => Arr::only($data['location'] ?? [], ['country', 'region_id', 'city_id', 'city_name', 'address', 'postal_code', 'remote_countries', 'relocation', 'visa_sponsorship']),

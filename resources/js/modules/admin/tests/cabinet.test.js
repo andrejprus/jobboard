@@ -93,18 +93,51 @@ describe('admin screens', () => {
     });
 
     it('renders settings and persists the admin form endpoint', async () => {
-        const data = { registration_enabled: true, maintenance_banner: null, max_active_jobs_per_employer: 0, ...platformUiDefaults };
-        const updated = { ...data, registration_enabled: false, ui_density: 'comfortable' };
-        api.get.mockImplementation((path) => path === '/v1/admin/settings' ? ok(data) : ok([]));
-        api.patch.mockResolvedValue({ data: { data: updated } });
+        const data = {
+            registration_enabled: true, maintenance_banner: null, max_active_jobs_per_employer: 0,
+            candidate_headline_max: 150, candidate_headline_label: 'headline', public_header_order: ['home', 'jobs', 'companies', 'about', 'contact'], ...platformUiDefaults,
+            candidate_headline_clearable: true,
+            candidate_field_actions: { hide_clear: [], enable_copy: [], variant: 'ghost', clear_icon: 'close', copy_first: false, overrides: [] },
+            job_field_actions: { hide_clear: [], enable_copy: [], enable_reset: [], variant: 'ghost', clear_icon: 'close', copy_first: false, overrides: [] },
+            public_header_icons: { home: 'home', jobs: 'jobs', companies: 'companies', about: 'info', contact: 'email' },
+            public_header_hidden: [],
+            revision: 'a'.repeat(64),
+        };
+        const updated = { ...data, registration_enabled: false, candidate_headline_clearable: false, ui_density: 'comfortable' };
+        const candidate_headline_bounds = { min: 20, max: 150 };
+        api.get.mockImplementation((path) => path === '/v1/admin/settings' ? ok({ ...data, candidate_headline_bounds }) : ok([]));
+        api.patch.mockResolvedValue({ data: { data: { ...updated, candidate_headline_bounds, revision: 'b'.repeat(64) } } });
         const { wrapper } = await mountApp({ path: '/admin/settings', user: admin });
         await wrapper.find('input[type="checkbox"]').setValue(false);
+        await wrapper.get('input[name="candidate_headline_clearable"]').setValue(false);
         await wrapper.get('select[name="ui_density"]').setValue('comfortable');
         await wrapper.find('.admin-main form').trigger('submit');
         await flushPromises();
 
         expect(api.patch).toHaveBeenCalledWith('/v1/admin/settings', updated, undefined);
         expect(wrapper.text()).toContain('Settings saved.');
+        wrapper.unmount();
+    });
+
+    it('keeps unsaved settings on a conflict and fetches fresh values on reload', async () => {
+        const first = { candidate_headline_max: 100, candidate_headline_bounds: { min: 20, max: 150 }, revision: 'a'.repeat(64) };
+        const latest = { ...first, candidate_headline_max: 110, revision: 'b'.repeat(64) };
+        let current = first;
+        api.get.mockImplementation((path) => path === '/v1/admin/settings' ? ok(current) : ok([]));
+        api.patch.mockRejectedValue({ response: { status: 409 } });
+        const { wrapper } = await mountApp({ path: '/admin/settings', user: admin });
+        const headline = () => wrapper.get('input[name="candidate_headline_max"]');
+        await headline().setValue('120');
+        current = latest;
+        await wrapper.find('.admin-main form').trigger('submit');
+        await flushPromises();
+        expect(headline().element.value).toBe('120');
+        expect(wrapper.get('[role="alert"]').text()).toContain('Settings changed in another session.');
+        const reload = wrapper.findAll('button').find((button) => button.text() === 'Reload settings');
+        await reload.trigger('click');
+        await flushPromises();
+        expect(api.get).toHaveBeenLastCalledWith('/v1/admin/settings', { fresh: true });
+        expect(headline().element.value).toBe('110');
         wrapper.unmount();
     });
 });

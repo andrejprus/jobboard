@@ -1,12 +1,14 @@
 <script setup>
 import { CompanyMediaType } from '@/generated/enums';
-import { reactive, ref } from 'vue';
+import { nextTick, reactive, ref } from 'vue';
 import { removeCompanyImage, uploadCompanyImage } from '@/modules/companies/api';
 import { useLanguageStore } from '@/stores/language';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { errorMessage } from '@/localization/apiErrors';
+import FormError from '@/components/forms/FormError.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormImageUpload from '@/components/forms/FormImageUpload.vue';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
@@ -18,6 +20,8 @@ const { text: t } = useLanguageStore();
 const files = reactive({});
 const errors = reactive({});
 const active = ref(null);
+const removal = ref(null);
+const removalError = ref('');
 const uploadProgress = useUploadProgress();
 const sections = [
     { type: CompanyMediaType.Logo, label: 'company.editor.uploadLogo', limit: 5 },
@@ -44,17 +48,29 @@ async function upload(type) {
     }
 }
 
-async function remove(item) {
-    if (active.value) return;
+function confirmRemoval(event, item, label, index) {
+    event.currentTarget?.focus();
+    removalError.value = '';
+    removal.value = { item, description: `${t(label)} ${index + 1}` };
+}
+
+async function remove() {
+    if (active.value || !removal.value || props.disabled) return;
+    const { item } = removal.value;
     active.value = item.id;
-    errors[item.type] = '';
+    removalError.value = '';
     try {
         await removeCompanyImage(item.id, { params: { company_id: props.companyId } });
         emit('remove', item);
+        removal.value = null;
     } catch (failure) {
-        errors[item.type] = errorMessage(failure, t('errors.actionFailed'));
+        removalError.value = errorMessage(failure, t('errors.actionFailed'));
     } finally {
         active.value = null;
+    }
+    if (!removal.value) {
+        await nextTick();
+        document.getElementById(`company-upload-${item.type}`)?.focus();
     }
 }
 </script>
@@ -78,9 +94,14 @@ async function remove(item) {
           <img :src="item.url" :alt="t(label) + ' ' + (index + 1)" class="h-24 max-w-full rounded-lg object-cover">
           <UiButton variant="secondary" :disabled="disabled || Boolean(active)" :loading="active === item.id"
             :loading-label="t('common.ui.loading')" :aria-label="t('common.ui.remove') + ' ' + t(label) + ' ' + (index + 1)"
-            @click="remove(item)">{{ t('common.ui.remove') }}</UiButton>
+            @click="confirmRemoval($event, item, label, index)">{{ t('common.ui.remove') }}</UiButton>
         </li>
       </ul>
     </div>
   </div>
+  <UiConfirmDialog v-if="removal" open :title="t('employer.ui.delete')" :description="removal.description"
+      :confirm-label="t('employer.ui.delete')" :loading="active === removal.item.id" :disabled="disabled" :close-on-confirm="false"
+      @cancel="removal = null" @confirm="remove">
+    <FormError v-if="removalError" :messages="removalError" />
+  </UiConfirmDialog>
 </template>

@@ -3,6 +3,7 @@
 namespace App\Support\Jobs;
 
 use Carbon\CarbonImmutable;
+use DateTimeInterface;
 
 final class ApplicationDeadline
 {
@@ -29,5 +30,21 @@ final class ApplicationDeadline
     public static function hasPassed(string $value): bool
     {
         return self::instant($value)?->isPast() ?? true;
+    }
+
+    public static function filterTimestamp(mixed $value): ?int
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $deadline = is_string($value) ? self::instant($value) : null;
+
+        return $deadline === null ? PHP_INT_MIN : self::microseconds($deadline);
+    }
+
+    public static function microseconds(DateTimeInterface $instant): int
+    {
+        return $instant->getTimestamp() * 1_000_000 + (int) $instant->format('u');
     }
 }

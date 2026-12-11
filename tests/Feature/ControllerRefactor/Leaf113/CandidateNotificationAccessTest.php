@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\ControllerRefactor\Leaf113;
 
+use App\Models\Notifications\CabinetNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -15,7 +15,7 @@ final class CandidateNotificationAccessTest extends TestCase
     {
         $candidate = $this->seeker();
         $other = $this->seeker();
-        $id = DB::table('cabinet_notifications')->insertGetId([
+        $id = CabinetNotification::query()->insertGetId([
             'user_id' => $candidate->id, 'title' => 'Application received', 'message' => 'Your application was sent.',
             'created_at' => now(),
         ]);
@@ -28,12 +28,12 @@ final class CandidateNotificationAccessTest extends TestCase
         Sanctum::actingAs($candidate);
         $this->getJson($path)->assertOk()->assertJsonPath('data.0.id', $id)->assertJsonPath('meta.unread', 1);
         $this->patchJson($path.'/'.$id.'/read')->assertOk()->assertExactJson(['data' => ['read' => true]]);
-        $firstRead = DB::table('cabinet_notifications')->where('id', $id)->value('read_at');
+        $firstRead = CabinetNotification::query()->where('id', $id)->first(['read_at'])?->getRawOriginal('read_at');
         $this->assertNotNull($firstRead);
 
         $this->travel(2)->minutes();
         $this->patchJson($path.'/'.$id.'/read')->assertOk();
-        $this->assertDatabaseHas('cabinet_notifications', ['id' => $id, 'read_at' => $firstRead]);
+        $this->assertDatabaseHas(CabinetNotification::class, ['id' => $id, 'read_at' => $firstRead]);
         $this->getJson($path)->assertOk()->assertJsonPath('meta.unread', 0);
     }
 }

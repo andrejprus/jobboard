@@ -5,7 +5,7 @@ import { currentAccount, signIn, horizontalOverflow, selectInterfaceLanguage } f
 
 const catalogs = new URL('../../resources/js/localization/locales/', import.meta.url);
 
-test('contact offers actionable help and counts the message at 320 pixels', async ({ page }) => {
+test('contact offers actionable help and counts the message at 320 pixels', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto('/contact');
     const main = page.getByRole('main');
@@ -13,16 +13,17 @@ test('contact offers actionable help and counts the message at 320 pixels', asyn
     await expect(main.getByRole('heading', { name: 'Find help faster' })).toBeVisible();
     const message = main.getByRole('textbox', { name: 'Message', exact: true });
     await expect(message).toHaveAccessibleDescription(/If it concerns a vacancy, include its link/);
-    await expect(message).toHaveAttribute('maxlength', '4000');
-    await expect(main.getByText('0 / 4,000 characters')).toBeVisible();
+    await expect(message).toHaveAttribute('maxlength', '10000');
+    await expect(main.getByText('0 / 10,000 characters')).toBeVisible();
     await message.fill('Test message');
-    await expect(main.getByText('12 / 4,000 characters')).toBeVisible();
+    await expect(main.getByText('12 / 10,000 characters')).toBeVisible();
     await expect(main.getByRole('link', { name: 'Frequently asked questions' })).toHaveAttribute('href', '/faq');
     await expect(main.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/forgot-password');
     await expect(main.getByRole('link', { name: 'Find Jobs' })).toHaveAttribute('href', '/jobs');
     await expect(main.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
-    const audit = await new AxeBuilder({ page }).include('main')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    const axe = new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
+    if (browserName === 'firefox') axe.setLegacyMode();
+    const audit = await axe.analyze();
     expect(audit.violations).toEqual([]);
     expect(await horizontalOverflow(page)).toBe(0);
 });

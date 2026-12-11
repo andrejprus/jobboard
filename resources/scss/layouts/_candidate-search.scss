@@ -1,0 +1,42 @@
+html:has(.candidate-search) {
+  scrollbar-gutter: stable;
+}
+
+.candidate-search {
+  container: candidate-search / inline-size;
+  max-inline-size: var(--ui-container-xl);
+  margin-inline: auto;
+}
+
+.candidate-search-columns {
+  --candidate-preview-inline: 0;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-5);
+  align-items: start;
+}
+
+@container candidate-search (inline-size >= 48rem) {
+  .candidate-search-columns {
+    grid-template-columns: minmax(var(--ui-grid-column-lg), var(--ui-job-search-filter-max-width)) minmax(0, 1fr);
+  }
+}
+
+@container candidate-search (inline-size >= 74rem) {
+  .candidate-search-columns {
+    --candidate-preview-inline: 1;
+  }
+
+  .candidate-search-columns[data-preview='true'] {
+    grid-template-columns: minmax(var(--ui-layout-side-width), var(--ui-job-search-filter-max-width)) minmax(0, 1fr) clamp(var(--ui-dialog-sm), 33%, var(--ui-dialog-md));
+  }
+}
+
+.candidate-search-preview {
+  position: sticky;
+  inset-block-start: calc(var(--ui-workspace-topbar-height) + var(--ui-space-4));
+  max-block-size: calc(var(--ui-available-block-size) - var(--ui-workspace-topbar-height) - 2 * var(--ui-space-4));
+  overflow: auto;
+  overscroll-behavior: contain;
+}

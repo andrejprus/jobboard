@@ -10,6 +10,7 @@ use App\Http\Requests\Notifications\RecruitmentNotificationFeedRequest;
 use App\Http\Resources\Notifications\NotificationPageResource;
 use App\Http\Resources\Notifications\ReadNotificationResource;
 use App\Http\Resources\Support\EmptyDataResource;
+use App\Queries\Avatars\NotificationAvatars;
 use App\Queries\Notifications\RecruitmentNotificationFeed;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\CompanyContext;
@@ -17,12 +18,14 @@ use App\Services\Recruitment\RecruitmentScope;
 
 final class ActivityController
 {
-    public function index(RecruitmentNotificationFeedRequest $request, CompanyContext $context, RecruitmentNotificationFeed $feed): NotificationPageResource
+    public function index(RecruitmentNotificationFeedRequest $request, CompanyContext $context, RecruitmentNotificationFeed $feed, NotificationAvatars $avatars): NotificationPageResource
     {
         $audience = $this->audience($request, $context);
         [$page, $unread] = $request->usesCursor()
             ? $feed->cursor($audience, $request->limit(30), $request->validated('cursor'), $request->onlyUnread(), $request->category())
             : $feed->paginate($audience, $request->pageNumber(), $request->onlyUnread(), $request->category());
+
+        $avatars->attach($page->getCollection(), $audience->actor, $audience->company);
 
         return new NotificationPageResource($page, $unread);
     }

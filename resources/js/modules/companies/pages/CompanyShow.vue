@@ -1,25 +1,23 @@
 <script setup>
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { loadPublicCompany } from '@/modules/companies/api';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { errorMessage } from '@/localization/apiErrors';
 import { readFailure } from '@/api/errors';
+import { safePhoneUri } from '@/components/forms/phoneValue';
 import JobList from '@/components/jobs/JobList.vue';
 import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import ReportContent from '@/components/feedback/ReportContent.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
-import UiAvatar from '@/components/data-display/UiAvatar.vue';
-import { responsiveMedia } from '@/components/data-display/imageVariants';
-import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
+import MediaGallery from '@/components/data-display/MediaGallery.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import UiTabs from '@/components/navigation/UiTabs.vue';
 import { formatNumber } from '@/localization/format';
-import { PublicEnumGroup } from '@/generated/enums';
-import { enumLabel } from '@/components/forms/enumOptions';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import { useLanguageStore } from '@/stores/language';
+import CompanyBrandHeader from '../components/CompanyBrandHeader.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -31,14 +29,9 @@ const error = ref('');
 const errorState = ref('error');
 const loading = ref(true);
 const retry = ref(0);
+const openingsPanel = ref(null);
 const profile = computed(() => company.value?.profile ?? {});
-const location = computed(() => [...new Set([profile.value.location?.city, profile.value.location?.region, profile.value.location?.country].filter(Boolean))].join(', '));
-const size = computed(() => {
-    const stored = profile.value.company_size;
-    return stored
-        ? enumLabel(PublicEnumGroup.CompanySize, stored, language.text)
-        : profile.value.size;
-});
+const featuredOpenings = computed(() => (company.value?.jobs ?? []).slice(0, 2));
 const aboutFields = computed(() => ['mission', 'history', 'culture', 'hiring_process'].filter((key) => profile.value[key]));
 const benefitFields = computed(() => ['work_conditions', 'benefits', 'development'].filter((key) => profile.value[key]));
 const hasAbout = computed(() => Boolean(company.value?.description || aboutFields.value.length || benefitFields.value.length || profile.value.office_photos?.length));
@@ -48,7 +41,7 @@ const contacts = computed(() => [
     { labelKey: 'linkedin', url: profile.value.linkedin_url, external: true },
     { labelKey: 'facebook', url: profile.value.facebook_url, external: true },
     { labelKey: 'email', url: profile.value.public_email && `mailto:${profile.value.public_email}`, text: profile.value.public_email },
-    { labelKey: 'phone', url: profile.value.public_phone && `tel:${profile.value.public_phone.replace(/[^+\d]/g, '')}`, text: profile.value.public_phone },
+    { labelKey: 'phone', url: safePhoneUri(profile.value.public_phone), text: profile.value.public_phone },
 ].filter(({ url }) => url));
 const socialLinks = computed(() => [...new Set(profile.value.social_links ?? [])]
     .filter((url) => typeof url === 'string' && /^https?:\/\//i.test(url) && URL.canParse(url))
@@ -66,12 +59,16 @@ const localizedLanguages = computed(() => {
     const labels = new Intl.DisplayNames([language.current], { type: 'language' });
     return (profile.value.company_languages ?? []).map((code) => {
         try {
-            return labels.of(code) ?? code;
+            return { code, label: labels.of(code) ?? code };
         } catch {
-            return code;
+            return { code, label: code };
         }
     });
 });
+const overviewFacts = computed(() => [
+    { key: 'company.editor.field.employee_count', value: profile.value.employee_count == null ? null : formatNumber(profile.value.employee_count, {}, language.current) },
+    { key: 'company.editor.field.founded_year', value: profile.value.founded_year },
+].filter(({ value }) => value != null && value !== ''));
 
 watch([() => route.params.slug, () => route.query.page, retry, () => language.current], async ([slug, page], [previousSlug], onCleanup) => {
     const request = new AbortController();
@@ -109,72 +106,57 @@ function selectTab(tab) {
     return router.replace({ query: { ...route.query, tab: tab === 'overview' ? undefined : tab, page: tab === 'jobs' ? route.query.page : undefined } });
 }
 
+async function openJobs() {
+    if (activeTab.value !== 'jobs') await router.push({ query: { ...route.query, tab: 'jobs' } });
+    await nextTick();
+    openingsPanel.value?.focus();
+}
+
 function go(page) {
     router.push({ query: { ...route.query, tab: page === 1 ? 'jobs' : undefined, page: page === 1 ? undefined : String(page) } });
 }
 </script>
 
 <template>
-  <div class="space-y-6 py-8">
+  <div class="space-y-4 py-5 sm:space-y-6 sm:py-8">
     <StateBlock v-if="loading && !company" state="loading" layout="detail" :title="label('loading')" />
     <StateBlock v-else-if="error && !company" :state="errorState" :title="errorState === 'error' ? label('unavailable') : undefined" :message="error"
       :action-label="language.text('jobs.search.retry')" @action="retry++" />
     <template v-else-if="company">
-      <header class="ui-surface overflow-hidden">
-        <img v-if="profile.cover_url" v-bind="responsiveMedia(profile.cover_url, [480, 768, 1024, 1440])"
-          sizes="(min-width: 90rem) 80rem, 100vw" width="1024" height="576" decoding="async"
-          alt="" class="aspect-video max-h-64 w-full object-cover">
-        <div class="space-y-5 p-5 sm:p-6">
-          <div class="flex flex-wrap items-start gap-4">
-            <UiAvatar :src="company.logo ?? ''" :name="company.name" size="lg" decorative />
-            <div class="min-w-0 flex-1 space-y-2">
-              <UiHeading as="h1" size="lg" class="wrap-anywhere">{{ company.name }}</UiHeading>
-              <UiStatusBadge v-if="company.verified" status="verified" :label="label('verified')" icon="verification" />
-              <p v-if="location" class="flex items-start gap-2 text-sm text-secondary wrap-anywhere"><UiIcon name="location" />{{ location }}</p>
-            </div>
-          </div>
-        </div>
-      </header>
+      <CompanyBrandHeader :company="company" :website="website" @open-jobs="openJobs" />
       <UiTabs :items="sections" :model-value="activeTab" :label="label('sections')" @update:model-value="selectTab">
         <template #overview>
-          <section class="space-y-4 py-4">
-            <UiHeading as="h2" size="md">{{ label('overview') }}</UiHeading>
-            <p v-if="profile.short_description" class="max-w-prose wrap-anywhere text-secondary">{{ profile.short_description }}</p>
-            <dl class="grid gap-4 text-sm sm:grid-cols-3">
-              <div v-if="profile.industry" class="wrap-anywhere">
-                <dt class="text-secondary">{{ language.text('company.editor.field.industry') }}</dt>
-                <dd class="font-semibold text-strong">{{ profile.industry }}</dd>
-              </div>
-              <div v-if="size" class="wrap-anywhere">
-                <dt class="text-secondary">{{ language.text('company.editor.field.size') }}</dt>
-                <dd class="font-semibold text-strong">{{ size }}</dd>
-              </div>
-              <div v-if="profile.employee_count != null">
-                <dt class="text-secondary">{{ language.text('company.editor.field.employee_count') }}</dt>
-                <dd class="font-semibold text-strong">{{ formatNumber(profile.employee_count) }}</dd>
-              </div>
-              <div v-if="profile.founded_year">
-                <dt class="text-secondary">{{ language.text('company.editor.field.founded_year') }}</dt>
-                <dd class="font-semibold text-strong">{{ profile.founded_year }}</dd>
-              </div>
-              <div v-if="localizedLanguages.length" class="wrap-anywhere">
-                <dt class="text-secondary">{{ language.text('company.editor.companyLanguages') }}</dt>
-                <dd class="font-semibold text-strong">{{ localizedLanguages.join(' · ') }}</dd>
-              </div>
-              <div>
-                <dt class="text-secondary">{{ label('jobs') }}</dt>
-                <dd class="font-semibold text-strong">{{ formatNumber(company.jobs_count, {}, language.current) }}</dd>
-              </div>
-            </dl>
+          <section v-if="activeTab === 'overview'" class="space-y-5 py-4">
+            <div v-if="overviewFacts.length || localizedLanguages.length" class="space-y-3">
+              <UiHeading as="h2" size="md">{{ label('overview') }}</UiHeading>
+              <dl class="grid gap-4 border-b border-subtle pb-4 text-sm sm:grid-cols-3">
+                <div v-for="fact in overviewFacts" :key="fact.key" class="min-w-0 wrap-anywhere">
+                  <dt class="text-secondary">{{ language.text(fact.key) }}</dt>
+                  <dd class="font-semibold text-strong">{{ fact.value }}</dd>
+                </div>
+                <div v-if="localizedLanguages.length">
+                  <dt class="text-secondary">{{ language.text('company.editor.companyLanguages') }}</dt>
+                  <dd class="flex flex-wrap gap-x-3 gap-y-1 font-semibold text-strong">
+                    <UiFlagLabel v-for="item in localizedLanguages" :key="item.code" :locale="item.code" :label="item.label" />
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <div v-if="featuredOpenings.length" class="space-y-3">
+              <UiHeading as="h2" size="md">{{ label('jobs') }}</UiHeading>
+              <JobList :jobs="featuredOpenings" :columns="2" variant="compact" load-logos-when-visible />
+            </div>
+            <StateBlock v-else-if="!company.jobs_count" :title="label('empty')" />
           </section>
         </template>
         <template #jobs>
-          <section class="space-y-4 py-4" :aria-busy="loading || undefined">
-            <UiHeading as="h2" size="md">{{ label('jobs') }}</UiHeading>
+          <section v-if="activeTab === 'jobs'" ref="openingsPanel" class="scroll-mt-24 space-y-4 py-4" aria-labelledby="company-openings"
+            tabindex="-1" :aria-busy="loading || undefined">
+            <UiHeading id="company-openings" as="h2" size="md">{{ label('jobs') }}</UiHeading>
             <JobListSkeleton v-if="loading" :columns="2" :label="language.text('jobs.search.loading')" />
             <StateBlock v-else-if="error" state="partial" :message="error"
               :action-label="language.text('jobs.search.retry')" @action="retry++" />
-            <JobList v-else-if="company.jobs?.length" :jobs="company.jobs" :columns="2" />
+            <JobList v-else-if="company.jobs?.length" :jobs="company.jobs" :columns="2" load-logos-when-visible />
             <p v-else class="text-sm text-secondary">{{ label('empty') }}</p>
             <UiPagination :page="pagination.current_page" :last-page="pagination.last_page" :disabled="loading"
               :label="label('pagination')" :previous-label="language.text('jobs.search.previous')" :next-label="language.text('jobs.search.next')"
@@ -182,31 +164,26 @@ function go(page) {
           </section>
         </template>
         <template #about>
-          <section class="space-y-5 py-4">
+          <section v-if="activeTab === 'about'" class="space-y-5 py-4">
             <UiHeading as="h2" size="md">{{ label('about') }}</UiHeading>
-            <RichTextContent v-if="company.description" :value="company.description_document ?? company.description" class="wrap-anywhere text-secondary" />
-            <div v-for="key in aboutFields" :key="key">
-              <h3 class="font-semibold text-strong">{{ label(`field.${key}`) }}</h3>
+            <RichTextContent v-if="company.description" :value="company.description_document ?? company.description" class="max-w-prose wrap-anywhere text-secondary" />
+            <div v-for="key in aboutFields" :key="key" class="max-w-prose space-y-2 border-t border-subtle pt-4">
+              <UiHeading as="h3" size="sm">{{ label(`field.${key}`) }}</UiHeading>
               <RichTextContent :value="profile[`${key}_document`] ?? profile[key]" class="wrap-anywhere text-secondary" />
             </div>
             <div v-if="profile.office_photos?.length">
-              <h3 class="mb-2 font-semibold text-strong">{{ label('officePhotos') }}</h3>
-              <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <li v-for="(photo, index) in profile.office_photos" :key="photo">
-                  <img v-bind="responsiveMedia(photo, [480, 768])" sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 45vw, 100vw"
-                    width="480" height="270" :alt="label('officePhotos') + ' ' + (index + 1)" loading="lazy" decoding="async"
-                    class="aspect-video w-full rounded-lg border border-subtle object-cover">
-                </li>
-              </ul>
+              <UiHeading as="h3" size="sm" class="mb-2">{{ label('officePhotos') }}</UiHeading>
+              <MediaGallery :images="profile.office_photos.map((url) => ({ url }))"
+                :title="label('officePhotos')" :synthetic="company.demonstration" />
             </div>
-            <div v-for="key in benefitFields" :key="key">
-              <h3 class="font-semibold text-strong">{{ label(`field.${key}`) }}</h3>
+            <div v-for="key in benefitFields" :key="key" class="max-w-prose space-y-2 border-t border-subtle pt-4">
+              <UiHeading as="h3" size="sm">{{ label(`field.${key}`) }}</UiHeading>
               <RichTextContent :value="profile[`${key}_document`] ?? profile[key]" class="wrap-anywhere text-secondary" />
             </div>
           </section>
         </template>
         <template #contact>
-          <section class="space-y-3 py-4">
+          <section v-if="activeTab === 'contact'" class="space-y-3 py-4">
             <UiHeading as="h2" size="md">{{ label('contact') }}</UiHeading>
             <address v-if="profile.public_address" class="wrap-anywhere text-secondary not-italic">
               {{ [profile.public_address, profile.postal_code].filter(Boolean).join(', ') }}

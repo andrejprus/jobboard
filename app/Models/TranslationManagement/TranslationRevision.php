@@ -4,7 +4,11 @@ namespace App\Models\TranslationManagement;
 
 use App\Enums\TranslationManagement\TranslationSource;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Models\Users\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -32,6 +36,25 @@ final class TranslationRevision extends Model
         'locale', 'key', 'revision', 'text', 'previous_text', 'status', 'previous_status',
         'source', 'source_hash', 'actor_id', 'reviewer_id', 'comment', 'published_at',
     ];
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actor_id')->where('is_demo', true)->where('is_admin', true);
+    }
+
+    /** @return HasMany<self, $this> */
+    public function versionsOfKey(): HasMany
+    {
+        return $this->hasMany(self::class, 'key', 'key');
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeLatestPerEntry(Builder $query): void
+    {
+        $query->whereDoesntHave('versionsOfKey', fn (Builder $versions) => $versions
+            ->whereColumn($versions->getModel()->qualifyColumn('locale'), $this->qualifyColumn('locale'))
+            ->whereColumn($versions->getModel()->qualifyColumn('revision'), '>', $this->qualifyColumn('revision')));
+    }
 
     protected function casts(): array
     {

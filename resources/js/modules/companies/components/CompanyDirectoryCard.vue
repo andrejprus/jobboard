@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { computed, useId } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
@@ -41,7 +42,7 @@ const companySize = computed(() => {
             <dl v-if="company.directory?.industry || company.directory?.size || company.directory?.country" class="space-y-2">
                 <div v-if="company.directory.country" class="flex flex-wrap items-center gap-2">
                     <dt class="sr-only">{{ t('geography.country') }}</dt>
-                    <dd class="flex items-center gap-2"><UiIcon name="location" />{{ company.directory.country }}</dd>
+                    <dd class="flex items-center gap-2"><UiCountryFlag :code="company.directory.country_code"><UiIcon name="location" /></UiCountryFlag>{{ company.directory.country }}</dd>
                 </div>
                 <div v-if="company.directory.industry" class="flex flex-wrap gap-x-2">
                     <dt class="text-muted">{{ t('company.editor.field.industry') }}</dt>

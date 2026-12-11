@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\TalentPools\RecruitmentTalentEntry;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Schema;
 
@@ -11,10 +11,15 @@ Artisan::command('inspire', function () {
 })->purpose(__('console.inspire.description'));
 
 Schedule::call(function (): void {
-    if (Schema::hasTable('recruitment_talent_entries')) {
-        DB::table('recruitment_talent_entries')
-            ->where('retain_until', '<=', now())->delete();
+    if (Schema::hasTable((new RecruitmentTalentEntry)->getTable())) {
+        RecruitmentTalentEntry::query()->where('retain_until', '<=', now())->delete();
     }
 })->name('prune-expired-talent-entries')->daily();
 
 require __DIR__.'/console/jobboard.php';
+
+require base_path('routes/console/avatars.php');
+
+require __DIR__.'/console/seo.php';
+
+require __DIR__.'/console/media.php';

@@ -1,4 +1,5 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { defineAsyncComponent, computed } from 'vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -27,7 +28,7 @@ const trends = [
 const vacancies = [
     { key: 'active', label: 'employer.dashboard.activeJobs', icon: 'jobs' },
     { key: 'draft', label: 'employer.dashboard.drafts', icon: 'documents' },
-    { key: 'paused', label: 'employer.dashboard.pausedJobs', icon: 'clock' },
+    { key: 'paused', label: 'employer.dashboard.pausedJobs', icon: 'pause' },
     { key: 'closed', label: 'employer.dashboard.closedJobs', icon: 'archive' },
 ];
 
@@ -145,9 +146,12 @@ function trend(field) {
           </div>
           <ul v-if="data.latest_applications.length" class="divide-y divide-subtle">
             <li v-for="application in data.latest_applications" :key="application.id" class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-              <div class="min-w-0 wrap-anywhere">
-                <RouterLink :to="scoped(`/employer/applications/${application.id}`)" class="font-semibold text-info hover:underline">{{ application.candidate?.name ?? application.job?.title }}</RouterLink>
-                <p v-if="application.candidate" class="text-secondary">{{ application.job?.title }}</p>
+              <div class="flex min-w-0 items-center gap-2 wrap-anywhere">
+                <UiAvatar v-if="application.candidate" :name="application.candidate.name" :src="application.candidate.avatar_url" :size="32" decorative />
+                <div class="min-w-0">
+                  <RouterLink :to="scoped(`/employer/applications/${application.id}`)" class="font-semibold text-info hover:underline">{{ application.candidate?.name ?? application.job?.title }}</RouterLink>
+                  <p v-if="application.candidate" class="text-secondary">{{ application.job?.title }}</p>
+                </div>
               </div>
               <span class="rounded-sm bg-surface-muted px-3 py-1 text-xs font-medium text-secondary">{{ humanize(application.status) }}</span>
             </li>

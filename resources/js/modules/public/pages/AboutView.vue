@@ -15,7 +15,7 @@ const { text: uiText } = useLanguageStore();
     </div>
     <div class="flex flex-wrap gap-3">
       <UiButton :to="{ name: 'jobs' }">{{ uiText('navigation.public.jobs') }}</UiButton>
-      <UiButton :to="{ name: 'contact' }" variant="secondary">{{ uiText('navigation.public.contact') }}</UiButton>
+      <UiButton icon="email" :to="{ name: 'contact' }" variant="secondary">{{ uiText('navigation.public.contact') }}</UiButton>
     </div>
   </section>
 </template>

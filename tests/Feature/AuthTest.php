@@ -7,6 +7,7 @@ use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -96,7 +97,7 @@ class AuthTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['password']);
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount(User::class, 1);
     }
 
     public function test_regression_register_logs_the_spa_into_the_session(): void
@@ -140,7 +141,7 @@ class AuthTest extends TestCase
             ->assertJsonPath('user.company.id', $user->company->id)
             ->assertJsonPath('user.skills.0.name', 'Hiring');
         $this->assertNotEmpty($response->json('token'));
-        $this->assertDatabaseCount('personal_access_tokens', 1);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 1);
     }
 
     public function test_login_rejects_bad_credentials(): void
@@ -160,7 +161,7 @@ class AuthTest extends TestCase
             ->assertJsonValidationErrors(['email', 'password']);
 
         $this->assertGuest('web');
-        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
     }
 
     public function test_regression_login_regenerates_the_session_id(): void
@@ -233,8 +234,8 @@ class AuthTest extends TestCase
             ->assertOk()
             ->assertExactJson(['message' => 'Logged out successfully']);
 
-        $this->assertDatabaseCount('personal_access_tokens', 1);
-        $this->assertDatabaseHas('personal_access_tokens', ['name' => 'other_device']);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 1);
+        $this->assertDatabaseHas(PersonalAccessToken::class, ['name' => 'other_device']);
 
         $this->forgetAuthentication();
         $this->withToken($token)->getJson('/api/user')->assertUnauthorized();
@@ -261,7 +262,7 @@ class AuthTest extends TestCase
         $this->assertNotSame($sessionId, $this->sessionCookie($logout), 'logout kept the old session id');
 
         // The token issued at login is untouched; only the session is ended.
-        $this->assertDatabaseCount('personal_access_tokens', 1);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 1);
 
         $this->forgetAuthentication();
         $this->withHeaders($headers)

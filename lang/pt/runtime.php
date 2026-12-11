@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'Sessão não iniciada.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'É necessário iniciar sessão',
+            '403' => 'Acesso negado',
+            '404' => 'Página não encontrada',
+            '419' => 'A sessão expirou',
+            '429' => 'Demasiados pedidos',
+            '500' => 'Ocorreu um erro',
+            '503' => 'Temporariamente indisponível',
+        ],
+        'generic' => 'Página indisponível',
+        'job_not_found' => 'Oferta não encontrada',
+        'sign_in' => 'Iniciar sessão',
+        'jobs' => 'Ver todas as ofertas',
+        'help' => 'Centro de ajuda',
         'home' => 'Voltar à página inicial',
     ],
     'mail' => [

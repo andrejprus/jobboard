@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { selectInterfaceLanguage, openInterfaceLanguages } from './helpers';
+import { selectInterfaceLanguage, openInterfaceLanguages, flagAssetPattern } from './helpers';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -71,7 +71,7 @@ test('the language picker loads a managed RTL dictionary and preserves the publi
     await expect(arabic).toHaveAttribute('dir', 'rtl');
     await expect(arabicOption.locator('.ui-country-flag')).toHaveCount(0);
     await expect(menu.getByRole('menuitemradio', { name: 'Português do Brasil', exact: true })
-        .locator('.ui-country-flag')).toHaveAttribute('src', /\/br-[^/]+\.svg$/);
+        .locator('.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('br'));
     await selectInterfaceLanguage(language, 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');

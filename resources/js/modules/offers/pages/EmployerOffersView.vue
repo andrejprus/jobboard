@@ -1,4 +1,5 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -28,6 +29,12 @@ const columns = [
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" @retry="load" @update:page="page = $event">
     <template #cell-title="{ row }">
       <RouterLink :to="scoped(`/employer/applications/${row.application_id}`, { panel: 'offers' })" class="font-semibold text-info hover:underline">{{ row.title }}</RouterLink>
+    </template>
+    <template #cell-candidate="{ row }">
+      <span v-if="row.candidate" class="inline-flex items-center gap-2">
+        <UiAvatar :name="row.candidate" :src="row.candidate_avatar_url" :size="32" decorative />
+        <span class="min-w-0 wrap-anywhere">{{ row.candidate }}</span>
+      </span>
     </template>
     <template #cell-status="{ row }">
       <UiStatusBadge :status="row.status" :label="t('offers.status.' + row.status)" />

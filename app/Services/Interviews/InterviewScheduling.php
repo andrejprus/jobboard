@@ -34,7 +34,7 @@ final class InterviewScheduling
         ValidInterviewPeriod::assertSchedule($data->start, $data->end);
 
         $organizerId = $data->organizerId ?? $interview->organizer_id ?? $scope->actor->id;
-        $previousTeam = $interview->exists ? $interview->interviewers()->orderBy('users.id')->pluck('users.id')->all() : [];
+        $previousTeam = $interview->exists ? $interview->interviewers()->orderBy((new User)->qualifyColumn('id'))->pluck((new User)->qualifyColumn('id'))->all() : [];
         $team = array_values(array_diff($data->interviewerIds ?? $previousTeam, [$organizerId]));
         sort($team);
         $staff = [$organizerId, ...$team];
@@ -42,7 +42,7 @@ final class InterviewScheduling
         $participants = User::query()->whereKey([$application->user_id, ...$staff])
             ->orderBy('id')->lockForUpdate()->get(['id'])->keyBy('id');
         $eligible = CompanyAccess::eligibleStaff($scope->company, $application->job_id, CompanyAccess::APPLICATIONS_VIEW)
-            ->whereKey($staff)->pluck('users.id')->all();
+            ->whereKey($staff)->pluck((new User)->qualifyColumn('id'))->all();
         if (! in_array($organizerId, $eligible, true)) {
             throw ValidationException::withMessages(['organizer_id' => __('recruitment_validation.interview.organizer')]);
         }

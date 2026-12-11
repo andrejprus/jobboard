@@ -82,6 +82,11 @@ return [
         'text_column' => 'CSV-Spaltenüberschrift für den übersetzten Text',
         'apply' => 'Geprüfte Einträge als Entwürfe speichern',
     ],
+    'icons_sync' => [
+        'force' => 'Import in der Produktionsumgebung zulassen',
+        'requires_force' => 'Verwenden Sie --force für den Import in der Produktionsumgebung.',
+        'synced' => 'Im Tabler-Katalog wurden :count Einträge aktualisiert.',
+    ],
     'translation_scan' => [
         'description' => 'Katalogsyntax, Parameter und Verweise in PHP, Blade, Vue und TypeScript prüfen',
         'json' => 'Verweise und Prüfergebnisse als JSON ausgeben',

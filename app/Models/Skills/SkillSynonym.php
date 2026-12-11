@@ -39,7 +39,7 @@ final class SkillSynonym extends Model
 
         return self::query()->select('skill_id')->where(function (Builder $names) use ($aliases): void {
             foreach ($aliases as $alias) {
-                BooleanSearch::whereContains($names, 'skill_synonyms.normalized_name', $alias, 'or');
+                BooleanSearch::whereContains($names, $names->qualifyColumn('normalized_name'), $alias, 'or');
             }
         });
     }

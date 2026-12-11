@@ -4,9 +4,11 @@ import { fileURLToPath } from 'node:url';
 const spec = JSON.parse(readFileSync(new URL('../../docs/api-contracts/openapi.json', import.meta.url), 'utf8'));
 const target = fileURLToPath(new URL('../../resources/js/types/openapi.generated.ts', import.meta.url));
 const pending = new Set([
-    'AccountResponse', 'AdminDashboardResponse', 'AdminUserExportInput', 'ApplicationSubmissionResponse', 'CandidateApplicationDetailResponse', 'CandidateApplicationPage', 'CandidateApplicationResponse',
+    'AdminOccupationLinksInput', 'AdminOccupationLinksResponse', 'AdminReferencePage',
+    'AccountResponse', 'AdminApplicationDetailResponse', 'AdminDashboardResponse', 'AdminUserExportInput', 'ApplicationSubmissionResponse', 'CandidateApplicationDetailResponse', 'CandidateApplicationPage', 'CandidateApplicationResponse',
     'CandidatePrivacyChanges', 'CandidatePrivacyResponse',
-    'PlatformSettingsChanges', 'PlatformSettingsResponse', 'PublicPlatformSettingsResponse',
+    'PlatformSettingsChanges', 'PlatformSettingsResponse', 'PublicPlatformSettingsResponse', 'SystemDatasetStatusResponse', 'PlatformQualityResponse',
+    'SystemDatasetSyncRequest', 'SystemDatasetSyncResponse', 'PlatformThemeDraftRequest', 'PlatformThemePublishRequest', 'PlatformThemeResponse', 'PlatformThemeRestoreRequest', 'JobDetailSectionLayout', 'JobDetailSectionsResponse', 'PublicJobDetailSectionsResponse',
     'WorkExperienceInput', 'ResumeDraftPreview',
     'CandidateActivityStatsResponse', 'CandidateDashboardResponse', 'CandidateJobSearchPage', 'CandidateOfferInboxResponse', 'CandidateOfferPage', 'CandidateOfferResponse', 'CandidatePrivateProfileResponse', 'CandidateProfileEntryPage', 'CandidateProfileEntryResponse', 'CandidateResumePage', 'CandidateResumeResponse', 'CandidateWorkPreferencesResponse', 'EmployerApplicationResponse', 'ResumeAccessHistoryResponse', 'ResumeMetadata', 'WorkExperienceOrderRequest', 'WorkExperienceOrderResponse',
     'ContactMessagePage', 'ContactMessageRequest', 'ContactMessageResponse', 'ContactReceiptResponse',
@@ -15,7 +17,7 @@ const pending = new Set([
     'EmployerFavoriteCandidatesPage', 'EmployerSavedSearchRequest', 'EmployerSavedSearchResponse',
     'EmployerCandidateSearchPage', 'EmployerCandidateDetailResponse', 'EmployerCandidateInvitationJobPage', 'EmployerCandidateInvitationRequest',
     'EmployerCandidateInvitationResponse', 'EmployerStartCandidateConversationRequest', 'EmployerStartCandidateConversationResponse', 'ChatHistoryResponse',
-    'OnboardingResponse', 'OnboardingUpdate', 'JobDiscoveryNode', 'JobDiscoveryResponse', 'PublicCompanyDirectoryResponse', 'PublicCompanyResponse', 'PublicHomeResponse', 'PublicJobPage', 'PublicReferencePage', 'SavedJobSearchPage', 'SavedJobSearchResponse', 'SimilarJobsResponse', 'TwoFactorResponse',
+    'OnboardingResponse', 'OnboardingUpdate', 'JobDiscoveryNode', 'JobDiscoveryResponse', 'OccupationRecommendationsResponse', 'PublicCompanyDirectoryResponse', 'PublicCompanyResponse', 'PublicHomeResponse', 'PublicJobPage', 'PublicReferencePage', 'SavedJobSearchPage', 'SavedJobSearchResponse', 'SimilarJobsResponse', 'TwoFactorResponse',
     'CandidateNotificationPage', 'EmployerNotificationPage', 'ReadNotificationResponse', 'NotificationPreferencesResponse', 'NotificationPreferencesChanges',
     'RecruitmentPipelineResponse', 'RecruitmentPipelineStagesResponse', 'RecruitmentPipelineStagesInput', 'EmployerApplicationDetailResponse',
     'ScheduleInterviewInput', 'UpdateInterviewInput', 'EmployerInterviewResponse', 'EmployerInterviewPage', 'InterviewCalendarResponse',

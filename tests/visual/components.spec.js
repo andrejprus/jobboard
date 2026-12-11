@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 import { horizontalOverflow } from '../e2e/helpers';
 
 const cases = [
@@ -48,6 +49,34 @@ test('a loading form uses control-sized placeholders and fits a narrow screen', 
     expect(await horizontalOverflow(page)).toBe(0);
 });
 
+test('a search action clears the field by keyboard and restores focus on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/iframe.html?id=forms-formsearchinput--clear-with-keyboard&viewMode=story');
+    const search = page.getByRole('searchbox', { name: 'Search vacancies' });
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('');
+    expect(await horizontalOverflow(page)).toBe(0);
+});
+
+test('a local image can be edited without leaving the file field', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/iframe.html?id=forms-formimageupload--default&viewMode=story');
+    const file = fileURLToPath(new URL('../../public/pwa/jobboard-share.png', import.meta.url));
+    await page.getByLabel('Profile photo').setInputFiles(file);
+    const edit = page.getByRole('button', { name: 'Edit selected image' });
+    await edit.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Edit selected image' });
+    await dialog.getByRole('img').waitFor();
+    await dialog.getByRole('button', { name: 'Rotate clockwise' }).press('Enter');
+    await dialog.getByRole('checkbox', { name: 'Square crop' }).check();
+    await dialog.getByRole('button', { name: 'Use edited image' }).click();
+    await expect(edit).toBeFocused();
+    const image = page.getByRole('img', { name: 'Profile photo preview: jobboard-share.png' });
+    await expect(image).toHaveJSProperty('naturalWidth', 630);
+    await expect(image).toHaveJSProperty('naturalHeight', 630);
+    expect(await horizontalOverflow(page)).toBe(0);
+});
+
 test('form error summary moves focus to the field and allows keyboard navigation to another error', async ({ page }) => {
     await page.goto('/iframe.html?id=forms-formerrorsummary--focus-and-jump&viewMode=story');
     const email = page.getByRole('textbox', { name: 'Recruiter email' });
@@ -60,9 +89,9 @@ test('form error summary moves focus to the field and allows keyboard navigation
 test('alert icons and calendar event counts remain available in forced colors', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto('/iframe.html?id=ui-alert--tones&viewMode=story');
-    await expect(page.locator('.ui-alert[data-tone="success"] .lucide-circle-check')).toBeVisible();
+    await expect(page.locator('.ui-alert[data-tone="success"] svg.tabler-icon-circle-check')).toBeVisible();
     await expect(page.getByText('Application sent', { exact: true })).toBeVisible();
-    await expect(page.locator('.ui-alert[data-tone="warning"] .lucide-triangle-alert')).toBeVisible();
+    await expect(page.locator('.ui-alert[data-tone="warning"] svg.tabler-icon-alert-triangle')).toBeVisible();
     await expect(page.getByText('Complete your profile', { exact: true })).toBeVisible();
     await expect(page.getByRole('alert')).toContainText('Changes could not be saved');
 
@@ -165,15 +194,15 @@ test('shared components expose the expected control, font and icon sizes', async
 
     await story('ui-icon--decorative-and-sizes');
     for (const [name, size] of [['inline', 16], ['button', 18], ['navigation', 20], ['primary', 24]]) {
-        const icon = page.locator(`#storybook-root .ui-icon[data-size="${name}"]`);
+        const icon = page.locator(`#storybook-root svg.ui-icon[data-size="${name}"]`);
         await expect(icon).toHaveCSS('width', `${size}px`);
         await expect(icon).toHaveCSS('height', `${size}px`);
     }
 
     await story('ui-icon--workplace-and-keyboard');
-    for (const [label, glyph] of [['Work from home', 'house'], ['Remote work', 'laptop'], ['Keyboard shortcuts', 'keyboard']]) {
+    for (const [label, glyph] of [['Work from home', 'home'], ['Remote work', 'device-laptop'], ['Keyboard shortcuts', 'keyboard']]) {
         const icon = page.getByRole('img', { name: label });
-        await expect(icon).toHaveClass(new RegExp(`\\blucide-${glyph}\\b`));
+        await expect(icon).toHaveClass(new RegExp(`\\btabler-icon-${glyph}\\b`));
         await expect(icon).toHaveCSS('stroke-width', '2px');
         await expect(icon).toHaveCSS('stroke', await icon.evaluate((element) => getComputedStyle(element.parentElement).color));
     }
@@ -244,6 +273,7 @@ test('a pointer can enter tooltip content and Escape dismisses it without moving
     await trigger.hover();
     const tooltip = page.getByRole('tooltip');
     await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveAttribute('data-position', /^(top|bottom|left|right)$/u);
     const bounds = await tooltip.boundingBox();
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, { steps: 12 });
     await expect(tooltip).toBeVisible();
@@ -254,6 +284,7 @@ test('a pointer can enter tooltip content and Escape dismisses it without moving
     await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
     await trigger.focus();
     await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveAttribute('data-position', /^(top|bottom|left|right)$/u);
     const rtlAnchor = await trigger.boundingBox();
     const rtlTooltip = await tooltip.boundingBox();
     const centered = rtlAnchor.x + (rtlAnchor.width - rtlTooltip.width) / 2;
@@ -264,7 +295,7 @@ test('a pointer can enter tooltip content and Escape dismisses it without moving
     await expect(trigger).toBeFocused();
 });
 
-test('native form controls use browser indicators independently of the icon registry', async ({ page }) => {
+test('native form fields keep their input behavior with native checks and decorative select icons', async ({ page }) => {
     await page.goto('/iframe.html?id=forms-formcheckbox--default&viewMode=story');
     const choice = page.getByRole('checkbox');
     await choice.focus();
@@ -275,8 +306,10 @@ test('native form controls use browser indicators independently of the icon regi
 
     await page.goto('/iframe.html?id=forms-formselect--default&viewMode=story');
     const select = page.getByRole('combobox', { name: /Work format/ });
-    await expect(select).toHaveCSS('appearance', 'auto');
-    await expect(select).toHaveCSS('background-image', 'none');
+    await expect(page.locator('svg.form-select-indicator')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('svg.form-select-indicator')).toHaveCSS('pointer-events', 'none');
+    await select.focus();
+    await expect(select).toBeFocused();
     await select.selectOption('hybrid');
     await expect(select).toHaveValue('hybrid');
 });

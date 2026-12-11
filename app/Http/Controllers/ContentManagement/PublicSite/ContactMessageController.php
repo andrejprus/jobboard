@@ -11,8 +11,7 @@ final class ContactMessageController
 {
     public function store(SendContactMessageRequest $request, SubmitContactMessage $submit): JsonResponse
     {
-        $data = $request->safe();
-        $submit->handle($data->string('name')->toString(), $data->string('email')->toString(), $data->string('message')->toString());
+        $submit->handle($request->details());
 
         return JsonResource::make(['received' => true])->response()->setStatusCode(201)->header('Cache-Control', 'no-store');
     }

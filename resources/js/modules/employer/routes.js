@@ -1,3 +1,6 @@
+const loadJobForm = () => import('../jobs/pages/JobFormView.vue');
+const loadCalendar = () => import('../interviews/pages/CalendarView.vue');
+
 export const employerRoutes = [
     {
         path: '/employer',
@@ -8,10 +11,10 @@ export const employerRoutes = [
             { path: 'onboarding', name: 'employer.onboarding', component: () => import('../onboarding/pages/OnboardingView.vue'), props: { audience: 'employer' } },
             { path: 'company', name: 'employer.company', component: () => import('../companies/pages/CompanyForm.vue') },
             { path: 'jobs', name: 'employer.jobs', component: () => import('../jobs/pages/JobsView.vue') },
-            { path: 'jobs/new', name: 'employer.jobs.new', component: () => import('../jobs/pages/JobFormView.vue'), meta: { detail: true } },
+            { path: 'jobs/new', name: 'employer.jobs.new', component: loadJobForm, meta: { detail: true } },
             { path: 'jobs/drafts', name: 'employer.jobs.drafts', component: () => import('../jobs/pages/JobDraftsView.vue'), meta: { detail: true } },
             { path: 'jobs/:id', name: 'employer.jobs.show', component: () => import('../jobs/pages/JobDetailView.vue'), meta: { detail: true } },
-            { path: 'jobs/:id/edit', name: 'employer.jobs.edit', component: () => import('../jobs/pages/JobFormView.vue'), meta: { detail: true } },
+            { path: 'jobs/:id/edit', name: 'employer.jobs.edit', component: loadJobForm, meta: { detail: true } },
             { path: 'jobs/:id/matches', name: 'employer.jobs.matches', component: () => import('@/modules/recruitment/pages/CandidateMatch.vue'), meta: { detail: true } },
             { path: 'candidate-search', name: 'employer.candidate-search', component: () => import('@/modules/recruitment/pages/CandidateSearch.vue') },
             { path: 'recommended-candidates', name: 'employer.recommended-candidates', component: () => import('../recruitment/pages/RecommendedCandidatesView.vue') },
@@ -25,8 +28,8 @@ export const employerRoutes = [
             { path: 'applications/:id', name: 'employer.applications.show', component: () => import('../applications/pages/ApplicationView.vue'), meta: { detail: true } },
             { path: 'pipeline', name: 'employer.pipeline', component: () => import('../recruitment/pages/PipelineView.vue') },
             { path: 'talent-pool', name: 'employer.talent-pool', component: () => import('../talent-pool/pages/TalentPoolView.vue') },
-            { path: 'calendar', name: 'employer.calendar', component: () => import('../interviews/pages/CalendarView.vue'), meta: { calendar: true } },
-            { path: 'interviews', name: 'employer.interviews', component: () => import('../interviews/pages/CalendarView.vue') },
+            { path: 'calendar', name: 'employer.calendar', component: loadCalendar, meta: { calendar: true } },
+            { path: 'interviews', name: 'employer.interviews', component: loadCalendar },
             { path: 'offers', name: 'employer.offers', component: () => import('../offers/pages/EmployerOffersView.vue') },
             { path: 'tasks', name: 'employer.tasks', component: () => import('../recruitment/pages/TasksView.vue') },
             { path: 'messages', name: 'employer.messages', component: () => import('@/modules/messaging/pages/ChatView.vue') },

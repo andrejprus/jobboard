@@ -18,6 +18,28 @@ const benchmarkRoutes = new Map([
     ['audience.employer.notifications.read-all', 'employer.notifications.read-all'],
 ]);
 
+const platformTasks = [
+    'DB-004', 'DB-005', 'ADMIN-002', 'ADMIN-003', 'ADMIN-004', 'VAL-002', 'VAL-003', 'VAL-004',
+    'UI-005', 'UI-006', 'UI-007', 'UI-009', 'UI-010', 'UI-011', 'I18N-002', 'TEST-003',
+];
+
+function platformAcceptance(tasks) {
+    const open = platformTasks.flatMap((id) => {
+        const status = tasks.find((task) => task.id === id)?.status ?? 'missing';
+        return status === 'completed' ? [] : [{ id, status }];
+    });
+    console.log(JSON.stringify({ open }));
+    return open.length ? 1 : 0;
+}
+
+function runPlatformAudit() {
+    const preferred = ['architecture', 'seeders', 'platform-quality', 'menus', 'pages', 'forms', 'fields', 'design-system', 'translations', 'documentation'];
+    if (args.includes('--full')) preferred.push('database', 'api', 'enums', 'security', 'design');
+    if (args.includes('--strict') || args.includes('--ci')) preferred.push('platform-acceptance');
+    const catalog = { ...gates, 'platform-acceptance': [[process.execPath, 'tools/execution/protocol.mjs', 'platform-acceptance']] };
+    return runQuality(args, { catalog, preferred, context: { stage: 'platform' } });
+}
+
 function runBenchmark() {
     const { values } = parseArgs({ args, options: {
         route: { type: 'string' }, iterations: { type: 'string', default: '100' }, 'job-scale': { type: 'string', default: '1' },
@@ -96,7 +118,9 @@ function runStage(tasks) {
 
 function command() {
     if (operation === 'benchmark') return runBenchmark();
+    if (operation === 'platform-audit') return runPlatformAudit();
     const tasks = readTasks();
+    if (operation === 'platform-acceptance') return platformAcceptance(tasks);
     if (['run', 'verify'].includes(operation)) return runStage(tasks);
     const { values } = parseArgs({ args, options: operation === 'report' ? { report: { type: 'string' } } : {} });
     let result;

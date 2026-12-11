@@ -2,13 +2,20 @@
 
 declare(strict_types=1);
 
+namespace JobBoard\Benchmarks;
+
 use App\Rules\BatchedIds;
+use Closure;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\RuleSet;
 
@@ -21,14 +28,22 @@ $app->make(Kernel::class)->bootstrap();
 config(['database.default' => 'validation_benchmark', 'database.connections.validation_benchmark' => [
     'driver' => 'sqlite', 'database' => ':memory:', 'foreign_key_constraints' => true,
 ]]);
-$db = DB::connection('validation_benchmark');
-$db->statement('CREATE TABLE benchmark_references (id INTEGER PRIMARY KEY, country_id INTEGER, active INTEGER)');
+final class BenchmarkReference extends Model
+{
+    public $timestamps = false;
+}
+
+Schema::create('benchmark_references', function (Blueprint $table): void {
+    $table->id();
+    $table->unsignedBigInteger('country_id');
+    $table->boolean('active');
+});
 for ($offset = 0; $offset < 10000; $offset += 250) {
     $rows = [];
     for ($i = $offset + 1; $i <= $offset + 250; $i++) {
         $rows[] = ['id' => $i, 'country_id' => 1, 'active' => 1];
     }
-    $db->table('benchmark_references')->insert($rows);
+    BenchmarkReference::query()->insert($rows);
 }
 $queries = 0;
 DB::listen(function (QueryExecuted $event) use (&$queries): void {
@@ -80,7 +95,7 @@ foreach ([10, 100, 1000, 10000] as $size) {
         $fluentId = FluentRule::integer()->required()->min(1);
         $nativeId = ['required', 'integer', 'min:1'];
         if ($reference) {
-            $nativeId[] = Rule::exists('benchmark_references', 'id')->where('country_id', 1)->where('active', 1);
+            $nativeId[] = Rule::exists(BenchmarkReference::class, 'id')->where('country_id', 1)->where('active', 1);
         }
         if ($nested) {
             $native['items.*'] = ['array:id,label'];
@@ -96,12 +111,12 @@ foreach ([10, 100, 1000, 10000] as $size) {
         }
         $fluent = RuleSet::from(['items' => FluentRule::list()->required()->max(10000)->each($fluentItems)]);
         $before = fn () => Validator::make($data, $native)->validate();
-        $after = function () use ($data, $fluent, $nested, $reference, $db): array {
+        $after = function () use ($data, $fluent, $nested, $reference): array {
             $result = $fluent->validate($data);
             if ($reference) {
                 $values = $nested ? array_column($result['items'], 'id') : $result['items'];
                 foreach (array_chunk($values, 500, preserve_keys: true) as $chunk) {
-                    $missing = BatchedIds::missing($chunk, $db->table('benchmark_references')->where(['country_id' => 1, 'active' => 1]));
+                    $missing = BatchedIds::missing($chunk, BenchmarkReference::query()->where(['country_id' => 1, 'active' => 1]));
                     if ($missing !== []) {
                         throw ValidationException::withMessages(array_fill_keys(
                             array_map(fn ($key) => 'items.'.$key.($nested ? '.id' : ''), $missing),

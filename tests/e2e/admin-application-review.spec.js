@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test';
+import { pdfDocument, sessionHeaders, signIn } from './helpers';
+
+test('the administrator opens a fresh application record through the catalog drawer', async ({ page, browser, baseURL }) => {
+    const jobs = await page.request.get('/api/v1/public/jobs?q=Platform+Engineer+E2E');
+    const { data: [job] } = await jobs.json();
+    const letter = 'Private browser fixture letter.';
+    const applicant = await browser.newPage({ baseURL });
+    let application;
+    try {
+        await signIn(applicant, 'seeker', `/jobs/${job.slug}?action=apply`);
+        const dialog = applicant.getByRole('dialog', { name: 'Apply for this job' });
+        await dialog.locator('input[type="file"]').setInputFiles({
+            name: 'admin-review-fixture.pdf', mimeType: 'application/pdf', buffer: pdfDocument(),
+        });
+        await dialog.getByRole('textbox', { name: 'Cover letter (optional)', exact: true }).fill(letter);
+        await dialog.getByRole('checkbox', { name: 'I confirm that these details can be sent to this employer.' }).check();
+        const submission = applicant.waitForResponse((response) =>
+            response.request().method() === 'POST' && response.url().endsWith(`/api/v1/candidate/jobs/${job.id}/apply`));
+        await dialog.getByRole('button', { name: 'Submit application' }).click();
+        const submitted = await submission;
+        expect(submitted.status()).toBe(201);
+        ({ application } = await submitted.json());
+        const denied = await applicant.request.get(`/api/v1/admin/applications/${application.id}`, { headers: sessionHeaders(applicant) });
+        expect(denied.status()).toBe(403);
+    } finally {
+        await applicant.close();
+    }
+
+    await page.goto('/admin/applications');
+    await expect(page).toHaveURL(/\/login\?redirect=/);
+    await signIn(page, 'admin', '/admin/applications');
+
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { name: 'Applications', level: 1 })).toBeVisible();
+    await expect(main.getByRole('combobox', { name: 'Status' })).toBeVisible();
+    await main.getByRole('combobox', { name: 'Status' }).selectOption('pending');
+    const filtered = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === '/api/v1/admin/applications' && new URL(response.url()).searchParams.get('status') === 'pending');
+    await main.getByRole('button', { name: 'Apply filters' }).click();
+    expect((await filtered).status()).toBe(200);
+    const details = page.waitForResponse((response) =>
+        response.request().method() === 'GET' && new URL(response.url()).pathname === `/api/v1/admin/applications/${application.id}`);
+    const row = main.getByRole('row').filter({ hasText: job.title });
+    await row.getByRole('button', { name: 'Open', exact: true }).click();
+
+    const response = await details;
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toContain('no-store');
+    const { data } = await response.json();
+    expect(data).not.toHaveProperty('cover_letter');
+    expect(data).not.toHaveProperty('screening_answers');
+    const drawer = page.getByRole('dialog', { name: data.job });
+    await expect(drawer.getByRole('heading', { name: 'Change history' })).toBeVisible();
+    await expect(drawer.getByText(letter)).toHaveCount(0);
+    await drawer.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(drawer).not.toBeVisible();
+});

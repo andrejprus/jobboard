@@ -1,0 +1,13 @@
+{
+    "schema_version": 1,
+    "version": "2026-12-10",
+    "source": "JobBoard",
+    "hideable": ["about", "contact"],
+    "links": {
+        "home": {"to": "/", "labelKey": "navigation.public.home", "icon": "home"},
+        "jobs": {"to": "/jobs", "labelKey": "navigation.public.jobs", "icon": "jobs"},
+        "companies": {"to": "/companies", "labelKey": "navigation.public.companies", "icon": "companies"},
+        "about": {"to": "/about", "labelKey": "navigation.public.about", "icon": "info"},
+        "contact": {"to": "/contact", "labelKey": "navigation.public.contact", "icon": "email"}
+    }
+}

@@ -2,13 +2,16 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Enums\Jobs\JobDiscoveryKind;
 use App\Enums\Moderation\ModerationStatus;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
+use App\Queries\Jobs\PublicJobDiscovery;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Services\Localization\ManagedLanguage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -107,6 +110,33 @@ final class PublicJobDiscoveryTest extends TestCase
         $this->getJson(self::API.'cities/'.$city->id)->assertNotFound();
     }
 
+    public function test_skill_counts_include_registry_free_records_and_exclude_disabled_skills_and_hidden_jobs(): void
+    {
+        $catalog = app(ReferenceCatalog::class);
+        $category = Category::factory()->create();
+        $plain = Skill::factory()->create(['name' => 'Legacy skill']);
+        $localized = Skill::factory()->create(['name' => 'Localized skill']);
+        $disabled = Skill::factory()->create(['name' => 'Disabled skill']);
+        $catalog->write('skills', $localized->id, ['labels' => ['lt' => 'Specialus įgūdis']]);
+        $catalog->write('skills', $disabled->id, ['active' => false]);
+
+        $jobs = JobListing::factory()->published()->count(2)->for($category)->create();
+        $jobs[0]->skills()->attach([$plain->id, $localized->id, $disabled->id]);
+        $jobs[1]->skills()->attach([$plain->id, $disabled->id]);
+        JobListing::factory()->published()->for($category)->create(['paused_at' => now()])
+            ->skills()->attach($localized->id);
+        JobListing::factory()->published()->create()->skills()->attach($localized->id);
+
+        $this->getJson(self::API.'categories/'.$category->id, ['Accept-Language' => 'lt'])
+            ->assertOk()->assertJsonCount(2, 'data.skills')
+            ->assertJsonPath('data.skills.0.id', $plain->id)->assertJsonPath('data.skills.1.name', 'Specialus įgūdis')
+            ->assertJsonMissingPath('data.skills.0.jobs_count');
+        $discovery = app(PublicJobDiscovery::class);
+        $kind = JobDiscoveryKind::Categories;
+        $context = $discovery->context($kind, $category->id);
+        $this->assertSame([2, 1], $discovery->page($kind, $context, 1)['skills']->pluck('jobs_count')->all());
+    }
+
     public function test_metadata_uses_real_locale_urls_and_excludes_empty_pages_from_indexing(): void
     {
         $this->withoutVite();
@@ -121,7 +151,7 @@ final class PublicJobDiscoveryTest extends TestCase
             ->assertSee('hreflang="en" href="'.url($path).'?lang=en"', false)
             ->assertSee('hreflang="x-default" href="'.url($path).'"', false)
             ->assertDontSee('noindex');
-        $this->get($path.'?page=2')->assertOk()->assertSee('noindex');
+        $this->get($path.'?page=2')->assertNotFound()->assertSee('noindex');
         $this->get($path.'9999')->assertNotFound()->assertSee('noindex');
         $empty = Category::factory()->create();
         $this->get('/job-categories/categories/'.$empty->id)->assertOk()->assertSee('noindex');
@@ -146,9 +176,68 @@ final class PublicJobDiscoveryTest extends TestCase
             ->assertJsonPath('data.latest_jobs.0.id', $job->id);
     }
 
+    public function test_facets_preserve_registry_visibility_counts_and_order(): void
+    {
+        $catalog = app(ReferenceCatalog::class);
+        $country = Country::query()->where('code', 'LT')->firstOrFail();
+        $category = Category::factory()->create(['name' => 'Unregistered category']);
+        $localized = Category::factory()->create();
+        $hidden = Category::factory()->create();
+        $catalog->write('categories', $localized->id, ['labels' => ['lt' => 'Programavimas']]);
+        $catalog->write('categories', $hidden->id, ['active' => false]);
+        $visibleSkill = Skill::factory()->create();
+        $hiddenSkill = Skill::factory()->create();
+        $catalog->write('skills', $hiddenSkill->id, ['active' => false]);
+        $company = $this->employer()->company;
+        $other = JobListing::factory()->published()->for($category)->create(['country' => 'LV']);
+        $other->skills()->attach($visibleSkill);
+
+        foreach ([$category, $localized, $hidden] as $entry) {
+            $job = JobListing::factory()->published()->for($entry)->for($company)->create(['country' => 'LT']);
+            $job->skills()->attach([$visibleSkill->id, $hiddenSkill->id]);
+        }
+
+        $path = self::API.'countries/'.$country->id;
+        $this->getJson($path, ['Accept-Language' => 'lt'])->assertOk()
+            ->assertJsonCount(2, 'data.categories')
+            ->assertJsonPath('data.categories.0.id', $category->id)
+            ->assertJsonPath('data.categories.0.jobs_count', 1)
+            ->assertJsonPath('data.categories.1.name', 'Programavimas')
+            ->assertJsonPath('data.categories.1.jobs_count', 1)
+            ->assertJsonCount(1, 'data.companies')
+            ->assertJsonPath('data.companies.0.jobs_count', 3);
+
+        $this->getJson(self::API.'categories/'.$category->id)->assertOk()
+            ->assertJsonCount(1, 'data.skills')
+            ->assertJsonPath('data.skills.0.id', $visibleSkill->id);
+    }
+
+    public function test_discovery_omits_jobs_and_company_facets_of_blocked_or_deleted_owners(): void
+    {
+        $country = Country::query()->where('code', 'LT')->firstOrFail();
+        $category = Category::factory()->create();
+        $visible = JobListing::factory()->published()->for($category)->create(['country' => 'LT']);
+
+        foreach (['blocked_at', 'account_deleted_at'] as $state) {
+            $job = JobListing::factory()->published()->for($category)->create(['country' => 'LT']);
+            $job->company->user->forceFill([$state => now()])->save();
+        }
+
+        $this->getJson(self::API.'countries/'.$country->id)->assertOk()
+            ->assertJsonPath('data.jobs_count', 1)->assertJsonCount(1, 'data.latest_jobs')
+            ->assertJsonPath('data.latest_jobs.0.id', $visible->id)
+            ->assertJsonCount(1, 'data.companies')->assertJsonPath('data.companies.0.id', $visible->company_id);
+        $this->getJson(self::API.'categories/'.$category->id)->assertOk()
+            ->assertJsonPath('data.jobs_count', 1)->assertJsonCount(1, 'data.latest_jobs');
+        $this->getJson('/api/v1/public/jobs?'.http_build_query(['country_code' => 'LT', 'category_id' => $category->id]))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $visible->id);
+    }
+
     public function test_directory_paginates_without_fetching_one_query_per_category(): void
     {
         JobListing::factory()->published()->count(26)->create();
+        app(ManagedLanguage::class)->clearFallbackCache();
+        $this->getJson(self::API.'categories')->assertOk();
         DB::enableQueryLog();
         $first = $this->getJson(self::API.'categories')->assertOk()->assertJsonCount(24, 'data.children')->assertJsonPath('data.last_page', 2);
         $firstQueries = count(DB::getQueryLog());

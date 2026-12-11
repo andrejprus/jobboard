@@ -2,21 +2,25 @@
 
 namespace App\Http\Requests\Jobs;
 
+use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\JobDateFilter;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\Geography\LocationFilters;
 use App\Models\Geography\City;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Skills\Skill;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\Fields;
 use App\Rules\Jobs\JobFormValidation;
 use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
-use App\Services\JobCategories\ReferenceCatalog;
 use App\Support\MinorUnits;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
@@ -29,19 +33,21 @@ class JobDiscoveryRequest extends FormRequest
 
     public function rules(): array
     {
-        $entry = static fn (string $kind, string $column = 'code') => Rule::exists('reference_entries', $column)
+        $entry = static fn (string $kind, string $column = 'code') => Rule::exists(ReferenceEntry::class, $column)
             ->where('kind', $kind)->where('active', true)
-            ->where(fn ($query) => ReferenceCatalog::excludeInactiveAncestors($query, $kind));
+            ->when(in_array($kind, [ReferenceKind::Subcategories->value, ReferenceKind::Professions->value], true),
+                fn ($rule) => $rule->where(fn ($query) => $query->whereIn('id', ReferenceEntry::query()
+                    ->where('kind', $kind)->withoutInactiveAncestors()->select('id'))));
 
         return [
             ...LocationFilters::rules(),
             'search' => Fields::text(255)->nullable(),
             'q' => Fields::text(150)->nullable(),
-            'category_id' => Fields::id()->nullable()->rule(NativeReferences::exists('categories', 'categories')),
+            'category_id' => Fields::id()->nullable()->rule(NativeReferences::exists(Category::class)),
             'subcategory_id' => Fields::id()->nullable()->rule($entry('subcategories', 'id')),
             'profession_id' => Fields::id()->nullable()->rule($entry('professions', 'id')),
             'type' => Fields::id()->nullable(),
-            'employment_type' => Fields::id()->nullable()->rule(NativeReferences::exists('job_types', 'employment_types')),
+            'employment_type' => Fields::id()->nullable()->rule(NativeReferences::exists(JobType::class)),
             'work_mode' => FluentRule::enum(JobWorkMode::class)->nullable(),
             'country' => Fields::text(100)->nullable(),
             'city' => Fields::text(100)->nullable(),
@@ -82,19 +88,19 @@ class JobDiscoveryRequest extends FormRequest
             $validator->errors()->add('radius_km', __('geography.invalid_city'));
         }
 
-        if (isset($filters['category_id'], $filters['subcategory_id']) && ! DB::table('reference_entries as subcategory')
-            ->join('reference_entries as category', 'category.id', '=', 'subcategory.parent_id')
-            ->where('subcategory.id', $filters['subcategory_id'])->where('category.native_id', $filters['category_id'])
-            ->where('category.kind', 'categories')->exists()) {
+        if (isset($filters['category_id'], $filters['subcategory_id']) && ! ReferenceEntry::query()
+            ->whereKey($filters['subcategory_id'])
+            ->whereHas('parent', fn (Builder $parent) => $parent->where('kind', ReferenceKind::Categories)
+                ->where('native_id', $filters['category_id']))->exists()) {
             $validator->errors()->add('subcategory_id', __('jobboard_validation.subcategory'));
         }
 
-        if (! empty($filters['skills']) && NativeReferences::active(DB::table('skills'), 'skills', 'skills')
+        if (! empty($filters['skills']) && Skill::query()->visibleForDiscovery()
             ->whereIn('id', $filters['skills'])->count() !== count($filters['skills'])) {
             $validator->addFailure('skills', 'Exists');
         }
         foreach (['languages', 'benefits'] as $kind) {
-            if (! empty($filters[$kind]) && DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])
+            if (! empty($filters[$kind]) && ReferenceEntry::query()->where(['kind' => $kind, 'active' => true])
                 ->whereIn('code', $filters[$kind])->count() !== count($filters[$kind])) {
                 $validator->addFailure($kind, 'Exists');
             }

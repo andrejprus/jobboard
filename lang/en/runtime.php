@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'Unauthenticated.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'Sign in required',
+            '403' => 'Access denied',
+            '404' => 'Page not found',
+            '419' => 'Session expired',
+            '429' => 'Too many requests',
+            '500' => 'Something went wrong',
+            '503' => 'Temporarily unavailable',
+        ],
+        'generic' => 'Page unavailable',
+        'job_not_found' => 'Job not found',
+        'sign_in' => 'Sign in',
+        'jobs' => 'Browse all jobs',
+        'help' => 'Help center',
         'home' => 'Back to home',
     ],
     'mail' => [

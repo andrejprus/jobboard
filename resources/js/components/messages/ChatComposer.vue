@@ -3,7 +3,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { FormErrorSummary, FormField, FormFileUpload, FormTextarea } from '@/components/forms';
+import { FormErrorSummary, FormField, FormFileUpload, FormTextarea, InputActionButton } from '@/components/forms';
 import FormError from '@/components/forms/FormError.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
@@ -54,6 +54,11 @@ function enter(event) {
     }
 }
 
+function removeFile(index) {
+    emit('remove', index);
+    document.getElementById('chat-message-body')?.focus();
+}
+
 </script>
 
 <template>
@@ -76,10 +81,8 @@ function enter(event) {
                     <div class="flex min-w-0 items-center gap-2">
                         <UiIcon name="attachment" class="shrink-0" />
                         <span class="min-w-0 wrap-anywhere">{{ file.name }} <small class="text-secondary">{{ fileSize(file.size) }}</small></span>
-                        <button type="button" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded text-secondary hover:bg-surface-muted"
-                            :aria-label="uiText('common.actions.removeNamed', undefined, { name: file.name })" :disabled="uploading || !enabled" @click="emit('remove', index)">
-                            <UiIcon name="close" size="button" />
-                        </button>
+                        <InputActionButton action="remove" :label="uiText('common.actions.removeNamed', undefined, { name: file.name })"
+                            :disabled="uploading || !enabled" @click="removeFile(index)" />
                     </div>
                     <FormError :id="validation.id(`attachments.${index}`)" :messages="validation.messages(`attachments.${index}`)" />
                 </li>

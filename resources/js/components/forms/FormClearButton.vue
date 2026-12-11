@@ -1,14 +1,12 @@
-<script setup>
-import UiIcon from '../icons/UiIcon.vue';
-import UiIconButton from '../ui/UiIconButton.vue';
-import { useLanguageStore } from '@/stores/language';
+<script>
+import { h } from 'vue';
+import InputActionButton from './lazyInputActionButton';
 
-defineProps({ label: String });
-const { text: t } = useLanguageStore();
+function FormClearButton({ label }, { attrs }) {
+    return h(InputActionButton, { ...attrs, class: ['form-clear-button', attrs.class], action: 'clear', label, keepFocus: true });
+}
+
+FormClearButton.props = { label: String };
+FormClearButton.inheritAttrs = false;
+export default FormClearButton;
 </script>
-
-<template>
-    <UiIconButton class="form-clear-button" variant="ghost" size="sm" :label="label ?? t('components.clearField')" @mousedown.prevent>
-        <UiIcon name="close" size="button" />
-    </UiIconButton>
-</template>

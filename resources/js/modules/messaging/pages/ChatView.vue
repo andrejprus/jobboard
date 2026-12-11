@@ -19,7 +19,7 @@ const route = useRoute();
 const workspace = useChatWorkspace({ route, auth, selectedCompany: inject('selectedEmployerCompany', null) });
 const {
     desktop, mobileDetail, role, company, routeTo, selected, currentKey, threads, thread, partner, context, client,
-    history, older, search, listBusy, threadBusy, earlierBusy, blockBusy, listError, threadError, earlierError, blockError,
+    history, firstUnread, older, search, listBusy, threadBusy, earlierBusy, blockBusy, listError, threadError, earlierError, blockError,
     canSend, outboundRevision, threadRevision, loadList, loadThread, loadEarlier, block, listNext, listPrevious, nextList, previousList,
 } = workspace;
 const drafts = useChatDrafts(currentKey, client, selected, canSend, workspace.onConfirmed);
@@ -76,7 +76,7 @@ const { text: uiText } = useLanguageStore();
             @retry="loadList()" @next="nextList" @previous="previousList" />
 
         <ChatThreadPane v-if="(desktop || mobileDetail) && (selected || mobileDetail)" :desktop="desktop" :partner="partner" :messages="history"
-            :user-id="auth.user?.id" :inbox="routeTo(null)" :job-title="jobTitle" :selected="selected" :older="older" :loading="threadBusy"
+            :user-id="auth.user?.id" :inbox="routeTo(null)" :job-title="jobTitle" :selected="selected" :older="older" :loading="threadBusy" :first-unread="firstUnread"
             :earlier-loading="earlierBusy" :error="threadError" :earlier-error="earlierError" :context-available="Boolean(context)"
             :reports-available="Boolean(role)" :thread-revision="threadRevision" :outbound-revision="outboundRevision"
             :load-earlier="loadEarlier" @retry="loadThread()" @context="contextOpen = true" @report="reported = $event">

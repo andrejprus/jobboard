@@ -5,6 +5,14 @@ import { errorMessage } from '@/localization/apiErrors';
 import { cabinetOf, homePath } from '@/modules/audiences';
 import { useLanguageStore } from '@/stores/language';
 import { validationErrors } from '@/components/forms/validationErrors';
+import { useFlashStore } from './flash';
+
+export const logoutMarker = 'jobboard-logout-pending';
+
+function hasPendingLogout() {
+    try { return localStorage.getItem(logoutMarker) === '1'; }
+    catch { return false; }
+}
 
 // Browser authentication uses the versioned auth routes and Sanctum cookies.
 export const useAuthStore = defineStore('auth', {
@@ -14,6 +22,8 @@ export const useAuthStore = defineStore('auth', {
         isAuthenticated: false,
         // true once /api/user has been asked (whether or not someone is logged in)
         loaded: false,
+        logoutPending: hasPendingLogout(),
+        signingOut: false,
         // 422 validation errors keyed by field
         errors: {},
         // any other failure (419 expired session, 500, network) as one message
@@ -51,6 +61,23 @@ export const useAuthStore = defineStore('auth', {
             this.loaded = true;
         },
 
+        updateLogoutPending(pending, persist = true) {
+            this.logoutPending = pending;
+            if (!persist) return;
+            try {
+                if (pending) localStorage.setItem(logoutMarker, '1');
+                else localStorage.removeItem(logoutMarker);
+            } catch { /* The account can still be cleared in this tab. */ }
+        },
+
+        clearLocalSession() {
+            setApiSession(null, true);
+            this.setUser(null);
+            this.navigationCompanyId = null;
+            this.clearErrors();
+            useFlashStore().clear();
+        },
+
         handleAuthError(error) {
             const { text } = useLanguageStore();
             const status = error.response?.status;
@@ -84,30 +111,38 @@ export const useAuthStore = defineStore('auth', {
 
         async register(audience, data) {
             const response = await this.accountPost(`register/${audience}`, data);
+            this.updateLogoutPending(false);
             this.setUser(response.user);
         },
 
         async login(credentials) {
             const response = await this.accountPost('login', credentials);
+            this.updateLogoutPending(false);
             this.setUser(response.user);
         },
 
         async logout() {
+            if (this.signingOut) return;
+            this.signingOut = true;
+            this.updateLogoutPending(true);
+            this.clearLocalSession();
             try {
                 await sessionApi.signOut();
+                this.updateLogoutPending(false);
             } catch (error) {
-                console.error('Logout failed', error);
+                if (error.response?.status === 401) this.updateLogoutPending(false);
             } finally {
-                // The user asked to leave: forget them locally even if the server call failed.
-                this.setUser(null);
+                this.signingOut = false;
             }
         },
 
         async fetchUser() {
+            if (this.logoutPending) return null;
             try {
                 const response = await sessionApi.current();
-                this.setUser(response.data);
+                if (!this.logoutPending) this.setUser(response.data);
             } catch (error) {
+                if (error.kind === 'cancelled' || this.logoutPending) return this.user;
                 // 401 simply means "not logged in"; 403 is an account that was blocked since it signed in
                 const status = error.response?.status;
                 if (status !== 401 && status !== 403) console.error('Fetch user failed:', error);

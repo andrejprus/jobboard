@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useComponentCopy } from '../copy';
+import StateIllustration from './StateIllustration.vue';
 import UiButton from '../ui/UiButton.vue';
 import UiLoadingState from './UiLoadingState.vue';
 import UiAlert from './UiAlert.vue';
@@ -49,6 +50,7 @@ const hasAction = computed(() => props.actionLabel && !['forbidden', 'not-found'
     :data-state="state"
     data-test="state-block"
   >
+    <StateIllustration :state="state" />
     <p class="text-sm font-semibold" :class="failed ? 'text-danger' : 'text-strong'" data-test="state-title">{{ heading }}</p>
     <div v-if="$slots.default || message" class="mx-auto mt-1 max-w-md text-sm" :class="failed ? 'text-danger' : 'text-secondary'" data-test="state-message">
       <slot>{{ message }}</slot>

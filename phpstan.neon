@@ -5,6 +5,28 @@ includes:
 parameters:
     level: 5
     paths:
+        - app/Actions/CandidateProfiles/ProfileEntryWriter.php
+        - app/Actions/CandidateProfiles/ReorderWorkExperience.php
+        - app/Actions/CandidateProfiles/ReplaceProfileSkills.php
+        - app/Actions/Geography/ImportGeographyCorrections.php
+        - app/Console/Commands/Resumes/RelocateApplicationDocuments.php
         - app/Http/Requests
         - app/Rules
+        - app/Filters/Geography/LocationFilters.php
+        - app/Filters/Jobs/JobSearchFilters.php
+        - app/Queries/Applications/CandidateApplications.php
+        - app/Queries/CandidateProfiles/CareerProfile.php
+        - app/Queries/CandidateProfiles/ProfileEntries.php
+        - app/Queries/Candidates/CandidateDirectory.php
+        - app/Queries/Companies/CompanyCatalog.php
+        - app/Queries/JobCategories/NativeReferences.php
+        - app/Queries/Jobs/JobDiscovery.php
+        - app/Queries/Jobs/JobDiscoveryGeography.php
+        - app/Queries/Jobs/JobDiscoveryTaxonomy.php
+        - app/Queries/Jobs/PublicHomeQuery.php
+        - app/Queries/Jobs/PublicJobDiscovery.php
+        - app/Queries/Resumes/CandidateResumes.php
+        - app/Services/CandidateProfiles/WorkPreferences.php
+        - app/Support/SystemHealth/SqliteQueryPlan.php
+        - tools/architecture/database.php
     tmpDir: storage/framework/cache/phpstan-validation

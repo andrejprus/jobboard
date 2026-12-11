@@ -9,7 +9,9 @@ use App\Filters\Candidates\CandidateKeywords;
 use App\Filters\Candidates\DirectoryProfessionalFilters;
 use App\Filters\Geography\LocationFilters;
 use App\Models\Companies\Company;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
+use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Services\CandidateMatching\CandidateMatchEvidence;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -17,9 +19,7 @@ use App\Services\Messaging\ChatBlocks;
 use App\Services\Recruitment\RecruitmentScope;
 use App\Services\Settings\CandidateVisibility;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 final class CandidateDirectory
@@ -28,10 +28,11 @@ final class CandidateDirectory
 
     public function __construct(private readonly CandidateInvitationJobs $invitationJobs) {}
 
+    /** @return LengthAwarePaginator<int, User> */
     public function search(RecruitmentScope $scope, array $data, array $location, int $page): LengthAwarePaginator
     {
         $results = $this->paginate($scope->company, $data, $location, $page);
-        $ids = $results->getCollection()->modelKeys();
+        $ids = $results->getCollection()->pluck((new User)->getKeyName())->all();
         if ($ids === []) {
             return $results;
         }
@@ -53,15 +54,29 @@ final class CandidateDirectory
         });
     }
 
-    public function paginate(Company $company, array $data, array $location, int $page, ?QueryBuilder $favoriteIds = null): LengthAwarePaginator
+    /**
+     * @param  Builder<*>|null  $favoriteIds
+     * @return LengthAwarePaginator<int, User>
+     */
+    public function paginate(Company $company, array $data, array $location, int $page, ?Builder $favoriteIds = null): LengthAwarePaginator
+    {
+        return $this->filtered($company, $data, $location, $favoriteIds)->paginate(15, page: $page)
+            ->through(fn (User $candidate) => $candidate->setRelation('visibleFields', CandidateVisibility::fieldsFor($candidate, $company)));
+    }
+
+    /**
+     * @param  Builder<*>|null  $favoriteIds
+     * @return Builder<User>
+     */
+    public function filtered(Company $company, array $data, array $location, ?Builder $favoriteIds = null): Builder
     {
         $query = CandidateVisibility::withApplicationContext(
             LocationFilters::candidates(CandidateVisibility::query($company), $location ?: LocationFilters::resolve([]))
-                ->select(['users.id', 'users.name', 'users.email'])->with(self::LIST_RELATIONS),
+                ->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('name'), (new User)->qualifyColumn('email'), (new User)->qualifyColumn('is_demo'), (new User)->qualifyColumn('avatar_asset_id')])->with(self::LIST_RELATIONS),
             $company,
         );
         if ($favoriteIds !== null) {
-            $query->whereIn('users.id', $favoriteIds);
+            $query->whereIn((new User)->qualifyColumn('id'), $favoriteIds);
         }
         if (isset($data['compare_ids'])) {
             $query->whereKey($data['compare_ids']);
@@ -149,23 +164,23 @@ final class CandidateDirectory
 
         $skillIds = array_values(array_unique(array_map(intval(...), $data['skills'] ?? [])));
         if ($skillIds !== []) {
-            $query->whereHas('skills', fn (Builder $q) => $q->whereIn('skills.id', $skillIds))
-                ->withCount(['skills' => fn (Builder $q) => $q->whereIn('skills.id', $skillIds)])
+            $query->whereHas('skills', fn (Builder $q) => $q->whereIn((new Skill)->qualifyColumn('id'), $skillIds))
+                ->withCount(['skills' => fn (Builder $q) => $q->whereIn((new Skill)->qualifyColumn('id'), $skillIds)])
                 ->orderByDesc('skills_count');
         }
 
-        return $query->orderBy('users.name')->orderBy('users.id')->paginate(15, page: $page)
-            ->through(fn (User $candidate) => $candidate->setRelation('visibleFields', CandidateVisibility::fieldsFor($candidate, $company)));
+        return $query->orderBy((new User)->qualifyColumn('name'))->orderBy((new User)->qualifyColumn('id'));
     }
 
     private static function legacyCatalogValues(string $kind, string $code): array
     {
-        $reference = DB::table('reference_entries')->where(['kind' => $kind, 'code' => $code, 'active' => true])->first(['name', 'labels']);
+        $reference = ReferenceEntry::query()->where(['kind' => $kind, 'code' => $code, 'active' => true])->first(['name', 'labels']);
         $labels = json_decode($reference->labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
 
         return array_values(array_unique(array_filter([$code, $reference?->name, ...array_values($labels)])));
     }
 
+    /** @return LengthAwarePaginator<int, User> */
     public function matching(Company $company, JobListing $job, int $page): LengthAwarePaginator
     {
         $skillIds = $job->skills->modelKeys();
@@ -181,18 +196,18 @@ final class CandidateDirectory
 
         $query = CandidateVisibility::withApplicationContext(
             CandidateVisibility::query($company)
-                ->when(! $hasStructuredRequirements, fn (Builder $query) => $query->whereHas('skills', fn (Builder $q) => $q->whereIn('skills.id', $skillIds)))
-                ->select(['users.id', 'users.name', 'users.email'])->with(self::LIST_RELATIONS),
+                ->when(! $hasStructuredRequirements, fn (Builder $query) => $query->whereHas('skills', fn (Builder $q) => $q->whereIn((new Skill)->qualifyColumn('id'), $skillIds)))
+                ->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('name'), (new User)->qualifyColumn('email'), (new User)->qualifyColumn('is_demo'), (new User)->qualifyColumn('avatar_asset_id')])->with(self::LIST_RELATIONS),
             $company,
         );
 
         return $query
             ->when($evidence !== [], fn (Builder $query) => $query->with(['careerEntries' => fn ($entries) => $entries
                 ->whereIn('type', $evidence)->select(['id', 'user_id', 'type', 'data'])]))
-            ->withCount(['skills' => fn (Builder $q) => $q->whereIn('skills.id', $skillIds)])
+            ->withCount(['skills' => fn (Builder $q) => $q->whereIn((new Skill)->qualifyColumn('id'), $skillIds)])
             ->orderByDesc('skills_count')
-            ->orderBy('users.name')
-            ->orderBy('users.id')
+            ->orderBy((new User)->qualifyColumn('name'))
+            ->orderBy((new User)->qualifyColumn('id'))
             ->paginate(15, page: $page)
             ->through(function (User $candidate) use ($company, $job): User {
                 $fields = CandidateVisibility::fieldsFor($candidate, $company);
@@ -211,11 +226,11 @@ final class CandidateDirectory
 
     public function details(?Company $company, int $candidate, ?User $actor = null): User
     {
-        $query = CandidateVisibility::query($company, $actor)->select(['users.id', 'users.name', 'users.email'])->with(self::LIST_RELATIONS);
+        $query = CandidateVisibility::forCandidate($company, $candidate, $actor)->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('name'), (new User)->qualifyColumn('email'), (new User)->qualifyColumn('is_demo'), (new User)->qualifyColumn('avatar_asset_id')])->with(self::LIST_RELATIONS);
         if ($company !== null) {
             CandidateVisibility::withApplicationContext($query, $company);
         }
-        $profile = $query->findOrFail($candidate);
+        $profile = $query->firstOrFail();
         $fields = CandidateVisibility::fieldsFor($profile, $company);
         $profile->setRelation('visibleFields', $fields);
         $portfolioVisibility = $company === null ? ['public'] : ['public', 'employers'];

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Gate;
 final class ChatAccess
 {
     public const RELATIONS = [
-        'employer:id,name,role,is_admin,blocked_at,preferred_locale',
+        'employer:id,name,role,is_admin,blocked_at,preferred_locale,is_demo,avatar_asset_id',
         'seeker:id,name,role,is_admin,blocked_at,preferred_locale',
         'jobListing:id,title,slug,company_id,status,moderation_status,is_draft,archived_at,paused_at,expires_at',
         'jobListing.company:id,user_id,name,logo,verified_at',

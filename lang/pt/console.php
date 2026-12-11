@@ -82,6 +82,11 @@ return [
         'text_column' => 'Cabeçalho da coluna CSV que contém o texto traduzido',
         'apply' => 'Guardar as entradas validadas como rascunhos',
     ],
+    'icons_sync' => [
+        'force' => 'Permitir a importação em produção',
+        'requires_force' => 'Use --force para importar em produção.',
+        'synced' => 'Foram atualizadas :count entradas no catálogo Tabler.',
+    ],
     'translation_scan' => [
         'description' => 'Verificar a sintaxe dos catálogos, os parâmetros e as referências em PHP, Blade, Vue e TypeScript',
         'json' => 'Apresentar as referências e os resultados da verificação em JSON',

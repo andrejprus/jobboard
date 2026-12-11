@@ -3,14 +3,16 @@
 namespace Tests\Feature;
 
 use App\Actions\Geography\ImportGeographyAction;
+use App\Models\CandidateProfiles\Profile;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\Geography\Region;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -38,10 +40,10 @@ class GeographyImportTest extends TestCase
         $countryId = Country::where('code', 'LT')->sole()->id;
         $migration = require database_path('migrations/2026_12_21_080000_create_geography_tables.php');
         $migration->down();
-        $regionId = DB::table('reference_entries')->insertGetId([
+        $regionId = ReferenceEntry::query()->insertGetId([
             'kind' => 'regions', 'code' => 'vilnius-county', 'name' => 'Vilniaus apskritis', 'parent_id' => $countryId,
         ]);
-        $cityId = DB::table('reference_entries')->insertGetId([
+        $cityId = ReferenceEntry::query()->insertGetId([
             'kind' => 'cities', 'code' => 'vilnius', 'name' => 'Vilnius', 'parent_id' => $regionId, 'active' => false,
         ]);
         $migration->up();
@@ -60,8 +62,8 @@ class GeographyImportTest extends TestCase
         $import->run($this->path);
         $this->assertSame(['Vilnius', 'Vilnius'], $vilnius->region->cities()->orderBy('id')->pluck('name')->all());
         $this->assertSame(2, $vilnius->country->cities()->count());
-        $this->assertDatabaseMissing('reference_entries', ['kind' => 'cities', 'id' => $cityId]);
-        $this->assertDatabaseMissing('reference_entries', ['kind' => 'countries', 'id' => $countryId]);
+        $this->assertDatabaseMissing(ReferenceEntry::class, ['kind' => 'cities', 'id' => $cityId]);
+        $this->assertDatabaseMissing(ReferenceEntry::class, ['kind' => 'countries', 'id' => $countryId]);
 
         $before = City::orderBy('id')->get()->toArray();
         $report = $import->run($this->path);
@@ -76,11 +78,11 @@ class GeographyImportTest extends TestCase
         $countryId = Country::where('code', 'LT')->sole()->id;
         $migration = require database_path('migrations/2026_12_21_080000_create_geography_tables.php');
         $migration->down();
-        $cityId = DB::table('reference_entries')->insertGetId([
+        $cityId = ReferenceEntry::query()->insertGetId([
             'kind' => 'cities', 'code' => 'vilnius', 'name' => 'Wilno', 'parent_id' => $countryId,
         ]);
         $candidate = User::factory()->seeker()->create();
-        DB::table('candidate_profiles')->insert([
+        Profile::query()->insert([
             'user_id' => $candidate->id, 'data' => json_encode(['country_code' => 'LT', 'city_id' => $cityId], JSON_THROW_ON_ERROR),
         ]);
 
@@ -88,7 +90,7 @@ class GeographyImportTest extends TestCase
         $city = City::findOrFail($cityId);
         $this->assertSame('LT-VL', $city->region->code);
         $this->assertGreaterThan($cityId, $city->region_id);
-        $this->assertDatabaseHas('candidate_profiles', ['user_id' => $candidate->id, 'data->region_id' => $city->region_id]);
+        $this->assertDatabaseHas(Profile::class, ['user_id' => $candidate->id, 'data->region_id' => $city->region_id]);
 
         app(ImportGeographyAction::class)->run($this->path);
         $this->assertSame($cityId, City::where('external_id', 'LT-1')->sole()->id);
@@ -101,7 +103,7 @@ class GeographyImportTest extends TestCase
         $countryId = Country::where('code', 'LT')->sole()->id;
         $migration = require database_path('migrations/2026_12_21_080000_create_geography_tables.php');
         $migration->down();
-        $cityId = DB::table('reference_entries')->insertGetId([
+        $cityId = ReferenceEntry::query()->insertGetId([
             'kind' => 'cities', 'code' => 'vilnius', 'name' => 'Vilnius', 'parent_id' => $countryId,
         ]);
 
@@ -112,13 +114,13 @@ class GeographyImportTest extends TestCase
             $this->assertStringContainsString('unique region', $exception->getMessage());
         }
 
-        $this->assertDatabaseHas('reference_entries', ['kind' => 'cities', 'id' => $cityId, 'parent_id' => $countryId]);
+        $this->assertDatabaseHas(ReferenceEntry::class, ['kind' => 'cities', 'id' => $cityId, 'parent_id' => $countryId]);
     }
 
     public function test_retired_registry_rejects_new_geographic_rows(): void
     {
         $this->expectException(QueryException::class);
-        DB::table('reference_entries')->insert(['kind' => 'countries', 'code' => 'lt', 'name' => 'Lithuania']);
+        ReferenceEntry::query()->insert(['kind' => 'countries', 'code' => 'lt', 'name' => 'Lithuania']);
     }
 
     public function test_it_handles_direct_cities_and_rejects_mismatched_countries_in_sql(): void
@@ -132,7 +134,7 @@ class GeographyImportTest extends TestCase
         $this->assertSame('Vatican City', $vatican->directCities()->sole()->name);
 
         $this->expectException(QueryException::class);
-        DB::table('cities')->where('external_id', 'LT-1')->update(['country_id' => $vatican->id]);
+        City::query()->where('external_id', 'LT-1')->update(['country_id' => $vatican->id]);
     }
 
     public function test_sql_rejects_a_direct_city_in_a_country_with_regions(): void
@@ -140,7 +142,7 @@ class GeographyImportTest extends TestCase
         $this->fixture();
         app(ImportGeographyAction::class)->run($this->path);
         $this->expectException(QueryException::class);
-        DB::table('cities')->where('external_id', 'LT-1')->update(['region_id' => null]);
+        City::query()->where('external_id', 'LT-1')->update(['region_id' => null]);
     }
 
     public function test_sql_protects_city_ids_in_historical_documents(): void
@@ -148,7 +150,7 @@ class GeographyImportTest extends TestCase
         $this->fixture();
         app(ImportGeographyAction::class)->run($this->path);
         $this->expectException(QueryException::class);
-        DB::table('cities')->where('external_id', 'LT-1')->delete();
+        City::query()->where('external_id', 'LT-1')->delete();
     }
 
     public function test_dry_run_counts_changes_and_rolls_them_back(): void
@@ -159,7 +161,7 @@ class GeographyImportTest extends TestCase
             ->expectsOutputToContain('"inserted": 2')
             ->assertSuccessful();
         $this->assertSame($before, Country::pluck('id', 'code')->all());
-        $this->assertDatabaseCount('cities', 0);
+        $this->assertDatabaseCount(City::class, 0);
     }
 
     public function test_geo_import_can_preview_and_apply_a_single_country_without_touching_other_branches(): void
@@ -171,10 +173,10 @@ class GeographyImportTest extends TestCase
             ->expectsOutputToContain('"LT"')
             ->doesntExpectOutputToContain('"VA"')
             ->assertSuccessful();
-        $this->assertDatabaseCount('cities', 0);
+        $this->assertDatabaseCount(City::class, 0);
 
         $this->artisan('geography:import', [...$options, '--country' => 'EE', '--dry-run' => true])->assertFailed();
-        $this->assertDatabaseCount('cities', 0);
+        $this->assertDatabaseCount(City::class, 0);
 
         $this->artisan('geography:import', $options)->assertSuccessful();
         $ids = City::query()->orderBy('id')->pluck('id', 'external_id')->all();
@@ -191,12 +193,12 @@ class GeographyImportTest extends TestCase
         $city = City::where('external_id', 'LT-1')->sole();
         $job = JobListing::factory()->create();
         $candidate = User::factory()->seeker()->create();
-        DB::table('job_form_details')->insert([
+        JobFormDetails::query()->insert([
             'job_id' => $job->id, 'data' => json_encode(['location' => [
-                'country' => 'LT', 'region_id' => $city->region_id, 'city_id' => $city->id,
+                'country' => 'LT', 'region_id' => $city->region_id, 'city_id' => '0'.$city->id,
             ]], JSON_THROW_ON_ERROR),
         ]);
-        DB::table('candidate_profiles')->insert([
+        Profile::query()->insert([
             'user_id' => $candidate->id, 'data' => json_encode([
                 'country_code' => 'LT', 'region_id' => $city->region_id, 'city_id' => $city->id,
                 'job_preferences' => ['preferred_regions' => [$city->region_id], 'preferred_cities' => [$city->id]],
@@ -209,9 +211,9 @@ class GeographyImportTest extends TestCase
         $city->refresh();
         $this->assertSame($newRegion, $city->region_id);
         $this->assertSame(1, $report['LT']['corrected_links']);
-        $this->assertDatabaseHas('job_form_details', ['job_id' => $job->id, 'data->location->region_id' => $newRegion]);
-        $this->assertDatabaseHas('candidate_profiles', ['user_id' => $candidate->id, 'data->region_id' => $newRegion]);
-        $profile = json_decode(DB::table('candidate_profiles')->where('user_id', $candidate->id)->value('data'), true);
+        $this->assertDatabaseHas(JobFormDetails::class, ['job_id' => $job->id, 'data->location->region_id' => $newRegion]);
+        $this->assertDatabaseHas(Profile::class, ['user_id' => $candidate->id, 'data->region_id' => $newRegion]);
+        $profile = Profile::query()->where('user_id', $candidate->id)->firstOrFail()->data;
         $this->assertContains($newRegion, $profile['job_preferences']['preferred_regions']);
         $this->assertSame([$city->id], $profile['job_preferences']['preferred_cities']);
     }
@@ -222,7 +224,7 @@ class GeographyImportTest extends TestCase
         $this->artisan('geography:update', ['--path' => $this->path])
             ->expectsOutputToContain('Duplicate geographic settlement')
             ->assertFailed();
-        $this->assertDatabaseCount('cities', 0);
+        $this->assertDatabaseCount(City::class, 0);
     }
 
     public function test_bad_parent_aborts_the_whole_validated_import(): void
@@ -231,9 +233,9 @@ class GeographyImportTest extends TestCase
         $this->artisan('geography:update', ['--path' => $this->path])
             ->expectsOutputToContain('LT-UNKNOWN')
             ->assertFailed();
-        $this->assertDatabaseMissing('countries', ['code' => 'VA']);
-        $this->assertDatabaseCount('regions', 0);
-        $this->assertDatabaseCount('cities', 0);
+        $this->assertDatabaseMissing(Country::class, ['code' => 'VA']);
+        $this->assertDatabaseCount(Region::class, 0);
+        $this->assertDatabaseCount(City::class, 0);
     }
 
     public function test_hash_mismatch_aborts_the_import(): void
@@ -243,7 +245,7 @@ class GeographyImportTest extends TestCase
         $this->artisan('geography:update', ['--path' => $this->path])
             ->expectsOutputToContain('checksum')
             ->assertFailed();
-        $this->assertDatabaseCount('cities', 0);
+        $this->assertDatabaseCount(City::class, 0);
     }
 
     public function test_an_unassigned_country_code_is_rejected_even_without_alpha_three(): void
@@ -253,8 +255,8 @@ class GeographyImportTest extends TestCase
         $this->artisan('geography:update', ['--path' => $this->path])
             ->expectsOutputToContain('invalid or duplicate country code')
             ->assertFailed();
-        $this->assertDatabaseMissing('countries', ['code' => 'ZZ']);
-        $this->assertDatabaseCount('cities', 0);
+        $this->assertDatabaseMissing(Country::class, ['code' => 'ZZ']);
+        $this->assertDatabaseCount(City::class, 0);
     }
 
     private function fixture(bool $brokenRegion = false, bool $duplicates = true, bool $moveVilnius = false, bool $duplicateIdentity = false, bool $unsupportedCountry = false): void

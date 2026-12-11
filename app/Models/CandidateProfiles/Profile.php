@@ -19,11 +19,17 @@ class Profile extends Model
 
     protected $fillable = ['user_id', 'data'];
 
-    protected $hidden = ['expected_salary_min_minor', 'expected_salary_max_minor'];
+    protected $hidden = [
+        'expected_salary_min_minor', 'expected_salary_max_minor', 'directory_experience_years',
+        'directory_work_modes', 'directory_employment_types',
+    ];
 
     protected function casts(): array
     {
-        return ['data' => 'array', 'expected_salary_min_minor' => 'integer', 'expected_salary_max_minor' => 'integer'];
+        return [
+            'data' => 'array', 'expected_salary_min_minor' => 'integer', 'expected_salary_max_minor' => 'integer',
+            'directory_experience_years' => 'double', 'directory_work_modes' => 'array', 'directory_employment_types' => 'array',
+        ];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -36,7 +42,21 @@ class Profile extends Model
     {
         static::saving(static function (self $model): void {
             if ($model->isDirty('data')) {
-                $model->forceFill(SalaryAmounts::profile($model->data ?? []));
+                $data = $model->data ?? [];
+                $preferences = (array) ($data['job_preferences'] ?? []);
+                $legacy = (array) ($data['preferences'] ?? []);
+                $experience = $data['experience_years'] ?? null;
+                $modes = array_key_exists('preferred_work_modes', $preferences)
+                    ? $preferences['preferred_work_modes'] : ($legacy['work_formats'] ?? []);
+                $employment = array_key_exists('preferred_employment_types', $preferences)
+                    ? $preferences['preferred_employment_types'] : ($legacy['job_type_ids'] ?? []);
+
+                $model->forceFill([
+                    ...SalaryAmounts::profile($data),
+                    'directory_experience_years' => is_numeric($experience) ? (float) $experience : null,
+                    'directory_work_modes' => array_values(array_unique(array_map(mb_strtolower(...), array_filter((array) $modes, is_string(...))))),
+                    'directory_employment_types' => array_values(array_unique(array_map(intval(...), array_filter((array) $employment, is_numeric(...))))),
+                ]);
             }
         });
     }

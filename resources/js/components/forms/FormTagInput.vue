@@ -3,7 +3,9 @@ import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watchEffect } from 'vue';
 import { fieldProps, useFormControl } from './formContext';
 import FormError from './FormError.vue';
-import FormClearButton from './FormClearButton.vue';
+import InputActionButton from './InputActionButton.vue';
+import InputGroup from './InputGroup.vue';
+import InputSelections from './InputSelections.vue';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -12,6 +14,7 @@ const props = defineProps({
     maxTags: Number,
     maxLength: { type: Number, default: 100 },
     caseSensitive: Boolean,
+    clearable: { type: Boolean, default: true },
 });
 const model = defineModel({ type: Array, default: () => [] });
 const control = useFormControl(props);
@@ -26,6 +29,7 @@ const errors = computed(() => ({
     count: t('components.tags.maxTags', undefined, { limit: props.maxTags }),
 }));
 const error = computed(() => errors.value[issue.value]);
+const selections = computed(() => model.value.map((tag, index) => ({ value: index, label: tag })));
 
 watchEffect(() => input.value?.setCustomValidity(required.value && !model.value.length && !locked.value ? t('components.tags.required') : ''));
 
@@ -49,15 +53,18 @@ function add() {
     model.value = [...model.value, tag];
     draft.value = '';
     issue.value = '';
+    input.value?.focus();
 }
 
 function remove(index) {
     if (locked.value) return;
     model.value = model.value.filter((_, position) => position !== index);
     issue.value = '';
+    input.value?.focus();
 }
 
-function clearDraft() {
+function clear() {
+    if (!draft.value && !required.value) model.value = [];
     draft.value = '';
     issue.value = '';
     input.value?.focus();
@@ -79,20 +86,22 @@ function onKeydown(event) {
 
 <template>
     <div class="form-stack">
-        <div class="form-input-layout">
+        <InputGroup>
             <input ref="input" v-model="draft" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-tag-error` : undefined }) }"
                 :name="undefined" :required="false" :aria-required="required || undefined"
                 type="text" class="form-control" @keydown="onKeydown" @input="issue = ''">
-            <FormClearButton v-if="draft && !locked" @click="clearDraft" />
-            <button v-if="!locked" type="button" class="form-action" :disabled="!draft.trim()" @click="add">{{ addLabel ?? t('components.tags.add') }}</button>
-        </div>
+            <template v-if="!locked" #actions>
+                <InputActionButton v-if="clearable && (draft || (model.length && !required))" action="clear"
+                    :label="draft ? t('components.clearField') : t('components.selection.clearAll')" @click="clear" />
+                <InputActionButton action="add" :label="addLabel ?? t('components.tags.add')" :disabled="!draft.trim()" @click="add" />
+            </template>
+        </InputGroup>
         <FormError v-if="error" :id="`${id}-tag-error`" :messages="error" />
-        <ul v-if="model.length" class="form-chip-list" :aria-label="t('components.ui.added-tags')">
-            <li v-for="(tag, index) in model" :key="index" class="form-chip">
-                <slot name="tag" :tag="tag">{{ tag }}</slot>
-                <button v-if="!locked" type="button" class="form-action" :aria-label="t('common.actions.removeNamed', undefined, { name: tag })" @click="remove(index)">{{ t('common.ui.remove') }}</button>
-                <input v-if="name && !unavailable" type="hidden" :name="name" :value="tag">
-            </li>
-        </ul>
+        <InputSelections :items="selections" :locked="locked" :label="t('components.ui.added-tags')" @remove="remove($event.value)">
+            <template #default="{ item }"><slot name="tag" :tag="item.label">{{ item.label }}</slot></template>
+        </InputSelections>
+        <template v-if="name && !unavailable">
+            <input v-for="(tag, index) in model" :key="index" type="hidden" :name="name" :value="tag">
+        </template>
     </div>
 </template>

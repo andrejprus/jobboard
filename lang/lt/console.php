@@ -82,6 +82,11 @@ return [
         'text_column' => 'CSV stulpelio antraštė išverstam tekstui',
         'apply' => 'Išsaugoti patikrintus įrašus kaip juodraščius',
     ],
+    'icons_sync' => [
+        'force' => 'Leisti importą gamybinėje aplinkoje',
+        'requires_force' => 'Importui gamybinėje aplinkoje nurodykite --force.',
+        'synced' => '„Tabler“ kataloge atnaujinta įrašų – :count.',
+    ],
     'translation_scan' => [
         'description' => 'Patikrinti katalogų sintaksę, parametrus ir nuorodas PHP, Blade, Vue bei TypeScript',
         'json' => 'Pateikti nuorodas ir patikros rezultatus JSON formatu',

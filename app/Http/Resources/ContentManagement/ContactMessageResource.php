@@ -16,6 +16,8 @@ final class ContactMessageResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'message' => $this->message,
+            'subject' => $this->subject,
+            'category' => $this->category?->value,
             'created_at' => $this->created_at?->toISOString(),
             'resolved_at' => $this->resolved_at?->toISOString(),
         ];

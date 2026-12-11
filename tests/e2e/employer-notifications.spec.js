@@ -48,7 +48,7 @@ test('employer filters and marks hiring updates read without losing company cont
     await expect(main.getByRole('link', { name: 'Neperskaityti pranešimai', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(main.getByRole('button', { name: 'Pažymėti visus kaip perskaitytus', exact: true })).toBeVisible();
     expect(new URL(page.url()).searchParams.get('company_id')).toBe(company);
-    await page.locator('header select').filter({ has: page.getByRole('option', { name: 'English', exact: true }) }).selectOption('en');
+    await selectInterfaceLanguage(language, 'en');
     await expect(entry).toBeVisible();
     await expect(main.getByRole('heading', { name: 'Vacancy published', exact: true })).toBeVisible();
     await expect(main.getByText('job.publish', { exact: true })).toHaveCount(0);

@@ -39,8 +39,8 @@ function serve(overrides = {}) {
     respondByUrl(api.get, { '/conversations': conversations, '/conversations/1': thread, '/conversations/5': [], ...overrides });
 }
 
-const mine = (wrapper) => wrapper.findAll('[data-test="message"]').filter((m) => m.classes().includes('justify-end')).map((m) => m.find('p').text());
-const theirs = (wrapper) => wrapper.findAll('[data-test="message"]').filter((m) => m.classes().includes('justify-start')).map((m) => m.find('p').text());
+const mine = (wrapper) => wrapper.findAll('[data-test="message"] .justify-end').map((message) => message.get('p').text());
+const theirs = (wrapper) => wrapper.findAll('[data-test="message"] .justify-start').map((message) => message.get('p').text());
 
 describe('ChatView', () => {
     it('regression: chat marks the logged-in user messages as mine using the auth store, not localStorage', async () => {

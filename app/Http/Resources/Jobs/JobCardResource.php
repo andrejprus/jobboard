@@ -20,9 +20,10 @@ final class JobCardResource extends JsonResource
     public function toArray(Request $request): array
     {
         $form = $this->relationLoaded('jobFormDetails') ? $this->jobFormDetails : null;
-        $data = $form?->data ?? [];
+        $data = $form?->cardData() ?? [];
         $postedAt = $this->published_at ?? $this->created_at;
         $level = $data['career_level'] ?? null;
+        $experience = $form?->relationLoaded('experienceLevel') ? $form->getRelation('experienceLevel') : null;
         $skills = $this->relationLoaded('skills') ? $this->skills : collect();
         $required = array_map('intval', $data['required_skill_ids'] ?? []);
         $priority = array_flip($required);
@@ -33,7 +34,7 @@ final class JobCardResource extends JsonResource
             'experience' => $level === null ? null : [
                 'code' => $level,
                 'label' => ReferenceCatalog::label((object) [
-                    'name' => $form->experience_name ?? $level, 'labels' => $form->experience_labels ?? null,
+                    'name' => $experience?->name ?? $level, 'labels' => $experience?->labels,
                 ], $request->attributes->get('api_locale') ?? app()->getLocale(), config('app.fallback_locale')),
             ],
             'salary' => self::salary($form),
@@ -50,14 +51,14 @@ final class JobCardResource extends JsonResource
 
     public static function salaryText(JobListing $job): ?string
     {
-        $salary = $job->relationLoaded('jobFormDetails') ? $job->jobFormDetails?->data['salary'] ?? [] : [];
+        $salary = $job->relationLoaded('jobFormDetails') ? $job->jobFormDetails?->cardData()['salary'] ?? [] : [];
 
         return isset($salary['visible']) && ! $salary['visible'] ? null : (SalaryAmounts::jobLabel($salary) ?? $job->salary_range);
     }
 
     public static function locationText(JobListing $job): ?string
     {
-        $format = $job->relationLoaded('jobFormDetails') ? $job->jobFormDetails?->data['work_format'] ?? null : null;
+        $format = $job->relationLoaded('jobFormDetails') ? $job->jobFormDetails?->cardData()['work_format'] ?? null : null;
 
         return $format === JobWorkMode::Remote->referenceCode() && $job->country === null && $job->city === null
             && $job->location === __('runtime.jobs.remote_location', locale: 'en')
@@ -67,7 +68,7 @@ final class JobCardResource extends JsonResource
 
     private static function salary(?JobFormDetails $form): ?array
     {
-        $salary = $form?->data['salary'] ?? [];
+        $salary = $form?->cardData()['salary'] ?? [];
         $scale = MinorUnits::scale($salary['currency'] ?? null);
         if (empty($salary['visible']) || $scale === null || ($form->salary_min_minor === null && $form->salary_max_minor === null)) {
             return null;

@@ -3,13 +3,13 @@
 namespace Tests\Feature\Localization;
 
 use App\Enums\Identity\AdminLevel;
+use App\Models\Audit\AuditLog;
 use App\Models\TranslationManagement\TranslationProviderCredential;
 use App\Services\TranslationManagement\Providers\DeepLProvider;
 use App\Services\TranslationManagement\TranslationCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -50,7 +50,7 @@ final class TranslationProviderSettingsTest extends TestCase
             ->assertOk()->assertJsonPath('data.has_stored_key', true)->assertJsonPath('data.uses_environment', false)
             ->assertJsonPath('data.configured', true)->assertDontSee(self::STORED_KEY, false);
 
-        $ciphertext = DB::table('translation_provider_credentials')->value('secret');
+        $ciphertext = TranslationProviderCredential::query()->first(['secret'])?->getRawOriginal('secret');
         $this->assertIsString($ciphertext);
         $this->assertStringNotContainsString(self::STORED_KEY, $ciphertext);
         $this->assertSame(self::STORED_KEY, Crypt::decryptString($ciphertext));
@@ -58,14 +58,14 @@ final class TranslationProviderSettingsTest extends TestCase
 
         $this->putJson(self::API, ['enabled' => false])->assertOk()->assertJsonPath('data.enabled', false)
             ->assertJsonPath('data.configured', true)->assertDontSee(self::STORED_KEY, false);
-        $this->assertSame($ciphertext, DB::table('translation_provider_credentials')->value('secret'));
+        $this->assertSame($ciphertext, TranslationProviderCredential::query()->first(['secret'])?->getRawOriginal('secret'));
         $this->assertFalse(app(DeepLProvider::class)->configured());
         $this->putJson(self::API, ['enabled' => true, 'password' => self::REPLACEMENT_KEY])->assertOk()
             ->assertDontSee(self::REPLACEMENT_KEY, false);
-        $this->assertSame(self::REPLACEMENT_KEY, Crypt::decryptString(DB::table('translation_provider_credentials')->value('secret')));
+        $this->assertSame(self::REPLACEMENT_KEY, Crypt::decryptString(TranslationProviderCredential::query()->first(['secret'])?->getRawOriginal('secret')));
         $this->getJson(self::API)->assertOk()->assertJsonMissingPath('data.secret')->assertJsonMissingPath('data.password')
             ->assertDontSee(self::REPLACEMENT_KEY, false)->assertDontSee(self::ENVIRONMENT_KEY, false);
-        $audit = DB::table('audit_logs')->where('action', 'translation_provider.updated')->pluck('meta');
+        $audit = AuditLog::query()->where('action', 'translation_provider.updated')->pluck('meta');
         $this->assertNotEmpty($audit);
         $this->assertStringNotContainsString(self::STORED_KEY, $audit->implode(''));
         $this->assertStringNotContainsString(self::REPLACEMENT_KEY, $audit->implode(''));
@@ -81,13 +81,13 @@ final class TranslationProviderSettingsTest extends TestCase
         $this->deleteJson(self::API)->assertOk()->assertJsonPath('data.enabled', false)
             ->assertJsonPath('data.has_stored_key', false)->assertJsonPath('data.uses_environment', false)
             ->assertJsonPath('data.configured', false)->assertDontSee(self::ENVIRONMENT_KEY, false);
-        $this->assertNull(DB::table('translation_provider_credentials')->value('secret'));
+        $this->assertNull(TranslationProviderCredential::query()->first(['secret'])?->getRawOriginal('secret'));
         $this->putJson(self::API, ['enabled' => true])->assertUnprocessable()->assertJsonValidationErrors('password');
         $this->assertFalse(app(DeepLProvider::class)->configured());
         $this->postJson(self::API.'/restore-environment')->assertOk()->assertJsonPath('data.enabled', true)
             ->assertJsonPath('data.configured', true)->assertJsonPath('data.uses_environment', true)
             ->assertDontSee(self::ENVIRONMENT_KEY, false);
-        $this->assertDatabaseCount('translation_provider_credentials', 0);
+        $this->assertDatabaseCount(TranslationProviderCredential::class, 0);
         Http::assertNothingSent();
     }
 
@@ -125,7 +125,7 @@ final class TranslationProviderSettingsTest extends TestCase
         $this->putJson(self::API, ['enabled' => true, 'password' => "\nsensitive-fixture-invalid"])
             ->assertUnprocessable()->assertJsonValidationErrors('password')->assertDontSee('sensitive-fixture-invalid', false);
         $this->putJson(self::API, ['enabled' => true, 'password' => self::STORED_KEY])->assertOk();
-        DB::table('translation_provider_credentials')->update(['secret' => 'unreadable-fixture']);
+        TranslationProviderCredential::query()->update(['secret' => 'unreadable-fixture']);
         $this->getJson(self::API)->assertOk()->assertJsonPath('data.configured', false)
             ->assertJsonPath('data.has_stored_key', true)->assertDontSee('unreadable-fixture', false);
         $this->assertFalse(app(DeepLProvider::class)->configured());

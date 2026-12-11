@@ -3,11 +3,20 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { searchDebounceMs } from '@/composables/searchDebounce';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormField from '@/components/forms/FormField.vue';
+import InputActionButton from '@/components/forms/lazyInputActionButton';
 import { loadReferencePage } from '@/api/references';
 import { listPublicCompanies } from '@/modules/companies/api';
 import { useLanguageStore } from '@/stores/language';
 
-const props = defineProps<{ id: string; label: string; kind: 'companies' | 'professions' | 'subcategories'; parentId?: number | null }>();
+const props = defineProps<{
+    id: string;
+    label: string;
+    kind: 'companies' | 'professions' | 'subcategories' | 'positions' | 'industries' | 'certifications';
+    parentId?: number | null;
+    name?: string;
+    error?: string | string[];
+    disabled?: boolean;
+}>();
 const value = defineModel<string>({ default: '' });
 const emit = defineEmits<{ label: [value: string | undefined] }>();
 const language = useLanguageStore();
@@ -15,6 +24,8 @@ const query = ref('');
 const opened = ref(false);
 const loading = ref(false);
 const failed = ref(false);
+const labelFailed = ref(false);
+const retry = ref(0);
 const options = shallowRef<{ value: string; label: string }[]>([]);
 const optionsLocale = ref<string>();
 const optionsParent = ref<number | null>();
@@ -28,11 +39,15 @@ async function fetchChoices(filters: { q?: string; id?: string }, signal: AbortS
     }
     const { id, q } = filters;
     return (await loadReferencePage(props.kind, {
-        params: { ids: id ? [id] : undefined, q, parent_id: props.parentId, per_page: 15, locale: language.current }, signal,
+        params: {
+            ids: id ? [id] : undefined, q, parent_id: props.parentId, per_page: 15, locale: language.current,
+            include_narrower: props.kind === 'positions' ? 1 : undefined,
+        },
+        signal,
     })).data.data;
 }
 
-watch([opened, query, () => language.current, () => props.parentId], ([active, term, locale, parent], _, onCleanup) => {
+watch([opened, query, () => language.current, () => props.parentId, retry], ([active, term, locale, parent], _, onCleanup) => {
     if (!active) {
         loading.value = false;
         return;
@@ -58,7 +73,8 @@ watch([opened, query, () => language.current, () => props.parentId], ([active, t
     onCleanup(() => { clearTimeout(timer); controller.abort(); });
 });
 
-watch([value, () => language.current, () => props.parentId], async ([id], _, onCleanup) => {
+watch([value, () => language.current, () => props.parentId, retry], async ([id], _, onCleanup) => {
+    labelFailed.value = false;
     selectedLabel.value = currentOptions.value.find((item) => item.value === id)?.label;
     emit('label', selectedLabel.value);
     if (!id || selectedLabel.value) return;
@@ -71,15 +87,20 @@ watch([value, () => language.current, () => props.parentId], async ([id], _, onC
             emit('label', selectedLabel.value);
         }
     } catch {
-        if (!controller.signal.aborted) failed.value = true;
+        if (!controller.signal.aborted) labelFailed.value = true;
     }
 }, { immediate: true });
 </script>
 
 <template>
-    <FormField :id="id" :label="label">
-        <FormCombobox v-model="model" :options="currentOptions" :filter="false" :selected-label="selectedLabel" :aria-busy="loading || undefined"
-            :placeholder="language.text('common.ui.search')" maxlength="100" clearable @open="opened = true" @close="opened = false" @search="query = $event">
+    <FormField :id="id" :label="label" :name="name" :error="error" :disabled="disabled">
+        <FormCombobox v-model="model" :options="currentOptions" :filter="false" :selected-label="selectedLabel" :options-loading="loading"
+            :placeholder="language.text('common.ui.search')" maxlength="100" aria-autocomplete="list" clearable @open="opened = true"
+            @close="opened = false; query = ''" @search="query = $event">
+            <template #actions="{ locked }">
+                <InputActionButton v-if="!loading && (labelFailed || (opened && failed))"
+                    action="refresh" :disabled="locked" @click="retry++" />
+            </template>
             <template #empty>
                 {{ language.text(failed ? 'common.reference.unavailable' : loading ? 'common.ui.loading' : 'components.ui.no-matching-options') }}
             </template>

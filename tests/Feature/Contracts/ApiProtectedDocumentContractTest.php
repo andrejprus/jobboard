@@ -74,7 +74,7 @@ final class ApiProtectedDocumentContractTest extends TestCase
         Sanctum::actingAs($admin);
         $this->postJson($adminRoute, ['justification' => 'Too short'])->assertUnprocessable()
             ->assertJsonValidationErrors('justification');
-        $this->assertDatabaseMissing('audit_logs', ['action' => 'applications.resume.downloaded', 'subject_id' => $application->id]);
+        $this->assertDatabaseMissing(AuditLog::class, ['action' => 'applications.resume.downloaded', 'subject_id' => $application->id]);
         $this->postJson($adminRoute, ['justification' => 'Review the submitted contract fixture.'])
             ->assertOk()->assertDownload('cv-v1.pdf')->assertStreamedContent($sentBytes);
         $audit = AuditLog::query()->where('action', 'applications.resume.downloaded')->sole();

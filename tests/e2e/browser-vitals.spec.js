@@ -114,3 +114,37 @@ for (const [path, endpoint] of [
         },
     );
 }
+
+test(
+    'a vacancy waits for its published sections before rendering the detail',
+    { tag: '@browser-vitals' },
+    async ({ page, request }) => {
+        const listing = await request.get('/api/v1/public/jobs?per_page=1');
+        expect(listing.ok()).toBe(true);
+        const [job] = (await listing.json()).data;
+        const slug = encodeURIComponent(job.slug);
+        const releaseSections = Promise.withResolvers();
+        await page.setViewportSize({ width: 390, height: 844 });
+        await observeVitals(page);
+        await page.route('**/api/v1/config/pages/job-details', async (route) => {
+            await releaseSections.promise;
+            await route.continue();
+        });
+
+        const detail = page.waitForResponse((response) => new URL(response.url()).pathname === `/api/jobs/${slug}`);
+        await page.goto(`/jobs/${slug}`);
+        try {
+            await (await detail).finished();
+            await page.evaluate(
+                () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+            );
+            await expect(page.getByTestId('loading')).toBeVisible();
+        } finally {
+            releaseSections.resolve();
+        }
+
+        await expect(page.getByRole('main').getByRole('heading', { name: job.title, exact: true })).toBeVisible();
+        const metrics = await measureAfterMenuInteraction(page);
+        expect(metrics.CLS).toBeLessThanOrEqual(budgets.vitals.CLS);
+    },
+);

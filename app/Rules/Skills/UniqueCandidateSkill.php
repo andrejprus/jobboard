@@ -20,7 +20,7 @@ final class UniqueCandidateSkill
         return ProfileEntry::query()
             ->where('user_id', $userId)->where('type', 'skill')
             ->when($except !== null, fn (Builder $query) => $query->whereKeyNot($except))
-            ->whereRaw("CAST(json_extract(data, '$.skill_id') AS INTEGER) = ?", [$skillId])
-            ->exists();
+            ->whereNotNull('data->skill_id')->select('data->skill_id as stored_skill_id')->cursor()
+            ->contains(static fn (ProfileEntry $entry): bool => (int) $entry->getAttribute('stored_skill_id') === $skillId);
     }
 }

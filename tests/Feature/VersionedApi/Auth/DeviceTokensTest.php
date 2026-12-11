@@ -6,6 +6,7 @@ use App\Enums\Identity\AdminLevel;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
 
 final class DeviceTokensTest extends TestCase
@@ -53,7 +54,7 @@ final class DeviceTokensTest extends TestCase
             $this->issue($user, ['abilities' => $abilities])->assertUnprocessable()->assertJsonValidationErrors($error);
         }
         $this->issue($user, ['abilities' => ['candidate:read', 'employer:write']])->assertForbidden();
-        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
     }
 
     public function test_explicit_write_ability_allows_mutation_but_does_not_add_read_access(): void

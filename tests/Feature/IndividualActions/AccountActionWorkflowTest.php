@@ -3,9 +3,18 @@
 namespace Tests\Feature\IndividualActions;
 
 use App\Models\Applications\Application;
+use App\Models\Applications\ApplicationWriteRequest;
+use App\Models\Audit\AuditLog;
+use App\Models\CandidateProfiles\Profile;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CabinetNotification;
+use App\Models\Resumes\Resume;
+use App\Models\Resumes\ResumeGrant;
+use App\Models\Resumes\ResumeVersion;
+use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -27,8 +36,8 @@ final class AccountActionWorkflowTest extends TestCase
         $this->patchJson($url, $data)->assertOk();
 
         $this->assertEquals($blockedAt, $candidate->fresh()->blocked_at);
-        $this->assertSame(1, DB::table('audit_logs')->where('action', 'user.block')->count());
-        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertSame(1, AuditLog::query()->where('action', 'user.block')->count());
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
     }
 
     public function test_notification_retry_has_one_delivery_and_conflicting_reuse_is_rejected(): void
@@ -45,23 +54,34 @@ final class AccountActionWorkflowTest extends TestCase
         $this->patchJson($url, $data, $headers)->assertOk();
         $this->patchJson($url, [...$data, 'message' => 'Different update'], $headers)->assertConflict();
 
-        $this->assertDatabaseCount('cabinet_notifications', 1);
-        $this->assertSame(1, DB::table('audit_logs')->where('action', 'user.notify')->count());
+        $this->assertDatabaseCount(CabinetNotification::class, 1);
+        $this->assertSame(1, AuditLog::query()->where('action', 'user.notify')->count());
     }
 
     public function test_deletion_requires_explicit_approval_and_removes_access_while_preserving_the_hiring_record(): void
     {
+        Storage::fake('local');
         $candidate = $this->seeker(['email' => 'person@example.test']);
         $candidate->careerProfile()->create(['data' => ['headline' => 'Private profile']]);
         $candidate->createToken('fixture');
         $employer = $this->employer();
         $job = JobListing::factory()->for($employer->company)->create();
-        $application = Application::factory()->for($candidate, 'user')->for($job, 'job')->create();
-        DB::table('application_write_requests')->insert([
+        $resume = Resume::factory()->for($candidate, 'owner')->discoverable()->create();
+        $version = ResumeVersion::factory()->for($resume)->create();
+        $grant = ResumeGrant::factory()->for($version, 'version')->for($employer->company)->create();
+        Storage::disk('local')->put($version->path, '%PDF-1.4 fixture document');
+        $application = Application::factory()->for($candidate, 'user')->for($job, 'job')->create([
+            'resume_version_id' => $version->id, 'resume_path' => $version->path,
+        ]);
+        ApplicationWriteRequest::query()->insert([
             'application_id' => $application->id, 'key_hash' => hash('sha256', 'fixture-key'),
             'payload_hash' => hash('sha256', 'fixture-payload'), 'screening_schema' => '[]',
         ]);
 
+        $grantDownload = "/api/v1/employer/resume-grants/{$grant->id}/download";
+        $applicationDownload = "/api/v1/employer/applications/{$application->id}/resume";
+        Sanctum::actingAs($employer);
+        $this->get($grantDownload)->assertDownload('resume.pdf');
         Sanctum::actingAs($candidate);
         $id = $this->postJson('/api/v1/candidate/privacy/requests', ['kind' => 'deletion'])->assertCreated()->json('data.id');
         $approval = "/api/v1/admin/privacy-requests/{$id}";
@@ -79,13 +99,18 @@ final class AccountActionWorkflowTest extends TestCase
         ]);
         $this->postJson($execution, $data)->assertOk()->assertJsonPath('data.status', 'completed');
 
-        $this->assertDatabaseMissing('users', ['email' => 'person@example.test']);
-        $this->assertDatabaseMissing('candidate_profiles', ['user_id' => $candidate->id]);
+        $this->assertDatabaseMissing(User::class, ['email' => 'person@example.test']);
+        $this->assertDatabaseMissing(Profile::class, ['user_id' => $candidate->id]);
+        $this->assertDatabaseMissing(ResumeGrant::class, ['id' => $grant->id]);
         $this->assertNotNull($candidate->fresh()->account_deleted_at);
-        $this->assertDatabaseHas('applications', ['id' => $application->id, 'user_id' => $candidate->id]);
-        $this->assertDatabaseCount('personal_access_tokens', 0);
-        $this->assertDatabaseMissing('application_write_requests', ['application_id' => $application->id]);
-        $this->assertSame(1, DB::table('audit_logs')->where('action', 'user.account_deleted')->count());
+        $this->assertDatabaseHas(Application::class, ['id' => $application->id, 'user_id' => $candidate->id]);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
+        $this->assertDatabaseMissing(ApplicationWriteRequest::class, ['application_id' => $application->id]);
+        $this->assertSame(1, AuditLog::query()->where('action', 'user.account_deleted')->count());
         $this->patchJson("/api/v1/admin/users/{$candidate->id}", ['action' => 'unblock'])->assertConflict();
+
+        Sanctum::actingAs($employer);
+        $this->get($grantDownload)->assertNotFound();
+        $this->get($applicationDownload)->assertDownload('resume.pdf');
     }
 }

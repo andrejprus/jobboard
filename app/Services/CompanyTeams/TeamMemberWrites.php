@@ -7,10 +7,10 @@ use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Jobs\JobFormDepartment;
 use App\Models\Users\User;
 use App\Services\Notifications\RecruitmentActivity;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class TeamMemberWrites
@@ -48,7 +48,7 @@ final class TeamMemberWrites
         }
 
         $department = $changes->attributes['department_id'] ?? null;
-        if ($department !== null && ! DB::table('job_form_departments')->where(['id' => $department, 'company_id' => $company->id])->exists()) {
+        if ($department !== null && ! JobFormDepartment::query()->where(['id' => $department, 'company_id' => $company->id])->exists()) {
             throw ValidationException::withMessages(['department_id' => __('recruitment_validation.team.department')]);
         }
     }
@@ -77,7 +77,7 @@ final class TeamMemberWrites
             RecruitmentActivity::record($company->id, ($participant ?? $actor)->id, $created ? 'team.invitation_accepted' : 'team.updated', 'company_member', $member->id, $details);
         }
 
-        return $member->load(['user:id,name,email', 'jobs:id,title']);
+        return $member->load(['user:id,name,email,role,is_admin,is_demo,avatar_asset_id', 'jobs:id,title']);
     }
 
     private function auditValues(CompanyMember $member): array

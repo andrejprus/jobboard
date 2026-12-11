@@ -22,6 +22,7 @@ export interface ChatMessage {
         mime: string;
         size_bytes: number;
         download_url: string;
+        preview_url?: string;
     }[];
 }
 
@@ -43,7 +44,7 @@ export interface ChatPermission {
 
 export interface ChatHistory {
     data: ChatMessage[];
-    meta: { older_before?: number | null; next_after?: number | null; unread_count?: number; has_more_after?: boolean };
+    meta: Partial<ChatHistoryResponse['meta']>;
     context: ChatPermission & Partial<ChatHistoryResponse['context']>;
 }
 

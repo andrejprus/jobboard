@@ -36,7 +36,7 @@ final readonly class MoveApplicationStage
             $reasonId = null;
             if ($reasonCode !== null) {
                 $reasonId = $canRecordReason
-                    ? $this->references->entries('rejection_reasons')->select('registry.id')->where('registry.code', $reasonCode)->value('registry.id')
+                    ? $this->references->entries('rejection_reasons')->where('code', $reasonCode)->value('id')
                     : null;
                 if ($reasonId === null) {
                     throw ValidationException::withMessages(['closing_reason_code' => __('recruitment_validation.pipeline.closing_reason')]);

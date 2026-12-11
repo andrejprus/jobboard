@@ -4,6 +4,7 @@ namespace App\Queries\Applications;
 
 use App\Enums\Applications\ApplicationStatus;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
 use App\Services\Applications\ApplicationDocuments;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -11,29 +12,57 @@ use Illuminate\Support\Facades\Schema;
 
 final class AdminApplications
 {
+    public const int HISTORY_LIMIT = 25;
+
     /** @return LengthAwarePaginator<int, Application> */
     public function page(array $filters, int $pageSize, ?ApplicationStatus $status): LengthAwarePaginator
     {
-        $query = Application::query()->select('applications.*')->with(['job:id,title,company_id', 'job.company:id,name']);
-
-        $hasCases = Schema::hasTable('recruitment_cases');
-        if ($hasCases) {
-            $query->leftJoin('recruitment_cases', 'recruitment_cases.application_id', '=', 'applications.id')
-                ->addSelect('recruitment_cases.public_status');
-        }
+        $hasCases = Schema::hasTable((new RecruitmentCase)->getTable());
+        $query = $this->records($hasCases);
 
         if ($company = ($filters['company'] ?? null)) {
             $query->whereHas('job', fn (Builder $q) => $q->where('company_id', $company));
         }
 
         if ($status !== null) {
-            $query->whereRaw($hasCases
-                ? 'COALESCE(recruitment_cases.public_status, applications.status) = ?'
-                : 'applications.status = ?', [$status]);
+            $query->where(fn (Builder $selection) => $selection
+                ->where(fn (Builder $effective) => $effective->whereNull('withdrawn_at')->whereRecruitmentStatuses([$status], $hasCases))
+                ->when($status === ApplicationStatus::Withdrawn, fn (Builder $withdrawn) => $withdrawn->orWhereNotNull('withdrawn_at')));
         }
 
-        return $query->latest('applications.created_at')->latest('applications.id')->paginate($pageSize, page: (int) ($filters['page'] ?? 1))
+        return $query->latest((new Application)->qualifyColumn('created_at'))->latest((new Application)->qualifyColumn('id'))->paginate($pageSize, page: (int) ($filters['page'] ?? 1))
             ->through(fn (Application $application) => $application
                 ->setAttribute('api_has_resume', ApplicationDocuments::isResumePath((string) $application->resume_path)));
+    }
+
+    public function details(int $id): Application
+    {
+        $hasCases = Schema::hasTable((new RecruitmentCase)->getTable());
+        $record = $this->records($hasCases)->whereKey($id)->firstOrFail();
+        $companyId = $record->job?->company_id;
+        $history = $hasCases && $companyId !== null
+            ? $record->stageTransitions()
+                ->where('company_id', $companyId)->whereNotNull('public_status')
+                ->latest('created_at')->latest('id')->limit(self::HISTORY_LIMIT)
+                ->get(['id', 'public_status', 'created_at'])
+            : collect();
+
+        return $record->setAttribute('api_has_resume', ApplicationDocuments::isResumePath((string) $record->resume_path))
+            ->setRelation('admin_status_history', $history);
+    }
+
+    /** @return Builder<Application> */
+    private function records(bool $hasCases): Builder
+    {
+        $query = Application::query()->select([
+            (new Application)->qualifyColumn('id'), (new Application)->qualifyColumn('job_id'), (new Application)->qualifyColumn('user_id'), (new Application)->qualifyColumn('status'),
+            (new Application)->qualifyColumn('resume_path'), (new Application)->qualifyColumn('created_at'), (new Application)->qualifyColumn('updated_at'), (new Application)->qualifyColumn('withdrawn_at'),
+        ])->with(['job:id,title,company_id', 'job.company:id,name']);
+
+        if ($hasCases) {
+            $query->withAggregate('recruitmentCase as public_status', 'public_status');
+        }
+
+        return $query;
     }
 }

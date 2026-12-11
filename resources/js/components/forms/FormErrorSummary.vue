@@ -2,17 +2,18 @@
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import { validationControl, validationFieldId } from './validationErrors';
+import UiAlert from '@/components/feedback/UiAlert.vue';
 
 const props = defineProps({
     errors: { type: [Array, Object], default: () => [] },
     fieldIds: { type: Object, default: () => ({}) },
     title: String,
+    message: String,
     focusOnError: Boolean,
     onFieldFocus: Function,
 });
 
 const heading = ref(null);
-const section = ref(null);
 const id = useId();
 const { text: t } = useLanguageStore();
 const messages = computed(() => {
@@ -25,15 +26,15 @@ const messages = computed(() => {
         .filter(Boolean).map((message) => ({ field, message, id: validationFieldId(field, props.fieldIds) })));
 });
 
-watch(messages, async () => {
-    if (props.focusOnError && messages.value.length) {
+watch([messages, () => props.message], async () => {
+    if (props.focusOnError && (messages.value.length || props.message)) {
         await nextTick();
         (validationControl(scope(), messages.value) ?? heading.value)?.focus();
     }
 }, { immediate: true });
 
 function scope() {
-    return section.value?.closest('form, [role="dialog"], main') ?? section.value?.parentElement;
+    return heading.value?.closest('form, [role="dialog"], main') ?? heading.value?.closest('.form-summary')?.parentElement;
 }
 
 function focusField(entry) {
@@ -46,14 +47,17 @@ function focusField(entry) {
 </script>
 
 <template>
-    <section v-if="messages.length" ref="section" class="form-summary" role="alert" :aria-labelledby="id">
-        <h2 :id="id" ref="heading" tabindex="-1" class="form-label"><slot name="title">{{ title ?? t('auth.failure.validation') }}</slot></h2>
-        <ul>
+    <UiAlert v-if="message || messages.length" class="form-summary" variant="danger" announce :aria-labelledby="id">
+        <h2 :id="id" ref="heading" tabindex="-1" class="form-summary-title">
+            <slot name="title">{{ title ?? (messages.length ? t('auth.failure.validation') : message) }}</slot>
+        </h2>
+        <p v-if="message && (title || messages.length || $slots.title)">{{ message }}</p>
+        <ul v-if="messages.length" class="form-summary-list">
             <li v-for="(entry, index) in messages" :key="index">
                 <button v-if="entry.id" type="button" @click="focusField(entry)">{{ entry.message }}</button>
                 <span v-else>{{ entry.message }}</span>
             </li>
         </ul>
         <slot />
-    </section>
+    </UiAlert>
 </template>

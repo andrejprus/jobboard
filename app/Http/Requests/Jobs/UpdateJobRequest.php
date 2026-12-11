@@ -4,6 +4,8 @@ namespace App\Http\Requests\Jobs;
 
 use App\Data\Jobs\JobUpdateData;
 use App\Enums\Jobs\JobStatus;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\Fields;
 use App\Rules\Jobs\JobFormValidation;
@@ -64,11 +66,11 @@ class UpdateJobRequest extends FormRequest
             'category_id' => FluentRule::integer()
                 ->sometimes()
                 ->required()
-                ->rule(NativeReferences::exists('categories', 'categories')),
+                ->rule(NativeReferences::exists(Category::class)),
             'job_type_id' => FluentRule::integer()
                 ->sometimes()
                 ->required()
-                ->rule(NativeReferences::exists('job_types', 'employment_types')),
+                ->rule(NativeReferences::exists(JobType::class)),
             'status' => FluentRule::enum(JobStatus::class)
                 ->sometimes()
                 ->required(),

@@ -5,6 +5,9 @@ namespace App\Http\Requests\JobCategories;
 use App\Models\Skills\SkillSynonym;
 use App\Rules\Fields;
 use App\Services\ContentManagement\RichTextDocument;
+use App\Services\JobCategories\ReferenceCatalog;
+use App\Support\Icons\TablerIconCatalog;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Validator;
@@ -15,23 +18,37 @@ abstract class SaveReferenceRequest extends FormRequest
 {
     use HasFluentRules;
 
-    private const DESCRIPTION_LIMIT = 2000;
+    private const LABEL_LIMIT = 256;
+
+    private const DESCRIPTION_LIMIT = 3000;
 
     public function rules(): array
     {
         return [
-            'labels' => FluentRule::array()->sometimes()->max(30)->each(FluentRule::string()->required()->max(150)),
+            'labels' => FluentRule::array()->sometimes()->max(30)->each(Fields::text(self::LABEL_LIMIT)->required()),
             'description' => FluentRule::string()->nullable()->max(self::DESCRIPTION_LIMIT),
             'description_labels' => FluentRule::array()->sometimes()->max(30)->each(Fields::text(self::DESCRIPTION_LIMIT)->required()),
             'description_document' => FluentRule::array(['type', 'content'])->nullable(),
             'sort_order' => FluentRule::integer()->sometimes()->min(0)->max(100000),
             'parent_id' => Fields::id()->nullable(),
             'active' => FluentRule::boolean()->sometimes(),
+            'icon_code' => ReferenceCatalog::supportsIcons($this->route('kind'))
+                ? FluentRule::string()->sometimes()->nullable()->max(120)->rule(static function (string $attribute, mixed $value, Closure $fail): void {
+                    if (! is_string($value) || ! TablerIconCatalog::contains($value)) {
+                        $fail('validation.in')->translate();
+                    }
+                })
+                : FluentRule::field()->rule('missing'),
             'synonyms' => $this->route('kind') === 'skills'
                 ? FluentRule::list()->sometimes()->max(SkillSynonym::MAXIMUM_PER_SKILL)
                     ->each(Fields::text(SkillSynonym::MAXIMUM_LENGTH)->required()->rule('distinct:ignore_case'))
                 : FluentRule::field()->rule('missing'),
         ];
+    }
+
+    public function attributes(): array
+    {
+        return ['icon_code' => __('icons.reference')];
     }
 
     protected function prepareForValidation(): void

@@ -109,13 +109,15 @@ final readonly class TranslationMemoryQuery
      */
     private function reviewed(string $locale, ?array $keys = null): Builder
     {
-        $latestReview = TranslationRevision::query()
-            ->where('locale', $locale)
-            ->when($keys !== null, static fn (Builder $query) => $query->whereIn('key', $keys))
-            ->whereIn('status', [TranslationStatus::Approved, TranslationStatus::Published, TranslationStatus::Rejected, TranslationStatus::Missing])
-            ->groupBy('key')->selectRaw('MAX(id)');
+        $revision = new TranslationRevision;
+        $reviewStatuses = [TranslationStatus::Approved, TranslationStatus::Published, TranslationStatus::Rejected, TranslationStatus::Missing];
 
-        return TranslationRevision::query()->whereIn('id', $latestReview)
+        return TranslationRevision::query()->where('locale', $locale)
+            ->when($keys !== null, static fn (Builder $query) => $query->whereIn('key', $keys))
+            ->whereDoesntHave('versionsOfKey', static fn (Builder $newer) => $newer
+                ->whereColumn($newer->getModel()->qualifyColumn('locale'), $revision->qualifyColumn('locale'))
+                ->whereColumn($newer->getModel()->getQualifiedKeyName(), '>', $revision->getQualifiedKeyName())
+                ->whereIn('status', $reviewStatuses))
             ->whereIn('status', [TranslationStatus::Approved, TranslationStatus::Published])
             ->where('source', '!=', TranslationSource::LanguageFile)
             ->whereNotNull('text')

@@ -31,18 +31,27 @@ class Country extends Model
         ];
     }
 
+    /** @return HasMany<Region, $this> */
     public function regions(): HasMany
     {
         return $this->hasMany(Region::class);
     }
 
+    /** @return HasManyThrough<City, Region, $this> */
     public function cities(): HasManyThrough
     {
         return $this->hasManyThrough(City::class, Region::class);
     }
 
+    /** @return HasMany<City, $this> */
     public function directCities(): HasMany
     {
         return $this->hasMany(City::class)->whereNull('region_id');
+    }
+
+    /** @return DiscoveryJobs<$this> */
+    public function discoveryJobs(): DiscoveryJobs
+    {
+        return new DiscoveryJobs($this);
     }
 }

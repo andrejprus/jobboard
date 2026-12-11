@@ -49,7 +49,7 @@ describe('router', () => {
         }
         expect(named.login.meta).toEqual({ guestOnly: true, identityPage: true });
         expect(named.register.meta).toEqual({ guestOnly: true, identityPage: true });
-        expect(named['job-details'].meta).toBeUndefined();
+        expect(named['job-details'].meta).toEqual({ localized: true });
     });
 
     it('resolves every lazily loaded page to a component', async () => {

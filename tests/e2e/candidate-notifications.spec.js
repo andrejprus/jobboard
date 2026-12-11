@@ -5,7 +5,7 @@ import { signIn, horizontalOverflow } from './helpers';
 test('a candidate filters unread notices by URL and clears their unread count on mobile', async ({ page, browser, baseURL }) => {
     const subjects = ['Review the candidate account', 'Prepare for your next application'];
     await signIn(page, 'admin', '/admin/users');
-    const filters = page.getByRole('form', { name: 'Catalog filters' });
+    const filters = page.getByTestId('data-table');
     await filters.getByRole('searchbox', { name: 'Search', exact: true }).fill('seeker@example.com');
     await filters.getByRole('button', { name: 'Apply filters', exact: true }).click();
     const account = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'seeker@example.com', exact: true }) });

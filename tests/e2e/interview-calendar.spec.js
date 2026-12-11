@@ -13,6 +13,7 @@ const calendarViewports = [
 ];
 
 test('recruiter schedules, confirms, reschedules and cancels an interview across time zones', async ({ page, browser, request, baseURL }, testInfo) => {
+    test.setTimeout(75_000);
     const jobTitle = 'Calendar Browser Vacancy';
     const interviewTitle = 'Platform walkthrough';
     const message = 'Bring a short example from your recent work.';
@@ -59,6 +60,32 @@ test('recruiter schedules, confirms, reschedules and cancels an interview across
 
         const card = main.getByTestId('interview').filter({ hasText: interviewTitle });
         await expect(card.getByText(/^Online/)).toBeVisible();
+        const view = main.getByLabel('Calendar view');
+        await view.selectOption('month');
+        const interviewDay = dayAfter(4);
+        const interviewDate = main.locator(`[data-date="${interviewDay}"]`);
+        if (!await interviewDate.count()) await main.getByRole('button', { name: 'Next month' }).click();
+        await interviewDate.click();
+        await expect(card).toBeVisible();
+        await expect(main.locator('.ui-calendar-events').getByText('Interviews: 1', { exact: true })).toBeVisible();
+        await expect(main.getByRole('button', { name: 'Interviews: 1', exact: true })).toHaveCount(0);
+        await view.selectOption('week');
+        await expect(card).toBeVisible();
+        await expect(main.getByRole('button', { name: 'Next period' })).toBeVisible();
+        await view.selectOption('day');
+        await expect(card).toBeVisible();
+        await main.getByRole('button', { name: 'Next period' }).click();
+        await expect(card).toHaveCount(0);
+        await main.getByRole('button', { name: 'Previous period' }).click();
+        await expect(card).toBeVisible();
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.reload();
+        await expect(view).toHaveValue('agenda');
+        await expect(card).toBeVisible();
+        await expect(main.getByRole('button', { name: 'Apply dates' })).toBeHidden();
+        await page.screenshot({ path: testInfo.outputPath('calendar-agenda-390.png'), animations: 'disabled' });
+        await main.locator('summary').filter({ hasText: 'Search filters' }).press('Enter');
+        await expect(main.getByRole('button', { name: 'Apply dates' })).toBeVisible();
         await candidate.goto(`/candidate/interviews?interview_id=${interview.id}`);
         await expect(candidate.getByRole('heading', { name: interviewTitle })).toBeVisible();
         await expect(candidate.getByText(message, { exact: true })).toBeVisible();

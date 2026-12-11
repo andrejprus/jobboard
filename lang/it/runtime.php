@@ -10,6 +10,20 @@ return [
         'unauthenticated' => 'Non hai effettuato l’accesso.',
     ],
     'error_page' => [
+        'titles' => [
+            '401' => 'Accesso richiesto',
+            '403' => 'Accesso negato',
+            '404' => 'Pagina non trovata',
+            '419' => 'Sessione scaduta',
+            '429' => 'Troppe richieste',
+            '500' => 'Si è verificato un errore',
+            '503' => 'Temporaneamente non disponibile',
+        ],
+        'generic' => 'Pagina non disponibile',
+        'job_not_found' => 'Offerta non trovata',
+        'sign_in' => 'Accedi',
+        'jobs' => 'Tutte le offerte',
+        'help' => 'Centro assistenza',
         'home' => 'Torna alla pagina iniziale',
     ],
     'mail' => [

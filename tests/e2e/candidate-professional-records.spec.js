@@ -64,9 +64,16 @@ test('a candidate maintains professional records and picks several pieces of evi
     await main.getByRole('link', { name: 'Portfolio', exact: true }).click();
     await button('Add project').click();
     await field('Project title').fill('Accessible hiring portal');
-    await field('Project attachments').setInputFiles({ ...pdf, name: 'implementation.pdf' });
+    await field('Project attachments').setInputFiles([{ ...pdf, name: 'scratch.pdf' }, { ...pdf, name: 'obsolete.pdf' }]);
+    const replace = page.waitForEvent('filechooser');
+    await button('Replace').click();
+    await (await replace).setFiles([{ ...pdf, name: 'implementation.pdf' }, { ...pdf, name: 'obsolete.pdf' }]);
+    await button('Remove obsolete.pdf').press('Enter');
+    await expect(field('Project attachments')).toBeFocused();
+    expect(await field('Project attachments').evaluate((input) => Array.from(input.files, ({ name }) => name))).toEqual(['implementation.pdf']);
     const project = await save('Save project');
     expect(project.details.visibility).toBe('private');
+    expect(project.assets).toHaveLength(1);
     expect(project.assets[0].name).toBe('implementation.pdf');
 
     await main.getByRole('link', { name: 'Skills', exact: true }).click();
@@ -93,7 +100,10 @@ test('a candidate maintains professional records and picks several pieces of evi
     expect(stored.details.related_portfolio_items).toEqual([project.id]);
     await expect(heading('Advanced')).toBeVisible();
     await button('Edit').click();
-    await expect(button('Remove Engineering certificate')).toBeVisible();
+    await button('Remove Engineering certificate').press('Enter');
+    await expect(certificates).toBeFocused();
+    await expect(button('Remove Engineering certificate')).toHaveCount(0);
+    await expect(button('Remove Accessibility certificate')).toBeVisible();
     const accessibility = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);

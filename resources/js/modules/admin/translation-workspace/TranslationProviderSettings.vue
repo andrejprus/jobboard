@@ -128,7 +128,7 @@ onScopeDispose(() => cancellation.abort());
       </template>
     </div>
     <template #footer>
-      <UiButton variant="secondary" :disabled="busy" @click="$emit('close')">{{ t('components.dialog.close') }}</UiButton>
+      <UiButton icon="close" variant="secondary" :disabled="busy" @click="$emit('close')">{{ t('components.dialog.close') }}</UiButton>
       <UiButton v-if="settings?.storage_ready" type="submit" form="translation-provider-form" :loading="busy" :disabled="!allowSave">
         {{ t('common.ui.save-settings') }}
       </UiButton>

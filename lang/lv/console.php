@@ -82,6 +82,11 @@ return [
         'text_column' => 'CSV kolonnas virsraksts tulkotajam tekstam',
         'apply' => 'Saglabāt pārbaudītos ierakstus kā melnrakstus',
     ],
+    'icons_sync' => [
+        'force' => 'Atļaut importēšanu ražošanas vidē',
+        'requires_force' => 'Importējot ražošanas vidē, norādiet --force.',
+        'synced' => 'Tabler katalogā atjaunināti :count ieraksti.',
+    ],
     'translation_scan' => [
         'description' => 'Pārbaudīt katalogu sintaksi, parametrus un atsauces PHP, Blade, Vue un TypeScript kodā',
         'json' => 'Parādīt atsauces un pārbaudes rezultātus JSON formātā',

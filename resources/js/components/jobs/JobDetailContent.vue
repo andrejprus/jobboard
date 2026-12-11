@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
-import { computed } from 'vue';
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
+import { computed, useTemplateRef } from 'vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiDescriptionList from '@/components/data-display/UiDescriptionList.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
@@ -12,11 +13,16 @@ import { useLanguageStore } from '@/stores/language';
 import type { PublicJob } from '@/types/openapi.generated';
 import { asJobRecord, displayName, jobPlace, workFormatKey } from '@/modules/jobs/utils/jobPresentation';
 import { formatApplicationDeadline } from '@/modules/jobs/utils/jobDates';
+import defaultSectionOrder from '../../../../database/data/pages/job-details.json';
 
 const props = defineProps<{
     job: Pick<PublicJob, 'form' | 'description' | 'city' | 'country' | 'location' | 'skills'>;
     references?: Record<string, { code: string; name: string }[]>;
+    sectionOrder?: readonly string[];
+    showSectionNavigation?: boolean;
+    companySectionTitle?: string;
 }>();
+const narrative = useTemplateRef('narrative');
 const language = useLanguageStore();
 const { text: t } = language;
 const form = computed(() => props.job.form);
@@ -52,12 +58,12 @@ const summary = computed(() => {
     const text = form.value?.summary?.trim() ?? '';
     return text === richTextPlain(description.value).trim() ? '' : text;
 });
-const lists = computed(() => [
-    { id: 'responsibilities', title: 'jobs.detail.responsibilities', items: strings(form.value?.responsibilities) },
-    { id: 'requirements', title: 'jobs.detail.requirements', items: strings(form.value?.requirements) },
-    { id: 'preferred', title: 'jobs.detail.preferred', items: strings(form.value?.preferred_qualifications) },
-    { id: 'certificates', title: 'jobs.detail.certificates', items: strings(form.value?.certificates) },
-].filter(({ items }) => items.length));
+const lists = computed<Partial<Record<string, { title: string; items: string[] }>>>(() => ({
+    responsibilities: { title: 'jobs.detail.responsibilities', items: strings(form.value?.responsibilities) },
+    requirements: { title: 'jobs.detail.requirements', items: strings(form.value?.requirements) },
+    preferred: { title: 'jobs.detail.preferred', items: strings(form.value?.preferred_qualifications) },
+    certificates: { title: 'jobs.detail.certificates', items: strings(form.value?.certificates) },
+}));
 
 const skills = computed(() => {
     const required = new Set((form.value?.required_skill_ids ?? []).map(Number));
@@ -82,7 +88,7 @@ const languages = computed(() => (form.value?.languages ?? []).map(asJobRecord).
 const location = computed(() => asJobRecord(form.value?.location));
 const places = computed(() => jobPlace(props.job, locale()));
 const additionalPlaces = computed(() => (form.value?.additional_locations ?? []).flatMap(place =>
-    place.city_name ? [{ id: place.city_id, label: jobPlace({ form: { location: place } }, locale()) }] : []));
+    place.city_name ? [{ id: place.city_id, country: place.country, label: jobPlace({ form: { location: place } }, locale()) }] : []));
 const address = computed(() => textOf(location.value.address));
 const postalCode = computed(() => textOf(location.value.postal_code));
 const relocation = computed(() => isEnabled(location.value.relocation));
@@ -126,109 +132,156 @@ const locationRows = computed(() => [
     { key: 'remoteCountries', label: t('jobForm.location.remoteCountries'), value: remoteCountries.value.map(({ name }) => name).join(', ') },
     { key: 'postalCode', label: t('jobs.detail.postalCode'), value: postalCode.value },
 ].filter((row) => row.value));
+
+const hasDescription = computed(() => Boolean(summary.value || richTextPlain(description.value).trim()));
+const otherSections = computed<Record<string, { id: string; label: string; visible: boolean }>>(() => ({
+    skills: { id: 'job-skills', label: t('common.ui.skills'), visible: Boolean(skills.value.length) },
+    education: { id: 'job-education', label: t('jobForm.ui.education-level'), visible: Boolean(education.value) },
+    languages: { id: 'job-language-requirements', label: t('candidate.records.section.languages'), visible: Boolean(languages.value.length) },
+    conditions: { id: 'job-conditions', label: t('jobs.detail.workConditions'), visible: Boolean(conditionRows.value.length) },
+    benefits: { id: 'job-benefits', label: t('company.public.field.benefits'), visible: Boolean(benefits.value.length) },
+    schedule: { id: 'job-schedule', label: t('jobForm.ui.work-schedule'), visible: Boolean(schedule.value || scheduleRows.value.length) },
+    'work-format': { id: 'job-work-format', label: t('jobForm.ui.work-format'), visible: Boolean(format.value) },
+    location: {
+        id: 'job-location', label: t('jobs.detail.workplace'),
+        visible: Boolean(places.value || additionalPlaces.value.length || remoteCountries.value.length
+            || relocation.value || visaSponsorship.value || address.value || postalCode.value),
+    },
+    'hiring-process': { id: 'job-hiring-process', label: t('editor.hiringProcess'), visible: Boolean(richTextPlain(process.value).trim()) },
+    contacts: { id: 'job-contacts', label: t('jobs.detail.contacts'), visible: Boolean(contactName.value || contactEmail.value || contactPhone.value) },
+    company: { id: 'job-company', label: props.companySectionTitle ?? '', visible: Boolean(props.companySectionTitle) },
+}));
+type NarrativeSection = { key: string; id: string; label: string; list?: { items: string[] } };
+const orderedSections = computed(() => (props.sectionOrder ?? defaultSectionOrder).flatMap<NarrativeSection>((key) => {
+    const list = lists.value[key];
+    if (list) return list.items.length ? [{ key, id: 'job-' + key, label: t(list.title), list }] : [];
+    const section = otherSections.value[key];
+    return section?.visible ? [{ key, id: section.id, label: section.label, list: undefined }] : [];
+}));
+const sectionLinks = computed(() => [
+    ...(hasDescription.value ? [{ id: 'job-description', label: t('jobs.ui.job-description-2') }] : []),
+    ...orderedSections.value,
+]);
+
+function focusSection(id: string) {
+    const target = document.getElementById(id);
+    if (!target || !narrative.value?.contains(target)) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+}
 </script>
 
 <template>
-    <div class="job-detail-narrative">
-        <section v-if="richTextPlain(description).trim() || summary" class="job-detail-section" aria-labelledby="job-description">
-            <UiHeading as="h2" id="job-description">{{ t('jobs.ui.job-description-2') }}</UiHeading>
+    <div ref="narrative" class="job-detail-narrative">
+        <nav v-if="showSectionNavigation && sectionLinks.length > 1" class="job-detail-contents" :aria-label="t('components.tabs.label')" data-test="job-detail-contents">
+            <ul role="list" class="flex flex-wrap gap-1">
+                <li v-for="{ id, label } in sectionLinks" :key="id" class="min-w-0">
+                    <a :href="'#' + id" class="job-detail-contents-link" @click.prevent="focusSection(id)">{{ label }}</a>
+                </li>
+            </ul>
+        </nav>
+        <section v-if="hasDescription" class="job-detail-section" aria-labelledby="job-description">
+            <UiHeading as="h2" id="job-description" tabindex="-1">{{ t('jobs.ui.job-description-2') }}</UiHeading>
             <p v-if="summary" class="wrap-anywhere text-secondary">{{ summary }}</p>
             <RichTextContent v-if="richTextPlain(description).trim()" :value="description" class="text-secondary" data-test="description" />
         </section>
 
-        <section v-for="group in lists" :key="group.id" class="job-detail-section" :aria-labelledby="'job-' + group.id">
-            <UiHeading as="h2" :id="'job-' + group.id">{{ t(group.title) }}</UiHeading>
-            <ul class="list-disc space-y-1 ps-5 text-secondary">
-                <li v-for="item in group.items" :key="item" class="wrap-anywhere">{{ item }}</li>
-            </ul>
-        </section>
-
-        <section v-if="skills.length" class="job-detail-section" aria-labelledby="job-skills">
-            <UiHeading as="h2" id="job-skills">{{ t('common.ui.skills') }}</UiHeading>
-            <div v-for="group in skills" :key="group.key ?? 'skills'" class="space-y-2">
-                <UiHeading v-if="group.key" as="h3">{{ t(group.key) }}</UiHeading>
-                <ul role="list" class="flex flex-wrap gap-2">
-                    <li v-for="skill in group.values" :key="skill.id"><UiBadge variant="info">{{ skill.name }}</UiBadge></li>
-                </ul>
-            </div>
-        </section>
-
-        <section v-if="education" class="job-detail-section" aria-labelledby="job-education">
-            <UiHeading as="h2" id="job-education">{{ t('jobForm.ui.education-level') }}</UiHeading>
-            <p class="wrap-anywhere text-secondary">{{ education }}</p>
-        </section>
-
-        <section v-if="languages.length" class="job-detail-section" aria-labelledby="job-language-requirements">
-            <UiHeading as="h2" id="job-language-requirements">{{ t('candidate.records.section.languages') }}</UiHeading>
-            <ul role="list" class="space-y-2">
-                <li v-for="entry in languages" :key="entry.code" class="flex flex-wrap items-center gap-2 text-secondary">
-                    <span class="wrap-anywhere">{{ entry.name }}</span>
-                    <UiBadge v-if="entry.level">{{ entry.level }}</UiBadge>
-                    <UiBadge v-if="entry.required" variant="info">{{ t('jobForm.ui.required-language') }}</UiBadge>
-                </li>
-            </ul>
-        </section>
-
-        <section v-if="conditionRows.length" class="job-detail-section" aria-labelledby="job-conditions">
-            <UiHeading as="h2" id="job-conditions">{{ t('jobs.detail.workConditions') }}</UiHeading>
-            <UiDescriptionList :items="conditionRows" />
-        </section>
-
-        <section v-if="benefits.length" class="job-detail-section" data-test="job-benefits" aria-labelledby="job-benefits">
-            <UiHeading as="h2" id="job-benefits">{{ t('company.public.field.benefits') }}</UiHeading>
-            <ul class="list-disc space-y-1 ps-5 text-secondary">
-                <li v-for="benefit in benefits" :key="benefit" class="wrap-anywhere">{{ benefit }}</li>
-            </ul>
-        </section>
-
-        <section v-if="schedule || scheduleRows.length" class="job-detail-section" aria-labelledby="job-schedule">
-            <UiHeading as="h2" id="job-schedule">{{ t('jobForm.ui.work-schedule') }}</UiHeading>
-            <p v-if="schedule" class="wrap-anywhere whitespace-pre-line text-secondary">{{ schedule }}</p>
-            <UiDescriptionList :items="scheduleRows" />
-        </section>
-
-        <section v-if="format" class="job-detail-section" aria-labelledby="job-work-format">
-            <UiHeading as="h2" id="job-work-format">{{ t('jobForm.ui.work-format') }}</UiHeading>
-            <p class="text-secondary">{{ format }}</p>
-        </section>
-
-        <section v-if="places || additionalPlaces.length || remoteCountries.length || relocation || visaSponsorship || address || postalCode"
-            class="job-detail-section" aria-labelledby="job-location">
-            <UiHeading as="h2" id="job-location">{{ t('jobs.detail.workplace') }}</UiHeading>
-            <p v-if="places" class="wrap-anywhere text-secondary">{{ places }}</p>
-            <p v-if="address" class="wrap-anywhere text-secondary">{{ address }}</p>
-            <div v-if="additionalPlaces.length" class="grid gap-1">
-                <UiHeading as="h3" size="sm">{{ t('jobForm.location.additional') }}</UiHeading>
+        <template v-for="{ key, id, label, list } in orderedSections" :key="key">
+            <section v-if="list" class="job-detail-section" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
                 <ul class="list-disc space-y-1 ps-5 text-secondary">
-                    <li v-for="place in additionalPlaces" :key="place.id" class="wrap-anywhere">{{ place.label }}</li>
+                    <li v-for="item in list.items" :key="item" class="wrap-anywhere">{{ item }}</li>
                 </ul>
-            </div>
-            <UiDescriptionList :items="locationRows">
-                <template #value="{ item }">
-                    <ul v-if="item.key === 'remoteCountries'" class="flex flex-wrap gap-x-3 gap-y-1">
-                        <li v-for="country in remoteCountries" :key="country.code" class="inline-flex items-center gap-2">
-                            <UiCountryFlag :code="country.code" />{{ country.name }}
-                        </li>
-                    </ul>
-                    <template v-else>{{ item.value }}</template>
-                </template>
-            </UiDescriptionList>
-            <ul v-if="relocation || visaSponsorship" class="list-disc space-y-1 ps-5 text-secondary">
-                <li v-if="relocation">{{ t('jobForm.ui.relocation-assistance') }}</li>
-                <li v-if="visaSponsorship">{{ t('jobForm.ui.visa-sponsorship') }}</li>
-            </ul>
-        </section>
+            </section>
 
-        <section v-if="richTextPlain(process).trim()" class="job-detail-section" data-test="job-hiring-process" aria-labelledby="job-hiring-process">
-            <UiHeading as="h2" id="job-hiring-process">{{ t('editor.hiringProcess') }}</UiHeading>
-            <RichTextContent :value="process" class="text-secondary" />
-        </section>
-        <section v-if="contactName || contactEmail || contactPhone" class="job-detail-section" aria-labelledby="job-contacts">
-            <UiHeading as="h2" id="job-contacts">{{ t('jobs.detail.contacts') }}</UiHeading>
-            <p v-if="contactName" class="wrap-anywhere text-secondary">{{ contactName }}</p>
-            <a v-if="contactEmail" :href="'mailto:' + encodeURIComponent(contactEmail)" class="wrap-anywhere text-primary underline">{{ contactEmail }}</a>
-            <a v-if="/^\+?\d{5,15}$/u.test(contactNumber)" :href="'tel:' + contactNumber" class="wrap-anywhere text-primary underline">{{ contactPhone }}</a>
-            <p v-else-if="contactPhone" class="wrap-anywhere text-secondary">{{ contactPhone }}</p>
-        </section>
+            <section v-else-if="key === 'skills'" class="job-detail-section" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <div v-for="group in skills" :key="group.key ?? 'skills'" class="space-y-2">
+                    <UiHeading v-if="group.key" as="h3">{{ t(group.key) }}</UiHeading>
+                    <ul role="list" class="flex flex-wrap gap-2">
+                        <li v-for="skill in group.values" :key="skill.id"><UiBadge variant="info">{{ skill.name }}</UiBadge></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section v-else-if="key === 'education'" class="job-detail-section" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <p class="wrap-anywhere text-secondary">{{ education }}</p>
+            </section>
+
+            <section v-else-if="key === 'languages'" class="job-detail-section" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <ul role="list" class="space-y-2">
+                    <li v-for="entry in languages" :key="entry.code" class="flex flex-wrap items-center gap-2 text-secondary">
+                        <UiCountryFlag :locale="entry.code" />
+                        <span class="wrap-anywhere">{{ entry.name }}</span>
+                        <UiBadge v-if="entry.level">{{ entry.level }}</UiBadge>
+                        <UiBadge v-if="entry.required" variant="info">{{ t('jobForm.ui.required-language') }}</UiBadge>
+                    </li>
+                </ul>
+            </section>
+
+            <section v-else-if="key === 'conditions'" class="job-detail-section" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <UiDescriptionList :items="conditionRows" />
+            </section>
+
+            <section v-else-if="key === 'benefits'" class="job-detail-section" data-test="job-benefits" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <ul class="list-disc space-y-1 ps-5 text-secondary">
+                    <li v-for="benefit in benefits" :key="benefit" class="wrap-anywhere">{{ benefit }}</li>
+                </ul>
+            </section>
+
+            <section v-else-if="key === 'schedule'" class="job-detail-section" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <p v-if="schedule" class="wrap-anywhere whitespace-pre-line text-secondary">{{ schedule }}</p>
+                <UiDescriptionList :items="scheduleRows" />
+            </section>
+
+            <section v-else-if="key === 'work-format'" class="job-detail-section" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <p class="text-secondary">{{ format }}</p>
+            </section>
+
+            <section v-else-if="key === 'location'" class="job-detail-section" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <p v-if="places" class="wrap-anywhere text-secondary"><UiFlagLabel :code="textOf(location.country) || job.country" :label="places" /></p>
+                <p v-if="address" class="wrap-anywhere text-secondary">{{ address }}</p>
+                <div v-if="additionalPlaces.length" class="grid gap-1">
+                    <UiHeading as="h3" size="sm">{{ t('jobForm.location.additional') }}</UiHeading>
+                    <ul class="list-disc space-y-1 ps-5 text-secondary">
+                        <li v-for="place in additionalPlaces" :key="place.id" class="wrap-anywhere"><UiFlagLabel :code="place.country" :label="place.label" /></li>
+                    </ul>
+                </div>
+                <UiDescriptionList :items="locationRows">
+                    <template #value="{ item }">
+                        <ul v-if="item.key === 'remoteCountries'" class="flex flex-wrap gap-x-3 gap-y-1">
+                            <li v-for="country in remoteCountries" :key="country.code" class="inline-flex items-center gap-2">
+                                <UiCountryFlag :code="country.code" />{{ country.name }}
+                            </li>
+                        </ul>
+                        <template v-else>{{ item.value }}</template>
+                    </template>
+                </UiDescriptionList>
+                <ul v-if="relocation || visaSponsorship" class="list-disc space-y-1 ps-5 text-secondary">
+                    <li v-if="relocation">{{ t('jobForm.ui.relocation-assistance') }}</li>
+                    <li v-if="visaSponsorship">{{ t('jobForm.ui.visa-sponsorship') }}</li>
+                </ul>
+            </section>
+
+            <section v-else-if="key === 'hiring-process'" class="job-detail-section" data-test="job-hiring-process" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <RichTextContent :value="process" class="text-secondary" />
+            </section>
+            <section v-else-if="key === 'contacts'" class="job-detail-section" :aria-labelledby="id">
+                <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
+                <p v-if="contactName" class="wrap-anywhere text-secondary">{{ contactName }}</p>
+                <a v-if="contactEmail" :href="'mailto:' + encodeURIComponent(contactEmail)" class="wrap-anywhere text-primary underline">{{ contactEmail }}</a>
+                <a v-if="/^\+?\d{5,15}$/u.test(contactNumber)" :href="'tel:' + contactNumber" class="wrap-anywhere text-primary underline">{{ contactPhone }}</a>
+                <p v-else-if="contactPhone" class="wrap-anywhere text-secondary">{{ contactPhone }}</p>
+            </section>
+            <slot v-else-if="key === 'company'" name="company" />
+        </template>
     </div>
 </template>

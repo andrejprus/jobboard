@@ -6,10 +6,11 @@ use App\Enums\Moderation\ModerationStatus;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Moderation\Report;
+use App\Models\Settings\PlatformSetting;
+use App\Models\SystemHealth\SqliteSchemaEntry;
 use App\Models\Users\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -88,11 +89,11 @@ class CabinetSchemaTest extends TestCase
 
     public function test_existing_constraints_survive_the_in_place_column_additions(): void
     {
-        $sql = fn (string $table) => DB::scalar("select sql from sqlite_master where type = 'table' and name = ?", [$table]);
+        $sql = fn (string $table) => SqliteSchemaEntry::query()->where('type', 'table')->where('name', $table)->value('sql');
 
-        $this->assertStringContainsString("check (\"status\" in ('active', 'closed'))", $sql('job_listings'));
-        $this->assertStringContainsString('foreign key("company_id") references "companies"("id") on delete cascade', $sql('job_listings'));
-        $this->assertStringContainsString("check (\"role\" in ('seeker', 'employer'))", $sql('users'));
+        $this->assertStringContainsString("check (\"status\" in ('active', 'closed'))", $sql((new JobListing)->getTable()));
+        $this->assertStringContainsString('foreign key("company_id") references "companies"("id") on delete cascade', $sql((new JobListing)->getTable()));
+        $this->assertStringContainsString("check (\"role\" in ('seeker', 'employer'))", $sql((new User)->getTable()));
         $this->assertTrue(Schema::hasIndex('job_listings', ['slug'], 'unique'));
         $this->assertTrue(Schema::hasIndex('companies', ['slug'], 'unique'));
     }
@@ -124,6 +125,6 @@ class CabinetSchemaTest extends TestCase
         $this->assertNull(Company::factory()->create()->fresh()->verified_at);
 
         $this->expectException(QueryException::class);
-        DB::table('platform_settings')->insert([['key' => 'k', 'created_at' => now(), 'updated_at' => now()], ['key' => 'k', 'created_at' => now(), 'updated_at' => now()]]);
+        PlatformSetting::query()->insert([['key' => 'k', 'created_at' => now(), 'updated_at' => now()], ['key' => 'k', 'created_at' => now(), 'updated_at' => now()]]);
     }
 }

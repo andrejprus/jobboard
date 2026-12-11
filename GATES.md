@@ -4,6 +4,76 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 ## Воспроизводимые проверки
 
+### Единый полноширинный макет кабинетов
+
+- [ ] WORKSPACE01: Три роли используют общую оболочку и собственную навигацию и действия. Сохраняются доступные имена, управление панелями и контекст компании.
+  CHECK: npx vitest run tests/js/audiences/layouts.test.js
+  EXPECT: /Test Files\s+1 passed/
+- [ ] WORKSPACE02: На широком экране меню и рабочая область соискателя занимают всю доступную ширину, а мобильные пункты и кабинетные маршруты работают с клавиатуры.
+- [ ] WORKSPACE03: На `jobboard.test` проверены ширина, сворачивание и переходы трёх кабинетов под действующими тестовыми аккаунтами.
+
+### Демонстрационные данные кадрового резерва
+
+- [x] TALENTSEED01: Штатный сидер наполняет кадровый резерв компании тестового работодателя, повтор сохраняет записи и редакторские изменения, а запуск в рабочей среде не создаёт данных.
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/Database/TalentPoolSeederTest.php
+  EXPECT: "result":"passed"
+  EVIDENCE: automatic-evidence=v1; definition-sha256=7ca6569f3af03f9b04a772e3681d2d7550416f83f55cd0c8c37a07eafa56aa85; exit=0; EXPECT=matched; output-sha256=b58f2a863b33abca3e74f68f00a90b329c132e823f6671dcc392667f847a7c37; output-bytes=92; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] TALENTSEED02: Обычный маршрут кадрового резерва локального работодателя открывает наполненные списки и показывает кандидатов, заметки и сроки хранения.
+  EVIDENCE: Chromium вошёл под тестовым работодателем в Tech Corp, открыл все списки, проверил заметки и сроки и перешёл к исходному отклику.
+
+### Флаги языков и стран во всех разделах
+
+- [x] FLAGS05: Профиль и поиск соискателей отображают код только для страны, уже доступной текущей аудитории.
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/ApiResources/Leaf112/AudienceProjectionTest.php tests/Feature/Cabinets/Employer/CandidateSearchCenterTest.php tests/Feature/VersionedApi/OpenApiContractTest.php
+  EXPECT: "result":"passed"
+  EVIDENCE: automatic-evidence=v1; definition-sha256=de3fafdf30d736ba6c97a4d246110c3068cbefa75eb407958d86bcf34f0c6847; exit=0; EXPECT=matched; output-sha256=9d882b47d59e841e9907a16d04844e50fbd1a2a81d6f02f1c40ce3c480278a38; output-bytes=96; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] FLAGS01: Управление языками, редакторы переводов и общие поля показывают флаги рядом с языками и странами, сохраняя текстовые подписи и текущее управление.
+  CHECK: npx vitest run resources/js/modules/identity/tests/auth-views.test.js tests/js/components/form-library/fields.test.js
+  EXPECT: /Test Files\s+2 passed/
+  EVIDENCE: automatic-evidence=v1; definition-sha256=fd63df55344e26a4bcbd2a29ecc4f7aac5c875e5bae0175cbd1b420039c62c68; exit=0; EXPECT=matched; output-sha256=37b5b29ff812c50c0ee21d36fe13065b3a589000bacd6397c6d740798464aa39; output-bytes=390; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] FLAGS02: Публичный сайт и кабинеты используют локальные SVG для распознанных кодов. Для неизвестных кодов доступны текстовые подписи.
+  CHECK: npm run test:e2e -- --project=chromium --project=firefox --isolate tests/e2e/language-country-flags.spec.js
+  EXPECT: /4 passed \(/
+  EVIDENCE: automatic-evidence=v1; definition-sha256=ba085d899fb41887c236e548f09a3697da30669bd90491084d94e5714baa9bea; exit=0; EXPECT=matched; output-sha256=e0ec2d101b2195166876d3c41993f3537d5baefd598cc2e2838c86e1719f6143; output-bytes=1276; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] FLAGS03: Браузер на текущем локальном сайте загружает SVG с Vite, показывает их в управлении языками и географией и даёт выбирать язык с клавиатуры.
+  EVIDENCE: Chromium открыл страницу управления языками, декодировал флаги, открыл список с клавиатуры, сменил значение, проверил редактор переводов, дерево географии и гостевую регистрацию. Запросы SVG ушли на локальный Vite.
+- [x] FLAGS04: API каталога стран выдаёт код, сохраняя прежний контракт других ветвей.
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/Jobs/JobDiscoveryGeographyTest.php tests/Feature/VersionedApi/OpenApiContractTest.php
+  EXPECT: "result":"passed"
+  EVIDENCE: automatic-evidence=v1; definition-sha256=357d9b61d8640e790cba31594d9ef688172a6647ff80addaacd9175784dc5e26; exit=0; EXPECT=matched; output-sha256=bab86ac67b28d7ff17ddade18c8066c596ad25fcf24686e4ca6f0a2310f93a41; output-bytes=93; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+
+### Тестовый вход, сообщения и флаги
+
+- [x] AUTHUI01: Действующие тестовые реквизиты открывают кабинеты администратора, соискателя и работодателя в локальной среде. Производственный HTML не содержит тестовых реквизитов.
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/Account/DevelopmentSignInTest.php
+  EXPECT: "result":"passed"
+  EVIDENCE: automatic-evidence=v1; definition-sha256=039e9ee734f0670f8629c2381af63151908909b77084a72a5ba6384997ba4dda; exit=0; EXPECT=matched; output-sha256=46f45f41b585c6953a4b73bc07a2cd00f3c9ff0b362be062ae6defec192e5451; output-bytes=94; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] AUTHUI02: Форма входа показывает поля и общие ошибки в едином доступном компоненте. Сохраняются переход к полю, второй фактор и остальные формы аккаунта.
+  CHECK: npx vitest run resources/js/modules/identity/tests/auth-views.test.js tests/js/components/form-library/fields.test.js
+  EXPECT: /Test Files\s+2 passed/
+  EVIDENCE: automatic-evidence=v1; definition-sha256=fd63df55344e26a4bcbd2a29ecc4f7aac5c875e5bae0175cbd1b420039c62c68; exit=0; EXPECT=matched; output-sha256=33612a007f3d8e1ddd61c28d4c92d7c7a4f56d86dc28fa651074776b512c99af; output-bytes=391; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] AUTHUI03: Собранное приложение показывает флаги, локализованную ошибку, перевод фокуса к полю и сохраняет адаптивность.
+  CHECK: npm run test:e2e -- --project=chromium --isolate tests/e2e/account.spec.js
+  EXPECT: /\d+ passed \(/
+  EVIDENCE: automatic-evidence=v1; definition-sha256=ff58a71462635d0f2a7e48ff06823631d6872a8f2e194154a08519cc8db5f2ae; exit=0; EXPECT=matched; output-sha256=dadd60f89c0388dea4956acec6146eda18e618b1d2d415ba3a39a15a8d610a37; output-bytes=2143; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] AUTHUI04: Локальный сайт с Vite отображает флаги и открывает кабинеты трёх указанных в форме тестовых ролей.
+  EVIDENCE: Chromium вошёл через штатную форму в каждый кабинет, декодировал SVG с адреса Vite и подтвердил отсутствие горизонтальной прокрутки на широком и узком экранах. Axe проверил основную область страницы.
+- [ ] AUTHUI05: Все три роли доступны на отдельном демонстрационном стенде с синтетическими данными. Рабочие учётные записи защищены.
+  EVIDENCE: Адрес отдельного стенда отсутствует. На производственной браузерной фикстуре панель отключена.
+
+### Четыре публичных документа на всех языках
+
+- [x] POLICY01: Privacy, Terms, Cookies и Accessibility содержат прямые редакции на всех языках публичного сайта. Повторный посев сохраняет редакторские правки и историю.
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/Content/PublicPolicyPagesTest.php
+  EXPECT: "result":"passed"
+  EVIDENCE: PHPUnit сверил опубликованные языки, первый HTML, XML-карту, отказ чужой роли, повторный посев и сохранение истории и правок.
+- [x] POLICY02: На каждом штатном URL первый HTML и Vue показывают ту же редакцию. Сохранены управление языком, доступность, обычные ссылки и версия согласия.
+  CHECK: npm run test:e2e -- --isolate tests/e2e/public-policies.spec.js tests/e2e/public-help.spec.js tests/e2e/account.spec.js
+  EXPECT: \d+ passed \(
+  EVIDENCE: Chromium сверил прямые редакции без JavaScript. После запуска Vue проверены переключение языка, отсутствие прокрутки на узком экране, axe, сохранение настройки cookie, категория обращения и обе регистрации.
+- [ ] POLICY03: Тексты сверены с поведением сайта. Рабочий выпуск подтверждён на всех четырёх адресах.
+  EVIDENCE: Фактическое поведение сверено. Владелец сообщил об отсутствии официальных сведений об операторе и сроках хранения. Производственная публикация не подтверждена.
+
 ### Условия регистрации и письмо подтверждения
 
 - [x] REG01: Начальная редакция доступна через действующий API на активных языках. Повторный посев сохраняет редакторские публикации и черновики.
@@ -19,7 +89,6 @@ Scope: Рабочие интерфейсы платформы, соискате�
 - [ ] REG04: Доставка на внешний ящик из рабочей среды подтверждена.
   EVIDENCE: В Elatray найдены настройки локального транспорта. SMTP-доступ для рабочего сервера не предоставлен.
 
-
 ### Публичный каталог профессий и план языкового охвата
 
 - [x] OCC26: На обычных маршрутах категорий и профессий подпись ESCO отсутствует в первом HTML и после запуска Vue на всех активных языках
@@ -27,6 +96,53 @@ Scope: Рабочие интерфейсы платформы, соискате�
   EXPECT: passed
 - [x] OCC27: План расширения фиксирует данные на старте, все активные локали, критерии полного охвата, сохранение ссылок и порядок выпуска
   EVIDENCE: Сверены официальный набор, рабочие ссылки и прямые названия. [План](docs/reports/public-occupation-coverage-plan.md)
+
+### Продолжение дерева профессий JOB-009
+
+- [x] OCC24: Данные ESCO и ISCO включают подсказку в форме, недоступные профессии отклоняются действующими проверками, а статусы источника остаются справочными
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/JobCategories/OccupationCatalogTest.php
+  EXPECT: "result":"passed"
+- [x] OCC25: Работодатель выбирает сертификат из общего справочника без рекомендаций, переносит его между списками и сохраняет черновик
+  CHECK: npm run test:e2e -- --project=chromium --isolate tests/e2e/job-category-tree.spec.js
+  EXPECT: passed
+- [x] OCC21: Дополнительные ветви выводят реальные профессии по тому же ID и проверяют принадлежность при записи вакансии
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/JobCategories/OccupationCatalogTest.php tests/Feature/Jobs/JobFormWorkflowTest.php
+  EXPECT: "result":"passed"
+- [x] OCC22: Администратор редактирует допустимые связи, снятые назначения переживают повторный посев, чужая роль и устаревшая редакция получают отказ
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/JobCategories/OccupationLinksTest.php
+  EXPECT: "result":"passed"
+- [x] OCC23: Vue проверяет чистый и заполненный выбор, права, сохранение и чтение после перезагрузки через штатный кабинет
+  CHECK: npm run test:e2e -- --project=chromium --isolate tests/e2e/job-category-tree.spec.js
+  EXPECT: passed
+
+### Архитектура запросов через Eloquent
+
+- [x] ORM01: Каталог вакансий сохраняет фильтры, счётчики, порядок и контракт ресурсов
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/Jobs/PublicJobDiscoveryTest.php tests/Feature/Jobs/JobDiscoveryGeographyTest.php tests/Feature/Jobs/JobDiscoveryTaxonomyTest.php
+  EXPECT: "result":"passed"
+- [x] ORM02: Справочники и географический поиск сохраняют подписи, сортировку и пагинацию через Eloquent
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/GeographyApiTest.php tests/Feature/JobCategories tests/Feature/Localization/TranslationWorkspaceTest.php
+  EXPECT: "result":"passed"
+- [ ] ORM03: Общий синтаксический аудит собственных запросов завершается без нарушений
+  CHECK: composer check:eloquent
+  EXPECT: Database architecture passed
+- [x] ORM04: Модельная диагностика SQLite обнаруживает нарушение внешнего ключа и сохраняет сведения об индексах
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/Database/SqliteDiagnosticsTest.php
+  EXPECT: "result":"passed"
+- [x] ORM05: Проверка AST отличает выполняемые обращения к базе в Blade от примеров и комментариев
+  CHECK: node tools/testing/testing.mjs test --compact tests/Unit/Architecture/DatabaseArchitectureTest.php
+  EXPECT: "result":"passed"
+- [x] ORM06: Результаты и счётчики каталога учитывают блокировку и удаление аккаунта работодателя
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/Jobs/PublicJobDiscoveryTest.php --filter=test_discovery_omits_jobs_and_company_facets
+  EXPECT: "result":"passed"
+
+`composer check:database-architecture` проверяет собственный PHP через AST и возвращает ошибку для raw SQL, ручных связей, физических имён таблиц и обхода ORM. Узкие режимы доступны через `jobboard:architecture:raw-sql`, `jobboard:architecture:table-names` и `jobboard:architecture:relationships`. Отдельные регрессии проверяют прежние данные, новые миграции, изоляцию компаний, форму ответа и измерения одинаковых фикстур. Критерий общего нулевого остатка остаётся открытым. [Приёмка и замеры](docs/reports/eloquent-only-database-modernization.md#остаток-строгой-проверки)
+
+### Управляемая конфигурация
+
+- Группа `seeders` проверяет штатный посев, повтор, сохранение правок, ограничение демонстрационного посева и сверку установленных ключей.
+- Группа `menus` сверяет декларации навигации с живым маршрутизатором, встроенными переводами, иконками и разрешениями. Серверный сценарий проверяет запись порядка шапки и условное чтение с ETag.
+- Строгий аудит `php artisan jobboard:platform:audit --full --strict` дополнительно проверяет открытые критерии §195–249 по задачам. [Результаты](docs/execution/TEST_RESULTS.md#приёмка-стандартизации-платформы) · [Матрица](docs/execution/PLATFORM_COVERAGE.md)
 
 ### Межстрочный интервал и отступы текста
 
@@ -162,6 +278,10 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 ## Проверки результата
 
+Проверка `visual` из `php artisan jobboard:check` сравнивает эталоны Storybook, запускает адаптивный аудит действующих страниц и сверяет реестр маршрутов. Совпадение снимков подтверждает конкретные состояния из набора Playwright. Расширение покрытия и проверки по ролям ведутся в [визуальной матрице](docs/execution/VISUAL_COVERAGE.md). [Порядок запуска](docs/execution/COMMANDS.md#проверки-качества-и-инструменты)
+
+Проверка `visual-routes` сверяет сгенерированный реестр и открывает каждую страницу на изолированной базе для её штатной аудитории. Отдельные фикстуры сохраняют применимые серверные квоты. Снимки, проверка axe и исход каждого маршрута записываются Playwright. [Команды](docs/execution/COMMANDS.md#проверки-качества-и-инструменты)
+
 - [x] G9: Публичная зона, вход, три самостоятельных кабинета и ошибки имеют отдельные layouts. Полномочия проверяются сервером
   EVIDENCE: Проверены шесть layouts в Chromium на 390 и 1440 px, переходы трёх ролей и серверные тесты на раздельные формы API, чужую компанию и защищённые документы. Детали в docs/cabinets/register.md.
 
@@ -263,9 +383,11 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 Проверка Storybook сопоставляет экспортируемые `Ui*` и `Form*` с историями и страницами документации. Тесты проверяют блокировку действий таблицы, контракты слотов, выбор навыка с клавиатуры, смену шага при незавершённой проверке и закрытие подсказки после наведения. Запускайте линтеры, проверку типов, Vitest и браузерные сценарии кабинетов. [Библиотека](docs/design-system/components.md) · [Формы](docs/design-system/forms.md)
 
+Для действий полей запускайте `npm run check:input-actions` и `npm run check:form-controls`. Полный профиль `jobboard:execution:verify --task=UI-013 --full` дополнительно проверяет сохранение административного параметра, повторный посев, клавиатуру, связанные географические значения, локальные вложения и редакторы. Маршрутный обход дополняет эти сценарии проверками ширины и доступности. [Отчёт](docs/reports/input-actions-modernization.md)
+
 ## Система иконок
 
-Контрактный тест проверяет точные экспорты `lucide-vue-next`. Статическая проверка контролирует единственную точку импорта. Анализ выходных модулей проверяет, что сборка содержит подмножество каталога Lucide. Сквозной сценарий вакансии проверяет доступное название ссылки, декоративность стрелки и переход с клавиатуры. [Иконки и команды проверки](docs/design-system/icons.md)
+Проверки `check:icons` подтверждают соответствие реестра экспорту `@tabler/icons-vue` и контролируют, какие пиктограммы входят в начальный пакет. `check:input-actions` сверяет разрешённые коды с каталогом и подписи с активными локалями. Сквозные сценарии проверяют доступные имена, декоративные стрелки и действие с клавиатуры. [Иконки и команды проверки](docs/design-system/icons.md)
 
 ## Раздельные макеты и навигация
 
@@ -401,13 +523,13 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 ## Командное выполнение
 
-- [x] EXEC1. Artisan, Composer и npm запускают один каталог разрешённых проверок. Неизвестный этап и конфликтующие профили отклоняются.
+- [x] EXEC1: Artisan, Composer и npm запускают один каталог разрешённых проверок. Неизвестный этап и конфликтующие профили отклоняются.
   EVIDENCE: Регрессии CLI и локальные сценарии подтвердили запуск по задаче, этапу и группе качества.
-- [x] EXEC2. До записи тест проверяет реально загруженную конфигурацию Laravel, а после миграций проверяет SQLite.
+- [x] EXEC2: До записи тест проверяет реально загруженную конфигурацию Laravel, а после миграций проверяет SQLite.
   EVIDENCE: Неподготовленная схема и подмена базы, хранилища и кеша отклонены на новых фикстурах. Браузер использовал отдельную файловую SQLite.
-- [x] EXEC3. Доступны коды выхода и диагностические метаданные. После прерывания можно прочитать результаты уже завершённых групп.
+- [x] EXEC3: Доступны коды выхода и диагностические метаданные. После прерывания можно прочитать результаты уже завершённых групп.
   EVIDENCE: Проверены атомарная запись, частичный отчёт, счётчики известных отказов и остановка по ошибке.
-- [x] EXEC4. Географический предпросмотр одной страны откатывается, а повтор записи сохраняет ID и область страны.
+- [x] EXEC4: Географический предпросмотр одной страны откатывается, а повтор записи сохраняет ID и область страны.
   EVIDENCE: Полный этап `GEO-002` проверил манифест, публичный каталог и регрессии импорта.
 
 [Профили и команды](docs/execution/COMMANDS.md) · [Прогоны](docs/execution/TEST_RESULTS.md#командный-протокол)

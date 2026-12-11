@@ -3,7 +3,6 @@
 namespace App\Actions\CandidateProfiles;
 
 use App\Models\CandidateProfiles\ProfileEntry;
-use App\Queries\CandidateProfiles\ProfileEntries;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -33,28 +32,36 @@ final class ReorderWorkExperience
                 }
             }
 
-            if ($changes !== []) {
-                $case = implode(' ', array_map(
-                    fn (int $id, int $position) => "WHEN {$id} THEN {$position}",
-                    array_keys($changes), array_values($changes),
-                ));
-                $work->whereKey(array_keys($changes))->update(['sort_order' => DB::raw("CASE id {$case} END")]);
-            }
+            $this->storePositions($work, $changes);
         }, attempts: 3);
     }
 
     /** @param Builder<ProfileEntry> $work */
     private function materializeOrder(Builder $work): void
     {
-        $ranks = (clone $work)->selectRaw('id, ROW_NUMBER() OVER (ORDER BY '.ProfileEntries::ORDER.') - 1 AS position');
-        $rankQuery = $ranks->toSql();
+        $changes = [];
+        foreach ((clone $work)->select(['id', 'sort_order'])->inTimelineOrder()->cursor() as $position => $entry) {
+            if ($entry->sort_order === null || (int) $entry->sort_order !== $position) {
+                $changes[$entry->id] = $position;
+            }
+        }
 
-        DB::update(<<<SQL
-            WITH ranks AS ({$rankQuery})
-            UPDATE candidate_profile_entries
-            SET sort_order = (SELECT position FROM ranks WHERE ranks.id = candidate_profile_entries.id)
-            WHERE id IN (SELECT id FROM ranks)
-                AND sort_order IS NOT (SELECT position FROM ranks WHERE ranks.id = candidate_profile_entries.id)
-            SQL, $ranks->getBindings());
+        ProfileEntry::withoutTimestamps(fn () => $this->storePositions($work, $changes));
+    }
+
+    /**
+     * @param  Builder<ProfileEntry>  $work
+     * @param  array<int, int>  $positions
+     */
+    private function storePositions(Builder $work, array $positions): void
+    {
+        foreach (array_chunk($positions, 100, preserve_keys: true) as $batch) {
+            $rows = (clone $work)->whereKey(array_keys($batch))->get(['id', 'user_id', 'type', 'data'])
+                ->map(static fn (ProfileEntry $entry): array => [
+                    ...$entry->getRawOriginal(), 'sort_order' => $batch[$entry->id],
+                ])->all();
+
+            $work->upsert($rows, ['id'], ['sort_order']);
+        }
     }
 }

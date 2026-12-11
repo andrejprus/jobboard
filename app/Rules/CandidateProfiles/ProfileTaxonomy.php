@@ -2,33 +2,30 @@
 
 namespace App\Rules\CandidateProfiles;
 
+use App\Filters\BooleanSearch;
 use App\Models\Geography\City;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Skills\Skill;
 use App\Rules\BatchedIds;
 use App\Rules\Geography\ValidLocationHierarchy;
-use App\Services\JobCategories\ReferenceCatalog;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 
 final class ProfileTaxonomy
 {
-    public static function reference(string $kind, ?string $code): ?object
+    public static function reference(string $kind, ?string $code): ?ReferenceEntry
     {
         if ($code === null) {
             return null;
         }
 
-        return DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])
-            ->whereRaw('LOWER(code) = ?', [mb_strtolower($code)])->first(['id', 'code', 'name', 'parent_id']);
-    }
+        $active = ReferenceEntry::query()->where(['kind' => $kind, 'active' => true]);
 
-    public static function activeNative(string $table, string $kind): Exists
-    {
-        return Rule::exists($table, 'id')->where(fn (Builder $query) => self::excludeInactive($query, $table, $kind));
+        return BooleanSearch::whereCaseInsensitiveEquals($active, 'code', mb_strtolower($code))
+            ->first(['id', 'code', 'name', 'parent_id']);
     }
 
     /**
@@ -60,7 +57,8 @@ final class ProfileTaxonomy
         $errors = [];
         foreach ($pending as $kind => $columns) {
             foreach ($columns as $column => $values) {
-                $entries = ReferenceCatalog::excludeInactiveAncestors(DB::table('reference_entries'), $kind);
+                $entries = ReferenceEntry::query()->when(in_array($kind, ['subcategories', 'professions', 'positions'], true),
+                    fn ($entries) => $entries->withoutInactiveAncestors());
                 $available = $entries->where(['kind' => $kind, 'active' => true])
                     ->whereIn($column, array_values($values))->pluck($column)->map(strval(...))->all();
                 foreach ($values as $attribute => $value) {
@@ -76,13 +74,13 @@ final class ProfileTaxonomy
 
     /**
      * @param  array<string, mixed>  $data
-     * @param  array<string, array{string, string}>  $catalogs
+     * @param  array<string, class-string<Category|JobType|Skill>>  $catalogs
      * @return array<string, string>
      */
     public static function catalogErrors(array $data, array $catalogs, ?Validator $validator = null, array $stored = []): array
     {
         $errors = [];
-        foreach ($catalogs as $field => [$table, $kind]) {
+        foreach ($catalogs as $field => $model) {
             $ids = Arr::get($data, $field, []);
             if (! is_array($ids) || $validator?->errors()->has($field)) {
                 continue;
@@ -96,7 +94,7 @@ final class ProfileTaxonomy
             }
             $ids = array_diff($ids, $stored[$field] ?? []);
 
-            $scope = self::excludeInactive(DB::table($table), $table, $kind);
+            $scope = $model::query()->visibleForDiscovery();
             foreach (BatchedIds::missing($ids, $scope) as $index) {
                 $attribute = $field.'.'.$index;
                 $errors[$attribute] = __('validation.exists', [
@@ -106,14 +104,6 @@ final class ProfileTaxonomy
         }
 
         return $errors;
-    }
-
-    private static function excludeInactive(Builder $query, string $table, string $kind): Builder
-    {
-        return $query->whereNotExists(
-            fn (Builder $inactive) => $inactive->selectRaw('1')->from('reference_entries')
-                ->whereColumn('native_id', $table.'.id')->where('kind', $kind)->where('active', false),
-        );
     }
 
     public static function withLocation(array $data, array $changed, array $stored = [], bool $inferRegion = false): array

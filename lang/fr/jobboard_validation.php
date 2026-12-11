@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'occupation_skill_overlap' => 'Retirez cette compétence de l’autre groupe avant de l’ajouter ici.',
+    'occupation_branch' => 'Choisissez un élément de la branche professionnelle sélectionnée.',
     'safe_url' => 'Indiquez une adresse HTTP ou HTTPS valide.',
     'phone' => 'Saisissez un numéro de téléphone valide avec l’indicatif du pays.',
     'country_code' => 'Choisissez un code pays valide.',
@@ -44,7 +46,7 @@ return [
     'resume_upload_not_allowed' => 'Cette offre accepte uniquement les CV enregistrés.',
     'cover_letter_required' => 'Rédigez une lettre de motivation.',
     'readable_attachment' => 'Choisissez une pièce jointe lisible au format PDF, DOCX, JPEG, PNG ou WebP.',
-    'attachment_extension' => 'Utilisez une pièce jointe valide au format PDF, DOCX, JPEG, PNG ou WebP avec l’extension correspondante.',
+    'attachment_extension' => 'Utilisez une pièce jointe valide au format PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG ou WebP avec l’extension correspondante.',
     'reference_code' => 'Utilisez un code stable de 80 caractères au maximum.',
     'reference_duplicate' => 'Ce code est déjà utilisé dans cette liste de références.',
     'skill_duplicate' => 'Ce nom de compétence existe déjà.',

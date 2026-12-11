@@ -11,39 +11,56 @@ const dashboards: Readonly<Record<string, readonly string[] | undefined>> = {
 };
 
 const enumRoutes = new Set([
-    'admin.applications', 'admin.candidates', 'admin.companies', 'admin.content', 'admin.faq',
+    'admin.applications', 'admin.candidates', 'admin.companies', 'admin.contact-messages', 'admin.content', 'admin.faq',
     'admin.jobs', 'admin.languages', 'admin.moderation', 'admin.translation-dictionaries',
     'admin.translation-terminology', 'admin.translations', 'admin.users', 'admin.verification',
-    'companies', 'company-details', 'employer.calendar', 'employer.company', 'employer.interviews', 'employer.messages', 'employer.pipeline', 'employer.reports',
+    'companies', 'company-details', 'contact', 'report-content', 'employer.calendar', 'employer.company', 'employer.interviews', 'employer.messages', 'employer.pipeline', 'employer.reports',
 ]);
 
 const publicGroups: Readonly<Record<string, readonly string[] | undefined>> = {
     home,
     'job-categories': ['home', 'geography'],
     'job-categories-detail': ['home', 'geography'],
-    'job-locations': ['home', 'geography'],
-    'job-locations-detail': ['home', 'geography'],
+    'job-locations': ['home', 'geography', 'media'],
+    'job-locations-detail': ['home', 'geography', 'media'],
     jobs: jobSearchGroups,
     'job-details': jobDetails,
     companies: ['company', 'geography'],
     'company-invitation': ['auth', 'employer'],
-    'company-details': ['company', 'geography', 'candidate'],
+    'company-details': ['company', 'geography', 'candidate', 'media'],
     'candidate-public': ['candidate', 'company', 'geography'],
     contact: ['public', 'auth'],
+    help: ['public', 'auth'],
+    cookies: ['public'],
+    accessibility: ['public'],
+    'report-content': ['public', 'auth'],
+    'not-found': ['public'],
+    privacy: ['public'],
+    terms: ['public'],
     faq: ['home', 'public', 'faq'],
     about: ['public'],
     'account-sessions': ['auth', 'settings'],
     'account-security': ['auth', 'settings'],
 };
 
+const additionalGroups: Readonly<Record<string, readonly string[] | undefined>> = {
+    'admin.avatar-media': ['media'],
+    'admin.users': ['notifications'],
+    'admin.contact-messages': ['public'],
+    'admin.references': ['icons'],
+    'admin.settings': ['icons', 'platform_datasets', 'jobForm'],
+    'admin.themes': ['platform_theme'],
+    'admin.page-sections': ['platform_sections', 'jobForm'],
+    'admin.seo': ['seo_admin'],
+    'admin.platform-quality': ['platform_quality'],
+    'candidate.jobs': jobSearchGroups,
+};
+
 export function routeLanguageGroups(route: Pick<RouteLocationNormalized, 'name' | 'meta'>): string[] {
+    const name = typeof route.name === 'string' ? route.name : '';
     const audience = typeof route.meta.cabinet === 'string' ? dashboards[route.meta.cabinet] : undefined;
-    const page = audience ?? (typeof route.name === 'string' ? publicGroups[route.name] : undefined) ?? ['auth', 'geography'];
-
-    const notificationGroups = route.name === 'admin.users' ? ['notifications'] : [];
-    const enumGroups = typeof route.name === 'string' && enumRoutes.has(route.name) ? ['enums'] : [];
-
-    return [...new Set([...common, ...page, ...(route.name === 'candidate.jobs' ? jobSearchGroups : []), ...enumGroups, ...notificationGroups])];
+    const page = audience ?? publicGroups[name] ?? ['auth', 'geography'];
+    return [...new Set([...common, ...page, ...(enumRoutes.has(name) ? ['enums'] : []), ...(additionalGroups[name] ?? [])])];
 }
 
 export const commonLanguageGroups = [...common, 'auth', 'geography'];

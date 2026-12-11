@@ -54,7 +54,7 @@ class ResumeAlertTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['name', 'keywords', 'search_criteria']);
 
-        $this->assertDatabaseCount('resume_alerts', 0);
+        $this->assertDatabaseCount(ResumeAlert::class, 0);
     }
 
     public function test_destroy_deletes_own_alerts_and_forbids_others(): void

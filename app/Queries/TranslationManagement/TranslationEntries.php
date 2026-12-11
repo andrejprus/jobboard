@@ -6,14 +6,15 @@ use App\Data\TranslationManagement\TranslationEntry;
 use App\Data\TranslationManagement\TranslationKey;
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Models\Localization\ManagedLocale;
 use App\Models\TranslationManagement\TranslationRevision;
 use App\Models\Users\User;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Localization\TranslationAccess;
 use App\Services\TranslationManagement\TranslationCatalog;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 final class TranslationEntries
 {
@@ -60,7 +61,7 @@ final class TranslationEntries
         TranslationAccess::assert($actor, $locale, $definition->domain->value);
 
         return TranslationRevision::query()->where('locale', $locale)->where('key', $key)
-            ->latest('revision')->paginate(25, page: $page);
+            ->with('author:id,name,role,is_admin,is_demo,avatar_asset_id')->latest('revision')->paginate(25, page: $page);
     }
 
     /** @return array{locale: string, version: int, entries: array<string, string>} */
@@ -102,7 +103,7 @@ final class TranslationEntries
      */
     public function byKeys(Collection $locales, array $keys): array
     {
-        $publications = $this->latestPublications($locales);
+        $publications = $this->languages->latestVersions($locales);
         $revisions = $this->latestRevisions($locales, $keys)
             ->groupBy('locale')->map(fn (Collection $rows): Collection => $rows->keyBy('key'));
         $definitions = array_intersect_key($this->catalog->definitions(), array_fill_keys($keys, true));
@@ -126,10 +127,10 @@ final class TranslationEntries
             $this->languages->requireAvailable($locale);
         }
 
-        $languages = DB::table('managed_languages')->when($locale, fn ($query) => $query->where('code', $locale))
+        $languages = ManagedLocale::query()->when($locale, static fn (Builder $query) => $query->whereKey($locale))
             ->orderByDesc('is_default')->orderBy('code')->get(['code', 'name', 'active', 'is_default'])
             ->filter(fn ($row) => TranslationAccess::allows($actor, $row->code));
-        $publications = $this->latestPublications($languages->pluck('code'));
+        $publications = $this->languages->latestVersions($languages->pluck('code'));
         $revisions = $this->latestRevisions($languages->pluck('code'))->groupBy('locale');
         $groups = [];
         $domains = [];
@@ -203,27 +204,11 @@ final class TranslationEntries
             ));
     }
 
-    private function latestPublications(Collection $locales): Collection
-    {
-        $latest = DB::table('translation_versions')->selectRaw('MAX(version) AS version, locale')
-            ->whereIn('locale', $locales)->groupBy('locale');
-
-        return DB::table('translation_versions as versions')->joinSub($latest, 'latest', fn ($join) => $join
-            ->on('versions.locale', '=', 'latest.locale')->on('versions.version', '=', 'latest.version'))
-            ->get(['versions.locale', 'versions.entries'])->keyBy('locale');
-    }
-
     /** @param list<string>|null $keys @return Collection<int, TranslationRevision> */
     private function latestRevisions(Collection $locales, ?array $keys = null): Collection
     {
-        $latest = TranslationRevision::query()->selectRaw('MAX(revision) AS revision, locale, key')
-            ->whereIn('locale', $locales)->when($keys !== null, fn ($query) => $query->whereIn('key', $keys))
-            ->groupBy(['locale', 'key']);
-
-        return TranslationRevision::query()->joinSub($latest, 'latest', fn ($join) => $join
-            ->on('translation_revisions.locale', '=', 'latest.locale')
-            ->on('translation_revisions.key', '=', 'latest.key')
-            ->on('translation_revisions.revision', '=', 'latest.revision'))
-            ->get('translation_revisions.*');
+        return TranslationRevision::query()->whereIn('locale', $locales)
+            ->when($keys !== null, static fn (Builder $query) => $query->whereIn('key', $keys))
+            ->latestPerEntry()->get();
     }
 }

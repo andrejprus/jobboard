@@ -12,6 +12,9 @@ final class ValidChatAttachment implements ValidationRule
     public const MIME = [
         'pdf' => 'application/pdf',
         'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'csv' => 'text/csv',
+        'txt' => 'text/plain',
         'jpg' => 'image/jpeg',
         'jpeg' => 'image/jpeg',
         'png' => 'image/png',
@@ -33,6 +36,20 @@ final class ValidChatAttachment implements ValidationRule
         $extension = self::extension($value->getClientOriginalExtension());
         if (in_array($extension, ['pdf', 'docx'], true)) {
             (new ValidResumeFile)->validate($attribute, $value, $fail);
+
+            return;
+        }
+
+        if (in_array($extension, ['csv', 'txt', 'xlsx'], true)) {
+            $valid = match ($extension) {
+                'csv', 'txt' => in_array($value->getMimeType(), ['text/plain', 'text/csv', 'application/csv'], true)
+                    && TabularAttachment::text($value->path(), $extension === 'csv'),
+                'xlsx' => in_array($value->getMimeType(), [self::MIME['xlsx'], 'application/zip'], true)
+                    && TabularAttachment::workbook($value->path()),
+            };
+            if (! $valid) {
+                $fail(__('jobboard_validation.attachment_extension'));
+            }
 
             return;
         }

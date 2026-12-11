@@ -3,6 +3,7 @@
 namespace App\Actions\Jobs;
 
 use App\Models\Companies\Company;
+use App\Models\Jobs\JobFormDepartment;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -16,15 +17,13 @@ final readonly class CreateJobDepartment
     {
         return DB::transaction(function () use ($company, $name): array {
             try {
-                $id = DB::table('job_form_departments')->insertGetId([
-                    'company_id' => $company->id, 'name' => $name, 'created_at' => now(), 'updated_at' => now(),
-                ]);
+                $department = JobFormDepartment::query()->create(['company_id' => $company->id, 'name' => $name]);
             } catch (UniqueConstraintViolationException) {
                 throw ValidationException::withMessages(['name' => __('validation.unique', ['attribute' => __('validation.attributes.name')])]);
             }
-            $this->audit->record('job.department_created', $company, ['department_id' => $id]);
+            $this->audit->record('job.department_created', $company, ['department_id' => $department->id]);
 
-            return ['id' => $id, 'name' => $name];
+            return ['id' => $department->id, 'name' => $name];
         }, attempts: 5);
     }
 }

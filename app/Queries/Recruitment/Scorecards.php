@@ -2,17 +2,22 @@
 
 namespace App\Queries\Recruitment;
 
+use App\Models\Recruitment\RecruitmentScorecard;
+use App\Models\Recruitment\RecruitmentScorecardTemplate;
+use App\Models\Users\User;
+use App\Queries\Avatars\VisibleAvatar;
+use App\Services\Avatars\AvatarUrls;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 final class Scorecards
 {
     public function templates(RecruitmentScope $scope): Collection
     {
-        return DB::table('recruitment_scorecard_templates')->where('company_id', $scope->company->id)
+        return RecruitmentScorecardTemplate::query()->whereBelongsTo($scope->company)
             ->orderBy('name')->limit(100)->get()->map($this->template(...));
     }
 
@@ -36,38 +41,49 @@ final class Scorecards
         ];
     }
 
-    public function forCompany(RecruitmentScope $scope, int $id): object
+    public function forCompany(RecruitmentScope $scope, int $id): RecruitmentScorecardTemplate
     {
-        $template = DB::table('recruitment_scorecard_templates')->where('company_id', $scope->company->id)->find($id);
-        abort_if($template === null, 404);
-
-        return $template;
+        return RecruitmentScorecardTemplate::query()->whereBelongsTo($scope->company)->findOrFail($id);
     }
 
-    public function template(object $row): array
+    public function template(RecruitmentScorecardTemplate $row): array
     {
         return ['id' => $row->id, 'name' => $row->name, 'category_id' => $row->category_id, 'criteria' => json_decode($row->criteria, true, flags: JSON_THROW_ON_ERROR)];
     }
 
     public function rows(RecruitmentScope $scope, array $applicationIds, ?int $templateId = null, bool $includeDocuments = true): array
     {
-        return DB::table('recruitment_scorecards as scores')
-            ->join('recruitment_scorecard_templates as templates', 'templates.id', '=', 'scores.template_id')
-            ->leftJoin('users AS authors', 'authors.id', '=', 'scores.author_id')
-            ->where('templates.company_id', $scope->company->id)
-            ->whereIn('scores.application_id', $applicationIds)
-            ->when(! $scope->can(CompanyAccess::NOTES_VIEW), fn ($query) => $query->where('scores.author_id', $scope->actor->id))
-            ->when($templateId !== null, fn ($query) => $query->where('scores.template_id', $templateId))
-            ->latest('scores.created_at')->limit(100)
-            ->get(['scores.id', 'scores.application_id', 'scores.template_id', 'scores.ratings', 'scores.created_at', 'authors.name AS author', 'templates.name AS template'])
-            ->map(function (object $row) use ($includeDocuments): array {
-                $ratings = json_decode($row->ratings, true, flags: JSON_THROW_ON_ERROR);
-                if (! $includeDocuments) {
-                    $ratings = array_map(fn (array $rating) => Arr::except($rating, 'comment_document'), $ratings);
-                }
+        $scores = RecruitmentScorecard::query()->whereRelation('template', 'company_id', $scope->company->id)
+            ->whereIn('application_id', $applicationIds)
+            ->when(! $scope->can(CompanyAccess::NOTES_VIEW), fn (Builder $query) => $query->whereBelongsTo($scope->actor, 'author'))
+            ->when($templateId !== null, fn (Builder $query) => $query->where('template_id', $templateId))
+            ->select(['id', 'application_id', 'template_id', 'ratings', 'created_at', 'author_id'])
+            ->withAggregate('template as template_name', 'name')->with('author:'.AvatarUrls::CONTACT_COLUMNS)
+            ->latest('created_at')->limit(100)->get();
+        $visible = VisibleAvatar::candidates($scope->actor, $scope->company)->select((new User)->qualifyColumn('id'));
+        $applications = $scope->applications(CompanyAccess::SCORECARDS_WRITE)->with('user:id,name')
+            ->withExists(['user as avatar_visible' => static fn (Builder $users) => $users->whereIn((new User)->qualifyColumn('id'), $visible)])
+            ->whereKey($scores->pluck('application_id')->unique()->all())->get()->keyBy('id');
 
-                return [...(array) $row, 'ratings' => $ratings];
-            })
+        return $scores->map(function (RecruitmentScorecard $row) use ($includeDocuments, $applications, $scope): array {
+            $ratings = json_decode($row->ratings, true, flags: JSON_THROW_ON_ERROR);
+            if (! $includeDocuments) {
+                $ratings = array_map(fn (array $rating) => Arr::except($rating, 'comment_document'), $ratings);
+            }
+
+            $application = $applications->get($row->application_id);
+            $candidate = $application?->user?->only(['id', 'name']);
+            if ($candidate !== null && $application->avatar_visible) {
+                $candidate['avatar_url'] = AvatarUrls::companyCandidate($candidate['id'], $scope->company->id);
+            }
+
+            return [
+                'id' => $row->id, 'application_id' => $row->application_id, 'template_id' => $row->template_id,
+                'ratings' => $ratings, 'created_at' => $row->getRawOriginal('created_at'), 'author_id' => $row->author_id,
+                'author' => $row->author?->name, 'template' => $row->getAttribute('template_name'), 'candidate' => $candidate,
+                'author_avatar_url' => AvatarUrls::contact($row->author),
+            ];
+        })
             ->all();
     }
 }

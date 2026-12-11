@@ -27,10 +27,16 @@ describe('ContactView', () => {
 
         await wrapper.find('#contact-name').setValue('Sam');
         await wrapper.find('#contact-email').setValue('sam@example.com');
+        await wrapper.find('select[name="category"]').setValue('general');
+        await wrapper.find('#contact-subject').setValue('Question about JobBoard');
         await wrapper.find('#contact-message').setValue('Hello there');
+        await wrapper.find('input[type="checkbox"][name="privacy_accepted"]').setValue(true);
         await wrapper.find('form').trigger('submit');
 
-        expect(api.post).toHaveBeenCalledWith('/v1/public/contact', { name: 'Sam', email: 'sam@example.com', message: 'Hello there' }, {
+        expect(api.post).toHaveBeenCalledWith('/v1/public/contact', {
+            form_version: 2, name: 'Sam', email: 'sam@example.com', message: 'Hello there',
+            category: 'general', subject: 'Question about JobBoard', privacy_accepted: true, contact_website: '',
+        }, {
             signal: expect.any(AbortSignal),
         });
         expect(wrapper.find('form').attributes('aria-busy')).toBe('true');
@@ -48,9 +54,9 @@ describe('ContactView', () => {
 });
 
 describe('NotFoundView', () => {
-    it('offers a way back home and to the jobs', async () => {
+    it('offers links to public job search and support', async () => {
         const { wrapper } = await mountPage(NotFoundView, { path: '/nope' });
         expect(wrapper.find('h1').text()).toBe('Page not found');
-        expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(['/', '/jobs']);
+        expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(['/jobs', '/help']);
     });
 });

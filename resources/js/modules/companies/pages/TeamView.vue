@@ -1,4 +1,5 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormCheckbox } from '@/components/forms';
 import { CompanyPermission, TeamMemberRole } from '@/generated/enums';
@@ -140,14 +141,20 @@ function transfer() {
     <div v-if="data" class="grid items-start gap-5 xl:layout-main-side">
       <section :class="panel" aria-labelledby="team-members">
         <h2 id="team-members" class="mb-3 font-semibold">{{ uiText('employer.ui.members') }}</h2>
-        <p v-if="response.owner" class="mb-2 rounded-lg bg-canvas px-3 py-2 text-sm"><strong>{{ response.owner.user.name }}</strong> {{ uiText('employer.ui.company-owner') }}</p>
+        <p v-if="response.owner" class="mb-2 flex items-center gap-3 rounded-lg bg-canvas px-3 py-2 text-sm">
+          <UiAvatar :name="response.owner.user.name" :src="response.owner.user.avatar_url" :size="40" decorative />
+          <span class="min-w-0 wrap-anywhere"><strong>{{ response.owner.user.name }}</strong> {{ uiText('employer.ui.company-owner') }}</span>
+        </p>
         <ul class="divide-y divide-subtle">
           <li v-for="member in data" :key="member.id" class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-            <div>
-              <p class="font-semibold">{{ member.user.name }} <span v-if="!member.active" class="ml-1 font-normal text-secondary">{{ uiText('employer.ui.inactive-2') }}</span></p>
-              <p class="text-secondary">{{ humanize(member.role) }}{{ member.position ? ` · ${member.position}` : '' }}</p>
-              <p v-if="member.department_name" class="text-secondary">{{ member.department_name }}</p>
-              <p v-if="member.jobs.length" class="wrap-anywhere text-muted">{{ member.jobs.map((job) => job.title).join(', ') }}</p>
+            <div class="flex min-w-0 items-start gap-3">
+              <UiAvatar :name="member.user.name" :src="member.user.avatar_url" :size="40" decorative />
+              <div class="min-w-0 wrap-anywhere">
+                <p class="font-semibold">{{ member.user.name }} <span v-if="!member.active" class="ml-1 font-normal text-secondary">{{ uiText('employer.ui.inactive-2') }}</span></p>
+                <p class="text-secondary">{{ humanize(member.role) }}{{ member.position ? ` · ${member.position}` : '' }}</p>
+                <p v-if="member.department_name" class="text-secondary">{{ member.department_name }}</p>
+                <p v-if="member.jobs.length" class="text-muted">{{ member.jobs.map((job) => job.title).join(', ') }}</p>
+              </div>
             </div>
             <div class="flex flex-wrap gap-2">
               <UiButton v-if="member.assigned_candidates_count" variant="secondary" @click="openAssignments(member)">
@@ -224,8 +231,9 @@ function transfer() {
       <p v-if="!assignment.data.value?.length" class="text-secondary">{{ uiText('candidate.ui.no-candidates-found') }}</p>
       <ul v-else class="space-y-3">
         <li v-for="item in assignment.data.value ?? []" :key="item.application_id">
-          <RouterLink class="wrap-anywhere text-info underline" :to="{ name: 'employer.applications.show', params: { id: item.application_id }, query: params }">
-            {{ item.candidate_name }} · {{ item.job_title }}
+          <RouterLink class="inline-flex items-center gap-2 text-info underline" :to="{ name: 'employer.applications.show', params: { id: item.application_id }, query: params }">
+            <UiAvatar :name="item.candidate_name" :src="item.candidate_avatar_url" :size="24" decorative />
+            <span class="min-w-0 wrap-anywhere">{{ item.candidate_name }} · {{ item.job_title }}</span>
           </RouterLink>
         </li>
       </ul>

@@ -17,7 +17,7 @@ const routes = {
     public: ['/', '/jobs', '/companies', '/about', '/contact', '/faq', '/changelog', '/login', '/register/candidate', '/register/employer', '/forgot-password', '/does-not-exist'],
     seeker: ['/candidate', '/candidate/profile', '/candidate/applications', '/candidate/resumes', '/candidate/interviews', '/candidate/messages', '/candidate/preferences', '/candidate/settings', '/candidate/notifications', '/candidate/saved-searches'],
     employer: ['/employer', '/employer/jobs', '/employer/jobs/new', '/employer/candidate-search', '/employer/pipeline', '/employer/calendar', '/employer/messages', '/employer/reports', '/employer/analytics', '/employer/team'],
-    admin: ['/admin', '/admin/users', '/admin/companies', '/admin/geography', '/admin/content', '/admin/faq', '/admin/languages', '/admin/translations', '/admin/monitoring', '/admin/settings'],
+    admin: ['/admin', '/admin/users', '/admin/companies', '/admin/geography', '/admin/content', '/admin/faq', '/admin/languages', '/admin/translations', '/admin/monitoring', '/admin/settings', '/admin/themes', '/admin/platform-quality'],
 };
 
 for (const [account, paths] of Object.entries(routes)) {
@@ -32,6 +32,8 @@ for (const [account, paths] of Object.entries(routes)) {
                 await expect(page.getByTestId('startup-skeleton')).toHaveCount(0);
                 expect.soft(new URL(page.url()).pathname, path).toBe(path);
                 await expect.soft(main.getByRole('heading', { level: 1 }), path).toHaveCount(1, { timeout: 3500 });
+                if (path === '/admin/themes') await expect(main.getByRole('region', { name: 'Publication history' })).toBeVisible();
+                if (path === '/admin/platform-quality') await expect(main.getByRole('region', { name: 'System datasets' })).toBeVisible();
                 await scan(page, path);
             });
         }

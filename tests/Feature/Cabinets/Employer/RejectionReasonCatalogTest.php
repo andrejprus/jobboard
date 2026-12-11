@@ -3,9 +3,11 @@
 namespace Tests\Feature\Cabinets\Employer;
 
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -25,9 +27,9 @@ final class RejectionReasonCatalogTest extends TestCase
         Sanctum::actingAs($owner);
         $this->patchJson($path.'/stage', ['stage_key' => 'rejected', 'closing_reason_code' => 'role_filled_test', 'closing_reason' => 'Internal note'])
             ->assertOk()->assertJsonPath('data.status', 'rejected');
-        $this->assertDatabaseHas('recruitment_cases', ['application_id' => $application->id, 'closing_reason_reference_id' => $reasonId]);
-        $this->assertDatabaseHas('recruitment_stage_transitions', ['application_id' => $application->id, 'closing_reason_reference_id' => $reasonId]);
-        DB::table('reference_entries')->where('id', $reasonId)->update(['active' => false]);
+        $this->assertDatabaseHas(RecruitmentCase::class, ['application_id' => $application->id, 'closing_reason_reference_id' => $reasonId]);
+        $this->assertDatabaseHas(RecruitmentStageTransition::class, ['application_id' => $application->id, 'closing_reason_reference_id' => $reasonId]);
+        ReferenceEntry::query()->where('id', $reasonId)->update(['active' => false]);
 
         $this->getJson($path, ['Accept-Language' => 'lt'])->assertOk()->assertJsonPath('data.closing_reason', 'Internal note')
             ->assertJsonPath('data.closing_reason_code', 'role_filled_test')
@@ -52,17 +54,17 @@ final class RejectionReasonCatalogTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors(['closing_reason_code']);
         $this->patchJson($path, ['stage_key' => 'review', 'closing_reason_code' => 'role_filled_test'])
             ->assertUnprocessable()->assertJsonValidationErrors(['closing_reason_code']);
-        DB::table('reference_entries')->where('id', $reasonId)->update(['active' => false]);
+        ReferenceEntry::query()->where('id', $reasonId)->update(['active' => false]);
         $this->patchJson($path, ['stage_key' => 'rejected', 'closing_reason_code' => 'role_filled_test'])
             ->assertUnprocessable()->assertJsonValidationErrors(['closing_reason_code']);
         $this->patchJson($path, ['stage_key' => 'rejected', 'closing_reason' => 'Legacy note'])
             ->assertOk()->assertJsonPath('data.status', 'rejected');
-        $this->assertDatabaseHas('recruitment_cases', ['application_id' => $application->id, 'closing_reason' => 'Legacy note']);
+        $this->assertDatabaseHas(RecruitmentCase::class, ['application_id' => $application->id, 'closing_reason' => 'Legacy note']);
     }
 
     private function createReason(): int
     {
-        return DB::table('reference_entries')->insertGetId([
+        return ReferenceEntry::query()->insertGetId([
             'kind' => 'rejection_reasons', 'code' => 'role_filled_test', 'name' => 'Position filled',
             'labels' => '{"lt":"Pareigybė užimta"}',
         ]);

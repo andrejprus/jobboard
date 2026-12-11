@@ -8,6 +8,7 @@ use App\Http\Resources\Companies\Public\CompanyListResource;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
 use App\Models\Geography\Country;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Queries\Companies\CompanyCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -134,7 +135,7 @@ class PublicCompanyDirectoryTest extends TestCase
 
     private function industry(string $code, array $labels = [], bool $active = true): int
     {
-        return DB::table('reference_entries')->insertGetId([
+        return ReferenceEntry::query()->insertGetId([
             'kind' => 'industries', 'code' => $code, 'name' => ucfirst($code),
             'labels' => json_encode($labels), 'active' => $active, 'created_at' => now(), 'updated_at' => now(),
         ]);

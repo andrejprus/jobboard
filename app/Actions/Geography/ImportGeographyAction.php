@@ -3,11 +3,15 @@
 namespace App\Actions\Geography;
 
 use App\Exceptions\Geography\ImportGeographyPreview;
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\Geography\Region;
 use App\Services\Geography\ImportGeographyDataset;
 use App\Support\Geography\GeographyNames;
 use App\Support\Geography\ImportGeographyAttributes;
 use Closure;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -16,9 +20,9 @@ final class ImportGeographyAction
 {
     private const LOOKUP_BATCH = 200;
 
-    public function run(?string $path = null, bool $dryRun = false, ?Closure $seed = null, ?string $country = null): array
+    public function run(?string $path = null, bool $dryRun = false, ?Closure $seed = null, ?string $country = null, bool $missingOnly = false): array
     {
-        $dataset = new ImportGeographyDataset($path, $country);
+        $dataset = new ImportGeographyDataset($path, $country, $missingOnly);
 
         try {
             return DB::transaction(function () use ($dataset, $dryRun, $seed): array {
@@ -46,7 +50,7 @@ final class ImportGeographyAction
 
     public function countries(ImportGeographyDataset $dataset): void
     {
-        $existing = DB::table('countries')->get()->keyBy('code');
+        $existing = Country::query()->get()->map(self::previousAttributes(...))->keyBy('code');
         $pending = [];
         foreach ($dataset->countries() as $code => $row) {
             $old = $existing->get($code);
@@ -55,7 +59,7 @@ final class ImportGeographyAction
             $attributes += ImportGeographyAttributes::names($row, $old, $aliases);
             $this->collect($dataset, $code, 'countries', $attributes, $old, $pending);
         }
-        $this->write('countries', $pending);
+        $this->write(Country::class, $pending);
     }
 
     public function regions(ImportGeographyDataset $dataset): void
@@ -63,7 +67,7 @@ final class ImportGeographyAction
         $countries = $this->countriesByCode($dataset);
         foreach ($dataset->countries() as $code => $country) {
             $countryId = $countries->get($code)->id;
-            $existing = DB::table('regions')->where('country_id', $countryId)->get();
+            $existing = Region::query()->where('country_id', $countryId)->get()->map(self::previousAttributes(...));
             $byCode = $existing->whereNotNull('code')->groupBy(fn (object $row) => strtoupper($row->code));
             $bySource = $existing->whereNotNull('source')->keyBy($this->rowIdentity(...));
             $legacyByName = $existing->where('source', 'legacy')->groupBy('search_name');
@@ -113,20 +117,20 @@ final class ImportGeographyAction
                 $attributes += ImportGeographyAttributes::names($row, $old, [$region]);
                 $this->collect($dataset, $code, 'regions', $attributes, $old, $pending);
             }
-            $this->write('regions', $pending);
+            $this->write(Region::class, $pending);
         }
     }
 
     public function cities(ImportGeographyDataset $dataset): void
     {
         $countries = $this->countriesByCode($dataset);
-        $regions = DB::table('regions')->whereIn('country_id', $countries->pluck('id'))->get(['id', 'country_id', 'code'])
+        $regions = Region::query()->whereIn('country_id', $countries->pluck('id'))->get(['id', 'country_id', 'code'])->map(self::previousAttributes(...))
             ->groupBy('country_id')->map(fn (Collection $rows): Collection => $rows->keyBy('code'));
 
         foreach ($dataset->countries() as $code => $row) {
             $country = $countries->get($code);
             $available = $regions->get($country->id, collect());
-            $legacy = DB::table('cities')->where(['source' => 'legacy', 'country_id' => $country->id])->get()->groupBy('search_name');
+            $legacy = City::query()->where(['source' => 'legacy', 'country_id' => $country->id])->get()->map(self::previousAttributes(...))->groupBy('search_name');
             $legacyMatches = $legacy->isEmpty() ? [] : $this->legacyMatches($dataset, $code, $legacy, $available);
             $seenBySource = [];
             $chunk = [];
@@ -167,7 +171,7 @@ final class ImportGeographyAction
     private function countriesByCode(ImportGeographyDataset $dataset): Collection
     {
         $codes = array_keys($dataset->countries());
-        $countries = DB::table('countries')->whereIn('code', $codes)->get()->keyBy('code');
+        $countries = Country::query()->whereIn('code', $codes)->get()->map(self::previousAttributes(...))->keyBy('code');
         if (count($codes) !== $countries->count()) {
             throw new RuntimeException(__('runtime.geography.run_country_seeder'));
         }
@@ -234,11 +238,11 @@ final class ImportGeographyAction
             $sources[$row['source']][] = $row['external_id'];
         }
 
-        $existing = DB::table('cities')->where(function (Builder $conditions) use ($sources): void {
+        $existing = City::query()->where(function (Builder $conditions) use ($sources): void {
             foreach ($sources as $source => $ids) {
                 $conditions->orWhere(fn (Builder $sourceRows): Builder => $sourceRows->where('source', $source)->whereIn('external_id', $ids));
             }
-        })->get()->keyBy($this->rowIdentity(...));
+        })->get()->map(self::previousAttributes(...))->keyBy($this->rowIdentity(...));
 
         $pending = [];
         $corrections = [];
@@ -249,22 +253,20 @@ final class ImportGeographyAction
             }
 
             $attributes = $identity + ImportGeographyAttributes::names($record, $old, array_filter([$old?->code]));
-            $corrected = $old !== null && $old->region_id !== $identity['region_id'];
+            $corrected = ! $dataset->missingOnly && $old !== null && $old->region_id !== $identity['region_id'];
             $this->collect($dataset, $country, 'cities', $attributes, $old, $pending, $corrected);
             if ($corrected) {
                 $corrections[$old->id] = $identity['region_id'];
             }
         }
 
-        $this->write('cities', $pending);
-        foreach ($corrections as $cityId => $regionId) {
-            ImportGeographyCorrections::city((int) $cityId, $regionId);
-        }
+        $this->write(City::class, $pending);
+        ImportGeographyCorrections::cities($corrections);
     }
 
     private function collect(ImportGeographyDataset $dataset, string $country, string $table, array $row, ?object $old, array &$pending, bool $corrected = false): void
     {
-        $changed = $old === null || array_diff_assoc($row, (array) $old) !== [];
+        $changed = $old === null || (! $dataset->missingOnly && array_diff_assoc($row, (array) $old) !== []);
         $dataset->count($country, $table, $old === null ? 'inserted' : ($changed ? 'updated' : 'unchanged'), $row, $corrected);
         if ($changed) {
             $pending[] = [
@@ -276,7 +278,8 @@ final class ImportGeographyAction
         }
     }
 
-    private function write(string $table, array $rows): void
+    /** @param class-string<Country|Region|City> $model */
+    private function write(string $model, array $rows): void
     {
         if ($rows === []) {
             return;
@@ -286,8 +289,13 @@ final class ImportGeographyAction
         $update = array_values(array_diff($columns, ['id', 'created_at']));
         // Keep batches compatible with SQLite configurations capped at 999 bind parameters.
         foreach (array_chunk($rows, intdiv(900, count($columns))) as $batch) {
-            DB::table($table)->upsert($batch, ['id'], $update);
+            $model::query()->upsert($batch, ['id'], $update);
         }
+    }
+
+    private static function previousAttributes(Model $location): object
+    {
+        return (object) $location->getRawOriginal();
     }
 
     private function identity(array $row): string

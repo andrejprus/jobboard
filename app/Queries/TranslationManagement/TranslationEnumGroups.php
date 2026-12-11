@@ -4,11 +4,11 @@ namespace App\Queries\TranslationManagement;
 
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Models\Localization\ManagedLocale;
 use App\Models\Users\User;
 use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Localization\TranslationAccess;
-use Illuminate\Support\Facades\DB;
 
 final class TranslationEnumGroups
 {
@@ -38,7 +38,7 @@ final class TranslationEnumGroups
         abort_if($definition === null, 404);
         $cases = $definition['cases'];
         $keys = array_values(array_filter([...array_column($cases, 'translation_key'), ...array_column($cases, 'description_key')]));
-        $activeLocales = DB::table('managed_languages')->where('active', true)->orderBy('code')->pluck('code')
+        $activeLocales = ManagedLocale::query()->where('active', true)->orderBy('code')->pluck('code')
             ->filter(fn (string $code): bool => TranslationAccess::allows($actor, $code, TranslationDomain::Enums->value));
         $records = $this->entries->byKeys($activeLocales->concat([$locale])->unique()->values(), $keys);
 

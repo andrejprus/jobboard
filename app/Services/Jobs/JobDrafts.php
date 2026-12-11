@@ -8,7 +8,10 @@ use App\Enums\Jobs\JobWorkMode;
 use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobFormDraft;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\RecruitmentJobDetail;
+use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Queries\Geography\GeographicReferences;
 use App\Queries\Geography\SearchLocationsQuery;
@@ -18,9 +21,8 @@ use App\Services\ContentManagement\RichTextDocument;
 use App\Support\Geography\GeographyNames;
 use App\Support\Jobs\ScreeningQuestions;
 use App\Support\SalaryAmounts;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 final readonly class JobDrafts
@@ -36,14 +38,15 @@ final readonly class JobDrafts
         return new self($company, $actor);
     }
 
+    /** @return Builder<JobFormDraft> */
     public function query(): Builder
     {
-        return DB::table('job_form_drafts')->where(['company_id' => $this->company->id, 'created_by' => $this->actor->id])
+        return JobFormDraft::query()->where(['company_id' => $this->company->id, 'created_by' => $this->actor->id])
             ->when(CompanyAccess::isAssignedOnly($this->actor, $this->company), fn (Builder $query) => $query
                 ->whereIn('job_id', CompanyAccess::assignedJobIds($this->actor, $this->company)));
     }
 
-    public function find(int $id, bool $lock = false): object
+    public function find(int $id, bool $lock = false): JobFormDraft
     {
         $draft = $this->query()->when($lock, fn ($query) => $query->lockForUpdate())->find($id);
         abort_if(! $draft, 404);
@@ -90,7 +93,7 @@ final readonly class JobDrafts
             'created_at' => $now,
             'updated_at' => $now,
         ];
-        $table = DB::table('job_form_drafts');
+        $table = JobFormDraft::query();
         if ($job === null && $clientKey === null) {
             return [$this->find($table->insertGetId($new)), true];
         }
@@ -140,11 +143,14 @@ final readonly class JobDrafts
 
     public static function fingerprint(JobListing $job): string
     {
+        $skills = $job->skills();
+        $skillKey = $skills->getRelated()->getQualifiedKeyName();
+
         return hash('sha256', json_encode([
             Arr::except($job->getRawOriginal(), ['views_count', 'updated_at', 'matching_salary_max_minor']),
             JobFormDetails::forJob($job)?->getRawOriginal('data'),
-            $job->skills()->orderBy('skills.id')->pluck('skills.id')->all(),
-            DB::table('recruitment_job_details')->where('job_id', $job->id)->first(),
+            $skills->orderBy($skillKey)->pluck($skillKey)->all(),
+            RecruitmentJobDetail::query()->find($job->id)?->getRawOriginal(),
         ], JSON_THROW_ON_ERROR));
     }
 
@@ -155,7 +161,7 @@ final readonly class JobDrafts
         if ($rich === null || trim(RichTextDocument::plain($rich)) !== trim($job->description)) {
             $rich = RichTextDocument::fromPlainText($job->description);
         }
-        $details = DB::table('recruitment_job_details')->where('job_id', $job->id)->first();
+        $details = RecruitmentJobDetail::query()->find($job->id);
         $criteria = $job->matching_requirements ?? [];
         $country = $job->country !== null ? GeographicReferences::countryByName($job->country) : null;
         $city = null;
@@ -185,13 +191,13 @@ final readonly class JobDrafts
             'experience_min' => $criteria['minimum_experience_years'] ?? null,
             'education_level' => $criteria['education_level'] ?? null,
             'languages' => $firstLanguage,
-            'required_skill_ids' => $job->skills()->pluck('skills.id')->all(),
+            'required_skill_ids' => $job->skills()->pluck((new Skill)->qualifyColumn('id'))->all(),
             'location' => $location,
             ...$form,
             'title' => $job->title,
             'category_id' => $job->category_id,
             'job_type_id' => $job->job_type_id,
-            'priority' => $details->priority ?? ($form['priority'] ?? JobPriority::Normal->value),
+            'priority' => $details?->priority?->value ?? ($form['priority'] ?? JobPriority::Normal->value),
             'openings' => $details->openings ?? ($form['openings'] ?? 1),
             'recruiter_id' => $details->assigned_to ?? null,
             'description' => $rich,

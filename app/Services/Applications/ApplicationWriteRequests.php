@@ -5,15 +5,15 @@ namespace App\Services\Applications;
 use App\Data\Applications\ApplicationSubmission;
 use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
+use App\Models\Applications\ApplicationWriteRequest;
 use App\Support\Jobs\ScreeningQuestions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class ApplicationWriteRequests
 {
     public function matches(Application $application, string $keyHash, ApplicationSubmission $submission, ?string $uploadFingerprint): bool
     {
-        $request = DB::table('application_write_requests')->where('application_id', $application->id)
+        $request = ApplicationWriteRequest::query()->whereBelongsTo($application)
             ->where('key_hash', $keyHash)->first(['payload_hash', 'screening_schema']);
         if ($request === null) {
             return false;
@@ -38,7 +38,7 @@ final class ApplicationWriteRequests
 
     public function record(Application $application, string $keyHash, string $payloadHash, array $questions): void
     {
-        DB::table('application_write_requests')->insert([
+        ApplicationWriteRequest::query()->insert([
             'application_id' => $application->id,
             'key_hash' => $keyHash,
             'payload_hash' => $payloadHash,

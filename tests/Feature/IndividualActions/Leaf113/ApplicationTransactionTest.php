@@ -40,7 +40,7 @@ final class ApplicationTransactionTest extends TestCase
             $this->assertSame(403, $error->getStatusCode());
         }
 
-        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount(Application::class, 0);
         $this->assertSame([], $disk->allFiles('resumes'));
         Mail::assertNothingSent();
     }
@@ -66,7 +66,7 @@ final class ApplicationTransactionTest extends TestCase
         }
 
         $disk->assertMissing($path);
-        $this->assertDatabaseMissing('applications', ['id' => $id]);
+        $this->assertDatabaseMissing(Application::class, ['id' => $id]);
         Mail::assertNothingSent();
     }
 }

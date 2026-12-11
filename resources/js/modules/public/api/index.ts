@@ -7,10 +7,12 @@ export const loadPublicSettings = (...request: [options?: RequestOptions]) =>
 
 export const loadPublicHome = (options: RequestOptions) => api.get<PublicHomeResponse>('/v1/public/home', options);
 
-export const loadPublicContent = (slug: 'privacy' | 'terms' | 'faq', options?: RequestOptions) =>
+export type PublicPolicy = 'privacy' | 'terms' | 'cookies' | 'accessibility';
+
+export const loadPublicContent = (slug: PublicPolicy | 'faq', options?: RequestOptions) =>
     api.get<PublishedLegalContentResponse>(`/v1/public/content/${slug}`, options);
 
-export const loadLegalDocument = (slug: 'privacy' | 'terms', options?: RequestOptions) => loadPublicContent(slug, options);
+export const loadLegalDocument = (slug: PublicPolicy, options?: RequestOptions) => loadPublicContent(slug, { ...options, cache: false });
 
 export function sendContactMessage(input: ContactMessageRequest, options: RequestOptions) {
     return api.post<ContactReceiptResponse>('/v1/public/contact', input, options);

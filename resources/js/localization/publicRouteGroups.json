@@ -2,5 +2,5 @@
     "common": ["common", "components", "navigation", "errors", "editor", "jobs", "offers"],
     "home": ["home", "geography", "public", "candidate"],
     "jobs": ["company", "geography", "candidate", "home", "jobForm"],
-    "job-details": ["company", "candidate", "geography", "jobForm"]
+    "job-details": ["company", "candidate", "geography", "jobForm", "media"]
 }

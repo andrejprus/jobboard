@@ -3,11 +3,11 @@
 namespace App\Services\Identity;
 
 use App\Exceptions\ApiProblem;
+use App\Models\Users\DatabaseSession;
 use App\Models\Users\User;
 use Illuminate\Contracts\Session\Session;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 final class BrowserSessions
 {
@@ -44,7 +44,7 @@ final class BrowserSessions
     {
         return $this->query($user)->where('last_activity', '>=', $this->activeSince())
             ->orderByDesc('last_activity')->limit(100)->get(['id', 'ip_address', 'user_agent', 'last_activity'])
-            ->map(fn (object $session) => [
+            ->map(fn (DatabaseSession $session) => [
                 'id' => $this->handle($session->id),
                 'current' => $current === $session->id,
                 'user_agent' => $session->user_agent === null ? null : mb_substr($session->user_agent, 0, 300),
@@ -56,7 +56,7 @@ final class BrowserSessions
     public function revoke(User $user, ?string $current, string $handle): bool
     {
         $session = $this->query($user)->where('last_activity', '>=', $this->activeSince())->select('id')->cursor()
-            ->first(fn (object $session) => hash_equals($this->handle($session->id), $handle));
+            ->first(fn (DatabaseSession $session) => hash_equals($this->handle($session->id), $handle));
 
         if ($session === null) {
             return false;
@@ -81,10 +81,10 @@ final class BrowserSessions
         return ['credentials_revoked' => $user->tokens()->delete(), 'sessions_ended' => $sessions];
     }
 
+    /** @return Builder<DatabaseSession> */
     private function query(User $user): Builder
     {
-        return DB::connection(config('session.connection'))->table(config('session.table', 'sessions'))
-            ->where('user_id', $user->id);
+        return DatabaseSession::on(config('session.connection'))->where('user_id', $user->id);
     }
 
     private function handle(string $id): string

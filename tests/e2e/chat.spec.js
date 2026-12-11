@@ -13,6 +13,9 @@ test('mobile conversation opens separately and sends a protected attachment', as
     await expect(page.getByTestId('chat-thread')).toBeVisible();
     await expect(page.getByTestId('conversation-list')).toHaveCount(0);
     await expect(page.getByTestId('message')).toHaveCount(30);
+    const boundary = page.getByTestId('unread-boundary');
+    await expect(boundary).toHaveText('New messages');
+    await expect(page.getByTestId('message').filter({ has: boundary })).toContainText('Fixture hiring message 5');
     await page.getByTestId('chat-feed').evaluate((feed) => { feed.scrollTop = 0; });
     await expect(page.getByTestId('message')).toHaveCount(33);
     await page.getByTestId('chat-context-toggle').click();
@@ -21,12 +24,19 @@ test('mobile conversation opens separately and sends a protected attachment', as
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('chat-context-toggle')).toBeFocused();
 
-    await page.locator('#chat-attachment-input').setInputFiles({ name: 'reference.pdf', mimeType: 'application/pdf', buffer: pdfDocument() });
+    await page.locator('#chat-attachment-input').setInputFiles([
+        { name: 'unneeded.pdf', mimeType: 'application/pdf', buffer: pdfDocument() },
+        { name: 'reference.pdf', mimeType: 'application/pdf', buffer: pdfDocument() },
+    ]);
+    const remove = page.getByRole('button', { name: 'Remove unneeded.pdf', exact: true });
+    await remove.press('Space');
+    await expect(remove).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: 'Message' })).toBeFocused();
     const sent = page.waitForResponse((response) =>
         response.request().method() === 'POST' && /\/api\/v1\/candidate\/messages\/\d+$/.test(response.url()));
     await page.getByTestId('send-message').click();
     expect((await sent).status()).toBe(201);
-    const file = page.getByRole('link', { name: /reference.pdf/i });
+    const file = page.getByRole('link', { name: /^reference\.pdf\b/i });
     await expect(file).toBeVisible();
     const url = await file.getAttribute('href');
     const response = await page.request.get(url, { headers: sessionHeaders(page) });
@@ -34,12 +44,27 @@ test('mobile conversation opens separately and sends a protected attachment', as
     expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
     const guest = await request.get(url, { headers: { Accept: 'application/json' } });
     expect(guest.status()).toBe(401);
+    const preview = await page.getByRole('link', { name: 'Preview reference.pdf', exact: true }).getAttribute('href');
+    const inline = await page.request.get(preview, { headers: sessionHeaders(page) });
+    expect(inline.headers()['content-disposition']).toContain('inline');
+    expect(inline.headers()['cache-control']).toContain('no-store');
+    expect((await request.get(preview, { headers: { Accept: 'application/json' } })).status()).toBe(401);
+
+    await page.locator('#chat-attachment-input').setInputFiles({ name: 'criteria.csv', mimeType: 'text/csv', buffer: Buffer.from('criterion,weight\nPlanning,5\n') });
+    const csvSent = page.waitForResponse((response) =>
+        response.request().method() === 'POST' && /\/api\/v1\/candidate\/messages\/\d+$/.test(response.url()));
+    await page.getByTestId('send-message').click();
+    expect((await csvSent).status()).toBe(201);
+    await expect(page.getByRole('link', { name: /criteria.csv/i })).toBeVisible();
+    await expect(page.getByTestId('message').last()).toHaveAttribute('data-message-continuation', 'true');
+    await expect(page.getByRole('link', { name: 'Preview criteria.csv', exact: true })).toHaveCount(0);
 
     const language = page.getByTestId('interface-language');
     await selectInterfaceLanguage(language, 'ru');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await page.locator('#chat-attachment-input').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Notes') });
-    await expect(page.getByText('Файл «notes.txt» должен быть в формате PDF, DOCX, JPEG, PNG или WebP.', { exact: true })).toBeVisible();
+    await expect(boundary).toHaveText('Новые сообщения');
+    await page.locator('#chat-attachment-input').setInputFiles({ name: 'notes.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('Notes') });
+    await expect(page.getByText('Файл «notes.exe» должен быть в формате PDF, DOCX, XLSX, CSV, TXT, JPEG, PNG или WebP.', { exact: true })).toBeVisible();
     await expect(file).toBeVisible();
     await selectInterfaceLanguage(language, 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -65,7 +90,7 @@ test('a narrow phone keeps the conversation and composer inside the available wi
 test.describe('desktop chat', () => {
     test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
 
-    test('shows the searchable inbox, message history and authorized hiring context together', async ({ page }) => {
+    test('shows the searchable inbox, message history and authorized hiring context together', async ({ page }, testInfo) => {
         await signIn(page, 'employer', '/employer/messages');
         const inbox = page.getByTestId('conversation-list');
         const thread = page.getByTestId('chat-thread');
@@ -87,5 +112,6 @@ test.describe('desktop chat', () => {
         await expect(thread.getByRole('region', { name: 'Message history' })).toBeVisible();
         const accessibility = await new AxeBuilder({ page }).include('.chat-workspace').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         expect(accessibility.violations).toEqual([]);
+        await page.screenshot({ path: testInfo.outputPath('messaging-center.png') });
     });
 });

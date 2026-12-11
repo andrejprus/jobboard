@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, onScopeDispose, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
@@ -61,7 +62,7 @@ onScopeDispose(() => cancellation.abort());
 <template>
   <UiModal open :busy="busy" :title="t('admin.translations.export')" @close="$emit('close')">
     <div class="space-y-4">
-      <p class="text-sm text-secondary"><bdi>{{ locale }}</bdi></p>
+      <p class="text-sm text-secondary"><UiFlagLabel :locale="locale"><bdi>{{ locale }}</bdi></UiFlagLabel></p>
       <form class="space-y-4" @submit.prevent="run">
         <FormField id="translation-export-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
           <FormSelect :model-value="format" :options="formatOptions" @update:model-value="changeFormat" />
@@ -70,7 +71,7 @@ onScopeDispose(() => cancellation.abort());
           <FormSelect v-model="group" :options="groupOptions" />
         </FormField>
         <UiAlert v-if="failure" variant="danger" :message="failure" announce />
-        <UiButton type="submit" :loading="busy">{{ t('common.ui.download') }}</UiButton>
+        <UiButton icon="download" type="submit" :loading="busy">{{ t('common.ui.download') }}</UiButton>
       </form>
     </div>
   </UiModal>

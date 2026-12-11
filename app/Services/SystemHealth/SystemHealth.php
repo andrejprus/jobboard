@@ -3,8 +3,12 @@
 namespace App\Services\SystemHealth;
 
 use App\Enums\Analytics\DashboardPeriod;
+use App\Models\SystemHealth\ApiRequestMetric;
+use App\Models\SystemHealth\FailedJob;
 use FilesystemIterator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Throwable;
@@ -20,26 +24,32 @@ final class SystemHealth
             DashboardPeriod::All => null,
             DashboardPeriod::Today => now()->startOfDay(),
         };
-        $metrics = DB::table('api_request_metrics')->when($start, fn ($q) => $q->where('hour', '>=', $start));
-        $totals = (clone $metrics)->selectRaw('SUM(requests) AS requests, SUM(duration_ms) AS duration, SUM(sql_ms) AS sql_ms, SUM(slow_queries) AS slow_queries')->first();
+        $inPeriod = static fn (Builder $buckets): Builder => $buckets->when($start, fn (Builder $query) => $query->where('hour', '>=', $start));
+        $metrics = $inPeriod(ApiRequestMetric::query());
+        $failed = FailedJob::query()->when($start, fn (Builder $query) => $query->where('failed_at', '>=', $start));
+        $requests = (int) (clone $metrics)->sum('requests');
+        $bucketKey = $metrics->getModel()->getQualifiedKeyName();
 
         return [
             'database' => $this->database(),
             'storage' => $this->storage(),
             'versions' => ['application' => config('app.version'), 'php' => PHP_VERSION, 'laravel' => app()->version()],
             'api' => [
-                'requests' => (int) $totals->requests,
-                'average_response_ms' => $totals->requests ? round($totals->duration / $totals->requests, 1) : null,
-                'average_sql_ms' => $totals->requests ? round($totals->sql_ms / $totals->requests, 1) : null,
-                'slow_queries' => (int) $totals->slow_queries,
+                'requests' => $requests,
+                'average_response_ms' => $requests ? round((clone $metrics)->sum('duration_ms') / $requests, 1) : null,
+                'average_sql_ms' => $requests ? round((clone $metrics)->sum('sql_ms') / $requests, 1) : null,
+                'slow_queries' => (int) (clone $metrics)->sum('slow_queries'),
                 'error_requests' => (int) (clone $metrics)->where('status', '>=', 500)->sum('requests'),
-                'routes' => (clone $metrics)->selectRaw('route, SUM(requests) AS requests')
-                    ->groupBy('route')->orderByDesc('requests')->orderBy('route')->limit(15)->get(),
+                'routes' => (clone $metrics)->select('route')
+                    ->whereDoesntHave('routeBuckets', fn (Builder $related) => $inPeriod($related)
+                        ->whereColumn($related->getModel()->getQualifiedKeyName(), '<', $bucketKey))
+                    ->withSum(['routeBuckets as requests' => $inPeriod], 'requests')
+                    ->orderByDesc('requests')->orderBy('route')->limit(15)->get(),
                 'errors' => (clone $metrics)->where('status', '>=', 500)->select(['hour', 'route', 'status', 'requests'])
                     ->orderByDesc('hour')->orderBy('route')->limit(50)->get(),
             ],
-            'failed_queue_jobs' => DB::table('failed_jobs')->when($start, fn ($q) => $q->where('failed_at', '>=', $start))->count(),
-            'queue_failures' => DB::table('failed_jobs')->when($start, fn ($q) => $q->where('failed_at', '>=', $start))
+            'failed_queue_jobs' => (clone $failed)->count(),
+            'queue_failures' => $failed
                 ->orderByDesc('failed_at')->limit(20)->get(['id', 'queue', 'failed_at']),
             'backup' => $this->backupStatus(),
         ];
@@ -53,13 +63,12 @@ final class SystemHealth
     private function database(): array
     {
         try {
-            $check = DB::selectOne('PRAGMA quick_check(1)');
             $connection = DB::connection();
             $database = $connection->getDatabaseName();
 
             return [
                 'driver' => $connection->getDriverName(),
-                'status' => ($check->quick_check ?? null) === 'ok' ? 'ok' : 'error',
+                'status' => Schema::hasTable((new ApiRequestMetric)->getTable()) ? 'ok' : 'error',
                 'size_bytes' => is_file($database) ? @filesize($database) : null,
             ];
         } catch (Throwable) {

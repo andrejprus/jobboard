@@ -1,4 +1,5 @@
 <script setup>
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { listCandidateCardResumes, loadCandidateCard } from '@/modules/candidate-profile/api';
 import { computed, inject, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -125,7 +126,7 @@ function period(entry) {
     <template v-else-if="candidate">
       <header class="ui-surface p-6">
         <div class="flex flex-wrap items-start gap-4">
-          <UiAvatar :src="profile.avatar ?? ''" :name="candidate.name" size="xl" />
+          <UiAvatar :src="profile.avatar_url ?? profile.avatar ?? candidate.avatar_url" :name="candidate.name" size="xl" decorative />
           <div class="min-w-0 flex-1">
             <p v-if="profile.headline" class="text-sm font-semibold text-info">{{ profile.headline }}</p>
             <h1 class="mt-1 text-page-title text-strong">{{ candidate.name }}</h1>
@@ -136,7 +137,7 @@ function period(entry) {
           </UiButton>
         </div>
         <p v-if="favoriteError" class="mt-2 text-sm text-danger" role="alert">{{ favoriteError }}</p>
-        <p class="mt-2 text-sm text-secondary">{{ [profile.city, profile.country, profile.qualification].filter(Boolean).join(' · ') }}</p>
+        <p class="mt-2 text-sm text-secondary"><UiFlagLabel :code="candidate.country_code ?? profile.country" :label="[profile.city, profile.country, profile.qualification].filter(Boolean).join(' · ')" /></p>
         <RichTextContent v-if="profile.about_document || profile.about" :value="profile.about_document ?? profile.about" class="mt-4 text-secondary" />
         <p v-if="profile.experience_years" class="mt-4 text-sm text-secondary">{{ t('candidate.profile.experienceYears', undefined, { value1: (profile.experience_years) }) }}</p>
         <ul v-if="candidate.skills.length" class="mt-4 flex flex-wrap gap-2" :aria-label="t('common.ui.skills')">
@@ -172,8 +173,8 @@ function period(entry) {
         <h2 class="font-semibold text-strong">{{ section.label }}</h2>
         <ol class="mt-4 space-y-4 border-l border-subtle pl-4">
           <li v-for="entry in section.rows" :key="entry.id" class="text-sm text-secondary">
-            <h3 class="font-semibold text-strong">{{ title(entry) }}</h3>
-            <p>{{ [entry.company, entry.issuer, entry.specialty, entry.proficiency, entry.city, entry.country].filter(Boolean).join(' · ') }}</p>
+            <h3 class="font-semibold text-strong"><UiFlagLabel v-if="section.type === 'language'" :locale="entry.language_code ?? entry.language" :label="title(entry)" /><template v-else>{{ title(entry) }}</template></h3>
+            <p><UiFlagLabel :code="entry.country_code ?? entry.country" :label="[entry.company, entry.issuer, entry.specialty, entry.proficiency, entry.city, entry.country].filter(Boolean).join(' · ')" /></p>
             <p v-if="entry.starts_at || entry.ends_at || entry.current || entry.ongoing" class="mt-1 text-muted">{{ period(entry) }}</p>
             <div v-if="entry.description_document || entry.description" class="mt-2">
               <h4 v-if="entry.type === 'work'" class="font-medium text-strong">{{ t('candidate.profile.description') }}</h4>
@@ -243,7 +244,7 @@ function period(entry) {
       <component :is="candidate ? 'h2' : 'h1'" class="font-semibold text-strong">{{ t('candidate.ui.shared-r-sum-s') }}</component>
       <ul class="mt-3 space-y-3">
         <li v-for="document in resumes" :key="document.id" class="flex flex-wrap items-center justify-between gap-2 text-sm text-secondary">
-          <span>{{ t('candidate.ui.value1-version-value2-value3', undefined, { value1: (document.title), value2: (document.version), value3: (document.language) }) }}</span>
+          <UiFlagLabel :locale="document.language" :label="t('candidate.ui.value1-version-value2-value3', undefined, { value1: document.title, value2: document.version, value3: document.language })" />
           <a :href="document.download_url" class="font-semibold text-info underline">{{ t('candidate.ui.download-r-sum') }}</a>
         </li>
       </ul>

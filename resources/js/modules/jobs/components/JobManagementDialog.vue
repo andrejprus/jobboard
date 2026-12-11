@@ -116,7 +116,7 @@ function apply() {
           <FormSelect v-model="assignee" :options="recruiterOptions" :empty-value="null" :placeholder="t('employer.ui.unassigned')" :disabled="saving || recruiters.loading.value || Boolean(recruiters.error.value)" />
         </FormField>
         <p v-if="recruiters.error.value" class="text-sm text-danger" role="alert">{{ recruiters.error.value }}</p>
-        <UiButton v-if="recruiters.error.value" variant="secondary" @click="recruiters.load">{{ t('jobs.search.retry') }}</UiButton>
+        <UiButton icon="refresh" v-if="recruiters.error.value" variant="secondary" @click="recruiters.load">{{ t('jobs.search.retry') }}</UiButton>
         <UiButton v-if="recruiters.hasNext.value" variant="secondary" :disabled="recruiters.loading.value" @click="recruiters.loadNext">
           {{ t('jobs.search.next') }}
         </UiButton>
@@ -126,7 +126,7 @@ function apply() {
       </FormField>
       <OperationNotice :notice="''" :problem="problem" />
       <div class="flex flex-wrap gap-2">
-        <UiButton variant="secondary" :disabled="saving" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
+        <UiButton icon="close" variant="secondary" :disabled="saving" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
         <UiButton type="submit" :loading="saving" :loading-label="t('common.ui.loading')"
           :disabled="action === 'assign' && (recruiters.loading.value || Boolean(recruiters.error.value)) || action === JobCommand.Extend && !expires">
           {{ action === 'assign' ? t('employer.ui.assign-recruiter') : t('common.ui.apply-action') }}
@@ -136,7 +136,7 @@ function apply() {
     <template v-else-if="action === JobCommand.Copy">
       <p v-if="saving" role="status">{{ t('common.ui.loading') }}</p>
       <OperationNotice :notice="''" :problem="problem" />
-      <UiButton v-if="problem" variant="secondary" @click="choose(JobCommand.Copy)">{{ t('jobs.search.retry') }}</UiButton>
+      <UiButton icon="refresh" v-if="problem" variant="secondary" @click="choose(JobCommand.Copy)">{{ t('jobs.search.retry') }}</UiButton>
     </template>
   </UiModal>
 </template>

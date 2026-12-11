@@ -17,7 +17,7 @@ final class ImportGeographyDataset
 
     private array $report = [];
 
-    public function __construct(?string $path, private readonly ?string $country = null)
+    public function __construct(?string $path, private readonly ?string $country = null, public readonly bool $missingOnly = false)
     {
         $resolved = realpath($path ?? config('geography.dataset_path', database_path('data/geography')));
         if ($resolved === false || ! is_dir($resolved)) {
@@ -31,6 +31,11 @@ final class ImportGeographyDataset
         }
 
         $this->manifest = $manifest;
+    }
+
+    public function version(): string
+    {
+        return $this->manifest['version'];
     }
 
     public function countries(): array

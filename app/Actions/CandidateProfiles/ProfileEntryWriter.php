@@ -3,6 +3,7 @@
 namespace App\Actions\CandidateProfiles;
 
 use App\Data\CandidateProfiles\ProfileEntryChanges;
+use App\Filters\BooleanSearch;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Users\User;
 use App\Rules\CandidateProfiles\ProfileSchema;
@@ -13,6 +14,8 @@ use App\Services\Integrations\CareerFileStorage;
 use App\Services\Skills\ProfileSkills;
 use App\Support\CandidateProfiles\ProfileEvidence;
 use App\Support\CandidateProfiles\ProfileInput;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -97,16 +100,10 @@ final class ProfileEntryWriter
             if ($entry->type === 'skill' && isset($data['skill_id'])) {
                 ProfileSkills::detachUnused($user, (int) $data['skill_id']);
             }
-            $field = match ($entry->type) {
-                'certificate' => 'certificate_id',
-                'portfolio' => 'portfolio_id',
-                default => null,
-            };
-            if ($field !== null) {
-                self::unlinkSkillEvidence($entry, $field);
-                ProfileEntry::query()->where('user_id', $user->id)
-                    ->whereRaw("CAST(json_extract(data, '$.{$field}') AS INTEGER) = ?", [$entry->id])
-                    ->update(['data->'.$field => null]);
+            foreach (ProfileEvidence::GROUPS as $field => [$legacy, $type]) {
+                if ($entry->type === $type) {
+                    self::unlinkEvidence($entry, $field, $legacy);
+                }
             }
 
             return [
@@ -145,18 +142,34 @@ final class ProfileEntryWriter
         }
     }
 
-    private static function unlinkSkillEvidence(ProfileEntry $entry, string $legacy): void
+    private static function unlinkEvidence(ProfileEntry $entry, string $field, string $legacy): void
     {
         $id = (int) $entry->id;
-        foreach (ProfileEvidence::GROUPS as $field => [$single]) {
-            if ($legacy !== $single) {
-                continue;
+        $entries = ProfileEntry::query()->where('user_id', $entry->user_id)
+            ->where(static fn (Builder $linked) => $linked->whereNotNull('data->'.$legacy)
+                ->orWhere(static fn (Builder $skills) => $skills->where('type', 'skill')->whereNotNull('data->'.$field)));
+
+        $entries->select(['id', 'type', 'user_id', 'data'])->chunkById(100, static function (Collection $batch) use ($field, $id, $legacy): void {
+            $updates = [];
+            foreach ($batch as $linked) {
+                $data = $linked->data;
+                $evidence = $linked->type === 'skill' ? ($data[$field] ?? []) : [];
+                if (in_array($id, array_map('intval', (array) $evidence), true)) {
+                    $data[$field] = array_values(array_filter((array) $evidence,
+                        static fn (mixed $value): bool => $value !== null && (int) $value !== $id));
+                    $data[$legacy] = $data[$field][0] ?? null;
+                }
+                if ((int) ($data[$legacy] ?? 0) === $id) {
+                    $data[$legacy] = null;
+                }
+                if ($data !== $linked->data) {
+                    $linked->data = $data;
+                    $updates[] = $linked->getAttributes();
+                }
             }
-            $remaining = "(SELECT json_group_array(value) FROM json_each(data, '$.{$field}') WHERE CAST(value AS INTEGER) <> {$id})";
-            ProfileEntry::query()->where(['user_id' => $entry->user_id, 'type' => 'skill'])
-                ->whereRaw("EXISTS (SELECT 1 FROM json_each(data, '$.{$field}') WHERE CAST(value AS INTEGER) = ?)", [$id])
-                ->update(['data' => DB::raw("json_set(data, '$.{$field}', json({$remaining}), '$.{$legacy}', json_extract({$remaining}, '$[0]'))")]);
-        }
+
+            ProfileEntry::query()->upsert($updates, ['id'], ['data']);
+        });
     }
 
     private static function validateIdentity(ProfileEntry $entry, array &$data, array $stored): void
@@ -179,14 +192,15 @@ final class ProfileEntryWriter
             if (! $language && $code !== ($stored['language_code'] ?? null)) {
                 throw ValidationException::withMessages(['language_code' => __('career_validation.inactive_language')]);
             }
-            $data['language'] = $language?->name ?? $stored['language'] ?? $code;
+            $data['language'] = $language->name ?? $stored['language'] ?? $code;
         }
         $language = mb_strtolower($data['language']);
         $entry->unique_key = $code ?? $language;
-        if ($sameType->where(function ($query) use ($code, $language) {
-            $query->whereRaw("LOWER(json_extract(data, '$.language')) IN (?, ?)", [$language, $code ?? $language]);
+        if ($sameType->where(function (Builder $query) use ($code, $language): void {
+            BooleanSearch::whereCaseInsensitiveEquals($query, 'data->language', $language);
             if ($code !== null) {
-                $query->orWhereRaw("LOWER(json_extract(data, '$.language_code')) = ?", [$code]);
+                BooleanSearch::whereCaseInsensitiveEquals($query, 'data->language', $code, 'or');
+                BooleanSearch::whereCaseInsensitiveEquals($query, 'data->language_code', $code, 'or');
             }
         })->exists()) {
             throw ValidationException::withMessages(['language_code' => __('career_validation.duplicate_language')]);

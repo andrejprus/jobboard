@@ -57,7 +57,11 @@ export function setApiSession(id: string | number | null, force = false) {
     const previous = scope++;
     revision = 0;
     csrfRequest = undefined;
-    void queryRuntime().then(({ forget }) => forget(previous));
+    const changedScope = scope;
+    void queryRuntime().then(({ forget, forgetSession }) => {
+        if (scope === changedScope) forgetSession();
+        else forget(previous);
+    });
 }
 
 export async function installQuery(app: App) {
@@ -153,7 +157,9 @@ async function get<T = unknown>(url: string, options: RequestOptions = {}): Prom
     }
     async function send(requestSignal?: AxiosRequestConfig['signal']) {
         try {
-            return result(await http.get<T, AxiosResponse<T, unknown>, unknown>(url, { ...config, headers, signal: requestSignal }));
+            const response = await http.get<T, AxiosResponse<T, unknown>, unknown>(url, { ...config, headers, signal: requestSignal });
+            if (requestScope !== scope) throw new ApiError('cancelled');
+            return result(response);
         } catch (error) {
             return requestError(error, address, requestScope, config.adapter);
         }
@@ -168,6 +174,7 @@ async function get<T = unknown>(url: string, options: RequestOptions = {}): Prom
     if (scope !== requestScope) throw new ApiError('cancelled');
     const response = await read(key, send, signal instanceof AbortSignal ? signal : undefined,
         fresh ?? (/\/(?:messages|notifications)(?:\/|$)/.test(address) || address.startsWith('/conversations')));
+    if (scope !== requestScope) throw new ApiError('cancelled');
     return { ...response, data: structuredClone(response.data) };
 }
 
@@ -180,10 +187,10 @@ async function mutate<T>(method: 'post' | 'put' | 'patch' | 'delete', url: strin
         try {
             const timeout = config.timeout ?? (data instanceof FormData || config.responseType === 'blob' ? 120_000 : http.defaults.timeout);
             const response = await http.request<T, AxiosResponse<T, unknown>, unknown>({ ...config, timeout, data, method, url });
-            if (scope === requestScope) {
-                revision += 1;
-                await invalidate(requestScope);
-            }
+            if (scope !== requestScope) throw new ApiError('cancelled');
+            revision += 1;
+            await invalidate(requestScope);
+            if (scope !== requestScope) throw new ApiError('cancelled');
             return result(response);
         } catch (error) {
             return requestError(error, url.split('?')[0], requestScope, config.adapter);

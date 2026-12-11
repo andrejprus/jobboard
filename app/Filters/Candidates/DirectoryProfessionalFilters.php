@@ -5,7 +5,9 @@ namespace App\Filters\Candidates;
 use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
+use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeGrant;
+use App\Models\Users\User;
 use App\Services\Settings\CandidateVisibility;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -26,8 +28,8 @@ final class DirectoryProfessionalFilters
         if (isset($filters['experience']) || isset($filters['experience_max'])) {
             CandidateVisibility::whereField($candidates, 'work_history', $company);
             $candidates->whereHas('careerProfile', fn (Builder $profile) => $profile
-                ->when(isset($filters['experience']), fn (Builder $query) => $query->whereRaw("CAST(json_extract(data, '$.experience_years') AS REAL) >= CAST(? AS REAL)", [$filters['experience']]))
-                ->when(isset($filters['experience_max']), fn (Builder $query) => $query->whereRaw("CAST(json_extract(data, '$.experience_years') AS REAL) <= CAST(? AS REAL)", [$filters['experience_max']])));
+                ->when(isset($filters['experience']), fn (Builder $query) => $query->where('directory_experience_years', '>=', $filters['experience']))
+                ->when(isset($filters['experience_max']), fn (Builder $query) => $query->where('directory_experience_years', '<=', $filters['experience_max'])));
         }
         if (isset($filters['skill_level'])) {
             $levels = array_slice(self::SKILL_LEVELS, (int) array_search($filters['skill_level'], self::SKILL_LEVELS, true));
@@ -43,9 +45,9 @@ final class DirectoryProfessionalFilters
         if (isset($filters['has_resume'])) {
             CandidateVisibility::whereField($candidates, 'resume', $company);
             $grants = ResumeGrant::query()->availableTo($company)
-                ->whereHas('version.resume', fn (Builder $resume) => $resume->whereColumn('candidate_resumes.user_id', 'users.id'))
-                ->selectRaw('1');
-            $candidates->whereExists($grants->toBase(), 'and', ! $filters['has_resume']);
+                ->whereHas('version.resume', fn (Builder $resume) => $resume->whereColumn((new Resume)->qualifyColumn('user_id'), (new User)->qualifyColumn('id')))
+                ->select((new ResumeGrant)->getQualifiedKeyName());
+            $candidates->whereExists($grants, 'and', ! $filters['has_resume']);
         }
     }
 

@@ -4,7 +4,6 @@ namespace Tests\Feature\Content;
 
 use App\Models\ContentManagement\ContactMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -25,11 +24,11 @@ final class PublicContactTest extends TestCase
             'resolved_at' => '2025-01-01',
         ];
         $this->postJson(self::PUBLIC_PATH, $message)->assertCreated()->assertExactJson(['data' => ['received' => true]]);
-        $id = DB::table('contact_messages')->value('id');
-        $this->assertDatabaseHas('contact_messages', ['id' => $id, 'resolved_at' => null]);
+        $id = ContactMessage::query()->first(['id'])?->getRawOriginal('id');
+        $this->assertDatabaseHas(ContactMessage::class, ['id' => $id, 'resolved_at' => null]);
 
         $this->assertSame($message['email'], ContactMessage::findOrFail($id)->email);
-        $this->assertNotSame($message['email'], DB::table('contact_messages')->value('email'));
+        $this->assertNotSame($message['email'], ContactMessage::query()->first(['email'])?->getRawOriginal('email'));
 
         $this->getJson(self::ADMIN_PATH)->assertUnauthorized();
         Sanctum::actingAs($this->employer());
@@ -57,6 +56,26 @@ final class PublicContactTest extends TestCase
             $this->postJson(self::PUBLIC_PATH, $message, ['REMOTE_ADDR' => '192.0.2.2'])->assertCreated();
         }
         $this->postJson(self::PUBLIC_PATH, $message, ['REMOTE_ADDR' => '192.0.2.2'])->assertTooManyRequests();
-        $this->assertDatabaseCount('contact_messages', 5);
+        $this->assertDatabaseCount(ContactMessage::class, 5);
+    }
+
+    public function test_current_contact_form_validates_topic_subject_message_consent_and_the_honeypot(): void
+    {
+        $contact = ['form_version' => 2, 'name' => str_repeat('N', 150), 'email' => 'contact@example.test',
+            'category' => 'accessibility', 'subject' => str_repeat('S', 200), 'message' => str_repeat('m', 10_000), 'privacy_accepted' => true];
+
+        $this->postJson(self::PUBLIC_PATH, ['form_version' => 2, 'name' => str_repeat('N', 151), 'email' => 'invalid', 'message' => 'Short'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['name', 'email', 'category', 'subject', 'message', 'privacy_accepted']);
+        $this->postJson(self::PUBLIC_PATH, [...$contact, 'category' => 'unknown', 'subject' => str_repeat('S', 201),
+            'message' => str_repeat('m', 10_001), 'contact_website' => 'https://spam.example.test'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['category', 'subject', 'message', 'contact_website']);
+        $this->postJson(self::PUBLIC_PATH, $contact)->assertCreated();
+        $row = ContactMessage::query()->sole();
+        $this->assertSame($contact['subject'], $row->subject);
+        $this->assertNotSame($contact['subject'], ContactMessage::query()->first(['subject'])?->getRawOriginal('subject'));
+        $this->assertNotNull($row->privacy_accepted_at);
+        Sanctum::actingAs($this->admin());
+        $this->getJson(self::ADMIN_PATH)->assertOk()->assertJsonPath('data.0.category', 'accessibility')
+            ->assertJsonPath('data.0.subject', $contact['subject']);
     }
 }

@@ -56,6 +56,12 @@ final class TranslationScanCommand extends Command
             $this->output->write($message);
         });
 
-        return $status === self::SUCCESS && $this->option('all') ? $this->call('translations:coverage', ['--strict' => true]) : $status;
+        if (! $this->option('all')) {
+            return $status;
+        }
+
+        $coverage = $this->call('translations:coverage', ['--strict' => true]);
+
+        return $status === self::SUCCESS ? $coverage : $status;
     }
 }

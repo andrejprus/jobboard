@@ -3,6 +3,9 @@
 return [
     'discovery_help' => 'Išvardyti vertimų grupes ir technines išimtis',
     'technical' => [
+        'occupation_link_kind' => 'Vidinės profesijų, klasifikacijų ir žinynų įrašų sąsajos.',
+        'recruitment_notification_source' => 'Vidiniai įdarbinimo pranešimų šaltinių jungimo identifikatoriai.',
+        'reference_kind' => 'Techniniai žinynų tipų kodai.',
         'candidate_application_group' => 'Vidinės kandidatūrų suvestinės filtrų grupės.',
         'onboarding_protocol' => 'Vidinės nustatymo protokolo reikšmės. Vedlys naudoja lokalizuotas redaktorių nuorodų antraštes.',
         'job_discovery_kind' => 'Fiksuoti viešųjų katalogų maršrutų identifikatoriai. Tekstas pateikiamas iš katalogų antraščių ir lokalizuotų įrašų.',

@@ -65,7 +65,7 @@ watch(() => route.fullPath, async () => {
 async function logout() {
     hideMenu();
     await auth.logout();
-    router.push('/');
+    if (!auth.logoutPending) router.push('/');
 }
 </script>
 
@@ -165,7 +165,7 @@ async function logout() {
               data-test="user-menu-toggle"
               @click="flipMenu()"
             >
-              <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
+              <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar_url ?? auth.user?.avatar" size="sm" decorative />
               <span class="sr-only max-w-40 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
               <span class="sr-only">{{ language.text('navigation.accountMenu', copy.layout.userMenu) }}</span>
               <UiIcon name="expand" size="inline" />

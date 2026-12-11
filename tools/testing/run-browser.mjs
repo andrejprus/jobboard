@@ -1,8 +1,9 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { firefoxAppData } from './firefox-data.mjs';
 
 const cli = fileURLToPath(import.meta.resolve('@playwright/test/cli'));
 const config = 'playwright.config.js';
@@ -21,6 +22,7 @@ const isolatedProjects = isolate ? requestedProjects.map(project => '--project='
 const basePort = Number(process.env.JOBBOARD_E2E_PORT || 8161);
 const localeSweep = 'public-locale-sweep';
 const reportRoot = isolate ? mkdtempSync(join(tmpdir(), 'jobboard-browser-results-')) : null;
+const usesMissingSettings = (file) => ['platform-dataset-sync.spec.js', 'platform-quality.spec.js'].includes(file.split(/[/\\]/u).at(-1));
 
 function includesLocaleSweep(suite) {
     return suite.specs?.some((spec) => spec.tags.includes(localeSweep)) || suite.suites?.some(includesLocaleSweep);
@@ -33,38 +35,40 @@ function discover() {
     const groups = suites.flatMap((suite) => {
         const file = '(?:^|[/\\\\])' + RegExp.escape(suite.file) + '$';
         const directory = join(reportRoot, suite.file.replace(/\.spec\.\w+$/, ''));
-        if (!includesLocaleSweep(suite)) return [[file, '--output=' + directory]];
+        if (!includesLocaleSweep(suite)) return [{
+            args: [file, '--output=' + directory],
+            missingSettings: usesMissingSettings(suite.file),
+            occupations: suite.file.endsWith('job-category-tree.spec.js'),
+        }];
         return [
-            [file, '--grep-invert=@' + localeSweep, '--output=' + directory],
-            [file, '--grep=@' + localeSweep, '--output=' + directory + '-locale-sweep'],
+            { args: [file, '--grep-invert=@' + localeSweep, '--output=' + directory] },
+            { args: [file, '--grep=@' + localeSweep, '--output=' + directory + '-locale-sweep'] },
         ];
     });
-    return groups.map((args, index) => ({ args, port: basePort + index }));
+    return groups.map((group, index) => ({ ...group, port: basePort + index }));
 }
 
 // A fresh database per specification isolates persisted preferences and keeps real API quotas enabled.
-const runs = isolate ? discover() : [{ args: options, port: basePort }];
+const runs = isolate ? discover() : [{
+    args: options, port: basePort, missingSettings: options.some(usesMissingSettings),
+    occupations: options.some((option) => option.includes('job-category-tree')),
+}];
 if (isolate) console.log('Playwright artifacts: ' + reportRoot);
 // Use a disposable app-data directory for the bundled Firefox on macOS.
-const firefoxData = process.platform === 'darwin' && requestedProjects.includes('firefox')
-    ? mkdtempSync(join(tmpdir(), 'jobboard-firefox-data-'))
-    : null;
+const firefoxData = firefoxAppData(requestedProjects.includes('firefox'));
 const failed = [];
 try {
-    if (firefoxData) {
-        mkdirSync(join(firefoxData, 'Library', 'Application Support'), { recursive: true, mode: 0o700 });
-        mkdirSync(join(firefoxData, 'Downloads'), { mode: 0o700 });
-    }
-    for (const { args, port } of runs) {
-        const env = { ...process.env, JOBBOARD_E2E_PORT: String(port) };
-        if (firefoxData) env.CFFIXED_USER_HOME = firefoxData;
+    for (const { args, port, missingSettings, occupations } of runs) {
+        const env = { ...process.env, ...firefoxData.env, JOBBOARD_E2E_PORT: String(port) };
+        if (missingSettings) env.JOBBOARD_E2E_DATASET_SYNC = '1';
+        if (occupations) env.JOBBOARD_E2E_OCCUPATIONS = '1';
         const child = spawnSync(process.execPath, [cli, 'test', '--config', config, ...defaultProject, ...isolatedProjects, ...args], { env, stdio: 'inherit' });
         if (child.status !== 0) {
             failed.push({ args, port, result: child.error?.message ?? child.signal ?? child.status ?? 1 });
         }
     }
 } finally {
-    if (firefoxData) rmSync(firefoxData, { recursive: true, force: true });
+    firefoxData.close();
 }
 if (failed.length) {
     console.error(JSON.stringify(failed));

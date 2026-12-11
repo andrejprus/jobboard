@@ -11,6 +11,8 @@ const props = defineProps<{
     preview?: string;
     quickPreview?: boolean;
     columns?: 2 | 3;
+    variant?: 'compact' | 'standard';
+    loadLogosWhenVisible?: boolean;
     cardStates?: ReturnType<typeof useJobCardStates>;
     hideStateFeedback?: boolean;
 }>();
@@ -37,7 +39,8 @@ async function changeFavorite(id: number) {
         </template>
         <ul class="grid min-w-0 gap-4" :class="{ 'sm:grid-cols-2': columns, 'lg:grid-cols-3': columns === 3 }" role="list">
             <li v-for="job in jobs" :key="job.id" class="min-w-0">
-                <JobCard :job="job" :selected="job.slug === preview" :show-apply="Boolean(login || (viewer && states.has(job.id)))"
+                <JobCard :job="job" :selected="job.slug === preview" :variant="variant" :show-apply="Boolean(login || (viewer && states.has(job.id)))"
+                    :load-logos-when-visible="loadLogosWhenVisible"
                     :favorite="viewer ? states.get(job.id)?.is_favorite ?? job.is_favorite ?? false : undefined"
                     :favorite-link="login" :favorite-disabled="Boolean(viewer && (busy !== null || !states.has(job.id)))"
                     :application="states.get(job.id)?.application" @favorite="changeFavorite(job.id)">

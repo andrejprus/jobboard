@@ -78,6 +78,9 @@ test('employer uses scoped hiring metrics, saves a search and favorites a candid
         expect(audit.violations).toEqual([]);
 
         await page.goto(`/employer/calendar?${context}`);
+        const calendarView = main.getByLabel('Calendar view');
+        await expect(calendarView).toHaveValue('agenda');
+        await calendarView.selectOption('month');
         const month = main.getByRole('grid');
         await expect(month).toBeVisible();
         await main.getByRole('button', { name: 'Next month' }).click();

@@ -59,11 +59,11 @@ function nameCity(index: number, { city }: { city?: { id: number; native_name?: 
                     :region-id="fieldId(path(index) + '.region_id')" :city-id="fieldId(path(index) + '.city_id')"
                     @update:model-value="select(index, $event)" @selection-change="nameCity(index, $event)" />
             </FormField>
-            <UiButton variant="ghost" class="justify-self-start"
+            <UiButton icon="delete" variant="ghost" class="justify-self-start"
                 :aria-label="t('common.actions.removeNamed', undefined, { name: t('jobForm.location.additionalNumber', undefined, { number: index + 1 }) })"
                 @click="remove(index)">{{ t('common.ui.remove') }}</UiButton>
         </div>
-        <UiButton :id="fieldId('additional_locations')" variant="secondary" class="justify-self-start"
+        <UiButton icon="add" :id="fieldId('additional_locations')" variant="secondary" class="justify-self-start"
             :disabled="locations.length >= limit" @click="add">{{ t('jobForm.location.add') }}</UiButton>
     </section>
 </template>

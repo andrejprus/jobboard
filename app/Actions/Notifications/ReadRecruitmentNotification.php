@@ -3,8 +3,9 @@
 namespace App\Actions\Notifications;
 
 use App\Data\Notifications\RecruitmentNotificationAudience;
+use App\Enums\Notifications\RecruitmentNotificationSource;
+use App\Models\Notifications\RecruitmentNotificationRead;
 use App\Queries\Notifications\RecruitmentNotificationFeed;
-use Illuminate\Support\Facades\DB;
 
 final readonly class ReadRecruitmentNotification
 {
@@ -12,19 +13,26 @@ final readonly class ReadRecruitmentNotification
 
     public function run(RecruitmentNotificationAudience $audience, string $notification): void
     {
-        if (str_starts_with($notification, 'notice-')) {
-            $this->personal->run($audience->actor, (int) substr($notification, strlen('notice-')), $audience->company->id);
+        [$prefix, $value] = explode('-', $notification, 2) + ['', ''];
+        $source = RecruitmentNotificationSource::tryFrom($prefix);
+        $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        abort_if($source === null || $id === false || $source->key($id) !== $notification, 404);
+
+        if ($source === RecruitmentNotificationSource::Notice) {
+            $this->personal->run($audience->actor, $id, $audience->company->id);
 
             return;
         }
 
-        abort_unless($this->feed->contains($audience, $notification), 404);
+        abort_unless($this->feed->contains($audience, $source, $id), 404);
 
-        DB::table('recruitment_notification_reads')->insertOrIgnore([
+        RecruitmentNotificationRead::query()->insertOrIgnore([
             'user_id' => $audience->actor->id,
             'company_id' => $audience->company->id,
             'notification_key' => $notification,
             'read_at' => now(),
+            'source' => $source->value,
+            'source_id' => $id,
         ]);
     }
 }

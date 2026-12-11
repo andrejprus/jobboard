@@ -40,7 +40,7 @@ final class RequireApiAbility
 
     private function requiredAbility(Request $request, string $path, ?Cabinet $cabinet): ?DeviceTokenAbility
     {
-        if (in_array($path, ['api/user', 'api/v1/account/me', 'api/v1/auth/me'], true)) {
+        if (in_array($path, ['api/user', 'api/v1/account/me', 'api/v1/auth/me', 'api/v1/auth/avatar', 'api/v1/auth/avatars/{user}'], true)) {
             return DeviceTokenAbility::AccountRead;
         }
 

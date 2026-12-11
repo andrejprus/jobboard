@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import { useAuthStore } from '@/stores/auth';
+import { logoutMarker, useAuthStore } from '@/stores/auth';
 import api from '@/api/client';
 import { httpError, networkError, seeker, employer } from '../helpers';
 
@@ -13,6 +13,7 @@ describe('auth store', () => {
     let auth;
 
     beforeEach(() => {
+        localStorage.removeItem(logoutMarker);
         setActivePinia(createPinia());
         auth = useAuthStore();
     });
@@ -212,7 +213,6 @@ describe('auth store', () => {
         });
 
         it('regression: logout clears the user even when the request fails', async () => {
-            const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
             auth.setUser({ ...seeker });
             api.post.mockRejectedValue(httpError(419));
 
@@ -220,7 +220,14 @@ describe('auth store', () => {
 
             expect(auth.user).toBeNull();
             expect(auth.isAuthenticated).toBe(false);
-            expect(consoleError).toHaveBeenCalledWith('Logout failed', expect.any(Error));
+            expect(auth.logoutPending).toBe(true);
+            expect(localStorage.getItem(logoutMarker)).toBe('1');
+            await auth.fetchUser();
+            expect(api.get).not.toHaveBeenCalledWith('/user');
+            api.post.mockResolvedValueOnce({ data: { message: 'Logged out successfully' } });
+            await auth.logout();
+            expect(auth.logoutPending).toBe(false);
+            expect(localStorage.getItem(logoutMarker)).toBeNull();
         });
     });
 

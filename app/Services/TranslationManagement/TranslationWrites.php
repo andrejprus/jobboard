@@ -89,14 +89,8 @@ final class TranslationWrites
             return collect();
         }
 
-        $latest = TranslationRevision::query()->where('locale', $locale)->whereIn('key', $keys)
-            ->selectRaw('MAX(revision) AS revision, key')->groupBy('key');
-
-        return TranslationRevision::query()->where('translation_revisions.locale', $locale)
-            ->joinSub($latest, 'latest', fn ($join) => $join
-                ->on('translation_revisions.key', '=', 'latest.key')
-                ->on('translation_revisions.revision', '=', 'latest.revision'))
-            ->get('translation_revisions.*')->keyBy('key');
+        return TranslationRevision::query()->where('locale', $locale)->whereIn('key', $keys)
+            ->latestPerEntry()->get()->keyBy('key');
     }
 
     public function verifyRevision(TranslationEntry $entry, int $expected): void

@@ -1,7 +1,7 @@
 <script setup>
 import { ApplicationMethod, ScreeningQuestionType } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
-import { FormCheckbox, FormEmailInput, FormNumberInput, FormSelect } from '@/components/forms';
+import { FormCheckbox, FormEmailInput, FormNumberInput, FormPhoneInput, FormSelect } from '@/components/forms';
 import { UiButton, UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
 import FormTextList from '@/components/forms/FormTextList.vue';
@@ -39,7 +39,7 @@ const { text: uiText } = useLanguageStore();
           :control="FormSelect" :options="enumRows(options.contact_visibilities, uiText)" />
         <JobField v-model="form.contact.name" name="contact.name" :label="uiText('jobForm.ui.contact-name')" :errors="errors" :maxlength="150" />
         <JobField v-model="form.contact.email" name="contact.email" :label="uiText('jobForm.ui.contact-email')" :errors="errors" :control="FormEmailInput" />
-        <JobField v-model="form.contact.phone" name="contact.phone" :label="uiText('jobForm.ui.contact-phone')" :errors="errors" type="tel" :maxlength="35" />
+        <JobField v-model="form.contact.phone" name="contact.phone" :label="uiText('jobForm.ui.contact-phone')" :errors="errors" :control="FormPhoneInput" :maxlength="35" />
       </div>
     </section>
 
@@ -49,7 +49,7 @@ const { text: uiText } = useLanguageStore();
       <div v-for="(item, index) in form.screening_questions" :key="item.id ?? index" class="grid gap-3 rounded-md border border-subtle p-4">
         <div class="flex items-center justify-between gap-3">
           <h3 class="font-semibold">{{ uiText('common.ui.question-value1', undefined, { value1: (index + 1) }) }}</h3>
-          <UiButton variant="ghost" size="sm" :aria-label="uiText('jobForm.questions.remove', undefined, { number: index + 1 })" @click="form.screening_questions.splice(index, 1)">{{ uiText('common.ui.remove') }}</UiButton>
+          <UiButton icon="delete" variant="ghost" size="sm" :aria-label="uiText('jobForm.questions.remove', undefined, { number: index + 1 })" @click="form.screening_questions.splice(index, 1)">{{ uiText('common.ui.remove') }}</UiButton>
         </div>
         <JobField v-model="item.label" :name="`screening_questions.${index}.label`" :label="uiText('jobForm.ui.question-text')" :errors="errors" :maxlength="500" required />
         <JobField v-model="item.type" :name="`screening_questions.${index}.type`" :label="uiText('jobForm.ui.answer-type')" :errors="errors" :control="FormSelect"
@@ -64,7 +64,7 @@ const { text: uiText } = useLanguageStore();
           :label="uiText('jobForm.ui.maximum-answer-length')" :errors="errors" :control="FormNumberInput" :min="1" :max="2000" :step="1" />
         <FormCheckbox v-model="item.required" :label="uiText('jobForm.ui.require-an-answer')" />
       </div>
-      <UiButton v-if="form.application.method !== ApplicationMethod.External" variant="secondary" class="justify-self-start" :disabled="form.screening_questions.length >= 10" @click="addQuestion">{{ uiText('jobForm.ui.add-screening-question') }}</UiButton>
+      <UiButton icon="add" v-if="form.application.method !== ApplicationMethod.External" variant="secondary" class="justify-self-start" :disabled="form.screening_questions.length >= 10" @click="addQuestion">{{ uiText('jobForm.ui.add-screening-question') }}</UiButton>
     </fieldset>
   </div>
 </template>

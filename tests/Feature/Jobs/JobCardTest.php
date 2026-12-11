@@ -3,11 +3,12 @@
 namespace Tests\Feature\Jobs;
 
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
+use App\Models\Favorites\CandidateFavorite;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class JobCardTest extends TestCase
@@ -62,7 +63,7 @@ final class JobCardTest extends TestCase
         $hidden->forceFill(['moderation_status' => 'hidden'])->save();
         $application = Application::factory()->for($owner)->for($applied, 'job')->create(['status' => 'interview']);
         Application::factory()->for($other)->for($foreign, 'job')->create(['status' => 'rejected']);
-        DB::table('candidate_favorites')->insert(['job_id' => $applied->id, 'user_id' => $owner->id, 'created_at' => now()]);
+        CandidateFavorite::query()->insert(['job_id' => $applied->id, 'user_id' => $owner->id, 'created_at' => now()]);
         $query = self::STATES.'?'.http_build_query(['job_ids' => [$applied->id, $foreign->id, $hidden->id]]);
 
         $this->getJson($query)->assertUnauthorized();
@@ -90,7 +91,7 @@ final class JobCardTest extends TestCase
         $candidate = User::factory()->seeker()->create();
         $job = JobListing::factory()->create();
         $application = Application::factory()->for($candidate)->for($job, 'job')->create(['status' => 'pending']);
-        DB::table('recruitment_cases')->insert([
+        RecruitmentCase::query()->insert([
             'application_id' => $application->id,
             'company_id' => $job->company_id,
             'stage_key' => 'interview',

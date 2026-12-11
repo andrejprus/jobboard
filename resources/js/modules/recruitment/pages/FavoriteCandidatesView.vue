@@ -37,7 +37,7 @@ function remove(candidate) {
     <ul v-if="data?.length" class="divide-y divide-subtle rounded-lg border border-subtle bg-surface">
       <li v-for="candidate in data" :key="candidate.id" class="flex flex-wrap items-start justify-between gap-2">
         <CandidateSummary :candidate="candidate" />
-        <UiButton class="m-3" variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: candidate.name })"
+        <UiButton icon="delete" class="m-3" variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: candidate.name })"
           @click="remove(candidate.id)">{{ t('common.ui.remove') }}</UiButton>
       </li>
     </ul>

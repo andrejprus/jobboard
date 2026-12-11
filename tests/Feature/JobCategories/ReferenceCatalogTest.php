@@ -4,17 +4,60 @@ namespace Tests\Feature\JobCategories;
 
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillSynonym;
-use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\SystemReferencesSeeder;
+use Database\Seeders\SystemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
+use Tests\Support\UsesGeographySeedFixture;
 use Tests\TestCase;
 
 final class ReferenceCatalogTest extends TestCase
 {
     use RefreshDatabase;
+    use UsesGeographySeedFixture;
+
+    public function test_taxonomy_icons_inherit_and_reset_without_seeding_overrides(): void
+    {
+        $this->seed(SystemReferencesSeeder::class);
+        Sanctum::actingAs($this->admin());
+        $category = Category::query()->where('slug', 'engineering')->firstOrFail();
+        $root = '/api/v1/admin/references/categories/'.$category->id;
+        $categoryRegistry = $this->patchJson($root, ['active' => true])->assertOk()
+            ->assertJsonPath('data.icon', 'tabler:code')->assertJsonPath('data.icon_code', null)
+            ->json('data.registry_id');
+
+        $this->patchJson($root, ['icon_code' => 'tabler:server'])->assertOk()
+            ->assertJsonPath('data.icon', 'tabler:server')->assertJsonPath('data.default_icon', 'tabler:code');
+        $this->seed(SystemReferencesSeeder::class);
+        $this->getJson('/api/v1/public/references/categories?q=engineering')->assertOk()
+            ->assertJsonPath('data.0.icon', 'tabler:server')->assertJsonMissingPath('data.0.icon_code');
+
+        $branch = $this->postJson('/api/v1/admin/references/subcategories', ['name' => 'Infrastructure', 'parent_id' => $categoryRegistry])
+            ->assertCreated()->assertJsonPath('data.icon', 'tabler:server')->json('data.id');
+        $profession = $this->postJson('/api/v1/admin/references/professions', ['name' => 'Reliability engineer', 'parent_id' => $branch, 'icon_code' => 'tabler:tools'])
+            ->assertCreated()->assertJsonPath('data.icon', 'tabler:tools')->assertJsonPath('data.default_icon', 'tabler:server')->json('data.id');
+        $specialization = $this->postJson('/api/v1/admin/references/positions', ['name' => 'Platform reliability', 'parent_id' => $profession])
+            ->assertCreated()->assertJsonPath('data.icon', 'tabler:tools')->json('data.id');
+
+        $this->patchJson('/api/v1/admin/references/professions/'.$profession, ['icon_code' => null])->assertOk()
+            ->assertJsonPath('data.icon', 'tabler:server')->assertJsonPath('data.icon_code', null);
+        $this->patchJson($root, ['icon_code' => 'tabler:unsupported-reference-fixture'])->assertUnprocessable()
+            ->assertJsonValidationErrors('icon_code');
+        $this->patchJson($root, ['icon_code' => null])->assertOk()->assertJsonPath('data.icon', 'tabler:code');
+        $this->getJson('/api/v1/public/references/positions?ids[]='.$specialization)->assertOk()
+            ->assertJsonPath('data.0.icon', 'tabler:code');
+
+        $job = JobListing::factory()->published()->for($category)->create();
+        $job->jobFormDetails()->create(['data' => ['subcategory_id' => $branch]]);
+        $this->getJson('/api/v1/public/home')->assertOk()->assertJsonPath('data.categories.0.icon', 'tabler:code');
+        $this->getJson('/api/v1/public/job-discovery/categories/'.$category->id)->assertOk()
+            ->assertJsonPath('data.hierarchy.0.icon', 'tabler:code')->assertJsonPath('data.children.0.icon', 'tabler:code');
+    }
 
     public function test_a_profession_links_to_a_native_category_and_exposes_localized_metadata(): void
     {
@@ -96,24 +139,24 @@ final class ReferenceCatalogTest extends TestCase
 
     public function test_builtin_options_are_available_and_replay_preserves_administrator_values(): void
     {
-        $this->assertDatabaseHas('reference_entries', ['kind' => 'languages', 'code' => 'fr']);
-        $this->assertDatabaseHas('reference_entries', ['kind' => 'currencies', 'code' => 'pln']);
-        $this->assertDatabaseHas('reference_entries', ['kind' => 'education_levels', 'code' => 'bachelor']);
-        $this->assertDatabaseHas('reference_entries', ['kind' => 'experience_levels', 'code' => 'senior']);
-        $this->assertDatabaseHas('reference_entries', ['kind' => 'rejection_reasons', 'code' => 'requirements_not_met']);
+        $this->assertDatabaseHas(ReferenceEntry::class, ['kind' => 'languages', 'code' => 'fr']);
+        $this->assertDatabaseHas(ReferenceEntry::class, ['kind' => 'currencies', 'code' => 'pln']);
+        $this->assertDatabaseHas(ReferenceEntry::class, ['kind' => 'education_levels', 'code' => 'bachelor']);
+        $this->assertDatabaseHas(ReferenceEntry::class, ['kind' => 'experience_levels', 'code' => 'senior']);
+        $this->assertDatabaseHas(ReferenceEntry::class, ['kind' => 'rejection_reasons', 'code' => 'requirements_not_met']);
 
         $category = Category::factory()->create(['name' => 'Hospitality', 'slug' => 'hospitality']);
-        $this->assertDatabaseMissing('reference_entries', ['kind' => 'categories', 'native_id' => $category->id]);
+        $this->assertDatabaseMissing(ReferenceEntry::class, ['kind' => 'categories', 'native_id' => $category->id]);
 
-        DB::table('reference_entries')->where(['kind' => 'currencies', 'code' => 'pln'])->update([
+        ReferenceEntry::query()->where(['kind' => 'currencies', 'code' => 'pln'])->update([
             'name' => 'Polish currency', 'active' => false, 'sort_order' => 999,
         ]);
         (require database_path('migrations/2026_12_24_000800_normalize_reference_catalogs.php'))->up();
 
-        $this->assertDatabaseHas('reference_entries', [
+        $this->assertDatabaseHas(ReferenceEntry::class, [
             'kind' => 'currencies', 'code' => 'pln', 'name' => 'Polish currency', 'active' => false, 'sort_order' => 999,
         ]);
-        $this->assertDatabaseHas('reference_entries', ['kind' => 'categories', 'native_id' => $category->id, 'code' => 'hospitality']);
+        $this->assertDatabaseHas(ReferenceEntry::class, ['kind' => 'categories', 'native_id' => $category->id, 'code' => 'hospitality']);
         $this->assertSame(1, Category::query()->count());
         $this->getJson('/api/v1/public/references/currencies?locale=pl')->assertOk()->assertJsonMissing(['code' => 'pln']);
     }
@@ -146,7 +189,7 @@ final class ReferenceCatalogTest extends TestCase
 
     public function test_stock_translation_replay_preserves_existing_labels_and_metadata(): void
     {
-        $reference = DB::table('reference_entries')->where(['kind' => 'industries', 'code' => 'technology']);
+        $reference = ReferenceEntry::query()->where(['kind' => 'industries', 'code' => 'technology']);
         $id = (clone $reference)->value('id');
         $reference->update([
             'labels' => json_encode(['fr' => 'Numérique', 'Lt' => 'IT sektorius', 'fr-CA' => 'Technologies'], JSON_THROW_ON_ERROR),
@@ -154,14 +197,14 @@ final class ReferenceCatalogTest extends TestCase
             'active' => false,
             'description' => 'Custom description',
         ]);
-        $retitled = DB::table('reference_entries')->where(['kind' => 'currencies', 'code' => 'pln']);
+        $retitled = ReferenceEntry::query()->where(['kind' => 'currencies', 'code' => 'pln']);
         $retitled->update(['name' => 'Polish currency', 'labels' => '{}']);
-        $manualId = DB::table('reference_entries')->insertGetId([
+        $manualId = ReferenceEntry::query()->insertGetId([
             'kind' => 'professions', 'code' => 'technology', 'name' => 'Information technology',
         ]);
         $category = Category::factory()->create(['name' => 'Custom Design', 'slug' => 'design']);
-        $staleNativeReference = DB::table('reference_entries')->where(['kind' => 'categories', 'code' => 'design']);
-        DB::table('reference_entries')->insert([
+        $staleNativeReference = ReferenceEntry::query()->where(['kind' => 'categories', 'code' => 'design']);
+        ReferenceEntry::query()->insert([
             'kind' => 'categories', 'native_id' => $category->id, 'code' => 'design', 'name' => 'Design',
         ]);
 
@@ -181,7 +224,7 @@ final class ReferenceCatalogTest extends TestCase
         $this->assertSame('Custom description', $saved->description);
         $this->assertSame('{}', $retitled->value('labels'));
         $this->assertSame('{}', $staleNativeReference->value('labels'));
-        $this->assertDatabaseHas('reference_entries', ['id' => $manualId, 'labels' => '{}']);
+        $this->assertDatabaseHas(ReferenceEntry::class, ['id' => $manualId, 'labels' => '{}']);
 
         $migration->up();
         $this->assertEquals($saved, $reference->first());
@@ -189,9 +232,10 @@ final class ReferenceCatalogTest extends TestCase
         $this->assertEquals($saved, $reference->first());
     }
 
-    public function test_demo_seeder_registers_localized_native_categories_and_employment_types(): void
+    public function test_system_seeder_registers_localized_native_categories_and_employment_types(): void
     {
-        $this->seed(DatabaseSeeder::class);
+        $this->useGeographySeedFixture();
+        $this->seed(SystemSeeder::class);
 
         $category = Category::query()->where('slug', 'engineering')->firstOrFail();
         $employmentType = JobType::query()->where('slug', 'full-time')->firstOrFail();
@@ -227,6 +271,7 @@ final class ReferenceCatalogTest extends TestCase
         ])->assertCreated();
 
         $insertProfession(1);
+        $this->readLocalizedProfessions($parent, 1);
         $sqlCount = $this->readLocalizedProfessions($parent, 1);
 
         foreach (range(2, 20) as $number) {

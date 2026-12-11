@@ -2,7 +2,7 @@
 
 namespace App\Rules;
 
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
 
 final class BatchedIds
 {

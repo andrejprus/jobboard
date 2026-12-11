@@ -64,7 +64,7 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     await expect(firstCard).toContainText('Vilnius');
     await expect(firstCard).toContainText('Laravel');
     await expect(firstCard.locator('.rich-text li')).toHaveText(['Reduced application errors.', 'Improved international registration.']);
-    await expect(timeline.locator('.ui-timeline-marker svg.lucide-briefcase-business')).toHaveCount(2);
+    await expect(timeline.locator('.ui-timeline-marker svg.tabler-icon-briefcase')).toHaveCount(2);
     await expect(firstCard).toContainText('Present');
     await expect(secondCard).toContainText('Present');
     const title = timeline.locator(`#candidate-work-${first.id}, #candidate-work-${second.id}`).getByRole('heading', { level: 3 });

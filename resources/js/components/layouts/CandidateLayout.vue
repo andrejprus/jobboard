@@ -36,6 +36,7 @@ const flash = useFlashStore();
 const route = useRoute();
 const router = useRouter();
 const platform = usePlatformUi();
+const mobileCommandTarget = ref(null);
 const collapsedOverride = ref(null);
 const collapsed = computed({
     get: () => collapsedOverride.value ?? platform.settings.ui_sidebar_default === 'collapsed',
@@ -62,7 +63,7 @@ watch(() => route.fullPath, () => {
 async function logout() {
     hideMenu();
     await auth.logout();
-    router.push('/');
+    if (!auth.logoutPending) router.push('/');
 }
 
 const { text: uiText } = useLanguageStore();
@@ -79,6 +80,7 @@ const { text: uiText } = useLanguageStore();
         </RouterLink>
 
         <div class="flex shrink-0 items-center gap-1">
+          <div ref="mobileCommandTarget" class="md:hidden"></div>
           <RouterLink to="/" class="candidate-header__site hidden sm:inline-flex rounded-md px-3 py-2 text-sm" data-test="back-to-site">{{ language.text('navigation.backToSite', copy.layout.backToSite) }}</RouterLink>
 
           <RouterLink v-if="shortcuts.messages" :to="shortcuts.messages.to" :aria-label="language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value })" class="workspace-action relative hidden min-h-9 items-center rounded-md px-2 hover:bg-surface-muted sm:inline-flex">
@@ -96,7 +98,7 @@ const { text: uiText } = useLanguageStore();
               data-test="user-menu-toggle"
               @click="flipMenu()"
             >
-              <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
+              <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar_url ?? auth.user?.avatar" size="sm" decorative />
               <span class="sr-only max-w-32 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
               <span class="sr-only">{{ language.text('navigation.accountMenu', copy.layout.userMenu) }}</span>
               <span class="hidden sm:inline-flex"><UiIcon name="expand" size="inline" /></span>
@@ -119,7 +121,7 @@ const { text: uiText } = useLanguageStore();
           :aria-label="collapsed ? language.text('navigation.expand') : language.text('navigation.collapse')" :aria-expanded="!collapsed" aria-controls="candidate-sidebar" @click="collapsed = !collapsed">
           <UiIcon :name="collapsed ? 'sidebar-open' : 'sidebar-close'" size="navigation" />
         </button>
-        <WorkspaceNavigationSearch :sections="sections" class="mb-2" />
+        <WorkspaceNavigationSearch :sections="sections" :mobile-target="mobileCommandTarget" class="mb-2" />
         <section v-for="section in sections" :key="section.id" class="mb-4">
           <h2 class="workspace-nav-label mb-1 px-2 text-meta font-semibold text-muted">{{ language.text(section.labelKey) }}</h2>
           <ul role="list">

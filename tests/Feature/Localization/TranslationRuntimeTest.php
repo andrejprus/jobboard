@@ -3,10 +3,11 @@
 namespace Tests\Feature\Localization;
 
 use App\Enums\Identity\AdminLevel;
+use App\Models\Localization\ManagedLocale;
+use App\Models\Localization\TranslationVersion;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 use Spatie\TranslationLoader\TranslationLoaderManager;
 use Tests\TestCase;
 
@@ -16,7 +17,7 @@ final class TranslationRuntimeTest extends TestCase
 
     public function test_strict_translation_check_counts_direct_translations_for_the_selected_locale(): void
     {
-        DB::table('managed_languages')->insert([
+        ManagedLocale::query()->insert([
             'code' => 'sv',
             'name' => 'Svenska',
             'active' => true,
@@ -32,7 +33,7 @@ final class TranslationRuntimeTest extends TestCase
         $this->artisan('translations:check', ['--all' => true])
             ->expectsOutputToContain('"locale": "sv"')
             ->assertFailed();
-        DB::table('managed_languages')->where('code', 'sv')->update(['active' => false]);
+        ManagedLocale::query()->where('code', 'sv')->update(['active' => false]);
         $status = Artisan::call('translations:check', ['--all' => true]);
         $this->assertSame(0, $status, Artisan::output());
         $this->artisan('translations:check', ['--locale' => 'lt'])->assertSuccessful();
@@ -83,7 +84,7 @@ final class TranslationRuntimeTest extends TestCase
 
     public function test_grouped_plural_provenance_revalidates_even_when_the_local_publication_has_identical_text(): void
     {
-        DB::table('managed_languages')->insert([
+        ManagedLocale::query()->insert([
             'code' => 'de-CH', 'name' => 'Deutsch (Schweiz)', 'active' => true, 'fallback_locale' => 'fr',
         ]);
         $key = 'notifications.unreadCount';
@@ -161,7 +162,7 @@ final class TranslationRuntimeTest extends TestCase
 
     private function putPublication(string $locale, int $version, array $entries): void
     {
-        DB::table('translation_versions')->insert([
+        TranslationVersion::query()->insert([
             'locale' => $locale, 'version' => $version, 'entries' => json_encode($entries, JSON_THROW_ON_ERROR),
             'created_at' => now(),
         ]);

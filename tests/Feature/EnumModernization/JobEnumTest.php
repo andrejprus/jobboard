@@ -5,8 +5,8 @@ namespace Tests\Feature\EnumModernization;
 use App\Enums\Jobs\JobStatus;
 use App\Enums\Moderation\ModerationStatus;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\RecruitmentJobDetail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -18,7 +18,7 @@ final class JobEnumTest extends TestCase
     {
         $employer = $this->employer();
         $job = JobListing::factory()->for($employer->company)->create();
-        DB::table('job_listings')->where('id', $job->id)->update([
+        JobListing::query()->where('id', $job->id)->update([
             'status' => 'closed', 'moderation_status' => 'hidden',
         ]);
         $job->refresh();
@@ -44,7 +44,7 @@ final class JobEnumTest extends TestCase
         $employer = $this->employer();
         $normal = JobListing::factory()->for($employer->company)->published()->create();
         $urgent = JobListing::factory()->for($employer->company)->published()->create();
-        DB::table('recruitment_job_details')->insert([
+        RecruitmentJobDetail::query()->insert([
             'job_id' => $urgent->id, 'company_id' => $employer->company->id, 'priority' => 'urgent',
         ]);
         Sanctum::actingAs($employer);

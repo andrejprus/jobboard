@@ -2,38 +2,42 @@
 
 namespace App\Queries\Candidates;
 
+use App\Models\Candidates\RecruitmentCandidateList;
+use App\Models\Candidates\RecruitmentCandidateListMember;
+use App\Models\Candidates\RecruitmentSavedCandidate;
 use App\Models\Notifications\ResumeAlert;
 use App\Models\Skills\Skill;
 use App\Services\Recruitment\RecruitmentScope;
-use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
 
 final class CandidateWorkspace
 {
+    /** @return Builder<RecruitmentSavedCandidate> */
     public static function favorites(RecruitmentScope $scope): Builder
     {
-        return DB::table('recruitment_saved_candidates')->where([
+        return RecruitmentSavedCandidate::query()->where([
             'company_id' => $scope->company->id, 'user_id' => $scope->actor->id,
         ]);
     }
 
+    /** @return Builder<RecruitmentCandidateList> */
     public static function lists(RecruitmentScope $scope): Builder
     {
-        return DB::table('recruitment_candidate_lists')->where([
+        return RecruitmentCandidateList::query()->where([
             'company_id' => $scope->company->id, 'user_id' => $scope->actor->id,
         ]);
     }
 
+    /** @return Builder<RecruitmentCandidateListMember> */
     public static function listMembers(RecruitmentScope $scope, int $list): Builder
     {
-        abort_unless(self::lists($scope)->where('id', $list)->exists(), 404);
+        $owned = self::lists($scope)->findOrFail($list);
 
-        return DB::table('recruitment_candidate_list_members')->where('list_id', $list);
+        return RecruitmentCandidateListMember::query()->whereBelongsTo($owned, 'candidateList');
     }
 
-    /** @return EloquentBuilder<ResumeAlert> */
-    public static function searches(RecruitmentScope $scope): EloquentBuilder
+    /** @return Builder<ResumeAlert> */
+    public static function searches(RecruitmentScope $scope): Builder
     {
         return ResumeAlert::query()->where(['company_id' => $scope->company->id, 'user_id' => $scope->actor->id]);
     }

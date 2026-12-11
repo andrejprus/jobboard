@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, shallowRef, watch } from 'vue';
+import { defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import JobList from '@/components/jobs/JobList.vue';
 import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
@@ -9,7 +9,7 @@ import UiContainer from '@/components/ui/UiContainer.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import StateBlock from '@/components/feedback/StateBlock.vue';
+import type { IconName } from '@/components/icons/registry';
 import UiSkeleton from '@/components/feedback/UiSkeleton.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { formatNumber } from '@/localization/format';
@@ -21,6 +21,8 @@ import type { PublicHomeResponse } from '@/types/openapi.generated';
 import HomeJobSearch from '../components/HomeJobSearch.vue';
 import { loadPublicHome } from '../api';
 import { faqLink, publicDiscoveryLinks } from '../nav';
+
+const StateBlock = defineAsyncComponent(() => import('@/components/feedback/StateBlock.vue'));
 
 const auth = useAuthStore();
 const platform = usePlatformUi();
@@ -34,7 +36,10 @@ const error = ref('');
 const revision = ref(0);
 const number = (value: number) => formatNumber(value, undefined, language.current);
 const vacancies = (value: number) => t('home.jobsCount', undefined, { value1: number(value) });
-const hiringCompanies = (value: number) => t('home.hiringCompaniesCount', undefined, { value1: number(value) });
+const overviewStats = [
+    { key: 'total_jobs', icon: 'jobs', label: 'home.jobsCount' },
+    { key: 'total_hiring_companies', icon: 'companies', label: 'home.hiringCompaniesCount' },
+] as const;
 const countryName = (country: string) => displayName(language.current, 'region', country);
 
 watch([() => language.current, revision], async ([locale, attempt], [previousLocale], onCleanup) => {
@@ -76,30 +81,27 @@ watch([() => route.query.section, loading], ([section, pending]) => {
 
 <template>
     <div>
-        <section class="border-b border-info-line bg-info-surface" aria-labelledby="home-title">
-            <UiContainer size="page" class="grid items-end gap-5 py-8 sm:gap-6 sm:py-10 lg:grid-cols-3">
-                <div class="min-w-0 lg:col-span-2">
-                    <UiHeading id="home-title" as="h1" size="xl" class="wrap-anywhere">{{ t('home.title') }}</UiHeading>
-                    <p class="mt-2 text-body text-secondary">{{ t('home.description') }}</p>
-                </div>
-                <HomeJobSearch class="lg:col-span-3 lg:row-start-2" />
-                <ul v-if="overview || loading" role="list" class="home-job-totals text-caption text-secondary md:col-start-auto md:row-start-auto lg:col-start-3 lg:row-start-1" :aria-hidden="!overview || undefined">
-                    <li class="home-job-total">
-                        <UiIcon name="jobs" class="shrink-0 text-primary" />
-                        <span v-if="overview">{{ vacancies(overview.total_jobs) }}</span>
-                        <UiSkeleton v-else width="70%" />
-                    </li>
-                    <li class="home-job-total">
-                        <UiIcon name="companies" class="shrink-0 text-primary" />
-                        <span v-if="overview">{{ hiringCompanies(overview.total_hiring_companies) }}</span>
-                        <UiSkeleton v-else width="70%" />
-                    </li>
-                </ul>
-                <div class="flex flex-wrap gap-2 lg:col-span-3 lg:row-start-3">
-                    <UiButton v-for="link in publicDiscoveryLinks" :key="link.to" :to="link.to" variant="ghost" size="sm">
-                        {{ t(link.labelKey) }}
-                        <template #trailing><UiIcon name="forward" /></template>
-                    </UiButton>
+        <section class="home-hero border-b border-subtle bg-surface" aria-labelledby="home-title">
+            <UiContainer size="md" class="grid gap-5 py-6 sm:gap-6 sm:py-12 lg:py-16">
+                <header class="min-w-0 space-y-3 sm:text-center">
+                    <UiHeading id="home-title" as="h1" size="xl" class="text-balance wrap-anywhere">{{ t('home.title') }}</UiHeading>
+                    <p class="text-pretty text-body text-secondary">{{ t('home.description') }}</p>
+                </header>
+                <HomeJobSearch />
+                <div class="grid items-center gap-2 sm:grid-cols-2 sm:gap-4">
+                    <ul v-if="overview || loading" role="list" class="grid grid-cols-2 gap-3 text-caption text-secondary" :aria-hidden="!overview || undefined">
+                        <li v-for="stat in overviewStats" :key="stat.key" class="flex items-center gap-2 wrap-anywhere">
+                            <UiIcon :name="stat.icon" class="shrink-0 text-muted" />
+                            <span v-if="overview" class="tabular-nums">{{ t(stat.label, undefined, { value1: number(overview[stat.key]) }) }}</span>
+                            <UiSkeleton v-else width="70%" />
+                        </li>
+                    </ul>
+                    <div class="flex flex-wrap gap-x-4 sm:col-start-2 sm:justify-end">
+                        <RouterLink v-for="link in publicDiscoveryLinks" :key="link.to" :to="link.to"
+                            class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline">
+                            {{ t(link.labelKey) }} <UiIcon name="forward" size="inline" />
+                        </RouterLink>
+                    </div>
                 </div>
             </UiContainer>
         </section>
@@ -110,24 +112,24 @@ watch([() => route.query.section, loading], ([section, pending]) => {
                     <UiHeading id="home-latest" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
                     <UiButton to="/jobs" variant="ghost">
                         {{ t('home.allJobs') }}
-                        <template #trailing><UiIcon name="forward" /></template>
+                        <template #trailing><UiIcon name="forward" size="inline" /></template>
                     </UiButton>
                 </div>
-                <JobListSkeleton v-if="loading && !overview" :label="t('jobs.search.loading')" :columns="3" />
+                <JobListSkeleton v-if="loading && !overview" :label="t('jobs.search.loading')" :columns="3" compact />
                 <StateBlock v-else-if="error && !overview" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="revision++" />
-                <JobList v-else-if="overview?.latest_jobs.length" :jobs="overview.latest_jobs" :columns="3" />
+                <JobList v-else-if="overview?.latest_jobs.length" :jobs="overview.latest_jobs" :columns="3" variant="compact" load-logos-when-visible />
                 <StateBlock v-else :title="t('home.noOpenJobs')" />
             </section>
 
             <template v-if="overview">
-                <div v-if="(platform.settings.ui_home_categories && overview.categories.length) || overview.cities.length" class="grid items-start gap-6 lg:grid-cols-2">
-                    <section v-if="platform.settings.ui_home_categories && overview.categories.length" class="ui-surface p-4 sm:p-5" aria-labelledby="home-categories">
+                <div v-if="(platform.settings.ui_home_categories && overview.categories.length) || overview.cities.length" class="grid items-start gap-6 border-y border-subtle py-6 lg:grid-cols-2 lg:gap-10">
+                    <section v-if="platform.settings.ui_home_categories && overview.categories.length" class="min-w-0" aria-labelledby="home-categories">
                         <UiHeading id="home-categories" as="h2" class="mb-3">{{ t('home.categories') }}</UiHeading>
                         <ul role="list" class="divide-y divide-subtle">
                             <li v-for="category in overview.categories" :key="category.id">
                                 <RouterLink :to="{ name: 'jobs', query: { category_id: category.id } }"
-                                    class="workspace-action flex min-h-11 items-center gap-3 rounded-md py-2 hover:bg-surface-muted">
-                                    <UiIcon name="jobs" class="text-info" />
+                                    class="workspace-action flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-surface">
+                                    <UiIcon :name="(category.icon ?? 'jobs') as IconName" size="category" class="shrink-0 text-info" />
                                     <span class="min-w-0 flex-1 wrap-anywhere font-semibold text-strong">{{ category.name }}</span>
                                     <span class="text-end text-caption text-secondary">{{ vacancies(category.jobs_count) }}</span>
                                 </RouterLink>
@@ -135,12 +137,12 @@ watch([() => route.query.section, loading], ([section, pending]) => {
                         </ul>
                     </section>
 
-                    <section v-if="overview.cities.length" class="ui-surface p-4 sm:p-5" aria-labelledby="home-cities">
+                    <section v-if="overview.cities.length" class="min-w-0" aria-labelledby="home-cities">
                         <UiHeading id="home-cities" as="h2" class="mb-3">{{ t('home.cities') }}</UiHeading>
                         <ul role="list" class="divide-y divide-subtle">
                             <li v-for="city in overview.cities" :key="JSON.stringify([city.country, city.name])">
                                 <RouterLink :to="{ name: 'jobs', query: { city: city.name, country: city.country } }"
-                                    class="workspace-action flex min-h-11 items-center gap-3 rounded-md py-2 hover:bg-surface-muted">
+                                    class="workspace-action flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-surface">
                                     <UiCountryFlag :code="city.country" />
                                     <span class="min-w-0 flex-1 wrap-anywhere font-semibold text-strong">
                                         {{ city.name }}<span class="font-normal text-muted">, {{ countryName(city.country) }}</span>
@@ -157,14 +159,13 @@ watch([() => route.query.section, loading], ([section, pending]) => {
                         <UiHeading id="home-companies" as="h2">{{ t('home.companies') }}</UiHeading>
                         <UiButton to="/companies" variant="ghost">
                             {{ t('navigation.public.companies') }}
-                            <template #trailing><UiIcon name="forward" /></template>
                         </UiButton>
                     </div>
                     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <li v-for="company in overview.companies" :key="company.id">
                             <RouterLink :to="{ name: 'company-details', params: { slug: company.slug } }"
                                 class="flex h-full items-start gap-3 rounded-lg border border-subtle bg-surface p-4 hover:border-control">
-                                <UiAvatar :name="company.name" :src="company.logo ?? ''" size="md" decorative />
+                                <UiAvatar :name="company.name" :src="company.logo ?? ''" size="md" load-when-visible decorative />
                                 <span class="min-w-0">
                                     <span class="block wrap-anywhere font-semibold text-strong">{{ company.name }}</span>
                                     <span class="block text-caption text-muted">{{ vacancies(company.jobs_count) }}</span>

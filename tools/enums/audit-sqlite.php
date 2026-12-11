@@ -2,10 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentCase;
+use App\Models\AtsPipeline\RecruitmentStageDefinition;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\JobOffers\RecruitmentOffer;
+use App\Models\SystemHealth\SqliteForeignKeyViolation;
+use App\Models\SystemHealth\SqliteIntegrityCheck;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Casts\AsEnumArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Pdo\Sqlite;
 
 $root = dirname(__DIR__, 2);
@@ -19,25 +28,25 @@ require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-$db = new Sqlite('sqlite:'.$path, options: [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READONLY]);
-$db->exec('PRAGMA query_only = ON');
-if ($db->query('PRAGMA integrity_check')->fetchAll(PDO::FETCH_COLUMN) !== ['ok']
-    || $db->query('PRAGMA foreign_key_check')->fetch() !== false) {
+$connection = 'enum_storage_audit';
+$app['config']->set("database.connections.{$connection}", [
+    'driver' => 'sqlite',
+    'database' => $path,
+    'options' => [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READONLY],
+]);
+$db = DB::connection($connection);
+if (! SqliteIntegrityCheck::passes($connection) || SqliteForeignKeyViolation::on($connection)->exists()) {
     fwrite(STDERR, "SQLite integrity or foreign key check failed.\n");
     exit(1);
-}
-
-function sqliteIdentifier(string $name): string
-{
-    return '"'.str_replace('"', '""', $name).'"';
 }
 
 $errors = [];
 $checked = 0;
 $projections = [
-    'applications.public_status' => ['recruitment_cases', 'recruitment_stages', 'recruitment_stage_transitions'],
-    // The projected offer status is computed from the persisted status and the expiry date.
-    'recruitment_offers.display_status' => [],
+    Application::class => [
+        'public_status' => [RecruitmentCase::class, RecruitmentStageDefinition::class, RecruitmentStageTransition::class],
+    ],
+    RecruitmentOffer::class => ['display_status' => []],
 ];
 foreach (glob($root.'/app/Models/*/*.php') as $file) {
     $class = 'App\\Models\\'.basename(dirname($file)).'\\'.basename($file, '.php');
@@ -46,7 +55,6 @@ foreach (glob($root.'/app/Models/*/*.php') as $file) {
     }
 
     $model = new $class;
-    $table = $model->getTable();
     foreach ($model->getCasts() as $column => $cast) {
         [$caster, $parameter] = array_pad(explode(':', $cast, 2), 2, null);
         $collection = in_array($caster, [AsEnumArrayObject::class, AsEnumCollection::class], true);
@@ -55,45 +63,52 @@ foreach (glob($root.'/app/Models/*/*.php') as $file) {
             continue;
         }
 
-        $sources = $projections["{$table}.{$column}"] ?? [$table];
+        $sources = $projections[$class][$column] ?? [$class];
         foreach ($sources as $source) {
-            $violations = auditEnumColumn($db, $source, $column, $enum, $collection);
+            $violations = auditEnumColumn($db, new $source, $column, $enum, $collection);
             array_push($errors, ...$violations);
             $checked++;
         }
     }
 }
 
-/** @param class-string<BackedEnum> $enum @return list<string> */
-function auditEnumColumn(Sqlite $db, string $table, string $column, string $enum, bool $collection): array
+/**
+ * @param  class-string<BackedEnum>  $enum
+ * @return list<string>
+ */
+function auditEnumColumn(Connection $db, Model $model, string $column, string $enum, bool $collection): array
 {
-    $sqlColumn = sqliteIdentifier($column);
-    $sqlTable = sqliteIdentifier($table);
-    $columns = $db->query("PRAGMA table_info({$sqlTable})")->fetchAll(PDO::FETCH_ASSOC);
-    if (! in_array($column, array_column($columns, 'name'), true)) {
+    $table = $model->getTable();
+    if (! $db->getSchemaBuilder()->hasColumn($table, $column)) {
         return ["{$table}.{$column}: cast column unavailable"];
     }
 
-    if ($collection) {
-        $invalidJson = $db->query("SELECT 1 FROM {$sqlTable} WHERE {$sqlColumn} IS NOT NULL AND
-                CASE WHEN json_valid({$sqlColumn}) THEN json_type({$sqlColumn}) NOT IN ('array', 'object', 'null') ELSE 1 END LIMIT 1")->fetch();
-        if ($invalidJson !== false) {
-            return ["{$table}.{$column}: invalid enum collection JSON"];
-        }
-        $distinct = $db->query("SELECT DISTINCT items.value FROM {$sqlTable}
-                JOIN json_each({$sqlTable}.{$sqlColumn}) AS items WHERE json_type({$sqlColumn}) <> 'null'");
-    } else {
-        $distinct = $db->query("SELECT DISTINCT {$sqlColumn} FROM {$sqlTable} WHERE {$sqlColumn} IS NOT NULL");
-    }
     $allowed = array_column($enum::cases(), 'value');
-    $invalid = 0;
-    while (($row = $distinct->fetch(PDO::FETCH_NUM)) !== false) {
-        if (! in_array($row[0], $allowed, true)) {
-            $invalid++;
+    $invalid = [];
+    $records = $model->setConnection($db->getName())->newQueryWithoutScopes()
+        ->select($column)->whereNotNull($column)->distinct()->cursor();
+    foreach ($records as $record) {
+        $value = $record->getRawOriginal($column);
+        if ($collection) {
+            try {
+                $values = json_decode($value, true, flags: JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                return ["{$table}.{$column}: invalid enum collection JSON"];
+            }
+            if ($values !== null && ! is_array($values)) {
+                return ["{$table}.{$column}: invalid enum collection JSON"];
+            }
+        } else {
+            $values = [$value];
+        }
+        foreach ($values ?? [] as $item) {
+            if (! in_array($item, $allowed, true)) {
+                $invalid[serialize($item)] = true;
+            }
         }
     }
 
-    return $invalid > 0 ? ["{$table}.{$column}: {$invalid} distinct values outside {$enum}"] : [];
+    return $invalid === [] ? [] : ["{$table}.{$column}: ".count($invalid)." distinct values outside {$enum}"];
 }
 
 $passed = $errors === [] && $checked > 0;

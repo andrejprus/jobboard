@@ -16,6 +16,11 @@ class MessageAttachment extends Model
 
     protected $hidden = ['storage_path'];
 
+    public function supportsInlinePreview(): bool
+    {
+        return in_array($this->mime, ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true);
+    }
+
     public function message(): BelongsTo
     {
         return $this->belongsTo(Message::class);

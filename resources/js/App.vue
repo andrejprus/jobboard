@@ -1,10 +1,18 @@
 <script setup>
-import { watchEffect } from 'vue';
-import { RouterView } from 'vue-router';
+import { computed, watchEffect } from 'vue';
+import { RouterView, useRoute } from 'vue-router';
+import OfflineBanner from '@/components/feedback/OfflineBanner.vue';
+import { useAuthStore } from '@/stores/auth';
+import { connectionOffline } from '@/composables/pwa';
 import { providePlatformUi } from '@/composables/usePlatformUi';
 import { useVisualViewport } from '@/composables/useVisualViewport';
+import { forbiddenViewRoute, initialForbiddenPath } from '@/router';
 
 const platform = providePlatformUi();
+const auth = useAuthStore();
+const route = useRoute();
+const recoveryRoute = computed(() => initialForbiddenPath === route.path ? forbiddenViewRoute : undefined);
+const canRenderRoute = computed(() => auth.isAuthenticated || !(route.meta.requiresAuth || route.meta.cabinet || route.meta.role));
 useVisualViewport();
 platform.load();
 watchEffect(() => {
@@ -17,7 +25,6 @@ watchEffect(() => {
 </script>
 
 <template>
-  <!-- Nothing but the host of the current layout: PublicLayout for the public pages, or the
-       AdminLayout / EmployerLayout / CandidateLayout of the cabinet the user is in. -->
-  <RouterView />
+  <OfflineBanner v-if="connectionOffline || auth.logoutPending" />
+  <RouterView v-if="recoveryRoute || canRenderRoute" :route="recoveryRoute" />
 </template>

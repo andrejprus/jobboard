@@ -159,6 +159,8 @@ return [
     'custom' => [
     ],
     'attributes' => [
+        'candidate_headline_max' => 'professional headline limit',
+        'public_header_order' => 'public navigation order',
         'ui_brand_icon' => 'brand icon',
         'ui_card_radius' => 'card corners',
         'ui_company_navigation' => 'companies in public navigation',

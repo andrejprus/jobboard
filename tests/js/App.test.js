@@ -226,8 +226,7 @@ describe('PublicLayout shell', () => {
     });
 
     it('every mobile link closes the menu and Log out signs out (employer)', async () => {
-        api.post.mockRejectedValue(httpError(500));
-        vi.spyOn(console, 'error').mockImplementation(() => {});
+        api.post.mockResolvedValue({ data: {} });
         const { wrapper, router, auth } = await mountPublic({ path: '/jobs', user: employer });
 
         await openMenu(wrapper);
@@ -244,8 +243,8 @@ describe('PublicLayout shell', () => {
         await menu(wrapper).findAll('button').find((b) => b.text() === 'Log out').trigger('click');
         await flushPromises();
         expect(menuOpen(wrapper)).toBe(false);
-        // even a failed logout request signs the user out locally
         expect(auth.isAuthenticated).toBe(false);
+        expect(auth.logoutPending).toBe(false);
         expect(router.currentRoute.value.fullPath).toBe('/');
     });
 });

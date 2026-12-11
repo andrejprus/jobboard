@@ -2,15 +2,20 @@
 
 namespace Tests\Feature\Account;
 
+use App\Models\Companies\CompanyProfile;
+use App\Models\ContentManagement\EditorialPublication;
+use App\Models\Security\SecurityEvent;
+use App\Models\Users\DatabaseSession;
 use App\Models\Users\User;
 use App\Notifications\Identity\ResetPasswordMail;
 use App\Notifications\Identity\VerifyEmailMail;
+use App\Support\Identity\AccountEmail;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -19,6 +24,18 @@ class AccountWorkflowTest extends TestCase
     use RefreshDatabase;
 
     private const PREFIX = '/api/v1/account';
+
+    public function test_email_lookup_preserves_exact_spelling_precedence_and_literal_characters(): void
+    {
+        $legacy = $this->seeker(['email' => 'Legacy%_User@Example.com']);
+        $exact = $this->seeker(['email' => 'legacy%_user@example.com']);
+        $this->seeker(['email' => 'legacyzzuser@example.com']);
+
+        self::assertSame($exact->id, AccountEmail::query('legacy%_user@example.com')->first()->id);
+        self::assertSame($legacy->id, AccountEmail::query('LEGACY%_USER@EXAMPLE.COM')->first()->id);
+        self::assertSame(2, AccountEmail::query('Legacy%_User@example.com')->count());
+        self::assertFalse(AccountEmail::query('legacy%user@example.com')->exists());
+    }
 
     public function test_candidate_registration_requires_explicit_consent_and_creates_a_cookie_session_without_a_token(): void
     {
@@ -39,7 +56,7 @@ class AccountWorkflowTest extends TestCase
         $this->assertSame('LT', $user->country_code);
         $this->assertNotNull($user->terms_accepted_at);
         $this->assertFalse($user->marketing_opt_in);
-        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
         Notification::assertSentTo($user, VerifyEmailMail::class);
     }
 
@@ -59,11 +76,11 @@ class AccountWorkflowTest extends TestCase
         ])->assertCreated()->assertJsonPath('user.cabinet', 'employer')->assertJsonPath('user.company.name', 'Fixture Works')
             ->assertJsonPath('user.email', 'asta@example.com');
 
-        $this->assertDatabaseHas('company_profiles', [
+        $this->assertDatabaseHas(CompanyProfile::class, [
             'company_id' => $response->json('user.company.id'), 'registration_number' => 'REG-01234',
             'email' => 'jobs@fixture-works.example', 'phone' => '+37060000000',
         ]);
-        $this->assertDatabaseHas('users', ['id' => $response->json('user.id'), 'marketing_opt_in' => true]);
+        $this->assertDatabaseHas(User::class, ['id' => $response->json('user.id'), 'marketing_opt_in' => true]);
     }
 
     public function test_employer_registration_can_omit_registration_number_and_work_email(): void
@@ -73,7 +90,7 @@ class AccountWorkflowTest extends TestCase
             ...$this->registration(), 'company_name' => 'New company', 'company_country' => 'LT',
         ])->assertCreated();
 
-        $this->assertDatabaseHas('company_profiles', [
+        $this->assertDatabaseHas(CompanyProfile::class, [
             'company_id' => $response->json('user.company.id'), 'registration_number' => null, 'email' => null, 'phone' => null,
         ]);
     }
@@ -85,7 +102,7 @@ class AccountWorkflowTest extends TestCase
         $registration = $this->registration();
         unset($registration['country_code']);
         $route = '/api/v1/auth/register/candidate';
-        DB::table('platform_content')->insert([
+        EditorialPublication::query()->insert([
             'slug' => 'terms', 'locale' => 'en', 'title' => 'Fixture terms', 'body' => 'The first test revision.',
             'published_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -94,14 +111,14 @@ class AccountWorkflowTest extends TestCase
         $this->withHeaders($headers)->postJson($route, $registration)
             ->assertUnprocessable()->assertJsonValidationErrors('terms_accepted');
 
-        DB::table('platform_content')->where(['slug' => 'terms', 'locale' => 'en'])->update(['body' => 'The second test revision.']);
+        EditorialPublication::query()->where(['slug' => 'terms', 'locale' => 'en'])->update(['body' => 'The second test revision.']);
         $this->withHeaders($headers)->postJson($route, [...$registration, 'terms_version' => $old])
             ->assertUnprocessable()->assertJsonValidationErrors('terms_accepted');
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount(User::class, 0);
 
         $latest = $this->getJson('/api/v1/public/content/terms?locale=en')->assertOk()->json('data.version');
         $response = $this->withHeaders($headers)->postJson($route, [...$registration, 'terms_version' => $latest])->assertCreated();
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseHas(User::class, [
             'id' => $response->json('user.id'), 'country_code' => null, 'terms_version' => $latest, 'marketing_opt_in' => false,
         ]);
     }
@@ -114,7 +131,7 @@ class AccountWorkflowTest extends TestCase
         $this->withHeaders($this->spaHeaders())->postJson(self::PREFIX.'/register/candidate', [
             ...$this->registration(), 'password' => 'only words in this phrase', 'password_confirmation' => 'only words in this phrase',
         ])->assertUnprocessable()->assertJsonValidationErrors('password');
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount(User::class, 0);
     }
 
     public function test_registration_rejects_case_insensitive_duplicate_emails_and_oversize_password_bytes(): void
@@ -128,7 +145,7 @@ class AccountWorkflowTest extends TestCase
             'password_confirmation' => $oversize,
         ])->assertUnprocessable()->assertJsonValidationErrors(['email', 'password']);
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount(User::class, 1);
         Notification::assertNothingSent();
     }
 
@@ -141,7 +158,7 @@ class AccountWorkflowTest extends TestCase
             ->assertOk()->assertJsonPath('user.id', $user->id)->assertJsonMissingPath('token');
 
         $this->assertAuthenticatedAs($user, 'web');
-        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
 
         $this->postJson(self::PREFIX.'/logout')->assertOk();
         $this->assertGuest('web');
@@ -173,7 +190,7 @@ class AccountWorkflowTest extends TestCase
         config(['session.driver' => 'database']);
         $user = $this->seeker(['email' => 'known@example.com']);
         $user->createToken('fixture');
-        DB::table('sessions')->insert([
+        DatabaseSession::query()->insert([
             'id' => str_repeat('s', 40), 'user_id' => $user->id, 'payload' => 'fixture', 'last_activity' => now()->timestamp,
         ]);
 
@@ -192,8 +209,8 @@ class AccountWorkflowTest extends TestCase
         ];
         $this->postJson(self::PREFIX.'/reset-password', $update)->assertOk();
         $this->assertTrue(Hash::check($update['password'], $user->fresh()->password));
-        $this->assertDatabaseMissing('sessions', ['user_id' => $user->id]);
-        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseMissing(DatabaseSession::class, ['user_id' => $user->id]);
+        $this->assertDatabaseCount(PersonalAccessToken::class, 0);
         $this->postJson(self::PREFIX.'/reset-password', $update)->assertUnprocessable();
     }
 
@@ -205,7 +222,7 @@ class AccountWorkflowTest extends TestCase
             $this->postJson('/api/login', $credentials)->assertUnprocessable();
         }
         $this->postJson('/api/login', $credentials)->assertTooManyRequests()->assertHeader('Retry-After');
-        $this->assertDatabaseHas('security_events', ['type' => 'lockout']);
+        $this->assertDatabaseHas(SecurityEvent::class, ['type' => 'lockout']);
     }
 
     public function test_one_source_cannot_bypass_the_login_limit_by_rotating_email_addresses(): void
@@ -226,7 +243,7 @@ class AccountWorkflowTest extends TestCase
         $user = $this->seeker();
         $other = $this->seeker();
         $session = str_repeat('r', 40);
-        DB::table('sessions')->insert([
+        DatabaseSession::query()->insert([
             'id' => $session, 'user_id' => $user->id, 'payload' => 'fixture', 'last_activity' => now()->timestamp,
         ]);
 
@@ -237,11 +254,11 @@ class AccountWorkflowTest extends TestCase
 
         Sanctum::actingAs($other);
         $this->deleteJson(self::PREFIX.'/sessions/'.$handle)->assertNotFound();
-        $this->assertDatabaseHas('sessions', ['id' => $session]);
+        $this->assertDatabaseHas(DatabaseSession::class, ['id' => $session]);
 
         Sanctum::actingAs($user);
         $this->deleteJson(self::PREFIX.'/sessions/'.$handle)->assertNoContent();
-        $this->assertDatabaseMissing('sessions', ['id' => $session]);
+        $this->assertDatabaseMissing(DatabaseSession::class, ['id' => $session]);
     }
 
     private function registration(): array

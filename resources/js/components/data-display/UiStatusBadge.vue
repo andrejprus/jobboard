@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiBadge from './UiBadge.vue';
+import { getStatusPresentation } from './enumStatus';
 
 const props = defineProps({
     status: { type: String, required: true },
@@ -10,19 +11,15 @@ const props = defineProps({
     dot: { type: Boolean, default: true },
     icon: { type: String, default: '' },
 });
-const tones = {
-    approved: 'success', active: 'success', accepted: 'success', verified: 'success', hired: 'success', completed: 'success',
-    pending: 'warning', on_hold: 'warning', paused: 'warning', reschedule_requested: 'warning',
-    rejected: 'danger', blocked: 'danger', declined: 'danger', cancelled: 'danger', error: 'danger',
-    interview: 'info', reviewed: 'info', reviewing: 'info', shortlisted: 'info', viewed: 'info', sent: 'info', submitted: 'info', invited: 'info', offer: 'info',
-};
-const tone = computed(() => props.variant || tones[props.status] || 'neutral');
+const presentation = computed(() => getStatusPresentation(props.status));
+const tone = computed(() => props.variant || presentation.value?.variant || 'neutral');
+const glyph = computed(() => props.icon || (props.dot ? presentation.value?.icon : undefined));
 const statusLabel = computed(() => props.label || props.status.replaceAll('_', ' ').replace(/^./u, (character) => character.toUpperCase()));
 </script>
 
 <template>
-  <UiBadge :variant="tone" :dot="dot && !icon" data-test="status-badge">
-    <UiIcon v-if="icon" :name="icon" />
+  <UiBadge :variant="tone" :dot="dot && !glyph" data-test="status-badge">
+    <UiIcon v-if="glyph" :name="glyph" />
     <slot>{{ statusLabel }}</slot>
   </UiBadge>
 </template>

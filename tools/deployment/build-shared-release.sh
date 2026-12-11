@@ -38,5 +38,7 @@ composer --working-dir="$application" install --no-dev --optimize-autoloader --n
 ASSET_URL= npm run build -- --outDir "$web/build"
 test -s "$web/build/manifest.json"
 cp public/.htaccess public/index.php public/favicon.png "$web/"
+cp public/manifest.webmanifest public/service-worker.js "$web/"
+cp -R public/pwa "$web/pwa"
 
 printf 'Файлы выпуска готовы: %s\n' "$release"

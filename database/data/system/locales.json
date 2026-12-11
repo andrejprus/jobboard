@@ -1,0 +1,20 @@
+{
+    "schema_version": 1,
+    "version": "2026-12-10",
+    "source": "JobBoard managed interface languages",
+    "default": "en",
+    "locales": {
+        "en": "English",
+        "lt": "Lietuvių",
+        "lv": "Latviešu",
+        "et": "Eesti",
+        "ru": "Русский",
+        "pl": "Polski",
+        "uk": "Українська",
+        "de": "Deutsch",
+        "fr": "Français",
+        "es": "Español",
+        "it": "Italiano",
+        "pt": "Português"
+    }
+}

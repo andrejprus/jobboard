@@ -5,6 +5,7 @@ namespace Tests\Feature\Cabinets\Candidate;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
+use App\Models\Users\User;
 use App\Services\Resumes\ResumeDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -51,7 +52,7 @@ final class CandidatePrivacyTest extends TestCase
             'marketing_opt_in' => true,
         ])->assertOk()->assertJsonPath('data.field_visibility.avatar', 'verified_employers')
             ->assertJsonPath('data.marketing_opt_in', true);
-        $this->assertDatabaseHas('users', ['id' => $candidate->id, 'marketing_opt_in' => true]);
+        $this->assertDatabaseHas(User::class, ['id' => $candidate->id, 'marketing_opt_in' => true]);
         $this->patchJson('/api/v1/candidate/privacy', ['field_visibility' => ['avatar' => 'everyone']])
             ->assertUnprocessable()->assertJsonValidationErrors('field_visibility.avatar');
         $this->patchJson('/api/v1/candidate/privacy', ['marketing_opt_in' => false])
@@ -68,7 +69,7 @@ final class CandidatePrivacyTest extends TestCase
         $this->get($assetUrl)->assertNotFound();
         $this->patchJson('/api/v1/candidate/privacy', ['field_visibility' => ['portfolio' => 'public']])->assertOk();
         $this->get($assetUrl)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
-        $this->get('/candidates/'.$candidate->id)->assertOk()->assertSee('noindex, follow');
+        $this->get('/candidates/'.$candidate->id)->assertOk()->assertSee('noindex, nofollow');
 
         Sanctum::actingAs($foreign);
         $this->getJson($companyView)->assertNotFound();

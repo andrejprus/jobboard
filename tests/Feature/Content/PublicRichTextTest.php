@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Content;
 
+use App\Models\Companies\Company;
+use App\Models\Companies\CompanyProfile;
+use App\Models\ContentManagement\EditorialPublication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -47,7 +49,7 @@ final class PublicRichTextTest extends TestCase
                 ->assertUnprocessable()->assertJsonValidationErrors('body_document');
         }
 
-        $this->assertDatabaseMissing('platform_content', ['slug' => 'terms', 'locale' => 'en']);
+        $this->assertDatabaseMissing(EditorialPublication::class, ['slug' => 'terms', 'locale' => 'en']);
     }
 
     public function test_workspace_company_narrative_documents_are_public_and_legacy_updates_clear_only_matching_formatting(): void
@@ -86,7 +88,7 @@ final class PublicRichTextTest extends TestCase
             ->assertJsonPath('data.profile.history', 'New timeline')
             ->assertJsonMissingPath('data.profile.history_document')
             ->assertJsonPath('data.profile.mission_document', $mission);
-        $this->assertDatabaseHas('company_profiles', ['company_id' => $owner->company->id, 'description_document' => null]);
+        $this->assertDatabaseHas(CompanyProfile::class, ['company_id' => $owner->company->id, 'description_document' => null]);
     }
 
     public function test_company_creation_saves_the_document_and_rejects_invalid_structure_before_writing(): void
@@ -97,7 +99,7 @@ final class PublicRichTextTest extends TestCase
         $invalid = ['type' => 'doc', 'content' => [['type' => 'image']]];
         $this->postJson($route, ['name' => 'Invalid company', 'description_document' => $invalid])
             ->assertUnprocessable()->assertJsonValidationErrors('description_document');
-        $this->assertDatabaseMissing('companies', ['user_id' => $owner->id]);
+        $this->assertDatabaseMissing(Company::class, ['user_id' => $owner->id]);
 
         $document = $this->boldDocument('A new company ');
         $slug = $this->postJson($route, ['name' => 'JobBoard Studio', 'description_document' => $document])
@@ -119,7 +121,7 @@ final class PublicRichTextTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('mission_document');
 
         $this->assertSame($owner->company->name, $owner->company->fresh()->name);
-        $this->assertFalse(DB::table('company_profiles')->where('company_id', $owner->company->id)->exists());
+        $this->assertFalse(CompanyProfile::query()->where('company_id', $owner->company->id)->exists());
     }
 
     private function boldDocument(string $text): array

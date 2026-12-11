@@ -1,0 +1,33 @@
+{
+  "privacy": [
+    "Privatumo politika",
+    "Šioje politikoje paaiškinta, kaip JobBoard naudoja asmens duomenis, kai naršote darbo skelbimus, kuriate paskyrą, ieškote darbuotojų arba kreipiatės pagalbos.",
+    ["Kokius duomenis naudojame", "Gauname jūsų vardą, kontaktus, paskyros nustatymus ir informaciją, kurią įrašote profilyje, gyvenimo aprašyme, kandidatūroje, skelbime, žinutėje ar kreipimesi. Naudojantis svetaine taip pat sukuriami sesijos, saugumo ir veiksmų įrašai. Kito žmogaus duomenis pateikite tik turėdami teisę jais dalytis."],
+    ["Kodėl duomenis naudojame", "Tvarkome duomenis, kad veiktų paskyros, būtų skelbiamos laisvos darbo vietos, perduodamos kandidatūros bei žinutės, patvirtinami adresai, nagrinėjami kreipimaisi ir užkertamas kelias piktnaudžiavimui. Pagal aplinkybes pagrindas gali būti paslaugos teikimas, saugumo užtikrinimas, teisinė prievolė arba sutikimas, kai jo prašoma, pavyzdžiui, dėl naujienų."],
+    ["Kas gali matyti informaciją", "Lankytojai mato paskelbtus skelbimus ir viešai rodomą profilio informaciją. Darbdaviai mato jiems pateiktas kandidatūras. Prieiga prie kitų duomenų priklauso nuo kandidato nustatymų ir darbdavio teisių. Paslaugą teikti padeda įgalioti darbuotojai ir techniniai paslaugų teikėjai. Duomenis galime atskleisti, kai to reikalauja įstatymai. Išorinėse kandidatavimo svetainėse taikomos jų privatumo taisyklės."],
+    ["Saugojimas ir saugumas", "Saugojimo trukmė priklauso nuo tikslo, paskyros ar kandidatūros būsenos, saugumo poreikių ir teisinių prievolių. Privačius duomenis saugo prieigos teisės. Panaikinus prieigą JobBoard anksčiau atsisiųsta kopija lieka ją turinčiam asmeniui. Paskyroje galite tvarkyti matomumą ir peržiūrėti aktyvias sesijas. Su kandidatūra gali būti perduota konkreti gyvenimo aprašymo versija. Įmonė gali ją matyti pagal kandidatūros prieigos teises ir pakeitus profilio matomumą. Patvirtinus paskyros ištrynimą profilis pašalinamas, o prisijungimas išjungiamas. Atrankos įrašai gali likti susieti su nuasmenintu identifikatoriumi."],
+    ["Jūsų pasirinkimai ir teisės", "Paskyroje galite keisti profilio bei gyvenimo aprašymo matomumą ir naujienų pasirinkimą. Kandidatai privatumo nustatymuose gali prašyti duomenų eksporto ar paskyros ištrynimo. Pagal taikomus teisės aktus taip pat galima prašyti prieigos, ištaisyti, ištrinti, apriboti ar perkelti duomenis, nesutikti su tvarkymu, atšaukti sutikimą ar pateikti skundą duomenų apsaugos institucijai. Dėl duomenų kreipkitės pasirinkę privatumo kategoriją."]
+  ],
+  "terms": [
+    "JobBoard naudojimo taisyklės",
+    "JobBoard skirta ieškoti darbo, skelbti laisvas darbo vietas ir bendrauti dėl kandidatūrų. Taisyklės taikomos lankytojams, kandidatams ir darbdavių komandoms.",
+    ["Paskyros ir prieiga", "Pateikite tikslius duomenis, naudokite pasiekiamą el. pašto adresą ir saugokite prisijungimo duomenis. Atstovaudami darbdaviui rinkitės tinkamą įmonės paskyrą ir darbuotojams suteikite tik darbui reikalingas teises. Jeigu įtariate, kad jūsų paskyra naudojasi kitas žmogus, susisiekite su pagalba."],
+    ["Skelbimai, kandidatūros ir bendravimas", "Skelbkite realias darbo vietas ir tiksliai aprašykite pareigas, darbdavį bei kandidatavimo tvarką. Atnaujinkite informaciją ir uždarykite užpildytas darbo vietas. Kandidatuokite tikslingai ir bendraukite pagarbiai. Kandidatūra negarantuoja pokalbio, pasiūlymo ar įdarbinimo. Prieš pateikdami duomenis išorinėje svetainėje patikrinkite jos adresą."],
+    ["Turinys ir draudžiamas elgesys", "Dalinkitės tik ta informacija ir failais, kuriuos turite teisę naudoti. Draudžiama apsimesti kitu asmeniu, skelbti apgaulingus pasiūlymus, prašyti nepagrįstų mokėjimų, siųsti masines nepageidaujamas žinutes, priekabiauti ar bandyti pasiekti privačius duomenis. Apie įtartiną turinį praneškite skelbime arba per kontaktų formą."],
+    ["Moderavimas, paskyros pakeitimai ir redakcijos", "JobBoard gali nagrinėti pranešimus ir apriboti turinį ar paskyras, kad apsaugotų naudotojus ir užtikrintų taisyklių laikymąsi. Dėl sprendimo galite kreiptis pagalbos. Kandidatai gali prašyti ištrinti paskyrą privatumo nustatymuose. Čia pateikiama galiojanti redakcija, o registracijos metu išsaugoma ta, su kuria sutikote."]
+  ],
+  "cookies": [
+    "Slapukų nustatymai",
+    "JobBoard naudoja slapukus ir naršyklės saugyklą svetainei veikti bei jūsų pasirinkimams išsaugoti.",
+    ["Sesijos ir saugumo slapukai", "Sesijos slapukas leidžia likti prisijungus ir susieja užklausas su sesija. XSRF-TOKEN saugo formas ir paskyros pakeitimus nuo suklastotų užklausų. Sesijos slapukai baigia galioti pagal svetainės sesijų nustatymus. Užblokavus juos gali nepavykti prisijungti arba pateikti formos."],
+    ["Kalba ir sąsajos nustatymai", "Įjungus kalbos atmintį, naršyklė išsaugo kalbą vėlesniems apsilankymams. Išjungus šį nustatymą, kalba lieka tik dabartinės kortelės sesijos saugykloje. Kai kurios paskyros lentelės šiame įrenginyje taip pat įsimena išdėstymą. Žemiau valdomas kalbos išsaugojimas. Slapukas jobboard_locale_memory iki vienų metų įsimena, kad kalbos saugojimas išjungtas. Vėl įjungus saugojimą jis pašalinamas. Raktu jobboard-locale naršyklėje saugomas kalbos kodas."],
+    ["Failai darbui neprisijungus ir jų šalinimas", "Jeigu galima naršyti neprisijungus, naršyklėje gali likti viešų skelbimų peržiūrų ir svetainės failų. Išvalykite juos, slapukus ir pasirinkimus naršyklės svetainės nustatymuose. Dėl to gali tekti prisijungti iš naujo ir atkurti pasirinkimus. Jūsų JobBoard paskyra išlieka."]
+  ],
+  "accessibility": [
+    "Prieinamumo pareiškimas",
+    "Siekiame, kad skirtingų prieinamumo poreikių žmonės galėtų ieškoti darbo, registruotis ir vykdyti atranką. Vadovaujamės WCAG 2.2 AA lygio gairėmis.",
+    ["Kaip naudotis svetaine", "Svetainėje galite naršyti klaviatūra, nuoroda pereiti prie pagrindinio turinio, padidinti tekstą ir pakeisti sąsajos kalbą. Formos turi laukų pavadinimus ir klaidų pranešimus. Darbo skelbimai, vieša informacija ir paskyros formos pritaikytos mažesniems ekranams."],
+    ["Patikros ir žinomi apribojimai", "Pasirinktus veiksmus tikriname automatinėmis priemonėmis ir klaviatūra. Rezultatai taikomi tik tikrintiems veiksmams. Darbdavių paskelbtas turinys, dokumentai, išorinės kandidatavimo svetainės ir kai kurie naršyklių bei pagalbinių technologijų deriniai vis dar gali kelti kliūčių."],
+    ["Praneškite apie kliūtį arba prašykite pagalbos", "Kontaktų formoje pasirinkite prieinamumo kategoriją. Nurodykite puslapį, norimą veiksmą ir, jei svarbu, naršyklę ar pagalbinę technologiją. Nesiųskite slaptažodžių arba privačių dokumentų. Galite prašyti padėti atlikti veiksmą arba pateikti informaciją kitu formatu."]
+  ]
+}

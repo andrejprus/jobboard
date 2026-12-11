@@ -6,8 +6,15 @@ use App\Data\Users\PrivacyRequestReceipt;
 use App\Enums\Users\PrivacyRequestKind;
 use App\Enums\Users\PrivacyRequestStatus;
 use App\Exceptions\ApiProblem;
+use App\Models\Applications\ApplicationWriteRequest;
+use App\Models\Favorites\CandidateFavorite;
+use App\Models\Notifications\CabinetNotification;
+use App\Models\Notifications\CandidateActivityEvent;
 use App\Models\Resumes\Resume;
-use App\Models\Resumes\ResumeVersion;
+use App\Models\Resumes\ResumeGrant;
+use App\Models\Resumes\ResumeWriteRequest;
+use App\Models\SavedSearches\SavedSearch;
+use App\Models\Users\CandidatePrivacyRequest;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\Identity\BrowserSessions;
@@ -27,7 +34,7 @@ final readonly class DeleteCandidateAccount
             abort_if($administrator->isBlocked(), 403);
             Gate::forUser($administrator)->authorize('admin.users.delete');
 
-            $request = DB::table('candidate_privacy_requests')->where([
+            $request = CandidatePrivacyRequest::query()->where([
                 'id' => $requestId, 'kind' => PrivacyRequestKind::Deletion->value,
             ]);
             $review = $request->lockForUpdate()->firstOrFail();
@@ -79,15 +86,13 @@ final readonly class DeleteCandidateAccount
         $account->settings()->delete();
         $account->skills()->detach();
 
-        foreach (['candidate_favorites', 'candidate_saved_searches', 'cabinet_notifications', 'candidate_activity_events', 'resume_write_requests'] as $table) {
-            DB::table($table)->where('user_id', $account->id)->delete();
+        foreach ([CandidateFavorite::class, SavedSearch::class, CabinetNotification::class, CandidateActivityEvent::class, ResumeWriteRequest::class] as $privateRecord) {
+            $privateRecord::query()->where('user_id', $account->id)->delete();
         }
 
-        DB::table('application_write_requests')->whereIn('application_id', $account->applications()->select('id'))->delete();
+        ApplicationWriteRequest::query()->whereRelation('application', 'user_id', $account->id)->delete();
 
-        $resumes = Resume::withTrashed()->where('user_id', $account->id)->select('id');
-        $versions = ResumeVersion::query()->whereIn('resume_id', $resumes)->select('id');
-        DB::table('candidate_resume_grants')->whereIn('resume_version_id', $versions)->delete();
+        ResumeGrant::query()->whereHas('version.resume', fn ($resume) => $resume->withTrashed()->where('user_id', $account->id))->delete();
         Resume::query()->where('user_id', $account->id)->update([
             'visibility' => 'private', 'is_primary' => false, 'deleted_at' => now(),
         ]);

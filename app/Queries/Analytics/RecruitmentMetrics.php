@@ -5,147 +5,276 @@ namespace App\Queries\Analytics;
 use App\Enums\Applications\ApplicationStatus;
 use App\Enums\Notifications\CandidateActivityKind;
 use App\Enums\Reports\RecruitmentReportGroup;
-use App\Queries\Applications\ApplicationQuery;
+use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\Favorites\CandidateFavorite;
+use App\Models\Interviews\RecruitmentInterview;
+use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CandidateActivityEvent;
+use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use LogicException;
 
 final readonly class RecruitmentMetrics
 {
-    private const STATUS = "CASE WHEN applications.withdrawn_at IS NOT NULL THEN 'withdrawn' ELSE COALESCE(cases.public_status, applications.status) END";
-
+    /** @param array{job_id?: int, from?: string, to?: string} $filters */
     public function __construct(private RecruitmentScope $scope, private array $filters) {}
 
     public function summary(string $ability = CompanyAccess::ANALYTICS_VIEW): array
     {
-        $jobs = $this->scope->jobs($ability)->when(! empty($this->filters['job_id']), fn ($query) => $query->whereKey($this->filters['job_id']));
+        $jobs = $this->scope->jobs($ability)->when(! empty($this->filters['job_id']), fn (Builder $query) => $query->whereKey($this->filters['job_id']));
         $apps = $this->cohort($ability);
-        $current = (clone $apps)->select([])->selectRaw(self::STATUS.' AS current_status, COUNT(*) AS quantity')
-            ->groupBy('current_status')->pluck('quantity', 'current_status');
-        $jobIds = $jobs->select('job_listings.id');
-        $applicationIds = (clone $apps)->select('applications.id');
-        $transitions = DB::table('recruitment_stage_transitions')->where('company_id', $this->scope->company->id)
-            ->whereIn('application_id', $applicationIds);
-        $progress = (clone $transitions)->whereNotNull('public_status')
-            ->groupBy('public_status')->selectRaw('public_status, COUNT(DISTINCT application_id) AS quantity')
-            ->pluck('quantity', 'public_status');
-        $total = (int) $current->sum();
-        $offs = (int) $progress->get('offer', 0);
-        $accepted = (clone $transitions)->where('public_status', 'offer_accepted')
-            ->whereIn('application_id', (clone $transitions)->where('public_status', 'offer')->select('application_id'))
-            ->distinct()->count('application_id');
-        $firstHire = (clone $transitions)->where('public_status', 'hired')->groupBy('application_id')
-            ->selectRaw('application_id, MIN(created_at) AS occurred_at');
-        $firstResponse = (clone $transitions)->whereIn('public_status', ['viewed', 'reviewed', 'interview', 'offer', 'offer_accepted', 'hired', 'rejected'])
-            ->groupBy('application_id')->selectRaw('application_id, MIN(created_at) AS occurred_at');
-        $interviews = DB::table('recruitment_interviews')->where('company_id', $this->scope->company->id)->whereIn('application_id', $applicationIds)
+        $applicationIds = (clone $apps)->select($apps->getModel()->getQualifiedKeyName());
+        $transitions = $this->transitions()->whereIn('application_id', $applicationIds);
+        $offers = (clone $transitions)->where('public_status', ApplicationStatus::Offer);
+        $offered = (clone $offers)->distinct()->count('application_id');
+        $accepted = (clone $transitions)->where('public_status', ApplicationStatus::OfferAccepted)
+            ->whereIn('application_id', $offers->select('application_id'))->distinct()->count('application_id');
+        $interviews = RecruitmentInterview::query()->where('company_id', $this->scope->company->id)->whereIn('application_id', $applicationIds)
             ->whereNotIn('status', ['cancelled', 'declined']);
         $interviewed = (clone $interviews)->where('status', 'completed')->distinct()->count('application_id');
         $views = (! empty($this->filters['from']) || ! empty($this->filters['to'])) ? null : (int) (clone $jobs)->sum('views_count');
-        $favorites = $this->period(DB::table('candidate_favorites')->whereIn('job_id', $jobIds), 'created_at')->count();
-        $hires = (int) $current->get('hired', 0);
+        $favorites = $this->period(CandidateFavorite::query()->whereIn('job_id', (clone $jobs)->select('id')), 'created_at')->count();
+        $hires = self::inStatus(clone $apps, [ApplicationStatus::Hired])->count();
+        $total = (clone $apps)->count();
 
         return [
             'active_jobs' => (clone $jobs)->available()->count(),
-            'jobs' => (clone $jobs)->count(),
+            'jobs' => $jobs->count(),
             'views' => $views,
             'saves' => $favorites,
             'applications' => $total,
-            'new_applications' => (int) $current->get('pending', 0),
-            'candidates' => (clone $apps)->distinct()->count('applications.user_id'),
-            'interviews' => (clone $interviews)->where('starts_at', '>=', now())->count(),
-            'offers' => $offs,
+            'new_applications' => self::inStatus(clone $apps, [ApplicationStatus::Pending])->count(),
+            'candidates' => (clone $apps)->distinct()->count('user_id'),
+            'interviews' => $interviews->where('starts_at', '>=', now())->count(),
+            'offers' => $offered,
             'accepted_offers' => $accepted,
             'hires' => $hires,
-            'rejections' => (int) $current->get('rejected', 0),
-            'time_to_hire_days' => $this->duration($firstHire, 1),
-            'time_to_fill_days' => $this->fillTime($applicationIds),
-            'response_hours' => $this->duration($firstResponse, 24),
+            'rejections' => self::inStatus(clone $apps, [ApplicationStatus::Rejected])->count(),
+            ...$this->durations($apps),
             'application_conversion_rate' => self::rate($total, $views),
             'interview_conversion_rate' => self::rate($interviewed, $total),
-            'offer_acceptance_rate' => self::rate($accepted, $offs),
+            'offer_acceptance_rate' => self::rate($accepted, $offered),
             'hire_conversion_rate' => self::rate($hires, $total),
         ];
     }
 
+    /** @return list<array{label: string, applications: int, hires: int, rejections: int}> */
     public function grouped(RecruitmentReportGroup $group): array
     {
         $apps = $this->cohort(CompanyAccess::ANALYTICS_VIEW);
-        $expression = match ($group) {
-            RecruitmentReportGroup::Month => "strftime('%Y-%m', applications.created_at)",
-            RecruitmentReportGroup::Job => 'job_listings.title',
-            RecruitmentReportGroup::Source => "CASE WHEN EXISTS (SELECT 1 FROM candidate_activity_events AS invitation
-                  WHERE invitation.kind = ?
-                  AND invitation.user_id = applications.user_id
-                  AND invitation.subject_id = applications.job_id
-                  AND invitation.company_id = job_listings.company_id
-                  AND invitation.created_at <= applications.created_at) THEN 'Invitation' ELSE 'Unattributed' END",
-            RecruitmentReportGroup::Summary => throw new \LogicException('Summary uses summary()'),
-        };
 
-        return $apps->select([])->join('job_listings', 'job_listings.id', '=', 'applications.job_id')
-            ->selectRaw($expression.' AS label, COUNT(*) AS applications',
-                $group === RecruitmentReportGroup::Source ? [CandidateActivityKind::ApplicationInvite->value] : [])
-            ->selectRaw('SUM(CASE WHEN '.self::STATUS.' = ? THEN 1 ELSE 0 END) AS hires', [ApplicationStatus::Hired->value])
-            ->selectRaw('SUM(CASE WHEN '.self::STATUS.' = ? THEN 1 ELSE 0 END) AS rejections', [ApplicationStatus::Rejected->value])
-            ->groupBy('label')->when($group === RecruitmentReportGroup::Job, fn (Builder $query) => $query->groupBy('job_listings.id'))
-            ->orderByDesc($group === RecruitmentReportGroup::Month ? 'label' : 'applications')
-            ->limit(100)->get()->map(fn (object $row) => (array) $row)->all();
+        return match ($group) {
+            RecruitmentReportGroup::Month => $this->groupedByMonth($apps),
+            RecruitmentReportGroup::Job => $this->groupedByJob(),
+            RecruitmentReportGroup::Source => $this->groupedBySource($apps),
+            RecruitmentReportGroup::Summary => throw new LogicException('Summary uses summary()'),
+        };
+    }
+
+    /** @param Builder<Application> $apps */
+    private function groupedByMonth(Builder $apps): array
+    {
+        $groups = [];
+        $applications = $apps->select(['id', 'created_at', 'withdrawn_at', 'status'])
+            ->withAggregate('recruitmentCase as public_status', 'public_status')
+            ->latest('created_at')->latest('id');
+        foreach ($applications->lazy(500) as $application) {
+            $label = $application->created_at->format('Y-m');
+            if (! isset($groups[$label])) {
+                if (count($groups) === 100) {
+                    break;
+                }
+                $groups[$label] = ['label' => $label, 'applications' => 0, 'hires' => 0, 'rejections' => 0];
+            }
+            $status = $application->withdrawn_at === null ? $application->recruitmentStatus() : ApplicationStatus::Withdrawn;
+            $groups[$label]['applications']++;
+            $groups[$label]['hires'] += (int) ($status === ApplicationStatus::Hired);
+            $groups[$label]['rejections'] += (int) ($status === ApplicationStatus::Rejected);
+        }
+
+        return array_values($groups);
+    }
+
+    private function groupedByJob(): array
+    {
+        return $this->scope->jobs(CompanyAccess::ANALYTICS_VIEW)->select(['id', 'title'])
+            ->when(! empty($this->filters['job_id']), fn (Builder $query) => $query->whereKey($this->filters['job_id']))
+            ->whereHas('applications', fn (Builder $apps) => $this->period($apps, 'created_at'))
+            ->withCount([
+                'applications' => $this->jobCohort(...),
+                'applications as hires' => $this->jobHires(...),
+                'applications as rejections' => $this->jobRejections(...),
+            ])
+            ->orderByDesc('applications_count')->orderBy('title')->orderBy('id')->limit(100)->get()
+            ->map(static fn (JobListing $job): array => [
+                'label' => $job->title, 'applications' => (int) $job->applications_count,
+                'hires' => (int) $job->getAttribute('hires'), 'rejections' => (int) $job->getAttribute('rejections'),
+            ])->all();
+    }
+
+    /** @param Builder<Application> $apps */
+    private function jobCohort(Builder $apps): void
+    {
+        $this->period($apps, 'created_at');
+    }
+
+    /** @param Builder<Application> $apps */
+    private function jobHires(Builder $apps): void
+    {
+        self::inStatus($this->period($apps, 'created_at'), [ApplicationStatus::Hired]);
+    }
+
+    /** @param Builder<Application> $apps */
+    private function jobRejections(Builder $apps): void
+    {
+        self::inStatus($this->period($apps, 'created_at'), [ApplicationStatus::Rejected]);
+    }
+
+    /** @param Builder<Application> $apps */
+    private function groupedBySource(Builder $apps): array
+    {
+        $application = $apps->getModel();
+        $source = new CandidateActivityEvent;
+        $invitation = CandidateActivityEvent::query()->select($source->getQualifiedKeyName())
+            ->where('kind', CandidateActivityKind::ApplicationInvite)
+            ->where('company_id', $this->scope->company->id)
+            ->whereColumn($source->qualifyColumn('user_id'), $application->qualifyColumn('user_id'))
+            ->whereColumn($source->qualifyColumn('subject_id'), $application->qualifyColumn('job_id'))
+            ->whereColumn($source->qualifyColumn('created_at'), '<=', $application->qualifyColumn('created_at'));
+
+        return collect([
+            $this->sourceMetrics('Invitation', (clone $apps)->whereExists($invitation)),
+            $this->sourceMetrics('Unattributed', (clone $apps)->whereNotExists($invitation)),
+        ])->filter()->sortByDesc('applications')->values()->all();
+    }
+
+    /** @param Builder<Application> $apps */
+    private function sourceMetrics(string $label, Builder $apps): ?array
+    {
+        $count = (clone $apps)->count();
+
+        return $count === 0 ? null : [
+            'label' => $label, 'applications' => $count,
+            'hires' => self::inStatus(clone $apps, [ApplicationStatus::Hired])->count(),
+            'rejections' => self::inStatus($apps, [ApplicationStatus::Rejected])->count(),
+        ];
     }
 
     public function recruiterActivity(): array
     {
-        $applications = $this->cohort(CompanyAccess::ANALYTICS_VIEW)->select('applications.id');
+        $applications = $this->cohort(CompanyAccess::ANALYTICS_VIEW)->select((new Application)->getQualifiedKeyName());
+        $constrain = fn (Builder $steps): Builder => $this->period($steps->where('company_id', $this->scope->company->id)
+            ->whereIn('application_id', $applications), 'created_at');
+        $rows = User::query()->select(['id', 'name'])->whereHas('recruitmentStageTransitions', $constrain)
+            ->withCount(['recruitmentStageTransitions as changes' => $constrain])
+            ->orderByDesc('changes')->orderBy('id')->limit(20)->get()
+            ->map(static fn (User $actor): array => ['label' => $actor->name, 'changes' => (int) $actor->getAttribute('changes')]);
+        $unassigned = $constrain(RecruitmentStageTransition::query())->whereNull('actor_id')->count();
 
-        return $this->period(DB::table('recruitment_stage_transitions as steps')
-            ->leftJoin('users', 'users.id', '=', 'steps.actor_id')
-            ->where('steps.company_id', $this->scope->company->id)->whereIn('steps.application_id', $applications), 'steps.created_at')
-            ->selectRaw('users.name AS label, COUNT(*) AS changes')->groupBy('steps.actor_id', 'users.name')
-            ->orderByDesc('changes')->limit(20)->get()->map(fn (object $row) => (array) $row)->all();
+        return $rows->concat($unassigned > 0 ? [['label' => null, 'changes' => $unassigned]] : [])
+            ->sortByDesc('changes')->take(20)->values()->all();
     }
 
+    /** @return Builder<Application> */
     private function cohort(string $ability): Builder
     {
-        return $this->period(ApplicationQuery::withCases($this->scope, $ability)->toBase()
-            ->when(! empty($this->filters['job_id']), fn ($query) => $query->where('applications.job_id', $this->filters['job_id'])),
-            'applications.created_at');
+        return $this->period($this->scope->applications($ability)
+            ->when(! empty($this->filters['job_id']), fn (Builder $query) => $query->where('job_id', $this->filters['job_id'])), 'created_at');
     }
 
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
     private function period(Builder $query, string $column): Builder
     {
         return $query
-            ->when(! empty($this->filters['from']), fn (Builder $query) => $query->where($column, '>=', $this->filters['from'].' 00:00:00'))
-            ->when(! empty($this->filters['to']), fn (Builder $query) => $query->where($column, '<=', $this->filters['to'].' 23:59:59'));
+            ->when(! empty($this->filters['from']), fn (Builder $matches) => $matches->where($column, '>=', $this->filters['from'].' 00:00:00'))
+            ->when(! empty($this->filters['to']), fn (Builder $matches) => $matches->where($column, '<=', $this->filters['to'].' 23:59:59'));
     }
 
-    private function duration(Builder $events, int $multiplier): ?float
+    /** @return Builder<RecruitmentStageTransition> */
+    private function transitions(): Builder
     {
-        $average = DB::query()->fromSub($events, 'events')->join('applications', 'applications.id', '=', 'events.application_id')
-            ->selectRaw('AVG(MAX(julianday(events.occurred_at) - julianday(applications.created_at), 0)) AS elapsed')
-            ->first()->elapsed;
-
-        return $average === null ? null : round((float) $average * $multiplier, 1);
+        return RecruitmentStageTransition::query()->where('company_id', $this->scope->company->id);
     }
 
-    private function fillTime(Builder $applicationIds): ?float
+    /**
+     * @param  Builder<Application>  $apps
+     * @param  list<ApplicationStatus>  $statuses
+     * @return Builder<Application>
+     */
+    public static function inStatus(Builder $apps, array $statuses): Builder
     {
-        $confirmed = DB::table('recruitment_stage_transitions as steps')->join('applications', 'applications.id', '=', 'steps.application_id')
-            ->whereIn('applications.id', $applicationIds)->where('steps.public_status', 'hired')
-            ->where('steps.company_id', $this->scope->company->id)
-            ->groupBy('applications.job_id', 'applications.id')
-            ->selectRaw('applications.job_id, MIN(steps.created_at) AS hired_at');
-        $ranked = DB::query()->fromSub($confirmed, 'confirmed')
-            ->selectRaw('job_id, hired_at, ROW_NUMBER() OVER (PARTITION BY job_id ORDER BY hired_at) AS position');
-        $average = DB::query()->fromSub($ranked, 'hires')
-            ->join('job_listings', 'job_listings.id', '=', 'hires.job_id')
-            ->leftJoin('recruitment_job_details as details', 'details.job_id', '=', 'hires.job_id')
-            ->whereRaw('hires.position = COALESCE(details.openings, 1)')
-            ->whereNotNull('job_listings.published_at')
-            ->selectRaw('AVG(MAX(julianday(hires.hired_at) - julianday(job_listings.published_at), 0)) AS elapsed')
-            ->first()->elapsed;
+        return $apps->whereNull('withdrawn_at')->where(fn (Builder $query) => $query
+            ->whereHas('recruitmentCase', fn (Builder $case) => $case->whereIn('public_status', $statuses))
+            ->orWhere(fn (Builder $legacy) => $legacy->whereIn('status', $statuses)
+                ->whereDoesntHave('recruitmentCase', fn (Builder $case) => $case->whereNotNull('public_status'))));
+    }
 
-        return $average === null ? null : round((float) $average, 1);
+    /** @param Builder<Application> $apps */
+    private function durations(Builder $apps): array
+    {
+        $hire = $this->transitionScope([ApplicationStatus::Hired]);
+        $response = $this->transitionScope([
+            ApplicationStatus::Viewed, ApplicationStatus::Reviewed, ApplicationStatus::Interview, ApplicationStatus::Offer,
+            ApplicationStatus::OfferAccepted, ApplicationStatus::Hired, ApplicationStatus::Rejected,
+        ]);
+
+        $applications = (clone $apps)->select('id', 'job_id', 'created_at')
+            ->whereHas('stageTransitions', $response)
+            ->withMin(['stageTransitions as first_response_at' => $response, 'stageTransitions as first_hired_at' => $hire], 'created_at')
+            ->with(['job:id,company_id,published_at', 'job.recruitmentDetail:job_id,company_id,openings'])
+            ->orderBy('job_id')->orderBy('first_hired_at')->orderBy('id');
+
+        $hireSeconds = $hired = $responseSeconds = $responded = $fillSeconds = $filled = 0;
+        $jobId = null;
+        $hirePosition = 0;
+        foreach ($applications->lazy(500) as $application) {
+            if ($jobId !== $application->job_id) {
+                $jobId = $application->job_id;
+                $hirePosition = 0;
+            }
+            $submitted = $application->created_at->getTimestamp();
+            $responseSeconds += max(CarbonImmutable::parse($application->getAttribute('first_response_at'))->getTimestamp() - $submitted, 0);
+            $responded++;
+            $firstHiredAt = $application->getAttribute('first_hired_at');
+            if ($firstHiredAt === null) {
+                continue;
+            }
+
+            $occurred = CarbonImmutable::parse($firstHiredAt)->getTimestamp();
+            $hireSeconds += max($occurred - $submitted, 0);
+            $hired++;
+            $hirePosition++;
+            $job = $application->job;
+            if ($job instanceof JobListing && $job->getRawOriginal('published_at') !== null
+                && $hirePosition === (int) ($job->recruitmentDetail->openings ?? 1)) {
+                $fillSeconds += max($occurred - CarbonImmutable::parse($job->getRawOriginal('published_at'))->getTimestamp(), 0);
+                $filled++;
+            }
+        }
+
+        return [
+            'time_to_hire_days' => $hired === 0 ? null : round($hireSeconds / $hired / 86400, 1),
+            'time_to_fill_days' => $filled === 0 ? null : round($fillSeconds / $filled / 86400, 1),
+            'response_hours' => $responded === 0 ? null : round($responseSeconds / $responded / 3600, 1),
+        ];
+    }
+
+    /**
+     * @param  list<ApplicationStatus>  $statuses
+     * @return \Closure(Builder<RecruitmentStageTransition>): Builder<RecruitmentStageTransition>
+     */
+    private function transitionScope(array $statuses): \Closure
+    {
+        return fn (Builder $transitions): Builder => $transitions->where('company_id', $this->scope->company->id)->whereIn('public_status', $statuses);
     }
 
     private static function rate(int $numerator, ?int $denominator): ?float

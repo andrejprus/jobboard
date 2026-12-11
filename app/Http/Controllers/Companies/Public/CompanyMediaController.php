@@ -18,8 +18,8 @@ final class CompanyMediaController
 
         $width = $request->safe()->nullableInteger('w');
 
-        return $width === null
-            ? PrivateFileResponse::inline($path, CompanyMedia::MIME_TYPES[pathinfo($file, PATHINFO_EXTENSION)])
-            : ImageVariant::webp($path, $width);
+        $variant = $width === null ? null : ImageVariant::webp($path, $width);
+
+        return $variant ?? PrivateFileResponse::inline($path, CompanyMedia::MIME_TYPES[pathinfo($file, PATHINFO_EXTENSION)]);
     }
 }

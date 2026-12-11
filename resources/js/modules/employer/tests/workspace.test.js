@@ -76,7 +76,7 @@ describe('employer workspace', () => {
         expect(wrapper.text()).toContain('Recruitment activity for Second company');
         expect(wrapper.findAll('[data-test="stat-value"]').map((node) => node.text())).toEqual(['3', '1', '2', '4', '2', '8', '2', '1', '0']);
         expect(wrapper.text()).toContain('12.5%');
-        expect(wrapper.findAll('[data-test="bar-chart"]')).toHaveLength(3);
+        await vi.waitFor(() => expect(wrapper.findAll('[data-test="bar-chart"]')).toHaveLength(3));
         const publications = wrapper.get('[data-test="bar-chart"]');
         expect(publications.find('[data-test="chart-legend"]').text()).toBe('Vacancies');
         expect(publications.find('[data-test="chart-bar"] title').text()).toContain('March 2026 · Vacancies 3');

@@ -1,0 +1,96 @@
+import { computed, onMounted, onScopeDispose, ref, shallowRef } from 'vue';
+import { asApiError } from '@/api/errors';
+import { errorMessage } from '@/localization/apiErrors';
+import { useLanguageStore } from '@/stores/language';
+import type { JobDetailSectionLayout } from '@/types/openapi.generated';
+import defaultSections from '../../../../../database/data/pages/job-details.json';
+import { loadJobDetailSectionLayout, publishJobDetailSectionLayout } from './api';
+
+export function useJobDetailSectionsEditor() {
+    const { text: t } = useLanguageStore();
+    const scope = new AbortController();
+    const baseline = shallowRef<JobDetailSectionLayout>();
+    const sections = ref<JobDetailSectionLayout['sections']>([]);
+    const loading = ref(true);
+    const saving = ref(false);
+    const published = ref(false);
+    const conflict = ref(false);
+    const error = ref('');
+    const errors = ref<Record<string, string[]>>({});
+    const loaded = computed(() => baseline.value !== undefined);
+    const changed = computed(() => JSON.stringify(sections.value) !== JSON.stringify(baseline.value?.sections));
+
+    function show(layout: JobDetailSectionLayout) {
+        baseline.value = layout;
+        sections.value = layout.sections.map((entry) => ({ ...entry }));
+        conflict.value = false;
+    }
+
+    async function load() {
+        loading.value = true;
+        error.value = '';
+        errors.value = {};
+        published.value = false;
+        try {
+            const response = await loadJobDetailSectionLayout({ signal: scope.signal, fresh: true });
+            if (!scope.signal.aborted) show(response.data.data);
+        } catch (failure) {
+            if (!scope.signal.aborted) error.value = errorMessage(failure);
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    async function publish() {
+        if (!baseline.value || !changed.value || loading.value || saving.value || conflict.value) return;
+        saving.value = true;
+        published.value = false;
+        error.value = '';
+        errors.value = {};
+        try {
+            const response = await publishJobDetailSectionLayout({
+                revision: baseline.value.revision, sections: sections.value,
+            }, { signal: scope.signal });
+            if (!scope.signal.aborted) {
+                show(response.data.data);
+                published.value = true;
+            }
+        } catch (failure) {
+            if (scope.signal.aborted) return;
+            const problem = asApiError(failure);
+            errors.value = problem.validation;
+            conflict.value = problem.status === 409;
+            error.value = conflict.value ? t('admin.settings.conflict') : errorMessage(failure);
+        } finally {
+            saving.value = false;
+        }
+    }
+
+    function move(index: number, offset: -1 | 1) {
+        const target = index + offset;
+        const current = sections.value[index];
+        const neighbor = sections.value[target];
+        if (saving.value || !current || !neighbor) return;
+        sections.value[index] = neighbor;
+        sections.value[target] = current;
+        published.value = false;
+    }
+
+    function toggle(index: number, visible: boolean) {
+        const section = sections.value[index];
+        if (saving.value || !section) return;
+        section.visible = visible;
+        published.value = false;
+    }
+
+    function restore() {
+        if (saving.value) return;
+        sections.value = defaultSections.map((key) => ({ key, visible: true }));
+        published.value = false;
+    }
+
+    onMounted(load);
+    onScopeDispose(() => scope.abort());
+
+    return { sections, loaded, loading, saving, published, conflict, changed, error, errors, load, publish, move, toggle, restore };
+}

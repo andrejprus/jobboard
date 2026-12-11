@@ -5,6 +5,7 @@ namespace App\Actions\CompanyTeams;
 use App\Data\CompanyTeams\TeamMemberData;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Exceptions\ApiProblem;
+use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyInvitation;
 use App\Models\Users\User;
@@ -25,7 +26,8 @@ final class InviteTeamMember
 
         return DB::transaction(function () use ($actor, $company, $email, $role, $changes, $token): array {
             [$actor, $company] = $this->members->authorize($actor, $company);
-            $user = User::query()->employers()->whereNull('blocked_at')->whereRaw('LOWER(email) = ?', [mb_strtolower($email)])->first();
+            $employers = User::query()->employers()->whereNull('blocked_at');
+            $user = BooleanSearch::whereCaseInsensitiveEquals($employers, 'email', mb_strtolower($email))->first();
             if ($user === null || CompanyAccess::isOwner($user, $company)) {
                 throw ValidationException::withMessages(['email' => __('recruitment_validation.team.employer_email')]);
             }

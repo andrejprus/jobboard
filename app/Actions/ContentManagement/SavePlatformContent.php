@@ -4,6 +4,8 @@ namespace App\Actions\ContentManagement;
 
 use App\Enums\Localization\TranslationPermission;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Models\ContentManagement\EditorialPublication;
+use App\Models\Localization\ManagedLocale;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\ContentManagement\PlatformContentRevisions;
@@ -18,10 +20,10 @@ final class SavePlatformContent
 
     public function handle(User $actor, string $slug, string $locale, array $data): stdClass
     {
-        abort_unless(DB::table('managed_languages')->where('code', $locale)->exists(), 404);
+        abort_unless(ManagedLocale::query()->where('code', $locale)->exists(), 404);
 
         return DB::transaction(function () use ($actor, $data, $slug, $locale) {
-            if ($data['published'] || DB::table('platform_content')->where(compact('slug', 'locale'))->whereNotNull('published_at')->exists()) {
+            if ($data['published'] || EditorialPublication::query()->where(compact('slug', 'locale'))->whereNotNull('published_at')->exists()) {
                 Gate::forUser($actor)->authorize(TranslationPermission::Publish->value);
             }
             $document = $data['body_document'] === null ? null : json_encode($data['body_document'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);

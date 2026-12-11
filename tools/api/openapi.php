@@ -12,6 +12,7 @@ use App\Enums\Companies\CompanySize;
 use App\Enums\CompanyTeams\CompanyInvitationStatus;
 use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
+use App\Enums\ContentManagement\ContactMessageCategory;
 use App\Enums\Identity\DeviceTokenAbility;
 use App\Enums\Identity\OnboardingOperation;
 use App\Enums\Identity\OnboardingStep;
@@ -20,6 +21,7 @@ use App\Enums\Interviews\InterviewFormat;
 use App\Enums\Interviews\InterviewResponse;
 use App\Enums\Interviews\InterviewStatus;
 use App\Enums\Interviews\InterviewType;
+use App\Enums\JobCategories\OccupationLinkKind;
 use App\Enums\Jobs\JobCommand;
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Enums\Jobs\JobPriority;
@@ -45,6 +47,7 @@ use App\Http\Middleware\Api\ConditionalPublicResponse;
 use App\Http\Middleware\Identity\RequireBrowserSession;
 use App\Http\Middleware\Identity\RequireDeviceToken;
 use App\Http\Responses\ApiContract;
+use App\Models\Settings\PlatformSetting;
 use App\Models\Skills\SkillSynonym;
 use App\Rules\CandidateProfiles\ProfileSchema;
 use App\Services\Resumes\ResumeDocument;
@@ -53,7 +56,11 @@ use App\Services\TranslationManagement\DictionaryTranslationCatalog;
 use App\Services\TranslationManagement\Providers\ProviderCredentialStore;
 use App\Services\TranslationManagement\TranslationExchange;
 use App\Support\CandidateProfiles\WorkAchievements;
+use App\Support\Settings\FieldActionSettings;
+use App\Support\Settings\JobFieldActions;
 use App\Support\Settings\PlatformUiSettings;
+use App\Support\Settings\ProfessionalProfileForm;
+use App\Support\Settings\PublicHeaderNavigation;
 use Dedoc\Scramble\Support\EnumTransformer;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Route as Router;
@@ -162,11 +169,63 @@ foreach ($platformUiDefaults as $key => $default) {
     $schemas['PlatformUiPreferences']['properties'][$key]['default'] = $default;
 }
 foreach (PlatformUiSettings::OPTIONS as $key => $options) {
+    if ($key === 'ui_brand_icon') {
+        continue;
+    }
     $schemas['PlatformUiPreferences']['properties'][$key]['enum'] = $options;
     $schemas['PlatformSettingsChanges']['properties'][$key]['enum'] = $options;
 }
 $schemas['PlatformSettingsChanges']['properties']['maintenance_banner']['anyOf'][0]['maxLength'] = 500;
+$schemas['PlatformSettingsChanges']['properties']['revision']['pattern'] = '^[a-f0-9]{64}$';
 $schemas['PlatformSettingsChanges']['properties']['max_active_jobs_per_employer'] += ['minimum' => 0, 'maximum' => 10000];
+$fieldActions = FieldActionSettings::appearance();
+foreach ([
+    'CandidateFieldActionOverride' => ProfessionalProfileForm::fields(),
+    'JobFieldActionOverride' => JobFieldActions::allowed()['hide_clear'],
+] as $name => $fields) {
+    $schemas[$name]['additionalProperties'] = false;
+    $schemas[$name]['minProperties'] = 2;
+    $schemas[$name]['properties']['field']['enum'] = $fields;
+    foreach (FieldActionSettings::overrideOptions() as $option => $values) {
+        $schemas[$name]['properties'][$option]['enum'] = $values;
+    }
+}
+foreach (['CandidateFieldActions', 'CandidateFieldActionChanges', 'JobFieldActions', 'JobFieldActionChanges'] as $name) {
+    $schemas[$name]['additionalProperties'] = false;
+    $schemas[$name]['properties']['variant']['enum'] = $fieldActions['variants'];
+    $schemas[$name]['properties']['clear_icon']['enum'] = $fieldActions['clear_icons'];
+    foreach (['hide_clear', 'enable_copy'] as $option) {
+        $schemas[$name]['properties'][$option]['uniqueItems'] = true;
+    }
+}
+foreach (['JobFieldActions', 'JobFieldActionChanges'] as $name) {
+    foreach (JobFieldActions::allowed() as $option => $fields) {
+        $schemas[$name]['properties'][$option]['items']['enum'] = $fields;
+        $schemas[$name]['properties'][$option]['maxItems'] = count($fields);
+        $schemas[$name]['properties'][$option]['uniqueItems'] = true;
+    }
+}
+$schemas['CandidateProfessionalField']['properties']['actionVariant']['enum'] = $fieldActions['variants'];
+$schemas['CandidateProfessionalField']['properties']['clearIcon']['enum'] = $fieldActions['clear_icons'];
+$schemas['CandidateProfessionalField']['properties']['clearTooltip']['enum'] = $fieldActions['clear_tooltips'];
+$navCodes = PublicHeaderNavigation::codes();
+$headerOrder = [
+    'type' => 'array',
+    'items' => ['type' => 'string', 'enum' => $navCodes],
+    'minItems' => count($navCodes),
+    'maxItems' => count($navCodes),
+    'uniqueItems' => true,
+    'default' => $navCodes,
+];
+$schemas['PlatformSettingsChanges']['properties']['public_header_order'] = $headerOrder;
+$schemas['PublicPlatformSettings']['allOf'][1]['properties']['public_header_order'] = $headerOrder;
+$schemas['PublicHeaderIcons']['additionalProperties'] = false;
+foreach (PublicHeaderNavigation::icons() as $key => $default) {
+    $schemas['PublicHeaderIcons']['properties'][$key]['default'] = $default;
+    $schemas['PublicHeaderIcons']['properties'][$key]['maxLength'] = 100;
+}
+$schemas['PlatformSettingsChanges']['properties']['ui_brand_icon']['maxLength'] = 100;
+$schemas['ReferenceChanges']['properties']['icon_code']['anyOf'][0]['maxLength'] = 100;
 $schemas['PlatformSettingsChanges']['propertyNames'] = ['anyOf' => [
     ['not' => ['pattern' => '^ui_']], ['enum' => array_keys($platformUiDefaults)],
 ]];
@@ -252,9 +311,18 @@ foreach (['PublicJob', 'EmployerJob'] as $name) {
         $schemas[$name]['properties']['status'] = enumSchema(JobStatus::class);
     }
 }
-$schemas['ContactMessageRequest']['properties']['name']['maxLength'] = 120;
+$schemas['ContactMessageRequest']['properties']['name']['maxLength'] = 150;
 $schemas['ContactMessageRequest']['properties']['email'] += ['format' => 'email', 'maxLength' => 254];
-$schemas['ContactMessageRequest']['properties']['message']['maxLength'] = 4000;
+$schemas['ContactMessageRequest']['properties']['message']['maxLength'] = 10000;
+$schemas['ContactMessageRequest']['properties']['subject'] += ['maxLength' => 200];
+$schemas['ContactMessageRequest']['properties']['form_version']['const'] = 2;
+$schemas['ContactMessageRequest']['properties']['privacy_accepted']['const'] = true;
+$schemas['ContactMessageRequest']['properties']['category'] = enumSchema(ContactMessageCategory::class);
+$schemas['ContactMessageRequest']['if'] = ['anyOf' => array_map(static fn (string $field): array => ['required' => [$field]],
+    ['form_version', 'category', 'subject', 'privacy_accepted'])];
+$schemas['ContactMessageRequest']['then'] = ['required' => ['category', 'subject', 'privacy_accepted'], 'properties' => ['message' => ['minLength' => 10]]];
+$schemas['ContactMessageRequest']['else'] = ['properties' => ['name' => ['maxLength' => 120], 'message' => ['maxLength' => 4000]]];
+$schemas['ContactMessage']['properties']['category'] = ['anyOf' => [$schemas['ContactMessageRequest']['properties']['category'], ['type' => 'null']]];
 $schemas['ContactReceiptResponse']['properties']['data']['properties']['received']['const'] = true;
 foreach (['created_at', 'resolved_at'] as $timestamp) {
     $schemas['ContactMessage']['properties'][$timestamp]['anyOf'][0]['format'] = 'date-time';
@@ -336,9 +404,13 @@ $schemas['CandidatePrivateProfileResponse']['properties']['data']['properties'][
     'anyOf' => [enumSchema(JobSearchStatus::class), ['type' => 'null']],
 ];
 unset($preferenceFields);
-foreach (['first_name' => 100, 'last_name' => 100, 'headline' => 150, 'professional_summary' => ProfileSchema::PROFILE_NARRATIVE_LIMITS['about']] as $field => $limit) {
+foreach (['first_name' => 100, 'last_name' => 100, 'headline' => PlatformSetting::CANDIDATE_HEADLINE_MAX, 'professional_summary' => ProfileSchema::PROFILE_NARRATIVE_LIMITS['about']] as $field => $limit) {
     $schemas['CandidateProfileFields']['properties'][$field]['maxLength'] = $limit;
 }
+$schemas['CandidateProfileFields']['properties']['headline']['description'] = 'Для нового значения действует предел data.field_limits.headline из ответа профиля.';
+$schemas['PlatformSettingsChanges']['properties']['candidate_headline_max'] += [
+    'minimum' => PlatformSetting::CANDIDATE_HEADLINE_MIN, 'maximum' => PlatformSetting::CANDIDATE_HEADLINE_MAX,
+];
 foreach (['company_name' => 150, 'job_title' => 150, 'description' => ProfileSchema::ENTRY_NARRATIVE_LIMITS['work']['description']] as $field => $limit) {
     $schemas['WorkExperienceDetails']['properties'][$field]['maxLength'] = $limit;
 }
@@ -467,6 +539,9 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             }
             if ($parameter === 'kind' && str_starts_with($name, 'audience.public.job-discovery.')) {
                 $schema = $name === 'audience.public.job-discovery.index' ? $discoveryRoot : $discoveryKind;
+            }
+            if ($parameter === 'linkKind' && str_starts_with($name, 'audience.admin.references.professions.links.')) {
+                $schema = enumSchema(OccupationLinkKind::class, OccupationLinkKind::editable());
             }
             if ($name === 'audience.admin.content.transition' && $parameter === 'transition') {
                 $schema = enumSchema(TranslationTransition::class, array_filter(TranslationTransition::cases(), static fn ($transition) => $transition !== TranslationTransition::Reset));

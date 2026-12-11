@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import UiKanbanBoard from '@/components/data-display/UiKanbanBoard.vue';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import ApplicationStageBadge from '@/modules/applications/components/ApplicationStageBadge.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiTabs from '@/components/navigation/UiTabs.vue';
@@ -66,8 +67,11 @@ function movedLabel(iso: string) {
           <ApplicationStageBadge :name="stageColumn(column).name" :status-key="stageColumn(column).status_key" />
         </template>
         <template #card="{ item }">
-          <button type="button" class="workspace-action wrap-anywhere rounded text-start font-semibold text-info hover:underline"
-            aria-haspopup="dialog" @click="emit('inspect', item)">{{ item.candidate.name }}</button>
+          <button type="button" class="workspace-action flex items-center gap-2 wrap-anywhere rounded text-start font-semibold text-info hover:underline"
+            aria-haspopup="dialog" @click="emit('inspect', item)">
+            <UiAvatar :name="item.candidate.name" :src="item.candidate.avatar_url" :size="32" decorative />
+            <span class="min-w-0">{{ item.candidate.name }}</span>
+          </button>
           <p class="mt-1 wrap-anywhere text-secondary">{{ item.job.title }}</p>
           <time :datetime="item.created_at" class="block text-sm text-secondary">{{ dateLabel(item.created_at) }}</time>
           <time v-if="item.stage_changed_at" :datetime="item.stage_changed_at" class="block text-sm text-secondary">
@@ -80,8 +84,11 @@ function movedLabel(iso: string) {
       <UiDataTable table-key="employer.pipeline" v-if="view === 'table'" :columns="tableFields" :rows="rows" :caption="t('employer.ui.recruitment-pipeline')"
         :empty-title="t('employer.ui.no-applications-found')">
         <template #cell-candidate="{ row }">
-          <button type="button" class="workspace-action wrap-anywhere rounded text-start font-semibold text-info hover:underline"
-            aria-haspopup="dialog" @click="emit('inspect', tableCard(row))">{{ tableCard(row).candidate.name }}</button>
+          <button type="button" class="workspace-action flex items-center gap-2 wrap-anywhere rounded text-start font-semibold text-info hover:underline"
+            aria-haspopup="dialog" @click="emit('inspect', tableCard(row))">
+            <UiAvatar :name="tableCard(row).candidate.name" :src="tableCard(row).candidate.avatar_url" :size="24" decorative />
+            <span class="min-w-0">{{ tableCard(row).candidate.name }}</span>
+          </button>
         </template>
         <template #cell-job="{ row }">{{ tableCard(row).job.title }}</template>
         <template #cell-stage_name="{ row }">
@@ -104,7 +111,8 @@ function movedLabel(iso: string) {
             <UiCard class="flex flex-wrap items-center justify-between gap-3">
               <div class="min-w-0">
                 <UiButton variant="ghost" class="wrap-anywhere text-start" aria-haspopup="dialog" @click="emit('inspect', row)">
-                  {{ row.candidate.name }}
+                  <UiAvatar :name="row.candidate.name" :src="row.candidate.avatar_url" :size="32" decorative />
+                  <span class="min-w-0">{{ row.candidate.name }}</span>
                 </UiButton>
                 <p class="wrap-anywhere text-secondary">{{ row.job.title }}</p>
                 <time :datetime="row.created_at" class="text-sm text-secondary">{{ dateLabel(row.created_at) }}</time>

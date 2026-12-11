@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { computed } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import type { EmployerCandidateSearchCard } from '@/types/openapi.generated';
@@ -15,10 +16,11 @@ const props = defineProps<{
     candidate: EmployerCandidateSearchCard;
     to: RouteLocationRaw;
     selected: boolean;
+    previewing: boolean;
     selectionFull: boolean;
     saving?: boolean;
 }>();
-defineEmits<{ preview: []; favorite: []; select: [] }>();
+const emit = defineEmits<{ preview: [trigger: HTMLElement]; favorite: []; select: [] }>();
 const language = useLanguageStore();
 const { text: t } = language;
 const profile = computed(() => Array.isArray(props.candidate.profile) ? {} : (props.candidate.profile ?? {}));
@@ -44,12 +46,16 @@ const available = computed(() => formatDate(props.candidate.preferences?.availab
 const matched = computed(() => new Set(props.candidate.matched_skill_ids));
 const skills = computed(() => [...props.candidate.skills]
     .sort((first, second) => Number(matched.value.has(second.id)) - Number(matched.value.has(first.id))).slice(0, 6));
+
+function showPreview(event: MouseEvent) {
+    if (event.currentTarget instanceof HTMLElement) emit('preview', event.currentTarget);
+}
 </script>
 
 <template>
-  <article class="min-w-0 space-y-4 rounded-lg border border-subtle bg-surface p-4 sm:p-5">
+  <article class="min-w-0 space-y-4 rounded-lg border bg-surface p-4 sm:p-5" :class="previewing ? 'border-primary ring-1 ring-primary' : 'border-subtle'">
     <div class="flex min-w-0 items-start gap-3">
-      <UiAvatar :src="profileText('avatar')" :name="candidate.name" size="lg" decorative />
+      <UiAvatar :src="profileText('avatar_url') || profileText('avatar')" :name="candidate.name" size="lg" decorative />
       <div class="min-w-0 flex-1 wrap-anywhere">
         <h3 class="text-card-title font-semibold">
           <RouterLink :to="to" class="text-info hover:underline"><bdi>{{ candidate.name }}</bdi></RouterLink>
@@ -58,7 +64,7 @@ const skills = computed(() => [...props.candidate.skills]
           {{ profileText('headline') || profileText('profession') }}
         </p>
         <p v-if="place" class="mt-1 flex items-start gap-1 text-sm text-secondary">
-          <UiIcon name="location" size="inline" class="shrink-0" />{{ place }}
+          <UiCountryFlag :code="candidate.country_code || profileText('country')"><UiIcon name="location" size="inline" class="shrink-0" /></UiCountryFlag>{{ place }}
         </p>
       </div>
     </div>
@@ -85,7 +91,7 @@ const skills = computed(() => [...props.candidate.skills]
     </ul>
 
     <div class="flex flex-wrap items-center gap-2 border-t border-subtle pt-3">
-      <UiButton variant="secondary" @click="$emit('preview')">
+      <UiButton variant="secondary" :aria-pressed="previewing" @click="showPreview">
         <UiIcon name="view" size="button" />{{ t('jobs.search.preview') }}
       </UiButton>
       <UiButton v-if="candidate.search_actions" variant="ghost" :aria-pressed="candidate.search_actions.is_favorite" :loading="saving" @click="$emit('favorite')">

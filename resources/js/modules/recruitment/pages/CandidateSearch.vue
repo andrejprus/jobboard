@@ -1,5 +1,6 @@
 <script setup>
-import { computed, inject, nextTick, onScopeDispose, ref, watch } from 'vue';
+import '@/../scss/layouts/_candidate-search.scss';
+import { computed, inject, nextTick, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { loadReferencePage } from '@/api/references';
@@ -28,8 +29,13 @@ import { findCompanyCandidates, loadSavedCandidateSearch, removeCandidateFavorit
 const route = useRoute();
 const client = useQueryClient();
 const auth = useAuthStore();
-const { companyId, params, scoped } = useCompanyContext();
+const { companyId, scoped } = useCompanyContext();
 const company = inject('selectedEmployerCompany', ref(null));
+const activeCompanyId = computed(() => {
+    const id = companyId.value ?? company.value?.id ?? auth.user?.company?.id;
+    return id == null ? null : String(id);
+});
+const params = computed(() => activeCompanyId.value ? { company_id: activeCompanyId.value } : {});
 const canRecommend = computed(() => company.value?.abilities?.includes('jobs.view'));
 const language = useLanguageStore();
 const { text: t } = language;
@@ -52,8 +58,13 @@ const expanded = ref(false);
 const searchName = ref('');
 const selected = ref([]);
 const selection = ref(null);
-const preview = ref(null);
-const previewOpen = ref(false);
+const columns = ref(null);
+const inlinePreview = ref(false);
+const preview = shallowRef(null);
+const previewCandidate = computed(() => preview.value && preview.value.companyId === activeCompanyId.value && preview.value.viewerId === auth.user?.id
+    ? candidates.value.find(({ id }) => id === preview.value.id)
+    : undefined);
+let previewTrigger;
 const favoritePending = ref(new Set());
 const favoriteError = ref('');
 const savedSearchFailed = ref(false);
@@ -84,14 +95,14 @@ const hasCriteria = computed(() => Object.keys(currentFilters()).length > 0);
 
 async function saveSearch() {
     if (saving.value) return;
-    const companyId = route.query.company_id;
+    const company = activeCompanyId.value;
     const activeFilters = currentFilters();
     fieldErrors.value = {};
     await submit(async () => {
         await saveCandidateSearch({ name: searchName.value, filters: activeFilters }, { params: params.value });
-        if (route.query.company_id === companyId) searchName.value = '';
+        if (activeCompanyId.value === company) searchName.value = '';
     }, t('employer.workspace.searchSaved'));
-    if (route.query.company_id === companyId) {
+    if (activeCompanyId.value === company) {
         await showFilterErrors(Object.fromEntries(Object.entries(errors.value)
             .filter(([field]) => field.startsWith('filters.'))
             .map(([field, messages]) => [field.slice('filters.'.length), messages])));
@@ -113,6 +124,7 @@ async function search(targetPage = 1, criteria = currentFilters(), preserveSelec
     lookup?.abort();
     lookup = new AbortController();
     const { signal } = lookup;
+    closePreview(false);
     if (!preserveSelection) selected.value = [];
     loading.value = true;
     savedSearchFailed.value = false;
@@ -122,7 +134,7 @@ async function search(targetPage = 1, criteria = currentFilters(), preserveSelec
     try {
         const requestParams = { ...criteria, ...params.value, ...(targetPage > 1 ? { page: targetPage } : {}) };
         const response = await client.fetchQuery({
-            queryKey: ['employer-candidate-search', auth.user?.id, companyId.value ?? company.value?.id, language.current, requestParams],
+            queryKey: ['employer-candidate-search', auth.user?.id, language.current, requestParams],
             queryFn: ({ signal: querySignal }) => findCompanyCandidates({ params: requestParams, signal: AbortSignal.any([signal, querySignal]) }),
             staleTime: 0, gcTime: 0, retry: false,
         });
@@ -159,46 +171,68 @@ function select(candidateId) {
     else if (selected.value.length < 4) selected.value = [...selected.value, candidateId];
 }
 
-function showPreview(candidate) {
-    preview.value = candidate;
-    previewOpen.value = true;
+function showPreview(candidate, trigger) {
+    if (previewCandidate.value?.id === candidate.id) {
+        closePreview();
+        return;
+    }
+    preview.value = { id: candidate.id, companyId: activeCompanyId.value, viewerId: auth.user?.id };
+    previewTrigger = trigger;
+}
+
+function closePreview(restore = true) {
+    const trigger = previewTrigger;
+    preview.value = null;
+    previewTrigger = undefined;
+    if (restore && trigger) void nextTick(() => trigger.isConnected && trigger.focus({ preventScroll: true }));
 }
 
 async function addPreviewToList() {
-    const id = preview.value?.id;
-    if (id == null) return;
-    previewOpen.value = false;
+    const context = preview.value;
+    if (!context || !previewCandidate.value) return;
+    closePreview();
     await nextTick();
-    selection.value?.openLists([id]);
+    if (activeCompanyId.value === context.companyId && auth.user?.id === context.viewerId) selection.value?.openLists([context.id]);
 }
 
 async function toggleFavorite(candidate) {
     if (favoritePending.value.has(candidate.id)) return;
     favoritePending.value.add(candidate.id);
     favoriteError.value = '';
-    const company = companyId.value;
+    const company = activeCompanyId.value;
     const saved = !candidate.search_actions.is_favorite;
     const operation = saved ? saveCandidateFavorite : removeCandidateFavorite;
     try {
         await operation(candidate.id, { params: params.value });
-        if (company === companyId.value) {
+        if (company === activeCompanyId.value) {
             for (const result of candidates.value.filter(({ id }) => id === candidate.id)) {
                 result.search_actions.is_favorite = saved;
             }
         }
     } catch (issue) {
-        if (company === companyId.value) favoriteError.value = errorMessage(issue, t('errors.actionFailed'));
+        if (company === activeCompanyId.value) favoriteError.value = errorMessage(issue, t('errors.actionFailed'));
     } finally {
         favoritePending.value.delete(candidate.id);
     }
 }
 
-watch([() => route.query.company_id, () => route.query.search_id, reload], async ([, searchId], _, onCleanup) => {
+watch(columns, (element, _, onCleanup) => {
+    if (!element) return;
+    const measure = () => {
+        inlinePreview.value = getComputedStyle(element).getPropertyValue('--candidate-preview-inline').trim() === '1';
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    onCleanup(() => observer.disconnect());
+}, { flush: 'post' });
+
+watch([activeCompanyId, () => auth.user?.id, () => route.query.search_id, reload], async ([, , searchId], _, onCleanup) => {
     lookup?.abort();
     resetCriteria();
     candidates.value = [];
     selected.value = [];
-    previewOpen.value = false;
+    closePreview(false);
     favoriteError.value = '';
     searchName.value = '';
     notice.value = '';
@@ -257,6 +291,7 @@ onScopeDispose(() => lookup?.abort());
 </script>
 
 <template>
+  <div class="candidate-search">
   <PageHeader :title="t('common.ui.candidate-search')" :description="t('candidate.search.intro')">
     <template #actions>
       <UiButton v-if="canRecommend" :to="scoped('/employer/recommended-candidates')" variant="secondary">{{ t('navigation.employer.recommended-candidates') }}</UiButton>
@@ -272,11 +307,11 @@ onScopeDispose(() => lookup?.abort());
         <template #leading><UiIcon name="search" size="button" /></template>
         {{ t('candidate.ui.search-candidates') }}
       </UiButton>
-      <UiButton v-if="hasCriteria || Object.keys(appliedFilters).length" variant="ghost" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
+      <UiButton icon="restore" v-if="hasCriteria || Object.keys(appliedFilters).length" variant="ghost" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
     </div>
   </form>
 
-  <div class="mt-4 grid min-w-0 items-start gap-5 xl:grid-cols-3">
+  <div ref="columns" class="candidate-search-columns mt-4" :data-preview="Boolean(previewCandidate && inlinePreview)">
     <aside :class="panel" class="min-w-0 space-y-4" aria-labelledby="candidate-filters-heading">
       <UiHeading id="candidate-filters-heading">{{ t('candidate.search.filters') }}</UiHeading>
       <form class="min-w-0 space-y-3" @submit.prevent="search()">
@@ -286,7 +321,7 @@ onScopeDispose(() => lookup?.abort());
           <FormSkillsSelect v-model="selectedSkills" :max-skills="50" />
         </FormField>
         <CandidateSearchFilters v-model:filters="filters" v-model:location="location" v-model:open="expanded" :errors="fieldErrors" />
-        <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
+        <UiButton icon="filters" type="submit" :loading="loading" :loading-label="t('common.ui.loading')" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
       </form>
       <form v-if="hasCriteria" class="space-y-3 border-t border-subtle pt-4" @submit.prevent="saveSearch">
         <FormField id="saved-candidate-search" :label="t('employer.workspace.searchName')" :error="errors.name">
@@ -297,7 +332,7 @@ onScopeDispose(() => lookup?.abort());
       <OperationNotice :notice="notice" :problem="problem" />
     </aside>
 
-    <section class="min-w-0 xl:col-span-2" aria-labelledby="candidate-results-heading">
+    <section class="min-w-0" aria-labelledby="candidate-results-heading">
       <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <UiHeading id="candidate-results-heading">{{ t('candidate.search.results') }}</UiHeading>
         <p v-if="!loading && !error" class="text-sm text-secondary" role="status">{{ t('candidate.search.pagination', undefined, { value1: page, value2: lastPage, value3: total }) }}</p>
@@ -311,19 +346,21 @@ onScopeDispose(() => lookup?.abort());
           <ul class="grid min-w-0 gap-3">
             <li v-for="candidate in candidates" :key="candidate.id" class="min-w-0" data-test="candidate">
               <CandidateCard :candidate="candidate" :to="scoped('/employer/candidates/' + candidate.id)" :selected="selected.includes(candidate.id)"
-                :selection-full="selected.length >= 4" :saving="favoritePending.has(candidate.id)"
-                @select="select(candidate.id)" @favorite="toggleFavorite(candidate)" @preview="showPreview(candidate)" />
+                :previewing="previewCandidate?.id === candidate.id" :selection-full="selected.length >= 4" :saving="favoritePending.has(candidate.id)"
+                @select="select(candidate.id)" @favorite="toggleFavorite(candidate)" @preview="showPreview(candidate, $event)" />
             </li>
           </ul>
           <UiPagination class="mt-4" :page="page" :last-page="lastPage" size="md" compact @update:page="search($event, appliedFilters, true)" />
         </template>
         <StateBlock v-else-if="!Object.keys(fieldErrors).length" :title="t('candidate.ui.no-candidates-found')">
           <template v-if="hasCriteria" #action>
-            <UiButton variant="secondary" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
+            <UiButton icon="restore" variant="secondary" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
           </template>
         </StateBlock>
       </WorkspaceStatus>
     </section>
+    <CandidateQuickPreview v-if="previewCandidate" :key="previewCandidate.id" :candidate="previewCandidate" :company-id="activeCompanyId" :inline="inlinePreview"
+      @close="closePreview()" @add-to-list="addPreviewToList" />
   </div>
-  <CandidateQuickPreview v-if="preview && previewOpen" :key="preview.id" v-model:open="previewOpen" :candidate="preview" @add-to-list="addPreviewToList" />
+  </div>
 </template>

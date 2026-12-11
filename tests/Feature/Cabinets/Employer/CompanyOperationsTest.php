@@ -4,8 +4,13 @@ namespace Tests\Feature\Cabinets\Employer;
 
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\CabinetNotification;
+use App\Models\Notifications\RecruitmentNotificationRead;
+use App\Models\TalentPools\RecruitmentTalentEntry;
+use App\Models\Tasks\RecruitmentTask;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -18,6 +23,29 @@ class CompanyOperationsTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/employer';
+
+    public function test_tasks_keep_dated_open_items_first_and_stable_order_within_a_date(): void
+    {
+        $owner = $this->employer();
+        $foreign = $this->employer();
+        $task = fn (array $fields) => RecruitmentTask::query()->create($fields + [
+            'company_id' => $owner->company->id, 'title' => 'Follow up', 'priority' => 'normal', 'status' => 'open',
+        ])->getKey();
+        $sameDate = now()->startOfDay();
+        $older = $task(['due_at' => $sameDate]);
+        $undated = $task([]);
+        $completed = $task(['status' => 'done', 'due_at' => $sameDate->copy()->subDay()]);
+        $newer = $task(['due_at' => $sameDate]);
+        $completedUndated = $task(['status' => 'done']);
+        $task(['company_id' => $foreign->company->id, 'due_at' => $sameDate]);
+
+        Sanctum::actingAs($owner);
+        $path = self::API.'/tasks';
+        $items = $this->getJson($path)->assertOk()->json('data');
+        self::assertSame([$newer, $older, $undated, $completed, $completedUndated], array_column($items, 'id'));
+        $items = $this->getJson($path.'?status=done')->assertOk()->json('data');
+        self::assertSame([$completed, $completedUndated], array_column($items, 'id'));
+    }
 
     public function test_tasks_and_assessments_use_only_authorized_jobs_and_company_templates(): void
     {
@@ -84,11 +112,11 @@ class CompanyOperationsTest extends TestCase
         $this->getJson($path)->assertOk()->assertJsonCount(0, 'data');
 
         $entry = ['list_id' => $list, 'application_id' => $application->id];
-        $this->assertDatabaseHas('recruitment_talent_entries', $entry);
+        $this->assertDatabaseHas(RecruitmentTalentEntry::class, $entry);
 
         $this->artisan('schedule:test', ['--name' => 'prune-expired-talent-entries'])->assertSuccessful();
 
-        $this->assertDatabaseMissing('recruitment_talent_entries', $entry);
+        $this->assertDatabaseMissing(RecruitmentTalentEntry::class, $entry);
         $this->assertModelExists($application);
     }
 
@@ -178,7 +206,7 @@ class CompanyOperationsTest extends TestCase
             ->assertJsonPath('meta.unread', 1);
         $this->patchJson($url.'/'.$notification.'/read')->assertOk();
         $this->getJson($url)->assertOk()->assertJsonPath('meta.unread', 0);
-        $this->assertDatabaseHas('recruitment_notification_reads', [
+        $this->assertDatabaseHas(RecruitmentNotificationRead::class, [
             'user_id' => $employer->id, 'company_id' => $employer->company->id, 'notification_key' => $notification,
         ]);
     }
@@ -223,16 +251,16 @@ class CompanyOperationsTest extends TestCase
         $unread = Application::factory()->count(2)->for($assigned, 'job')->create();
         $restricted = Application::factory()->for($unassigned, 'job')->create();
         $foreign = Application::factory()->for($thirdCompanyJob, 'job')->create();
-        $personal = DB::table('cabinet_notifications')->insertGetId([
+        $personal = CabinetNotification::query()->insertGetId([
             'user_id' => $recruiter->id, 'title' => 'Personal notice', 'message' => 'Review your account.', 'created_at' => now(),
         ]);
-        $companyNotice = DB::table('cabinet_notifications')->insertGetId([
+        $companyNotice = CabinetNotification::query()->insertGetId([
             'user_id' => $recruiter->id, 'company_id' => $company->id, 'title' => 'Company notice', 'message' => 'Review this workspace.', 'created_at' => now(),
         ]);
-        $otherNotice = DB::table('cabinet_notifications')->insertGetId([
+        $otherNotice = CabinetNotification::query()->insertGetId([
             'user_id' => $recruiter->id, 'company_id' => $other->company->id, 'title' => 'Other company notice', 'message' => 'Review that workspace.', 'created_at' => now(),
         ]);
-        $private = DB::table('cabinet_notifications')->insertGetId([
+        $private = CabinetNotification::query()->insertGetId([
             'user_id' => $viewer->id, 'title' => 'Private notice', 'message' => 'Review your account.', 'created_at' => now(),
         ]);
         $url = self::API.'/notifications';
@@ -245,7 +273,7 @@ class CompanyOperationsTest extends TestCase
         Sanctum::actingAs($recruiter);
         $this->patchJson($url.'/application-'.$read->id.'/read'.$scope)->assertOk();
         $marker = ['user_id' => $recruiter->id, 'company_id' => $company->id];
-        $readAt = DB::table('recruitment_notification_reads')->where($marker + ['notification_key' => 'application-'.$read->id])->value('read_at');
+        $readAt = RecruitmentNotificationRead::query()->where($marker + ['notification_key' => 'application-'.$read->id])->first(['read_at'])?->getRawOriginal('read_at');
         $this->getJson($url.$scope.'&pagination=cursor&limit=1&unread=1')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.unread', 4);
 
         $this->travel(1)->minutes();
@@ -266,15 +294,15 @@ class CompanyOperationsTest extends TestCase
         $this->getJson($url.'?company_id='.$other->company->id.'&unread=1')->assertOk()->assertJsonCount(2, 'data')
             ->assertJsonFragment(['id' => 'application-'.$foreign->id])->assertJsonFragment(['id' => 'notice-'.$otherNotice]);
         foreach ($unread as $entry) {
-            $this->assertDatabaseHas('recruitment_notification_reads', $marker + ['notification_key' => 'application-'.$entry->id]);
+            $this->assertDatabaseHas(RecruitmentNotificationRead::class, $marker + ['notification_key' => 'application-'.$entry->id]);
         }
-        $this->assertDatabaseHas('recruitment_notification_reads', $marker + ['notification_key' => 'application-'.$read->id, 'read_at' => $readAt]);
-        $this->assertDatabaseMissing('recruitment_notification_reads', ['notification_key' => 'application-'.$restricted->id]);
-        $this->assertDatabaseMissing('recruitment_notification_reads', ['notification_key' => 'application-'.$foreign->id]);
-        $this->assertDatabaseMissing('cabinet_notifications', ['id' => $personal, 'read_at' => null]);
-        $this->assertDatabaseMissing('cabinet_notifications', ['id' => $companyNotice, 'read_at' => null]);
-        $this->assertDatabaseHas('cabinet_notifications', ['id' => $otherNotice, 'read_at' => null]);
-        $this->assertDatabaseHas('cabinet_notifications', ['id' => $private, 'read_at' => null]);
+        $this->assertDatabaseHas(RecruitmentNotificationRead::class, $marker + ['notification_key' => 'application-'.$read->id, 'read_at' => $readAt]);
+        $this->assertDatabaseMissing(RecruitmentNotificationRead::class, ['notification_key' => 'application-'.$restricted->id]);
+        $this->assertDatabaseMissing(RecruitmentNotificationRead::class, ['notification_key' => 'application-'.$foreign->id]);
+        $this->assertDatabaseMissing(CabinetNotification::class, ['id' => $personal, 'read_at' => null]);
+        $this->assertDatabaseMissing(CabinetNotification::class, ['id' => $companyNotice, 'read_at' => null]);
+        $this->assertDatabaseHas(CabinetNotification::class, ['id' => $otherNotice, 'read_at' => null]);
+        $this->assertDatabaseHas(CabinetNotification::class, ['id' => $private, 'read_at' => null]);
 
         $membership->update(['active' => false]);
         $this->patchJson($url.'/read-all'.$scope)->assertForbidden();
@@ -306,7 +334,7 @@ class CompanyOperationsTest extends TestCase
         $this->patchJson($url.'/read-all?company_id='.$other->company->id)->assertForbidden();
         $this->patchJson($url.'/read-all'.$scope)->assertOk();
         $this->getJson($url.$scope.'&unread=1')->assertOk()->assertJsonPath('meta.unread', 0);
-        $markers = DB::table('recruitment_notification_reads')->where('user_id', $member->id)->pluck('notification_key');
+        $markers = RecruitmentNotificationRead::query()->where('user_id', $member->id)->pluck('notification_key');
         self::assertEqualsCanonicalizing($expected, $markers->all());
     }
 
@@ -331,7 +359,7 @@ class CompanyOperationsTest extends TestCase
         Sanctum::actingAs($owner);
         $this->patchJson(self::API.'/applications/'.$application->id.'/viewed')->assertOk();
         $this->patchJson(self::API.'/applications/'.$application->id.'/viewed')->assertOk();
-        self::assertSame(1, DB::table('recruitment_stage_transitions')->where([
+        self::assertSame(1, RecruitmentStageTransition::query()->where([
             'application_id' => $application->id, 'public_status' => 'viewed',
         ])->count());
 

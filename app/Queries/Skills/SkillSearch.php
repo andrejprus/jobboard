@@ -3,9 +3,7 @@
 namespace App\Queries\Skills;
 
 use App\Models\Skills\Skill;
-use App\Queries\JobCategories\NativeReferences;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 
 final class SkillSearch
 {
@@ -14,7 +12,7 @@ final class SkillSearch
     {
         $term = trim($term ?? '');
 
-        return Skill::query()->whereIn('id', NativeReferences::active(DB::table('skills'), 'skills', 'skills')->select('id'))
+        return Skill::query()->visibleForDiscovery()->with('referenceEntry:id,kind,native_id,labels')
             ->when($term !== '', fn ($query) => SkillNameFilter::apply($query, [$term]))
             ->orderBy('name')
             ->limit(20)

@@ -4,6 +4,8 @@ namespace App\Http\Requests\Companies;
 
 use App\Data\Companies\PublicCompanyFilters;
 use App\Http\Requests\Support\PageRequest;
+use App\Models\Geography\Country;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Rules\Companies\CompanyFields;
 use App\Rules\Fields;
 use Illuminate\Validation\Rule;
@@ -25,8 +27,8 @@ final class PublicCompanyPageRequest extends PageRequest
             ...parent::rules(),
             'q' => Fields::text(100)->nullable(),
             'id' => Fields::id()->nullable(),
-            'country_code' => Fields::countryCode()->nullable()->rule(Rule::exists('countries', 'code')->where('is_active', true)),
-            'industry_id' => Fields::id()->nullable()->rule(Rule::exists('reference_entries', 'id')->where('kind', 'industries')->where('active', true)),
+            'country_code' => Fields::countryCode()->nullable()->rule(Rule::exists(Country::class, 'code')->where('is_active', true)),
+            'industry_id' => Fields::id()->nullable()->rule(Rule::exists(ReferenceEntry::class, 'id')->where('kind', 'industries')->where('active', true)),
             'size' => Fields::text(100)->nullable(),
             'verified' => FluentRule::boolean()->nullable(),
             'has_jobs' => FluentRule::boolean()->nullable(),

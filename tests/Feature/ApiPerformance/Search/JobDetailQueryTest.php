@@ -4,6 +4,7 @@ namespace Tests\Feature\ApiPerformance\Search;
 
 use App\Models\Companies\CompanyProfile;
 use App\Models\Jobs\JobListing;
+use App\Services\Localization\ManagedLanguage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -73,12 +74,14 @@ final class JobDetailQueryTest extends TestCase
         try {
             $baseline = [];
             foreach ($paths as $path) {
+                app(ManagedLanguage::class)->clearFallbackCache();
                 DB::flushQueryLog();
                 $this->getJson($path)->assertOk()->assertJsonMissingPath('data.form.additional_locations');
                 $baseline[$path] = count(DB::getQueryLog());
             }
             $details->update(['data' => ['location' => ['country' => 'LT'], 'additional_locations' => $workplaces]]);
             foreach ($paths as $path) {
+                app(ManagedLanguage::class)->clearFallbackCache();
                 DB::flushQueryLog();
                 $this->getJson($path)->assertOk()->assertJsonPath('data.form.additional_locations', $workplaces);
                 $this->assertCount($baseline[$path], DB::getQueryLog(), $path);

@@ -6,6 +6,7 @@ use App\Data\Identity\RegistrationData;
 use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\UserRole;
 use App\Http\Resources\Support\MessageResource;
+use App\Models\Geography\Country;
 use App\Models\Settings\PlatformSetting;
 use App\Rules\Companies\ValidCompanyRegistrationNumber;
 use App\Rules\Fields;
@@ -67,7 +68,7 @@ final class RegistrationRequest extends FormRequest
 
     public function rules(): array
     {
-        $country = fn () => Fields::countryCode()->bail()->exists('countries', 'code',
+        $country = fn () => Fields::countryCode()->bail()->exists(Country::class, 'code',
             fn (Exists $rule) => $rule->where('is_active', true));
         $rules = [
             'first_name' => Fields::text(100)->required(),

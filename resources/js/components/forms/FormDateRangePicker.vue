@@ -32,18 +32,18 @@ function update(key, value) {
     <fieldset class="form-stack" :aria-labelledby="label ? undefined : control.labelId?.value">
         <legend v-if="label" class="form-legend">{{ label }}</legend>
         <div class="form-grid">
-            <label :for="id" class="form-stack form-label">
-                {{ startLabel ?? t('components.dateRange.start') }}
+            <div class="form-stack">
+                <label :for="id" class="form-label">{{ startLabel ?? t('components.dateRange.start') }}</label>
                 <FormDatePicker v-bind="$attrs" :id="id" :name="startName || (name ? `${name}[start]` : undefined)"
                     :model-value="model?.start" :min="min" :max="maxStart" :disabled="unavailable" :loading="loading" :invalid="invalid"
                     :readonly="readonly" :required="required" @update:model-value="update('start', $event)" />
-            </label>
-            <label :for="endId" class="form-stack form-label">
-                {{ endLabel ?? t('components.dateRange.end') }}
+            </div>
+            <div class="form-stack">
+                <label :for="endId" class="form-label">{{ endLabel ?? t('components.dateRange.end') }}</label>
                 <FormDatePicker v-bind="$attrs" :id="endId" :name="endName || (name ? `${name}[end]` : undefined)"
                     :model-value="model?.end" :min="minEnd" :max="max" :disabled="unavailable" :loading="loading" :invalid="invalid"
                     :readonly="readonly" :required="required" @update:model-value="update('end', $event)" />
-            </label>
+            </div>
         </div>
     </fieldset>
 </template>

@@ -9,10 +9,15 @@ import { bundledMessages, createInterfaceI18n, hasBundledMessages, messageFuncti
 import { LocaleDirection } from '@/generated/enums';
 
 const localeCode = /^[a-z]{2,8}(?:-[a-zA-Z0-9]{2,8}){0,7}$/;
+const languageMemoryCookie = 'jobboard_locale_memory';
+
+function remembersLanguage() {
+    return !globalThis.document?.cookie.split(/;\s*/u).includes(`${languageMemoryCookie}=0`);
+}
 
 function savedLanguage() {
     try {
-        return localStorage.getItem('jobboard-locale') ?? sessionStorage.getItem('jobboard-locale');
+        return (remembersLanguage() ? localStorage.getItem('jobboard-locale') : null) ?? sessionStorage.getItem('jobboard-locale');
     } catch {
         return null;
     }
@@ -20,8 +25,13 @@ function savedLanguage() {
 
 function persistLanguage(code) {
     try {
-        localStorage.setItem('jobboard-locale', code);
-        sessionStorage.removeItem('jobboard-locale');
+        if (remembersLanguage()) {
+            localStorage.setItem('jobboard-locale', code);
+            sessionStorage.removeItem('jobboard-locale');
+        } else {
+            localStorage.removeItem('jobboard-locale');
+            sessionStorage.setItem('jobboard-locale', code);
+        }
     } catch {
         // A storage restriction still allows changing the language for the current page.
     }
@@ -53,8 +63,10 @@ function browserLanguage(languages) {
 }
 
 export const useLanguageStore = defineStore('language', () => {
+    /** @type {import('vue').Ref<import('@/api/localization').ManagedLanguage[]>} */
     const languages = ref([]);
     const current = ref('en');
+    const rememberLanguage = ref(remembersLanguage());
     const direction = ref(LocaleDirection.LeftToRight);
     const pending = ref(null);
     const enabled = computed(() => languages.value.length > 1);
@@ -173,6 +185,15 @@ export const useLanguageStore = defineStore('language', () => {
         if (await select(code, !alreadySaved)) persistLanguage(code);
     }
 
+    function setLanguageMemory(remember) {
+        const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `${languageMemoryCookie}=0; Max-Age=${remember ? 0 : 31_536_000}; Path=/; SameSite=Lax${secure}`;
+        rememberLanguage.value = remembersLanguage();
+        if (rememberLanguage.value !== remember) return false;
+        persistLanguage(current.value);
+        return true;
+    }
+
     async function restoreBundled(code) {
         const selectedGroups = missingGroups(code);
         if (selectedGroups.length) {
@@ -270,5 +291,5 @@ export const useLanguageStore = defineStore('language', () => {
         return message === key ? fallback?.replace?.(/\{([\w-]+)\}/gu, (token, name) => String(values[name] ?? token)) : message;
     }
 
-    return { languages, current, direction, pending, enabled, install, prime, change, initialize, prepare, refresh, revalidate, text };
+    return { languages, current, direction, pending, enabled, rememberLanguage, setLanguageMemory, install, prime, change, initialize, prepare, refresh, revalidate, text };
 });

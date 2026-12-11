@@ -11,6 +11,7 @@ final class ResumeAlerts
     /** @return CursorPaginator<int, ResumeAlert> */
     public function paginate(User $actor, int $limit, ?string $cursor): CursorPaginator
     {
-        return $actor->resumeAlerts()->whereNull('company_id')->latest()->latest('id')->cursorPaginate($limit, cursor: $cursor);
+        return ResumeAlert::query()->whereBelongsTo($actor, 'user')->whereNull('company_id')
+            ->latest()->latest('id')->cursorPaginate($limit, cursor: $cursor);
     }
 }

@@ -52,7 +52,7 @@ const { text: uiText } = useLanguageStore();
     @retry="load" @update:page="page = $event">
     <template #cell-title="{ row }"><UiLink :to="editor(row)">{{ row.title || uiText('jobForm.draft.untitled') }}</UiLink></template>
     <template #cell-updated_at="{ row }"><time :datetime="row.updated_at">{{ formatDate(row.updated_at) }}</time></template>
-    <template #cell-actions="{ row }"><UiButton variant="ghost" size="sm" @click="ask(row)">{{ uiText('jobForm.ui.delete-draft') }}</UiButton></template>
+    <template #cell-actions="{ row }"><UiButton icon="delete" variant="ghost" size="sm" @click="ask(row)">{{ uiText('jobForm.ui.delete-draft') }}</UiButton></template>
   </UiDataTable>
   <UiConfirmDialog v-model:open="opened" :title="uiText('jobForm.ui.delete-vacancy-draft')" :description="uiText('jobForm.draft.deleteConfirmation')"
     :confirm-label="uiText('jobForm.ui.delete-draft')" :loading="saving" :close-on-confirm="false" @confirm="remove">

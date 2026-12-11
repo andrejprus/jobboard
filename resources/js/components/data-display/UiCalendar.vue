@@ -1,4 +1,5 @@
 <script setup>
+import '../../../scss/components/_calendar.scss';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';

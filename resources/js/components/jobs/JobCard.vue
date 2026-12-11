@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { JobStatus } from '@/generated/enums';
 import { computed, useId } from 'vue';
 import { useRouter, type RouteLocationRaw } from 'vue-router';
@@ -26,12 +27,15 @@ const props = defineProps<{
     favorite?: boolean;
     favoriteLink?: RouteLocationRaw;
     favoriteDisabled?: boolean;
+    variant?: 'compact' | 'standard';
+    loadLogosWhenVisible?: boolean;
 }>();
 const emit = defineEmits<{ favorite: [] }>();
 const titleId = useId();
 const router = useRouter();
 const language = useLanguageStore();
 const { text: t } = language;
+const compact = computed(() => props.variant === 'compact');
 const details = computed(() => ({ name: 'job-details', params: { slug: props.job.slug } }));
 const postedAt = computed(() => props.job.posted_at ?? props.job.created_at);
 const fullDate = computed(() => formatDate(postedAt.value, { dateStyle: 'medium' }, language.current));
@@ -43,7 +47,8 @@ const skills = computed(() => (props.job.card?.primary_skills ?? props.job.skill
 const favoriteLabel = computed(() => t(props.favorite ? 'jobs.card.removeFavorite' : 'jobs.card.saveFavorite'));
 const excerpt = computed(() => {
     const text = (props.job.card?.summary || props.job.description || '').replace(/<[^>]*>?/gm, '').trim();
-    return text.length > 150 ? text.slice(0, 150) + '...' : text;
+    const characters = Array.from(text);
+    return characters.length > 150 ? characters.slice(0, 150).join('').trimEnd() + '...' : text;
 });
 
 const applicationLink = computed(() => {
@@ -59,15 +64,16 @@ const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.d
 </script>
 
 <template>
-    <article data-test="job-card" class="group flex h-full min-w-0 flex-col gap-3 rounded-lg border bg-surface p-4 shadow-sm focus-within:border-primary hover:border-control sm:p-5"
-        :aria-labelledby="titleId" :class="selected ? 'border-primary ring-1 ring-primary' : 'border-subtle'">
+    <article data-test="job-card" class="group ui-surface flex h-full min-w-0 flex-col gap-3 p-4 focus-within:border-primary hover:border-control"
+        :aria-labelledby="titleId" :data-variant="compact ? 'compact' : 'standard'"
+        :class="[compact ? '' : 'sm:p-5', selected ? 'border-primary ring-1 ring-primary' : '']">
         <header class="flex items-start gap-3">
-            <UiAvatar :name="job.company?.name" :src="job.company?.logo ?? ''" decorative>
+            <UiAvatar :name="job.company?.name" :src="job.company?.logo ?? ''" :size="compact ? 'sm' : 'md'" :load-when-visible="loadLogosWhenVisible" decorative>
                 <UiIcon v-if="!job.company?.name" name="companies" size="navigation" />
             </UiAvatar>
             <div class="min-w-0 flex-1 wrap-anywhere">
                 <UiHeading :id="titleId" as="h3" class="group-hover:text-primary">
-                    <RouterLink :to="details"><bdi>{{ job.title }}</bdi></RouterLink>
+                    <RouterLink :to="details" class="underline-offset-4 hover:underline"><bdi>{{ job.title }}</bdi></RouterLink>
                 </UiHeading>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary">
                     <bdi v-if="job.company?.name">{{ job.company.name }}</bdi>
@@ -77,25 +83,25 @@ const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.d
             <UiIconButton v-if="favoriteLink || favorite !== undefined" data-test="job-favorite" variant="ghost" :to="favoriteLink"
                 :label="favoriteLabel + ' · ' + job.title" :title="favoriteLabel" :aria-pressed="favoriteLink ? undefined : favorite"
                 :disabled="favoriteDisabled" :class="{ 'bg-info-surface text-info': favorite }" @click="!favoriteLink && emit('favorite')">
-                <UiIcon name="favorites" size="button" />
+                <UiIcon name="favorites" :variant="favorite ? 'filled' : 'outline'" size="button" />
             </UiIconButton>
         </header>
 
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-            <ul v-if="location || metadata.length" class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary wrap-anywhere" role="list">
+        <div class="flex min-w-0 flex-wrap gap-x-4 gap-y-2" :class="compact ? 'flex-col items-start' : 'items-baseline justify-between'">
+            <JobSalary :source="job.card?.salary" :legacy="job.salary_range" :currency="job.currency"
+                :negotiable="job.card?.salary_negotiable" class="min-w-0 max-w-full tabular-nums" />
+            <ul v-if="location || metadata.length" class="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-sm text-secondary wrap-anywhere" role="list">
                 <li v-if="location" class="flex min-w-0 items-center gap-1">
-                    <UiIcon name="location" class="shrink-0" /><span>{{ location }}</span>
+                    <UiCountryFlag :code="job.country"><UiIcon name="location" class="shrink-0" /></UiCountryFlag><span>{{ location }}</span>
                 </li>
                 <li v-for="value in metadata" :key="value" class="min-w-0">{{ value }}</li>
             </ul>
-            <JobSalary :source="job.card?.salary" :legacy="job.salary_range" :currency="job.currency"
-                :negotiable="job.card?.salary_negotiable" compact />
         </div>
 
+        <p v-if="excerpt" class="text-sm text-secondary wrap-anywhere">{{ excerpt }}</p>
         <ul v-if="skills.length" class="flex flex-wrap gap-2 wrap-anywhere" role="list" :aria-label="t('common.ui.skills')">
             <li v-for="skill in skills" :key="skill.id" class="min-w-0"><UiBadge variant="neutral" size="sm">{{ skill.name }}</UiBadge></li>
         </ul>
-        <p v-if="excerpt" class="text-sm text-secondary wrap-anywhere">{{ excerpt }}</p>
 
         <footer class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-subtle pt-2">
             <div class="flex flex-wrap items-center gap-2 text-meta text-muted">
@@ -106,8 +112,8 @@ const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.d
                 })" data-test="job-application-status" />
             </div>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <RouterLink :to="details" class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:text-info">
-                    {{ t('jobs.ui.view-details') }} <UiIcon name="forward" />
+                <RouterLink :to="details" class="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:text-info">
+                    {{ t('jobs.ui.view-details') }}
                 </RouterLink>
                 <slot name="actions" />
                 <UiButton v-if="application" :to="applicationLink" variant="secondary" data-test="job-apply">{{ t('jobs.card.viewApplication') }}</UiButton>

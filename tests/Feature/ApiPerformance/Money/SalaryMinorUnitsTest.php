@@ -5,10 +5,12 @@ namespace Tests\Feature\ApiPerformance\Money;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobFormDraft;
 use App\Models\Jobs\JobListing;
 use App\Support\MinorUnits;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -35,7 +37,7 @@ final class SalaryMinorUnitsTest extends TestCase
         ])->assertOk()->assertJsonPath('data.expected_salary_min', '1234.567')
             ->assertJsonMissingPath('data.expected_salary_min_minor');
         $this->getJson(self::PREFERENCES)->assertOk()->assertJsonPath('data.expected_salary_min', '1234.567');
-        $this->assertDatabaseHas('candidate_profiles', ['user_id' => $atLimit->id, 'expected_salary_min_minor' => 1234567]);
+        $this->assertDatabaseHas(Profile::class, ['user_id' => $atLimit->id, 'expected_salary_min_minor' => 1234567]);
 
         $this->patchJson(self::PREFERENCES, ['expected_salary_currency' => 'JPY'])
             ->assertUnprocessable()->assertJsonValidationErrors('expected_salary_min');
@@ -71,10 +73,10 @@ final class SalaryMinorUnitsTest extends TestCase
         ];
         $draft = $this->postJson(self::DRAFTS, ['form' => $form])->assertCreated()
             ->assertJsonPath('data.form.salary.min', '1234.567')->json('data.id');
-        $this->assertDatabaseHas('job_form_drafts', ['id' => $draft, 'salary_min_minor' => 1234567, 'salary_max_minor' => 1500001]);
+        $this->assertDatabaseHas(JobFormDraft::class, ['id' => $draft, 'salary_min_minor' => 1234567, 'salary_max_minor' => 1500001]);
         $job = $this->postJson(self::DRAFTS."/{$draft}/publish", ['revision' => 1])->assertOk()->json('data.published_job');
-        $this->assertDatabaseHas('job_form_details', ['job_id' => $job['id'], 'salary_min_minor' => 1234567, 'salary_max_minor' => 1500001]);
-        $this->assertDatabaseHas('job_listings', ['id' => $job['id'], 'matching_salary_max_minor' => 1500001]);
+        $this->assertDatabaseHas(JobFormDetails::class, ['job_id' => $job['id'], 'salary_min_minor' => 1234567, 'salary_max_minor' => 1500001]);
+        $this->assertDatabaseHas(JobListing::class, ['id' => $job['id'], 'matching_salary_max_minor' => 1500001]);
 
         $this->getJson('/api/v1/public/jobs/'.$job['slug'])->assertOk()
             ->assertJsonPath('data.form.salary.max', '1500.001')
@@ -93,14 +95,14 @@ final class SalaryMinorUnitsTest extends TestCase
             'minimum_salary' => '9000', 'desired_salary' => 10000, 'currency' => 'jpy', 'salary_period' => 'month',
         ], 'job_preferences' => ['expected_salary_max' => null]];
 
-        DB::table('candidate_profiles')->insert([
+        Profile::query()->insert([
             ['user_id' => $compatible->id, 'data' => json_encode($older, JSON_THROW_ON_ERROR)],
             ['user_id' => $incompatible->id, 'data' => json_encode($current, JSON_THROW_ON_ERROR)],
         ]);
-        DB::table('job_form_details')->insert([
+        JobFormDetails::query()->insert([
             'job_id' => $job->id, 'data' => '{"salary":{"min":"5000","currency":"JPY"}}',
         ]);
-        DB::table('job_listings')->where('id', $job->id)->update([
+        JobListing::query()->where('id', $job->id)->update([
             'matching_requirements' => '{"maximum_salary":9000,"salary_currency":"JPY","salary_period":"month"}',
         ]);
 
@@ -108,12 +110,12 @@ final class SalaryMinorUnitsTest extends TestCase
         $migration->down();
         $migration->up();
 
-        $this->assertDatabaseHas('candidate_profiles', [
+        $this->assertDatabaseHas(Profile::class, [
             'user_id' => $compatible->id, 'expected_salary_min_minor' => 9000, 'expected_salary_max_minor' => null,
         ]);
-        $this->assertDatabaseHas('candidate_profiles', ['user_id' => $incompatible->id, 'expected_salary_min_minor' => null]);
-        $this->assertDatabaseHas('job_form_details', ['job_id' => $job->id, 'salary_min_minor' => 5000]);
-        $this->assertDatabaseHas('job_listings', ['id' => $job->id, 'matching_salary_max_minor' => 9000, 'salary_range' => 'Depends on experience']);
+        $this->assertDatabaseHas(Profile::class, ['user_id' => $incompatible->id, 'expected_salary_min_minor' => null]);
+        $this->assertDatabaseHas(JobFormDetails::class, ['job_id' => $job->id, 'salary_min_minor' => 5000]);
+        $this->assertDatabaseHas(JobListing::class, ['id' => $job->id, 'matching_salary_max_minor' => 9000, 'salary_range' => 'Depends on experience']);
         $this->assertSame($older, Profile::query()->where('user_id', $compatible->id)->value('data'));
         $this->assertSame($current, Profile::query()->where('user_id', $incompatible->id)->value('data'));
     }
@@ -138,7 +140,7 @@ final class SalaryMinorUnitsTest extends TestCase
 
     private function currency(string $code): void
     {
-        DB::table('reference_entries')->insertOrIgnore([
+        ReferenceEntry::query()->insertOrIgnore([
             'kind' => 'currencies', 'code' => strtolower($code), 'name' => $code, 'active' => true,
         ]);
     }

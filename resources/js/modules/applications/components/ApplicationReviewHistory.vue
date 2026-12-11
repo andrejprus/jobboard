@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import type { EmployerApplicationDetail } from '@/types/openapi.generated';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -14,6 +15,10 @@ const label = (key: string) => props.application.stages.find((stage) => stage.ke
     <h3 class="font-semibold">{{ t('employer.ui.stage-history') }}</h3>
     <ul v-if="application.history.length" class="mt-2 divide-y divide-subtle">
       <li v-for="step in application.history" :key="step.id" class="py-2 text-sm text-secondary">
+        <div v-if="step.actor" class="mb-1 flex items-center gap-2">
+          <UiAvatar :src="step.actor.avatar_url" :name="step.actor.name" :size="24" decorative />
+          <span>{{ step.actor.name }}</span>
+        </div>
         <template v-if="step.from_stage">
           {{ label(step.from_stage) }} <UiIcon name="forward" :label="t('common.ui.transition-to')" />
         </template>

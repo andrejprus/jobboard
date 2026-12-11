@@ -1,4 +1,5 @@
 <script setup>
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { CompanyMediaType, CompanyVerificationStatus, PublicEnumGroup } from '@/generated/enums';
 import { createCompany, saveCompany } from '@/modules/companies/api';
 import { defineAsyncComponent, computed, nextTick, reactive, watch } from 'vue';
@@ -7,6 +8,8 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
+import FormPhoneInput from '@/components/forms/FormPhoneInput.vue';
+import FormIdentifierInput from '@/components/forms/FormIdentifierInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
@@ -244,8 +247,10 @@ function numberMax(key) {
           <div class="grid gap-4 sm:grid-cols-2">
             <FormField v-for="([label, type, limit], key) in section.fields" :id="`company-${key}`" :key="key" :name="key" :label="t(label)"
               :description="key === 'slug' ? t('company.editor.slugHelp') : undefined" :required="key === 'name'" :error="fieldError(key)">
-              <FormInput v-model="form[key]" :type="type" :maxlength="limit" :minlength="key === 'name' ? 2 : undefined" :min="numberMin(key, type)" :max="numberMax(key)"
-                :pattern="key === 'slug' && creating ? '[a-z0-9]+(?:-[a-z0-9]+)*' : undefined" :readonly="key === 'slug' && !creating" />
+              <FormIdentifierInput v-if="key === 'slug'" v-model="form.slug" :source="form.name" :maxlength="Number(limit)"
+                :pattern="creating ? '[a-z0-9]+(?:-[a-z0-9]+)*' : undefined" :readonly="!creating" />
+              <FormPhoneInput v-else-if="type === 'tel'" v-model="form[key]" :maxlength="limit" />
+              <FormInput v-else v-model="form[key]" :type="type" :maxlength="limit" :minlength="key === 'name' ? 2 : undefined" :min="numberMin(key, type)" :max="numberMax(key)" />
             </FormField>
             <template v-if="section.id === 'company-details'">
               <FormField id="company-size" name="company_size" :label="t('company.editor.field.size')" :error="fieldError('company_size')"
@@ -257,7 +262,9 @@ function numberMax(key) {
                 <FormSelect v-model="form.industry_id" :options="industryOptions" :empty-value="null" :placeholder="t('company.editor.selectIndustry')" />
               </FormField>
               <FormField id="company-languages" name="company_languages" :label="t('company.editor.companyLanguages')" :error="fieldError('company_languages')">
-                <FormMultiSelect v-model="form.company_languages" :options="languageOptions" :size="4" />
+                <FormMultiSelect v-model="form.company_languages" :options="languageOptions">
+                  <template #option="{ option }"><UiFlagLabel :locale="option.value" :label="option.label" /></template>
+                </FormMultiSelect>
               </FormField>
               <p v-if="industries.error.value || languages.error.value" role="alert" class="text-sm text-danger">{{ t('errors.actionFailed') }}</p>
             </template>

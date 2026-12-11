@@ -1,4 +1,5 @@
 <script setup>
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput, FormSelect } from '@/components/forms';
 import { useFieldValidation } from '@/components/forms/validationErrors';
@@ -111,12 +112,15 @@ const { text: uiText } = useLanguageStore();
             <p v-if="!entries?.length" class="mt-2 text-sm text-secondary">{{ uiText('employer.ui.no-eligible-candidates-saved') }}</p>
             <ul v-else class="mt-2 divide-y divide-subtle">
               <li v-for="entry in entries" :key="entry.id" class="flex flex-wrap justify-between gap-3 py-3 text-sm">
-                <div>
-                  <RouterLink :to="scoped(`/employer/applications/${entry.application_id}`)" class="font-semibold text-info hover:underline">{{ entry.candidate_name }}</RouterLink>
-                  <p v-if="entry.tags.length" class="text-secondary">{{ entry.tags.join(' · ') }}</p>
-                  <RichTextContent v-if="entry.note" :value="entry.note_document ?? entry.note" class="text-secondary" />
-                  <p class="mt-1 text-xs text-muted">{{ uiText('employer.talentPool.retentionDescription', undefined, { value1: (formatDate(entry.retain_until)) }) }}</p>
-                  <p v-if="entry.remind_at" class="mt-1 text-xs text-muted">{{ uiText('employer.ui.reminder-value1', undefined, { value1: (formatDate(entry.remind_at)) }) }}</p>
+                <div class="flex min-w-0 items-start gap-3">
+                  <UiAvatar :name="entry.candidate_name" :src="entry.candidate_avatar_url" :size="40" decorative />
+                  <div class="min-w-0 wrap-anywhere">
+                    <RouterLink :to="scoped(`/employer/applications/${entry.application_id}`)" class="font-semibold text-info hover:underline">{{ entry.candidate_name }}</RouterLink>
+                    <p v-if="entry.tags.length" class="text-secondary">{{ entry.tags.join(' · ') }}</p>
+                    <RichTextContent v-if="entry.note" :value="entry.note_document ?? entry.note" class="text-secondary" />
+                    <p class="mt-1 text-xs text-muted">{{ uiText('employer.talentPool.retentionDescription', undefined, { value1: (formatDate(entry.retain_until)) }) }}</p>
+                    <p v-if="entry.remind_at" class="mt-1 text-xs text-muted">{{ uiText('employer.ui.reminder-value1', undefined, { value1: (formatDate(entry.remind_at)) }) }}</p>
+                  </div>
                 </div>
                 <button type="button" :class="secondaryButton" :disabled="saving" @click="remove(entry.application_id)">{{ uiText('common.ui.remove') }}</button>
               </li>

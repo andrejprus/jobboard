@@ -4,11 +4,14 @@ namespace Tests\Feature\Cabinets\Candidate;
 
 use App\Enums\Notifications\CandidateActivityKind;
 use App\Models\Applications\Application;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
+use App\Models\Messaging\Message;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeGrant;
 use App\Models\Skills\Skill;
+use App\Models\Users\CandidatePrivacyRequest;
 use App\Services\Notifications\CandidateActivity;
 use App\Services\Reports\ReportFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,6 +27,23 @@ class CareerWorkflowTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/candidate';
+
+    public function test_public_candidate_profile_honors_existing_hidden_company_identifiers(): void
+    {
+        $hiddenEmployer = $this->employer();
+        $otherEmployer = $this->employer();
+        $candidate = $this->seeker();
+        $candidate->settings()->create(['data' => [
+            'profile_audience' => 'public',
+            'hidden_company_ids' => ['000'.$hiddenEmployer->company->id],
+        ]]);
+        $path = '/api/v1/public/candidates/'.$candidate->id;
+
+        Sanctum::actingAs($hiddenEmployer);
+        $this->getJson($path)->assertNotFound();
+        Sanctum::actingAs($otherEmployer);
+        $this->getJson($path)->assertOk()->assertJsonPath('data.id', $candidate->id);
+    }
 
     public function test_applications_can_be_filtered_by_a_single_vacancy_for_the_signed_in_candidate(): void
     {
@@ -124,7 +144,7 @@ class CareerWorkflowTest extends TestCase
         $id = $this->postJson(self::API.'/resumes', $upload + ['language' => 'en-GB'])
             ->assertCreated()->assertJsonPath('data.language', 'en-GB')->json('data.id');
 
-        DB::table('reference_entries')->where(['kind' => 'languages', 'code' => 'en'])->update(['active' => false]);
+        ReferenceEntry::query()->where(['kind' => 'languages', 'code' => 'en'])->update(['active' => false]);
         $this->patchJson(self::API.'/resumes/'.$id, ['title' => 'Updated resume', 'language' => 'en-GB'])
             ->assertOk()->assertJsonPath('data.language', 'en-GB');
         $this->postJson(self::API.'/resumes', $upload + ['language' => 'en-GB'])
@@ -266,7 +286,7 @@ class CareerWorkflowTest extends TestCase
         $this->patchJson(self::API.'/privacy', [
             'profile_audience' => 'private', 'field_visibility' => ['avatar' => 'private'], 'marketing_opt_in' => true,
         ])->assertOk();
-        DB::table('candidate_privacy_requests')->where('id', $request)->update(['status' => 'approved']);
+        CandidatePrivacyRequest::query()->where('id', $request)->update(['status' => 'approved']);
         $download = $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertDownload('jobboard-account.json')
             ->assertHeader('Cache-Control', 'no-store, private');
         $archive = json_decode($download->streamedContent(), true, flags: JSON_THROW_ON_ERROR);
@@ -285,14 +305,14 @@ class CareerWorkflowTest extends TestCase
         $employer = $this->employer();
         $thread = Conversation::factory()->create(['seeker_id' => $candidate->id, 'employer_id' => $employer->id]);
         $thread->messages()->create(['sender_id' => $employer->id, 'content' => 'Received message']);
-        DB::table('messages')->insert(array_map(fn (int $number) => [
+        Message::query()->insert(array_map(fn (int $number) => [
             'conversation_id' => $thread->id, 'sender_id' => $candidate->id,
             'content' => "Sent message $number", 'created_at' => now(), 'updated_at' => now(),
         ], range(1, 205)));
 
         Sanctum::actingAs($candidate);
         $request = $this->postJson(self::API.'/privacy/requests', ['kind' => 'export'])->assertCreated()->json('data.id');
-        DB::table('candidate_privacy_requests')->where('id', $request)->update(['status' => 'approved']);
+        CandidatePrivacyRequest::query()->where('id', $request)->update(['status' => 'approved']);
         $messageQueries = fn () => collect(DB::getQueryLog())->pluck('query')->filter(
             fn (string $query) => str_contains($query, 'from "messages"'),
         );

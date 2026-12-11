@@ -6,6 +6,7 @@ use App\Data\Notifications\NotificationContext;
 use App\Data\Notifications\NotificationDelivery;
 use App\Enums\Notifications\NotificationCategory;
 use App\Exceptions\ApiProblem;
+use App\Models\Notifications\CabinetNotification;
 use App\Models\Users\User;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +20,7 @@ final class SendCabinetNotification
             'message' => $message,
             'message_document' => $document === null ? null : json_encode($document, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             'delivery_key' => $deliveryKey,
-            'category' => ($context?->category ?? NotificationCategory::System)->value,
+            'category' => ($context->category ?? NotificationCategory::System)->value,
             'related_id' => $context?->relatedId,
             'company_id' => $context?->companyId,
             'created_at' => now(),
@@ -27,12 +28,12 @@ final class SendCabinetNotification
         ];
 
         if ($deliveryKey === null) {
-            return new NotificationDelivery(DB::table('cabinet_notifications')->insertGetId($attributes), true);
+            return new NotificationDelivery(CabinetNotification::query()->insertGetId($attributes), true);
         }
 
         return DB::transaction(function () use ($recipient, $deliveryKey, $attributes): NotificationDelivery {
-            $created = DB::table('cabinet_notifications')->insertOrIgnore($attributes) === 1;
-            $notification = DB::table('cabinet_notifications')
+            $created = CabinetNotification::query()->insertOrIgnore($attributes) === 1;
+            $notification = CabinetNotification::query()
                 ->where(['user_id' => $recipient->id, 'delivery_key' => $deliveryKey])
                 ->firstOrFail(['id', 'title', 'message', 'message_document', 'category', 'related_id', 'company_id']);
 

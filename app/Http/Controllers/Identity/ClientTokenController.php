@@ -10,6 +10,7 @@ use App\Http\Requests\Identity\ListClientTokensRequest;
 use App\Http\Resources\Identity\AccessTokenResource;
 use App\Http\Resources\Identity\AccountResource;
 use App\Http\Resources\Identity\DeviceTokenResource;
+use App\Queries\Identity\AccountDetails;
 use App\Services\Identity\AccessTokens;
 use App\Services\Identity\Cabinets;
 use Illuminate\Http\JsonResponse;
@@ -36,9 +37,9 @@ final class ClientTokenController
         return DeviceTokenResource::collection($devices)->response()->header('Cache-Control', 'no-store');
     }
 
-    public function show(Request $request): JsonResponse
+    public function show(Request $request, AccountDetails $accounts): JsonResponse
     {
-        $user = $request->user();
+        $user = $accounts->withPhoto($request->user());
 
         return (new AccountResource($user, Cabinets::abilitiesFor($user)))->response()->header('Cache-Control', 'no-store');
     }

@@ -160,7 +160,7 @@ async function register() {
               :max-level="employer ? 'country' : 'city'" region-id="region_id" city-id="city_id" :required-level="employer ? 'country' : undefined" />
           </FormField>
           <FormField id="preferred_locale" name="preferred_locale" :label="t('auth.preferredLanguage')" :error="auth.errors.preferred_locale" required>
-            <FormSelect v-model="form.preferred_locale" autocomplete="language" :placeholder="t('common.selectLanguage')" :options="languages" />
+            <FormSelect v-model="form.preferred_locale" flag-kind="language" autocomplete="language" :placeholder="t('common.selectLanguage')" :options="languages" />
           </FormField>
         </fieldset>
         <fieldset v-if="employer" class="space-y-4 rounded-lg border border-subtle p-4">
@@ -190,13 +190,13 @@ async function register() {
             :label="t('common.password')" :confirmation-label="t('auth.confirmPassword')"
             :error="auth.errors.password" :confirmation-error="auth.errors.password_confirmation" />
           <div class="space-y-3">
-            <details v-if="termsVersion" class="rounded-md border border-subtle p-3 text-sm text-muted">
+            <details v-if="termsVersion" :lang="terms.locale" class="rounded-md border border-subtle p-3 text-sm text-muted">
               <summary class="cursor-pointer font-semibold text-strong">{{ terms.title }}</summary>
               <RichTextContent :value="terms.body_document ?? terms.body" class="mt-2" />
             </details>
             <p v-else-if="termsLoading" class="text-sm text-secondary" role="status">{{ t('components.loading') }}</p>
             <UiAlert v-else-if="termsUnavailable" variant="warning" :title="t('auth.termsUnavailable')" announce>
-              <UiButton size="sm" variant="secondary" @click="termsRetry++">{{ t('common.retry') }}</UiButton>
+              <UiButton icon="refresh" size="sm" variant="secondary" @click="termsRetry++">{{ t('common.retry') }}</UiButton>
             </UiAlert>
             <FormField id="terms_accepted" name="terms_accepted" :error="auth.errors.terms_accepted ?? auth.errors.terms_version" :disabled="!termsVersion" required>
               <FormCheckbox v-model="form.terms_accepted" :label="t('auth.terms')" />

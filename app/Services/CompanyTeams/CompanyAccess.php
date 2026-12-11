@@ -6,10 +6,9 @@ use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
-use Illuminate\Support\Facades\DB;
 
 final class CompanyAccess
 {
@@ -75,36 +74,39 @@ final class CompanyAccess
 
     private const COMPANY_WIDE = [CompanyPermission::CompanyManage, CompanyPermission::TeamManage, CompanyPermission::StagesManage, CompanyPermission::TalentManage];
 
+    /** @return Builder<Company> */
     public static function companies(User $user): Builder
     {
         return Company::query()
-            ->when(! $user->isEmployer() || $user->isBlocked(), fn (Builder $query) => $query->whereRaw('1 = 0'))
+            ->when(! $user->isEmployer() || $user->isBlocked(), fn (Builder $query) => $query->whereKey([]))
             ->where(fn (Builder $query) => $query->where('user_id', $user->id)
                 ->orWhereIn('id', self::activeMemberships($user)->select('company_id')));
     }
 
+    /** @return Builder<CompanyMember> */
     public static function activeMemberships(User $user): Builder
     {
         return CompanyMember::query()->where('user_id', $user->id)->where('active', true)
             ->whereIn('role', TeamMemberRole::delegable())
-            ->when(! $user->isEmployer() || $user->isBlocked(), fn (Builder $query) => $query->whereRaw('1 = 0'));
+            ->when(! $user->isEmployer() || $user->isBlocked(), fn (Builder $query) => $query->whereKey([]));
     }
 
     /** The optional job column belongs to the calling query and is chosen by server code. */
     public static function permittedCompanyIds(User $user, CompanyPermission|string $ability, ?string $jobIdColumn = null): Builder
     {
-        $companies = Company::query()->select('companies.id');
+        $company = new Company;
+        $companies = Company::query()->select($company->getQualifiedKeyName());
         $ability = self::permission($ability);
         if (! $user->isEmployer() || $user->isBlocked() || $ability === null) {
-            return $companies->whereRaw('1 = 0');
+            return $companies->whereKey([]);
         }
 
         $members = self::forAbility(
-            self::activeMemberships($user)->selectRaw('1')->whereColumn('company_id', 'companies.id'),
+            self::activeMemberships($user)->select('id')->whereColumn('company_id', $company->getQualifiedKeyName()),
             $ability, $jobIdColumn,
         );
 
-        return $companies->where(fn (Builder $query) => $query->where('companies.user_id', $user->id)->orWhereExists($members));
+        return $companies->where(fn (Builder $query) => $query->where($company->qualifyColumn('user_id'), $user->id)->orWhereExists($members));
     }
 
     public static function eligibleStaff(Company $company, ?int $jobId, CompanyPermission|string $ability): Builder
@@ -112,17 +114,17 @@ final class CompanyAccess
         $users = User::query()->employers()->whereNull('blocked_at');
         $ability = self::permission($ability);
         if ($ability === null) {
-            return $users->whereRaw('1 = 0');
+            return $users->whereKey([]);
         }
 
         $members = self::forAbility(
-            CompanyMember::query()->selectRaw('1')->whereColumn('user_id', 'users.id')
+            CompanyMember::query()->select('id')->whereColumn('user_id', $users->getModel()->getQualifiedKeyName())
                 ->where('company_id', $company->id)->where('active', true),
             $ability, $jobId, restrictAssignments: $jobId !== null,
         );
 
         return $users->when($jobId !== null, fn (Builder $staff) => $staff
-            ->whereExists($company->jobs()->whereKey($jobId)->selectRaw('1')->getQuery()))
+            ->whereExists(JobListing::query()->where('company_id', $company->id)->whereKey($jobId)->select('id')))
             ->where(fn (Builder $allowed) => $allowed->whereKey($company->user_id)->orWhereExists($members));
     }
 
@@ -141,9 +143,9 @@ final class CompanyAccess
             $members->where(function (Builder $scope) use ($job): void {
                 $scope->whereNotIn('role', TeamMemberRole::assignedOnly());
                 if ($job !== null) {
-                    $assignments = DB::table('company_member_jobs')->selectRaw('1')
-                        ->whereColumn('company_member_id', 'company_members.id');
-                    $scope->orWhereExists(is_int($job) ? $assignments->where('job_id', $job) : $assignments->whereColumn('job_id', $job));
+                    $scope->orWhereHas('jobAssignments', fn (Builder $assignments) => is_int($job)
+                        ? $assignments->where('job_id', $job)
+                        : $assignments->whereColumn('job_id', $job));
                 }
             });
         }
@@ -163,7 +165,9 @@ final class CompanyAccess
 
     private static function defaultCompany(User $user): Builder
     {
-        return self::companies($user)->orderByRaw('CASE WHEN user_id = ? THEN 0 ELSE 1 END', [$user->id])->orderBy('id');
+        return self::companies($user)
+            ->withExists(['user as owned_by_actor' => fn (Builder $owner) => $owner->whereKey($user->id)])
+            ->orderByDesc('owned_by_actor')->orderBy('id');
     }
 
     public static function membership(User $user, Company $company): ?CompanyMember
@@ -218,10 +222,11 @@ final class CompanyAccess
             return true;
         }
 
-        return $jobId !== null && self::memberJobs($member?->id)->where('job_id', $jobId)->exists();
+        return $jobId !== null && self::memberJobs($member?->id)->whereKey($jobId)->exists();
     }
 
-    public static function assignedJobIds(User $user, Company $company): QueryBuilder
+    /** @return Builder<JobListing> */
+    public static function assignedJobIds(User $user, Company $company): Builder
     {
         return self::memberJobs(self::membership($user, $company)?->id);
     }
@@ -272,8 +277,9 @@ final class CompanyAccess
         return $ability instanceof CompanyPermission ? $ability : CompanyPermission::tryFrom($ability);
     }
 
-    private static function memberJobs(?int $memberId): QueryBuilder
+    /** @return Builder<JobListing> */
+    private static function memberJobs(?int $memberId): Builder
     {
-        return DB::table('company_member_jobs')->select('job_id')->where('company_member_id', $memberId);
+        return JobListing::query()->select('id')->whereHas('assignedMembers', fn (Builder $members) => $members->whereKey($memberId));
     }
 }

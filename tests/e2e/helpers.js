@@ -1,11 +1,20 @@
 import { expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
+export const fixturePng = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAC0lEQVQImWNgQAYAAA4AAbGa6gYAAAAASUVORK5CYII=',
+    'base64',
+);
+
 export function horizontalOverflow(page) {
     return page.evaluate(() => {
         const { scrollWidth, clientWidth } = document.documentElement;
         return Math.max(0, scrollWidth - clientWidth);
     });
+}
+
+export function flagAssetPattern(code) {
+    return new RegExp(`/build/assets/flags/[a-f0-9]{12}/${RegExp.escape(code)}\\.svg$`, 'u');
 }
 
 export async function openInterfaceLanguages(trigger) {
