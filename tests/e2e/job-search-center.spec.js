@@ -304,6 +304,7 @@ test('mobile candidate opens the filter drawer and restores a saved search', asy
     const accessibility = await new AxeBuilder({ page }).include('dialog[open]')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);
+    await drawer.getByRole('button', { name: 'Vacancy details', exact: true }).click();
     await drawer.getByLabel('Work format').selectOption('hybrid');
     await drawer.getByRole('button', { name: 'Apply filters', exact: true }).click();
     await expect(drawer).toBeHidden();
@@ -339,6 +340,8 @@ test('editing a saved search updates the named entry from a filter-only link and
     const mode = page.getByLabel('Work format', { exact: true });
     await expect(page.getByText('Infrastructure watch', { exact: false }).last()).toBeVisible();
     await expect(save).toHaveCount(0);
+    await page.getByRole('complementary', { name: 'Search filters', exact: true })
+        .getByRole('button', { name: 'Vacancy details', exact: true }).click();
     await mode.selectOption('hybrid');
     await expect(save).toBeVisible();
     await mode.selectOption('');

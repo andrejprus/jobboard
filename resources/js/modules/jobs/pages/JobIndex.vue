@@ -22,7 +22,7 @@ import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
 import JobSearchEmptyState from '@/components/jobs/JobSearchEmptyState.vue';
 import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchBar from '../components/JobSearchBar.vue';
-import { activeFilterLabels, hasFilters, jobSearchFiltersId, listFilters, savedSearchLocation, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
+import { activeFilterLabels, flagFilters, hasFilters, jobSearchFiltersId, listFilters, savedSearchLocation, scalarFilters, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
 
 type Listing = PublicJob & { is_favorite?: boolean };
 type PreviewMode = 'none' | 'drawer' | 'inline';
@@ -52,6 +52,10 @@ const saveOpen = ref(false);
 const notice = ref(false);
 const labels = shallowRef<FilterLabels>({});
 const filters = shallowRef<SearchSelection>(searchSelection(route.query));
+const activeFilterCount = computed(() =>
+    scalarFilters.filter((key) => key !== 'q' && filters.value[key]).length
+    + flagFilters.filter((key) => filters.value[key]).length
+    + listFilters.reduce((total, key) => total + (filters.value[key]?.length ?? 0), 0));
 const filterDraft = shallowRef<SearchSelection>();
 const keywordDraft = ref<string>();
 const draft = computed<SearchSelection>(() => ({ ...(filterDraft.value ?? filters.value), q: keywordDraft.value ?? filters.value.q }));
@@ -294,38 +298,52 @@ async function goToPage(next: number) {
 
 <template>
     <div class="job-search-center py-4 sm:py-6">
-        <header class="space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <UiHeading as="h1" class="inline-flex items-start gap-2 text-page-title"><UiIcon name="jobs" size="primary" />{{ t('jobs.search.title') }}</UiHeading>
+        <header class="job-search-hero">
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+                <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+                    <span class="job-search-mark" aria-hidden="true"><UiIcon name="jobs" size="primary" /></span>
+                    <div class="min-w-0 space-y-1">
+                        <UiHeading as="h1" size="lg">{{ t('jobs.search.title') }}</UiHeading>
+                        <p v-if="savedSearch" class="text-sm text-secondary wrap-anywhere"><RouterLink :to="{ name: 'candidate.saved-searches' }" class="text-primary underline">{{ t('navigation.candidate.saved-searches') }}</RouterLink> · {{ savedSearch.title }}</p>
+                    </div>
+                </div>
                 <UiButton v-if="lookupFailed" variant="secondary" icon="refresh" @click="retryLookup">{{ t('jobs.search.retry') }}</UiButton>
                 <UiButton v-else-if="canSave && (changed || !savedSearch)" :variant="changed ? 'primary' : 'secondary'"
                     :disabled="findingSearch" :loading="savingChanges" :icon="changed ? 'save' : 'favorites'" @click="startSaving">
                     {{ t(changed ? 'jobs.ui.save-changes' : 'candidate.ui.save-search') }}
                 </UiButton>
             </div>
-            <p v-if="savedSearch" class="text-sm text-secondary"><RouterLink :to="{ name: 'candidate.saved-searches' }" class="text-primary underline">{{ t('navigation.candidate.saved-searches') }}</RouterLink> · {{ savedSearch.title }}</p>
+            <JobSearchBar :keyword="filters.q ?? ''" :errors="fieldErrors.q" :pending="loading" @draft="keywordDraft = $event" @search="apply({ ...filters, q: $event || undefined })" />
             <p v-if="lookupFailed" role="alert" class="text-sm text-danger">{{ t('errors.sectionLoadFailed') }}</p>
             <p v-if="saveError" role="alert" class="text-sm text-danger">{{ saveError }}</p>
-            <JobSearchBar :keyword="filters.q ?? ''" :errors="fieldErrors.q" :pending="loading" @draft="keywordDraft = $event" @search="apply({ ...filters, q: $event || undefined })" />
-            <JobFilterChips v-if="hasFilters(filters)" :filters="filters" :labels="labels" @remove="remove" @reset="reset" />
-            <div ref="filterTrigger" class="job-filter-trigger">
-                <UiButton variant="secondary" :aria-expanded="drawer" @click="openDrawer">
-                    <UiIcon name="filters" size="button" />{{ t('home.search.filters') }}
-                </UiButton>
-            </div>
             <p v-if="notice && !changed" role="status" class="flex flex-wrap items-center gap-2 text-sm text-success">
                 <UiIcon name="success" />{{ t('jobs.search.saved') }}
                 <RouterLink class="text-primary underline" :to="{ name: 'candidate.saved-searches' }">{{ t('navigation.candidate.saved-searches') }}</RouterLink>
             </p>
         </header>
 
-        <div ref="columns" class="job-search-columns mt-4" :data-preview="Boolean(visiblePreview && previewMode === 'inline')">
+        <div class="job-search-refinements" :data-filtered="hasFilters(filters)">
+            <div ref="filterTrigger" class="job-filter-trigger">
+                <UiButton variant="secondary" icon="filters" aria-haspopup="dialog" :aria-expanded="drawer" @click="openDrawer">
+                    {{ t('home.search.filters') }}
+                    <span v-if="activeFilterCount" class="job-search-filter-count" aria-hidden="true">{{ activeFilterCount }}</span>
+                </UiButton>
+            </div>
+            <JobFilterChips v-if="hasFilters(filters)" :filters="filters" :labels="labels" @remove="remove" @reset="reset" />
+        </div>
+
+        <div ref="columns" class="job-search-columns" :data-preview="Boolean(visiblePreview && previewMode === 'inline')">
             <aside :id="jobSearchFiltersId" ref="filterPanel" tabindex="-1" class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
-                <UiHeading as="h2" class="mb-4 flex items-start gap-2 text-card-title"><UiIcon name="filters" size="navigation" />{{ t('home.search.filters') }}</UiHeading>
+                <div class="job-search-sidebar-header">
+                    <UiHeading as="h2" size="sm" class="flex items-center gap-2">
+                        <UiIcon name="filters" size="navigation" class="text-primary" />{{ t('home.search.filters') }}
+                    </UiHeading>
+                    <span v-if="activeFilterCount" class="job-search-filter-count" aria-hidden="true">{{ activeFilterCount }}</span>
+                </div>
                 <JobFilters v-if="desktopFilters && !drawer" :filters="filters" :errors="fieldErrors" @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
             </aside>
 
-            <section class="min-w-0 space-y-4" aria-labelledby="job-search-results">
+            <section class="job-search-results" aria-labelledby="job-search-results" :aria-busy="loading || undefined">
                 <JobResultsHeader v-model="sort" :total="loading || error ? null : meta.total ?? 0"
                     :salary-comparable="Boolean(filters.salary_currency && filters.salary_period)" :salary-controls="platform.settings.ui_search_salary" />
                 <JobListSkeleton v-if="loading" :label="t('jobs.search.loading')" />
@@ -340,7 +358,7 @@ async function goToPage(next: number) {
                     </template>
                 </StateBlock>
                 <JobSearchEmptyState v-else-if="!jobs.length" :filtered="hasFilters(filters)" @reset="reset" />
-                <JobList v-else :jobs="jobs" :preview="visiblePreview" :quick-preview="canPreview" load-logos-when-visible @preview="changePreview" />
+                <JobList v-else :jobs="jobs" variant="search" :preview="visiblePreview" :quick-preview="canPreview" load-logos-when-visible @preview="changePreview" />
 
                 <div v-if="!loading && !error && (meta.last_page ?? 1) > 1" class="space-y-2">
                     <p class="text-center text-sm text-secondary">{{ t('jobs.search.page', undefined, { page, total: meta.last_page }) }}</p>

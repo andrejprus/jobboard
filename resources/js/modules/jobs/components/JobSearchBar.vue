@@ -36,13 +36,13 @@ onScopeDispose(() => clearTimeout(timer));
 </script>
 
 <template>
-    <UiForm class="job-search-bar" role="search" :aria-label="t('jobs.search.title')" @submit="submit">
+    <UiForm class="job-search-bar min-w-0" role="search" :aria-label="t('jobs.search.title')" @submit="submit">
         <FormField icon="search" id="search" :label="t('home.search.keyword')" :error="keyword === props.keyword ? errors : undefined">
             <FormSearchActions>
                 <FormSearchInput :model-value="keyword" maxlength="150" :pending="pending" :placeholder="t('home.search.keywordPrompt')"
-                    @update:model-value="input" @clear="submit" />
+                    class="min-h-12" @update:model-value="input" @clear="submit" />
                 <template #actions>
-                    <UiButton type="submit" icon="search">{{ t('common.ui.search') }}</UiButton>
+                    <UiButton type="submit" icon="search" class="h-12 w-full">{{ t('common.ui.search') }}</UiButton>
                 </template>
             </FormSearchActions>
         </FormField>

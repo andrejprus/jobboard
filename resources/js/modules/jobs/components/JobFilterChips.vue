@@ -24,14 +24,14 @@ const chips = computed(() => [
 </script>
 
 <template>
-    <div v-if="chips.length" class="flex flex-wrap items-center gap-2">
-        <ul class="flex min-w-0 flex-wrap gap-2" :aria-label="t('home.search.filters')">
+    <div v-if="chips.length" class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <ul class="flex min-w-0 flex-1 flex-wrap gap-2" :aria-label="t('home.search.filters')">
             <li v-for="chip in chips" :key="chip.key + (chip.value ?? '')" class="min-w-0 max-w-full">
                 <UiButton variant="secondary" size="sm" :aria-label="t('common.actions.removeNamed', undefined, { name: chip.label })" @click="emit('remove', chip.key, chip.value)">
                     <UiFlagLabel v-if="chip.key === 'languages'" :locale="chip.value" :label="chip.label" />
                     <UiFlagLabel v-else-if="chip.key === 'country' || chip.key === 'country_code'" :code="filters[chip.key]" :label="chip.label" />
                     <span v-else class="wrap-anywhere">{{ chip.label }}</span>
-                    <UiIcon name="close" size="inline" />
+                    <UiIcon name="close" size="inline" class="shrink-0" />
                 </UiButton>
             </li>
         </ul>

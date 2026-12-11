@@ -15,6 +15,7 @@ test('touch filters remain usable when the on-screen keyboard reduces the visual
     await expect(drawer).toBeVisible();
     const bounds = await drawer.boundingBox();
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(390 - 24);
+    await drawer.getByRole('button', { name: 'Vacancy details', exact: true }).tap();
     const company = drawer.locator('input#job-search-company');
     await company.fill('Platform');
     await page.evaluate(() => {

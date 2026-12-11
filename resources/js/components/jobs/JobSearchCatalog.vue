@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, watchEffect } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -11,6 +10,7 @@ import { useLanguageStore } from '@/stores/language';
 const category = defineModel<string | number>('category', { default: '' });
 const employment = defineModel<string | number>('employment', { default: '' });
 const mode = defineModel<string>('mode', { default: '' });
+defineProps<{ errors?: Partial<Record<'category' | 'employment' | 'mode', string[]>> }>();
 const emit = defineEmits<{ selection: [selection: { parentId: number | null; category?: string; employment?: string; mode?: string }] }>();
 const language = useLanguageStore();
 const { text: t } = language;
@@ -36,16 +36,14 @@ watchEffect(() => {
 </script>
 
 <template>
-    <FormField icon="category" id="category" :label="t('common.ui.category')">
-        <FormSearchActions>
-            <FormSelect v-model="category" :options="categories" :placeholder="t('jobs.ui.all-categories')" :loading="categoriesLoading" />
-            <template v-if="$slots.actions" #actions><slot name="actions" /></template>
-        </FormSearchActions>
+    <FormField icon="category" id="category" name="category_id" :label="t('common.ui.category')" :error="errors?.category">
+        <FormSelect v-model="category" :options="categories" :placeholder="t('jobs.ui.all-categories')" :loading="categoriesLoading" />
     </FormField>
-    <FormField icon="jobs" id="type" :label="t('jobs.ui.job-type')">
+    <slot name="after-category" />
+    <FormField icon="jobs" id="type" name="employment_type" :label="t('jobs.ui.job-type')" :error="errors?.employment">
         <FormSelect v-model="employment" :options="types" :placeholder="t('jobs.ui.all-types')" :loading="typesLoading" />
     </FormField>
-    <FormField icon="jobs" id="work-mode" :label="t('jobs.ui.work-format')">
+    <FormField icon="jobs" id="work-mode" name="work_mode" :label="t('jobs.ui.work-format')" :error="errors?.mode">
         <FormSelect v-model="mode" :options="modeOptions" :placeholder="t('jobs.ui.all-work-formats')" :loading="modesLoading" />
     </FormField>
     <p v-if="categoryError || typeError || modeError" class="col-span-full text-caption text-danger" role="alert">{{ t('common.reference.unavailable') }}</p>

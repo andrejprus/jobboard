@@ -11,7 +11,7 @@ const props = defineProps<{
     preview?: string;
     quickPreview?: boolean;
     columns?: 2 | 3;
-    variant?: 'compact' | 'standard';
+    variant?: 'compact' | 'standard' | 'search';
     loadLogosWhenVisible?: boolean;
     cardStates?: ReturnType<typeof useJobCardStates>;
     hideStateFeedback?: boolean;
@@ -37,7 +37,7 @@ async function changeFavorite(id: number) {
             </div>
             <p v-if="favoriteError" class="text-sm text-danger" role="alert">{{ favoriteError }}</p>
         </template>
-        <ul class="grid min-w-0 gap-4" :class="{ 'sm:grid-cols-2': columns, 'lg:grid-cols-3': columns === 3 }" role="list">
+        <ul class="grid min-w-0" :class="{ 'gap-3': variant === 'search', 'gap-4': variant !== 'search', 'sm:grid-cols-2': columns, 'lg:grid-cols-3': columns === 3 }" role="list">
             <li v-for="job in jobs" :key="job.id" class="min-w-0">
                 <JobCard :job="job" :selected="job.slug === preview" :variant="variant" :show-apply="Boolean(login || (viewer && states.has(job.id)))"
                     :load-logos-when-visible="loadLogosWhenVisible"

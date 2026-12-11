@@ -43,6 +43,11 @@
             ],
             "website": [
                 {
+                    "id": "jobs-directory-filter-accordions",
+                    "icon": "filters",
+                    "text": "Darbo skelbimų paieškos filtrai suskirstyti į išskleidžiamas grupes. Skelbimų kortelėse aiškiau matomi darbdavys, darbo vieta, darbo forma ir nurodytas atlygis. Telefone filtrus rasite paspaudę „Filtrai“."
+                },
+                {
                     "id": "full-width-search-panel",
                     "icon": "search",
                     "text": "Pradiniame puslapyje darbo paieškos skilties kraštai sulygiuoti su antrašte ir darbo pasiūlymų sąrašu. Tai galioja ir telefone."

@@ -16,6 +16,7 @@ test('job search applies a category and shows actual matching vacancies', async 
     const [job] = (await list.json()).data;
     await page.getByRole('searchbox', { name: 'Profession or skill' }).fill('Platform Engineer E2E');
     await page.getByRole('search').getByRole('button', { name: 'Search', exact: true }).click();
+    await page.getByRole('button', { name: 'Vacancy details', exact: true }).click();
     await page.getByLabel('Category', { exact: true }).selectOption({ label: job.category });
     await page.getByRole('button', { name: 'Apply filters' }).click();
     await expect(page.getByRole('heading', { name: job.title })).toBeVisible();
