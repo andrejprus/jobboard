@@ -156,7 +156,7 @@ function changePage(next: number) {
 
                 <JobDiscoveryBranches :title="t('home.cities')" :nodes="data.cities" :localized-url="localizedUrl" heading />
 
-                <section v-if="data.latest_jobs.length" aria-labelledby="job-discovery-openings" class="space-y-3">
+                <section v-if="data.latest_jobs.length" aria-labelledby="job-discovery-openings" class="ui-section-flow">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
                         <UiHeading id="job-discovery-openings" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
                         <p v-if="data.jobs_count !== null" class="text-sm text-secondary">{{ jobCount(data.jobs_count) }}</p>
@@ -169,7 +169,7 @@ function changePage(next: number) {
 
                 <JobDiscoveryBranches :title="t('jobs.discovery.categories')" :nodes="data.categories" :search-filters="data.filters" heading />
 
-                <section v-if="data.skills.length" aria-labelledby="job-discovery-skills" class="space-y-3">
+                <section v-if="data.skills.length" aria-labelledby="job-discovery-skills" class="ui-section-flow">
                     <UiHeading id="job-discovery-skills" as="h2">{{ t('common.ui.skills') }}</UiHeading>
                     <ul class="flex flex-wrap gap-2" role="list">
                         <li v-for="skill in data.skills" :key="skill.id">
@@ -181,7 +181,7 @@ function changePage(next: number) {
                     </ul>
                 </section>
 
-                <section v-if="data.companies.length" aria-labelledby="job-discovery-companies" class="space-y-3">
+                <section v-if="data.companies.length" aria-labelledby="job-discovery-companies" class="ui-section-flow">
                     <UiHeading id="job-discovery-companies" as="h2">{{ t('home.companies') }}</UiHeading>
                     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
                         <li v-for="company in data.companies" :key="company.id" class="min-w-0">

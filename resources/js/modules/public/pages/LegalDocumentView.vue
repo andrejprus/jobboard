@@ -38,11 +38,11 @@ watch([() => props.slug, () => language.current, retry], async ([slug, locale], 
 </script>
 
 <template>
-  <article class="max-w-prose space-y-5 py-8 sm:py-12" aria-labelledby="legal-document-title" :aria-busy="loading || undefined">
+  <article class="ui-section-flow py-8 sm:py-12" aria-labelledby="legal-document-title" :aria-busy="loading || undefined">
     <UiHeading as="h1" id="legal-document-title" :lang="entry?.locale">{{ entry?.title ?? t(labelKey) }}</UiHeading>
     <RichTextContent v-if="entry" :value="entry.body_document ?? entry.body" :lang="entry.locale" class="wrap-anywhere" />
     <p v-else-if="loading" role="status" class="text-secondary">{{ t('common.ui.loading') }}</p>
-    <div v-else-if="unpublished" class="max-w-prose space-y-4">
+    <div v-else-if="unpublished" class="space-y-4 wrap-anywhere">
       <UiAlert v-if="slug === 'privacy' || slug === 'terms'" variant="info" :message="t('public.support.editorialNotice')" />
       <p>{{ t(`public.support.${fallbacks[slug]}`) }}</p>
     </div>
@@ -53,6 +53,6 @@ watch([() => props.slug, () => language.current, retry], async ([slug, locale], 
       </div>
     </div>
     <slot />
-    <UiButton icon="email" :to="contact" variant="secondary">{{ t('navigation.public.contact') }}</UiButton>
+    <UiButton icon="email" :to="contact" variant="secondary" class="justify-self-start">{{ t('navigation.public.contact') }}</UiButton>
   </article>
 </template>

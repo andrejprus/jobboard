@@ -314,12 +314,13 @@ watch(() => props.row, (row) => {
                   </span>
                   <time v-if="revision.updated_at" class="text-sm text-secondary" :datetime="revision.updated_at">{{ date(revision.updated_at) }}</time>
                 </div>
-                <div class="grid gap-3 sm:grid-cols-2">
-                  <div v-if="revision.previous_text !== null">
+                <div v-if="revision.previous_text !== null || revision.text !== null" class="grid gap-3"
+                  :class="{ 'sm:grid-cols-2': revision.previous_text !== null && revision.text !== null }">
+                  <div v-if="revision.previous_text !== null" class="ui-section-flow">
                     <p class="text-sm font-medium">{{ t('offers.previous') }}</p>
                     <del :lang="record.locale" dir="auto" class="whitespace-pre-wrap wrap-anywhere">{{ revision.previous_text }}</del>
                   </div>
-                  <div v-if="revision.text !== null">
+                  <div v-if="revision.text !== null" class="ui-section-flow">
                     <p class="text-sm font-medium">{{ t('admin.translations.target') }}</p>
                     <ins :lang="record.locale" dir="auto" class="whitespace-pre-wrap wrap-anywhere">{{ revision.text }}</ins>
                   </div>

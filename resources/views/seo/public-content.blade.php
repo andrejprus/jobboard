@@ -22,12 +22,14 @@
             </ol>
         </nav>
     @endif
-    <h1 class="text-page-title wrap-anywhere" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{{ $content['title'] }}</h1>
-    @if (!empty($content['company']))
-        <a class="text-primary underline" href="{{ $linkTo($content['company']['url']) }}">{{ $content['company']['name'] }}</a>
-    @elseif (!empty($content['intro']))
-        <p>{{ $content['intro'] }}</p>
-    @endif
+    <header class="ui-section-flow wrap-anywhere">
+        <h1 class="text-page-title" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{{ $content['title'] }}</h1>
+        @if (!empty($content['company']))
+            <a class="justify-self-start text-primary underline" href="{{ $linkTo($content['company']['url']) }}">{{ $content['company']['name'] }}</a>
+        @elseif (!empty($content['intro']))
+            <p>{{ $content['intro'] }}</p>
+        @endif
+    </header>
     @if (!empty($content['closed']))
         <p>{{ __('seo.pages.job_closed') }}</p>
     @endif
@@ -35,33 +37,35 @@
         <p><strong>{{ __('seo.jobs.salary') }}</strong> {{ $content['salary'] }}</p>
     @endif
     @if (!empty($content['locations']))
-        @if (!empty($content['remote']))
-            <h2 class="text-section-heading">{{ __('seo.jobs.remote_countries') }}</h2>
-        @endif
-        <ul class="space-y-2">
-            @foreach ($content['locations'] as $location)
-                <li>{{ $location }}</li>
-            @endforeach
-        </ul>
+        <div class="ui-section-flow">
+            @if (!empty($content['remote']))
+                <h2 class="text-section-heading">{{ __('seo.jobs.remote_countries') }}</h2>
+            @endif
+            <ul class="space-y-2">
+                @foreach ($content['locations'] as $location)
+                    <li>{{ $location }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
     @if (!empty($content['bodyHtml']))
-        <div @class(['max-w-prose space-y-3 wrap-anywhere', 'rich-text' => isset($content['language'])]) @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{!! $content['bodyHtml'] !!}</div>
+        <div class="rich-text min-w-0" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{!! $content['bodyHtml'] !!}</div>
     @elseif (!empty($content['body']))
-        <div class="max-w-prose whitespace-pre-line wrap-anywhere" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{{ $content['body'] }}</div>
+        <div class="min-w-0 whitespace-pre-line wrap-anywhere" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{{ $content['body'] }}</div>
     @endif
     @isset($content['employer'])
         @foreach ($content['employer']['details'] as $detail)
-            <section class="space-y-2">
+            <section class="ui-section-flow">
                 <h2 class="text-section-heading">{{ $detail['label'] }}</h2>
-                <p class="max-w-prose whitespace-pre-line wrap-anywhere">{{ $detail['value'] }}</p>
+                <p class="whitespace-pre-line wrap-anywhere">{{ $detail['value'] }}</p>
             </section>
         @endforeach
         @if (!empty($content['employer']['offices']))
-            <section class="space-y-3">
+            <section class="ui-section-flow">
                 <h2 class="text-section-heading">{{ $content['employer']['offices_title'] }}</h2>
-                <ul class="grid gap-3 sm:grid-cols-2">
+                <ul @class(['grid gap-3', 'sm:grid-cols-2' => count($content['employer']['offices']) > 1])>
                     @foreach ($content['employer']['offices'] as $office)
-                        <li class="space-y-2">
+                        <li class="ui-section-flow wrap-anywhere">
                             <strong>{{ $office['name'] }}</strong>
                             @if ($office['address'])<address class="not-italic">{{ $office['address'] }}</address>@endif
                             @if ($office['description'])<p>{{ $office['description'] }}</p>@endif
@@ -73,7 +77,7 @@
             </section>
         @endif
         @foreach ($content['employer']['catalog'] ?? [] as $group)
-            <section class="space-y-2">
+            <section class="ui-section-flow">
                 <h2 class="text-section-heading">{{ $group['heading'] }}</h2>
                 <ul class="flex flex-wrap gap-3">
                     @foreach ($group['items'] as $item)
@@ -83,7 +87,7 @@
             </section>
         @endforeach
         @if (!empty($content['employer']['documents']))
-            <section class="space-y-2">
+            <section class="ui-section-flow">
                 <h2 class="text-section-heading">{{ $content['employer']['documents_title'] }}</h2>
                 <ul class="space-y-2">
                     @foreach ($content['employer']['documents'] as $document)
@@ -93,7 +97,7 @@
             </section>
         @endif
         @if ($content['employer']['address'] || $content['employer']['links'])
-            <section class="space-y-3">
+            <section class="ui-section-flow">
                 <h2 class="text-section-heading">{{ $content['employer']['title'] }}</h2>
                 @if ($content['employer']['address'])
                     <address class="not-italic">{{ $content['employer']['address'] }}</address>
@@ -107,7 +111,7 @@
         @endif
     @endisset
     @foreach (($content['sections'] ?? []) as $section)
-        <section class="space-y-2">
+        <section class="ui-section-flow">
             <h2 class="text-section-heading">{{ $section['label'] }}</h2>
             <ul class="list-disc space-y-1 ps-5">
                 @foreach ($section['items'] as $item)
@@ -137,7 +141,7 @@
         @include('seo.landing-insights', ['insights' => $content['landingInsights']])
     @endisset
     @if (!empty($content['relatedJobs']))
-        <section class="space-y-3">
+        <section class="ui-section-flow">
             <h2 class="text-section-heading">{{ __('seo.jobs.related') }}</h2>
             <ul class="space-y-2">
                 @foreach ($content['relatedJobs'] as $listing)
@@ -157,7 +161,7 @@
         </ul>
     @endif
     @if (!empty($content['jobs']) && count($content['jobs']) > 0)
-        <section class="space-y-3">
+        <section class="ui-section-flow">
             <h2 class="text-section-heading">{{ __('seo.pages.jobs_title') }}</h2>
             <ul class="space-y-2">
                 @foreach ($content['jobs'] as $listing)
@@ -172,7 +176,7 @@
         </section>
     @endif
     @if (!empty($content['companies']) && count($content['companies']) > 0)
-        <section class="space-y-3">
+        <section class="ui-section-flow">
             <h2 class="text-section-heading">{{ __('seo.pages.companies_title') }}</h2>
             <ul class="space-y-2">
                 @foreach ($content['companies'] as $company)
@@ -182,7 +186,7 @@
         </section>
     @endif
     @if (!empty($content['categories']) && count($content['categories']) > 0)
-        <section class="space-y-3">
+        <section class="ui-section-flow">
             <h2 class="text-section-heading">{{ __('seo.discovery.categories') }}</h2>
             <ul class="space-y-2">
                 @foreach ($content['categories'] as $node)

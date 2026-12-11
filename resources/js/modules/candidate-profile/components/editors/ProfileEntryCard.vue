@@ -72,7 +72,7 @@ const urlLabels = {
 <template>
     <div class="min-w-0 space-y-3 rounded-lg border border-subtle bg-canvas p-4">
         <div class="flex flex-wrap justify-between gap-3">
-            <div class="min-w-0 wrap-anywhere">
+            <div class="min-w-0 space-y-1 wrap-anywhere">
                 <h3 :id="titleId" class="font-semibold text-strong"><UiFlagLabel v-if="record.type === 'language'" :locale="catalog.language_code ?? details.language" :label="title" /><template v-else>{{ title }}</template></h3>
                 <p v-if="subtitle" class="text-sm text-secondary">{{ subtitle }}</p>
                 <p v-if="(isWork || record.type === 'education') && (record.employment_type_label || location)" class="text-sm text-secondary">

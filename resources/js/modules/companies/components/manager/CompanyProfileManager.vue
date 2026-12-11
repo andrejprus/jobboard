@@ -191,7 +191,7 @@ function changeStageTranslation(row, value) {
 
 <template>
     <div class="grid min-w-0 gap-4">
-        <section v-if="company?.profile_completion" class="ui-surface space-y-3 p-4">
+        <section v-if="company?.profile_completion" class="ui-surface ui-section-flow p-4">
             <UiHeading as="h2">{{ t('company.manager.completion') }}</UiHeading>
             <UiProgress :value="company.profile_completion.percent" :label="t('company.manager.completion')" show-value />
             <p v-if="company.profile_completion.missing?.length" class="text-sm text-secondary">
@@ -206,7 +206,7 @@ function changeStageTranslation(row, value) {
             </p>
         </section>
 
-        <section class="ui-surface space-y-4 p-4" @focusin="needsReferences = true">
+        <section class="ui-surface ui-section-flow p-4" @focusin="needsReferences = true">
             <UiHeading as="h2">{{ t('company.manager.title') }}</UiHeading>
             <nav :aria-label="t('company.manager.title')" class="flex flex-wrap gap-3">
                 <a v-for="[section, icon] in sections" :key="section" :href="`#company-management-${section}`"
@@ -287,7 +287,7 @@ function changeStageTranslation(row, value) {
             <p v-if="errors?.[section]?.[0]" role="alert" class="text-sm text-danger">{{ errors[section][0] }}</p>
         </fieldset>
 
-        <section v-if="company?.profile_history?.length" class="ui-surface space-y-3 p-4">
+        <section v-if="company?.profile_history?.length" class="ui-surface ui-section-flow p-4">
             <UiHeading as="h2">{{ t('company.manager.history') }}</UiHeading>
             <ol class="grid gap-2 text-sm text-secondary">
                 <li v-for="entry in company.profile_history" :key="entry.id">

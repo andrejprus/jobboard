@@ -122,10 +122,10 @@ const { text: uiText } = useLanguageStore();
         <div v-else class="bg-surface shadow overflow-hidden sm:rounded-md">
             <ul role="list" class="divide-y divide-subtle">
                 <li v-for="item in alerts" :key="item.id" class="px-4 py-4 sm:px-6" data-test="alert">
-                    <div class="flex items-center justify-between">
-                        <div>
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1 space-y-1 wrap-anywhere">
                             <h3 class="text-card-title text-strong">{{ item.name }}</h3>
-                            <p class="mt-1 max-w-2xl text-sm text-muted">{{ uiText('employer.ui.keywords-value1', undefined, { value1: (item.keywords) }) }}</p>
+                            <p class="text-sm text-muted">{{ uiText('employer.ui.keywords-value1', undefined, { value1: (item.keywords) }) }}</p>
                         </div>
                         <button type="button" @click="deleteAlert(item.id)" class="text-danger hover:text-danger">{{ uiText('employer.ui.delete') }}</button>
                     </div>

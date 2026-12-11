@@ -23,10 +23,10 @@ const rows = computed(() => [
 </script>
 
 <template>
-    <section v-if="rows.length || career.length" class="ui-surface space-y-3 p-4 sm:p-5">
+    <section v-if="rows.length || career.length" class="ui-surface ui-section-flow p-4 sm:p-5">
         <UiHeading as="h2" size="md">{{ t('company.public.workEnvironment') }}</UiHeading>
-        <dl v-if="rows.length" class="grid gap-3 sm:grid-cols-2">
-            <div v-for="[field, value] in rows" :key="field">
+        <dl v-if="rows.length" class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
+            <div v-for="[field, value] in rows" :key="field" class="grid min-w-0 gap-1">
                 <dt class="text-sm text-secondary">{{ label(field) }}</dt>
                 <dd class="whitespace-pre-line font-semibold wrap-anywhere">{{ value }}</dd>
             </div>

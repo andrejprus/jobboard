@@ -36,7 +36,7 @@ function updateOffer(updated) {
         <ul class="grid gap-4">
             <li v-for="offer in data" :key="offer.id" :class="card">
                 <div class="flex flex-wrap items-start justify-between gap-2">
-                    <div class="min-w-0 wrap-anywhere">
+                    <div class="min-w-0 space-y-1 wrap-anywhere">
                         <h2 class="text-card-title">
                             <RouterLink v-if="filter === undefined" :to="{ name: 'candidate.offers', query: { offer_id: offer.id } }" :class="link">
                                 {{ offer.title }}

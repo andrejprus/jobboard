@@ -28,28 +28,28 @@ const answers = computed(() => Array.isArray(props.application.answers)
 
 <template>
   <div class="space-y-4">
-    <section :class="panel" class="min-w-0 wrap-anywhere">
+    <section :class="panel" class="ui-section-flow wrap-anywhere">
       <h3 class="font-semibold text-strong">{{ t('common.ui.application') }}</h3>
-      <p class="mt-1 text-sm text-secondary">{{ t('employer.ui.received-value1', undefined, { value1: date(application.created_at) }) }}</p>
-      <a v-if="application.has_resume" :href="resumeUrl" class="ui-button workspace-button workspace-button-secondary mt-3">
+      <p class="text-sm text-secondary">{{ t('employer.ui.received-value1', undefined, { value1: date(application.created_at) }) }}</p>
+      <a v-if="application.has_resume" :href="resumeUrl" class="ui-button workspace-button workspace-button-secondary justify-self-start">
         <UiIcon name="download" size="button" />{{ t('employer.ui.download-submitted-cv') }}
       </a>
-      <template v-if="application.cover_letter_document || application.cover_letter">
-        <h4 class="mt-4 font-medium text-strong">{{ t('employer.ui.cover-letter') }}</h4>
-        <RichTextContent :value="application.cover_letter_document ?? application.cover_letter ?? undefined" class="mt-2 text-sm text-strong" />
-      </template>
-      <template v-if="answers.length">
-        <h4 class="mt-4 font-medium text-strong">{{ t('common.ui.screening-questions') }}</h4>
-        <dl class="mt-2 space-y-3 text-sm">
+      <section v-if="application.cover_letter_document || application.cover_letter" class="ui-section-flow">
+        <h4 class="font-medium text-strong">{{ t('employer.ui.cover-letter') }}</h4>
+        <RichTextContent :value="application.cover_letter_document ?? application.cover_letter ?? undefined" class="text-sm text-strong" />
+      </section>
+      <section v-if="answers.length" class="ui-section-flow">
+        <h4 class="font-medium text-strong">{{ t('common.ui.screening-questions') }}</h4>
+        <dl class="space-y-3 text-sm">
           <div v-for="answer in answers" :key="answer.index">
             <dt class="font-semibold">{{ answer.question }}</dt>
             <dd class="whitespace-pre-line text-secondary">{{ formatScreeningAnswer(answer.value, t) }}</dd>
           </div>
         </dl>
-      </template>
+      </section>
     </section>
 
-    <section v-if="profile && (profile.work_history.length || profile.skills.length)" :class="panel" class="min-w-0 space-y-3 wrap-anywhere">
+    <section v-if="profile && (profile.work_history.length || profile.skills.length)" :class="panel" class="ui-section-flow wrap-anywhere">
       <h3 class="font-semibold text-strong">{{ t('employer.ui.professional-profile') }}</h3>
       <template v-if="profile.work_history.length">
         <h4 class="font-medium text-strong">{{ t('candidate.records.section.workHistory') }}</h4>
@@ -71,7 +71,7 @@ const answers = computed(() => Array.isArray(props.application.answers)
       </template>
     </section>
 
-    <section :class="panel" class="min-w-0 wrap-anywhere">
+    <section :class="panel" class="ui-section-flow wrap-anywhere">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="font-semibold text-strong">{{ t('candidate.dashboard.upcomingInterviews') }}</h3>
         <UiButton :to="calendar" variant="ghost" size="sm">{{ t('navigation.employer.calendar') }}</UiButton>
@@ -83,7 +83,7 @@ const answers = computed(() => Array.isArray(props.application.answers)
           <UiBadge>{{ t(interviewStatusKey(interview.status)) }}</UiBadge>
         </li>
       </ul>
-      <p v-else class="mt-2 text-sm text-secondary">{{ t('employer.pipeline.noScheduledInterviews') }}</p>
+      <p v-else class="text-sm text-secondary">{{ t('employer.pipeline.noScheduledInterviews') }}</p>
     </section>
   </div>
 </template>

@@ -85,7 +85,7 @@ function date(value: string) {
         <ul class="divide-y divide-subtle" role="list">
           <li v-for="dataset in observations" :key="dataset.code" class="space-y-2 py-4">
             <div class="flex flex-wrap items-baseline justify-between gap-3">
-              <div class="min-w-0">
+              <div class="ui-section-flow min-w-0 flex-1">
                 <h3 class="font-semibold text-strong">{{ dataset.label }}</h3>
                 <p class="text-sm text-secondary">
                   {{ t('platform_quality.dataset_count', undefined, { present: number(dataset.present), expected: number(dataset.expected) }) }}

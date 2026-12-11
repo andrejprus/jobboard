@@ -84,11 +84,13 @@ async function resolve(id: number) {
         <UiCard as="article" class="wrap-anywhere">
           <div class="space-y-4">
             <header class="flex flex-wrap items-start justify-between gap-3">
-              <div>
+              <div class="ui-section-flow min-w-0 flex-1">
                 <UiHeading as="h2" size="sm">{{ row.subject || row.name }}</UiHeading>
-                <p v-if="row.subject" class="text-sm text-secondary">{{ row.name }}</p>
-                <p class="text-sm text-secondary">{{ row.email }}</p>
-                <p v-if="row.category" class="text-sm text-secondary">{{ t(`enums.contact_message_category.${row.category}.label`) }}</p>
+                <div class="space-y-1 text-sm text-secondary">
+                  <p v-if="row.subject">{{ row.name }}</p>
+                  <p>{{ row.email }}</p>
+                  <p v-if="row.category">{{ t(`enums.contact_message_category.${row.category}.label`) }}</p>
+                </div>
               </div>
               <time v-if="row.created_at" :datetime="row.created_at" class="text-sm text-muted">
                 {{ formatDate(row.created_at, dateOptions, language.current) }}

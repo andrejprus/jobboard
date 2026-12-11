@@ -87,9 +87,9 @@ async function startAgain() {
       <span class="grid size-11 shrink-0 place-items-center rounded-lg border border-info-line bg-info-surface text-primary sm:size-14">
         <UiIcon name="email" size="primary" />
       </span>
-      <div class="min-w-0 space-y-2">
+      <div class="ui-section-flow flex-1">
         <UiHeading as="h1" size="xl" id="contact-title" class="wrap-anywhere">{{ t(report ? 'navigation.footer.reportContent' : 'navigation.public.contact') }}</UiHeading>
-        <p class="max-w-prose text-secondary">{{ t(report ? 'public.support.reportDescription' : 'public.contact.description') }}</p>
+        <p class="wrap-anywhere text-secondary">{{ t(report ? 'public.support.reportDescription' : 'public.contact.description') }}</p>
       </div>
     </header>
 

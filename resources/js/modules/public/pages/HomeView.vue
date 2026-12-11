@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import JobList from '@/components/jobs/JobList.vue';
 import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
@@ -31,6 +31,8 @@ const language = useLanguageStore();
 const { text: t } = language;
 
 const overview = shallowRef<PublicHomeResponse['data'] | null>(null);
+const hasCategories = computed(() => platform.settings.ui_home_categories && Boolean(overview.value?.categories.length));
+const hasCities = computed(() => Boolean(overview.value?.cities.length));
 const loading = ref(true);
 const error = ref('');
 const revision = ref(0);
@@ -83,7 +85,7 @@ watch([() => route.query.section, loading], ([section, pending]) => {
     <div>
         <section class="home-hero border-b border-subtle bg-surface" aria-labelledby="home-title">
             <UiContainer size="md" class="grid gap-5 py-6 sm:gap-6 sm:py-12 lg:py-16">
-                <header class="min-w-0 space-y-3 sm:text-center">
+                <header class="ui-section-flow sm:text-center">
                     <UiHeading id="home-title" as="h1" size="xl" class="text-balance wrap-anywhere">{{ t('home.title') }}</UiHeading>
                     <p class="text-pretty text-body text-secondary">{{ t('home.description') }}</p>
                 </header>
@@ -107,8 +109,8 @@ watch([() => route.query.section, loading], ([section, pending]) => {
         </section>
 
         <UiContainer size="page" class="space-y-10 py-8 sm:space-y-12 sm:py-10">
-            <section aria-labelledby="home-latest">
-                <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <section class="ui-section-flow" aria-labelledby="home-latest">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <UiHeading id="home-latest" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
                     <UiButton to="/jobs" variant="ghost">
                         {{ t('home.allJobs') }}
@@ -122,9 +124,10 @@ watch([() => route.query.section, loading], ([section, pending]) => {
             </section>
 
             <template v-if="overview">
-                <div v-if="(platform.settings.ui_home_categories && overview.categories.length) || overview.cities.length" class="grid items-start gap-6 border-y border-subtle py-6 lg:grid-cols-2 lg:gap-10">
-                    <section v-if="platform.settings.ui_home_categories && overview.categories.length" class="min-w-0" aria-labelledby="home-categories">
-                        <UiHeading id="home-categories" as="h2" class="mb-3">{{ t('home.categories') }}</UiHeading>
+                <div v-if="hasCategories || hasCities" class="grid items-start gap-6 border-y border-subtle py-6 lg:gap-10"
+                    :class="{ 'lg:grid-cols-2': hasCategories && hasCities }">
+                    <section v-if="hasCategories" class="ui-section-flow" aria-labelledby="home-categories">
+                        <UiHeading id="home-categories" as="h2">{{ t('home.categories') }}</UiHeading>
                         <ul role="list" class="divide-y divide-subtle">
                             <li v-for="category in overview.categories" :key="category.id">
                                 <RouterLink :to="{ name: 'jobs', query: { category_id: category.id } }"
@@ -137,8 +140,8 @@ watch([() => route.query.section, loading], ([section, pending]) => {
                         </ul>
                     </section>
 
-                    <section v-if="overview.cities.length" class="min-w-0" aria-labelledby="home-cities">
-                        <UiHeading id="home-cities" as="h2" class="mb-3">{{ t('home.cities') }}</UiHeading>
+                    <section v-if="hasCities" class="ui-section-flow" aria-labelledby="home-cities">
+                        <UiHeading id="home-cities" as="h2">{{ t('home.cities') }}</UiHeading>
                         <ul role="list" class="divide-y divide-subtle">
                             <li v-for="city in overview.cities" :key="JSON.stringify([city.country, city.name])">
                                 <RouterLink :to="{ name: 'jobs', query: { city: city.name, country: city.country } }"
@@ -154,8 +157,8 @@ watch([() => route.query.section, loading], ([section, pending]) => {
                     </section>
                 </div>
 
-                <section v-if="platform.settings.ui_home_companies && overview.companies.length" aria-labelledby="home-companies">
-                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <section v-if="platform.settings.ui_home_companies && overview.companies.length" class="ui-section-flow" aria-labelledby="home-companies">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <UiHeading id="home-companies" as="h2">{{ t('home.companies') }}</UiHeading>
                         <UiButton to="/companies" variant="ghost">
                             {{ t('navigation.public.companies') }}
@@ -196,15 +199,15 @@ watch([() => route.query.section, loading], ([section, pending]) => {
             </div>
 
             <div class="grid gap-8 lg:grid-cols-2">
-                <section aria-labelledby="home-guides">
-                    <UiHeading id="home-guides" as="h2" class="mb-4">{{ t('home.guides') }}</UiHeading>
-                    <article class="border-b border-subtle pb-4">
+                <section class="ui-section-flow" aria-labelledby="home-guides">
+                    <UiHeading id="home-guides" as="h2">{{ t('home.guides') }}</UiHeading>
+                    <article class="ui-section-flow border-b border-subtle pb-4">
                         <UiHeading as="h3" size="sm">{{ t('home.guides.resumeTitle') }}</UiHeading>
-                        <p class="mt-2 text-secondary">{{ t('home.guides.resumeText') }}</p>
+                        <p class="text-secondary">{{ t('home.guides.resumeText') }}</p>
                     </article>
-                    <article class="pt-4">
+                    <article class="ui-section-flow">
                         <UiHeading as="h3" size="sm">{{ t('home.guides.jobTitle') }}</UiHeading>
-                        <p class="mt-2 text-secondary">{{ t('home.guides.jobText') }}</p>
+                        <p class="text-secondary">{{ t('home.guides.jobText') }}</p>
                     </article>
                 </section>
                 <section class="ui-surface grid content-start gap-3 p-5" aria-labelledby="home-faq">

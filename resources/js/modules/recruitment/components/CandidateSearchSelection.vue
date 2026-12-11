@@ -97,18 +97,18 @@ onScopeDispose(() => lookup?.abort());
   <UiModal v-model:open="compareOpen" :title="t('candidate.search.compare')" :close-label="t('common.ui.close')" size="xl">
     <WorkspaceStatus :loading="comparing" :error="comparisonError" @retry="compare">
       <p v-if="compared.length < ids.length" class="mb-3 text-sm text-secondary" role="status">{{ t('candidate.search.selectionUnavailable') }}</p>
-      <div v-if="compared.length" class="grid gap-3 md:grid-cols-2">
-        <article v-for="candidate in compared" :key="candidate.id" class="min-w-0 wrap-anywhere rounded-lg border border-subtle bg-surface p-4">
+      <div v-if="compared.length" class="grid gap-3" :class="{ 'md:grid-cols-2': compared.length > 1 }">
+        <article v-for="candidate in compared" :key="candidate.id" class="ui-surface ui-section-flow wrap-anywhere p-4">
           <h3 class="flex items-center gap-2 font-semibold text-strong">
             <UiAvatar :name="candidate.name" :src="candidate.profile?.avatar_url ?? candidate.profile?.avatar ?? candidate.avatar_url" :size="48" decorative />
             <RouterLink :to="scoped('/employer/candidates/' + candidate.id)" class="text-info hover:underline">{{ candidate.name }}</RouterLink>
           </h3>
-          <dl class="mt-3 grid gap-2 text-sm">
-            <div v-if="candidate.profile?.headline"><dt class="font-medium text-strong">{{ t('candidate.profile.headline') }}</dt><dd class="text-secondary">{{ candidate.profile.headline }}</dd></div>
-            <div v-if="candidate.profile?.profession"><dt class="font-medium text-strong">{{ t('candidate.search.profession') }}</dt><dd class="text-secondary">{{ candidate.profile.profession }}</dd></div>
-            <div v-if="candidate.profile?.specialization"><dt class="font-medium text-strong">{{ t('candidate.profile.specialization') }}</dt><dd class="text-secondary">{{ candidate.profile.specialization }}</dd></div>
-            <div v-if="candidate.profile?.qualification"><dt class="font-medium text-strong">{{ t('candidate.search.qualification') }}</dt><dd class="text-secondary">{{ candidate.profile.qualification }}</dd></div>
-            <div v-if="candidate.profile?.experience_years != null"><dt class="font-medium text-strong">{{ t('candidate.profile.yearsOfExperience') }}</dt><dd class="text-secondary">{{ candidate.profile.experience_years }}</dd></div>
+          <dl class="grid gap-2 text-sm">
+            <div v-if="candidate.profile?.headline"><dt class="font-medium text-strong"><UiIcon name="document" class="me-1" decorative /> {{ t('candidate.profile.headline') }}</dt><dd class="text-secondary">{{ candidate.profile.headline }}</dd></div>
+            <div v-if="candidate.profile?.profession"><dt class="font-medium text-strong"><UiIcon name="jobs" class="me-1" decorative /> {{ t('candidate.search.profession') }}</dt><dd class="text-secondary">{{ candidate.profile.profession }}</dd></div>
+            <div v-if="candidate.profile?.specialization"><dt class="font-medium text-strong"><UiIcon name="jobs" class="me-1" decorative /> {{ t('candidate.profile.specialization') }}</dt><dd class="text-secondary">{{ candidate.profile.specialization }}</dd></div>
+            <div v-if="candidate.profile?.qualification"><dt class="font-medium text-strong"><UiIcon name="skills" class="me-1" decorative /> {{ t('candidate.search.qualification') }}</dt><dd class="text-secondary">{{ candidate.profile.qualification }}</dd></div>
+            <div v-if="candidate.profile?.experience_years != null"><dt class="font-medium text-strong"><UiIcon name="calendar" class="me-1" decorative /> {{ t('candidate.profile.yearsOfExperience') }}</dt><dd class="text-secondary">{{ candidate.profile.experience_years }}</dd></div>
             <div v-if="candidate.profile?.city || candidate.profile?.country">
               <dt class="font-medium text-strong">{{ t('common.ui.location') }}</dt>
               <dd class="text-secondary"><UiFlagLabel :code="candidate.country_code ?? candidate.profile.country" :label="[candidate.profile.city, candidate.profile.country].filter(Boolean).join(', ')" /></dd>

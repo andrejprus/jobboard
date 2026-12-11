@@ -89,7 +89,7 @@ function removeMember(candidate) {
     </template>
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
-  <div class="grid min-w-0 items-start gap-4 lg:grid-cols-3">
+  <div class="grid min-w-0 items-start gap-4" :class="{ 'lg:grid-cols-3': selectedList }">
     <section :class="panel" class="min-w-0">
       <form class="grid gap-3 border-b border-subtle pb-4" @submit.prevent="create">
         <FormField id="candidate-list-name" :label="t('candidate.search.listName')" :error="errors.name">
@@ -113,7 +113,7 @@ function removeMember(candidate) {
         </WorkspaceStatus>
       </div>
     </section>
-    <section v-if="selectedList" :class="panel" class="min-w-0 lg:col-span-2" :aria-label="selectedList.name">
+    <section v-if="selectedList" :class="panel" class="ui-section-flow lg:col-span-2" :aria-label="selectedList.name">
       <UiHeading class="wrap-anywhere">{{ selectedList.name }}</UiHeading>
       <WorkspaceStatus :loading="members.loading.value" :error="members.error.value" :error-state="members.errorState.value" @retry="members.load">
         <ul v-if="members.data.value?.length" class="divide-y divide-subtle">
@@ -124,7 +124,7 @@ function removeMember(candidate) {
           </li>
         </ul>
         <StateBlock v-else :title="t('candidate.search.emptyList')" />
-        <UiPagination class="mt-4" :page="memberPage" :last-page="members.response.value?.last_page ?? 1" size="md" compact @update:page="memberPage = $event" />
+        <UiPagination :page="memberPage" :last-page="members.response.value?.last_page ?? 1" size="md" compact @update:page="memberPage = $event" />
       </WorkspaceStatus>
     </section>
   </div>

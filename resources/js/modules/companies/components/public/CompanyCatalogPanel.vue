@@ -15,11 +15,12 @@ function formatAmount(item) {
 </script>
 
 <template>
-    <section class="space-y-4">
+    <section class="ui-section-flow">
         <UiHeading as="h2" size="md">{{ heading }}</UiHeading>
-        <p v-if="description" class="max-w-prose whitespace-pre-line text-secondary wrap-anywhere">{{ description }}</p>
-        <ul v-if="entries.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <li v-for="item in entries" :key="item.id" class="ui-surface min-w-0 space-y-2 p-4">
+        <p v-if="description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ description }}</p>
+        <ul v-if="entries.length" class="grid gap-3 sm:grid-cols-2 sm:max-lg:[&>:last-child:nth-child(odd)]:col-span-full lg:grid-cols-6">
+            <li v-for="item in entries" :key="item.id"
+                class="ui-surface ui-section-flow content-start p-4 lg:col-span-2 lg:[&:last-child:nth-child(3n+1)]:col-span-6 lg:[&:last-child:nth-child(3n+2)]:col-span-3 lg:[&:nth-last-child(2):nth-child(3n+1)]:col-span-3">
                 <UiHeading as="h3" size="sm" class="flex items-start gap-2 wrap-anywhere">
                     <UiIcon :name="item.icon || icon" size="navigation" class="shrink-0 text-primary" />
                     {{ item.label }}

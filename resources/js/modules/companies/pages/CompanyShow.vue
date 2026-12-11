@@ -69,7 +69,8 @@ const narrativeFields = computed(() => [
     { field: 'development', icon: 'education' },
     { field: 'hiring_process', icon: 'interview' },
 ].filter(({ field }) => profile.value[field]));
-const hasAbout = computed(() => Boolean(company.value?.description || narrativeFields.value.length || gallery.value.length));
+const hasIntroduction = computed(() => Boolean(company.value?.description || profile.value.products_services));
+const hasAbout = computed(() => Boolean(company.value?.description || narrativeFields.value.length || officeGallery.value.length));
 const website = computed(() => safeWebUrl(company.value?.website) ? company.value.website : null);
 const hasContact = computed(() => Boolean(website.value || profile.value.public_address || profile.value.public_email
     || profile.value.public_phone || profile.value.careers_url || profile.value.linkedin_url || profile.value.facebook_url
@@ -110,6 +111,8 @@ const overviewFacts = computed(() => [
     { key: 'company.directory.field.company_type', value: profile.value.company_type && language.text('enums.company_type.' + profile.value.company_type + '.label') },
     { key: 'company.directory.field.ownership_type_id', value: profile.value.ownership_type },
 ].filter(({ value }) => value != null && value !== ''));
+const hasOverviewDetails = computed(() => Boolean(overviewFacts.value.length || localizedLanguages.value.length || published.value.work_modes?.length));
+const galleryNotes = computed(() => gallery.value.filter((image) => image.caption || image.description));
 
 watch([() => route.params.slug, () => route.query.page, retry, () => language.current], async ([slug, page], [previousSlug], onCleanup) => {
     const request = new AbortController();
@@ -159,7 +162,7 @@ function go(page) {
 </script>
 
 <template>
-  <div class="space-y-4 py-5 sm:space-y-6 sm:py-8">
+  <div class="grid min-w-0 gap-4 py-5 sm:gap-6 sm:py-8">
     <StateBlock v-if="loading && !company" state="loading" layout="detail" :title="label('loading')" />
     <StateBlock v-else-if="error && !company" :state="errorState" :title="errorState === 'error' ? label('unavailable') : undefined" :message="error"
       :action-label="language.text('jobs.search.retry')" @action="retry++" />
@@ -170,16 +173,16 @@ function go(page) {
           <span class="inline-flex items-center gap-2"><UiIcon :name="item.icon" aria-hidden="true" />{{ item.label }}</span>
         </template>
         <template #overview>
-          <section v-if="activeTab === 'overview'" class="space-y-5 py-4">
-            <div v-if="company.description || overviewFacts.length || localizedLanguages.length || profile.products_services"
-              class="grid min-w-0 items-start gap-4 sm:gap-6" :class="{ 'lg:grid-cols-3': company.description && (overviewFacts.length || localizedLanguages.length) }">
-              <section v-if="company.description || profile.products_services" class="ui-surface min-w-0 space-y-3 p-4 sm:p-6"
-                :class="{ 'lg:col-span-2': company.description && (overviewFacts.length || localizedLanguages.length) }">
+          <section v-if="activeTab === 'overview'" class="grid min-w-0 gap-5 py-4">
+            <div v-if="hasIntroduction || hasOverviewDetails"
+              class="grid min-w-0 items-start gap-4 sm:gap-6" :class="{ 'lg:grid-cols-3': hasIntroduction && hasOverviewDetails }">
+              <section v-if="hasIntroduction" class="ui-surface ui-section-flow p-4 sm:p-6"
+                :class="{ 'lg:col-span-2': hasOverviewDetails }">
                 <UiHeading as="h2" size="md">{{ label('about') }}</UiHeading>
-                <RichTextContent v-if="company.description" :value="company.description_document ?? company.description" class="max-w-prose wrap-anywhere text-secondary" />
-                <p v-else class="max-w-prose whitespace-pre-line wrap-anywhere text-secondary">{{ profile.products_services }}</p>
+                <RichTextContent v-if="company.description" :value="company.description_document ?? company.description" class="wrap-anywhere text-secondary" />
+                <p v-else class="whitespace-pre-line wrap-anywhere text-secondary">{{ profile.products_services }}</p>
               </section>
-              <section v-if="overviewFacts.length || localizedLanguages.length || published.work_modes?.length" class="ui-surface min-w-0 space-y-4 p-4 sm:p-6">
+              <section v-if="hasOverviewDetails" class="ui-surface ui-section-flow p-4 sm:p-6">
                 <UiHeading as="h2" size="md">{{ label('overview') }}</UiHeading>
                 <dl class="divide-y divide-subtle text-sm">
                   <div v-for="fact in overviewFacts" :key="fact.key" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
@@ -209,21 +212,21 @@ function go(page) {
             <CompanyCertificationsPanel v-if="published.certifications?.length" :certifications="published.certifications" />
             <CompanyCatalogPanel v-if="catalog.business_models?.length" :heading="language.text('company.directory.field.business_model_ids')"
               :entries="catalog.business_models" icon="companies" />
-            <div v-if="featuredOpenings.length" class="space-y-3">
+            <div v-if="featuredOpenings.length" class="ui-section-flow">
               <UiHeading as="h2" size="md">{{ label('jobs') }}</UiHeading>
-              <JobList :jobs="featuredOpenings" :columns="2" variant="compact" load-logos-when-visible />
+              <JobList :jobs="featuredOpenings" :columns="featuredOpenings.length > 1 ? 2 : undefined" variant="compact" load-logos-when-visible />
             </div>
             <StateBlock v-else-if="!company.jobs_count" :title="label('empty')" />
           </section>
         </template>
         <template #jobs>
-          <section v-if="activeTab === 'jobs'" ref="openingsPanel" class="scroll-mt-24 space-y-4 py-4" aria-labelledby="company-openings"
+          <section v-if="activeTab === 'jobs'" ref="openingsPanel" class="ui-section-flow scroll-mt-24 py-4" aria-labelledby="company-openings"
             tabindex="-1" :aria-busy="loading || undefined">
             <UiHeading id="company-openings" as="h2" size="md">{{ label('jobs') }}</UiHeading>
             <JobListSkeleton v-if="loading" :columns="2" :label="language.text('jobs.search.loading')" />
             <StateBlock v-else-if="error" state="partial" :message="error"
               :action-label="language.text('jobs.search.retry')" @action="retry++" />
-            <JobList v-else-if="company.jobs?.length" :jobs="company.jobs" :columns="2" load-logos-when-visible />
+            <JobList v-else-if="company.jobs?.length" :jobs="company.jobs" :columns="company.jobs.length > 1 ? 2 : undefined" load-logos-when-visible />
             <p v-else class="text-sm text-secondary">{{ label('empty') }}</p>
             <UiPagination :page="pagination.current_page" :last-page="pagination.last_page" :disabled="loading"
               :label="label('pagination')" :previous-label="language.text('jobs.search.previous')" :next-label="language.text('jobs.search.next')"
@@ -231,20 +234,22 @@ function go(page) {
           </section>
         </template>
         <template #about>
-          <section v-if="activeTab === 'about'" class="space-y-5 py-4">
-            <UiHeading as="h2" size="md">{{ label('about') }}</UiHeading>
-            <RichTextContent v-if="company.description" :value="company.description_document ?? company.description"
-              class="max-w-prose wrap-anywhere text-body text-secondary" />
-            <div v-if="narrativeFields.length" class="grid gap-4 md:grid-cols-2 sm:gap-5">
-              <section v-for="item in narrativeFields" :key="item.field" class="ui-surface min-w-0 space-y-3 p-4 sm:p-5">
+          <section v-if="activeTab === 'about'" class="grid min-w-0 gap-5 py-4">
+            <div class="ui-section-flow">
+              <UiHeading as="h2" size="md">{{ label('about') }}</UiHeading>
+              <RichTextContent v-if="company.description" :value="company.description_document ?? company.description"
+                class="wrap-anywhere text-body text-secondary" />
+            </div>
+            <div v-if="narrativeFields.length" class="grid gap-4 sm:gap-5 md:grid-cols-2 md:[&>:last-child:nth-child(odd)]:col-span-full">
+              <section v-for="item in narrativeFields" :key="item.field" class="ui-surface ui-section-flow content-start p-4 sm:p-5">
                 <UiHeading as="h3" size="sm" class="flex items-start gap-2">
                   <UiIcon :name="item.icon" size="navigation" class="shrink-0 text-primary" />
                   {{ label(`field.${item.field}`) }}
                 </UiHeading>
-                <RichTextContent :value="profile[`${item.field}_document`] ?? profile[item.field]" class="max-w-prose wrap-anywhere text-secondary" />
+                <RichTextContent :value="profile[`${item.field}_document`] ?? profile[item.field]" class="wrap-anywhere text-secondary" />
               </section>
             </div>
-            <section v-if="officeGallery.length" class="space-y-3">
+            <section v-if="officeGallery.length" class="ui-section-flow">
               <UiHeading as="h3" size="sm">{{ label('officePhotos') }}</UiHeading>
               <MediaGallery :images="officeGallery"
                 :title="label('officePhotos')" :synthetic="company.demonstration" />
@@ -252,7 +257,7 @@ function go(page) {
           </section>
         </template>
         <template #benefits>
-          <div v-if="activeTab === 'benefits'" class="space-y-5 py-4">
+          <div v-if="activeTab === 'benefits'" class="grid min-w-0 gap-5 py-4">
             <CompanyCatalogPanel v-if="catalog.benefits?.length" :heading="label('benefits')"
               :description="profile.benefits" :entries="catalog.benefits" icon="favorites" />
             <CompanyCatalogPanel v-if="catalog.workplace_facilities?.length" :heading="language.text('company.directory.field.facility_ids')"
@@ -266,13 +271,13 @@ function go(page) {
           <CompanyLocationsPanel v-if="activeTab === 'locations'" :locations="published.locations" />
         </template>
         <template #culture>
-          <div v-if="activeTab === 'culture'" class="space-y-6 py-4">
+          <div v-if="activeTab === 'culture'" class="grid min-w-0 gap-6 py-4">
             <CompanyCatalogPanel v-if="catalog.culture_attributes?.length" :heading="label('culture')"
               :entries="catalog.culture_attributes" icon="team" />
-            <div v-if="cultureNarratives.length" class="grid gap-4 sm:grid-cols-2">
-              <section v-for="field in cultureNarratives" :key="field" class="ui-surface space-y-3 p-4 sm:p-5">
+            <div v-if="cultureNarratives.length" class="grid gap-4 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
+              <section v-for="field in cultureNarratives" :key="field" class="ui-surface ui-section-flow content-start p-4 sm:p-5">
                 <UiHeading as="h3" size="sm">{{ field === 'culture' ? label('field.culture') : language.text('company.manager.field.' + field) }}</UiHeading>
-                <RichTextContent :value="profile[field]" class="max-w-prose wrap-anywhere text-secondary" />
+                <RichTextContent :value="profile[field]" class="wrap-anywhere text-secondary" />
               </section>
             </div>
             <CompanyPublicTeam v-if="published.team?.length" :members="published.team" />
@@ -285,11 +290,11 @@ function go(page) {
             :entries="catalog.technologies" icon="skills" />
         </template>
         <template #gallery>
-          <section v-if="activeTab === 'gallery'" class="space-y-3 py-4">
+          <section v-if="activeTab === 'gallery'" class="ui-section-flow py-4">
             <UiHeading as="h2" size="md">{{ label('gallery') }}</UiHeading>
             <MediaGallery :images="gallery" :title="label('gallery')" :synthetic="company.demonstration" />
-            <ul v-if="gallery.some((image) => image.caption || image.description)" class="grid gap-3 sm:grid-cols-2">
-              <li v-for="image in gallery.filter((item) => item.caption || item.description)" :key="image.url" class="ui-surface space-y-2 p-4">
+            <ul v-if="galleryNotes.length" class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
+              <li v-for="image in galleryNotes" :key="image.url" class="ui-surface ui-section-flow content-start p-4">
                 <UiHeading v-if="image.title" as="h3" size="sm">{{ image.title }}</UiHeading>
                 <p class="whitespace-pre-line text-secondary wrap-anywhere">{{ image.caption || image.description }}</p>
               </li>

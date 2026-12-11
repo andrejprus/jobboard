@@ -28,9 +28,10 @@ const { text: uiText } = useLanguageStore();
   <PageHeader :title="uiText('employer.ui.employer-settings')" :description="uiText('employer.settings.intro')" />
   <NotificationSettings audience="employer" />
   <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <form v-if="data" :class="panel" class="max-w-2xl space-y-5" @submit.prevent="save">
+    <form v-if="data" :class="panel" class="min-w-0 space-y-5" @submit.prevent="save">
       <FormErrorSummary :errors="errors" focus-on-error />
-      <FormField :label="uiText('employer.ui.default-vacancy-visibility')" name="default_job_visibility" :loading="saving" :error="validation.messages('default_job_visibility')">
+      <FormField :label="uiText('employer.ui.default-vacancy-visibility')" name="default_job_visibility" :loading="saving"
+        :error="validation.messages('default_job_visibility')" class="sm:max-w-sm">
         <FormSelect v-model="form.default_job_visibility">
           <template #options>
             <option :value="JobStatus.Active">{{ uiText('common.ui.active') }}</option>

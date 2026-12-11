@@ -239,10 +239,10 @@ function updateStatus(row, status) {
         <ul v-else class="divide-y divide-subtle">
           <li v-for="row in data" :key="row.id" class="min-w-0 space-y-2 py-4 wrap-anywhere text-sm" data-test="interview">
             <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
+              <div class="min-w-0 space-y-1">
                 <h3 class="font-semibold">{{ row.title ?? row.job?.title }}</h3>
                 <p v-if="row.job?.title && row.job.title !== row.title" class="text-secondary">{{ row.job.title }}</p>
-                <p v-if="row.candidate?.name" class="mt-1 flex items-center gap-2 text-secondary">
+                <p v-if="row.candidate?.name" class="flex items-center gap-2 text-secondary">
                   <UiAvatar :name="row.candidate.name" :src="row.candidate.avatar_url" :size="32" decorative />
                   <span class="min-w-0 wrap-anywhere">{{ row.candidate.name }}</span>
                 </p>

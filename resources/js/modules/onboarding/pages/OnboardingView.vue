@@ -80,12 +80,14 @@ async function act(operation: 'skip' | 'review' | 'finish') {
     <StateBlock v-else-if="!steps.length" :title="t('onboarding.companyNeeded')">
         <template #action><UiButton :to="{ name: 'employer.company', query: { setup: '1' } }">{{ t('employer.ui.create-company') }}</UiButton></template>
     </StateBlock>
-    <UiCard v-else-if="completed" class="max-w-3xl space-y-3">
-        <UiHeading as="h2">{{ t('onboarding.finished') }}</UiHeading>
-        <p class="text-secondary">{{ t('onboarding.finishedDescription') }}</p>
-        <UiButton :to="dashboard">{{ t('onboarding.dashboard') }}</UiButton>
+    <UiCard v-else-if="completed">
+        <div class="ui-section-flow">
+            <UiHeading as="h2">{{ t('onboarding.finished') }}</UiHeading>
+            <p class="text-secondary">{{ t('onboarding.finishedDescription') }}</p>
+            <UiButton :to="dashboard" class="justify-self-start">{{ t('onboarding.dashboard') }}</UiButton>
+        </div>
     </UiCard>
-    <div v-else class="max-w-4xl space-y-5">
+    <div v-else class="min-w-0 space-y-5">
         <div class="ui-surface p-4">
             <UiProgress :value="resolved" :max="available.length" :label="t('onboarding.progress')" show-value />
         </div>

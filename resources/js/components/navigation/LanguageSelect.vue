@@ -53,7 +53,7 @@ async function change(locale, close) {
 
 <template>
   <div v-if="language.enabled && selected" class="relative min-w-0">
-    <UiDropdown :placement="footer ? 'top-start' : 'bottom-end'" fit-viewport>
+    <UiDropdown :placement="footer ? 'top-start' : 'bottom-end'" :focus-checked="!footer" fit-viewport>
       <template #trigger="{ attrs }">
         <UiButton v-bind="attrs" variant="secondary" :size="iconOnly ? 'md' : 'sm'"
           :aria-labelledby="`${labelId} ${nameId}`" :aria-busy="language.pending !== null"

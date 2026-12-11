@@ -145,46 +145,46 @@ function period(entry) {
         </ul>
       </header>
 
-      <section v-if="profile.achievements_document || profile.achievements" class="ui-surface p-5">
+      <section v-if="profile.achievements_document || profile.achievements" class="ui-surface ui-section-flow p-5">
         <h2 class="font-semibold text-strong">{{ t('candidate.profile.achievements') }}</h2>
-        <RichTextContent :value="profile.achievements_document ?? profile.achievements" class="mt-3 text-secondary" />
+        <RichTextContent :value="profile.achievements_document ?? profile.achievements" class="text-secondary" />
       </section>
 
-      <section v-if="profile.recommendations_document || profile.recommendations" class="ui-surface p-5">
+      <section v-if="profile.recommendations_document || profile.recommendations" class="ui-surface ui-section-flow p-5">
         <h2 class="font-semibold text-strong">{{ t('candidate.profile.recommendations') }}</h2>
-        <RichTextContent :value="profile.recommendations_document ?? profile.recommendations" class="mt-3 text-secondary" />
+        <RichTextContent :value="profile.recommendations_document ?? profile.recommendations" class="text-secondary" />
       </section>
 
-      <section v-if="Object.keys(preferences).length || searchStatus" class="ui-surface p-5">
+      <section v-if="Object.keys(preferences).length || searchStatus" class="ui-surface ui-section-flow p-5">
         <h2 class="font-semibold text-strong">{{ t('navigation.candidate.preferences') }}</h2>
-        <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-          <div v-if="searchStatus"><dt class="text-muted">{{ t('candidate.ui.job-search-status') }}</dt><dd>{{ t(searchStatus) }}</dd></div>
-          <div v-if="workFormats"><dt class="text-muted">{{ t('common.ui.format') }}</dt><dd>{{ workFormats }}</dd></div>
-          <div v-if="preferences.available_from"><dt class="text-muted">{{ t('candidate.ui.available-from') }}</dt><dd>{{ formatDate(preferences.available_from, { dateStyle: 'medium' }, language.current) }}</dd></div>
-          <div v-if="preferences.minimum_salary != null || preferences.desired_salary != null">
-            <dt class="text-muted">{{ t('candidate.ui.salary-expectations') }}</dt>
+        <dl class="grid gap-3 text-sm sm:grid-cols-2">
+          <div v-if="searchStatus" class="only:col-span-full"><dt class="text-muted"><UiIcon name="search" class="me-1" decorative /> {{ t('candidate.ui.job-search-status') }}</dt><dd>{{ t(searchStatus) }}</dd></div>
+          <div v-if="workFormats" class="only:col-span-full"><dt class="text-muted"><UiIcon name="category" class="me-1" decorative /> {{ t('common.ui.format') }}</dt><dd>{{ workFormats }}</dd></div>
+          <div v-if="preferences.available_from" class="only:col-span-full"><dt class="text-muted"><UiIcon name="verification" class="me-1" decorative /> {{ t('candidate.ui.available-from') }}</dt><dd>{{ formatDate(preferences.available_from, { dateStyle: 'medium' }, language.current) }}</dd></div>
+          <div v-if="preferences.minimum_salary != null || preferences.desired_salary != null" class="only:col-span-full">
+            <dt class="text-muted"><UiIcon name="salary" class="me-1" decorative /> {{ t('candidate.ui.salary-expectations') }}</dt>
             <dd>{{ salaryPeriod ? `${salaryRange} / ${salaryPeriod}` : salaryRange }}</dd>
           </div>
-          <div v-if="preferences.desired_positions?.length"><dt class="text-muted">{{ t('candidate.ui.desired-positions') }}</dt><dd>{{ preferences.desired_positions.join(', ') }}</dd></div>
+          <div v-if="preferences.desired_positions?.length" class="only:col-span-full"><dt class="text-muted"><UiIcon name="jobs" class="me-1" decorative /> {{ t('candidate.ui.desired-positions') }}</dt><dd>{{ preferences.desired_positions.join(', ') }}</dd></div>
         </dl>
       </section>
 
-      <section v-for="section in sections" :key="section.type" class="ui-surface p-5">
+      <section v-for="section in sections" :key="section.type" class="ui-surface ui-section-flow p-5">
         <h2 class="font-semibold text-strong">{{ section.label }}</h2>
-        <ol class="mt-4 space-y-4 border-l border-subtle pl-4">
+        <ol class="space-y-4 border-l border-subtle pl-4">
           <li v-for="entry in section.rows" :key="entry.id" class="text-sm text-secondary">
             <h3 class="font-semibold text-strong"><UiFlagLabel v-if="section.type === 'language'" :locale="entry.language_code ?? entry.language" :label="title(entry)" /><template v-else>{{ title(entry) }}</template></h3>
             <p><UiFlagLabel :code="entry.country_code ?? entry.country" :label="[entry.company, entry.issuer, entry.specialty, entry.proficiency, entry.city, entry.country].filter(Boolean).join(' · ')" /></p>
             <p v-if="entry.starts_at || entry.ends_at || entry.current || entry.ongoing" class="mt-1 text-muted">{{ period(entry) }}</p>
-            <div v-if="entry.description_document || entry.description" class="mt-2">
+            <div v-if="entry.description_document || entry.description" class="ui-section-flow mt-2">
               <h4 v-if="entry.type === 'work'" class="font-medium text-strong">{{ t('candidate.profile.description') }}</h4>
               <RichTextContent :value="entry.description_document ?? entry.description" />
             </div>
-            <div v-if="entry.duties_document || entry.duties" class="mt-2">
+            <div v-if="entry.duties_document || entry.duties" class="ui-section-flow mt-2">
               <h4 class="font-medium text-strong">{{ t('candidate.profile.responsibilities') }}</h4>
               <RichTextContent :value="entry.duties_document ?? entry.duties" />
             </div>
-            <div v-if="entry.achievements_document || entry.achievements" class="mt-2">
+            <div v-if="entry.achievements_document || entry.achievements" class="ui-section-flow mt-2">
               <h4 class="font-medium text-strong">{{ t('candidate.profile.achievements') }}</h4>
               <RichTextContent :value="entry.achievements_document ?? entry.achievements" />
             </div>
@@ -193,9 +193,9 @@ function period(entry) {
         </ol>
       </section>
 
-      <section v-if="candidate.portfolio?.length" class="ui-surface p-5">
+      <section v-if="candidate.portfolio?.length" class="ui-surface ui-section-flow p-5">
         <h2 class="font-semibold text-strong">{{ t('candidate.ui.portfolio') }}</h2>
-        <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+        <ul class="grid gap-4" :class="{ 'sm:grid-cols-2': candidate.portfolio.length > 1 }">
           <li v-for="item in candidate.portfolio" :key="item.id" class="min-w-0 space-y-2 rounded-lg border border-subtle p-4 text-sm">
             <h3 class="font-semibold text-strong">{{ item.details.title }}</h3>
             <p v-if="item.details.completed_at" class="text-muted">{{ item.details.completed_at }}</p>
@@ -210,9 +210,9 @@ function period(entry) {
         </ul>
       </section>
 
-      <section v-if="candidate.email || Object.keys(candidate.contacts ?? {}).length" class="ui-surface p-5">
+      <section v-if="candidate.email || Object.keys(candidate.contacts ?? {}).length" class="ui-surface ui-section-flow p-5">
         <h2 class="font-semibold text-strong">{{ t('candidate.ui.professional-contacts') }}</h2>
-        <ul class="mt-3 space-y-2 wrap-anywhere text-sm text-secondary">
+        <ul class="space-y-2 wrap-anywhere text-sm text-secondary">
           <li v-if="candidate.email">{{ candidate.email }}</li>
           <template v-for="(value, key) in candidate.contacts" :key="key">
             <li v-if="value && typeof value === 'string'">
@@ -223,9 +223,9 @@ function period(entry) {
         </ul>
       </section>
 
-      <section v-if="candidate.interactions?.length" class="ui-surface p-5">
+      <section v-if="candidate.interactions?.length" class="ui-surface ui-section-flow p-5">
         <h2 class="font-semibold text-strong">{{ t('candidate.ui.applications-to-your-company') }}</h2>
-        <ul class="mt-3 space-y-2 text-sm text-secondary">
+        <ul class="space-y-2 text-sm text-secondary">
           <li v-for="application in candidate.interactions" :key="application.id" class="flex flex-wrap justify-between gap-2">
             <RouterLink :to="{ name: 'employer.jobs.show', params: { id: application.job_id }, query: params }" class="font-medium text-info">{{ application.job_title }}</RouterLink>
             <span>{{ application.status }}</span>
@@ -240,9 +240,9 @@ function period(entry) {
 
       <ReportContent target-type="candidate" :target-id="candidate.id" :company-id="Number(route.query.company_id) || null" />
     </template>
-    <section v-if="resumes.length" class="ui-surface p-5">
+    <section v-if="resumes.length" class="ui-surface ui-section-flow p-5">
       <component :is="candidate ? 'h2' : 'h1'" class="font-semibold text-strong">{{ t('candidate.ui.shared-r-sum-s') }}</component>
-      <ul class="mt-3 space-y-3">
+      <ul class="space-y-3">
         <li v-for="document in resumes" :key="document.id" class="flex flex-wrap items-center justify-between gap-2 text-sm text-secondary">
           <UiFlagLabel :locale="document.language" :label="t('candidate.ui.value1-version-value2-value3', undefined, { value1: document.title, value2: document.version, value3: document.language })" />
           <a :href="document.download_url" class="font-semibold text-info underline">{{ t('candidate.ui.download-r-sum') }}</a>

@@ -26,7 +26,7 @@ function save() {
 </script>
 
 <template>
-    <section class="ui-surface space-y-3 p-4" aria-labelledby="own-company-team-profile">
+    <section class="ui-surface ui-section-flow p-4" aria-labelledby="own-company-team-profile">
         <UiHeading as="h2" id="own-company-team-profile">{{ t('company.manager.ownTeamProfile') }}</UiHeading>
         <p class="text-sm text-secondary">{{ t('company.manager.publicContactConsent') }}</p>
         <form class="grid gap-3" @submit.prevent="save">

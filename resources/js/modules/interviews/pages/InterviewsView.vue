@@ -52,9 +52,9 @@ const { text: uiText } = useLanguageStore();
     <ol v-else class="space-y-3">
         <li v-for="entry in data" :id="`interview-${entry.id}`" :key="entry.id" :class="card" class="target:ring-2 target:ring-primary">
             <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <div class="min-w-0 space-y-1">
                     <h2 class="font-semibold text-strong">{{ entry.title ?? entry.job?.title }}</h2>
-                    <p class="mt-1 text-sm text-secondary">{{ entry.company?.name }}</p>
+                    <p v-if="entry.company?.name" class="text-sm text-secondary">{{ entry.company.name }}</p>
                     <p v-if="entry.job?.title && entry.job.title !== entry.title" class="text-sm text-secondary">{{ entry.job.title }}</p>
                 </div>
                 <span class="rounded-sm bg-info-surface px-3 py-1 text-sm font-medium text-info">{{ uiText(interviewStatusKey(entry.status)) }}</span>

@@ -32,7 +32,7 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section :class="panel" class="max-w-4xl space-y-3">
+  <section :class="panel" class="ui-section-flow">
     <h2 class="font-semibold">{{ uiText('common.ui.verification-documents') }}</h2>
     <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
       <ul v-if="data?.length" class="divide-y divide-subtle text-sm">

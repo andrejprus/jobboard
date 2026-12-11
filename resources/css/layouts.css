@@ -314,10 +314,6 @@
     }
   }
 
-  .job-detail-section .rich-text {
-    max-inline-size: 72ch;
-  }
-
   .job-detail-section h2 {
     scroll-margin-block-start: var(--ui-space-4);
   }

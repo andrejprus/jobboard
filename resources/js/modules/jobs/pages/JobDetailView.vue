@@ -91,18 +91,18 @@ function saveDetails() {
         <UiStatCard :label="t('employer.ui.offers')" :value="details?.offers" /><UiStatCard :label="t('employer.ui.hired')" :value="details?.hired" />
       </div>
       <OperationNotice :notice="notice" :problem="problem" />
-      <div class="grid gap-5 xl:grid-cols-2">
-        <section :class="panel" class="space-y-3">
+      <div class="grid gap-5" :class="{ 'xl:grid-cols-2': actions.length || details }">
+        <section :class="panel" class="ui-section-flow">
           <h2 class="font-semibold">{{ t('employer.ui.vacancy-preview') }}</h2>
           <p class="text-sm text-secondary">{{ t('employer.ui.published-value1-expires-value2', undefined, { value1: (formatDate(job.published_at)), value2: (formatDate(job.expires_at)) }) }}</p>
           <RichTextContent :value="job.form?.description ?? job.description" class="text-sm text-strong" />
-          <div v-if="job.form?.hiring_process_document || job.form?.hiring_process" class="space-y-2">
+          <div v-if="job.form?.hiring_process_document || job.form?.hiring_process" class="ui-section-flow">
             <h3 class="text-card-title">{{ t('editor.hiringProcess') }}</h3>
             <RichTextContent :value="job.form.hiring_process_document ?? job.form.hiring_process" class="text-sm text-strong" />
           </div>
         </section>
 
-        <div class="space-y-5">
+        <div v-if="actions.length || details" class="space-y-5">
           <form v-if="actions.length" :class="panel" class="space-y-3" @submit.prevent="lifecycle">
             <h2 class="font-semibold">{{ t('jobs.lifecycle.title') }}</h2>
             <FormErrorSummary :errors="lifecycleErrors" focus-on-error />
@@ -144,9 +144,9 @@ function saveDetails() {
           </form>
         </div>
       </div>
-      <section v-if="job.history?.length" :class="panel">
+      <section v-if="job.history?.length" :class="panel" class="ui-section-flow">
         <h2 class="font-semibold">{{ t('common.ui.change-history') }}</h2>
-        <ol class="mt-3 divide-y divide-subtle text-sm">
+        <ol class="divide-y divide-subtle text-sm">
           <li v-for="change in job.history" :key="change.id" class="py-2">
             {{ change.action.replaceAll('.', ' ') }} · {{ formatDate(change.created_at) }}
             <span v-if="change.actor_id" class="text-muted"> {{ t('employer.ui.account-value1', undefined, { value1: (change.actor_id) }) }}</span>

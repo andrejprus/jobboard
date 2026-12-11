@@ -54,9 +54,9 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
 </script>
 
 <template>
-    <div class="grid min-w-0 items-start gap-4 py-4 sm:gap-6" :class="{ 'lg:grid-cols-2': hasOffice && (hasDirectory || hasIntroduction) }">
-        <div v-if="hasDirectory || hasIntroduction" class="grid min-w-0 gap-4 sm:gap-6">
-            <section v-if="hasDirectory" class="ui-surface min-w-0 space-y-4 p-4 sm:p-6" aria-labelledby="company-contact-heading">
+    <div class="grid min-w-0 gap-4 py-4 sm:gap-6">
+        <div class="grid min-w-0 items-start gap-4 sm:gap-6" :class="{ 'lg:grid-cols-2': hasOffice && hasDirectory }">
+            <section v-if="hasDirectory" class="ui-surface ui-section-flow p-4 sm:p-6" aria-labelledby="company-contact-heading">
                 <UiHeading as="h2" size="md" id="company-contact-heading">{{ t('company.public.contact') }}</UiHeading>
                 <dl v-if="contacts.length" class="grid gap-3">
                     <div v-for="item in contacts" :key="item.url" class="grid min-w-0 layout-icon-content items-start gap-x-3">
@@ -72,7 +72,7 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
                         </dd>
                     </div>
                 </dl>
-                <div v-if="links.length" :class="{ 'border-t border-subtle pt-4': contacts.length }" class="space-y-2">
+                <div v-if="links.length" :class="{ 'border-t border-subtle pt-4': contacts.length }" class="ui-section-flow">
                     <UiHeading as="h3" size="sm">{{ t('company.public.online') }}</UiHeading>
                     <ul class="flex flex-wrap gap-2">
                         <li v-for="link in links" :key="link.href" class="min-w-0">
@@ -86,33 +86,31 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
                 </div>
                 <p v-if="!contacts.length && !links.length && !hasOffice" class="text-secondary">{{ t('company.public.contactEmpty') }}</p>
             </section>
-            <section v-if="hasIntroduction" class="ui-surface min-w-0 space-y-4 p-4 sm:p-6" aria-labelledby="company-contact-about">
-                <UiHeading id="company-contact-about" as="h2" size="md">{{ t('company.public.about') }}</UiHeading>
-                <RichTextContent v-if="company.description" :value="company.description_document ?? company.description" class="max-w-prose wrap-anywhere text-secondary" />
-                <div v-if="profile.products_services" class="space-y-2" :class="{ 'border-t border-subtle pt-4': company.description }">
-                    <UiHeading as="h3" size="sm">{{ t('company.public.field.products_services') }}</UiHeading>
-                    <p class="max-w-prose whitespace-pre-line wrap-anywhere text-secondary">{{ profile.products_services }}</p>
-                </div>
-            </section>
-        </div>
-        <section v-if="hasOffice" class="ui-surface min-w-0 overflow-hidden" aria-labelledby="company-visit-heading">
-            <div class="space-y-3 p-4 sm:p-6">
+            <section v-if="hasOffice" class="ui-surface ui-section-flow overflow-hidden p-4 sm:p-6" aria-labelledby="company-visit-heading">
                 <UiHeading as="h2" size="md" id="company-visit-heading">{{ t('company.public.visitOffice') }}</UiHeading>
                 <address v-if="address" class="flex items-start gap-2 text-secondary not-italic">
                     <UiIcon name="location" size="navigation" class="shrink-0 text-primary" /><span class="wrap-anywhere">{{ address }}</span>
                 </address>
-            </div>
-            <div v-if="hasMap" data-test="company-office-map" class="min-w-0 px-4 pb-4 sm:px-6 sm:pb-6">
-                <CompanyOfficeMap :latitude="profile.office_latitude" :longitude="profile.office_longitude" :address="address" />
-            </div>
-            <dl v-if="visitDetails.length" class="divide-y divide-subtle border-t border-subtle px-4 sm:px-6">
-                <div v-for="item in visitDetails" :key="item.key" class="space-y-2 py-4">
-                    <dt class="flex items-start gap-2 font-semibold text-strong">
-                        <UiIcon :name="item.icon" size="navigation" class="shrink-0 text-primary" />{{ t(item.key) }}
-                    </dt>
-                    <dd class="max-w-prose whitespace-pre-line wrap-anywhere text-secondary">{{ item.value }}</dd>
+                <div v-if="hasMap" data-test="company-office-map" class="min-w-0">
+                    <CompanyOfficeMap :latitude="profile.office_latitude" :longitude="profile.office_longitude" :address="address" />
                 </div>
-            </dl>
+                <dl v-if="visitDetails.length" class="divide-y divide-subtle border-t border-subtle">
+                    <div v-for="item in visitDetails" :key="item.key" class="grid gap-2 py-4 last:pb-0">
+                        <dt class="flex items-start gap-2 font-semibold text-strong">
+                            <UiIcon :name="item.icon" size="navigation" class="shrink-0 text-primary" />{{ t(item.key) }}
+                        </dt>
+                        <dd class="whitespace-pre-line wrap-anywhere text-secondary">{{ item.value }}</dd>
+                    </div>
+                </dl>
+            </section>
+        </div>
+        <section v-if="hasIntroduction" class="ui-surface ui-section-flow p-4 sm:p-6" aria-labelledby="company-contact-about">
+            <UiHeading id="company-contact-about" as="h2" size="md">{{ t('company.public.about') }}</UiHeading>
+            <RichTextContent v-if="company.description" :value="company.description_document ?? company.description" class="wrap-anywhere text-secondary" />
+            <div v-if="profile.products_services" class="ui-section-flow" :class="{ 'border-t border-subtle pt-4': company.description }">
+                <UiHeading as="h3" size="sm">{{ t('company.public.field.products_services') }}</UiHeading>
+                <p class="whitespace-pre-line wrap-anywhere text-secondary">{{ profile.products_services }}</p>
+            </div>
         </section>
     </div>
 </template>

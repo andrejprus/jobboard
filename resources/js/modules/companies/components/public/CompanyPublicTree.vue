@@ -17,7 +17,7 @@ const roots = computed(() => {
 </script>
 
 <template>
-    <section v-if="roots.length" class="space-y-4">
+    <section v-if="roots.length" class="ui-section-flow">
         <UiHeading as="h2" size="md">{{ heading }}</UiHeading>
         <ol class="space-y-2">
             <CompanyPublicBranch v-for="root in roots" :key="root.id" :node="root" :icon="icon" class="ui-surface p-4" />

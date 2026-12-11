@@ -7,12 +7,14 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section class="space-y-6 py-8 sm:py-12" aria-labelledby="about-title">
-    <UiHeading as="h1" size="xl" id="about-title">{{ uiText('navigation.public.about') }}</UiHeading>
-    <div class="max-w-2xl space-y-4 text-secondary">
-      <p>{{ uiText('public.about.intro') }}</p>
-      <p>{{ uiText('public.about.body') }}</p>
-    </div>
+  <section class="grid gap-6 py-8 sm:py-12" aria-labelledby="about-title">
+    <header class="ui-section-flow">
+      <UiHeading as="h1" size="xl" id="about-title">{{ uiText('navigation.public.about') }}</UiHeading>
+      <div class="space-y-4 wrap-anywhere text-secondary">
+        <p>{{ uiText('public.about.intro') }}</p>
+        <p>{{ uiText('public.about.body') }}</p>
+      </div>
+    </header>
     <div class="flex flex-wrap gap-3">
       <UiButton :to="{ name: 'jobs' }">{{ uiText('navigation.public.jobs') }}</UiButton>
       <UiButton icon="email" :to="{ name: 'contact' }" variant="secondary">{{ uiText('navigation.public.contact') }}</UiButton>

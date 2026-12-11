@@ -240,7 +240,7 @@ onUnmounted(() => catalogRequest?.abort());
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl space-y-5">
+  <div class="min-w-0 space-y-5">
     <PageHeader :as="embedded ? 'h2' : 'h1'" :title="uiText('navigation.candidate.preferences')" :description="uiText('candidate.preferences.intro')">
       <template #actions><RouterLink to="/candidate/recommendations" class="workspace-action font-semibold text-primary">{{ uiText('candidate.ui.view-recommendations') }}</RouterLink></template>
     </PageHeader>

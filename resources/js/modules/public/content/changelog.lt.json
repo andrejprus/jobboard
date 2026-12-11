@@ -38,6 +38,16 @@
             ],
             "website": [
                 {
+                    "id": "active-language-highlight-in-header",
+                    "icon": "languages",
+                    "text": "Atvėrus kalbų meniu viršutinėje juostoje, fonas ir varnelė žymi tą pačią pasirinktą kalbą."
+                },
+                {
+                    "id": "section-heading-spacing-and-width",
+                    "icon": "typography",
+                    "text": "Įmonių puslapiuose, kituose svetainės skyriuose ir paskyrose po antraštėmis palikta daugiau vietos. Jei šalia nėra kito skydelio, aprašymas užima visą skilties plotį."
+                },
+                {
                     "id": "header-language-flag-and-account-icons",
                     "icon": "languages",
                     "text": "Viršutinės juostos dešiniajame krašte rodoma pasirinktos kalbos vėliavėlė. Paspaudę ją matysite vėliavėles ir kalbų pavadinimus jų pačių kalbomis. Prisijungus meniu nuorodas lengviau atpažinti pagal piktogramas."

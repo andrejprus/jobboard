@@ -57,11 +57,11 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section class="mx-auto w-full max-w-3xl space-y-5 p-6 sm:p-8">
-    <div>
-      <RouterLink :to="auth.homePath" class="text-sm font-semibold text-primary hover:underline">{{ t('auth.backToWorkspace') }}</RouterLink>
-      <h1 class="mt-2 text-page-title text-strong">{{ t('auth.browserSessions') }}</h1>
-      <RouterLink to="/account/security" class="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{{ t('auth.factor.security') }}</RouterLink>
+  <section class="w-full min-w-0 space-y-5 p-6 sm:p-8">
+    <div class="ui-section-flow">
+      <RouterLink :to="auth.homePath" class="justify-self-start text-sm font-semibold text-primary hover:underline">{{ t('auth.backToWorkspace') }}</RouterLink>
+      <h1 class="text-page-title text-strong">{{ t('auth.browserSessions') }}</h1>
+      <RouterLink to="/account/security" class="inline-flex min-h-11 items-center justify-self-start text-sm font-semibold text-primary hover:underline">{{ t('auth.factor.security') }}</RouterLink>
     </div>
     <p v-if="error" class="rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">{{ error }}</p>
     <p v-if="message" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ message }}</p>

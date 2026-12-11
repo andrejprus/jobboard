@@ -23,7 +23,7 @@ const titleId = useId();
 </script>
 
 <template>
-    <section v-if="nodes.length" class="space-y-3" :aria-labelledby="heading ? titleId : undefined" :aria-label="heading ? undefined : title">
+    <section v-if="nodes.length" class="ui-section-flow" :aria-labelledby="heading ? titleId : undefined" :aria-label="heading ? undefined : title">
         <UiHeading v-if="heading" :id="titleId" as="h2">{{ title }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
             <li v-for="node in nodes" :key="node.kind + '-' + node.id" class="min-w-0">

@@ -117,11 +117,11 @@ function clearFilters() {
 <template>
   <section lang="lt" dir="ltr" aria-labelledby="changelog-title"
     class="grid min-w-0 gap-8 py-8 sm:py-12">
-    <header class="grid gap-3">
+    <header class="ui-section-flow">
       <UiHeading as="h1" size="xl" id="changelog-title" class="flex items-center gap-3">
         <UiIcon name="history" size="category" class="text-primary" />{{ copy.title }}
       </UiHeading>
-      <p class="max-w-2xl text-secondary">{{ copy.intro }}</p>
+      <p class="wrap-anywhere text-secondary">{{ copy.intro }}</p>
     </header>
 
     <div class="grid gap-4">

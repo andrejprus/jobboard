@@ -267,7 +267,7 @@ const numericLimits = {
       <p v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</p>
       <p v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">{{ t('employer.ui.vacancy-publication-is-restricted') }}</p>
     </div>
-    <form id="company-form" class="max-w-4xl space-y-5" @submit.prevent="save">
+    <form id="company-form" class="min-w-0 space-y-5" @submit.prevent="save">
       <fieldset v-for="section in sections" :id="section.id" :key="section.id" :class="panel" class="scroll-mt-20" tabindex="-1" :disabled="!editable || saving">
         <legend class="px-2 font-semibold text-strong">{{ section.label }}</legend>
         <div v-if="section.id === 'company-public-profile'" class="grid gap-4">
@@ -336,8 +336,8 @@ const numericLimits = {
         </UiButton>
       </div>
     </form>
-    <section v-if="editable" id="company-media-uploads" :class="panel" class="mt-5 max-w-4xl" tabindex="-1">
-      <h2 class="mb-4 text-section-heading text-strong">{{ t('company.editor.images') }}</h2>
+    <section v-if="editable" id="company-media-uploads" :class="panel" class="ui-section-flow mt-5" tabindex="-1">
+      <h2 class="text-section-heading text-strong">{{ t('company.editor.images') }}</h2>
       <p v-if="creating" class="text-sm text-secondary">{{ t('company.editor.saveForImages') }}</p>
       <CompanyMediaEditor v-else :key="data.id" :items="media" :company-id="data.id" :offices="data.offices ?? []" :departments="data.departments ?? []" :disabled="saving" @add="setMedia"
         @remove="setMedia($event, true)" />

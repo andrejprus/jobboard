@@ -19,7 +19,7 @@ function save() {
 
 <template>
   <LegalDocumentView slug="cookies" label-key="navigation.footer.cookieSettings">
-    <form class="space-y-4 border-t border-subtle pt-5" @submit.prevent="save">
+    <form class="max-w-2xl space-y-4 border-t border-subtle pt-5" @submit.prevent="save">
       <FormCheckbox v-model="remember" :label="t('public.support.rememberLanguage')" aria-describedby="language-memory-description"
         @update:model-value="saved = null" />
       <p id="language-memory-description" class="text-sm text-secondary">{{ t('public.support.rememberDescription') }}</p>

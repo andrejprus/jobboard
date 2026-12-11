@@ -9,13 +9,13 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-    <section class="space-y-3">
+    <section class="ui-section-flow">
         <UiHeading as="h2" size="md">{{ t('company.manager.field.public_team_members') }}</UiHeading>
-        <ul class="grid gap-3 sm:grid-cols-2">
-            <li v-for="member in members" :key="member.id" class="ui-surface min-w-0 space-y-3 p-4">
+        <ul class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
+            <li v-for="member in members" :key="member.id" class="ui-surface ui-section-flow content-start p-4">
                 <div class="flex items-center gap-3">
                     <UiAvatar :name="member.name ?? ''" decorative />
-                    <div class="min-w-0">
+                    <div class="grid min-w-0 gap-1">
                         <UiHeading as="h3" size="sm" class="wrap-anywhere">{{ member.name }}</UiHeading>
                         <p v-if="member.job_title" class="text-sm text-secondary wrap-anywhere">{{ member.job_title }}</p>
                     </div>

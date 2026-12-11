@@ -47,14 +47,14 @@ const openings = computed(() => formatNumber(props.company.jobs_count, {}, langu
             <div class="grid min-w-0 content-center gap-4 p-4 sm:gap-5 sm:p-6 lg:p-8" :class="{ 'lg:col-span-3': cover }">
                 <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                     <UiAvatar :src="company.logo" :name="company.name" size="lg" decorative />
-                    <div class="min-w-0 space-y-2">
+                    <div class="ui-section-flow justify-items-start">
                         <UiHeading as="h1" size="xl" class="wrap-anywhere">{{ company.name }}</UiHeading>
                         <UiStatusBadge v-if="company.verified" :status="CompanyVerificationStatus.Verified"
                             :label="t('company.public.verified')" icon="verification" />
                     </div>
                 </div>
                 <p v-if="profile?.tagline" class="text-body font-semibold text-strong wrap-anywhere">{{ profile.tagline }}</p>
-                <p v-if="profile?.short_description || company.description" class="line-clamp-3 max-w-prose text-body text-secondary wrap-anywhere">
+                <p v-if="profile?.short_description || company.description" class="line-clamp-3 text-body text-secondary wrap-anywhere">
                     {{ profile?.short_description || company.description }}
                 </p>
                 <p v-if="location" class="flex min-w-0 items-start gap-2 text-sm text-secondary wrap-anywhere">

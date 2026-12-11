@@ -64,11 +64,11 @@ onMounted(() => document.getElementById('faq-title')?.focus({ preventScroll: tru
       <span class="grid size-11 shrink-0 place-items-center rounded-lg border border-info-line bg-info-surface text-primary sm:size-14">
         <UiIcon name="help" size="primary" />
       </span>
-      <div class="min-w-0 space-y-2">
+      <div class="ui-section-flow flex-1">
         <UiHeading as="h1" id="faq-title" size="xl" tabindex="-1" :lang="entry?.locale" class="wrap-anywhere">
           {{ entry?.title ?? t('navigation.footer.help') }}
         </UiHeading>
-        <p class="max-w-prose text-secondary">{{ t('public.faq.description') }}</p>
+        <p class="wrap-anywhere text-secondary">{{ t('public.faq.description') }}</p>
       </div>
     </header>
 
@@ -92,7 +92,7 @@ onMounted(() => document.getElementById('faq-title')?.focus({ preventScroll: tru
         <p v-else-if="questions?.length" role="status" class="text-secondary">{{ t('public.faq.empty') }}</p>
         <RichTextContent v-else-if="entry" :value="entry.body_document ?? entry.body" :lang="entry.locale" class="wrap-anywhere" />
       </section>
-      <aside class="grid gap-3 rounded-lg border border-subtle bg-surface-muted p-4 sm:p-5" aria-labelledby="faq-contact">
+      <aside class="ui-section-flow rounded-lg border border-subtle bg-surface-muted p-4 sm:p-5" aria-labelledby="faq-contact">
         <div class="flex items-start gap-2">
           <UiIcon name="email" size="navigation" class="text-primary" />
           <UiHeading id="faq-contact" as="h2" size="sm" class="wrap-anywhere">{{ t('public.faq.contactTitle') }}</UiHeading>

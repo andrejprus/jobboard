@@ -45,6 +45,8 @@ export const stages = {
     menus: stage(gates.menus, [browser('system-data')]),
     'public-header-order': stage([feature('Settings/PublicHeaderOrderTest.php')], [browser('system-data')]),
     'header-language': stage([feature('Settings/PublicHeaderOrderTest.php')], [browser('navigation-shell', 'language-switching')]),
+    'section-layouts': stage([npm('check:styles')], [browser('section-layouts')]),
+    'header-selected-language': stage([npm('check:styles')], [browser('header-active-language', 'navigation-shell')]),
     'job-details': stage([feature('WebRoutesTest.php', 'Jobs/JobDetailTest.php', 'ApiPerformance/Search/JobDetailQueryTest.php')], [
         npm('test', '--', 'resources/js/modules/jobs/tests/JobShow.test.js', 'resources/js/modules/jobs/tests/job-card.test.js'),
         browser('job-detail', 'job-detail-variants', 'candidate-lifecycle', 'application-rich-text'),
@@ -122,6 +124,7 @@ const taskOverrides = {
     'UI-005': 'platform-theme', 'UI-007': 'platform-pages', 'UI-009': 'menus', 'UI-010': 'public-header-order', 'UI-013': 'input-actions', 'VAL-002': 'candidate-headline-limit',
     'ADMIN-002': 'seeders', 'ADMIN-003': 'settings-revisions', 'ADMIN-004': 'platform-quality',
     'EMPLOYER-004': 'company-management', 'PUBLIC-003': 'company-management', 'DB-006': 'company-management', 'UI-015': 'header-language',
+    'UI-017': 'section-layouts', 'UI-018': 'header-selected-language',
     'VAL-003': 'platform-forms', 'VAL-004': 'platform-forms', 'UI-011': 'platform-theme', 'UI-012': 'premium-visual',
     'CI-003': 'automation', 'CI-004': 'dependencies', 'CI-005': 'automation',
 };

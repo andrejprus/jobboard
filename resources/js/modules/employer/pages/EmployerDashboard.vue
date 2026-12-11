@@ -100,7 +100,7 @@ function trend(field) {
     </StateBlock>
 
     <div v-else-if="data?.company" class="space-y-6">
-      <div v-if="data.operations" class="grid gap-3 sm:grid-cols-2" data-test="employer-dashboard-operations">
+      <div v-if="data.operations" class="grid gap-3" :class="{ 'sm:grid-cols-2': data.operations.overdue_tasks !== null }" data-test="employer-dashboard-operations">
         <RouterLink v-if="data.operations.overdue_tasks !== null" :to="scoped('/employer/tasks')" :class="panel" class="flex items-center gap-3 hover:border-control">
           <span class="rounded-md p-2" :class="data.operations.overdue_tasks ? 'bg-warning-surface text-warning' : 'bg-surface-muted text-secondary'"><UiIcon name="tasks" size="navigation" /></span>
           <span class="flex-1 text-sm font-medium text-secondary">{{ t('employer.dashboard.overdueTasks') }}</span>

@@ -28,12 +28,12 @@ const roles = [
 <template>
   <div class="space-y-8 lg:space-y-10">
     <header class="flex flex-wrap items-end justify-between gap-4">
-      <div class="min-w-0 space-y-3">
+      <div class="ui-section-flow w-full sm:w-auto sm:flex-1">
         <div class="flex min-w-0 items-start gap-3">
           <UiIcon name="register" size="primary" class="mt-1 text-primary" />
           <UiHeading as="h1" size="xl" class="min-w-0 text-balance wrap-anywhere">{{ t('auth.registerTitle') }}</UiHeading>
         </div>
-        <p class="max-w-2xl text-secondary">{{ t('auth.registration.intro') }}</p>
+        <p class="text-secondary">{{ t('auth.registration.intro') }}</p>
       </div>
       <p class="text-sm text-secondary">
         {{ t('auth.alreadyRegistered') }}

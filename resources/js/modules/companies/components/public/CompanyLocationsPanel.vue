@@ -11,8 +11,8 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-    <div class="grid items-start gap-4 py-4 lg:grid-cols-2">
-        <article v-for="office in locations" :key="office.id" class="ui-surface min-w-0 space-y-3 p-4 sm:p-6">
+    <div class="grid min-w-0 items-start gap-4 py-4 lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-full">
+        <article v-for="office in locations" :key="office.id" class="ui-surface ui-section-flow p-4 sm:p-6">
             <UiHeading as="h2" size="md" class="flex items-start gap-2 wrap-anywhere">
                 <UiCountryFlag :code="office.country_code"><UiIcon name="location" /></UiCountryFlag>
                 {{ office.name }}

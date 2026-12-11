@@ -12,6 +12,7 @@ const props = defineProps({
     items: { type: Array, default: () => [] },
     placement: { type: String, default: 'bottom-end' },
     fitViewport: Boolean,
+    focusChecked: Boolean,
     disabled: Boolean,
     readonly: Boolean,
 });
@@ -26,6 +27,16 @@ const locked = computed(() => props.disabled || props.readonly);
 
 const menuItems = () => [...(menu.value?.querySelectorAll('[role="menuitem"], [role="menuitemradio"]') ?? [])]
     .filter((item) => !item.hasAttribute('disabled') && item.getAttribute('aria-disabled') !== 'true');
+
+function showFocusedItem(panel) {
+    const item = document.activeElement;
+    if (!item || !panel.contains(item)) return;
+    const bounds = item.getBoundingClientRect();
+    const top = panel.getBoundingClientRect().top + panel.clientTop;
+    const bottom = top + panel.clientHeight;
+    if (bounds.top < top) panel.scrollTop += bounds.top - top;
+    else if (bounds.bottom > bottom) panel.scrollTop += bounds.bottom - bottom;
+}
 
 watchPostEffect((onCleanup) => {
     const anchor = trigger.value?.firstElementChild;
@@ -63,19 +74,26 @@ watchPostEffect((onCleanup) => {
             });
             if (!active) return;
             Object.assign(panel.style, { left: `${x}px`, top: `${y}px` });
+            const revealFocusedItem = props.focusChecked && !positioned.value;
             positioned.value = true;
+            if (revealFocusedItem) {
+                await nextTick();
+                if (active) showFocusedItem(panel);
+            }
         });
     }, () => {
         // Keep the CSS anchor usable when the positioning chunk is unavailable.
     });
 });
 
-function reveal(last = false) {
+function reveal(position) {
     if (locked.value) return;
     set(true);
     nextTick(() => {
         const elements = menuItems();
-        (last ? elements.at(-1) : elements[0])?.focus({ preventScroll: props.fitViewport });
+        const preferred = position === 'last' ? elements.at(-1)
+            : position === 'checked' ? elements.find((item) => item.getAttribute('aria-checked') === 'true') : undefined;
+        (preferred ?? elements[0])?.focus({ preventScroll: props.fitViewport });
     });
 }
 
@@ -85,11 +103,11 @@ const triggerAttrs = computed(() => ({
     'aria-controls': id,
     'aria-expanded': open.value,
     'aria-disabled': locked.value || undefined,
-    onClick: () => open.value ? set(false, true) : reveal(),
+    onClick: () => open.value ? set(false, true) : reveal(props.focusChecked ? 'checked' : 'first'),
     onKeydown: (event) => {
         if (!locked.value && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
             event.preventDefault();
-            reveal(event.key === 'ArrowUp');
+            reveal(event.key === 'ArrowUp' ? 'last' : 'first');
         }
     },
 }));

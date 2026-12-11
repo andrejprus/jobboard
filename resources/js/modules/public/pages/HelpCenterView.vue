@@ -17,14 +17,14 @@ const topics = [
 
 <template>
   <section class="grid gap-6 py-8 sm:py-12" aria-labelledby="help-title">
-    <header class="max-w-prose space-y-3">
+    <header class="ui-section-flow wrap-anywhere">
       <UiHeading as="h1" id="help-title" size="xl">{{ t('navigation.footer.helpCenter') }}</UiHeading>
       <p class="text-secondary">{{ t('public.support.description') }}</p>
     </header>
     <ul class="divide-y divide-subtle border-y border-subtle" role="list">
       <li v-for="item in topics" :key="item.to" class="flex items-start gap-4 py-4">
         <UiIcon :name="item.icon" class="shrink-0 text-primary" size="navigation" />
-        <div class="min-w-0 space-y-1 wrap-anywhere">
+        <div class="ui-section-flow min-w-0 flex-1 wrap-anywhere">
           <UiHeading as="h2" size="sm"><UiLink :to="item.to">{{ t(item.labelKey) }}</UiLink></UiHeading>
           <p class="text-secondary">{{ t(item.detail) }}</p>
         </div>
