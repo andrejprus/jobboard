@@ -67,7 +67,7 @@ final class AuditTablerIcons extends Command
             'icons:duplicates' => $duplicates !== [],
             'icons:translations' => $translationGaps !== [],
             default => $missing !== [] || $duplicates !== [] || $translationGaps !== [],
-        };
+        } || ($operation === 'icons:validate' && $installed !== count($codes));
         if (! $invalid && ! $this->option('json')) {
             $this->info(self::VERIFIED);
         }

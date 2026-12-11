@@ -19,7 +19,9 @@ final class TablerCatalogTest extends TestCase
 
     public function test_seed_imports_the_entire_local_registry_and_repeats_without_writing(): void
     {
+        $this->artisan('icons:validate')->assertFailed();
         $this->seed(IconRegistrySeeder::class);
+        $this->artisan('icons:validate')->assertSuccessful();
         $manifest = TablerIconCatalog::manifest();
         $this->assertSame(count($manifest['icons']), IconEntry::query()->where('is_active', true)->count());
         $icon = IconEntry::query()->where('code', 'tabler:bookmark-filled')->sole();

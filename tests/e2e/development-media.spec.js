@@ -21,6 +21,13 @@ test('displays seeded workplace imagery and opens the company gallery with focus
     await gallery.screenshot({ path: testInfo.outputPath('job-media.png') });
 
     await page.goto('/companies/tech-corp?lang=en');
+    const header = page.getByTestId('company-brand-header');
+    await expect(header.locator('img')).toHaveCount(2);
+    for (const image of await header.locator('img').all()) {
+        await loaded(image);
+        const source = await image.evaluate((element) => new URL(element.currentSrc).pathname);
+        expect(source).toMatch(/^\/api\/v1\/public\/company-media\//u);
+    }
     await page.getByRole('tab', { name: 'About', exact: true }).click();
     const companyGallery = page.getByTestId('media-gallery');
     await loaded(companyGallery.locator('img').first());

@@ -4,6 +4,19 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 ## Воспроизводимые проверки
 
+### Локальные аватары и фотографии компаний
+
+- [x] MEDIAFIX01: Посев изображений заполняет только демонстрационные профили и компании, сохраняет загруженные файлы и повторяется без изменений. Производственное окружение пропускает посев.
+  CHECK: node tools/testing/testing.mjs test --compact tests/Feature/Database/DevelopmentMediaTest.php tests/Feature/Avatars/TablerAvatarCatalogTest.php tests/Feature/Icons/TablerCatalogTest.php
+  EXPECT: "result":"passed"
+  EVIDENCE: automatic-evidence=v1; definition-sha256=f43191362c83a92ab0b755f6a6ef246268d4f003805f3e686d66392ee0115374; exit=0; EXPECT=matched; output-sha256=091aeaf5f6a97bcefe85a4d66e91f54edf64a04e7793e7e708c3f7a6ed694853; output-bytes=96; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] MEDIAFIX02: Аватары, логотипы, обложки и фотографии читаются через действующие маршруты и отображаются в браузере.
+  CHECK: npm run test:e2e -- --project=chromium --isolate tests/e2e/avatar-media.spec.js tests/e2e/development-media.spec.js tests/e2e/tabler-icon-settings.spec.js
+  EXPECT: /\d+ passed \(/
+  EVIDENCE: automatic-evidence=v1; definition-sha256=20cbffeb55aeffebf24b48993bdbda4532584a3a4019937481d648aa8d5ba177; exit=0; EXPECT=matched; output-sha256=4f0ed3ec509df0713d78d1eb91bb4dcc3e6205aef4e05ba5b29fe20070c9a4f1; output-bytes=2034; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] MEDIAFIX03: В текущей локальной базе сохранены связи аватаров и рабочих изображений. Браузер декодирует изображения с локального сайта.
+  EVIDENCE: Chromium декодировал портреты трёх ролей, снимки в медиакаталоге администратора, логотип, обложку и галерею Tech Corp, фотографии вакансии и категории. Повторный посев сохранил идентификаторы назначений и ссылки на файлы.
+
 ### Единый полноширинный макет кабинетов
 
 - [x] WORKSPACE01: Три роли используют общую оболочку и собственную навигацию и действия. Сохраняются доступные имена, управление панелями и контекст компании.

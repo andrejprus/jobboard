@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Database;
 
+use App\Actions\Companies\ManageCompanyMedia;
 use App\Enums\Companies\CompanyMediaType;
 use App\Enums\Identity\AdminLevel;
 use App\Models\Applications\Application;
+use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Companies\Company;
 use App\Models\JobCategories\Category;
@@ -15,12 +17,14 @@ use App\Models\Resumes\Resume;
 use App\Models\Users\User;
 use App\Rules\Resumes\ValidResumeFile;
 use App\Services\Companies\CompanyMedia;
+use Database\Seeders\DevelopmentImagesSeeder;
 use Database\Seeders\DevelopmentMediaSeeder;
 use Database\Seeders\HiringScenarioSeeder;
 use Database\Seeders\SystemImagesSeeder;
 use Database\Seeders\SystemLanguagesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -86,6 +90,64 @@ final class DevelopmentMediaTest extends TestCase
         $this->app->detectEnvironment(fn () => 'testing');
         $this->seed(DevelopmentMediaSeeder::class);
         self::assertSame('https://example.test/owner-logo.webp', $company->refresh()->logo);
+    }
+
+    public function test_images_seed_restores_legacy_demo_fixtures_without_creating_documents_or_touching_other_accounts(): void
+    {
+        $disk = Storage::fake('local');
+        $owner = User::factory()->employer()->create(['name' => 'Test Employer', ...config('identity.development_sign_in.employer')]);
+        $company = Company::factory()->for($owner)->create(['slug' => 'tech-corp', 'logo' => null]);
+        $job = JobListing::factory()->for($company)->published()->create();
+        $otherEmployer = User::factory()->employer()->create();
+        $otherCompany = Company::factory()->for($otherEmployer)->create(['logo' => null]);
+        $candidate = User::factory()->seeker()->create(['name' => 'Test Seeker', ...config('identity.development_sign_in.candidate')]);
+        $photo = UploadedFile::fake()->image('photo.png', 96, 96)->storeAs('career-avatars', 'keep.png', 'local');
+        Profile::factory()->for($candidate)->create(['data' => ['avatar_path' => $photo, 'avatar_mime' => 'image/png']]);
+
+        $this->app->detectEnvironment(static fn () => 'production');
+        $this->artisan('db:seed', ['--class' => DevelopmentImagesSeeder::class, '--force' => true])->assertSuccessful();
+        self::assertFalse($owner->refresh()->is_demo);
+        self::assertNull($company->refresh()->logo);
+
+        $this->app->detectEnvironment(static fn () => 'testing');
+        $this->seed(DevelopmentImagesSeeder::class);
+
+        self::assertTrue($owner->refresh()->is_demo);
+        self::assertNotNull($owner->avatar_asset_id);
+        self::assertTrue($candidate->refresh()->is_demo);
+        self::assertNull($candidate->avatar_asset_id);
+        self::assertFalse($otherEmployer->refresh()->is_demo);
+        self::assertNull($otherEmployer->avatar_asset_id);
+        self::assertNull($otherCompany->refresh()->logo);
+        self::assertSame(0, Resume::query()->count());
+        self::assertSame(0, ProfileEntry::query()->count());
+        self::assertSame(1, $job->coverImage()->count());
+
+        $response = $this->getJson('/api/v1/public/companies/tech-corp')->assertOk();
+        foreach ([$response->json('data.logo'), $response->json('data.profile.cover_url'), ...$response->json('data.profile.office_photos')] as $url) {
+            $image = $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+            self::assertNotFalse(getimagesizefromstring($image->streamedContent()));
+        }
+        $this->actingAs($owner)->get('/api/v1/auth/avatar?w=48')->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->actingAs($candidate)->get('/api/v1/auth/avatar')->assertOk()->assertHeader('Content-Type', 'image/png');
+
+        $files = $disk->allFiles();
+        $this->seed(DevelopmentImagesSeeder::class);
+        self::assertSame($files, $disk->allFiles());
+    }
+
+    public function test_seeded_featured_image_does_not_replace_a_logo_saved_after_the_company_was_loaded(): void
+    {
+        $disk = Storage::fake('local');
+        $owner = User::factory()->employer()->demo()->create();
+        $company = Company::factory()->for($owner)->create(['logo' => null]);
+        $images = app(ManageCompanyMedia::class);
+        $posted = $images->upload($company, $owner, CompanyMediaType::Logo, UploadedFile::fake()->image('saved.png'));
+
+        $images->upload($company, $owner, CompanyMediaType::Logo, UploadedFile::fake()->image('default.png'), preserveFeatured: true);
+
+        self::assertSame($posted['url'], $company->refresh()->logo);
+        self::assertSame([CompanyMedia::path($company->id, $posted['id'])], $disk->allFiles());
     }
 
     public function test_hiring_scenario_stores_private_working_documents_and_can_be_repeated(): void
@@ -157,6 +219,26 @@ final class DevelopmentMediaTest extends TestCase
         $realScene = MediaAsset::query()->where('code', 'studio-vilnius')->firstOrFail();
         $this->putJson($url.'/'.$realScene->id.'/placement', ['kind' => 'city', 'target_id' => $city->id])->assertOk()
             ->assertJsonPath('data.usage', 1);
+    }
+
+    public function test_media_schema_upgrade_preserves_existing_images_and_attribution(): void
+    {
+        Storage::fake('local');
+        $this->seed(SystemImagesSeeder::class);
+        $image = MediaAsset::query()->where('code', 'studio-software')->sole();
+        $table = $image->getTable();
+        Schema::table($table, fn ($schema) => $schema->dropColumn(['license_url', 'source_url', 'attribution']));
+
+        $migration = require database_path('migrations/2026_12_26_000130_complete_media_asset_attribution.php');
+        $migration->up();
+        $migration->up();
+        $image->refresh()->update(['attribution' => 'Preserved credit']);
+        $migration->down();
+
+        self::assertSame('Preserved credit', $image->refresh()->attribution);
+        self::assertSame(17, MediaAsset::query()->count());
+        $imageUrl = route('audience.public.media.image', ['fingerprint' => $image->sha256], false);
+        $this->get($imageUrl)->assertOk()->assertHeader('Content-Type', 'image/webp');
     }
 
     public function test_public_images_use_a_separate_budget_and_do_not_start_a_session(): void

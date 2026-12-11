@@ -18,7 +18,7 @@ use Throwable;
 
 final class ManageCompanyMedia
 {
-    public function upload(Company $target, User $actor, CompanyMediaType $type, UploadedFile $image): array
+    public function upload(Company $target, User $actor, CompanyMediaType $type, UploadedFile $image, bool $preserveFeatured = false): array
     {
         $companyId = $target->id;
         $extension = array_search($image->getMimeType(), CompanyMedia::MIME_TYPES, true);
@@ -33,9 +33,16 @@ final class ManageCompanyMedia
             if ($disk->putFileAs(dirname($path), $image, $file) === false) {
                 throw new RuntimeException(__('errors.document_store_failed'));
             }
-            $replaced = DB::transaction(function () use ($actor, $companyId, $type, $file): array {
+            $replaced = DB::transaction(function () use ($actor, $companyId, $type, $file, $preserveFeatured): ?array {
                 $company = Company::query()->lockForUpdate()->findOrFail($companyId);
                 $profile = CompanyProfile::query()->firstOrNew(['company_id' => $companyId]);
+                if ($preserveFeatured && filled(match ($type) {
+                    CompanyMediaType::Logo => $company->logo,
+                    CompanyMediaType::Cover => $profile->cover_url,
+                    CompanyMediaType::Office => null,
+                })) {
+                    return null;
+                }
                 $media = $profile->media ?? [];
                 $sameType = array_keys($media, $type->value, true);
                 if ($type === CompanyMediaType::Office && count($sameType) >= CompanyMediaType::OFFICE_PHOTO_LIMIT) {
@@ -61,6 +68,12 @@ final class ManageCompanyMedia
         } catch (Throwable $failure) {
             $disk->delete($path);
             throw $failure;
+        }
+
+        if ($replaced === null) {
+            $disk->delete($path);
+
+            return [];
         }
 
         foreach ($replaced as $existing) {

@@ -574,6 +574,7 @@
     "CountriesSeeder.php",
     "DatabaseSeeder.php",
     "DemoUsersSeeder.php",
+    "DevelopmentImagesSeeder.php",
     "DevelopmentMediaSeeder.php",
     "DevelopmentSeeder.php",
     "GeographySeeder.php",

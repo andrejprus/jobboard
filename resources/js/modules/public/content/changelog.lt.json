@@ -4,6 +4,10 @@
         "sections": {
             "website": [
                 {
+                    "id": "local-profile-and-company-images",
+                    "text": "Vietinėje svetainėje bandomosiose paskyrose rodomi portretai, o „Tech Corp“ puslapyje – logotipas, viršelis ir biuro nuotraukos. Nuotraukos taip pat rodomos susietuose darbo skelbimuose ir kategorijose. Naudotojų įkelti vaizdai išsaugoti."
+                },
+                {
                     "id": "full-width-cabinet-layout",
                     "text": "Darbo ieškančio asmens paskyra su šoniniu meniu dabar išnaudoja visą lango plotį. Visų trijų paskyrų išdėstymas bendras, o meniu ir veiksmai priklauso nuo naudotojo vaidmens. Telefone darbo ieškantiems žmonėms meniu lieka ekrano apačioje."
                 },
