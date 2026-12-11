@@ -69,7 +69,7 @@ watch(() => route.fullPath, async () => {
           :collapsed="collapsed && !drawerOpen" class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" />
 
         <div class="admin-sidebar__footer shrink-0 px-2 py-3">
-          <RouterLink to="/" class="admin-sidebar__link workspace-nav-link flex items-center gap-2 rounded px-2 py-2"
+          <RouterLink to="/" class="admin-sidebar__link workspace-nav-link vertical-menu-item rounded px-3 py-2"
             :title="collapsed && !drawerOpen ? language.text('navigation.backToSite', copy.layout.backToSite) : undefined" data-test="back-to-site">
             <UiIcon name="home" size="navigation" /><span class="workspace-nav-label">{{ language.text('navigation.backToSite', copy.layout.backToSite) }}</span>
           </RouterLink>

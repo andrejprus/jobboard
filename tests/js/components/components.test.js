@@ -3,6 +3,7 @@ import { h } from 'vue';
 import JobCard from '@/components/jobs/JobCard.vue';
 import JobFilters from '@/modules/jobs/components/JobFilters.vue';
 import Footer from '@/components/navigation/Footer.vue';
+import english from '@/localization/locales/en.json';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import api from '@/api/client';
 import { mountPage, makeJob, respondByUrl, httpError } from '../helpers';
@@ -138,7 +139,7 @@ describe('Footer', () => {
         const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
         expect(hrefs).toEqual(expect.arrayContaining(['/jobs', '/companies', '/about', '/contact']));
         expect(wrapper.text()).not.toContain('GitHub');
-        expect(wrapper.text()).toContain('Job Board, Inc.');
+        expect(wrapper.text()).toContain(english['navigation.footer.copyright']);
     });
 });
 

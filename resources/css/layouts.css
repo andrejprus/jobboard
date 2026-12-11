@@ -425,8 +425,9 @@
 
       .form-stepper-nav .form-action {
         inline-size: 100%;
-        justify-content: space-between;
-        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: var(--ui-space-2);
+        text-align: start;
       }
 
       .form-stepper-panel,
@@ -454,6 +455,16 @@
 }
 
 @layer components {
+  .vertical-menu-item {
+    display: flex;
+    inline-size: 100%;
+    min-inline-size: 0;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--ui-space-2);
+    text-align: start;
+  }
+
   .public-navigation-bar { min-block-size: var(--ui-workspace-topbar-height); }
 
   .workspace-search .workspace-search-trigger {
@@ -461,10 +472,6 @@
     inline-size: 100%;
     justify-content: flex-start;
     color: var(--ui-color-text-secondary);
-  }
-
-  .workspace-sidebar[data-nav-collapsed='true'] .workspace-search .workspace-search-trigger {
-    justify-content: center;
   }
 
   :is(.form-save-bar, .job-editor-stepper .form-stepper-controls) {

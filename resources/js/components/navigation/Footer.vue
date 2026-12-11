@@ -44,8 +44,9 @@ function currentValue(destination) {
           <ul role="list" :class="{ 'grid grid-cols-2 gap-x-5 sm:block': group.labelKey === 'navigation.footer.aboutPlatform' }">
             <li v-for="item in group.links" :key="item.to">
               <RouterLink :to="item.to" :aria-current-value="currentValue(item.to)"
-                class="inline-flex min-h-11 max-w-full rounded-sm py-2 text-sm text-secondary wrap-anywhere hover:text-primary hover:underline underline-offset-4">
-                {{ t(item.labelKey) }}
+                class="vertical-menu-item min-h-11 rounded-sm py-2 text-sm text-secondary wrap-anywhere hover:text-primary hover:underline underline-offset-4">
+                <UiIcon :name="item.icon" size="navigation" />
+                <span class="min-w-0 wrap-anywhere">{{ t(item.labelKey) }}</span>
               </RouterLink>
             </li>
           </ul>

@@ -1,6 +1,7 @@
 <script setup>
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId } from 'vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { optionList } from './formContext';
 import FormError from './FormError.vue';
 
@@ -103,7 +104,8 @@ function focusStep(event) {
                         :class="{ 'form-action-primary': index === activeIndex }" :disabled="locked || step.disabled"
                         :aria-current="index === activeIndex ? 'step' : undefined" :aria-label="step.label"
                         :aria-describedby="step.status ? `${id}-step-status-${index}` : undefined" @click="change(step, 'list')">
-                        <slot name="step" :step="step" :active="index === activeIndex">{{ step.label }}</slot>
+                        <UiIcon v-if="step.icon" :name="step.icon" size="navigation" />
+                        <slot name="step" :step="step" :active="index === activeIndex"><span class="min-w-0 wrap-anywhere">{{ step.label }}</span></slot>
                     </button>
                     <span v-if="step.status" :id="`${id}-step-status-${index}`" class="form-stepper-status">
                         <slot name="step-status" :step="step">{{ step.status }}</slot>

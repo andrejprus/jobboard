@@ -10,6 +10,7 @@ export const navSections = [
     },
     {
         id: 'hiring',
+        icon: 'candidates',
         labelKey: 'navigation.employer.section.hiring',
         items: [
             { id: 'jobs', icon: 'jobs', companyAbility: 'jobs.view', labelKey: 'navigation.employer.jobs', to: '/employer/jobs', status: 'ready' },
@@ -29,6 +30,7 @@ export const navSections = [
     },
     {
         id: 'messages',
+        icon: 'messages',
         labelKey: 'navigation.employer.section.messages',
         items: [
             { id: 'inbox', ...workspaceLinks.employer.messages, status: 'ready' },
@@ -37,6 +39,7 @@ export const navSections = [
     },
     {
         id: 'company',
+        icon: 'companies',
         labelKey: 'navigation.employer.section.company',
         items: [
             { id: 'company', icon: 'companies', labelKey: 'navigation.employer.company', to: '/employer/company', status: 'ready' },
@@ -45,6 +48,7 @@ export const navSections = [
     },
     {
         id: 'insights',
+        icon: 'analytics',
         labelKey: 'navigation.employer.section.insights',
         items: [
             { id: 'analytics', icon: 'analytics', companyAbility: 'analytics.view', labelKey: 'navigation.employer.analytics', to: '/employer/analytics', status: 'ready' },
@@ -53,6 +57,7 @@ export const navSections = [
     },
     {
         id: 'settings',
+        icon: 'settings',
         labelKey: 'navigation.employer.section.settings',
         items: [
             { id: 'account', ...workspaceLinks.employer.profile, status: 'ready' },

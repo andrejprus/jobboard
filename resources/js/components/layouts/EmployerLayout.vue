@@ -133,7 +133,7 @@ function isNavigationActive(path, item) {
       <WorkspaceNavigationSearch :sections="sections" :destination="companyRoute" :mobile-target="mobileCommandTarget" class="mx-2 mt-2" />
       <WorkspaceNavigation :sections="sections" :label="language.text('navigation.employerArea', copy.layout.navLabel)"
         :destination="companyRoute" :active="isNavigationActive" messages-item="inbox" :unread-messages="indicators.messages.value"
-        :collapsed="collapsed" back-to-site class="px-3 py-4" />
+        :collapsed="collapsed" back-to-site class="px-2 py-4" />
     </template>
     <template #before-page>
       <OnboardingReturn v-if="route.query.setup === '1' && route.name !== 'employer.onboarding'" />
@@ -143,7 +143,7 @@ function isNavigationActive(path, item) {
         :title="language.text('navigation.employerArea', copy.layout.navLabel)" :close-label="language.text('navigation.close', copy.layout.closeNav)">
         <WorkspaceNavigation :sections="sections" :label="language.text('navigation.employerArea', copy.layout.navLabel)"
           :destination="companyRoute" :active="isNavigationActive" messages-item="inbox" :unread-messages="indicators.messages.value"
-          back-to-site class="px-3 py-4" @follow="followMobileLink" />
+          back-to-site class="px-2 py-4" @follow="followMobileLink" />
       </UiDrawer>
     </template>
   </WorkspaceLayout>

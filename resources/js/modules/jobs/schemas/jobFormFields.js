@@ -4,13 +4,13 @@ import { isCalendarDate } from '../utils/jobDates';
 import { richTextPlain, safeRichTextUrl } from '@/components/forms/richTextContent';
 
 export const steps = [
-    { value: 'basics', labelKey: 'common.ui.vacancy-details' },
-    { value: 'description', labelKey: 'editor.referenceDescription' },
-    { value: 'location', labelKey: 'jobs.editor.locationAndPay' },
-    { value: 'qualifications', labelKey: 'jobForm.ui.qualifications' },
-    { value: 'conditions', labelKey: 'company.public.field.work_conditions' },
-    { value: 'application', labelKey: 'navigation.admin.applications' },
-    { value: 'preview', labelKey: 'common.ui.preview' },
+    { value: 'basics', icon: 'jobs', labelKey: 'common.ui.vacancy-details' },
+    { value: 'description', icon: 'document', labelKey: 'editor.referenceDescription' },
+    { value: 'location', icon: 'location', labelKey: 'jobs.editor.locationAndPay' },
+    { value: 'qualifications', icon: 'education', labelKey: 'jobForm.ui.qualifications' },
+    { value: 'conditions', icon: 'settings', labelKey: 'company.public.field.work_conditions' },
+    { value: 'application', icon: 'email', labelKey: 'navigation.admin.applications' },
+    { value: 'preview', icon: 'view', labelKey: 'common.ui.preview' },
 ];
 
 export const taskLists = {

@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, useId, watchPostEffect } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import UiButton from '../ui/UiButton.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiDropdownItem from './UiDropdownItem.vue';
 import { useFloatingState } from '../../composables/useFloatingOverlay';
 
@@ -134,7 +135,9 @@ function select(item) {
       role="menu" :aria-labelledby="triggerId" @keydown="keydown">
       <slot :select="select" :close="() => set(false, true)" :disabled="locked">
         <UiDropdownItem v-for="item in items" :key="item.id ?? item.label" :label="item.label" :disabled="locked || item.disabled" :danger="item.danger" :checked="item.checked"
-          @select="select(item)" />
+          @select="select(item)">
+          <template #leading><UiIcon :name="item.icon ?? 'forward'" /></template>
+        </UiDropdownItem>
       </slot>
     </div>
   </div>

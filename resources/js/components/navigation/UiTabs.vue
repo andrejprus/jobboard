@@ -1,5 +1,6 @@
 <script setup>
 import { useLanguageStore } from '@/stores/language';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 
 const { text: t } = useLanguageStore();
@@ -59,8 +60,9 @@ function keydown(event, item) {
   <div class="ui-tabs" :data-orientation="orientation">
     <div class="ui-tab-list" role="tablist" :aria-label="label ?? t('components.tabs.label')" :aria-orientation="orientation">
       <button v-for="item in items" :id="tabId(item)" :key="item.id" type="button" role="tab" class="ui-tab"
-        :disabled="disabled || item.disabled" :aria-selected="item.id === active" :aria-controls="panelId(item)"
+        :class="{ 'vertical-menu-item': orientation === 'vertical' }" :disabled="disabled || item.disabled" :aria-selected="item.id === active" :aria-controls="panelId(item)"
         :tabindex="item.id === tabStop ? 0 : -1" @keydown="keydown($event, item)" @click="select(item)">
+        <UiIcon v-if="orientation === 'vertical'" :name="item.icon ?? 'document'" size="navigation" />
         <slot name="tab" :item="item">{{ item.label }}</slot>
       </button>
     </div>

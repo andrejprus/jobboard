@@ -56,7 +56,7 @@ watch(() => route.fullPath, () => hideMore());
     <template #sidebar="{ collapsed }">
       <WorkspaceNavigationSearch :sections="sections" :mobile-target="mobileCommandTarget" class="mx-2 mt-2" />
       <WorkspaceNavigation :sections="sections" :label="language.text('navigation.candidateArea', copy.layout.navLabel)"
-        messages-item="messages" :unread-messages="indicators.messages.value" :collapsed="collapsed" class="px-3 py-4" />
+        messages-item="messages" :unread-messages="indicators.messages.value" :collapsed="collapsed" class="px-2 py-4" />
     </template>
     <template v-if="$slots['profile-completeness']" #before-main>
       <aside class="mb-6" :aria-label="copy.layout.profileCompleteness" data-slot="profile-completeness">
@@ -100,7 +100,7 @@ watch(() => route.fullPath, () => hideMore());
             <div v-if="moreOpen" id="candidate-more-menu" class="absolute inset-x-0 bottom-full workspace-nav-panel overflow-y-auto rounded-t-xl border border-subtle bg-surface p-3 shadow-ui-overlay">
               <div class="grid grid-cols-2 gap-1">
                 <RouterLink v-for="item in moreTabs" :key="item.id" :to="item.to" :aria-current="isActive(item) ? 'page' : undefined"
-                  class="flex min-h-11 items-start gap-2 rounded-md p-2 text-sm text-strong hover:bg-info-surface" @click="hideMore()">
+                  class="vertical-menu-item min-h-11 rounded-md p-2 text-sm text-strong hover:bg-info-surface" @click="hideMore()">
                   <UiIcon :name="item.icon" class="text-info" />
                   <span class="min-w-0 wrap-anywhere">{{ language.text(item.labelKey) }}</span>
                 </RouterLink>

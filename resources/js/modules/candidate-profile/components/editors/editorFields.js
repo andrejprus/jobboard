@@ -16,10 +16,10 @@ const languageLevel = (key, labelKey, required = false) => reference(key, null, 
 });
 
 export const identitySections = {
-    identity: 'candidate.profile.section.identity',
-    professional: 'candidate.profile.section.professional',
-    contact: 'candidate.profile.section.contact',
-    location: 'candidate.profile.section.location',
+    identity: { labelKey: 'candidate.profile.section.identity', icon: 'profile' },
+    professional: { labelKey: 'candidate.profile.section.professional', icon: 'briefcase' },
+    contact: { labelKey: 'candidate.profile.section.contact', icon: 'address-book' },
+    location: { labelKey: 'candidate.profile.section.location', icon: 'location' },
 };
 
 export const identityFields = {

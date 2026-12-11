@@ -3,6 +3,7 @@ import { workspaceLinks } from '../../components/navigation/workspaceLinks.ts';
 export const navSections = [
     {
         id: 'career',
+        icon: 'briefcase',
         labelKey: 'navigation.candidate.section.career',
         items: [
             { id: 'dashboard', labelKey: 'navigation.candidate.dashboard', mobileLabelKey: 'navigation.candidate.mobile.dashboard', to: '/candidate', exact: true, status: 'ready', icon: 'dashboard' },
@@ -13,6 +14,7 @@ export const navSections = [
     },
     {
         id: 'profile',
+        icon: 'resume',
         labelKey: 'navigation.candidate.section.profile',
         items: [
             { id: 'profile', ...workspaceLinks.candidate.profile, mobileLabelKey: 'navigation.candidate.mobile.profile', status: 'ready' },
@@ -27,6 +29,7 @@ export const navSections = [
     },
     {
         id: 'activity',
+        icon: 'history',
         labelKey: 'navigation.candidate.section.activity',
         items: [
             { id: 'messages', ...workspaceLinks.candidate.messages, mobileLabelKey: 'navigation.candidate.mobile.messages', status: 'ready' },

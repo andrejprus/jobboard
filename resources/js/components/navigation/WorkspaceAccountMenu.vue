@@ -42,14 +42,14 @@ async function logout() {
     </button>
     <div v-if="open" :id="`${audience}-user-menu`" class="workspace-account-menu absolute end-0 layer-menu mt-2 w-60 rounded-md py-1 shadow-ui-overlay" data-test="user-menu">
       <p class="wrap-anywhere px-3 py-2 text-sm text-secondary">{{ auth.user?.email }}</p>
-      <RouterLink v-if="settings" :to="settings" class="workspace-action workspace-menu-link workspace-menu-action">
+      <RouterLink v-if="settings" :to="settings" class="workspace-action workspace-menu-link workspace-menu-action vertical-menu-item">
         <UiIcon :name="settingsIcon" />{{ t('navigation.profileSettings') }}
       </RouterLink>
-      <RouterLink :to="accountSessions.to" class="workspace-action workspace-menu-link workspace-menu-action">
+      <RouterLink :to="accountSessions.to" class="workspace-action workspace-menu-link workspace-menu-action vertical-menu-item">
         <UiIcon :name="accountSessions.icon" />{{ t(accountSessions.labelKey) }}
       </RouterLink>
-      <button type="button" class="workspace-menu-action block w-full px-3 py-2 text-start text-sm" data-test="logout" @click="logout">
-        <UiIcon name="logout" class="me-1" />{{ t('navigation.logout', labels.logout) }}
+      <button type="button" class="workspace-action workspace-menu-link workspace-menu-action vertical-menu-item" data-test="logout" @click="logout">
+        <UiIcon name="logout" />{{ t('navigation.logout', labels.logout) }}
       </button>
     </div>
   </div>

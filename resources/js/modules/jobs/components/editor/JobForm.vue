@@ -35,16 +35,16 @@ const titles = {
     draft: 'jobForm.ui.vacancy-draft',
 };
 const title = computed(() => t(titles[mode.value]));
-const localizedSteps = computed(() => steps.map(({ value, labelKey }) => {
+const localizedSteps = computed(() => steps.map(({ value, labelKey, icon }) => {
     const section = sectionStates.value[value];
-    const label = t(labelKey);
+    const item = { value, label: t(labelKey), icon };
     if (section.errors) {
-        return { value, label, state: 'errors', tone: 'danger',
+        return { ...item, state: 'errors', tone: 'danger',
             status: t('jobs.editor.section.errors', undefined, { count: section.errors }) };
     }
-    if (section.unsaved) return { value, label, state: 'unsaved', tone: 'warning', status: t('jobs.editor.status.unsaved') };
-    if (section.saved) return { value, label, state: 'saved', tone: 'success', status: t('jobs.editor.section.saved') };
-    return { value, label };
+    if (section.unsaved) return { ...item, state: 'unsaved', tone: 'warning', status: t('jobs.editor.status.unsaved') };
+    if (section.saved) return { ...item, state: 'saved', tone: 'success', status: t('jobs.editor.section.saved') };
+    return item;
 }));
 const errorFieldIds = computed(() => Object.fromEntries(Object.keys(errors.value).map((field) => [field, fieldId(field)])));
 const savedTime = computed(() => formatDate(savedAt.value, { dateStyle: 'medium', timeStyle: 'short' }, language.current));

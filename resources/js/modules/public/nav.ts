@@ -38,10 +38,10 @@ export const legalDocuments = [
 ] as const;
 
 export const faqLink = { to: '/faq', labelKey: 'navigation.footer.help', icon: 'help' as const } as const;
-export const helpLink = { to: '/help', labelKey: 'navigation.footer.helpCenter' } as const;
-export const reportLink = { to: '/report-content', labelKey: 'navigation.footer.reportContent' } as const;
-export const cookieLink = { to: '/cookies', labelKey: 'navigation.footer.cookieSettings' } as const;
-export const accessibilityLink = { to: '/accessibility', labelKey: 'navigation.footer.accessibilityStatement' } as const;
+export const helpLink = { to: '/help', labelKey: 'navigation.footer.helpCenter', icon: 'messages' as const } as const;
+export const reportLink = { to: '/report-content', labelKey: 'navigation.footer.reportContent', icon: 'flag' as const } as const;
+export const cookieLink = { to: '/cookies', labelKey: 'navigation.footer.cookieSettings', icon: 'settings' as const } as const;
+export const accessibilityLink = { to: '/accessibility', labelKey: 'navigation.footer.accessibilityStatement', icon: 'tabler:accessible' as const } as const;
 
 export const publicHelp = [
     helpLink,

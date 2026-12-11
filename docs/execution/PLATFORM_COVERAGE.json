@@ -647,14 +647,14 @@
       "items": 15,
       "found": {
         "routes": 15,
-        "icons": 11,
+        "icons": 15,
         "translations": 216,
         "permissions": 0,
         "relationships": 15
       },
       "expected": {
         "routes": 15,
-        "icons": 11,
+        "icons": 15,
         "translations": 216,
         "permissions": 0,
         "relationships": 15

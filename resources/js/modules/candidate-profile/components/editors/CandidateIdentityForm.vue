@@ -135,7 +135,7 @@ async function save() {
 
 <template>
     <section :class="card" class="space-y-4">
-        <h2 class="text-section-heading text-strong">{{ uiText(identitySections[section]) }}</h2>
+        <h2 class="text-section-heading text-strong">{{ uiText(identitySections[section].labelKey) }}</h2>
         <p v-if="section === 'contact'" class="text-sm text-secondary">
             {{ uiText('candidate.ui.sign-in-email') }} <span class="wrap-anywhere font-medium">{{ profile.email }}</span>.
             <RouterLink :to="{ name: 'candidate.profile', query: { section: 'privacy' } }" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</RouterLink>

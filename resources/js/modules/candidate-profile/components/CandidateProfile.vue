@@ -5,7 +5,7 @@ import { loadCandidateProfile } from '@/modules/candidate-profile/api';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import UiButton from '@/components/ui/UiButton.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { card, useCandidateResource } from '@/composables/candidateWorkspace';
 import CandidateProfileHeader from './CandidateProfileHeader.vue';
 import CandidateIdentityForm from './editors/CandidateIdentityForm.vue';
@@ -16,12 +16,17 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const careerSections = {
-    work: 'settings.ui.work-history', education: 'candidate.profile.section.education',
-    certificate: 'candidate.profile.section.certificates', skill: 'candidate.profile.section.skills',
-    language: 'candidate.profile.section.languages', portfolio: 'candidate.profile.section.portfolio',
+    work: { labelKey: 'settings.ui.work-history', icon: 'history' },
+    education: { labelKey: 'candidate.profile.section.education', icon: 'education' },
+    certificate: { labelKey: 'candidate.profile.section.certificates', icon: 'certificate' },
+    skill: { labelKey: 'candidate.profile.section.skills', icon: 'skills' },
+    language: { labelKey: 'candidate.profile.section.languages', icon: 'languages' },
+    portfolio: { labelKey: 'candidate.profile.section.portfolio', icon: 'portfolio' },
 };
 const accountSections = {
-    resumes: 'navigation.candidate.resumes', preferences: 'navigation.candidate.preferences', privacy: 'navigation.candidate.privacy',
+    resumes: { labelKey: 'navigation.candidate.resumes', icon: 'resume' },
+    preferences: { labelKey: 'navigation.candidate.preferences', icon: 'filters' },
+    privacy: { labelKey: 'navigation.candidate.privacy', icon: 'privacy' },
 };
 const ResumeManager = defineAsyncComponent(() => import('@/modules/resumes/components/ResumeManager.vue'));
 const CandidatePreferencesEditor = defineAsyncComponent(() => import('@/modules/candidate-preferences/components/CandidatePreferencesEditor.vue'));
@@ -76,12 +81,15 @@ watch([() => route.query.focus, busy, current], ([focus, loading, section]) => {
         <div class="grid items-start gap-5 lg:layout-profile-editor">
             <nav :class="card" class="min-w-0" :aria-label="t('candidate.ui.profile-sections')">
                 <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
-                    <li v-for="(label, section) in sections" :key="section" class="min-w-0">
-                        <UiButton :to="{ name: 'candidate.profile', query: { section: section === 'identity' ? undefined : section, setup: route.query.setup } }"
-                            :aria-current="current === section ? 'page' : undefined"
-                            :variant="current === section ? 'secondary' : 'ghost'" class="w-full justify-start whitespace-normal text-start wrap-anywhere" :class="{ 'bg-info-surface text-info': current === section }">
-                            {{ t(label) }}
-                        </UiButton>
+                    <li v-for="(item, section) in sections" :key="section" class="min-w-0">
+                        <RouterLink v-slot="{ href, navigate }" custom
+                            :to="{ name: 'candidate.profile', query: { section: section === 'identity' ? undefined : section, setup: route.query.setup } }">
+                            <a :href="href" :aria-current="current === section ? 'page' : undefined"
+                                class="vertical-menu-item workspace-nav-link min-h-11 rounded-md px-3 py-2 text-sm" @click="navigate">
+                                <UiIcon :name="item.icon" size="navigation" />
+                                <span class="min-w-0 wrap-anywhere">{{ t(item.labelKey) }}</span>
+                            </a>
+                        </RouterLink>
                     </li>
                 </ul>
             </nav>

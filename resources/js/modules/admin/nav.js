@@ -4,6 +4,7 @@ import { TranslationPermission } from '../../generated/enums/index.ts';
 export const navSections = [
     {
         id: 'overview',
+        icon: 'dashboard',
         labelKey: 'navigation.admin.section.overview',
         items: [
             { id: 'dashboard', icon: 'dashboard', labelKey: 'navigation.admin.dashboard', to: '/admin', exact: true, status: 'ready', ability: 'admin.overview' },
@@ -11,6 +12,7 @@ export const navSections = [
     },
     {
         id: 'control',
+        icon: 'settings',
         labelKey: 'navigation.admin.section.control',
         items: [
             { id: 'users', icon: 'candidates', labelKey: 'navigation.admin.users', to: '/admin/users', status: 'ready', ability: 'admin.users' },
@@ -22,6 +24,7 @@ export const navSections = [
     },
     {
         id: 'quality',
+        icon: 'verification',
         labelKey: 'navigation.admin.section.quality',
         items: [
             { id: 'platform-quality', icon: 'tabler:chart-bar', labelKey: 'navigation.admin.platformQuality', to: '/admin/platform-quality', status: 'ready', ability: 'admin.quality' },
@@ -32,6 +35,7 @@ export const navSections = [
     },
     {
         id: 'localization',
+        icon: 'languages',
         labelKey: 'navigation.admin.section.localization',
         items: [
             { id: 'translations', icon: 'languages', labelKey: 'navigation.admin.translations', to: '/admin/translations', status: 'ready', ability: TranslationPermission.View },
@@ -46,6 +50,7 @@ export const navSections = [
     },
     {
         id: 'insight',
+        icon: 'analytics',
         labelKey: 'navigation.admin.section.insight',
         items: [
             { id: 'analytics', icon: 'analytics', labelKey: 'navigation.admin.analytics', to: '/admin/analytics', status: 'ready', ability: 'admin.overview' },
@@ -55,6 +60,7 @@ export const navSections = [
     },
     {
         id: 'platform',
+        icon: 'layout',
         labelKey: 'navigation.admin.section.platform',
         items: [
             { id: 'avatar-media', icon: 'photo-album', labelKey: 'admin.avatar-media.title', to: '/admin/avatar-media', status: 'ready', ability: 'admin.avatar-media' },
