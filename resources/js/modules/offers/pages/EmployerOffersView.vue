@@ -1,4 +1,5 @@
 <script setup>
+import UiLink from '@/components/ui/UiLink.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -31,7 +32,7 @@ const columns = [
     :loading="loading" :error="error" :error-state="errorState" :empty-title="t('employer.workspace.noOffers')"
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" @retry="load" @update:page="page = $event">
     <template #cell-title="{ row }">
-      <RouterLink :to="scoped(pagePath('employer.applications.show', { id: row.application_id }), { panel: 'offers' })" class="font-semibold text-info hover:underline">{{ row.title }}</RouterLink>
+      <UiLink :to="scoped(pagePath('employer.applications.show', { id: row.application_id }), { panel: 'offers' })" purpose="record" class="font-semibold">{{ row.title }}</UiLink>
     </template>
     <template #cell-candidate="{ row }">
       <span v-if="row.candidate" class="inline-flex items-center gap-2">

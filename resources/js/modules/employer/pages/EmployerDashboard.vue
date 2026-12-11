@@ -11,6 +11,7 @@ import StateBlock from '@/components/feedback/StateBlock.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import { formatDate as localizedDate, formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
@@ -106,24 +107,24 @@ function trend(field) {
 
     <div v-else-if="data?.company" class="space-y-6">
       <div v-if="data.operations" class="grid gap-3" :class="{ 'sm:grid-cols-2': data.operations.overdue_tasks !== null }" data-test="employer-dashboard-operations">
-        <RouterLink v-if="data.operations.overdue_tasks !== null" :to="scoped(pagePath('employer.tasks'))" :class="panel" class="flex items-center gap-3 hover:border-control">
+        <UiLink v-if="data.operations.overdue_tasks !== null" :to="scoped(pagePath('employer.tasks'))" purpose="record" variant="plain" :class="panel" class="flex items-center gap-3 hover:border-control">
           <span class="rounded-md p-2" :class="data.operations.overdue_tasks ? 'bg-warning-surface text-warning' : 'bg-surface-muted text-secondary'"><UiIcon name="tasks" size="navigation" /></span>
           <span class="flex-1 text-sm font-medium text-secondary">{{ t('employer.dashboard.overdueTasks') }}</span>
           <strong class="text-card-title text-strong">{{ number(data.operations.overdue_tasks) }}</strong>
-        </RouterLink>
-        <RouterLink :to="scoped(pagePath('employer.messages'))" :class="panel" class="flex items-center gap-3 hover:border-control">
+        </UiLink>
+        <UiLink :to="scoped(pagePath('employer.messages'))" purpose="record" variant="plain" :class="panel" class="flex items-center gap-3 hover:border-control">
           <span class="rounded-md bg-info-surface p-2 text-info"><UiIcon name="messages" size="navigation" /></span>
           <span class="flex-1 text-sm font-medium text-secondary">{{ t('employer.dashboard.unreadMessages') }}</span>
           <strong class="text-card-title text-strong">{{ number(data.operations.unread_messages) }}</strong>
-        </RouterLink>
+        </UiLink>
       </div>
 
       <section v-if="data.vacancies" aria-labelledby="vacancy-overview">
         <UiHeading as="h2" id="vacancy-overview" class="mb-3 text-section-title font-semibold text-strong">{{ t('navigation.employer.jobs') }}</UiHeading>
         <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <RouterLink v-for="item in vacancies" :key="item.key" :to="scoped(pagePath('employer.jobs'), { lifecycle: item.key })">
+          <UiLink v-for="item in vacancies" :key="item.key" :to="scoped(pagePath('employer.jobs'), { lifecycle: item.key })" purpose="record" variant="plain" class="rounded-xl">
             <UiStatCard :label="t(item.label)" :value="data.vacancies[item.key]" :icon="item.icon" class="h-full" />
-          </RouterLink>
+          </UiLink>
         </div>
       </section>
 
@@ -136,9 +137,9 @@ function trend(field) {
         </div>
         <div class="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
           <template v-for="item in stages" :key="item.key">
-            <RouterLink v-if="data.hiring[item.key] !== null" :to="scoped(item.to)">
+            <UiLink v-if="data.hiring[item.key] !== null" :to="scoped(item.to)" purpose="record" variant="plain" class="rounded-xl">
               <UiStatCard :label="t(item.label)" :value="data.hiring[item.key]" :icon="item.icon" class="h-full" />
-            </RouterLink>
+            </UiLink>
           </template>
         </div>
       </section>
@@ -147,14 +148,14 @@ function trend(field) {
         <section :class="panel" aria-labelledby="recent-applications">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <UiHeading as="h2" id="recent-applications" class="font-semibold text-strong">{{ t('common.ui.recent-applications') }}</UiHeading>
-            <RouterLink :to="scoped(pagePath('employer.candidates'))" class="py-2 text-sm font-semibold text-info hover:underline">{{ t('employer.ui.view-all') }}</RouterLink>
+            <UiButton :to="scoped(pagePath('employer.candidates'))" icon="candidates" variant="ghost" size="sm">{{ t('employer.ui.view-all') }}</UiButton>
           </div>
           <ul v-if="data.latest_applications.length" class="divide-y divide-subtle">
             <li v-for="application in data.latest_applications" :key="application.id" class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
               <div class="flex min-w-0 items-center gap-2 wrap-anywhere">
                 <UiAvatar v-if="application.candidate" :name="application.candidate.name" :src="application.candidate.avatar_url" :size="32" decorative />
                 <div class="min-w-0">
-                  <RouterLink :to="scoped(pagePath('employer.applications.show', { id: application.id }))" class="font-semibold text-info hover:underline">{{ application.candidate?.name ?? application.job?.title }}</RouterLink>
+                  <UiLink :to="scoped(pagePath('employer.applications.show', { id: application.id }))" purpose="record" class="font-semibold">{{ application.candidate?.name ?? application.job?.title }}</UiLink>
                   <p v-if="application.candidate" class="text-secondary">{{ application.job?.title }}</p>
                 </div>
               </div>
@@ -168,7 +169,7 @@ function trend(field) {
           <UiHeading as="h2" id="recent-team-activity" class="font-semibold text-strong">{{ t('employer.dashboard.teamActivity') }}</UiHeading>
           <ol v-if="data.activity.length" class="mt-2 divide-y divide-subtle">
             <li v-for="event in data.activity" :key="`${event.kind}-${event.id}`" class="py-3 text-sm">
-              <RouterLink :to="activityLink(event)" class="wrap-anywhere font-semibold text-info hover:underline">{{ activityTitle(event) }}</RouterLink>
+              <UiLink :to="activityLink(event)" purpose="record" class="wrap-anywhere font-semibold">{{ activityTitle(event) }}</UiLink>
               <p v-if="event.kind === 'stage'" class="wrap-anywhere text-secondary">{{ t('employer.dashboard.stageChange', undefined, { actor: event.actor, stage: humanize(event.status ?? event.stage) }) }}</p>
               <p v-else-if="jobEvents[event.action]" class="wrap-anywhere text-secondary">{{ t(jobEvents[event.action]) }} · {{ event.actor }}</p>
               <p v-else class="wrap-anywhere text-secondary">{{ event.actor }}</p>
@@ -182,7 +183,7 @@ function trend(field) {
       <section v-if="data.insights" aria-labelledby="hiring-insights" class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <UiHeading as="h2" id="hiring-insights" class="text-section-title font-semibold text-strong">{{ t('navigation.employer.analytics') }}</UiHeading>
-          <RouterLink :to="scoped(pagePath('employer.analytics'))" class="py-2 text-sm font-semibold text-info hover:underline">{{ t('employer.ui.view-all') }}</RouterLink>
+          <UiButton :to="scoped(pagePath('employer.analytics'))" icon="analytics" variant="ghost" size="sm">{{ t('employer.ui.view-all') }}</UiButton>
         </div>
         <div class="grid min-w-0 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
           <UiChart v-for="series in trends" :key="series.key" :data="trend(series.key)" :title="t(series.title)"
@@ -202,7 +203,7 @@ function trend(field) {
           <UiHeading as="h3" class="font-semibold text-strong">{{ t('employer.dashboard.jobPerformance') }}</UiHeading>
           <ul v-if="data.insights.jobs.length" class="mt-2 divide-y divide-subtle">
             <li v-for="job in data.insights.jobs" :key="job.id" class="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
-              <RouterLink v-if="data.vacancies" :to="scoped(pagePath('employer.jobs.show', { id: job.id }))" class="wrap-anywhere font-semibold text-info hover:underline">{{ job.title }}</RouterLink>
+              <UiLink v-if="data.vacancies" :to="scoped(pagePath('employer.jobs.show', { id: job.id }))" purpose="record" class="wrap-anywhere font-semibold">{{ job.title }}</UiLink>
               <span v-else class="wrap-anywhere font-semibold text-strong">{{ job.title }}</span>
               <dl class="flex flex-wrap gap-x-4 gap-y-1">
                 <UiDescriptionItem class="flex gap-1" icon="statistics" :label="t('employer.ui.views')" term-class="text-secondary" value-class="font-semibold">

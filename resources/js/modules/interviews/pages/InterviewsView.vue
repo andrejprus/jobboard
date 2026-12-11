@@ -79,7 +79,7 @@ const { text: uiText } = useLanguageStore();
                     {{ entry.contact }}
                 </UiDescriptionItem>
                 <UiDescriptionItem v-if="entry.location" icon="remote" :label="video(entry) ? uiText('interviews.ui.video-conference') : uiText('common.ui.location')" term-class="font-medium">
-                    <UiLink v-if="video(entry)" :href="entry.location" :class="link" target="_blank" rel="noopener noreferrer">{{ uiText('interviews.ui.open-meeting-link') }}</UiLink><template v-else>{{ entry.location }}</template>
+                    <UiLink v-if="video(entry)" :href="entry.location" purpose="reference" :class="link" target="_blank" rel="noopener noreferrer">{{ uiText('interviews.ui.open-meeting-link') }}</UiLink><template v-else>{{ entry.location }}</template>
                 </UiDescriptionItem>
                 <UiDescriptionItem v-if="entry.instructions" class="sm:col-span-2" icon="document" :label="uiText('interviews.ui.preparation')" term-class="font-medium">
                     <RichTextContent :value="entry.instructions_document ?? entry.instructions" />

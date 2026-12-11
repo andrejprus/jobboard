@@ -137,7 +137,7 @@ async function request(kind) {
                     <FormSelect v-model="form.field_visibility[field]" :options="fieldAudiences(field)" />
                 </FormField>
             </fieldset>
-            <p class="text-sm text-secondary">{{ uiText('settings.privacy.resumeVisibilityHint') }} <RouterLink :to="{ name: 'candidate.resumes' }" :class="link">{{ uiText('navigation.candidate.resumes') }}</RouterLink>.</p>
+            <p class="text-sm text-secondary">{{ uiText('settings.privacy.resumeVisibilityHint') }} <UiLink :to="{ name: 'candidate.resumes' }" purpose="text" :class="link">{{ uiText('navigation.candidate.resumes') }}</UiLink>.</p>
             <details class="space-y-2">
                 <summary class="cursor-pointer font-semibold">{{ uiText('candidate.ui.professional-contacts') }}</summary>
                 <div class="grid gap-2 sm:grid-cols-2">
@@ -207,7 +207,7 @@ async function request(kind) {
                 <span class="font-medium">{{ entry.kind === 'export' ? uiText('settings.ui.data-export') : uiText('settings.ui.account-deletion') }}</span>
                 · {{ statusLabel(entry.status) }} · {{ day(entry.created_at) }}
                 <p v-if="entry.resolution_note" class="mt-1">{{ entry.resolution_note }}</p>
-                <UiLink v-if="entry.kind === 'export' && entry.status === 'approved'" :href="privacyExportUrl(entry.id)" :class="link" class="mt-1 block">{{ uiText('settings.ui.download-approved-export') }}</UiLink>
+                <UiButton v-if="entry.kind === 'export' && entry.status === 'approved'" :href="privacyExportUrl(entry.id)" icon="download" variant="secondary" size="sm" class="mt-1">{{ uiText('settings.ui.download-approved-export') }}</UiButton>
             </li>
         </ul>
         <UiPagination class="mt-5" :page="requests.meta.value.current_page" :last-page="requests.meta.value.last_page" :loading="requests.busy.value" size="md" compact @update:page="requests.refresh" />

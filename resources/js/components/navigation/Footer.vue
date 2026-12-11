@@ -7,7 +7,6 @@ import { publicLinks } from '@/modules/public/nav';
 import { changelogLink, footerGroups } from '@/modules/public/footerLinks';
 import UiContainer from '@/components/ui/UiContainer.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { installPrompt, installPwa, pwaReady } from '@/composables/pwa';
 import SiteBrandLink from './SiteBrandLink.vue';
@@ -51,13 +50,11 @@ function currentValue(destination) {
     <div class="border-t border-subtle bg-surface">
       <UiContainer size="page" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
         <div class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
-          <RouterLink :to="changelogLink.to" :lang="changelogLink.lang"
-            class="flex min-h-11 max-w-full items-center gap-2 rounded-md text-sm font-semibold text-primary hover:underline underline-offset-4">
-            <UiIcon name="history" />
+          <UiButton :to="changelogLink.to" :lang="changelogLink.lang" icon="history" variant="ghost" class="max-w-full">
             <span class="min-w-0 wrap-anywhere">{{ changelogLink.label }}</span>
-          </RouterLink>
+          </UiButton>
           <LanguageSelect footer />
-          <UiButton variant="secondary" v-if="pwaReady" href="/pwa/jobs" class="ui-button" data-size="sm" data-variant="ghost"><UiIcon name="archive" size="inline" /> {{ t('components.pwa.snapshot') }}</UiButton>
+          <UiButton v-if="pwaReady" href="/pwa/jobs" icon="archive" variant="ghost" size="sm">{{ t('components.pwa.snapshot') }}</UiButton>
           <UiButton icon="download" v-if="installPrompt" variant="secondary" size="sm" @click="installPwa">{{ t('components.pwa.install') }}</UiButton>
         </div>
         <p class="min-w-0 py-2 text-sm text-secondary wrap-anywhere">{{ t('navigation.footer.copyright') }}</p>

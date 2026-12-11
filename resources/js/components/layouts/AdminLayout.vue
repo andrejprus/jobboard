@@ -1,7 +1,8 @@
 <script setup>
+import NavigationLink from '@/components/navigation/NavigationLink.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { computed, nextTick, watch } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import WorkspaceAccountMenu from '@/components/navigation/WorkspaceAccountMenu.vue';
 import WorkspaceNavigation from '@/components/navigation/WorkspaceNavigation.vue';
@@ -53,12 +54,10 @@ watch(() => route.fullPath, async () => {
         data-test="admin-sidebar"
       >
         <div class="admin-sidebar__brand workspace-sidebar-brand flex h-14 shrink-0 items-center justify-between px-4">
-          <RouterLink v-slot="{ href, navigate }" :to="{ name: 'admin.dashboard' }" custom>
-            <a :href="href" class="workspace-brand inline-flex items-center gap-2" :title="collapsed && !drawerOpen ? copy.layout.brand : undefined" @click="navigate">
-              <UiIcon name="admin" size="navigation" />
-              <span class="workspace-nav-label">{{ copy.layout.brand }}</span>
-            </a>
-          </RouterLink>
+          <NavigationLink :to="{ name: 'admin.dashboard' }" class="workspace-brand inline-flex items-center gap-2" :title="collapsed && !drawerOpen ? copy.layout.brand : undefined">
+            <UiIcon name="admin" size="navigation" />
+            <span class="workspace-nav-label">{{ copy.layout.brand }}</span>
+          </NavigationLink>
           <UiButton unstyled type="button" class="admin-sidebar__close workspace-action rounded p-1 lg:hidden" :aria-label="language.text('navigation.close', copy.layout.closeNav)" data-test="drawer-close" @click="hideDrawer({ restoreFocus: true })">
             <UiIcon name="close" size="navigation" />
           </UiButton>
@@ -68,10 +67,10 @@ watch(() => route.fullPath, async () => {
           :collapsed="collapsed && !drawerOpen" class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" />
 
         <div class="admin-sidebar__footer shrink-0 px-2 py-3">
-          <RouterLink :to="{ name: 'home' }" class="admin-sidebar__link workspace-nav-link vertical-menu-item rounded px-3 py-2"
+          <NavigationLink :to="{ name: 'home' }" class="admin-sidebar__link workspace-nav-link vertical-menu-item rounded px-3 py-2"
             :title="collapsed && !drawerOpen ? language.text('navigation.backToSite', copy.layout.backToSite) : undefined" data-test="back-to-site">
             <UiIcon name="home" size="navigation" /><span class="workspace-nav-label">{{ language.text('navigation.backToSite', copy.layout.backToSite) }}</span>
-          </RouterLink>
+          </NavigationLink>
         </div>
       </aside>
     </template>

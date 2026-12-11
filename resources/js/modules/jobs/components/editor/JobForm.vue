@@ -6,7 +6,7 @@ import { computed, provide, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { formatDate } from '@/localization/format';
 import { FormErrorSummary, FormStepper } from '@/components/forms';
-import { UiBadge, UiButton, UiErrorState, UiHeading, UiLink, UiLoadingState } from '@/components/ui';
+import { UiBadge, UiButton, UiErrorState, UiHeading, UiLoadingState } from '@/components/ui';
 import JobApplication from './JobApplication.vue';
 import JobBasics from './JobBasics.vue';
 import JobCompensation from './JobCompensation.vue';
@@ -70,7 +70,7 @@ function saveDraft() {
           <time :datetime="savedAt" data-test="job-draft-saved-at">{{ t('jobs.editor.status.lastSaved', undefined, { time: savedTime }) }}</time>
         </p>
       </div>
-      <UiLink :to="{ path: pagePath('employer.jobs.drafts'), query: params }">{{ t('jobForm.ui.my-vacancy-drafts') }}</UiLink>
+      <UiButton icon="draft" variant="secondary" :to="{ path: pagePath('employer.jobs.drafts'), query: params }">{{ t('jobForm.ui.my-vacancy-drafts') }}</UiButton>
     </header>
 
     <JobCompanyField :loading="loading" :company="options?.company" :locked="Boolean(activeJob || copiedFrom || publishing)"

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import UiLink from '@/components/ui/UiLink.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
@@ -11,7 +10,7 @@ import { enumLabel } from '@/components/forms/enumOptions';
 import { PublicEnumGroup, ResumeVisibility } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { formatNumber } from '@/localization/format';
-import { button, card, day, link } from '@/composables/candidateWorkspace';
+import { button, card, day } from '@/composables/candidateWorkspace';
 import ResumeAccessHistory from '@/components/resumes/ResumeAccessHistory.vue';
 import type { CandidateResume } from '@/types/openapi.generated';
 import { resumeVisibilityLabels } from '../presentation';
@@ -65,8 +64,8 @@ const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit
                     <div class="flex flex-wrap gap-2">
                         <ResumePreview v-if="version.preview_url" :url="version.preview_url"
                             :label="version.format === 'docx' ? uiText('resumes.ui.text-preview') : uiText('common.ui.preview')" />
-                        <UiLink v-if="version.pdf_url" :href="version.pdf_url" :class="link">{{ uiText('resumes.ui.export-pdf') }}</UiLink>
-                        <UiLink :href="version.download_url" :class="link">{{ uiText('common.ui.download') }}</UiLink>
+                        <UiButton v-if="version.pdf_url" :href="version.pdf_url" icon="file-pdf" variant="secondary" size="sm">{{ uiText('resumes.ui.export-pdf') }}</UiButton>
+                        <UiButton :href="version.download_url" icon="download" variant="secondary" size="sm">{{ uiText('common.ui.download') }}</UiButton>
                     </div>
                 </li>
             </ol>

@@ -15,7 +15,7 @@
                         @if ($loop->last)
                             <span aria-current="page">{{ $crumb['title'] }}</span>
                         @else
-                            <a class="text-primary underline" href="{{ $crumb['url'] }}">{{ $crumb['title'] }}</a>
+                            <x-content-link purpose="breadcrumb" :href="$crumb['url']">{{ $crumb['title'] }}</x-content-link>
                         @endif
                     </li>
                 @endforeach
@@ -25,7 +25,7 @@
     <header class="ui-section-flow wrap-anywhere">
         <h1 class="text-page-title" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{{ $content['title'] }}</h1>
         @if (!empty($content['company']))
-            <a class="justify-self-start text-primary underline" href="{{ $linkTo($content['company']['url']) }}">{{ $content['company']['name'] }}</a>
+            <x-content-link purpose="record" class="justify-self-start" :href="$linkTo($content['company']['url'])">{{ $content['company']['name'] }}</x-content-link>
         @elseif (!empty($content['intro']))
             <p>{{ $content['intro'] }}</p>
         @endif
@@ -70,7 +70,9 @@
                             @if ($office['address'])<address class="not-italic">{{ $office['address'] }}</address>@endif
                             @if ($office['description'])<p>{{ $office['description'] }}</p>@endif
                             @if ($office['opening_hours'])<p>{{ $office['opening_hours'] }}</p>@endif
-                            @if ($office['map'])<a class="text-primary underline" href="{{ $office['map'] }}">{{ $content['employer']['map_label'] }}</a>@endif
+                            @if ($office['map'])
+                                <x-action icon="map-pin" data-variant="secondary" class="justify-self-start" :href="$office['map']">{{ $content['employer']['map_label'] }}</x-action>
+                            @endif
                         </li>
                     @endforeach
                 </ul>
@@ -91,7 +93,7 @@
                 <h2 class="text-section-heading">{{ $content['employer']['documents_title'] }}</h2>
                 <ul class="space-y-2">
                     @foreach ($content['employer']['documents'] as $document)
-                        <li><a class="text-primary underline wrap-anywhere" href="{{ $document['url'] }}">{{ $document['title'] }}</a></li>
+                        <li><x-action icon="download" data-variant="secondary" :href="$document['url']">{{ $document['title'] }}</x-action></li>
                     @endforeach
                 </ul>
             </section>
@@ -102,9 +104,15 @@
                 @if ($content['employer']['address'])
                     <address class="not-italic">{{ $content['employer']['address'] }}</address>
                 @endif
-                <ul class="flex flex-wrap gap-4">
+                <ul class="flex flex-wrap gap-2">
                     @foreach ($content['employer']['links'] as $href => $label)
-                        <li><a class="text-primary underline wrap-anywhere" href="{{ $href }}">{{ $label }}</a></li>
+                        <li>
+                            @if (str_starts_with($href, 'mailto:') || str_starts_with($href, 'tel:'))
+                                <x-content-link purpose="text" class="wrap-anywhere" :href="$href">{{ $label }}</x-content-link>
+                            @else
+                                <x-action icon="external-link" data-variant="secondary" :href="$href">{{ $label }}</x-action>
+                            @endif
+                        </li>
                     @endforeach
                 </ul>
             </section>
@@ -151,7 +159,7 @@
             <ul class="space-y-2">
                 @foreach ($content['relatedJobs'] as $listing)
                     <li>
-                        <a class="text-primary underline" href="{{ $linkTo($listing['url']) }}">{{ $listing['title'] }}</a>
+                        <x-content-link purpose="record" :href="$linkTo($listing['url'])">{{ $listing['title'] }}</x-content-link>
                         @if (!empty($listing['company']))<span> · {{ $listing['company'] }}</span>@endif
                     </li>
                 @endforeach
@@ -161,7 +169,13 @@
     @if (!empty($content['links']))
         <ul class="space-y-2">
             @foreach ($content['links'] as $link)
-                <li><a class="text-primary underline" href="{{ $linkTo($link['path']) }}">{{ $link['title'] }}</a></li>
+                <li>
+                    @if (parse_url($link['path'], PHP_URL_PATH) === route('web.public.contact', absolute: false))
+                        <x-action icon="mail" data-variant="secondary" :href="$linkTo($link['path'])">{{ $link['title'] }}</x-action>
+                    @else
+                        <x-content-link purpose="record" :href="$linkTo($link['path'])">{{ $link['title'] }}</x-content-link>
+                    @endif
+                </li>
             @endforeach
         </ul>
     @endif
@@ -171,7 +185,7 @@
             <ul class="space-y-2">
                 @foreach ($content['jobs'] as $listing)
                     <li>
-                        <a class="font-semibold text-primary underline" href="{{ $linkTo(route('web.jobs.show', ['slug' => $listing->slug], absolute: false)) }}">{{ $listing->title }}</a>
+                        <x-content-link purpose="record" class="font-semibold" :href="$linkTo(route('web.jobs.show', ['slug' => $listing->slug], absolute: false))">{{ $listing->title }}</x-content-link>
                         @if ($listing->company?->name)
                             <p>{{ $listing->company->name }}{{ $listing->city ? ' · '.$listing->city : '' }}</p>
                         @endif
@@ -185,7 +199,7 @@
             <h2 class="text-section-heading">{{ __('seo.pages.companies_title') }}</h2>
             <ul class="space-y-2">
                 @foreach ($content['companies'] as $company)
-                    <li><a class="text-primary underline" href="{{ $linkTo(route('web.public.company', ['slug' => $company->slug], absolute: false)) }}">{{ $company->name }}</a></li>
+                    <li><x-content-link purpose="record" :href="$linkTo(route('web.public.company', ['slug' => $company->slug], absolute: false))">{{ $company->name }}</x-content-link></li>
                 @endforeach
             </ul>
         </section>
@@ -195,7 +209,7 @@
             <h2 class="text-section-heading">{{ __('seo.discovery.categories') }}</h2>
             <ul class="space-y-2">
                 @foreach ($content['categories'] as $node)
-                    <li><a class="text-primary underline" href="{{ $linkTo(route('web.discovery.taxonomy', ['kind' => 'categories', 'entry' => $node['id']], absolute: false)) }}">{{ $node['name'] }}</a></li>
+                    <li><x-action icon="category" data-variant="secondary" :href="$linkTo(route('web.discovery.taxonomy', ['kind' => 'categories', 'entry' => $node['id']], absolute: false))">{{ $node['name'] }}</x-action></li>
                 @endforeach
             </ul>
         </section>
@@ -204,7 +218,8 @@
         <ul class="space-y-2">
             @foreach ($content['nodes'] as $node)
                 <li>
-                    <a class="text-primary underline" href="{{ $linkTo($node['url']) }}">{{ $node['name'] }}</a>
+                    <x-action :icon="\App\Enums\Jobs\JobDiscoveryKind::from($node['kind'])->belongsToGeography() ? 'map-pin' : 'category'"
+                        data-variant="secondary" :href="$linkTo($node['url'])">{{ $node['name'] }}</x-action>
                     @if (filled($node['description']))
                         <p>{{ \App\Support\PublicPage::plain($node['description']) }}</p>
                     @endif
@@ -215,20 +230,25 @@
     @if ($lastPage > 1)
         <div class="flex flex-wrap gap-4">
             @if ($currentPage > 1)
-                <a class="text-primary underline" rel="prev" href="{{ $currentPage === 2
+                <x-action icon="chevron-left" data-variant="secondary" rel="prev" :href="$currentPage === 2
                     ? $content['path'].($paginationQuery === [] ? '' : '?'.http_build_query($paginationQuery))
-                    : url()->query($content['path'], [...$paginationQuery, 'page' => $currentPage - 1]) }}">{{ __('seo.pages.previous') }}</a>
+                    : url()->query($content['path'], [...$paginationQuery, 'page' => $currentPage - 1])">{{ __('seo.pages.previous') }}</x-action>
             @endif
             @if ($currentPage < $lastPage)
-                <a class="text-primary underline" rel="next" href="{{ url()->query($content['path'], [...$paginationQuery, 'page' => $currentPage + 1]) }}">{{ __('seo.pages.next') }}</a>
+                <x-action icon="chevron-right" data-variant="secondary" rel="next" :href="url()->query($content['path'], [...$paginationQuery, 'page' => $currentPage + 1])">{{ __('seo.pages.next') }}</x-action>
             @endif
         </div>
     @endif
-    <nav class="flex flex-wrap gap-4">
-        @foreach (['web.public.jobs' => 'seo.pages.jobs_title', 'web.public.companies' => 'seo.pages.companies_title', 'web.discovery.taxonomy' => 'seo.discovery.categories', 'web.discovery.geography' => 'seo.discovery.locations'] as $routeName => $label)
+    <nav class="flex flex-wrap gap-2">
+        @foreach ([
+            'web.public.jobs' => ['briefcase', 'seo.pages.jobs_title'],
+            'web.public.companies' => ['building', 'seo.pages.companies_title'],
+            'web.discovery.taxonomy' => ['category', 'seo.discovery.categories'],
+            'web.discovery.geography' => ['map-pin', 'seo.discovery.locations'],
+        ] as $routeName => [$icon, $label])
             @php($path = route($routeName, absolute: false))
             @if (request()->path() !== trim($path, '/'))
-                <a class="text-primary underline" href="{{ $linkTo($path) }}">{{ __($label) }}</a>
+                <x-action :icon="$icon" data-variant="secondary" :href="$linkTo($path)">{{ __($label) }}</x-action>
             @endif
         @endforeach
     </nav>

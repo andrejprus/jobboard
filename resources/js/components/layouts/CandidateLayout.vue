@@ -1,7 +1,9 @@
 <script setup>
+import NavigationLink from '@/components/navigation/NavigationLink.vue';
+import UiIconButton from '@/components/ui/UiIconButton.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import WorkspaceAccountMenu from '@/components/navigation/WorkspaceAccountMenu.vue';
 import WorkspaceNavigation from '@/components/navigation/WorkspaceNavigation.vue';
@@ -38,20 +40,19 @@ watch(() => route.fullPath, () => hideMore());
 <template>
   <WorkspaceLayout audience="candidate" :labels="copy.layout">
     <template #toolbar>
-      <RouterLink :to="{ name: 'candidate.dashboard' }" class="workspace-brand flex min-w-0 items-center gap-2">
-        <UiIcon name="candidate" size="navigation" /><span class="min-w-0 wrap-anywhere">{{ language.text('navigation.workspace.candidate', copy.layout.brand) }}</span>
-      </RouterLink>
+      <NavigationLink :to="{ name: 'candidate.dashboard' }" icon="candidate" :label="language.text('navigation.workspace.candidate', copy.layout.brand)"
+        class="workspace-brand flex min-w-0 items-center gap-2" />
       <div class="ms-auto flex shrink-0 items-center gap-1">
         <div ref="mobileCommandTarget" class="md:hidden"></div>
-        <RouterLink :to="{ name: 'home' }" class="workspace-action hidden items-center gap-2 rounded-md px-3 py-2 text-sm sm:inline-flex" data-test="back-to-site">
-          <UiIcon name="home" size="navigation" /><span>{{ language.text('navigation.backToSite', copy.layout.backToSite) }}</span>
-        </RouterLink>
-        <RouterLink v-if="shortcuts.messages" :to="shortcuts.messages.to"
-          :aria-label="language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value })"
-          class="workspace-action relative hidden min-h-9 items-center rounded-md px-2 hover:bg-surface-muted sm:inline-flex">
-          <UiIcon :name="shortcuts.messages.icon" size="navigation" />
-          <span v-if="indicators.messages.value" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.messages.value }}</span>
-        </RouterLink>
+        <div class="hidden items-center gap-1 sm:flex">
+          <UiButton :to="{ name: 'home' }" icon="home" variant="ghost" data-test="back-to-site">
+            {{ language.text('navigation.backToSite', copy.layout.backToSite) }}
+          </UiButton>
+          <UiIconButton v-if="shortcuts.messages" :to="shortcuts.messages.to" :icon="shortcuts.messages.icon" variant="ghost"
+            :label="language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value })" class="relative">
+            <span v-if="indicators.messages.value" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.messages.value }}</span>
+          </UiIconButton>
+        </div>
         <NotificationBell v-if="shortcuts.notifications" audience="candidate" :destination="shortcuts.notifications.to"
           :unread="indicators.notifications.value" :can-configure="auth.can('settings.own')" />
         <WorkspaceAccountMenu audience="candidate" :labels="copy.layout" :settings="shortcuts.profile?.to" :settings-icon="shortcuts.profile?.icon" />
@@ -73,24 +74,18 @@ watch(() => route.fullPath, () => hideMore());
       <nav :aria-label="copy.layout.mobileNavLabel" class="candidate-bottombar workspace-navigation fixed inset-x-0 bottom-0 layer-menu md:hidden" data-test="bottom-bar">
         <ul role="list" class="grid grid-cols-3 sm:grid-cols-5">
           <li v-for="item in mobileTabs" :key="item.id" class="min-w-0">
-            <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>
-              <a
-                :href="href"
-                class="candidate-bottombar__link workspace-nav-link relative flex h-full min-h-11 items-center justify-center px-1 py-1 text-xs"
-                :aria-current="isActive(item) ? 'page' : undefined"
-                :data-item="item.id"
-                @click="navigate"
-              >
-                <span class="flex min-w-0 items-start gap-1">
-                  <UiIcon :name="item.icon" size="inline" />
-                  <span class="min-w-0 text-start leading-tight wrap-anywhere">{{ language.text(item.mobileLabelKey) }}</span>
-                </span>
-                <span v-if="item.id === 'messages' && indicators.messages.value" class="absolute end-0.5 top-0 rounded bg-info-surface px-1 text-meta text-info">
-                  {{ indicators.messages.value < 100 ? indicators.messages.value : '99+' }}<span class="sr-only"> {{ uiText('navigation.ui.unread') }}</span>
-                </span>
-                <span v-if="item.soon" class="sr-only">({{ language.text('navigation.soon', copy.layout.soon) }})</span>
-              </a>
-            </RouterLink>
+            <NavigationLink :to="item.to"
+              class="candidate-bottombar__link workspace-nav-link relative flex h-full min-h-11 items-center justify-center px-1 py-1 text-xs"
+              :aria-current="isActive(item) ? 'page' : undefined" :data-item="item.id">
+              <span class="flex min-w-0 items-start gap-1">
+                <UiIcon :name="item.icon" size="inline" />
+                <span class="min-w-0 text-start leading-tight wrap-anywhere">{{ language.text(item.mobileLabelKey) }}</span>
+              </span>
+              <span v-if="item.id === 'messages' && indicators.messages.value" class="absolute end-0.5 top-0 rounded bg-info-surface px-1 text-meta text-info">
+                {{ indicators.messages.value < 100 ? indicators.messages.value : '99+' }}<span class="sr-only"> {{ uiText('navigation.ui.unread') }}</span>
+              </span>
+              <span v-if="item.soon" class="sr-only">({{ language.text('navigation.soon', copy.layout.soon) }})</span>
+            </NavigationLink>
           </li>
           <li ref="moreRoot" class="col-span-2 min-w-0 border-s border-subtle sm:col-span-1">
             <UiButton unstyled :ref="el => { moreToggle = el && '$el' in el ? el.$el : null }" type="button" class="flex h-full min-h-11 w-full items-center justify-center px-2 py-1 text-xs font-medium text-info"
@@ -102,11 +97,11 @@ watch(() => route.fullPath, () => hideMore());
             </UiButton>
             <div v-if="moreOpen" id="candidate-more-menu" class="absolute inset-x-0 bottom-full workspace-nav-panel overflow-y-auto rounded-t-xl border border-subtle bg-surface p-3 shadow-ui-overlay">
               <div class="grid grid-cols-2 gap-1">
-                <RouterLink v-for="item in moreTabs" :key="item.id" :to="item.to" :aria-current="isActive(item) ? 'page' : undefined"
+                <NavigationLink v-for="item in moreTabs" :key="item.id" :to="item.to" :aria-current="isActive(item) ? 'page' : undefined"
                   class="vertical-menu-item min-h-11 rounded-md p-2 text-sm text-strong hover:bg-info-surface" @click="hideMore()">
                   <UiIcon :name="item.icon" class="text-info" />
                   <span class="min-w-0 wrap-anywhere">{{ language.text(item.labelKey) }}</span>
-                </RouterLink>
+                </NavigationLink>
               </div>
             </div>
           </li>

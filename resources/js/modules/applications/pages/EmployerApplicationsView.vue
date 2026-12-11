@@ -3,6 +3,7 @@ import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
@@ -77,10 +78,10 @@ const { text: uiText } = useLanguageStore();
         :aria-label="uiText('employer.applications.compareCandidate', undefined, { name: row.candidate.name })" />
     </template>
     <template #cell-candidate="{ row }">
-      <RouterLink :to="scoped(pagePath('employer.applications.show', { id: row.id }))" class="inline-flex items-center gap-2 font-semibold text-info hover:underline">
+      <UiLink :to="scoped(pagePath('employer.applications.show', { id: row.id }))" purpose="record" class="inline-flex items-center gap-2 font-semibold">
         <UiAvatar :name="row.candidate.name" :src="row.candidate.avatar_url" :size="32" decorative />
         <span class="min-w-0 wrap-anywhere">{{ row.candidate.name }}</span>
-      </RouterLink>
+      </UiLink>
     </template>
     <template #cell-job="{ row }">{{ row.job.title }}</template>
     <template #cell-status="{ row }">{{ humanize(row.status) }}</template>

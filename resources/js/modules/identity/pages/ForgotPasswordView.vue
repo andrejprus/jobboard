@@ -42,6 +42,6 @@ const { text: t } = useLanguageStore();
       </FormField>
       <UiButton icon="send" class="w-full" type="submit" :loading="submitting">{{ submitting ? t('common.sending') : t('auth.sendReset') }}</UiButton>
     </UiForm>
-    <template #footer><RouterLink :to="{ name: 'login' }" class="font-semibold text-primary hover:underline">{{ t('auth.backToSignIn') }}</RouterLink></template>
+    <template #footer><UiButton icon="back" variant="ghost" size="sm" :to="{ name: 'login' }">{{ t('auth.backToSignIn') }}</UiButton></template>
   </AuthPanel>
 </template>

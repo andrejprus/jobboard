@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLink from '@/components/ui/UiLink.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { computed } from 'vue';
@@ -59,7 +60,7 @@ function showPreview(event: MouseEvent) {
       <UiAvatar :src="profileText('avatar_url') || profileText('avatar')" :name="candidate.name" size="lg" decorative />
       <div class="min-w-0 flex-1 wrap-anywhere">
         <h3 class="text-card-title font-semibold">
-          <RouterLink :to="to" class="text-info hover:underline"><bdi>{{ candidate.name }}</bdi></RouterLink>
+          <UiLink purpose="record" variant="plain" :to="to" class="text-info hover:underline"><bdi>{{ candidate.name }}</bdi></UiLink>
         </h3>
         <p v-if="profileText('headline') || profileText('profession')" class="mt-1 text-sm font-medium text-secondary">
           {{ profileText('headline') || profileText('profession') }}

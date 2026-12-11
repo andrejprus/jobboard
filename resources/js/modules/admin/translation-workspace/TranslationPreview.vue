@@ -102,7 +102,7 @@ watch(() => props.row.key, () => {
       <UiButton icon="view" v-if="context === 'button'" disabled><span class="whitespace-normal wrap-anywhere">{{ display }}</span></UiButton>
       <FormField icon="languages" v-else-if="context === 'field'" id="translation-preview-control" :label="display" readonly><FormInput /></FormField>
       <UiBadge v-else-if="context === 'badge'" :variant="statusTone(row.status)"><span class="wrap-anywhere">{{ display }}</span></UiBadge>
-      <UiLink v-else-if="context === 'navigation'" disabled><span class="wrap-anywhere">{{ display }}</span></UiLink>
+      <UiLink v-else-if="context === 'navigation'" purpose="text" disabled><span class="wrap-anywhere">{{ display }}</span></UiLink>
       <FormField icon="view" v-else-if="context === 'validation'" id="translation-preview-invalid" :label="t('admin.translations.previewField')" :error="display" readonly>
         <FormInput />
       </FormField>

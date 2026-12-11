@@ -16,6 +16,7 @@ import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
@@ -132,9 +133,7 @@ async function register() {
       :description="employer ? t('auth.registration.employerNeeds') : t('auth.registration.candidateNeeds')"
       icon="register" class="lg:col-span-2">
       <template #before-title>
-        <RouterLink :to="{ path: pagePath('register'), query: route.query }" class="workspace-action flex w-fit items-center gap-2 text-sm text-primary">
-          <UiIcon name="back" /> {{ t('auth.changeAccountType') }}
-        </RouterLink>
+        <UiButton icon="back" variant="ghost" size="sm" :to="{ path: pagePath('register'), query: route.query }" class="justify-self-start">{{ t('auth.changeAccountType') }}</UiButton>
       </template>
       <p v-if="loading" class="text-sm text-muted" role="status">{{ t('auth.loadingOptions') }}</p>
       <div v-if="lookupError" class="space-y-2 rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">
@@ -213,7 +212,7 @@ async function register() {
 
       <template #footer>
         {{ t('auth.alreadyRegistered') }}
-        <RouterLink :to="{ name: 'login', query: route.query }" class="font-semibold text-primary hover:underline">{{ t('auth.signIn') }}</RouterLink>
+        <UiLink purpose="text" :to="{ name: 'login', query: route.query }" class="font-semibold">{{ t('auth.signIn') }}</UiLink>
       </template>
     </AuthPanel>
     <RegistrationDetails />

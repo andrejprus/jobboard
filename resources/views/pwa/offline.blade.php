@@ -11,7 +11,7 @@
 </head>
 <body class="recovery-document">
     <main class="recovery-shell">
-      <a class="recovery-brand" href="{{ route('web.public.home', absolute: false) }}">{{ config('app.name') }}</a>
+      <x-content-link purpose="brand" class="recovery-brand" :href="route('web.public.home', absolute: false)">{{ config('app.name') }}</x-content-link>
       <div class="recovery-panel">
         <h1 class="recovery-title">{{ __($snapshot ? 'pwa.snapshot_title' : 'pwa.offline_title') }}</h1>
         @if ($snapshot)
@@ -20,7 +20,7 @@
                 <ul>
                     @foreach ($jobs as $job)
                         <li>
-                            <a href="{{ route('web.jobs.show', ['slug' => $job['slug']], absolute: false) }}">{{ $job['title'] }}</a>
+                            <x-content-link purpose="record" :href="route('web.jobs.show', ['slug' => $job['slug']], absolute: false)">{{ $job['title'] }}</x-content-link>
                             @if ($job['company'] || $job['location'])
                                 <p>{{ implode(' · ', array_filter([$job['company'], $job['location']])) }}</p>
                             @endif

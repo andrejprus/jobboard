@@ -1,4 +1,5 @@
 <script setup>
+import UiLink from '@/components/ui/UiLink.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed } from 'vue';
@@ -45,23 +46,23 @@ const typeByFormat = {
             <div class="min-w-0">
                 <h3 class="wrap-anywhere font-semibold text-strong">{{ partner.name || uiText('messages.contact') }}</h3>
                 <p v-if="company?.name" class="wrap-anywhere text-sm text-secondary">{{ company.name }}</p>
-                <RouterLink v-if="role === 'employer' && candidate?.id" data-test="chat-candidate-profile"
+                <UiButton v-if="role === 'employer' && candidate?.id" icon="profile" variant="secondary" size="sm" data-test="chat-candidate-profile"
                     :to="{ name: 'employer.candidate-detail', params: { id: candidate.id }, query }"
-                    class="inline-flex min-h-11 items-center text-sm font-medium text-info underline">
+                    class="mt-2">
                     {{ uiText('candidate.search.openProfile') }}
-                </RouterLink>
+                </UiButton>
             </div>
         </div>
         <section v-if="job" class="space-y-2 border-t border-subtle pt-3">
             <h3 class="text-card-title text-strong">{{ uiText('common.ui.vacancy') }}</h3>
-            <RouterLink v-if="role === 'employer' && job.id" :to="{ name: 'employer.jobs.show', params: { id: job.id }, query }" class="block wrap-anywhere text-sm font-medium text-info underline">{{ job.title }}</RouterLink>
-            <RouterLink v-else-if="job.slug && job.is_public !== false" :to="{ name: 'job-details', params: { slug: job.slug } }" class="block wrap-anywhere text-sm font-medium text-info underline">{{ job.title }}</RouterLink>
+            <UiLink v-if="role === 'employer' && job.id" purpose="record" :to="{ name: 'employer.jobs.show', params: { id: job.id }, query }" class="block wrap-anywhere text-sm font-medium text-info underline">{{ job.title }}</UiLink>
+            <UiLink purpose="record" v-else-if="job.slug && job.is_public !== false" :to="{ name: 'job-details', params: { slug: job.slug } }" class="block wrap-anywhere text-sm font-medium text-info underline">{{ job.title }}</UiLink>
             <p v-else class="wrap-anywhere text-sm text-secondary">{{ job.title }}</p>
         </section>
         <section v-if="application" class="space-y-2 border-t border-subtle pt-3">
             <h3 class="text-card-title text-strong">{{ uiText('common.ui.application') }}</h3>
-            <RouterLink v-if="role === 'employer' && application.id" :to="{ name: 'employer.applications.show', params: { id: application.id }, query }" class="text-sm font-medium text-info underline">{{ uiText('messages.ui.open-application') }}</RouterLink>
-            <RouterLink v-else-if="role === 'candidate' && application.id" :to="{ name: 'candidate.applications', query: { application_id: application.id } }" class="text-sm font-medium text-info underline">{{ uiText('navigation.candidate.applications') }}</RouterLink>
+            <UiButton v-if="role === 'employer' && application.id" icon="resume" variant="secondary" size="sm" :to="{ name: 'employer.applications.show', params: { id: application.id }, query }">{{ uiText('messages.ui.open-application') }}</UiButton>
+            <UiButton v-else-if="role === 'candidate' && application.id" icon="resume" variant="secondary" size="sm" :to="{ name: 'candidate.applications', query: { application_id: application.id } }">{{ uiText('navigation.candidate.applications') }}</UiButton>
             <p class="wrap-anywhere text-sm text-secondary">{{ [statusLabel(application.status), dateTime(application.created_at)].filter(Boolean).join(' · ') }}</p>
             <details v-if="application.history?.length" class="text-sm text-secondary">
                 <summary class="cursor-pointer font-medium text-strong">{{ uiText('messages.ui.application-history') }}</summary>
@@ -81,7 +82,7 @@ const typeByFormat = {
                     <span class="block wrap-anywhere">{{ [uiText(interviewTypeKey(typeByFormat[meeting.format])), uiText(interviewStatusKey(meeting.status))].filter(Boolean).join(' · ') }}</span>
                 </li>
             </ul>
-            <RouterLink v-if="role === 'candidate'" :to="{ name: 'candidate.interviews', query: { application_id: application.id } }" class="text-sm font-medium text-info underline">{{ uiText('common.ui.interview-calendar') }}</RouterLink>
+            <UiButton v-if="role === 'candidate'" icon="calendar" variant="secondary" size="sm" :to="{ name: 'candidate.interviews', query: { application_id: application.id } }">{{ uiText('common.ui.interview-calendar') }}</UiButton>
         </section>
         <div v-if="context && !legacy" class="space-y-2 border-t border-subtle pt-3">
             <p v-if="blockError" role="alert" class="text-sm wrap-anywhere text-danger">{{ blockError }}</p>

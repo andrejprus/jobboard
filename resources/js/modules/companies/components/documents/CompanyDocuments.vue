@@ -155,7 +155,7 @@ onScopeDispose(() => loadController?.abort());
         <ul v-else class="divide-y divide-subtle">
             <li v-for="document in rows" :key="document.id" class="grid min-w-0 gap-2 py-3 sm:flex sm:items-center sm:justify-between">
                 <div class="min-w-0">
-                    <UiLink :href="document.download_url" class="wrap-anywhere font-semibold text-info underline">{{ document.title }}</UiLink>
+                    <UiLink purpose="record" :href="document.download_url" class="wrap-anywhere font-semibold text-info underline">{{ document.title }}</UiLink>
                     <p class="text-sm text-secondary">{{ t(`enums.company_document_type.${document.type}.label`) }} ·
                         {{ t(`enums.company_document_visibility.${document.visibility}.label`) }}</p>
                 </div>

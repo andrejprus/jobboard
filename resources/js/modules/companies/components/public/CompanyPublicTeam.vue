@@ -24,8 +24,8 @@ const { text: t } = useLanguageStore();
                 </div>
                 <p v-if="member.description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ member.description }}</p>
                 <div v-if="member.work_email || member.work_phone" class="flex flex-wrap gap-3 text-info wrap-anywhere">
-                    <UiLink v-if="member.work_email" :href="'mailto:' + member.work_email" class="underline">{{ member.work_email }}</UiLink>
-                    <UiLink v-if="safePhoneUri(member.work_phone)" :href="safePhoneUri(member.work_phone)" class="underline">{{ member.work_phone }}</UiLink>
+                    <UiLink purpose="text" v-if="member.work_email" :href="'mailto:' + member.work_email" class="underline">{{ member.work_email }}</UiLink>
+                    <UiLink purpose="text" v-if="safePhoneUri(member.work_phone)" :href="safePhoneUri(member.work_phone)" class="underline">{{ member.work_phone }}</UiLink>
                 </div>
             </UiCard>
         </ul>

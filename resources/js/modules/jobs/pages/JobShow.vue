@@ -304,7 +304,7 @@ function goToApplication() {
       <div v-else-if="notFound" class="mt-6 bg-surface rounded-lg shadow-sm border border-subtle p-8 text-center" data-state="not-found" data-test="not-found">
         <UiHeading as="h1" class="text-page-title text-strong">{{ t('jobs.ui.job-not-found') }}</UiHeading>
         <p class="mt-2 text-muted">{{ t('jobs.detail.missingHint') }}</p>
-        <router-link :to="{ name: 'jobs' }" class="mt-4 inline-block text-sm font-semibold text-primary hover:text-primary">{{ t('jobs.ui.browse-all-jobs') }}</router-link>
+        <UiButton icon="jobs" :to="{ name: 'jobs' }" class="mt-4">{{ t('jobs.ui.browse-all-jobs') }}</UiButton>
       </div>
 
       <div v-else-if="jobResults.error" class="mt-6" data-test="error">
@@ -343,8 +343,10 @@ function goToApplication() {
 
               <div v-if="ownsJob" class="mt-4 space-y-3 text-sm" data-test="owner-links">
                 <p class="text-secondary">{{ t('jobs.ui.you-posted-this-job') }}</p>
-                <router-link :to="{ name: 'candidate-match', params: { id: job.id } }" class="block font-semibold text-primary hover:text-primary">{{ t('jobs.ui.view-matching-candidates') }} <UiIcon name="forward" /></router-link>
-                <router-link :to="{ name: 'employer.candidates', query: { company_id: job.company.id, job_id: job.id } }" class="block font-semibold text-primary hover:text-primary">{{ t('jobs.ui.view-applications') }} <UiIcon name="forward" /></router-link>
+                <div class="flex flex-wrap gap-2">
+                  <UiButton icon="candidate-search" variant="secondary" :to="{ name: 'candidate-match', params: { id: job.id } }">{{ t('jobs.ui.view-matching-candidates') }}</UiButton>
+                  <UiButton icon="resume" variant="secondary" :to="{ name: 'employer.candidates', query: { company_id: job.company.id, job_id: job.id } }">{{ t('jobs.ui.view-applications') }}</UiButton>
+                </div>
               </div>
 
               <p v-else-if="isClosed && !application" class="mt-4 text-sm text-secondary" data-test="closed">{{ t('jobs.detail.applicationsClosed') }}</p>
@@ -354,12 +356,10 @@ function goToApplication() {
               </UiButton>
 
               <div v-else-if="!authStore.isAuthenticated" class="mt-4 text-sm text-secondary" data-test="guest">
-                <p>
-                  <router-link :to="{ name: 'login', query: redirectQuery }" class="font-semibold text-primary hover:text-primary">{{ t('jobs.ui.log-in-to-apply') }}</router-link>
-                </p>
+                <UiButton icon="login" :to="{ name: 'login', query: redirectQuery }">{{ t('jobs.ui.log-in-to-apply') }}</UiButton>
                 <p class="mt-2">
                   {{ t('jobs.ui.new-here') }}
-                  <router-link :to="{ name: 'register', query: redirectQuery }" class="font-semibold text-primary hover:text-primary">{{ t('navigation.register') }}</router-link>
+                  <UiLink purpose="text" :to="{ name: 'register', query: redirectQuery }">{{ t('navigation.register') }}</UiLink>
                 </p>
               </div>
 
@@ -370,12 +370,12 @@ function goToApplication() {
                 <div v-if="application" ref="applicationResult" tabindex="-1" class="mt-4 rounded-md bg-success-surface border border-success-line p-4 text-sm" data-test="applied">
                   <p role="status" class="font-medium text-success">{{ successMessage || t('jobs.application.submitted') }}</p>
                   <p class="mt-2 text-success">{{ t('jobs.ui.status-2') }} <UiStatusBadge :status="application.status || 'pending'" :label="statusLabel(application.status || 'pending')" /></p>
-                  <router-link :to="{ name: 'candidate.applications' }" class="mt-2 inline-block font-semibold text-success underline">{{ t('jobs.ui.see-all-my-applications') }}</router-link>
+                  <UiButton icon="resume" variant="secondary" :to="{ name: 'candidate.applications' }" class="mt-2">{{ t('jobs.ui.see-all-my-applications') }}</UiButton>
                 </div>
 
                 <div v-else-if="duplicate" ref="applicationResult" tabindex="-1" class="mt-4 rounded-md bg-warning-surface border border-warning-line p-4 text-sm text-warning" data-test="already-applied">
                   <p>{{ duplicate }}</p>
-                  <router-link :to="{ name: 'candidate.applications' }" class="mt-2 inline-block font-semibold underline">{{ t('jobs.ui.see-all-my-applications') }}</router-link>
+                  <UiButton icon="resume" variant="secondary" :to="{ name: 'candidate.applications' }" class="mt-2">{{ t('jobs.ui.see-all-my-applications') }}</UiButton>
                 </div>
 
                 <UiButton icon="send" v-else class="mt-4" :loading="checkingApplication" :loading-label="t('common.ui.loading-applications')" data-test="open-application" @click="showApplicationDialog">
@@ -395,7 +395,7 @@ function goToApplication() {
               <template #company>
                 <section class="job-detail-section" aria-labelledby="job-company" data-test="company">
                   <UiHeading as="h2" id="job-company" tabindex="-1">{{ companySectionTitle }}</UiHeading>
-                  <UiLink v-if="companyWebsite" :href="companyWebsite" target="_blank" rel="noopener noreferrer"
+                  <UiLink purpose="text" v-if="companyWebsite" :href="companyWebsite" target="_blank" rel="noopener noreferrer"
                       class="wrap-anywhere text-caption font-medium text-primary hover:underline">{{ job.company.website }}</UiLink>
                   <RichTextContent v-if="richTextPlain(companyDescription).trim()" :value="companyDescription" class="text-secondary" />
                   <UiButton icon="companies" v-if="job.company.slug" variant="secondary" class="justify-self-start"

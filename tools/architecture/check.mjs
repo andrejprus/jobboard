@@ -9,6 +9,7 @@ for (const [command, args] of [
     [process.env.PHP_BIN || 'php', ['tools/architecture/modules.php']],
     [process.execPath, ['tools/architecture/frontend.mjs']],
     [process.execPath, ['tools/architecture/design-system.mjs']],
+    [process.execPath, ['tools/architecture/navigation-actions.mjs']],
     [process.execPath, ['tools/architecture/bundle.mjs']],
 ]) {
     const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' });

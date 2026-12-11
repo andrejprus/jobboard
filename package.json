@@ -21,6 +21,7 @@
         "test:visual": "playwright test --config playwright.visual.config.js",
         "check:architecture": "node tools/architecture/check.mjs",
         "check:components": "node tools/architecture/frontend.mjs",
+        "check:navigation-actions": "node tools/architecture/navigation-actions.mjs",
         "check:input-actions": "node tools/architecture/input-actions.mjs && node tools/architecture/field-icons.mjs",
         "check:form-controls": "npm run check:input-actions && vitest run tests/js/components/form-library tests/js/tabler-controls.test.js",
         "check:responsive": "node tools/testing/run-browser.mjs tests/e2e/premium-visual-audit.spec.js --output=test-results/premium-design/current",

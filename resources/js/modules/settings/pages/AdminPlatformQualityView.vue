@@ -87,16 +87,16 @@ function date(value: string) {
         </div>
         <ul class="divide-y divide-subtle" role="list">
           <li v-for="dataset in observations" :key="dataset.code" class="space-y-2 py-4">
-            <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="ui-section-flow min-w-0 flex-1">
                 <UiHeading as="h3" class="font-semibold text-strong">{{ dataset.label }}</UiHeading>
                 <p class="text-sm text-secondary">
                   {{ t('platform_quality.dataset_count', undefined, { present: number(dataset.present), expected: number(dataset.expected) }) }}
                 </p>
               </div>
-              <RouterLink v-if="dataset.route" :to="dataset.route" class="text-sm font-medium underline">
+              <UiButton v-if="dataset.route" :to="dataset.route" icon="database" variant="secondary" size="sm">
                 {{ t('platform_quality.open_dataset', undefined, { dataset: dataset.label }) }}
-              </RouterLink>
+              </UiButton>
             </div>
             <p v-if="dataset.version" class="break-all text-sm text-secondary">
               {{ t('platform_quality.version') }} <bdi>{{ dataset.version }}</bdi>

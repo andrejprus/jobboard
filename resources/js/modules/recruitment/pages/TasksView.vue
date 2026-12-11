@@ -104,7 +104,7 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
         <template #cell-priority="{ row }">{{ priorityLabel(row.priority) }}</template>
         <template #cell-due_at="{ row }">{{ formatDate(row.due_at) }}</template>
         <template #cell-actions="{ row }">
-          <RouterLink v-if="row.application_id" :to="scoped(pagePath('employer.applications.show', { id: row.application_id }))" class="block text-xs text-info">{{ uiText('common.ui.application') }}</RouterLink>
+          <UiButton v-if="row.application_id" :to="scoped(pagePath('employer.applications.show', { id: row.application_id }))" icon="document" variant="ghost" size="sm">{{ uiText('common.ui.application') }}</UiButton>
           <UiButton unstyled v-if="row.status !== TaskStatus.Done" type="button" class="text-xs font-semibold text-info" :disabled="saving" @click="complete(row.id)"><UiIcon name="confirm" size="inline" /> {{ uiText('employer.ui.complete') }}</UiButton>
         </template>
       </UiDataTable>

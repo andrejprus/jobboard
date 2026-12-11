@@ -1,4 +1,5 @@
 <script setup>
+import UiLink from '@/components/ui/UiLink.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { useLanguageStore } from '@/stores/language';
 import { useRoute } from 'vue-router';
@@ -12,11 +13,11 @@ const { text: uiText } = useLanguageStore();
 <template>
   <div class="grid gap-3 px-5 py-4 sm:layout-content-action">
     <div class="min-w-0">
-      <RouterLink
+      <UiLink purpose="record" variant="plain"
         v-if="route.meta.cabinet === 'employer'"
         :to="{ name: 'employer.candidate-detail', params: { id: candidate.id }, query: route.query.company_id ? { company_id: route.query.company_id } : {} }"
         class="font-semibold text-info hover:underline"
-      >{{ candidate.name }}</RouterLink>
+      >{{ candidate.name }}</UiLink>
       <p v-else class="font-semibold text-strong">{{ candidate.name }}</p>
       <p v-if="candidate.profile?.headline" class="mt-1 text-sm text-secondary">{{ candidate.profile.headline }}</p>
       <p v-if="candidate.email" class="mt-1 wrap-anywhere text-caption text-secondary">{{ candidate.email }}</p>

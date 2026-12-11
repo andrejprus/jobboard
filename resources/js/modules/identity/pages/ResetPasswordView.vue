@@ -47,7 +47,7 @@ const { text: t } = useLanguageStore();
   <AuthPanel :title="t('auth.newPasswordTitle')" icon="password">
     <UiAlert v-if="success" variant="success" :message="success" announce />
     <UiAlert v-else-if="!validToken" variant="danger" :message="t('auth.incompleteReset')" announce>
-      <template #actions><RouterLink :to="{ name: 'forgot-password' }" class="font-semibold underline">{{ t('auth.newResetLink') }}</RouterLink></template>
+      <template #actions><UiButton icon="password" variant="secondary" size="sm" :to="{ name: 'forgot-password' }">{{ t('auth.newResetLink') }}</UiButton></template>
     </UiAlert>
     <UiForm v-else class="space-y-4" :aria-busy="submitting || undefined" @submit="reset">
       <AuthFeedback />
@@ -59,6 +59,6 @@ const { text: t } = useLanguageStore();
         :error="auth.errors.password" :confirmation-error="auth.errors.password_confirmation" />
       <UiButton icon="save" class="w-full" type="submit" :loading="submitting">{{ submitting ? t('common.saving') : t('auth.saveNewPassword') }}</UiButton>
     </UiForm>
-    <template #footer><RouterLink :to="{ name: 'login' }" class="font-semibold text-primary hover:underline">{{ t('auth.backToSignIn') }}</RouterLink></template>
+    <template #footer><UiButton icon="back" variant="ghost" size="sm" :to="{ name: 'login' }">{{ t('auth.backToSignIn') }}</UiButton></template>
   </AuthPanel>
 </template>

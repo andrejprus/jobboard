@@ -38,7 +38,7 @@ const roles = [
       </div>
       <p class="text-sm text-secondary">
         {{ t('auth.alreadyRegistered') }}
-        <UiLink :to="{ name: 'login', query: route.query }">{{ t('auth.signIn') }}</UiLink>
+        <UiLink purpose="text" :to="{ name: 'login', query: route.query }">{{ t('auth.signIn') }}</UiLink>
       </p>
     </header>
 

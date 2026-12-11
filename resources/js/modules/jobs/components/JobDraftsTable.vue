@@ -53,7 +53,7 @@ const { text: uiText } = useLanguageStore();
   <UiDataTable table-key="employer.job-drafts" :columns="columns" :rows="data ?? []" :loading="loading" :error="error" :error-state="errorState" :caption="uiText('jobForm.ui.your-vacancy-drafts')"
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" :empty-title="uiText('jobForm.ui.no-saved-drafts')"
     @retry="load" @update:page="page = $event">
-    <template #cell-title="{ row }"><UiLink :to="editor(row)">{{ row.title || uiText('jobForm.draft.untitled') }}</UiLink></template>
+    <template #cell-title="{ row }"><UiLink purpose="record" :to="editor(row)">{{ row.title || uiText('jobForm.draft.untitled') }}</UiLink></template>
     <template #cell-updated_at="{ row }"><time :datetime="row.updated_at">{{ formatDate(row.updated_at) }}</time></template>
     <template #cell-actions="{ row }"><UiButton icon="delete" variant="ghost" size="sm" @click="ask(row)">{{ uiText('jobForm.ui.delete-draft') }}</UiButton></template>
   </UiDataTable>

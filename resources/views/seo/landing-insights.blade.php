@@ -7,14 +7,17 @@
 ] as $group => $heading)
     @php($links = $insights->related[$group] ?? [])
     @if ($links !== [])
-        <section class="space-y-2">
+        <section class="ui-section-flow">
             <h2 class="text-section-heading">{{ $heading }}</h2>
             <ul class="flex flex-wrap gap-x-4 gap-y-2">
                 @foreach ($links as $link)
                     <li>
-                        <a class="text-primary underline" href="{{ str_contains($link['path'], '?') ? url()->query($link['path'], $languageQuery) : $linkTo($link['path']) }}">
-                            {{ $link['title'] }}
-                        </a>
+                        @php($href = str_contains($link['path'], '?') ? url()->query($link['path'], $languageQuery) : $linkTo($link['path']))
+                        @if ($group === 'companies')
+                            <x-content-link purpose="record" :href="$href">{{ $link['title'] }}</x-content-link>
+                        @else
+                            <x-action :icon="$group === 'locations' ? 'map-pin' : 'category'" data-variant="secondary" :href="$href">{{ $link['title'] }}</x-action>
+                        @endif
                     </li>
                 @endforeach
             </ul>

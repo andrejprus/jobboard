@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
-import UiLink from '@/components/ui/UiLink.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { faqLink } from '../footerLinks';
@@ -25,12 +24,9 @@ const links = computed(() => [
   <aside class="grid gap-5 rounded-lg border border-subtle bg-surface-muted p-4 sm:p-5" aria-labelledby="contact-help-title">
     <UiHeading as="h2" id="contact-help-title" class="wrap-anywhere">{{ t('public.contact.quickHelp') }}</UiHeading>
     <ul class="space-y-4" role="list">
-      <li v-for="item in links" :key="item.label" class="flex items-start gap-3">
-        <UiIcon :name="item.icon" size="navigation" class="text-primary" />
-        <div class="min-w-0 space-y-1 wrap-anywhere">
-          <UiLink :to="item.to" class="font-semibold">{{ t(item.label) }}</UiLink>
-          <p class="text-sm text-secondary">{{ t(item.description) }}</p>
-        </div>
+      <li v-for="item in links" :key="item.label" class="ui-section-flow">
+        <UiButton :to="item.to" :icon="item.icon" variant="secondary" size="sm" class="justify-self-start">{{ t(item.label) }}</UiButton>
+        <p class="text-sm text-secondary wrap-anywhere">{{ t(item.description) }}</p>
       </li>
     </ul>
     <div class="grid gap-2 border-t border-subtle pt-4">

@@ -64,7 +64,9 @@ const { text: t } = useLanguageStore();
       <FormEmailInput :model-value="auth.user.email" verified />
     </FormField>
     <template #footer>
-      <RouterLink :to="auth.isAuthenticated ? next : pagePath('login')" class="font-semibold text-primary hover:underline">{{ auth.isAuthenticated ? t('auth.continue') : t('auth.signIn') }}</RouterLink>
+      <UiButton :icon="auth.isAuthenticated ? 'forward' : 'login'" variant="secondary" :to="auth.isAuthenticated ? next : pagePath('login')">
+        {{ auth.isAuthenticated ? t('auth.continue') : t('auth.signIn') }}
+      </UiButton>
     </template>
   </AuthPanel>
 </template>

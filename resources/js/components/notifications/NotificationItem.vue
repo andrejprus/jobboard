@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLink from '@/components/ui/UiLink.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { computed } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
@@ -60,7 +61,7 @@ const target = computed<RouteLocationRaw | undefined>(() => {
             <UiIcon :name="presentation.icon" class="mt-1 text-info" />
             <div class="min-w-0 space-y-2">
                 <UiHeading :as="compact ? 'h3' : 'h2'" size="sm" class="wrap-anywhere">
-                    <RouterLink v-if="target" :to="target" class="text-info underline" @click="$emit('navigate')">{{ title }}</RouterLink>
+                    <UiLink v-if="target" purpose="record" :to="target" class="text-info underline" @click="$emit('navigate')">{{ title }}</UiLink>
                     <template v-else>{{ title }}</template>
                 </UiHeading>
                 <div class="flex flex-wrap items-center gap-2 text-sm text-secondary">

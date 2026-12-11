@@ -7,6 +7,7 @@ import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { errorMessage } from '@/localization/apiErrors';
 import { readFailure } from '@/api/errors';
@@ -304,7 +305,7 @@ async function goToPage(next: number) {
                     <span class="job-search-mark" aria-hidden="true"><UiIcon name="jobs" size="primary" /></span>
                     <div class="min-w-0 space-y-1">
                         <UiHeading as="h1" size="lg">{{ t('jobs.search.title') }}</UiHeading>
-                        <p v-if="savedSearch" class="text-sm text-secondary wrap-anywhere"><RouterLink :to="{ name: 'candidate.saved-searches' }" class="text-primary underline">{{ t('navigation.candidate.saved-searches') }}</RouterLink> · {{ savedSearch.title }}</p>
+                        <p v-if="savedSearch" class="text-sm text-secondary wrap-anywhere"><UiLink purpose="text" :to="{ name: 'candidate.saved-searches' }">{{ t('navigation.candidate.saved-searches') }}</UiLink> · {{ savedSearch.title }}</p>
                     </div>
                 </div>
                 <UiButton v-if="lookupFailed" variant="secondary" icon="refresh" @click="retryLookup">{{ t('jobs.search.retry') }}</UiButton>
@@ -318,7 +319,7 @@ async function goToPage(next: number) {
             <p v-if="saveError" role="alert" class="text-sm text-danger">{{ saveError }}</p>
             <p v-if="notice && !changed" role="status" class="flex flex-wrap items-center gap-2 text-sm text-success">
                 <UiIcon name="success" />{{ t('jobs.search.saved') }}
-                <RouterLink class="text-primary underline" :to="{ name: 'candidate.saved-searches' }">{{ t('navigation.candidate.saved-searches') }}</RouterLink>
+                <UiButton icon="favorites" variant="secondary" size="sm" :to="{ name: 'candidate.saved-searches' }">{{ t('navigation.candidate.saved-searches') }}</UiButton>
             </p>
         </header>
 

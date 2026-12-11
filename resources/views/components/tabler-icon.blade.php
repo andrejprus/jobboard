@@ -35,5 +35,45 @@
             <path d="M8 3v4" />
             <path d="M4 11h16" />
             @break
+        @case('building')
+            <path d="M3 21l18 0" />
+            <path d="M9 8l1 0" />
+            <path d="M9 12l1 0" />
+            <path d="M9 16l1 0" />
+            <path d="M14 8l1 0" />
+            <path d="M14 12l1 0" />
+            <path d="M14 16l1 0" />
+            <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" />
+            @break
+        @case('category')
+            <path d="M4 4h6v6h-6l0 -6" />
+            <path d="M14 4h6v6h-6l0 -6" />
+            <path d="M4 14h6v6h-6l0 -6" />
+            <path d="M14 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+            @break
+        @case('map-pin')
+            <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+            <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" />
+            @break
+        @case('download')
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+            <path d="M7 11l5 5l5 -5" />
+            <path d="M12 4l0 12" />
+            @break
+        @case('external-link')
+            <path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
+            <path d="M11 13l9 -9" />
+            <path d="M15 4h5v5" />
+            @break
+        @case('mail')
+            <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+            <path d="M3 7l9 6l9 -6" />
+            @break
+        @case('chevron-left')
+            <path d="M15 6l-6 6l6 6" />
+            @break
+        @case('chevron-right')
+            <path d="M9 6l6 6l-6 6" />
+            @break
     @endswitch
 </svg>

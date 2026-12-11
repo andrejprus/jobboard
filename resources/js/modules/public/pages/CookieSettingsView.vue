@@ -3,7 +3,6 @@ import UiForm from '@/components/forms/UiForm.vue';
 import { ref } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
-import UiLink from '@/components/ui/UiLink.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import LegalDocumentView from './LegalDocumentView.vue';
@@ -28,6 +27,6 @@ function save() {
       <UiAlert v-if="saved !== null" :variant="saved ? 'success' : 'warning'"
         :message="t(saved ? 'public.support.preferencesSaved' : 'public.support.preferencesFailed')" announce />
     </UiForm>
-    <p><UiLink :to="{ name: 'privacy' }">{{ t('navigation.public.privacy') }}</UiLink></p>
+    <UiButton icon="privacy" variant="secondary" :to="{ name: 'privacy' }" class="justify-self-start">{{ t('navigation.public.privacy') }}</UiButton>
   </LegalDocumentView>
 </template>

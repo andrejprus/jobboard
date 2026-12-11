@@ -1,8 +1,10 @@
 <script setup>
+import NavigationLink from '@/components/navigation/NavigationLink.vue';
+import UiIconButton from '@/components/ui/UiIconButton.vue';
 import { pagePath } from '../../router/pagePath.ts';
 import UiButton from '@/components/ui/UiButton.vue';
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue';
-import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import CompanySelect from '@/components/navigation/CompanySelect.vue';
 import WorkspaceAccountMenu from '@/components/navigation/WorkspaceAccountMenu.vue';
@@ -95,11 +97,8 @@ function isNavigationActive(path, item) {
       </UiButton>
     </template>
     <template #toolbar>
-      <RouterLink v-slot="{ href, navigate }" :to="companyRoute(pagePath('employer.dashboard'))" custom>
-        <a :href="href" class="employer-topbar__brand workspace-brand hidden items-center gap-2 sm:inline-flex" @click="navigate">
-          <UiIcon name="jobs" size="navigation" /><span>{{ copy.layout.brand }}</span>
-        </a>
-      </RouterLink>
+      <NavigationLink :to="companyRoute(pagePath('employer.dashboard'))" icon="jobs" :label="copy.layout.brand"
+        class="employer-topbar__brand workspace-brand hidden items-center gap-2 sm:inline-flex" />
       <div class="employer-topbar__company min-w-0 truncate px-2 text-sm sm:px-0" data-slot="company-name">
         <slot name="company-name">
           <CompanySelect v-if="companies.length > 1 || (companies.length && !selectedCompany)" :companies="companies"
@@ -112,21 +111,15 @@ function isNavigationActive(path, item) {
         <div ref="mobileCommandTarget" class="me-auto sm:me-0 lg:hidden"></div>
         <NotificationBell v-if="shortcuts.notifications" audience="employer" :company-id="selectedCompany?.id"
                 :destination="companyRoute(shortcuts.notifications.to)" :unread="indicators.notifications.value" :can-configure="auth.can('settings.own')" />
-        <RouterLink v-if="shortcuts.inbox" v-slot="{ href, navigate }" :to="companyRoute(shortcuts.inbox.to)" custom>
-          <a :href="href" class="employer-topbar__messages workspace-action relative inline-flex items-center justify-center rounded-md p-2" :aria-label="language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value })" data-test="messages-shortcut" @click="navigate">
-            <UiIcon :name="shortcuts.inbox.icon" size="navigation" />
-            <span class="sr-only">{{ copy.layout.messages }}</span>
-            <span class="absolute -end-0.5 -top-0.5" data-slot="unread-messages"><slot name="unread-messages"><span v-if="indicators.messages.value" class="rounded bg-info-surface px-1 text-meta text-info">{{ indicators.messages.value }}</span></slot></span>
-          </a>
-        </RouterLink>
+        <UiIconButton v-if="shortcuts.inbox" :to="companyRoute(shortcuts.inbox.to)" :icon="shortcuts.inbox.icon" variant="ghost"
+          class="employer-topbar__messages relative" :label="language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value })" data-test="messages-shortcut">
+          <span class="absolute -end-0.5 -top-0.5" data-slot="unread-messages"><slot name="unread-messages"><span v-if="indicators.messages.value" class="rounded bg-info-surface px-1 text-meta text-info">{{ indicators.messages.value }}</span></slot></span>
+        </UiIconButton>
 
-        <RouterLink v-if="canPublish" v-slot="{ href, navigate }" :to="companyRoute(workspaceLinks.employer.publish.to)" custom>
-          <a :href="href" class="employer-cta workspace-cta inline-flex min-w-9 shrink-0 items-center justify-center gap-2 rounded-md px-2 py-2 text-sm font-semibold md:px-3"
-            :aria-label="language.text('navigation.postJob', copy.layout.postJob)" data-test="post-job" @click="navigate">
-            <UiIcon name="add" size="button" />
-            <span class="hidden md:inline">{{ language.text('navigation.postJob', copy.layout.postJob) }}</span>
-          </a>
-        </RouterLink>
+        <UiButton v-if="canPublish" :to="companyRoute(workspaceLinks.employer.publish.to)" icon="add"
+          class="employer-cta shrink-0 px-2 md:px-3" :aria-label="language.text('navigation.postJob', copy.layout.postJob)" data-test="post-job">
+          <span class="hidden md:inline">{{ language.text('navigation.postJob', copy.layout.postJob) }}</span>
+        </UiButton>
 
         <WorkspaceAccountMenu audience="employer" :labels="copy.layout"
           :settings="shortcuts.account ? companyRoute(shortcuts.account.to) : undefined" :settings-icon="shortcuts.account?.icon" />

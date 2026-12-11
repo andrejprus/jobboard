@@ -6,7 +6,6 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { loadAdminDashboard, loadDashboardFilters } from '@/modules/admin/api';
 import { defineAsyncComponent, computed, onMounted, reactive, ref, watch } from 'vue';
-import { RouterLink } from 'vue-router';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -14,6 +13,7 @@ import FormSelect from '@/components/forms/FormSelect.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
@@ -147,7 +147,7 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" :aria-busy="loading">
           <div v-for="item in headline" :key="item.key" class="relative">
             <UiStatCard :label="item.label" :value="data.metrics[item.key] ?? data.technical?.[item.key]" />
-            <RouterLink v-if="auth.can(item.ability)" :to="item.to" class="absolute inset-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus" :aria-label="item.label" />
+            <UiLink v-if="auth.can(item.ability)" :to="item.to" purpose="record" variant="plain" class="absolute inset-0 rounded-lg" :aria-label="item.label" />
           </div>
         </div>
 
@@ -161,7 +161,7 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
             <UiCard variant="surface" class="p-4">
               <UiHeading as="h2" class="text-card-title text-strong">{{ uiText('admin.ui.verification-queue') }}</UiHeading>
               <p class="mt-1 text-2xl font-semibold tabular-nums text-strong">{{ formatNumber(data.metrics.companies_pending, undefined, language.current) }}</p>
-              <RouterLink v-if="auth.can('admin.companies')" :to="{ name: 'admin.verification' }" class="text-sm font-medium text-info hover:underline">{{ uiText('admin.ui.review-companies') }}</RouterLink>
+              <UiButton v-if="auth.can('admin.companies')" :to="{ name: 'admin.verification' }" icon="verification" variant="secondary" size="sm" class="mt-2">{{ uiText('admin.ui.review-companies') }}</UiButton>
             </UiCard>
           </div>
         </div>

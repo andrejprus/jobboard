@@ -1,5 +1,6 @@
 <script setup>
 import UiHeading from '@/components/ui/UiHeading.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { matchCandidates } from '@/modules/recruitment/api';
 import { computed, onScopeDispose, ref, watch } from 'vue';
@@ -73,7 +74,7 @@ const { text: uiText } = useLanguageStore();
         <UiHeading as="h1" class="text-page-title text-strong mb-2">{{ uiText('candidate.ui.candidate-matches-for-value1', undefined, { value1: (job?.title ?? uiText('candidate.matching.jobId', undefined, { id: jobId })) }) }}</UiHeading>
         <p class="mb-6 text-sm text-muted">
             {{ uiText('candidate.matching.rankingHint') }}
-            <router-link v-if="job?.slug" :to="{ name: 'job-details', params: { slug: job.slug } }" class="font-medium text-primary hover:text-info">{{ uiText('candidate.ui.view-job') }}</router-link>
+            <UiLink v-if="job?.slug" :to="{ name: 'job-details', params: { slug: job.slug } }" purpose="text" class="font-medium">{{ uiText('candidate.ui.view-job') }}</UiLink>
         </p>
 
         <p v-if="criteria?.listed_skills?.length" class="mb-4 text-sm text-secondary">

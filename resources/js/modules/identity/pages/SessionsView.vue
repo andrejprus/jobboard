@@ -60,9 +60,9 @@ const { text: uiText } = useLanguageStore();
 <template>
   <section class="w-full min-w-0 space-y-5 py-6 sm:py-8">
     <div class="ui-section-flow">
-      <RouterLink :to="auth.homePath" class="justify-self-start text-sm font-semibold text-primary hover:underline">{{ t('auth.backToWorkspace') }}</RouterLink>
+      <UiButton icon="back" variant="ghost" size="sm" :to="auth.homePath" class="justify-self-start">{{ t('auth.backToWorkspace') }}</UiButton>
       <UiHeading as="h1" class="text-page-title text-strong">{{ t('auth.browserSessions') }}</UiHeading>
-      <RouterLink :to="{ name: 'account-security' }" class="inline-flex min-h-11 items-center justify-self-start text-sm font-semibold text-primary hover:underline">{{ t('auth.factor.security') }}</RouterLink>
+      <UiButton icon="security" variant="secondary" :to="{ name: 'account-security' }" class="justify-self-start">{{ t('auth.factor.security') }}</UiButton>
     </div>
     <p v-if="error" class="rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">{{ error }}</p>
     <p v-if="message" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ message }}</p>

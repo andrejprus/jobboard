@@ -2,7 +2,6 @@
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiCard from '@/components/ui/UiCard.vue';
-import UiLink from '@/components/ui/UiLink.vue';
 import { computed, ref, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -213,10 +212,10 @@ function changeStageTranslation(row, value) {
         <UiCard variant="surface" class="ui-section-flow p-4" @focusin="needsReferences = true">
             <UiHeading as="h2">{{ t('company.manager.title') }}</UiHeading>
             <nav :aria-label="t('company.manager.title')" class="flex flex-wrap gap-3">
-                <UiLink v-for="[section, icon] in sections" :key="section" :href="`#company-management-${section}`"
-                    class="inline-flex items-center gap-1 text-info underline" @click="needsReferences = true">
-                    <UiIcon :name="icon" size="inline" />{{ t(`company.manager.section.${section}`) }}
-                </UiLink>
+                <UiButton v-for="[section, icon] in sections" :key="section" :href="`#company-management-${section}`"
+                    :icon="icon" variant="secondary" size="sm" @click="needsReferences = true">
+                    {{ t(`company.manager.section.${section}`) }}
+                </UiButton>
             </nav>
             <p v-if="referenceError" role="alert" class="text-sm text-danger">{{ t('errors.actionFailed') }}</p>
         </UiCard>

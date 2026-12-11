@@ -27,8 +27,8 @@ const { text: t } = useLanguageStore();
             </p>
             <p v-if="office.accessibility_description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ office.accessibility_description }}</p>
             <div v-if="office.email || office.phone" class="flex flex-wrap gap-3 text-info wrap-anywhere">
-                <UiLink v-if="office.email" :href="'mailto:' + office.email" class="underline">{{ office.email }}</UiLink>
-                <UiLink v-if="safePhoneUri(office.phone)" :href="safePhoneUri(office.phone)" class="underline">{{ office.phone }}</UiLink>
+                <UiLink purpose="text" v-if="office.email" :href="'mailto:' + office.email" class="underline">{{ office.email }}</UiLink>
+                <UiLink purpose="text" v-if="safePhoneUri(office.phone)" :href="safePhoneUri(office.phone)" class="underline">{{ office.phone }}</UiLink>
             </div>
             <ul v-if="office.facilities?.length" class="grid gap-2 sm:grid-cols-2">
                 <li v-for="facility in office.facilities" :key="facility.id" class="flex items-start gap-2 text-sm text-secondary wrap-anywhere">

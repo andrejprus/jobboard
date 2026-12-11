@@ -19,7 +19,7 @@ defineProps<{ items: Breadcrumb[]; label?: string }>();
         <span v-if="index === items.length - 1" aria-current="page">
           <slot name="item" :item="item"><UiFlagLabel v-if="item.country" :code="item.country" :label="item.label" /><template v-else>{{ item.label }}</template></slot>
         </span>
-        <UiLink v-else-if="item.href || item.to" :href="item.href" :to="item.to" variant="muted">
+        <UiLink purpose="text" v-else-if="item.href || item.to" :href="item.href" :to="item.to" variant="muted">
           <slot name="item" :item="item"><UiFlagLabel v-if="item.country" :code="item.country" :label="item.label" /><template v-else>{{ item.label }}</template></slot>
         </UiLink>
         <span v-else><slot name="item" :item="item"><UiFlagLabel v-if="item.country" :code="item.country" :label="item.label" /><template v-else>{{ item.label }}</template></slot></span>

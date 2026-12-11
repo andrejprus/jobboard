@@ -16,6 +16,7 @@ import { identityFields, identitySections, narrativeLengthErrors } from './edito
 import EditorFields from '@/components/candidates/EditorFields.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import { useUploadProgress } from '@/composables/useUploadProgress';
 
 const props = defineProps({
@@ -141,7 +142,7 @@ async function save() {
         <UiHeading as="h2" class="text-section-heading text-strong">{{ uiText(identitySections[section].labelKey) }}</UiHeading>
         <p v-if="section === 'contact'" class="text-sm text-secondary">
             {{ uiText('candidate.ui.sign-in-email') }} <span class="wrap-anywhere font-medium">{{ profile.email }}</span>.
-            <RouterLink :to="{ name: 'candidate.profile', query: { section: 'privacy' } }" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</RouterLink>
+            <UiLink :to="{ name: 'candidate.profile', query: { section: 'privacy' } }" purpose="text" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</UiLink>
         </p>
 
         <div v-if="section === 'identity'" class="grid items-start gap-4 rounded-lg border border-subtle bg-canvas p-4 sm:layout-icon-content">

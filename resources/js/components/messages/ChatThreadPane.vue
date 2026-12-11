@@ -1,10 +1,11 @@
 <script setup>
 import UiButton from '@/components/ui/UiButton.vue';
+import UiIconButton from '@/components/ui/UiIconButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, watch } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
-import FileIcon from '@/components/data-display/FileIcon.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { dateGroups, fileSize, messageTime, safeAttachmentLink, safeAvatar } from '@/modules/messaging/schemas/chatData.js';
 
@@ -119,8 +120,8 @@ watch(() => props.outboundRevision, async () => {
 <template>
     <section class="flex min-h-0 min-w-0 flex-col bg-canvas" aria-labelledby="chat-thread-heading" data-test="chat-thread">
         <header class="flex min-w-0 shrink-0 items-center gap-2 border-b border-subtle bg-surface px-3 py-3 sm:px-4">
-            <RouterLink v-if="!desktop" :to="inbox" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-secondary hover:bg-surface-muted"
-                :aria-label="uiText('messages.ui.back-to-conversations')" data-test="chat-back"><UiIcon name="back" size="button" /></RouterLink>
+            <UiIconButton v-if="!desktop" :to="inbox" variant="ghost" class="shrink-0"
+                :label="uiText('messages.ui.back-to-conversations')" icon="back" data-test="chat-back" />
             <UiAvatar v-if="selected" :name="partner.name || uiText('messages.contact')" :src="safeAvatar(partner.avatar_url ?? partner.avatar)" size="sm" decorative />
             <div class="min-w-0 flex-1">
                 <component :is="desktop ? 'h2' : 'h1'" id="chat-thread-heading" tabindex="-1" class="wrap-anywhere font-semibold text-strong" data-test="chat-partner">
@@ -165,19 +166,24 @@ watch(() => props.outboundRevision, async () => {
                                     <p v-if="message.content" class="wrap-anywhere whitespace-pre-wrap text-sm text-strong">{{ message.content }}</p>
                                     <ul v-if="attachments(message).length" :aria-label="uiText('messages.ui.attachments')" class="space-y-1">
                                         <li v-for="item in attachments(message)" :key="item.id">
-                                            <a :href="safeAttachmentLink(item.download_url)" download
-                                                class="flex min-h-11 min-w-0 items-center gap-2 rounded-md border border-subtle bg-surface px-2 text-sm text-info underline">
-                                                <FileIcon :mime="item.mime" :filename="item.name" size="button" />
+                                            <UiButton :href="safeAttachmentLink(item.download_url)" :disabled="!safeAttachmentLink(item.download_url)"
+                                                icon="download" variant="secondary" download class="max-w-full">
                                                 <span class="min-w-0 wrap-anywhere">{{ item.name || uiText('messages.attachment') }}</span>
                                                 <span v-if="item.size_bytes != null" class="shrink-0 text-xs text-secondary">{{ fileSize(item.size_bytes) }}</span>
-                                            </a>
-                                            <a v-if="safeAttachmentLink(item.preview_url)" :href="safeAttachmentLink(item.preview_url)"
+                                            </UiButton>
+                                            <UiLink v-if="safeAttachmentLink(item.preview_url) && ['image/jpeg', 'image/png', 'image/webp'].includes(item.mime)"
+                                                :href="safeAttachmentLink(item.preview_url) ?? undefined" purpose="record"
                                                 :aria-label="item.name ? `${uiText('common.ui.preview')} ${item.name}` : uiText('common.ui.preview')"
-                                                class="inline-flex min-h-11 flex-col items-start gap-1 py-1 text-sm text-info underline" target="_blank" rel="noopener" referrerpolicy="same-origin">
-                                                <img v-if="['image/jpeg', 'image/png', 'image/webp'].includes(item.mime)" :src="safeAttachmentLink(item.preview_url)"
+                                                class="mt-1 inline-flex min-h-11 max-w-full flex-col items-start gap-1 py-1 text-sm" target="_blank" rel="noopener" referrerpolicy="same-origin">
+                                                <img :src="safeAttachmentLink(item.preview_url)"
                                                     alt="" loading="lazy" decoding="async" class="max-h-48 max-w-full rounded-md object-contain" />
                                                 <span class="inline-flex items-center gap-2"><UiIcon name="view" size="inline" /> {{ uiText('common.ui.preview') }}</span>
-                                            </a>
+                                            </UiLink>
+                                            <UiButton v-else-if="safeAttachmentLink(item.preview_url)" :href="safeAttachmentLink(item.preview_url)"
+                                                :aria-label="item.name ? `${uiText('common.ui.preview')} ${item.name}` : uiText('common.ui.preview')"
+                                                class="mt-1" icon="view" variant="ghost" size="sm" target="_blank" rel="noopener" referrerpolicy="same-origin">
+                                                {{ uiText('common.ui.preview') }}
+                                            </UiButton>
                                         </li>
                                     </ul>
                                     <div class="flex flex-wrap items-center justify-between gap-x-3">

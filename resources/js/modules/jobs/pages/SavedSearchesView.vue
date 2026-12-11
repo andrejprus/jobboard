@@ -1,5 +1,6 @@
 <script setup>
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { deleteSavedSearch, listSavedSearches } from '@/modules/jobs/api/candidateJobs';
 import { savedSearchLocation } from '@/modules/jobs/utils/searchFilters';
@@ -37,7 +38,7 @@ const { text: uiText } = useLanguageStore();
     <ul v-else class="space-y-3">
         <li v-for="search in data" :key="search.id" :class="card" class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <RouterLink :to="savedSearchLocation(search)" :class="link" class="wrap-anywhere">{{ search.title }}</RouterLink>
+                <UiLink purpose="record" :to="savedSearchLocation(search)" :class="link" class="wrap-anywhere">{{ search.title }}</UiLink>
                 <p class="mt-1 text-sm text-secondary">{{ [search.filters.q ?? search.filters.search, search.filters.location, day(search.created_at)].filter(Boolean).join(' · ') }}</p>
             </div>
             <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="remove(search.id)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}<span class="sr-only"> {{ search.title }}</span></UiButton>

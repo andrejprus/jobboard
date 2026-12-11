@@ -263,7 +263,7 @@ function updateStatus(row, status) {
               {{ t(interviewTypeKey(row.interview_type, row.format)) }}
               <span v-if="row.interview_type === InterviewType.Onsite && row.location"> · {{ row.location }}</span>
               <template v-if="row.meeting_url && /^https?:\/\//i.test(row.meeting_url)">
-                <span> · </span><UiLink :href="row.meeting_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('interviews.ui.open-meeting-link') }}</UiLink>
+                <span> · </span><UiLink :href="row.meeting_url" purpose="text" target="_blank" rel="noopener noreferrer">{{ t('interviews.ui.open-meeting-link') }}</UiLink>
               </template>
             </p>
             <div v-if="row.interviewers.length" class="flex flex-wrap items-center gap-2 text-secondary">

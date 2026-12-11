@@ -1,21 +1,23 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, type RouteLocationRaw } from 'vue-router';
 
-const props = defineProps({
-    to: { type: [String, Object], default: undefined },
-    href: { type: String, default: undefined },
-    variant: { type: String, default: 'default' },
-    disabled: Boolean,
-    readonly: Boolean,
-    external: Boolean,
-});
+const props = withDefaults(defineProps<{
+    to?: RouteLocationRaw;
+    href?: string;
+    variant?: string;
+    disabled?: boolean;
+    readonly?: boolean;
+    external?: boolean;
+    purpose?: 'text' | 'record' | 'reference';
+}>(), { variant: 'default' });
 const disabledLink = computed(() => props.disabled || props.readonly);
 const type = computed(() => disabledLink.value ? 'span' : props.to ? RouterLink : 'a');
 const attributes = computed(() => {
     if (disabledLink.value) return { role: 'link', 'aria-disabled': true };
     if (props.to) return { to: props.to };
-    return { href: props.href, target: props.external ? '_blank' : undefined, rel: props.external ? 'noopener noreferrer' : undefined };
+    if (props.external) return { href: props.href, target: '_blank', rel: 'noopener noreferrer' };
+    return { href: props.href };
 });
 </script>
 

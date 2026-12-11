@@ -84,7 +84,7 @@ function group(field) {
     <p v-if="reviewSkills" class="text-sm text-secondary" role="status">{{ uiText('jobForm.taxonomy.reviewSkills') }}</p>
     <p v-if="recommended?.qualification_review" class="rounded-md border border-subtle p-3 text-sm text-secondary" role="status">
       {{ uiText('jobForm.taxonomy.qualificationReview') }}
-      <UiLink class="underline underline-offset-2"
+      <UiLink purpose="reference" class="underline underline-offset-2"
         href="https://single-market-economy.ec.europa.eu/single-market/services/free-movement-professionals/database-regulated-professions_en">
         {{ uiText('jobForm.taxonomy.regulatedProfessionsDirectory') }}
       </UiLink>

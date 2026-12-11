@@ -23,6 +23,7 @@ import { fetchReferenceOptions } from '@/components/forms/formCatalog';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import SettingsSection from '@/components/layouts/SettingsSection.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
@@ -245,7 +246,7 @@ onUnmounted(() => catalogRequest?.abort());
 <template>
   <div class="min-w-0 space-y-5">
     <PageHeader :as="embedded ? 'h2' : 'h1'" :title="uiText('navigation.candidate.preferences')" :description="uiText('candidate.preferences.intro')">
-      <template #actions><RouterLink :to="{ name: 'candidate.recommendations' }" class="workspace-action font-semibold text-primary">{{ uiText('candidate.ui.view-recommendations') }}</RouterLink></template>
+      <template #actions><UiButton :to="{ name: 'candidate.recommendations' }" icon="jobs" variant="secondary">{{ uiText('candidate.ui.view-recommendations') }}</UiButton></template>
     </PageHeader>
 
     <StateBlock v-if="loading" state="loading" :title="uiText('candidate.ui.loading-work-preferences')" />
@@ -253,7 +254,7 @@ onUnmounted(() => catalogRequest?.abort());
     <UiForm v-else class="space-y-5" :aria-busy="saving" @submit="save">
       <p v-if="recommendationsEnabled === false" class="rounded-lg bg-info-surface p-3 text-sm text-info">
         {{ uiText('candidate.ui.recommendations-are-disabled-in') }}
-        <RouterLink :to="embedded ? { name: 'candidate.profile', query: { section: 'privacy' } } : pagePath('candidate.privacy')" class="font-semibold underline">{{ uiText('navigation.candidate.privacy') }}</RouterLink>.
+        <UiLink :to="embedded ? { name: 'candidate.profile', query: { section: 'privacy' } } : pagePath('candidate.privacy')" purpose="text" class="font-semibold">{{ uiText('navigation.candidate.privacy') }}</UiLink>.
       </p>
       <p v-if="catalogsLoading" class="text-sm text-muted" role="status">{{ uiText('candidate.ui.loading-choice-lists') }}</p>
       <div v-if="catalogError" class="flex flex-wrap items-center gap-2 rounded-lg bg-warning-surface p-3 text-sm text-warning" role="status">

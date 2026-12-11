@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLink from '@/components/ui/UiLink.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { JobStatus } from '@/generated/enums';
@@ -92,7 +93,7 @@ function metadataIcon(value: string) {
             </UiAvatar>
             <div class="min-w-0 flex-1 wrap-anywhere">
                 <UiHeading :id="titleId" as="h3" :size="searchResult ? 'md' : undefined" class="group-hover:text-primary">
-                    <RouterLink :to="details" class="underline-offset-4 hover:underline"><bdi>{{ job.title }}</bdi></RouterLink>
+                    <UiLink :to="details" purpose="record" variant="plain" class="underline-offset-4 hover:underline"><bdi class="font-semibold">{{ job.title }}</bdi></UiLink>
                 </UiHeading>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary">
                     <bdi v-if="job.company?.name">{{ job.company.name }}</bdi>
@@ -143,10 +144,7 @@ function metadataIcon(value: string) {
                 })" data-test="job-application-status" />
             </div>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <RouterLink :to="details" class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:text-info">
-                    {{ t('jobs.ui.view-details') }}
-                    <UiIcon v-if="searchResult" name="forward" size="inline" />
-                </RouterLink>
+                <UiButton :to="details" icon="forward" variant="ghost">{{ t('jobs.ui.view-details') }}</UiButton>
                 <slot name="actions" />
                 <UiButton icon="resume" v-if="application" :to="applicationLink" variant="secondary" data-test="job-apply">{{ t('jobs.card.viewApplication') }}</UiButton>
                 <UiButton icon="forward" v-else-if="mayApply" :to="applicationLink" :variant="favoriteLink ? 'secondary' : 'primary'" data-test="job-apply">

@@ -1,6 +1,8 @@
 <script setup>
+import NavigationLink from '@/components/navigation/NavigationLink.vue';
+import UiIconButton from '@/components/ui/UiIconButton.vue';
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
-import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import SkipLink from '@/components/navigation/SkipLink.vue';
 import { accountSessions, workspaceLinks } from '@/components/navigation/workspaceLinks';
@@ -128,26 +130,23 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
               <div v-if="companies.length > 1" class="w-32 xl:w-36">
                 <CompanySelect :companies="companies" :selected="activeCompany?.id" @select="selectCompany" />
               </div>
-              <RouterLink v-if="publish" :to="publish.to" :title="t(publish.labelKey)"
-                class="workspace-action inline-flex min-h-11 max-w-40 items-center gap-2 rounded-md px-2 text-sm font-semibold text-primary xl:max-w-60">
-                <UiIcon :name="publish.icon" size="button" /><span class="truncate">{{ t(publish.labelKey) }}</span>
-              </RouterLink>
+              <UiButton v-if="publish" :to="publish.to" :title="t(publish.labelKey)" :icon="publish.icon" variant="ghost" class="max-w-40 xl:max-w-60">
+                <span class="truncate">{{ t(publish.labelKey) }}</span>
+              </UiButton>
               <UiButton v-if="cabinetLabel" variant="secondary" :to="cabinetTarget" :title="cabinetLabel" :icon="cabinetIcon" class="max-w-48" data-test="cabinet-link">
                 <span class="truncate">{{ cabinetLabel }}</span>
               </UiButton>
-              <RouterLink v-for="item in activity" :key="item.to" :to="companyTarget(item.to)"
-                :aria-label="t(item.countKey, undefined, { count: item.count })"
-                class="workspace-action relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-surface-muted">
-                <UiIcon :name="item.icon" size="navigation" />
+              <UiIconButton v-for="item in activity" :key="item.to" :to="companyTarget(item.to)" :icon="item.icon" variant="ghost"
+                :label="t(item.countKey, undefined, { count: item.count })" class="relative">
                 <span v-if="item.count" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface px-1 text-meta text-info">{{ item.count > 99 ? '99+' : item.count }}</span>
-              </RouterLink>
+              </UiIconButton>
             </template>
             <PublicAccountMenu :user="auth.user" :links="accountLinks" :publish="desktopNavigation ? null : publish" @logout="logout" />
           </template>
           <template v-else-if="!workspace && desktopNavigation">
-            <RouterLink :to="guestLinks.login.to" class="inline-flex min-h-11 max-w-40 items-center gap-2 rounded-md px-2 text-sm font-semibold text-strong">
-              <UiIcon name="login" size="button" /><span class="truncate">{{ t(guestLinks.login.labelKey) }}</span>
-            </RouterLink>
+            <UiButton :to="guestLinks.login.to" icon="login" variant="ghost" class="max-w-40">
+              <span class="truncate">{{ t(guestLinks.login.labelKey) }}</span>
+            </UiButton>
             <UiButton :to="guestLinks.register.to" icon="register" class="max-w-40"><span class="truncate">{{ t(guestLinks.register.labelKey) }}</span></UiButton>
           </template>
           <UiButton unstyled :ref="el => { menuTrigger = el && '$el' in el ? el.$el : null }" type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary lg:hidden"
@@ -164,28 +163,28 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
         <PublicNavigationLinks :links="navigation" drawer @follow="followMobile" />
         <div v-if="!workspace" class="mt-3 grid gap-1 border-t border-subtle pt-3">
           <template v-if="!auth.isAuthenticated">
-            <RouterLink v-for="item in guestLinks" :key="item.to" :to="item.to" class="vertical-menu-item rounded-md px-3 py-3 hover:bg-canvas" @click="followMobile">
-              <UiIcon :name="item.icon" size="navigation" />{{ t(item.labelKey) }}</RouterLink>
+            <NavigationLink v-for="item in guestLinks" :key="item.to" :to="item.to" class="vertical-menu-item rounded-md px-3 py-3 hover:bg-canvas" @click="followMobile">
+              <UiIcon :name="item.icon" size="navigation" />{{ t(item.labelKey) }}</NavigationLink>
           </template>
           <template v-else>
             <p class="flex items-center gap-2 wrap-anywhere px-3 py-2 text-secondary">
               <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar_url ?? auth.user?.avatar" size="sm" decorative />{{ auth.user?.name }}
             </p>
             <CompanySelect v-if="companies.length > 1" :companies="companies" :selected="activeCompany?.id" @select="selectCompany" />
-            <RouterLink v-for="item in activity" :key="item.to" :to="companyTarget(item.to)" class="workspace-action vertical-menu-item rounded-md px-3 py-3 hover:bg-canvas"
+            <NavigationLink v-for="item in activity" :key="item.to" :to="companyTarget(item.to)" class="workspace-action vertical-menu-item rounded-md px-3 py-3 hover:bg-canvas"
               :aria-label="t(item.countKey, undefined, { count: item.count })" @click="followMobile">
               <UiIcon :name="item.icon" size="navigation" />{{ t(item.labelKey) }}
               <span v-if="item.count" aria-hidden="true" class="rounded bg-info-surface px-1 text-meta text-info">{{ item.count > 99 ? '99+' : item.count }}</span>
-            </RouterLink>
-            <RouterLink v-if="publish" :to="publish.to" class="workspace-action vertical-menu-item rounded-md px-3 py-3 text-primary hover:bg-canvas" @click="followMobile">
+            </NavigationLink>
+            <NavigationLink v-if="publish" :to="publish.to" class="workspace-action vertical-menu-item rounded-md px-3 py-3 text-primary hover:bg-canvas" @click="followMobile">
               <UiIcon :name="publish.icon" size="button" />{{ t(publish.labelKey) }}
-            </RouterLink>
-            <RouterLink v-if="cabinetLabel" :to="cabinetTarget" class="vertical-menu-item rounded-md px-3 py-3 text-primary hover:bg-canvas" data-test="cabinet-link" @click="followMobile">
+            </NavigationLink>
+            <NavigationLink v-if="cabinetLabel" :to="cabinetTarget" class="vertical-menu-item rounded-md px-3 py-3 text-primary hover:bg-canvas" data-test="cabinet-link" @click="followMobile">
               <UiIcon :name="cabinetIcon" size="navigation" />{{ cabinetLabel }}
-            </RouterLink>
-            <RouterLink v-for="item in accountLinks" :key="item.labelKey" :to="item.to" class="workspace-action vertical-menu-item rounded-md px-3 py-3 hover:bg-canvas" @click="followMobile">
+            </NavigationLink>
+            <NavigationLink v-for="item in accountLinks" :key="item.labelKey" :to="item.to" class="workspace-action vertical-menu-item rounded-md px-3 py-3 hover:bg-canvas" @click="followMobile">
               <UiIcon :name="item.icon" size="navigation" />{{ t(item.labelKey) }}
-            </RouterLink>
+            </NavigationLink>
             <UiButton unstyled type="button" class="workspace-action vertical-menu-item rounded-md px-3 py-3 text-start text-danger hover:bg-canvas" @click="logout">
               <UiIcon name="logout" size="navigation" />{{ t('navigation.logout') }}
             </UiButton>

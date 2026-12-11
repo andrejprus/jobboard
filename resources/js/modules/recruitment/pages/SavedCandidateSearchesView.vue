@@ -9,6 +9,7 @@ import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import { formatDate, panel, secondaryButton, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
 import { useLanguageStore } from '@/stores/language';
 import { ref, watch } from 'vue';
@@ -44,7 +45,7 @@ function remove() {
     <ul v-if="data?.length" :class="panel" class="divide-y divide-subtle">
       <li v-for="search in data" :key="search.id" class="flex flex-wrap items-start justify-between gap-3 py-3">
         <div class="min-w-0 wrap-anywhere">
-          <RouterLink :to="scoped(pagePath('employer.candidate-search'), { search_id: String(search.id) })" class="font-semibold text-info hover:underline">{{ search.name }}</RouterLink>
+          <UiLink :to="scoped(pagePath('employer.candidate-search'), { search_id: String(search.id) })" purpose="record" class="font-semibold">{{ search.name }}</UiLink>
           <p v-if="search.filters?.search" class="text-sm text-secondary">{{ search.filters.search }}</p>
           <time :datetime="search.created_at" class="text-xs text-muted">{{ formatDate(search.created_at) }}</time>
         </div>
@@ -55,7 +56,7 @@ function remove() {
     <StateBlock v-else :title="t('employer.workspace.noSearches')" />
     <UiPagination class="mt-4" :page="page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>
-  <p class="mt-4"><RouterLink :to="scoped(pagePath('employer.alerts'))" class="text-sm font-semibold text-info hover:underline">{{ t('common.ui.resume-alerts') }}</RouterLink></p>
+  <div class="mt-4"><UiButton :to="scoped(pagePath('employer.alerts'))" icon="notifications" variant="secondary" size="sm">{{ t('common.ui.resume-alerts') }}</UiButton></div>
   <UiConfirmDialog :open="deleting !== null" :title="t('common.actions.removeNamed', undefined, { name: deleting?.name })"
     :confirm-label="t('common.ui.remove')" :cancel-label="t('editor.cancel')" :close-on-confirm="false"
     :loading="saving" @update:open="!$event && (deleting = null)" @confirm="remove" />

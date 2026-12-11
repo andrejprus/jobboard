@@ -1,5 +1,6 @@
 <script setup>
-import { RouterLink, useRoute } from 'vue-router';
+import NavigationLink from '@/components/navigation/NavigationLink.vue';
+import { useRoute } from 'vue-router';
 import WorkspaceNavigationSearch from './WorkspaceNavigationSearch.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -22,8 +23,7 @@ const emit = defineEmits(['follow']);
 const route = useRoute();
 const { text: t } = useLanguageStore();
 
-function follow(event, navigate) {
-    navigate(event);
+function follow(event) {
     if (event.defaultPrevented) emit('follow');
 }
 </script>
@@ -38,29 +38,24 @@ function follow(event, navigate) {
             </h2>
             <ul role="list" class="space-y-1">
                 <li v-for="item in section.items" :key="item.id">
-                    <RouterLink v-slot="{ href, navigate }" :to="destination(item.to)" custom>
-                        <a :href="href" :data-item="item.id" :aria-current="active(route.path, item) ? 'page' : undefined"
-                            :title="collapsed ? t(item.labelKey) : undefined"
-                            class="workspace-nav-link vertical-menu-item rounded-md px-3 py-2 text-sm"
-                            @click="follow($event, navigate)">
-                            <UiIcon :name="item.icon" size="navigation" />
-                            <span class="workspace-nav-label min-w-0 flex-1 wrap-anywhere">{{ t(item.labelKey) }}</span>
-                            <template v-if="item.id === messagesItem && unreadMessages">
-                                <span aria-hidden="true" class="workspace-nav-count shrink-0 rounded bg-info-surface px-1 text-meta text-info">{{ unreadMessages > 99 ? '99+' : unreadMessages }}</span>
-                                <span class="sr-only">{{ t('navigation.unreadMessages', undefined, { count: unreadMessages }) }}</span>
-                            </template>
-                            <span v-if="item.soon" class="workspace-nav-soon shrink-0 rounded-sm px-2" data-test="soon-badge">{{ t('navigation.soon') }}</span>
-                        </a>
-                    </RouterLink>
+                    <NavigationLink :to="destination(item.to)" :data-item="item.id" :aria-current="active(route.path, item) ? 'page' : undefined"
+                        :title="collapsed ? t(item.labelKey) : undefined"
+                        class="workspace-nav-link vertical-menu-item rounded-md px-3 py-2 text-sm" @click="follow">
+                        <UiIcon :name="item.icon" size="navigation" />
+                        <span class="workspace-nav-label min-w-0 flex-1 wrap-anywhere">{{ t(item.labelKey) }}</span>
+                        <template v-if="item.id === messagesItem && unreadMessages">
+                            <span aria-hidden="true" class="workspace-nav-count shrink-0 rounded bg-info-surface px-1 text-meta text-info">{{ unreadMessages > 99 ? '99+' : unreadMessages }}</span>
+                            <span class="sr-only">{{ t('navigation.unreadMessages', undefined, { count: unreadMessages }) }}</span>
+                        </template>
+                        <span v-if="item.soon" class="workspace-nav-soon shrink-0 rounded-sm px-2" data-test="soon-badge">{{ t('navigation.soon') }}</span>
+                    </NavigationLink>
                 </li>
             </ul>
         </section>
-        <RouterLink v-if="backToSite" v-slot="{ href, navigate }" :to="{ name: 'home' }" custom>
-            <a :href="href" class="workspace-action vertical-menu-item mt-6 rounded-md px-3 py-2 text-sm"
-                :title="collapsed ? t('navigation.backToSite') : undefined" data-test="back-to-site" @click="follow($event, navigate)">
-                <UiIcon name="home" size="navigation" />
-                <span class="workspace-nav-label">{{ t('navigation.backToSite') }}</span>
-            </a>
-        </RouterLink>
+        <NavigationLink v-if="backToSite" :to="{ name: 'home' }" class="workspace-action vertical-menu-item mt-6 rounded-md px-3 py-2 text-sm"
+            :title="collapsed ? t('navigation.backToSite') : undefined" data-test="back-to-site" @click="follow">
+            <UiIcon name="home" size="navigation" />
+            <span class="workspace-nav-label">{{ t('navigation.backToSite') }}</span>
+        </NavigationLink>
     </nav>
 </template>

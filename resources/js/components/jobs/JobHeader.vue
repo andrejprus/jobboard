@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLink from '@/components/ui/UiLink.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
@@ -25,8 +26,8 @@ const { text: t } = useLanguageStore();
             <div class="min-w-0 flex-1 wrap-anywhere">
                 <UiHeading :as="preview ? 'h2' : 'h1'" size="lg">{{ title }}</UiHeading>
                 <div v-if="company?.name" class="mt-1 flex flex-wrap items-center gap-2 text-secondary">
-                    <RouterLink v-if="company.slug && !preview" :to="{ name: 'company-details', params: { slug: company.slug } }"
-                        class="font-medium text-primary hover:underline">{{ company.name }}</RouterLink>
+                    <UiLink v-if="company.slug && !preview" purpose="record" variant="plain" :to="{ name: 'company-details', params: { slug: company.slug } }"
+                        class="font-medium text-primary hover:underline">{{ company.name }}</UiLink>
                     <span v-else>{{ company.name }}</span>
                     <UiStatusBadge v-if="company.verified === true" :status="CompanyVerificationStatus.Verified"
                         :label="t('company.public.verified')" icon="verification" />

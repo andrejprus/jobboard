@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLink from '@/components/ui/UiLink.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, useTemplateRef } from 'vue';
@@ -176,7 +177,7 @@ function focusSection(id: string) {
         <nav v-if="showSectionNavigation && sectionLinks.length > 1" class="job-detail-contents" :aria-label="t('components.tabs.label')" data-test="job-detail-contents">
             <ul role="list" class="flex flex-wrap gap-1">
                 <li v-for="{ id, label } in sectionLinks" :key="id" class="min-w-0">
-                    <a :href="'#' + id" class="job-detail-contents-link" @click.prevent="focusSection(id)">{{ label }}</a>
+                    <UiLink purpose="reference" :href="'#' + id" variant="plain" class="job-detail-contents-link" @click.prevent="focusSection(id)">{{ label }}</UiLink>
                 </li>
             </ul>
         </nav>
@@ -277,8 +278,8 @@ function focusSection(id: string) {
             <section v-else-if="key === 'contacts'" class="job-detail-section" :aria-labelledby="id">
                 <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
                 <p v-if="contactName" class="wrap-anywhere text-secondary">{{ contactName }}</p>
-                <a v-if="contactEmail" :href="'mailto:' + encodeURIComponent(contactEmail)" class="wrap-anywhere text-primary underline">{{ contactEmail }}</a>
-                <a v-if="/^\+?\d{5,15}$/u.test(contactNumber)" :href="'tel:' + contactNumber" class="wrap-anywhere text-primary underline">{{ contactPhone }}</a>
+                <UiLink v-if="contactEmail" purpose="text" :href="'mailto:' + encodeURIComponent(contactEmail)" class="wrap-anywhere text-primary underline">{{ contactEmail }}</UiLink>
+                <UiLink purpose="text" v-if="/^\+?\d{5,15}$/u.test(contactNumber)" :href="'tel:' + contactNumber" class="wrap-anywhere text-primary underline">{{ contactPhone }}</UiLink>
                 <p v-else-if="contactPhone" class="wrap-anywhere text-secondary">{{ contactPhone }}</p>
             </section>
             <slot v-else-if="key === 'company'" name="company" />

@@ -12,6 +12,7 @@ import { useLanguageStore } from '@/stores/language';
 import { useRoute } from 'vue-router';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
@@ -107,7 +108,7 @@ onScopeDispose(() => lookup?.abort());
         <UiCard variant="surface" as="article" v-for="candidate in compared" :key="candidate.id" class="ui-section-flow wrap-anywhere p-4">
           <UiHeading as="h3" class="flex items-center gap-2 font-semibold text-strong">
             <UiAvatar :name="candidate.name" :src="candidate.profile?.avatar_url ?? candidate.profile?.avatar ?? candidate.avatar_url" :size="48" decorative />
-            <RouterLink :to="scoped(pagePath('employer.candidate-detail', { id: candidate.id }))" class="text-info hover:underline">{{ candidate.name }}</RouterLink>
+            <UiLink :to="scoped(pagePath('employer.candidate-detail', { id: candidate.id }))" purpose="record">{{ candidate.name }}</UiLink>
           </UiHeading>
           <dl class="grid gap-2 text-sm">
             <UiDescriptionItem v-if="candidate.profile?.headline" icon="document" :label="t('candidate.profile.headline')" term-class="font-medium text-strong" value-class="text-secondary">
@@ -149,7 +150,7 @@ onScopeDispose(() => lookup?.abort());
       <UiPagination class="mt-4" :page="listPage" :last-page="meta.last_page ?? 1" size="md" compact @update:page="listPage = $event" />
     </WorkspaceStatus>
     <template #footer>
-      <RouterLink :to="scoped(pagePath('employer.candidate-lists'))" class="text-info hover:underline">{{ t('candidate.search.lists') }}</RouterLink>
+      <UiButton :to="scoped(pagePath('employer.candidate-lists'))" icon="clipboard" variant="secondary" size="sm">{{ t('candidate.search.lists') }}</UiButton>
     </template>
   </UiModal>
 </template>

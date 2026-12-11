@@ -19,6 +19,7 @@ import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import TeamActivityPanels from '../components/TeamActivityPanels.vue';
@@ -256,10 +257,10 @@ function transfer() {
       <p v-if="!assignment.data.value?.length" class="text-secondary">{{ uiText('candidate.ui.no-candidates-found') }}</p>
       <ul v-else class="space-y-3">
         <li v-for="item in assignment.data.value ?? []" :key="item.application_id">
-          <RouterLink class="inline-flex items-center gap-2 text-info underline" :to="{ name: 'employer.applications.show', params: { id: item.application_id }, query: params }">
+          <UiLink purpose="record" class="inline-flex items-center gap-2 text-info underline" :to="{ name: 'employer.applications.show', params: { id: item.application_id }, query: params }">
             <UiAvatar :name="item.candidate_name" :src="item.candidate_avatar_url" :size="24" decorative />
             <span class="min-w-0 wrap-anywhere">{{ item.candidate_name }} · {{ item.job_title }}</span>
-          </RouterLink>
+          </UiLink>
         </li>
       </ul>
       <UiPagination class="mt-4" :page="assignment.meta.value.current_page ?? assignmentPage" :last-page="assignment.meta.value.last_page" size="md" compact @update:page="assignmentPage = $event" />

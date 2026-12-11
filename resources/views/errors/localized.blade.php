@@ -13,7 +13,7 @@
 </head>
 <body class="recovery-document">
     <main id="http-error" data-status="{{ $status }}" class="recovery-shell">
-        <a class="recovery-brand" href="{{ route('web.public.home', absolute: false) }}">{{ config('app.name') }}</a>
+        <x-content-link purpose="brand" class="recovery-brand" :href="route('web.public.home', absolute: false)">{{ config('app.name') }}</x-content-link>
         @include('errors.recovery-panel')
     </main>
 </body>

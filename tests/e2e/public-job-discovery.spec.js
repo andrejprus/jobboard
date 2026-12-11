@@ -86,7 +86,9 @@ test('geography only opens related branches and explicit locale links work on re
     await expect.poll(() => photo.locator('img').evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect(gallery.getByRole('link', { name: 'CC BY 2.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/2.0/');
     await expect(page.getByRole('heading', { name: 'Companies hiring now' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /^Tech Corp/ })).toHaveAttribute('href', '/companies/tech-corp');
+    const company = page.getByRole('region', { name: 'Companies hiring now' }).getByRole('link').first();
+    await expect(company).toHaveAttribute('href', /^\/companies\/[^/?]+$/);
+    expect((await page.request.get(await company.getAttribute('href'))).ok()).toBe(true);
 
     const city = new URL(page.url());
     city.searchParams.set('lang', 'lt');

@@ -1,4 +1,5 @@
 <script setup>
+import UiLink from '@/components/ui/UiLink.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
@@ -64,7 +65,7 @@ function moveFocus(event) {
             <StateBlock v-else-if="!threads.length" :title="search.trim() ? uiText('messages.ui.no-matching-conversations') : uiText('messages.ui.no-conversations-yet')" />
             <ul v-else ref="list" :aria-label="uiText('messages.ui.conversations')" class="space-y-1" @keydown="moveFocus">
                 <li v-for="thread in threads" :key="thread.id">
-                    <RouterLink :to="destination(thread.id)" :aria-current="selected === thread.id ? 'page' : undefined" :data-conversation-id="thread.id"
+                    <UiLink purpose="record" variant="plain" :to="destination(thread.id)" :aria-current="selected === thread.id ? 'page' : undefined" :data-conversation-id="thread.id"
                         :class="['grid layout-icon-content items-center gap-3 rounded-lg border p-3 text-sm transition-colors',
                             selected === thread.id ? 'border-control bg-info-surface' : 'border-transparent hover:bg-surface-muted']"
                         data-test="conversation">
@@ -82,7 +83,7 @@ function moveFocus(event) {
                                 {{ displayDate(thread.messages[0].created_at, { dateStyle: 'medium', timeStyle: 'short' }, language.current) }}
                             </time>
                         </div>
-                    </RouterLink>
+                    </UiLink>
                 </li>
             </ul>
         </div>

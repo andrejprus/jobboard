@@ -98,8 +98,8 @@ onMounted(load);
 
 <template>
   <section class="w-full min-w-0 space-y-5 py-6 sm:py-8">
-    <header>
-      <RouterLink :to="{ name: 'account-sessions' }" class="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{{ t('auth.browserSessions') }}</RouterLink>
+    <header class="ui-section-flow">
+      <UiButton icon="history" variant="ghost" size="sm" :to="{ name: 'account-sessions' }" class="justify-self-start">{{ t('auth.browserSessions') }}</UiButton>
       <UiHeading as="h1">{{ t('auth.factor.security') }}</UiHeading>
     </header>
     <StateBlock v-if="loading" state="loading" />

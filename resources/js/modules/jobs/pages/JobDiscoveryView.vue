@@ -8,7 +8,6 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ApiError } from '@/api/errors';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
-import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import JobList from '@/components/jobs/JobList.vue';
@@ -16,6 +15,7 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
@@ -174,10 +174,8 @@ function changePage(next: number) {
                     <UiHeading id="job-discovery-skills" as="h2">{{ t('common.ui.skills') }}</UiHeading>
                     <ul class="flex flex-wrap gap-2" role="list">
                         <li v-for="skill in data.skills" :key="skill.id">
-                            <RouterLink :to="{ name: 'jobs', query: { ...data.filters, skills: String(skill.id) } }"
-                                class="inline-flex min-h-11 items-center wrap-anywhere">
-                                <UiBadge variant="info">{{ skill.name }}</UiBadge>
-                            </RouterLink>
+                            <UiButton icon="skills" variant="secondary" size="sm"
+                                :to="{ name: 'jobs', query: { ...data.filters, skills: String(skill.id) } }">{{ skill.name }}</UiButton>
                         </li>
                     </ul>
                 </section>
@@ -186,7 +184,7 @@ function changePage(next: number) {
                     <UiHeading id="job-discovery-companies" as="h2">{{ t('home.companies') }}</UiHeading>
                     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
                         <li v-for="company in data.companies" :key="company.id" class="min-w-0">
-                            <RouterLink :to="{ name: 'company-details', params: { slug: company.slug } }"
+                            <UiLink purpose="record" variant="plain" :to="{ name: 'company-details', params: { slug: company.slug } }"
                                 class="ui-surface flex h-full items-center gap-3 rounded-lg p-4 hover:border-control">
                                 <UiAvatar :name="company.name" :src="company.logo ?? ''" decorative />
                                 <span class="min-w-0 space-y-1 wrap-anywhere">
@@ -194,7 +192,7 @@ function changePage(next: number) {
                                     <span class="block text-caption text-secondary">{{ jobCount(company.jobs_count) }}</span>
                                     <UiStatusBadge v-if="company.verified" status="verified" :label="t('common.status.verified')" :dot="false" />
                                 </span>
-                            </RouterLink>
+                            </UiLink>
                         </li>
                     </ul>
                 </section>

@@ -5,15 +5,17 @@ import type { IconName } from '@/components/icons/registry';
 
 defineProps<{
     to: RouteLocationRaw;
-    icon: IconName;
-    label: string;
+    icon?: IconName;
+    label?: string;
     truncate?: boolean;
 }>();
 </script>
 
 <template>
     <RouterLink :to="to">
-        <UiIcon :name="icon" size="navigation" />
-        <span :class="truncate ? 'truncate' : 'min-w-0 wrap-anywhere'">{{ label }}</span>
+        <slot>
+            <UiIcon v-if="icon" :name="icon" size="navigation" />
+            <span v-if="label" :class="truncate ? 'truncate' : 'min-w-0 wrap-anywhere'">{{ label }}</span>
+        </slot>
     </RouterLink>
 </template>

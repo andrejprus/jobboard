@@ -7,6 +7,7 @@ import FormEmailInput from '@/components/forms/FormEmailInput.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
 import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
@@ -75,13 +76,13 @@ const { text: t } = useLanguageStore();
           :description="t('auth.factor.loginHint')" :error="auth.errors.two_factor_code" hide-error-text required>
           <FormInput v-model.trim="code" autocomplete="one-time-code" autocapitalize="none" :spellcheck="false" maxlength="40" />
         </FormField>
-        <p class="text-sm"><RouterLink :to="{ name: 'forgot-password' }" class="font-semibold text-primary hover:underline">{{ t('auth.forgotPassword') }}</RouterLink></p>
+        <UiButton icon="password" variant="ghost" size="sm" :to="{ name: 'forgot-password' }">{{ t('auth.forgotPassword') }}</UiButton>
         <UiButton icon="login" class="w-full" type="submit" data-test="login-submit" :loading="submitting">{{ submitting ? t('auth.signingIn') : t('auth.signIn') }}</UiButton>
       </UiForm>
 
       <template #footer>
         {{ t('auth.newHere') }}
-        <RouterLink :to="{ name: 'register', query: route.query }" class="font-semibold text-primary hover:underline">{{ t('auth.createAnAccount') }}</RouterLink>
+        <UiLink purpose="text" :to="{ name: 'register', query: route.query }" class="font-semibold">{{ t('auth.createAnAccount') }}</UiLink>
       </template>
     </AuthPanel>
     <DemoSignInPanel v-if="demoAccounts" :accounts="demoAccounts" :disabled="submitting" @select="useDemoAccount" />

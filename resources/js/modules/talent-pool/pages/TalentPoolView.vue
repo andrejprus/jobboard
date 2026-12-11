@@ -3,6 +3,7 @@ import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -122,7 +123,7 @@ const { text: uiText } = useLanguageStore();
                 <div class="flex min-w-0 items-center gap-3">
                   <UiAvatar :name="entry.candidate_name" :src="entry.candidate_avatar_url" :size="40" decorative />
                   <div class="min-w-0 wrap-anywhere">
-                    <RouterLink :to="scoped(pagePath('employer.applications.show', { id: entry.application_id }))" class="font-semibold text-info hover:underline">{{ entry.candidate_name }}</RouterLink>
+                    <UiLink :to="scoped(pagePath('employer.applications.show', { id: entry.application_id }))" purpose="record" class="font-semibold">{{ entry.candidate_name }}</UiLink>
                     <p v-if="entry.tags.length" class="text-secondary">{{ entry.tags.join(' · ') }}</p>
                     <RichTextContent v-if="entry.note" :value="entry.note_document ?? entry.note" class="text-secondary" />
                     <p class="mt-1 text-xs text-muted">{{ uiText('employer.talentPool.retentionDescription', undefined, { value1: (formatDate(entry.retain_until)) }) }}</p>

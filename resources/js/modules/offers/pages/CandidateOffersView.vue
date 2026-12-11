@@ -1,5 +1,7 @@
 <script setup>
 import UiHeading from '@/components/ui/UiHeading.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import { computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -26,7 +28,7 @@ function updateOffer(updated) {
 <template>
     <PageHeader :title="t('offers.heading')" :description="t('candidate.offers.description')">
         <template v-if="filter !== undefined" #actions>
-            <RouterLink :to="{ name: 'candidate.offers' }" :class="link">{{ t('candidate.offers.all') }}</RouterLink>
+            <UiButton :to="{ name: 'candidate.offers' }" icon="offer" variant="ghost" size="sm">{{ t('candidate.offers.all') }}</UiButton>
         </template>
     </PageHeader>
 
@@ -39,9 +41,9 @@ function updateOffer(updated) {
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div class="min-w-0 space-y-1 wrap-anywhere">
                         <UiHeading as="h2" class="text-card-title">
-                            <RouterLink v-if="filter === undefined" :to="{ name: 'candidate.offers', query: { offer_id: offer.id } }" :class="link">
+                            <UiLink v-if="filter === undefined" :to="{ name: 'candidate.offers', query: { offer_id: offer.id } }" purpose="record" :class="link">
                                 {{ offer.title }}
-                            </RouterLink>
+                            </UiLink>
                             <template v-else>{{ offer.title }}</template>
                         </UiHeading>
                         <p class="text-sm text-secondary">{{ offer.job }} · {{ offer.company }}</p>

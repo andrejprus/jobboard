@@ -43,6 +43,11 @@
             ],
             "website": [
                 {
+                    "id": "navigation-action-buttons-with-icons",
+                    "icon": "link",
+                    "text": "Nuorodos į darbo kategorijas, darbus pagal vietovę ir kitas susijusias skiltis pateikiamos kaip mygtukai su piktogramomis. Juos galima atverti ir naujame skirtuke."
+                },
+                {
                     "id": "jobs-directory-filter-accordions",
                     "icon": "filters",
                     "text": "Darbo skelbimų paieškos filtrai suskirstyti į išskleidžiamas grupes. Skelbimų kortelėse aiškiau matomi darbdavys, darbo vieta, darbo forma ir nurodytas atlygis. Telefone filtrus rasite paspaudę „Filtrai“."

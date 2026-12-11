@@ -140,7 +140,7 @@ async function startAgain() {
                 <UiIcon name="security" class="text-primary" />
                 <span class="min-w-0 wrap-anywhere">
                   {{ t('public.contact.privacyHint') }}
-                  <UiLink :to="{ name: 'privacy' }">{{ t('navigation.public.privacy') }}</UiLink>
+                  <UiLink purpose="text" :to="{ name: 'privacy' }">{{ t('navigation.public.privacy') }}</UiLink>
                 </span>
               </p>
               <FormField id="contact-privacy" name="privacy_accepted" :error="fields.privacy_accepted" :readonly="busy" required>

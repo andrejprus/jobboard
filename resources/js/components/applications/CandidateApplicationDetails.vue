@@ -1,4 +1,6 @@
 <script setup>
+import UiLink from '@/components/ui/UiLink.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { pagePath } from '../../router/pagePath.ts';
 import { computed } from 'vue';
@@ -25,10 +27,10 @@ const timeline = computed(() => (props.application.public_timeline ?? props.appl
 <template>
     <div class="mt-4 grid min-w-0 gap-4 text-sm">
         <p v-if="application.resume" class="wrap-anywhere">
-            <a :href="application.resume.download_url" :class="link">
+            <UiButton :href="application.resume.download_url" :disabled="!application.resume.download_url" icon="download" variant="secondary">
                 {{ t('applications.ui.download-value1', undefined, { value1: application.resume.name || t('applications.history.submittedResume') }) }}
                 <template v-if="application.resume.version">{{ t('applications.ui.version-value1-2', undefined, { value1: application.resume.version }) }}</template>
-            </a>
+            </UiButton>
         </p>
         <section v-if="application.cover_letter_document || application.cover_letter" class="min-w-0 wrap-anywhere">
             <h3 class="font-semibold">{{ t('editor.coverLetter') }}</h3>
@@ -53,25 +55,25 @@ const timeline = computed(() => (props.application.public_timeline ?? props.appl
             <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('common.retry')" @action="refresh()" />
             <ul v-else-if="detail?.interviews?.length" class="space-y-2">
                 <li v-for="interview in detail.interviews" :key="interview.id" class="flex flex-wrap items-center gap-2">
-                    <RouterLink :to="{ path: pagePath('candidate.interviews'), query: { interview_id: interview.id } }" :class="link">
+                    <UiLink purpose="record" :to="{ path: pagePath('candidate.interviews'), query: { interview_id: interview.id } }" :class="link">
                         <time :datetime="interview.starts_at">{{ moment(interview.starts_at) }}</time>
-                    </RouterLink>
+                    </UiLink>
                     <UiStatusBadge :status="interview.status" :label="statusLabel(interview.status)" />
                 </li>
             </ul>
             <p v-else class="text-secondary">{{ t('applications.history.noInterviews') }}</p>
-            <RouterLink :to="{ path: pagePath('candidate.interviews'), query: { application_id: application.id } }" :class="[link, 'mt-2 inline-block']">
+            <UiButton :to="{ path: pagePath('candidate.interviews'), query: { application_id: application.id } }" icon="calendar" variant="secondary" class="mt-2">
                 {{ t('applications.ui.interviews-for-this-application') }}
-            </RouterLink>
+            </UiButton>
         </section>
 
         <section>
             <h3 class="mb-2 font-semibold">{{ t('navigation.candidate.messages') }}</h3>
             <ul v-if="application.conversations?.length" class="space-y-2">
                 <li v-for="conversation in application.conversations" :key="conversation.id" class="wrap-anywhere">
-                    <RouterLink :to="{ path: pagePath('candidate.messages'), query: { id: conversation.id } }" :class="link">
+                    <UiLink purpose="record" :to="{ path: pagePath('candidate.messages'), query: { id: conversation.id } }" :class="link">
                         {{ conversation.contact ? t('applications.messages.withContact', undefined, { name: conversation.contact }) : t('navigation.candidate.messages') }}
-                    </RouterLink>
+                    </UiLink>
                 </li>
             </ul>
             <p v-else class="text-secondary">{{ t('applications.history.noMessages') }}</p>

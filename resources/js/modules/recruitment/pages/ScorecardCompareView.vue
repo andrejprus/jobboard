@@ -3,6 +3,7 @@ import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref } from 'vue';
@@ -39,10 +40,10 @@ const { text: uiText } = useLanguageStore();
         <caption class="sr-only">{{ uiText('employer.scorecards.evaluatorGrouping') }}</caption>
         <thead><tr><th scope="col" class="p-2">{{ uiText('employer.ui.criterion') }}</th>
           <th v-for="score in scores" :key="score.id" scope="col" class="p-2">
-            <RouterLink :to="scoped(pagePath('employer.applications.show', { id: score.application_id }))" class="inline-flex items-center gap-2 text-info hover:underline">
+            <UiLink :to="scoped(pagePath('employer.applications.show', { id: score.application_id }))" purpose="record" class="inline-flex items-center gap-2">
               <UiAvatar v-if="score.candidate?.name" :name="score.candidate.name" :src="score.candidate.avatar_url" :size="32" decorative />
               <span class="min-w-0 wrap-anywhere">{{ score.candidate?.name ?? uiText('employer.ui.application-value1', undefined, { value1: (score.application_id) }) }}</span>
-            </RouterLink>
+            </UiLink>
             <span class="mt-1 flex items-center gap-2 font-normal text-secondary">
               <UiAvatar v-if="score.author" :name="score.author" :src="score.author_avatar_url" :size="24" decorative />
               <span class="min-w-0 wrap-anywhere">{{ score.author ?? uiText('employer.ui.deleted-account') }}</span>

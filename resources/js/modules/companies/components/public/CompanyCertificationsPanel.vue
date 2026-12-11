@@ -1,7 +1,7 @@
 <script setup>
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiCard from '@/components/ui/UiCard.vue';
-import UiLink from '@/components/ui/UiLink.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
@@ -37,10 +37,8 @@ const { text: t } = useLanguageStore();
                         <time :datetime="certificate.expires_at">{{ formatDate(certificate.expires_at) }}</time>
                     </UiDescriptionItem>
                 </dl>
-                <UiLink v-if="safeWebUrl(certificate.credential_url)" :href="certificate.credential_url"
-                    class="inline-flex items-center gap-2 justify-self-start text-info underline" target="_blank" rel="noopener noreferrer">
-                    {{ t('company.public.verifyCertificate') }}<UiIcon name="external" />
-                </UiLink>
+                <UiButton v-if="safeWebUrl(certificate.credential_url)" :href="certificate.credential_url" icon="verification" variant="secondary" size="sm"
+                    class="justify-self-start" target="_blank" rel="noopener noreferrer">{{ t('company.public.verifyCertificate') }}</UiButton>
             </UiCard>
         </ul>
     </section>

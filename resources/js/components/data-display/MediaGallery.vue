@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLink from '@/components/ui/UiLink.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, ref, watch } from 'vue';
@@ -56,9 +57,9 @@ watch(() => props.images.map((image) => image.url).join('\0'), () => { active.va
         <figcaption v-if="synthetic || images[0]?.credit" class="text-sm text-secondary">
             <span v-if="synthetic" class="block">{{ t('media.synthetic') }}</span>
             <template v-if="images[0]?.credit">
-                <a class="underline" :href="images[0].credit.source_url" target="_blank" rel="noopener noreferrer">{{ images[0].credit.name }}</a>
+                <UiLink purpose="reference" :href="images[0].credit.source_url" target="_blank" rel="noopener noreferrer">{{ images[0].credit.name }}</UiLink>
                 <span> · </span>
-                <a class="underline" :href="images[0].credit.license_url" target="_blank" rel="noopener noreferrer">{{ images[0].credit.license }}</a>
+                <UiLink purpose="reference" :href="images[0].credit.license_url" target="_blank" rel="noopener noreferrer">{{ images[0].credit.license }}</UiLink>
                 <span> · {{ t('media.imageAdaptation') }}</span>
             </template>
         </figcaption>

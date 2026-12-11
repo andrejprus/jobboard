@@ -1,4 +1,6 @@
 <script setup>
+import UiLink from '@/components/ui/UiLink.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import { computed } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -43,10 +45,10 @@ const openMap = computed(() => `https://www.openstreetmap.org/?mlat=${Number(pro
                 <UiIcon name="location" class="h-full w-full rounded-full bg-surface text-primary" />
             </foreignObject>
         </svg>
-        <figcaption class="flex flex-wrap items-center justify-between gap-2 px-3 text-sm text-secondary">
-            <a class="inline-flex min-h-11 items-center font-semibold text-info underline" :href="openMap" rel="noopener" target="_blank">{{ t('company.public.openMap') }}</a>
-            <a v-if="map.name === 'world'" class="underline" href="https://www.naturalearthdata.com/">{{ t('company.public.naturalEarth') }}</a>
-            <a v-else class="underline" href="https://www.openstreetmap.org/copyright">{{ t('company.public.openStreetMap') }}</a>
+        <figcaption class="flex flex-wrap items-center justify-between gap-2 p-3 text-sm text-secondary">
+            <UiButton :href="openMap" icon="map" variant="secondary" size="sm" rel="noopener" target="_blank">{{ t('company.public.openMap') }}</UiButton>
+            <UiLink v-if="map.name === 'world'" purpose="reference" href="https://www.naturalearthdata.com/">{{ t('company.public.naturalEarth') }}</UiLink>
+            <UiLink v-else purpose="reference" href="https://www.openstreetmap.org/copyright">{{ t('company.public.openStreetMap') }}</UiLink>
         </figcaption>
     </figure>
 </template>

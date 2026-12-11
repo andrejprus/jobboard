@@ -8,6 +8,7 @@ import UiStatCard from '@/components/charts/UiStatCard.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import JobList from '@/components/jobs/JobList.vue';
@@ -92,9 +93,9 @@ function updateFavorites(id, saved) {
                 <UiProgress :value="data.completion.percent" :label="t('candidate.ui.profile-completeness')" show-value>
                     <template #label><UiHeading as="h2" id="candidate-dashboard-completion" class="text-card-title text-strong">{{ t('candidate.ui.profile-completeness') }}</UiHeading></template>
                 </UiProgress>
-                <ul v-if="profileSuggestions.length" class="mt-3 list-disc space-y-1 ps-4 text-sm text-secondary">
+                <ul v-if="profileSuggestions.length" role="list" class="mt-3 space-y-1">
                     <li v-for="suggestion in profileSuggestions" :key="suggestion.label">
-                        <RouterLink :to="{ name: 'candidate.profile', query: { section: suggestion.section } }" :class="link">{{ t(suggestion.label) }}</RouterLink>
+                        <UiButton :to="{ name: 'candidate.profile', query: { section: suggestion.section } }" icon="edit" variant="ghost" size="sm">{{ t(suggestion.label) }}</UiButton>
                     </li>
                 </ul>
                 <p v-else class="mt-3 text-sm text-secondary">{{ t('candidate.ui.your-profile-is-complete') }}</p>
@@ -103,23 +104,23 @@ function updateFavorites(id, saved) {
                 </UiButton>
             </UiCard>
             <div v-if="activeMetrics.length" class="grid gap-3" :class="{ 'grid-cols-2 md:grid-cols-3': activeMetrics.length > 1 }" data-test="candidate-active-metrics">
-                <RouterLink v-for="metric in activeMetrics" :key="metric.key" :to="metric.to" class="rounded-xl focus-visible:outline-2 focus-visible:outline-action-hover">
+                <UiLink v-for="metric in activeMetrics" :key="metric.key" :to="metric.to" purpose="record" variant="plain" class="rounded-xl">
                     <UiStatCard :label="t(metric.label)" :value="data.stats[metric.key]" :icon="metric.icon" class="h-full" />
-                </RouterLink>
+                </UiLink>
             </div>
         </section>
 
         <div class="mt-6 grid gap-5 lg:grid-cols-2">
             <CandidateRecentApplications :applications="data.latest_applications" />
             <section :class="card">
-                <div class="flex justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.ui.interview-invitations') }}</UiHeading>
-                    <RouterLink :to="{ name: 'candidate.interviews' }" :class="link" class="text-sm">{{ t('candidate.ui.open-calendar') }}</RouterLink>
+                    <UiButton :to="{ name: 'candidate.interviews' }" icon="calendar" variant="ghost" size="sm">{{ t('candidate.ui.open-calendar') }}</UiButton>
                 </div>
                 <p v-if="!data.interview_invitations.length" class="mt-4 text-sm text-secondary">{{ t('candidate.dashboard.interviewInvitesEmpty') }}</p>
                 <ul v-else class="mt-2 divide-y divide-subtle">
                     <li v-for="invitation in data.interview_invitations" :key="invitation.id" class="wrap-anywhere py-3 text-sm">
-                        <RouterLink :to="{ path: pagePath('candidate.interviews'), query: { interview_id: invitation.id } }" :class="link">{{ invitation.job }}</RouterLink>
+                        <UiLink :to="{ path: pagePath('candidate.interviews'), query: { interview_id: invitation.id } }" purpose="record" :class="link">{{ invitation.job }}</UiLink>
                         <p class="text-secondary">{{ invitation.company }} · <time :datetime="invitation.starts_at">{{ moment(invitation.starts_at) }}</time></p>
                     </li>
                 </ul>
@@ -128,15 +129,15 @@ function updateFavorites(id, saved) {
 
         <div class="mt-5 grid gap-5 lg:grid-cols-2">
             <section :class="card">
-                <div class="flex flex-wrap justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <UiHeading as="h2" class="font-semibold text-strong">{{ t('offers.heading') }}</UiHeading>
-                    <RouterLink :to="{ name: 'candidate.offers' }" :class="link" class="text-sm">{{ t('candidate.offers.all') }}</RouterLink>
+                    <UiButton :to="{ name: 'candidate.offers' }" icon="offer" variant="ghost" size="sm">{{ t('candidate.offers.all') }}</UiButton>
                 </div>
                 <p v-if="!data.latest_offers?.length" class="mt-4 text-sm text-secondary">{{ t('candidate.offers.empty') }}</p>
                 <ul v-else class="mt-2 divide-y divide-subtle">
                     <li v-for="offer in data.latest_offers" :key="offer.id" class="flex flex-wrap justify-between gap-2 py-3 text-sm">
                         <div class="min-w-0 wrap-anywhere">
-                            <RouterLink :to="{ name: 'candidate.offers', query: { offer_id: offer.id } }" :class="link">{{ offer.title }}</RouterLink>
+                            <UiLink :to="{ name: 'candidate.offers', query: { offer_id: offer.id } }" purpose="record" :class="link">{{ offer.title }}</UiLink>
                             <p class="text-secondary">{{ offer.job }} · {{ offer.company }}</p>
                         </div>
                         <span class="text-secondary">{{ t('offers.status.' + offer.status) }}</span>
@@ -144,9 +145,9 @@ function updateFavorites(id, saved) {
                 </ul>
             </section>
             <section :class="card">
-                <div class="flex flex-wrap justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <UiHeading as="h2" class="font-semibold text-strong">{{ t('navigation.candidate.notifications') }}</UiHeading>
-                    <RouterLink :to="{ name: 'candidate.notifications' }" :class="link" class="text-sm">{{ t('candidate.dashboard.allNotifications') }}</RouterLink>
+                    <UiButton :to="{ name: 'candidate.notifications' }" icon="notifications" variant="ghost" size="sm">{{ t('candidate.dashboard.allNotifications') }}</UiButton>
                 </div>
                 <p v-if="!data.recent_notifications?.length" class="mt-4 text-sm text-secondary">{{ t('notifications.ui.no-notifications') }}</p>
                 <ul v-else class="mt-2 divide-y divide-subtle">
@@ -183,9 +184,9 @@ function updateFavorites(id, saved) {
         <div class="mt-5 grid gap-5 lg:grid-cols-2">
             <CandidateSavedSearches :searches="data.saved_searches ?? []" />
             <section :class="card">
-                <div class="flex flex-wrap justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.dashboard.resume.heading') }}</UiHeading>
-                    <RouterLink :to="{ name: 'candidate.resumes' }" :class="link" class="text-sm">{{ t('navigation.candidate.resumes') }}</RouterLink>
+                    <UiButton :to="{ name: 'candidate.resumes' }" icon="resume" variant="ghost" size="sm">{{ t('navigation.candidate.resumes') }}</UiButton>
                 </div>
                 <ul class="mt-3 list-disc space-y-1 ps-4 text-sm text-secondary">
                     <li v-for="suggestion in resumeGuidance" :key="suggestion">{{ t(suggestion) }}</li>

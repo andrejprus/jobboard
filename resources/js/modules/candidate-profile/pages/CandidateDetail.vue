@@ -123,7 +123,7 @@ function period(entry) {
 
 <template>
   <div class="space-y-5 py-6">
-    <RouterLink v-if="isEmployer" :to="{ name: 'employer.candidate-search', query: params }" class="text-sm font-semibold text-info hover:underline">{{ t('candidate.ui.back-to-candidate-search') }}</RouterLink>
+    <UiButton v-if="isEmployer" :to="{ name: 'employer.candidate-search', query: params }" icon="back" variant="ghost" size="sm">{{ t('candidate.ui.back-to-candidate-search') }}</UiButton>
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error && resumes.length === 0" state="error" :title="t('candidate.ui.profile-unavailable')" :message="error" />
     <template v-else-if="candidate">
@@ -198,7 +198,7 @@ function period(entry) {
               <UiHeading as="h4" class="font-medium text-strong">{{ t('candidate.profile.achievements') }}</UiHeading>
               <RichTextContent :value="entry.achievements_document ?? entry.achievements" />
             </div>
-            <UiLink v-if="safeUrl(entry.verification_url || entry.proof_url)" :href="entry.verification_url || entry.proof_url" class="text-info underline" rel="noopener noreferrer" target="_blank">{{ t('candidate.ui.view-supporting-link') }}</UiLink>
+            <UiLink v-if="safeUrl(entry.verification_url || entry.proof_url)" :href="entry.verification_url || entry.proof_url" purpose="reference" rel="noopener noreferrer" target="_blank">{{ t('candidate.ui.view-supporting-link') }}</UiLink>
           </li>
         </ol>
       </UiCard>
@@ -212,9 +212,9 @@ function period(entry) {
             <RichTextContent v-if="item.details.description_document || item.details.description"
               :value="item.details.description_document ?? item.details.description" class="text-secondary" />
             <ul class="space-y-2">
-              <li v-if="safeUrl(item.details.project_url)"><UiLink :href="item.details.project_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('candidate.ui.project-website') }}</UiLink></li>
-              <li v-if="safeUrl(item.details.repository_url)"><UiLink :href="item.details.repository_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('candidate.ui.repository') }}</UiLink></li>
-              <li v-for="asset in item.assets" :key="asset.id"><UiLink :href="asset.url" target="_blank" rel="noopener noreferrer" class="break-words text-info underline">{{ asset.name }}</UiLink></li>
+              <li v-if="safeUrl(item.details.project_url)"><UiButton :href="item.details.project_url" icon="website" variant="ghost" size="sm" target="_blank" rel="noopener noreferrer">{{ t('candidate.ui.project-website') }}</UiButton></li>
+              <li v-if="safeUrl(item.details.repository_url)"><UiButton :href="item.details.repository_url" icon="external" variant="ghost" size="sm" target="_blank" rel="noopener noreferrer">{{ t('candidate.ui.repository') }}</UiButton></li>
+              <li v-for="asset in item.assets" :key="asset.id"><UiLink :href="asset.url" purpose="reference" target="_blank" rel="noopener noreferrer" class="break-words">{{ asset.name }}</UiLink></li>
             </ul>
           </li>
         </ul>
@@ -226,7 +226,7 @@ function period(entry) {
           <li v-if="candidate.email">{{ candidate.email }}</li>
           <template v-for="(value, key) in candidate.contacts" :key="key">
             <li v-if="value && typeof value === 'string'">
-              <UiLink v-if="safeUrl(value)" :href="value" class="font-medium text-info underline" rel="noopener noreferrer" target="_blank">{{ key }}</UiLink>
+              <UiLink v-if="safeUrl(value)" :href="value" purpose="text" class="font-medium" rel="noopener noreferrer" target="_blank">{{ key }}</UiLink>
               <span v-else>{{ value }}</span>
             </li>
           </template>
@@ -237,7 +237,7 @@ function period(entry) {
         <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.ui.applications-to-your-company') }}</UiHeading>
         <ul class="space-y-2 text-sm text-secondary">
           <li v-for="application in candidate.interactions" :key="application.id" class="flex flex-wrap justify-between gap-2">
-            <RouterLink :to="{ name: 'employer.jobs.show', params: { id: application.job_id }, query: params }" class="font-medium text-info">{{ application.job_title }}</RouterLink>
+            <UiLink :to="{ name: 'employer.jobs.show', params: { id: application.job_id }, query: params }" purpose="record" class="font-medium">{{ application.job_title }}</UiLink>
             <span>{{ application.status }}</span>
           </li>
         </ul>
@@ -255,7 +255,7 @@ function period(entry) {
       <ul class="space-y-3">
         <li v-for="document in resumes" :key="document.id" class="flex flex-wrap items-center justify-between gap-2 text-sm text-secondary">
           <UiFlagLabel :locale="document.language" :label="t('candidate.ui.value1-version-value2-value3', undefined, { value1: document.title, value2: document.version, value3: document.language })" />
-          <UiLink :href="document.download_url" class="font-semibold text-info underline">{{ t('candidate.ui.download-r-sum') }}</UiLink>
+          <UiButton :href="document.download_url" icon="download" variant="secondary" size="sm">{{ t('candidate.ui.download-r-sum') }}</UiButton>
         </li>
       </ul>
     </UiCard>

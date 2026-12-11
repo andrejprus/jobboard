@@ -1,6 +1,7 @@
 <script setup>
 import UiCard from '@/components/ui/UiCard.vue';
 import UiLink from '@/components/ui/UiLink.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import { computed } from 'vue';
 import CompanyOfficeMap from '@/components/geography/CompanyOfficeMap.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
@@ -67,7 +68,7 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
                             {{ t(item.key) }}
                         </dt>
                         <dd class="col-start-2 min-w-0">
-                            <UiLink class="inline-flex min-h-11 items-center wrap-anywhere font-semibold text-info underline" :href="item.url"
+                            <UiLink purpose="text" class="inline-flex min-h-11 items-center wrap-anywhere font-semibold text-info underline" :href="item.url"
                                 :aria-label="t(item.key) + ': ' + item.value">{{ item.value }}</UiLink>
                             <p v-if="item.person || item.position" class="text-sm text-secondary wrap-anywhere">{{ [item.person, item.position].filter(Boolean).join(' · ') }}</p>
                             <p v-if="item.hours" class="text-sm text-secondary wrap-anywhere">{{ item.hours }}</p>
@@ -78,11 +79,9 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
                     <UiHeading as="h3" size="sm">{{ t('company.public.online') }}</UiHeading>
                     <ul class="flex flex-wrap gap-2">
                         <li v-for="link in links" :key="link.href" class="min-w-0">
-                            <UiLink :href="link.href" target="_blank" rel="noopener noreferrer"
-                                class="inline-flex min-h-11 max-w-full items-center gap-2 rounded-md border border-subtle px-3 py-2 text-sm font-medium text-info hover:underline">
-                                <span class="min-w-0 wrap-anywhere">{{ link.label || (link.key ? t(link.key) : link.host) }}</span>
-                                <UiIcon :name="link.icon || 'external'" size="inline" class="shrink-0" />
-                            </UiLink>
+                            <UiButton :href="link.href" :icon="link.icon || 'external'" variant="secondary" target="_blank" rel="noopener noreferrer">
+                                {{ link.label || (link.key ? t(link.key) : link.host) }}
+                            </UiButton>
                         </li>
                     </ul>
                 </div>

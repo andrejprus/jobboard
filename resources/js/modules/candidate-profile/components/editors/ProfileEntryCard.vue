@@ -141,12 +141,12 @@ const urlLabels = {
         <div v-if="record.assets?.length" class="space-y-2">
             <template v-for="asset in record.assets" :key="asset.id">
                 <img v-if="asset.kind === 'image'" :src="asset.url" :alt="details.title" class="max-h-48 max-w-full rounded-lg object-contain">
-                <UiLink v-else :href="asset.url" :class="link" class="block break-words text-sm">{{ asset.name }}</UiLink>
+                <UiLink v-else :href="asset.url" purpose="reference" :class="link" class="block break-words text-sm">{{ asset.name }}</UiLink>
             </template>
         </div>
-        <div class="flex flex-wrap gap-3 text-sm">
-            <UiLink v-if="record.document_url" :href="record.document_url" :class="link">{{ t('candidate.ui.download-certificate') }}</UiLink>
-            <UiLink v-for="key in Object.keys(urlLabels).filter((key) => safeRichTextUrl(details[key]))" :key="key" :href="details[key]" :class="link" rel="noopener noreferrer" target="_blank">
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+            <UiButton v-if="record.document_url" :href="record.document_url" icon="download" variant="secondary" size="sm">{{ t('candidate.ui.download-certificate') }}</UiButton>
+            <UiLink v-for="key in Object.keys(urlLabels).filter((key) => safeRichTextUrl(details[key]))" :key="key" :href="details[key]" purpose="reference" :class="link" rel="noopener noreferrer" target="_blank">
                 {{ t(urlLabels[key]) }}
             </UiLink>
         </div>

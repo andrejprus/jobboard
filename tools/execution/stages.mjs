@@ -47,6 +47,9 @@ export const stages = {
     'header-language': stage([feature('Settings/PublicHeaderOrderTest.php')], [browser('navigation-shell', 'language-switching')]),
     'section-layouts': stage([npm('check:styles')], [browser('section-layouts')]),
     'header-selected-language': stage([npm('check:styles')], [browser('header-active-language', 'navigation-shell')]),
+    'navigation-actions': stage([npm('check:navigation-actions'), feature('Jobs/PublicHomeTest.php', 'Jobs/PublicJobDiscoveryTest.php')], [
+        browser('navigation-actions', 'navigation-shell'),
+    ]),
     'job-details': stage([feature('WebRoutesTest.php', 'Jobs/JobDetailTest.php', 'ApiPerformance/Search/JobDetailQueryTest.php')], [
         npm('test', '--', 'resources/js/modules/jobs/tests/JobShow.test.js', 'resources/js/modules/jobs/tests/job-card.test.js'),
         browser('job-detail', 'job-detail-variants', 'candidate-lifecycle', 'application-rich-text'),
@@ -125,6 +128,7 @@ const taskOverrides = {
     'ADMIN-002': 'seeders', 'ADMIN-003': 'settings-revisions', 'ADMIN-004': 'platform-quality',
     'EMPLOYER-004': 'company-management', 'PUBLIC-003': 'company-management', 'DB-006': 'company-management', 'UI-015': 'header-language',
     'UI-017': 'section-layouts', 'UI-018': 'header-selected-language',
+    'UI-027': 'navigation-actions',
     'VAL-003': 'platform-forms', 'VAL-004': 'platform-forms', 'UI-011': 'platform-theme', 'UI-012': 'premium-visual',
     'CI-003': 'automation', 'CI-004': 'dependencies', 'CI-005': 'automation',
 };

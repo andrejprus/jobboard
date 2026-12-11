@@ -1,5 +1,5 @@
 <script setup>
-import { RouterLink } from 'vue-router';
+import NavigationLink from '../navigation/NavigationLink.vue';
 
 defineProps({
     disabled: Boolean,
@@ -12,7 +12,7 @@ const emit = defineEmits(['select']);
 </script>
 
 <template>
-  <component :is="to && !disabled ? RouterLink : 'button'" :type="to && !disabled ? undefined : 'button'"
+  <component :is="to && !disabled ? NavigationLink : 'button'" :type="to && !disabled ? undefined : 'button'"
     :to="to && !disabled ? to : undefined" :role="checked === undefined ? 'menuitem' : 'menuitemradio'"
     :aria-checked="checked" class="ui-dropdown-item" :data-variant="danger ? 'danger' : undefined"
     :aria-disabled="disabled || undefined" :disabled="disabled || undefined" tabindex="-1" @click="emit('select')">

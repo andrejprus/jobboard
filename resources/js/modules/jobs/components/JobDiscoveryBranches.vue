@@ -4,6 +4,7 @@ import { useId } from 'vue';
 import UiImage from '@/components/data-display/UiImage.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import type { IconName } from '@/components/icons/registry';
 import { useLanguageStore } from '@/stores/language';
 import type { JobDiscoveryNode, JobDiscoveryResponse } from '@/types/openapi.generated';
@@ -27,7 +28,7 @@ const titleId = useId();
         <UiHeading v-if="heading" :id="titleId" as="h2">{{ title }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
             <li v-for="node in nodes" :key="node.kind + '-' + node.id" class="min-w-0">
-                <RouterLink :to="searchFilters
+                <UiLink purpose="record" variant="plain" :to="searchFilters
                     ? { name: 'jobs', query: { ...searchFilters, category_id: node.id } }
                     : discoveryLink(discoveryGroup[node.kind], localizedUrl, node)"
                     class="ui-surface flex h-full flex-col gap-3 rounded-lg p-4 hover:border-control">
@@ -46,7 +47,7 @@ const titleId = useId();
                         </span>
                         <UiIcon name="forward" class="shrink-0 text-secondary" />
                     </span>
-                </RouterLink>
+                </UiLink>
             </li>
         </ul>
     </section>

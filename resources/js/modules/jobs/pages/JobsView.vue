@@ -15,6 +15,7 @@ import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import { jobLifecyclePresentation } from '@/components/data-display/enumStatus';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -215,7 +216,7 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
     </template>
     <template #cell-title="{ row }">
       <div class="min-w-40 space-y-1">
-        <RouterLink :to="scoped(pagePath('employer.jobs.show', { id: row.id }))" class="wrap-anywhere font-semibold text-info underline">{{ row.title }}</RouterLink>
+        <UiLink purpose="record" :to="scoped(pagePath('employer.jobs.show', { id: row.id }))" class="wrap-anywhere font-semibold text-info underline">{{ row.title }}</UiLink>
         <div><UiStatusBadge :status="row.lifecycle" :label="lifecycleLabel(row.lifecycle)"
           :variant="jobLifecyclePresentation[row.lifecycle]?.variant" :icon="jobLifecyclePresentation[row.lifecycle]?.icon" /></div>
         <p v-if="row.moderation_status === ModerationStatus.Hidden" class="text-secondary">{{ t('employer.jobs.moderationHidden') }}</p>
@@ -243,7 +244,7 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
         <div class="space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <UiHeading as="h2" class="min-w-0 flex-1 wrap-anywhere text-card-title">
-              <RouterLink :to="scoped(pagePath('employer.jobs.show', { id: row.id }))" class="text-info underline">{{ row.title }}</RouterLink>
+              <UiLink purpose="record" :to="scoped(pagePath('employer.jobs.show', { id: row.id }))" class="text-info underline">{{ row.title }}</UiLink>
             </UiHeading>
             <UiStatusBadge :status="row.lifecycle" :label="lifecycleLabel(row.lifecycle)"
               :variant="jobLifecyclePresentation[row.lifecycle]?.variant" :icon="jobLifecyclePresentation[row.lifecycle]?.icon" />
