@@ -341,7 +341,7 @@ def upload_order(path):
     return late.get(path, int(path.startswith('jobboard/vendor/composer/'))), path
 
 
-def make_plan(remote, files, web_root=False):
+def make_plan(remote, files, web_root=False, *, force_upload=False):
     public = remote.stat('public_html')
     if not web_root and (public is None or public.get('type') != 'dir'):
         raise ValueError('FTP-аккаунту нужен доступ к каталогу домена, где виден public_html и может быть создан соседний закрытый jobboard.')
@@ -349,7 +349,7 @@ def make_plan(remote, files, web_root=False):
     uploads = []
     for path in sorted(files, key=upload_order):
         details = remote.file(path)
-        if old.get(path) != files[path].digest or details is None or details.get('size') != str(files[path].size):
+        if force_upload or old.get(path) != files[path].digest or details is None or details.get('size') != str(files[path].size):
             uploads.append(path)
     obsolete = sorted(path for path in (old.keys() | pending) - files.keys() if remote.file(path) is not None)
     return old, pending, uploads, obsolete
@@ -451,8 +451,15 @@ class Progress:
             print(line, flush=True)
 
 
+def content_digest(files, uploads):
+    digest = hashlib.sha256()
+    for path in uploads:
+        digest.update(f'{path}\0{files[path].digest}\n'.encode('utf-8'))
+    return digest.hexdigest()
+
+
 def publish_bundle(remote, files, uploads, url):
-    print('Собираю архив для быстрой передачи первого выпуска.')
+    print('Собираю архив для передачи выпуска.')
     remote_archive = f'{LOCK}/release.zip'
     runner_name = f'jobboard-stage-{uuid4().hex}.php'
     key = token_hex(32)
@@ -504,6 +511,9 @@ def publish_bundle(remote, files, uploads, url):
                     progress.show(force=complete)
             if not complete or progress.completed != len(uploads):
                 raise ValueError('Сервер не подтвердил размещение всех файлов выпуска.')
+            if result.get('content_sha256') != content_digest(files, uploads):
+                raise ValueError('Контрольная сумма записанных файлов не совпала с выпуском.')
+            print(f'Проверены SHA-256 записанных файлов: {progress.completed}.')
         finally:
             for path in (runner_name, remote_archive):
                 with suppress(ftplib.error_perm):
@@ -605,6 +615,7 @@ def connection_settings():
 
 
 def run(ftp, directory, release, args):
+    force_upload = vars(args).get('force_upload', False)
     if args.data_only:
         ftp.cwd(directory)
         remote = Remote(ftp, direct=True)
@@ -634,7 +645,9 @@ def run(ftp, directory, release, args):
     if args.web_root:
         del files['public_html/.htaccess']
     report_lock(remote)
-    plan = make_plan(remote, files, args.web_root)
+    if force_upload:
+        print('Полная перезапись файлов выпуска, включая совпадающие с предыдущим манифестом.')
+    plan = make_plan(remote, files, args.web_root, force_upload=force_upload)
     _, pending, uploads, obsolete = plan
     mib = sum(files[path].size for path in uploads) / (1024 * 1024)
     print(f'К загрузке {len(uploads)} файлов ({mib:.1f} МиБ). К удалению {len(obsolete)} файлов.')
@@ -647,14 +660,14 @@ def run(ftp, directory, release, args):
         print('Предварительная проверка завершена. На сервере изменений нет.')
         return
     with remote.lock():
-        if make_plan(remote, files, args.web_root) != plan:
+        if make_plan(remote, files, args.web_root, force_upload=force_upload) != plan:
             raise ValueError('Сервер изменился после проверки. Запустите публикацию заново.')
         bundle_url = None
         if args.web_root:
             if public_router_status(remote) != active_rules:
                 raise ValueError('Правила Apache изменились после проверки. Запустите публикацию заново.')
             verify_web_root(remote, args.web_root, active_rules)
-            if len(uploads) >= 100:
+            if force_upload or len(uploads) >= 100:
                 bundle_url = args.web_root
         if args.initialize:
             initialize_site(remote, release, args.web_root)
@@ -705,6 +718,7 @@ def main():
     options.add_argument('--dry-run', action='store_true', help='показать план без изменений на сервере')
     options.add_argument('--apply', action='store_true', help='публиковать, этот режим применяется по умолчанию')
     parser.add_argument('--release-dir', type=Path, help='использовать готовый каталог выпуска')
+    parser.add_argument('--force-upload', action='store_true', help='передать все файлы выпуска поверх серверных без переноса локальной базы')
     parser.add_argument('--revision', help='ревизия Git для сборки выпуска, по умолчанию HEAD')
     parser.add_argument('--web-root', metavar='HTTPS_URL', help='публиковать через FTP-аккаунт с корнем в веб-каталоге Apache')
     parser.add_argument('--initialize', action='store_true', help='создать настройки и новую SQLite для первого запуска')
@@ -715,6 +729,8 @@ def main():
     args = parser.parse_args()
     password = None
     try:
+        if args.force_upload and (not (args.apply or args.dry_run) or args.data_only or args.initialize or args.merge_data):
+            raise ValueError('Для --force-upload укажите --dry-run или --apply без переноса данных. На сайте используйте --migrate.')
         if args.revision and args.release_dir:
             raise ValueError('--revision собирает новый выпуск: не указывайте --release-dir.')
         if args.seed_system and not args.migrate:

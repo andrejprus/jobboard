@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { stageForTask } from './stages.mjs';
 
 export const taskGroups = ['AUDIT', 'SEC', 'DB', 'API', 'PERF', 'ENUM', 'VAL', 'I18N', 'GEO', 'UI', 'PUBLIC',
-    'AUTH', 'CANDIDATE', 'EMPLOYER', 'JOB', 'ATS', 'ADMIN', 'CHAT', 'NOTIFY', 'SEO', 'TEST', 'DOCS', 'CI'];
+    'AUTH', 'CANDIDATE', 'EMPLOYER', 'JOB', 'ATS', 'ADMIN', 'CHAT', 'NOTIFY', 'SEO', 'REL', 'TEST', 'DOCS', 'CI'];
 const statuses = new Set(['pending', 'auditing', 'in_progress', 'testing', 'fixing', 'verifying', 'completed', 'blocked', 'not_applicable']);
 const terminal = new Set(['completed', 'not_applicable']);
 

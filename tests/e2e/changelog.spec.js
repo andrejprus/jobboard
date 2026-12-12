@@ -56,12 +56,14 @@ test('the public footer opens the Lithuanian change history without switching th
     await expect(history.getByRole('heading', { level: 1 })).toHaveText('Pakeitimų istorija');
     const dates = history.locator('time');
     await expect(dates.last()).toHaveAttribute('datetime', '2026-12-09');
-    await expect(dates.last()).toHaveText('2026 m. gruodžio 9 d.');
+    await expect(dates.last()).toHaveText('2026-12-09');
     const chronology = await dates.evaluateAll((items) => items.map((item) => item.dateTime));
     expect(chronology).toEqual([...new Set(chronology)].sort().reverse());
 
-    const recent = history.getByRole('region', { name: '2026 m. gruodžio 10 d.', exact: true });
-    const initial = history.getByRole('region', { name: '2026 m. gruodžio 9 d.', exact: true });
+    const release = history.getByRole('region', { name: '2026-12-12', exact: true });
+    await expect(release.getByText('Paskelbėme naujausius svetainės pakeitimus', { exact: false })).toBeVisible();
+    const recent = history.getByRole('region', { name: '2026-12-10', exact: true });
+    const initial = history.getByRole('region', { name: '2026-12-09', exact: true });
     await expect(recent.getByRole('heading', { level: 3 })).toHaveText([
         'Svetainė ir paieška', 'Paskyra ir svetainės naudojimas', 'Darbo ieškantiems',
         'Darbdaviams', 'Administratoriams', 'Kalbos ir vertimai', 'Svetainės priežiūra',
@@ -109,7 +111,7 @@ test('finds a Lithuanian update with combined filters and restores a shared addr
     await search.fill('PERSKAITYTUS PRANESIMUS');
     await expect(page).toHaveURL(/q=PERSKAITYTUS/);
 
-    const matches = journal.getByRole('region', { name: '2026 m. gruodžio 10 d.', exact: true });
+    const matches = journal.getByRole('region', { name: '2026-12-10', exact: true });
     await expect(matches.getByRole('heading', { level: 3 })).toHaveText('Darbo ieškantiems');
     const bounds = await search.boundingBox();
     for (const action of await filters.getByRole('button').all()) {

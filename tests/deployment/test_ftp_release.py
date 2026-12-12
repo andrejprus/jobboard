@@ -18,7 +18,7 @@ from pyftpdlib.servers import FTPServer
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / 'tools/deployment'))
-from ftp_release import DIRECT_RULES, PREVIOUS_STATIC_RULES, public_router_status
+from ftp_release import DIRECT_RULES, PREVIOUS_STATIC_RULES, make_plan, public_router_status, publish
 
 
 def write(root, path, content):
@@ -90,10 +90,10 @@ class DeployCommandTest(unittest.TestCase):
         write(root, f'public_html/build/assets/{filename}', f'asset {filename}')
         write(root, 'public_html/build/manifest.json', json.dumps({'app.js': {'file': f'assets/{filename}'}}))
 
-    def deploy(self, option, directory='/domains/jobboard.test', build=False):
+    def deploy(self, option, directory='/domains/jobboard.test', build=False, extra=()):
         release_args = [] if build else ['--release-dir', str(self.release)]
         return subprocess.run(
-            [sys.executable, '-u', str(PROJECT / 'tools/deployment/ftp_release.py'), *release_args, option],
+            [sys.executable, '-u', str(PROJECT / 'tools/deployment/ftp_release.py'), *release_args, option, *extra],
             cwd=self.release.parent,
             env={**os.environ, 'PYTHONUNBUFFERED': '1', 'DEPLOY_FTP_HOST': '127.0.0.1',
                  'DEPLOY_FTP_PORT': str(self.port), 'DEPLOY_FTP_MODE': 'ftp', 'DEPLOY_FTP_USER': 'fixture',
@@ -140,10 +140,19 @@ class DeployCommandTest(unittest.TestCase):
 
     def test_maps_fonts_contracts_and_retired_openapi_migrate_in_an_existing_release(self):
         old = 'jobboard/docs/api-contracts/openapi.json'
-        write(self.domain, old, 'previous contract')
-        write(self.domain, 'jobboard/.deploy-manifest.json', json.dumps({
-            'version': 1, 'files': {old: 'a' * 64}, 'pending': [],
-        }))
+        previous = {'version': 1, 'files': {old: 'a' * 64}, 'pending': []}
+        # Simulate the retired path in memory. New fixtures must never create that directory.
+        legacy = Mock()
+        legacy.stat.return_value = {'type': 'dir'}
+        legacy.read_json.return_value = previous
+        legacy.file.return_value = {'type': 'file'}
+        plan = make_plan(legacy, {})
+        self.assertEqual(plan[3], [old])
+        publish(legacy, {}, plan)
+        legacy.delete.assert_called_once_with(old)
+
+        # Also exercise a real FTP retry after the previous run already removed the file.
+        write(self.domain, 'jobboard/.deploy-manifest.json', json.dumps(previous))
         files = ['jobboard/resources/contracts/core.json', 'jobboard/resources/contracts/openapi.json',
                  'jobboard/resources/fonts/seo/MedeoSans-Regular.ttf', 'public_html/service-worker.js', 'public_html/pwa/icon-192.png',
                  'public_html/pwa/icon-maskable-512.png', 'public_html/pwa/apple-touch-icon.png',
@@ -157,7 +166,9 @@ class DeployCommandTest(unittest.TestCase):
 
         result = self.deploy('--apply')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertFalse((self.domain / old).exists())
+        state = json.loads((self.domain / 'jobboard/.deploy-manifest.json').read_text())
+        self.assertNotIn(old, state['files'])
+        self.assertEqual(state['pending'], [])
         self.assertFalse((self.domain / 'public_html/maps/unregistered.php').exists())
         for path in files:
             self.assertEqual((self.domain / path).read_text(), path)
@@ -171,6 +182,35 @@ class DeployCommandTest(unittest.TestCase):
             if path.startswith('public_html/'):
                 self.assertIsNotNone(re.fullmatch(pattern, path[len('public_html/'):].encode()), path)
         self.assertIsNone(re.fullmatch(pattern, b'maps/unregistered.php'))
+
+    def test_forced_upload_repairs_same_length_drift_without_touching_runtime_files(self):
+        first = self.deploy('--apply')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        name = 'jobboard/app/retired.php'
+        target = self.domain / name
+        original = (self.release / name).read_bytes()
+        altered = b'x' * len(original)
+        target.write_bytes(altered)
+        normal = self.deploy('--dry-run')
+        self.assertEqual(normal.returncode, 0, normal.stderr)
+        self.assertIn('К загрузке 0 файлов', normal.stdout)
+        count = len(json.loads((self.domain / 'jobboard/.deploy-manifest.json').read_text())['files'])
+        self.assertGreater(count, 1)
+        for mode in ('--dry-run', '--apply'):
+            result = self.deploy(mode, extra=('--force-upload',))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(f'К загрузке {count} файлов', result.stdout)
+            self.assertEqual(target.read_bytes(), altered if mode == '--dry-run' else original)
+            self.assert_protected()
+        self.assertIn('К загрузке 0 файлов', self.deploy('--dry-run').stdout)
+
+    def test_forced_upload_requires_an_explicit_mode_and_never_merges_local_data(self):
+        for args in [(), ('--apply', '--merge-data'), ('--apply', '--initialize'), ('--apply', '--data-only')]:
+            result = self.deploy('--force-upload', extra=args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('--force-upload', result.stderr)
+            self.assertFalse((self.domain / 'jobboard/.deploy-manifest.json').exists())
+            self.assert_protected()
 
     def test_failed_transfer_preserves_old_files_and_retry_recovers(self):
         first = self.deploy('--apply')

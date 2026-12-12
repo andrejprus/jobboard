@@ -25,6 +25,7 @@ try {
         throw new RuntimeException('Архив выпуска не прошёл проверку.');
     }
     $directories = [];
+    $content = hash_init('sha256');
     for ($index = 0; $index < $archive->numFiles; $index++) {
         $entry = $archive->statIndex($index);
         $path = $entry['name'];
@@ -76,13 +77,18 @@ try {
                 unlink($temporary);
             }
         }
+        $digest = hash_file('sha256', $destination);
+        if ($digest === false) {
+            throw new RuntimeException('Не удалось проверить записанный файл выпуска.');
+        }
+        hash_update($content, $path."\0".$digest."\n");
         if (($index + 1) % 100 === 0) {
             echo json_encode(['count' => $index + 1])."\n";
             flush();
         }
     }
 
-    echo json_encode(['count' => $archive->numFiles, 'complete' => true])."\n";
+    echo json_encode(['count' => $archive->numFiles, 'complete' => true, 'content_sha256' => hash_final($content)])."\n";
 } catch (Throwable $error) {
     echo json_encode(['error' => $error->getMessage()], JSON_UNESCAPED_UNICODE)."\n";
 } finally {

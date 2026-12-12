@@ -28,6 +28,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "full-site-release-december-twelve",
+                    "icon": "upload",
+                    "text": "Paskelbėme naujausius svetainės pakeitimus ir patikrinome, ar visi failai įkelti. Jei vis dar matote seną versiją, atnaujinkite puslapį."
+                },
+                {
                     "id": "publication-waits-for-server-lock",
                     "icon": "tabler:hourglass",
                     "text": "Svetainės atnaujinimas paruoštas ir patikrintas, bet dar nepaskelbtas: viešoje svetainėje liko gruodžio 11 d. atnaujinimo užraktas. Savininkui leidus jį pašalinti, atnaujinimą reikės paleisti dar kartą."
