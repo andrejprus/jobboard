@@ -174,6 +174,7 @@ class RevisionExportTest(unittest.TestCase):
             project = Path(folder) / 'project'
             project.mkdir()
             (project / 'vendor').mkdir()
+            (project / 'node_modules').mkdir()
 
             def git(*arguments):
                 subprocess.run(['git', '-C', str(project), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.org',
@@ -191,6 +192,7 @@ class RevisionExportTest(unittest.TestCase):
             self.assertEqual((target / 'code.php').read_text(), 'committed')
             self.assertFalse((target / 'new-migration.php').exists())
             self.assertTrue((target / 'vendor').is_symlink())
+            self.assertFalse((target / 'node_modules').exists())
             with self.assertRaisesRegex(ValueError, 'не найдена'):
                 export_revision('missing-revision', Path(folder) / 'other', project)
 
@@ -200,9 +202,21 @@ class RevisionExportTest(unittest.TestCase):
             (project / 'tools/deployment').mkdir(parents=True)
             publisher = project / 'tools/deployment/ftp_release.py'
             publisher.write_text('''import json, os, pathlib, sys
+modules = pathlib.Path(__file__).parents[2] / 'node_modules'
+assert not modules.is_symlink()
+assert (modules / 'release-icon/package.json').is_file()
+assert not (modules / 'worktree-icon').exists()
 pathlib.Path(os.environ['JOBBOARD_PUBLISHER_PROJECT'], 'seen.json').write_text(json.dumps(
     ['committed', __file__, sys.argv[1:], len(os.environ['JOBBOARD_PUBLISHER_COMMIT'])]))
 ''')
+            icon = project / 'release-icon'
+            icon.mkdir()
+            (icon / 'package.json').write_text('{"name":"release-icon","version":"1.0.0"}')
+            manifest = project / 'package.json'
+            manifest.write_text('{"devDependencies":{"release-icon":"file:./release-icon"}}')
+            npm_options = {'NODE_ENV': 'production', 'npm_config_offline': 'true', 'npm_config_loglevel': 'silent'}
+            subprocess.run(['npm', 'install', '--package-lock-only', '--include=dev', '--no-audit', '--no-fund'],
+                           cwd=project, env=dict(os.environ, **npm_options), check=True, capture_output=True)
 
             def git(*arguments):
                 subprocess.run(['git', '-C', str(project), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.org',
@@ -211,20 +225,35 @@ pathlib.Path(os.environ['JOBBOARD_PUBLISHER_PROJECT'], 'seen.json').write_text(j
             git('init', '--quiet')
             git('add', '.')
             git('commit', '--quiet', '-m', 'Fixture')
+            revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=project, text=True).strip()
             publisher.write_text('raise SystemExit("an unfinished edit ran")')
-            arguments = ['--revision', 'HEAD', '--dry-run']
-            with patch.object(ftp_release, 'PROJECT', project):
-                self.assertEqual(ftp_release.run_pinned('HEAD', arguments), 0)
-            kind, script, received, length = json.loads((project / 'seen.json').read_text())
-            self.assertEqual((kind, received, length), ('committed', arguments, 40))
-            self.assertNotIn(str(project), script)
-            (project / 'seen.json').unlink()
+            worktree_icon = project / 'node_modules/worktree-icon'
+            worktree_icon.mkdir(parents=True)
+            manifest.write_text('{"dependencies":{"worktree-icon":"file:./worktree-icon"}}')
+            marker = project / 'seen.json'
             with patch.object(ftp_release, 'PROJECT', project), patch.object(ftp_release, 'PINNED_COMMIT', None), \
+                    patch.dict(os.environ, npm_options), \
                     patch('sys.argv', ['ftp_release.py', '--dry-run']):
                 self.assertEqual(ftp_release.main(), 0)
-            kind, script, received, _ = json.loads((project / 'seen.json').read_text())
-            self.assertEqual((kind, received), ('committed', ['--dry-run']))
+            kind, script, received, length = json.loads(marker.read_text())
+            self.assertEqual((kind, received, length), ('committed', ['--dry-run'], 40))
             self.assertNotIn(str(project), script)
+            self.assertTrue(worktree_icon.is_dir())
+            self.assertFalse((project / 'node_modules/release-icon').exists())
+
+            marker.unlink()
+            git('add', 'package.json')
+            git('commit', '--quiet', '-m', 'Mismatched lock fixture')
+            with patch.object(ftp_release, 'PROJECT', project), patch.object(ftp_release, 'PINNED_COMMIT', None), \
+                    patch.dict(os.environ, npm_options), patch.object(ftp_release, 'connection_settings') as settings:
+                with patch('sys.argv', ['ftp_release.py', '--dry-run']):
+                    self.assertEqual(ftp_release.main(), 1)
+                    self.assertFalse(marker.exists())
+                arguments = ['--revision', revision, '--dry-run']
+                with patch('sys.argv', ['ftp_release.py', *arguments]):
+                    self.assertEqual(ftp_release.main(), 0)
+                    self.assertEqual(json.loads(marker.read_text())[2], arguments)
+                settings.assert_not_called()
 
 
 class StagedTransferTest(unittest.TestCase):

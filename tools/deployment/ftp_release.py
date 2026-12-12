@@ -694,10 +694,8 @@ def export_revision(revision, target, project=PROJECT):
     archive = subprocess.run(['git', '-C', str(project), 'archive', '--format=tar', commit], capture_output=True, check=True)
     target.mkdir()
     subprocess.run(['tar', '-x', '-f', '-', '-C', str(target)], input=archive.stdout, check=True)
-    # Installed dependencies are not part of the repository; the build reads them from the project.
-    for name in ('node_modules', 'vendor'):
-        if (project / name).is_dir():
-            (target / name).symlink_to(project / name, target_is_directory=True)
+    if (project / 'vendor').is_dir():
+        (target / 'vendor').symlink_to(project / 'vendor', target_is_directory=True)
     return commit
 
 
@@ -706,6 +704,12 @@ def run_pinned(revision, arguments):
     with tempfile.TemporaryDirectory(prefix='jobboard-revision-') as folder:
         source = Path(folder) / 'source'
         commit = export_revision(revision, source, PROJECT)
+        print(f'Устанавливаю npm-зависимости ревизии {commit[:12]}.', flush=True)
+        build_environment = {key: value for key, value in os.environ.items() if not key.startswith('DEPLOY_FTP_')}
+        install = subprocess.run(['npm', 'ci', '--include=dev', '--no-audit', '--no-fund'],
+                                 cwd=source, env=build_environment, check=False)
+        if install.returncode:
+            raise ValueError(f'Установка npm-зависимостей ревизии {commit[:12]} завершилась с кодом {install.returncode}.')
         environment = dict(os.environ, JOBBOARD_PUBLISHER_PROJECT=str(PROJECT), JOBBOARD_PUBLISHER_COMMIT=commit,
                            PYTHONDONTWRITEBYTECODE='1')
         return subprocess.run([sys.executable, str(source / 'tools/deployment/ftp_release.py'), *arguments],

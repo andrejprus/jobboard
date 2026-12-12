@@ -1,5 +1,17 @@
 [
     {
+        "date": "2026-12-13",
+        "sections": {
+            "maintenance": [
+                {
+                    "id": "pinned-release-dependencies",
+                    "icon": "upload",
+                    "text": "Pašalinome klaidą, kuri galėjo sustabdyti svetainės naujinimą dar prieš jį paskelbiant. Jei naujinimas buvo sustabdytas, paleiskite jį dar kartą."
+                }
+            ]
+        }
+    },
+    {
         "date": "2026-12-12",
         "sections": {
             "website": [

@@ -121,7 +121,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
-    'REL-002': 'deployment',
+    'REL-002': 'deployment', 'REL-005': 'deployment',
     'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',
     'JOB-009': 'occupation-tree',
     'ATS-002': 'interviews', 'DB-002': 'isolation', 'DB-004': 'seeders', 'DB-005': 'seeders', 'SEC-003': 'reports',
