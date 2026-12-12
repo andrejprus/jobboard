@@ -24,7 +24,10 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from deployment_data import migrate_release, prepare_data, release_migrations, seed_release, sync_data
 
 
-PROJECT = Path(__file__).resolve().parents[2]
+# The publisher's own code. With --revision it is an exported commit, while local data stays in the project.
+SOURCE = Path(__file__).resolve().parents[2]
+PROJECT = Path(os.environ.get('JOBBOARD_PUBLISHER_PROJECT') or SOURCE)
+PINNED_COMMIT = os.environ.get('JOBBOARD_PUBLISHER_COMMIT')
 MANIFEST = 'jobboard/.deploy-manifest.json'
 VITE_MANIFEST = 'public_html/build/manifest.json'
 LOCK = 'jobboard/.jobboard-deploy.lock'
@@ -461,7 +464,7 @@ def publish_bundle(remote, files, uploads, url):
         try:
             print(f'Передаю архив ({size / 1024**2:.1f} МиБ, {len(uploads)} файлов).')
             remote.put(remote_archive, archive, size, report)
-            runner = (PROJECT / 'tools/deployment/extract-staged-release.php').read_text(encoding='utf-8')
+            runner = (SOURCE / 'tools/deployment/extract-staged-release.php').read_text(encoding='utf-8')
             runner = runner.replace('__KEY_HASH__', hashlib.sha256(key.encode()).hexdigest())
             runner = runner.replace('__ARCHIVE_HASH__', digest.hexdigest())
             runner = runner.replace('__EXPIRES_AT__', str(int(time()) + 600))
@@ -664,6 +667,17 @@ def export_revision(revision, target, project=PROJECT):
     return commit
 
 
+def run_pinned(revision, arguments):
+    """Run the whole publisher from the commit, so that edits made meanwhile cannot reach the server."""
+    with tempfile.TemporaryDirectory(prefix='jobboard-revision-') as folder:
+        source = Path(folder) / 'source'
+        commit = export_revision(revision, source, PROJECT)
+        environment = dict(os.environ, JOBBOARD_PUBLISHER_PROJECT=str(PROJECT), JOBBOARD_PUBLISHER_COMMIT=commit,
+                           PYTHONDONTWRITEBYTECODE='1')
+        return subprocess.run([sys.executable, str(source / 'tools/deployment/ftp_release.py'), *arguments],
+                              env=environment, check=False).returncode
+
+
 def main():
     parser = argparse.ArgumentParser(prog='deploy.command', description='Сборка и публикация JobBoard через FTP/FTPS.')
     options = parser.add_mutually_exclusive_group()
@@ -678,6 +692,14 @@ def main():
     parser.add_argument('--merge-data', action='store_true', help='объединить локальные записи с данными сервера после загрузки кода')
     parser.add_argument('--data-only', action='store_true', help='объединить данные без публикации кода')
     args = parser.parse_args()
+    if args.revision and not PINNED_COMMIT:
+        try:
+            return run_pinned(args.revision, sys.argv[1:])
+        except KeyboardInterrupt:
+            return 130
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            print(f'Ошибка публикации. {error}', file=sys.stderr)
+            return 1
     password = None
     try:
         if args.revision and (args.release_dir or args.data_only):
@@ -706,16 +728,13 @@ def main():
             if release is None and not args.data_only:
                 print('Собираю production-выпуск JobBoard.')
                 release = Path(scratch) / 'release'
-                source = PROJECT
-                if args.revision:
-                    source = Path(scratch) / 'source'
-                    commit = export_revision(args.revision, source)
-                    print(f'Выпуск из ревизии {commit[:12]}. Незафиксированные файлы рабочего дерева не публикуются.')
+                if PINNED_COMMIT:
+                    print(f'Выпуск из ревизии {PINNED_COMMIT[:12]}. Незафиксированные файлы рабочего дерева не публикуются.')
                 environment = {key: value for key, value in os.environ.items() if not key.startswith('DEPLOY_FTP_')}
                 with tempfile.TemporaryFile() as log:
                     result = subprocess.run(
-                        ['sh', str(source / 'tools/deployment/build-shared-release.sh'), str(release)],
-                        cwd=source, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                        ['sh', str(SOURCE / 'tools/deployment/build-shared-release.sh'), str(release)],
+                        cwd=SOURCE, env=environment, stdout=log, stderr=subprocess.STDOUT,
                     )
                     if result.returncode:
                         log.seek(max(0, log.tell() - 12_000))

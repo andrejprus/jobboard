@@ -17,6 +17,7 @@ from test_data_merge import EXPORTER, php_fixture
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / 'tools/deployment'))
+import ftp_release  # noqa: E402
 from ftp_release import export_revision  # noqa: E402
 DOCUMENT = b'%PDF-1.4 fixture document'
 
@@ -154,6 +155,31 @@ class RevisionExportTest(unittest.TestCase):
             self.assertTrue((target / 'vendor').is_symlink())
             with self.assertRaisesRegex(ValueError, 'не найдена'):
                 export_revision('missing-revision', Path(folder) / 'other', project)
+
+    def test_the_publisher_itself_runs_from_the_commit_against_the_project(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder).resolve() / 'project'
+            (project / 'tools/deployment').mkdir(parents=True)
+            publisher = project / 'tools/deployment/ftp_release.py'
+            publisher.write_text('''import json, os, pathlib, sys
+pathlib.Path(os.environ['JOBBOARD_PUBLISHER_PROJECT'], 'seen.json').write_text(json.dumps(
+    ['committed', __file__, sys.argv[1:], len(os.environ['JOBBOARD_PUBLISHER_COMMIT'])]))
+''')
+
+            def git(*arguments):
+                subprocess.run(['git', '-C', str(project), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.org',
+                                '-c', 'core.hooksPath=/dev/null', *arguments], check=True, capture_output=True)
+
+            git('init', '--quiet')
+            git('add', '.')
+            git('commit', '--quiet', '-m', 'Fixture')
+            publisher.write_text('raise SystemExit("an unfinished edit ran")')
+            arguments = ['--revision', 'HEAD', '--dry-run']
+            with patch.object(ftp_release, 'PROJECT', project):
+                self.assertEqual(ftp_release.run_pinned('HEAD', arguments), 0)
+            kind, script, received, length = json.loads((project / 'seen.json').read_text())
+            self.assertEqual((kind, received, length), ('committed', arguments, 40))
+            self.assertNotIn(str(project), script)
 
 
 class StagedTransferTest(unittest.TestCase):
