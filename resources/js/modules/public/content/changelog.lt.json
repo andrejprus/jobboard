@@ -28,6 +28,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "staged-data-transfer-to-public-site",
+                    "icon": "tabler:database-import",
+                    "text": "Paruošėme vietoje sukauptų duomenų perkėlimą į viešą svetainę dalimis: įmonės, jų padaliniai, nariai, dokumentai ir darbo skelbimai perkeliami kartu su failais, o nutrūkus perkėlimui jį galima saugiai pakartoti. Svetainėje atlikti pakeitimai neperrašomi."
+                },
+                {
                     "id": "release-build-fixed-publication-pending",
                     "icon": "tabler:tool",
                     "text": "Sutvarkytos klaidos, dėl kurių nepavyko paruošti svetainės atnaujinimo. Atnaujinimas dar nepaskelbtas: pirmiausia reikia nuspręsti, kuriuos duomenis perkelti į viešą svetainę."

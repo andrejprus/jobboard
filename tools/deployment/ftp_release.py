@@ -588,7 +588,7 @@ def run(ftp, directory, release, args):
         ftp.cwd(directory)
         remote = Remote(ftp, direct=True)
         active_rules = public_router_status(remote)
-        data = prepare_data(PROJECT, args.data_source, args.web_root)
+        data = prepare_data(PROJECT, args.data_source, args.web_root, PROJECT)
         if args.dry_run:
             print('Предварительная проверка завершена. На сервере изменений нет.')
             return
@@ -618,7 +618,7 @@ def run(ftp, directory, release, args):
         print(f'  удалить {path}')
     # Local data is read and size-checked before the first server write. The merge also applies the migrations,
     # so a failure here after the upload would leave the new code on the old schema.
-    data = prepare_data(PROJECT, args.data_source, args.web_root) if args.merge_data else None
+    data = prepare_data(PROJECT, args.data_source, args.web_root, release / 'jobboard') if args.merge_data else None
     if args.dry_run:
         print('Предварительная проверка завершена. На сервере изменений нет.')
         return
@@ -642,9 +642,26 @@ def run(ftp, directory, release, args):
         if uploads or obsolete or pending:
             remote.write_state({path: file.digest for path, file in files.items()}, set())
         if args.merge_data:
-            sync_data(remote, PROJECT, args.web_root, data)
+            sync_data(remote, PROJECT, args.web_root, data, release / 'jobboard')
     print(f'Публикация завершена. Загружено {len(uploads)} файлов, удалено {len(obsolete)}.')
     print('Проверьте сайт по HTTPS и выполните необходимые команды обслуживания через панель хостинга.')
+
+
+def export_revision(revision, target, project=PROJECT):
+    """Put a committed revision into an empty folder, so that unfinished local files are never published."""
+    resolved = subprocess.run(['git', '-C', str(project), 'rev-parse', '--verify', '--quiet', '--end-of-options',
+                               f'{revision}^{{commit}}'], capture_output=True, text=True, check=False)
+    if resolved.returncode:
+        raise ValueError('Указанная ревизия Git не найдена.')
+    commit = resolved.stdout.strip()
+    archive = subprocess.run(['git', '-C', str(project), 'archive', '--format=tar', commit], capture_output=True, check=True)
+    target.mkdir()
+    subprocess.run(['tar', '-x', '-f', '-', '-C', str(target)], input=archive.stdout, check=True)
+    # Installed dependencies are not part of the repository; the build reads them from the project.
+    for name in ('node_modules', 'vendor'):
+        if (project / name).is_dir():
+            (target / name).symlink_to(project / name, target_is_directory=True)
+    return commit
 
 
 def main():
@@ -653,6 +670,7 @@ def main():
     options.add_argument('--dry-run', action='store_true', help='показать план без изменений на сервере')
     options.add_argument('--apply', action='store_true', help='публиковать, этот режим применяется по умолчанию')
     parser.add_argument('--release-dir', type=Path, help='использовать готовый каталог выпуска')
+    parser.add_argument('--revision', help='собрать выпуск из зафиксированной ревизии Git, а не из рабочего дерева')
     parser.add_argument('--web-root', metavar='HTTPS_URL', help='публиковать через FTP-аккаунт с корнем в веб-каталоге Apache')
     parser.add_argument('--initialize', action='store_true', help='создать настройки и новую SQLite для первого запуска')
     parser.add_argument('--migrate', action='store_true', help='применить миграции выпуска в существующей базе сервера')
@@ -662,6 +680,8 @@ def main():
     args = parser.parse_args()
     password = None
     try:
+        if args.revision and (args.release_dir or args.data_only):
+            raise ValueError('--revision собирает новый выпуск: не указывайте --release-dir и --data-only.')
         if args.seed_system and not args.migrate:
             raise ValueError('Для --seed-system укажите --migrate и --web-root.')
         if args.migrate and (not args.web_root or args.initialize or args.merge_data or args.data_only):
@@ -686,11 +706,16 @@ def main():
             if release is None and not args.data_only:
                 print('Собираю production-выпуск JobBoard.')
                 release = Path(scratch) / 'release'
+                source = PROJECT
+                if args.revision:
+                    source = Path(scratch) / 'source'
+                    commit = export_revision(args.revision, source)
+                    print(f'Выпуск из ревизии {commit[:12]}. Незафиксированные файлы рабочего дерева не публикуются.')
                 environment = {key: value for key, value in os.environ.items() if not key.startswith('DEPLOY_FTP_')}
                 with tempfile.TemporaryFile() as log:
                     result = subprocess.run(
-                        ['sh', str(PROJECT / 'tools/deployment/build-shared-release.sh'), str(release)],
-                        cwd=PROJECT, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                        ['sh', str(source / 'tools/deployment/build-shared-release.sh'), str(release)],
+                        cwd=source, env=environment, stdout=log, stderr=subprocess.STDOUT,
                     )
                     if result.returncode:
                         log.seek(max(0, log.tell() - 12_000))

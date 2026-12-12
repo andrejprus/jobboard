@@ -31,6 +31,7 @@ ini_set('display_errors', '0');
 /* __MERGE_ENGINE__ */
 
 $phase = 'payload';
+$startedAt = hrtime(true);
 try {
     $body = file_get_contents('php://input', length: $maxPayload + 1);
     if ($body === false || strlen($body) > $maxPayload || ! hash_equals($expectedBodyHash, hash('sha256', $body))) {
@@ -60,7 +61,12 @@ try {
             throw new RuntimeException('Unexpected migration inventory');
         }
     }
-    if ($operation !== 'seed-system' && $kernel->call('migrate', ['--force' => true]) !== 0) {
+    // A merge runs in several requests. Only the first one migrates; the others require it to have happened.
+    $stage = $operation === 'merge' ? ($payload['stage'] ?? '') : null;
+    if ($operation === 'merge' && ! in_array($stage, ['prepare', 'rows', 'finish'], true)) {
+        throw new RuntimeException('Invalid deployment data stage');
+    }
+    if ($operation !== 'seed-system' && ($stage === null || $stage === 'prepare') && $kernel->call('migrate', ['--force' => true]) !== 0) {
         throw new RuntimeException('Migration failed');
     }
     $applied = $migrator->getRepository()->getRan();
@@ -101,31 +107,54 @@ try {
 
         return;
     }
-    $phase = 'catalogs';
-    foreach (['IconRegistrySeeder', 'PlatformThemeSeeder'] as $seeder) {
-        if ($kernel->call('db:seed', ['--class' => $seeder, '--force' => true]) !== 0) {
-            throw new RuntimeException('Catalog installation failed');
+    $measures = static fn (): array => [
+        'elapsed_ms' => (int) ((hrtime(true) - $startedAt) / 1_000_000), 'peak_memory' => memory_get_peak_usage(true),
+    ];
+    if ($stage === 'prepare') {
+        $phase = 'catalogs';
+        foreach (['IconRegistrySeeder', 'PlatformThemeSeeder'] as $seeder) {
+            if ($kernel->call('db:seed', ['--class' => $seeder, '--force' => true]) !== 0) {
+                throw new RuntimeException('Catalog installation failed');
+            }
         }
+        if ($kernel->call('avatars:import') !== 0) {
+            throw new RuntimeException('Avatar catalog installation failed');
+        }
+        echo json_encode(['complete' => true, 'applied_release_migrations' => count($migrations),
+            'migration_digest' => hash('sha256', implode("\n", $migrations))] + $measures(), JSON_THROW_ON_ERROR);
+
+        return;
     }
-    if ($kernel->call('avatars:import') !== 0) {
-        throw new RuntimeException('Avatar catalog installation failed');
+    if ($stage === 'rows') {
+        $phase = 'merge';
+        $registry = json_decode('__DATA_REGISTRY__', true, flags: JSON_THROW_ON_ERROR);
+        $result = mergeDeploymentData($app->make('db')->connection(), $payload, config('filesystems.disks.local.root'), $registry);
+        echo deploymentDataJson(['complete' => true] + $result + $measures());
+
+        return;
     }
-    $phase = 'merge';
-    $registry = json_decode('__DATA_REGISTRY__', true, flags: JSON_THROW_ON_ERROR);
-    $result = mergeDeploymentData($app->make('db')->connection(), $payload, config('filesystems.disks.local.root'), $registry);
+    $phase = 'integrity';
+    if (! SqliteIntegrityCheck::passes()) {
+        throw new RuntimeException('SQLite integrity check failed');
+    }
+    if (ReleaseForeignKeyViolation::query()->exists()) {
+        throw new RuntimeException('Foreign key check failed');
+    }
+    $linked = [];
+    foreach ($payload['tables'] as $table) {
+        $linked[$table] = DeploymentDataLink::query()->where(['source' => $payload['source'], 'table_name' => $table])->count();
+    }
     $users = User::query()->accountAvailable();
     $roles = [
         'admin' => (clone $users)->where('is_admin', true)->exists(),
         'employer' => (clone $users)->employers()->exists(),
         'candidate' => (clone $users)->candidates()->exists(),
     ];
-    $themePublished = Theme::query()->where('code', Theme::LIGHT)->has('publications')->exists();
-    if (! $themePublished) {
+    if (! Theme::query()->where('code', Theme::LIGHT)->has('publications')->exists()) {
         throw new RuntimeException('Default theme missing');
     }
-    echo deploymentDataJson(['complete' => true, 'applied_release_migrations' => count($migrations),
-        'migration_digest' => hash('sha256', implode("\n", $migrations)), 'foreign_keys_valid' => true,
-        'available_roles' => $roles, 'theme_published' => $themePublished, ...$result]);
+    echo json_encode(['complete' => true, 'foreign_keys_valid' => true, 'integrity_valid' => true, 'available_roles' => $roles,
+        'theme_published' => true, 'linked_records' => (object) $linked] + $measures(), JSON_THROW_ON_ERROR);
 } catch (Throwable $error) {
     $issue = match ($error->getMessage()) {
         'Geography references require a versioned update' => 'geography-version',
@@ -134,6 +163,7 @@ try {
         'Migration failed' => 'migration-failed',
         'Unexpected migration inventory' => 'migration-inventory',
         'System seeding failed' => 'seed-failed',
+        'Catalog entry missing' => 'catalog-missing',
         default => $error instanceof ReleaseQueryException ? (string) ($error->errorInfo[0] ?? 'database') : 'runtime',
     };
     if ($operation === 'merge' && str_starts_with($error->getMessage(), 'Deployment schema mismatch for ')) {

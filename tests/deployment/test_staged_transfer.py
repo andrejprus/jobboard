@@ -1,0 +1,272 @@
+import base64
+import json
+import os
+from pathlib import Path
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import Mock, patch
+
+from tools.deployment import deployment_data
+from test_data_merge import EXPORTER, php_fixture
+
+
+PROJECT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT / 'tools/deployment'))
+from ftp_release import export_revision  # noqa: E402
+DOCUMENT = b'%PDF-1.4 fixture document'
+
+
+def transfer_payload():
+    """Local records whose identifiers are all taken on the server by other records."""
+    path = 'company-documents/1/presentation.pdf'
+    tables = {
+        'categories': [{'id': 1, 'slug': 'fixture-category', 'name': 'Fixture category'}],
+        'job_types': [{'id': 1, 'slug': 'fixture-type', 'name': 'Fixture type'}],
+        'users': [{'id': 1, 'name': 'Local employer', 'email': 'local@example.org', 'role': 'employer'}],
+        'companies': [{'id': 1, 'user_id': 1, 'name': 'Local company', 'slug': 'local-company'}],
+        'company_offices': [{'id': 1, 'company_id': 1, 'name': 'Head office'}, {'id': 2, 'company_id': 1, 'name': 'Branch'}],
+        'job_form_departments': [
+            {'id': 1, 'company_id': 1, 'name': 'Parent', 'parent_id': None, 'location_id': 2},
+            {'id': 2, 'company_id': 1, 'name': 'Child', 'parent_id': 1, 'location_id': 1},
+        ],
+        'company_profiles': [{'company_id': 1,
+                              'media_metadata': json.dumps({'photo': {'location_id': 2, 'department_id': 2}})}],
+        'company_documents': [{'id': 1, 'company_id': 1, 'type': 'presentation', 'visibility': 'private',
+                               'title': 'Presentation', 'filename': 'presentation.pdf', 'path': path,
+                               'mime': 'application/pdf', 'size_bytes': len(DOCUMENT)}],
+        'job_listings': [{'id': 1, 'company_id': 1, 'category_id': 1, 'job_type_id': 1, 'company_office_id': 2,
+                          'title': 'Local job', 'slug': 'local-job', 'description': 'Fixture', 'location': 'Fixture',
+                          'status': 'active'}],
+    }
+    return {'source': 'staged-test', 'tables': tables, 'geography': {}, 'avatars': [], 'lookups': {},
+            'files': {path: base64.b64encode(DOCUMENT).decode()}}
+
+
+class ChunkPlanTest(unittest.TestCase):
+    def test_every_record_travels_once_in_dependency_order_with_its_own_files(self):
+        payload = transfer_payload()
+        with patch.object(deployment_data, 'CHUNK_ROWS', 2):
+            chunks = deployment_data.plan_chunks(payload)
+        sent = [(table, row) for chunk in chunks for table, rows in chunk['tables'].items() for row in rows]
+        order = list(deployment_data.load_registry())
+        self.assertGreater(len(chunks), 3)
+        self.assertEqual(sorted(json.dumps(item, sort_keys=True) for item in sent), sorted(
+            json.dumps((table, row), sort_keys=True) for table, rows in payload['tables'].items() for row in rows))
+        self.assertEqual([order.index(table) for table, _ in sent], sorted(order.index(table) for table, _ in sent))
+        for chunk in chunks:
+            expected = {path for table, rows in chunk['tables'].items() for row in rows
+                        for path in deployment_data.linked_files(table, row) if path}
+            self.assertEqual(set(chunk['files']), expected)
+
+    def test_a_record_that_cannot_fit_one_request_stops_the_transfer_before_any_upload(self):
+        with patch.object(deployment_data, 'MAX_PAYLOAD', deployment_data.CARRIED_IDS_RESERVE + 100):
+            with self.assertRaisesRegex(ValueError, 'не помещается в одну передачу'):
+                deployment_data.plan_chunks(transfer_payload())
+
+
+class CatalogExportTest(unittest.TestCase):
+    def test_only_catalog_rows_that_differ_from_a_fresh_installation_travel(self):
+        schema = r'''
+            $schema->create('skills', function (Blueprint $table): void { $table->id(); $table->string('name'); });
+            $schema->create('reference_entries', function (Blueprint $table): void {
+                $table->id(); $table->string('kind'); $table->string('code'); $table->string('name');
+                $table->unsignedBigInteger('parent_id')->nullable();
+            });
+            $schema->create('companies', function (Blueprint $table): void { $table->id(); $table->string('slug'); });
+            $schema->create('company_catalog_selections', function (Blueprint $table): void {
+                $table->id(); $table->foreignId('company_id')->constrained();
+                $table->foreignId('reference_id')->constrained('reference_entries');
+            });
+            $schema->create('job_form_departments', function (Blueprint $table): void {
+                $table->id(); $table->foreignId('company_id')->constrained(); $table->unsignedBigInteger('manager_id')->nullable();
+            });
+            $add = fn (string $name, array $row) => deploymentDataQuery($database, $name)->forceCreate($row);
+        '''
+        with tempfile.TemporaryDirectory() as folder:
+            local, baseline = Path(folder) / 'local.sqlite', Path(folder) / 'baseline.sqlite'
+            local.touch()
+            baseline.touch()
+            php_fixture(local, schema + r'''
+                foreach (['Shared', 'Added here'] as $name) { $add('skills', ['name' => $name]); }
+                $add('reference_entries', ['kind' => 'benefits', 'code' => 'kept', 'name' => 'Kept']);
+                $add('reference_entries', ['kind' => 'benefits', 'code' => 'edited', 'name' => 'Edited here']);
+                $add('companies', ['slug' => 'fixture']);
+                foreach ([1, 2] as $reference) { $add('company_catalog_selections', ['company_id' => 1, 'reference_id' => $reference]); }
+                $add('job_form_departments', ['company_id' => 1, 'manager_id' => 9]);
+            ''')
+            php_fixture(baseline, schema + r'''
+                $add('skills', ['id' => 7, 'name' => 'Shared']);
+                $add('reference_entries', ['id' => 40, 'kind' => 'benefits', 'code' => 'kept', 'name' => 'Kept']);
+                $add('reference_entries', ['id' => 41, 'kind' => 'benefits', 'code' => 'edited', 'name' => 'Installed']);
+            ''')
+            result = subprocess.run(['php', str(EXPORTER), str(local), str(baseline)], input='[]', text=True,
+                                    capture_output=True, check=True)
+        report = json.loads(result.stdout)
+        self.assertEqual([row['name'] for row in report['tables']['skills']], ['Added here'])
+        self.assertEqual([row['code'] for row in report['tables']['reference_entries']], ['edited'])
+        self.assertEqual(report['lookups'], {'reference_entries': [{'id': 1, 'kind': 'benefits', 'code': 'kept'}]})
+        self.assertEqual(report['catalog']['reference_entries'], {'total': 2, 'sent': 1})
+        self.assertIsNone(report['tables']['job_form_departments'][0]['manager_id'])
+        self.assertEqual(report['excluded'], ['job_form_departments.manager_id'])
+
+
+class SchemaGuardTest(unittest.TestCase):
+    def test_a_local_schema_that_differs_from_the_release_stops_before_any_server_write(self):
+        with tempfile.TemporaryDirectory() as folder:
+            application = Path(folder)
+            (application / 'database/migrations').mkdir(parents=True)
+            (application / 'database/migrations/2026_01_01_000000_released.php').write_text('')
+            exported = json.dumps({'excluded': [], 'tables': {}, 'geography': {}, 'avatars': [], 'lookups': {},
+                                   'catalog': {}, 'migrations': ['2026_01_02_000000_local_only']})
+            with patch.object(deployment_data, 'local_data_source', return_value=(Path('local'), 'https://fixture.test')), \
+                    patch.object(deployment_data, 'export_data', return_value=Mock(returncode=0, stdout=exported)), \
+                    self.assertRaisesRegex(ValueError, '000000_released.*000000_local_only'):
+                deployment_data.collect_data(application, 'site', 'https://board.example', application)
+
+
+class RevisionExportTest(unittest.TestCase):
+    def test_only_committed_files_reach_the_release_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder) / 'project'
+            project.mkdir()
+            (project / 'vendor').mkdir()
+
+            def git(*arguments):
+                subprocess.run(['git', '-C', str(project), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.org',
+                                '-c', 'core.hooksPath=/dev/null', *arguments], check=True, capture_output=True)
+
+            git('init', '--quiet')
+            (project / 'code.php').write_text('committed')
+            git('add', 'code.php')
+            git('commit', '--quiet', '-m', 'Fixture')
+            (project / 'code.php').write_text('unfinished edit')
+            (project / 'new-migration.php').write_text('unfinished file')
+            target = Path(folder) / 'source'
+            commit = export_revision('HEAD', target, project)
+            self.assertEqual(len(commit), 40)
+            self.assertEqual((target / 'code.php').read_text(), 'committed')
+            self.assertFalse((target / 'new-migration.php').exists())
+            self.assertTrue((target / 'vendor').is_symlink())
+            with self.assertRaisesRegex(ValueError, 'не найдена'):
+                export_revision('missing-revision', Path(folder) / 'other', project)
+
+
+class StagedTransferTest(unittest.TestCase):
+    def test_interrupted_transfer_is_repeated_and_every_reference_follows_the_new_identifiers(self):
+        with tempfile.TemporaryDirectory() as folder:
+            release = Path(folder)
+            application = release / 'jobboard'
+            (application / 'database').mkdir(parents=True)
+            (application / 'database/migrations').symlink_to(PROJECT / 'database/migrations', target_is_directory=True)
+            (application / 'database/data').symlink_to(PROJECT / 'database/data', target_is_directory=True)
+            (application / 'vendor').mkdir()
+            (application / 'vendor/autoload.php').symlink_to(PROJECT / 'vendor/autoload.php')
+            (application / 'bootstrap').mkdir()
+            (application / 'bootstrap/app.php').write_text("""<?php
+                $app = require getenv('RELEASE_PROJECT').'/bootstrap/app.php';
+                $app->useDatabasePath(dirname(__DIR__).'/database');
+                return $app;
+            """)
+            database = release / 'database.sqlite'
+            database.touch()
+            storage = release / 'storage'
+            for name in ('logs', 'app/private', 'framework/views', 'framework/cache', 'framework/sessions'):
+                (storage / name).mkdir(parents=True)
+            environment = dict(
+                os.environ, APP_ENV='production', APP_KEY='base64:MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=',
+                DB_CONNECTION='sqlite', DB_DATABASE=str(database), DB_URL='', LOG_CHANNEL='null', CACHE_STORE='array',
+                SESSION_DRIVER='array', QUEUE_CONNECTION='sync', RELEASE_PROJECT=str(PROJECT),
+                LARAVEL_STORAGE_PATH=str(storage),
+                **{f'APP_{name}_CACHE': str(release / f'{name.lower()}.php')
+                   for name in ('CONFIG', 'ROUTES', 'SERVICES', 'PACKAGES', 'EVENTS')})
+            bootstrap = """require 'vendor/autoload.php'; $app = require 'bootstrap/app.php';
+                $kernel = $app->make(Illuminate\\Contracts\\Console\\Kernel::class); $kernel->bootstrap();"""
+            completed = subprocess.run(
+                ['php', '-d', 'display_errors=stderr', '-r', bootstrap + """
+                    if ($kernel->call('migrate', ['--force' => true])) throw new RuntimeException($kernel->output());
+                    $user = App\\Models\\Users\\User::query()->forceCreate(['name' => 'Server user',
+                        'email' => 'server@example.org', 'password' => 'fixture-only', 'role' => 'employer']);
+                    $company = App\\Models\\Companies\\Company::query()->forceCreate(['user_id' => $user->getKey(),
+                        'name' => 'Server company', 'slug' => 'server-company', 'description' => 'Server', 'website' => 'https://server.example']);
+                    App\\Models\\Companies\\CompanyOffice::query()->forceCreate(['company_id' => $company->getKey(),
+                        'name' => 'Server office', 'location_type' => 'regional_office']);
+                    App\\Models\\Jobs\\JobFormDepartment::query()->create(['company_id' => $company->getKey(), 'name' => 'Server department']);
+                """], cwd=application, env=environment, text=True, capture_output=True, check=False)
+            self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
+
+            def rows(sql):
+                with sqlite3.connect(f'file:{database}?mode=ro', uri=True) as connection:
+                    return connection.execute(sql).fetchall()
+
+            server_only = "select id, name from company_offices where name = 'Server office'"
+            before = rows(server_only)
+            remote = Mock()
+            remote.put_bytes.side_effect = lambda name, data: (application / name).write_bytes(data)
+            remote.delete.side_effect = lambda name: (application / name).unlink(missing_ok=True)
+            payload = transfer_payload()
+            with patch.object(deployment_data, 'CHUNK_ROWS', 2):
+                chunks = deployment_data.plan_chunks(payload)
+            data = (payload, [], chunks)
+            with socket.socket() as available:
+                available.bind(('127.0.0.1', 0))
+                port = available.getsockname()[1]
+            url = f'http://127.0.0.1:{port}'
+            with subprocess.Popen(['php', '-S', f'127.0.0.1:{port}'], cwd=application, env=environment,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as server:
+                try:
+                    for _ in range(100):
+                        try:
+                            with socket.create_connection(('127.0.0.1', port), timeout=.2):
+                                break
+                        except OSError:
+                            time.sleep(.025)
+                    original, sent = deployment_data.send_data, []
+
+                    def lose_connection(remote, url, body):
+                        if json.loads(body)['stage'] == 'rows':
+                            sent.append(body)
+                            if len(sent) == 3:
+                                raise RuntimeError('connection lost')
+                        return original(remote, url, body)
+
+                    project = release / 'project'
+                    with patch.object(deployment_data, 'send_data', lose_connection), \
+                            self.assertRaisesRegex(RuntimeError, 'connection lost'):
+                        deployment_data.sync_data(remote, project, url, data, application)
+                    report = json.loads((project / '.unlazy/deploy-data/last-result.json').read_text())
+                    self.assertIs(report['complete'], False)
+
+                    total = sum(map(len, payload['tables'].values()))
+                    summary = deployment_data.sync_data(remote, project, url, data, application)
+                    self.assertEqual((summary['conflicts'], summary['details']), (0, []))
+                    self.assertEqual(sum(summary[key] for key in ('inserted', 'updated', 'unchanged')), total)
+                    self.assertGreater(summary['unchanged'], 0)
+                    repeated = deployment_data.sync_data(remote, project, url, data, application)
+                    self.assertEqual((repeated['inserted'], repeated['updated'], repeated['unchanged']), (0, 0, total))
+                finally:
+                    server.terminate()
+
+            company = rows("select id from companies where slug = 'local-company'")[0][0]
+            offices = dict(rows(f'select name, id from company_offices where company_id = {company}'))
+            departments = {name: (identifier, parent, location) for identifier, name, parent, location in rows(
+                f'select id, name, parent_id, location_id from job_form_departments where company_id = {company}')}
+            self.assertNotIn(1, offices.values())
+            self.assertEqual(departments['Parent'][1:], (None, offices['Branch']))
+            self.assertEqual(departments['Child'][1:], (departments['Parent'][0], offices['Head office']))
+            self.assertEqual(rows("select company_office_id from job_listings where slug = 'local-job'"), [(offices['Branch'],)])
+            metadata = json.loads(rows(f'select media_metadata from company_profiles where company_id = {company}')[0][0])
+            self.assertEqual(metadata['photo'], {'location_id': offices['Branch'], 'department_id': departments['Child'][0]})
+            self.assertEqual(rows('select path from company_documents'), [(f'company-documents/{company}/presentation.pdf',)])
+            self.assertEqual((storage / f'app/private/company-documents/{company}/presentation.pdf').read_bytes(), DOCUMENT)
+            self.assertEqual(rows(server_only), before)
+            self.assertEqual(rows('pragma foreign_key_check'), [])
+            self.assertEqual(list(application.glob('jobboard-stage-*')), [])
+
+
+if __name__ == '__main__':
+    unittest.main()

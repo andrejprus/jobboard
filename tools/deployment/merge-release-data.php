@@ -50,15 +50,67 @@ function deploymentDataForeignId(array $ids, string $table, mixed $value): mixed
     return $ids[$table][(string) $value];
 }
 
-function deploymentDataJsonReferences(array $data, array $ids): array
+/** @return array<string, string> Keys inside stored JSON that hold record identifiers. */
+function deploymentDataJsonRelationships(): array
 {
-    $relationships = [
+    return [
         'category_id' => 'categories', 'job_type_id' => 'job_types', 'company_id' => 'companies',
         'job_id' => 'job_listings', 'job_listing_id' => 'job_listings', 'user_id' => 'users',
         'recruiter_id' => 'users', 'required_skill_ids' => 'skills', 'preferred_skill_ids' => 'skills',
-        'department_id' => 'job_form_departments',
+        'skill_id' => 'skills', 'department_id' => 'job_form_departments',
         'resume_version_id' => 'resume_versions',
     ];
+}
+
+/** @return array<string, array<string, string>> Identifier columns that have no database foreign key. */
+function deploymentDataLooseReferences(): array
+{
+    return [
+        'job_form_departments' => ['parent_id' => 'job_form_departments', 'location_id' => 'company_offices'],
+        'job_listings' => ['company_office_id' => 'company_offices'],
+        'company_members' => ['location_id' => 'company_offices'],
+    ];
+}
+
+/** @return array<string, list<string>> Catalogs the target installs itself: only differing rows travel. */
+function deploymentCatalogIdentities(): array
+{
+    return [
+        'skills' => ['name'],
+        'reference_entries' => ['kind', 'code'],
+        'occupation_reference_links' => ['occupation_id', 'kind', 'reference_id'],
+        'reference_source_records' => ['uri'],
+    ];
+}
+
+/** Rows that point to a parent in the same set follow it. */
+function deploymentDataParentsFirst(array $rows): array
+{
+    $parents = [];
+    foreach ($rows as $row) {
+        if (isset($row['id'])) {
+            $parents[$row['id']] = $row['parent_id'] ?? null;
+        }
+    }
+    if (array_filter($parents, static fn (mixed $parent): bool => $parent !== null) === []) {
+        return $rows;
+    }
+    $depth = static function (array $row) use ($parents): int {
+        $level = 0;
+        for ($parent = $row['parent_id'] ?? null; $parent !== null && $level <= count($parents); $parent = $parents[$parent] ?? null) {
+            $level++;
+        }
+
+        return $level;
+    };
+    usort($rows, static fn (array $left, array $right): int => [$depth($left), $left['id']] <=> [$depth($right), $right['id']]);
+
+    return $rows;
+}
+
+function deploymentDataJsonReferences(array $data, array $ids): array
+{
+    $relationships = deploymentDataJsonRelationships();
     foreach ($data as $key => $value) {
         if (isset($relationships[$key])) {
             $table = $relationships[$key];
@@ -83,8 +135,53 @@ function deploymentDataRow(string $table, array $row, array $references, array $
             }
         }
     }
+    foreach (deploymentDataLooseReferences()[$table] ?? [] as $column => $target) {
+        if (isset($row[$column])) {
+            $row[$column] = deploymentDataForeignId($ids, $target, $row[$column]);
+        }
+    }
+    if ($table === 'company_offices' && isset($row['facility_ids'])) {
+        $facilities = json_decode($row['facility_ids'], true, flags: JSON_THROW_ON_ERROR);
+        if (is_array($facilities) && $facilities !== []) {
+            $mapped = array_map(static fn (mixed $id): int => (int) deploymentDataForeignId($ids, 'reference_entries', $id), $facilities);
+            if ($mapped !== array_map(intval(...), $facilities)) {
+                $row['facility_ids'] = deploymentDataJson($mapped);
+            }
+        }
+    }
+    if ($table === 'company_profiles' && isset($row['media_metadata'])) {
+        $metadata = json_decode($row['media_metadata'], true, flags: JSON_THROW_ON_ERROR);
+        $changed = false;
+        foreach (is_array($metadata) ? $metadata : [] as $file => $details) {
+            foreach (['location_id' => 'company_offices', 'department_id' => 'job_form_departments'] as $field => $target) {
+                if (isset($details[$field])) {
+                    $id = deploymentDataForeignId($ids, $target, $details[$field]);
+                    $changed = $changed || (string) $id !== (string) $details[$field];
+                    $metadata[$file][$field] = (int) $id;
+                }
+            }
+        }
+        if ($changed) {
+            $row['media_metadata'] = deploymentDataJson($metadata);
+        }
+    }
+    if ($table === 'recruitment_notification_reads') {
+        $subject = ['application' => 'applications', 'task' => 'recruitment_tasks'][$row['source'] ?? ''] ?? null;
+        if ($subject === null) {
+            throw new DeploymentDataConflict('notification-source');
+        }
+        $row['source_id'] = deploymentDataForeignId($ids, $subject, $row['source_id']);
+        $row['notification_key'] = $row['source'].'-'.$row['source_id'];
+    }
+    if ($table === 'company_documents') {
+        // The stored folder carries the company identifier, which may differ on the server.
+        if (! preg_match('~^company-documents/'.(int) $sourceCompany.'/([^/]+)$~D', $row['path'], $match)) {
+            throw new DeploymentDataConflict('document-owner');
+        }
+        $row['path'] = 'company-documents/'.$row['company_id'].'/'.$match[1];
+    }
     if ($table === 'reference_entries' && isset($row['native_id'])) {
-        $native = ['categories' => 'categories', 'employment_types' => 'job_types'][$row['kind']] ?? null;
+        $native = ['categories' => 'categories', 'employment_types' => 'job_types', 'skills' => 'skills'][$row['kind']] ?? null;
         if ($native !== null) {
             $row['native_id'] = deploymentDataForeignId($ids, $native, $row['native_id']);
         }
@@ -177,6 +274,16 @@ function deploymentDataFiles(string $table, array $row): array
 
         return [$path];
     }
+    if ($table === 'company_documents' || $table === 'company_verification_documents') {
+        $pattern = $table === 'company_documents'
+            ? '~^company-documents/[0-9]+/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9]+)+$~D'
+            : '~^company-verification/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9]+)*$~D';
+        if (! preg_match($pattern, $row['path'] ?? '')) {
+            throw new DeploymentDataConflict('document-path');
+        }
+
+        return [$row['path']];
+    }
     if ($table === 'company_profiles') {
         $paths = [];
         foreach (array_keys(json_decode($row['media'] ?? '{}', true, flags: JSON_THROW_ON_ERROR)) as $file) {
@@ -218,8 +325,11 @@ function deploymentDataWriteFiles(string $table, array $row, array $files, strin
         if (is_link($target)) {
             throw new DeploymentDataConflict('file-symlink');
         }
-        $sourcePath = $sourceCompany !== null && str_starts_with($path, 'company-media/')
-            ? CompanyMedia::path($sourceCompany, basename($path)) : $path;
+        $sourcePath = match (true) {
+            $sourceCompany !== null && str_starts_with($path, 'company-media/') => CompanyMedia::path($sourceCompany, basename($path)),
+            $sourceCompany !== null && str_starts_with($path, 'company-documents/') => 'company-documents/'.$sourceCompany.'/'.basename($path),
+            default => $path,
+        };
         $value = isset($files[$sourcePath]) ? base64_decode($files[$sourcePath], true) : null;
         if ($table === 'media_assets') {
             $checksum = is_string($value) ? hash('sha256', $value) : (is_file($target) ? hash_file('sha256', $target) : '');
@@ -240,17 +350,28 @@ function deploymentDataWriteFiles(string $table, array $row, array $files, strin
         if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
             throw new RuntimeException('Could not create deployment data directory');
         }
-        $handle = fopen($target, 'xb');
+        // Publish complete files only: a request stopped midway must not leave a partial file under the real name.
+        $partial = $target.'.part-'.bin2hex(random_bytes(8));
+        $handle = fopen($partial, 'xb');
         if ($handle === false) {
-            throw new DeploymentDataConflict('file-created-concurrently');
-        }
-        $written[] = $target;
-        $size = fwrite($handle, $value);
-        fclose($handle);
-        chmod($target, 0600);
-        if ($size !== strlen($value)) {
             throw new RuntimeException('Could not write deployment data file');
         }
+        $size = fwrite($handle, $value);
+        fclose($handle);
+        chmod($partial, 0600);
+        if ($size !== strlen($value)) {
+            unlink($partial);
+            throw new RuntimeException('Could not write deployment data file');
+        }
+        if (file_exists($target)) {
+            unlink($partial);
+            throw new DeploymentDataConflict('file-created-concurrently');
+        }
+        if (! rename($partial, $target)) {
+            unlink($partial);
+            throw new RuntimeException('Could not write deployment data file');
+        }
+        $written[] = $target;
     }
 }
 
@@ -262,6 +383,15 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
         throw new RuntimeException('Invalid deployment data payload');
     }
     $ids = [];
+    // Identifiers mapped by earlier requests of the same transfer.
+    foreach ($payload['ids'] ?? [] as $table => $map) {
+        if (! isset($registry[$table]) || ! is_array($map)) {
+            throw new RuntimeException('Invalid deployment data payload');
+        }
+        foreach ($map as $local => $target) {
+            $ids[$table][(string) $local] = (int) $target;
+        }
+    }
     if ($avatars = $payload['avatars'] ?? []) {
         $assets = AvatarAsset::on($database->getName())->whereIn('sha256', array_column($avatars, 'sha256'))->pluck('id', 'sha256');
         foreach ($avatars as $avatar) {
@@ -283,19 +413,27 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
     if (! $database->getConfig('foreign_key_constraints')) {
         throw new RuntimeException('Foreign key check failed');
     }
+    // Unchanged catalog records are found by their natural key and are never written.
+    foreach ($payload['lookups'] ?? [] as $table => $records) {
+        $identity = deploymentCatalogIdentities()[$table] ?? throw new RuntimeException('Invalid deployment data payload');
+        foreach ($records as $record) {
+            $found = deploymentDataSelect($database, $table, array_intersect_key($record, array_flip($identity)))
+                ?? throw new RuntimeException('Catalog entry missing');
+            $ids[$table][(string) $record['id']] = $found['id'];
+        }
+    }
     $schema = $database->getSchemaBuilder();
     $result = ['inserted' => 0, 'updated' => 0, 'unchanged' => 0, 'conflicts' => 0, 'details' => []];
+    $mapped = [];
     $written = [];
     try {
-        $database->transaction(function () use ($database, $schema, $registry, $payload, $storage, $source, &$ids, &$result, &$written, &$rowWrites): void {
+        $database->transaction(function () use ($database, $schema, $registry, $payload, $storage, $source, &$ids, &$mapped, &$result, &$written, &$rowWrites): void {
             foreach ($registry as $table => $identity) {
                 $rows = $payload['tables'][$table] ?? [];
                 if (! $rows) {
                     continue;
                 }
-                if ($table === 'reference_entries') {
-                    usort($rows, fn ($left, $right) => [$left['parent_id'] !== null, $left['id']] <=> [$right['parent_id'] !== null, $right['id']]);
-                }
+                $rows = deploymentDataParentsFirst($rows);
                 $columns = $schema->getColumns($table);
                 $primary = collect($schema->getIndexes($table))->firstWhere('primary', true)['columns'] ?? [];
                 $allowed = array_fill_keys(array_column($columns, 'name'), true);
@@ -325,7 +463,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                             $key = $link ? json_decode($link['target_key'], true, flags: JSON_THROW_ON_ERROR) : [];
                             $base = $link ? json_decode($link['field_hashes'], true, flags: JSON_THROW_ON_ERROR) : [];
                             $sourceCompany = match ($table) {
-                                'company_profiles' => (int) $sourceRow['company_id'],
+                                'company_profiles', 'company_documents' => (int) $sourceRow['company_id'],
                                 'companies' => (int) $sourceRow['id'],
                                 default => null,
                             };
@@ -417,6 +555,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                         $rowWrites = [];
                         if (isset($sourceRow['id'], $key['id'])) {
                             $ids[$table][(string) $sourceRow['id']] = $key['id'];
+                            $mapped[$table][(string) $sourceRow['id']] = $key['id'];
                         }
                     } catch (DeploymentDataConflict|QueryException $error) {
                         foreach ($rowWrites as $path) {
@@ -443,7 +582,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
         throw $error;
     }
 
-    return $result;
+    return $result + ['ids' => $mapped];
 }
 
 function deploymentReferenceSearchTerms(string $table, array $values): array

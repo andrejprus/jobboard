@@ -1,14 +1,16 @@
 import base64
 from hashlib import sha256
 from ftplib import error_perm
+from http.client import HTTPException
 import json
 from pathlib import Path, PurePosixPath
-from secrets import token_hex
+from secrets import token_bytes, token_hex
 import shlex
 import os
 import re
 import subprocess
-from time import time
+import tempfile
+from time import monotonic, time
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -17,13 +19,23 @@ from uuid import uuid4
 
 TOOLS = Path(__file__).resolve().parent
 SYNC_MIGRATION = '2026_12_24_030200_create_deployment_data_links.php'
+# Hard limit of one request: the server reads and decodes the whole body in memory.
 MAX_PAYLOAD = 24 * 1024 * 1024
+# A transfer is split well below that limit, so that one request also stays far from the server's 150 seconds.
+CHUNK_BYTES = 5 * 1024 * 1024
+CHUNK_ROWS = 800
+CARRIED_IDS_RESERVE = 4 * 1024 * 1024
 OPERATIONAL = frozenset({
     'api_request_metrics', 'audit_logs', 'cache', 'cache_locks', 'failed_jobs', 'job_batches', 'jobs',
     'migrations', 'password_reset_tokens', 'personal_access_tokens', 'sessions', 'security_events',
     'deployment_data_links', 'translation_provider_credentials', 'idempotency_keys',
     'seo_audit_runs', 'recruitment_activities',
 })
+# Tables that intentionally stay in their installation. Each one states why.
+EXCLUDED_TABLES = {
+    'cabinet_notifications': 'уведомления каждая установка создаёт из своих событий, а их ссылка на предмет зависит от категории',
+    'platform_settings': 'настройки принадлежат установке и меняются в её панели администратора, значения по умолчанию ставит посев',
+}
 RELEASE_CATALOGS = {'icon_entries', 'avatar_assets', 'themes', 'theme_publications'}
 EDITORIAL = {'platform_content', 'platform_content_revisions'}
 
@@ -58,7 +70,8 @@ def linked_files(table, row):
     if table == 'companies':
         logo = re.fullmatch(r'/api/v1/public/(company-media/[0-9]+/[0-9a-f-]+\.(?:jpg|png|webp))', row.get('logo') or '')
         return [logo.group(1)] if logo else []
-    fields = {'applications': 'resume_path', 'resume_versions': 'path', 'message_attachments': 'storage_path'}
+    fields = {'applications': 'resume_path', 'resume_versions': 'path', 'message_attachments': 'storage_path',
+              'company_documents': 'path', 'company_verification_documents': 'path'}
     if table in fields:
         return [row.get(fields[table])]
     if table == 'candidate_profiles':
@@ -87,20 +100,65 @@ def adapt_demo_company_links(tables, origin, destination):
                 profile[key] = prefix + quote(published, safe='')
 
 
-def collect_data(project, source, destination):
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
+
+
+def seed_baseline(application, folder):
+    """Install this release's catalogs into an empty database, the same way the server installed them."""
+    database = folder / 'baseline.sqlite'
+    database.touch()
+    storage = folder / 'storage'
+    for name in ('app/private', 'app/public', 'framework/cache/data', 'framework/sessions', 'framework/views', 'logs'):
+        (storage / name).mkdir(parents=True)
+    environment = {key: value for key, value in os.environ.items() if not key.startswith('DEPLOY_FTP_')}
+    environment.update({
+        'APP_ENV': 'production', 'APP_DEBUG': 'false', 'APP_KEY': 'base64:' + base64.b64encode(token_bytes(32)).decode(),
+        'DB_CONNECTION': 'sqlite', 'DB_DATABASE': str(database), 'DB_URL': '', 'LARAVEL_STORAGE_PATH': str(storage),
+        'CACHE_STORE': 'array', 'QUEUE_CONNECTION': 'sync', 'SESSION_DRIVER': 'array', 'LOG_CHANNEL': 'null',
+        # Compiled caches go to the temporary folder, so the checked release files stay untouched.
+        **{f'APP_{name}_CACHE': str(folder / f'{name.lower()}.php') for name in ('CONFIG', 'SERVICES', 'PACKAGES', 'ROUTES', 'EVENTS')},
+    })
+    for command in (('migrate', '--force'), ('db:seed', '--class=DatabaseSeeder', '--force')):
+        completed = subprocess.run([os.environ.get('PHP_BIN', 'php'), 'artisan', *command], cwd=application,
+                                   env=environment, capture_output=True, check=False)
+        if completed.returncode:
+            detail = (completed.stderr or completed.stdout).decode(errors='replace').strip()[-600:]
+            raise ValueError(f'Не удалось подготовить эталонные справочники выпуска ({command[0]}): {detail}')
+    return database
+
+
+def export_data(db_path, application):
+    with tempfile.TemporaryDirectory(prefix='jobboard-baseline-') as folder:
+        arguments = [str(db_path)]
+        if application is not None:
+            print('Сверяю локальные справочники с чистой установкой выпуска.')
+            arguments.append(str(seed_baseline(application, Path(folder))))
+        return subprocess.run(
+            [os.environ.get('PHP_BIN', 'php'), '-d', 'memory_limit=1G', str(TOOLS / 'export-release-data.php'), *arguments],
+            input=json.dumps(sorted(OPERATIONAL | RELEASE_CATALOGS | EDITORIAL | EXCLUDED_TABLES.keys())),
+            text=True, capture_output=True, check=False,
+        )
+
+
+def collect_data(project, source, destination, application=None):
     db_path, origin = local_data_source(project)
-    extracted = subprocess.run(
-        [os.environ.get('PHP_BIN', 'php'), str(TOOLS / 'export-release-data.php'), str(db_path)],
-        input=json.dumps(sorted(OPERATIONAL | RELEASE_CATALOGS | EDITORIAL)), text=True, capture_output=True, check=False,
-    )
+    extracted = export_data(db_path, application)
     if extracted.returncode:
         raise ValueError(extracted.stderr.strip() or 'Локальная SQLite недоступна для чтения.')
     database = json.loads(extracted.stdout)
+    if application is not None:
+        # A different schema would make every catalog row look edited and stop the transfer midway, after the upload.
+        released = {path.stem for path in (application / 'database/migrations').glob('*_*.php')}
+        if set(database['migrations']) != released:
+            missing = sorted(released - set(database['migrations']))
+            extra = sorted(set(database['migrations']) - released)
+            raise ValueError('Миграции локальной SQLite и выпуска различаются. Не применены локально: '
+                             f'{", ".join(missing) or "нет"}. Нет в выпуске: {", ".join(extra) or "нет"}.')
     adapt_demo_company_links(database['tables'], origin, destination.rstrip('/'))
     excluded = database['excluded']
     payload = {'source': source, 'tables': database['tables'], 'files': {}, 'geography': database['geography'],
-               'avatars': database['avatars']}
-    size = 0
+               'avatars': database['avatars'], 'lookups': database['lookups'], 'catalog': database['catalog']}
     missing_files = 0
     storage = (project / 'storage/app/private').resolve()
     for table, rows in payload['tables'].items():
@@ -115,12 +173,15 @@ def collect_data(project, source, destination):
                 if not file.resolve().is_relative_to(storage) or not file.is_file():
                     missing_files += 1
                     continue
-                size += file.stat().st_size
-                if size * 4 // 3 > MAX_PAYLOAD:
-                    raise ValueError('Вложения превышают размер одной безопасной передачи.')
+                if file.stat().st_size * 4 // 3 > MAX_PAYLOAD - CARRIED_IDS_RESERVE:
+                    raise ValueError('Одно из вложений превышает размер одной передачи.')
                 payload['files'][path] = base64.b64encode(file.read_bytes()).decode('ascii')
     count = sum(map(len, payload['tables'].values()))
     print(f'Из локальной SQLite подготовлено {count} записей и {len(payload["files"])} файлов.')
+    for table, totals in (payload['catalog'] or {}).items():
+        print(f'Справочник {table}: отличаются от установки выпуска {totals.get("sent", 0)} из {totals["total"]}.')
+    for table, reason in sorted(EXCLUDED_TABLES.items()):
+        print(f'Не переносится {table}: {reason}.')
     if missing_files:
         print(f'Записей со ссылками на отсутствующие локальные вложения: {missing_files}.')
     if excluded:
@@ -204,48 +265,127 @@ def seed_release(remote, url, inventory):
     return result
 
 
-def prepare_data(project, source, url):
-    payload, unsupported = collect_data(project, source, url)
-    body = json.dumps(payload, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
-    if len(body) > MAX_PAYLOAD:
-        raise ValueError('Объём синхронизации превышает размер одной передачи.')
-    return payload, unsupported, body
+def plan_chunks(payload):
+    """Split the transfer into requests in dependency order. A record always travels with its own files."""
+    overhead = len(encode({key: payload.get(key) for key in ('source', 'geography', 'avatars', 'lookups')}))
+    chunks, tables, files, size, count = [], {}, {}, overhead, 0
+    for table in load_registry():
+        for row in payload['tables'].get(table) or []:
+            paths = [path for path in linked_files(table, row) if path in payload['files']]
+            row_size = len(encode(row))
+
+            def cost(present):
+                return row_size + sum(len(path.encode()) + len(payload['files'][path]) + 8
+                                      for path in set(paths) if path not in present)
+
+            if count and (size + cost(files) > CHUNK_BYTES or count >= CHUNK_ROWS):
+                chunks.append({'tables': tables, 'files': files})
+                tables, files, size, count = {}, {}, overhead, 0
+            if overhead + cost({}) > MAX_PAYLOAD - CARRIED_IDS_RESERVE:
+                raise ValueError(f'Запись таблицы {table} с вложениями не помещается в одну передачу.')
+            size += cost(files)
+            count += 1
+            tables.setdefault(table, []).append(row)
+            files.update({path: payload['files'][path] for path in paths})
+    if count:
+        chunks.append({'tables': tables, 'files': files})
+    return chunks
 
 
-def sync_data(remote, project, url, data):
-    payload, unsupported, body = data
-    if remote.file(f'jobboard/database/migrations/{SYNC_MIGRATION}') is None:
-        migration = project / 'database/migrations' / SYNC_MIGRATION
-        remote.put_bytes(f'jobboard/database/migrations/{SYNC_MIGRATION}', migration.read_bytes())
-    print('Применяю миграции и объединяю данные на сервере.')
+def prepare_data(project, source, url, application=None):
+    payload, unsupported = collect_data(project, source, url, application)
+    chunks = plan_chunks(payload)
+    size = sum(len(encode(chunk)) for chunk in chunks) / (1024 * 1024)
+    print(f'Передача разделена на запросы: {len(chunks)}, всего {size:.1f} МиБ.')
+    return payload, unsupported, chunks
+
+
+def send_stage(remote, url, body):
+    """Send one request. Every stage is safe to repeat."""
     try:
         result = send_data(remote, url, body)
-    except (TimeoutError, URLError) as error:
+    except (TimeoutError, ConnectionError, HTTPException, URLError) as error:
         if isinstance(error, HTTPError) and error.code not in (408, 429, 502, 503, 504):
             raise
-        print('Сервер не подтвердил передачу. Безопасно повторяю объединение.')
+        print('Сервер не подтвердил передачу. Безопасно повторяю запрос.')
         result = send_data(remote, url, body)
     if result.get('issue') == 'sqlite-busy':
-        print('SQLite занята другой операцией. Повторяю объединение.')
+        print('SQLite занята другой операцией. Повторяю запрос.')
         result = send_data(remote, url, body)
     if not result.get('complete'):
         phase = result.get('phase', 'unknown')
         issue = result.get('issue', 'unknown')
         raise ValueError(f'Сервер остановил синхронизацию. Этап {phase}, код {issue}.')
-    names = sorted(path.stem for path in (project / 'database/migrations').glob('*_*.php'))
+    return result
+
+
+def sync_data(remote, project, url, data, code=None):
+    """`code` is the application that was published; the report stays in the project."""
+    payload, unsupported, chunks = data
+    code = code or project
+    if remote.file(f'jobboard/database/migrations/{SYNC_MIGRATION}') is None:
+        migration = code / 'database/migrations' / SYNC_MIGRATION
+        remote.put_bytes(f'jobboard/database/migrations/{SYNC_MIGRATION}', migration.read_bytes())
+    names = sorted(path.stem for path in (code / 'database/migrations').glob('*_*.php'))
     expected_migrations = sha256('\n'.join(names).encode()).hexdigest()
-    if result.get('migration_digest') != expected_migrations or result.get('foreign_keys_valid') is not True:
-        raise ValueError('Миграции рабочего сервера или внешние ключи не прошли сверку.')
-    result['unsupported_tables'] = unsupported
+    total = sum(map(len, payload['tables'].values()))
     report = project / '.unlazy/deploy-data/last-result.json'
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(f'Слияние завершено. Добавлено {result["inserted"]}, обновлено {result["updated"]}, '
-          f'без изменений {result["unchanged"]}, конфликтов {result["conflicts"]}.')
-    if result['conflicts'] or unsupported:
+    summary = {'complete': False, 'inserted': 0, 'updated': 0, 'unchanged': 0, 'conflicts': 0, 'details': [],
+               'records_sent': total, 'requests': [], 'unsupported_tables': unsupported,
+               'excluded_tables': EXCLUDED_TABLES, 'catalog': payload.get('catalog') or {}}
+
+    def save():
+        report.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+    def timed(body):
+        started = monotonic()
+        result = send_stage(remote, url, body)
+        summary['requests'].append({'bytes': len(body), 'seconds': round(monotonic() - started, 1),
+                                    'server_ms': result.get('elapsed_ms'), 'peak_memory': result.get('peak_memory')})
+        return result
+
+    try:
+        print('Применяю миграции и установочные каталоги на сервере.')
+        prepared = timed(encode({'stage': 'prepare'}))
+        if prepared.get('migration_digest') != expected_migrations:
+            raise ValueError('Миграции рабочего сервера не прошли сверку.')
+        summary['applied_release_migrations'] = prepared.get('applied_release_migrations')
+        shared = {key: payload.get(key) for key in ('source', 'geography', 'avatars', 'lookups')}
+        carried = {}
+        for number, chunk in enumerate(chunks, 1):
+            body = encode({'stage': 'rows', **shared, 'ids': carried, **chunk})
+            if len(body) > MAX_PAYLOAD:
+                raise ValueError('Объём запроса превышает размер одной передачи.')
+            result = timed(body)
+            for key in ('inserted', 'updated', 'unchanged', 'conflicts'):
+                summary[key] += result[key]
+            summary['details'] += result.get('details') or []
+            for table, mapping in (result.get('ids') or {}).items():
+                carried.setdefault(table, {}).update(mapping)
+            rows = sum(map(len, chunk['tables'].values()))
+            print(f'  запрос {number}/{len(chunks)}: записей {rows}, файлов {len(chunk["files"])}, '
+                  f'добавлено {result["inserted"]}, обновлено {result["updated"]}, без изменений {result["unchanged"]}, '
+                  f'конфликтов {result["conflicts"]}, {summary["requests"][-1]["seconds"]} с.', flush=True)
+            save()
+        finished = timed(encode({'stage': 'finish', 'source': payload['source'],
+                                 'tables': [table for table, rows in payload['tables'].items() if rows]}))
+        if finished.get('foreign_keys_valid') is not True or finished.get('integrity_valid') is not True:
+            raise ValueError('Внешние ключи или целостность рабочей SQLite не прошли сверку.')
+        summary.update({key: finished.get(key) for key in ('foreign_keys_valid', 'integrity_valid', 'available_roles',
+                                                           'theme_published', 'linked_records')})
+        summary['complete'] = True
+    finally:
+        save()
+    print(f'Слияние завершено. Добавлено {summary["inserted"]}, обновлено {summary["updated"]}, '
+          f'без изменений {summary["unchanged"]}, конфликтов {summary["conflicts"]}.')
+    if summary['conflicts'] or unsupported:
         print(f'Безопасные изменения применены. Разбор остальных записей в {report.relative_to(project)}.')
         raise ValueError('Перенос требует разбора конфликтов или таблиц без правила.')
-    total = sum(len(rows) for rows in payload['tables'].values())
-    if sum(result[key] for key in ('inserted', 'updated', 'unchanged')) != total:
+    if sum(summary[key] for key in ('inserted', 'updated', 'unchanged')) != total:
         raise ValueError('Число обработанных записей на сервере отличается от переданного.')
-    return result
+    linked = summary.get('linked_records') or {}
+    short = [table for table, rows in payload['tables'].items() if rows and linked.get(table, 0) < len(rows)]
+    if short:
+        raise ValueError('На сервере не все записи получили связь с источником: ' + ', '.join(short) + '.')
+    return summary
