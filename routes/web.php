@@ -71,6 +71,7 @@ Route::middleware([UseManagedLanguage::class, ApplySeoRedirect::class])->group(f
     Route::get('/about', InformationPageController::class)->name('web.public.about');
     Route::get('/contact', InformationPageController::class)->name('web.public.contact');
     Route::get('/faq', [InformationPageController::class, 'faq'])->name('web.public.faq');
+    Route::get('/mobile-app', [InformationPageController::class, 'mobileApp'])->name('web.public.mobile-app');
     Route::get('/{policy}', PublicPolicyPageController::class)
         ->whereIn('policy', PlatformContent::POLICIES)->name('web.public.policy');
     Route::get('/{collection}/{slug?}', EditorialPageController::class)

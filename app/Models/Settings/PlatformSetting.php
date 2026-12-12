@@ -109,7 +109,7 @@ class PlatformSetting extends Model
                 'default' => LocaleDateFormats::defaults(),
                 'rules' => ['bail', 'required', 'array', function (string $attribute, mixed $value, \Closure $fail): void {
                     if (! LocaleDateFormats::validate($value)) {
-                        $fail('The selected date formats are invalid.');
+                        $fail('validation.in')->translate();
                     }
                 }],
             ],

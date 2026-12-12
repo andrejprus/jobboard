@@ -20,7 +20,7 @@ final class PublicPolicyPageController
     public function __invoke(string $policy, PlatformContent $content, ManagedLanguage $languages, PublicPage $seo): Response
     {
         $locale = app()->getLocale();
-        $messages = (array) $languages->publishedVersion($locale, ['navigation', 'public'])['entries'];
+        $messages = $languages->publishedPageEntries($locale, ['navigation', 'public']);
         [$label, $fallback, $category] = self::PRESENTATION[$policy];
         $entry = $content->findPublished($policy, $locale);
         $path = route('web.public.policy', compact('policy'), absolute: false);

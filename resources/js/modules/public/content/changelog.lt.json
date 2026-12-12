@@ -1,5 +1,36 @@
 [
     {
+        "date": "2026-12-12",
+        "sections": {
+            "website": [
+                {
+                    "id": "android-app-page-texts-and-address",
+                    "icon": "tabler:device-mobile",
+                    "text": "Paruoštas puslapis apie „Android“ programėlę: jo ir poraštės tekstai išversti į visas svetainės kalbas, puslapį galima atverti tiesioginiu adresu ir jo turinys matomas iškart. Svetainėje tai atsiras po kito atnaujinimo."
+                },
+                {
+                    "id": "portal-name-on-information-pages",
+                    "icon": "tabler:info-circle",
+                    "text": "Informaciniuose ir taisyklių puslapiuose vietoj techninio žymens iškart rodomas svetainės pavadinimas. Svetainėje tai atsiras po kito atnaujinimo."
+                }
+            ],
+            "administrators": [
+                {
+                    "id": "date-format-settings-texts",
+                    "icon": "calendar",
+                    "text": "Paruošti datų formatų nustatymų tekstai visomis svetainės kalbomis."
+                }
+            ],
+            "maintenance": [
+                {
+                    "id": "release-build-fixed-publication-pending",
+                    "icon": "tabler:tool",
+                    "text": "Sutvarkytos klaidos, dėl kurių nepavyko paruošti svetainės atnaujinimo. Atnaujinimas dar nepaskelbtas: pirmiausia reikia nuspręsti, kuriuos duomenis perkelti į viešą svetainę."
+                }
+            ]
+        }
+    },
+    {
         "date": "2026-12-11",
         "sections": {
             "jobSeekers": [

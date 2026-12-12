@@ -6,7 +6,7 @@ test('mobile app page explains live updates and footer links include icons at co
         await page.goto('/mobile-app');
 
         const main = page.getByRole('main');
-        await expect(main.getByRole('heading', { level: 1, name: 'JobBoard on Android' })).toBeVisible();
+        await expect(main.getByRole('heading', { level: 1, name: 'Portal Fixture on Android' })).toBeVisible();
         await expect(main.getByText(/changes to the website appear in the app/u)).toBeVisible();
         await expect(main.getByRole('heading', { name: 'Find work that fits your life' })).toBeVisible();
         await expect(main.getByRole('button', { name: 'APK is being prepared' })).toBeVisible();
@@ -27,5 +27,5 @@ test('mobile app footer entry navigates to the app page without removing existin
     await expect(oldLink).toBeVisible();
     await footer.getByRole('link', { name: 'Get the mobile app' }).click();
     await expect(page).toHaveURL('/mobile-app');
-    await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'JobBoard on Android' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Portal Fixture on Android' })).toBeVisible();
 });

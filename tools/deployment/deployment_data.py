@@ -204,11 +204,16 @@ def seed_release(remote, url, inventory):
     return result
 
 
-def sync_data(remote, project, url, source):
+def prepare_data(project, source, url):
     payload, unsupported = collect_data(project, source, url)
     body = json.dumps(payload, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
     if len(body) > MAX_PAYLOAD:
         raise ValueError('Объём синхронизации превышает размер одной передачи.')
+    return payload, unsupported, body
+
+
+def sync_data(remote, project, url, data):
+    payload, unsupported, body = data
     if remote.file(f'jobboard/database/migrations/{SYNC_MIGRATION}') is None:
         migration = project / 'database/migrations' / SYNC_MIGRATION
         remote.put_bytes(f'jobboard/database/migrations/{SYNC_MIGRATION}', migration.read_bytes())

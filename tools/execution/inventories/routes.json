@@ -100,6 +100,15 @@
       "redirect": false
     },
     {
+      "path": "/mobile-app",
+      "name": "mobile-app",
+      "layout": "resources/js/components/layouts/PublicLayout.vue",
+      "component": "resources/js/modules/public/pages/AppDownloadView.vue",
+      "access": [],
+      "group": "common, components, navigation, errors, editor, jobs, offers, public",
+      "redirect": false
+    },
+    {
       "path": "/help",
       "name": "help",
       "layout": "resources/js/components/layouts/PublicLayout.vue",
@@ -7658,6 +7667,17 @@
       "action": "App\\Http\\Controllers\\Settings\\WebManifestController",
       "middleware": [
         "web"
+      ]
+    },
+    {
+      "uri": "mobile-app",
+      "method": "GET|HEAD",
+      "name": "web.public.mobile-app",
+      "action": "App\\Http\\Controllers\\ContentManagement\\PublicSite\\InformationPageController@mobileApp",
+      "middleware": [
+        "web",
+        "App\\Http\\Middleware\\Localization\\UseManagedLanguage",
+        "App\\Http\\Middleware\\Seo\\ApplySeoRedirect"
       ]
     },
     {

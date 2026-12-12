@@ -1,0 +1,18 @@
+#!/bin/sh
+if [ "$(git symbolic-ref --quiet --short HEAD)" != main ]; then
+    printf 'Коммиты проекта разрешены только в main.\n' >&2
+    exit 1
+fi
+
+node "$(dirname "$0")/../tools/execution/repository-policy.mjs" --staged || exit 1
+
+if git diff --cached --name-only --diff-filter=ACMR -- resources/js resources/views | grep -Eq '\.(vue|blade\.php)$'; then
+    node "$(dirname "$0")/../tools/architecture/navigation-actions.mjs" --staged || exit 1
+fi
+
+if git ls-files --error-unmatch -- deploy.command >/dev/null 2>&1; then
+    printf 'Локальный deploy.command содержит данные подключения. Уберите его из индекса Git.\n' >&2
+    exit 1
+fi
+
+exec node "$(dirname "$0")/../tools/changelog/check.mjs" --staged

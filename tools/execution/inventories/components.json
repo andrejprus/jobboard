@@ -2071,6 +2071,14 @@
     ]
   },
   {
+    "path": "resources/js/modules/public/pages/AppDownloadView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "mobile-app"
+    ]
+  },
+  {
     "path": "resources/js/modules/public/pages/ChangelogView.vue",
     "kind": "Страница",
     "typed": true,

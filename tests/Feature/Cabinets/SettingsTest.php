@@ -46,6 +46,12 @@ class SettingsTest extends TestCase
         'ui_company_navigation' => true,
     ];
 
+    private const DEFAULT_DATE_FORMATS = [
+        'de' => 'day_month_year_dot', 'en' => 'month_day_year_slash', 'es' => 'day_month_year_slash', 'et' => 'day_month_year_dot',
+        'fr' => 'day_month_year_slash', 'it' => 'day_month_year_slash', 'lt' => 'year_month_day_dash', 'lv' => 'day_month_year_dot',
+        'pl' => 'day_month_year_dot', 'pt' => 'day_month_year_slash', 'ru' => 'day_month_year_dot', 'uk' => 'day_month_year_dot',
+    ];
+
     public function test_platform_defaults_are_defined_in_code(): void
     {
         $this->assertSame([
@@ -60,6 +66,7 @@ class SettingsTest extends TestCase
             'public_header_order' => self::DEFAULT_HEADER,
             'public_header_icons' => self::DEFAULT_HEADER_ICONS,
             'public_header_hidden' => [],
+            'date_formats' => self::DEFAULT_DATE_FORMATS,
             ...self::DEFAULT_UI,
         ], PlatformSetting::defaults());
         $this->assertSame(PlatformSetting::defaults(), PlatformSetting::resolved());
@@ -126,7 +133,7 @@ class SettingsTest extends TestCase
         PlatformSetting::set('maintenance_banner', 'Fixture announcement');
         PlatformSetting::query()->insert(['key' => 'internal_config', 'value' => '"private"']);
         $this->getJson($public)->assertOk()->assertExactJson(['data' => [
-            'maintenance_banner' => 'Fixture announcement', 'public_header_order' => self::DEFAULT_HEADER, 'public_header_icons' => self::DEFAULT_HEADER_ICONS, 'public_header_hidden' => [], ...self::DEFAULT_UI,
+            'maintenance_banner' => 'Fixture announcement', 'public_header_order' => self::DEFAULT_HEADER, 'public_header_icons' => self::DEFAULT_HEADER_ICONS, 'public_header_hidden' => [], 'date_formats' => self::DEFAULT_DATE_FORMATS, ...self::DEFAULT_UI,
         ]]);
         $actor = $this->admin();
         Sanctum::actingAs($actor);
@@ -145,6 +152,7 @@ class SettingsTest extends TestCase
             'public_header_order' => self::DEFAULT_HEADER,
             'public_header_icons' => self::DEFAULT_HEADER_ICONS,
             'public_header_hidden' => [],
+            'date_formats' => self::DEFAULT_DATE_FORMATS,
             ...$changes,
         ];
         $response = $this->patchJson($admin, $changes)->assertOk();
@@ -157,7 +165,7 @@ class SettingsTest extends TestCase
         $this->assertDatabaseHas(AuditLog::class, ['actor_id' => $actor->id, 'action' => 'platform.settings_updated']);
         Cache::forget(PlatformSetting::CACHE_KEY);
         $this->getJson($admin)->assertOk()->assertExactJson(['data' => $expected]);
-        $this->getJson($public)->assertOk()->assertExactJson(['data' => ['maintenance_banner' => 'Fixture announcement', 'public_header_order' => self::DEFAULT_HEADER, 'public_header_icons' => self::DEFAULT_HEADER_ICONS, 'public_header_hidden' => [], ...$changes]]);
+        $this->getJson($public)->assertOk()->assertExactJson(['data' => ['maintenance_banner' => 'Fixture announcement', 'public_header_order' => self::DEFAULT_HEADER, 'public_header_icons' => self::DEFAULT_HEADER_ICONS, 'public_header_hidden' => [], 'date_formats' => self::DEFAULT_DATE_FORMATS, ...$changes]]);
     }
 
     public function test_invalid_appearance_fields_reject_the_entire_update(): void
@@ -181,7 +189,7 @@ class SettingsTest extends TestCase
         $this->seed(PlatformUiSettingsSeeder::class);
         $this->assertDatabaseCount(PlatformSetting::class, count(self::DEFAULT_UI) + 1);
         $this->getJson('/api/v1/public/settings')->assertOk()->assertExactJson(['data' => [
-            'maintenance_banner' => 'Fixture announcement', 'public_header_order' => self::DEFAULT_HEADER, 'public_header_icons' => self::DEFAULT_HEADER_ICONS, 'public_header_hidden' => [], ...self::DEFAULT_UI, 'ui_card_radius' => 'soft',
+            'maintenance_banner' => 'Fixture announcement', 'public_header_order' => self::DEFAULT_HEADER, 'public_header_icons' => self::DEFAULT_HEADER_ICONS, 'public_header_hidden' => [], 'date_formats' => self::DEFAULT_DATE_FORMATS, ...self::DEFAULT_UI, 'ui_card_radius' => 'soft',
         ]]);
     }
 

@@ -50,6 +50,7 @@ describe('JobIndex', () => {
         const { wrapper } = await mountPage(JobIndex, { path: '/jobs' });
         await wrapper.find('#search').setValue('vue');
         await wrapper.get('form[role="search"]').trigger('submit');
+        await vi.dynamicImportSettled();
         await flushPromises();
         expect(lastSearch()).toEqual({ page: 1, q: 'vue' });
     });

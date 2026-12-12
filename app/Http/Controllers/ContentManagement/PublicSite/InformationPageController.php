@@ -15,7 +15,7 @@ final class InformationPageController
     {
         $type = $request->routeIs('web.public.about') ? 'about' : 'contact';
         $locale = app()->getLocale();
-        $messages = (array) $languages->publishedVersion($locale, ['navigation', 'public'])['entries'];
+        $messages = $languages->publishedPageEntries($locale, ['navigation', 'public']);
         $title = $messages["navigation.public.$type"];
         $description = $messages[$type === 'about' ? 'public.about.intro' : 'public.contact.description'];
         $body = $type === 'about' ? $messages['public.about.body'] : null;
@@ -29,10 +29,34 @@ final class InformationPageController
         ]);
     }
 
+    /** Indexing stays off until a signed Android package is published. */
+    public function mobileApp(ManagedLanguage $languages, PublicPage $seo): Response
+    {
+        $messages = $languages->publishedPageEntries(app()->getLocale(), ['public']);
+        $title = $messages['public.app.title'];
+        $description = $messages['public.app.subtitle'];
+        $sections = [];
+        foreach (['jobs', 'companies', 'candidate', 'employer', 'language'] as $feature) {
+            $sections[] = ['label' => $messages["public.app.features.{$feature}Title"], 'items' => [$messages["public.app.features.{$feature}Text"]]];
+        }
+        $sections[] = ['label' => $messages['public.app.refreshTitle'], 'items' => [$messages['public.app.refreshText']]];
+
+        return PublicPage::render([
+            ...$seo->metadata(route('web.public.mobile-app', absolute: false), $title, $description, indexable: false),
+            'publicEntry' => 'resources/js/modules/public/pages/AppDownloadView.vue',
+            'publicContent' => [
+                'title' => $title,
+                'intro' => $description,
+                'body' => implode("\n", [$messages['public.app.liveUpdates'], $messages['public.app.comingSoon'], $messages['public.app.androidVersion']]),
+                'sections' => $sections,
+            ],
+        ]);
+    }
+
     public function faq(ManagedLanguage $languages, PlatformContent $platformContent, PublicPage $seo): Response
     {
         $locale = app()->getLocale();
-        $messages = (array) $languages->publishedVersion($locale, ['faq', 'home', 'navigation', 'public'])['entries'];
+        $messages = $languages->publishedPageEntries($locale, ['faq', 'home', 'navigation', 'public']);
         $entry = $platformContent->findPublished('faq', $locale);
         $description = $messages['public.faq.description'];
         $title = $messages['navigation.footer.help'];

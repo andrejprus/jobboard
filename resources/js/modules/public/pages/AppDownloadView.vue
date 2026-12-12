@@ -3,46 +3,31 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { onMounted, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { appFeatures } from '../content/appFeatures';
 
+// No signed APK is published yet, so the page does not offer a download.
 const { text: t } = useLanguageStore();
-const apkUrl = '/downloads/jobboard-android.apk';
-const apkAvailable = ref(false);
-
-onMounted(async () => {
-    try {
-        const response = await fetch(apkUrl, { method: 'HEAD', credentials: 'omit', cache: 'no-store' });
-        apkAvailable.value = response.ok && /(?:application\/vnd\.android\.package-archive|application\/octet-stream)/u.test(response.headers.get('Content-Type') ?? '')
-            && Number(response.headers.get('Content-Length') ?? 0) > 0;
-    } catch {
-        apkAvailable.value = false;
-    }
-});
 </script>
 
 <template>
   <section class="grid gap-8 py-8 sm:gap-10 sm:py-12" aria-labelledby="mobile-app-title">
-    <header class="grid items-center gap-8 rounded-xl border border-subtle bg-surface-muted p-5 sm:p-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,.85fr)] lg:gap-12 lg:p-12">
+    <header class="grid items-center gap-8 rounded-xl border border-subtle bg-surface-muted p-5 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
       <div class="ui-section-flow min-w-0">
-        <span class="inline-flex items-center gap-2 rounded-full border border-info-line bg-info-surface px-3 py-1 text-sm font-medium text-primary">
+        <span class="inline-flex items-center gap-2 rounded-full border border-info-line bg-info-surface px-3 py-1 text-sm font-medium text-info">
           <UiIcon name="tabler:brand-android" size="inline" /> {{ t('public.app.androidBadge') }}
         </span>
         <UiHeading as="h1" id="mobile-app-title" size="xl" class="wrap-anywhere">{{ t('public.app.title') }}</UiHeading>
         <p class="max-w-prose text-lg text-secondary wrap-anywhere">{{ t('public.app.subtitle') }}</p>
         <p class="max-w-prose text-secondary wrap-anywhere">{{ t('public.app.liveUpdates') }}</p>
         <div class="flex flex-wrap items-center gap-3">
-          <UiButton v-if="apkAvailable" :href="apkUrl" icon="download" :download="'jobboard-android.apk'">
-            {{ t('public.app.download') }}
-          </UiButton>
-          <UiButton v-else icon="time" disabled variant="secondary">{{ t('public.app.comingSoon') }}</UiButton>
+          <UiButton icon="time" disabled variant="secondary">{{ t('public.app.comingSoon') }}</UiButton>
           <span class="text-sm text-secondary">{{ t('public.app.androidVersion') }}</span>
         </div>
       </div>
 
       <div class="grid justify-items-center" aria-hidden="true">
-        <div class="w-full max-w-[19rem] rounded-[2rem] border-[6px] border-strong bg-surface p-3 shadow-lg">
+        <div class="w-full max-w-xs rounded-2xl border-4 border-strong bg-surface p-3">
           <div class="mb-4 flex justify-center"><span class="h-1 w-12 rounded-full bg-border-strong"></span></div>
           <div class="grid gap-4 p-2">
             <div class="flex items-center gap-3">
@@ -75,8 +60,8 @@ onMounted(async () => {
       </div>
     </section>
 
-    <section class="grid gap-4 rounded-xl border border-subtle p-5 sm:grid-cols-[auto_1fr] sm:items-start sm:p-7" aria-labelledby="mobile-app-refresh-title">
-      <span class="grid size-12 place-items-center rounded-full bg-success-surface text-success"><UiIcon name="refresh" size="primary" /></span>
+    <section class="flex flex-col items-start gap-4 rounded-xl border border-subtle p-5 sm:flex-row sm:p-6" aria-labelledby="mobile-app-refresh-title">
+      <span class="grid size-12 shrink-0 place-items-center rounded-full bg-success-surface text-success"><UiIcon name="refresh" size="primary" /></span>
       <div class="ui-section-flow min-w-0">
         <UiHeading as="h2" id="mobile-app-refresh-title" size="sm">{{ t('public.app.refreshTitle') }}</UiHeading>
         <p class="text-secondary wrap-anywhere">{{ t('public.app.refreshText') }}</p>

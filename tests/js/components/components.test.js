@@ -6,7 +6,7 @@ import Footer from '@/components/navigation/Footer.vue';
 import english from '@/localization/locales/en.json';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import api from '@/api/client';
-import { mountPage, makeJob, respondByUrl, httpError } from '../helpers';
+import { mountPage, makeJob, respondByUrl, httpError, flushPromises } from '../helpers';
 
 vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
@@ -115,6 +115,8 @@ describe('JobFilters', () => {
         await wrapper.get('#type').setValue('2');
         expect(wrapper.emitted('apply')).toBeUndefined();
         await wrapper.get('form').trigger('submit');
+        await vi.dynamicImportSettled();
+        await flushPromises();
         expect(wrapper.emitted('apply')).toEqual([[{ q: 'php', category_id: '1', employment_type: '2' }]]);
     });
 

@@ -300,8 +300,8 @@
     },
     {
       "module": "public",
-      "pages": 12,
-      "components": 12,
+      "pages": 13,
+      "components": 13,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -466,8 +466,8 @@
       "key": "page-components",
       "label": "Компонент страницы найден",
       "unit": "Маршруты Vue без перенаправлений",
-      "numerator": 108,
-      "denominator": 108,
+      "numerator": 109,
+      "denominator": 109,
       "missing": []
     },
     {

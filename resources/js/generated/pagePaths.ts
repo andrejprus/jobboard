@@ -104,6 +104,7 @@ export const pageTemplates = {
     "job-locations-detail": "/job-locations/:kind/:entry",
     "jobs": "/jobs",
     "login": "/login",
+    "mobile-app": "/mobile-app",
     "privacy": "/privacy",
     "profile": "/profile",
     "register": "/register",

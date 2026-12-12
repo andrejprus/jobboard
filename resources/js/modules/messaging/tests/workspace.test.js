@@ -48,13 +48,16 @@ describe('chat workspace', () => {
         serve({ [base]: () => ({ data: [{ ...conversation, messages: [first] }] }) });
         const { wrapper, pinia } = await mountPage(ChatView, { path: '/candidate/messages', user: seeker });
         const time = wrapper.get('[data-test=conversation] time');
-        const formatted = (locale) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
-            .format(new Date(first.created_at));
+        // The platform date pattern replaces the locale's medium date; the time keeps the locale's short style.
+        const formatted = (locale, separator) => [
+            new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit' }),
+            new Intl.DateTimeFormat(locale, { timeStyle: 'short' }),
+        ].map((formatter) => formatter.format(new Date(first.created_at))).join(separator);
         expect(time.attributes('datetime')).toBe(first.created_at);
-        expect(time.text()).toBe(formatted('en'));
+        expect(time.text()).toBe(formatted('en', ', '));
         useLanguageStore(pinia).current = 'lt';
         await flushPromises();
-        expect(time.text()).toBe(formatted('lt'));
+        expect(time.text()).toBe(formatted('lt', ' '));
     });
 
     it('links to the permitted candidate profile in the owning company', async () => {
@@ -152,6 +155,8 @@ describe('chat workspace', () => {
         Object.defineProperty(input.element, 'files', { configurable: true, value: [new File(['%PDF'], 'work.pdf', { type: 'application/pdf' })] });
         await input.trigger('change');
         await wrapper.get('[data-test=chat-composer]').trigger('submit');
+        await vi.dynamicImportSettled();
+        await flushPromises();
         const [, payload, config] = api.post.mock.calls[0];
         config.onUploadProgress({ loaded: 50, total: 100 });
         await flushPromises();
@@ -200,6 +205,7 @@ describe('chat workspace', () => {
         try {
             await wrapper.get('#chat-message-body').setValue(ownMessage.content);
             await wrapper.get('[data-test=chat-composer]').trigger('submit');
+            await vi.dynamicImportSettled();
             await flushPromises();
             expect(wrapper.findAll('[data-test=message]').map((item) => item.attributes('data-message-id'))).toEqual(['12', '13', '15']);
 
@@ -273,6 +279,7 @@ describe('chat workspace', () => {
         await input.trigger('change');
         await wrapper.get('textarea').setValue('Draft text');
         await wrapper.get('[data-test=chat-composer]').trigger('submit');
+        await vi.dynamicImportSettled();
         await flushPromises();
         expect(wrapper.get('textarea').element.value).toBe('Draft text');
         expect(wrapper.get('li[aria-invalid=true]').text()).toContain('The document could not be read.');
@@ -305,6 +312,8 @@ describe('chat workspace', () => {
         try {
             await wrapper.get('textarea').setValue(sent.content);
             await wrapper.get('[data-test=chat-composer]').trigger('submit');
+            await vi.dynamicImportSettled();
+            await flushPromises();
             expect(wrapper.find('[data-test=cancel-upload]').exists()).toBe(true);
 
             window.dispatchEvent(new Event('focus'));
@@ -334,10 +343,14 @@ describe('chat workspace', () => {
             expect(wrapper.get('#chat-message-body').attributes('aria-invalid')).toBe('true');
             expect(wrapper.get('[data-test=send-message]').attributes()).toHaveProperty('disabled');
             await wrapper.get('[data-test=chat-composer]').trigger('submit');
+            await vi.dynamicImportSettled();
+            await flushPromises();
             expect(api.post).not.toHaveBeenCalled();
 
             await wrapper.get('textarea').setValue('🙂'.repeat(10000));
             await wrapper.get('[data-test=chat-composer]').trigger('submit');
+            await vi.dynamicImportSettled();
+            await flushPromises();
             expect(api.post).toHaveBeenCalledOnce();
             expect(wrapper.get('#chat-upload-status').text()).toBe('Отправка сообщения…');
         } finally {

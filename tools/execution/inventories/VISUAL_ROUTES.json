@@ -226,6 +226,24 @@
       "fixture": "static"
     },
     {
+      "name": "mobile-app",
+      "path": "/mobile-app",
+      "account": "guest",
+      "component": "resources/js/modules/public/pages/AppDownloadView.vue",
+      "layout": "resources/js/components/layouts/PublicLayout.vue",
+      "translationGroups": [
+        "common",
+        "components",
+        "navigation",
+        "errors",
+        "editor",
+        "jobs",
+        "offers",
+        "public"
+      ],
+      "fixture": "static"
+    },
+    {
       "name": "help",
       "path": "/help",
       "account": "guest",

@@ -190,7 +190,7 @@ describe('PublicLayout shell', () => {
         expect(footer.find('a[href="/companies"]').exists()).toBe(false);
         expect(footer.get('a[href="/faq"]').attributes('aria-current')).toBeUndefined();
         expect(footer.get('a[href="/?section=candidate"]').attributes('aria-current')).toBe('location');
-        expect(footer.get('a[href="/?section=employer"]').attributes('aria-current')).toBe('false');
+        expect(footer.get('a[href="/?section=employer"]').attributes('aria-current')).toBeUndefined();
         expect(footer.findAll('a[href*="#"]')).toHaveLength(0);
     });
 

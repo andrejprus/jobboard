@@ -114,7 +114,14 @@ try {
         return ['tables' => $records, 'geography' => $geography, 'avatars' => $avatars, 'excluded' => $excluded];
     });
     echo deploymentDataJson($report);
-} catch (Throwable) {
-    fwrite(STDERR, "Экспорт данных остановлен. Проверьте схему, ссылки и размер пакета.\n");
+} catch (Throwable $error) {
+    // Only this script's own messages are shown: database errors can carry record values.
+    $reason = match (true) {
+        $error->getMessage() === 'Deployment data exceeds payload limit' => 'Записи для переноса занимают больше 24 МиБ.',
+        $error->getMessage() === 'A referenced location is missing' => 'Запись ссылается на отсутствующее место.',
+        str_starts_with($error->getMessage(), 'Deployment schema mismatch for ') => $error->getMessage(),
+        default => 'Проверьте схему, ссылки и размер пакета.',
+    };
+    fwrite(STDERR, "Экспорт данных остановлен. {$reason}\n");
     exit(1);
 }

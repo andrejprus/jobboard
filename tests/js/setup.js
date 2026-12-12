@@ -3,6 +3,10 @@ import { enableAutoUnmount } from '@vue/test-utils';
 import { seedInterfaceMessages } from '../../resources/js/localization/messages';
 import english from '../../resources/js/localization/locales/en.json';
 
+// UiForm imports its rule catalog on first use. Keeping it in the module cache lets a submit settle
+// within flushPromises instead of racing the first transform of the file.
+await import('../../resources/js/generated/validationRules');
+
 seedInterfaceMessages(english);
 if (typeof document !== 'undefined') {
     const identity = document.createElement('meta');

@@ -97,6 +97,7 @@ describe('admin screens', () => {
             registration_enabled: true, maintenance_banner: null, max_active_jobs_per_employer: 0,
             candidate_headline_max: 150, candidate_headline_label: 'headline', public_header_order: ['home', 'jobs', 'locations', 'companies', 'about', 'contact'], ...platformUiDefaults,
             candidate_headline_clearable: true,
+            date_formats: { en: 'month_day_year_slash', lt: 'year_month_day_dash' },
             candidate_field_actions: { hide_clear: [], enable_copy: [], variant: 'ghost', clear_icon: 'close', copy_first: false, overrides: [] },
             job_field_actions: { hide_clear: [], enable_copy: [], enable_reset: [], variant: 'ghost', clear_icon: 'close', copy_first: false, overrides: [] },
             public_header_icons: { home: 'home', jobs: 'jobs', locations: 'location', companies: 'companies', about: 'info', contact: 'email' },

@@ -433,6 +433,8 @@ describe('JobShow (job details page)', () => {
             const pending = deferred();
             api.post.mockReturnValueOnce(pending.promise);
             await wrapper.find('[data-test="apply-form"]').trigger('submit');
+            await vi.dynamicImportSettled();
+            await flushPromises();
             const button = wrapper.get('[data-test="send-application"]');
             expect(button.attributes('disabled')).toBeDefined();
             expect(button.text()).toBe('Submitting...');

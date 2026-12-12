@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from deployment_data import collect_data, migrate_release, release_migrations, seed_release, sync_data
+from deployment_data import migrate_release, prepare_data, release_migrations, seed_release, sync_data
 
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -588,13 +588,13 @@ def run(ftp, directory, release, args):
         ftp.cwd(directory)
         remote = Remote(ftp, direct=True)
         active_rules = public_router_status(remote)
+        data = prepare_data(PROJECT, args.data_source, args.web_root)
         if args.dry_run:
-            collect_data(PROJECT, args.data_source, args.web_root)
             print('Предварительная проверка завершена. На сервере изменений нет.')
             return
         with remote.lock():
             verify_web_root(remote, args.web_root, active_rules)
-            sync_data(remote, PROJECT, args.web_root, args.data_source)
+            sync_data(remote, PROJECT, args.web_root, data)
         return
 
     print('Проверяю состав выпуска и вычисляю контрольные суммы.')
@@ -616,9 +616,10 @@ def run(ftp, directory, release, args):
     print(f'К загрузке {len(uploads)} файлов ({mib:.1f} МиБ). К удалению {len(obsolete)} файлов.')
     for path in obsolete:
         print(f'  удалить {path}')
+    # Local data is read and size-checked before the first server write. The merge also applies the migrations,
+    # so a failure here after the upload would leave the new code on the old schema.
+    data = prepare_data(PROJECT, args.data_source, args.web_root) if args.merge_data else None
     if args.dry_run:
-        if args.merge_data:
-            collect_data(PROJECT, args.data_source, args.web_root)
         print('Предварительная проверка завершена. На сервере изменений нет.')
         return
     with remote.lock():
@@ -641,7 +642,7 @@ def run(ftp, directory, release, args):
         if uploads or obsolete or pending:
             remote.write_state({path: file.digest for path, file in files.items()}, set())
         if args.merge_data:
-            sync_data(remote, PROJECT, args.web_root, args.data_source)
+            sync_data(remote, PROJECT, args.web_root, data)
     print(f'Публикация завершена. Загружено {len(uploads)} файлов, удалено {len(obsolete)}.')
     print('Проверьте сайт по HTTPS и выполните необходимые команды обслуживания через панель хостинга.')
 

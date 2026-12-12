@@ -133,6 +133,16 @@
       "fixture": "static"
     },
     {
+      "name": "mobile-app",
+      "path": "/mobile-app",
+      "layout": "resources/js/components/layouts/PublicLayout.vue",
+      "component": "resources/js/modules/public/pages/AppDownloadView.vue",
+      "access": [],
+      "redirect": false,
+      "scenario": null,
+      "fixture": "static"
+    },
+    {
       "name": "help",
       "path": "/help",
       "layout": "resources/js/components/layouts/PublicLayout.vue",

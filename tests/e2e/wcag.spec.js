@@ -14,7 +14,7 @@ async function scan(page, label) {
 }
 
 const routes = {
-    public: ['/', '/jobs', '/companies', '/about', '/contact', '/faq', '/changelog', '/login', '/register/candidate', '/register/employer', '/forgot-password', '/does-not-exist'],
+    public: ['/', '/jobs', '/companies', '/about', '/contact', '/faq', '/mobile-app', '/changelog', '/login', '/register/candidate', '/register/employer', '/forgot-password', '/does-not-exist'],
     seeker: ['/candidate', '/candidate/profile', '/candidate/applications', '/candidate/resumes', '/candidate/interviews', '/candidate/messages', '/candidate/preferences', '/candidate/settings', '/candidate/notifications', '/candidate/saved-searches'],
     employer: ['/employer', '/employer/jobs', '/employer/jobs/new', '/employer/candidate-search', '/employer/pipeline', '/employer/calendar', '/employer/messages', '/employer/reports', '/employer/analytics', '/employer/team'],
     admin: ['/admin', '/admin/users', '/admin/companies', '/admin/geography', '/admin/content', '/admin/faq', '/admin/languages', '/admin/translations', '/admin/monitoring', '/admin/settings', '/admin/themes', '/admin/platform-quality'],

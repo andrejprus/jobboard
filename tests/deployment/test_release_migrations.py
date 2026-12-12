@@ -162,7 +162,7 @@ class MigrationReleaseTest(unittest.TestCase):
             with patch.object(ftp_release, 'release_files', side_effect=lambda *unused: {'public_html/.htaccess': None}), \
                     patch.object(ftp_release, 'public_router_status'), patch.object(ftp_release, 'make_plan', return_value=({}, set(), [], [])), \
                     patch.object(ftp_release, 'migrate_release') as migrate, patch.object(ftp_release, 'seed_release') as seed, \
-                    patch.object(ftp_release, 'collect_data') as collect, \
+                    patch.object(ftp_release, 'prepare_data') as collect, \
                     patch.object(ftp_release, 'publish') as publish:
                 ftp_release.run(Mock(), '/', release, args)
                 migrate.assert_not_called()
@@ -198,6 +198,29 @@ class MigrationReleaseTest(unittest.TestCase):
                 remote.write_state.side_effect = lambda *unused: order.append('state')
                 ftp_release.run(Mock(), '/', release, args)
                 self.assertEqual(order, ['publish', 'migrate', 'seed', 'state'])
+
+    def test_unusable_local_data_stops_the_release_before_any_server_write(self):
+        sys.path.insert(0, str(PROJECT / 'tools/deployment'))
+        try:
+            import deployment_data
+            import ftp_release
+        finally:
+            sys.path.pop(0)
+        for data_only in (False, True):
+            with self.subTest(data_only=data_only):
+                args = Mock(data_only=data_only, web_root='https://test.invalid', dry_run=False, merge_data=not data_only,
+                            migrate=False, seed_system=False, initialize=False)
+                remote = MagicMock()
+                with patch.object(ftp_release, 'release_files', side_effect=lambda *unused: {'public_html/.htaccess': None}), \
+                        patch.object(ftp_release, 'public_router_status'), patch.object(ftp_release, 'Remote', return_value=remote), \
+                        patch.object(ftp_release, 'make_plan', return_value=({}, set(), [], [])), \
+                        patch.object(deployment_data, 'collect_data', side_effect=ValueError('fixture export failure')), \
+                        patch.object(ftp_release, 'verify_web_root') as verify, patch.object(ftp_release, 'publish') as publish:
+                    with self.assertRaisesRegex(ValueError, 'fixture export failure'):
+                        ftp_release.run(Mock(), '/', Path('unused'), args)
+                remote.lock.assert_not_called()
+                verify.assert_not_called()
+                publish.assert_not_called()
 
     def test_seed_system_requires_verified_migrations(self):
         command = [sys.executable, str(PROJECT / 'tools/deployment/ftp_release.py'), '--seed-system', '--web-root', 'https://test.invalid']

@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/auth';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 
 const auth = useAuthStore();
 const language = useLanguageStore();
@@ -80,7 +81,7 @@ const { text: uiText } = useLanguageStore();
             <UiIcon name="tabler:device-desktop" size="navigation" />
           </span>
           <div class="min-w-0">
-            <h2 class="text-section-title font-semibold text-strong">{{ t('auth.browserSessions') }}</h2>
+            <UiHeading as="h2">{{ t('auth.browserSessions') }}</UiHeading>
             <p class="text-sm text-secondary">{{ t('auth.browser') }}</p>
           </div>
         </div>
@@ -92,8 +93,8 @@ const { text: uiText } = useLanguageStore();
       </header>
       <ul class="grid min-w-0 gap-3" :aria-busy="loading || !!busy">
         <li v-for="session in sessions" :key="session.id"
-          class="grid min-w-0 gap-3 rounded-lg border border-subtle bg-canvas p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:p-4">
-          <div class="flex min-w-0 items-start gap-3">
+          class="flex min-w-0 flex-col gap-3 rounded-lg border border-subtle bg-canvas p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-4">
+          <div class="flex min-w-0 flex-1 items-start gap-3">
             <span class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-muted text-secondary">
               <UiIcon name="tabler:browser" size="navigation" />
             </span>
@@ -104,7 +105,7 @@ const { text: uiText } = useLanguageStore();
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
-            <span v-if="session.current" class="inline-flex items-center gap-1.5 rounded-full bg-success-surface px-2.5 py-1 text-xs font-medium text-success">
+            <span v-if="session.current" class="inline-flex items-center gap-2 rounded-full bg-success-surface px-3 py-1 text-xs font-medium text-success">
               <UiIcon name="success" size="inline" />{{ t('auth.currentSession') }}
             </span>
             <UiButton icon="logout" v-else type="button" variant="secondary" size="sm" :disabled="!!busy" @click="endSession(session.id)">

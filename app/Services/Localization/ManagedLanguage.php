@@ -144,7 +144,22 @@ final class ManagedLanguage
             $labels = array_replace($labels, $shipped, is_array($published) ? Arr::dot($published, $prefix) : []);
         }
 
-        return array_map(static fn (string $label): string => str_replace('{appName}', (string) config('app.name'), $label), $labels);
+        return $this->withApplicationName($labels);
+    }
+
+    /**
+     * Published strings for server HTML. The portal name is filled in here, as the Vue catalog does on the client.
+     *
+     * @param  list<string>  $groups
+     */
+    public function publishedPageEntries(string $locale, array $groups): array
+    {
+        return $this->withApplicationName((array) $this->publishedVersion($locale, $groups)['entries']);
+    }
+
+    private function withApplicationName(array $labels): array
+    {
+        return str_replace('{appName}', (string) config('app.name'), $labels);
     }
 
     /** @param list<string> $groups */
