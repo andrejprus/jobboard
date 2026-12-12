@@ -10,8 +10,18 @@ test('account sessions layout fills the cabinet width on phone, tablet and deskt
 
     for (const width of [320, 390, 768, 1024, 1440, 3440]) {
         await page.setViewportSize({ width, height: 900 });
-        const [mainBox, sectionBox] = await Promise.all([main.boundingBox(), pageSection.boundingBox()]);
-        expect(Math.abs((mainBox.x + mainBox.width) - (sectionBox.x + sectionBox.width))).toBeLessThanOrEqual(1);
+        // The section takes the whole content box of the layout container, inside its page gutters.
+        const container = await pageSection.evaluate((element) => {
+            const parent = element.parentElement;
+            const { paddingLeft, paddingRight } = getComputedStyle(parent);
+            return {
+                left: parent.getBoundingClientRect().left + parent.clientLeft + parseFloat(paddingLeft),
+                width: parent.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight),
+            };
+        });
+        const sectionBox = await pageSection.boundingBox();
+        expect(Math.abs(sectionBox.x - container.left)).toBeLessThanOrEqual(1);
+        expect(Math.abs(sectionBox.width - container.width)).toBeLessThanOrEqual(1);
         expect(await horizontalOverflow(page)).toBe(0);
     }
 

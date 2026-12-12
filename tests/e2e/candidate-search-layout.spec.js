@@ -6,7 +6,7 @@ test('candidate search uses the available right edge without horizontal overflow
     const main = page.getByRole('main');
     const search = main.locator('.candidate-search');
     await expect(search).toBeVisible();
-    await expect(main.getByRole('heading', { name: 'Candidate search', exact: true })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'Candidate Search', exact: true })).toBeVisible();
 
     for (const width of [320, 390, 768, 1024, 1440, 3440]) {
         await page.setViewportSize({ width, height: 900 });

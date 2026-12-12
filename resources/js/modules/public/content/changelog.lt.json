@@ -12,6 +12,11 @@
                     "id": "portal-name-on-information-pages",
                     "icon": "tabler:info-circle",
                     "text": "Informaciniuose ir taisyklių puslapiuose vietoj techninio žymens iškart rodomas svetainės pavadinimas. Svetainėje tai atsiras po kito atnaujinimo."
+                },
+                {
+                    "id": "browser-sessions-single-heading",
+                    "icon": "tabler:browser",
+                    "text": "Sutvarkyta naršyklės seansų puslapio antraščių struktūra, kad ekrano skaitytuvai tą patį pavadinimą skelbtų kaip vieną antraštę. Svetainėje tai atsiras po kito atnaujinimo."
                 }
             ],
             "administrators": [

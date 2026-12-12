@@ -10,7 +10,6 @@ import { useAuthStore } from '@/stores/auth';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
-import UiHeading from '@/components/ui/UiHeading.vue';
 
 const auth = useAuthStore();
 const language = useLanguageStore();
@@ -81,7 +80,7 @@ const { text: uiText } = useLanguageStore();
             <UiIcon name="tabler:device-desktop" size="navigation" />
           </span>
           <div class="min-w-0">
-            <UiHeading as="h2">{{ t('auth.browserSessions') }}</UiHeading>
+            <p class="font-semibold text-strong">{{ t('auth.browserSessions') }}</p>
             <p class="text-sm text-secondary">{{ t('auth.browser') }}</p>
           </div>
         </div>
