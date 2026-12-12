@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -39,6 +40,7 @@ const validation = useFieldValidation(errors);
 const listDraft = reactive({ name: '', category: '' });
 const emptyEntry = { application_id: '', tags: '', note: '', retain_until: '', remind_at: '' };
 const entryDraft = reactive({ ...emptyEntry });
+let storedFieldsShown = false;
 
 function create() {
     submit(async () => {
@@ -57,19 +59,36 @@ function add() {
         entry.tags = entry.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
         entry.remind_at = entry.remind_at ? new Date(entry.remind_at).toISOString() : null;
         await saveTalentPoolMember(list.value, application_id, entry, { params: params.value });
-        Object.assign(entryDraft, emptyEntry);
+        resetEntry();
         await loadEntries();
     }, uiText('employer.talentPool.candidateAdded'));
 }
 
+function resetEntry() {
+    Object.assign(entryDraft, emptyEntry);
+    storedFieldsShown = false;
+}
+
+function localDateTime(value) {
+    const date = new Date(value);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 function selectList(id) {
-    if (list.value !== id) Object.assign(entryDraft, emptyEntry);
+    if (list.value !== id) resetEntry();
     list.value = id;
     entryPage.value = 1;
 }
 
 function selectApplication() {
     const entry = entries.value?.find((item) => item.application_id === entryDraft.application_id);
+    // Saving replaces the whole entry, so a listed applicant starts from the stored values. A past reminder is not offered again.
+    if (entry || storedFieldsShown) {
+        entryDraft.tags = entry?.tags.join(', ') ?? '';
+        entryDraft.retain_until = entry?.retain_until.slice(0, 10) ?? '';
+        entryDraft.remind_at = entry?.remind_at && new Date(entry.remind_at) > new Date() ? localDateTime(entry.remind_at) : '';
+    }
+    storedFieldsShown = Boolean(entry);
     entryDraft.note = entry?.note_document ?? entry?.note ?? '';
 }
 
@@ -131,6 +150,7 @@ const { text: uiText } = useLanguageStore();
                   </div>
                 </div>
                 <UiButton variant="secondary" type="button" :class="secondaryButton" :disabled="saving" @click="remove(entry.application_id)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}</UiButton>
+                <RecruitmentDocuments class="w-full" subject="talent_entry" :owner="entry.id" :company-id="params.company_id" />
               </li>
             </ul>
             <UiPagination class="mt-4" :page="entryMeta.current_page ?? entryPage" :last-page="entryMeta.last_page" size="md" compact @update:page="entryPage = $event" />

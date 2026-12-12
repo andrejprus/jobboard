@@ -9,3 +9,4 @@ export * from './apiRoutes/geography';
 export * from './apiRoutes/legacy';
 export * from './apiRoutes/public';
 export * from './apiRoutes/sanctum';
+export * from './apiRoutes/taxonomy';

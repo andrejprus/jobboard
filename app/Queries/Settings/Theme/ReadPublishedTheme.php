@@ -15,6 +15,6 @@ final class ReadPublishedTheme
             ->latest('id')
             ->first(['tokens']);
 
-        return ThemePalette::resolve($publication?->tokens ?? []);
+        return ThemePalette::resolve($publication->tokens ?? []);
     }
 }

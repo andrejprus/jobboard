@@ -15,6 +15,7 @@ final class CertificationEntry
         return [
             'name' => Fields::text(150)->required(),
             'issuer' => Fields::text(150)->required(),
+            'certification_id' => Fields::id()->nullable(),
             'issued_at' => FluentRule::date()->nullable()->format('Y-m-d'),
             'expires_at' => FluentRule::date()->nullable()->format('Y-m-d'),
             'does_not_expire' => FluentRule::boolean()->nullable(),

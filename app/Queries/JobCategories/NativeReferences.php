@@ -7,6 +7,7 @@ use App\Models\JobCategories\JobType;
 use App\Models\Localization\ManagedLocale;
 use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Services\JobCategories\OccupationIndex;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
@@ -26,7 +27,7 @@ final class NativeReferences
 
         $kind = $model === Category::class ? 'categories' : 'employment_types';
 
-        return $model::query()->visibleForDiscovery()->select(['id', 'name', 'slug'])
+        $rows = $model::query()->visibleForDiscovery()->select(['id', 'name', 'slug'])
             ->with('referenceEntry:id,kind,native_id,labels,icon_code,default_icon_code')
             ->withAggregate(['referenceEntry as reference_sort_order' => fn (Builder $entry) => $entry->where('sort_order', '>', 0)], 'sort_order')
             ->orderBy('reference_sort_order')->orderBy('id')->get()
@@ -39,6 +40,12 @@ final class NativeReferences
                     'slug' => $record->slug,
                     'icon' => ReferenceCatalog::icon($reference, $kind),
                 ];
-            })->all();
+            });
+        if ($model === Category::class) {
+            $index = new OccupationIndex;
+            $rows = $rows->sortBy(static fn (array $row): array => [$index->key($row['name'],$locale), $row['slug']]);
+        }
+
+        return $rows->values()->all();
     }
 }

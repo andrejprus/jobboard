@@ -1,6 +1,6 @@
 import * as apiRoutes from '@/generated/apiRoutes';
 import axios, { AxiosHeaders } from 'axios';
-import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse } from 'axios';
 import type { App } from 'vue';
 import { ApiError, asApiError } from './errors';
 
@@ -26,7 +26,21 @@ const freshPrivateReads = [
 ];
 const queryRuntime = () => import('./queryRuntime');
 
+// Firefox can report an unhandled rejection when an aborted XHR hands a
+// CanceledError back through Axios' nested Promise.reject. Normalize it at
+// the transport boundary while keeping the original AbortSignal on the request.
+const transport = axios.getAdapter(axios.defaults.adapter!);
+const abortableTransport: AxiosAdapter = async (config) => {
+    try {
+        return await transport(config);
+    } catch (reason) {
+        if (config.signal?.aborted && axios.isCancel(reason)) throw new ApiError('cancelled');
+        throw reason;
+    }
+};
+
 const http = axios.create({
+    adapter: abortableTransport,
     baseURL: '/api',
     headers: {
         Accept: 'application/json',

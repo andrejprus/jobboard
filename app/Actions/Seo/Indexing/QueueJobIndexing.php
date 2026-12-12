@@ -132,7 +132,7 @@ final readonly class QueueJobIndexing
             IndexingType::Deleted => ! $indexable,
         };
         if (! $matches) {
-            $this->record($owner?->id ?? $request->job_id, $request->slug, $request->type === IndexingType::Updated);
+            $this->record($owner->id ?? $request->job_id, $request->slug, $request->type === IndexingType::Updated);
 
             return false;
         }
@@ -147,7 +147,7 @@ final readonly class QueueJobIndexing
             return [false, false];
         }
 
-        $locale = $this->languages->activeLanguages()->first()?->code ?? app()->getLocale();
+        $locale = $this->languages->activeLanguages()->first()->code ?? app()->getLocale();
         $path = route('web.jobs.show', ['slug' => $job->slug], absolute: false);
         $settings = $this->seo->settings($locale);
         $override = $this->seo->overrides($path, $locale);
@@ -168,7 +168,7 @@ final readonly class QueueJobIndexing
         if (in_array($latest->status, [IndexingStatus::Pending, IndexingStatus::Failed], true)) {
             $latest->status = IndexingStatus::Superseded;
         }
-        $latest->review_at = now()->addDay();
+        $latest->review_at = now()->toImmutable()->addDay();
         $latest->save();
     }
 
@@ -202,6 +202,7 @@ final readonly class QueueJobIndexing
         ]);
     }
 
+    /** @return Builder<IndexingRequest> */
     private function forSlug(string $slug): Builder
     {
         return IndexingRequest::query()->where('url', $this->url($slug));

@@ -1,0 +1,3088 @@
+architecture	Arhitektūra, ainavu un pilsētu plānošana
+air_sea	Aviācija, jūras un iekšējo ūdeņu transports
+auto	Autoservisi un transportlīdzekļu remonts
+transport	Autotransports un dzelzceļa pārvadājumi
+design	Dizains, fotogrāfija un vizuālā māksla
+mining	Derīgo izrakteņu ieguve, nafta, gāze un ģeoloģija
+environment	Vides aizsardzība, ūdenssaimniecība, atkritumi un darba aizsardzība
+power	Enerģētika, elektrotehnika un elektronika
+finance	Finanses, grāmatvedība, banku pakalpojumi un apdrošināšana
+public	Valsts pārvalde un pašvaldības
+engineering	Inženierzinātnes, projektēšana un automatizācija
+technology	IT, programmēšana un dati
+service	Klientu apkalpošana un kontaktu centri
+beauty	Skaistumkopšana un individuālie pakalpojumi
+culture	Kultūra, māksla, bibliotēkas un reliģija
+marketing	Mārketings, reklāma un sabiedriskās attiecības
+craft	Mēbeļu ražošana, kokapstrāde un amatniecība
+media	Plašsaziņas līdzekļi, tekstu sagatavošana, tulkošana un poligrāfija
+medical	Medicīna, zobārstniecība un farmācija
+metal	Metālapstrāde, metināšana un mašīnbūve
+fashion	Mode, tekstilizstrādājumi, apģērbi un apavi
+science	Zinātne, pētniecība un laboratorijas
+property	Nekustamais īpašums un ēku apsaimniekošana
+education	Izglītība un mācības
+office	Biroja administrēšana, sekretariāta darbs un lietvedība
+security	Apsardze, policija un glābšanas dienesti
+hr	Personāla vadība, atlase un apmācība
+food	Pārtikas rūpniecība un konditoreja
+support	Palīgdarbi, pasts un piegāde
+law	Tiesības un juridiskie pakalpojumi
+sales	Pārdošana, mazumtirdzniecība un vairumtirdzniecība
+industrial	Rūpniecība, ražošana un montāža
+horeca	Restorāni, kafejnīcas un ēdināšana
+management	Vadība un uzņēmējdarbības pārvaldība
+agriculture	Lauksaimniecība, mežsaimniecība un zivsaimniecība
+care	Sociālā palīdzība, aprūpe un darbs ar bērniem
+sport	Sports, fitness un izklaide
+construction	Būvniecība, remonts un apdare
+telecom	Sakari, telekomunikācijas un apraide
+travel	Tūrisms, viesnīcas un pasākumi
+cleaning	Uzkopšana, mājsaimniecība un sadzīves pakalpojumi
+animals	Veterinārmedicīna un dzīvnieku aprūpe
+military	Militārais dienests
+supply	Iepirkumi, apgāde un loģistika
+2161	Ēku arhitekti
+3118	Rasētāji
+2165	Kartogrāfi un topogrāfi
+2162	Ainavu arhitekti
+2164	Pilsētu un ceļu satiksmes plānotāji
+3154	Gaisa satiksmes vadības dispečeri
+8350	Kuģu apkalpes locekļi un radniecīgu profesiju darbinieki
+7232	Gaisa kuģu dzinēju mehāniķi un remontētāji
+3153	Gaisa kuģu piloti un radniecīgu profesiju speciālisti
+3152	Kuģu vadītāji un kapteiņi
+3151	Kuģu mehāniķi
+3155	Gaisa satiksmes drošības elektronikas tehniķi
+7541	Ūdenslīdēji
+7231	Mehānisko transportlīdzekļu mehāniķi un remontētāji
+7234	Velosipēdu un līdzīgu mehānismu remontētāji
+9122	Transportlīdzekļu mazgātāji
+5245	Degvielas uzpildes staciju operatori
+5165	Braukšanas apmācības instruktori
+5112	Transporta konduktori
+8311	Lokomotīvju mašīnisti
+9332	Dzīvnieku vilktu transportlīdzekļu un mašīnu vadītāji
+5111	Ceļojumu pavadoņi
+4323	Transporta dienestu darbinieki
+8312	Dzelzceļa vagonu bremzētāji, signalizētāji un pārmijnieki
+8331	Autobusu un trolejbusu vadītāji
+8332	Smago automobiļu un citu kravas transportlīdzekļu vadītāji
+8322	Vieglo automobiļu, taksometru un furgonu vadītāji
+8321	Motociklu vadītāji
+9331	Ar roku vai pedāļiem darbināmu transportlīdzekļu vadītāji
+3432	Interjera dizaineri un dekoratori
+2163	Izstrādājumu un apģērbu dizaineri
+3431	Fotogrāfi
+2166	Grafikas un multivides dizaineri
+2651	Vizuālās mākslas darbu autori un izpildītāji
+8113	Urbumu ierīkotāji un radniecīgu profesiju strādnieki
+2114	Ģeologi un ģeofiziķi
+2146	Ieguves rūpniecības inženieri, metalurgi un radniecīgu profesiju speciālisti
+3121	Derīgo izrakteņu ieguves meistari un brigadieri
+8111	Derīgo izrakteņu ieguves iekārtu operatori
+8112	Minerālu un iežu apstrādes iekārtu operatori
+3134	Naftas un dabasgāzes pārstrādes iekārtu operatori
+8114	Cementa ražošanas, akmens un citu minerālizejvielu apstrādes iekārtu operatori
+9311	Ieguves rūpniecības un karjeru palīgstrādnieki
+1322	Ieguves rūpniecības vadītāji
+3117	Ieguves rūpniecības un metalurģijas tehniķi
+7542	Spridzinātāji
+3257	Vides veselības un arodveselības inspektori un darbinieki
+2143	Vides inženieri
+3132	Atkritumu dedzināšanas un ūdens attīrīšanas iekārtu operatori
+9611	Sadzīves atkritumu savācēji
+9612	Sadzīves atkritumu šķirotāji
+7544	Fumigācijas veicēji un citi kaitēkļu un nezāļu apkarotāji
+2263	Vides veselības, arodveselības un higiēnas speciālisti
+2133	Vides aizsardzības speciālisti
+7411	Ēku un citi elektriķi
+7412	Elektromehāniķi un elektromontieri
+2152	Elektronikas inženieri
+2151	Elektroinženieri
+7421	Elektronisko iekārtu mehāniķi un remontētāji
+7413	Elektrolīniju ierīkotāji un remontētāji
+3131	Elektrostaciju operatori
+8182	Tvaika dzinēju un katlu operatori
+8212	Elektrisko un elektronisko iekārtu montētāji
+3114	Elektronikas tehniķi
+3113	Elektrotehniķi
+4211	Banku kasieri un radniecīgu profesiju darbinieki
+2411	Grāmatvedības speciālisti (grāmatveži)
+2631	Ekonomisti
+2413	Finanšu analītiķi
+3311	Vērtspapīru un finanšu mākleri un brokeri
+1211	Finanšu vadītāji
+2412	Finanšu un investīciju konsultanti
+3313	Jaunākie grāmatvedības speciālisti
+3315	Vērtētāji, tostarp zaudējumu vērtētāji
+1346	Finanšu un apdrošināšanas pakalpojumu struktūrvienību vadītāji
+4311	Uzskaites un grāmatvedības darbinieki
+4313	Algu aprēķināšanas darbinieki
+4312	Statistikas, finanšu un apdrošināšanas darbinieki
+4213	Lombardu darbinieki un naudas aizdevēji
+3312	Kredītu un aizdevumu speciālisti
+4214	Parādu piedzinēji un tiem radniecīgu profesiju darbinieki
+3321	Apdrošināšanas aģenti
+3352	Nodokļu dienestu jaunākie speciālisti
+3359	Citur neklasificēti valsts dienestu jaunākie speciālisti
+2422	Politikas un pārvaldes speciālisti
+3354	Licenču izsniegšanas speciālisti
+1113	Lietuvas pašvaldību teritoriālo vienību (seņūniju) vadītāji
+3351	Muitas un robežkontroles inspektori
+1112	Vecākie valsts civildienesta ierēdņi
+1111	Likumdevēji
+2144	Mehānikas inženieri
+2141	Tehnoloģiju un ražošanas inženieri
+2145	Ķīmijas inženieri
+2149	Citur neklasificēti inženierzinātņu speciālisti
+3119	Citur neklasificēti fizikālo zinātņu un inženierzinātņu tehniķi
+3139	Citur neklasificēti tehnoloģisko procesu vadības tehniķi
+3115	Mašīnbūves tehniķi
+3116	Ķīmijas inženiertehniķi
+2521	Datubāzu projektētāji un administratori
+2514	Lietojumprogrammu izstrādātāji
+2512	Programmatūras izstrādātāji
+2513	Tīmekļa un multivides izstrādātāji
+1330	Informācijas un komunikācijas tehnoloģiju jomas vadītāji
+2522	Sistēmu administratori
+2511	Sistēmu analītiķi
+2529	Citur neklasificēti datubāzu un tīklu speciālisti
+2523	Datortīklu speciālisti
+3512	IKT sistēmu lietotāju atbalsta tehniķi
+2519	Citur neklasificēti programmatūras un lietojumprogrammu izstrādātāji un analītiķi
+3513	Datortīklu un sistēmu tehniķi
+3511	IKT sistēmu ekspluatācijas tehniķi
+3514	Tīmekļa tehniķi
+4222	Attālinātās klientu informēšanas darbinieki
+4223	Telefona centrāļu operatori
+4229	Citur neklasificēti klientu informēšanas darbinieki
+4226	Klientu uzņemšanas darbinieki ar vispārīgiem pienākumiem
+4225	Uzziņu un informācijas dienestu darbinieki
+5161	Astrologi, zīlnieki un tiem radniecīgu profesiju darbinieki
+5142	Kosmētiķi un radniecīgu profesiju darbinieki
+5141	Frizieri
+5169	Citur neklasificēti individuālo pakalpojumu jomas darbinieki
+5163	Apbedīšanas pakalpojumu darbinieki
+2655	Aktieri
+2621	Arhīvu un muzeju speciālisti
+4411	Bibliotēku darbinieki
+2622	Bibliotekāri un citi informācijas speciālisti
+3413	Jaunākie reliģisko lietu speciālisti
+2652	Mūziķi, dziedātāji un komponisti
+3435	Citi jaunākie mākslas un kultūras speciālisti
+2659	Citur neklasificēti radošie darbinieki un izpildītājmākslinieki
+2654	Kino, teātra un tiem radniecīgu jomu režisori un producenti
+2636	Reliģisko lietu speciālisti
+2653	Dejotāji un horeogrāfi
+3433	Galeriju, muzeju un bibliotēku tehniķi
+4227	Aptauju veicēji
+1222	Reklāmas un sabiedrisko attiecību jomas vadītāji
+2431	Reklāmas, mārketinga un pārdošanas speciālisti
+2432	Sabiedrisko attiecību speciālisti
+7313	Juvelieri un dārgmetālu apstrādātāji
+7312	Mūzikas instrumentu izgatavotāji un skaņotāji
+7316	Zīmju izgatavotāji, dekoratori, gravētāji un radniecīgu profesiju strādnieki
+7314	Keramiķi, podnieki un radniecīgu profesiju strādnieki
+7317	Koka, klūgu un līdzīgu materiālu izstrādājumu amatnieki
+7311	Precīzijas instrumentu un ierīču izgatavotāji un remontētāji
+7521	Kokapstrādes meistari
+7522	Mēbeļu galdnieki un radniecīgu profesiju strādnieki
+7523	Kokapstrādes darbgaldu regulētāji un operatori
+7534	Mēbeļu apvilcēji un tiem radniecīgu profesiju strādnieki
+8172	Koksnes apstrādes iekārtu operatori
+7115	Namdari un galdnieki
+7319	Citur neklasificēti amatnieki
+7315	Stikla izstrādājumu meistari, griezēji un slīpētāji
+2641	Autori un citi rakstnieki
+2656	Radio, televīzijas un citu mediju diktori
+7321	Iespiedformu salicēji un sagatavotāji
+7323	Iespieddarbu apdares strādnieki un grāmatsējēji
+7322	Iespiedēji
+2643	Tulkotāji, tulki un valodnieki
+2642	Žurnālisti
+3251	Zobārstu asistenti un zobu higiēnisti
+2266	Audiologi un audiologopēdi
+2265	Dietologi un uztura speciālisti
+3213	Farmācijas tehniķi un farmaceitu asistenti
+2262	Farmaceiti
+2264	Fizioterapeiti
+3212	Medicīnas un patoloģijas laboratoriju tehniķi
+3214	Medicīnas un zobu tehniķi
+3344	Medicīnas jomas sekretāri
+2221	Māszinību speciālisti
+3222	Jaunākie dzemdniecības speciālisti
+3221	Jaunākie māszinību speciālisti
+3254	Optiķi
+2267	Optometrijas speciālisti
+2240	Paramediķi
+3230	Jaunākie tradicionālās un tautas medicīnas speciālisti
+3256	Ārstu palīgi
+3259	Citur neklasificēti jaunākie veselības aprūpes speciālisti
+2269	Citur neklasificēti veselības aprūpes speciālisti
+3253	Sabiedrības veselības darbinieki
+3258	Neatliekamās medicīniskās palīdzības darbinieki
+1342	Veselības aprūpes pakalpojumu vadītāji
+2222	Vecmātes
+2230	Tradicionālās un tautas medicīnas speciālisti
+2261	Zobārsti
+3255	Fizioterapijas tehniķi un fizioterapeitu asistenti
+3211	Medicīniskās attēldiagnostikas un medicīnas iekārtu tehniķi
+3252	Medicīniskās dokumentācijas un veselības informācijas tehniķi
+2211	Vispārējās prakses ārsti
+2212	Ārsti speciālisti
+7214	Metāla konstrukciju sagatavotāji un montētāji
+7221	Kalēji, štancētāji un kalšanas prešu operatori
+7211	Metāla lējēji un liešanas veidņu izgatavotāji
+7223	Metālapstrādes darbgaldu regulētāji un operatori
+3135	Metalurģisko procesu vadības iekārtu operatori
+8121	Metālu pārstrādes un apstrādes iekārtu operatori
+8122	Metālu pulēšanas, elektrolītiskās un cita veida pārklāšanas iekārtu operatori
+7224	Metāla pulētāji, slīpētāji un instrumentu asinātāji
+7222	Instrumentatslēdznieki un tiem radniecīgu profesiju strādnieki
+7212	Metinātāji
+7215	Takelētāji un trošu savienotāji
+7213	Skārdnieki
+7318	Tekstila, ādas un līdzīgu materiālu izstrādājumu amatnieki
+5241	Tērpu demonstrētāji un citi modeļi
+8156	Apavu un tiem radniecīgu izstrādājumu ražošanas iekārtu operatori
+8154	Audumu balināšanas, krāsošanas un tīrīšanas mašīnu operatori
+8151	Šķiedru sagatavošanas, vērpšanas un šķeterēšanas mašīnu operatori
+8153	Šujmašīnu un izšūšanas mašīnu operatori
+8152	Aušanas un adīšanas mašīnu operatori
+8155	Kažokādu un ādas apstrādes mašīnu operatori
+7531	Šuvēji, kažocnieki un cepuru izgatavotāji
+8159	Citur neklasificēti tekstila, kažokādas un ādas izstrādājumu ražošanas iekārtu operatori
+7536	Kurpnieki un tiem radniecīgu profesiju strādnieki
+7535	Kažokādu apstrādātāji un ādmiņi
+7533	Izšuvēji un radniecīgu profesiju strādnieki
+7532	Apģērbu un citu izstrādājumu piegriezēji
+2131	Biologi, botāniķi, zoologi un radniecīgu profesiju speciālisti
+2633	Filozofi, vēsturnieki un politologi
+2111	Fiziķi un astronomi
+2120	Matemātiķi, aktuāri un statistiķi
+2112	Meteorologi
+3314	Jaunākie statistikas, matemātikas un radniecīgu jomu speciālisti
+2634	Psihologi
+1223	Pētniecības un attīstības jomas vadītāji
+2632	Sociologi, antropologi un radniecīgu profesiju speciālisti
+3111	Ķīmijas un citu fizikālo zinātņu tehniķi
+3141	Dzīvības zinātņu tehniķi (izņemot medicīnas un patoloģijas laboratoriju tehniķus)
+2113	Ķīmiķi
+3334	Nekustamā īpašuma aģenti un pārdevēji
+5153	Ēku uzraugi
+2356	Informācijas tehnoloģiju praktisko nodarbību skolotāji neformālajā izglītībā
+2351	Izglītības metodikas speciālisti
+2352	Skolotāji skolēniem ar speciālām vajadzībām
+5312	Skolotāju palīgi
+2353	Svešvalodu skolotāji neformālajā izglītībā
+2355	Mākslas skolotāji neformālajā izglītībā
+2354	Mūzikas skolotāji neformālajā izglītībā
+2320	Profesionālās izglītības pedagogi
+2310	Augstskolu pasniedzēji
+2359	Citur neklasificēti mācību jomas speciālisti
+1345	Vadītāji izglītības jomā
+2341	Sākumskolas skolotāji
+2330	Pamatskolas un vidusskolas skolotāji
+2342	Pirmsskolas izglītības skolotāji
+3343	Administratori
+4413	Informācijas kodētāji, korektori un tiem radniecīgu profesiju darbinieki
+4110	Vispārējo biroja darbu veicēji
+4131	Teksta apstrādes operatori
+4132	Datu ievades operatori
+4414	Rakstveži un tiem radniecīgu profesiju darbinieki
+3339	Citur neklasificēti komercpakalpojumu aģenti
+4419	Citur neklasificēti biroja darbinieki
+4120	Sekretāri ar vispārīgiem pienākumiem
+4415	Kartotēku un kopēšanas darbu veicēji
+3341	Vecākie lietvedības darbinieki
+5414	Apsargi
+5412	Policisti
+5411	Ugunsdzēsēji
+5419	Citur neklasificēti apsardzes pakalpojumu jomas darbinieki
+5413	Cietumsargi
+3355	Policijas speciālisti un izmeklētāji
+3333	Darbā iekārtošanas aģenti un darba līgumu slēdzēji
+1212	Personāla vadītāji
+4416	Personāla uzskaites darbinieki
+2424	Personāla apmācības un attīstības speciālisti
+2423	Personāla un profesionālās orientācijas speciālisti
+7515	Pārtikas produktu un dzērienu degustatori un šķirotāji
+7513	Piena produktu ražotāji
+7514	Augļu, dārzeņu un līdzīgu produktu konservētāji
+7511	Miesnieki, zivju apstrādātāji un radniecīgu profesiju strādnieki
+7516	Tabakas apstrādātāji un tās izstrādājumu ražotāji
+8160	Pārtikas un līdzīgu produktu ražošanas iekārtu operatori
+7512	Maiznieki un konditori
+9621	Kurjeri, ziņneši un bagāžas nesēji
+4412	Pastnieki un radniecīgu profesiju darbinieki
+9629	Citur neklasificēti palīgstrādnieki
+9622	Dažādu darbu palīgstrādnieki
+9623	Naudas savācēji no automātiem un skaitītāju rādījumu pārbaudītāji
+9624	Ūdens vedēji un malkas vācēji
+2611	Juristi
+3411	Jaunākie tiesību un radniecīgu jomu speciālisti
+2619	Citur neklasificēti tiesību speciālisti
+3342	Tieslietu iestāžu sekretāri
+2612	Tiesneši
+5242	Preču demonstrētāji
+5230	Kasieri un biļešu pārdevēji
+5249	Citur neklasificēti pārdevēji
+5244	Tālpārdošanas darbinieki
+5211	Kiosku un tirgus pārdevēji
+5223	Veikalu pārdevēji
+9334	Preču izvietotāji plauktos
+5243	Izbraukuma tirdzniecības aģenti
+1420	Mazumtirdzniecības un vairumtirdzniecības vadītāji
+1221	Pārdošanas un mārketinga vadītāji
+2434	IKT pakalpojumu pārdošanas speciālisti
+2433	Tehnikas un medicīnas preču pārdošanas speciālisti (izņemot IKT)
+5222	Veikalu vecākie darbinieki
+3324	Tirdzniecības brokeri
+3322	Tirdzniecības pārstāvji
+5212	Pārtikas produktu ielu tirgotāji
+9520	Nepārtikas preču ielu tirgotāji
+5221	Veikalnieki
+3122	Ražošanas meistari un brigadieri
+7233	Rūpniecības un lauksaimniecības mašīnu mehāniķi un remontētāji
+8132	Fotoizstrādājumu ražošanas iekārtu operatori
+8131	Ķīmisko izstrādājumu ražošanas iekārtu un mašīnu operatori
+3133	Ķīmiskās apstrādes iekārtu vadības operatori
+8143	Papīra izstrādājumu ražošanas iekārtu operatori
+8171	Papīra masas sagatavošanas un papīra ražošanas iekārtu operatori
+8142	Plastmasas izstrādājumu ražošanas iekārtu operatori
+8141	Gumijas izstrādājumu ražošanas iekārtu operatori
+8181	Stikla un keramikas ražošanas iekārtu operatori
+8183	Iepakošanas, pudeļu pildīšanas un etiķešu līmēšanas iekārtu operatori
+7549	Citur neklasificēti amatnieki un kvalificēti strādnieki
+8189	Citur neklasificēti stacionāro iekārtu un mašīnu operatori
+9329	Citur neklasificēti apstrādes rūpniecības palīgstrādnieki
+8219	Citur neklasificēti montētāji
+1321	Ražošanas vadītāji
+8211	Mehānisko iekārtu montētāji
+7543	Produktu šķirotāji un pārbaudītāji (izņemot pārtikas produktu un dzērienu degustatorus un šķirotājus)
+9321	Iepakotāji (roku darbs)
+5132	Bārmeņi
+9412	Virtuves palīgi
+5131	Viesmīļi
+5120	Pavāri
+5246	Pārdevēji pie ēdināšanas uzņēmumu letēm
+9411	Ātro ēdienu gatavotāji
+3434	Šefpavāri
+1412	Restorānu vadītāji
+2421	Vadības un organizācijas analītiķi
+1120	Uzņēmumu, iestāžu un organizāciju vadītāji
+1219	Citur neklasificēti komercpakalpojumu un administrācijas jomas vadītāji
+1349	Citur neklasificēti profesionālo pakalpojumu jomas vadītāji
+1439	Citur neklasificēti pakalpojumu jomas vadītāji
+1213	Politikas un plānošanas vadītāji
+1114	Īpašu mērķu organizāciju vadītāji
+6130	Jaukto saimniecību kultūraugu audzētāji un lopkopji
+6210	Mežsaimniecības un radniecīgu profesiju darbinieki
+3143	Jaunākie mežsaimniecības speciālisti
+8341	Lauksaimniecības un mežsaimniecības mobilās tehnikas operatori
+6224	Mednieki
+6123	Biškopji
+9215	Mežsaimniecības palīgstrādnieki
+9213	Jaukto augkopības un lopkopības saimniecību palīgstrādnieki
+9211	Augkopības saimniecību palīgstrādnieki
+9216	Zivsaimniecības un akvakultūras palīgstrādnieki
+9214	Augļkopības un dārzeņkopības saimniecību palīgstrādnieki
+9212	Lopkopības saimniecību palīgstrādnieki
+6111	Laukaugu un dārzeņu audzētāji
+6129	Citur neklasificēti dzīvnieku audzētāji
+6122	Putnu audzētāji
+6221	Akvakultūras organismu audzētāji
+6114	Dažādu kultūraugu audzētāji
+6310	Kultūraugu audzētāji pašpatēriņam
+6330	Kultūraugu un mājlopu audzētāji jauktās pašpatēriņa saimniecībās
+1312	Akvakultūras un zivsaimniecības ražošanas vadītāji
+1311	Lauksaimniecības un mežsaimniecības ražošanas vadītāji
+6223	Dziļūdens zvejnieki
+6222	Iekšējo ūdeņu un piekrastes zvejnieki
+6340	Zvejnieki, meža velšu un ārstniecības augu vācēji pašpatēriņam
+6113	Dārznieki, dārzeņkopji, kokaudzētavu un stādaudzētavu darbinieki
+6112	Augļu koku un ogulāju audzētāji
+6121	Mājlopu audzētāji
+2132	Lauksaimniecības, mežsaimniecības un zivsaimniecības speciālisti
+3142	Lauksaimniecības tehniķi
+6320	Mājlopu audzētāji pašpatēriņam
+5162	Pavadoņi un sulaiņi
+3412	Jaunākie sociālie darbinieki
+5311	Bērnu aprūpes darbinieki
+5321	Veselības aprūpes speciālistu palīgi
+5329	Citur neklasificēti individuālās aprūpes darbinieki veselības pakalpojumu jomā
+5322	Individuālās mājaprūpes darbinieki
+1344	Sociālās palīdzības jomas vadītāji
+1343	Vecāka gadagājuma cilvēku aprūpes un sociālo pakalpojumu jomas vadītāji
+1341	Bērnu aprūpes pakalpojumu jomas vadītāji
+2635	Sociālie darbinieki un konsultanti
+3353	Sociālo pabalstu speciālisti
+4212	Bukmeikeri, kazino darbinieki un citi azartspēļu jomas darbinieki
+3423	Fitnesa un atpūtas instruktori un programmu vadītāji
+1431	Sporta, atpūtas un kultūras iestāžu vadītāji
+3422	Sporta treneri, instruktori un tiesneši
+3421	Sportisti un spēlētāji
+7114	Betonētāji
+7133	Būvkonstrukciju tīrītāji
+2142	Būvinženieri
+7124	Izolētāji
+7112	Mūrnieki
+7121	Jumiķi
+7131	Krāsotāji un tiem radniecīgu profesiju darbinieki
+7132	Krāsu izsmidzinātāji un lakotāji
+8343	Celtņu, pacēlāju un līdzīgu iekārtu operatori
+8342	Zemes darbu un līdzīgu mašīnu operatori
+3123	Būvdarbu meistari un brigadieri
+7127	Gaisa kondicionēšanas un saldēšanas iekārtu montētāji
+7113	Akmens apstrādātāji
+9312	Inženierbūvju būvniecības palīgstrādnieki
+9313	Ēku būvniecības palīgstrādnieki
+7119	Citur neklasificēti būvkonstrukciju montētāji un radniecīgu profesiju strādnieki
+1323	Būvniecības vadītāji
+7126	Cauruļvadu un ēku inženiersistēmu montētāji
+7123	Apmetēji
+7125	Stiklinieki
+7111	Nelielu ēku būvnieki
+3112	Būvtehniķi
+7122	Grīdu seguma klājēji un flīzētāji
+2153	Telekomunikāciju inženieri
+7422	Informācijas tehnoloģiju un sakaru sistēmu ierīkotāji un remontētāji
+3522	Telekomunikāciju tehniķi
+3521	Apraides un audiovizuālo sistēmu tehniķi
+4224	Viesnīcu reģistratori
+5113	Ceļojumu vadītāji
+4221	Ceļojumu konsultanti un ceļojumu biroju darbinieki
+3332	Konferenču un pasākumu plānotāji
+1411	Viesnīcu vadītāji
+9613	Sētnieki un radniecīgu profesiju strādnieki
+5152	Mājsaimniecību pārziņi
+9123	Logu mazgātāji
+8157	Veļas mazgājamo mašīnu operatori
+9129	Citi tīrīšanas darbu veicēji
+9121	Veļas mazgātāji un gludinātāji (roku darbs)
+9510	Pakalpojumu sniedzēji uz ielas
+5151	Vecākie uzkopšanas un saimniecības darbinieki birojos, viesnīcās un citās iestādēs
+9111	Mājokļu apkopēji un mājsaimniecības palīgi
+9112	Biroju, viesnīcu un citu iestāžu apkopēji, istabenes un palīgstrādnieki
+5164	Mājdzīvnieku kopēji un dzīvnieku aprūpes darbinieki
+3240	Veterinārmedicīnas tehniķi un veterinārfeldšeri
+2250	Veterinārārsti
+0110	Bruņoto spēku virsnieki
+0310	Bruņoto spēku ierindnieki
+0210	Bruņoto spēku instruktori (apakšvirsnieki)
+3331	Muitas dokumentu noformēšanas un kravu pārvadājumu aģenti
+9333	Krāvēji
+4321	Noliktavu darbinieki
+8344	Kravas platformu un iekrāvēju operatori
+1324	Apgādes, izplatīšanas un līdzīgu pakalpojumu vadītāji
+4322	Apgādes darbinieki
+3323	Iepirkumu speciālisti
+111101	Lietuvas Seima deputāts
+111102	Politiķis (izņemot Lietuvas Seima deputātus)
+111103	Pašvaldības amatpersona
+111190	Citi likumdevēji
+111201	Valsts iestādes vecākais ierēdnis (amatpersona)
+111202	Diplomātiskās pārstāvniecības amatpersona
+111290	Citi vecākie valsts civildienesta ierēdņi
+111301	Lietuvas pašvaldības teritoriālās vienības (seņūnijas) vadītājs
+111401	Politiskās partijas vai tās nodaļas vadītājs
+111402	Darba devēju organizācijas vai tās nodaļas vadītājs
+111403	Arodbiedrības vai tās nodaļas vadītājs
+111404	Fonda vai tā struktūrvienības vadītājs
+111405	Sabiedriskās organizācijas vai tās nodaļas vadītājs
+111406	Sarkanā Krusta organizācijas ģenerālsekretārs
+111407	Zinātņu akadēmijas prezidents
+111408	Zinātnes padomes priekšsēdētājs
+111409	Zinātņu akadēmijas zinātniskais sekretārs
+111490	Citi īpašu mērķu organizāciju vadītāji
+112001	Uzņēmuma, iestādes vai organizācijas vadītājs
+121101	Ekonomikas un/vai finanšu direktors
+121102	Galvenais grāmatvedības speciālists (galvenais grāmatvedis)
+121103	Grāmatvedības nodaļas vadītājs
+121104	Finanšu nodaļas vadītājs
+121105	Ekonomikas nodaļas vadītājs
+121106	Galvenais finansists
+121107	Ekonomikas un finanšu nodaļas vadītājs
+121108	Maza grāmatvedības un līdzīgu pakalpojumu uzņēmuma vadītājs
+121109	Finanšu un grāmatvedības nodaļas vadītājs
+121110	Galvenais ekonomists
+121111	Maza komercpakalpojumu uzņēmuma vadītājs (darījumi ar nekustamo īpašumu, noma un izpirkumnoma)
+121190	Citi finanšu vadītāji
+121201	Personāla direktors
+121202	Darba attiecību nodaļas vadītājs (darba organizācija, darba samaksa un līdzīgi jautājumi)
+121203	Personāla daļas vadītājs
+121204	Maza personālvadības un darbā iekārtošanas pakalpojumu uzņēmuma vadītājs
+121290	Citi personāla vadītāji
+121301	Valsts pārvaldes iestādes struktūrvienības vadītājs (ministrijas padotības iestādes nodaļa, teritoriālā vienība vai tās apakšvienība)
+121302	Stratēģiskās plānošanas nodaļas vadītājs
+121303	Vispārējās plānošanas nodaļas vadītājs
+121304	Uzņēmējdarbības attīstības vadītājs
+121390	Citi politikas un plānošanas vadītāji
+121901	Pakalpojumu nodaļas vadītājs
+121902	Komercpakalpojumu nodaļas vadītājs (izņemot finanšu un apdrošināšanas pakalpojumus)
+121903	Saimniecības daļas vadītājs
+121904	Darba aizsardzības nodaļas vadītājs
+121905	Pārvaldes struktūrvienības vadītājs
+121906	Darbu vadītājs
+121907	Maza uzkopšanas, ēku apsaimniekošanas un administratīvo pakalpojumu uzņēmuma vadītājs
+121908	Maza sadzīves pakalpojumu uzņēmuma vadītājs
+121909	Maza tīrīšanas un uzkopšanas uzņēmuma vadītājs
+121910	Dzīvokļu īpašnieku, garāžu īpašnieku, dārzkopju vai līdzīgas biedrības priekšsēdētājs vai pārvaldnieks
+121911	Maza arhitektūras, inženiertehnisko pakalpojumu, tehniskās pārbaudes un analīzes uzņēmuma vadītājs
+121912	Projektu nodaļas vadītājs
+121913	Kvalitātes vadības nodaļas vadītājs
+121914	Apsardzes dienesta vadītājs
+121915	Klientu apkalpošanas nodaļas vadītājs
+121990	Citur neklasificēti komercpakalpojumu un administrācijas jomas vadītāji
+122101	Komercdirektors
+122102	Pārdošanas nodaļas vadītājs
+122103	Mārketinga nodaļas vadītājs
+122104	Komercdaļas vadītājs
+122105	Maza tirgus izpētes un mārketinga uzņēmuma vadītājs
+122190	Citi pārdošanas un mārketinga vadītāji
+122201	Reklāmas nodaļas vadītājs
+122202	Sabiedrisko attiecību nodaļas vadītājs
+122203	Maza reklāmas un sabiedrisko attiecību uzņēmuma vadītājs
+122204	Maza komercpakalpojumu uzņēmuma vadītājs (galveno biroju darbība un vadības konsultācijas)
+122290	Citi reklāmas un sabiedrisko attiecību jomas vadītāji
+122301	Tehniskais direktors
+122302	Tehniskais vadītājs
+122303	Galvenais konstruktors
+122304	Pētniecības un attīstības nodaļas vadītājs
+122305	Maza pētniecības un attīstības pakalpojumu uzņēmuma vadītājs
+122306	Produkta attīstības vadītājs
+122307	Laboratorijas vadītājs
+122390	Citi pētniecības un attīstības jomas vadītāji
+131101	Lauksaimniecības struktūrvienības vadītājs
+131102	Galvenais agronoms
+131103	Galvenais zootehniķis
+131104	Galvenais inženieris lauksaimniecībā, mežsaimniecībā vai medību saimniecībā
+131105	Mežsaimniecības struktūrvienības vadītājs
+131106	Mežzinis
+131107	Galvenais veterinārārsts
+131108	Veterinārmedicīnas iestādes vai tās struktūrvienības vadītājs
+131190	Citi lauksaimniecības un mežsaimniecības ražošanas vadītāji
+131201	Galvenais zivsaimniecības speciālists
+131202	Zivsaimniecības struktūrvienības vadītājs
+131203	Zivju pavairošanas laboratorijas vadītājs
+131204	Akvakultūras saimniecības vai tās struktūrvienības vadītājs
+131290	Citi akvakultūras un zivsaimniecības ražošanas vadītāji
+132101	Ekspluatācijas direktors
+132102	Ražošanas nodaļas vadītājs
+132103	Galvenais tehnologs
+132104	Galvenais mehāniķis
+132105	Galvenais inženieris
+132106	Galvenais enerģētiķis
+132107	Galvenais radiologs
+132108	Galvenais metrologs
+132109	Galvenais hidrotehniķis
+132110	Uzņēmuma vai tā struktūrvienības maiņas vadītājs
+132111	Galvenais mākslinieks
+132112	Maza ražošanas uzņēmuma vadītājs
+132113	Kvalitātes kontroles nodaļas vadītājs
+132114	Tehniskās apkopes nodaļas vadītājs
+132190	Citi ražošanas vadītāji
+132201	Galvenais ģeologs
+132202	Maza derīgo izrakteņu ieguves uzņēmuma vadītājs
+132290	Citi ieguves rūpniecības vadītāji
+132301	Būvniecības nodaļas vadītājs
+132302	Galvenais arhitekts
+132303	Būvuzraudzības vadītājs
+132304	Vispārējo būvdarbu vadītājs
+132305	Specializēto būvdarbu vadītājs
+132306	Būvniecības projekta vadītājs
+132307	Maza būvniecības uzņēmuma vadītājs
+132390	Citi būvniecības vadītāji
+132401	Pasta nodaļas vadītājs
+132402	Transporta nodaļas vadītājs
+132403	Loģistikas nodaļas vadītājs
+132404	Noliktavas vadītājs
+132405	Kravu nodaļas vadītājs
+132406	Izplatīšanas nodaļas vadītājs
+132407	Apgādes nodaļas vadītājs
+132408	Noliktavu saimniecības nodaļas vadītājs
+132409	Maza transporta uzņēmuma vadītājs
+132410	Maza loģistikas uzņēmuma vadītājs
+132411	Maza noliktavu pakalpojumu uzņēmuma vadītājs
+132412	Iepirkumu nodaļas vadītājs
+132413	Sūtījumu piegādes nodaļas vadītājs
+132490	Citi apgādes, izplatīšanas un līdzīgu pakalpojumu vadītāji
+133001	Sakaru nodaļas vadītājs
+133002	Informācijas tehnoloģiju nodaļas vadītājs
+133003	Maza informācijas un komunikācijas tehnoloģiju uzņēmuma vadītājs
+133004	Maza sakaru pakalpojumu uzņēmuma vadītājs
+133005	IKT projektu nodaļas vadītājs
+133090	Citi informācijas un komunikācijas tehnoloģiju jomas vadītāji
+134101	Bērnu silītes, bērnudārza vai apvienotās pirmsskolas un skolas vadītājs
+134102	Bērnu dienas aprūpes centra vadītājs
+134103	Mazas izglītības iestādes vadītājs (pirmsskolas izglītība, sagatavošana skolai vai bērnu dienas aprūpe)
+134104	Bērnunama vai bērnu pansionāta vadītājs
+134190	Citi bērnu aprūpes pakalpojumu jomas vadītāji
+134201	Galvenais ārsts
+134202	Veselības aprūpes struktūrvienības vadītājs
+134203	Ārstniecības iestādes administrators
+134204	Galvenā māsa
+134205	Galvenais pacientu aprūpes administrators
+134206	Galvenā vecmāte
+134207	Pacientu aprūpes direktors
+134208	Medicīnas direktors
+134209	Mazas veselības aprūpes iestādes vadītājs
+134210	Personām ar invaliditāti paredzēta aprūpes nama vai pansionāta vadītājs
+134290	Citi veselības aprūpes pakalpojumu vadītāji
+134301	Senioru aprūpes vai sociālo pakalpojumu iestādes vadītājs
+134302	Sociālā darba iestādes struktūrvienības vadītājs (senioru aprūpe un sociālie pakalpojumi)
+134303	Mazas sociālo pakalpojumu iestādes vadītājs (senioru aprūpe un sociālie pakalpojumi)
+134390	Citi vecāka gadagājuma cilvēku aprūpes un sociālo pakalpojumu jomas vadītāji
+134401	Sociālās palīdzības nodaļas vadītājs
+134402	Kopienas centra vadītājs
+134403	Ģimenes centra vadītājs
+134404	Mazas sociālo pakalpojumu iestādes vadītājs (izņemot aprūpes un sociālos pakalpojumus senioriem)
+134405	Sociālo pakalpojumu nodaļas vadītājs
+134490	Citi sociālās palīdzības jomas vadītāji
+134501	Sākumskolas, pamatskolas vai vidusskolas vadītājs
+134502	Profesionālās izglītības iestādes vadītājs
+134503	Izglītības nodaļas vadītājs
+134504	Augstskolas struktūrvienības vadītājs
+134505	Mazas izglītības iestādes vadītājs (izņemot pirmsskolas izglītību, sagatavošanu skolai un bērnu dienas aprūpi)
+134590	Citi vadītāji izglītības jomā
+134601	Komercpakalpojumu nodaļas vadītājs (finanšu un apdrošināšanas pakalpojumi)
+134602	Finanšu pakalpojumu nodaļas vadītājs
+134603	Apdrošināšanas pakalpojumu nodaļas vadītājs
+134604	Maza finanšu un apdrošināšanas pakalpojumu uzņēmuma vadītājs
+134690	Citi finanšu un apdrošināšanas pakalpojumu struktūrvienību vadītāji
+134901	Kultūras iestādes struktūrvienības vadītājs (muzejā, mākslas galerijā, bibliotēkā vai līdzīgā iestādē)
+134902	Kultūras iestādes vadītājs (muzejs, mākslas galerija, bibliotēka vai līdzīga iestāde)
+134903	Tiesībaizsardzības iestādes maiņas vadītājs
+134904	Tiesībaizsardzības iestādes struktūrvienības vadītājs
+134905	Mazas kultūras iestādes vadītājs (muzejs, mākslas galerija, bibliotēka vai līdzīga iestāde)
+134906	Tiesas struktūrvienības vadītājs
+134907	Prokuratūras struktūrvienības vadītājs
+134990	Citi profesionālo pakalpojumu jomas vadītāji, kas nav klasificēti citur
+141101	Izmitināšanas pakalpojumu uzņēmuma vadītājs
+141102	Izmitināšanas pakalpojumu uzņēmuma struktūrvienības vadītājs
+141103	Maza izmitināšanas uzņēmuma vadītājs (viesnīca, kempings vai motelis)
+141104	Viesnīcas numuru uzkopšanas dienesta vadītājs
+141190	Citi viesnīcu vadītāji
+141201	Ēdināšanas struktūrvienības vadītājs (restorāns, bārs, kafejnīca, ēdnīca vai līdzīga ēdināšanas vieta)
+141202	Ēdienu gatavošanas vadītājs
+141203	Maza ēdināšanas uzņēmuma vadītājs (restorāns, bārs, kafejnīca vai ēdnīca)
+141290	Citi restorānu vadītāji
+142001	Veikala nodaļas vadītājs
+142002	Mazumtirdzniecības nodaļas vadītājs
+142003	Vairumtirdzniecības nodaļas vadītājs
+142004	Veterinārās aptiekas vadītājs
+142005	Maza mazumtirdzniecības uzņēmuma vadītājs
+142006	Maza vairumtirdzniecības uzņēmuma vadītājs
+142007	Aptiekas vadītājs
+142090	Citi mazumtirdzniecības un vairumtirdzniecības vadītāji
+143101	Sporta iestādes vadītājs
+143102	Kultūras iestādes struktūrvienības vadītājs (izņemot muzejus, mākslas galerijas un bibliotēkas)
+143103	Kultūras iestādes vadītājs (izņemot muzejus, mākslas galerijas un bibliotēkas)
+143104	Galvenais treneris
+143105	Galvenais režisors
+143106	Atpūtas un izklaides nodaļas vadītājs
+143107	Sporta nodaļas vadītājs
+143108	Mākslas kolektīva vadītājs
+143109	Galvenais redaktors
+143110	Mazas kultūras iestādes vadītājs (izņemot muzejus, mākslas galerijas un bibliotēkas)
+143111	Kazino vadītājs
+143112	Mazas sporta iestādes vadītājs
+143113	Mākslinieciskais vadītājs
+143114	Atpūtas un izklaides iestādes vadītājs
+143190	Citi sporta, atpūtas un kultūras iestāžu vadītāji
+143901	Izsoles vadītājs
+143902	Kontaktu centra vadītājs
+143903	Observatorijas vadītājs
+143904	Ceļojumu nodaļas vadītājs
+143905	Maza tūrisma uzņēmuma vadītājs
+143906	Konferenču centra vadītājs
+143907	Ceļojumu aģentūras vadītājs
+143908	Zvanu centra vadītājs
+143909	Tulkošanas biroja vadītājs
+143910	Nomas pakalpojumu uzņēmuma vadītājs
+143911	Remonta uzņēmuma vadītājs
+143990	Citi pakalpojumu jomas vadītāji, kas nav klasificēti citur
+211101	Astronoms
+211102	Radioastronoms
+211103	Astrofiziķis
+211104	Ballistikas speciālists
+211105	Hidrodinamikas speciālists
+211106	Fiziķis
+211107	Gaismas fizikas speciālists
+211108	Optikas fiziķis
+211109	Pusvadītāju fiziķis
+211110	Hidroakustikas speciālists
+211111	Pētnieks fizikā vai astronomijā
+211112	Nanotehnoloģiju fiziķis
+211113	Medicīnas fiziķis
+211190	Citi fiziķi un astronomi
+211201	Klimatologs
+211202	Sinoptiķis
+211203	Meteorologs
+211204	Pētnieks meteoroloģijā
+211290	Citi meteorologi
+211301	Ķīmiķis
+211302	Pārtikas rūpniecības ķīmiķis
+211303	Naftas pārstrādes ķīmiķis
+211304	Farmācijas rūpniecības ķīmiķis
+211305	Plastmasu ķīmiķis
+211306	Kvalitātes kontroles ķīmiķis
+211307	Gumijas ķīmiķis
+211308	Tekstilrūpniecības ķīmiķis
+211309	Kristalogrāfs
+211310	Spektroskopijas speciālists
+211311	Pētnieks ķīmijā
+211390	Citi ķīmiķi
+211401	Ģeodēzists
+211402	Ģeofiziķis
+211403	Hidrologs
+211404	Mineralogs
+211405	Okeanogrāfs
+211406	Paleontologs
+211407	Seismologs
+211408	Stratigrāfs
+211409	Ģeologs
+211410	Naftas ieguves inženierģeologs
+211411	Pētnieks ģeoloģijā vai ģeofizikā
+211490	Citi ģeologi un ģeofiziķi
+212001	Aktuārs
+212002	Operāciju pētniecības analītiķis
+212003	Matemātiķis
+212004	Pētnieks matemātikā
+212005	Biometrijas speciālists
+212006	Demogrāfs
+212007	Matemātiskās statistikas speciālists
+212008	Statistiķis
+212009	Pētnieks statistikā
+212010	Datu zinātnieks
+212090	Citi matemātiķi, aktuāri un statistiķi
+213101	Bakteriologs
+213102	Biologs
+213103	Botāniķis
+213104	Citologs
+213105	Embriologs
+213106	Gēnu inženieris
+213107	Entomologs
+213108	Ģenētiķis
+213109	Histologs
+213110	Imunologs
+213111	Mikrobiologs
+213112	Parazitologs
+213113	Taksonomijas speciālists
+213114	Zoologs
+213115	Pētnieks bioloģijā, botānikā, zooloģijā vai radniecīgā jomā
+213116	Botānisko kolekciju kurators
+213117	Bioķīmiķis
+213118	Biofiziķis
+213119	Farmakologs
+213120	Toksikologs
+213121	Fiziologs
+213122	Pētnieks farmakoloģijā
+213123	Medicīnas biologs
+213124	Medicīnas mikrobiologs
+213125	Medicīnas parazitologs
+213126	Biotehnologs
+213127	Bioinformātiķis
+213190	Citi biologi, botāniķi, zoologi un radniecīgu profesiju speciālisti
+213201	Agronoms
+213202	Lopkopības speciālists
+213203	Mežkopis
+213204	Meža ieaudzēšanas un aizsardzības inženieris
+213205	Sējumu izpētes speciālists
+213206	Puķkopības speciālists
+213207	Augļkopības speciālists
+213208	Dārzeņkopības speciālists
+213209	Kokaudzētavas speciālists
+213210	Mežkopības speciālists
+213211	Augsnes zinātnieks
+213212	Zootehniķis
+213213	Mežsaimniecības inženieris
+213214	Apzaļumošanas inženieris
+213215	Lauksaimniecības speciālists
+213216	Pētnieks agronomijā vai radniecīgā jomā
+213217	Lauksaimniecības konsultants
+213218	Lauku saimniecības vadīšanas konsultants
+213219	Mežsaimniecības konsultants
+213220	Medību izpētes speciālists
+213221	Medību saimniecības plānošanas speciālists
+213222	Zivju selekcionārs
+213290	Citi lauksaimniecības, mežsaimniecības un zivsaimniecības speciālisti
+213301	Ekologs
+213302	Vides ķīmiķis
+213390	Citi vides aizsardzības speciālisti
+214101	Ekspluatācijas inženieris
+214102	Izmaksu aprēķinu inženieris
+214103	Vadības organizēšanas inženieris
+214104	Ražošanas automatizācijas inženieris
+214105	Plānošanas inženieris
+214106	Ražošanas organizācijas inženieris
+214107	Cementa ražošanas tehnologs
+214108	Keramikas ražošanas tehnologs
+214109	Stikla ražošanas tehnologs
+214110	Ādas apstrādes tehnologs
+214111	Iepakošanas tehnologs
+214112	Iespiešanas tehnologs
+214113	Tekstilizstrādājumu ražošanas tehnologs
+214114	Kokapstrādes tehnologs
+214115	Trikotāžas izstrādājumu tehnologs
+214116	Apavu ražošanas tehnologs
+214117	Aušanas tehnologs
+214118	Darba organizācijas un normēšanas inženieris
+214119	Ekspluatācijas inženieris inspektors
+214120	Kokapstrādes inženieris
+214121	Vērpšanas tehnologs
+214122	Ādas izstrādājumu tehnologs
+214123	Šūšanas tehnologs
+214124	Tehniskās drošības inženieris inspektors
+214125	Maiņas inženieris
+214126	Pētnieks tehnoloģiju un ražošanas jomā
+214127	Iekārtu inženieris
+214128	Ražošanas inženieris
+214129	Robotikas inženieris
+214190	Citi tehnoloģiju un ražošanas inženieri
+214201	Būvinženieris
+214202	Pētnieks būvinženierijā un būvniecībā
+214301	Vides aizsardzības inženieris
+214302	Ekoloģijas inženieris
+214303	Pētnieks ekoloģijā
+214390	Citi vides inženieri
+214401	Aviācijas inženieris
+214402	Mehatronikas inženieris
+214403	Autotransporta inženieris
+214404	Eļļošanas sistēmu inženieris
+214405	Lauksaimniecības tehnikas inženieris
+214406	Apkures, ventilācijas un gaisa kondicionēšanas inženieris
+214407	Rūpniecisko iekārtu un instrumentu inženieris
+214408	Instrumentu inženieris
+214409	Kodolenerģētikas inženieris
+214410	Kuģubūves inženieris
+214411	Mehānikas tehnologs
+214412	Metināšanas tehnologs
+214413	Mehānikas inženieris
+214414	Konstruktors
+214415	Transporta speciālists
+214416	Remonta inženieris
+214417	Tehniskās dokumentācijas inženieris
+214418	Siltumenerģētikas inženieris
+214419	Metināšanas darbu inženieris
+214420	Transporta tehnologs
+214421	Standartizācijas inženieris
+214422	Tehniskās apkopes inženieris
+214423	Pētnieks mašīnbūvē un mehānikā
+214424	Jūras kuģu inženieris
+214490	Citi mehānikas inženieri
+214501	Ķīmijas tehnologs
+214502	Pārtikas produktu un dzērienu tehnologs
+214503	Krāsu ražošanas tehnologs
+214504	Papīra ražošanas tehnologs
+214505	Plastmasu tehnologs
+214506	Polimēru tehnologs
+214507	Gumijas tehnologs
+214508	Izejvielu kvalitātes inženieris
+214509	Biofizikas un ķīmijas inženieris
+214510	Bioķīmijas inženieris
+214511	Ķīmijas inženieris
+214512	Kvalitātes inženieris ķīmijas nozarē
+214513	Pētnieks ķīmijas inženierijā un ķīmiskajā tehnoloģijā
+214514	Naftas pārstrādes inženieris
+214590	Citi ķīmijas inženieri
+214601	Spridzināšanas darbu inženieris
+214602	Kalnrūpniecības inženieris
+214603	Metalurģijas inženieris
+214604	Metālapstrādes inženieris
+214605	Metālapstrādes tehnologs
+214606	Urbumu ierīkošanas inženieris
+214607	Pētnieks kalnrūpniecībā un metalurģijā
+214608	Naftas un dabasgāzes ieguves inženieris
+214690	Citi ieguves rūpniecības inženieri, metalurgi un radniecīgu profesiju speciālisti
+214901	Radioķīmijas inženieris
+214902	Sakaru analītiķis (izņemot datorsakarus)
+214903	Sistēmu analītiķis (izņemot datorsistēmas)
+214904	Sistēmu projektētājs (izņemot datorsistēmas)
+214905	Darba aizsardzības inženieris
+214906	Biomedicīnas inženieris
+214907	Optisko iekārtu inženieris
+214908	Materiālu inženieris
+214909	Drošības inženieris
+214910	Sistēmu inženieris (izņemot datorsistēmas)
+214911	Automātikas inženieris
+214912	Inženierekonomists
+214913	Sistēmtehnikas inženieris
+214914	Īpašumu pārvaldības inženieris
+214915	Metroloģijas inženieris
+214916	Pētnieks citās inženierzinātņu jomās
+214917	Sprāgstvielu inženieris
+214918	Jūras glābšanas darbu inženieris
+214919	Enerģētikas inženieris
+214920	Biomehānikas inženieris
+214921	Kvalitātes inženieris
+214922	Nanotehnoloģiju inženieris
+214990	Citi inženierzinātņu speciālisti, kas nav klasificēti citur
+215101	Elektroinženieris
+215102	Elektrosistēmu inženieris
+215103	Elektromehānikas inženieris
+215104	Elektrotehnikas tehnologs
+215105	Elektroenerģētikas inženieris
+215106	Pētnieks elektrotehnikā
+215107	Viedo mājokļu sistēmu inženieris
+215190	Citi elektroinženieri
+215201	Avionikas inženieris
+215202	Aviācijas un kosmosa tehnikas inženieris
+215203	Elektronikas inženieris
+215204	Kontrolmēraparatūras inženieris
+215205	Pusvadītāju ierīču elektronikas inženieris
+215206	Elektronikas tehnologs
+215207	Radioelektronikas inženieris
+215208	Pētnieks elektronikā
+215290	Citi elektronikas inženieri
+215301	Telekomunikāciju inženieris
+215302	Telekomunikāciju tehnologs
+215303	Radiofizikas inženieris
+215304	Pētnieks telekomunikācijās
+215305	Apraides inženieris
+215390	Citi telekomunikāciju inženieri
+216101	Arhitekts
+216102	Pētnieks arhitektūrā un interjera projektēšanā
+216201	Ainavu arhitekts
+216202	Pētnieks ainavu projektēšanā
+216301	Heraldikas speciālists
+216302	Apģērbu dizainers
+216303	Modes dizainers
+216304	Mēbeļu dizainers
+216305	Rūpniecisko izstrādājumu dizainers
+216306	Juvelierizstrādājumu dizainers
+216307	Iepakojuma dizainers
+216308	Plakātu dizainers
+216309	Tekstildizainers
+216310	Mākslinieks dizainers
+216390	Citi izstrādājumu un apģērbu dizaineri
+216401	Ceļu satiksmes inženieris
+216402	Ceļu satiksmes sistēmu plānotājs
+216403	Pilsētvides projektētājs
+216404	Teritorijas plānošanas speciālists
+216490	Citi pilsētu un ceļu satiksmes plānotāji
+216501	Kartogrāfs
+216502	Mērnieks
+216503	Markšeiders
+216504	Topogrāfs
+216505	Zemes ierīkotājs
+216506	Zemes ierīcības inženieris
+216507	Pētnieks kartogrāfijā un topogrāfijā
+216508	Ģeodēzijas inženieris
+216590	Citi kartogrāfi un topogrāfi
+216601	Grafikas dizainers
+216602	Tīmekļvietņu dizainers
+216603	Multivides dizainers
+216604	Iespieddarbu dizainers
+216605	Reklāmas dizainers
+216606	Grāmatu ilustrators
+216690	Citi grafikas un multivides dizaineri
+221101	Ģimenes ārsts
+221102	Ārsts asistents
+221103	Ārsts stažieris
+221104	Ārsts
+221105	Pētnieks ģimenes medicīnā
+221106	Ārsts rezidents ģimenes medicīnā
+221190	Citi vispārējās prakses ārsti
+221201	Ārsts speciālists
+221202	Ārsts rezidents specialitātē
+221203	Pētnieks medicīnā (izņemot ģimenes medicīnu)
+221204	Ārsts stažieris specializētajā praksē
+222101	Medicīnas māsa
+222102	Pētnieks māszinībās
+222201	Vecmāte
+223001	Homeopāts
+223090	Citi tradicionālās un tautas medicīnas speciālisti
+225001	Veterinārārsts
+225002	Pētnieks veterinārmedicīnā
+226101	Zobārsts
+226102	Pētnieks zobārstniecībā
+226201	Farmaceits
+226202	Pētnieks farmācijā
+226301	Arodveselības speciālists
+226302	Vides higiēnists
+226303	Sabiedrības veselības speciālists
+226304	Veselības ekologs
+226305	Veselības aprūpes vadītājs
+226306	Pētnieks sabiedrības veselībā un epidemioloģijā
+226307	Veselības izglītības speciālists
+226308	Darba aizsardzības organizators
+226309	Radiācijas drošības speciālists
+226310	Veselīga dzīvesveida speciālists
+226390	Citi vides veselības, arodveselības un higiēnas speciālisti
+226401	Fizioterapeits
+226490	Citi fizioterapeiti
+226501	Uztura speciālists
+226502	Sporta uztura speciālists
+226503	Dietologs
+226590	Citi dietologi un uztura speciālisti
+226601	Audiologopēds
+226602	Audiologs
+226690	Citi audiologi un audiologopēdi
+226701	Optometrists
+226790	Citi optometrijas speciālisti
+226901	Klīniskais patologs
+226902	Tiesu medicīnas patologs
+226903	Ārsts patologs
+226904	Medicīnas entomologs
+226905	Medicīnas ģenētiķis
+226906	Tiesu medicīnas eksperts
+226907	Pētnieks citās veselības aprūpes, farmācijas un veterinārmedicīnas jomās (izņemot māszinības)
+226908	Medicīnas auditors
+226909	Mākslas terapeits
+226910	Veselības aprūpes pakalpojumu inspektors
+226911	Farmaceitiskās darbības inspektors
+226912	Ergoterapeits
+226913	Kineziologs
+226990	Citi veselības aprūpes speciālisti, kas nav klasificēti citur
+231001	Augstskolas pasniedzējs
+232001	Profesionālās izglītības skolotājs
+233001	Pamatskolas vai vidusskolas skolotājs
+234101	Sākumskolas skolotājs
+234102	Sākumskolas mācību priekšmeta skolotājs
+234190	Citi sākumskolas skolotāji
+234201	Bērnu silītes un bērnudārza audzinātājs
+234202	Skolas sagatavošanas grupas pedagogs
+234203	Pirmsskolas izglītības pedagogs
+234290	Citi pirmsskolas izglītības skolotāji
+235101	Izglītības konsultants
+235102	Mācību plānu izstrādātājs
+235103	Metodiķis
+235104	Pētnieks mācību metodikā
+235105	Skolu inspektors
+235106	Izglītības pakalpojumu vadītājs
+235107	Pieaugušo izglītības speciālists (andragogs)
+235108	Izglītības zinātņu speciālists
+235190	Citi izglītības metodikas speciālisti
+235201	Speciālais pedagogs
+235202	Logopēds
+235203	Neredzīgo un vājredzīgo skolotājs (tiflopedagogs)
+235204	Nedzirdīgo un vājdzirdīgo skolotājs (surdopedagogs)
+235205	Skolotājs personām ar citām speciālām vajadzībām
+235290	Citi skolotāji skolēniem ar speciālām vajadzībām
+235301	Svešvalodu skolotājs neformālajā izglītībā
+235401	Mūzikas skolotājs neformālajā izglītībā
+235501	Mākslas skolotājs neformālajā izglītībā
+235601	Informācijas tehnoloģiju skolotājs neformālajā izglītībā
+235901	Sociālais pedagogs
+235902	Audzinātājs
+235903	Neformālās izglītības skolotājs (dzimtā valoda un radniecīgi priekšmeti)
+235904	Pētnieks citās izglītības jomās
+235905	Pagarinātās dienas grupas audzinātājs
+235906	Neformālās izglītības skolotājs (sports, fiziskā audzināšana un radniecīgi priekšmeti)
+235907	Neformālās izglītības skolotājs (matemātika, fizika, ķīmija un radniecīgi priekšmeti)
+235908	Personīgās izaugsmes treneris
+235990	Citi mācību jomas speciālisti, kas nav klasificēti citur
+241101	Grāmatvedības speciālists (grāmatvedis)
+241102	Auditors
+241103	Finanšu kontrolieris
+241104	Pētnieks grāmatvedībā
+241105	Maksātnespējas procesa administrators
+241106	Maksātnespējas procesa administratora palīgs
+241190	Citi grāmatvedības speciālisti (grāmatveži)
+241201	Nekustamā īpašuma attīstības plānotājs
+241202	Finanšu konsultants
+241203	Finanšu plānotājs
+241204	Finanšu vadītājs
+241205	Pētnieks finanšu zinātnē
+241206	Pensiju konsultants
+241207	Ieguldījumu konsultants
+241208	Nodokļu konsultants
+241209	Izpirkumnomas konsultants
+241290	Citi finanšu un investīciju konsultanti
+241301	Ieguldījumu analītiķis
+241302	Finanšu analītiķis
+241303	Banku darbības speciālists
+241390	Citi finanšu analītiķi
+242101	Uzņēmējdarbības analītiķis
+242102	Darba organizācijas un metožu analītiķis
+242103	Uzņēmējdarbības konsultants
+242104	Vadības konsultants
+242105	Pētnieks vadībzinātnē
+242106	Kvalitātes vadītājs
+242107	Iekšējais auditors
+242190	Citi vadības un organizācijas analītiķi
+242201	Projekta vadītājs
+242202	Programmu koordinators
+242203	Valsts pārvaldes speciālists
+242204	Politikas un darbības virzienu analītiķis
+242205	Informācijas analītiķis
+242206	Administrēšanas speciālists
+242207	Dokumentu pārvaldības speciālists
+242290	Citi politikas un pārvaldes speciālisti
+242301	Karjeras speciālists
+242302	Nodarbinātības speciālists
+242303	Personāla speciālists (vadītājs)
+242304	Darbā iekārtošanas konsultants
+242305	Profesionālās orientācijas konsultants
+242306	Personāla atlases speciālists
+242307	Pētnieks personālvadībā un profesionālajā orientācijā
+242308	Profesijas izvēles konsultants
+242390	Citi personāla un profesionālās orientācijas speciālisti
+242401	Personāla apmācības speciālists
+242402	Personāla sagatavošanas inženieris
+242403	Ražošanas apmācības meistars
+242490	Citi personāla apmācības un attīstības speciālisti
+243101	Reklāmas kampaņu organizators
+243102	Tirgus izpētes analītiķis
+243103	Loģistikas speciālists (vadītājs)
+243104	Pārdošanas veicināšanas metožu speciālists
+243105	Pārdošanas vadītājs
+243106	Mārketinga speciālists (vadītājs)
+243107	Tūrisma vadītājs
+243108	Līgumu inženieris
+243109	Produkta vadītājs
+243110	Transporta speciālists (vadītājs)
+243111	Preču un pakalpojumu iepirkumu speciālists
+243112	Izdevējdarbības organizēšanas speciālists
+243113	Digitālā mārketinga speciālists (vadītājs)
+243114	Reklāmas speciālists (vadītājs)
+243115	Apgādes speciālists (vadītājs)
+243116	Kultūras pasākumu vadītājs (organizators)
+243117	Klientu attiecību speciālists (vadītājs)
+243118	Cenu noteikšanas speciālists
+243119	Sporta pasākumu vadītājs (organizators)
+243190	Citi reklāmas, mārketinga un pārdošanas speciālisti
+243201	Sabiedrisko attiecību speciālists
+243202	Preses sekretārs
+243203	Lobists
+243290	Citi sabiedrisko attiecību speciālisti
+243301	Pārdošanas pārstāvis (izņemot IKT)
+243302	Rūpniecības preču pārdošanas pārstāvis
+243303	Medicīnas un farmācijas preču pārdošanas pārstāvis
+243304	Tehniskais pārdošanas pārstāvis vai konsultants (izņemot IKT)
+243305	Garantijas apkalpošanas speciālists vai vadītājs (izņemot IKT)
+243390	Citi tehnikas un medicīnas preču pārdošanas speciālisti (izņemot IKT)
+243401	IKT pakalpojumu pārdošanas pārstāvis
+243402	IKT garantijas apkalpošanas speciālists vai vadītājs
+243490	Citi IKT pakalpojumu pārdošanas speciālisti
+251101	IKT sistēmu analītiķis
+251102	Ģeogrāfiskās informācijas sistēmu analītiķis
+251103	Grafisko sistēmu analītiķis
+251104	IKT sistēmu arhitekts
+251105	Informātiķis
+251106	IKT konsultants
+251107	Datorsistēmu konsultants
+251108	Ekonomikas informācijas sistēmu analītiķis
+251109	Informācijas tehnoloģiju auditors
+251110	Lietotāju pieredzes analītiķis
+251111	Datu analītiķis
+251112	Datu zinātnieks (pētnieks informācijas tehnoloģiju jomā)
+251190	Citi sistēmu analītiķi
+251201	Datorsistēmu inženieris
+251202	Programmatūras inženieris
+251203	Programmatūras izstrādātājs
+251204	Programmatūras projektētājs
+251205	Programmatūras analītiķis
+251206	Datoru lietojumprogrammu inženieris
+251207	Mākoņdatošanas inženieris
+251208	Lietotāja saskarnes izstrādātājs
+251290	Citi programmatūras izstrādātāji
+251301	Tīmekļa izstrādātājs
+251302	Multivides lietojumprogrammu izstrādātājs
+251303	Datorspēļu izstrādātājs
+251304	Tīmekļa pakalpojumu izstrādātājs
+251305	Tīmekļa satura vadītājs
+251306	Lietotāja saskarnes projektētājs
+251307	Meklētājprogrammu optimizācijas eksperts
+251390	Citi tīmekļa un multivides izstrādātāji
+251401	Lietojumprogrammu programmētājs
+251402	Ekonomikas informācijas sistēmu programmētājs
+251403	Programmēšanas inženieris
+251404	Pētnieks datorprogrammēšanā
+251405	Datorprogrammētājs
+251490	Citi lietojumprogrammu izstrādātāji
+251901	Programmatūras testētājs
+251902	IKT projekta vadītājs
+251903	IKT kvalitātes nodrošināšanas vadītājs
+251904	IKT testēšanas analītiķis
+251990	Citi programmatūras un lietojumprogrammu izstrādātāji un analītiķi, kas nav klasificēti citur
+252101	Datubāzu analītiķis
+252102	Datubāzu administrators
+252103	Datubāzu speciālists
+252104	Datubāzu programmētājs
+252105	Datu glabāšanas speciālists
+252190	Citi datubāzu projektētāji un administratori
+252201	Tīklu administrators
+252202	IKT sistēmu administrators
+252203	Datorsistēmu administrators
+252290	Citi sistēmu administratori
+252301	Datorsakaru analītiķis
+252302	Tīkla analītiķis
+252303	Datortīkla administrators
+252304	Sakaru sistēmu programmētājs
+252305	IKT tīklu inženieris
+252306	IKT tīklu arhitekts
+252307	IKT jaudas plānotājs
+252390	Citi datortīklu speciālisti
+252901	Datu ieguves inženieris
+252902	Izdevumu datormaketētājs
+252903	Zinātniskās un tehniskās informācijas apstrādes inženieris
+252904	IKT drošības speciālists
+252905	Datorizētās ražošanas vadības sistēmas inženieris
+252906	Datorinženieris
+252907	IT sistēmu ekspluatācijas inženieris
+252908	Pētnieks citās datorikas jomās
+252909	IKT drošības administrators
+252910	IKT drošības inženieris
+252911	IKT drošības pārvaldnieks
+252912	IT drošības speciālists
+252913	Zināšanu inženieris
+252914	IKT darbības nepārtrauktības vadītājs
+252915	Iegulto sistēmu drošības inženieris
+252916	Digitālās kriminālistikas eksperts
+252917	IKT drošības vadītājs
+252990	Citi datubāzu un tīklu speciālisti, kas nav klasificēti citur
+261101	Advokāts
+261102	Pilnvarnieks vai uzticības persona
+261103	Jurists
+261104	Prokurors
+261105	Tiesu izpildītājs
+261190	Citi juristi
+261201	Tiesnesis
+261901	Tiesas konsultants
+261902	Juriskonsults
+261903	Apdrošināšanas prasību pilnvarnieks
+261904	Notārs
+261905	Izmeklētājs
+261906	Datu aizsardzības speciālists
+261907	Atbilstības uzraudzības speciālists
+261908	Tiesas mediators
+261990	Citi tiesību speciālisti
+262101	Arhīvists
+262102	Krājuma glabātājs
+262103	Muzeja speciālists
+262104	Pētnieks arhīvniecībā un muzeoloģijā
+262190	Citi arhīvu un muzeju speciālisti
+262201	Dokumentēšanas speciālists
+262202	Komercinformācijas pakalpojumu speciālists
+262203	Tehniskās informācijas pakalpojumu speciālists
+262204	Bibliotekārs
+262205	Bibliogrāfs
+262206	Pētnieks bibliotēkzinātnē vai radniecīgā jomā
+262290	Citi bibliotekāri un informācijas speciālisti
+263101	Ekonometrijas speciālists
+263102	Ekonomists
+263103	Finanšu ekonomists
+263104	Darba ekonomists
+263105	Ekonomists analītiķis
+263106	Apgādes ekonomists
+263107	Līgumu un pretenziju pārvaldības ekonomists
+263190	Citi ekonomisti
+263201	Antropologs
+263202	Arheologs
+263203	Etnologs
+263204	Ģeogrāfs
+263205	Sociologs
+263206	Pētnieks socioloģijā, antropoloģijā vai radniecīgā jomā
+263207	Etnogrāfs
+263290	Citi sociologi, antropologi un radniecīgu profesiju speciālisti
+263301	Ģenealogs
+263302	Vēsturnieks
+263303	Filozofs
+263304	Politologs
+263305	Pētnieks filozofijā, vēsturē, politikas vai kultūras zinātnēs
+263306	Etniskās kultūras speciālists
+263307	Kultūras mantojuma speciālists
+263390	Citi filozofi, vēsturnieki un politologi
+263401	Psihologs
+263402	Medicīnas psihologs
+263403	Skolas psihologs
+263404	Organizāciju psihologs
+263405	Psihologs psihoterapeits
+263406	Sociālais psihologs
+263407	Pētnieks psiholoģijā
+263408	Tiesu psihologs
+263409	Sporta psihologs
+263410	Militārais psihologs
+263490	Citi psihologi
+263501	Sociālās aprūpes speciālists
+263502	Sociālais darbinieks
+263503	Sociālais konsultants
+263504	Sociālais rehabilitētājs
+263505	Personu ar invaliditāti rehabilitācijas speciālists
+263506	Pētnieks sociālajā darbā
+263507	Sociālā darba vadītājs
+263508	Mediators
+263509	Adopcijas speciālists
+263510	Brīvā laika nodarbību speciālists
+263511	Jaunatnes darbinieks
+263590	Citi sociālie darbinieki un konsultanti
+263601	Kapelāns
+263602	Garīdznieks
+263603	Misionārs
+263604	Mūks
+263605	Mūķene
+263606	Teologs
+263690	Citi reliģisko lietu speciālisti
+264101	Rakstnieks
+264102	Biogrāfs
+264103	Reklāmas tekstu autors
+264104	Tehnisko tekstu autors
+264105	Kritiķis
+264106	Dramaturgs
+264107	Zinātniskais redaktors
+264108	Grāmatu redaktors
+264109	Saistteksta redaktors
+264110	Manuskriptu redaktors
+264111	Scenāriju redaktors
+264112	Dzejnieks
+264113	Teksta stilists
+264114	Braila raksta grāmatu redaktors
+264190	Citi autori un rakstnieki
+264201	Apskatnieks
+264202	Raidījuma vadītājs
+264203	Sporta komentētājs
+264204	Korespondents
+264205	Redaktors
+264206	Žurnālists
+264207	Tehniskais redaktors
+264208	Reportieris
+264290	Citi žurnālisti
+264301	Etimologs
+264302	Grafologs
+264303	Literatūrzinātnieks
+264304	Filologs
+264305	Folklorists
+264306	Valodas normu uzraudzības speciālists
+264307	Lietuviešu valodas konsultants
+264308	Valodnieks
+264309	Zīmju valodas tulks
+264310	Tulkotājs vai tulks
+264311	Pētnieks valodniecībā un literatūrzinātnē
+264312	Subtitru veidotājs
+264390	Citi tulkotāji, tulki un valodnieki
+265101	Mākslinieks
+265102	Restaurators
+265103	Mākslas zinātnieks
+265104	Arhitektūras pieminekļu restaurators
+265105	Tautas daiļamata meistars
+265190	Citi vizuālās mākslas darbu autori un izpildītāji
+265201	Komponists
+265202	Mūzikas aranžētājs
+265203	Mūziķis
+265204	Muzikologs
+265205	Dziedātājs
+265206	Operdziedātājs
+265207	Mūzikas transponētājs
+265208	Kapelmeistars
+265209	Diriģents
+265210	Koncertmeistars
+265211	Diriģenta asistents
+265212	Akompanētājs
+265213	Kormeistars
+265214	Kormeistara asistents
+265215	Folkloras izpildītājs
+265216	Etnomuzikologs
+265290	Citi mūziķi, dziedātāji un komponisti
+265301	Baleta aranžētājs
+265302	Horeogrāfs
+265303	Baletdejotājs
+265304	Dejotājs
+265305	Tautas un tradicionālo deju dejotājs
+265306	Baletmeistars
+265307	Baletmeistara asistents
+265390	Citi dejotāji un horeogrāfi
+265401	Producents
+265402	Režisors
+265403	Režisora asistents
+265404	Koncertu un izrāžu organizators
+265490	Citi kino, teātra un tiem radniecīgu jomu režisori un producenti
+265501	Aktieris
+265502	Parodists
+265503	Stāstnieks
+265504	Mīms (pantomīmas aktieris)
+265590	Citi aktieri
+265601	Ziņu diktors
+265602	Diktors
+265690	Citi radio, televīzijas un citu mediju diktori
+265901	Pasākuma vadītājs (konferansjē)
+265902	Dīdžejs (diskotēkas vadītājs)
+265903	Akrobāts
+265904	Klauns
+265905	Komiķis
+265906	Hipnotizētājs
+265907	Iluzionists
+265908	Dabas skaņu atdarinātājs
+265909	Žonglieris
+265910	Leļļu teātra aktieris
+265911	Savvaļas dzīvnieku dresētājs
+265912	Gaisa akrobāts
+265913	Pulciņa vadītājs
+265914	Folkloras kopas vadītājs
+265915	Tautas mākslinieks
+265990	Citi radošie darbinieki un izpildītājmākslinieki, kas nav klasificēti citur
+311101	Astronomijas tehniķis
+311102	Ķīmijas tehniķis
+311103	Ģeoloģijas tehniķis
+311104	Ģeofizikas tehniķis
+311105	Meteoroloģijas tehniķis
+311106	Okeanogrāfijas tehniķis
+311107	Fizikas tehniķis
+311108	Spridzināšanas darbu tehniķis
+311109	Metrologs
+311110	Metroloģijas tehniķis
+311111	Metrologs kontrolieris
+311190	Citi ķīmijas un citu fizikālo zinātņu tehniķi
+311201	Būvniecības tāmētājs
+311202	Būvtehniķis
+311203	Hidroloģijas tehniķis
+311204	Topogrāfijas tehniķis
+311205	Ģeotehnikas tehniķis
+311206	Ēku drošības sistēmu tehniķis
+311207	Valsts ugunsdrošības uzraudzības inspektors
+311208	Ēku apsaimniekošanas dienesta tehniķis
+311290	Citi būvtehniķi
+311301	Elektrotehnisko iekārtu vērtētājs
+311302	Elektrotehniķis
+311303	Elektrosistēmu tehniķis
+311304	Elektroenerģētikas tehniķis
+311305	Elektroizstrādājumu kvalitātes inspektors
+311306	Elektromehānikas inženiertehniķis
+311390	Citi elektrotehniķi
+311401	Elektronisko iekārtu vērtētājs
+311402	Elektronisko iekārtu tehniķis
+311403	Mēraparatūras tehniķis
+311404	Pusvadītāju ierīču tehniķis
+311405	Elektronikas inženiertehniķis
+311406	Elektronisko izstrādājumu kvalitātes inspektors
+311490	Citi elektronikas tehniķi
+311501	Mašīnbūves tāmētājs
+311502	Kuģubūves tehniķis
+311503	Mašīnbūves tehniķis
+311504	Gaisa kuģu tehniķis
+311505	Lauksaimniecības mašīnu tehniķis
+311506	Apkures, ventilācijas un saldēšanas iekārtu tehniķis
+311507	Rūpniecisko mašīnu un instrumentu tehniķis
+311508	Mēraparatūras ražošanas tehniķis
+311509	Eļļošanas sistēmu tehniķis
+311510	Kuģubūves iekārtu tehniķis
+311511	Kodolenerģētikas iekārtu tehniķis
+311512	Iekārtu ekspluatācijas un remonta tehniķis
+311513	Iekārtu ekspluatācijas meistars
+311514	Remonta tehniķis
+311515	Aviācijas inženiertehniķis
+311516	Jūras inženiertehniķis
+311517	Mehānikas tehniķis
+311518	Jūras kuģu eksperts
+311519	Transportlīdzekļu inspektors
+311520	Mehānisko izstrādājumu kvalitātes inspektors
+311521	Transportlīdzekļu tehniskās apskates centra kontrolieris
+311522	Transporta tehniķis
+311523	Mehatronikas tehniķis
+311590	Citi mašīnbūves tehniķi
+311601	Ķīmisko tehnoloģiju vērtētājs
+311602	Ķīmijas inženiertehniķis
+311603	Ķīmisko procesu tehniķis
+311604	Dabasgāzes ieguves un sadales tehniķis
+311605	Ķīmijas laboratorijas tehniķis
+311606	Naftas atradnes tehniķis
+311690	Citi ķīmijas inženiertehniķi
+311701	Naftas un dabasgāzes ieguves tehniķis
+311702	Kalnrūpniecības inženiertehniķis
+311703	Metalurģijas tehniķis
+311790	Citi ieguves rūpniecības un metalurģijas tehniķi
+311801	Rasētājs
+311802	Tehniskais ilustrators
+311890	Citi rasētāji
+311901	Plānošanas tehniķis
+311902	Ražošanas metožu tehniķis
+311903	Drošības sistēmu tehniķis
+311904	Sistēmu projektēšanas tehniķis (izņemot datorsistēmas)
+311905	Darba organizācijas un normēšanas tehniķis
+311906	Standartizācijas tehniķis
+311907	Tehnoloģisko procesu tehniķis
+311908	Robotikas tehniķis
+311990	Citi fizikālo zinātņu un inženierzinātņu tehniķi, kas nav klasificēti citur
+312101	Naftas ieguves meistars
+312102	Karjera darbu meistars
+312103	Urbšanas brigadieris
+312190	Citi derīgo izrakteņu ieguves meistari un brigadieri
+312201	Maiņas meistars
+312202	Ražošanas nodaļas meistars
+312203	Remonta nodaļas meistars
+312204	Ražošanas brigadieris
+312205	Montāžas darbu meistars
+312206	Metināšanas darbu meistars
+312290	Citi ražošanas meistari un brigadieri
+312301	Dzelzceļa sliežu ceļa būves meistars
+312302	Tiltu meistars
+312303	Ceļu meistars
+312304	Būvdarbu brigadieris
+312305	Būvdarbu meistars
+312390	Citi būvdarbu meistari un brigadieri
+313101	Elektrostacijas operators
+313201	Ūdens attīrīšanas iekārtu operators
+313202	Notekūdeņu attīrīšanas iekārtu aparatūrists
+313203	Atkritumu dedzināšanas iekārtas operators
+313204	Kompresoru stacijas mašīnists
+313205	Sūkņu stacijas mašīnists
+313206	Dzeramā ūdens sagatavošanas iekārtas operators
+313290	Citi atkritumu dedzināšanas un ūdens attīrīšanas iekārtu operatori
+313301	Ķīmiskās un līdzīgas apstrādes iekārtas operators
+313302	Termiskās apstrādes iekārtas operators ķīmiskajos un līdzīgos procesos
+313303	Radioaktīvo materiālu ķīmiskās apstrādes iekārtas operators
+313390	Citi ķīmiskās apstrādes iekārtu vadības operatori
+313401	Naftas un dabasgāzes pārstrādes uzņēmuma operators
+313501	Metāla kausēšanas krāsns operators
+313590	Citi metalurģisko procesu vadības iekārtu operatori
+313901	Robotu tehniķis
+313902	Automatizētas montāžas līnijas operators
+313903	Robotu operators
+313990	Citi tehnoloģisko procesu vadības tehniķi, kas nav klasificēti citur
+314101	Bioloģijas laborants
+314102	Farmakoloģijas laborants
+314103	Mikrobioloģijas laborants
+314104	Bioķīmijas laborants
+314105	Paraugu ņēmējs
+314190	Citi dzīvības zinātņu tehniķi (izņemot medicīnas un patoloģijas laboratoriju tehniķus)
+314201	Valsts ciltsdarba inspektors
+314202	Agronomijas tehniķis
+314203	Sējumu izpētes tehniķis
+314204	Puķkopības tehniķis
+314205	Dārzeņkopības tehniķis
+314206	Augļkopības tehniķis
+314207	Augsnes izpētes tehniķis
+314208	Apzaļumošanas tehniķis
+314290	Citi lauksaimniecības tehniķi
+314301	Valsts vides aizsardzības inspektors
+314302	Mežkopības tehniķis
+314303	Mežierīcības tehniķis
+314304	Mežsargs
+314305	Mežizstrādes meistars
+314306	Meža kokaudzētavas meistars
+314307	Meža taksators
+314308	Medību izpētes tehniķis
+314309	Dabas rezervāta uzraugs
+314310	Medību platību uzraugs
+314311	Medību speciālists
+314390	Citi jaunākie mežsaimniecības speciālisti
+315101	Kuģa sardzes mehāniķis
+315102	Kuģa vecākais mehāniķis
+315103	Kuģa otrais mehāniķis
+315104	Jūras kuģa iekārtu tehniķis
+315105	Kuģa saldēšanas iekārtu mehāniķis
+315190	Citi kuģu mehāniķi
+315201	Kuģa kapteinis
+315202	Kuģa vadītājs
+315203	Stividors
+315204	Šķiperis
+315205	Ostas kapteinis
+315206	Locis
+315207	Stūrmanis
+315290	Citi kuģu vadītāji un kapteiņi
+315301	Gaisa kuģa komandieris
+315302	Gaisa kuģa stūrmanis
+315303	Aviolīniju transporta pilots
+315304	Helikoptera pilots
+315305	Izmēģinājumu pilots
+315306	Pilots instruktors
+315307	Privātpilots
+315308	Komerciālās aviācijas pilots
+315309	Lidojuma inženieris
+315310	Planiera pilots
+315311	Brīvā gaisa balona pilots
+315312	Lidojumu instruktors
+315313	Drona operators
+315314	Astronauts
+315390	Citi gaisa kuģu piloti un radniecīgu profesiju speciālisti
+315401	Lidlauka satiksmes vadības dispečers
+315402	Pieejas gaisa satiksmes vadības dispečers
+315403	Lidojumu vadības dispečers
+315404	Rajona gaisa satiksmes vadības dispečers
+315405	Gaisa satiksmes informācijas operators
+315406	Gaisa satiksmes vadības instruktors
+315490	Citi gaisa satiksmes vadības dispečeri
+315501	Lidojumu drošības tehniķis
+315502	Lidlauka tehniķis
+315590	Citi gaisa satiksmes drošības elektronikas tehniķi
+321101	Radiogrāfers
+321102	Funkcionālās diagnostikas tehnologs
+321103	Perfuzionists
+321104	Mamogrāfijas tehnologs
+321190	Citi medicīniskās attēldiagnostikas un medicīnas iekārtu tehniķi
+321201	Patoloģijas un tiesu medicīnas diagnostikas tehnologs
+321202	Biomedicīnas tehnologs
+321203	Veterinārmedicīnas laborants
+321290	Citi medicīnas un patoloģijas laboratoriju tehniķi
+321301	Farmācijas tehniķis (farmaceita asistents)
+321401	Zobu tehniķis
+321402	Ortopēdijas tehnologs
+321403	Ķirurģijas piederumu izgatavotājs
+321404	Tehnisko palīglīdzekļu tehniķis
+321490	Citi medicīnas un zobu tehniķi
+322101	Māsas asistents
+322102	Medicīnas māsa praktikante
+322190	Citi jaunākie māszinību speciālisti
+322201	Vecmātes asistents
+322290	Citi jaunākie dzemdniecības speciālisti
+323001	Tautas medicīnas praktizētājs bez diploma
+323002	Ārstniecības augu pazinējs
+323090	Citi jaunākie tradicionālās un tautas medicīnas speciālisti
+324001	Veterinārfeldšeris
+324090	Citi veterinārmedicīnas tehniķi un veterinārfeldšeri
+325101	Zobārsta asistents
+325102	Zobu higiēnists
+325190	Citi zobārstu asistenti un zobu higiēnisti
+325201	Medicīnas statistiķis
+325202	Medicīnas statistikas datu kodētājs
+325203	Ārstniecības iestādes reģistrators
+325290	Citi medicīniskās dokumentācijas un veselības informācijas tehniķi
+325301	Sabiedrības veselības veicināšanas speciālists
+325302	Sabiedrības veselības administrators
+325390	Citi sabiedrības veselības darbinieki
+325401	Optikas preču pārdevējs
+325402	Briļļu meistars
+325403	Kontaktlēcu optiķis
+325490	Citi optiķi
+325501	Ergoterapeita asistents
+325502	Fizioterapeita asistents
+325503	Ārstnieciskās masāžas speciālists
+325590	Citi fizioterapijas tehniķi un fizioterapeitu asistenti
+325601	Ārsta palīgs
+325701	Darba higiēnas inspektors
+325702	Nepārtikas preču drošuma inspektors
+325703	Pārtikas nekaitīguma inspektors
+325704	Darba drošības un arodveselības inspektors
+325705	Patērētāju un veselības aizsardzības inspektors
+325706	Darba drošības un arodveselības speciālists
+325707	Bīstamo atkritumu apsaimniekošanas speciālists
+325790	Citi vides veselības un arodveselības inspektori un darbinieki
+325801	Neatliekamās medicīniskās palīdzības dispečers
+325802	Neatliekamās medicīniskās palīdzības paramediķis
+325890	Citi neatliekamās medicīniskās palīdzības darbinieki
+325901	Ortoepijas speciālists
+325902	Kosmetologs
+325990	Citi jaunākie veselības aprūpes speciālisti, kas nav klasificēti citur
+331101	Vērtspapīru brokeris
+331102	Finanšu mākleris
+331103	Aktīvu pārvaldnieks
+331104	Finanšu produktu tirgotājs
+331190	Citi vērtspapīru un finanšu mākleri un brokeri
+331201	Aizdevumu speciālists
+331202	Hipotekārās kreditēšanas speciālists
+331290	Citi kredītu un aizdevumu speciālisti
+331301	Grāmatveža palīgs
+331302	Auditora palīgs
+331390	Citi jaunākie grāmatvedības speciālisti
+331401	Aktuāra asistents
+331402	Matemātiķa asistents
+331403	Statistiķa asistents
+331490	Citi jaunākie statistikas, matemātikas un radniecīgu jomu speciālisti
+331501	Zaudējumu vērtētājs
+331502	Apdrošināšanas atlīdzības prasību eksperts
+331503	Īpašuma vai uzņēmuma vērtētājs
+331504	Apdrošināšanas atlīdzību administrators
+331505	Gemologs
+331590	Citi vērtētāji, tostarp zaudējumu vērtētāji
+332101	Apdrošināšanas aģents (vadītājs)
+332102	Apdrošināšanas brokeris
+332103	Apdrošināšanas risku konsultants
+332190	Citi apdrošināšanas aģenti
+332201	Pēcpārdošanas pakalpojumu konsultants
+332202	Pārdošanas aģents (vadītājs)
+332203	Tirdzniecības pārstāvis
+332290	Citi tirdzniecības pārstāvji
+332301	Iepirkumu aģents (vadītājs)
+332302	Apgādes aģents (vadītājs)
+332303	Piegādātājs
+332304	Loģistiķis
+332305	Uzpircējs
+332306	Iepirkumu speciālists
+332390	Citi iepirkumu speciālisti
+332401	Jūras kuģu brokeris
+332402	Tirdzniecības brokeris
+332490	Citi tirdzniecības brokeri
+333101	Kravu nodaļas aģents
+333102	Ekspeditors
+333103	Muitas brokeris
+333104	Jūras kuģu aģents
+333105	Transporta aģents (vadītājs)
+333106	Importa un eksporta speciālists (vadītājs)
+333107	Muitas deklarētājs
+333190	Citi muitas dokumentu noformēšanas un kravu pārvadājumu aģenti
+333201	Pasākumu organizators
+333202	Konferenču plānotājs
+333203	Kāzu plānotājs
+333204	Izglītības programmu organizators
+333205	Pasākumu vadītājs
+333290	Citi konferenču un pasākumu plānotāji
+333301	Darbā iekārtošanas aģents
+333302	Darba līgumu slēgšanas speciālists
+333390	Citi darbā iekārtošanas aģenti un darba līgumu slēdzēji
+333401	Nekustamā īpašuma aģents (mākleris)
+333402	Nekustamā īpašuma pārdevējs
+333403	Īpašumu aģents
+333404	Īpašumu pārdevējs
+333405	Īpašuma pārvaldnieks
+333490	Citi nekustamā īpašuma aģenti un pārdevēji
+333901	Patentu aģents
+333902	Patentpilnvarnieks
+333903	Izsolītājs
+333904	Literārais aģents
+333905	Mūzikas darbu aģents
+333906	Sporta aģents
+333907	Teātra aģents
+333908	Reklāmas aģents (vadītājs)
+333909	Komercpakalpojumu vadītājs
+333910	Pasažieru apkalpošanas aģents
+333911	Reklāmas pārdevējs
+333912	Gids
+333913	Ceļojumu aģents
+333914	Klientu apkalpošanas vadītājs
+333990	Citi komercpakalpojumu aģenti, kas nav klasificēti citur
+334101	Biroja administrators
+334102	Administrācijas nodaļas vecākais darbinieks
+334103	Vecākais datu ievades operators
+334104	Zvanu vai kontaktu centra grupas vadītājs
+334190	Citi vecākie lietvedības darbinieki
+334201	Tiesas sēžu sekretārs
+334202	Tiesas administrācijas sekretārs
+334203	Tieslietu iestādes sekretārs
+334290	Citi tieslietu iestāžu sekretāri
+334301	Struktūrvienības vai speciālista palīgs
+334302	Uzņēmuma vai iestādes vadītāja palīgs
+334303	Korespondences pārzinis
+334304	Stenogrammu pārzinis
+334305	Administrators
+334306	Projekta administrators
+334307	Personīgais sekretārs (palīgs)
+334308	Diplomātiskais kurjers
+334309	Konsulāta sekretārs
+334310	Projekta koordinators
+334311	Vadītāja palīgs
+334390	Citi administratori
+334401	Medicīnas iestādes administrators
+334402	Skaistumkopšanas un veselības veicināšanas pakalpojumu administrators
+334490	Citi medicīnas jomas sekretāri
+335101	Valsts robežsardzes speciālists
+335102	Valsts robežsardzes izmeklētājs
+335103	Muitas inspektors
+335104	Robežsargs
+335190	Citi muitas un robežkontroles inspektori
+335201	Nodokļu inspekcijas jaunākais speciālists
+335202	Importa un eksporta deklarētājs
+335290	Citi nodokļu dienestu jaunākie speciālisti
+335301	Pensiju nodaļas speciālists
+335302	Pabalstu nodaļas speciālists
+335390	Citi sociālo pabalstu speciālisti
+335401	Licenču izsniegšanas speciālists
+335402	Migrācijas dienesta speciālists
+335403	Migrācijas dienesta inspektors
+335490	Citi licenču izsniegšanas speciālisti
+335501	Policijas izmeklētājs
+335502	Policijas speciālists
+335590	Citi policijas speciālisti un izmeklētāji
+335901	Ugunsgrēku izmeklētājs
+335902	Ugunsdrošības speciālists
+335903	Cenu kontroles speciālists
+335904	Valsts pārvaldes iestādes speciālists
+335905	Valsts iestādes inspektors
+335990	Citi valsts dienestu jaunākie speciālisti, kas nav klasificēti citur
+341101	Prokurora palīgs
+341102	Advokāta palīgs
+341103	Apdrošināšanas aģenta vai vadītāja palīgs
+341104	Tiesneša palīgs
+341105	Brokera palīgs
+341106	Jurista palīgs
+341107	Tiesu izpildītāja palīgs
+341108	Notāra palīgs
+341109	Privātdetektīvs
+341190	Citi jaunākie tiesību un radniecīgu jomu speciālisti
+341201	Jaunākais sociālās aprūpes speciālists
+341202	Individuālās aprūpes darbinieks
+341203	Personīgais asistents
+341204	Jauniešu brīvā laika nodarbību organizators
+341205	Personīgās izaugsmes konsultants
+341290	Citi jaunākie sociālie darbinieki
+341301	Reliģiskās kopienas darbinieks
+341302	Sakristejas pārzinis
+341303	Garīgās aprūpes darbinieks
+341390	Citi jaunākie reliģisko lietu speciālisti
+342101	Sportists
+342102	Profesionāls sportists
+342190	Citi sportisti un spēlētāji
+342201	Sporta treneris
+342202	Sporta instruktors
+342203	Sporta tiesnesis
+342204	Slēpošanas instruktors
+342205	Peldēšanas instruktors
+342206	Tradicionālo sporta veidu instruktors
+342290	Citi sporta treneri, instruktori un tiesneši
+342301	Burāšanas instruktors
+342302	Fitnesa instruktors
+342303	Jāšanas instruktors
+342304	Personīgais treneris
+342305	Niršanas instruktors
+342306	Trenažieru zāles instruktors
+342307	Tūrisma instruktors
+342390	Citi fitnesa un atpūtas instruktori un programmu vadītāji
+343101	Fotogrāfs
+343102	Fotokorespondents
+343103	Kinooperators
+343104	Fotožurnālists
+343105	Aerofotogrāfs
+343190	Citi fotogrāfi
+343201	Interjera noformētājs
+343202	Dekorāciju dizainers
+343203	Interjera dizainers
+343290	Citi interjera dizaineri un dekoratori
+343301	Taksidermists
+343302	Galerijas tehniķis
+343303	Muzeja tehniķis
+343304	Bibliotēkas tehniķis
+343305	Ekspozīciju noformētājs
+343390	Citi galeriju, muzeju un bibliotēku tehniķi
+343401	Šefpavārs
+343402	Galvenais konditors
+343490	Citi šefpavāri
+343501	Režisora palīgs
+343502	Pasākuma vadītājs
+343503	Suflieris
+343504	Skatuves tehniķis
+343505	Specefektu tehniķis
+343506	Ielu dejotājs
+343507	Ielu muzikants
+343508	Apgaismojuma tehniķis
+343509	Kaskadieru triku koordinators
+343510	Tetovēšanas meistars
+343590	Citi jaunākie mākslas un kultūras speciālisti, kas nav klasificēti citur
+351101	Datortehnikas operators
+351102	Datu centra operators
+351190	Citi IKT sistēmu ekspluatācijas tehniķi
+351201	Datortehniķis
+351202	IKT atbalsta dienesta vadītājs
+351203	IKT atbalsta dienesta tehniķis
+351204	IKT drošības tehniķis
+351290	Citi IKT sistēmu lietotāju atbalsta tehniķi
+351301	Datorsistēmu projektēšanas tehniķis
+351302	IKT tīklu tehniķis
+351390	Citi datortīklu un sistēmu tehniķi
+351401	Tīmekļa tehniķis
+351402	Tīmekļvietnes administrators
+351490	Citi tīmekļa tehniķi
+352101	Televīzijas kameras operators
+352102	Skaņas un attēla operators
+352103	Skaņas efektu tehniķis
+352104	Operatora palīgs
+352105	Videomontāžas režisors
+352106	Skaņas un attēla tehniķis
+352107	Apraides tehniķis
+352108	Kinomehāniķis
+352190	Citi apraides un audiovizuālo sistēmu tehniķi
+352201	Telekomunikāciju inženiertehniķis
+352202	Telekomunikāciju iekārtu tehniķis
+352290	Citi telekomunikāciju tehniķi
+411001	Adrešu sarakstu pārzinis
+411002	Reģistrators
+411090	Citi vispārējo biroja darbu veicēji
+412001	Sekretārs
+413101	Stenogrāfists
+413102	Teksta apstrādes operators (maketētājs)
+413103	Informācijas pārraides operators
+413190	Citi teksta apstrādes operatori
+413201	Datu ievades operators
+413202	Datoroperators
+413290	Citi datu ievades operatori
+421101	Bankas kasieris
+421102	Pasta klientu apkalpošanas darbinieks
+421103	Valūtas mainītājs
+421104	Inkasents
+421190	Citi banku kasieri un radniecīgu profesiju darbinieki
+421201	Derību punkta kasieris
+421202	Bukmeikers
+421203	Kazino darbinieks (krupjē)
+421290	Citi bukmeikeri, kazino un līdzīgu azartspēļu iestāžu darbinieki
+421301	Naudas aizdevējs
+421302	Lombarda darbinieks
+421390	Citi lombardu darbinieki un naudas aizdevēji
+421401	Labdarības ziedojumu vācējs
+421402	Parādu piedzinējs
+421403	Ūdenssaimniecības kontrolieris
+421490	Citi parādu piedzinēji un tiem radniecīgu profesiju darbinieki
+422101	Ceļojumu konsultants
+422102	Ceļojumu organizators
+422103	Ceļojumu aģentūras darbinieks
+422190	Citi ceļojumu konsultanti un ceļojumu biroju darbinieki
+422201	Klientu kontaktu centra operators
+422290	Citi attālinātās klientu informēšanas darbinieki
+422301	Klientu apkalpošanas operators
+422302	Telefonoperators
+422390	Citi telefona centrāļu operatori
+422401	Viesnīcas reģistrators
+422402	Viesnīcas viesu uzņemšanas un apkalpošanas darbinieks (konsjeržs)
+422490	Citi viesnīcu reģistratori
+422501	Klientu informēšanas darbinieks
+422590	Citi uzziņu un informācijas dienestu darbinieki
+422601	Apmeklētāju pieņemšanas sekretārs
+422690	Citi klientu uzņemšanas darbinieki ar vispārīgiem pienākumiem
+422701	Tautas skaitītājs
+422702	Aptauju veicējs
+422703	Slepenais pircējs
+422790	Citi aptauju veicēji
+422901	Slimnīcas uzņemšanas nodaļas darbinieks
+422990	Citi klientu informēšanas darbinieki, kas nav klasificēti citur
+431101	Izsoļu uzņēmuma darbinieks
+431102	Audita uzņēmuma darbinieks
+431103	Uzskaitveža palīgs
+431104	Uzskaitvedis
+431190	Citi uzskaites un grāmatvedības darbinieki
+431201	Apdrošināšanas iestādes darbinieks
+431202	Finanšu iestādes darbinieks
+431203	Statistikas iestādes darbinieks
+431290	Citi statistikas, finanšu un apdrošināšanas darbinieki
+431301	Darba samaksas aprēķinātājs
+432101	Krājumu uzskaitvedis
+432102	Loģistikas uzņēmuma darbinieks
+432103	Svērējs
+432104	Noliktavas pārzinis
+432105	Kravu pieņēmējs
+432106	Rekvizitors
+432107	Preču pieņēmējs
+432108	Ekipējuma izsniedzējs
+432109	Kravu apstrādes darbinieks
+432110	Preču fasētājs
+432111	Pasūtījumu komplektētājs (preču atlasītājs)
+432112	Sūtījumu un preču šķirotājs
+432113	Iepirkumu nodaļas pieņēmējs
+432190	Citi noliktavu darbinieki
+432201	Materiālu pasūtītājs
+432202	Ražošanas plānotājs
+432203	Izmaksu aprēķinātājs
+432204	Izstrādājumu un instrumentu komplektētājs
+432290	Citi apgādes darbinieki
+432301	Gaisa transporta pakalpojumu kontrolieris
+432302	Autotransporta pakalpojumu kontrolieris
+432303	Dzelzceļa transporta revidents
+432304	Vietējo pasažieru autopārvadājumu kontrolieris
+432305	Satiksmes revidents
+432306	Pasažieru vilcienu kontrolieris revidents
+432307	Dzelzceļa centralizācijas posteņa dežurants
+432308	Depo dežurants
+432309	Dispečers
+432310	Dzelzceļa sliežu parka dežurants
+432311	Darbu sadalītājs
+432390	Citi transporta dienestu darbinieki
+441101	Bibliotēkas darbinieks
+441102	Videotēkas pārzinis
+441103	Fonotēkas pārzinis
+441104	Fototēkas pārzinis
+441190	Citi bibliotēku darbinieki
+441201	Pasta kurjers
+441202	Pastnieks
+441203	Pasta sūtījumu piegādātājs
+441204	Pensiju piegādātājs
+441205	Preses izdevumu izplatītājs
+441290	Citi pastnieki un radniecīgu profesiju darbinieki
+441301	Informācijas kodētājs
+441302	Korektors
+441303	Šifrētājs
+441390	Citi informācijas kodētāji, korektori un tiem radniecīgu profesiju darbinieki
+441501	Dokumentu pārzinis
+441502	Kopēšanas iekārtu operators
+441503	Arhīva pārzinis
+441590	Citi kartotēku un kopēšanas darbu veicēji
+441601	Personāla nodaļas darbinieks
+441690	Citi personāla uzskaites darbinieki
+441901	Katalogu sastādītājs
+441902	Reklāmas nodaļas darbinieks
+441903	Korespondences apstrādes darbinieks
+441904	Izdevniecības darbinieks
+441905	Preses apskatnieks
+441990	Citi biroja darbinieki, kas nav klasificēti citur
+511101	Lidostas pasažieru pavadonis
+511102	Lidmašīnas stjuarts
+511103	Kuģa stjuarts
+511104	Vecākais stjuarts
+511105	Vilciena pavadonis
+511190	Citi ceļojumu pavadoņi
+511201	Konduktors kontrolieris
+511202	Pilsētas autobusu un trolejbusu biļešu kontrolieris
+511290	Citi transporta konduktori
+511301	Ekskursiju vadītājs
+511302	Ceļojumu vadītājs
+511303	Izglītojošu pasākumu vadītājs
+511390	Citi ceļojumu vadītāji
+512001	Pavārs
+512002	Kulinārs
+512003	Ēdienu izsniedzējs
+512090	Citi pavāri
+513101	Viesmīlis
+513102	Vecākais viesmīlis
+513103	Vīnzinis (someljē)
+513190	Citi viesmīļi
+513201	Bārmenis
+513202	Barista
+513290	Citi bārmeņi
+514101	Frizieris
+514102	Vīriešu frizieris
+514103	Sieviešu frizieris
+514104	Frizieris modelētājs
+514105	Friziera palīgs
+514106	Matu stilists
+514190	Citi frizieri
+514201	Pirtnieks
+514202	Grimētājs
+514203	Pēdu aprūpes speciālists
+514204	Kosmētiķis
+514205	Vizāžists
+514206	Skatuves parūku pārzinis
+514207	Manikīra meistars
+514208	Pedikīra meistars
+514209	Masieris
+514210	Personīgais stilists
+514211	Skaistumkopšanas darbinieks
+514212	Solārija konsultants
+514213	Svara samazināšanas konsultants
+514214	SPA un labsajūtas pakalpojumu darbinieks
+514215	Depilācijas meistars
+514216	Grima un frizūru dizainers
+514290	Citi kosmētiķi un radniecīgu profesiju darbinieki
+515101	Saimniecības pārzinis
+515102	Telpu uzturēšanas darbinieks
+515103	Saimniecības daļas darbinieks
+515104	Restorāna zāles administrators
+515105	Saimniecības lietu kārtotājs vai ārstniecības iestādes nodaļas saimniecības pārzinis
+515106	Uzkopšanas darbu uzraugs
+515190	Citi vecākie uzkopšanas un saimniecības darbinieki birojos, viesnīcās un citās iestādēs
+515201	Mājsaimniecības pārzinis
+515202	Saimnieks vai saimniece
+515203	Nama pārvaldnieks
+515290	Citi mājsaimniecības pakalpojumu darbinieki
+515301	Ēkas uzraugs (saimniecības pārzinis)
+515302	Baznīcas kārtības uzraugs
+515390	Citi ēku uzraugi
+516101	Astrologs
+516102	Zīlnieks
+516103	Hiromants
+516104	Numerologs
+516190	Citi astrologi, zīlnieki un tiem radniecīgu profesiju darbinieki
+516201	Kompanjons
+516202	Sulainis
+516290	Citi pavadoņi un sulaiņi
+516301	Bēru ceremonijas pavadonis
+516302	Apbedīšanas uzņēmuma darbinieks
+516303	Mirušo sagatavotājs izvadīšanai
+516390	Citi apbedīšanas pakalpojumu darbinieki
+516401	Veterinārais sanitārs
+516402	Mājdzīvnieku frizieris
+516403	Zirgu iejājējs
+516404	Suņu audzētavas kopējs
+516405	Zoodārza dzīvnieku kopējs
+516406	Suņu dresētājs
+516407	Sacīkšu zirgu treneris
+516408	Kinologs
+516409	Veterinārārsta palīgs
+516410	Mājdzīvnieku aprūpētājs
+516411	Kaķu audzētājs
+516412	Suņu audzētājs
+516490	Citi mājdzīvnieku kopēji un dzīvnieku aprūpes darbinieki
+516501	Braukšanas apmācības instruktors
+516901	Striptīza dejotājs
+516902	Sabiedriskais pavadonis
+516903	Kluba saimnieks
+516904	Deju partneris
+516905	Viesību pavadonis
+516990	Citi individuālo pakalpojumu jomas darbinieki, kas nav klasificēti citur
+521101	Kioska pārdevējs
+521102	Tirgus pārdevējs
+521103	Ielu tirdzniecības stenda pārdevējs
+521104	Autoveikala pārdevējs
+521190	Citi kiosku un tirgus pārdevēji
+521201	Pārtikas produktu ielu tirgotājs
+522101	Veikalnieks
+522190	Citi veikalnieki
+522201	Galvenais kasieris
+522202	Tirdzniecības centra uzraugs
+522203	Tirdzniecības zāles vadītājs
+522204	Preču grupas vadītājs
+522290	Citi veikalu vecākie darbinieki
+522301	Pārdevējs
+522302	Pārdevējs konsultants
+522303	Pasūtījumu apstrādes darbinieks
+522304	Preču šķirotājs
+522305	Personīgais iepirkšanās asistents
+522390	Citi veikalu pārdevēji
+523001	Biļešu kasieris
+523002	Kasieris
+523003	Veikala kasieris
+523090	Citi kasieri un biļešu pārdevēji
+524101	Tērpu demonstrētājs
+524102	Mākslinieka modelis (pozētājs)
+524103	Modes modelis (tērpu demonstrētājs)
+524190	Citi tērpu demonstrētāji un modeļi
+524201	Preču demonstrētājs
+524301	Mazumtirdzniecības preču izplatīšanas dienesta aģents
+524302	Izbraukuma tirdzniecības aģents
+524390	Citi izbraukuma tirdzniecības aģenti
+524401	Telefonpārdošanas aģents
+524402	Klientu kontaktu centra pārdevējs
+524403	Pārdevējs internetā
+524404	Tālmārketinga darbinieks
+524490	Citi tālpārdošanas darbinieki
+524501	Degvielas uzpildes stacijas operators
+524601	Bufetnieks
+524602	Pašapkalpošanās ēdnīcas letes pārdevējs
+524603	Ēdienu pasūtījumu izsniedzējs
+524690	Citi pārdevēji pie ēdināšanas uzņēmumu letēm
+524901	Nomas pakalpojumu pārdevējs
+524902	Klientu konsultants
+524990	Citi pārdevēji, kas nav klasificēti citur
+531101	Audzinātāja palīgs
+531102	Bērnu aprūpes darbinieks
+531103	Bērnu rotaļu istabas uzraugs
+531190	Citi bērnu aprūpes darbinieki
+531201	Skolotāja palīgs
+531202	Skolēnu pavadonis
+531290	Citi skolotāju palīgi
+532101	Medicīnas palīgdarbinieks
+532102	Paramediķis ātrās palīdzības brigādē
+532103	Māsas palīgs
+532190	Citi veselības aprūpes speciālistu palīgi
+532201	Aprūpētājs mājās
+532901	Medicīnisko autoklāvu operators
+532902	Dezinfektors
+532903	Farmaceita palīgs
+532904	Ražošanas telpu dezaktivētājs
+532905	Dezaktivētājs
+532906	Dozimetrists
+532907	Zobārsta palīgs
+532908	Sanitārs
+532909	Dūla
+532990	Citi individuālās aprūpes darbinieki veselības pakalpojumu jomā, kas nav klasificēti citur
+541101	Ugunsdzēsējs glābējs
+541201	Policijas darbinieks
+541301	Ieslodzījuma vietas amatpersona
+541401	Strēlnieks
+541402	Miesassargs
+541403	Caurlaides biroja dežurants
+541404	Apsargs
+541405	Lidostas drošības dienesta darbinieks
+541406	Muzeja, mākslas galerijas vai līdzīgas iestādes uzraugs
+541490	Citi apsargi
+541901	Glābējs
+541990	Citi apsardzes pakalpojumu jomas darbinieki, kas nav klasificēti citur
+611101	Graudaugu audzētājs
+611102	Laukaugu audzētājs
+611103	Lauka dārzeņu audzētājs
+611190	Citi laukaugu un dārzeņu audzētāji
+611201	Augļu koku un ogulāju potētājs
+611202	Apiņu audzētājs
+611203	Ogulāju un augļu koku audzētājs
+611290	Citi augļu koku un ogulāju audzētāji
+611301	Sīpolpuķu sīpolu audzētājs
+611302	Koku audzētājs kokaudzētavā vai stādaudzētavā
+611303	Dekoratīvo augu dārznieks
+611304	Siltumnīcas augu audzētājs
+611305	Sēņu audzētājs
+611306	Stādu audzētājs
+611307	Sēklaudzētājs
+611308	Garšaugu audzētājs
+611309	Apzaļumotājs
+611310	Dārzeņkopis
+611311	Zemeņu audzētājs
+611312	Puķkopis
+611313	Koku zaru apzāģētājs
+611314	Kokaugu kopējs (arborists)
+611390	Citi dārznieki, dārzeņkopji, kokaudzētavu un stādaudzētavu darbinieki
+611401	Dažādu kultūraugu audzētājs bioloģiskajā saimniecībā
+611402	Dažādu kultūraugu audzētājs
+611490	Citi dažādu kultūraugu audzētāji
+612101	Zirgu audzētājs
+612102	Liellopu audzētājs
+612103	Aitu audzētājs
+612104	Cūku audzētājs
+612105	Aitu cirpējs
+612106	Lopkopības fermas operators
+612107	Lauksaimniecības dzīvnieku apsēklošanas tehniķis
+612108	Dažādu sugu mājlopu audzētājs
+612109	Kažokzvēru audzētājs
+612190	Citi mājlopu audzētāji
+612201	Mājputnu audzētājs
+612202	Putnu fermas operators
+612290	Citi putnu audzētāji
+612301	Biškopis
+612901	Strausu audzētājs
+612902	Laboratorijas dzīvnieku audzētājs
+612903	Gliemežu audzētājs
+612904	Slieku audzētājs
+612905	Savvaļas kažokzvēru audzētājs
+612906	Dzīvnieku lieguma uzraugs
+612990	Citi dzīvnieku audzētāji, kas nav klasificēti citur
+613001	Kultūraugu un dzīvnieku audzētājs
+621001	Meža kokaudzētavas strādnieks
+621002	Mežsaimniecības strādnieks
+621003	Baļķu uzmērītājs
+621090	Citi mežsaimniecības un radniecīgu profesiju darbinieki
+622101	Zivju dīķa vai baseina strādnieks
+622102	Zivkopis
+622201	Jūras piekrastes zvejnieks
+622202	Iekšējo ūdeņu zvejnieks
+622301	Tāljūras zvejnieks
+622401	Medījamo putnu un zvēru dzinējs
+622402	Mednieks
+711101	Nelielu ēku būvnieks
+711201	Mūrnieks
+711202	Ugunsizturīgo materiālu mūrnieks
+711203	Krāšņu mūrnieks
+711290	Citi mūrnieki
+711301	Pieminekļu izgatavotājs un uzstādītājs
+711302	Akmens apstrādātājs
+711303	Akmens restaurators
+711390	Citi akmens apstrādātāji
+711401	Betona izstrādājumu lējējs
+711402	Betona maisītājs
+711403	Stiegrotājs
+711404	Betona un dzelzsbetona izstrādājumu kontrolieris
+711405	Betonētājs
+711406	Veidņu montētājs
+711407	Mozaīku klājējs
+711490	Citi betonētāji
+711501	Dekorāciju būvētājs
+711502	Galdnieks
+711503	Namdaris
+711504	Logu un durvju montētājs
+711505	Koka izstrādājumu restaurators
+711590	Citi namdari un galdnieki
+711901	Demontāžas strādnieks
+711902	Ēku saliekamo konstrukciju montētājs
+711903	Ēku un būvju remontstrādnieks
+711904	Dūmvadu remontētājs
+711905	Sastatņu montētājs
+711906	Asfaltētājs
+711907	Ceļu strādnieks
+711990	Citi būvkonstrukciju montētāji un radniecīgu profesiju strādnieki, kas nav klasificēti citur
+712101	Jumiķis (plakanie un slīpie jumti)
+712102	Plakano jumtu jumiķis
+712103	Slīpo jumtu jumiķis
+712104	Slīpo jumtu jumiķis darbam ar organiskiem jumta segumiem
+712201	Bruģētājs
+712202	Parketa klājējs
+712203	Flīzētājs
+712204	Marmora plākšņu klājējs
+712205	Paklājseguma klājējs
+712206	Teritorijas labiekārtošanas strādnieks
+712290	Citi grīdu seguma klājēji un flīzētāji
+712301	Apmetējs
+712401	Izolētājs
+712402	Ēku siltinātājs
+712490	Citi izolētāji
+712501	Ēku stiklinieks
+712502	Transportlīdzekļu stiklinieks
+712590	Citi stiklinieki
+712601	Aku racējs
+712602	Cauruļvadu montētājs
+712603	Santehniķis
+712690	Citi cauruļvadu un ēku inženiersistēmu montētāji
+712701	Gaisa kondicionēšanas un saldēšanas iekārtu montētājs
+713101	Krāsotājs
+713102	Tapešu līmētājs
+713103	Apdares elementu montētājs
+713104	Mākslas un dekoratīvo izstrādājumu restaurators
+713190	Citi krāsotāji un tiem radniecīgu profesiju darbinieki
+713201	Transportlīdzekļu lakotājs
+713202	Rūpniecisko izstrādājumu krāsotājs
+713203	Transportlīdzekļu krāsotājs
+713204	Rūpniecisko izstrādājumu lakotājs
+713290	Citi krāsu izsmidzinātāji un lakotāji
+713301	Skursteņslauķis
+713302	Ēku konstrukciju tīrītājs
+713303	Ēku fasāžu tīrītājs ar smilšu strūklu
+713390	Citi būvkonstrukciju tīrītāji
+721101	Lējumu kvalitātes kontrolieris
+721102	Metāla lējējs ar kausu
+721103	Metāla lējumu veidņotājs
+721104	Metālliešanas serdeņu izgatavotājs
+721105	Veidņu sagatavju izgatavotājs
+721190	Citi metāla lējēji un liešanas veidņu izgatavotāji
+721201	Metinātājs
+721202	Lodētājs
+721203	Metāla gāzgriezējs
+721290	Citi metinātāji
+721301	Gaisa kuģu paneļu kalējs
+721302	Automobiļu virsbūvju remontētājs
+721303	Katlu atslēdznieks
+721304	Varkalis
+721305	Skārdnieks
+721306	Valcētājs
+721390	Citi skārdnieki
+721401	Metāla konstrukciju montētājs
+721402	Metāla konstrukciju aizzīmētājs
+721403	Kniedētājs
+721404	Kuģu metāla konstrukciju montētājs
+721405	Metalogrāfijas laborants
+721406	Fizikālo un mehānisko pārbaužu laborants
+721407	Spektrālanalīzes laborants
+721408	Kuģu metāla korpusu montētājs
+721409	Metāla konstrukciju montāžas atslēdznieks
+721490	Citi metāla konstrukciju sagatavotāji un montētāji
+721501	Takelētājs
+721502	Celšanas iekārtu montētājs
+721503	Trošu savienotājs
+721504	Liftu montētājs
+721505	Pasākumu telšu montētājs
+721506	Pasākumu sastatņu montētājs
+721590	Citi takelētāji un trošu savienotāji
+722101	Kalējs
+722102	Krītošā kalšanas vesera operators
+722103	Zirgu kalējs
+722104	Štancēšanas preses operators
+722105	Kalšanas un presēšanas darbu kontrolieris
+722190	Citi kalēji, štancētāji un kalšanas prešu operatori
+722201	Ieroču meistars
+722202	Atslēgu un slēdzeņu meistars
+722203	Instrumentatslēdznieks
+722204	Atslēdznieks
+722205	Asinātājs
+722290	Citi instrumentatslēdznieki un tiem radniecīgu profesiju strādnieki
+722301	Metāla urbjmašīnu regulētājs un operators
+722302	Metāla griešanas darbgaldu regulētājs un operators
+722303	Metāla slīpmašīnu regulētājs un operators
+722304	Metāla štancēšanas darbgaldu regulētājs un operators
+722305	Metāla virpu regulētājs un operators
+722306	Metāla asināšanas darbgaldu regulētājs un operators
+722307	Metālapstrādes darbgaldu regulētājs un operators
+722308	Metāla frēzmašīnu regulētājs un operators
+722309	Ciparvadības metālapstrādes darbgaldu regulētājs un operators
+722310	Metāla ēvelmašīnu regulētājs un operators
+722311	Aparātu atslēdznieks
+722312	Elektroerozijas darbgaldu operators
+722313	Atslēdznieku un darbgaldu operatoru darbu kontrolieris
+722314	Metāla locīšanas darbgaldu regulētājs un operators
+722315	Metāla gravēšanas darbgaldu operators
+722316	Emulsijas sagatavotājs
+722317	Metāla izstrādājumu ražošanas iekārtu operators
+722318	Automātiskās darbgaldu līnijas regulētājs un operators
+722390	Citi metālapstrādes darbgaldu regulētāji un operatori
+722401	Metāla slīpētājs
+722402	Metāla pulētājs
+722403	Instrumentu asinātājs
+722490	Citi metāla pulētāji, slīpētāji un instrumentu asinātāji
+723101	Mehānisko transportlīdzekļu mehāniķis
+723102	Mehānisko transportlīdzekļu remontētājs
+723103	Autotransporta diagnostikas atslēdznieks
+723104	Autoatslēdznieks
+723105	Akumulatoru meistars
+723106	Automobiļu restaurators
+723190	Citi mehānisko transportlīdzekļu mehāniķi un remontētāji
+723201	Gaisa kuģu korpusu montāžas atslēdznieks
+723202	Gaisa kuģu dzinēju remontētājs
+723203	Gaisa kuģu mehāniķis
+723204	Gaisa kuģu restaurators
+723290	Citi gaisa kuģu dzinēju mehāniķi un remontētāji
+723301	Remontatslēdznieks
+723302	Lauksaimniecības mašīnu montāžas atslēdznieks
+723303	Rūpniecisko iekārtu montāžas atslēdznieks
+723304	Lauksaimniecības mašīnu mehāniķis
+723305	Rūpniecisko iekārtu mehāniķis
+723306	Kuģa mehāniķis
+723307	Eļļotājs
+723308	Ventilācijas un gaisa kondicionēšanas sistēmu atslēdznieks
+723309	Takelāžas un satvērēju atslēdznieks
+723310	Rūpniecisko iekārtu montētājs
+723311	Saldēšanas iekārtu remontētājs
+723312	Iekārtu montāžas un remonta atslēdznieks
+723313	Kontrolmēraparatūras un automātikas atslēdznieks
+723314	Defektoskopists
+723390	Citi rūpniecības un lauksaimniecības mašīnu mehāniķi un remontētāji
+723401	Velosipēdu remontētājs
+723402	Bērnu ratiņu remontētājs
+723490	Citi velosipēdu un līdzīgu mehānismu remontētāji
+731101	Svaru regulētājs
+731102	Precīzijas ierīču kalibrētājs
+731103	Optisko ierīču izgatavotājs
+731104	Precīzijas ierīču izgatavotājs
+731105	Optisko ierīču remontētājs
+731106	Precīzijas ierīču remontētājs
+731107	Pulksteņmeistars
+731108	Precīzijas ierīču un instrumentu pārbaudītājs (kontrolieris)
+731109	Medicīnas instrumentu izgatavotājs
+731110	Medicīnas instrumentu remontētājs
+731190	Citi precīzijas instrumentu un ierīču izgatavotāji un remontētāji
+731201	Ērģeļu uzstādītājs
+731202	Mūzikas instrumentu meistars
+731203	Mūzikas instrumentu izgatavotājs
+731204	Mūzikas instrumentu skaņotājs
+731290	Citi mūzikas instrumentu izgatavotāji un skaņotāji
+731301	Dārgmetālu apstrādātājs
+731302	Tehnisko dimantu apstrādātājs
+731303	Juvelierizstrādājumu emaljētājs
+731304	Juvelierizstrādājumu gravētājs
+731305	Juvelieris
+731306	Dārgakmeņu slīpētājs
+731307	Sudrabkalis
+731308	Dzintara apstrādes meistars
+731309	Zeltkalis
+731390	Citi juvelieri un dārgmetālu apstrādātāji
+731401	Keramikas un porcelāna izstrādājumu izgatavotājs
+731402	Keramikas meistars
+731403	Podnieks
+731404	Keramikas izejvielu maisījuma sagatavotājs
+731405	Būvkeramikas izstrādājumu izgatavotājs
+731490	Citi keramiķi, podnieki un radniecīgu profesiju strādnieki
+731501	Stikla ražotājs
+731502	Optiskā stikla griezējs
+731503	Stikla izstrādājumu meistars
+731504	Stikla apstrādātājs
+731505	Stikla rotaslietu izgatavotājs
+731506	Stikla pūtējs
+731590	Citi stikla izstrādājumu meistari, griezēji un slīpētāji
+731601	Gravētājs
+731602	Dekorators
+731603	Zīmētājs dekorators
+731604	Noformētājs
+731605	Stikla sudrabotājs
+731606	Zīmju izgatavotājs
+731607	Reklāmas materiālu izgatavotājs
+731690	Citi zīmju izgatavotāji, dekoratori, gravētāji un radniecīgu profesiju strādnieki
+731701	Pinumu izgatavotājs
+731702	Papīra izstrādājumu amatnieks
+731703	Koka izstrādājumu amatnieks
+731704	Mākslas pinumu meistars
+731705	Mēbeļu pīšanas meistars
+731706	Otu meistars
+731707	Koka rotaļlietu izgatavotājs
+731790	Citi koka, klūgu un līdzīgu materiālu izstrādājumu amatnieki
+731801	Paklāju audējs (amatnieks)
+731802	Apģērbu adītājs (amatnieks)
+731803	Apģērbu šuvējs (amatnieks)
+731804	Ādas izstrādājumu amatnieks
+731805	Tekstilizstrādājumu amatnieks
+731806	Tekstilšķiedru apstrādātājs
+731807	Izstrādājumu, pusfabrikātu un materiālu šķirotājs
+731808	Tekstilšķiedru kvalitātes kontrolieris
+731809	Komplektētājs
+731810	Trikotāžas izstrādājumu ražošanas strādnieks
+731811	Tamborētājs
+731812	Adītājs
+731813	Lenšu izgatavotājs
+731814	Tīklu izgatavotājs
+731815	Audējs
+731816	Aušanas meistars
+731817	Aušanas meistara palīgs
+731818	Audēja māceklis
+731819	Izstrādājumu, pusfabrikātu un audumu komplektētājs
+731890	Citi tekstila, ādas un līdzīgu materiālu izstrādājumu amatnieki
+731901	Sveču meistars
+731902	Dažādu materiālu izstrādājumu izgatavotājs
+731903	Butafors
+731904	Florists
+731905	Audumu labotājs
+731906	Sporta inventāra remonta meistars
+731907	Ziepju un kosmētikas līdzekļu ražotājs
+731990	Citi amatnieki, kas nav klasificēti citur
+732101	Burtlicis
+732102	Iespiedformu izgatavotājs
+732103	Linotipa operators
+732104	Iespiedpreses operators
+732105	Braila raksta plākšņu izgatavotājs
+732106	Galda drukas iekārtu operators
+732107	Izmēģinājuma novilkumu izgatavotājs
+732108	Titru veidotājs
+732109	Iespiedformu gravētājs
+732110	Attēlu pārnesējs poligrāfijā
+732190	Citi iespiedformu salicēji un sagatavotāji
+732201	Linotipists
+732202	Monotipists
+732203	Iespiedējs
+732204	Iespiešanas iekārtu regulētājs
+732205	Iespiedmašīnu operators
+732290	Citi iespiedēji
+732301	Grāmatsējējs
+732302	Dokumentu iesējējs
+732303	Grāmatu apdares meistars
+732304	Grāmatu dekorators
+732305	Grāmatu iesiešanas iekārtu operators
+732306	Grāmatu reljefspiedes iekārtu operators
+732307	Grāmatu restaurators
+732390	Citi iespieddarbu apdares strādnieki un grāmatsējēji
+741101	Elektriķis
+741102	Skatuves un studijas elektriķis
+741103	Dežūrelektriķis
+741190	Citi elektriķi, tostarp ēku elektriķi
+741201	Elektroiekārtu tehniskās apkopes elektriķis
+741202	Elektromontieris
+741203	Elektromehāniķis
+741204	Elektroiekārtu remontētājs
+741205	Dežūrelektromontieris
+741206	Elektrisko mašīnu remonta atslēdznieks
+741290	Citi elektromehāniķi un elektromontieri
+741301	Elektrokabeļu montieris
+741302	Gaisvadu elektrolīniju ierīkotājs
+741303	Pazemes elektrolīniju ierīkotājs
+741390	Citi elektrolīniju ierīkotāji un remontētāji
+742101	Elektronisko iekārtu regulētājs
+742102	Elektronisko iekārtu uzstādītājs
+742103	Elektronisko iekārtu mehāniķis
+742104	Radiometrijas laborants
+742105	Mehatroniķis
+742106	Elektronisko iekārtu remontētājs
+742190	Citi elektronisko iekārtu mehāniķi un remontētāji
+742201	Telekomunikāciju elektronisko iekārtu montētājs
+742202	Telekomunikāciju iekārtu montētājs
+742203	Datoru elektronisko iekārtu montētājs
+742204	Telekomunikāciju iekārtu remontētājs
+742205	Datu pārraides un telekomunikāciju līniju kabeļmontieris
+742206	Datortehnikas remontētājs
+742207	Mobilo ierīču remontētājs
+742208	Signalizācijas sistēmu ierīkotājs
+742290	Citi IKT sistēmu ierīkotāji un remontētāji
+751101	Zivju apstrādātājs
+751102	Miesnieks
+751103	Zivju konservētājs
+751104	Gaļas konservētājs
+751105	Gaļas sadalītājs
+751106	Putnu gaļas sagatavotājs
+751107	Zivju filejas sagatavotājs
+751108	Zivju pusfabrikātu gatavotājs
+751109	Tehnisko izejvielu sagatavotājs
+751110	Desu ražotājs
+751111	Gaļas pusfabrikātu gatavotājs
+751112	Zivju sālītājs
+751113	Gaļas sālītājs
+751114	Kāvējs
+751115	Zivju kūpinātavas strādnieks
+751116	Gaļas kūpinātavas strādnieks
+751117	Vārītājs kūpinātājs
+751190	Citi miesnieki, zivju apstrādātāji un radniecīgu profesiju strādnieki
+751201	Maiznieks
+751202	Konditors
+751203	Šokolādes ražotājs
+751204	Makaronu ražotājs
+751205	Rauga ražotājs
+751206	Konditora palīgs
+751207	Maizes un konditorejas izstrādājumu veidotājs
+751208	Pusfabrikātu gatavotājs maizes un konditorejas izstrādājumu ražošanā
+751209	Maiznieka palīgs
+751210	Izejvielu dozētājs pēc receptūras
+751290	Citi maiznieki un konditori
+751301	Piena pulvera ražošanas aparatūrists
+751302	Piena pieņēmējs
+751303	Piena produktu ražotājs
+751304	Piena ierauga gatavotājs
+751390	Citi piena produktu ražotāji
+751401	Augļu un dārzeņu konservētājs
+751402	Eļļas spiedējs
+751403	Augļu un dārzeņu sulu ražotājs
+751404	Cukura ražotājs (tradicionālās metodes)
+751405	Garšvielu sagatavotājs
+751406	Aldaris (tradicionālā alus darītājs)
+751490	Citi augļu, dārzeņu un līdzīgu produktu konservētāji
+751501	Pārtikas produktu šķirotājs
+751502	Pārtikas produktu degustators
+751503	Pārtikas produktu kontrolieris un svērējs
+751504	Pārtikas izejvielu šķirotājs (svērējs)
+751505	Pārtikas produktu fasētājs (svērējs, iepakotājs)
+751590	Citi pārtikas produktu un dzērienu degustatori un šķirotāji
+751601	Tabakas sagatavotājs
+751602	Cigāru izgatavotājs
+751603	Cigarešu izgatavotājs
+751604	Šņaucamās tabakas ražotājs
+751605	Presētās košļājamās tabakas ražotājs
+751690	Citi tabakas apstrādātāji un tās izstrādājumu ražotāji
+752101	Koksnes apstrādātājs
+752102	Kokmateriālu sagatavotājs
+752190	Citi kokapstrādes meistari
+752201	Koka izstrādājumu izgatavotājs
+752202	Koka tupeļu izgatavotājs
+752203	Zārku izgatavotājs
+752204	Mucinieks
+752205	Riteņu meistars
+752206	Mēbeļu galdnieks
+752207	Kokgriezējs
+752208	Mēbeļu restaurators
+752290	Citi mēbeļu galdnieki un radniecīgu profesiju strādnieki
+752301	Precīzās koksnes zāģēšanas darbgaldu operators
+752302	Kokapstrādes darbgaldu regulētājs un operators
+752303	Kokmateriālu pieskaņotājs
+752304	Koksnes liekšanas iekārtu operators
+752305	Koksnes gravēšanas iekārtu operators
+752306	Mēbeļu ražošanas iekārtu operators
+752307	Koksnes marķēšanas iekārtu operators
+752308	Koka izstrādājumu ražošanas iekārtu operators
+752390	Citi kokapstrādes darbgaldu regulētāji un operatori
+753101	Parūku meistars
+753102	Cepurnieks
+753103	Apģērbu pāršuvējs
+753104	Individuālo pasūtījumu apģērbu šuvējs
+753105	Teātra kostīmu šuvējs
+753106	Skatuves un studijas kostīmu pārzinis
+753107	Šuvējs modelētājs
+753108	Kažocnieks
+753109	Šuvējs
+753190	Citi šuvēji, kažocnieki un cepuru izgatavotāji
+753201	Piegriezējs
+753202	Lekālu izgatavotājs
+753290	Citi apģērbu un citu izstrādājumu piegriezēji
+753301	Izšuvējs
+753302	Mākslīgo ziedu izgatavotājs
+753303	Mīksto rotaļlietu izgatavotājs
+753304	Sašuvējs
+753305	Mīksto mēbeļu izgatavotājs
+753390	Citi izšuvēji un radniecīgu profesiju strādnieki
+753401	Mēbeļu apvilcējs
+753490	Citi mēbeļu apvilcēji un tiem radniecīgu profesiju strādnieki
+753501	Ādminis
+753502	Kažokādu apstrādātājs
+753503	Komplektētājs uzskaitvedis
+753504	Miecēšanas šķīdumu sagatavotājs
+753590	Citi kažokādu apstrādātāji un ādmiņi
+753601	Apavu izgatavotājs
+753602	Ādas izstrādājumu izgatavotājs
+753603	Apavu remontētājs
+753604	Sedlinieks
+753605	Kurpnieks
+753690	Citi kurpnieki un tiem radniecīgu profesiju strādnieki
+754101	Glābšanas darbu ūdenslīdējs
+754102	Ūdenslīdējs glābējs
+754103	Zemūdens darbu strādnieks
+754190	Citi ūdenslīdēji
+754201	Spridzinātājs
+754202	Pirotehniķis
+754290	Citi spridzinātāji
+754301	Tehnoloģisko procesu kvalitātes kontrolieris
+754302	Produktu kvalitātes kontrolieris
+754303	Pakalpojumu kvalitātes kontrolieris
+754304	Izejvielu un pusfabrikātu kontrolieris
+754305	Produktu šķirotājs
+754390	Citi produktu šķirotāji un pārbaudītāji (izņemot pārtikas produktu un dzērienu degustatorus un šķirotājus)
+754401	Dezinsekcijas dienesta darbinieks
+754490	Citi fumigācijas veicēji, kaitēkļu un nezāļu apkarotāji
+754901	Stikla lēcu izgatavotājs
+754990	Citi amatnieki un kvalificēti strādnieki, kas nav klasificēti citur
+811101	Karjera strādnieks
+811102	Nepārtrauktas darbības kalnrūpniecības mašīnu operators
+811190	Citi derīgo izrakteņu ieguves iekārtu operatori
+811201	Minerālu apstrādes mašīnu operators
+811202	Akmens apstrādes mašīnu operators
+811290	Citi minerālu un iežu apstrādes iekārtu operatori
+811301	Urbšanas iekārtu operators
+811302	Cementēšanas agregāta mašīnists
+811303	Kompresora mašīnists
+811304	Naftas ieguves iekārtu operators
+811390	Citi urbumu ierīkotāji un radniecīgu profesiju strādnieki
+811401	Akmens apstrādes darbgaldu operators
+811402	Lietā betona izstrādājumu ražošanas iekārtu operators
+811403	Cementa izstrādājumu ražošanas iekārtu operators
+811404	Tehnisko dimantu apstrādes darbgaldu operators
+811405	Minerālmateriālu izstrādājumu ražošanas iekārtu operators
+811406	Betona maisītāja operators
+811407	Cementa maisītāja operators
+811490	Citi cementa ražošanas, akmens un citu minerālizejvielu apstrādes iekārtu operatori
+812101	Velmēšanas stāva operators
+812102	Metāla kausētājs
+812103	Automātiskās metāla formēšanas līnijas operators
+812104	Metāla atkvēlinātājs
+812105	Metāla rūdītājs
+812106	Bezšuvju cauruļu un caurulīšu vilkšanas iekārtas operators
+812107	Stiepļu vilkšanas iekārtas operators
+812108	Metāla ekstrūdera operators
+812190	Citi metālu pārstrādes un apstrādes iekārtu operatori
+812201	Anodētājs
+812202	Metāla pārklāšanas iekārtu operators
+812203	Metāla apdares iekārtu operators
+812204	Metāla galvanizācijas iekārtu operators
+812205	Metāla laminēšanas iekārtu operators
+812206	Metāla krāsošanas iekārtu operators
+812207	Metāla tīrīšanas iekārtu operators
+812290	Citi metālu pulēšanas, elektrolītiskās un cita veida pārklāšanas iekārtu operatori
+813101	Ķīmisko un līdzīgu procesu mašīnu un iekārtu operators
+813102	Ķīmiskā reaktora operators (izņemot naftas un dabasgāzes pārstrādi)
+813103	Ķīmisko šķīdumu sagatavotājs
+813104	Ķīmisko reaģentu sagatavošanas aparatūrists
+813105	Koksa ražošanas iekārtas operators
+813106	Mēslošanas līdzekļu ražošanas iekārtas operators
+813107	Gāzes sašķidrināšanas iekārtas operators
+813108	Gumijas ražošanas iekārtas operators
+813109	Sintētisko šķiedru ražošanas iekārtas operators
+813110	Radioaktīvo atkritumu pārstrādātājs
+813111	Elektrolīzes iekārtas aparatūrists
+813112	Ķīmiskās analīzes laborants
+813113	Farmācijas produktu ražošanas iekārtu operators
+813114	Higiēnas preču ražošanas iekārtu operators
+813115	Munīcijas ražošanas iekārtu operators
+813116	Sprāgstvielu ražošanas iekārtu operators
+813117	Pirotehnisko izstrādājumu ražošanas iekārtu operators
+813118	Sērkociņu ražošanas iekārtu operators
+813190	Citi ķīmisko izstrādājumu ražošanas iekārtu un mašīnu operatori
+813201	Fotogrāfiju drukātājs
+813202	Fotogrāfiju retušētājs un montētājs
+813203	Kinolenšu attīstīšanas iekārtu operators
+813204	Fotopapīra ražošanas iekārtu operators
+813205	Fotofilmu ražošanas iekārtu operators
+813206	Kinofilmu kopēšanas iekārtu operators
+813290	Citi fotoizstrādājumu ražošanas iekārtu operatori
+814101	Gumijošanas iekārtu operators
+814102	Gumijas maisījumu sagatavošanas iekārtu operators
+814103	Riepu atjaunošanas iekārtu operators
+814104	Gumijas pārstrādes iekārtu operators
+814105	Gumijas izstrādājumu ražošanas iekārtu operators
+814106	Vulkanizētājs
+814107	Riepu maiņas un atjaunošanas strādnieks
+814190	Citi gumijas izstrādājumu ražošanas iekārtu operatori
+814201	Plastmasas izstrādājumu ražošanas iekārtu operators
+814202	Plastmasas ražošanas iekārtu operators
+814290	Citi plastmasas izstrādājumu ražošanas iekārtu operatori
+814301	Kartona izstrādājumu ražošanas iekārtu operators
+814302	Papīra izstrādājumu ražošanas iekārtu operators
+814390	Citi papīra izstrādājumu ražošanas iekārtu operatori
+815101	Diegu un dzijas šķeterēšanas mašīnu operators
+815102	Vērpšanas mašīnu operators
+815103	Tekstilšķiedru sagatavošanas mašīnu operators
+815104	Linu pārstrādes līnijas operators
+815190	Citi šķiedru sagatavošanas, vērpšanas un šķeterēšanas mašīnu operatori
+815201	Aušanas steļļu meistars regulētājs
+815202	Aušanas steļļu operators
+815203	Adāmmašīnu operators
+815204	Paklāju aušanas steļļu operators
+815205	Žakarda steļļu operators
+815206	Mežģīņu izgatavošanas mašīnu operators
+815207	Tekstilizstrādājumu kvalitātes kontrolieris
+815290	Citi aušanas un adīšanas mašīnu operatori
+815301	Šujmašīnu operators
+815302	Izšūšanas mašīnu operators
+815390	Citi šujmašīnu un izšūšanas mašīnu operatori
+815401	Tekstila balināšanas iekārtu operators
+815402	Tekstila žāvēšanas iekārtu operators
+815403	Tekstila krāsošanas iekārtu operators
+815404	Tekstila impregnēšanas iekārtu operators
+815405	Tekstila kalandru operators
+815406	Tekstilizstrādājumu tīrīšanas iekārtu operators
+815407	Tekstila gludināšanas preses operators
+815490	Citi audumu balināšanas, krāsošanas un tīrīšanas mašīnu operatori
+815501	Ādas apstrādes iekārtu operators
+815502	Kažokādu apstrādes iekārtu operators
+815590	Citi kažokādu un ādas apstrādes mašīnu operatori
+815601	Apavu ražošanas iekārtu operators
+815690	Citi apavu un tiem radniecīgu izstrādājumu ražošanas iekārtu operatori
+815701	Veļas mazgājamo mašīnu operators
+815702	Veļas gludināšanas iekārtu operators
+815703	Veļas tīrīšanas iekārtu operators
+815704	Veļas kalandrētājs
+815705	Veļas žāvēšanas iekārtu operators
+815790	Citi veļas mazgājamo mašīnu operatori
+815901	Tekstilizstrādājumu piegrieztņu izgatavošanas iekārtu operators
+815902	Cepuru veidņu izgatavošanas iekārtu operators
+815903	Tekstilizstrādājumu piegriešanas iekārtu operators
+815904	Cepuru ražošanas iekārtu operators
+815905	Matraču ražošanas iekārtu operators
+815906	Kažokādu izstrādājumu modeļu izgatavošanas iekārtu operators
+815907	Ādas izstrādājumu modeļu izgatavošanas iekārtu operators
+815908	Tehnoloģisko iekārtu remontētājs
+815990	Citi tekstila, kažokādas un ādas izstrādājumu ražošanas iekārtu operatori, kas nav klasificēti citur
+816001	Zivju produktu ražošanas iekārtu operators
+816002	Zivju saldēšanas iekārtu operators
+816003	Gaļas saldēšanas iekārtu operators
+816004	Gaļas produktu ražošanas iekārtu operators
+816005	Piena produktu ražošanas iekārtu operators
+816006	Piena produktu dzesēšanas iekārtu operators
+816007	Graudu pārstrādes iekārtu operators
+816008	Graudu elevatora līniju un nosūkšanas sistēmu operators
+816009	Maizes cepšanas iekārtu operators
+816010	Šokolādes ražošanas iekārtu operators
+816011	Šokolādes izstrādājumu ražošanas iekārtu operators
+816012	Konditorejas izstrādājumu ražošanas iekārtu operators
+816013	Makaronu ražošanas iekārtu operators
+816014	Augļu un dārzeņu saldēšanas iekārtu operators
+816015	Augļu un dārzeņu pārstrādes iekārtu operators
+816016	Cukura ražošanas iekārtu operators
+816017	Pārtikas produktu ražošanas līnijas operators
+816018	Bezalkoholisko dzērienu ražošanas iekārtu operators
+816019	Pudeļu mazgāšanas iekārtu operators
+816020	Tabakas izstrādājumu ražošanas iekārtu operators
+816021	Alkoholisko dzērienu ražošanas iekārtu operators
+816090	Citi pārtikas un līdzīgu produktu ražošanas iekārtu operatori
+817101	Papīra masas ražošanas iekārtas operators
+817102	Kartona ražošanas mašīnas operators
+817103	Papīra pārklāšanas mašīnas operators
+817104	Papīra ražošanas iekārtu operators
+817105	Papīra kalandrētājs
+817106	Papīra žāvēšanas mašīnas operators
+817107	Papīra šķirotājs
+817108	Makulatūras presētājs
+817190	Citi papīra masas sagatavošanas un papīra ražošanas iekārtu operatori
+817201	Kokapstrādes mašīnu operators
+817202	Gaterists
+817203	Kokzāģētavas operators
+817204	Koksnes apstrādes iekārtas operators
+817205	Slāņainās koksnes preses operators
+817290	Citi koksnes apstrādes iekārtu operatori
+818101	Stikla apstrādes darbgaldu regulētājs un operators
+818102	Stikla atkvēlināšanas krāsns operators
+818103	Apdedzināšanas krāsns operators
+818104	Stikla kausēšanas krāsns operators
+818105	Stikla rūdīšanas krāsns operators
+818106	Stikla pūšanas iekārtu operators
+818107	Pudeļu ražošanas iekārtu operators
+818108	Keramikas un porcelāna ražošanas iekārtu operators
+818109	Stikla gravēšanas iekārtu operators
+818110	Stikla apdares iekārtu operators
+818111	Stikla ražošanas iekārtu operators
+818112	Stikla izstrādājumu ražošanas iekārtu operators
+818113	Stikla pulēšanas iekārtu operators
+818114	Keramikas un porcelāna izstrādājumu ražošanas iekārtu operators
+818115	Smilšu strūklas iekārtas operators stikla apstrādē
+818116	Stikla izstrādājumu atkvēlinātājs
+818117	Krāsns izejvielu maisījuma iepildītājs
+818118	Stikla formēšanas operators
+818119	Stikla ražošanas kontrolieris
+818120	Stikla šķiedras ražošanas iekārtu operators
+818121	Glazūras ražošanas iekārtu operators
+818122	Stikla šķiedras izstrādājumu formētājs
+818190	Citi stikla un keramikas ražošanas iekārtu operatori
+818201	Lokomotīves katla operators
+818202	Kuģa katla operators
+818203	Siltummezgla operators
+818204	Katlumājas operators
+818205	Katlumājas meistars
+818206	Ledus ražošanas iekārtu operators
+818207	Gaisa kompresora operators
+818208	Gāzes kompresora operators
+818209	Saldēšanas iekārtu operators
+818210	Ventilācijas iekārtu operators
+818211	Pārvietojamā kompresora mašīnists
+818212	Vadības pults operators
+818290	Citi tvaika dzinēju un katlu operatori
+818301	Pudeļu pildīšanas iekārtu operators
+818302	Marķēšanas iekārtu operators
+818303	Vāciņu uzlikšanas iekārtu operators
+818304	Konteineru pildīšanas iekārtu operators
+818305	Etiķešu līmēšanas iekārtu operators
+818306	Preču marķēšanas iekārtu operators
+818307	Iepakošanas iekārtu operators
+818308	Zīmogošanas iekārtu operators
+818309	Fasēšanas un iepakošanas iekārtas operators
+818390	Citi iepakošanas, pudeļu pildīšanas un etiķešu līmēšanas iekārtu operatori
+818901	Izolēšanas mašīnu operators
+818902	Granulatora operators
+818903	Mikroshēmu ražošanas iekārtu operators
+818904	Kabeļu un trošu savienošanas iekārtu operators
+818905	Uztīšanas mašīnu operators
+818906	Gaisa sadalīšanas aparatūrists
+818907	Kopēšanas un pavairošanas iekārtu operators
+818908	Kūdras brikešu preses operators
+818909	Kūdras presēšanas iekārtu operators
+818910	Trauku mazgājamās mašīnas operators
+818911	Mazgāšanas un tīrīšanas iekārtu operators
+818990	Citi stacionāro iekārtu un mašīnu operatori, kas nav klasificēti citur
+821101	Lauksaimniecības mašīnu montētājs
+821102	Transportlīdzekļu dzinēju montētājs
+821103	Rūpniecisko mašīnu montētājs
+821104	Mehānisko iekārtu montētājs
+821105	Transportlīdzekļu montāžas līnijas operators
+821106	Gaisa kuģu montāžas līnijas operators
+821107	Montāžas līnijas operators (izņemot mehānisko transportlīdzekļu un gaisa kuģu montāžu)
+821190	Citi mehānisko iekārtu montētāji
+821201	Elektrisko komponentu montētājs
+821202	Elektroiekārtu montētājs
+821203	Elektronisko komponentu montētājs
+821204	Elektronisko iekārtu montētājs
+821205	Radioelektronisko iekārtu un ierīču montētājs
+821290	Citi elektrisko un elektronisko iekārtu montētāji
+821901	Metāla izstrādājumu montētājs
+821902	Plastmasas izstrādājumu montētājs
+821903	Gumijas izstrādājumu montētājs
+821904	Riepu montētājs
+821905	Koka izstrādājumu montētājs
+821906	Ādas izstrādājumu montētājs
+821907	Kartona izstrādājumu montētājs
+821908	Tekstilizstrādājumu montētājs
+821909	Jauktu materiālu izstrādājumu montētājs
+821990	Citi montētāji, kas nav klasificēti citur
+831101	Vilciena mašīnists
+831102	Vilciena mašīnista palīgs
+831103	Dzelzceļa tehnikas mašīnists vai tā palīgs
+831190	Citi lokomotīvju mašīnisti
+831201	Dzelzceļa transporta apkopes darbinieks
+831202	Vecākais vagonu bremzētājs
+831203	Pārmijnieks
+831204	Dzelzceļa signalizētājs
+831205	Sliežu ceļa montieris
+831206	Vilcienu sastāvu veidotājs
+831207	Vilcienu sastādītājs
+831208	Vagonu bremzētājs
+831209	Vilcienu kustības dispečers
+831290	Citi dzelzceļa vagonu bremzētāji, signalizētāji un pārmijnieki
+832101	Motokurjers
+832190	Citi motociklu vadītāji
+832201	Neatliekamās medicīniskās palīdzības automobiļa vadītājs
+832202	Taksometra vadītājs
+832203	Vieglā automobiļa vadītājs
+832204	Autovadītājs ekspeditors
+832205	Furgona vadītājs
+832206	Mikroautobusa vadītājs
+832207	Starptautisko pasažieru un kravu pārvadājumu autovadītājs
+832208	Speciālā automobiļa vadītājs
+832290	Citi vieglo automobiļu, taksometru un furgonu vadītāji
+833101	Autobusa vadītājs
+833102	Trolejbusa vadītājs
+833103	Starptautisko pasažieru pārvadājumu autovadītājs
+833190	Citi autobusu un trolejbusu vadītāji
+833201	Kravas automobiļa vadītājs
+833202	Autocisternas vadītājs
+833203	Atkritumu savākšanas automobiļa vadītājs
+833204	Smagā kravas automobiļa vadītājs
+833205	Bīstamo kravu pārvadājumu autovadītājs
+833206	Starptautisko kravu pārvadājumu autovadītājs
+833207	Tehniskās palīdzības automobiļa vadītājs
+833208	Autovedēja vadītājs
+833209	Speciālā kravas automobiļa vadītājs
+833290	Citi smago automobiļu un citu kravas transportlīdzekļu vadītāji
+834101	Lauksaimniecības mašīnu vadītājs
+834102	Mežsaimniecības mašīnu operators
+834190	Citi lauksaimniecības un mežsaimniecības mobilās tehnikas operatori
+834201	Ceļu marķēšanas iekārtas operators
+834202	Buldozera mašīnists
+834203	Ekskavatora mašīnists
+834204	Ceļa veltņa mašīnists
+834205	Kūdras ieguves tehnikas mašīnists
+834206	Greidera operators
+834207	Pāļdziņa operators
+834208	Ceļa seguma ieklājēja operators
+834209	Ceļu būves tehnikas mašīnists
+834210	Ceļu būves tehnikas mašīnista palīgs
+834211	Pamatu urbšanas iekārtas operators
+834212	Ceļu tīrīšanas mašīnas operators
+834213	Virsmu un segumu tīrīšanas mašīnas operators
+834290	Citi zemes darbu un līdzīgu mašīnu operatori
+834301	Dokeris mehanizators
+834302	Hidromanipulatoru operators
+834303	Tilta operators
+834304	Autoceltņa operators
+834305	Konveijera operators
+834306	Celtņa operators (celtņmašīnists)
+834307	Lifta operators
+834308	Pacēlāja operators
+834309	Kanāla un ostas slūžu operators
+834310	Stropētājs
+834311	Kravu uzskaitvedis (talmanis)
+834312	Eskalatora uzraugs
+834313	Karuseļa operators
+834390	Citi celtņu, pacēlāju un līdzīgu iekārtu operatori
+834401	Kravas pacēlāja vadītājs
+834402	Paceļamās platformas operators
+834403	Mehanizēto un automatizēto noliktavu operators
+834404	Iekrāvēja vadītājs
+834405	Transportētājs
+834490	Citi kravas platformu un iekrāvēju operatori
+835001	Bocmanis
+835002	Kuģa apkalpes loceklis
+835003	Bākas uzraugs
+835004	Matrozis
+835005	Upju kuģinieks
+835006	Krasta komandas bocmanis
+835007	Krasta komandas matrozis
+835008	Kuģu caurlaides darbinieks
+835090	Citi kuģu apkalpes locekļi un radniecīgu profesiju darbinieki
+911101	Mājokļu apkopējs
+911102	Mājas virtuves palīgstrādnieks
+911103	Mājkalpotājs
+911190	Citi mājokļu apkopēji un mājsaimniecības palīgi
+911201	Istabene
+911202	Apkopējs
+911290	Citi biroju, viesnīcu un citu iestāžu apkopēji, istabenes un palīgstrādnieki
+912101	Veļas gludinātājs (roku darbs)
+912102	Veļas mazgātājs (roku darbs)
+912103	Traipu ķīmiskās tīrīšanas darbinieks
+912190	Citi veļas mazgātāji un gludinātāji (roku darbs)
+912201	Transportlīdzekļu tīrītājs
+912202	Transportlīdzekļu mazgātājs
+912290	Citi transportlīdzekļu mazgātāji
+912301	Logu mazgātājs
+912901	Paklāju tīrītājs
+912902	Peldbaseina tīrītājs
+912903	Grafiti tīrītājs
+912904	Apkopējs darbam ar tīrīšanas un mazgāšanas iekārtām
+912990	Citi tīrīšanas darbu veicēji, kas nav klasificēti citur
+921101	Augkopības saimniecības palīgstrādnieks
+921201	Lopkopības saimniecības palīgstrādnieks
+921301	Jauktas augkopības un lopkopības saimniecības palīgstrādnieks
+921401	Augļkopības un dārzeņkopības saimniecības palīgstrādnieks
+921501	Mežsaimniecības palīgstrādnieks
+921502	Apzaļumošanas palīgstrādnieks
+921601	Zvejniecības un akvakultūras palīgstrādnieks
+931101	Derīgo izrakteņu ieguves palīgstrādnieks
+931102	Karjera palīgstrādnieks
+931201	Inženierbūvju būvniecības palīgstrādnieks
+931202	Kapu racējs
+931203	Zemes attīrīšanas strādnieks
+931204	Zemes racējs
+931205	Ūdensapgādes dienesta palīgstrādnieks
+931206	Būvju uzturēšanas palīgstrādnieks
+931290	Citi inženierbūvju būvniecības palīgstrādnieki
+931301	Ēku būvniecības palīgstrādnieks
+931302	Demontāžas palīgstrādnieks
+932101	Etiķešu līmētājs (roku darbs)
+932102	Pudeļu pildītājs (roku darbs)
+932103	Iepakotājs (roku darbs)
+932104	Marķētājs (roku darbs)
+932190	Citi iepakotāji (roku darbs)
+932901	Apstrādes rūpniecības palīgstrādnieks
+932902	Gāzes balonu pieņēmējs
+932903	Ugunsdzēsības aparātu uzpildītājs
+932990	Citi apstrādes rūpniecības palīgstrādnieki, kas nav klasificēti citur
+933101	Ar pedāļiem darbināma transportlīdzekļa vadītājs
+933201	Pajūga vadītājs
+933202	Bezmotora lauksaimniecības mašīnas vadītājs
+933301	Dokeris
+933302	Krāvējs
+933390	Citi krāvēji
+933401	Tirdzniecības zāles darbinieks
+933402	Preču krājumu papildinātājs
+933490	Citi preču izvietotāji plauktos
+941101	Ātro ēdienu gatavotājs
+941102	Ātrās ēdināšanas pasūtījumu pieņēmējs
+941103	Picu cepējs
+941190	Citi ātro ēdienu gatavotāji
+941201	Virtuves palīgstrādnieks
+941202	Pavāra palīgs (izņemot mājas virtuvi)
+941203	Trauku mazgātājs
+941290	Citi virtuves palīgi
+951001	Afišu līmētājs
+951002	Apavu tīrītājs
+951003	Automobiļu stiklu mazgātājs (roku darbs)
+951004	Automobiļu apsargs
+951005	Bezmaksas preses izplatītājs
+951090	Citi pakalpojumu sniedzēji uz ielas
+952001	Nepārtikas preču ielu tirgotājs
+952002	Teātra programmiņu pārdevējs
+952090	Citi nepārtikas preču ielu tirgotāji
+961101	Gružu savācējs
+961102	Atkritumu savācējs
+961190	Citi sadzīves atkritumu savācēji
+961201	Atkritumu poligona strādnieks
+961290	Citi sadzīves atkritumu šķirotāji
+961301	Sētnieks
+961302	Ielu tīrītājs
+961303	Kapsētas pārzinis
+961304	Teritorijas uzkopējs
+961390	Citi sētnieki un radniecīgu profesiju strādnieki
+962101	Viesnīcas ziņnesis
+962102	Golfa bumbiņu padevējs
+962103	Sūtījumu iznēsātājs
+962104	Bagāžas nesējs
+962105	Liftieris
+962190	Citi kurjeri, ziņneši un bagāžas nesēji
+962201	Dažādu darbu palīgstrādnieks
+962202	Sezonas palīgstrādnieks (izņemot lauksaimniecību)
+962290	Citi dažādu darbu palīgstrādnieki
+962301	Naudas savācējs no automātiem
+962302	Tirdzniecības automāta pārbaudītājs
+962303	Skaitītāju rādījumu pārbaudītājs
+962390	Citi naudas savācēji no automātiem un skaitītāju rādījumu pārbaudītāji
+962901	Durvju sargs
+962902	Baznīcas uzraugs
+962903	Baznīcas zvanītājs
+962904	Katlumājas strādnieks
+962905	Atrakciju parka apkalpotājs
+962906	Garderobists
+962907	Uzraugs (kārtības uzturētājs)
+962908	Biļešu kontrolieris
+962909	Sargs
+962910	Dežurants
+962911	Statists
+962990	Citi palīgstrādnieki, kas nav klasificēti citur
+011001	Bruņoto spēku virsnieks
+021001	Bruņoto spēku instruktors (apakšvirsnieks)
+031001	Bruņoto spēku ierindnieks

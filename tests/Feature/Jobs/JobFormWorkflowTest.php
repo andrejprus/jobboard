@@ -678,6 +678,43 @@ class JobFormWorkflowTest extends TestCase
         $this->getJson($api.'/jobs/'.$job->id)->assertOk()->assertJsonPath('data.form.company_office_id', $office->id);
     }
 
+    public function test_lpk_publication_infers_the_path_and_duplication_and_edits_keep_a_consistent_selection(): void
+    {
+        app(\App\Actions\JobCategories\ImportLpkCatalog::class)->run(\App\Services\JobCategories\LpkDataset::read(['lt','en','ru']));
+        $employer = $this->employer();
+        Sanctum::actingAs($employer);
+        $choice = \Database\Factories\JobCategories\CatalogOccupation::find('251203');
+        $form = $this->complete();
+        unset($form['category_id']);
+        $form['profession_code']='251203';
+        $drafts = self::API.'/drafts';
+        $draft = $this->postJson($drafts,['form'=>$form])->assertCreated()
+            ->assertJsonPath('data.form.category_id',$choice->ids['category_id'])
+            ->assertJsonPath('data.form.subcategory_id',$choice->ids['subcategory_id'])
+            ->assertJsonPath('data.form.profession_id',$choice->ids['profession_id'])->json('data.id');
+        $this->patchJson($drafts.'/'.$draft,['revision'=>1,'form'=>['subcategory_code'=>'2512','profession_code'=>'251901']])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.profession_id');
+        $job = $this->postJson($drafts.'/'.$draft.'/publish',['revision'=>1])->assertOk()->json('data.published_job.id');
+        $edit = self::API.'/jobs/'.$job;
+        $this->getJson($edit)->assertOk()->assertJsonPath('data.form.profession_id',$choice->ids['profession_id']);
+        $this->postJson($edit.'/duplicate')->assertCreated()->assertJsonPath('data.form.profession_id',$choice->ids['profession_id']);
+        $jobs = '/api/v1/public/jobs?';
+        foreach (['profession_code=251203','subcategory_code=2512','category_key=technology','q=251203','q=razrabotchik','q=programuotojas','q=Software+developer'] as $query) {
+            $this->getJson($jobs.$query,['Accept-Language'=>'lt'])->assertOk()->assertJsonPath('meta.total',1)
+                ->assertJsonPath('data.0.id',$job)->assertJsonPath('data.0.profession.code','251203')
+                ->assertJsonPath('data.0.profession.name','Programinės įrangos kūrėjas')
+                ->assertJsonPath('data.0.subcategory.code','2512');
+        }
+        $this->getJson($jobs.'profession_code=251901&subcategory_code=2512')->assertUnprocessable();
+        $revision = $this->postJson($drafts,['job_id'=>$job,'form'=>['subcategory_code'=>'2240']])->assertCreated()
+            ->assertJsonPath('data.form.profession_id',null)->json('data.id');
+        $this->postJson($drafts.'/'.$revision.'/publish',['revision'=>1,'intent'=>'save'])->assertOk();
+        $this->getJson($jobs.'subcategory_code=2240')->assertOk()->assertJsonPath('data.0.id',$job)
+            ->assertJsonMissingPath('data.0.profession');
+        Sanctum::actingAs($this->employer());
+        $this->postJson($edit.'/duplicate')->assertNotFound();
+    }
+
     private function complete(): array
     {
         return [

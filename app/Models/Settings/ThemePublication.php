@@ -4,6 +4,9 @@ namespace App\Models\Settings;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property array<string,string> $tokens
+ */
 final class ThemePublication extends Model
 {
     public $timestamps = false;

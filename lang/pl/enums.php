@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Ogłoszenie o pracę'],
+        'application' => ['label' => 'Zgłoszenie'],
+        'interview' => ['label' => 'Rozmowa kwalifikacyjna'],
+        'task' => ['label' => 'Zadanie'],
+        'scorecard' => ['label' => 'Arkusz oceny'],
+        'offer' => ['label' => 'Oferta pracy'],
+        'talent_entry' => ['label' => 'Wpis w bazie talentów'],
+        'report' => ['label' => 'Raport'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Opis stanowiska'],
+        'test_assignment' => ['label' => 'Zadanie próbne'],
+        'screening_questions' => ['label' => 'Pytania wstępne'],
+        'cover_letter' => ['label' => 'List motywacyjny'],
+        'screening_answers' => ['label' => 'Odpowiedzi na pytania wstępne'],
+        'interview_prep' => ['label' => 'Przygotowanie do rozmowy'],
+        'interview_instructions' => ['label' => 'Instrukcje dotyczące rozmowy'],
+        'task_brief' => ['label' => 'Zadanie rekrutacyjne'],
+        'scorecard' => ['label' => 'Arkusz oceny'],
+        'offer' => ['label' => 'Oferta pracy'],
+        'talent_note' => ['label' => 'Notatka w bazie talentów'],
+        'report' => ['label' => 'Raport z rekrutacji'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Dokładny synonim'],
+        'alternative' => ['label' => 'Alternatywna nazwa'],
+        'abbreviation' => ['label' => 'Skrót'],
+        'historical' => ['label' => 'Nazwa historyczna'],
+        'local' => ['label' => 'Nazwa lokalna'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'Oczekuje na sprawdzenie'],
+        'approved' => ['label' => 'Zatwierdzono'],
+        'rejected' => ['label' => 'Odrzucono'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Aktywny'],
         'blocked' => ['label' => 'Zablokowany'],

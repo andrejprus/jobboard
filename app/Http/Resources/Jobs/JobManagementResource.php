@@ -7,7 +7,20 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 
-/** @mixin JobListing */
+/**
+ * @mixin JobListing
+ * @property-read array<string, mixed>|null $editor_salary
+ * @property-read list<string> $management_actions
+ * @property-read int $openings
+ * @property-read int $saves_count
+ * @property-read int|null $interviews_count
+ * @property-read int|null $offers_count
+ * @property-read int|null $hired_count
+ * @property-read int|null $recruiter_id
+ * @property-read string|null $recruiter_name
+ * @property-read int|null $department_id
+ * @property-read string|null $department_name
+ */
 final class JobManagementResource extends JsonResource
 {
     public function toArray(Request $request): array

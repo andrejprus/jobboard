@@ -24,6 +24,8 @@ use Illuminate\Validation\ValidationException;
  *  admin:     none
  *
  * Unknown keys are never stored; a missing key reads as its default.
+ *
+ * @property array<string, mixed> $data
  */
 class UserSetting extends Model
 {
@@ -75,7 +77,7 @@ class UserSetting extends Model
 
         return $cabinet === null
             ? []
-            : self::schema($cabinet)->resolve($user->settings?->data ?? []);
+            : self::schema($cabinet)->resolve($user->settings->data ?? []);
     }
 
     /**

@@ -15,7 +15,7 @@ const { text: t } = useLanguageStore();
     <header class="grid items-center gap-8 rounded-xl border border-subtle bg-surface-muted p-5 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
       <div class="ui-section-flow min-w-0">
         <span class="inline-flex items-center gap-2 rounded-full border border-info-line bg-info-surface px-3 py-1 text-sm font-medium text-info">
-          <UiIcon name="tabler:brand-android" size="inline" /> {{ t('public.app.androidBadge') }}
+          <UiIcon name="lucide:smartphone" size="inline" /> {{ t('public.app.androidBadge') }}
         </span>
         <UiHeading as="h1" id="mobile-app-title" size="xl" class="wrap-anywhere">{{ t('public.app.title') }}</UiHeading>
         <p class="max-w-prose text-lg text-secondary wrap-anywhere">{{ t('public.app.subtitle') }}</p>

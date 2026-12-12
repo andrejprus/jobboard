@@ -49,7 +49,7 @@ final class ProfileInput
 
     public static function profileProjection(array $data): array
     {
-        $data = Arr::except($data, ['avatar_path', 'avatar_mime', 'timezone']);
+        $data = Arr::except($data, ['avatar_path', 'avatar_mime', 'timezone', 'cover_file', 'cover_url']);
         foreach (self::PROFILE_ALIASES as $external => $internal) {
             if (array_key_exists($internal, $data)) {
                 $data[$external] = $data[$internal];

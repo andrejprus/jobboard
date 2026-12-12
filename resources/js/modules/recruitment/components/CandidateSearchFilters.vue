@@ -1,10 +1,12 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
-import { FormCombobox, FormField, FormInput, FormSelect } from '@/components/forms';
+import { computed } from 'vue';
+import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
+import { occupationFields, useOccupationSelection } from '@/components/forms/useOccupationSelection';
+import { FormField, FormInput, FormSelect } from '@/components/forms';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { fetchReferenceOptions, useReferenceOptions } from '@/components/forms/formCatalog';
+import { useReferenceOptions } from '@/components/forms/formCatalog';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { useLanguageStore } from '@/stores/language';
 
@@ -19,7 +21,8 @@ const { text: geography } = useGeographyLabels();
 
 const groups = [
     { title: 'candidate.search.professional', fields: {
-        profession_code: { label: 'candidate.search.profession', combobox: true },
+        ...occupationFields,
+        profession: { label: 'candidate.search.profession', maxlength: 100 },
         headline: { label: 'candidate.profile.headline', maxlength: 150 },
         specialization: { label: 'candidate.profile.specialization', maxlength: 150 },
         skill_level: { label: 'candidate.search.skillLevel', choices: {
@@ -32,6 +35,7 @@ const groups = [
         experience_max: { label: 'candidate.search.maximumExperience', type: 'number', min: 0, max: 100, step: 0.1 },
         education_level_code: { label: 'jobForm.ui.education-level', kind: 'education_levels' },
         education: { label: 'candidate.profile.degreeTitle', maxlength: 150 },
+        certification_id: { label: 'candidate.profile.catalogCertification', lookup: 'certifications' },
         certificate: { label: 'candidate.search.certificate', maxlength: 150 },
         language_code: { label: 'candidate.settings.language', kind: 'languages' },
         language_level: { label: 'candidate.search.languageLevel', kind: 'language_levels' },
@@ -63,61 +67,8 @@ const catalogOptions = Object.fromEntries(groups.flatMap(({ fields }) => Object.
 const booleanOptions = computed(() => [
     { value: '1', label: t('candidate.search.yes') }, { value: '0', label: t('candidate.search.no') },
 ]);
-const professionOptions = ref([]);
-const professionSearch = ref('');
-const selectedProfessionLabel = ref('');
-const professionLoading = ref(false);
-const professionError = ref(false);
-const retry = ref(0);
-const catalogError = computed(() => professionError.value || Object.values(catalogOptions).some(({ error }) => error.value));
-
-watch([() => language.current, open, professionSearch, retry], ([locale, expanded, query], _, onCleanup) => {
-    if (!expanded) return;
-    const request = new AbortController();
-    const { signal } = request;
-    professionOptions.value = [];
-    professionLoading.value = true;
-    professionError.value = false;
-    const timer = setTimeout(async () => {
-        try {
-            const choices = await fetchReferenceOptions('professions', { locale, valueKey: 'code', query, maxPages: 1, signal });
-            if (!signal.aborted) {
-                professionOptions.value = choices;
-                const current = choices.find(({ value }) => value === filters.value.profession_code);
-                if (current) selectedProfessionLabel.value = current.label;
-            }
-        } catch {
-            if (!signal.aborted) professionError.value = true;
-        } finally {
-            if (!signal.aborted) professionLoading.value = false;
-        }
-    }, query ? 250 : 0);
-    onCleanup(() => {
-        clearTimeout(timer);
-        request.abort();
-    });
-}, { immediate: true });
-
-watch([() => filters.value.profession_code, () => language.current, open, retry], async ([code, locale, expanded], [, previousLocale], onCleanup) => {
-    if (code == null || code === '') {
-        selectedProfessionLabel.value = '';
-        professionSearch.value = '';
-        return;
-    }
-
-    selectedProfessionLabel.value = locale === previousLocale
-        ? professionOptions.value.find(({ value }) => value === code)?.label ?? '' : '';
-    if (!expanded || selectedProfessionLabel.value) return;
-
-    const request = new AbortController();
-    onCleanup(() => request.abort());
-    try {
-        const choices = await fetchReferenceOptions('professions', { locale, valueKey: 'code', query: code, signal: request.signal });
-        if (!request.signal.aborted) selectedProfessionLabel.value = choices.find(({ value }) => value === code)?.label ?? '';
-    } catch {
-        if (!request.signal.aborted) professionError.value = true;
-    }
-}, { immediate: true });
+const occupation = useOccupationSelection(filters);
+const catalogError = computed(() => Object.values(catalogOptions).some(({ error }) => error.value));
 
 function options(filter) {
     if (filter.boolean) return booleanOptions.value;
@@ -131,7 +82,6 @@ function options(filter) {
 
 function reloadCatalogs() {
     Object.values(catalogOptions).filter(({ error }) => error.value).forEach(({ reload }) => reload());
-    if (professionError.value) retry.value++;
 }
 </script>
 
@@ -153,17 +103,17 @@ function reloadCatalogs() {
       <fieldset v-for="group in groups" :key="group.title" class="min-w-0 border-t border-subtle pt-3">
         <legend class="pe-2 text-sm font-semibold text-strong"><UiIcon name="document" class="me-1" decorative /> {{ t(group.title) }}</legend>
         <div class="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-1">
-          <FormField v-for="(filter, name) in group.fields" :id="String(name)" :key="name" :name="name" :label="t(filter.label)"
+          <template v-for="(filter, name) in group.fields" :key="name">
+          <FormField v-if="name !== 'specialization_id' || (filters.profession_code && occupation.parent(name))" :id="String(name)" :name="name" :label="t(filter.label)"
             :error="errors[name]" :description="name === 'salary_period' ? t('candidate.search.payPeriodHint') : undefined">
-            <FormCombobox v-if="filter.combobox" v-model="filters[name]" :options="professionOptions"
-              :selected-label="selectedProfessionLabel || filters[name]" :filter="false" :maxlength="100" clearable
-              :empty-message="professionLoading ? t('common.ui.loading') : undefined"
-              @search="professionSearch = $event.trim()" @select="selectedProfessionLabel = $event.label" />
+            <FormReferenceLookup v-if="filter.lookup" :model-value="filters[name]" :kind="filter.lookup" :value-key="name.endsWith('_id') ? 'id' : 'code'"
+              :parent-id="occupation.parent(name)" @resolved="occupation.resolved(name, $event)" @selection="occupation.select(name, $event)" />
             <FormSelect v-else-if="filter.kind || filter.choices || filter.boolean" v-model="filters[name]" :options="options(filter)"
               :placeholder="t('candidate.search.any')" :loading="catalogOptions[filter.kind]?.loading.value" />
             <FormInput v-else v-model="filters[name]" :type="filter.type ?? 'text'" :min="filter.min" :max="filter.max"
               :step="filter.step" :inputmode="filter.inputmode" :maxlength="filter.maxlength" />
           </FormField>
+          </template>
         </div>
       </fieldset>
     </div>

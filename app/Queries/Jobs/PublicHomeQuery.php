@@ -7,6 +7,7 @@ use App\Models\Jobs\JobListing;
 use App\Models\Localization\ManagedLocale;
 use App\Queries\Companies\CompanyCatalog;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Services\JobCategories\OccupationIndex;
 use Illuminate\Database\Eloquent\Builder;
 
 final readonly class PublicHomeQuery
@@ -20,7 +21,7 @@ final readonly class PublicHomeQuery
         $countJobs = fn (Builder $jobs) => JobListing::constrainDiscovery($jobs, $indexableOnly);
         $categories = Category::query()->select(['id', 'name'])->visibleForDiscovery()
             ->with('referenceEntry:id,kind,native_id,labels,icon_code,default_icon_code')
-            ->whereHas('jobs', $countJobs)->withCount(['jobs' => $countJobs])
+            ->whereHas('listedJobs', $countJobs)->withCount(['listedJobs as jobs_count' => $countJobs])
             ->orderByDesc('jobs_count')->orderBy('id')->limit(6)->get()
             ->map(static function (Category $category) use ($locale, $fallback): array {
                 $reference = $category->getRelation('referenceEntry') ?? $category;
@@ -33,6 +34,8 @@ final readonly class PublicHomeQuery
                 ];
             });
 
+        $index = new OccupationIndex;
+        $categories = $categories->sortBy(static fn (array $row): array => [$index->key($row['name'],$locale),$row['id']])->values();
         $listing = new JobListing;
         $sameLocation = fn (Builder $jobs): Builder => $countJobs($jobs)->whereColumn(
             $jobs->getModel()->qualifyColumn('country'), $listing->qualifyColumn('country'),

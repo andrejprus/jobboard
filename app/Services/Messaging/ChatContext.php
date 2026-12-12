@@ -23,7 +23,7 @@ final class ChatContext
         $contact = self::contact($actor, $conversation);
         $blocks = ChatBlocks::state($actor->id, $contact['id']);
         $job = $conversation->jobListing;
-        $company = $job?->company ?? $conversation->company;
+        $company = $job->company ?? $conversation->company;
 
         return [
             'blocked_by_me' => $blocks['blocked_by_me'],
@@ -40,7 +40,7 @@ final class ChatContext
     private static function candidate(User $actor, ?Company $company, int $candidateId): ?array
     {
         if (! $actor->isEmployer() || ! $company || ! CompanyAccess::allows($actor, $company, CompanyAccess::CANDIDATES_SEARCH)
-            || ! CandidateVisibility::query($company, $actor)->whereKey($candidateId)->exists()) {
+            || ! CandidateVisibility::forCandidate($company, $candidateId, $actor)->exists()) {
             return null;
         }
 
@@ -50,7 +50,7 @@ final class ChatContext
     public static function contact(User $actor, Conversation $conversation): array
     {
         $contact = ChatAccess::contact($actor, $conversation);
-        $company = $conversation->jobListing?->company ?? $conversation->company;
+        $company = $conversation->jobListing->company ?? $conversation->company;
         $avatar = null;
         if ($actor->isEmployer() && $company && CompanyAccess::allows($actor, $company, CompanyAccess::CANDIDATES_SEARCH)) {
             $person = self::visibleAvatars($company)->whereKey($contact->id)->first();
@@ -74,7 +74,7 @@ final class ChatContext
             return $conversations->mapWithKeys(fn (Conversation $thread) => [$thread->id => self::contact($actor, $thread)])->all();
         }
 
-        $companyFor = static fn (Conversation $thread) => $thread->jobListing?->company ?? $thread->company;
+        $companyFor = static fn (Conversation $thread) => $thread->jobListing->company ?? $thread->company;
         $threadsByCompany = $conversations->groupBy(static fn (Conversation $thread) => $companyFor($thread)?->id);
         $avatars = self::inboxAvatars($actor, $threadsByCompany, $companyFor);
         $contacts = [];
@@ -101,7 +101,7 @@ final class ChatContext
         }
 
         $permitted = CompanyAccess::permittedCompanyIds($actor, CompanyAccess::CANDIDATES_SEARCH)
-            ->whereIntegerInRaw('companies.id', $ids)->pluck((new Company)->qualifyColumn('id'));
+            ->whereKey($ids)->pluck((new Company)->qualifyColumn('id'));
         $visible = null;
         foreach ($permitted as $id) {
             $threads = $threadsByCompany->get($id);
@@ -128,7 +128,7 @@ final class ChatContext
             return null;
         }
 
-        $url = ProfileAssets::avatarUrl($person->careerProfile?->data ?? [], $person->id, 'employer', $companyId,
+        $url = ProfileAssets::avatarUrl($person->careerProfile->data ?? [], $person->id, 'employer', $companyId,
             $person->is_demo && $person->avatar_asset_id !== null);
 
         return str_starts_with($url ?? '', '/api/v1/employer/') ? $url : self::safeUrl($url);

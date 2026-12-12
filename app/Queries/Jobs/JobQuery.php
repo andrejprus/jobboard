@@ -21,7 +21,21 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 final class JobQuery
 {
-    public const RELATIONS = ['company', 'category', 'jobType', 'skills'];
+    /** @return array<int|string, string|\Closure> */
+    public static function employerRelations(): array
+    {
+        return ['company', 'category.referenceEntry:id,kind,native_id,labels,active', 'jobType', 'skills',
+            'jobFormDetails' => self::occupationDetails(...)];
+    }
+
+    /** @param \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Jobs\JobFormDetails, JobListing> $details */
+    private static function occupationDetails(\Illuminate\Database\Eloquent\Relations\HasOne $details): void
+    {
+        $details->withOccupation()->with([
+            'visibleCertifications:id,name,labels',
+            'additionalCategories' => static fn ($categories) => $categories->visibleForDiscovery(),
+        ]);
+    }
 
     private const SITEMAP_SHARD_SIZE = 1000;
 
@@ -32,7 +46,7 @@ final class JobQuery
 
     private const SEO_RELATIONS = ['company:id,user_id,name,slug', 'company.user:id,is_demo,blocked_at,account_deleted_at', 'jobFormDetails:job_id,data,updated_at'];
 
-    private const REFERENCE_RELATIONS = ['category:id,name', 'jobType:id,name'];
+    private const REFERENCE_RELATIONS = ['category:id,name','category.referenceEntry:id,kind,native_id,labels,active','jobType:id,name'];
 
     private const COMPANY_COLUMNS = ['id', 'name', 'slug', 'logo', 'website', 'description', 'verified_at'];
 
@@ -82,21 +96,24 @@ final class JobQuery
     public function similarTo(string $slug): Collection
     {
         $source = JobListing::query()->publiclyVisible()->where('slug', $slug)
-            ->with('skills:id')->firstOrFail(['id', 'category_id']);
+            ->with(['skills:id','jobFormDetails'=>static fn ($form) => $form->withOccupation()])->firstOrFail(['id', 'category_id']);
+        $profession = $source->jobFormDetails?->profession?->id;
+        $branch = $source->jobFormDetails?->subcategory?->id;
         $skillIds = $source->skills->modelKeys();
-        if ($source->category_id === null && $skillIds === []) {
-            return new Collection;
-        }
 
         $sharedSkills = fn (Builder $skills) => $skills->whereKey($skillIds);
 
         return $this->compactPublicList()->whereKeyNot($source->id)
             ->where(function (Builder $query) use ($source, $sharedSkills): void {
                 $query->whereHas('skills', $sharedSkills);
-                if ($source->category_id !== null) {
-                    $query->orWhere('category_id', $source->category_id);
-                }
+                $query->orWhere('category_id', $source->category_id);
             })
+            ->when($profession,static fn (Builder $jobs) => $jobs->withExists([
+                'jobFormDetails as same_profession'=>static fn (Builder $form) => $form->where('profession_id',$profession),
+            ])->orderByDesc('same_profession'))
+            ->when($branch,static fn (Builder $jobs) => $jobs->withExists([
+                'jobFormDetails as same_branch'=>static fn (Builder $form) => $form->where('subcategory_id',$branch),
+            ])->orderByDesc('same_branch'))
             ->withCount(['skills as shared_skills' => $sharedSkills])
             ->orderByDesc('shared_skills')->orderByPublication()->orderByDesc('id')
             ->limit(4)->get();
@@ -106,7 +123,7 @@ final class JobQuery
     private function compactPublicList(bool $indexableOnly = false): Builder
     {
         return JobListing::query()->availableForDiscovery($indexableOnly)
-            ->select(['id', 'company_id', 'job_type_id', 'title', 'slug', 'description', 'location', 'country', 'city', 'salary_range', 'currency', 'created_at', 'published_at'])
+            ->select(['id', 'company_id', 'category_id', 'job_type_id', 'title', 'slug', 'description', 'location', 'country', 'city', 'salary_range', 'currency', 'created_at', 'published_at'])
             ->withCardDetails()->with(['company:id,name,logo,verified_at', 'jobType:id,name']);
     }
 
@@ -122,7 +139,7 @@ final class JobQuery
     /** @return LengthAwarePaginator<int, JobListing> */
     public function employerPage(User $user, Company $company, array $params): LengthAwarePaginator
     {
-        return $company->jobs()->with(self::RELATIONS)
+        return $company->jobs()->with(self::employerRelations())
             ->when(CompanyAccess::hasAbility($user, $company, CompanyAccess::APPLICATIONS_VIEW), fn (Builder $jobs) => $jobs->withCount('applications'))
             ->when(CompanyAccess::isAssignedOnly($user, $company), fn ($q) => $q->whereIn('id', CompanyAccess::assignedJobIds($user, $company)))
             ->when(isset($params['status']), fn ($q) => $q->where($q->getModel()->qualifyColumn('status'), JobStatus::from($params['status'])))
@@ -142,8 +159,8 @@ final class JobQuery
 
     private function withPublicTaxonomy(JobListing $job): JobListing
     {
-        $subcategory = $job->jobFormDetails?->data['subcategory_id'] ?? null;
-        $job->setRelation('publicTaxonomy', collect($job->category_id === null ? [] : $this->taxonomy->listingHierarchy(
+        $subcategory = $job->jobFormDetails->data['subcategory_id'] ?? null;
+        $job->setRelation('publicTaxonomy', collect($this->taxonomy->listingHierarchy(
             (int) $job->category_id,
             is_numeric($subcategory) ? (int) $subcategory : null,
         )));
@@ -155,7 +172,9 @@ final class JobQuery
     private function detailQuery(): Builder
     {
         return JobListing::with([
-            ...self::REFERENCE_RELATIONS, 'skills:id,name', 'jobFormDetails', 'coverImage.asset',
+            ...self::REFERENCE_RELATIONS, 'skills' => static fn ($skills) => $skills->visibleForDiscovery()->select($skills->getRelated()->qualifyColumns(['id', 'name'])),
+            'jobFormDetails' => self::occupationDetails(...),
+            'coverImage.asset',
             'company' => fn ($company) => $company->select(self::COMPANY_COLUMNS)
                 ->withAggregate('publicProfile as public_description_document', 'description_document')
                 ->withCasts(['public_description_document' => 'array']),
@@ -164,7 +183,7 @@ final class JobQuery
 
     public function employerJob(int $id): JobListing
     {
-        return JobListing::with(self::RELATIONS)->findOrFail($id);
+        return JobListing::with(self::employerRelations())->findOrFail($id);
     }
 
     public function forWrite(string|int $id): JobListing
@@ -174,7 +193,7 @@ final class JobQuery
 
     public function attachHistory(JobListing $job): void
     {
-        $job->load('jobFormDetails');
+        $job->load(['jobFormDetails'=>static fn ($form)=>$form->withOccupation()]);
         $job->setRelation('jobHistory', AuditLog::query()
             ->where('subject_type', $job->getMorphClass())->where('subject_id', $job->id)
             ->whereIn('action', ['job.created', 'job.updated', 'job.lifecycle'])
@@ -192,7 +211,7 @@ final class JobQuery
             return null;
         }
 
-        $form = $job->jobFormDetails?->data ?? [];
+        $form = $job->jobFormDetails->data ?? [];
         $wanted = [
             'employment_types' => [$job->jobType?->slug],
             'work_formats' => [$form['work_format'] ?? null],
@@ -215,17 +234,12 @@ final class JobQuery
     public function relatedSeoJobs(JobListing $job): array
     {
         $skillIds = $job->skills->modelKeys();
-        if ($job->category_id === null && $skillIds === []) {
-            return [];
-        }
         $sharedSkills = static fn (Builder $skills) => $skills->whereKey($skillIds);
 
         return $this->sitemapJobs()->whereKeyNot($job->id)
             ->where(function (Builder $related) use ($job, $sharedSkills): void {
                 $related->whereHas('skills', $sharedSkills);
-                if ($job->category_id !== null) {
-                    $related->orWhere('category_id', $job->category_id);
-                }
+                $related->orWhere('category_id', $job->category_id);
             })->withCount(['skills as shared_skills' => $sharedSkills])
             ->orderByDesc('shared_skills')->latest('published_at')->orderByDesc('id')
             ->lazy(32)->filter($this->seo->indexable(...))->take(4)
@@ -241,9 +255,9 @@ final class JobQuery
             return [];
         }
 
-        $form = $job->jobFormDetails?->data ?? [];
+        $form = $job->jobFormDetails->data ?? [];
         $subcategory = $form['subcategory_id'] ?? null;
-        $taxonomy = $job->category_id === null ? [] : $this->taxonomy->listingHierarchy(
+        $taxonomy = $this->taxonomy->listingHierarchy(
             (int) $job->category_id,
             is_numeric($subcategory) ? (int) $subcategory : null,
         );

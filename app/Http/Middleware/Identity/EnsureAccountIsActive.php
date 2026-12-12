@@ -8,7 +8,7 @@ use App\Services\Identity\BrowserSessions;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Laravel\Sanctum\PersonalAccessToken;
+use App\Services\Identity\AccessTokens;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -23,10 +23,7 @@ class EnsureAccountIsActive
     {
         $user = $request->user();
         if ($user?->isBlocked()) {
-            $token = $user->currentAccessToken();
-            if ($token instanceof PersonalAccessToken) {
-                $token->delete();
-            }
+            AccessTokens::deviceToken($user->currentAccessToken())?->delete();
 
             if ($request->hasSession()) {
                 Auth::guard('web')->logout();
@@ -37,7 +34,7 @@ class EnsureAccountIsActive
             throw new AccountSuspended;
         }
 
-        if ($user && $request->hasSession() && ! ($user->currentAccessToken() instanceof PersonalAccessToken)
+        if ($user && $request->hasSession() && AccessTokens::deviceToken($user->currentAccessToken()) === null
             && ! $this->sessions->isCurrent($request->session(), $user)) {
             Auth::guard('web')->logoutCurrentDevice();
             $request->session()->invalidate();

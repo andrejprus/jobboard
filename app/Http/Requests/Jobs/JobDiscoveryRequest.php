@@ -12,14 +12,14 @@ use App\Models\Geography\City;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\JobCategories\ReferenceEntry;
-use App\Models\Skills\Skill;
+use App\Rules\Jobs\JobTaxonomyFilters;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\Fields;
+use App\Rules\JobCategories\OccupationPath;
 use App\Rules\Jobs\JobFormValidation;
 use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
 use App\Support\MinorUnits;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -30,6 +30,11 @@ class JobDiscoveryRequest extends FormRequest
 {
     use HasFluentRules;
     use ValidatesJobLocations;
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(OccupationPath::resolve($this->only(['category_id','category_key','subcategory_id','subcategory_code','profession_id','profession_code']),infer:false));
+    }
 
     public function rules(): array
     {
@@ -46,6 +51,10 @@ class JobDiscoveryRequest extends FormRequest
             'category_id' => Fields::id()->nullable()->rule(NativeReferences::exists(Category::class)),
             'subcategory_id' => Fields::id()->nullable()->rule($entry('subcategories', 'id')),
             'profession_id' => Fields::id()->nullable()->rule($entry('professions', 'id')),
+            'specialization_id' => Fields::id()->nullable(),
+            'category_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
+            'subcategory_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
+            'profession_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
             'type' => Fields::id()->nullable(),
             'employment_type' => Fields::id()->nullable()->rule(NativeReferences::exists(JobType::class)),
             'work_mode' => FluentRule::enum(JobWorkMode::class)->nullable(),
@@ -88,16 +97,9 @@ class JobDiscoveryRequest extends FormRequest
             $validator->errors()->add('radius_km', __('geography.invalid_city'));
         }
 
-        if (isset($filters['category_id'], $filters['subcategory_id']) && ! ReferenceEntry::query()
-            ->whereKey($filters['subcategory_id'])
-            ->whereHas('parent', fn (Builder $parent) => $parent->where('kind', ReferenceKind::Categories)
-                ->where('native_id', $filters['category_id']))->exists()) {
-            $validator->errors()->add('subcategory_id', __('jobboard_validation.subcategory'));
-        }
-
-        if (! empty($filters['skills']) && Skill::query()->visibleForDiscovery()
-            ->whereIn('id', $filters['skills'])->count() !== count($filters['skills'])) {
-            $validator->addFailure('skills', 'Exists');
+        $invalid = JobTaxonomyFilters::invalid([$filters])[0] ?? null;
+        if ($invalid !== null) {
+            $validator->addFailure($invalid, 'Exists');
         }
         foreach (['languages', 'benefits'] as $kind) {
             if (! empty($filters[$kind]) && ReferenceEntry::query()->where(['kind' => $kind, 'active' => true])

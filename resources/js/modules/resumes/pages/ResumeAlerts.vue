@@ -1,141 +1,205 @@
 <script setup>
-import UiForm from '@/components/forms/UiForm.vue';
-import UiHeading from '@/components/ui/UiHeading.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
-import { FormErrorSummary, FormField, FormInput } from '@/components/forms';
-import UiButton from '@/components/ui/UiButton.vue';
-import { validationErrors } from '@/components/forms/validationErrors';
-import { createResumeAlert, deleteResumeAlert, listResumeAlerts } from '@/modules/resumes/api';
-import { useLanguageStore } from '@/stores/language';
-import { ref, onMounted } from 'vue';
-import { errorMessage } from '@/localization/apiErrors';
-import { nextPageParameters } from '@/api/pagination';
-import CursorControls from '@/components/navigation/CursorControls.vue';
-import StateBlock from '@/components/feedback/StateBlock.vue';
+import { computed, inject, onScopeDispose, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { readFailure } from '@/api/errors';
+import { nextPageParameters } from '@/api/pagination';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import { FormErrorSummary, FormField, FormInput } from '@/components/forms';
+import UiForm from '@/components/forms/UiForm.vue';
+import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
+import { occupationFields, useOccupationSelection } from '@/components/forms/useOccupationSelection';
+import { validationErrors } from '@/components/forms/validationErrors';
+import PageHeader from '@/components/layouts/PageHeader.vue';
+import CursorControls from '@/components/navigation/CursorControls.vue';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiCard from '@/components/ui/UiCard.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import { useCompanyContext } from '@/composables/employerWorkspace';
+import { errorMessage } from '@/localization/apiErrors';
+import { createResumeAlert, deleteResumeAlert, listResumeAlerts, linkResumeAlert } from '@/modules/resumes/api';
+import { useLanguageStore } from '@/stores/language';
 
+const language = useLanguageStore();
+const { text: t } = language;
+const router = useRouter();
+const { params } = useCompanyContext();
+const company = inject('selectedEmployerCompany', ref(null));
+const canTransfer = computed(() => company.value?.abilities?.includes('candidates.search'));
 const alerts = ref([]);
 const cursors = ref([null]);
 const page = ref(0);
 const next = ref(null);
 const loading = ref(true);
-const newAlert = ref({ name: '', keywords: '' });
-const error = ref('');
 const loadError = ref('');
 const loadErrorState = ref('error');
+const operation = ref(null);
+const saving = ref(false);
+const actionError = ref('');
 const formError = ref('');
 const formErrors = ref({});
 const creating = ref(false);
+const newAlert = ref({ name: '', keywords: '' });
+const criteria = ref({});
+const occupation = useOccupationSelection(criteria);
+const fields = {
+    ...occupationFields,
+    certification_id: { label: 'candidate.profile.catalogCertification', lookup: 'certifications' },
+};
+const values = computed(() => {
+    const selected = Object.entries(criteria.value).filter(([, value]) =>
+        Array.isArray(value) ? value.length : value != null && value !== '');
+    return selected.length ? { ...newAlert.value, search_criteria: Object.fromEntries(selected) } : newAlert.value;
+});
 
-const fetchAlerts = async () => {
+let fetchController;
+async function fetchAlerts() {
+    fetchController?.abort();
+    const controller = new AbortController();
+    fetchController = controller;
     loading.value = true;
-    error.value = '';
     loadError.value = '';
-    loadErrorState.value = 'error';
     try {
         const cursor = cursors.value[page.value];
-        const response = cursor ? await listResumeAlerts({ params: { cursor } }) : await listResumeAlerts();
+        const response = await listResumeAlerts({ ...(cursor ? { params: { cursor } } : {}), signal: controller.signal, cache: false });
+        if (controller.signal.aborted) return;
         alerts.value = response.data;
         next.value = nextPageParameters(response)?.cursor ?? null;
-    } catch (e) {
-        loadError.value = errorMessage(e, uiText('employer.ui.failed-to-load-alerts'));
-        loadErrorState.value = readFailure(e).state;
+    } catch (reason) {
+        if (controller.signal.aborted) return;
+        loadError.value = errorMessage(reason, t('employer.ui.failed-to-load-alerts'));
+        loadErrorState.value = readFailure(reason).state;
     } finally {
-        loading.value = false;
+        if (!controller.signal.aborted) loading.value = false;
     }
-};
+}
 
-function nextPage() {
-    if (!next.value || loading.value) return;
-    cursors.value = [...cursors.value.slice(0, page.value + 1), next.value];
-    page.value += 1;
+function paginate(step) {
+    if (loading.value || (step < 0 && !page.value) || (step > 0 && !next.value)) return;
+    if (step > 0) cursors.value = [...cursors.value.slice(0, page.value + 1), next.value];
+    page.value += step;
     fetchAlerts();
 }
 
-function previousPage() {
-    if (!page.value || loading.value) return;
-    page.value -= 1;
-    fetchAlerts();
-}
-
-const createAlert = async () => {
+async function createAlert() {
+    if (creating.value) return;
     formError.value = '';
     formErrors.value = {};
     creating.value = true;
     try {
-        await createResumeAlert(newAlert.value);
+        await createResumeAlert(values.value);
         newAlert.value = { name: '', keywords: '' };
+        criteria.value = {};
         cursors.value = [null];
         page.value = 0;
         await fetchAlerts();
-    } catch (e) {
-        // shown inline in the form, never in a blocking browser dialog
-        formErrors.value = validationErrors(e);
-        formError.value = errorMessage(e, uiText('employer.ui.failed-to-create-alert'));
+    } catch (reason) {
+        formErrors.value = validationErrors(reason);
+        formError.value = errorMessage(reason, t('employer.ui.failed-to-create-alert'));
     } finally {
         creating.value = false;
     }
-};
+}
 
-const deleteAlert = async (id) => {
-    if (!window.confirm(uiText('resumes.alerts.confirmDelete'))) return;
-    error.value = '';
+function confirm(item, transfer = false) {
+    actionError.value = '';
+    operation.value = { item, transfer, companyId: company.value?.id };
+}
+
+async function apply() {
+    if (!operation.value || saving.value) return;
+    const { item, transfer, companyId } = operation.value;
+    if (transfer && (!companyId || company.value?.id !== companyId || !canTransfer.value)) return;
+    saving.value = true;
+    actionError.value = '';
     try {
-        await deleteResumeAlert(id);
-        alerts.value = alerts.value.filter((item) => item.id !== id);
-    } catch (e) {
-        error.value = errorMessage(e, uiText('employer.ui.failed-to-delete-alert'));
+        if (transfer) await linkResumeAlert(item.id, { company_id: companyId });
+        else await deleteResumeAlert(item.id);
+        operation.value = null;
+        if (transfer && company.value?.id === companyId) {
+            await router.push({ name: 'employer.saved-searches', query: { company_id: companyId } });
+        } else {
+            if (page.value && alerts.value.length === 1) page.value--;
+            await fetchAlerts();
+        }
+    } catch (reason) {
+        actionError.value = errorMessage(reason, transfer ? t('errors.saveFailed') : t('employer.ui.failed-to-delete-alert'));
+    } finally {
+        saving.value = false;
     }
-};
+}
 
-onMounted(fetchAlerts);
-
-const { text: uiText } = useLanguageStore();
+watch(() => language.current, fetchAlerts, { immediate: true });
+watch(() => company.value?.id, () => { operation.value = null; });
+onScopeDispose(() => fetchController?.abort());
 </script>
 
 <template>
-    <div class="py-6">
-        <UiHeading as="h1" class="text-page-title text-strong mb-6">{{ uiText('common.ui.resume-alerts') }}</UiHeading>
-
-        <!-- Create Alert Form -->
-        <div class="bg-surface shadow sm:rounded-lg p-6 mb-6">
-            <UiHeading as="h2" class="text-card-title text-strong mb-4">{{ uiText('employer.ui.create-new-alert') }}</UiHeading>
+    <div class="min-w-0 space-y-4">
+        <PageHeader :title="t('common.ui.resume-alerts')">
+            <template #actions>
+                <UiButton v-if="canTransfer" icon="search" variant="secondary"
+                    :to="{ name: 'employer.saved-searches', query: params }">{{ t('navigation.employer.alerts') }}</UiButton>
+            </template>
+        </PageHeader>
+        <UiCard padding="md" class="min-w-0">
+            <UiHeading as="h2" size="md" class="mb-4">{{ t('employer.ui.create-new-alert') }}</UiHeading>
             <p v-if="formError && !Object.keys(formErrors).length" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</p>
-            <UiForm validation-route="legacy.alerts.store" @submit="createAlert" class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
+            <UiForm validation-route="legacy.alerts.store" :validation-values="values" @submit="createAlert" class="grid min-w-0 gap-4 sm:grid-cols-2">
                 <FormErrorSummary class="sm:col-span-2" :errors="formErrors" focus-on-error data-test="form-error" />
-                <FormField icon="notifications" id="alert-name" name="name" :label="uiText('employer.ui.alert-name')" :error="formErrors.name" :loading="creating" required>
-                    <FormInput v-model="newAlert.name" :placeholder="uiText('employer.alerts.nameExample')" />
+                <FormField icon="notifications" id="alert-name" name="name" :label="t('employer.ui.alert-name')" :error="formErrors.name" :loading="creating" required>
+                    <FormInput v-model="newAlert.name" :placeholder="t('employer.alerts.nameExample')" />
                 </FormField>
-                <FormField id="alert-keywords" name="keywords" :label="uiText('employer.ui.keywords')" :error="formErrors.keywords" :loading="creating">
-                    <FormInput v-model="newAlert.keywords" :placeholder="uiText('employer.alerts.keywordsExample')" />
+                <FormField icon="search" id="alert-keywords" name="keywords" :label="t('employer.ui.keywords')" :error="formErrors.keywords" :loading="creating">
+                    <FormInput v-model="newAlert.keywords" :placeholder="t('employer.alerts.keywordsExample')" />
+                </FormField>
+                <template v-for="(field, name) in fields" :key="name">
+                    <FormField v-if="name !== 'specialization_id' || (criteria.profession_code && occupation.parent(name))"
+                        :id="'alert-' + name" :name="'search_criteria.' + name" :label="t(field.label)"
+                        :error="formErrors['search_criteria.' + name]" :loading="creating">
+                        <FormReferenceLookup :model-value="criteria[name]" :kind="field.lookup" :value-key="name.endsWith('_id') ? 'id' : 'code'"
+                            :parent-id="occupation.parent(name)" @resolved="occupation.resolved(name, $event)" @selection="occupation.select(name, $event)" />
+                    </FormField>
+                </template>
+                <FormField id="alert-skills" name="search_criteria.skills" :label="t('candidate.ui.skills-smart-search')"
+                    :loading="creating" :error="formErrors['search_criteria.skills']">
+                    <FormReferenceLookup v-model="criteria.skills" kind="skills" multiple />
                 </FormField>
                 <div class="sm:col-span-2">
                     <UiButton icon="add" type="submit" :loading="creating">
-                        {{ uiText(creating ? 'common.saving' : 'employer.ui.create-alert') }}
+                        {{ t(creating ? 'common.saving' : 'employer.ui.create-alert') }}
                     </UiButton>
                 </div>
             </UiForm>
-        </div>
-
-        <!-- Alerts List -->
-        <p v-if="error" class="mb-4 text-danger" role="alert" data-test="list-error">{{ error }}</p>
+        </UiCard>
         <StateBlock v-if="loading" state="loading" layout="list" />
-        <StateBlock v-else-if="loadError" :state="loadErrorState" :message="loadError" :action-label="uiText('common.retry')" data-test="list-error" @action="fetchAlerts" />
-        <StateBlock v-else-if="alerts.length === 0" state="empty" :title="uiText('employer.ui.no-alerts-configured')" />
-        <div v-else class="bg-surface shadow overflow-hidden sm:rounded-md">
-            <ul role="list" class="divide-y divide-subtle">
-                <li v-for="item in alerts" :key="item.id" class="px-4 py-4 sm:px-6" data-test="alert">
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="min-w-0 flex-1 space-y-1 wrap-anywhere">
-                            <UiHeading as="h3" class="text-card-title text-strong">{{ item.name }}</UiHeading>
-                            <p class="text-sm text-muted">{{ uiText('employer.ui.keywords-value1', undefined, { value1: (item.keywords) }) }}</p>
-                        </div>
-                        <UiButton unstyled type="button" @click="deleteAlert(item.id)" class="text-danger hover:text-danger"><UiIcon name="delete" size="inline" /> {{ uiText('employer.ui.delete') }}</UiButton>
+        <StateBlock v-else-if="loadError" :state="loadErrorState" :message="loadError" :action-label="t('common.retry')" data-test="list-error" @action="fetchAlerts" />
+        <StateBlock v-else-if="alerts.length === 0" state="empty" :title="t('employer.ui.no-alerts-configured')" />
+        <UiCard v-else padding="md">
+            <ul class="divide-y divide-subtle">
+                <li v-for="item in alerts" :key="item.id" class="grid min-w-0 items-center gap-3 py-3 lg:layout-content-action" data-test="alert">
+                    <div class="min-w-0 space-y-1 wrap-anywhere">
+                        <UiHeading as="h3" size="md">{{ item.name }}</UiHeading>
+                        <p v-if="item.filter_labels?.length" class="text-sm text-secondary">{{ item.filter_labels.map(({ label }) => label).join(' · ') }}</p>
+                        <p v-if="item.keywords" class="text-sm text-secondary">{{ t('employer.ui.keywords-value1', undefined, { value1: item.keywords }) }}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <UiButton v-if="canTransfer && (item.keywords || item.filter_labels?.length)"
+                            icon="link" variant="secondary"
+                            @click="confirm(item, true)">{{ t('resumes.alerts.move') }} <span class="sr-only">{{ item.name }}</span></UiButton>
+                        <UiButton variant="secondary" icon="delete"
+                            @click="confirm(item)">{{ t('employer.ui.delete') }} <span class="sr-only">{{ item.name }}</span></UiButton>
                     </div>
                 </li>
             </ul>
-        </div>
-        <CursorControls :previous="page > 0" :next="Boolean(next)" :busy="loading || Boolean(loadError)" class="mt-4"
-            @previous="previousPage" @next="nextPage" />
+        </UiCard>
+        <CursorControls :previous="page > 0" :next="Boolean(next)" :busy="loading || Boolean(loadError)" @previous="paginate(-1)" @next="paginate(1)" />
+        <UiConfirmDialog :open="operation !== null" :variant="operation?.transfer ? 'primary' : 'danger'"
+            :title="operation?.transfer ? t('resumes.alerts.move') : t('resumes.alerts.confirmDelete')"
+            :description="operation?.transfer ? t('resumes.alerts.moveHint', undefined, { name: operation.item.name, company: company?.name }) : operation?.item.name"
+            :confirm-label="operation?.transfer ? t('resumes.alerts.move') : t('employer.ui.delete')" :loading="saving" :close-on-confirm="false"
+            @update:open="!$event && (operation = null)" @confirm="apply">
+            <p v-if="actionError" role="alert" class="text-danger">{{ actionError }}</p>
+        </UiConfirmDialog>
     </div>
 </template>

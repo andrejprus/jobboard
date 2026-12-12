@@ -2,6 +2,8 @@
 
 namespace App\Actions\Jobs;
 
+use App\Rules\Jobs\JobOccupationRules;
+
 use App\Data\Jobs\CreatedJobDraft;
 use App\Services\Audit\AuditLogger;
 use App\Services\Jobs\JobDrafts;
@@ -16,7 +18,7 @@ final readonly class CreateJobDraft
         return DB::transaction(function () use ($drafts, $jobId, $clientKey, $form): CreatedJobDraft {
             $drafts = $drafts->forWrite();
             $job = $jobId === null ? null : $drafts->editableJob($jobId);
-            [$record, $created] = $drafts->create($job === null ? $form : array_replace(JobDrafts::fromJob($job), $form), $job, $clientKey);
+            [$record, $created] = $drafts->create($job === null ? $form : JobOccupationRules::merge(JobDrafts::fromJob($job), $form), $job, $clientKey);
             if ($created) {
                 $this->audit->record('job.draft_created', $job, ['draft_id' => $record->id, 'company_id' => $record->company_id]);
             }

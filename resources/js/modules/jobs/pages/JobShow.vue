@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import UiLink from '@/components/ui/UiLink.vue';
 import { ApplicationMethod, JobStatus } from '@/generated/enums';
 import { computed, defineAsyncComponent, nextTick, onScopeDispose, ref, watch } from 'vue';
@@ -60,6 +61,9 @@ const salary = computed(() => formatJobSalary(job.value?.form?.salary, job.value
 const deadline = computed(() => formatApplicationDeadline(job.value?.form?.conditions?.application_deadline, language.current));
 const facts = computed(() => [
     { key: 'category', label: t('common.ui.category'), value: job.value?.category },
+    { key: 'subcategory', label: t('common.ui.subcategory'), value: job.value?.subcategory?.name },
+    { key: 'profession', label: t('candidate.search.profession'), value: job.value?.profession?.name },
+    { key: 'specialization', label: t('jobForm.taxonomy.specialization'), value: job.value?.specialization?.name },
     { key: 'deadline', label: t('jobForm.ui.application-deadline'), value: deadline.value },
     { key: 'posted', label: t('jobs.ui.posted'), value: postedAt.value ? relativeJobDate(postedAt.value, language.current) : '' },
 ].filter(({ value }) => value));
@@ -216,7 +220,9 @@ const loadJob = async (slug) => {
     successMessage.value = '';
     duplicate.value = '';
     const { signal } = request;
+    const requestedLocale = language.current;
     const loaded = await jobResults.fetchJob(slug, { signal });
+    if (loaded && requestedLocale !== language.current && !signal.aborted) await jobResults.refreshLabels(slug, signal);
     if (signal.aborted) return;
     if (loaded && authStore.isSeeker) await loadMyApplication(loaded.id, signal);
     if (!signal.aborted) checkingApplication.value = false;
@@ -226,6 +232,12 @@ watch([() => route.params.slug, () => authStore.user?.id, () => authStore.isSeek
     if (slug) loadJob(slug);
     else lookup?.abort();
 }, { immediate: true });
+watch(() => language.current, (_, __, onCleanup) => {
+    if (!job.value || !route.params.slug) return;
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+    void jobResults.refreshLabels(route.params.slug, controller.signal);
+});
 onScopeDispose(() => lookup?.abort());
 
 function focusTarget(action) {
@@ -404,6 +416,7 @@ function goToApplication() {
               </template>
             </JobDetailContent>
 
+            <RecruitmentDocuments v-if="isPublic && !isClosed" subject="job" :owner="job.id" public />
             <div v-if="mayReport" id="report" ref="reportPanel" tabindex="-1" class="job-detail-report">
               <ReportContent v-if="authStore.isAuthenticated" target-type="job" :target-id="job.id" :label="t('jobs.detail.report')" />
               <UiButton icon="flag" v-else variant="secondary" :to="{ name: 'login', query: actionRedirect('report') }">

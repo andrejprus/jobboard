@@ -36,8 +36,8 @@ final class SystemDatasetStatusTest extends TestCase
         PlatformSetting::query()->where('key', 'ui_home_companies')->delete();
         ManagedLocale::query()->where('code', 'it')->delete();
         ManagedLocale::query()->where('code', 'lt')->update(['active' => false]);
-        ReferenceEntry::query()->where(['kind' => 'categories', 'code' => 'finance'])->delete();
-        IconEntry::query()->where('code', 'tabler:acorn')->delete();
+        ReferenceEntry::query()->where(['kind' => 'categories', 'code' => 'product'])->delete();
+        IconEntry::query()->where('code', 'lucide:nut')->delete();
         ThemePublication::query()->delete();
         JobDetailSection::query()->whereKey(JobDetailSection::PAGE)->delete();
 
@@ -45,10 +45,10 @@ final class SystemDatasetStatusTest extends TestCase
             ->assertJsonPath('data.complete', false)
             ->assertJsonPath('data.datasets.0.missing', ['ui_home_companies'])
             ->assertJsonPath('data.datasets.1.missing', ['it'])
-            ->assertJsonPath('data.datasets.2.missing', ['categories:finance'])
+            ->assertJsonPath('data.datasets.2.missing', ['categories:product'])
             ->assertJsonPath('data.datasets.3.missing', [])
             ->assertJsonPath('data.datasets.4.code', 'icons')
-            ->assertJsonPath('data.datasets.4.missing', ['tabler:acorn'])
+            ->assertJsonPath('data.datasets.4.missing', ['lucide:nut'])
             ->assertJsonPath('data.datasets.5.code', 'themes')
             ->assertJsonPath('data.datasets.5.missing', ['light'])
             ->assertJsonPath('data.datasets.6.code', 'job-detail-sections')

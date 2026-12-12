@@ -5,6 +5,7 @@ namespace App\Models\Settings;
 use App\Support\Settings\Sections\JobDetailSectionLayout;
 use Illuminate\Database\Eloquent\Model;
 
+/** @property array<mixed>|null $sections */
 final class JobDetailSection extends Model
 {
     public const PAGE = 'job-details';

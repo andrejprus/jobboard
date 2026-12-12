@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Notifications;
 
+use App\Enums\Notifications\DigestFrequency;
 use App\Enums\Notifications\NotificationCategory;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
@@ -22,6 +23,7 @@ final class NotificationPreferencesRequest extends FormRequest
         $rules = [
             'in_app' => ['sometimes', 'array:'.implode(',', $categories)],
             'email' => $this->user()->isEmployer() ? ['sometimes', 'array:applications'] : ['missing'],
+            'search_digest' => FluentRule::enum(DigestFrequency::class)->sometimes(),
             'push' => ['missing'],
         ];
         foreach ($categories as $category) {

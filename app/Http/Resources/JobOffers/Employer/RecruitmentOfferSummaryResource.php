@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\JobOffers\Employer;
 
+use App\Models\JobOffers\RecruitmentOffer;
 use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin RecruitmentOffer */
 final class RecruitmentOfferSummaryResource extends JsonResource
 {
     public function toArray(Request $request): array

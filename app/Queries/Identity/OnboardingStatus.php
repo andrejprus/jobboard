@@ -10,6 +10,7 @@ use App\Models\CompanyTeams\CompanyInvitation;
 use App\Models\Identity\OnboardingProgress;
 use App\Models\Resumes\Resume;
 use App\Models\Users\User;
+use App\Queries\CandidateProfiles\CareerProfile;
 use App\Queries\Verification\CompanyVerificationDocuments;
 use App\Services\CandidateProfiles\WorkPreferences;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -33,7 +34,7 @@ final readonly class OnboardingStatus
         $hasCurrent = false;
         foreach (OnboardingStep::forCabinet($cabinet) as $step) {
             $state = $evidence[$step->value];
-            if ($state === OnboardingStepState::Pending && in_array($step->value, $progress?->skipped_steps ?? [], true)) {
+            if ($state === OnboardingStepState::Pending && in_array($step->value, $progress->skipped_steps ?? [], true)) {
                 $state = OnboardingStepState::Skipped;
             }
             $steps[] = ['step' => $step, 'state' => $state];
@@ -48,7 +49,7 @@ final readonly class OnboardingStatus
 
         return [
             'company_id' => $company?->id,
-            'version' => $progress?->version ?? 0,
+            'version' => $progress->version ?? 0,
             'current_step' => $hasCurrent ? $progress?->current_step : ($next ?? $first),
             'finished_at' => $next === null ? $progress?->finished_at?->toISOString() : null,
             'can_finish' => $next === null,
@@ -63,6 +64,7 @@ final readonly class OnboardingStatus
         $preferences = WorkPreferences::resolve($profile);
         $hasPreferences = array_any([
             $preferences['desired_job_title'], $preferences['desired_categories'],
+            $preferences['desired_subcategory_codes'], $preferences['desired_profession_codes'],
             $preferences['preferred_industries'], $preferences['preferred_countries'],
             $preferences['preferred_employment_types'], $preferences['preferred_work_modes'],
             $preferences['preferred_contract_types'], $preferences['preferred_schedule'],
@@ -70,7 +72,7 @@ final readonly class OnboardingStatus
 
         return array_map(self::basedOn(...), [
             OnboardingStep::Identity->value => filled($user->first_name) && filled($user->last_name),
-            OnboardingStep::Profession->value => filled($profile['profession_code'] ?? null) || filled($profile['profession'] ?? null),
+            OnboardingStep::Profession->value => CareerProfile::hasProfession($profile),
             OnboardingStep::Skills->value => $user->skills()->exists(),
             OnboardingStep::Location->value => filled($profile['country_code'] ?? $user->country_code),
             OnboardingStep::Preferences->value => $hasPreferences,

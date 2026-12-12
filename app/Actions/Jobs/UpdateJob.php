@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class UpdateJob
 {
-    public function __construct(private AuditLogger $audit, private JobWrites $writes) {}
+    public function __construct(private AuditLogger $audit, private JobWrites $writes, private WriteJobOccupation $occupation) {}
 
     public function handle(JobListing $job, User $actor, JobUpdateData $data): JobListing
     {
@@ -23,6 +23,7 @@ final readonly class UpdateJob
             $current = $this->writes->lock($job, $actor);
             ApiProblem::when($current->archived_at !== null, 422, 'jobboard_validation.job_archive_copy');
             $current->fill($data->fields);
+            $changes = $this->occupation->run($current, $data->occupation, $data->skills, $current->isDirty('category_id'));
             if ($data->status !== null && $data->status !== $current->status) {
                 match ($data->status) {
                     JobStatus::Active => JobPublication::publish($current),
@@ -31,16 +32,13 @@ final readonly class UpdateJob
             }
             $this->writes->save($current, 'job.updated');
 
-            if ($data->skills !== null) {
-                $changes = $current->skills()->sync($data->skills);
-                if ($changes['attached'] !== [] || $changes['detached'] !== []) {
-                    $this->audit->record('job.updated', $current, ['skills' => $changes]);
-                }
+            if ($changes !== null && ($changes['attached'] !== [] || $changes['detached'] !== [])) {
+                $this->audit->record('job.updated', $current, ['skills' => $changes]);
             }
 
             return $current;
         }, attempts: 5);
 
-        return $updated->load(JobQuery::RELATIONS);
+        return $updated->load(JobQuery::employerRelations());
     }
 }

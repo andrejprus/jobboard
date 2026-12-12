@@ -10,6 +10,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 final class CandidateDirectoryPageResource extends UnwrappedResource
 {
+    /** @param LengthAwarePaginator<int, User> $page */
     public function __construct(private readonly LengthAwarePaginator $page, private readonly int $companyId)
     {
         parent::__construct($page);

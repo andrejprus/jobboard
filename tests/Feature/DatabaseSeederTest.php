@@ -11,6 +11,7 @@ use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\SystemHealth\SqliteForeignKeyViolation;
 use App\Models\Users\User;
+use App\Services\JobCategories\LpkDataset;
 use App\Support\Settings\SystemSeedCatalog;
 use Database\Seeders\DevelopmentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,6 +60,7 @@ class DatabaseSeederTest extends TestCase
         $this->assertEqualsCanonicalizing(array_values(array_unique([
             ...array_keys(SystemSeedCatalog::references()['categories']),
             ...$editorialCategories,
+            ...array_keys(LpkDataset::read([])->rows['categories']),
         ])), Category::pluck('slug')->all());
         $this->assertSame(15, Skill::count());
         $accountFixtures = User::candidates()->where('email', 'not like', 'portfolio-candidate-%@demo.jobboard.test');

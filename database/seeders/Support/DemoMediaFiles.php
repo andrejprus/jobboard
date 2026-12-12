@@ -113,21 +113,6 @@ final class DemoMediaFiles
 
     public static function logo(string $slug): string
     {
-        $hash = hash('sha256', $slug, true);
-        $palette = [[29, 78, 216], [15, 118, 110], [67, 56, 148], [154, 52, 18], [15, 85, 130]];
-        $image = imagecreatetruecolor(512, 512);
-        $base = imagecolorallocate($image, ...$palette[ord($hash[0]) % count($palette)]);
-        $paper = imagecolorallocate($image, 248, 250, 252);
-        $accent = imagecolorallocate($image, 219, 234, 254);
-        imagefilledrectangle($image, 0, 0, 511, 511, $base);
-        $x = 172 + ord($hash[1]) % 92;
-        $y = 140 + ord($hash[2]) % 130;
-        imagefilledpolygon($image, [104, 344, $x, 97, 411, $y, 357, 394], $paper);
-        imagefilledellipse($image, 305 + ord($hash[3]) % 40, 275, 113, 113, $base);
-        imagefilledellipse($image, 318, 276, 46, 46, $accent);
-        ob_start();
-        imagewebp($image, null, 90);
-
-        return (string) ob_get_clean();
+        return DemoCompanyMark::render($slug);
     }
 }

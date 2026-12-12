@@ -114,19 +114,22 @@ test('translates vacancy filter options and preserves the selected category', as
     await page.goto('/jobs');
     await chooseLanguage(page, 'en');
     const category = page.getByLabel('Category', { exact: true });
-    const chosen = await category.selectOption({ label: 'Engineering' });
+    const details = page.getByRole('button', { name: 'Vacancy details', exact: true });
+    await expect(details).toBeVisible();
+    if (await details.getAttribute('aria-expanded') === 'false') await details.click();
+    const chosen = await category.selectOption({ label: 'Engineering, design and automation' });
     await chooseLanguage(page, 'lt');
 
     const filters = page.getByRole('form', { name: 'Paieškos filtrai' });
     const localizedCategory = filters.getByLabel('Kategorija', { exact: true });
     await expect(localizedCategory).toHaveValue(chosen[0]);
-    await expect(localizedCategory.locator('option:checked')).toHaveText('Inžinerija');
+    await expect(localizedCategory.locator('option:checked')).toHaveText('Inžinerija, projektavimas ir automatizavimas');
     await expect(localizedCategory.locator('option').first()).toHaveText('Visos kategorijos');
     await expect(filters.getByLabel('Darbo rūšis', { exact: true }).locator('option').first()).toHaveText('Visi tipai');
     await expect(filters.getByLabel('Darbo rūšis', { exact: true }).locator('option').filter({ hasText: /^Visas etatas$/ })).toHaveCount(1);
     await expect(filters.getByLabel('Darbo formatas', { exact: true }).locator('option').first()).toHaveText('Visi darbo formatai');
     await expect(filters.getByLabel('Darbo formatas', { exact: true }).locator('option[value="remote"]')).toHaveText('Nuotolinis darbas');
-    await expect(filters.getByRole('combobox', { name: 'Subkategorija' })).toHaveAttribute('placeholder', 'Ieškoti');
+    await expect(filters.getByRole('combobox', { name: 'Subkategorija' })).toHaveAttribute('placeholder', 'Paieška');
 
     await filters.getByRole('button', { name: 'Išvalyti lauką', exact: true }).click();
     await expect(localizedCategory).toHaveValue('');
@@ -258,7 +261,7 @@ test('negotiates a new RTL language without bundling it and fetches only the log
             const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'main h1' });
             const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
             expect(fonts).toEqual(expect.arrayContaining([
-                expect.objectContaining({ familyName: expect.stringMatching(/^Medeo/), isCustomFont: true }),
+                expect.objectContaining({ familyName: expect.stringMatching(/^Inter/), isCustomFont: true }),
                 expect.objectContaining({ glyphCount: expect.any(Number) }),
             ]));
         } finally {
@@ -267,7 +270,7 @@ test('negotiates a new RTL language without bundling it and fetches only the log
         const downloads = await visitor.evaluate(() => performance.getEntriesByType('resource')
             .map(({ name }) => new URL(name)).filter(({ pathname }) => pathname.endsWith('.woff2'))
             .map(({ origin, pathname }) => [origin === location.origin, pathname]));
-        expect(downloads).toContainEqual([true, '/pwa/fonts/MedeoSans.woff2']);
+        expect(downloads).toContainEqual([true, expect.stringMatching(/\/inter-latin-wght-normal-[\w-]+\.woff2$/u)]);
         expect(downloads.every(([local]) => local)).toBe(true);
         await chooseLanguage(visitor, 'en');
         await expect(visitor.locator('html')).toHaveAttribute('dir', 'ltr');

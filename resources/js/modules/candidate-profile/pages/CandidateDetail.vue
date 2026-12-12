@@ -11,7 +11,9 @@ import { errorMessage } from '@/localization/apiErrors';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import ReportContent from '@/components/feedback/ReportContent.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
+import ProfileCover from '../components/ProfileCover.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
+import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { formatCurrency, formatDate, formatNumber } from '@/localization/format';
 import { salaryPeriodKeys, searchStatusKeys } from '@/modules/candidate-preferences/schemas/workPreferences';
@@ -22,6 +24,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import CandidateInvitationForm from '../components/CandidateInvitationForm.vue';
 
 const route = useRoute();
+const auth = useAuthStore();
 const language = useLanguageStore();
 const { text: t } = language;
 const candidate = ref(null);
@@ -36,6 +39,19 @@ const company = inject('selectedEmployerCompany', ref(null));
 const canInvite = computed(() => isEmployer.value && company.value?.abilities?.includes('jobs.view'));
 const params = computed(() => route.query.company_id ? { company_id: route.query.company_id } : {});
 const profile = computed(() => candidate.value?.profile ?? {});
+const occupation = computed(() => {
+    const data = profile.value;
+    return [data.category_label, data.subcategory_label, data.profession_label, data.specialization_label].filter(Boolean).join(' · ');
+});
+const authoredProfession = computed(() => {
+    const { headline, profession, profession_label } = profile.value;
+    return profession && profession !== headline && profession !== profession_label ? profession : '';
+});
+const additionalOccupations = computed(() => {
+    const data = profile.value;
+    const labels = [data.additional_profession_labels, data.additional_professions].flat().filter(Boolean);
+    return [...new Set(labels)].join(', ');
+});
 const preferences = computed(() => candidate.value?.preferences ?? {});
 const workFormats = computed(() => (preferences.value.work_formats ?? []).map((value) => {
     const key = workFormatKey(value);
@@ -68,38 +84,56 @@ const sections = computed(() => Object.entries(groups).map(([type, labelKey]) =>
     type, label: t(labelKey), rows: (candidate.value?.history ?? []).filter((entry) => entry.type === type),
 })).filter(({ rows }) => rows.length));
 
-watch(() => [route.params.id, route.query.company_id, isEmployer.value], async ([id, , employer], _, onCleanup) => {
+let favoriteRevision = 0;
+watch([() => route.params.id, () => route.query.company_id, isEmployer, () => auth.user?.id, () => language.current], async (next, previous, onCleanup) => {
+    const [id, , employer] = next;
+    const refreshing = candidate.value && next.slice(0, 4).every((part, index) => previous[index] === part);
     const controller = new AbortController();
     onCleanup(() => controller.abort());
-    loading.value = true;
-    candidate.value = null;
-    resumes.value = [];
+    if (!refreshing) {
+        loading.value = true;
+        candidate.value = null;
+        resumes.value = [];
+        invitationOpen.value = false;
+        favoriteError.value = '';
+    }
     error.value = '';
-    invitationOpen.value = false;
-    favoriteError.value = '';
-    const options = { params: params.value, signal: controller.signal };
+    const revision = favoriteRevision;
+    const options = { params: params.value, signal: controller.signal, fresh: true };
     const [page, sharedDocuments] = await Promise.allSettled([
         loadCandidateCard(employer, id, options),
         employer ? listCandidateCardResumes(id, options) : Promise.resolve(null),
     ]);
     if (controller.signal.aborted) return;
-    if (page.status === 'fulfilled') candidate.value = page.value.data.data;
-    else error.value = errorMessage(page.reason, t('candidate.profile.loadError'));
-    if (sharedDocuments.status === 'fulfilled') resumes.value = sharedDocuments.value?.data.data ?? [];
+    if (page.status === 'fulfilled') {
+        const detail = page.value.data.data;
+        if (refreshing && revision !== favoriteRevision) detail.is_favorite = candidate.value.is_favorite;
+        candidate.value = detail;
+    } else {
+        candidate.value = null;
+        invitationOpen.value = false;
+        error.value = errorMessage(page.reason, t('candidate.profile.loadError'));
+    }
+    resumes.value = sharedDocuments.status === 'fulfilled' ? sharedDocuments.value?.data.data ?? [] : [];
     loading.value = false;
 }, { immediate: true });
 
 async function toggleFavorite() {
     const profile = candidate.value;
     if (savingFavorite.value || !profile) return;
+    const access = [route.query.company_id, auth.user?.id];
+    const stillCurrent = () => candidate.value?.id === profile.id && route.query.company_id === access[0] && auth.user?.id === access[1];
     savingFavorite.value = true;
     favoriteError.value = '';
     try {
         const change = profile.is_favorite ? removeCandidateFavorite : saveCandidateFavorite;
         await change(profile.id, { params: params.value });
-        profile.is_favorite = !profile.is_favorite;
+        if (stillCurrent()) {
+            candidate.value.is_favorite = !profile.is_favorite;
+            favoriteRevision++;
+        }
     } catch (failure) {
-        if (candidate.value === profile) favoriteError.value = errorMessage(failure, t('errors.actionFailed'));
+        if (stillCurrent()) favoriteError.value = errorMessage(failure, t('errors.actionFailed'));
     } finally {
         savingFavorite.value = false;
     }
@@ -108,6 +142,11 @@ async function toggleFavorite() {
 function title(entry) {
     if (entry.type === 'skill') return candidate.value.skills.find((skill) => skill.id === entry.skill_id)?.name ?? t('candidate.records.fields.professionalSkill');
     return entry.position || entry.institution || entry.name || entry.language;
+}
+
+function workOccupation(entry) {
+    const labels = entry.catalog_labels ?? {};
+    return [labels.category_key, labels.subcategory_code, labels.profession_code, labels.specialization_id].filter(Boolean).join(' · ');
 }
 
 function safeUrl(value) {
@@ -128,6 +167,7 @@ function period(entry) {
     <StateBlock v-else-if="error && resumes.length === 0" state="error" :title="t('candidate.ui.profile-unavailable')" :message="error" />
     <template v-else-if="candidate">
       <UiCard variant="surface" as="header" class="p-6">
+                <ProfileCover v-if="profile.cover_url" :src="profile.cover_url" />
         <div class="flex flex-wrap items-center gap-4">
           <UiAvatar :src="profile.avatar_url ?? profile.avatar ?? candidate.avatar_url" :name="candidate.name" size="xl" decorative />
           <div class="min-w-0 flex-1">
@@ -141,6 +181,9 @@ function period(entry) {
         </div>
         <p v-if="favoriteError" class="mt-2 text-sm text-danger" role="alert">{{ favoriteError }}</p>
         <p class="mt-2 text-sm text-secondary"><UiFlagLabel :code="candidate.country_code ?? profile.country" :label="[profile.city, profile.country, profile.qualification].filter(Boolean).join(' · ')" /></p>
+        <p v-if="authoredProfession" class="mt-2 wrap-anywhere text-sm text-secondary">{{ authoredProfession }}</p>
+        <p v-if="occupation" class="mt-2 wrap-anywhere text-sm text-secondary">{{ occupation }}</p>
+        <p v-if="additionalOccupations" class="mt-1 wrap-anywhere text-sm text-secondary">{{ additionalOccupations }}</p>
         <RichTextContent v-if="profile.about_document || profile.about" :value="profile.about_document ?? profile.about" class="mt-4 text-secondary" />
         <p v-if="profile.experience_years" class="mt-4 text-sm text-secondary">{{ t('candidate.profile.experienceYears', undefined, { value1: (profile.experience_years) }) }}</p>
         <ul v-if="candidate.skills.length" class="mt-4 flex flex-wrap gap-2" :aria-label="t('common.ui.skills')">
@@ -182,9 +225,13 @@ function period(entry) {
       <UiCard variant="surface" v-for="section in sections" :key="section.type" class="ui-section-flow p-5">
         <UiHeading as="h2" class="font-semibold text-strong">{{ section.label }}</UiHeading>
         <ol class="space-y-4 border-l border-subtle pl-4">
-          <li v-for="entry in section.rows" :key="entry.id" class="text-sm text-secondary">
+          <li v-for="entry in section.rows" :key="entry.id" class="wrap-anywhere text-sm text-secondary">
             <UiHeading as="h3" class="font-semibold text-strong"><UiFlagLabel v-if="section.type === 'language'" :locale="entry.language_code ?? entry.language" :label="title(entry)" /><template v-else>{{ title(entry) }}</template></UiHeading>
             <p><UiFlagLabel :code="entry.country_code ?? entry.country" :label="[entry.company, entry.issuer, entry.specialty, entry.proficiency, entry.city, entry.country].filter(Boolean).join(' · ')" /></p>
+            <p v-if="entry.type === 'work' && entry.catalog_labels">{{ workOccupation(entry) }}</p>
+            <p v-if="entry.type === 'certificate' && entry.catalog_labels?.certification_id && entry.catalog_labels.certification_id !== title(entry)">
+              {{ t('candidate.profile.catalogCertification') }} · {{ entry.catalog_labels.certification_id }}
+            </p>
             <p v-if="entry.starts_at || entry.ends_at || entry.current || entry.ongoing" class="mt-1 text-muted">{{ period(entry) }}</p>
             <div v-if="entry.description_document || entry.description" class="ui-section-flow mt-2">
               <UiHeading as="h4" v-if="entry.type === 'work'" class="font-medium text-strong">{{ t('candidate.profile.description') }}</UiHeading>

@@ -156,7 +156,8 @@ test('public footer links reach help and published legal documents on a phone', 
     const languageBox = await language.boundingBox();
     const menuBox = await menu.boundingBox();
     expect(languageBox.height).toBeGreaterThanOrEqual(44);
-    expect(Math.abs(languageBox.y + languageBox.height / 2 - menuBox.y - menuBox.height / 2)).toBeLessThan(3);
+    expect(menuBox.y).toBeGreaterThanOrEqual(languageBox.y + languageBox.height);
+    expect(menuBox.x + menuBox.width).toBeCloseTo(languageBox.x + languageBox.width, 0);
     await expect(page.getByTestId('skip-link')).toBeAttached();
     await page.keyboard.press('Tab');
     await expect(page.getByTestId('skip-link')).toBeFocused();

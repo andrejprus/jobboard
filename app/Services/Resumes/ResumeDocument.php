@@ -5,6 +5,7 @@ namespace App\Services\Resumes;
 use App\Data\Resumes\ResumeDocumentData;
 use App\Enums\Resumes\ResumeFormat;
 use App\Enums\Resumes\ResumeTemplate;
+use App\Queries\Resumes\ResumeOccupationLabels;
 use App\Rules\Resumes\ValidResumeFile;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Localization\ManagedLanguage;
@@ -37,6 +38,7 @@ final class ResumeDocument
                 'original_name' => basename(str_replace('\\', '/', $file->getClientOriginalName())),
                 'format' => $format,
                 'size_bytes' => $file->getSize(),
+                'content' => $input->content ?: null,
             ];
         }
 
@@ -137,6 +139,10 @@ final class ResumeDocument
         $title = e(__('resumes.document.title', ['name' => $content['name']], $labelLocale));
         $name = e($content['name']);
         $headline = e($content['headline'] ?? '');
+        $occupation = '';
+        foreach (ResumeOccupationLabels::documentLines($content, $labelLocale) as $line) {
+            $occupation .= '<p>'.e($line).'</p>';
+        }
         $sections = '';
 
         foreach ([
@@ -169,7 +175,7 @@ final class ResumeDocument
 <title>{$title}</title>
 <style>
 @page { margin: 18mm; }
-body { margin: 3rem auto; padding: 0 1rem; max-width: {$width}; font: 16px/{$lineHeight} {$font}; color: #17212b; direction: {$direction}; }
+body { margin: 3rem auto; padding: 0 1rem; max-width: {$width}; font-family: {$font}; font-size: 16px; line-height: {$lineHeight}; color: #17212b; direction: {$direction}; }
 header { border-bottom: 2px solid {$accent}; padding-bottom: 0.6rem; }
 h1, h2 { color: {$accent}; margin-bottom: 0; overflow-wrap: anywhere; }
 h2 { font-size: 1.15rem; }
@@ -178,7 +184,7 @@ h2 { break-after: avoid; }
 @media print { body { margin: 0; padding: 0; max-width: none; font-size: 11pt; } }
 </style>
 </head>
-<body><main><header><h1>{$name}</h1><p>{$headline}</p></header>{$sections}</main></body>
+<body><main><header><h1>{$name}</h1><p>{$headline}</p>{$occupation}</header>{$sections}</main></body>
 </html>
 HTML;
     }

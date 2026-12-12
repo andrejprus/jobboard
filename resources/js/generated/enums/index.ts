@@ -397,6 +397,34 @@ export const DigestFrequency = {
 } as const;
 export type DigestFrequency = (typeof DigestFrequency)[keyof typeof DigestFrequency];
 
+export const DocumentPurpose = {
+    JobDescription: "job_description",
+    TestAssignment: "test_assignment",
+    ScreeningQuestions: "screening_questions",
+    CoverLetter: "cover_letter",
+    ScreeningAnswers: "screening_answers",
+    InterviewPrep: "interview_prep",
+    InterviewInstructions: "interview_instructions",
+    TaskBrief: "task_brief",
+    Scorecard: "scorecard",
+    Offer: "offer",
+    TalentNote: "talent_note",
+    Report: "report",
+} as const;
+export type DocumentPurpose = (typeof DocumentPurpose)[keyof typeof DocumentPurpose];
+
+export const DocumentSubject = {
+    Job: "job",
+    Application: "application",
+    Interview: "interview",
+    Task: "task",
+    Scorecard: "scorecard",
+    Offer: "offer",
+    TalentEntry: "talent_entry",
+    Report: "report",
+} as const;
+export type DocumentSubject = (typeof DocumentSubject)[keyof typeof DocumentSubject];
+
 export const ExportFormat = {
     Json: "json",
     Csv: "csv",
@@ -647,6 +675,15 @@ export const NotificationCategory = {
 } as const;
 export type NotificationCategory = (typeof NotificationCategory)[keyof typeof NotificationCategory];
 
+export const OccupationAliasKind = {
+    Exact: "exact",
+    Alternative: "alternative",
+    Abbreviation: "abbreviation",
+    Historical: "historical",
+    Local: "local",
+} as const;
+export type OccupationAliasKind = (typeof OccupationAliasKind)[keyof typeof OccupationAliasKind];
+
 export const OccupationLinkKind = {
     Category: "category",
     EssentialSkill: "essential_skill",
@@ -745,6 +782,13 @@ export const ProbationPeriodUnit = {
     Months: "months",
 } as const;
 export type ProbationPeriodUnit = (typeof ProbationPeriodUnit)[keyof typeof ProbationPeriodUnit];
+
+export const ProfessionSuggestionStatus = {
+    Pending: "pending",
+    Approved: "approved",
+    Rejected: "rejected",
+} as const;
+export type ProfessionSuggestionStatus = (typeof ProfessionSuggestionStatus)[keyof typeof ProfessionSuggestionStatus];
 
 export const ProfileAudience = {
     Public: "public",

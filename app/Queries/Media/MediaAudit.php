@@ -3,6 +3,7 @@
 namespace App\Queries\Media;
 
 use App\Models\Avatars\AvatarAsset;
+use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Companies\CompanyProfile;
 use App\Models\Geography\City;
@@ -14,20 +15,31 @@ use App\Models\Media\MediaAttachment;
 use App\Models\Messaging\MessageAttachment;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\Verification\CompanyVerificationDocument;
+use App\Queries\Media\Recruitment\DocumentIntegrity;
 use App\Rules\Messaging\TabularAttachment;
 use App\Rules\Resumes\ValidResumeFile;
+use App\Services\Avatars\TablerAvatarCatalog;
 use App\Services\Companies\CompanyMedia;
+use App\Services\Integrations\CareerFileStorage;
+use App\Services\Media\Recruitment\DocumentFiles;
 use App\Support\Media\StudioMedia;
 use Illuminate\Support\Facades\Storage;
 
 final class MediaAudit
 {
+    public function __construct(
+        private readonly DocumentIntegrity $documents,
+        private readonly TablerAvatarCatalog $avatars,
+    ) {}
+
     /** @return array<string, mixed> */
     public function inspect(): array
     {
         $summary = [
             'manifest' => count(StudioMedia::entries()),
             'manifest_issues' => StudioMedia::check(),
+            'avatars' => $this->avatars->audit(),
+            'broken_bindings' => [],
             'counts' => [], 'missing' => [], 'invalid' => [], 'non_private' => [],
             'duplicate_bytes' => [], 'optimization_candidates' => [],
         ];
@@ -54,7 +66,7 @@ final class MediaAudit
                 continue;
             }
 
-            if (in_array($group, ['resume', 'message', 'certificate', 'portfolio', 'company_verification'], true) && $public->exists($path)) {
+            if (in_array($group, ['profile_cover', 'resume', 'message', 'certificate', 'portfolio', 'company_verification'], true) && $public->exists($path)) {
                 $summary['non_private'][] = $reference;
             }
 
@@ -70,19 +82,43 @@ final class MediaAudit
             }
         }
 
+        foreach ($this->documents->entries() as [$document, $scope]) {
+            $type = 'recruitment_document';
+            $summary['counts'][$type] = ($summary['counts'][$type] ?? 0) + 1;
+            $reference = ['type' => $type, 'id' => $document->id];
+            if ($scope === null) {
+                $summary['broken_bindings'][] = $reference;
+
+                continue;
+            }
+            if ($public->exists($document->path)) {
+                $summary['non_private'][] = $reference;
+            }
+            if (! $local->exists($document->path)) {
+                $summary['missing'][] = $reference;
+            } elseif (! DocumentFiles::valid($scope, $document)) {
+                $summary['invalid'][] = $reference;
+            } else {
+                $hash = $document->sha256;
+                if (isset($seen[$hash])) {
+                    $summary['duplicate_bytes'][$hash] = ($summary['duplicate_bytes'][$hash] ?? 1) + 1;
+                }
+                $seen[$hash] = true;
+            }
+        }
+
         $summary['relationships'] = [
+            'profile_covers' => Profile::query()->where(static fn ($query) => $query
+                ->whereNotNull('data->cover_file->path')->orWhereHas('coverImage.asset'))->count(),
             'city_covers' => City::query()->whereHas('coverImage.asset')->count(),
             'job_covers' => JobListing::query()->whereHas('coverImage.asset')->count(),
             'category_covers' => Category::query()->whereHas('coverImage.asset')->count(),
             'missing_category_covers' => Category::query()->visibleForDiscovery()->whereDoesntHave('coverImage')->count(),
-            'orphans' => MediaAttachment::query()->whereDoesntHaveMorph('attachable', [JobListing::class, Category::class, City::class])->count(),
+            'orphans' => count($summary['broken_bindings']) + MediaAttachment::query()->whereDoesntHaveMorph('attachable', [JobListing::class, Category::class, City::class, Profile::class])->count(),
         ];
         $locales = ManagedLocale::query()->where('active', true)->orderBy('code')->pluck('code')->all();
         $summary['translation_gaps'] = [];
         foreach (MediaAsset::query()->whereNotNull('alt_text')->lazyById(100) as $asset) {
-            if ($asset->alt_text === []) {
-                continue;
-            }
             $missingLocales = array_values(array_filter($locales, fn (string $code): bool => blank($asset->alt_text[$code] ?? null)));
             if ($missingLocales !== []) {
                 $summary['translation_gaps'][] = ['id' => $asset->id, 'locales' => $missingLocales];
@@ -101,6 +137,11 @@ final class MediaAudit
         foreach (AvatarAsset::query()->lazyById(100) as $asset) {
             yield ['avatar', $asset->id, $asset->path, $asset->mime, null, $asset->sha256];
         }
+        foreach (Profile::query()->whereNotNull('data->cover_file->path')->select(['id', 'data'])->lazyById(100) as $profile) {
+            $file = $profile->data['cover_file'];
+            $path = CareerFileStorage::isCoverPath($file['path']) ? $file['path'] : '';
+            yield ['profile_cover', $profile->id, $path, $file['mime'] ?? '', $file['size_bytes'] ?? 0, $file['sha256'] ?? ''];
+        }
         foreach (CompanyProfile::query()->whereNotNull('media')->lazyById(100, column: 'company_id') as $profile) {
             foreach ($profile->media ?? [] as $file => $type) {
                 yield ['company_'.$type, $profile->company_id, CompanyMedia::path($profile->company_id, $file),
@@ -110,7 +151,7 @@ final class MediaAudit
         foreach (ResumeVersion::query()->lazyById(100) as $version) {
             $mime = match ($version->format->value) {
                 'pdf' => 'application/pdf', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                'html' => 'text/html', default => '',
+                'html' => 'text/html',
             };
             yield ['resume', $version->id, $version->path, $mime, $version->size_bytes, null];
         }

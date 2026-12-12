@@ -2,9 +2,18 @@
 
 namespace App\Http\Resources\Applications\Candidate;
 
+use App\Models\Applications\Application;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Application
+ * @property-read string $api_status
+ * @property-read string $api_public_status
+ * @property-read string|null $api_updated_at
+ * @property-read bool $api_job_available
+ * @property-read bool $api_can_withdraw
+ */
 class ApplicationResource extends JsonResource
 {
     public function toArray(Request $request): array

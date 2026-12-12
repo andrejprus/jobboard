@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import UiCard from '@/components/ui/UiCard.vue';
 import { pagePath } from '../../../../router/pagePath.ts';
 import { JobDraftStatus } from '@/generated/enums';
@@ -121,6 +122,8 @@ function saveDraft() {
           </div>
         </template>
       </FormStepper>
+      <RecruitmentDocuments v-if="activeJob && options?.company && !loading" class="mt-4" subject="job"
+        :owner="activeJob" :company-id="options.company.id" />
     </template>
   </div>
 </template>

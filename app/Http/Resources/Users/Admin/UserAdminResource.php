@@ -2,10 +2,15 @@
 
 namespace App\Http\Resources\Users\Admin;
 
+use App\Models\Users\User;
 use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin User
+ * @property-read int $jobs_count
+ */
 final class UserAdminResource extends JsonResource
 {
     public function toArray(Request $request): array

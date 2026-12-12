@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Atrast jaunus saglabāto meklējumu rezultātus',
+        'preview' => 'Priekšskatīt bez saglabāšanas un nosūtīšanas. Nelietojiet --send.',
+        'send' => 'Nosūtīt atļautos paziņojumus un abonētos e-pastus',
+    ],
+    'taxonomy' => [
+        'description' => 'Pārbaudīt profesiju katalogu, saites un tulkojumu pārklājumu',
+        'examples' => 'Rādīt no 0 līdz 100 piemēriem katrai problēmai',
+        'import' => 'Importēt pārbaudītu vietējo ESCO versiju',
+        'source' => 'Norādiet mapi ar ESCO manifestu un datu failiem',
+        'locale' => 'Lai sinhronizētu tulkojumus, norādiet reģistrētas valodas kodu',
+    ],
+    'lpk' => [
+        'description' => 'Pārbaudīt un importēt Lietuvas profesiju klasifikatoru',
+        'check' => 'Pārbaudīt avota datus un visu valodu tulkojumus',
+        'dry-run' => 'Apskatīt jaunos ierakstus, izmaiņas un konfliktus bez saglabāšanas',
+        'apply' => 'Importēt pārbaudītos ierakstus vienā transakcijā',
+        'sync-missing' => 'Papildināt tikai esošo ierakstu trūkstošos tulkojumus',
+        'installed' => 'Pārbaudīt vai eksportēt saglabātos ierakstus',
+        'export' => 'Eksportēt kodus, hierarhiskās saites un tulkojumus JSON formātā',
+        'mode' => 'Izvēlieties vienu darbību. Parametru --installed izmantojiet tikai pārbaudei vai eksportam.',
+    ],
     'admin' => [
         'description' => 'Izveidot administratora kontu',
         'email' => 'Jaunā administratora e-pasta adrese',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Atļaut importēšanu ražošanas vidē',
         'requires_force' => 'Importējot ražošanas vidē, norādiet --force.',
-        'synced' => 'Tabler katalogā atjaunināti :count ieraksti.',
+        'synced' => 'Lucide katalogā atjaunināti :count ieraksti.',
     ],
     'translation_scan' => [
         'description' => 'Pārbaudīt katalogu sintaksi, parametrus un atsauces PHP, Blade, Vue un TypeScript kodā',

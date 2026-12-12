@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Trouver de nouveaux résultats pour les recherches enregistrées',
+        'preview' => 'Aperçu sans enregistrement ni envoi. Omettez --send.',
+        'send' => 'Envoyer les notifications autorisées et les e-mails demandés',
+    ],
+    'taxonomy' => [
+        'description' => 'Vérifier le catalogue des métiers, les liens et la couverture des traductions',
+        'examples' => 'Afficher de 0 à 100 exemples par problème',
+        'import' => 'Importer une version locale vérifiée d’ESCO',
+        'source' => 'Indiquez le dossier contenant le manifeste et les fichiers de données ESCO',
+        'locale' => 'Indiquez le code d’une langue enregistrée pour synchroniser ses traductions',
+    ],
+    'lpk' => [
+        'description' => 'Vérifier et importer la classification lituanienne des professions',
+        'check' => 'Vérifier les données sources et les traductions dans toutes les langues',
+        'dry-run' => 'Afficher les ajouts, les modifications et les conflits sans rien enregistrer',
+        'apply' => 'Importer les entrées vérifiées en une transaction',
+        'sync-missing' => 'Ajouter uniquement les traductions manquantes aux entrées existantes',
+        'installed' => 'Vérifier ou exporter les entrées enregistrées',
+        'export' => 'Exporter les codes, les liens hiérarchiques et les traductions au format JSON',
+        'mode' => 'Choisissez une seule opération. Utilisez --installed uniquement pour la vérification ou l’exportation.',
+    ],
     'admin' => [
         'description' => 'Créer un compte administrateur',
         'email' => 'Adresse e-mail du nouvel administrateur',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Autoriser l’importation en production',
         'requires_force' => 'Utilisez --force pour importer en production.',
-        'synced' => 'Entrées mises à jour dans le catalogue Tabler — :count.',
+        'synced' => 'Entrées mises à jour dans le catalogue Lucide — :count.',
     ],
     'translation_scan' => [
         'description' => 'Vérifier la syntaxe des catalogues, les paramètres et les références dans PHP, Blade, Vue et TypeScript',

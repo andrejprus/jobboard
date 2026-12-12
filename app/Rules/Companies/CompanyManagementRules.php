@@ -29,6 +29,8 @@ use App\Models\Geography\Region;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Localization\ManagedLocale;
 use App\Rules\Fields;
+use App\Support\Icons\LucideIconCatalog;
+use Closure;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
@@ -155,7 +157,7 @@ final class CompanyManagementRules
         return $rules;
     }
 
-    public static function collections(): array
+    public static function collections(array $icons = [], array $departments = []): array
     {
         $common = ['id' => ['nullable', 'integer', 'min:1', 'distinct'], 'is_public' => ['boolean']];
         $name = ['name' => ['required', 'string', 'max:180'], 'description' => ['nullable', 'string', 'max:3000']];
@@ -187,7 +189,14 @@ final class CompanyManagementRules
                 ...$name, ...$ordered, ...$headcount,
                 'name' => ['required', 'string', 'max:120', 'distinct:ignore_case'],
                 ...array_fill_keys(['parent_id', 'manager_id', 'location_id'], ['nullable', 'integer', 'min:1']),
-                'icon' => ['nullable', 'string', 'max:100', 'regex:/^(?:tabler:)?[a-z][a-z0-9-]*$/D'],
+                'icon' => Fields::text(100)->nullable()->rule(static function (string $attribute, mixed $value, Closure $fail) use ($icons, $departments): void {
+                    $index = explode('.', $attribute)[1] ?? '';
+                    $id = $departments[$index]['id'] ?? null;
+                    $previous = is_numeric($id) ? ($icons[(int) $id] ?? null) : null;
+                    if (! is_string($value) || ! LucideIconCatalog::selectable($value, $previous)) {
+                        $fail('icons.validation.invalid_code')->translate();
+                    }
+                }),
                 'is_active' => ['boolean'],
             ]],
             'certifications' => [30, [

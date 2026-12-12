@@ -5,13 +5,16 @@ use App\Http\Middleware\Api\ApiResponseContract;
 use App\Http\Middleware\Api\ConditionalPublicResponse;
 use App\Http\Middleware\Api\RequestCorrelation;
 use App\Http\Middleware\Identity\EnsureUserHasRole;
+use App\Http\Middleware\Identity\HostedPreviewAccess;
 use App\Http\Middleware\Localization\UseManagedLanguage;
 use App\Http\Middleware\SystemHealth\RecordApiMetrics;
 use App\Http\Resources\Support\MessageResource;
 use App\Http\Resources\Support\ValidationErrorsResource;
 use App\Http\Responses\ApiContract;
 use App\Http\Responses\LocalizedHttpError;
+use App\Support\Identity\HostedPreview;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\HealthCheck;
@@ -31,7 +34,7 @@ $app = Application::configure(basePath: $basePath)
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->prepend(RequestCorrelation::class);
+        $middleware->prepend([RequestCorrelation::class, HostedPreviewAccess::class]);
         $middleware->trimStrings(except: [
             'form.description.*.text',
             'content.formatted.*.text',
@@ -65,6 +68,8 @@ $app = Application::configure(basePath: $basePath)
             fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson(),
         );
     })->create();
+
+$app->afterBootstrapping(LoadConfiguration::class, HostedPreview::configure(...));
 
 if (is_file($basePath.'/index.php') && is_file($basePath.'/build/manifest.json')) {
     $app->usePublicPath($basePath);

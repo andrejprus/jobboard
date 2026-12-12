@@ -17,6 +17,7 @@ use SanderMuller\FluentValidation\HasFluentRules;
 class StoreJobRequest extends FormRequest
 {
     use HasFluentRules;
+    use ResolvesJobOccupation;
 
     /**
      * Only employers may post jobs (also enforced by the `role:employer` route middleware).
@@ -38,6 +39,7 @@ class StoreJobRequest extends FormRequest
     {
         return [
             ...JobMatchingRules::rules(),
+            ...$this->occupationRules(),
             'country' => FluentRule::string()
                 ->nullable()
                 ->max(100),
@@ -85,8 +87,9 @@ class StoreJobRequest extends FormRequest
     {
         return new JobCreationData(
             $this->validated('company_name'),
-            $this->safe()->except(['company_name', 'company_id', 'skills']),
-            $this->validated('skills') ?? [],
+            $this->safe()->except([...$this->occupationKeys(), 'company_name', 'company_id', 'skills']),
+            $this->validated('skills'),
+            $this->safe()->only($this->occupationKeys()),
         );
     }
 }

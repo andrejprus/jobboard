@@ -49,8 +49,12 @@ const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit
             <summary class="cursor-pointer font-medium text-strong">{{ uiText('resumes.ui.version-history') }}</summary>
             <ol class="mt-2 divide-y divide-subtle">
                 <li v-for="version in resume.versions" :key="version.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <div>
+                    <div class="min-w-0">
                         <span class="font-medium">{{ uiText('common.ui.version-value1', undefined, { value1: (version.version) }) }}</span>
+                        <p v-if="version.category_key || version.subcategory_code || version.profession_code" class="wrap-anywhere">
+                            <bdi v-if="version.profession_code || version.subcategory_code" class="me-2 tabular-nums text-secondary">{{ version.profession_code || version.subcategory_code }}</bdi>
+                            <bdi>{{ version.occupation_label || (!version.profession_code && !version.subcategory_code ? version.category_key : '') }}</bdi>
+                        </p>
                         <p class="flex min-w-0 items-center gap-2 text-secondary">
                             <FileIcon :extension="version.format" />
                             <span class="min-w-0 wrap-anywhere">

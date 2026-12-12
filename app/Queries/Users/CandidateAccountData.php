@@ -9,7 +9,7 @@ use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Messaging\Message;
 use App\Models\Notifications\CabinetNotification;
 use App\Models\Notifications\CandidateActivityEvent;
-use App\Models\Resumes\Resume;
+use App\Queries\Resumes\CandidateResumes;
 use App\Models\SavedSearches\SavedSearch;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
@@ -37,7 +37,7 @@ final class CandidateAccountData
             'profile' => Profile::query()->where('user_id', $user->id)->value('data') ?? [],
             'skills' => $user->skills()->pluck((new Skill)->qualifyColumn('name')),
             'profile_entries' => ProfileEntry::query()->where('user_id', $user->id)->lazyById(self::EXPORT_BATCH),
-            'resumes' => Resume::query()->where('user_id', $user->id)->with(['versions', 'grants.company:id,name'])->lazyById(self::EXPORT_BATCH),
+            'resumes' => app(CandidateResumes::class)->export($user->id, self::EXPORT_BATCH),
             'applications' => $this->streamApplications($user),
             'job_offers' => $offers,
             'favorite_job_ids' => CandidateFavorite::query()->where('user_id', $user->id)->select('job_id')

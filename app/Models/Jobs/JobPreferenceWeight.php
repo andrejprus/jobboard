@@ -11,6 +11,8 @@ final class JobPreferenceWeight extends Model
 
     public $timestamps = false;
 
+    protected $fillable = ['signal', 'weight'];
+
     /** @return HasMany<self, $this> */
     public function signals(): HasMany
     {

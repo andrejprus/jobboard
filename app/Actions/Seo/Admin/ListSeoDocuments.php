@@ -18,6 +18,7 @@ final class ListSeoDocuments
             'redirects' => ['source_path', 'target_path'],
             'revisions' => ['operation', 'section'],
             'audit' => ['check', 'path'],
+            default => throw new \InvalidArgumentException('Unknown SEO document section.'),
         };
         $query = SeoConfiguration::DOCUMENTS[$section]::query()
             ->when($locale && in_array($section, ['settings', 'templates', 'metadata', 'landings'], true),

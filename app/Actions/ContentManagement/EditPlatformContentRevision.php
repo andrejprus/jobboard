@@ -67,7 +67,7 @@ final readonly class EditPlatformContentRevision
     private function latest(string $slug, string $locale, int $expected): ?PlatformContentRevision
     {
         $current = $this->revisions->forLocale($slug, $locale)->latest('version')->lockForUpdate()->first();
-        ApiProblem::unless(($current?->version ?? 0) === $expected, 409, 'translations.errors.revision_conflict');
+        ApiProblem::unless(($current->version ?? 0) === $expected, 409, 'translations.errors.revision_conflict');
 
         return $current;
     }

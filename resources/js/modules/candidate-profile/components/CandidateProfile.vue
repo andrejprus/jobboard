@@ -38,6 +38,7 @@ const { data, busy, error, errorState, refresh } = useCandidateResource(() => lo
 const { text: t } = useLanguageStore();
 const firstNameId = 'candidate-profile-first_name';
 const avatarRevision = ref(0);
+const coverRevision = ref(0);
 const avatarSrc = computed(() => {
     const profile = data.value?.profile;
     const avatar = profile?.avatar_url ?? profile?.avatar ?? data.value?.avatar_url;
@@ -51,6 +52,10 @@ const avatarSrc = computed(() => {
 function saved(profile, photoChanged) {
     data.value = profile;
     if (!photoChanged) return;
+    if (photoChanged === 'cover') {
+        coverRevision.value++;
+        return;
+    }
     avatarRevision.value++;
     if (auth.user && auth.user.id === profile.id) {
         const avatar = avatarSrc.value ?? null;
@@ -77,7 +82,7 @@ watch([() => route.query.focus, busy, current], ([focus, loading, section]) => {
     <StateBlock v-if="busy && !data" state="loading" layout="detail" />
     <StateBlock v-else-if="error && !data" :state="errorState" :message="error" :action-label="t('common.retry')" @action="refresh()" />
     <div v-else-if="data" class="grid gap-5">
-        <CandidateProfileHeader :data="data" :avatar-src="avatarSrc" @edit="edit" />
+        <CandidateProfileHeader :data="data" :cover-revision="coverRevision" :avatar-src="avatarSrc" @edit="edit" />
         <StateBlock v-if="error" state="error" :message="error" :action-label="t('common.retry')" @action="refresh()" />
         <div class="grid items-start gap-5 lg:layout-profile-editor">
             <nav :class="card" class="min-w-0" :aria-label="t('candidate.ui.profile-sections')">

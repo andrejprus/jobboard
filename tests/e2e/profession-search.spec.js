@@ -1,0 +1,72 @@
+import { expect, test } from '@playwright/test';
+import { horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { lpkPaths } from './occupation-fixture';
+
+test('popular roles open a localized profile without adding a level to the category tree', async ({ page }, testInfo) => {
+    const { branch, data } = await lpkPaths(page.request);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto(`${branch}?lang=en`);
+    const main = page.locator('main#main');
+    const popular = main.getByRole('region', { name: 'Popular occupations' });
+    const role = popular.getByRole('link', { name: /Software developer/u });
+    await expect(role).toHaveAttribute('href', new RegExp(`profession_id=${data.profession.id}(?:&|$)`));
+    await role.click();
+    await expect(page).toHaveURL(/\/jobs\?/u);
+    const toggle = main.getByRole('button', { name: 'About this occupation' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    const profile = main.getByRole('region', { name: 'About this occupation' });
+    await expect(profile.getByRole('heading', { name: 'Software developer', exact: true })).toBeVisible();
+    await expect(profile.getByRole('link', { name: /Software developers/u })).toBeVisible();
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'ru');
+    await expect(main.getByRole('region', { name: 'О профессии' }).getByRole('heading', { name: 'Разработчик программного обеспечения', exact: true })).toBeVisible();
+    expect(new URL(page.url()).searchParams.get('profession_id')).toBe(String(data.profession.id));
+    await expect(main.getByRole('button', { name: /Профессия · Разработчик программного обеспечения/u })).toBeVisible();
+    expect(await horizontalOverflow(page)).toBe(0);
+    await page.screenshot({ path: testInfo.outputPath('profession-profile.png') });
+    expect(errors).toEqual([]);
+});
+
+test('occupation search resolves shared codes, keeps multiple professions, and refreshes the detail in place', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const { data } = await lpkPaths(page.request);
+    await page.goto('/jobs?lang=en&category_key=technology&subcategory_code=2512&profession_code=251203');
+    await expect.poll(() => new URL(page.url()).searchParams.get('profession_id')).toBe(String(data.profession.id));
+    await expect(page.locator('#job-search-profession')).toHaveValue('Software developer');
+    const toggle = page.getByRole('button', { name: 'More occupations and categories' });
+    await toggle.click();
+    const group = page.locator('[data-filter-group=occupations]');
+    const roles = group.locator('#job-search-profession_ids');
+    for (const [code, label] of [['251202', 'Software engineer'], ['251201', 'Computer systems engineer']]) {
+        await roles.fill(code);
+        await page.getByRole('option', { name: label, exact: true }).click();
+        await roles.press('Escape');
+    }
+    await page.getByRole('button', { name: 'Apply filters' }).click();
+    const values = () => new URL(page.url()).searchParams.getAll('profession_ids[]');
+    await expect.poll(values).toHaveLength(2);
+    const chosen = values();
+    await page.reload();
+    await expect(group).toContainText('Software engineer');
+    await expect(group).toContainText('Computer systems engineer');
+    const changeLanguage = page.getByTestId('interface-language');
+    await selectInterfaceLanguage(changeLanguage, 'ru');
+    await expect(group).toContainText('Инженер по программному обеспечению');
+    await expect(group).toContainText('Инженер по компьютерным системам');
+    expect(values()).toEqual(chosen);
+    await expect(page.locator('#job-search-profession')).toHaveValue('Разработчик программного обеспечения');
+    await expect(page.getByTestId('job-card').filter({ hasText: 'Search Fixture Engineer' })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('profession-groups.png') });
+    expect(await horizontalOverflow(page)).toBe(0);
+    await page.goto('/jobs/seo-fixture-engineer?lang=en');
+    const job = page.getByRole('main');
+    await expect(job).toContainText('Software developer');
+    await selectInterfaceLanguage(changeLanguage, 'ru');
+    await expect(job).toContainText('Разработчик программного обеспечения');
+    expect(errors).toEqual([]);
+});

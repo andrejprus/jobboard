@@ -7,6 +7,7 @@ use App\Filters\Jobs\JobSearchFilters;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
+use App\Services\JobCategories\LpkDataset;
 use Illuminate\Database\Eloquent\Builder;
 
 final readonly class JobDiscoveryTaxonomy
@@ -41,7 +42,36 @@ final readonly class JobDiscoveryTaxonomy
     private function entryQuery(JobDiscoveryKind $kind): Builder
     {
         return ReferenceEntry::query()->where('kind', $kind)->where('active', true)
+            ->when($kind === JobDiscoveryKind::Professions, self::legacyProfession(...))
+            ->when($kind === JobDiscoveryKind::Subcategories, static fn (Builder $entries) => $entries
+                ->withExists(['sourceRecords as lpk' => static fn (Builder $source) => $source->where('source', LpkDataset::SOURCE)]))
             ->withoutInactiveAncestors()->with('parent.parent.parent');
+    }
+
+    /** @param Builder<ReferenceEntry> $entries */
+    public static function legacyProfession(Builder $entries): void
+    {
+        $entries->whereDoesntHave('sourceRecords', static fn (Builder $source) => $source->where('source', LpkDataset::SOURCE))
+            ->whereDoesntHave('parent', static fn (Builder $branch) => $branch->where('kind', JobDiscoveryKind::Subcategories)->fromLpk());
+    }
+
+    /**
+     * The language-specific ICU key has to precede pagination. Untranslated
+     * legacy branches retain their existing priority and count tiebreakers.
+     *
+     * @param  Builder<Category>|Builder<ReferenceEntry>  $entries
+     */
+    public static function localizedOrder(Builder $entries, string $locale): void
+    {
+        $entries->withMin(['occupationTerms as discovery_label' => static fn (Builder $terms) => $terms->where('locale', $locale)], 'sort_key')
+            ->orderBy('discovery_label');
+        if ($entries->getModel() instanceof Category) {
+            $entries->withAggregate(['referenceEntry as discovery_code' => static fn (Builder $reference) => $reference
+                ->whereRelation('sourceRecords', 'source', LpkDataset::SOURCE)], 'code');
+        } else {
+            $entries->withAggregate(['sourceRecords as discovery_code' => static fn (Builder $sources) => $sources->where('source', LpkDataset::SOURCE)], 'classification_code');
+        }
+        $entries->orderBy('discovery_code');
     }
 
     /** @return list<array{kind: JobDiscoveryKind, entry: Category|ReferenceEntry}> */
@@ -73,7 +103,61 @@ final readonly class JobDiscoveryTaxonomy
         return Category::query()->visibleForDiscovery()
             ->with(['referenceEntry:id,kind,native_id,labels,description,description_labels,icon_code,default_icon_code', 'coverImage.asset'])
             ->withAggregate(['referenceEntry as discovery_sort_order' => fn (Builder $entry) => $entry->where('sort_order', '>', 0)], 'sort_order')
-            ->whereHas('jobs', $available)->withCount(['jobs' => $available]);
+            ->whereHas('listedJobs', $available)->withCount(['listedJobs as jobs_count' => $available]);
+    }
+
+    /**
+     * Read both levels as sets. Only legacy branches can have their own
+     * profession pages and require the former title-matching rules.
+     *
+     * @return iterable<array{kind: JobDiscoveryKind, id: int}>
+     */
+    public function sitemapNodes(): iterable
+    {
+        $roles = static fn (Builder $entries) => $entries->where('kind', JobDiscoveryKind::Professions)
+            ->where('active', true)->where(self::legacyProfession(...));
+        $categories = Category::query()->visibleForDiscovery()->select('id')
+            ->whereHas('listedJobs', static fn (Builder $jobs) => $jobs->availableForDiscovery(true))
+            ->withAggregate(['referenceEntry as legacy_parent' => static fn (Builder $parent) => $parent->whereHas('children', $roles)], 'id');
+        foreach ($categories->orderBy('id')->cursor() as $category) {
+            yield ['kind' => JobDiscoveryKind::Categories, 'id' => $category->id];
+            $parent = $category->getAttribute('legacy_parent');
+            if ($parent !== null) {
+                $direct = $this->categoryBranches((int) $parent, ['category_id' => $category->id], true);
+                yield from $this->professionNodes($direct);
+            }
+        }
+
+        $entry = new ReferenceEntry;
+        $branches = $entry->newQuery()->where('kind', JobDiscoveryKind::Subcategories)->where('active', true)
+            ->whereHas('parent', static fn (Builder $parent) => $parent->where('kind', JobDiscoveryKind::Categories)->where('active', true))
+            ->whereHas('parentCategoryJobs', static fn (Builder $jobs) => self::inSubcategory($jobs->availableForDiscovery(true), $entry))
+            ->select('id')->withAggregate('parent as category_id', 'native_id')
+            ->withExists(['children as legacy_roles' => $roles]);
+        foreach ($branches->orderBy('id')->cursor() as $branch) {
+            yield ['kind' => JobDiscoveryKind::Subcategories, 'id' => $branch->id];
+            if ($branch->getAttribute('legacy_roles')) {
+                $filters = ['category_id' => $branch->getAttribute('category_id'), 'subcategory_id' => $branch->id];
+                yield from $this->professionNodes($this->branches(JobDiscoveryKind::Professions, $branch->id, $filters, true));
+            }
+        }
+    }
+
+    /**
+     * @param  Builder<ReferenceEntry>  $roles
+     * @return iterable<array{kind: JobDiscoveryKind, id: int}>
+     */
+    private function professionNodes(Builder $roles): iterable
+    {
+        foreach ($roles->where('kind', JobDiscoveryKind::Professions)->select('id')->orderBy('id')->cursor() as $role) {
+            yield ['kind' => JobDiscoveryKind::Professions, 'id' => $role->id];
+        }
+    }
+
+    /** @param Builder<JobListing> $jobs */
+    private static function inSubcategory(Builder $jobs, ReferenceEntry $entry): void
+    {
+        $jobs->whereHas('jobFormDetails', static fn (Builder $form) => $form->whereColumn('subcategory_id', $entry->getQualifiedKeyName()));
     }
 
     /** @return Builder<ReferenceEntry> */
@@ -84,9 +168,9 @@ final readonly class JobDiscoveryTaxonomy
         $titles = JobSearchFilters::professionTitles(clone $branches);
         $matching = $this->matchingJobs(function (Builder $jobs) use ($entry, $titles): void {
             $jobs->where(function (Builder $matches) use ($entry, $titles): void {
-                $matches->where(fn (Builder $subcategories) => $subcategories
-                    ->where($entry->qualifyColumn('kind'), JobDiscoveryKind::Subcategories)
-                    ->whereHas('jobFormDetails', fn (Builder $form) => $form->whereColumn('data->subcategory_id', $entry->getQualifiedKeyName())));
+                $matches->where(static fn (Builder $subcategories) => self::inSubcategory(
+                    $subcategories->where($entry->qualifyColumn('kind'), JobDiscoveryKind::Subcategories), $entry
+                ));
                 $matches->orWhere(function (Builder $professions) use ($entry, $titles): void {
                     $professions->where($entry->qualifyColumn('kind'), JobDiscoveryKind::Professions);
                     JobSearchFilters::matchProfessionTitles($professions, $titles, $entry->getQualifiedKeyName());
@@ -130,6 +214,8 @@ final readonly class JobDiscoveryTaxonomy
             'icon_code', 'default_icon_code', 'sort_order as discovery_sort_order',
         ])
             ->whereIn('kind', $kinds)->where('parent_id', $parentId)
+            ->where(static fn (Builder $choices) => $choices->where('kind', JobDiscoveryKind::Subcategories)
+                ->orWhere(self::legacyProfession(...)))
             ->where('active', true)->withoutInactiveAncestors()
             ->with(['parent:'.$iconColumns, 'parent.parent:'.$iconColumns, 'parent.parent.parent:'.$iconColumns]);
     }

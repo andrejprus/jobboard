@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -98,6 +99,7 @@ function saveDetails() {
         <UiStatCard :label="t('navigation.admin.applications')" :value="job.applications_count" /><UiStatCard :label="t('navigation.candidate.interviews')" :value="details?.interviews" />
         <UiStatCard :label="t('employer.ui.offers')" :value="details?.offers" /><UiStatCard :label="t('employer.ui.hired')" :value="details?.hired" />
       </div>
+      <RecruitmentDocuments subject="job" :owner="job.id" :company-id="params.company_id ?? job.company?.id" />
       <OperationNotice :notice="notice" :problem="problem" />
       <div class="grid gap-5" :class="{ 'xl:grid-cols-2': actions.length || details }">
         <section :class="panel" class="ui-section-flow">

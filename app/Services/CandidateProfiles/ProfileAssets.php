@@ -7,6 +7,15 @@ use Illuminate\Support\Facades\Route;
 
 final class ProfileAssets
 {
+    public static function coverUrl(int $userId, string $audience, ?int $companyId = null): string
+    {
+        if ($audience === 'candidate') {
+            return route('audience.candidate.profile.cover.show', [], false);
+        }
+
+        return route("audience.{$audience}.candidate-cover", array_filter(['candidate' => $userId, 'company_id' => $companyId]), false);
+    }
+
     public static function avatarUrl(array $profile, int $userId, string $audience, ?int $companyId = null, bool $hasCatalogAvatar = false): ?string
     {
         if (empty($profile['avatar_path']) && ! $hasCatalogAvatar) {

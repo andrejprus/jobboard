@@ -2,9 +2,11 @@
 
 namespace App\Http\Resources\Resumes\Candidate;
 
+use App\Models\Resumes\Resume;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin Resume */
 class ResumeResource extends JsonResource
 {
     public function toArray(Request $request): array

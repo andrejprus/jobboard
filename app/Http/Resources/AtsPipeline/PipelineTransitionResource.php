@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\AtsPipeline;
 
+use App\Models\AtsPipeline\RecruitmentStageTransition;
 use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin RecruitmentStageTransition */
 final class PipelineTransitionResource extends JsonResource
 {
     public function toArray(Request $request): array

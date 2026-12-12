@@ -19,7 +19,7 @@ test('public page content and the changelog panels line up with the header', asy
                 };
                 const header = edges(document.querySelector('.public-navigation'), true);
                 const content = edges(document.querySelector('main > .ui-container'), true);
-                const changelog = document.getElementById('changelog-title')?.closest('section');
+                const changelog = document.querySelector('[data-changelog][role="region"]');
                 const panels = changelog ? [...changelog.querySelectorAll('form, ol')] : [];
                 const footer = edges(document.querySelector('footer > .ui-container'), true);
 
@@ -60,7 +60,11 @@ test('the public footer opens the Lithuanian change history without switching th
     const chronology = await dates.evaluateAll((items) => items.map((item) => item.dateTime));
     expect(chronology).toEqual([...new Set(chronology)].sort().reverse());
 
+    const current = history.getByRole('region', { name: '2026-12-13', exact: true });
+    await expect(current.getByText('Papildėme pakeitimų žurnalą.', { exact: false })).toBeVisible();
+    await expect(current.getByText('Profilio viršelio įkėlimo', { exact: false })).toBeVisible();
     const release = history.getByRole('region', { name: '2026-12-12', exact: true });
+    await expect(release.getByText('Neprisijungus viršutinėje eilutėje', { exact: false })).toBeVisible();
     await expect(release.getByText('Paskelbėme naujausius svetainės pakeitimus', { exact: false })).toBeVisible();
     const recent = history.getByRole('region', { name: '2026-12-10', exact: true });
     const initial = history.getByRole('region', { name: '2026-12-09', exact: true });

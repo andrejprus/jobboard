@@ -9,6 +9,7 @@ BusinessModule::Settings->mount('employer');
 BusinessModule::Verification->mount('employer');
 BusinessModule::CompanyTeams->mount('employer');
 BusinessModule::Jobs->mount('employer');
+BusinessModule::JobCategories->mount('employer');
 BusinessModule::Candidates->mount('employer');
 BusinessModule::CandidateMatching->mount('employer');
 BusinessModule::Applications->mount('employer');

@@ -1,0 +1,476 @@
+{
+  "schema_version": 2,
+  "version": "v1.2.1",
+  "source": "JobBoard",
+  "dataset_sha256": "5a32b25d5440fb459c6e1049da59a5e68d9b49a7d11e66b584893e6a22972d1c",
+  "files": {
+    "ru/professions.tsv": {
+      "language": "ru",
+      "type": "occupations",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 3039,
+      "sha256": "18d19c768775d089782e8e497e6bef2e411f832d8a7288b13a068800e84ccdfe"
+    },
+    "ru/desc-professions-01.tsv": {
+      "language": "ru",
+      "type": "occupations",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 380,
+      "sha256": "4e9f7eeef0925abb20f6f6cfc38534c526523cfd6c9e162f0138177037b395a7"
+    },
+    "ru/desc-professions-02.tsv": {
+      "language": "ru",
+      "type": "occupations",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 380,
+      "sha256": "488d4c1b261f0ee798fd2c19dc00b69b3d2544652e4575e79a4afd2439b78f88"
+    },
+    "ru/desc-professions-03.tsv": {
+      "language": "ru",
+      "type": "occupations",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 380,
+      "sha256": "d29e51df911bfc5b3ece1da167e044d851a0473efa9f5c613b4a1a93e9798127"
+    },
+    "ru/desc-professions-04.tsv": {
+      "language": "ru",
+      "type": "occupations",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 380,
+      "sha256": "d2741e3b6fc6fe4e7967fbea3d3878b17e3eba2bd2fe2accc6d75b930b0b4353"
+    },
+    "ru/desc-professions-05.tsv": {
+      "language": "ru",
+      "type": "occupations",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 379,
+      "sha256": "4cd9eb727e04d334ae103155355c7772b5439012feea5c7e9febc08e5c45ec6e"
+    },
+    "ru/desc-professions-06.tsv": {
+      "language": "ru",
+      "type": "occupations",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 380,
+      "sha256": "bdd6793ff174f9e1bcd9c765f1d98ec5e5e11a69045323d1e032b6ed37c7d672"
+    },
+    "ru/desc-professions-07.tsv": {
+      "language": "ru",
+      "type": "occupations",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 380,
+      "sha256": "37af3cd5fcd674c975b0f21fb6c016ede801766e29312e886b1bf88c4611d048"
+    },
+    "ru/desc-professions-08.tsv": {
+      "language": "ru",
+      "type": "occupations",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 380,
+      "sha256": "be93d114f79fc7e870db8b556f6526d4d4434c8cb5c444194b8fe6dbb2ab69df"
+    },
+    "et/skills.tsv": {
+      "language": "et",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1,
+      "sha256": "7f9b9a9c979cdc71c6e7874500d39ad9be8feb779c1122b074f88fe3dac7febe"
+    },
+    "ru/skills-01.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1400,
+      "sha256": "d7311af016efc44c4a93db4782d92ac7a3d120a3dbb4cb35952b5b67aa5feb1d"
+    },
+    "ru/skills-02.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1400,
+      "sha256": "5aae1efeafcfa642aa4798da111069a18c0254064d9e55c2a131487a76ab31d9"
+    },
+    "ru/skills-03.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1400,
+      "sha256": "5f2d56475e3863f1175e8188c97f713a0fe78a709d7727f963ea0dcd5e6d2f44"
+    },
+    "ru/skills-04.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1400,
+      "sha256": "14215062c7aee648ac1af5e72ed83a5284c1209df7de3e2b7ee936f491ff3380"
+    },
+    "ru/skills-05.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1400,
+      "sha256": "d75aa6c88047a719a6154953db32fce3afd82983bd33150f2362551141c8f602"
+    },
+    "ru/skills-06.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1400,
+      "sha256": "d67af88147f3bfe7f87d415e0b259ac2ebce8a9c2038c5920e877bae6a60bca8"
+    },
+    "ru/skills-07.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1400,
+      "sha256": "3d1119b4d366959bac1c345976a47d0a66733c893febe9fb05f1ef43c5b02bf1"
+    },
+    "ru/skills-08.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1400,
+      "sha256": "9afc7ea58c66f6d908735de42686d8a12a3b4f6e178bb40e2a9d99e4a2ca6b07"
+    },
+    "ru/skills-09.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1400,
+      "sha256": "52754a692f36eb37c32f8adfaaff68404febdf59be9a6ce841f0907d616f4060"
+    },
+    "ru/skills-10.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 1334,
+      "sha256": "283e0e479b3e2609326a56f2639b15bd35574d02b73b3037fcf7e18b1b8f5a5e"
+    },
+    "ru/groups.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 645,
+      "sha256": "174656b6d77347711daf50f5f3d92abc60f489f1d668996e3b2167f6f6353bf4"
+    },
+    "de/desc-skills.tsv": {
+      "language": "de",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 610,
+      "sha256": "67674c6c6387ccbf78d0ee884123788cce2726ce21930602d530632d1ef860d1"
+    },
+    "en/desc-skills.tsv": {
+      "language": "en",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 133,
+      "sha256": "cfd025e8094edf58b2ad5b4b894a0db8fff0f3b53ba9f8609eab68446b163f2b"
+    },
+    "es/desc-skills.tsv": {
+      "language": "es",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 610,
+      "sha256": "b6352e3b15842db26b947ff64a5d7339a468f03b7c3c8236f7987a1545055652"
+    },
+    "et/desc-skills.tsv": {
+      "language": "et",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 610,
+      "sha256": "7e8c3c3e0f87461057255ababd2b8b58bf095b67306ce295d06887e50a8ebdb6"
+    },
+    "fr/desc-skills.tsv": {
+      "language": "fr",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 610,
+      "sha256": "e7ad78cf7b874a1e8ab95d1c92d119ee620be3a1897eede609e7148c969c3195"
+    },
+    "it/desc-skills.tsv": {
+      "language": "it",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 610,
+      "sha256": "b731122e03f2ef9159382a3cac32de622e674bcf542b790ecfe50ad10ebf29d4"
+    },
+    "lt/desc-skills.tsv": {
+      "language": "lt",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 610,
+      "sha256": "23d9872b34d54b3242e20162d2636d353166bce3e56ef0077ee2171b19248543"
+    },
+    "lv/desc-skills.tsv": {
+      "language": "lv",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 610,
+      "sha256": "8c59c1288d28469bec2f760f78b788d46d7da5cc02eb938fd2da77169c76b1ef"
+    },
+    "pl/desc-skills.tsv": {
+      "language": "pl",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 610,
+      "sha256": "4968c47ab85f534139d97e8af67d3a63bf2c00526913467a6356340bceaea998"
+    },
+    "pt/desc-skills.tsv": {
+      "language": "pt",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 610,
+      "sha256": "6543c24d9402b6ec3bbc664aef74a2ffc9d853b50a88a175301d0b8173348412"
+    },
+    "ru/desc-skills-01.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "cade7cca9ba303ae443a14e2938549a08d291952ce2b477cd80dfd41af2f9966"
+    },
+    "ru/desc-skills-02.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "2b89e146a6f74b5dfe3c838c592cd8d47a1f0dfa8422a2c632e977e1dcd6fae5"
+    },
+    "ru/desc-skills-03.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "e20e679a3a7d129074f7a9b74c57cb5c174fb759161cf6bebbb7d918e11e6f6a"
+    },
+    "ru/desc-skills-04.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "9a06269982475daa6db663aa6d7d01db374413b994ffe72cf056793ebb672d33"
+    },
+    "ru/desc-skills-05.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "8ee6faa00e7a14047fd3b02967c868634676450aa3c65e87df9b2647321ae098"
+    },
+    "ru/desc-skills-06.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "065596095f10c72a6c29277ac3f265128ff9f1b9218849598873dd5b106a3e59"
+    },
+    "ru/desc-skills-07.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "767923ab681f1befab71eac6f6ba1b0a0aece451c0a0251dac965d01db72fa97"
+    },
+    "ru/desc-skills-08.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "abb85988f2c6a0df4e13ab50978f7468d8ad131b4cf277f7c1530226377e5a9e"
+    },
+    "ru/desc-skills-09.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "46f3b91c1d0be1e26d4e139156af93610628040ba38d29fe855b81fa48f3bb6d"
+    },
+    "ru/desc-skills-10.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 809,
+      "sha256": "3fbf572064d767bc17d209a577f09e66434bda5509b11ac823cd4cb9b37db965"
+    },
+    "ru/desc-skills-11.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "358be99f162825088a5258dff6e1fca0c9d6abf08ee60027b5c39193c635b265"
+    },
+    "ru/desc-skills-12.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "6f56b7e2bb5ee3b55d1bed34e1c92ff59a5b832f61080d0ce55867952639e65d"
+    },
+    "ru/desc-skills-13.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "d1c230326c937d292cf56bceb4c91c945ef2dc5b2ccaddd2111873ed4fc3724e"
+    },
+    "ru/desc-skills-14.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "799fe175c426057902b8dd7258e3ffb63b0af31ba544bc83b06e4071973af790"
+    },
+    "ru/desc-skills-15.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "006aeb575e1061950a00a409dc2ecf0cb3cb9d3567d564507d19f4206f18f9da"
+    },
+    "ru/desc-skills-16.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "25e068d311ba205b84f1ca50fbfcf80f0e5668803000c77244fabcdd4f869321"
+    },
+    "ru/desc-skills-17.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "18c29e115515915aa83170fe1b85a1852b20b94fa34df11e73bd495831a29da5"
+    },
+    "ru/desc-skills-18.tsv": {
+      "language": "ru",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 810,
+      "sha256": "cafc775b4a19954aac0543a731fe12ec3f3e2af98715aafe9dd0a282aa8eec29"
+    },
+    "uk/desc-skills.tsv": {
+      "language": "uk",
+      "type": "skills",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 640,
+      "sha256": "b3cbe71a30c933726bd7a52371bfdb1f662d861865e25abfe9090b25550db097"
+    },
+    "ru/isco.tsv": {
+      "language": "ru",
+      "type": "isco",
+      "field": "labels",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "fd93e3863cf3bbb380c83110d197155526fc9e157b146e24d800104783570fec"
+    },
+    "de/desc-isco.tsv": {
+      "language": "de",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "bf56768fa5eb6a16c6ab2a9b6e278541ba96b211b54b83b0b3e3af0a6dca5db1"
+    },
+    "et/desc-isco.tsv": {
+      "language": "et",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "8cec69c885cfae2403624bff736652a3e0bc7d0f4c815c10fd666988d68e4472"
+    },
+    "lt/desc-isco.tsv": {
+      "language": "lt",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "43c8ca5657f346ddb5fec059088e69d9b98ff3124ada0efed3c2c3f44cefbee7"
+    },
+    "lv/desc-isco.tsv": {
+      "language": "lv",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "4dec1fa5fab4dc1835f030d5ccaddd42be9173714207b5251a48c7bc0f7b1300"
+    },
+    "pl/desc-isco.tsv": {
+      "language": "pl",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "57aab34dfa50dae63f41f167f3b3ff3c6411e80daadd49caad1fa44eb18672a8"
+    },
+    "ru/desc-isco.tsv": {
+      "language": "ru",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "6519989244b93d8f67c6ec517e89c91173566e7c5b4ac1ef85b441a300614dec"
+    },
+    "uk/desc-isco.tsv": {
+      "language": "uk",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "f023112820ea69d8549a6b63730730e4cb620d017a3c24ed88594da6baa92957"
+    }
+  },
+  "corrections": {
+    "rows": 1390,
+    "sha256": "83d168f6b70554c103fc093216d0b3eed7183a626a307f0bd21c00cdf4eab10d"
+  }
+}

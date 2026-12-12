@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -131,6 +132,7 @@ function addNote() {
           <ApplicationReviewEvidence :application="data" :resume-url="endpoint(apiRoutes.audienceEmployerApplicationResume(id), params)"
             :calendar="scoped(pagePath('employer.calendar'), { application_id: id })" />
 
+          <RecruitmentDocuments v-if="data.status !== ApplicationStatus.Withdrawn" subject="application" :owner="data.id" :company-id="params.company_id" />
           <section v-if="data.can_manage && data.status !== ApplicationStatus.Withdrawn" :class="panel" class="space-y-5">
             <UiForm validation-route="audience.employer.applications.move" v-if="stages.length" class="space-y-2" @submit="move">
               <FormErrorSummary :errors="validation.pick('stage_key', 'closing_reason', 'closing_reason_code')" focus-on-error />

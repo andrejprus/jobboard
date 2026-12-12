@@ -66,12 +66,12 @@ final readonly class CommitJobDraft
                 'slug' => Str::slug($data['title']).'-'.Str::lower(Str::random(10)),
                 'status' => JobStatus::Closed, 'is_draft' => true,
             ]);
-            $existingDetails = $new ? [] : JobFormDetails::forJob($job)?->data ?? [];
+            $existingDetails = $new ? [] : JobFormDetails::forJob($job)->data ?? [];
             $copySource = $new && $draft->copied_from_id !== null
                 ? $company->jobs()->with('jobFormDetails')->find($draft->copied_from_id)
                 : null;
             $legacy = $copySource ?? $job;
-            $previousSalary = ($copySource?->jobFormDetails?->data ?? $existingDetails)['salary'] ?? [];
+            $previousSalary = ($copySource?->jobFormDetails->data ?? $existingDetails)['salary'] ?? [];
             $fields = $this->projection($data, $countryName);
             if ((bool) ($data['salary']['visible'] ?? true)
                 && ! isset($data['salary']['min']) && ! isset($data['salary']['max'])
@@ -81,7 +81,7 @@ final readonly class CommitJobDraft
             }
             if ($existingDetails === [] && empty($data['location']['country'])
                 && empty($data['location']['city_name']) && $data['work_format'] === JobWorkMode::Remote->referenceCode() && $legacy->country === null
-                && $legacy->city === null && $legacy->location !== null) {
+                && $legacy->city === null && $legacy->exists && $legacy->location !== '') {
                 $fields['location'] = $legacy->location;
             }
             if (! $new && $fields['expires_at'] !== null && $job->expires_at?->isSameDay($fields['expires_at'])) {

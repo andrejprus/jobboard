@@ -1,0 +1,756 @@
+{
+  "schema_version": 1,
+  "generator": "OpenAI ImageGen",
+  "scenes": {
+    "it-infrastructure": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An orderly row of contemporary server cabinets inside a small data center, three-quarter angle. The nearest open rack shows network switches and carefully bundled blue patch cables with realistic gentle bends. Dark charcoal server fronts, light walls, quiet white industrial lighting, no people. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Server racks in a data centre",
+      "category": "it-infrastructure",
+      "original_sha256": "4fece2c88618cc157070589b7040cb6d8b908f8d601db67fb648d0e9dde9ec82",
+      "original_filename": "exec-09617327-e3c5-403e-95b4-2a9925b0db01.png"
+    },
+    "artificial-intelligence-data": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An intelligent inspection station in a modern computer vision lab. A small industrial camera on a stand focuses on a row of identical blue and white components. A large monitor behind repeats their photograph with a few fine colored bounding boxes, without captions or visible UI words. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "An industrial camera at a computer vision testing station",
+      "category": "artificial-intelligence-data",
+      "original_sha256": "d3cc4c438d5d924f155fbb5f4d6230b649f30d6be95d462972ac83ccccf6f682",
+      "original_filename": "exec-7cefd40b-70e2-4080-b14b-879ac5de38cd.png"
+    },
+    "cybersecurity": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Editorial tabletop detail in a corporate security team's bright operations room. A physical metal-and-black USB security key on a small silver ring lies beside a dark laptop keyboard, with a privacy filter and blurred abstract panel of blue-green charts on a monitor in the background. No codes or legible text. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A hardware security key at a workstation",
+      "category": "cybersecurity",
+      "original_sha256": "9ebb52755cb4784bf1894ef9653974ca0627b0a2e2bfd91be694f528780fa307",
+      "original_filename": "exec-a7d890b3-3205-433b-972e-be0a726315d2.png"
+    },
+    "telecommunications": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A tall lattice cellular communications tower with white panel antennas and microwave dishes stands against a clear blue sky in rolling green countryside at sunrise. Long lens framing, power of scale. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A telecommunications tower with antennas",
+      "category": "telecommunications",
+      "original_sha256": "85d9df3ea00fa5d84b73ef312f6f9ee42d28d902f69b52d44a018719b7efd4b9",
+      "original_filename": "exec-21ff7c58-4413-429f-bcaa-9c9a970093e2.png"
+    },
+    "marketing": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A marketing team laying out a campaign on an oak studio table by large windows. Overhead close view. A cobalt product sample between small unbranded boxes, editorial photos, a color palette, a few printed blue and rust bar charts with no words. A single hand is arranging the images. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A team planning a marketing campaign",
+      "category": "marketing",
+      "original_sha256": "12271a2dadd5483f93f18f9e1c645d102bd0b090bd2d783bbc337355d117190d",
+      "original_filename": "exec-17fc5cfd-f47f-415f-b71c-fba177c40fe0.png"
+    },
+    "communications-pr": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A polished press conference setting just before the speakers arrive. Close foreground of a cluster of unbranded broadcast microphones with blue and black windscreens angled towards a podium. Rows of chairs, simple blue backdrop and a video camera in shallow focus behind. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Microphones for a press conference",
+      "category": "communications-pr",
+      "original_sha256": "8c49d151924d31b22ba81b59c25e54f20f484d0c9f92085017e7b8657889a08b",
+      "original_filename": "exec-1726e0a9-00b9-4c3a-9a26-53be74d61598.png"
+    },
+    "sales-business-development": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Candid side view of two adult professionals concluding a meeting with a handshake over a small meeting table, unobtrusive laptop and material swatches beside them. Cropped tightly at torso level, realistic anatomy. Sunlit glass office, warm wood accents. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A handshake at the end of a business meeting",
+      "category": "sales-business-development",
+      "original_sha256": "dc9994a3398b13ea3c406dfd71a3b3dafb5215b0fd0758baa2ae0ef9e5b8d606",
+      "original_filename": "exec-de184d58-75b2-4170-8dc2-94ec01bbd7fe.png"
+    },
+    "customer-service": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A detailed side view of a tidy customer service headset and microphone on a desk under a window. Softly blurred behind, modern acoustic screens, monitors and coworkers seen from behind. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A headset at a customer service desk",
+      "category": "customer-service",
+      "original_sha256": "6ba8e69e4ebc807689424605c0a3b7addaf9fbff28ef0ed6a84c842f6f1136d2",
+      "original_filename": "exec-b61f1720-12ff-44b6-8ae5-04a43369c22f.png"
+    },
+    "ecommerce": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. At a small online shop order packing station a worker in cobalt shirt seen only at torso level packs a neatly folded blue cotton garment into a brown cardboard box next to an open laptop with softly out-of-focus thumbnail grid. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A shop employee packing an online order",
+      "category": "ecommerce",
+      "original_sha256": "d98037a2bc2562947deb56825b18658e174faab321f6128e965d309e71f5a852",
+      "original_filename": "exec-196f7488-5528-4562-8ba4-0d68341a8c55.png"
+    },
+    "executive-management": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A modern executive boardroom during a strategy meeting viewed through glass. Focus on the central tabletop, notebooks, glass carafe and executives seen obliquely from behind in discussion by a window. Understated and practical. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A management meeting in a conference room",
+      "category": "executive-management",
+      "original_sha256": "1566e5a77ee0d94f760763049c9c5964c5b8b9df825db8a68efa7c4836968866",
+      "original_filename": "exec-7a33b190-8cc0-46e3-9b5a-493b8e4010df.png"
+    },
+    "project-product-management": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A product manager facing a clean Kanban board, arranging a grid of blue and apricot sticky notes on frosted glass, back of head barely visible at edge. Focus on organized cards. Minimalism. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Organising tasks on a Kanban board",
+      "category": "project-product-management",
+      "original_sha256": "97887d9932dd7a8d9835320581aa1f8afba412f03f4b6d489afbd0b046f5ba9f",
+      "original_filename": "exec-2cf00b96-e71c-4f55-8505-0b53974b1e10.png"
+    },
+    "consulting": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A business consultant at a client workshop with a tablet presenting simple blue bar charts, close-up of two professionals' hands, an open notebook and an analytical diagram in soft focus at a shared oak desk. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A consultant discussing business charts with a client",
+      "category": "consulting",
+      "original_sha256": "3292446be02145325e413a70b40bbdf9cb16fdcc0ca50feb5fcd024bddc2297c",
+      "original_filename": "exec-16f16381-6f3b-43ca-8e8e-b09e7f8f1fe5.png"
+    },
+    "administration-office": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A sunlit modern administrative office, in clear focus are tidy upright file folders with blank tabs, an administrative assistant handling a stack of documents at a desktop, side view over the desk, a small plant and glass walls. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Organising documents at an office desk",
+      "category": "administration-office",
+      "original_sha256": "f421cc9ac87371c14ba08d14bccda313ba7e83596b2b0fcd582a8fc10a46acce",
+      "original_filename": "exec-76ea3aea-fc63-4af2-84f2-a6cc5b6f9c29.png"
+    },
+    "banking-investment": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Modern European bank lobby. A teller at a curved oak counter welcomes a customer, seen from behind, with frosted glass partitions and restrained blue accents, broad light limestone columns and natural light. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A customer at a bank counter",
+      "category": "banking-investment",
+      "original_sha256": "bbab1527431eed1f3acdd609d2888ec61d868b2947a80d4a09be125dcf777a19",
+      "original_filename": "exec-f7d74fa2-c159-4221-902e-fed8a7a1f832.png"
+    },
+    "insurance": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An insurance claims assessor making notes on a tablet beside the slightly dented rear fender of a parked silver family car. Show only the assessor’s torso in navy jacket and tablet, a sunlit residential street behind, no people visible inside the car, no registration plates. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "An insurance assessor inspecting a dent in a car",
+      "category": "insurance",
+      "original_sha256": "4cb8fb53b5b4d0d6739dec5f1f44f09efa5e634aedf59014676968786ab2968c",
+      "original_filename": "exec-99ac5d74-1057-4d35-9602-458e5935d10d.png"
+    },
+    "legal": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A delicate brass balance scale on a bright oak desk with two thick unlabelled dark law books in a European legal office. Softly defocused shelves in the background. No gavel, no letters. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Brass scales and books on a lawyer’s desk",
+      "category": "legal",
+      "original_sha256": "e6e66ae6dda525629b565557fce174981abb5f4cbf0e91168204ae91a2935b5e",
+      "original_filename": "exec-0cf2cd0a-7713-45c1-a4b1-b64f4feea621.png"
+    },
+    "public-administration": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A bright municipal public service centre, wide view of calm modern service counters, a queue of two visitors seen from behind and a clerk greeting a visitor. No flags, no lettering. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Visitors at a municipal service counter",
+      "category": "public-administration",
+      "original_sha256": "a8b9c352aed87e55cb0c8885fe6448704d496083993a56e07f0df3f2b2f4810d",
+      "original_filename": "exec-c54ab063-1904-4dec-b082-4df67a957123.png"
+    },
+    "nursing-rehabilitation": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An adult physiotherapist in blue scrubs in a hospital rehabilitation room walking beside an older adult patient practicing on parallel bars, faces turned away and seen only from behind. Authentic clinical equipment. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A physiotherapist supporting a patient at parallel bars",
+      "category": "nursing-rehabilitation",
+      "original_sha256": "24bf99e98755ebf21cc0544917ccaee86c3e73ca0091a3e6a03538a2ef1289b7",
+      "original_filename": "exec-0f635cee-2c31-405e-aba1-ffc39ebe94a5.png"
+    },
+    "pharmaceutical": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Hands in a white pharmacist coat placing a plain white box on a clean pharmacy counter, shelves of softly blurred unbranded boxes, with a stainless counting tray and amber jars in the background. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A pharmacist handling a medicine pack",
+      "category": "pharmaceutical",
+      "original_sha256": "b306232789631f5dc13c6bd20215428ed4e720acc472e6cc4808c42303e58bbc",
+      "original_filename": "exec-1ba5f88a-1fb8-433b-a1ad-eb7a2ac352ea.png"
+    },
+    "psychology-mental-health": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A quiet counseling room, two pale blue fabric armchairs angled toward each other, a glass of water and notebook on a small table, tall green plant, warm indirect natural light through a sheer curtain. No people. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Two armchairs in a counselling room",
+      "category": "psychology-mental-health",
+      "original_sha256": "94ca0a0312cba9d35c09cd3f4e30bd212540f18bbf0cf958a22b534bad7c3bdf",
+      "original_filename": "exec-d5b78bd0-c276-4307-9c7b-8f7ae3edb5cf.png"
+    },
+    "social-services": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An adult social worker beside an older person filling out an assistance form together at a practical community centre with bookshelves. Close up from behind, people in ordinary clothes, facial features out of frame. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A social worker helping a visitor fill in a form",
+      "category": "social-services",
+      "original_sha256": "a7cd12a82cdaee76c773f446d6e52e2c2c2f27696ecb090c2cb17348952219f0",
+      "original_filename": "exec-dd67d0d3-8c90-4eda-8cfa-89fb7e260719.png"
+    },
+    "veterinary-animal-care": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A relaxed golden retriever dog on a veterinary exam table, a veterinary professional in blue scrubs checking the dog's heartbeat with a stethoscope, cropped so the human face is out of frame. Modern bright veterinary practice. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A vet listening to a dog’s heartbeat",
+      "category": "veterinary-animal-care",
+      "original_sha256": "4115c4cda12bb37329833147363971ad68817afb56de5da964428400197f60ca",
+      "original_filename": "exec-1d919690-1b5d-4fca-8c7f-961ac6ae6aa8.png"
+    },
+    "architecture-planning": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An architectural studio, an elegant detailed scale model of a compact European residential block built from pale birch and white board, on pale blue site plans in warm side light, engineering ruler on the desk. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A scale model of a residential block on architectural plans",
+      "category": "architecture-planning",
+      "original_sha256": "222cd95b74a951aeca91bce0224f1d9ae1d17d63b8cad40f773dbad24f2257c9",
+      "original_filename": "exec-07ea4601-f911-4abb-a309-8b0193abcf9c.png"
+    },
+    "engineering": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A mechanical engineer checking the dimensions of a precision-machined steel gear with a digital caliper at a tidy professional workbench. Close focus on the gear and caliper, rolled-up drawings on blue paper behind. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Measuring a machined gear with a caliper",
+      "category": "engineering",
+      "original_sha256": "100e43c001cdd68a3b97113e1cd568688ae1a31c2ddf5e3874b58ff5512375b2",
+      "original_filename": "exec-20937b10-a9fa-472b-bd56-a1af77a01538.png"
+    },
+    "electronics-robotics": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Close view of a small electronic circuit board under an inspection microscope at a neat antistatic electronics workbench in a bright research lab, neatly routed colored cables and computer screen out of focus. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A circuit board under an inspection microscope",
+      "category": "electronics-robotics",
+      "original_sha256": "feb4f41655dfa4539bcd186e7d345417c0903dbcfc863d82505fb48f06ba1e3c",
+      "original_filename": "exec-2237046a-af38-4d1d-abe0-9d70847cd02b.png"
+    },
+    "road-transport": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A single unbranded deep-blue heavy goods truck with a white box trailer driving on a rural European highway with trees and fields in early morning light, clear three quarter front view, no readable plate. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A lorry travelling along a rural motorway",
+      "category": "road-transport",
+      "original_sha256": "825e6ae8132c2c6ed16c784331517edccc6368d7d825594a738cd785478cfbf7",
+      "original_filename": "exec-15140208-b311-4260-bf6e-279e9fc0c68b.png"
+    },
+    "railway": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A modern dark blue and silver passenger train standing at a regional European railway station with a glass canopy. Strong leading lines, plausible tracks and catenary, no brand, no lettering. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A passenger train at a covered platform",
+      "category": "railway",
+      "original_sha256": "f5707ae735676bb94f66259dbeb0d5233806b583f2dab84b4bb5a34d4436734b",
+      "original_filename": "exec-d5d0a7ab-b117-4114-af5b-f8e18b4e797c.png"
+    },
+    "aviation-aerospace": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Wide side view of an unbranded white civil passenger airplane wing and large turbofan inside a light spacious aircraft maintenance hangar. Small wheeled service platforms and a distant engineer in blue overalls for scale. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A passenger aircraft engine in a maintenance hangar",
+      "category": "aviation-aerospace",
+      "original_sha256": "8e8e9f37c02554f2ffec0759f64dd83189b9da82f975f61eed036d8b16058135",
+      "original_filename": "exec-92dbd29a-1376-4e86-a366-45833014cdf4.png"
+    },
+    "maritime": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A red and navy container vessel moored at a commercial harbour, sunlit blue water in the foreground and tall dock cranes in the middle distance, wide angle. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A container ship moored beside port cranes",
+      "category": "maritime",
+      "original_sha256": "1284fe7fc642ffaefae006ac1784bc7e2e9aa248649e7c5057c4d98c9f931a25",
+      "original_filename": "exec-d9730527-1aaa-4e26-b9e5-dfee8368dfe9.png"
+    },
+    "logistics-supply-chain": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An elevated view of a modern logistics depot with a row of white freight trailers backed into loading bays and a blue cab turning in the forecourt, neat truck lane markings on a sunny day. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Freight trailers at a logistics centre’s loading bays",
+      "category": "logistics-supply-chain",
+      "original_sha256": "5282ee233b200bfdbbb0b0eb2192a3e1807d4add27f96b2072939584318217e6",
+      "original_filename": "exec-d75efe37-5797-402f-8988-c9b08cbea1c5.png"
+    },
+    "procurement": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Two purchasing specialists at a timber table comparing tile samples and the finish of two wood samples with a materials catalogue, office setting with focus on hands and carefully laid-out samples, unbranded clipboard, torsos only. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Purchasing specialists comparing material samples",
+      "category": "procurement",
+      "original_sha256": "7035ccab6b88c91d977d080c8695a22ea25597821a3655d0fbb156bec216846c",
+      "original_filename": "exec-50d45efd-6640-4317-8a39-72eab9090f35.png"
+    },
+    "forestry-fisheries": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A forestry specialist in a blue work jacket, protective helmet and safety gloves measuring the girth of a living spruce with a forestry measuring tape during a forest inventory. Baltic woodland in spring, gentle sun filtering through the canopy, side view from behind. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A forestry specialist measuring the girth of a tree",
+      "category": "forestry-fisheries",
+      "original_sha256": "95dd7a2279646989c8bc8cd3437b53f53a2aaf72657c0ae54a9cdbe03870a554",
+      "original_filename": "exec-a1c7fdce-ded9-4928-9fdd-7ce02e484afb.png"
+    },
+    "food-production": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A commercial artisan bakery line with rows of evenly baked golden loaves, stainless prep surfaces, clean conveyor and a worker in blue hairnet seen in soft focus at the rear. Realistic industrial production. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Fresh loaves on a bakery production line",
+      "category": "food-production",
+      "original_sha256": "96f4dd8c4394e7c452965a6b8669714a1158c55a0251da01769f151a4ece9277",
+      "original_filename": "exec-99d461ed-8f0d-4cb7-8c2a-be38ffb0da83.png"
+    },
+    "tourism-events": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Two travellers following an adult local guide with a folded street map on a tour of a generic cobblestone street in soft afternoon light, seen entirely from behind. No recognizable landmark, no national symbols or signage. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A guide and visitors on a walking tour",
+      "category": "tourism-events",
+      "original_sha256": "4662186231abf8c42e9607a9f0c89b84c4c776d21fa6904d108a3ce8cfed0447",
+      "original_filename": "exec-592a967b-b959-4f77-82d0-8cbda086af5e.png"
+    },
+    "beauty-personal-care": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Working tools on a clean contemporary salon countertop, metal hair cutting shears, black comb, brushes and a folded towel in front of a cobalt salon chair and softly illuminated mirror. No people. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Scissors, a comb and brushes in a hair salon",
+      "category": "beauty-personal-care",
+      "original_sha256": "84869e61d14758c1e2005e919658381a30179da65dcaac38c78c945cd521bcdb",
+      "original_filename": "exec-a18742fa-5430-46bf-9791-8dccd27aa438.png"
+    },
+    "cleaning-facilities": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Facility worker in blue uniform operating a commercial walk-behind floor scrubber in a wide modern sunlit office atrium. Focus on the machine, worker seen from waist down, realistic wet sheen. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Cleaning the floor of an office atrium with a scrubber",
+      "category": "cleaning-facilities",
+      "original_sha256": "a0747afe2af6789f73ca4b3a146ba506ed693c90f9754101eb041126ffe6c9a0",
+      "original_filename": "exec-7d51d87d-ed72-4c04-b1e7-a5d5ff38e941.png"
+    },
+    "security-emergency": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A neatly arranged fire rescue station bay, yellow and navy protective firefighter jackets and yellow helmets on open racks next to a red fire engine in soft focus. No people, no pins, no lettering. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Protective clothing and helmets at a fire station",
+      "category": "security-emergency",
+      "original_sha256": "8eb7158a79f76240608bb06b6a79d53be2e601a677962295a1959fcc5e4b66cb",
+      "original_filename": "exec-9a7c3bc1-76ef-41be-90be-0b3ab86095f1.png"
+    },
+    "media-content": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Behind the scenes of a video interview studio with a professional video camera on a tripod, blue backdrop, softbox lights and two empty interview chairs, believable studio with natural and artificial light. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A camera and lights in an interview studio",
+      "category": "media-content",
+      "original_sha256": "0b245c6992276abcd501897cc42f71c3c0fe7cdbc466a9fda2599346d23de184",
+      "original_filename": "exec-e0b4660a-bc29-4fc0-9769-979cb0373d0a.png"
+    },
+    "arts-culture": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A quiet classical chamber music rehearsal room, a wooden cello on a proper stand beside a piano and simple black music stand. A wooden stage and deep blue theatre curtains beyond, no people. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A cello and piano in a rehearsal room",
+      "category": "arts-culture",
+      "original_sha256": "06464eb6811772393b0bd934a6d154c334991704de83914d88a7fbbe042449c5",
+      "original_filename": "exec-f9a8f900-6208-42ca-b3a9-59220147b551.png"
+    },
+    "sports-fitness": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A bright contemporary fitness studio with a neat rack of matte black dumbbells in foreground, rolled blue exercise mats, clean wood floor and sunlit high windows. No text or branding, empty room. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Dumbbells and exercise mats in a fitness studio",
+      "category": "sports-fitness",
+      "original_sha256": "7d1dc0c857c70649261b114cf2c327c052205f370c7ed63c80f42b511d3e7e9c",
+      "original_filename": "exec-56756676-5eeb-4dcc-b4d7-83255aa6a3cf.png"
+    },
+    "environment-sustainability": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Modern municipal water treatment facility with a circular blue settling tank and steel walkways surrounded by woodland, photographed from a moderate height. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Circular settling tank and walkways at a water treatment plant",
+      "category": "environment-sustainability",
+      "original_sha256": "61d71825f0f561cff36759ca83cd0460a5b829407ee7e957ebf585d9fcd88f7c",
+      "original_filename": "exec-0997749e-b59e-4b43-9624-bc6e849148da.png"
+    },
+    "mining-extraction": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Wide view down into a limestone quarry with terraced rock faces and a yellow mining dump truck on a broad graded road, morning light. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Haul truck on a terraced limestone quarry road",
+      "category": "mining-extraction",
+      "original_sha256": "c07fd72c7d4fdefa7b936a637c9c590a486a23493b91cebea316593a9c1ba8a8",
+      "original_filename": "exec-021200f6-6183-46ea-a385-2695e0192f41.png"
+    },
+    "real-estate": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Property walk-through in a light modern apartment. Close foreground focus on a keyring with two silver house keys, floor plan and tape measure laid out on the kitchen island, view towards the large windows. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Keys and floor plan on a kitchen island in an apartment",
+      "category": "real-estate",
+      "original_sha256": "3b3013ad8584ac2bf78ab94ac67b4657951b5b9757ea8787006828abcb89738e",
+      "original_filename": "exec-be440e6e-83a8-406c-98f4-e683bb43b95b.png"
+    },
+    "nonprofit-humanitarian": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Volunteers in a clean community warehouse packing dry food and household supplies into open unbranded cardboard boxes, hands and torsos in view as a blue crate is prepared for delivery. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Volunteers packing food parcels in a warehouse",
+      "category": "nonprofit-humanitarian",
+      "original_sha256": "80f5f6e3d376a38be19db6ee336895076a07ce6415809a37db2f3ace823a9c02",
+      "original_filename": "exec-d49579e3-6e22-46b6-b274-702a414823b0.png"
+    },
+    "translation-localization": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Soundproof simultaneous interpreting booth overlooking a softly focused conference hall. Two professional headsets on a console with gooseneck microphones, note pads, chairs and a window to the conference below. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Interpreters’ headsets and consoles overlooking a conference hall",
+      "category": "translation-localization",
+      "original_sha256": "00774dcdb25bef91fcf169c9c89559642cda58b965c510592303a73f8392bc16",
+      "original_filename": "exec-34e7d926-11f7-4ada-b382-b849b60c9543.png"
+    },
+    "skilled-trades-maintenance": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A plumbing professional in navy workwear seen from behind fitting copper pipes in a glazed utility room, neat mounted brass fittings in the foreground and orderly tools. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Plumber fitting copper pipes in a utility room",
+      "category": "skilled-trades-maintenance",
+      "original_sha256": "e6bb1c29eb844a56d687d3ee1452cedf98245375b7df33c1d181c139e63f3234",
+      "original_filename": "exec-5d71a365-4e3d-4099-b5b0-aeea3220bce2.png"
+    },
+    "fashion-textile": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Pattern-making studio with fitting mannequin draped in natural linen, tailors' shears, rolled fabrics in soft warm tones and a dark blue measuring tape on a large cutting table. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Dress form, fabrics and cutting table in a tailoring studio",
+      "category": "fashion-textile",
+      "original_sha256": "5136fb392c1d9bbe2da4b02f2a171488a96b5fa3576098f55cf7cf97dbcabaed",
+      "original_filename": "exec-b1016d3a-457a-4187-bf4f-32ac80b0ea9a.png"
+    },
+    "domestic-care": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A home support worker in casual blue clothing serving tea and setting a breakfast tray at an older adult's kitchen table, two pairs of hands in natural poses, soft morning light. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Home care worker serving breakfast at a kitchen table",
+      "category": "domestic-care",
+      "original_sha256": "8a19b000a81c780005fb75ba9e8c2057663ca24137c5b87932741f589386c08a",
+      "original_filename": "exec-110c443c-0557-428a-97c9-410d261ac0fe.png"
+    },
+    "printing-advertising-production": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Commercial print shop. A wide-format printer produces a large sheet of bold geometric colour swatches in cyan magenta and yellow on a rolling print bed, focus on freshly printed material. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Wide-format printer producing a geometric colour chart",
+      "category": "printing-advertising-production",
+      "original_sha256": "7271f148568ce96c3390578269ce3ccb62827245b2b03c33e5ffa869a26a5041",
+      "original_filename": "exec-6e4bb89b-9809-4694-9d67-9e473306a77c.png"
+    },
+    "occupations-sales": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Wholesale showroom at a contemporary distributor of homewares. A sales representative in a blue jacket and a buyer seen from behind compare ceramic samples on a display shelf, small boxes and catalogues softly lit in the background. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A sales representative and a buyer comparing ceramics in a wholesale showroom",
+      "category": "sales",
+      "original_sha256": "e3571677c6dca97866bfa97d2111b490b6743d76b3f902b5970621205c8c45b6",
+      "original_filename": "exec-ce109eb8-7e34-4614-beae-7dbe3fdaae08.png"
+    },
+    "occupations-product": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Close over-the-shoulder view of two product designers testing a new phone application prototype laid on a desk surrounded by hand drawn wireframes, simple blue buttons, no words. Tablet and clipped research notes. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Designers testing a mobile app prototype beside interface sketches",
+      "category": "product",
+      "original_sha256": "6cc0f63582d46596a9130e7c9b81c072766ec026f8b71878eedad960e5914084",
+      "original_filename": "exec-7b73b401-5fb3-4c09-bed0-cc56a8e1042e.png"
+    },
+    "occupations-customer-support": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A single support specialist wearing a slim headset in a potted plant-filled home office, viewed from behind, speaking on a call and checking two generic help requests on the monitor, fingers resting on keyboard. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Support specialist taking a call at a home workstation",
+      "category": "customer-support",
+      "original_sha256": "05426be6df547a50a598b711cfe2edb419e61c4e94cd2d9328d8e6e1896814a5",
+      "original_filename": "exec-e44062d2-0e17-4214-97f2-2a09df5475f8.png"
+    },
+    "occupations-finance": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Well-organized bank counter. A professional teller and an adult customer, torsos and hands only, meet across a light wooden desk with a card terminal, pen and simple financial chart, bank lobby in soft focus. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A bank employee and a customer at a counter with a card terminal",
+      "category": "finance",
+      "original_sha256": "3ce550b5b2c64f9dd904f735c9978ab7752a8de0391c7467863f6df9ae0081e6",
+      "original_filename": "exec-f803c010-b3e3-4672-b0d6-096c57a81b5a.png"
+    },
+    "occupations-hr": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A training facilitator holds up a trio of abstract colored workshop cards for new colleagues sitting around a large table taking notes. Seen from behind the group, focus on the cards and table, faces out of frame. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Trainer using coloured cards in a workshop for new staff",
+      "category": "hr",
+      "original_sha256": "64e9ce64704a30d4e94fe5bfe231064b53e9e8a53786a91e42490e58dcbfbf42",
+      "original_filename": "exec-503bc6e5-cb84-4f89-8d22-957d4cc10bd0.png"
+    },
+    "occupations-architecture": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Landscape design studio with a large realistic scale model of an urban park with tiny trees, cycle paths, lined avenues and surrounding buildings, drafting instruments beside the model. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Scale model of an urban park with tree-lined paths and buildings",
+      "category": "architecture",
+      "original_sha256": "ee8db1835333e60a0efdd245ce60475480e0ad0ee85b47364e919fa1737eb492",
+      "original_filename": "exec-9cbdbad9-f206-4c47-8d21-e18a1f5732f7.png"
+    },
+    "occupations-air-sea": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Coastal transport hub. Compact white and blue passenger ferry coming alongside a pier with a port terminal, a single white passenger airliner high on the approach to a distant coastal airport. Soft coastal morning light, no readable markings. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Passenger ferry at a pier with a plane approaching over the coast",
+      "category": "air_sea",
+      "original_sha256": "39df5c65126dea867d4b31e2009a287a9ada36238fd8830a1993dba6371d9ff2",
+      "original_filename": "exec-ec7fee41-0bed-4440-a3ce-b7d906e391dc.png"
+    },
+    "occupations-auto": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Mechanic in overalls and work gloves attending to an exposed wheel hub on a raised car, workshop lift and tire trolley in background, waist-down framing. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Mechanic working on the wheel hub of a car on a lift",
+      "category": "auto",
+      "original_sha256": "143a6139444e327cc8e5ce98839d23047273ccb8e8687ebc5d4ab421b151ba83",
+      "original_filename": "exec-3336e224-09da-4b96-a886-814f427a6247.png"
+    },
+    "occupations-transport": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Intermodal freight yard from above: freight train alongside neat rows of empty container trailers and trucks, regular lines and a clear industrial composition. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Freight train and trucks at an intermodal terminal",
+      "category": "transport",
+      "original_sha256": "71ca62eba070a29ca83e1343e98fb5050a436a5b70305df028f1f3b69a11c0bc",
+      "original_filename": "exec-29df0678-68c6-4edb-a8e1-0cc15efbf3d3.png"
+    },
+    "occupations-mining": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Exploration geologist's field station beside a quarry. A gloved hand with a magnifying loupe examines a cut rock core laid among several rows of carefully arranged cylindrical rock samples in wooden trays. No labels. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Geologist examining a rock core with a magnifying glass",
+      "category": "mining",
+      "original_sha256": "08b78832bfaf37a41b4fed5e6ec708c467d7caf8e67e0566bd3e4092aa774211",
+      "original_filename": "exec-5d398592-7a30-4171-9dd6-0e4a6587be7a.png"
+    },
+    "occupations-environment": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Water quality professional collecting a sample on the shore of a wooded urban lake with a clean sampling jar, hand in a protective glove and compact portable water meter. Focus tight on the water sample. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Water sample and portable meter at the edge of a lake",
+      "category": "environment",
+      "original_sha256": "6df834772e22be7f3721c4fedaee661458e1850ad4a79ee3441a75b4467c0961",
+      "original_filename": "exec-ef202f6f-bf8f-480b-9f4e-960cfa0930f1.png"
+    },
+    "occupations-power": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Renewable electricity generation. Rows of deep blue photovoltaic panels with white wind turbines far off among carefully maintained grassland, solar farm in summer. Clear sky and luminous evening sunlight. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Rows of solar panels and wind turbines in the distance",
+      "category": "power",
+      "original_sha256": "641ff45d0f1daf8e1d957b1884360d423b496c3032c7c2b7b60d20d67d515e0e",
+      "original_filename": "exec-8570cd18-f964-48f3-9c7e-07335f339849.png"
+    },
+    "occupations-public": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Local government service desk in a bright civic hall, an anonymous visitor seated across a staff member, viewed from the side with heads cropped, hands exchanging a plain grey folder across the counter, open waiting area in background. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A visitor handing over a folder at a municipal service desk",
+      "category": "public",
+      "original_sha256": "8fbf8b3dd9772a4942edc3c4a5fdba34896fcf15e7b4adc7ed8758f454485b62",
+      "original_filename": "exec-d33dba70-e145-41f9-9037-e8bbf95704d3.png"
+    },
+    "occupations-technology": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An over-the-shoulder view of a data developer working at dual computer monitors that show abstract blue scatter plots and the blurred structure of a code editor, modern shared office desks, natural morning light. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Developer reviewing charts and code on two monitors",
+      "category": "technology",
+      "original_sha256": "c38cd56cdbc061cc8be602d0762830d5591b6c11785c7b3bae81c60a706aeebb",
+      "original_filename": "exec-d2322fee-fdad-465d-b13b-f547253f6ae0.png"
+    },
+    "occupations-service": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Wide view down a bright professional contact centre with separate workstations, soft blue fabric dividers, customer agents seen from the back wearing discreet headsets at their monitors. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Customer service team at separate workstations in a contact centre",
+      "category": "service",
+      "original_sha256": "5cb38da89dd35a59359b6a4b7d80c71e9fa015982307b3c35c5ae568d7daa641",
+      "original_filename": "exec-3a6830e2-fb9e-4ccf-8c10-9064701b14ea.png"
+    },
+    "occupations-beauty": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Professionally arranged hairdressing salon, dark teal styling chair facing a wall mirror trimmed in pale oak and a neat tray with professional hairbrushes and blow dryer, reflections consistent and no people. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Styling chair, mirror and hairbrushes in a hair salon",
+      "category": "beauty",
+      "original_sha256": "88e86ab5c339fc686554dd79a0dd71d2747afb456e2a8daebceb2004fa9e9e52",
+      "original_filename": "exec-15c119ef-ea68-4e91-982f-c9aab86df032.png"
+    },
+    "occupations-culture": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Sunlit reading hall of a community library with orderly bookshelves, book spines blurred, individual reading lamps and a librarian pushing a cart seen from behind in the distance. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A library reading room with shelves, study tables and lamps",
+      "category": "culture",
+      "original_sha256": "b2cf1572ca0e4308e9ad8580b3d6cfcac53db1b5bc34137a11190fbc36b1c37c",
+      "original_filename": "exec-1874c606-3335-4a6e-b0ae-db67baa1618a.png"
+    },
+    "occupations-craft": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Cabinetmaker's hand plane on a blond hardwood work bench, fresh curled shavings and partially assembled oak drawer with traditional dovetail woodworking. Workshop with clamps in the background. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Wood plane, shavings and an oak drawer on a workbench",
+      "category": "craft",
+      "original_sha256": "277d644647159bfbf793f0ac8224119f54b9a924db0759791a5ada1a162b4c6e",
+      "original_filename": "exec-5feb58d3-18dc-4b54-b0d0-60209313d8b4.png"
+    },
+    "occupations-media": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Book publishing and editing. A tabletop of printed book proofs with typesetting marks slightly out of focus, two open sample books and a blue pencil in a writer's hand. No legible words, light from the left. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Editor reviewing printed book proofs with a blue pencil",
+      "category": "media",
+      "original_sha256": "4acaa1a6327fb35b190d6051ee2e78be6d48b3c39e0c916d39fc08bf877e1a60",
+      "original_filename": "exec-7f8b03a3-1da9-4764-ab5c-1f7f649e2031.png"
+    },
+    "occupations-medical": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Hospital pharmacist sorting fresh unmarked white medicine boxes into a pharmacy drawer in a brightly lit dispensary. View of gloved hands and white coat, no brands or labels, no faces. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Pharmacist arranging medicine cartons in a dispensary drawer",
+      "category": "medical",
+      "original_sha256": "2af39488c817b857a96c2c74789d86fa446b2bef443af596e7fc9d6c3b5127b3",
+      "original_filename": "exec-444f3037-d832-4cf1-ba4d-ff9afd8d9df6.png"
+    },
+    "occupations-metal": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Precision metal machining in an industrial workshop. A stationary polished machined aluminium part on a CNC mill bed and an array of accurately milled circular openings and channels. Finely curled metal shavings in natural perspective. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Machined aluminium component on a milling machine",
+      "category": "metal",
+      "original_sha256": "9fec798066cc6066580aa895d79bc136f9e49db62094b88e2cd5af0a6d85a944",
+      "original_filename": "exec-2d61d00a-9353-4d00-874b-f62978df7ba4.png"
+    },
+    "occupations-fashion": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Close view of a shoemaker's bench, leather shoe upper on a wooden last, tan calfskin pattern pieces, spools of stitching thread arranged in order. A craftsperson's apron softly blurred behind. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Leather shoe upper on a wooden last at a shoemaker’s bench",
+      "category": "fashion",
+      "original_sha256": "e40fc3c6eb7444a4e3f3b1c0d8423e743625c22e16b24d5303c422de14a50c46",
+      "original_filename": "exec-c3161262-881a-4b06-9501-8ad8a2950dab.png"
+    },
+    "occupations-science": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An optical physics laboratory, with prisms, mirrors and a large clear convex optical lens on precision stands, on a dark perforated optical table. A subtle rainbow light reflection falls on a white screen at one side, professional workspace. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Lenses and prisms on an optical laboratory bench",
+      "category": "science",
+      "original_sha256": "f96cca87f7cdece00d6ef76036304eb083be7265e6d5fedc4cf560e59383b347",
+      "original_filename": "exec-898e9ad1-849a-4fc3-a0c7-698478c9283f.png"
+    },
+    "occupations-property": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. View over the shoulder of a facilities supervisor at the entrance of a contemporary apartment building, inspecting the lobby with a tablet. Blue utility jacket, bright glass lobby, plants and a lift, no legible signs. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Building manager inspecting a residential lobby with a tablet",
+      "category": "property",
+      "original_sha256": "a25659f07b7b16b9825d4a770f240633debcf4af53dd2ce4ff60f1b4ccdb6630",
+      "original_filename": "exec-47405bdb-0c49-46da-808b-aa4eab726360.png"
+    },
+    "occupations-office": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An archivist standing in a records room with rows of neatly organized binders, selecting a single blue binder from a tall archival shelving unit, seen at side angle with hands in focus. No legible characters. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Archivist taking a binder from a records shelf",
+      "category": "office",
+      "original_sha256": "b969f25acd4d4dee715f8f2fb4435f8458f35a01ddaa21dce6e9b49ce6553161",
+      "original_filename": "exec-3909ff9e-b718-413b-973d-b47308995994.png"
+    },
+    "occupations-security": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A community rescue service at a lakeside station. An unmarked orange rescue boat on its trailer with red flotation rings, neatly hung life jackets, calm water in the background. No emergency or people in distress. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Rescue boat and life jackets at a lakeside rescue station",
+      "category": "security",
+      "original_sha256": "deee1bf3a37465e157122058db6c1ad0543ea19fd4ea031937e18cec75936b80",
+      "original_filename": "exec-43fe70a5-0139-4570-9487-78458ff18024.png"
+    },
+    "occupations-food": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Artisan baking in a commercial bakery. A rack of fresh crusty golden loaves, baker's hands checking a tray, modern ovens behind and soft natural side light. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Baker checking a tray of golden loaves in a bakery",
+      "category": "food",
+      "original_sha256": "e6e5c8b6fef73212eb83d9a51f4b6d1121c24adc50a0781ea100e74730114e03",
+      "original_filename": "exec-415f343b-9585-4f2a-afb9-e1c51380d20d.png"
+    },
+    "occupations-support": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Postal worker in a muted blue uniform sorting envelopes and small parcels into pigeonholes in a neighborhood mail depot. View from behind the worker, no visible faces or addresses. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Postal worker sorting envelopes and parcels in a mail depot",
+      "category": "support",
+      "original_sha256": "5d03217f93b648ff5a0ddbad5cfd506952341db7f96a3c10615f6b49bc11ed54",
+      "original_filename": "exec-31c73f2f-d641-4c19-905f-a92e6b204c16.png"
+    },
+    "occupations-law": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An original blank brass justice scale on a lawyer's office desk next to stacks of closed plain law books, an open folder and a dark blue fountain pen, warm oak shelves behind. No gavel or lettering. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Brass balance, law books and a folder on a lawyer’s desk",
+      "category": "law",
+      "original_sha256": "90ff2c40b1561d296b838f5e559de462b784a3d59aa9d1b01134805d6b66f44d",
+      "original_filename": "exec-0e2b42f7-0d65-4fde-a048-c6145cdf075e.png"
+    },
+    "occupations-industrial": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An appliance assembly facility with a clean line of partly assembled white washing machines and workers in practical clothing inspecting the units in a broad, realistic factory setting. Seen from behind, blue ceiling gantries. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Workers inspecting washing machines on an assembly line",
+      "category": "industrial",
+      "original_sha256": "fc48b3d1ffc0ff7950bb3b9982df63ad6ab30e228a2f34d4982091f4a156c6fa",
+      "original_filename": "exec-b1286b12-c274-4d72-80ca-c51d88301bdd.png"
+    },
+    "occupations-horeca": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A cook at a professional catering pass adding the finishing touch to multiple neatly arranged plates of roast vegetables with fresh greens on a stainless-steel worktop. Hands and plates in focus, open kitchen softly blurred. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Cook garnishing plates of roast vegetables in a professional kitchen",
+      "category": "horeca",
+      "original_sha256": "8d1bd9d5f94173985756116e6c7bdfbaf7336614fa6508535b657decf7a29e4f",
+      "original_filename": "exec-9c2b5399-e2f5-4880-aecd-671aa2dff20e.png"
+    },
+    "occupations-management": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Business management meeting at a contemporary office. Over-the-shoulder view from behind a seated manager, across workbooks to a board with unlabelled financial projections, one facilitator pointing at a growth chart with a pen, seen from the side with face out of frame. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Management team reviewing a business forecast in a meeting room",
+      "category": "management",
+      "original_sha256": "e253d4cb1baaecaf69bf3ccd18450ed95e5b8e7782c5c97ab663552ed90134a5",
+      "original_filename": "exec-cccc9c33-8c7d-41ed-991a-8a19c49aa4dc.png"
+    },
+    "occupations-care": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Home care support, a professional home visitor in a soft blue cotton shirt and an older adult in a light cardigan, seated side by side, gently doing a jigsaw puzzle together at a sunny dining table, close focus on the puzzle and their hands only. Respectful, no faces in shot. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "A care worker and an older person doing a jigsaw puzzle together",
+      "category": "care",
+      "original_sha256": "3dd3c2600c1bbddad7b98ac8619d32150166d1b7fce776eaaacf4c015c3d7596",
+      "original_filename": "exec-bb2b3b85-ce6d-49f2-afa9-010464f14673.png"
+    },
+    "occupations-sport": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Sports instructor setting orange training cones on an outdoor running track beside a small training hurdle in the early morning. Low angle showing the instructor's shoes and hands placing a cone on the red track, white lanes curving into the distance. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Coach arranging training cones on a running track",
+      "category": "sport",
+      "original_sha256": "12f2ce6e16e21de80f5ddb54317d6d2167244150217c3c243e604c8041054325",
+      "original_filename": "exec-91764005-da40-4ea0-9d1f-15feda9881ed.png"
+    },
+    "occupations-telecom": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Broadcast communications studio overlooking a city. A professional live radio microphone on a boom arm next to a mixing console and headphones in front, acoustic wall panels and glass separating the control booth. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Microphone, mixing console and headphones in a radio studio",
+      "category": "telecom",
+      "original_sha256": "62d58eabfb85b3dccc1420a53e606f1abaa8bd9948d56b47b6cdd31486a97290",
+      "original_filename": "exec-d6660476-daf0-4cf2-9275-728040bca64a.png"
+    },
+    "occupations-travel": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Hotel event venue ready for an international conference. Welcoming foyer with a small registration desk, a tray of blue lanyards with blank cards, rows of conference seating through tall open doors, modern warm lighting and a group of suitcases on a chrome cart. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Conference registration desk and meeting room at a hotel",
+      "category": "travel",
+      "original_sha256": "77cbcdf2d8f48c89299de0b5abaf2cbcddcefab5680f13bae49d30603d3286d3",
+      "original_filename": "exec-14690e80-4668-4f2e-bb34-41c1a131b368.png"
+    },
+    "occupations-cleaning": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Housekeeping supplies and neatly folded fresh towels on a tidy professional cleaning cart positioned just outside a sunlit hotel room. Clean spray bottles without labels and two microfiber cloths, real hotel corridor perspective. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Housekeeping cart with fresh towels and cleaning supplies",
+      "category": "cleaning",
+      "original_sha256": "c5bc3efc23597773c9e48f6792e9e060c6787e792118a0e5a19a8e1763f5a1ef",
+      "original_filename": "exec-8784ee53-881d-40cc-b4bb-7589bfe7c25c.png"
+    },
+    "occupations-animals": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A veterinary care professional in blue scrubs listening to a relaxed golden retriever's chest with a stethoscope in a bright, friendly clinic. Gentle hands on the dog's fur. Dog in clear three-quarter view and the professional's face outside crop. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Veterinary professional examining a dog with a stethoscope",
+      "category": "animals",
+      "original_sha256": "cdcfc130984e5b2e6228bf8fc05b3985230be366915bf8f0eef73f83a27a8119",
+      "original_filename": "exec-0581329b-1f38-4825-8b89-709ad3a72916.png"
+    },
+    "occupations-military": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. An empty service uniform storeroom in a public service academy. Pressed unmarked plain olive-green dress uniforms hanging on a rail, neatly folded olive clothing and polished black service shoes on the adjacent shelves. No people, no flags, no insignia, no badges, no weapons, no tactical items. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Pressed olive uniforms and polished shoes in a uniform storeroom",
+      "category": "military",
+      "original_sha256": "f8a0210cef2ae7e3636068ebe601fab4141069c27f4343fd26cc5be77e2be169",
+      "original_filename": "exec-4f2a81eb-001d-4a02-9a56-b1bf2b1f74a0.png"
+    },
+    "occupations-supply": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. A procurement officer in a high visibility vest checking the delivery manifest on a tablet and inspecting a pallet of small sealed shipping boxes in front of an orderly storage rack. Boxes without logos. Close up on tablet from behind. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Procurement officer checking a delivery with a tablet",
+      "category": "supply",
+      "original_sha256": "aeeb254b539017a10ad045979e677ffab34d08d6ea960dee41e8d97641bc0794",
+      "original_filename": "exec-20bc675d-4920-43cb-a2b6-b2e9598341db.png"
+    },
+    "occupations-other-occupations": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the professional category page of JobBoard. A horizontal composition in 16:9. Vocational training centre's multi-purpose workbench. A small timber stool being assembled with wood samples, rulers, graphite pencils, a tool apron, pliers and blue work gloves, shelves with other creative trades equipment softly blurred. Unoccupied, calm composition. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Wooden stool and hand tools on a vocational training workbench",
+      "category": "other-occupations",
+      "original_sha256": "dc484642b197fd4e4c8d04b0bfebc617d99f64e290ca1bb216f1f2bb7d6adc39",
+      "original_filename": "exec-6da2a0db-b51f-45de-8630-ee208add9fae.png"
+    },
+    "team-software": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. A small cross-functional development team meets around a desk reviewing a screen of softly out-of-focus code and a design sketch, cropped from the rear, afternoon light and a potted plant. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Developers comparing a sketch with the code on a screen",
+      "category": "software-development",
+      "entity_type": "industry",
+      "original_sha256": "ed7154aea48279b91f9716b109dca7b78b4e606a141f9c97d39c699fe5108168",
+      "original_filename": "exec-56b6b741-5fcf-4f0b-8c55-5119d98a508f.png"
+    },
+    "team-finance": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Two financial controllers in a bright office side by side reconciling figures on a report with a desk calculator, framed from over one shoulder. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Finance colleagues checking figures in a report",
+      "category": "finance",
+      "entity_type": "industry",
+      "original_sha256": "4f1856f1e46a5009a7c1d632bc8d8ff0961447aa3663ed5d486715bbc0ecae67",
+      "original_filename": "exec-27fab1eb-5204-4b04-8708-1e75ead226e6.png"
+    },
+    "team-manufacturing": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Assembly team of three adults in blue jackets with safety glasses standing next to a factory conveyor inspecting an unbranded electric appliance in a clean modern assembly hall, backs to camera. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Assembly team inspecting an appliance on the production line",
+      "category": "manufacturing",
+      "entity_type": "industry",
+      "original_sha256": "a4e4aaada5218fa637b8d5299b52651e8f81eb5a783b09dd86f94b67108bc884",
+      "original_filename": "exec-20006ece-510a-449b-b4a5-2ab65b0f495d.png"
+    },
+    "team-logistics": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Two dispatch coordinators in vivid yellow safety vests on a sheltered dock consulting a shipment schedule on a tablet, loaded racks and a parked van at a safe distance. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Dispatch staff checking a shipment at a loading dock",
+      "category": "logistics",
+      "entity_type": "industry",
+      "original_sha256": "653f355ea52a0862e6879bf42d0df93c5965aa2f4cc4a9f657a2e9f6e5596a02",
+      "original_filename": "exec-8cf4c710-d742-4d9d-b1a4-97bc302cf615.png"
+    },
+    "team-construction": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. An overhead documentary view of a team of site supervisors wearing white and blue safety helmets, reflective work jackets and work gloves, reviewing an architectural blueprint on a site table in a fenced construction area. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Site supervisors reviewing a blueprint together",
+      "category": "construction",
+      "entity_type": "industry",
+      "original_sha256": "a6f7bb8a1736dba1de5acdab8c7a14298ae0911288f7cc6864fe4d38d46f7155",
+      "original_filename": "exec-6779e2c5-0c87-4dcb-8c36-4f36dec4d9fe.png"
+    },
+    "team-healthcare": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Medical reception staff in blue and teal scrubs coordinating appointments at a clinic desk, discussing a wall schedule board with no legible information, photographed from behind. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Clinic staff coordinating appointments at reception",
+      "category": "healthcare",
+      "entity_type": "industry",
+      "original_sha256": "e3051e62269b6fedb2a39ace92736c02f77742f35f91c2995e3cf9133617083f",
+      "original_filename": "exec-3d28b8fd-96f0-4614-a1fc-60fad5ee5bec.png"
+    },
+    "team-retail": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Three shop assistants sorting colourful shirts on rails and folding clothes for display in a bright contemporary shop, seen over a shoulder. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Shop assistants arranging shirts for display",
+      "category": "retail",
+      "entity_type": "industry",
+      "original_sha256": "cc61876a602e5e5e6a0dbfb669f2544f629137a0251c7ebb83ffe3053b5d36d8",
+      "original_filename": "exec-5ffd9d11-ea29-43a5-ac57-73aa7568eb79.png"
+    },
+    "team-education": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Adult instructors planning a seminar around a classroom table, educational materials, soft colored plain paper cards, notebooks and a laptop. Candid shoulder-level view from behind. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Instructors preparing a seminar at a classroom table",
+      "category": "education",
+      "entity_type": "industry",
+      "original_sha256": "e9298a858c072834c7c027e1193f7fdff67146e2ff31f0573076ab81a252471a",
+      "original_filename": "exec-a2f4217f-bad8-45c2-8903-417702496fa2.png"
+    },
+    "team-marketing": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. A creative director and two marketing designers around a light oak table sorting printed swatches, unbranded campaign photographs of fruit, poster layouts and a tablet. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Creative team choosing photos and colours for a campaign",
+      "category": "marketing",
+      "entity_type": "industry",
+      "original_sha256": "243b4b1405825e3fda1af497bb0caadfed34cfbfec90befd785724694fb135b3",
+      "original_filename": "exec-2eec8f6e-64fe-4370-9430-72370d70b878.png"
+    },
+    "team-restaurant": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Two chefs in white kitchen jackets in a stainless steel restaurant kitchen preparing a row of plates of roasted vegetables at the pass, camera over one shoulder. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Two chefs plating vegetables in a restaurant kitchen",
+      "category": "restaurants",
+      "entity_type": "industry",
+      "original_sha256": "653fed1a247aaa9665bb46dc16383705c951427f4d226df3cfb2838ecb6c4613",
+      "original_filename": "exec-2733a4b1-5578-42a4-8af7-57ab55d2b09e.png"
+    },
+    "team-hotel": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. A small team of hotel receptionists in matching slate-blue uniforms behind a warm oak reception counter arranging plain key card envelopes, soft light, bronze lobby lights. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Hotel reception team preparing key card envelopes",
+      "category": "hotels",
+      "entity_type": "industry",
+      "original_sha256": "4e561cee2d020f5004d01bd1e42f602d30fc73c364df0087db75c59fbc8c0771",
+      "original_filename": "exec-b07fda26-27bf-40cb-9b81-e4acc9123eaa.png"
+    },
+    "team-automotive": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Two vehicle technicians in navy coveralls and safety glasses checking the readings on a diagnostic tablet beside a parked modern compact car in an immaculate service bay, seen from behind. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Workshop technicians reviewing diagnostic results beside a car",
+      "category": "automotive",
+      "entity_type": "industry",
+      "original_sha256": "75ec723f38d8a3362a3850a68dd74ff138bad6de65beef94c92f0215cd71cdd2",
+      "original_filename": "exec-3d9c0f6a-5790-4e54-855e-427dd38c830f.png"
+    },
+    "team-consulting": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Three business advisors arranging a process map from blank colored notes on a workshop wall. A side view from behind of the team interacting with the board. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Consultants using coloured notes to map a process",
+      "category": "consulting",
+      "entity_type": "industry",
+      "original_sha256": "b9d0e7de554b9c20820bee8c97e6e6d3b1ce4ee48ba2408f130ad3f8f46940a9",
+      "original_filename": "exec-dc84d784-d3a7-4165-80c2-316164e549bb.png"
+    },
+    "team-agriculture": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Two horticulturists inspecting trays of seedlings together in a bright modern greenhouse, rows of green plants, blue overalls and a tablet. Camera behind them, plants in focus. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Horticulturists checking seedlings in a greenhouse",
+      "category": "agriculture",
+      "entity_type": "industry",
+      "original_sha256": "f0544d6d4e682cd224f1c9b4cdfe2eca5eeb7cac2916b1b8cc37063020640bba",
+      "original_filename": "exec-d929e2b8-167e-4efc-a1fe-8a230348ce8a.png"
+    },
+    "team-environment": {
+      "prompt": "Use case: photorealistic-natural. Asset type: original, realistic workplace photograph for the team gallery of a fictional JobBoard company. A horizontal composition in 16:9. Two environmental surveyors in waterproof blue coats comparing an electronic meter and a plain sample container on a lakeshore, reeds in the background, over-the-shoulder view. Natural editorial photography, contemporary believable workplace, moderate depth of field, neutral color grade, gentle daylight and restrained cobalt-blue details. Keep important objects in the middle two thirds, readable as a small thumbnail. No text overlays, logos, brands, signatures or watermarks, no legible documents, no identifiable faces. One seamless image, no frames.",
+      "description": "Environmental specialists comparing readings by a lake",
+      "category": "environment",
+      "entity_type": "industry",
+      "original_sha256": "42aebd5ad134586940f620bce39b89387497a5f0c1d04fcc9de1a1c2621aede5",
+      "original_filename": "exec-2604d82b-5a02-49a4-ab86-5265a29d1373.png"
+    }
+  }
+}

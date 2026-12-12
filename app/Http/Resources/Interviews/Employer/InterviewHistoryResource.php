@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\Interviews\Employer;
 
+use App\Models\Notifications\RecruitmentActivity;
 use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin RecruitmentActivity */
 final class InterviewHistoryResource extends JsonResource
 {
     public function toArray(Request $request): array

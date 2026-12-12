@@ -44,8 +44,9 @@ const postedAt = computed(() => props.job.posted_at ?? props.job.created_at);
 const fullDate = computed(() => formatDate(postedAt.value, { dateStyle: 'medium' }, language.current));
 const location = computed(() => props.job.location || [props.job.city, props.job.country].filter(Boolean).join(', '));
 const metadata = computed(() => [...new Set([
+    props.job.profession?.name ?? props.job.subcategory?.name ?? props.job.category,
     ...jobWorkLabels(props.job.type, props.job.card?.work_format, t), props.job.card?.experience?.label,
-].filter((value) => value && value !== location.value))]);
+].filter((value): value is string => Boolean(value) && value !== location.value && value !== props.job.title))]);
 const workFormat = computed(() => {
     const key = workFormatKey(props.job.card?.work_format) ?? workFormatKey(props.job.type?.trim().toLowerCase());
     return key ? t(key) : '';
@@ -110,8 +111,8 @@ function metadataIcon(value: string) {
 
         <div class="flex min-w-0 flex-wrap gap-x-4 gap-y-2"
             :class="searchResult ? 'items-center' : compact ? 'flex-col items-start' : 'items-baseline justify-between'">
-            <div v-if="searchSalary" class="inline-flex min-w-0 max-w-full items-start gap-2 rounded-md bg-success-surface px-3 py-1 text-sm font-semibold text-success tabular-nums">
-                <UiIcon name="salary" size="inline" class="shrink-0" />
+            <div v-if="searchSalary" class="inline-flex min-w-0 max-w-full items-start gap-2 text-xl font-semibold text-success tabular-nums">
+                <UiIcon name="salary" size="navigation" class="mt-1 shrink-0" />
                 <span class="wrap-anywhere" data-test="job-salary">{{ searchSalary }}</span>
             </div>
             <JobSalary v-else-if="!searchResult" :source="job.card?.salary" :legacy="job.salary_range" :currency="job.currency"

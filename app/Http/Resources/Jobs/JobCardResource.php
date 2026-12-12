@@ -34,7 +34,7 @@ final class JobCardResource extends JsonResource
             'experience' => $level === null ? null : [
                 'code' => $level,
                 'label' => ReferenceCatalog::label((object) [
-                    'name' => $experience?->name ?? $level, 'labels' => $experience?->labels,
+                    'name' => $experience->name ?? $level, 'labels' => $experience?->labels,
                 ], $request->attributes->get('api_locale') ?? app()->getLocale(), config('app.fallback_locale')),
             ],
             'salary' => self::salary($form),
@@ -56,7 +56,7 @@ final class JobCardResource extends JsonResource
         return isset($salary['visible']) && ! $salary['visible'] ? null : (SalaryAmounts::jobLabel($salary) ?? $job->salary_range);
     }
 
-    public static function locationText(JobListing $job): ?string
+    public static function locationText(JobListing $job): string
     {
         $format = $job->relationLoaded('jobFormDetails') ? $job->jobFormDetails?->cardData()['work_format'] ?? null : null;
 

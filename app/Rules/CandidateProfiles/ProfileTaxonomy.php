@@ -59,7 +59,9 @@ final class ProfileTaxonomy
             foreach ($columns as $column => $values) {
                 $entries = ReferenceEntry::query()->when(in_array($kind, ['subcategories', 'professions', 'positions'], true),
                     fn ($entries) => $entries->withoutInactiveAncestors());
-                $available = $entries->where(['kind' => $kind, 'active' => true])
+                // A narrower classification may itself be a profession. OccupationPath checks its exact parent.
+                $kinds = $kind === 'positions' && $column === 'id' ? ['positions', 'professions'] : [$kind];
+                $available = $entries->whereIn('kind', $kinds)->where('active', true)
                     ->whereIn($column, array_values($values))->pluck($column)->map(strval(...))->all();
                 foreach ($values as $attribute => $value) {
                     if (! in_array($value, $available, true)) {

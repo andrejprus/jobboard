@@ -38,13 +38,15 @@ const sending = ref(false);
 let attempt: { body: string; nonce: string } | null = null;
 let active = true;
 const params = computed(() => props.companyId ? { company_id: props.companyId } : {});
-const { data: detail, isFetching, isError, error, refetch } = useQuery({
-    queryKey: () => ['candidate-quick-preview', (auth.user as AccountResponse['data'] | null)?.id, props.companyId, props.candidate.id, language.current],
+const scope = computed(() => ['candidate-quick-preview', (auth.user as AccountResponse['data'] | null)?.id, props.companyId, props.candidate.id]);
+const { data: detail, isFetching, isPlaceholderData, isError, error, refetch } = useQuery({
+    queryKey: () => [...scope.value, language.current],
     queryFn: async ({ signal }) => (await loadEmployerCandidate(props.candidate.id, { params: params.value, signal, fresh: true })).data.data,
+    placeholderData: (previous, query) => scope.value.every((part, index) => query?.queryKey[index] === part) ? previous : undefined,
     retry: false,
     gcTime: 0,
 });
-const authorized = computed(() => !isFetching.value && !isError.value ? detail.value : undefined);
+const authorized = computed(() => (!isFetching.value || isPlaceholderData.value) && !isError.value ? detail.value : undefined);
 const title = computed(() => authorized.value?.name ?? t('jobs.search.preview'));
 const headingId = useId();
 const heading = ref<HTMLElement>();
@@ -62,6 +64,7 @@ function text(field: string) {
     return typeof value === 'string' ? value : '';
 }
 const about = computed(() => profile.value.about_document ?? text('about'));
+const occupation = computed(() => text('specialization_label') || text('profession_label') || text('profession') || text('subcategory_label') || text('category_label'));
 const place = computed(() => [text('city'), text('country')].filter(Boolean).join(', '));
 
 watch(heading, (element) => { if (props.inline) element?.focus({ preventScroll: true }); }, { flush: 'post' });
@@ -116,12 +119,13 @@ async function send() {
       </UiIconButton>
     </header>
     <p class="sr-only" aria-live="polite">{{ authorized?.name }}</p>
-    <WorkspaceStatus :loading="isFetching" :error="previewError" :error-state="readFailure(error).state" @retry="refetch()">
+    <WorkspaceStatus :loading="isFetching" :refreshing="isFetching && isPlaceholderData" :error="previewError" :error-state="readFailure(error).state" @retry="refetch()">
       <div v-if="authorized" class="min-w-0 space-y-5 wrap-anywhere">
         <div class="flex items-center gap-3">
           <UiAvatar :src="text('avatar_url') || text('avatar')" :name="authorized.name" size="lg" decorative />
           <div class="min-w-0">
-            <p v-if="text('headline') || text('profession')" class="text-card-title font-semibold text-strong">{{ text('headline') || text('profession') }}</p>
+            <p v-if="text('headline') || occupation" class="text-card-title font-semibold text-strong">{{ text('headline') || occupation }}</p>
+            <p v-if="text('headline') && occupation && occupation !== text('headline')" class="text-sm text-secondary">{{ occupation }}</p>
             <p v-if="place" class="text-sm text-secondary"><UiFlagLabel :code="authorized?.country_code ?? text('country')" :label="place" /></p>
           </div>
         </div>

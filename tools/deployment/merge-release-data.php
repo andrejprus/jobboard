@@ -3,10 +3,25 @@
 declare(strict_types=1);
 
 use App\Filters\BooleanSearch;
+use App\Actions\CandidateProfiles\IndexProfileOccupations;
+use App\Models\CandidateProfiles\Profile as DeploymentProfile;
+use App\Models\JobCategories\ReferenceEntry as DeploymentReference;
+use App\Models\Jobs\JobListing as DeploymentJob;
+use App\Actions\Jobs\IndexAdditionalCategories;
+use App\Actions\Jobs\IndexJobCertifications;
+use App\Actions\Jobs\IndexSkillPriorities;
+use App\Rules\Resumes\ResumeOccupation as DeploymentResumeOccupation;
+use App\Models\JobCategories\Category as DeploymentCategory;
+use App\Models\Jobs\JobFormDetails as DeploymentJobDetails;
+use App\Rules\JobCategories\OccupationPath as DeploymentOccupationPath;
+use App\Rules\Jobs\JobOccupationRules as DeploymentJobRules;
+use App\Services\JobCategories\OccupationIndex as DeploymentOccupationIndex;
+use Illuminate\Validation\ValidationException as DeploymentValidationException;
 use App\Models\Avatars\AvatarAsset;
 use App\Models\Settings\DeploymentDataLink;
 use App\Models\SystemHealth\SqliteForeignKeyViolation;
 use App\Services\Companies\CompanyMedia;
+use App\Services\Integrations\CareerFileStorage;
 use App\Support\Settings\ReferenceSearchTerms;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
@@ -59,6 +74,10 @@ function deploymentDataJsonRelationships(): array
         'recruiter_id' => 'users', 'required_skill_ids' => 'skills', 'preferred_skill_ids' => 'skills',
         'skill_id' => 'skills', 'department_id' => 'job_form_departments',
         'resume_version_id' => 'resume_versions',
+        'category_ids'=>'categories','desired_categories'=>'categories','preferred_employment_types'=>'job_types',
+        'job_type_ids'=>'job_types','employment_type_id'=>'job_types','preferred_industries'=>'reference_entries',
+        'industry_ids'=>'reference_entries','subcategory_id'=>'reference_entries','profession_id'=>'reference_entries','specialization_id'=>'reference_entries',
+        'additional_category_ids'=>'categories','required_certification_ids'=>'reference_entries','preferred_certification_ids'=>'reference_entries',
     ];
 }
 
@@ -125,8 +144,20 @@ function deploymentDataJsonReferences(array $data, array $ids): array
     return $data;
 }
 
+function deploymentAccountPreferences(string $input, ?string $server = null): string
+{
+    $private = array_flip(['search_digest', 'search_digest_since', 'search_digest_address']);
+    $data = json_decode($input, true, flags: JSON_THROW_ON_ERROR);
+    $local = $server === null ? [] : json_decode($server, true, flags: JSON_THROW_ON_ERROR);
+
+    return deploymentDataJson(array_diff_key($data, $private) + array_intersect_key($local, $private));
+}
+
 function deploymentDataRow(string $table, array $row, array $references, array $ids): array
 {
+    if ($table === 'user_settings' && isset($row['data'])) {
+        $row['data'] = deploymentAccountPreferences($row['data']);
+    }
     $sourceCompany = $row['company_id'] ?? null;
     foreach ($references as $reference) {
         foreach ($reference['columns'] as $index => $column) {
@@ -209,6 +240,10 @@ function deploymentDataRow(string $table, array $row, array $references, array $
             }
         }
     }
+    if ($table === 'candidate_profiles' && isset($row['data'])) {
+        $attributes = DeploymentProfile::directoryAttributes(json_decode($row['data'], true, flags: JSON_THROW_ON_ERROR));
+        $row = array_replace($row, (new DeploymentProfile)->forceFill($attributes)->getAttributes());
+    }
     if ($table === 'users') {
         if (! in_array($row['role'] ?? '', ['employer', 'seeker'], true) || ! empty($row['is_admin']) || ! empty($row['account_deleted_at'])) {
             throw new DeploymentDataConflict('privileged-account');
@@ -227,6 +262,7 @@ function deploymentDataRow(string $table, array $row, array $references, array $
             'App\\Models\\JobListing' => 'job_listings',
             'App\\Models\\Category' => 'categories',
             'App\\Models\\City' => 'cities',
+            'App\\Models\\Candidate\\Profile' => 'candidate_profiles',
             default => throw new DeploymentDataConflict('unsupported-media-owner'),
         };
         $row['attachable_id'] = deploymentDataForeignId($ids, $parent, $row['attachable_id']);
@@ -295,13 +331,21 @@ function deploymentDataFiles(string $table, array $row): array
 
         return $paths;
     }
+    if ($table === 'candidate_profiles') {
+        $profile = json_decode($row['data'] ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+        $cover = $profile['cover_file'] ?? null;
+        if ($cover !== null && ! CareerFileStorage::isCoverPath($cover['path'] ?? null)) {
+            throw new DeploymentDataConflict('cover-path');
+        }
+
+        return array_values(array_filter([$profile['avatar_path'] ?? null, $cover['path'] ?? null]));
+    }
     $path = match ($table) {
         'companies' => str_starts_with($row['logo'] ?? '', '/api/v1/public/company-media/')
             ? substr($row['logo'], strlen('/api/v1/public/')) : null,
         'message_attachments' => $row['storage_path'] ?? null,
         'applications' => $row['resume_path'] ?? null,
         'resume_versions' => $row['path'] ?? null,
-        'candidate_profiles' => json_decode($row['data'] ?? '{}', true, flags: JSON_THROW_ON_ERROR)['avatar_path'] ?? null,
         default => null,
     };
 
@@ -331,6 +375,16 @@ function deploymentDataWriteFiles(string $table, array $row, array $files, strin
             default => $path,
         };
         $value = isset($files[$sourcePath]) ? base64_decode($files[$sourcePath], true) : null;
+        if ($table === 'candidate_profiles' && CareerFileStorage::isCoverPath($path)) {
+            $asset = json_decode($row['data'], true, flags: JSON_THROW_ON_ERROR)['cover_file'];
+            $bytes = $value ?? (is_file($target) ? file_get_contents($target) : false);
+            if (! is_string($bytes) || ! hash_equals($asset['sha256'] ?? '', hash('sha256', $bytes))
+                || strlen($bytes) !== ($asset['size_bytes'] ?? null)
+                || ($asset['mime'] ?? null) !== 'image/webp'
+                || (@getimagesizefromstring($bytes)['mime'] ?? null) !== 'image/webp') {
+                throw new DeploymentDataConflict('media-checksum');
+            }
+        }
         if ($table === 'media_assets') {
             $checksum = is_string($value) ? hash('sha256', $value) : (is_file($target) ? hash_file('sha256', $target) : '');
             if (! hash_equals($row['sha256'], $checksum)) {
@@ -428,6 +482,8 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
     $written = [];
     try {
         $database->transaction(function () use ($database, $schema, $registry, $payload, $storage, $source, &$ids, &$mapped, &$result, &$written, &$rowWrites): void {
+            $updatedJobs = [];
+            $jobsWithSkillUpdates = [];
             foreach ($registry as $table => $identity) {
                 $rows = $payload['tables'][$table] ?? [];
                 if (! $rows) {
@@ -489,7 +545,12 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                 $key = array_intersect_key($row, array_flip($primary));
                                 $insert = deploymentDataQuery($database, $table);
                                 $values = deploymentReferenceSearchTerms($table, $row);
-                                if ($primary === ['id'] && ! isset($key['id'])) {
+                                if ($table === 'reference_entries' && in_array($row['kind'],DeploymentOccupationIndex::KINDS,true)) {
+                                    $entry = (new DeploymentReference)->setConnection($database->getName());
+                                    $entry->timestamps = false;
+                                    $entry->forceFill($values)->save();
+                                    $key['id'] = $entry->getKey();
+                                } elseif ($primary === ['id'] && ! isset($key['id'])) {
                                     $key['id'] = $insert->insertGetId($values);
                                 } else {
                                     $insert->insert($values);
@@ -520,7 +581,9 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                 }
                                 foreach (array_diff_key($row, array_flip($immutable)) as $column => $value) {
                                     $local = hash('sha256', deploymentDataJson($value));
-                                    $current = hash('sha256', deploymentDataJson($remote[$column]));
+                                    $consent = $table === 'user_settings' && $column === 'data';
+                                    $stored = $consent ? deploymentAccountPreferences($remote[$column]) : $remote[$column];
+                                    $current = hash('sha256', deploymentDataJson($stored));
                                     [$previousLocal, $previousServer] = $base[$column] ?? [null, null];
                                     if ($local === $current) {
                                         $base[$column] = [$local, $current];
@@ -530,7 +593,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                         // and never again after both sides have agreed, so a later server edit stays.
                                         || ($table === 'users' && $column === 'is_demo' && $value && ! $remote[$column]
                                             && ($previousLocal === null || $current === $previousServer))) {
-                                        $changes[$column] = $value;
+                                        $changes[$column] = $consent ? deploymentAccountPreferences($value, $remote[$column]) : $value;
                                         $base[$column] = [$local, $local];
                                     } elseif ($previousLocal === null) {
                                         $base[$column] = [$local, $current];
@@ -539,11 +602,25 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                         $result['details'][] = ['table' => $table, 'record' => $key, 'field' => $column, 'reason' => 'server-edit'];
                                     }
                                 }
+                                if ($table === 'candidate_profiles') {
+                                    $derived = DeploymentProfile::directoryAttributes(json_decode($changes['data'] ?? $remote['data'] ?? '{}', true, flags: JSON_THROW_ON_ERROR));
+                                    $changes = array_diff_key($changes, $derived);
+                                    if (isset($changes['data'])) {
+                                        $changes += (new DeploymentProfile)->forceFill($derived)->getAttributes();
+                                    }
+                                }
                                 deploymentDataWriteFiles($table, array_replace($remote, $changes), $payload['files'] ?? [], $storage, $rowWrites, $sourceCompany);
-                                if ($changes) {
+                                if ($changes && $table === 'reference_entries' && in_array($remote['kind'],DeploymentOccupationIndex::KINDS,true)) {
+                                    $entry = DeploymentReference::on($database->getName())->where($key)->firstOrFail();
+                                    $entry->timestamps = false;
+                                    $entry->forceFill($changes)->save();
+                                } elseif ($changes) {
                                     deploymentDataQuery($database, $table)->where($key)->update(deploymentReferenceSearchTerms($table, $changes));
                                 }
                                 $status = $changes ? 'updated' : 'unchanged';
+                            }
+                            if ($status !== 'unchanged') {
+                                deploymentCheckOccupations($database,$table,$key,$remote === null ? $row : array_replace($remote,$changes));
                             }
                             if ($status === 'inserted' && isset($row['created_at'])) {
                                 $key['created_at'] = $row['created_at'];
@@ -555,13 +632,20 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                             return [$status, $key];
                         });
                         $result[$status]++;
+                        if ($status === 'updated' && $table === 'job_listings') {
+                            $updatedJobs[] = $key['id'];
+                        }
+                        if ($status !== 'unchanged' && $table === 'job_skill') {
+                            $jobId = deploymentDataForeignId($ids, 'job_listings', $sourceRow['job_listing_id']);
+                            $jobsWithSkillUpdates[$jobId] = true;
+                        }
                         array_push($written, ...$rowWrites);
                         $rowWrites = [];
                         if (isset($sourceRow['id'], $key['id'])) {
                             $ids[$table][(string) $sourceRow['id']] = $key['id'];
                             $mapped[$table][(string) $sourceRow['id']] = $key['id'];
                         }
-                    } catch (DeploymentDataConflict|QueryException $error) {
+                    } catch (DeploymentDataConflict|QueryException|DeploymentValidationException $error) {
                         foreach ($rowWrites as $path) {
                             unlink($path);
                         }
@@ -569,9 +653,35 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                             throw $error;
                         }
                         $result['conflicts']++;
-                        $result['details'][] = ['table' => $table, 'record' => $localKey, 'reason' => $error instanceof QueryException ? 'constraint' : $error->getMessage()];
+                        $result['details'][] = ['table' => $table, 'record' => $localKey, 'reason' => $error instanceof DeploymentValidationException ? 'occupation-path' : ($error instanceof QueryException ? 'constraint' : $error->getMessage())];
                     }
                 }
+            }
+            // The transfer groups this entire aggregate into one request. A concurrent edit can
+            // still leave one side unchanged. Reject the transaction before exposing a split path.
+            if (($updatedJobs || $jobsWithSkillUpdates) && $schema->hasTable((new DeploymentJobDetails)->getTable())) {
+                $changed = array_unique([...$updatedJobs, ...array_keys($jobsWithSkillUpdates)]);
+                DeploymentJobDetails::on($database->getName())->whereKey($changed)->with('job:id,category_id')
+                    ->chunkById(100, static function ($forms) use ($jobsWithSkillUpdates): void {
+                        foreach ($forms as $form) {
+                            $data = $form->data ?? [];
+                            $categoryId = $form->job->category_id;
+                            if (isset($data['category_id']) && (int) $data['category_id'] !== $categoryId) {
+                                throw new DeploymentDataConflict('occupation-category');
+                            }
+                            if (isset($data['profession_id']) || isset($data['subcategory_id']) || ! empty($data['additional_category_ids'])) {
+                                $data['category_id'] = $categoryId;
+                                $errors = [];
+                                DeploymentJobRules::validate($data, $errors);
+                                if ($errors) {
+                                    throw new DeploymentDataConflict('occupation-path');
+                                }
+                            }
+                            if (isset($jobsWithSkillUpdates[$form->getKey()])) {
+                                app(IndexSkillPriorities::class)->execute($form, true);
+                            }
+                        }
+                    });
             }
             if (SqliteForeignKeyViolation::on($database->getName())->exists()) {
                 throw new RuntimeException('Foreign key check failed');
@@ -587,6 +697,78 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
     }
 
     return $result + ['ids' => $mapped];
+}
+
+/**
+ * Validate after foreign keys have been mapped and remote edits reconciled.
+ * A conflict aborts just this row's transaction, including its derived indexes.
+ */
+function deploymentCheckOccupations(Connection $database, string $table, array $key, array $row): void
+{
+    $column = match ($table) {
+        'candidate_profiles','candidate_profile_entries','job_form_drafts','job_form_details'=>'data',
+        'resume_versions' => 'content',
+        'candidate_saved_searches'=>'filters',
+        'resume_alerts'=>'search_criteria',
+        default=>null,
+    };
+    if (!$column || !isset($row[$column])) {
+        return;
+    }
+    $values = json_decode($row[$column],true,flags:JSON_THROW_ON_ERROR);
+    if (!is_array($values)) {
+        throw new DeploymentDataConflict('invalid-data');
+    }
+    if ($table === 'resume_versions') {
+        DeploymentResumeOccupation::resolve($values);
+
+        return;
+    }
+    if (isset($values['category_key']) || isset($values['subcategory_code']) || isset($values['profession_code'])) {
+        DeploymentOccupationPath::codes($values);
+        DeploymentOccupationPath::resolve($values);
+    }
+    if ($table === 'candidate_profiles') {
+        $profile = DeploymentProfile::on($database->getName())->where($key)->firstOrFail();
+        $desired = $values['job_preferences'] ?? [];
+        foreach (['professions'=>[...($values['additional_profession_codes'] ?? []),...($desired['desired_profession_codes'] ?? [])],
+            'subcategories'=>$desired['desired_subcategory_codes'] ?? []] as $kind=>$codes) {
+            if ($codes && DeploymentReference::on($database->getName())->where('kind',$kind)->whereIn('code',$codes)
+                ->where('active',true)->withoutInactiveAncestors()->count() !== count(array_unique($codes))) {
+                throw new DeploymentDataConflict('unavailable-occupation');
+            }
+        }
+        app(IndexProfileOccupations::class)->execute($profile,true);
+    }
+    if ($table === 'job_form_details') {
+        $category = DeploymentJob::on($database->getName())->whereKey($row['job_id'])->value('category_id');
+        if (isset($values['category_id']) && (string)$category !== (string)$values['category_id']) {
+            throw new DeploymentDataConflict('occupation-category');
+        }
+        $values['category_id'] = $category;
+    }
+    $structured = ! empty($values['additional_category_ids']) || ! empty($values['required_certification_ids'])
+        || ! empty($values['preferred_certification_ids']) || isset($values['category_id']) || isset($values['subcategory_id'])
+        || isset($values['profession_id']) || isset($values['specialization_id']);
+    if (! $structured && $table !== 'job_form_details') {
+        return;
+    }
+    $form = DeploymentOccupationPath::resolve($values);
+    if (isset($form['category_id']) && ! DeploymentCategory::on($database->getName())
+        ->visibleForDiscovery()->whereKey($form['category_id'])->exists()) {
+        throw new DeploymentDataConflict('occupation-category');
+    }
+    $errors = [];
+    DeploymentJobRules::validate($form,$errors);
+    if ($errors) {
+        throw new DeploymentDataConflict('occupation-path');
+    }
+    if ($table === 'job_form_details') {
+        $details = DeploymentJobDetails::on($database->getName())->where($key)->firstOrFail();
+        app(IndexAdditionalCategories::class)->execute($details, true);
+        app(IndexJobCertifications::class)->execute($details, true);
+        app(IndexSkillPriorities::class)->execute($details, true);
+    }
 }
 
 function deploymentReferenceSearchTerms(string $table, array $values): array

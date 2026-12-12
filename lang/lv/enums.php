@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Vakance'],
+        'application' => ['label' => 'Pieteikums'],
+        'interview' => ['label' => 'Darba intervija'],
+        'task' => ['label' => 'Uzdevums'],
+        'scorecard' => ['label' => 'Vērtēšanas veidlapa'],
+        'offer' => ['label' => 'Darba piedāvājums'],
+        'talent_entry' => ['label' => 'Ieraksts kandidātu rezervē'],
+        'report' => ['label' => 'Pārskats'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Darba apraksts'],
+        'test_assignment' => ['label' => 'Pārbaudes uzdevums'],
+        'screening_questions' => ['label' => 'Sākotnējās atlases jautājumi'],
+        'cover_letter' => ['label' => 'Motivācijas vēstule'],
+        'screening_answers' => ['label' => 'Atbildes uz atlases jautājumiem'],
+        'interview_prep' => ['label' => 'Sagatavošanās intervijai'],
+        'interview_instructions' => ['label' => 'Intervijas norādījumi'],
+        'task_brief' => ['label' => 'Personāla atlases uzdevums'],
+        'scorecard' => ['label' => 'Vērtēšanas veidlapa'],
+        'offer' => ['label' => 'Darba piedāvājums'],
+        'talent_note' => ['label' => 'Kandidātu rezerves piezīme'],
+        'report' => ['label' => 'Personāla atlases pārskats'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Precīzs sinonīms'],
+        'alternative' => ['label' => 'Alternatīvs nosaukums'],
+        'abbreviation' => ['label' => 'Saīsinājums'],
+        'historical' => ['label' => 'Vēsturiskais nosaukums'],
+        'local' => ['label' => 'Vietējais nosaukums'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'Gaida izskatīšanu'],
+        'approved' => ['label' => 'Apstiprināts'],
+        'rejected' => ['label' => 'Noraidīts'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Aktīva'],
         'blocked' => ['label' => 'Bloķēts'],

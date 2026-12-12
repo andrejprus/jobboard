@@ -59,6 +59,29 @@ final readonly class JobDiscoveryGeography
         return $branches->orderBy('discovery_sort_order')->orderBy('search_name')->orderBy('id');
     }
 
+    /**
+     * Limit the correlated counts to addresses used by the current search.
+     *
+     * @param  \Closure(Builder<JobListing>): Builder<JobListing> $filter
+     * @return \Illuminate\Database\Eloquent\Collection<int, City>
+     */
+    public function popularCities(\Closure $filter): \Illuminate\Database\Eloquent\Collection
+    {
+        $structured = JobFormDetails::query()->whereNotNull('data->location->city_id')
+            ->whereHas('job', $filter)->select('data->location->city_id');
+        $legacy = $filter(JobListing::query())->whereNotNull('city')
+            ->whereDoesntHave('jobFormDetails', static fn (Builder $form) => $form->whereNotNull('data->location->country'))
+            ->select('city');
+
+        return $this->locations->available('city')
+            ->select([...self::BRANCH_FIELDS, 'region_id', 'country_id'])
+            ->where(static fn (Builder $city) => $city->whereIn('id', $structured)->orWhereIn('name', $legacy))
+            ->whereHas('discoveryJobs', $filter)
+            ->withAggregate('country as country_code', 'code')
+            ->withCount(['discoveryJobs as jobs_count' => $filter])
+            ->orderByDesc('jobs_count')->orderBy('id')->limit(8)->get();
+    }
+
     /** @return Builder<Country> */
     public function countries(bool $indexableOnly = false): Builder
     {

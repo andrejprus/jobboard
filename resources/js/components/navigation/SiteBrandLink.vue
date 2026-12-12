@@ -5,7 +5,7 @@ import { usePlatformUi } from '@/composables/usePlatformUi';
 import { publicLinks } from '@/modules/public/nav';
 import { useLanguageStore } from '@/stores/language';
 
-defineProps<{ footer?: boolean }>();
+defineProps<{ footer?: boolean; wrap?: boolean }>();
 const platform = usePlatformUi();
 const { text: t } = useLanguageStore();
 </script>
@@ -18,6 +18,6 @@ const { text: t } = useLanguageStore();
             <UiIcon :name="platform.settings.ui_brand_icon" size="navigation" />
         </span>
         <UiIcon v-else :name="platform.settings.ui_brand_icon" size="navigation" class="text-primary" />
-        <span :class="footer ? 'min-w-0 wrap-anywhere' : 'truncate'">{{ t('common.brand.name') }}</span>
+        <span :class="footer || wrap ? 'min-w-0 whitespace-normal wrap-anywhere' : 'truncate'">{{ t('common.brand.name') }}</span>
     </NavigationLink>
 </template>

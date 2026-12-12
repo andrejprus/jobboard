@@ -3,6 +3,7 @@
 return [
     'reference' => 'Ikona',
     'picker' => [
+        'description' => 'Ikona „{name}“ no kategorijas „{category}“. Stils — {style}.',
         'open' => 'Izvēlēties ikonu',
         'use' => 'Lietot ikonu',
         'reset' => 'Lietot noklusējumu',

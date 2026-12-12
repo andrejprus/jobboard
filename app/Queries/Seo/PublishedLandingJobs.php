@@ -2,7 +2,6 @@
 
 namespace App\Queries\Seo;
 
-use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\JobWorkMode;
 use App\Filters\Geography\LocationFilters;
 use App\Filters\Jobs\JobSearchFilters;
@@ -11,13 +10,14 @@ use App\Models\Geography\Country;
 use App\Models\Geography\Region;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
-use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
+use App\Rules\JobCategories\OccupationPath;
 use App\Services\Jobs\Seo\JobSeoEligibility;
 use Generator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\LazyCollection;
+use Illuminate\Validation\ValidationException;
 
 final readonly class PublishedLandingJobs
 {
@@ -48,7 +48,7 @@ final readonly class PublishedLandingJobs
      * The editor and public renderer use the same search contract. Validate again
      * at read time because a taxonomy or location can change after publication.
      *
-     * @return array{filters: array<string, string>, location: array{country: ?Country, region: ?Region, city: ?City, errors: array<string, string>}}|null
+     * @return array{filters: array<string, string|int>, location: array{country: ?Country, region: ?Region, city: ?City, errors: array<string, string>}}|null
      */
     public static function selection(string $searchPath): ?array
     {
@@ -68,6 +68,11 @@ final readonly class PublishedLandingJobs
             $filters[$key] = isset(self::TEXT_LIMITS[$key]) ? trim($value) : $value;
         }
 
+        try {
+            $filters = OccupationPath::resolve($filters, infer: false);
+        } catch (ValidationException) {
+            return null;
+        }
         $location = LocationFilters::resolve($filters, fail: false);
         if ($location['errors'] !== [] || ! self::activeTaxonomy($filters)) {
             return null;
@@ -79,13 +84,13 @@ final readonly class PublishedLandingJobs
     }
 
     /**
-     * @param  array{filters: array<string, string>, location: array}  $selection
+     * @param  array{filters: array<string, string|int>, location: array}  $selection
      * @return LazyCollection<int, JobListing>
      */
     public function matching(array $selection): LazyCollection
     {
         $query = JobSearchFilters::apply(
-            JobListing::query()->available()->withIndexableEmployer()
+            JobListing::query()->availableForDiscovery(true)
                 ->select(['id', 'company_id', 'category_id', 'status', 'moderation_status', 'is_draft', 'archived_at',
                     'paused_at', 'expires_at', 'published_at', 'publication_order_at', 'title', 'slug', 'city'])
                 ->with(['company:id,name,slug,user_id', 'company.user:id,is_demo,blocked_at,account_deleted_at', 'jobFormDetails']),
@@ -132,6 +137,9 @@ final readonly class PublishedLandingJobs
         return match (true) {
             in_array($key, self::IDS, true) => preg_match('/\A[1-9][0-9]{0,17}\z/', $value) === 1,
             in_array($key, self::FLAGS, true) => $value === '1',
+            $key === 'category_key' => preg_match('/\A[a-z][a-z0-9_]{0,39}\z/', $value) === 1,
+            $key === 'subcategory_code' => preg_match('/\A[0-9]{4}\z/', $value) === 1,
+            $key === 'profession_code' => preg_match('/\A[0-9]{6}\z/', $value) === 1,
             $key === 'work_mode' => JobWorkMode::tryFrom($value) !== null,
             $key === 'country_code' => preg_match('/\A[A-Z]{2}\z/', $value) === 1,
             default => false,
@@ -143,18 +151,7 @@ final readonly class PublishedLandingJobs
         if (isset($filters['category_id']) && ! Category::query()->visibleForDiscovery()->whereKey($filters['category_id'])->exists()) {
             return false;
         }
-        if (isset($filters['employment_type']) && ! JobType::query()->visibleForDiscovery()->whereKey($filters['employment_type'])->exists()) {
-            return false;
-        }
-        if (isset($filters['subcategory_id']) && ! ReferenceEntry::query()->whereKey($filters['subcategory_id'])
-            ->where('kind', ReferenceKind::Subcategories)->where('active', true)->withoutInactiveAncestors()
-            ->when(isset($filters['category_id']), fn (Builder $entries) => $entries
-                ->whereRelation('parent', 'native_id', $filters['category_id']))
-            ->exists()) {
-            return false;
-        }
 
-        return ! isset($filters['profession_id']) || ReferenceEntry::query()->whereKey($filters['profession_id'])
-            ->where('kind', ReferenceKind::Professions)->where('active', true)->withoutInactiveAncestors()->exists();
+        return ! isset($filters['employment_type']) || JobType::query()->visibleForDiscovery()->whereKey($filters['employment_type'])->exists();
     }
 }

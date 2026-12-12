@@ -14,6 +14,7 @@ export const audienceEmployerApplicationsOffersUpdate = (application: RouteKey, 
 export const audienceEmployerApplicationsShow = (application: RouteKey) => `/v1/employer/applications/${segment(application)}` as const;
 export const audienceEmployerApplicationsViewed = (application: RouteKey) => `/v1/employer/applications/${segment(application)}/viewed` as const;
 export const audienceEmployerCandidateAvatar = (candidate: RouteKey) => `/v1/employer/candidates/${segment(candidate)}/avatar` as const;
+export const audienceEmployerCandidateCover = (candidate: RouteKey) => `/v1/employer/candidates/${segment(candidate)}/cover` as const;
 export const audienceEmployerCandidateListsDestroy = (list: RouteKey) => `/v1/employer/candidate-lists/${segment(list)}` as const;
 export const audienceEmployerCandidateListsIndex = () => '/v1/employer/candidate-lists' as const;
 export const audienceEmployerCandidateListsMembersDestroy = (list: RouteKey, candidate: RouteKey) => `/v1/employer/candidate-lists/${segment(list)}/candidates/${segment(candidate)}` as const;
@@ -87,11 +88,13 @@ export const audienceEmployerOnboardingUpdate = () => '/v1/employer/onboarding' 
 export const audienceEmployerPipeline = () => '/v1/employer/pipeline' as const;
 export const audienceEmployerPipelineStages = () => '/v1/employer/pipeline/stages' as const;
 export const audienceEmployerPipelineStagesUpdate = () => '/v1/employer/pipeline/stages' as const;
+export const audienceEmployerProfessionSuggestionsStore = () => '/v1/employer/profession-suggestions' as const;
 export const audienceEmployerReports = () => '/v1/employer/reports' as const;
 export const audienceEmployerReportsStore = () => '/v1/employer/reports' as const;
 export const audienceEmployerResumeGrantsDownload = (grant: RouteKey) => `/v1/employer/resume-grants/${segment(grant)}/download` as const;
 export const audienceEmployerSavedSearchesDestroy = (search: RouteKey) => `/v1/employer/saved-searches/${segment(search)}` as const;
 export const audienceEmployerSavedSearchesIndex = () => '/v1/employer/saved-searches' as const;
+export const audienceEmployerSavedSearchesLinkAlert = (search: RouteKey) => `/v1/employer/saved-searches/${segment(search)}/link-alert` as const;
 export const audienceEmployerSavedSearchesShow = (search: RouteKey) => `/v1/employer/saved-searches/${segment(search)}` as const;
 export const audienceEmployerSavedSearchesStore = () => '/v1/employer/saved-searches' as const;
 export const audienceEmployerScorecardsCompare = () => '/v1/employer/scorecards/compare' as const;

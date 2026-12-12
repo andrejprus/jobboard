@@ -16,7 +16,7 @@ enum OccupationLinkKind: string
     /** @return list<self> */
     public static function editable(): array
     {
-        return [self::Category, self::EssentialSkill, self::OptionalSkill, self::Certification, self::Industry];
+        return [self::Category, self::EssentialSkill, self::OptionalSkill, self::Certification, self::Industry, self::Related];
     }
 
     /** @return list<string> */
@@ -27,6 +27,7 @@ enum OccupationLinkKind: string
             self::EssentialSkill, self::OptionalSkill => ['skills'],
             self::Certification => ['certifications'],
             self::Industry => ['industries'],
+            self::Related => ['professions'],
             default => [],
         };
     }

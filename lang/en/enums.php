@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Vacancy'],
+        'application' => ['label' => 'Application'],
+        'interview' => ['label' => 'Interview'],
+        'task' => ['label' => 'Task'],
+        'scorecard' => ['label' => 'Scorecard'],
+        'offer' => ['label' => 'Job offer'],
+        'talent_entry' => ['label' => 'Talent pool entry'],
+        'report' => ['label' => 'Report'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Job description'],
+        'test_assignment' => ['label' => 'Test assignment'],
+        'screening_questions' => ['label' => 'Screening questions'],
+        'cover_letter' => ['label' => 'Cover letter'],
+        'screening_answers' => ['label' => 'Screening answers'],
+        'interview_prep' => ['label' => 'Interview preparation'],
+        'interview_instructions' => ['label' => 'Interview instructions'],
+        'task_brief' => ['label' => 'Recruitment task'],
+        'scorecard' => ['label' => 'Evaluation scorecard'],
+        'offer' => ['label' => 'Job offer'],
+        'talent_note' => ['label' => 'Talent pool note'],
+        'report' => ['label' => 'Recruitment report'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Exact synonym'],
+        'alternative' => ['label' => 'Alternative title'],
+        'abbreviation' => ['label' => 'Abbreviation'],
+        'historical' => ['label' => 'Historical title'],
+        'local' => ['label' => 'Local title'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'Awaiting review'],
+        'approved' => ['label' => 'Approved'],
+        'rejected' => ['label' => 'Rejected'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Active'],
         'blocked' => ['label' => 'Blocked'],

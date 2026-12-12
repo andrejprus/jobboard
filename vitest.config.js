@@ -1,13 +1,13 @@
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
-import { tablerCatalogPlugin } from './tools/icons/vite-plugin.mjs';
+import { lucideCatalogPlugin } from './tools/icons/vite-plugin.mjs';
 import { countryFlagAssets } from './tools/assets/country-flags.mjs';
 
 // Test-only config: deliberately does NOT load laravel-vite-plugin or production PostCSS, so a test
 // run never touches public/hot (EnvKit's running Vite dev server) and never compiles Tailwind.
 export default defineConfig({
-    plugins: [tablerCatalogPlugin(), countryFlagAssets(), vue()],
+    plugins: [lucideCatalogPlugin(), countryFlagAssets(), vue()],
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),

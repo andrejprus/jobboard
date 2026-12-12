@@ -21,6 +21,7 @@ final class FileReport
             'candidate' => CandidateVisibility::query($this->reportingCompany($actor, $data))
                 ->findOrFail($data['target_id']),
             'message' => $this->participantMessage($actor, $data['target_id']),
+            default => throw new \InvalidArgumentException('Unsupported report target.'),
         };
         $report = Report::create([
             'reporter_id' => $actor->id, 'reportable_type' => $target->getMorphClass(), 'reportable_id' => $target->getKey(),

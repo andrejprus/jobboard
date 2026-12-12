@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 
 final class Applications
 {
+    /** @param Collection<int, Application> $applications */
     public static function attachHistory(Collection $applications): void
     {
         $transitions = collect();

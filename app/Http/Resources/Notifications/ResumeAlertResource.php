@@ -12,6 +12,6 @@ final class ResumeAlertResource extends UnwrappedResource
     {
         return Arr::only($this->resource->attributesToArray(), [
             'id', 'user_id', 'name', 'keywords', 'search_criteria', 'created_at', 'updated_at',
-        ]);
+        ]) + ['filter_labels' => $this->whenLoaded('filterLabels')];
     }
 }

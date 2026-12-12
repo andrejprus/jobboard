@@ -38,15 +38,34 @@ final class AvatarAsset extends Model
 
     public function isAvailable(): bool
     {
-        return str_starts_with($this->path, 'avatars/')
-            && ! str_contains($this->path, '\\')
-            && array_intersect(['', '.', '..'], explode('/', $this->path)) === []
-            && Storage::disk('local')->exists($this->path);
+        if (! preg_match('~^avatars/(?:tabler|uploaded|fixtures)/[a-zA-Z0-9._-]+\.(?:png|jpe?g|webp)$~D', $this->path)) {
+            return false;
+        }
+        $local = Storage::disk('local')->path($this->path);
+
+        return ! is_link($local) && is_file($local);
     }
 
     public function matchesChecksum(): bool
     {
         return $this->diskChecksum() === $this->sha256;
+    }
+
+    public function matchesImageMetadata(): bool
+    {
+        if (! $this->isAvailable()) {
+            return false;
+        }
+        $size = @getimagesize(Storage::disk('local')->path($this->path));
+
+        return $size !== false && $size[0] === $this->width && $size[1] === $this->height
+            && in_array($size[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)
+            && $size['mime'] === $this->mime;
+    }
+
+    public function verified(): bool
+    {
+        return $this->matchesChecksum() && $this->matchesImageMetadata();
     }
 
     public function diskChecksum(): ?string

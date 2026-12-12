@@ -18,10 +18,11 @@ use App\Models\SavedSearches\SavedSearch;
 use App\Models\Settings\PlatformSetting;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Settings\CandidatePrivacy;
 use Database\Seeders\DevelopmentSeeder;
-use Database\Seeders\OccupationCatalogSeeder;
+use Database\Seeders\ProfessionalTaxonomySeeder;
 use Database\Seeders\PublicPoliciesSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,11 @@ if (! $fixture || ! str_starts_with(basename($fixture), 'jobboard-e2e-')) {
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+// A console exception must fail setup instead of starting a partially seeded server.
+set_exception_handler(static function (Throwable $exception): never {
+    fwrite(STDERR, (string) $exception.PHP_EOL);
+    exit(1);
+});
 if (config('database.connections.sqlite.database') !== $fixture.'/database.sqlite') {
     exit(1);
 }
@@ -53,7 +59,13 @@ File::put($dataset.'/manifest.json', json_encode(['version' => 'browser-fixture-
 config(['geography.dataset_path' => $dataset]);
 $app->make(DevelopmentSeeder::class)->setContainer($app)->__invoke();
 if ($app->environment('testing') && getenv('JOBBOARD_E2E_OCCUPATIONS') === '1') {
-    $app->make(OccupationCatalogSeeder::class)->setContainer($app)->__invoke();
+    $app->make(ProfessionalTaxonomySeeder::class)->setContainer($app)->__invoke(['includeLpk' => false]);
+
+    // Give the quality view one reproducible translation gap in this isolated installation.
+    $backend = ReferenceEntry::query()->where('kind', 'professions')->where('code', 'backend-developer')->sole();
+    $descriptions = json_decode($backend->description_labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+    unset($descriptions['fr']);
+    $backend->forceFill(['description_labels' => json_encode($descriptions, JSON_THROW_ON_ERROR)])->save();
 }
 foreach ($geography['countries.json'] as $fixtureCountry) {
     if (isset($fixtureCountry['phone_code'])) {
@@ -101,7 +113,7 @@ $references = $app->make(ReferenceCatalog::class);
 $category = $references->write('categories', $job->category_id, ['active' => true]);
 $subcategory = $references->write('subcategories', null, ['name' => 'Platform infrastructure', 'parent_id' => $category->registry_id]);
 $references->write('professions', null, ['name' => 'Platform Engineer', 'parent_id' => $subcategory->id]);
-$job->jobFormDetails()->create(['data' => [
+$job->jobFormDetails()->updateOrCreate([],['data' => [
     'subcategory_id' => $subcategory->id,
     'work_format' => 'hybrid', 'career_level' => 'senior', 'summary' => 'Build accessible hiring tools.',
     'responsibilities' => ['Design reliable platform services.'],
@@ -123,12 +135,14 @@ $related = $employer->company->jobs()->whereKeyNot($job->id)->firstOrFail();
 $related->forceFill([...$published, 'title' => 'Infrastructure Specialist E2E', 'category_id' => $job->category_id])->save();
 $seoOwner = User::factory()->employer()->create(['email' => 'seo-owner@example.test']);
 $seoCompany = Company::factory()->for($seoOwner)->create(['name' => 'Search Fixture Studio', 'slug' => 'search-fixture-studio']);
+$developer = ReferenceEntry::query()->fromLpk()->where('code','251203')->with('parent.parent')->sole();
 $seoJob = JobListing::factory()->published()->for($seoCompany)->create([
-    'category_id' => $job->category_id, 'job_type_id' => $job->job_type_id, 'slug' => 'seo-fixture-engineer',
+    'category_id' => $developer->parent->parent->native_id, 'job_type_id' => $job->job_type_id, 'slug' => 'seo-fixture-engineer',
     'title' => 'Search Fixture Engineer', 'description' => 'Build accessible applications for the public sector.',
     'country' => 'LT', 'city' => 'Vilnius', 'location' => 'Vilnius',
 ]);
-$seoJob->jobFormDetails()->create(['data' => [
+$seoJob->jobFormDetails()->updateOrCreate([],['data' => [
+    'profession_id'=>$developer->id,'subcategory_id'=>$developer->parent->id,
     'work_format' => 'hybrid',
     'responsibilities' => ['Write semantic HTML for public services.'],
     'requirements' => ['Experience delivering accessible web applications.'],

@@ -8,11 +8,31 @@ export function useJobResults() {
     return reactive({
         job: null,
         readRequest: 0,
+        labelsRequest: 0,
         loading: false,
         error: null,
         // HTTP status of the last failed request (404 for a missing job), null otherwise
         errorStatus: null,
         errorState: 'error',
+        async refreshLabels(slug, signal) {
+            const original = this.job;
+            if (!original || signal?.aborted) return;
+            const request = ++this.labelsRequest;
+            const current = () => !signal?.aborted && request === this.labelsRequest && this.job === original;
+            try {
+                const response = await publicJobs.detail(slug, { signal, fresh: true });
+                if (!current() || response.data.data.id !== original.id) return;
+                // Keep the mounted application dialog and its draft intact during a locale change.
+                for (const key of Object.keys(original)) if (!(key in response.data.data)) delete original[key];
+                Object.assign(original, response.data.data);
+            } catch (err) {
+                if (!current() || ![401, 403, 404, 410].includes(err.response?.status)) return;
+                this.job = null;
+                this.errorStatus = err.response.status;
+                this.errorState = readFailure(err).state;
+                this.error = errorMessage(err, useLanguageStore().text('jobs.store.detailsFailed'));
+            }
+        },
         async fetchJob(slug, { signal } = {}) {
             const request = ++this.readRequest;
             const active = () => this.readRequest === request && !signal?.aborted;

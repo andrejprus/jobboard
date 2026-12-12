@@ -3,6 +3,7 @@
 return [
     'reference' => 'Ikoon',
     'picker' => [
+        'description' => 'Ikoon „{name}“ kategooriast „{category}“. Stiil on „{style}“.',
         'open' => 'Vali ikoon',
         'use' => 'Kasuta ikooni',
         'reset' => 'Kasuta vaikimisi ikooni',

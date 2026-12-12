@@ -17,7 +17,7 @@ final class AvatarUrls
 
     public static function account(User $user): ?string
     {
-        if (! $user->avatar_asset_id && ! $user->getAttribute('has_profile_photo')) {
+        if (! ($user->is_demo && $user->avatar_asset_id) && ! $user->getAttribute('has_profile_photo')) {
             return null;
         }
 

@@ -2,7 +2,8 @@
 
 namespace App\Rules\Settings;
 
-use App\Support\Icons\TablerIconCatalog;
+use App\Models\Settings\PlatformSetting;
+use App\Support\Icons\LucideIconCatalog;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -14,12 +15,14 @@ final readonly class IconCode implements ValidationRule
     public function allows(string $value): bool
     {
         return in_array($value, $this->legacyCodes, true)
-            || (str_starts_with($value, 'tabler:') && TablerIconCatalog::contains($value));
+            || ((str_starts_with($value, 'lucide:') || str_starts_with($value, 'tabler:')) && LucideIconCatalog::contains($value));
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_string($value) || ! $this->allows($value)) {
+        $existing = PlatformSetting::get($attribute);
+        if (! is_string($value) || ! $this->allows($value)
+            || ! LucideIconCatalog::selectable($value, is_string($existing) ? $existing : null)) {
             $fail('icons.validation.invalid_code')->translate();
         }
     }

@@ -32,7 +32,13 @@ try {
     run(php, ['tools/testing/verify-fixture.php', fixture, 'browser']);
     run(php, ['tools/testing/seed-browser.php']);
     // Test builds write to independent fixture directories and can overlap with the workspace build.
-    run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--bypass-lock', '--outDir', path.join(fixture, 'public/build')]);
+    const build = path.join(fixture, 'public/build');
+    const visualBuild = process.env.JOBBOARD_E2E_VISUAL_ROUTES === '1' && process.env.JOBBOARD_VISUAL_BUILD;
+    if (visualBuild) {
+        cpSync(visualBuild, build, { recursive: true, errorOnExist: true, force: false });
+    } else {
+        run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--bypass-lock', '--outDir', build]);
+    }
     for (const file of ['favicon.png', 'service-worker.js']) {
         copyFileSync(path.join(root, 'public', file), path.join(fixture, 'public', file));
     }

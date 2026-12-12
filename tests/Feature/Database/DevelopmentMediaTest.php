@@ -17,6 +17,10 @@ use App\Models\Resumes\Resume;
 use App\Models\Users\User;
 use App\Rules\Resumes\ValidResumeFile;
 use App\Services\Companies\CompanyMedia;
+use App\Support\Media\StudioMedia;
+use App\Models\Localization\ManagedLocale;
+use App\Actions\Media\ManagePublicImage;
+use App\Queries\Media\MediaAudit;
 use Database\Seeders\DevelopmentImagesSeeder;
 use Database\Seeders\DevelopmentMediaSeeder;
 use Database\Seeders\HiringScenarioSeeder;
@@ -187,7 +191,7 @@ final class DevelopmentMediaTest extends TestCase
         $this->seed(SystemLanguagesSeeder::class);
         $this->seed(SystemImagesSeeder::class);
         $this->seed(SystemImagesSeeder::class);
-        self::assertSame(17, MediaAsset::count());
+        self::assertSame(count(StudioMedia::entries()), MediaAsset::count());
         self::assertSame(1, $category->coverImage()->count());
         $node = $this->getJson('/api/v1/public/job-discovery/categories')->assertOk()->json('data.children.0.image');
         self::assertTrue($node['synthetic']);
@@ -221,6 +225,41 @@ final class DevelopmentMediaTest extends TestCase
             ->assertJsonPath('data.usage', 1);
     }
 
+    public function test_category_images_are_localized_repairable_and_keep_manual_placements_and_captions(): void
+    {
+        Storage::fake('local');
+        $this->seed(SystemLanguagesSeeder::class);
+        $languages = ManagedLocale::query()->where('active', true)->pluck('code')->all();
+        $support = Category::factory()->create(['slug' => 'customer-service']);
+        $marketing = Category::factory()->create(['slug' => 'marketing']);
+        $this->seed(SystemImagesSeeder::class);
+        $this->assertSame('studio-customer-service', $support->coverImage?->asset?->code);
+        $this->assertSame('studio-marketing', $marketing->coverImage?->asset?->code);
+        $this->assertSame([], app(MediaAudit::class)->inspect()['translation_gaps']);
+        $this->assertGreaterThanOrEqual(106, MediaAsset::query()->where('synthetic', true)->count());
+        foreach (MediaAsset::query()->get() as $asset) {
+            $this->assertSame([], array_diff($languages, array_keys($asset->alt_text ?? [])), $asset->code);
+            $this->assertSame($asset->sha256, hash_file('sha256', Storage::disk('local')->path($asset->path)));
+        }
+        $original = $support->coverImage->asset;
+        $alternative = $marketing->coverImage->asset;
+        $images = app(ManagePublicImage::class);
+        $images->assign($alternative, 'category', $support->id);
+        $images->updateMetadata($alternative, 'New title', 'lt', 'Rinkodaros skyrius');
+        $images->updateMetadata($alternative, 'New title', 'de', null);
+        Storage::disk('local')->put($original->path, 'damaged');
+        Storage::disk('local')->delete($alternative->path);
+        $this->seed(SystemImagesSeeder::class);
+        $this->assertSame($alternative->id, $support->refresh()->coverImage->asset->id);
+        $this->assertSame('Rinkodaros skyrius', $alternative->refresh()->alt_text['lt']);
+        $this->assertArrayNotHasKey('de', $alternative->alt_text);
+        $this->assertSame('New title', $alternative->name);
+        $this->assertSame([['id' => $alternative->id, 'locales' => ['de']]], app(MediaAudit::class)->inspect()['translation_gaps']);
+        foreach ([$original, $alternative] as $restored) {
+            $this->assertSame($restored->sha256, hash_file('sha256', Storage::disk('local')->path($restored->path)));
+        }
+    }
+
     public function test_media_schema_upgrade_preserves_existing_images_and_attribution(): void
     {
         Storage::fake('local');
@@ -236,7 +275,7 @@ final class DevelopmentMediaTest extends TestCase
         $migration->down();
 
         self::assertSame('Preserved credit', $image->refresh()->attribution);
-        self::assertSame(17, MediaAsset::query()->count());
+        self::assertSame(count(StudioMedia::entries()), MediaAsset::query()->count());
         $imageUrl = route('audience.public.media.image', ['fingerprint' => $image->sha256], false);
         $this->get($imageUrl)->assertOk()->assertHeader('Content-Type', 'image/webp');
     }

@@ -46,6 +46,9 @@ export const audienceCandidatePrivacyUpdate = () => '/v1/candidate/privacy' as c
 export const audienceCandidateProfileAvatarDelete = () => '/v1/candidate/profile/avatar' as const;
 export const audienceCandidateProfileAvatarShow = () => '/v1/candidate/profile/avatar' as const;
 export const audienceCandidateProfileAvatarStore = () => '/v1/candidate/profile/avatar' as const;
+export const audienceCandidateProfileCoverDelete = () => '/v1/candidate/profile/cover' as const;
+export const audienceCandidateProfileCoverShow = () => '/v1/candidate/profile/cover' as const;
+export const audienceCandidateProfileCoverStore = () => '/v1/candidate/profile/cover' as const;
 export const audienceCandidateProfileEntriesAssets = (id: RouteKey, asset: RouteKey) => `/v1/candidate/profile/entries/${segment(id)}/assets/${segment(asset)}` as const;
 export const audienceCandidateProfileEntriesDelete = (id: RouteKey) => `/v1/candidate/profile/entries/${segment(id)}` as const;
 export const audienceCandidateProfileEntriesDocument = (id: RouteKey) => `/v1/candidate/profile/entries/${segment(id)}/document` as const;

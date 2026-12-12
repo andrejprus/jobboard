@@ -85,6 +85,44 @@ export type AdminDashboardResponse = {
     };
 };
 
+export type AdminOccupationAlias = {
+    "id": number;
+    "name": string;
+    "locale": string;
+    "kind": "exact" | "alternative" | "abbreviation" | "historical" | "local";
+    "active": boolean;
+    "source": string;
+    "revision": string;
+};
+
+export type AdminOccupationAliasInput = {
+    "name": string;
+    "locale": string;
+    "kind": "exact" | "alternative" | "abbreviation" | "historical" | "local";
+    "active": boolean;
+};
+
+export type AdminOccupationAliasPage = {
+    "data": Array<AdminOccupationAlias>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
+    };
+};
+
+export type AdminOccupationAliasResponse = {
+    "data": AdminOccupationAlias;
+};
+
+export type AdminOccupationAliasUpdate = {
+    "name": string;
+    "locale": string;
+    "kind": "exact" | "alternative" | "abbreviation" | "historical" | "local";
+    "active": boolean;
+    "revision": string;
+};
+
 export type AdminOccupationLink = {
     "id": number;
     "kind": string;
@@ -102,6 +140,25 @@ export type AdminOccupationLinksResponse = {
     "data": {
         "revision": string;
         "entries": Array<AdminOccupationLink>;
+    };
+};
+
+export type AdminOccupationMergeInput = {
+    "target_id": number;
+    "revision": string;
+    "confirmed": boolean;
+};
+
+export type AdminOccupationMergeResponse = {
+    "data": {
+        "canonical_id": number | null;
+        "revision": string;
+        "blocked": boolean;
+        "targets": Array<{
+            "id": number;
+            "name": string;
+            "code": string;
+        }>;
     };
 };
 
@@ -123,6 +180,7 @@ export type AdminPlatformSettings = PublicPlatformSettings & {
 export type AdminReferenceEntry = PublicReferenceEntry & {
     "labels": Record<string, unknown>;
     "description_labels": Record<string, unknown>;
+    "missing_locales"?: Array<string>;
     "description_document"?: Record<string, unknown>;
     "parent_name": string | null;
     "synonyms"?: Array<string>;
@@ -134,6 +192,129 @@ export type AdminReferencePage = {
     "data": Array<AdminReferenceEntry>;
     "links": PageLinks;
     "meta": PageMeta;
+};
+
+export type AdminTaxonomyContextResponse = {
+    "data": {
+        "merge_eligible": boolean;
+        "canonical_id": number | null;
+        "description_origin": string | null;
+        "registry_id": number;
+        "kind": string;
+        "name": string;
+        "code": string;
+        "active": boolean;
+        "sources": Array<{
+            "source": string;
+            "version": string;
+            "uri": string;
+            "code": string | null;
+            "label_source": string | null;
+            "description_source": string | null;
+        }>;
+        "classifications": Array<{
+            "registry_id": number;
+            "code": string;
+            "name": string;
+        }>;
+    };
+};
+
+export type AdminTaxonomyImportInput = {
+    "checksum": string;
+    "editorial_checksum"?: string;
+};
+
+export type AdminTaxonomyNode = AdminTaxonomyPath & {
+    "code": string;
+    "icon": string | null;
+    "active": boolean;
+    "ancestors": Array<AdminTaxonomyPath>;
+    "branches_count": number;
+    "professions_count": number;
+    "specializations_count": number;
+    "children_count": number;
+    "jobs_count": number;
+    "missing_locales": Array<string>;
+    "coverage": number;
+    "missing_description_locales": Array<string>;
+    "description_coverage": number;
+};
+
+export type AdminTaxonomyPage = {
+    "data": Array<AdminTaxonomyNode>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
+    };
+};
+
+export type AdminTaxonomyPath = {
+    "id": number;
+    "registry_id": number;
+    "kind": string;
+    "name": string;
+};
+
+export type AdminTaxonomyQualityResponse = {
+    "data": {
+        "counts": {
+            "categories": number;
+            "subcategories": number;
+            "professions": number;
+            "positions": number;
+            "skills": number;
+            "skill_groups": number;
+            "certifications": number;
+            "industries": number;
+            "isco_groups": number;
+            "specializations": number;
+            "synonyms": number;
+            "relationships": number;
+            "esco_occupations": number;
+            "isco_mappings": number;
+            "suggestions": number;
+        };
+        "problems": {
+            "without_category": number;
+            "without_skills": number;
+            "empty_branches": number;
+            "missing_labels": number;
+            "missing_descriptions": number;
+            "duplicate_codes": number;
+            "invalid_parent": number;
+            "missing_classification": number;
+            "inactive_parent": number;
+        };
+        "locales": Array<string>;
+        "translations": {
+            "labels": number;
+            "missing": number;
+            "descriptions_translated": number;
+            "descriptions_missing": number;
+            "missing_descriptions_by_locale": Record<string, unknown>;
+            "by_locale": Record<string, unknown>;
+            "by_kind": Record<string, unknown>;
+        };
+        "dataset": TaxonomyDataset | null;
+    };
+};
+
+export type AdminTaxonomyReleaseResponse = {
+    "data": {
+        "version": string;
+        "checksum": string;
+        "editorial_checksum": string;
+        "installed": boolean;
+        "concepts": {
+            "isco": number;
+            "professions": number;
+            "skills": number;
+            "skill_groups": number;
+            "nace": number;
+        };
+    };
 };
 
 export type AdminUserExportInput = {
@@ -287,6 +468,7 @@ export type CandidateApplicationTimelineEvent = {
 };
 
 export type CandidateCertificationDetails = {
+    "certification_id"?: number | null;
     "name"?: string;
     "issuer"?: string;
     "issue_date"?: string | null;
@@ -369,15 +551,15 @@ export type CandidateFieldActionChanges = {
     "hide_clear"?: Array<string>;
     "enable_copy"?: Array<string>;
     "variant"?: "ghost" | "outline";
-    "clear_icon"?: "close" | "tabler:circle-x";
+    "clear_icon"?: "close" | "lucide:circle-x";
     "copy_first"?: boolean;
     "overrides"?: Array<CandidateFieldActionOverride>;
 };
 
 export type CandidateFieldActionOverride = {
-    "field": "headline" | "professional_summary" | "profession" | "specialization" | "profession_code" | "additional_professions" | "qualification" | "additional_profession_codes" | "experience_level_code" | "experience_years" | "technologies" | "industries" | "industry_ids" | "achievements" | "recommendations";
+    "field": "headline" | "professional_summary" | "profession" | "specialization" | "category_key" | "subcategory_code" | "profession_code" | "specialization_id" | "additional_professions" | "qualification" | "additional_profession_codes" | "experience_level_code" | "experience_years" | "technologies" | "industries" | "industry_ids" | "achievements" | "recommendations";
     "variant"?: "ghost" | "outline";
-    "clear_icon"?: "close" | "tabler:circle-x";
+    "clear_icon"?: "close" | "lucide:circle-x";
     "clear_tooltip"?: "action" | "field";
     "copy_first"?: true | false;
 };
@@ -386,7 +568,7 @@ export type CandidateFieldActions = {
     "hide_clear": Array<string>;
     "enable_copy": Array<string>;
     "variant": "ghost" | "outline";
-    "clear_icon": "close" | "tabler:circle-x";
+    "clear_icon": "close" | "lucide:circle-x";
     "copy_first": boolean;
     "overrides": Array<CandidateFieldActionOverride>;
 };
@@ -403,6 +585,7 @@ export type CandidateInterviewResponse = {
 
 export type CandidateJobSearchPage = {
     "data": Array<CandidateJobSearchResult>;
+    "filter_labels"?: Array<JobFilterLabel>;
     "links": PageLinks;
     "meta": PageMeta;
 };
@@ -590,7 +773,7 @@ export type CandidateProfessionalField = {
     "clearable"?: boolean;
     "copyable"?: boolean;
     "actionVariant"?: "ghost" | "outline";
-    "clearIcon"?: "close" | "tabler:circle-x";
+    "clearIcon"?: "close" | "lucide:circle-x";
     "clearTooltip"?: "action" | "field";
     "copyFirst"?: boolean;
 };
@@ -629,6 +812,8 @@ export type CandidateProfessionalSkillDetails = {
 
 export type CandidateProfileDetails = CandidateProfileFields & {
     "avatar"?: string | null;
+    "avatar_url"?: string | null;
+    "cover_url"?: string;
     "region"?: string | null;
 };
 
@@ -643,6 +828,11 @@ export type CandidateProfileEntry = {
         "name": string;
     }>;
     "catalog_labels"?: {
+        "category_key"?: string;
+        "subcategory_code"?: string;
+        "profession_code"?: string;
+        "specialization_id"?: string;
+        "certification_id"?: string;
         "country_code"?: string;
         "education_level_code"?: string;
         "language_code"?: string;
@@ -708,9 +898,12 @@ export type CandidateProfileFields = {
     "about"?: string | null;
     "about_document"?: Record<string, unknown> | null;
     "profession"?: string | null;
+    "category_key"?: string | null;
+    "subcategory_code"?: string | null;
     "profession_code"?: string | null;
     "qualification"?: string | null;
     "specialization"?: string | null;
+    "specialization_id"?: number | null;
     "experience_level_code"?: string | null;
     "experience_years"?: number | string | null;
     "additional_professions"?: Array<string>;
@@ -754,6 +947,10 @@ export type CandidateResumeResponse = {
 };
 
 export type CandidateResumeVersion = {
+    "category_key"?: string | null;
+    "subcategory_code"?: string | null;
+    "profession_code"?: string | null;
+    "occupation_label"?: string | null;
     "id": number;
     "version": number;
     "name": string;
@@ -774,6 +971,8 @@ export type CandidateResumeVersion = {
 export type CandidateWorkPreferencesFields = {
     "desired_job_title"?: string | null;
     "desired_categories"?: Array<number>;
+    "desired_subcategory_codes"?: Array<string>;
+    "desired_profession_codes"?: Array<string>;
     "preferred_industries"?: Array<number>;
     "preferred_countries"?: Array<string>;
     "preferred_regions"?: Array<number>;
@@ -1163,7 +1362,7 @@ export type DictionaryTranslationHistoryPage = {
 };
 
 export type DictionaryTranslationKind = {
-    "id": "categories" | "subcategories" | "professions" | "positions" | "skills" | "industries" | "currencies" | "languages" | "language_levels" | "education_levels" | "experience_levels" | "employment_types" | "work_formats" | "contract_types" | "benefits" | "rejection_reasons" | "certifications" | "benefit_categories" | "technology_categories" | "technologies" | "technology_specializations" | "legal_forms" | "business_models" | "ownership_types" | "culture_attributes" | "workplace_facilities" | "social_platforms" | "department_templates" | "hiring_stage_templates" | "company_certification_types" | "countries" | "regions" | "cities";
+    "id": "categories" | "subcategories" | "professions" | "positions" | "skills" | "skill_groups" | "isco_groups" | "industries" | "currencies" | "languages" | "language_levels" | "education_levels" | "experience_levels" | "employment_types" | "work_formats" | "contract_types" | "benefits" | "rejection_reasons" | "certifications" | "benefit_categories" | "technology_categories" | "technologies" | "technology_specializations" | "legal_forms" | "business_models" | "ownership_types" | "culture_attributes" | "workplace_facilities" | "social_platforms" | "department_templates" | "hiring_stage_templates" | "company_certification_types" | "countries" | "regions" | "cities";
     "fields": Array<"name" | "description">;
 };
 
@@ -1618,6 +1817,7 @@ export type EmployerSavedCandidate = {
 
 export type EmployerSavedSearch = {
     "id": number;
+    "filter_labels"?: Array<JobFilterLabel>;
     "name": string;
     "filters": EmployerSavedSearchFilters;
     "created_at": string;
@@ -1631,7 +1831,10 @@ export type EmployerSavedSearchFilters = {
     "search"?: string | null;
     "skills"?: Array<number>;
     "profession"?: string | null;
+    "category_key"?: string | null;
+    "subcategory_code"?: string | null;
     "profession_code"?: string | null;
+    "specialization_id"?: number | null;
     "country"?: string | null;
     "city"?: string | null;
     "country_code"?: string | null;
@@ -1646,6 +1849,7 @@ export type EmployerSavedSearchFilters = {
     "education"?: string | null;
     "education_level_code"?: string | null;
     "certificate"?: string | null;
+    "certification_id"?: number | null;
     "work_format"?: string | null;
     "work_format_code"?: string | null;
     "available_by"?: string | null;
@@ -1866,6 +2070,7 @@ export type JobDiscoveryNode = {
     "jobs_count": number | null;
     "image"?: PublicMediaImage;
     "country_code"?: string;
+    "region_id"?: number | null;
 };
 
 export type JobDiscoveryResponse = {
@@ -1888,6 +2093,11 @@ export type JobDiscoveryResponse = {
         "jobs_count": number | null;
         "latest_jobs": Array<PublicHomeJob>;
         "cities": Array<JobDiscoveryNode>;
+        "popular_professions": Array<{
+            "id": number;
+            "name": string;
+            "jobs_count": number;
+        }>;
         "categories": Array<JobDiscoveryNode>;
         "companies": Array<{
             "id": number;
@@ -1990,6 +2200,9 @@ export type JobEditorForm = {
 
 export type JobEditorFormInput = JobEditorForm & {
     "work_mode"?: "office" | "hybrid" | "remote";
+    "category_key"?: string;
+    "subcategory_code"?: string;
+    "profession_code"?: string;
 };
 
 export type JobEditorLocation = PublicJobLocation & {
@@ -2017,7 +2230,7 @@ export type JobFieldActionChanges = {
     "enable_copy"?: Array<"title" | "location.address" | "conditions.schedule">;
     "enable_reset"?: Array<"openings">;
     "variant"?: "ghost" | "outline";
-    "clear_icon"?: "close" | "tabler:circle-x";
+    "clear_icon"?: "close" | "lucide:circle-x";
     "copy_first"?: boolean;
     "overrides"?: Array<JobFieldActionOverride>;
 };
@@ -2025,7 +2238,7 @@ export type JobFieldActionChanges = {
 export type JobFieldActionOverride = {
     "field": "title" | "category_id" | "subcategory_id" | "job_type_id" | "language" | "work_format" | "career_level" | "openings" | "priority" | "department_id" | "recruiter_id" | "location.address" | "location.postal_code" | "salary.min" | "salary.max" | "salary.currency" | "salary.period" | "salary.basis" | "conditions.weekly_hours" | "conditions.schedule" | "conditions.starts_on" | "expires_on";
     "variant"?: "ghost" | "outline";
-    "clear_icon"?: "close" | "tabler:circle-x";
+    "clear_icon"?: "close" | "lucide:circle-x";
     "clear_tooltip"?: "action" | "field";
     "copy_first"?: true | false;
 };
@@ -2035,9 +2248,21 @@ export type JobFieldActions = {
     "enable_copy": Array<"title" | "location.address" | "conditions.schedule">;
     "enable_reset": Array<"openings">;
     "variant": "ghost" | "outline";
-    "clear_icon": "close" | "tabler:circle-x";
+    "clear_icon": "close" | "lucide:circle-x";
     "copy_first": boolean;
     "overrides": Array<JobFieldActionOverride>;
+};
+
+export type JobFilterLabel = {
+    "field": string;
+    "value": string;
+    "label": string;
+};
+
+export type JobOccupationLabel = {
+    "id": number;
+    "code": string;
+    "name": string;
 };
 
 export type JobRecruitmentChanges = {
@@ -2058,6 +2283,10 @@ export type JobRecruitmentResponse = {
         "offers": number | null;
         "can_manage": boolean;
     };
+};
+
+export type LinkResumeAlertRequest = {
+    "company_id": number;
 };
 
 export type MachineTranslationError = {
@@ -2129,6 +2358,7 @@ export type MachineTranslationTaskResponse = {
 };
 
 export type NotificationPreferencesChanges = {
+    "search_digest"?: "off" | "daily" | "weekly";
     "in_app"?: {
         "applications"?: boolean;
         "jobs"?: boolean;
@@ -2146,6 +2376,7 @@ export type NotificationPreferencesChanges = {
 
 export type NotificationPreferencesResponse = {
     "data": {
+        "search_digest": "off" | "daily" | "weekly";
         "in_app": {
             "applications": boolean;
             "jobs": boolean;
@@ -2159,6 +2390,24 @@ export type NotificationPreferencesResponse = {
         "email": {
             "applications"?: boolean;
         };
+    };
+};
+
+export type OccupationPath = {
+    "category_id": number;
+    "category_key": string;
+    "category_name": string;
+    "subcategory_id": number | null;
+    "subcategory_code": string | null;
+    "subcategory_name": string | null;
+};
+
+export type OccupationPathPage = {
+    "data": Array<OccupationPath>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
     };
 };
 
@@ -2389,6 +2638,58 @@ export type PlatformUiPreferences = {
     "ui_company_navigation": boolean;
 };
 
+export type ProfessionReviewInput = {
+    "status": string;
+    "profession_id"?: number | null;
+    "review_note"?: string | null;
+};
+
+export type ProfessionSuggestion = {
+    "id": number;
+    "company_id": number;
+    "category_id": number;
+    "subcategory_id": number;
+    "profession_name": string;
+    "description": string;
+    "alternative_names": Array<string>;
+    "suggested_skills": Array<string>;
+    "locale": string;
+    "justification": string;
+    "status": string;
+    "profession_id": number | null;
+    "review_note": string | null;
+    "created_at": string;
+    "reviewed_at": string | null;
+    "category_label": string | null;
+    "subcategory_label": string | null;
+    "possible_duplicates": Array<{
+        "id": number;
+        "code": string;
+        "name": string;
+    }>;
+};
+
+export type ProfessionSuggestionInput = {
+    "profession_name": string;
+    "category_id": number;
+    "subcategory_id": number;
+    "description": string;
+    "alternative_names"?: Array<string>;
+    "suggested_skills"?: Array<string>;
+    "locale": string;
+    "justification": string;
+};
+
+export type ProfessionSuggestionPage = {
+    "data": Array<ProfessionSuggestion>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type ProfessionSuggestionResponse = {
+    "data": ProfessionSuggestion;
+};
+
 export type PublicCompanyBranding = {
     "tagline": string | null;
     "city": string | null;
@@ -2500,6 +2801,12 @@ export type PublicCompanyResponse = {
         "website": string | null;
         "logo": string | null;
         "verified": boolean;
+        "job_directions"?: Array<{
+            "id": number;
+            "code": string | null;
+            "name": string;
+            "jobs_count": number;
+        }>;
         "profile": PublicCompanyProfile | null;
         "sections"?: PublicCompanySections;
         "demonstration"?: boolean;
@@ -2576,6 +2883,11 @@ export type PublicHeaderIcons = {
 };
 
 export type PublicHomeJob = {
+    "category"?: string | null;
+    "category_id"?: number | null;
+    "subcategory"?: JobOccupationLabel;
+    "profession"?: JobOccupationLabel;
+    "specialization"?: JobOccupationLabel;
     "id": number;
     "title": string;
     "slug": string;
@@ -2625,6 +2937,8 @@ export type PublicHomeResponse = {
 };
 
 export type PublicJob = {
+    "subcategory"?: JobOccupationLabel;
+    "profession"?: JobOccupationLabel;
     "id": number;
     "title": string;
     "slug": string;
@@ -2675,6 +2989,7 @@ export type PublicJobForm = {
     "subcategory_id"?: number | null;
     "profession_id"?: number | null;
     "specialization_id"?: number | null;
+    "certifications"?: Array<JobEditorChoice>;
     "additional_category_ids"?: Array<number>;
     "required_certification_ids"?: Array<number>;
     "preferred_certification_ids"?: Array<number>;
@@ -2719,6 +3034,7 @@ export type PublicJobLocation = {
 
 export type PublicJobPage = {
     "data": Array<PublicJob>;
+    "filter_labels"?: Array<JobFilterLabel>;
     "links": PageLinks;
     "meta": PageMeta;
 };
@@ -2756,12 +3072,19 @@ export type PublicPlatformSettingsResponse = {
 };
 
 export type PublicReferenceEntry = {
+    "paths"?: Array<OccupationPath>;
+    "related_category_ids"?: Array<number>;
     "id": number;
     "registry_id": number | null;
     "code": string;
     "name": string;
     "description": string | null;
     "icon": string | null;
+    "category_id"?: number;
+    "category_key"?: string;
+    "subcategory_id"?: number;
+    "subcategory_code"?: string;
+    "lpk"?: boolean;
     "parent_id": number | null;
     "parent_kind": string | null;
     "sort_order": number;
@@ -2806,6 +3129,37 @@ export type ReadNotificationResponse = {
     "data": {
         "read": boolean;
     };
+};
+
+export type RecruitmentDocument = {
+    "id": number;
+    "purpose": "job_description" | "test_assignment" | "screening_questions" | "cover_letter" | "screening_answers" | "interview_prep" | "interview_instructions" | "task_brief" | "scorecard" | "offer" | "talent_note" | "report";
+    "name": string;
+    "mime": string;
+    "size_bytes": number;
+    "is_sample": boolean;
+    "can_update": boolean;
+    "can_delete": boolean;
+    "created_at": string;
+    "download_url": string;
+};
+
+export type RecruitmentDocumentMeta = PageMeta & {
+    "purposes": Array<string>;
+};
+
+export type RecruitmentDocumentPage = {
+    "data": Array<RecruitmentDocument>;
+    "links": PageLinks;
+    "meta": RecruitmentDocumentMeta;
+};
+
+export type RecruitmentDocumentResponse = {
+    "data": RecruitmentDocument;
+};
+
+export type RecruitmentDocumentUpdate = {
+    "name": string;
 };
 
 export type RecruitmentPipelineCard = EmployerApplication & {
@@ -2877,6 +3231,9 @@ export type ResumeBuilderContent = {
 };
 
 export type ResumeDraftPreview = {
+    "category_key"?: string | null;
+    "subcategory_code"?: string | null;
+    "profession_code"?: string | null;
     "language": string;
     "template": "classic" | "modern" | "compact";
     "content": ResumeBuilderContent;
@@ -2897,6 +3254,7 @@ export type ResumeMetadata = {
 
 export type SavedJobSearch = {
     "id": number;
+    "filter_labels"?: Array<JobFilterLabel>;
     "title": string;
     "filters": Record<string, unknown>;
     "created_at": string | null;
@@ -2965,6 +3323,44 @@ export type SystemDatasetSyncResponse = {
         "missing": Array<string>;
         "inserted": Array<string>;
     };
+};
+
+export type TaxonomyDataset = {
+    "version": string;
+    "checksum": string;
+    "imported_at": string;
+};
+
+export type TaxonomyEntry = PublicReferenceEntry & {
+    "kind": string;
+    "jobs_count"?: number;
+    "children_count"?: number;
+    "is_essential"?: boolean;
+    "aliases"?: Array<{
+        "name": string;
+        "kind": string;
+        "locale": string;
+    }>;
+    "classifications"?: Array<{
+        "source": string;
+        "version": string | null;
+        "code": string | null;
+        "uri": string | null;
+        "isco_code": string;
+    }>;
+};
+
+export type TaxonomyEntryPage = {
+    "data": Array<TaxonomyEntry>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
+    };
+};
+
+export type TaxonomyEntryResponse = {
+    "data": TaxonomyEntry;
 };
 
 export type TranslationAuditCounts = {
@@ -3085,6 +3481,11 @@ export type UpdateInterviewInput = InterviewScheduleInput & {
 export type WorkAchievementItems = Array<string>;
 
 export type WorkExperienceDetails = {
+    "category_key"?: string | null;
+    "subcategory_code"?: string | null;
+    "profession_code"?: string | null;
+    "specialization_id"?: number | null;
+    "position_code"?: string | null;
     "company_name"?: string;
     "job_title"?: string;
     "employment_type"?: number | null;
@@ -3110,6 +3511,11 @@ export type WorkExperienceDetails = {
 };
 
 export type WorkExperienceInput = {
+    "category_key"?: string | null;
+    "subcategory_code"?: string | null;
+    "profession_code"?: string | null;
+    "specialization_id"?: number | null;
+    "position_code"?: string | null;
     "company_name"?: string;
     "job_title"?: string;
     "employment_type"?: number | null;

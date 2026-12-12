@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow, signIn } from './helpers';
+import { horizontalOverflow, sessionHeaders, signIn } from './helpers';
 
 test('employer can look up a certificate outside the suggested list and review qualification requirements', async ({ browserName, page }, testInfo) => {
     const sizes = {
@@ -48,6 +48,68 @@ test('employer can look up a certificate outside the suggested list and review q
     await page.screenshot({ path: testInfo.outputPath('occupation-certifications.png') });
 });
 
+test('taxonomy tree loads branches, opens the exact editor and drills into quality findings', async ({ browserName, page }, testInfo) => {
+    const width = { chromium: 1440, firefox: 768, webkit: 320 }[browserName];
+    await page.setViewportSize({ width, height: 900 });
+    const endpoints = [];
+    page.on('request', (request) => {
+        if (request.url().includes('/api/v1/admin/taxonomy/')) endpoints.push(new URL(request.url()));
+    });
+    await signIn(page, 'admin', '/admin/references');
+    const tab = (name) => page.getByRole('tab', { name, exact: true });
+    const search = page.getByRole('searchbox', { name: 'Search', exact: true });
+    const row = (code) => page.locator('[data-taxonomy-code="' + code + '"]');
+    await expect(tab('Table')).toHaveAttribute('aria-selected', 'true');
+    expect(endpoints).toHaveLength(0);
+    await tab('Occupation tree').click();
+    await expect(page.locator('[data-taxonomy-code]')).toHaveCount(15);
+    expect(endpoints).toHaveLength(1);
+    await search.fill('backend-developer');
+    const backend = row('backend-developer');
+    const expander = backend.locator('button[aria-expanded]').first();
+    await expect(backend).toContainText('Software development');
+    await expect(backend).toContainText('100%');
+    await expander.focus();
+    await page.keyboard.press('Enter');
+    const laravel = backend.locator('[data-taxonomy-code="laravel-developer"]');
+    await expect(laravel).toBeVisible();
+    expect(endpoints.at(-1).searchParams.has('parent_id')).toBe(true);
+    expect(await horizontalOverflow(page)).toBe(0);
+    await page.screenshot({ path: testInfo.outputPath('admin-tree-' + width + '.png') });
+    await laravel.getByRole('button', { name: 'Edit', exact: true }).click();
+    const editor = page.locator('form[aria-labelledby="reference-title"]');
+    await expect(editor).toBeVisible();
+    await expect(editor.locator('[name="code"]')).toHaveValue('laravel-developer');
+    await editor.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(laravel.getByRole('button', { name: 'Edit', exact: true })).toBeFocused();
+    await tab('Catalog quality').click();
+    const problems = page.locator('[data-taxonomy-issue="empty_branches"]');
+    await expect(problems).toContainText('7');
+    expect(endpoints.some((url) => url.pathname.endsWith('/release'))).toBe(false);
+    await page.getByRole('button', { name: 'Check ESCO package' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'This release is installed' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Import this release' })).toHaveCount(0);
+    const exportLink = page.getByRole('link', { name: 'Export catalog (NDJSON)' });
+    await expect(exportLink).toHaveAttribute('href', '/api/v1/admin/taxonomy/export');
+    await expect(page.locator('[data-occupation-release] code')).toHaveText(/^[0-9a-f]{64}$/);
+    expect(await horizontalOverflow(page)).toBe(0);
+    expect(endpoints.some((url) => url.pathname.endsWith('/import'))).toBe(false);
+    await page.locator('[data-taxonomy-issue="missing_descriptions"]').click();
+    await search.fill('backend-developer');
+    await search.press('Enter');
+    await expect(backend).toContainText('FR');
+    expect(await horizontalOverflow(page)).toBe(0);
+    await problems.click();
+    await expect(row('2240')).toBeVisible();
+    await expect(page.locator('[data-taxonomy-code]')).toHaveCount(7);
+    expect(await horizontalOverflow(page)).toBe(0);
+    await page.screenshot({ path: testInfo.outputPath('admin-quality-' + width + '.png') });
+    const scan = await new AxeBuilder({ page }).include('.ui-tabs').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(scan.violations).toEqual([]);
+    await tab('Table').click();
+    await expect(page.getByRole('combobox', { name: 'Reference list' })).toBeVisible();
+});
+
 test('administrator edits an additional occupation branch and sees it after reload', async ({ page }) => {
     await signIn(page, 'admin', '/admin/references');
     const branch = 'Open source development · Software development';
@@ -86,7 +148,8 @@ test('occupation tree clears dependent selections and keeps independently select
     const branch = page.getByLabel('Subcategory', { exact: true });
     const occupation = page.getByRole('combobox', { name: 'Profession', exact: true });
     const specialization = page.getByRole('combobox', { name: 'Specialization', exact: true });
-    await expect(occupation).toBeDisabled();
+    await expect(occupation).toBeEnabled();
+    await expect(occupation).toHaveValue('');
     await category.selectOption({ label: 'Software development' });
     await branch.selectOption({ label: 'Backend development' });
     await occupation.fill('Backend');
@@ -115,14 +178,15 @@ test('occupation tree clears dependent selections and keeps independently select
     await page.getByRole('button', { name: 'Vacancy details', exact: true }).click();
     await branch.selectOption({ label: 'Frontend development' });
     await expect(occupation).toHaveValue('');
-    await expect(specialization).toBeDisabled();
+    await expect(specialization).toHaveCount(0);
     await occupation.fill('Frontend');
     await page.getByRole('option', { name: 'Frontend developer', exact: true }).click();
     await page.locator('.form-field').filter({ has: category }).locator('button[data-input-action=clear]').press('Enter');
     await expect(category).toBeFocused();
     await expect(branch).toBeDisabled();
-    await expect(occupation).toBeDisabled();
-    await expect(specialization).toBeDisabled();
+    await expect(occupation).toBeEnabled();
+    await expect(occupation).toHaveValue('');
+    await expect(specialization).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Qualifications', exact: true }).click();
     await expect(page.getByText('The occupation changed. Review the skills you selected.', { exact: true })).toBeVisible();
@@ -138,4 +202,178 @@ test('occupation tree clears dependent selections and keeps independently select
     await page.getByRole('option', { name: 'Frontend developer', exact: true }).click();
     expect(await horizontalOverflow(page)).toBe(0);
     await page.screenshot({ path: testInfo.outputPath('occupation-tree-desktop.png') });
+});
+
+test('global profession lookup selects a secondary path and restores that branch from the saved draft', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, 'employer', '/employer/jobs/new');
+    await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Senior API engineer');
+    const profession = page.getByRole('combobox', { name: 'Profession', exact: true });
+    const category = page.getByRole('combobox', { name: 'Professional category', exact: true });
+    const branch = page.getByLabel('Subcategory', { exact: true });
+    await profession.fill('backend-developer');
+    const api = page.getByRole('option', { name: 'Software development / API development / Backend developer', exact: true });
+    await expect(api).toBeVisible();
+    await expect(page.getByRole('option', { name: 'Software development / Backend development / Backend developer', exact: true })).toBeVisible();
+    await api.click();
+    await expect(category.locator('option:checked')).toHaveText('Software development');
+    await expect(branch.locator('option:checked')).toHaveText('API development');
+    await expect(profession).toHaveValue('Backend developer');
+    await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
+    await page.reload();
+    await expect(branch.locator('option:checked')).toHaveText('API development');
+    await expect(profession).toHaveValue('Backend developer');
+    expect(await horizontalOverflow(page)).toBe(0);
+});
+
+test('the editor only offers active related categories and reloads a saved secondary category', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, 'employer', '/employer/jobs/new');
+    await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Pastry chef for a restaurant');
+    const profession = page.getByRole('combobox', { name: 'Profession', exact: true });
+    await profession.fill('pastry chef');
+    await page.getByRole('option', { name: /Restaurants and catering \/ Pastry chefs \/ pastry chef$/i }).click();
+    const details = page.locator('details').filter({ has: page.getByText('Additional categories', { exact: true }) });
+    await details.locator('summary').click();
+    await details.getByRole('combobox').click();
+    const options = page.getByRole('listbox', { name: 'Additional categories' });
+    await expect(options.getByRole('option', { name: 'Food production', exact: true })).toBeVisible();
+    await expect(options.getByRole('option', { name: 'Software development', exact: true })).toHaveCount(0);
+    await options.getByRole('option', { name: 'Food production', exact: true }).click();
+    await expect(details.getByRole('button', { name: 'Remove Food production' })).toBeVisible();
+    await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
+    await page.reload();
+    await expect(profession).toHaveValue(/^pastry chef$/i);
+    await details.locator('summary').click();
+    await expect(details.getByRole('button', { name: 'Remove Food production' })).toBeVisible();
+    await expect(details).toContainText('Food production');
+    await page.getByRole('combobox', { name: 'Professional category', exact: true }).selectOption({ label: 'Software development' });
+    await expect(profession).toHaveValue('');
+    await expect(details.getByRole('button', { name: 'Remove Food production' })).toHaveCount(0);
+    await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
+    expect(await horizontalOverflow(page)).toBe(0);
+});
+
+test('localized aliases enter search immediately and an administrator can retire them', async ({ browserName, page }, testInfo) => {
+    const width = { chromium: 1440, firefox: 768, webkit: 320 }[browserName];
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page, 'admin', '/admin/references');
+    await page.getByRole('tab', { name: 'Occupation tree', exact: true }).click();
+    await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('backend-developer');
+    const role = page.locator('[data-taxonomy-code="backend-developer"]');
+    await role.getByRole('button', { name: 'Edit', exact: true }).click();
+    const aliases = page.getByRole('region', { name: 'Alternative titles' });
+    await aliases.getByRole('button', { name: 'Alternative titles' }).click();
+    const term = 'Connected services developer ' + browserName;
+    const search = async () => {
+        const path = '/api/v1/professions/search?locale=en&q=' + encodeURIComponent(term);
+        const response = await page.request.get(path);
+        expect(response.ok()).toBe(true);
+        return (await response.json()).data.map((entry) => entry.code);
+    };
+    expect(await search()).toEqual([]);
+    await aliases.locator('#occupation-alias-name').fill(term);
+    await aliases.getByRole('button', { name: 'Add entry', exact: true }).click();
+    await expect(aliases.getByRole('status')).toContainText('Alternative title saved.');
+    expect(await search()).toEqual(['backend-developer']);
+    const row = aliases.getByRole('listitem').filter({ hasText: term });
+    await expect(row).toContainText('Alternative title · Active');
+    await row.getByRole('button', { name: 'Edit · ' + term }).click();
+    await aliases.getByRole('checkbox', { name: 'Status Active', exact: true }).uncheck();
+    await aliases.getByRole('button', { name: 'Save entry', exact: true }).click();
+    await expect(row).toContainText('Alternative title · Inactive');
+    expect(await search()).toEqual([]);
+    expect(await horizontalOverflow(page)).toBe(0);
+    await aliases.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath('admin-alias-' + width + '.png') });
+    const report = await new AxeBuilder({ page }).include('section[aria-label="Alternative titles"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(report.violations).toEqual([]);
+    expect(errors).toEqual([]);
+});
+
+test('registry context links an occupation to scoped admin jobs, profiles and activity', async ({ browserName, page }, testInfo) => {
+    const width = { chromium: 1440, firefox: 768, webkit: 320 }[browserName];
+    await page.setViewportSize({ width, height: 900 });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await signIn(page, 'admin', '/admin/references');
+    await page.getByRole('tab', { name: 'Occupation tree', exact: true }).click();
+    await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('251203');
+    await page.locator('[data-taxonomy-code="251203"]').getByRole('button', { name: 'Edit', exact: true }).click();
+    const card = page.locator('[data-taxonomy-context]');
+    await expect(card).toContainText('251203');
+    await expect(card).toContainText('JobBoard translation');
+    await card.scrollIntoViewIfNeeded();
+    expect(await horizontalOverflow(page)).toBe(0);
+    await page.screenshot({ path: testInfo.outputPath('admin-context-' + width + '.png') });
+    const href = await card.getByRole('link', { name: 'Jobs' }).getAttribute('href');
+    const id = new URL(href, page.url()).searchParams.get('reference_id');
+    expect(id).toMatch(/^[1-9]\d*$/);
+    for (const [label, resource] of [['Jobs', 'jobs'], ['Candidates', 'candidates'], ['Audit log', 'audit-log']]) {
+        const response = page.waitForResponse((response) =>
+            new URL(response.url()).pathname === '/api/v1/admin/' + resource && new URL(response.url()).searchParams.get('reference_id') === id);
+        await card.getByRole('link', { name: label, exact: true }).click();
+        expect((await response).ok()).toBe(true);
+        await expect(page).toHaveURL(new RegExp('/admin/' + resource + '\\?reference_id=' + id));
+        await expect(card.getByRole('link', { name: 'Clear filters' })).toBeVisible();
+        expect(await horizontalOverflow(page)).toBe(0);
+    }
+    await card.getByRole('link', { name: 'Clear filters' }).click();
+    await expect(page).toHaveURL(/\/admin\/audit-log$/);
+    await expect(card).toHaveCount(0);
+    expect(errors).toEqual([]);
+});
+
+test('review and merge local duplicates with confirmation, keeping the surviving record', async ({ browserName, page }, testInfo) => {
+    const width = { chromium: 1440, firefox: 768, webkit: 320 }[browserName];
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page, 'admin', '/admin/references');
+    const { value: csrf } = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
+    const create = async (kind, data) => {
+        const response = await page.request.post('/api/v1/admin/references/' + kind, {
+            headers: { ...sessionHeaders(page), 'X-XSRF-TOKEN': decodeURIComponent(csrf) }, data,
+        });
+        expect(response.status(), await response.text()).toBe(201);
+        return (await response.json()).data;
+    };
+    const parent = await create('categories', { name: 'Cloud computing ' + browserName });
+    const branch = await create('subcategories', { name: 'Storage services ' + browserName, parent_id: parent.registry_id });
+    const fields = { parent_id: branch.registry_id, name: 'Storage engineer', code: 'storage-engineer-' + browserName };
+    const main = await create('professions', fields);
+    const duplicate = await create('professions', { ...fields, code: fields.code + '-copy', description_labels: { en: 'Plan capacity and maintain storage systems.' }, labels: { fr: 'Ingénieur stockage' } });
+    await page.getByRole('tab', { name: 'Occupation tree' }).click();
+    const search = page.getByRole('searchbox', { name: 'Search', exact: true });
+    const openEditor = async (code) => {
+        await search.fill(code);
+        await page.locator('[data-taxonomy-code="' + code + '"]').getByRole('button', { name: 'Edit', exact: true }).click();
+    };
+    await openEditor(duplicate.code);
+    const context = page.locator('[data-taxonomy-context]');
+    await expect(context).toContainText('Edited by an administrator');
+    await context.getByRole('button', { name: 'Check for duplicates' }).click();
+    const target = context.getByRole('combobox', { name: 'Occupation to keep', exact: true });
+    await target.selectOption(String(main.registry_id));
+    await expect(context.getByRole('status')).toContainText(duplicate.code);
+    await expect(context.getByRole('status')).toContainText('Storage engineer · ' + main.code);
+    const apply = context.getByRole('button', { name: 'Merge occupations' });
+    await expect(apply).toBeDisabled();
+    const confirm = context.getByRole('checkbox', { name: /^These entries describe/ });
+    await confirm.focus();
+    await page.keyboard.press('Space');
+    await expect(apply).toBeEnabled();
+    await expect(page.locator('form[aria-labelledby="reference-title"]')).toHaveAttribute('inert');
+    await target.scrollIntoViewIfNeeded();
+    expect(await horizontalOverflow(page)).toBe(0);
+    await page.screenshot({ path: testInfo.outputPath('admin-merge-' + width + '.png') });
+    const merging = page.waitForResponse((response) => response.request().method() === 'POST' && response.url().endsWith('/merge'));
+    await apply.click();
+    expect((await (await merging).json()).data.canonical_id).toBe(main.registry_id);
+    await expect(context).not.toBeVisible();
+    await openEditor(main.code);
+    await expect(context).toContainText('Edited by an administrator');
+    await expect(page.locator('textarea[name="labels.fr"]')).toHaveValue('Ingénieur stockage');
+    expect(await horizontalOverflow(page)).toBe(0);
 });

@@ -117,8 +117,9 @@ class MigrationReleaseTest(unittest.TestCase):
                     self.assertIs(receipt['foreign_keys_valid'], True)
                     self.assertEqual(set(receipt), {
                         'complete', 'applied_release_migrations', 'migration_digest',
-                        'system_seeded', 'integrity_valid', 'foreign_keys_valid', 'system_counts',
+                        'system_seeded', 'integrity_valid', 'foreign_keys_valid', 'system_counts', 'lpk',
                     })
+                    self.assertEqual(receipt['lpk']['coverage']['lt'], {'categories': 44, 'subcategories': 436, 'professions': 2608})
                     for count in receipt['system_counts'].values():
                         self.assertGreater(count, 0)
                     php("""App\\Models\\JobCategories\\ReferenceEntry::query()->where('kind','benefits')->firstOrFail()
@@ -147,6 +148,13 @@ class MigrationReleaseTest(unittest.TestCase):
                 finally:
                     server.terminate()
 
+    def test_system_preflight_rejects_an_incomplete_release_before_accessing_the_server(self):
+        from tools.deployment.deployment_data import verify_system_release
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(ValueError, 'LPK'):
+                verify_system_release(Path(folder))
+        verify_system_release(PROJECT)
+
     def test_dry_run_validates_the_release_without_accessing_or_migrating_database_records(self):
         sys.path.insert(0, str(PROJECT / 'tools/deployment'))
         try:
@@ -160,11 +168,13 @@ class MigrationReleaseTest(unittest.TestCase):
             (migrations / '2026_01_01_fixture.php').touch()
             args = Mock(data_only=False, web_root='https://test.invalid', dry_run=True, merge_data=False, migrate=True, seed_system=True)
             with patch.object(ftp_release, 'release_files', side_effect=lambda *unused: {'public_html/.htaccess': None}), \
+                    patch.object(ftp_release, 'verify_system_release') as verify, \
                     patch.object(ftp_release, 'public_router_status'), patch.object(ftp_release, 'make_plan', return_value=({}, set(), [], [])), \
                     patch.object(ftp_release, 'migrate_release') as migrate, patch.object(ftp_release, 'seed_release') as seed, \
                     patch.object(ftp_release, 'prepare_data') as collect, \
                     patch.object(ftp_release, 'report_lock'), patch.object(ftp_release, 'publish') as publish:
                 ftp_release.run(Mock(), '/', release, args)
+                verify.assert_called_once_with(release / 'jobboard')
                 migrate.assert_not_called()
                 seed.assert_not_called()
                 collect.assert_not_called()
@@ -174,6 +184,7 @@ class MigrationReleaseTest(unittest.TestCase):
             args.initialize = False
             remote = MagicMock()
             with patch.object(ftp_release, 'release_files', side_effect=lambda *unused: {'public_html/.htaccess': None}), \
+                    patch.object(ftp_release, 'verify_system_release') as verify, \
                     patch.object(ftp_release, 'public_router_status'), patch.object(ftp_release, 'Remote', return_value=remote), \
                     patch.object(ftp_release, 'make_plan', return_value=({}, {'pending'}, [], [])), \
                     patch.object(ftp_release, 'verify_web_root'), patch.object(ftp_release, 'publish') as publish, \
@@ -221,6 +232,22 @@ class MigrationReleaseTest(unittest.TestCase):
                 remote.lock.assert_not_called()
                 verify.assert_not_called()
                 publish.assert_not_called()
+
+    def test_missing_operator_translation_or_wrong_release_rejects_receipt(self):
+        from tools.deployment.deployment_data import verify_occupations
+        directory = PROJECT / 'database/data'
+        digest = sha256((directory / 'occupations/lpk/catalog.json').read_bytes()).hexdigest()
+        locales = json.loads((directory / 'system/locales.json').read_text(encoding='utf-8'))['locales']
+        rows = {code: {'categories': 44, 'subcategories': 436, 'professions': 2608} for code in locales}
+        verify_occupations({'sha256': digest, 'coverage': rows}, directory)
+        with self.assertRaisesRegex(ValueError, 'версию'):
+            verify_occupations({'sha256': 'wrong', 'coverage': rows}, directory)
+        rows['lt']['professions'] -= 1
+        with self.assertRaisesRegex(ValueError, 'переводов'):
+            verify_occupations({'sha256': digest, 'coverage': rows}, directory)
+        del rows['lt']
+        with self.assertRaisesRegex(ValueError, 'переводов'):
+            verify_occupations({'sha256': digest, 'coverage': rows}, directory)
 
     def test_seed_system_requires_verified_migrations(self):
         command = [sys.executable, str(PROJECT / 'tools/deployment/ftp_release.py'), '--seed-system', '--web-root', 'https://test.invalid']

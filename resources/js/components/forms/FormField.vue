@@ -38,8 +38,17 @@ if (!inherited) watch(() => language.current, validation.schedule, { flush: 'pos
 const errorId = computed(() => errors.value.length || slots.error ? `${id.value}-error` : undefined);
 const invalid = computed(() => props.invalid || Boolean(errorId.value));
 
+let activeIcons = 0;
+const inlineIcons = ref(false);
+function useInlineIcon() {
+    activeIcons++;
+    inlineIcons.value = true;
+    return () => { inlineIcons.value = --activeIcons > 0; };
+}
+
 provide(formFieldKey, {
     id, labelId, descriptionId, errorId, invalid,
+    inlineIcons, useInlineIcon,
     icon: computed(() => props.icon ?? fieldIcon(props.name ?? props.id)),
     name: computed(() => props.name),
     disabled: computed(() => props.disabled),

@@ -67,7 +67,7 @@ test('a catalog change reaches vacancy filters, an open editor and the published
 
     await page.goto('/employer/candidate-search');
     await page.getByText('Advanced filters', { exact: true }).click();
-    const profession = page.getByRole('combobox', { name: 'Profession', exact: true });
+    const profession = page.getByRole('combobox', { name: 'Standard profession', exact: true });
     const lookup = page.waitForRequest((call) => {
         const url = new URL(call.url());
         return url.pathname === '/api/v1/public/references/professions' && url.searchParams.get('q') === 'Genetic';

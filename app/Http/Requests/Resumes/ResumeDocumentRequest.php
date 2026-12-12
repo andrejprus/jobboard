@@ -6,6 +6,7 @@ use App\Data\Resumes\ResumeDocumentData;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Rules\Fields;
 use App\Rules\Resumes\ResumeFields;
+use App\Rules\Resumes\ResumeOccupation;
 use App\Rules\Resumes\ValidResumeFile;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
@@ -30,6 +31,7 @@ class ResumeDocumentRequest extends FormRequest
     {
         return [
             ...$this->metadata(),
+            ...ResumeOccupation::rules(),
             'file' => FluentRule::file()->bail()->requiredWithout('content')->prohibits('content')
                 ->max(10240)->rule(new ValidResumeFile),
             'content' => ResumeFields::content()->requiredWithout('file'),

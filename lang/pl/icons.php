@@ -3,6 +3,7 @@
 return [
     'reference' => 'Ikona',
     'picker' => [
+        'description' => 'Ikona „{name}” z kategorii „{category}” w stylu „{style}”.',
         'open' => 'Wybierz ikonę',
         'use' => 'Użyj ikony',
         'reset' => 'Użyj domyślnej',

@@ -14,6 +14,7 @@ use App\Models\Geography\Country;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Rules\Jobs\JobTaxonomyFilters;
 use App\Rules\Jobs\JobFormRules;
 use App\Support\MinorUnits;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,10 +39,9 @@ final class JobSearchFilters
             'type' => $filters['employment_type'] ?? $filters['type'] ?? null,
         ], publicIndex: true);
 
-        if (isset($filters['category_id'])) {
-            $category = (int) $filters['category_id'];
-            $query->where(fn (Builder $listing) => $listing->where('category_id', $category)
-                ->orWhereHas('jobFormDetails', fn (Builder $details) => $details->whereJsonContains('data->additional_category_ids', $category)));
+        $categories = JobTaxonomyFilters::ids($filters, 'category_id');
+        if ($categories) {
+            $query->inJobCategories($categories);
         }
 
         foreach (['country', 'city', 'company_id'] as $field) {
@@ -59,10 +59,29 @@ final class JobSearchFilters
         } else {
             LocationFilters::jobsAt($query, $location);
         }
-        if (isset($filters['profession_id'])) {
-            $id = (int) $filters['profession_id'];
-            $professions ??= self::professionTitles(ReferenceEntry::query()->whereKey($id));
-            self::matchProfessionTitles($query, [$id => $professions[$id] ?? []]);
+        $roles = JobTaxonomyFilters::ids($filters, 'profession_id');
+        $branches = JobTaxonomyFilters::ids($filters, 'subcategory_id');
+        if ($roles) {
+            $professions ??= self::professionTitles(ReferenceEntry::query()->whereKey($roles));
+            self::matchProfessionTitles($query, array_intersect_key($professions, array_flip($roles)));
+        }
+        if ($branches) {
+            $query->where(static function (Builder $matches) use ($branches, $roles, $categories): void {
+                $matches->whereHas('jobFormDetails', static fn (Builder $form) => $form->whereIn('subcategory_id', $branches));
+                if (count($roles) === 1 && count($categories) === 1 && count($branches) === 1) {
+                    // Older advertisements may only have a free title and their original category.
+                    $matches->orWhere(static fn (Builder $legacy) => $legacy
+                        ->where($legacy->getModel()->qualifyColumn('category_id'), $categories[0])
+                        ->whereDoesntHave('jobFormDetails', static fn (Builder $form) => $form
+                            ->whereNotNull('profession_id')->orWhereNotNull('subcategory_id')));
+                }
+            });
+        }
+        if (isset($filters['specialization_id'])) {
+            $query->whereHas('jobFormDetails', static fn (Builder $details) => $details
+                ->where('specialization_id', (int) $filters['specialization_id'])
+                ->whereHas('specialization', static fn (Builder $roles) => $roles->where('active', true)
+                    ->withoutInactiveAncestors()->specializesColumn($details->getModel()->qualifyColumn('profession_id'))));
         }
 
         $publicationWindow = $filters['published_within'] ?? null;
@@ -92,7 +111,6 @@ final class JobSearchFilters
 
         $workMode = $filters['work_mode'] ?? null;
         $details = array_filter([
-            'subcategory_id' => isset($filters['subcategory_id']) ? (int) $filters['subcategory_id'] : null,
             'work_format' => is_string($workMode) ? (JobWorkMode::tryFrom($workMode)?->referenceCode() ?? $workMode) : null,
             'career_level' => $filters['experience_level'] ?? null,
             'education_level' => $filters['education_level'] ?? null,
@@ -197,7 +215,7 @@ final class JobSearchFilters
      */
     public static function professionTitles(Builder $entries): array
     {
-        return $entries->where('kind', ReferenceKind::Professions)->where('active', true)->withoutEagerLoads()
+        return $entries->where('kind', ReferenceKind::Professions)->where('active', true)->withoutInactiveAncestors()->withoutEagerLoads()
             ->select(['id', 'name', 'labels'])
             ->with(['children' => fn (HasMany $positions) => $positions->where('kind', ReferenceKind::Positions)
                 ->where('active', true)->select(['id', 'parent_id', 'name', 'labels'])])

@@ -16,6 +16,7 @@ use App\Models\Users\User;
 use App\Queries\Geography\GeographicReferences;
 use App\Queries\Geography\SearchLocationsQuery;
 use App\Rules\Jobs\JobFormValidation;
+use App\Rules\Jobs\JobOccupationRules;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Support\Geography\GeographyNames;
@@ -125,7 +126,7 @@ final readonly class JobDrafts
             && $new['hiring_process'] !== ($previous['hiring_process'] ?? null)) {
             $new['hiring_process_document'] = null;
         }
-        $data = array_replace($previous, $new);
+        $data = JobOccupationRules::merge($previous,$new);
         JobFormValidation::assertSkillLists($data);
         $this->assertAvailableOffice($new, isset($previous['company_office_id']) ? (int) $previous['company_office_id'] : null);
         $updated = $this->query()->where(['id' => $draft->id, 'status' => JobDraftStatus::Draft, 'revision' => $revision])->update([
@@ -166,7 +167,7 @@ final readonly class JobDrafts
 
     public static function fromJob(JobListing $job): array
     {
-        $form = JobFormDetails::forJob($job)?->data ?? [];
+        $form = JobFormDetails::forJob($job)->data ?? [];
         $rich = $form['description'] ?? null;
         if ($rich === null || trim(RichTextDocument::plain($rich)) !== trim($job->description)) {
             $rich = RichTextDocument::fromPlainText($job->description);
@@ -208,7 +209,7 @@ final readonly class JobDrafts
             'category_id' => $job->category_id,
             'company_office_id' => $job->company_office_id,
             'job_type_id' => $job->job_type_id,
-            'priority' => $details?->priority?->value ?? ($form['priority'] ?? JobPriority::Normal->value),
+            'priority' => $details?->priority->value ?? ($form['priority'] ?? JobPriority::Normal->value),
             'openings' => $details->openings ?? ($form['openings'] ?? 1),
             'recruiter_id' => $details->assigned_to ?? null,
             'description' => $rich,

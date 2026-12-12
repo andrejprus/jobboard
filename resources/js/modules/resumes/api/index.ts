@@ -1,14 +1,18 @@
 import * as apiRoutes from '@/generated/apiRoutes';
 import { candidateApi } from '@/api/candidate';
+import { employerApi } from '@/api/employer';
 import api from '@/api/client';
 import type { RequestOptions } from '@/api/client';
-import type { CandidateResumePage, CandidateResumeResponse, ResumeAccessHistoryResponse, ResumeDraftPreview, ResumeMetadata } from '@/types/openapi.generated';
+import type { EmployerSavedSearchResponse, LinkResumeAlertRequest, CandidateResumePage, CandidateResumeResponse, ResumeAccessHistoryResponse, ResumeDraftPreview, ResumeMetadata } from '@/types/openapi.generated';
 
 export const copyResume = (resumeId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
     candidateApi.post<CandidateResumeResponse>(apiRoutes.audienceCandidateResumesCopy(resumeId), ...request);
 
 export const createResumeAlert = (...request: [input?: unknown, options?: RequestOptions]) =>
     api.post(apiRoutes.legacyAlertsStore(), ...request);
+
+export const linkResumeAlert = (alert: number, company: LinkResumeAlertRequest) =>
+    employerApi.put<EmployerSavedSearchResponse>(apiRoutes.audienceEmployerSavedSearchesLinkAlert(alert), company);
 
 export const deleteResume = (resumeId: string | number, ...request: [options?: RequestOptions]) =>
     candidateApi.delete(apiRoutes.audienceCandidateResumesDelete(resumeId), ...request);

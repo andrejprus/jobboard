@@ -22,7 +22,7 @@ final class StartConversation
     {
         $seeker = User::findOrFail($seekerId);
         $job = $jobId !== null ? JobListing::with('company')->findOrFail($jobId) : null;
-        $company = $job?->company ?? CompanyAccess::resolve($user, $companyId);
+        $company = $job->company ?? CompanyAccess::resolve($user, $companyId);
         abort_if($companyId !== null && $companyId !== (int) $company?->id, 403);
 
         if ($job && ! CompanyAccess::allows($user, $job->company, CompanyAccess::JOBS_VIEW, $job->id)) {

@@ -18,7 +18,7 @@ const knownFiles = new Set();
 const dependencyNames = new Set();
 const imports = new Map();
 const graph = new Map();
-const iconPackage = '@tabler/icons-vue';
+const iconPackage = '@lucide/vue';
 const registryPaths = ['resources/js/components/icons/registry.ts', 'resources/js/components/icons/extraRegistry.ts'];
 const chartPath = 'resources/js/components/charts/UiChart.vue';
 const requiredDirectories = [
@@ -53,12 +53,12 @@ function report(code, file, value) {
 
 function reference(file, specifier, dynamic) {
     if (!specifier || /^(?:node:|virtual:)/.test(specifier)) return;
-    if (/^(?:lucide-vue-next(?:\/|$)|@heroicons\/|heroicons(?:\/|$)|@lucide\/vue(?:\/|$))/.test(specifier)) {
+    if (/^(?:lucide-vue-next(?:\/|$)|@heroicons\/|heroicons(?:\/|$)|@tabler\/icons-vue(?:\/|$))/.test(specifier)) {
         invalid.push(`Use ${iconPackage} through UiIcon instead of ${specifier} in ${relative(file)}`);
     }
     if ((specifier === iconPackage || specifier.startsWith(iconPackage + '/'))
         && (!registryPaths.includes(relative(file)) || dynamic || specifier !== iconPackage)) {
-        invalid.push(`Tabler imports belong in the central icon registry and must be static in ${relative(file)}`);
+        invalid.push(`Lucide imports belong in the central icon registry and must be static in ${relative(file)}`);
     }
     if (!specifier.startsWith('.') && !specifier.startsWith('@/')) {
         const parts = specifier.split('/');
@@ -127,7 +127,7 @@ function importsIn(file, content, template = '') {
             if (node.moduleSpecifier.text === iconPackage
                 && (clause?.name || !clause?.namedBindings || !ts.isNamedImports(clause.namedBindings)
                     || clause.namedBindings.elements.some((binding) => (binding.propertyName ?? binding.name).text === 'icons'))) {
-                invalid.push(`Import individual Tabler icons by name in ${relative(file)}`);
+                invalid.push(`Import individual Lucide icons by name in ${relative(file)}`);
             }
             if (clause?.name) declared.push(clause.name.text);
             if (clause?.namedBindings && ts.isNamespaceImport(clause.namedBindings)) declared.push(clause.namedBindings.name.text);
@@ -310,9 +310,9 @@ const dependencies = JSON.parse(read(path.join(root, 'package.json'))).dependenc
 const installed = JSON.parse(read(path.join(root, 'package-lock.json'))).packages;
 for (const file of files(path.join(root, 'resources/scss'))) {
     const scss = read(file);
-    for (const [, specifier] of scss.matchAll(/@import\s+['"]([@\w/-]+)['"]/g)) reference(file, specifier, false);
+    for (const [, specifier] of scss.matchAll(/@(?:import|use)\s+['"]([@\w/.-]+)['"]/g)) reference(file, specifier, false);
 }
-if (Object.keys(installed).some((entry) => /(?:^|\/)node_modules\/(?:lucide-vue-next$|@heroicons\/|heroicons$|@lucide\/vue$)/.test(entry))) {
+if (Object.keys(installed).some((entry) => /(?:^|\/)node_modules\/(?:lucide-vue-next$|@heroicons\/|heroicons$|@tabler\/icons-vue$)/.test(entry))) {
     invalid.push(`The lock file must use ${iconPackage} and contain no other icon library`);
 }
 for (const dependency of Object.keys(dependencies)) {

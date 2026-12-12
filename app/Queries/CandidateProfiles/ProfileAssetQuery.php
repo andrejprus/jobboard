@@ -6,6 +6,7 @@ use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
+use App\Services\Integrations\CareerFileStorage;
 use App\Services\Settings\CandidateVisibility;
 
 final class ProfileAssetQuery
@@ -14,6 +15,23 @@ final class ProfileAssetQuery
     {
         return CandidateVisibility::whereField(CandidateVisibility::forCandidate($company, $candidate, $viewer), $field, $company)
             ->firstOrFail()->id;
+    }
+
+    public function cover(int $userId): string
+    {
+        $profile = Profile::query()->with('coverImage.asset')->where('user_id', $userId)->firstOrFail();
+        $custom = $profile->data['cover_file'] ?? null;
+        if ($custom !== null) {
+            abort_unless(CareerFileStorage::isCoverPath($custom['path'] ?? null)
+                && ($custom['mime'] ?? null) === 'image/webp' && CareerFileStorage::inlineImagePath($custom) === $custom['path'], 404);
+
+            return $custom['path'];
+        }
+        $asset = $profile->coverImage?->asset;
+        abort_unless($asset && $asset->mime === 'image/webp'
+            && $asset->path === 'studio-media/'.$asset->sha256.'.webp' && ctype_xdigit($asset->sha256), 404);
+
+        return $asset->path;
     }
 
     public function avatar(int $userId): array

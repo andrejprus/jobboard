@@ -5,6 +5,7 @@ namespace App\Services\Localization;
 use App\Enums\Localization\LocaleDirection;
 use App\Models\Localization\ManagedLocale;
 use App\Models\Localization\TranslationVersion;
+use App\Support\Icons\LucideIconCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Arr;
@@ -122,6 +123,9 @@ final class ManagedLanguage
 
         if ($groups !== null) {
             $payload = $this->groupedPayload($locale, $groups);
+            if (in_array('icon_names', $groups, true)) {
+                $payload['disabled_icons'] = LucideIconCatalog::disabledCodes();
+            }
 
             return [...$payload, 'group_revisions' => $this->groupRevisions((array) $payload['entries'], $groups, $payload['plural_locales'])];
         }
@@ -139,7 +143,7 @@ final class ManagedLanguage
         $prefix = $group.'.';
         $default = $this->activeLanguages()->first()->code ?? null;
         foreach ($this->fallbacks(app()->getLocale(), $default) as $code) {
-            $shipped = array_filter($this->ui->entries($code), static fn (string $key): bool => str_starts_with($key, $prefix), ARRAY_FILTER_USE_KEY);
+            $shipped = array_filter($this->ui->entries($code, includeIconNames: $group === 'icon_names'), static fn (string $key): bool => str_starts_with($key, $prefix), ARRAY_FILTER_USE_KEY);
             $published = Lang::get($group, locale: $code, fallback: false);
             $labels = array_replace($labels, $shipped, is_array($published) ? Arr::dot($published, $prefix) : []);
         }
@@ -171,7 +175,7 @@ final class ManagedLanguage
         $publicKeys = [];
         foreach ($fallbacks as $code) {
             $catalogs[$code] = array_filter(
-                $this->ui->entries($code),
+                $this->ui->entries($code, includeIconNames: in_array('icon_names', $groups, true)),
                 static fn (string $key): bool => in_array(Str::before($key, '.'), $groups, true),
                 ARRAY_FILTER_USE_KEY,
             );

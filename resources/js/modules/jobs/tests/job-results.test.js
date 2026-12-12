@@ -18,6 +18,30 @@ describe('job results', () => {
     });
 
     describe('fetchJob', () => {
+        it('changes taxonomy labels in place and discards a late response for the previous locale', async () => {
+            const older = deferred();
+            store.job = makeJob({ category: 'Health', privateField: 'removed' });
+            const active = store.job;
+            api.get.mockReturnValueOnce(older.promise)
+                .mockResolvedValueOnce({ data: { data: makeJob({ category: 'Gesundheit' }) } });
+            const delayed = store.refreshLabels(active.slug);
+            await store.refreshLabels(active.slug);
+            older.resolve({ data: { data: makeJob({ category: 'Santé' }) } });
+            await delayed;
+            expect(store.job).toBe(active);
+            expect(store.job.category).toBe('Gesundheit');
+            expect(store.job).not.toHaveProperty('privateField');
+            expect(store.loading).toBe(false);
+        });
+
+        it('stops displaying a vacancy when the server withdraws access during translation', async () => {
+            store.job = makeJob();
+            api.get.mockRejectedValueOnce(httpError(404));
+            await store.refreshLabels(store.job.slug);
+            expect(store.job).toBeNull();
+            expect(store.errorStatus).toBe(404);
+        });
+
         it('keeps the newest vacancy when an older response finishes last', async () => {
             const first = deferred();
             const second = makeJob({ slug: 'next-job', title: 'Newest vacancy' });

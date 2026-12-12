@@ -8,6 +8,6 @@ final class IconRegistrySeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(TablerIconsSeeder::class);
+        $this->call(LucideIconsSeeder::class);
     }
 }

@@ -16,8 +16,7 @@ use App\Http\Resources\Avatars\Admin\AvatarAssetResource;
 use App\Http\Resources\Avatars\Admin\AvatarAuditResource;
 use App\Http\Resources\Avatars\Admin\AvatarSyncResource;
 use App\Http\Resources\Avatars\Admin\DemoAvatarAssignmentResource;
-use App\Http\Responses\ImageVariant;
-use App\Http\Responses\PrivateFileResponse;
+use App\Http\Responses\AvatarImage;
 use App\Policies\Avatars\DemoAvatarPolicy;
 use App\Queries\Avatars\Admin\AvatarMediaCatalog;
 use App\Services\Avatars\TablerAvatarCatalog;
@@ -55,11 +54,7 @@ final class AvatarMediaController
 
     public function preview(ImageVariantRequest $request, int $asset, AvatarMediaCatalog $catalog): StreamedResponse
     {
-        $image = $catalog->preview($asset);
-        $width = $request->safe()->nullableInteger('w');
-        $variant = $width === null ? null : ImageVariant::webp($image->path, $width);
-
-        return $variant ?? PrivateFileResponse::inline($image->path, $image->mime);
+        return AvatarImage::preview($catalog->preview($asset), $request->safe()->nullableInteger('w'));
     }
 
     public function assignments(AvatarAssignmentsRequest $request, AvatarMediaCatalog $catalog, DemoAvatarPolicy $policy): AnonymousResourceCollection

@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class CareerFileStorage
 {
-    private const PREFIXES = ['career-avatars/', 'career-certificates/', 'career-portfolio/'];
+    private const PREFIXES = ['career-avatars/', 'career-covers/', 'career-certificates/', 'career-portfolio/'];
 
     private const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -18,7 +18,11 @@ final class CareerFileStorage
     {
         $name = self::filename($file->getClientOriginalName());
         if ($kind === 'image') {
-            $image = WebpImage::fromUpload($file, $directory === 'career-avatars' ? 'avatar' : 'image');
+            $image = WebpImage::fromUpload($file, match ($directory) {
+                'career-avatars' => 'avatar',
+                'career-covers' => 'cover',
+                default => 'image',
+            });
             $path = $directory.'/'.Str::uuid().'.webp';
             abort_unless(Storage::disk('local')->put($path, $image->bytes), 503, __('errors.document_store_failed'));
             $name = pathinfo($name, PATHINFO_FILENAME).'.webp';
@@ -30,12 +34,22 @@ final class CareerFileStorage
         }
 
         return [
+            ...($directory === 'career-covers' && isset($image) ? [
+                'width' => $image->width, 'height' => $image->height,
+                'size_bytes' => strlen($image->bytes), 'sha256' => hash('sha256', $image->bytes),
+            ] : []),
             'id' => (string) Str::uuid(),
             'kind' => $kind,
             'path' => $path,
             'name' => $name,
             'mime' => $mime,
         ];
+    }
+
+    public static function isCoverPath(mixed $path): bool
+    {
+        return is_string($path) && preg_match('~\Acareer-covers/([a-f0-9-]+)\.webp\z~D', $path, $parts)
+            && Str::isUuid($parts[1]);
     }
 
     public static function read(array $asset, bool $inline = false): StreamedResponse

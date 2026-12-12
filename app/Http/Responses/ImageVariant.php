@@ -3,7 +3,6 @@
 namespace App\Http\Responses;
 
 use App\Support\Integrations\WebpImage;
-use GdImage;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -24,43 +23,16 @@ final class ImageVariant
 
     public static function webp(string $path, int $width): ?StreamedResponse
     {
-        $disk = Storage::disk('local');
-        abort_unless($disk->exists($path), 404);
-        if (! function_exists('imagewebp')) {
-            return null;
-        }
-        $source = $disk->path($path);
-        $metadata = @getimagesize($source);
-        if ($metadata === false || $metadata[0] * $metadata[1] > 20_000_000) {
+        $bytes = WebpImage::webpBytes($path, $width);
+        if ($bytes === null) {
             return null;
         }
 
-        $image = match ($metadata[2]) {
-            IMAGETYPE_JPEG => @imagecreatefromjpeg($source),
-            IMAGETYPE_PNG => @imagecreatefrompng($source),
-            IMAGETYPE_WEBP => @imagecreatefromwebp($source),
-            default => false,
-        };
-        if (! $image instanceof GdImage) {
-            return null;
-        }
-
-        if ($metadata[2] === IMAGETYPE_JPEG) {
-            $image = WebpImage::orientJpeg($image, $source);
-        }
-
-        $width = min($width, imagesx($image));
-        $height = max(1, (int) round(imagesy($image) * $width / imagesx($image)));
-        $variant = imagecreatetruecolor($width, $height);
-        abort_unless($variant instanceof GdImage, 503);
-        imagealphablending($variant, false);
-        imagesavealpha($variant, true);
-        imagecopyresampled($variant, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
-
-        return response()->stream(static function () use ($variant): void {
-            imagewebp($variant, null, WebpImage::QUALITY);
+        return response()->stream(static function () use ($bytes): void {
+            echo $bytes;
         }, headers: [
             'Content-Type' => 'image/webp',
+            'Content-Length' => (string) strlen($bytes),
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);

@@ -1,5 +1,5 @@
 import type { JobStatus } from '@/generated/enums';
-import type { JobCardFacts } from '@/types/openapi.generated';
+import type { JobCardFacts, JobOccupationLabel } from '@/types/openapi.generated';
 
 export interface JobCardListing {
     id: number;
@@ -17,6 +17,9 @@ export interface JobCardListing {
     skills?: { id: number; name: string }[];
     posted_at?: string | null;
     created_at?: string | null;
+    category?: string | null;
+    subcategory?: JobOccupationLabel;
+    profession?: JobOccupationLabel;
     card?: JobCardFacts;
     is_favorite?: boolean;
 }

@@ -8,6 +8,7 @@ use App\Models\Candidates\RecruitmentSavedCandidate;
 use App\Models\Notifications\ResumeAlert;
 use App\Models\Skills\Skill;
 use App\Services\Recruitment\RecruitmentScope;
+use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Database\Eloquent\Builder;
 
 final class CandidateWorkspace
@@ -46,7 +47,11 @@ final class CandidateWorkspace
     {
         $record = self::searches($scope)->findOrFail($search);
         $ids = $record->search_criteria['skills'] ?? [];
-        $record->setRelation('skills', $ids === [] ? collect() : Skill::query()->whereKey($ids)->orderBy('name')->get(['id', 'name']));
+        $record->setRelation('skills', $ids === [] ? collect() : Skill::query()->visibleForDiscovery()->whereKey($ids)
+            ->with('referenceEntry:id,kind,native_id,labels')->orderBy('id')->get(['id', 'name'])
+            ->each(static function (Skill $skill): void {
+                $skill->name = ReferenceCatalog::label($skill->getRelation('referenceEntry') ?? $skill, app()->getLocale(), fallbackName: $skill->name);
+            }));
 
         return $record;
     }

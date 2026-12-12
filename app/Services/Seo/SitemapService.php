@@ -3,6 +3,7 @@
 namespace App\Services\Seo;
 
 use App\Enums\Jobs\JobDiscoveryKind;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Seo\SeoMetadata;
 use App\Models\Seo\SeoRedirect;
 use App\Queries\Companies\CompanyCatalog;
@@ -71,7 +72,7 @@ final readonly class SitemapService
             }
         }
 
-        return array_values(array_map(PublicPage::absoluteUrl(...), $paths));
+        return array_map(PublicPage::absoluteUrl(...), $paths);
     }
 
     /** @return list<array{url: string, lastmod: ?string}> */
@@ -89,6 +90,7 @@ final readonly class SitemapService
             'landing-pages' => $this->landingEntries(),
             'articles' => $this->editorialEntries(),
             'positions', 'skills' => $this->referenceEntries($section),
+            default => [],
         };
 
         return $firstEntry === null ? $entries : array_slice($entries, $firstEntry - 1, self::SECTION_SHARD_SIZE);
@@ -157,13 +159,13 @@ final readonly class SitemapService
 
     private function appendDiscoveryPaths(JobDiscoveryKind $kind, ?int $id, array &$paths): void
     {
-        foreach ($this->discovery->sitemapChildren($kind, $this->discovery->context($kind, $id)) as $child) {
+        foreach ($this->discovery->sitemapNodes($kind, $id) as $child) {
             $path = $child['kind']->pagePath($child['id']);
             if (isset($paths[$path])) {
                 continue;
             }
             $paths[$path] = true;
-            if ($child['kind']->childKind() !== null) {
+            if ($child['kind']->belongsToGeography() && $child['kind']->childKind() !== null) {
                 $this->appendDiscoveryPaths($child['kind'], $child['id'], $paths);
             }
         }
@@ -172,7 +174,7 @@ final readonly class SitemapService
     /** @param array<string, ?string> $paths */
     private function canonicalPaths(array $paths): array
     {
-        $locale = $this->languages->activeLanguages()->first()?->code ?? app()->getLocale();
+        $locale = $this->languages->activeLanguages()->first()->code ?? app()->getLocale();
         $overrides = $this->overrides(array_keys($paths));
         $settings = $this->configuration->settings($locale);
 
@@ -187,10 +189,19 @@ final readonly class SitemapService
     {
         $paths = array_fill_keys($paths, null);
         $publishedPaths = array_merge([], ...array_values($published));
-        $overrides = $this->overrides(array_keys($paths + $publishedPaths));
+        $allPaths = array_keys($paths + $publishedPaths);
+        if ($allPaths === []) {
+            return [];
+        }
+        $overrides = $this->overrides($allPaths);
+        $settings = $this->seo->settingsByLocale();
+        $templates = [];
+        foreach (array_unique(array_map(SeoService::templateType(...), $allPaths)) as $type) {
+            $templates[$type] = $this->seo->templatesByLocale($type);
+        }
         $entries = [];
         foreach ($this->languages->activeLanguages()->pluck('code') as $locale) {
-            array_push($entries, ...$this->entries($paths + ($published[$locale] ?? []), $overrides, $this->configuration->settings($locale), $locale));
+            array_push($entries, ...$this->entries($paths + ($published[$locale] ?? []), $overrides, $settings[$locale] ?? [], $locale, templates: $templates));
         }
 
         return $entries;
@@ -208,7 +219,7 @@ final readonly class SitemapService
             $paths = [];
             foreach ($translations as $landing) {
                 if ($this->landingJobs->forSearchPath($landing->search_path, limit: 1)->isNotEmpty()) {
-                    $paths[route('web.public.landing', ['slug' => $landing->slug], absolute: false)] = $landing->published_at->toAtomString();
+                    $paths[route('web.public.landing', ['slug' => $landing->slug], absolute: false)] = $landing->getAttribute('published_at')->toAtomString();
                 }
             }
             array_push($entries, ...$this->entries($paths, $overrides, $this->configuration->settings($locale), $locale));
@@ -225,7 +236,7 @@ final readonly class SitemapService
             $query = $this->editorial->published($collection)->whereIn('locale', $locales);
             foreach ($query->orderBy('locale')->orderBy('slug')->cursor() as $article) {
                 $paths[$article->locale][route('web.public.editorial', compact('collection'), absolute: false)] ??= null;
-                $paths[$article->locale][$this->editorial->url($collection, $article->slug)] = $article->published_at->toAtomString();
+                $paths[$article->locale][$this->editorial->url($collection, $article->slug)] = $article->getAttribute('published_at')->toAtomString();
             }
         }
         $overrides = $this->overrides(array_unique(array_merge([], ...array_values(array_map(array_keys(...), $paths)))));
@@ -244,7 +255,7 @@ final readonly class SitemapService
         $records = $kind === 'positions' ? $this->referenceCatalog->matchedPositions() : $this->referenceCatalog->skills()->lazyById(256);
         foreach ($records as $record) {
             $path = route('web.public.reference', ['referenceKind' => $kind, 'entry' => $record->id], absolute: false);
-            $description = $kind === 'positions' ? $record->description : $record->referenceEntry->description;
+            $description = $record instanceof ReferenceEntry ? $record->description : $record->referenceEntry->description;
             if (PublicPage::plain($description) !== '') {
                 $original[$path] = null;
             } else {
@@ -255,13 +266,12 @@ final readonly class SitemapService
         return [...$this->canonicalPaths($original), ...$this->localizedPaths($localized)];
     }
 
-    private function entries(array $paths, array $overrides, array $settings, string $locale, bool $localized = true): array
+    private function entries(array $paths, array $overrides, array $settings, string $locale, bool $localized = true, array $templates = []): array
     {
         if (! ($settings['sitemap_enabled'] ?? true) || ! ($settings['indexing_enabled'] ?? true)) {
             return [];
         }
         $entries = [];
-        $templates = [];
         foreach ($paths as $path => $lastmod) {
             $data = $overrides[$locale][$path] ?? [];
             $type = SeoService::templateType($path);

@@ -5,6 +5,7 @@ namespace App\Actions\ContentManagement;
 use App\Enums\Localization\TranslationPermission;
 use App\Enums\TranslationManagement\TranslationStatus;
 use App\Models\ContentManagement\EditorialPublication;
+use App\Models\ContentManagement\PlatformContentRevision;
 use App\Models\Localization\ManagedLocale;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
@@ -28,7 +29,7 @@ final class SavePlatformContent
             }
             $document = $data['body_document'] === null ? null : json_encode($data['body_document'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
             $record = $this->revisions->project($slug, $locale, $data['title'], $data['body'], $document, $data['published']);
-            if (Schema::hasTable('platform_content_revisions')) {
+            if (Schema::hasTable((new PlatformContentRevision)->getTable())) {
                 $version = $this->revisions->forLocale($slug, $locale)->latest('version')->value('version') ?? 0;
                 $status = $data['published'] ? TranslationStatus::Published : TranslationStatus::Draft;
                 $this->revisions->append($actor, $slug, $locale, $version + 1, $status, $data['title'], $data['body'], $document);

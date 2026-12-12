@@ -107,7 +107,7 @@ final class TranslationProviderSettingsTest extends TestCase
         $provider->translate($actor, 'lt', ['navigation.public.jobs' => $definition]);
         Http::assertSent(static fn (Request $request): bool => $request->hasHeader('Authorization', 'DeepL-Auth-Key '.self::STORED_KEY));
 
-        Schema::drop('translation_provider_credentials');
+        Schema::drop((new TranslationProviderCredential)->getTable());
         $this->assertTrue($provider->configured());
         $this->getJson(self::API)->assertOk()->assertJsonPath('data.storage_ready', false)
             ->assertJsonPath('data.enabled', true)->assertJsonPath('data.uses_environment', true);

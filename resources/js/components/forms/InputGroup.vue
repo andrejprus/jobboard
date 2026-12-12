@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import { inject, type ComputedRef } from 'vue';
+import { inject, watch, type ComputedRef } from 'vue';
 import UiIcon from '../icons/UiIcon.vue';
 import { formFieldKey } from './formContext';
 import type { IconName } from '../icons/registry';
 
-const field = inject<{ labelId: ComputedRef<string | undefined> } | null>(formFieldKey, null);
+const field = inject<{ icon: ComputedRef<IconName | undefined>; useInlineIcon?: () => () => void } | null>(formFieldKey, null);
 defineOptions({ inheritAttrs: false });
-defineProps<{ loading?: boolean; invalid?: boolean; icon?: IconName }>();
+const props = defineProps<{ loading?: boolean; invalid?: boolean; icon?: IconName }>();
+
+watch(() => Boolean(props.icon), (present, _, onCleanup) => {
+    if (present && field?.useInlineIcon) onCleanup(field.useInlineIcon());
+}, { immediate: true });
 </script>
 
 <template>
     <div v-bind="$attrs" class="form-input-layout" :aria-busy="loading || undefined" :data-invalid="invalid || undefined">
-        <span v-if="icon && !field?.labelId.value" class="form-affix" aria-hidden="true"><UiIcon :name="icon" size="button" /></span>
+        <span v-if="icon" class="form-affix" aria-hidden="true"><UiIcon :name="icon === 'edit' || icon === 'category' ? field?.icon.value ?? icon : icon" size="button" /></span>
         <slot name="prefix" />
         <slot name="leading" />
         <slot />

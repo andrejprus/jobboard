@@ -117,7 +117,7 @@ function clearFilters() {
 </script>
 
 <template>
-  <section lang="lt" dir="ltr" aria-labelledby="changelog-title"
+  <div lang="lt" dir="ltr" role="region" :aria-label="copy.title" data-changelog
     class="grid min-w-0 gap-8 py-8 sm:py-12">
     <header class="ui-section-flow">
       <UiHeading as="h1" size="xl" id="changelog-title" class="flex items-center gap-3">
@@ -161,7 +161,7 @@ function clearFilters() {
 
     <ol v-if="matchCount" role="list" class="grid gap-8">
       <li v-for="day in results" :key="day.date" class="border-t border-subtle pt-6">
-        <section :aria-labelledby="`changelog-${day.date}`" class="grid gap-5 lg:grid-cols-4">
+        <div role="region" :aria-label="displayDate(day.date)" class="grid gap-5 lg:grid-cols-4">
           <UiHeading as="h2" :id="`changelog-${day.date}`" class="flex items-baseline gap-2 text-balance">
             <UiIcon name="calendar" size="navigation" class="self-start mt-1 text-primary" />
             <time :datetime="day.date">{{ displayDate(day.date) }}</time>
@@ -171,7 +171,7 @@ function clearFilters() {
               <UiHeading as="h3" class="flex items-center gap-2">
                 <UiIcon :name="sectionIcons[section.key]" size="navigation" class="text-primary" />{{ copy.sections[section.key] }}
               </UiHeading>
-              <ul role="list" class="grid gap-3 text-secondary">
+              <ul role="list" class="grid gap-4 text-secondary">
                 <li v-for="change in section.entries" :key="change.id" class="flex items-start gap-3">
                   <UiIcon :name="change.icon as IconName" class="mt-1" />
                   <span class="min-w-0">{{ formatApplicationName(change.text) }}</span>
@@ -179,8 +179,8 @@ function clearFilters() {
               </ul>
             </div>
           </div>
-        </section>
+        </div>
       </li>
     </ol>
-  </section>
+  </div>
 </template>

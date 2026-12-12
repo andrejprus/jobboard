@@ -2,7 +2,8 @@
 
 namespace App\Support\Settings;
 
-use App\Support\Icons\TablerIconCatalog;
+use App\Models\Settings\PlatformSetting;
+use App\Support\Icons\LucideIconCatalog;
 use Closure;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
@@ -46,8 +47,9 @@ final class PublicHeaderNavigation
     public static function validateIcons(string $attribute, mixed $value, Closure $fail): void
     {
         $defaults = self::icons();
+        $stored = self::icons(PlatformSetting::get('public_header_icons'));
         if (! is_array($value) || count($value) !== count($defaults) || array_diff_key($value, $defaults) !== []
-            || ! array_all($value, static fn (mixed $code): bool => is_string($code) && TablerIconCatalog::contains($code))) {
+            || ! array_all($value, static fn (mixed $code, string $key): bool => is_string($code) && LucideIconCatalog::selectable($code, $stored[$key] ?? null))) {
             $fail('icons.validation.invalid_code')->translate();
         }
     }
@@ -56,7 +58,7 @@ final class PublicHeaderNavigation
     {
         $selected = is_array($value) ? ($value[$id] ?? null) : null;
 
-        return is_string($selected) && TablerIconCatalog::contains($selected)
+        return is_string($selected) && LucideIconCatalog::contains($selected)
             ? $selected
             : self::links()[$id]['icon'];
     }

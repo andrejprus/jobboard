@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Encontrar novos resultados das pesquisas guardadas',
+        'preview' => 'Pré-visualizar sem guardar nem enviar. Omita --send.',
+        'send' => 'Enviar as notificações permitidas e os e-mails solicitados',
+    ],
+    'taxonomy' => [
+        'description' => 'Verificar o catálogo de profissões, as relações e a cobertura das traduções',
+        'examples' => 'Mostrar entre 0 e 100 exemplos por problema',
+        'import' => 'Importar uma versão local verificada da ESCO',
+        'source' => 'Indique a pasta com o manifesto e os ficheiros de dados da ESCO',
+        'locale' => 'Indique o código de um idioma registado para sincronizar as respetivas traduções',
+    ],
+    'lpk' => [
+        'description' => 'Verificar e importar a classificação lituana das profissões',
+        'check' => 'Verificar os dados de origem e as traduções em todos os idiomas',
+        'dry-run' => 'Ver as adições, alterações e conflitos sem guardar os dados',
+        'apply' => 'Importar os registos validados numa única transação',
+        'sync-missing' => 'Preencher apenas as traduções em falta nos registos existentes',
+        'installed' => 'Verificar ou exportar os registos guardados',
+        'export' => 'Exportar códigos, relações hierárquicas e traduções em formato JSON',
+        'mode' => 'Escolha uma operação. Utilize --installed apenas para verificar ou exportar dados.',
+    ],
     'admin' => [
         'description' => 'Criar uma conta de administrador',
         'email' => 'Endereço de e-mail do novo administrador',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Permitir a importação em produção',
         'requires_force' => 'Use --force para importar em produção.',
-        'synced' => 'Foram atualizadas :count entradas no catálogo Tabler.',
+        'synced' => 'Foram atualizadas :count entradas no catálogo Lucide.',
     ],
     'translation_scan' => [
         'description' => 'Verificar a sintaxe dos catálogos, os parâmetros e as referências em PHP, Blade, Vue e TypeScript',

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'search' => [
+        'jobs' => 'Saglabātajai meklēšanai atbilst jaunas vakances',
+        'candidates' => 'Saglabātajai meklēšanai atbilst jauni kandidātu profili',
+        'body' => 'Apskatiet jaunākos rezultātus savā kontā. Tiks rādīti tikai pašlaik pieejamie ieraksti.',
+        'action' => 'Skatīt rezultātus',
+        'settings' => 'Mainīt vai izslēgt e-pasta paziņojumus',
+    ],
     'application' => [
         'subject' => 'Jauns pieteikums vakancei: :position',
         'title' => 'Saņemts jauns pieteikums vakancei',

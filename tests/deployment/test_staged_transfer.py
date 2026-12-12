@@ -3,7 +3,6 @@ import json
 import os
 from pathlib import Path
 import socket
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -49,6 +48,20 @@ def transfer_payload():
 
 
 class ChunkPlanTest(unittest.TestCase):
+    def test_occupation_and_skill_priorities_cannot_be_interrupted_between_job_and_details(self):
+        payload = transfer_payload()
+        payload['tables'].update({
+            'job_form_details': [{'job_id': 1, 'data': json.dumps({'category_id': 1, 'required_skill_ids': [1]})}],
+            'job_skill': [{'job_listing_id': 1, 'skill_id': 1}],
+        })
+        with patch.object(deployment_data, 'CHUNK_ROWS', 1):
+            chunks = deployment_data.plan_chunks(payload)
+        chunk, = [part['tables'] for part in chunks if 'job_listings' in part['tables']]
+        for table in ('job_listings', 'job_form_details', 'job_skill'):
+            self.assertEqual(chunk[table], payload['tables'][table])
+            self.assertEqual(sum(len(part['tables'].get(table, [])) for part in chunks), 1)
+        self.assertIn('saved_search_deliveries', deployment_data.EXCLUDED_TABLES)
+
     def test_every_record_travels_once_in_dependency_order_with_its_own_files(self):
         payload = transfer_payload()
         with patch.object(deployment_data, 'CHUNK_ROWS', 2):
@@ -299,12 +312,19 @@ class StagedTransferTest(unittest.TestCase):
                 """], cwd=application, env=environment, text=True, capture_output=True, check=False)
             self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
 
-            def rows(sql):
-                with sqlite3.connect(f'file:{database}?mode=ro', uri=True) as connection:
-                    return connection.execute(sql).fetchall()
+            def inspect_fixture():
+                check = Path(__file__).with_name('read-transfer-fixture.php').resolve()
+                reply = subprocess.run(
+                    ['php', '-d', 'display_errors=stderr', '-r', bootstrap + 'require $argv[1];', str(check)],
+                    cwd=application, env=environment, text=True, capture_output=True, check=False)
+                self.assertEqual(reply.returncode, 0, reply.stderr or reply.stdout)
+                inspected = json.loads(reply.stdout)
+                self.assertEqual(inspected['foreign_key_violations'], 0)
+                self.assertTrue(inspected['integrity'])
+                return inspected
 
-            server_only = "select id, name from company_offices where name = 'Server office'"
-            before = rows(server_only)
+            before = inspect_fixture()['server_offices']
+            self.assertEqual(len(before), 1)
             remote = Mock()
             remote.put_bytes.side_effect = lambda name, data: (application / name).write_bytes(data)
             remote.delete.side_effect = lambda name: (application / name).unlink(missing_ok=True)
@@ -351,20 +371,19 @@ class StagedTransferTest(unittest.TestCase):
                 finally:
                     server.terminate()
 
-            company = rows("select id from companies where slug = 'local-company'")[0][0]
-            offices = dict(rows(f'select name, id from company_offices where company_id = {company}'))
-            departments = {name: (identifier, parent, location) for identifier, name, parent, location in rows(
-                f'select id, name, parent_id, location_id from job_form_departments where company_id = {company}')}
-            self.assertNotIn(1, offices.values())
+            transferred = inspect_fixture()
+            company = transferred['company']
+            offices = transferred['offices']
+            departments = {name: tuple(item) for name, item in transferred['departments'].items()}
+            self.assertNotIn(before[0]['id'], offices.values())
             self.assertEqual(departments['Parent'][1:], (None, offices['Branch']))
             self.assertEqual(departments['Child'][1:], (departments['Parent'][0], offices['Head office']))
-            self.assertEqual(rows("select company_office_id from job_listings where slug = 'local-job'"), [(offices['Branch'],)])
-            metadata = json.loads(rows(f'select media_metadata from company_profiles where company_id = {company}')[0][0])
+            self.assertEqual(transferred['job_offices'], [offices['Branch']])
+            metadata = transferred['metadata']
             self.assertEqual(metadata['photo'], {'location_id': offices['Branch'], 'department_id': departments['Child'][0]})
-            self.assertEqual(rows('select path from company_documents'), [(f'company-documents/{company}/presentation.pdf',)])
+            self.assertEqual(transferred['documents'], [f'company-documents/{company}/presentation.pdf'])
             self.assertEqual((storage / f'app/private/company-documents/{company}/presentation.pdf').read_bytes(), DOCUMENT)
-            self.assertEqual(rows(server_only), before)
-            self.assertEqual(rows('pragma foreign_key_check'), [])
+            self.assertEqual(transferred['server_offices'], before)
             self.assertEqual(list(application.glob('jobboard-stage-*')), [])
 
 

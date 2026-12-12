@@ -68,10 +68,27 @@ final class CompanyModernSeederTest extends TestCase
 
         $this->assertDatabaseCount(Company::class, 200);
         $this->assertDatabaseCount(CompanyCertification::class, 13);
-        $this->assertDatabaseCount(CompanyDocument::class, 229);
+        $this->assertDatabaseCount(CompanyDocument::class, 234);
+        $companies = Company::query()->with('publicProfile')->get();
+        $this->assertCount(200, $companies->filter(fn (Company $company) => filled($company->publicProfile->cover_url)));
+        $marks = $companies->map(function (Company $company): string {
+            $name = basename(parse_url($company->logo, PHP_URL_PATH));
+
+            return hash('sha256', Storage::disk('local')->get("company-media/{$company->id}/{$name}"));
+        });
+        $this->assertCount(200, $marks->unique());
+        $this->assertTrue($companies->every(fn (Company $company) => in_array(CompanyMediaType::Team->value, $company->publicProfile->media ?? [], true)));
+        $this->assertFalse(\App\Models\Jobs\JobListing::query()->whereDoesntHave('coverImage.asset')->exists());
         $company = Company::query()->where('slug', 'baltic-digital-systems-demo')->sole();
         $this->assertTrue($company->user()->sole()->is_demo);
         $profile = $company->publicProfile()->sole();
+        $pictures = $company->jobs()->with('coverImage.asset')->get()->mapWithKeys(
+            fn ($job) => [$job->title => $job->coverImage->asset->code]
+        );
+        $this->assertSame('studio-software', $pictures['Senior Laravel Developer']);
+        $this->assertSame('studio-it-infrastructure', $pictures['DevOps Engineer']);
+        $this->assertSame('studio-onboarding', $pictures['IT Recruiter']);
+        $this->assertSame('studio-customer-service', $pictures['Customer Support Specialist']);
         $this->assertSame(185, $profile->employee_count);
         $this->assertSame(CompanySize::Medium, $profile->sizeGroup());
         $this->assertSame(3, $company->offices()->count());

@@ -134,7 +134,7 @@
                 @if (filled($content[$field] ?? null))
                     <div>
                         <dt>
-                            <x-tabler-icon name="calendar" size="16" class="me-1 inline-block align-middle" />
+                            <x-lucide-icon name="calendar" size="16" class="me-1 inline-block align-middle" />
                             {{ __($label) }}
                         </dt>
                         <dd><time datetime="{{ $content[$field] }}">{{ \Carbon\CarbonImmutable::parse($content[$field])->locale(app()->getLocale())->isoFormat('LL') }}</time></dd></div>

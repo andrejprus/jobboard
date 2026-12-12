@@ -42,7 +42,7 @@ class ResumeGrantController
     public function employerIndex(CompanyPageRequest $request, int $candidate, EmployerResumeGrants $grants): JsonResponse
     {
         $company = $this->authorizedCompany($request);
-        $page = $grants->forCandidate($company, $candidate, $request->pageNumber())->appends('company_id', $company->id);
+        $page = $grants->forCandidate($company, $candidate, $request->pageNumber())->appends('company_id', (string) $company->id);
 
         return (new LinkedPageCollection($page, EmployerResumeGrantResource::class))->response()
             ->header('Cache-Control', 'private, no-store');

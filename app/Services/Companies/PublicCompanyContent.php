@@ -105,6 +105,12 @@ final readonly class PublicCompanyContent
         )->all() : [];
         $publicCatalog = $business && $company->relationLoaded('catalogSelections') ? $company->catalogSelections : collect();
         $tags = [];
+        if ($company->relationLoaded('jobDirections') && $company->getRelation('jobDirections')) {
+            $tags[] = [
+                'heading' => $label('company.public.jobDirections'),
+                'items' => array_map(static fn (array $row) => $row['name'].' ('.$row['jobs_count'].')', $company->getRelation('jobDirections')),
+            ];
+        }
         foreach (['benefits' => 'company.public.benefits', 'technologies' => 'company.public.technologies',
             'culture_attributes' => 'company.public.culture', 'workplace_facilities' => 'company.directory.field.facility_ids'] as $kind => $key) {
             $items = $publicCatalog->where('kind', $kind)->map(fn ($item) => self::relationLabel($item, 'reference'))->filter()->values()->all();

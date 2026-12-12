@@ -24,7 +24,7 @@ function generate() {
 <template>
     <FormInput ref="input" v-model.trim="model" dir="ltr" autocomplete="off" autocapitalize="off" :spellcheck="false"
         v-bind="{ ...$attrs, ...$props, source: undefined }">
-        <template #prefix><UiIcon :name="readonly ? 'tabler:lock' : 'tabler:hash'" size="button" /></template>
+        <template #prefix><UiIcon :name="readonly ? 'lucide:lock' : 'lucide:hash'" size="button" /></template>
         <template #actions>
             <InputActionButton v-if="!locked && suggested && suggested !== model" action="generate" @click="generate" />
             <FormCopyAction v-if="!unavailable && model" :value="model" />

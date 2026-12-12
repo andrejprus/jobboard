@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Вакансия'],
+        'application' => ['label' => 'Отклик'],
+        'interview' => ['label' => 'Собеседование'],
+        'task' => ['label' => 'Задача'],
+        'scorecard' => ['label' => 'Оценочный лист'],
+        'offer' => ['label' => 'Предложение работы'],
+        'talent_entry' => ['label' => 'Запись в кадровом резерве'],
+        'report' => ['label' => 'Отчёт'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Описание вакансии'],
+        'test_assignment' => ['label' => 'Тестовое задание'],
+        'screening_questions' => ['label' => 'Вопросы для предварительного отбора'],
+        'cover_letter' => ['label' => 'Сопроводительное письмо'],
+        'screening_answers' => ['label' => 'Ответы на вопросы отбора'],
+        'interview_prep' => ['label' => 'Подготовка к собеседованию'],
+        'interview_instructions' => ['label' => 'Инструкции для собеседования'],
+        'task_brief' => ['label' => 'Задача по подбору персонала'],
+        'scorecard' => ['label' => 'Оценочный лист'],
+        'offer' => ['label' => 'Предложение о работе'],
+        'talent_note' => ['label' => 'Заметка в кадровом резерве'],
+        'report' => ['label' => 'Отчёт о подборе персонала'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Точный синоним'],
+        'alternative' => ['label' => 'Другое название'],
+        'abbreviation' => ['label' => 'Сокращение'],
+        'historical' => ['label' => 'Историческое название'],
+        'local' => ['label' => 'Местное название'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'На рассмотрении'],
+        'approved' => ['label' => 'Одобрено'],
+        'rejected' => ['label' => 'Отклонено'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Активный'],
         'blocked' => ['label' => 'Заблокирован'],

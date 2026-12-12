@@ -3,7 +3,7 @@
 namespace App\Queries\Avatars\Admin;
 
 use App\Models\Avatars\AvatarAsset;
-use App\Models\Users\User;
+use App\Queries\Avatars\DemoAvatarAccounts;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -25,9 +25,7 @@ final class AvatarMediaCatalog
 
     public function assignments(?string $search, ?string $status, int $page, int $pageSize, bool $includeDemoAdministrators): LengthAwarePaginator
     {
-        return User::query()
-            ->where('is_demo', true)
-            ->whereNull('account_deleted_at')
+        return DemoAvatarAccounts::eligible()
             ->when(! $includeDemoAdministrators, fn (Builder $query) => $query->where('is_admin', false))
             ->with('avatarAsset')
             ->when($search !== null && $search !== '', fn (Builder $query) => $query->whereLike('name', "%{$search}%"))
@@ -40,9 +38,6 @@ final class AvatarMediaCatalog
 
     public function preview(int $asset): AvatarAsset
     {
-        $image = AvatarAsset::query()->findOrFail($asset);
-        abort_unless($image->isAvailable() && in_array($image->mime, ['image/jpeg', 'image/png', 'image/webp'], true), 404);
-
-        return $image;
+        return AvatarAsset::query()->findOrFail($asset);
     }
 }

@@ -8,6 +8,7 @@ import { JobWorkMode } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import JobField from '@/components/jobs/JobField.vue';
 import JobCategorySelector from './JobCategorySelector.vue';
+import ProfessionSuggestionForm from '../ProfessionSuggestionForm.vue';
 import { canonicalWorkMode, enumRows, optionRows, workModeRows } from '../../schemas/jobFormFields';
 import { onSiteWorkFormatCode } from '../../utils/jobPresentation';
 
@@ -83,6 +84,8 @@ async function addDepartment() {
     <UiHeading as="h2" size="md">{{ t('common.ui.vacancy-details') }}</UiHeading>
     <JobField v-model="form.title" name="title" :label="t('jobForm.ui.job-title')" :errors="errors" :minlength="3" :maxlength="150" required />
     <JobCategorySelector :form="form" :categories="choices.categories" :errors="errors" @change="chooseTaxonomy" />
+    <ProfessionSuggestionForm v-if="options.company?.id" :key="options.company.id" :company-id="options.company.id"
+        :categories="choices.categories" :category-id="form.category_id" :subcategory-id="form.subcategory_id" />
     <div class="grid gap-4 sm:grid-cols-2">
       <JobField v-model="form.job_type_id" name="job_type_id" :label="t('jobForm.ui.employment-type')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.employment_types)" required />

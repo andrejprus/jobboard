@@ -88,7 +88,7 @@ final readonly class SubmitApplication
                 $version = $this->resolveResumeVersion($candidate, $data);
 
                 $application = $candidate->applications()->create([
-                    'job_id' => $job->id, 'resume_path' => $stagedPath ?? $version?->path ?? '', 'resume_version_id' => $version?->id,
+                    'job_id' => $job->id, 'resume_path' => $stagedPath ?? $version->path ?? '', 'resume_version_id' => $version?->id,
                     'cover_letter' => $data->coverLetter, 'cover_letter_document' => $data->coverLetterDocument,
                     'screening_answers' => $screening, 'status' => ApplicationStatus::Pending,
                 ]);

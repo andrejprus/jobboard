@@ -2,6 +2,7 @@
 
 namespace App\Models\Applications;
 
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Enums\Applications\ApplicationStatus;
 use App\Models\AtsPipeline\RecruitmentCase;
 use App\Models\AtsPipeline\RecruitmentNote;
@@ -18,8 +19,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * @property ApplicationStatus $status
+ * @property ApplicationStatus|null $public_status
+ * @property array<string,mixed>|null $cover_letter_document
+ * @property-read int|null $assigned_to
+ * @property-read string|null $stage_key
+ * @property-read string|null $stage_changed_at
+ * @property-read bool $avatar_visible
+ * @property-read int $company_id
+ * @property-read bool $api_has_resume
+ * @property \Illuminate\Support\Carbon|null $withdrawn_at
+ */
 class Application extends Model
 {
+    use HasRecruitmentDocuments;
     use HasFactory;
 
     protected $guarded = ['id'];

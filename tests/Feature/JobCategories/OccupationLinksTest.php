@@ -4,6 +4,7 @@ namespace Tests\Feature\JobCategories;
 
 use App\Models\JobCategories\OccupationReferenceLink;
 use App\Models\JobCategories\ReferenceEntry;
+use App\Rules\JobCategories\OccupationPath;
 use Database\Seeders\OccupationCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -18,6 +19,8 @@ final class OccupationLinksTest extends TestCase
     {
         $profession = $this->addReference('professions');
         $skill = $this->addReference('skills');
+        $indexes = require database_path('migrations/2026_12_28_000016_index_occupation_synonyms_and_imports.php');
+        $indexes->down();
         $migration = require database_path('migrations/2026_12_26_000110_allow_editing_occupation_links.php');
         $migration->down();
 
@@ -27,9 +30,11 @@ final class OccupationLinksTest extends TestCase
         $this->assertTrue(OccupationReferenceLink::query()->where($values)->firstOrFail()->enabled);
 
         $migration->down();
-        $this->assertFalse(Schema::hasColumn('occupation_reference_links', 'enabled'));
+        $this->assertFalse(Schema::hasColumn((new OccupationReferenceLink)->getTable(), 'enabled'));
         $this->assertTrue(OccupationReferenceLink::query()->where($values)->exists());
         $migration->up();
+        $indexes->up();
+        $this->assertTrue(OccupationReferenceLink::query()->enabled()->where($values)->exists());
     }
 
     public function test_admin_adds_and_disables_seeded_branches_without_recreating_professions(): void
@@ -52,6 +57,24 @@ final class OccupationLinksTest extends TestCase
         $previousIds = array_column($before['entries'], 'id');
         $this->getJson($apiBranch)->assertOk()->assertJsonPath('data.0.id', $profession->id);
 
+        $this->getJson($apiBranch.'&include_paths=1&locale=en')->assertOk()
+            ->assertJsonPath('data.0.paths.0.subcategory_id', $api->id)
+            ->assertJsonPath('data.0.paths.0.category_name', 'Software development')
+            ->assertJsonPath('data.0.subcategory_id', $api->id)
+            ->assertJsonCount(1, 'data.0.paths');
+        $global = '/api/v1/public/references/professions?include_paths=1&ids[]='.$profession->id;
+        $branches = $this->getJson($global)->assertOk()->json('data.0.paths');
+        $this->assertContains($api->id, array_column($branches, 'subcategory_id'));
+        $this->assertGreaterThan(1, count($branches));
+        $this->assertCount(count(array_unique(array_column($branches, 'subcategory_id'))), $branches);
+        $selected = ['subcategory_code' => $api->code, 'profession_code' => $profession->code];
+        $codes = OccupationPath::codes($selected);
+        $this->assertSame('software-development', $codes['category_key']);
+        $this->assertSame($api->code, $codes['subcategory_code']);
+        $this->assertSame($api->id, OccupationPath::resolve($codes)['subcategory_id']);
+        $this->assertSame(null, OccupationPath::codes(['category_key' => null], [
+            'category_key' => $codes['category_key'], 'profession_code' => $profession->code,
+        ])['profession_code']);
         $replacement = array_values(array_diff($previousIds, [$api->id]));
         $replacement[] = $integration->id;
         $input = ['revision' => $before['revision'], 'reference_ids' => $replacement];
@@ -61,6 +84,9 @@ final class OccupationLinksTest extends TestCase
         $this->patchJson($path, $input)->assertConflict();
         $this->getJson($apiBranch)->assertOk()->assertJsonCount(0, 'data');
         $this->getJson($integrationBranch)->assertOk()->assertJsonPath('data.0.id', $profession->id);
+        $branches = $this->getJson($global)->assertOk()->json('data.0.paths');
+        $this->assertNotContains($api->id, array_column($branches, 'subcategory_id'));
+        $this->assertContains($integration->id, array_column($branches, 'subcategory_id'));
 
         $this->seed(OccupationCatalogSeeder::class);
         $this->getJson($path)->assertOk()->assertExactJson(['data' => $current]);

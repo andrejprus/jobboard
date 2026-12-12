@@ -7,17 +7,18 @@ import FormRadioGroup from '@/components/forms/FormRadioGroup.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { useFormControl } from '@/components/forms/formContext';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import type { IconName, TablerIconName } from '@/components/icons/registry';
+import type { IconName, LucideIconName } from '@/components/icons/registry';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { formatNumber } from '@/localization/format';
+import { useDisabledIcons, useIconLabels } from '@/composables/useIconLabels';
 import { useLanguageStore } from '@/stores/language';
 
 type IconStyle = 'outline' | 'filled';
 
 interface CatalogIcon {
-    code: TablerIconName;
+    code: LucideIconName;
     icon_name: string;
     label: string;
     category: string;
@@ -41,7 +42,7 @@ const { text: t } = language;
 const pageSize = 24;
 const recentKey = 'jobboard:recent-icon-codes';
 const recentLimit = 6;
-const previewSizes = [16, 20, 24, 32, 48, 64] as const;
+const previewSizes = [16, 18, 20, 24] as const;
 const strokeWidths = [1, 1.5, 2, 2.5, 3];
 const commonTerms = new Set([
     'home', 'briefcase', 'building', 'building-community', 'users', 'user', 'search', 'settings', 'file', 'mail',
@@ -50,26 +51,44 @@ const commonTerms = new Set([
 
 const catalog = shallowRef<CatalogIcon[]>([]);
 const open = ref(false);
+const showValue = computed(() => !props.compact && !!model.value && !['jobs', 'companies'].includes(model.value));
+const iconLabels = useIconLabels(computed(() => open.value || showValue.value));
+const disabledCodes = useDisabledIcons(open);
 const loading = ref(false);
 const failed = ref(false);
+const initial = ref('');
 const search = ref('');
 const category = ref('');
 const variantFilter = ref<IconStyle | 'all'>('outline');
 const page = ref(1);
 const draft = ref('');
-const previewSize = ref<typeof previewSizes[number]>(32);
+const previewSize = ref<typeof previewSizes[number]>(24);
 const stroke = ref(2);
-const recentCodes = ref<string[]>([]);
+const recentCodes = shallowRef<Array<{ code: string; source: string }>>([]);
+const valueCode = ref('');
+const resolvedDefault = ref('');
+const legacyNames = shallowRef(new Map<string, string[]>());
 
 const byCode = computed(() => new Map<string, CatalogIcon>(catalog.value.map((icon) => [icon.code, icon])));
-const recents = computed(() => recentCodes.value.flatMap((code) => byCode.value.get(code) ?? []));
+const recents = computed(() => {
+    const allowed = new Map<string, CatalogIcon>();
+    for (const { code, source } of recentCodes.value) {
+        const icon = byCode.value.get(code);
+        if (icon && !disabledCodes.value.has(code) && !disabledCodes.value.has(source)) allowed.set(code, icon);
+        if (allowed.size === recentLimit) break;
+    }
+    return [...allowed.values()];
+});
 const selected = computed(() => byCode.value.get(draft.value));
+const canApply = computed(() => !!selected.value && draft.value !== initial.value && !disabledCodes.value.has(draft.value));
 const resetCode = computed(() => props.defaultCode || '');
+const canReset = computed(() => model.value !== resetCode.value && (!resetCode.value
+    || (byCode.value.has(resolvedDefault.value) && !disabledCodes.value.has(resetCode.value) && !disabledCodes.value.has(resolvedDefault.value))));
 const triggerLabel = computed(() => props.label || t('icons.picker.open'));
 const fieldAria = computed(() => attributes());
 
 function stem(code: string): string {
-    return code.replace(/^tabler:/u, '').replace(/-filled$/u, '');
+    return code.replace(/^(?:lucide|tabler):/u, '').replace(/-filled$/u, '');
 }
 
 function labelOf(code: string, icon = byCode.value.get(code)): string {
@@ -77,6 +96,7 @@ function labelOf(code: string, icon = byCode.value.get(code)): string {
     if (code === 'jobs') return t('navigation.public.jobs');
     if (code === 'companies') return t('navigation.public.companies');
     const name = stem(code);
+    if (Object.hasOwn(iconLabels.value, name)) return iconLabels.value[name];
     const fallback = icon?.label ?? name.replace(/-/gu, ' ');
     return commonTerms.has(name) ? t(`icons.term.${name}`, fallback) : fallback;
 }
@@ -89,75 +109,140 @@ function normalize(text: string): string {
     return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
+watch([model, showValue], async ([code, visible], _, onCleanup) => {
+    valueCode.value = '';
+    if (!visible || !code || !/^(?:tabler:|lucide:)?[a-z0-9-]+$/u.test(code)) return;
+    let active = true;
+    onCleanup(() => { active = false; });
+    try {
+        const { resolveAlias } = await import('virtual:lucide-icon-loader');
+        const result = await resolveAlias(code);
+        if (active && result) valueCode.value = result;
+    } catch {
+        // Keep the original value visible if the local bundle is temporarily unavailable.
+    }
+}, { immediate: true });
+
+watch(search, async (phrase) => {
+    if (!phrase.trim() || legacyNames.value.size) return;
+    try {
+        const { aliases } = await import('virtual:lucide-icon-aliases');
+        const grouped = new Map<string, string[]>();
+        for (const [name, code] of Object.entries(aliases)) {
+            const names = grouped.get(code) ?? [];
+            names.push(name);
+            grouped.set(code, names);
+        }
+        legacyNames.value = grouped;
+    } catch {
+        // The current catalog and its synonyms remain available without the compatibility chunk.
+    }
+});
+
 const categories = computed(() => {
     const collator = new Intl.Collator(language.current);
     return [...new Set(catalog.value.map(({ category }) => category))]
         .map((key) => ({ value: key, label: categoryLabel(key) }))
         .sort((left, right) => collator.compare(left.label, right.label));
 });
-const searchIndex = computed(() => catalog.value.map((icon) => ({
+function describe(icon: CatalogIcon): string {
+    return t('icons.picker.description', undefined, {
+        name: labelOf(icon.code, icon), category: categoryLabel(icon.category),
+        style: t(icon.variant === 'filled' ? 'icons.picker.filled' : 'icons.picker.outline'),
+    });
+}
+
+function synonyms(icon: CatalogIcon): string[] {
+    const words = new Set<string>();
+    for (const tag of icon.tags) {
+        const slug = tag.replaceAll(' ', '-');
+        if (Object.hasOwn(iconLabels.value, slug)) words.add(iconLabels.value[slug]);
+    }
+    if (stem(icon.code).startsWith('briefcase')) {
+        words.add(t('icons.term.work'));
+        words.add(t('navigation.public.jobs'));
+    }
+    return [...words];
+}
+
+const searchIndex = computed(() => !open.value ? [] : catalog.value.map((icon) => ({
     icon,
     name: normalize(`${icon.label} ${icon.code} ${icon.icon_name} ${labelOf(icon.code, icon)}`),
     terms: normalize([
-        ...icon.tags, ...icon.aliases,
-        ...(stem(icon.code) === 'briefcase' ? [t('icons.term.work')] : []),
+        ...icon.tags, ...icon.aliases, ...(legacyNames.value.get(icon.code) ?? []), icon.category, categoryLabel(icon.category),
+        ...synonyms(icon),
     ].join(' ')),
 })));
 const matches = computed(() => {
-    const phrase = normalize(search.value);
+    const query = search.value.trim().toLowerCase();
+    const phrase = normalize(query.replace(/^(?:tabler|lucide):/u, ''));
+    const technical = /^(?:lucide|tabler):/u.test(query);
     const words = phrase ? phrase.split(' ') : [];
+    const exact: CatalogIcon[] = [];
     const direct: CatalogIcon[] = [];
     const related: CatalogIcon[] = [];
     for (const { icon, name, terms } of searchIndex.value) {
+        if (disabledCodes.value.has(icon.code)) continue;
         if (category.value && icon.category !== category.value) continue;
         if (variantFilter.value !== 'all' && icon.variant !== variantFilter.value) continue;
-        if (words.every((word) => name.includes(word))) direct.push(icon);
+        if (technical && (query === icon.code || icon.aliases.includes(query) ||
+            (query.startsWith('tabler:') && legacyNames.value.get(icon.code)?.includes(query.slice(7))))) exact.push(icon);
+        else if (words.every((word) => name.includes(word))) direct.push(icon);
         else if (words.every((word) => name.includes(word) || terms.includes(word))) related.push(icon);
     }
-    return [...direct, ...related];
+    return exact.length ? exact : [...direct, ...related];
 });
 const pages = computed(() => Math.max(1, Math.ceil(matches.value.length / pageSize)));
 const cells = computed(() => matches.value.slice((page.value - 1) * pageSize, page.value * pageSize).map((icon) => ({
     ...icon,
     value: icon.code,
     label: labelOf(icon.code, icon),
+    description: describe(icon),
 })));
 const styleOptions = computed(() => [
     { value: 'outline', label: t('icons.picker.outline') },
     { value: 'filled', label: t('icons.picker.filled') },
     { value: 'all', label: t('icons.picker.all_styles') },
 ]);
-const variantText = computed(() => selected.value?.variant === 'filled' ? t('icons.picker.filled') : t('icons.picker.outline'));
 const sizeOptions = computed(() => previewSizes.map((value) => ({ value, label: formatNumber(value, undefined, language.current) })));
 const strokeOptions = computed(() => strokeWidths.map((value) => ({ value, label: formatNumber(value, undefined, language.current) })));
 
-watch([search, category, variantFilter], () => { page.value = 1; });
+watch([search, category, variantFilter, () => language.current], () => { page.value = 1; });
+watch(pages, (count) => { if (page.value > count) page.value = count; });
 
-function readRecents(): void {
+function readRecents(): string[] {
     try {
         const stored = localStorage.getItem(recentKey) ?? '';
         const values: unknown = stored && stored.length < 4096 ? JSON.parse(stored) : [];
-        recentCodes.value = Array.isArray(values)
-            ? [...new Set(values.filter((value): value is string => typeof value === 'string' && byCode.value.has(value)))].slice(0, recentLimit)
-            : [];
+        return Array.isArray(values) ? values.filter((value): value is string => typeof value === 'string').slice(0, 40) : [];
     } catch {
-        recentCodes.value = [];
+        return [];
     }
 }
 
 async function loadCatalog(): Promise<void> {
-    if (catalog.value.length || loading.value) return;
+    if (loading.value) return;
     loading.value = true;
     failed.value = false;
     try {
-        const { records } = await import('virtual:tabler-icon-catalog');
-        catalog.value = records.map(([name, icon_name, category, tags, aliases]) => {
-            const code: TablerIconName = `tabler:${name}`;
-            const heading = stem(code).replaceAll('-', ' ');
-            return { code, icon_name, category, tags, aliases, label: heading[0].toUpperCase() + heading.slice(1),
-                variant: name.endsWith('-filled') ? 'filled' : 'outline' };
-        });
-        readRecents();
+        const [{ records }, { resolveAlias }] = await Promise.all([
+            import('virtual:lucide-icon-catalog'), import('virtual:lucide-icon-loader'),
+        ]);
+        if (!catalog.value.length) {
+            catalog.value = records.map(([name, icon_name, category, tags, aliases]) => {
+                const code: LucideIconName = `lucide:${name}`;
+                const heading = stem(code).replaceAll('-', ' ');
+                return { code, icon_name, category, tags, aliases, label: heading[0].toUpperCase() + heading.slice(1),
+                    variant: name.endsWith('-filled') ? 'filled' : 'outline' };
+            });
+        }
+        const stored = readRecents();
+        const [current, reset, ...recents] = await Promise.all([model.value, resetCode.value, ...stored].map(resolveAlias));
+        resolvedDefault.value = reset ?? '';
+        recentCodes.value = recents.flatMap((code, index) => code ? [{ code, source: stored[index] }] : []);
+        initial.value = current && byCode.value.has(current) ? current : '';
+        draft.value = initial.value;
+        if (draft.value.endsWith('-filled')) variantFilter.value = 'filled';
     } catch {
         failed.value = true;
     } finally {
@@ -173,20 +258,20 @@ function resetFilters(): void {
 }
 
 function show(): void {
-    draft.value = model.value;
+    if (locked.value) return;
+    draft.value = initial.value = '';
     resetFilters();
-    if (draft.value.endsWith('-filled')) variantFilter.value = 'filled';
     open.value = true;
     void loadCatalog();
-    if (catalog.value.length) readRecents();
 }
 
 function choose(): void {
     const icon = selected.value;
-    if (!icon) return;
-    recentCodes.value = [icon.code, ...recentCodes.value.filter((code) => code !== icon.code)].slice(0, recentLimit);
+    if (!icon || locked.value || !canApply.value) return;
+    const next = [icon.code, ...recents.value.map(({ code }) => code).filter((code) => code !== icon.code)].slice(0, recentLimit);
+    recentCodes.value = next.map(code => ({ code, source: code }));
     try {
-        localStorage.setItem(recentKey, JSON.stringify(recentCodes.value));
+        localStorage.setItem(recentKey, JSON.stringify(next));
     } catch {
         // The selection still applies when the browser disables storage.
     }
@@ -195,6 +280,7 @@ function choose(): void {
 }
 
 function restoreDefault(): void {
+    if (locked.value || !canReset.value) return;
     model.value = resetCode.value;
     open.value = false;
 }
@@ -204,9 +290,9 @@ function restoreDefault(): void {
   <div class="flex min-w-0 flex-wrap items-center gap-2">
     <span v-if="model && !compact" class="inline-flex min-w-0 items-center gap-2 text-sm text-secondary">
       <UiIcon :name="model as IconName" size="navigation" />
-      <span class="wrap-anywhere">{{ labelOf(model) }}</span>
+      <span class="wrap-anywhere">{{ labelOf(valueCode || model) }}</span>
     </span>
-    <UiButton :id="id" variant="secondary" :disabled="locked" aria-haspopup="dialog" :aria-expanded="open"
+    <UiButton :id="id" :icon="model && compact ? undefined : 'icons'" variant="secondary" :disabled="locked" aria-haspopup="dialog" :aria-expanded="open"
       :aria-invalid="fieldAria['aria-invalid']" :aria-describedby="fieldAria['aria-describedby']"
       :aria-errormessage="fieldAria['aria-errormessage']" :aria-label="label" @click="show">
       <template v-if="model && compact" #leading><UiIcon :name="model as IconName" size="button" /></template>
@@ -236,7 +322,7 @@ function restoreDefault(): void {
             <div class="min-w-0">
               <p class="text-sm text-secondary">{{ t('icons.picker.preview') }}</p>
               <p class="wrap-anywhere font-semibold text-strong">{{ labelOf(draft) }}</p>
-              <p v-if="selected" class="wrap-anywhere text-xs text-secondary">{{ categoryLabel(selected.category) }} · {{ variantText }}</p>
+              <p v-if="selected" class="wrap-anywhere text-xs text-secondary">{{ describe(selected) }}</p>
             </div>
           </div>
           <div class="grid min-w-0 grid-cols-2 gap-3">
@@ -273,11 +359,11 @@ function restoreDefault(): void {
                   [&_.form-choice]:rounded-lg [&_.form-choice]:border [&_.form-choice]:border-control [&_.form-choice]:bg-surface
                   [&_.form-choice]:p-2 [&_.form-choice]:text-center
                   [&_.form-choice-input]:absolute [&_.form-choice-input]:start-2 [&_.form-choice-input]:top-2
-                  [&_.form-choice-input:not(:checked):not(:focus-visible)]:opacity-0
+                  [&_.form-choice-input:not(:checked):not(:focus)]:opacity-0
                   [&_.form-choice:has(:checked)]:border-info-line [&_.form-choice:has(:checked)]:bg-info-surface
-                  [&_.form-choice:has(:focus-visible)]:outline-2 [&_.form-choice:has(:focus-visible)]:outline-offset-2">
+                  [&_.form-choice:focus-within]:outline-2 [&_.form-choice:focus-within]:outline-offset-2">
                 <template #option="{ option }">
-                  <span class="flex min-w-0 max-w-full flex-col items-center gap-1">
+                  <span class="flex min-w-0 max-w-full flex-col items-center gap-1" :title="option.description">
                     <UiIcon :name="option.code" :size="24" />
                     <span class="max-w-full wrap-anywhere text-sm">{{ option.label }}</span>
                     <span v-if="variantFilter === 'all'" class="max-w-full wrap-anywhere text-xs text-secondary">
@@ -292,11 +378,11 @@ function restoreDefault(): void {
         </template>
       </div>
       <template #footer>
-        <UiButton icon="restore" variant="ghost" :disabled="model === resetCode" @click="restoreDefault">
+        <UiButton icon="restore" variant="ghost" :disabled="!canReset" @click="restoreDefault">
           {{ resetCode ? t('icons.picker.reset') : t('icons.picker.clear') }}
         </UiButton>
         <UiButton icon="close" variant="secondary" @click="open = false">{{ t('editor.cancel') }}</UiButton>
-        <UiButton icon="confirm" :disabled="!selected || draft === model" @click="choose">{{ t('icons.picker.use') }}</UiButton>
+        <UiButton icon="confirm" :disabled="!canApply" @click="choose">{{ t('icons.picker.use') }}</UiButton>
       </template>
     </UiModal>
   </div>

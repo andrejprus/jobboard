@@ -342,6 +342,9 @@
 .ui-tab-list { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); border-block-end: var(--ui-border-width) solid var(--ui-color-border); }
 .ui-tabs[data-orientation='vertical'] .ui-tab-list { flex-direction: column; border-block-end: 0; border-inline-end: var(--ui-border-width) solid var(--ui-color-border); }
 .ui-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
   min-inline-size: var(--ui-hit-area-min, 0px);
   min-block-size: var(--ui-control-height);
   padding: var(--ui-space-1) var(--ui-space-3);

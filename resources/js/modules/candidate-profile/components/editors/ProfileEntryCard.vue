@@ -26,6 +26,9 @@ const titleId = useId();
 const details = computed(() => props.record.details);
 const catalog = computed(() => props.record.catalog_labels ?? {});
 const isWork = computed(() => props.record.type === 'work');
+const occupation = computed(() => isWork.value
+    ? [catalog.value.category_key, catalog.value.subcategory_code, catalog.value.profession_code, catalog.value.specialization_id].filter(Boolean).join(' · ')
+    : '');
 
 const title = computed(() => {
     const entry = details.value;
@@ -80,6 +83,7 @@ const urlLabels = {
             <div class="min-w-0 space-y-1 wrap-anywhere">
                 <UiHeading as="h3" :id="titleId" class="font-semibold text-strong"><UiFlagLabel v-if="record.type === 'language'" :locale="catalog.language_code ?? details.language" :label="title" /><template v-else>{{ title }}</template></UiHeading>
                 <p v-if="subtitle" class="text-sm text-secondary">{{ subtitle }}</p>
+                <p v-if="occupation" class="text-sm text-secondary">{{ occupation }}</p>
                 <p v-if="(isWork || record.type === 'education') && (record.employment_type_label || location)" class="text-sm text-secondary">
                     <UiFlagLabel :code="catalog.country_code ?? details.country" :label="[record.employment_type_label, location].filter(Boolean).join(' · ')" />
                 </p>
@@ -91,6 +95,9 @@ const urlLabels = {
                     <template v-else-if="details.end_date">
                         {{ details.start_date ? ' – ' : '' }}<time :datetime="details.end_date">{{ day(details.end_date) }}</time>
                     </template>
+                </p>
+                <p v-if="catalog.certification_id && catalog.certification_id !== title" class="text-sm text-secondary">
+                    {{ t('candidate.profile.catalogCertification') }} · {{ catalog.certification_id }}
                 </p>
                 <p v-if="details.issue_date" class="text-sm text-secondary">
                     {{ t('candidate.ui.issued-value1-value2', undefined, { value1: day(details.issue_date), value2: '' }) }}

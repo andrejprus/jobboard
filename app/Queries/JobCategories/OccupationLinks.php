@@ -10,7 +10,7 @@ final class OccupationLinks
 {
     public function profession(int $id): ReferenceEntry
     {
-        return ReferenceEntry::query()->where('kind', ReferenceKind::Professions)->findOrFail($id);
+        return ReferenceEntry::query()->where('kind', ReferenceKind::Professions)->whereDoesntHave('merge')->findOrFail($id);
     }
 
     public function read(ReferenceEntry $profession, OccupationLinkKind $kind): array

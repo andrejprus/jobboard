@@ -13,6 +13,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\NewAccessToken;
 use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Contracts\HasAbilities;
 
 final class AccessTokens
 {
@@ -64,6 +65,12 @@ final class AccessTokens
         $this->revokeDevice($user, $user->tokens()->findOrFail($tokenId));
     }
 
+    /** Browser sessions use Sanctum's transient token and have no device record to revoke. */
+    public static function deviceToken(?HasAbilities $token): ?PersonalAccessToken
+    {
+        return $token instanceof PersonalAccessToken ? $token : null;
+    }
+
     public function revokeDevice(User $user, PersonalAccessToken $token): void
     {
         $token->delete();
@@ -74,10 +81,7 @@ final class AccessTokens
     {
         $this->security->record(SecurityEventType::Logout, $user);
 
-        $token = $user->currentAccessToken();
-        if ($token instanceof PersonalAccessToken) {
-            $token->delete();
-        }
+        self::deviceToken($user->currentAccessToken())?->delete();
     }
 
     private function issue(User $user, Closure $create): NewAccessToken

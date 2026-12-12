@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { setApiSession } from '@/api/client';
 import { sessionApi } from '@/modules/identity/api/session';
+import { inPreview, setPreview } from '@/modules/identity/preview';
 import { errorMessage } from '@/localization/apiErrors';
 import { cabinetOf, homePath } from '@/modules/audiences';
 import { useLanguageStore } from '@/stores/language';
@@ -110,6 +111,7 @@ export const useAuthStore = defineStore('auth', {
         },
 
         async register(audience, data) {
+            setPreview(false);
             const response = await this.accountPost(`register/${audience}`, data);
             this.updateLogoutPending(false);
             this.setUser(response.user);
@@ -123,6 +125,7 @@ export const useAuthStore = defineStore('auth', {
 
         async logout() {
             if (this.signingOut) return;
+            const preview = inPreview();
             this.signingOut = true;
             this.updateLogoutPending(true);
             this.clearLocalSession();
@@ -130,8 +133,10 @@ export const useAuthStore = defineStore('auth', {
                 await sessionApi.signOut();
                 this.updateLogoutPending(false);
             } catch (error) {
-                if (error.response?.status === 401) this.updateLogoutPending(false);
+                // A preview logout must never be retried against the regular session.
+                if (preview || error.response?.status === 401) this.updateLogoutPending(false);
             } finally {
+                if (preview) setPreview(false);
                 this.signingOut = false;
             }
         },

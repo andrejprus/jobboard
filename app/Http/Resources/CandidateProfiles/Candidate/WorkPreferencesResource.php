@@ -17,7 +17,7 @@ final class WorkPreferencesResource extends UnwrappedResource
     {
         return [
             'data' => Arr::only($this->resource, [
-                'desired_job_title', 'desired_categories', 'preferred_industries', 'preferred_countries',
+                'desired_job_title', 'desired_categories','desired_subcategory_codes','desired_profession_codes', 'preferred_industries', 'preferred_countries',
                 'preferred_regions', 'preferred_cities', 'search_radius', 'search_origin',
                 'preferred_employment_types', 'preferred_work_modes', 'preferred_contract_types', 'preferred_schedule',
                 'expected_salary_min', 'expected_salary_max', 'expected_salary_currency', 'expected_salary_period',

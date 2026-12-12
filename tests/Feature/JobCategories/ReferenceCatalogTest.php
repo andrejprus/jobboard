@@ -28,35 +28,35 @@ final class ReferenceCatalogTest extends TestCase
         $category = Category::query()->where('slug', 'engineering')->firstOrFail();
         $root = '/api/v1/admin/references/categories/'.$category->id;
         $categoryRegistry = $this->patchJson($root, ['active' => true])->assertOk()
-            ->assertJsonPath('data.icon', 'tabler:code')->assertJsonPath('data.icon_code', null)
+            ->assertJsonPath('data.icon', 'lucide:cog')->assertJsonPath('data.icon_code', null)
             ->json('data.registry_id');
 
-        $this->patchJson($root, ['icon_code' => 'tabler:server'])->assertOk()
-            ->assertJsonPath('data.icon', 'tabler:server')->assertJsonPath('data.default_icon', 'tabler:code');
+        $this->patchJson($root, ['icon_code' => 'lucide:server'])->assertOk()
+            ->assertJsonPath('data.icon', 'lucide:server')->assertJsonPath('data.default_icon', 'lucide:cog');
         $this->seed(SystemReferencesSeeder::class);
         $this->getJson('/api/v1/public/references/categories?q=engineering')->assertOk()
-            ->assertJsonPath('data.0.icon', 'tabler:server')->assertJsonMissingPath('data.0.icon_code');
+            ->assertJsonPath('data.0.icon', 'lucide:server')->assertJsonMissingPath('data.0.icon_code');
 
         $branch = $this->postJson('/api/v1/admin/references/subcategories', ['name' => 'Infrastructure', 'parent_id' => $categoryRegistry])
-            ->assertCreated()->assertJsonPath('data.icon', 'tabler:server')->json('data.id');
-        $profession = $this->postJson('/api/v1/admin/references/professions', ['name' => 'Reliability engineer', 'parent_id' => $branch, 'icon_code' => 'tabler:tools'])
-            ->assertCreated()->assertJsonPath('data.icon', 'tabler:tools')->assertJsonPath('data.default_icon', 'tabler:server')->json('data.id');
+            ->assertCreated()->assertJsonPath('data.icon', 'lucide:server')->json('data.id');
+        $profession = $this->postJson('/api/v1/admin/references/professions', ['name' => 'Reliability engineer', 'parent_id' => $branch, 'icon_code' => 'lucide:wrench'])
+            ->assertCreated()->assertJsonPath('data.icon', 'lucide:wrench')->assertJsonPath('data.default_icon', 'lucide:server')->json('data.id');
         $specialization = $this->postJson('/api/v1/admin/references/positions', ['name' => 'Platform reliability', 'parent_id' => $profession])
-            ->assertCreated()->assertJsonPath('data.icon', 'tabler:tools')->json('data.id');
+            ->assertCreated()->assertJsonPath('data.icon', 'lucide:wrench')->json('data.id');
 
         $this->patchJson('/api/v1/admin/references/professions/'.$profession, ['icon_code' => null])->assertOk()
-            ->assertJsonPath('data.icon', 'tabler:server')->assertJsonPath('data.icon_code', null);
-        $this->patchJson($root, ['icon_code' => 'tabler:unsupported-reference-fixture'])->assertUnprocessable()
+            ->assertJsonPath('data.icon', 'lucide:server')->assertJsonPath('data.icon_code', null);
+        $this->patchJson($root, ['icon_code' => 'lucide:unsupported-reference-fixture'])->assertUnprocessable()
             ->assertJsonValidationErrors('icon_code');
-        $this->patchJson($root, ['icon_code' => null])->assertOk()->assertJsonPath('data.icon', 'tabler:code');
+        $this->patchJson($root, ['icon_code' => null])->assertOk()->assertJsonPath('data.icon', 'lucide:cog');
         $this->getJson('/api/v1/public/references/positions?ids[]='.$specialization)->assertOk()
-            ->assertJsonPath('data.0.icon', 'tabler:code');
+            ->assertJsonPath('data.0.icon', 'lucide:cog');
 
         $job = JobListing::factory()->published()->for($category)->create();
         $job->jobFormDetails()->create(['data' => ['subcategory_id' => $branch]]);
-        $this->getJson('/api/v1/public/home')->assertOk()->assertJsonPath('data.categories.0.icon', 'tabler:code');
+        $this->getJson('/api/v1/public/home')->assertOk()->assertJsonPath('data.categories.0.icon', 'lucide:cog');
         $this->getJson('/api/v1/public/job-discovery/categories/'.$category->id)->assertOk()
-            ->assertJsonPath('data.hierarchy.0.icon', 'tabler:code')->assertJsonPath('data.children.0.icon', 'tabler:code');
+            ->assertJsonPath('data.hierarchy.0.icon', 'lucide:cog')->assertJsonPath('data.children.0.icon', 'lucide:cog');
     }
 
     public function test_a_profession_links_to_a_native_category_and_exposes_localized_metadata(): void
@@ -241,7 +241,7 @@ final class ReferenceCatalogTest extends TestCase
         $employmentType = JobType::query()->where('slug', 'full-time')->firstOrFail();
 
         $this->getJson('/api/v1/public/references/categories?locale=fr&q=Ingénierie')->assertOk()
-            ->assertJsonPath('data.0.id', $category->id)->assertJsonPath('data.0.name', 'Ingénierie');
+            ->assertJsonPath('data.0.id', $category->id)->assertJsonPath('data.0.name', 'Ingénierie, conception et automatisation');
         $this->getJson('/api/v1/public/references/employment_types?locale=de&q=Vollzeit')->assertOk()
             ->assertJsonPath('data.0.id', $employmentType->id)->assertJsonPath('data.0.name', 'Vollzeit');
     }

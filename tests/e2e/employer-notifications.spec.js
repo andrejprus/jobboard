@@ -3,12 +3,19 @@ import { expect, test } from '@playwright/test';
 import { currentAccount, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 import { anonymousJob, publishFixtureVacancy, responseFor } from './employer-helpers';
 
+// A service worker can forward PATCH directly past Playwright's intentional 503 response.
+test.use({ serviceWorkers: 'block' });
+
 const viewports = [
     [320, 568], [360, 800], [375, 812], [390, 844], [414, 896], [430, 932], [480, 800], [640, 900],
     [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440],
 ];
 
 test('employer filters and marks hiring updates read without losing company context', async ({ page, browser, request, baseURL }, testInfo) => {
+    const endpoint = (url) => url.pathname === '/api/v1/employer/notifications/read-all';
+    const intercept = (route) => route.request().method() === 'PATCH'
+        ? route.fulfill({ status: 503, json: {} }) : route.fallback();
+    await page.context().route(endpoint, intercept);
     await signIn(page, 'employer', '/employer/notifications');
     const account = await currentAccount(page);
     const company = String(account.company.id);
@@ -81,13 +88,13 @@ test('employer filters and marks hiring updates read without losing company cont
     await publication.getByRole('button', { name: 'Mark as read', exact: true }).click();
     await expect(publication).toHaveCount(0);
     await expect(entry).toBeVisible();
-    const endpoint = '**/api/v1/employer/notifications/read-all?*';
     const markAll = main.getByRole('button', { name: 'Mark all as read', exact: true });
-    await page.route(endpoint, route => route.fulfill({ status: 503, json: {} }));
+    const rejected = responseFor(page, 'PATCH', '/api/v1/employer/notifications/read-all');
     await markAll.click();
+    expect((await rejected).status()).toBe(503);
     await expect(main.getByRole('alert')).toBeVisible();
     await expect(entry).toBeVisible();
-    await page.unroute(endpoint);
+    await page.context().unroute(endpoint, intercept);
 
     const saved = page.waitForResponse(response => response.request().method() === 'PATCH'
         && new URL(response.url()).pathname === '/api/v1/employer/notifications/read-all');
@@ -122,11 +129,15 @@ test('employer filters and marks hiring updates read without losing company cont
     const inApp = main.getByRole('group', { name: 'In-app notifications', exact: true });
     const jobNotices = inApp.getByRole('checkbox', { name: 'Jobs', exact: true });
     const applicationEmails = main.getByRole('checkbox', { name: 'Email me about new applications', exact: true });
+    const digest = main.getByRole('combobox', { name: 'Saved search emails', exact: true });
+    await expect(digest).toHaveValue('off');
+    await digest.selectOption('weekly');
     await jobNotices.uncheck();
     await applicationEmails.uncheck();
     await main.getByRole('button', { name: 'Save notifications', exact: true }).click();
     await expect(main.getByText('Notification settings saved.', { exact: true })).toBeVisible();
     await page.reload();
+    await expect(digest).toHaveValue('weekly');
     await expect(jobNotices).not.toBeChecked();
     await expect(applicationEmails).not.toBeChecked();
     await page.goto(`/employer/notifications?company_id=${company}`);

@@ -45,6 +45,10 @@ export const employer = Object.freeze({
  * `user`: an object logs that user in, `null` is a guest, undefined leaves the store untouched.
  * `before(auth)`: prepare the auth store before the component mounts.
  */
+export function fixtureQueryPlugin() {
+    return [VueQueryPlugin, { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) }];
+}
+
 export async function mountPage(Component, { path = '/', user, props, attachTo, before, stubs } = {}) {
     const pinia = createPinia();
     setActivePinia(pinia);
@@ -53,7 +57,7 @@ export async function mountPage(Component, { path = '/', user, props, attachTo, 
     const router = makeRouter();
     await router.push(path);
     await router.isReady();
-    const query = [VueQueryPlugin, { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) }];
+    const query = fixtureQueryPlugin();
     const wrapper = mount(Component, { props, attachTo, global: { plugins: [pinia, router, query], stubs } });
     await flushPromises();
     return { wrapper, router, pinia, auth: useAuthStore() };

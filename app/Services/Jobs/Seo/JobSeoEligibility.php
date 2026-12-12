@@ -38,7 +38,7 @@ final class JobSeoEligibility
     /** @return array{url: string, external: bool}|null */
     public function application(JobListing $job): ?array
     {
-        $form = $job->jobFormDetails?->data ?? [];
+        $form = $job->jobFormDetails->data ?? [];
         $deadline = $form['conditions']['application_deadline'] ?? null;
         if (($deadline !== null && ! is_string($deadline)) || ! $job->acceptsApplications($deadline)
             || $this->deadline($job)?->lessThanOrEqualTo(now()) === true) {

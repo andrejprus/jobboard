@@ -3,12 +3,13 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
 import { pwaStyles } from './tools/assets/pwa-styles.mjs';
-import { tablerCatalogPlugin } from './tools/icons/vite-plugin.mjs';
+import { lucideCatalogPlugin } from './tools/icons/vite-plugin.mjs';
 import { countryFlagAssets } from './tools/assets/country-flags.mjs';
 
 export default defineConfig(async ({ mode }) => ({
+    ...(mode === 'capacitor' ? { base: './' } : {}),
     plugins: [
-        tablerCatalogPlugin(),
+        lucideCatalogPlugin(),
         countryFlagAssets(),
         laravel({
             input: ['resources/scss/app.scss', 'resources/js/app.js'],

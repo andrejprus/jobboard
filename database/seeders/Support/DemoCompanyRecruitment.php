@@ -10,7 +10,8 @@ use App\Models\Applications\Application;
 use App\Models\Companies\Company;
 use App\Models\Geography\City;
 use App\Models\Interviews\RecruitmentInterview;
-use App\Models\JobCategories\Category;
+use App\Models\CandidateProfiles\Profile;
+use Database\Factories\JobCategories\CatalogOccupation;
 use App\Models\JobCategories\JobType;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
@@ -22,6 +23,14 @@ use RuntimeException;
 
 final class DemoCompanyRecruitment
 {
+    private const FEATURED = [
+        'Senior Laravel Developer'=>'251203', 'Frontend Vue Developer'=>'251208',
+        'QA Engineer'=>'251901', 'DevOps Engineer'=>'251207', 'Project Manager'=>'251902',
+        'IT Recruiter'=>'242306', 'Customer Support Specialist'=>'422201',
+    ];
+
+    private ?\Illuminate\Support\Collection $occupations = null;
+
     public function populate(Company $company, array $sector, City $location, int $index, bool $showcase): void
     {
         if ($index >= 195 || (! $showcase && $index % 13 === 0)) {
@@ -29,21 +38,32 @@ final class DemoCompanyRecruitment
         }
 
         $titles = $showcase
-            ? ['Senior Laravel Developer', 'Frontend Vue Developer', 'QA Engineer', 'DevOps Engineer', 'Project Manager', 'IT Recruiter', 'Customer Support Specialist']
+            ? self::FEATURED
             : array_slice($sector[8], 0, 1 + $index % count($sector[8]));
-        $category = Category::query()->where('slug', $sector[3])->sole();
+        if ($this->occupations === null) {
+            $sectors = require database_path('data/company-management/demo-sectors.php');
+            $codes = array_values(self::FEATURED);
+            foreach ($sectors as $definition) {
+                array_push($codes,...array_values($definition[8]));
+            }
+            $this->occupations = CatalogOccupation::load($codes);
+        }
         $jobType = JobType::query()->where('slug', 'full-time')->sole();
         $country = $location->country->code;
-        foreach ($titles as $slot => $title) {
+        foreach (array_keys($titles) as $slot => $title) {
+            $occupation = $this->occupations->get($titles[$title]);
+            if (! $occupation) {
+                continue;
+            }
             $slug = $company->slug.'-'.Str::slug($title);
             $job = $company->jobs()->where('slug', $slug)->first();
             if ($job === null) {
-                $factory = JobListing::factory()->for($category)->for($jobType, 'jobType')->for($company);
+                $factory = JobListing::factory()->for($jobType, 'jobType')->for($company);
                 $factory = ! $showcase && $slot === 2 ? $factory->draft() : $factory->published();
                 $hybrid = $sector[2] === 'software' && $slot % 3 !== 2;
                 $office = $company->offices()->where('is_headquarters', true)->first();
                 $job = $factory->create([
-                    'slug' => $slug, 'title' => $title,
+                    'slug' => $slug, 'title' => $title,'category_id'=>$occupation->ids['category_id'],
                     'description' => $company->name.' '.$sector[4].".\n\nIn this role you will work with a named mentor, agree measurable priorities and document your decisions. The listing is part of the demonstration dataset.",
                     'location' => $location->name.' · '.$country,
                     'country' => $country, 'city' => $location->name, 'company_office_id' => $office?->id,
@@ -55,6 +75,7 @@ final class DemoCompanyRecruitment
 
                 $job->jobFormDetails()->create([
                     'data' => [
+                        ...$occupation->ids,
                         'summary' => 'A fictional opportunity to practise job search and application workflows.',
                         'location' => ['country' => $country, 'region_id' => $location->region_id, 'city_id' => $location->id, 'city_name' => $location->name,
                             'latitude' => $location->latitude, 'longitude' => $location->longitude],
@@ -66,12 +87,12 @@ final class DemoCompanyRecruitment
                 ]);
             }
             if ($slot === 0) {
-                $this->application($company, $job, $index, $showcase);
+                $this->application($company, $job, $index, $showcase,$occupation);
             }
         }
     }
 
-    private function application(Company $company, JobListing $job, int $index, bool $showcase): void
+    private function application(Company $company, JobListing $job, int $index, bool $showcase,CatalogOccupation $occupation): void
     {
         $number = $index % 16 + 1;
         $email = "portfolio-candidate-{$number}@demo.jobboard.test";
@@ -82,10 +103,11 @@ final class DemoCompanyRecruitment
         if (! $candidate->is_demo || ! $candidate->isSeeker()) {
             return;
         }
+        Profile::query()->firstOrCreate(['user_id'=>$candidate->id],['data'=>$occupation->profile()]);
         $resumePath = "resumes/company-demo-candidate-{$number}.pdf";
         $storage = Storage::disk('local');
         if (! $storage->exists($resumePath) && ! $storage->put($resumePath, DemoMediaFiles::pdf(
-            'Fictional candidate '.$number, 'Demonstration résumé', 'Synthetic work history for catalogue acceptance exercises.'
+            'Fictional candidate '.$number, $occupation->name, 'Demonstration résumé · '.$occupation->codes['profession_code']
         ))) {
             throw new RuntimeException('Unable to write a demonstration résumé.');
         }

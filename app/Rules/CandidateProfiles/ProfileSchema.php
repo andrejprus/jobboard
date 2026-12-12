@@ -29,15 +29,23 @@ final class ProfileSchema
 
     public const ENTRY_CATALOGS = ['skill_ids' => Skill::class];
 
+    public const OCCUPATION = [
+        'category_key'=>['categories','code'],
+        'subcategory_code'=>['subcategories','code'],
+        'profession_code'=>['professions','code'],
+    ];
+
     public const PROFESSIONAL_REFERENCES = [
-        'profession_code' => ['professions', 'code'],
+        ...self::OCCUPATION,
+        'specialization_id' => ['positions', 'id'],
         'additional_profession_codes' => ['professions', 'code'],
         'experience_level_code' => ['experience_levels', 'code'],
         'industry_ids' => ['industries', 'id'],
     ];
 
     public const ENTRY_REFERENCES = [
-        'work' => ['position_code' => ['positions', 'code']],
+        'certificate' => ['certification_id' => ['certifications', 'id']],
+        'work' => [...self::OCCUPATION,'position_code' => ['positions', 'code'], 'specialization_id' => ['positions', 'id']],
         'education' => ['education_level_code' => ['education_levels', 'code']],
         'language' => [
             'proficiency' => ['language_levels', 'code'],
@@ -70,7 +78,10 @@ final class ProfileSchema
             'phone' => FluentRule::string()->nullable()->rule(new ValidPhoneNumber),
             'specialization' => Fields::text(150)->nullable(),
             'profession' => Fields::text(150)->nullable(),
+            'category_key'=>Fields::text(80)->nullable(),
+            'subcategory_code'=>Fields::text(80)->nullable(),
             'profession_code' => Fields::text(80)->nullable(),
+            'specialization_id' => Fields::id()->nullable(),
             'additional_profession_codes' => FluentRule::list()->nullable()->max(30)->each(Fields::text(80)->required()->distinct()),
             'experience_level_code' => Fields::text(80)->nullable(),
             'industry_ids' => FluentRule::list()->nullable()->max(30)->each(Fields::id()->required()->distinct()),
@@ -120,6 +131,10 @@ final class ProfileSchema
         return match ($type) {
             'work' => [
                 'position' => Fields::text(150)->required(),
+                'category_key'=>Fields::text(80)->nullable(),
+                'subcategory_code'=>Fields::text(80)->nullable(),
+                'profession_code'=>Fields::text(80)->nullable(),
+                'specialization_id' => Fields::id()->nullable(),
                 'position_code' => Fields::text(80)->nullable(),
                 'company' => Fields::text(150)->required(),
                 'job_type_id' => FluentRule::integer()->nullable()->rule(NativeReferences::exists(JobType::class)),

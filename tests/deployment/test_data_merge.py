@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from urllib.parse import quote
 from unittest.mock import patch
-from tools.deployment.deployment_data import collect_data, render_release_handler
+from tools.deployment.deployment_data import collect_data, linked_files, render_release_handler
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,6 +38,34 @@ def php_fixture(path, code, payload=None):
 
 
 class ReleaseDataTest(unittest.TestCase):
+    def test_candidate_covers_require_a_supported_owner_and_matching_bytes(self):
+        image = 'career-covers/0239b956-9017-4fe2-9c84-37746c470656.webp'
+        path_to_avatar = 'career-avatars/a9235956-9017-4fe2-9c84-37746c470676.webp'
+        self.assertEqual(linked_files('candidate_profiles', {'data': json.dumps({
+            'avatar_path': path_to_avatar, 'cover_file': {'path': image}})}), [path_to_avatar, image])
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / 'fixture.sqlite'
+            path.touch()
+            result = php_fixture(path, r'''
+                $cover = deploymentDataRow('media_attachments', [
+                    'attachable_type' => 'App\\Models\\Candidate\\Profile', 'attachable_id' => 3,
+                ], [], ['candidate_profiles' => ['3' => 94]]);
+                $image = 'career-covers/0239b956-9017-4fe2-9c84-37746c470656.webp';
+                $written = [];
+                $issues = [];
+                $file = ['path' => $image, 'mime' => 'image/webp', 'sha256' => hash('sha256', 'expected'), 'size_bytes' => 8];
+                foreach ([$file, ['path' => 'career-covers/../x.webp']] as $asset) {
+                    try {
+                        deploymentDataWriteFiles('candidate_profiles', ['data' => json_encode(['cover_file' => $asset])],
+                            [$image => base64_encode('not the expected bytes')], dirname($argv[2]), $written);
+                    } catch (DeploymentDataConflict $conflict) {
+                        $issues[] = $conflict->getMessage();
+                    }
+                }
+                echo json_encode([$cover['attachable_id'], $issues, count($written)]);
+            ''')
+            self.assertEqual(result, [94, ['media-checksum', 'cover-path'], 0])
+
     def test_release_handler_compiles_with_the_injected_merge_engine(self):
         handler = render_release_handler(b'{}', 'fixture-token')
         subprocess.run(['php', '-l'], input=handler, text=True, capture_output=True, check=True)

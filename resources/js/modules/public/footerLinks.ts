@@ -7,7 +7,7 @@ export const faqLink = { to: pagePath('faq'), labelKey: 'navigation.footer.help'
 export const helpLink = { to: pagePath('help'), labelKey: 'navigation.footer.helpCenter', icon: 'messages' as const } as const;
 export const reportLink = { to: pagePath('report-content'), labelKey: 'navigation.footer.reportContent', icon: 'flag' as const } as const;
 export const cookieLink = { to: pagePath('cookies'), labelKey: 'navigation.footer.cookieSettings', icon: 'settings' as const } as const;
-export const accessibilityLink = { to: pagePath('accessibility'), labelKey: 'navigation.footer.accessibilityStatement', icon: 'tabler:accessible' as const } as const;
+export const accessibilityLink = { to: pagePath('accessibility'), labelKey: 'navigation.footer.accessibilityStatement', icon: 'lucide:accessibility' as const } as const;
 
 export const publicHelp = [
     helpLink,

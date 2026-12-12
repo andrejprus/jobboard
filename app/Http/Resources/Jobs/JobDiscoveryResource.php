@@ -4,9 +4,11 @@ namespace App\Http\Resources\Jobs;
 
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Http\Resources\Media\PublicImageResource;
+use App\Models\Companies\Company;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Media\MediaAsset;
 use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
@@ -33,19 +35,24 @@ final class JobDiscoveryResource extends JsonResource
             'jobs_count' => $page['jobs_count'],
             'latest_jobs' => HomeJobResource::collection($page['latest_jobs']),
             'cities' => $this->nodes(JobDiscoveryKind::Cities, $page['cities'], $locale),
+            'popular_professions' => collect($page['popular_professions'])->map(static fn (ReferenceEntry $profession): array => [
+                'id' => $profession->id,
+                'name' => ReferenceCatalog::label($profession, $locale, config('app.fallback_locale')),
+                'jobs_count' => (int) $profession->getAttribute('jobs_count'),
+            ])->values()->all(),
             'categories' => $this->nodes(JobDiscoveryKind::Categories, $page['categories'], $locale),
-            'companies' => array_values(array_map(fn (object $company) => [
+            'companies' => collect($page['companies'])->map(static fn (Company $company): array => [
                 'id' => (int) $company->id,
                 'name' => $company->name,
                 'slug' => $company->slug,
                 'logo' => $company->logo,
                 'verified' => $company->verified_at !== null,
-                'jobs_count' => (int) $company->jobs_count,
-            ], is_array($page['companies']) ? $page['companies'] : $page['companies']->all())),
-            'skills' => array_values(array_map(fn (Skill $skill) => [
+                'jobs_count' => (int) $company->getAttribute('jobs_count'),
+             ])->values()->all(),
+            'skills' => collect($page['skills'])->map(static fn (Skill $skill): array => [
                 'id' => (int) $skill->id,
                 'name' => ReferenceCatalog::label($skill->getRelation('referenceEntry') ?? $skill, $locale, config('app.fallback_locale'), fallbackName: $skill->name),
-            ], is_array($page['skills']) ? $page['skills'] : $page['skills']->all())),
+            ])->values()->all(),
         ];
     }
 
@@ -68,6 +75,9 @@ final class JobDiscoveryResource extends JsonResource
             ...($cover === null ? [] : ['image' => new PublicImageResource($cover)]),
             'id' => (int) $entry->id,
             'kind' => $kind->value,
+            ...($entry instanceof City && $entry->getAttribute('country_code') !== null ? [
+                'country_code' => $entry->getAttribute('country_code'), 'region_id' => $entry->region_id,
+            ] : []),
             ...($entry instanceof Country ? ['country_code' => $entry->code] : []),
             'name' => ReferenceCatalog::label($reference, $locale, $fallback, fallbackName: $entry->name),
             'description' => ReferenceCatalog::description($reference, $locale, $fallback),

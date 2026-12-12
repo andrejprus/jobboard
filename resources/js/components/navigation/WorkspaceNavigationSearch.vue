@@ -222,7 +222,7 @@ onUnmounted(() => {
       <template v-if="preferenceKey" #footer="{ current }">
         <UiButton variant="ghost" tabindex="0" aria-keyshortcuts="Shift+Enter" class="min-h-11 max-w-full whitespace-normal text-start wrap-anywhere" @click="togglePinned(current)">
           <template #leading>
-            <UiIcon :name="pinned.includes(current.id) ? 'tabler:pinned-off' : 'tabler:pinned'" size="button" class="shrink-0" />
+            <UiIcon :name="pinned.includes(current.id) ? 'lucide:pin-off' : 'lucide:pin'" size="button" class="shrink-0" />
           </template>
           {{ pinned.includes(current.id) ? t('components.command.unpin', undefined, { destination: current.label })
             : t('components.command.pin', undefined, { destination: current.label }) }}

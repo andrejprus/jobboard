@@ -14,11 +14,13 @@ import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
 import FormPasswordInput from '@/components/forms/FormPasswordInput.vue';
 import AuthPanel from '../components/AuthPanel.vue';
 import DemoSignInPanel from '../components/DemoSignInPanel.vue';
+import { previewAccounts, setPreview } from '../preview';
 
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
-const demoAccounts = JSON.parse(document.getElementById('development-sign-in')?.textContent ?? 'null');
+const preview = previewAccounts();
+const demoAccounts = preview ?? JSON.parse(document.getElementById('development-sign-in')?.textContent ?? 'null');
 const submitting = ref(false);
 const secondFactorRequired = ref(false);
 const code = ref('');
@@ -35,7 +37,8 @@ function useDemoAccount(credentials) {
     auth.clearErrors();
     secondFactorRequired.value = false;
     code.value = '';
-    Object.assign(form, credentials);
+    form.email = credentials.email;
+    form.password = credentials.password;
     document.getElementById('email')?.focus();
 }
 
@@ -43,11 +46,13 @@ async function signIn() {
     if (submitting.value) return;
     submitting.value = true;
     try {
+        setPreview(!!preview && Object.values(preview).some(account => account.email === form.email));
         await auth.login({ ...form, ...(secondFactorRequired.value ? { two_factor_code: code.value } : {}) });
         code.value = '';
         form.password = '';
         await router.push(safeRedirect(route.query.redirect, auth.homePath));
     } catch {
+        if (!auth.isAuthenticated) setPreview(false);
         if (auth.errors.two_factor_code) {
             secondFactorRequired.value = true;
             await nextTick();
@@ -85,6 +90,6 @@ const { text: t } = useLanguageStore();
         <UiLink purpose="text" :to="{ name: 'register', query: route.query }" class="font-semibold">{{ t('auth.createAnAccount') }}</UiLink>
       </template>
     </AuthPanel>
-    <DemoSignInPanel v-if="demoAccounts" :accounts="demoAccounts" :disabled="submitting" @select="useDemoAccount" />
+    <DemoSignInPanel v-if="demoAccounts" :accounts="demoAccounts" :preview="!!preview" :disabled="submitting" @select="useDemoAccount" />
   </div>
 </template>

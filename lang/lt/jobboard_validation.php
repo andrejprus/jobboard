@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'related_category' => 'Pasirinkite kitą aktyvią kategoriją, susietą su pasirinkta profesija.',
+    'skill_priorities' => 'Įgūdžių sąrašas turi sutapti su bendru privalomų ir pageidaujamų įgūdžių sąrašu.',
+    'profession_duplicate' => 'Šis arba alternatyvus pavadinimas jau yra kataloge. Susiekite pasiūlymą su esama profesija arba jį atmeskite.',
+    'lpk' => [
+        'original' => 'Palikite oficialų lietuvišką klasifikatoriaus pavadinimą.',
+    ],
     'occupation_skill_overlap' => 'Prieš pridėdami šį įgūdį pašalinkite jį iš kitos įgūdžių grupės.',
     'occupation_branch' => 'Pasirinkite variantą iš pasirinktos profesijų šakos.',
     'safe_url' => 'Naudokite galiojantį HTTP arba HTTPS adresą.',

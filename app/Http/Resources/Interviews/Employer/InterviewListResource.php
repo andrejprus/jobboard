@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\Interviews\Employer;
 
+use App\Models\Interviews\RecruitmentInterview;
 use App\Http\Resources\Interviews\InterviewResource;
 use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 
+/** @mixin RecruitmentInterview */
 final class InterviewListResource extends InterviewResource
 {
     public function toArray(Request $request): array

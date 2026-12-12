@@ -10,6 +10,7 @@ use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
 
 final class CandidateActivity
@@ -35,9 +36,9 @@ final class CandidateActivity
         }
 
         $versions->loadCount([
-            'resumeAccessEvents as access_history_sum_downloads' => fn (Builder $events) => $events
+            'resumeAccessEvents as access_history_sum_downloads' => fn (Builder|Relation $events) => $events
                 ->where('user_id', $candidate->id)->where('kind', CandidateActivityKind::ResumeDownload),
-            'resumeAccessEvents as access_history_sum_views' => fn (Builder $events) => $events
+            'resumeAccessEvents as access_history_sum_views' => fn (Builder|Relation $events) => $events
                 ->where('user_id', $candidate->id)->where('kind', CandidateActivityKind::ResumeView),
         ])->load(['resumeAccessEvents' => fn (HasMany $events) => $events->where('user_id', $candidate->id)
             ->select('id', 'subject_id', 'created_at', 'kind')
@@ -48,7 +49,7 @@ final class CandidateActivity
                 'company' => $event->name,
                 'kind' => $event->kind,
                 'created_at' => Carbon::parse($event->created_at, 'UTC')->toIso8601String(),
-            ]);
+            ])->values()->all();
             $version->unsetRelation('resumeAccessEvents');
         }
     }

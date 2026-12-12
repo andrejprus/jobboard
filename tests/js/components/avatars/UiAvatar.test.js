@@ -1,8 +1,45 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 
 describe('UiAvatar', () => {
+    it('does not request malformed URLs or embedded credentials', () => {
+        for (const src of ['javascript:alert(1)', 'https://secret:token@invalid.example/avatar', 'data:text/html,test', 'https://[bad-url']) {
+            const avatar = mount(UiAvatar, { props: { name: 'Živilė Vaičiūtė', src } });
+            expect(avatar.find('img').exists()).toBe(false);
+            expect(avatar.text()).toBe('ŽV');
+        }
+    });
+
+    it('recognizes same-origin absolute API URLs and omits the page address from remote requests', async () => {
+        const path = '/api/v1/auth/avatar?revision=7';
+        const avatar = mount(UiAvatar, { props: { src: window.location.origin + path, name: 'Dana' } });
+        expect(avatar.get('img').attributes('srcset')).toBe(path + '&w=40 1x, ' + path + '&w=80 2x');
+        await avatar.setProps({ src: 'https://images.example/logo.webp' });
+        expect(avatar.get('img').attributes('referrerpolicy')).toBe('same-origin');
+        expect(avatar.get('img').attributes('srcset')).toBeUndefined();
+    });
+
+    it('loads deferred images when visible or when the caller clears the deferral flag', async () => {
+        const disconnect = vi.fn();
+        const observe = vi.fn();
+        vi.stubGlobal('IntersectionObserver', class {
+            observe = observe;
+            disconnect = disconnect;
+        });
+        try {
+            const avatar = mount(UiAvatar, { props: { src: '/api/v1/auth/avatar', name: 'Sara', loadWhenVisible: true } });
+            expect(observe).toHaveBeenCalledOnce();
+            expect(avatar.find('img').exists()).toBe(false);
+            await avatar.setProps({ loadWhenVisible: false });
+            expect(avatar.get('img').attributes('src')).toBe('/api/v1/auth/avatar?w=40');
+            expect(disconnect).toHaveBeenCalled();
+            avatar.unmount();
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it.each([24, 32, 40, 48, 64, 96, 128, 160])('uses the %ipx local avatar and a double-density variant', (size) => {
         const source = '/api/v1/employer/candidates/25/avatar?company_id=12';
         const avatar = mount(UiAvatar, { props: { name: 'Taylor', src: source, size } });

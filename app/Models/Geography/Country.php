@@ -11,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 /**
  * @property string $name
  * @property string|null $native_name
+ * @property string|null $external_id
+ * @property string|null $source
+ * @property string|null $description
+ * @property bool $is_active
+ * @property int $sort_order
  */
 class Country extends Model
 {

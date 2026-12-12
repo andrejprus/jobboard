@@ -2,7 +2,6 @@
 
 namespace App\Queries\Analytics;
 
-use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,9 +19,7 @@ final class CompanyStructureStatistics
         $company->loadCount([
             'offices as locations_count' => fn (Builder $office) => $office->where('is_active', true),
             'departments as departments_count' => fn (Builder $department) => $department->where('is_active', true),
-            'members as active_recruiters_count' => fn (Builder $member) => $member->where('active', true)
-                ->whereIn('role', [TeamMemberRole::Recruiter, TeamMemberRole::HrManager])
-                ->whereHas('user', fn (Builder $actor) => $actor->accountAvailable()),
+            'activeRecruiters',
         ]);
 
         return [

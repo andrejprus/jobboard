@@ -17,10 +17,11 @@ import { useRoute } from 'vue-router';
 import { removeSavedCandidateSearch } from '../api/workspace';
 
 const route = useRoute();
+const language = useLanguageStore();
 const page = ref(1);
 const deleting = ref(null);
 watch(() => route.query.company_id, () => { page.value = 1; deleting.value = null; });
-const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerSavedSearchesIndex(), { filters: () => ({ page: page.value }) });
+const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerSavedSearchesIndex(), { locale: () => language.current, filters: () => ({ page: page.value }) });
 const { saving, problem, notice, submit } = useOperation();
 const { text: t } = useLanguageStore();
 
@@ -38,7 +39,9 @@ function remove() {
 
 <template>
   <PageHeader :title="t('navigation.employer.alerts')">
-    <template #actions><UiButton icon="candidate-search" variant="secondary" :to="scoped(pagePath('employer.candidate-search'))" :class="secondaryButton">{{ t('navigation.employer.candidate-search') }}</UiButton></template>
+    <template #actions>
+      <UiButton icon="notifications" variant="secondary" :to="scoped(pagePath('employer.alerts'))">{{ t('common.ui.resume-alerts') }}</UiButton>
+      <UiButton icon="candidate-search" variant="secondary" :to="scoped(pagePath('employer.candidate-search'))" :class="secondaryButton">{{ t('navigation.employer.candidate-search') }}</UiButton></template>
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
   <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
@@ -47,6 +50,7 @@ function remove() {
         <div class="min-w-0 wrap-anywhere">
           <UiLink :to="scoped(pagePath('employer.candidate-search'), { search_id: String(search.id) })" purpose="record" class="font-semibold">{{ search.name }}</UiLink>
           <p v-if="search.filters?.search" class="text-sm text-secondary">{{ search.filters.search }}</p>
+          <p v-if="search.filter_labels?.length" class="text-sm text-secondary">{{ search.filter_labels.map(({ label }) => label).join(' · ') }}</p>
           <time :datetime="search.created_at" class="text-xs text-muted">{{ formatDate(search.created_at) }}</time>
         </div>
         <UiButton icon="delete" variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: search.name })"
@@ -56,7 +60,6 @@ function remove() {
     <StateBlock v-else :title="t('employer.workspace.noSearches')" />
     <UiPagination class="mt-4" :page="page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>
-  <div class="mt-4"><UiButton :to="scoped(pagePath('employer.alerts'))" icon="notifications" variant="secondary" size="sm">{{ t('common.ui.resume-alerts') }}</UiButton></div>
   <UiConfirmDialog :open="deleting !== null" :title="t('common.actions.removeNamed', undefined, { name: deleting?.name })"
     :confirm-label="t('common.ui.remove')" :cancel-label="t('editor.cancel')" :close-on-confirm="false"
     :loading="saving" @update:open="!$event && (deleting = null)" @confirm="remove" />

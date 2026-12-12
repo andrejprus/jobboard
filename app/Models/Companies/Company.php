@@ -2,6 +2,7 @@
 
 namespace App\Models\Companies;
 
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Enums\Companies\CompanyProfileVisibility;
 use App\Enums\Companies\CompanyStatus;
 use App\Models\Applications\Application;
@@ -26,9 +27,13 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 /**
  * @property CompanyStatus $company_status
  * @property int $profile_revision
+ * @property-read int $locations_count
+ * @property-read int $active_recruiters_count
+ * @property \Illuminate\Support\Carbon|null $verified_at
  */
 class Company extends Model
 {
+    use HasRecruitmentDocuments;
     use HasFactory;
 
     /**
@@ -139,6 +144,24 @@ class Company extends Model
     public function jobs(): HasMany
     {
         return $this->hasMany(JobListing::class);
+    }
+
+    /** @return HasMany<JobListing, $this> */
+    public function activeJobs(): HasMany
+    {
+        return $this->jobs()->available();
+    }
+
+    /** @return HasManyThrough<Application, JobListing, $this> */
+    public function hires(): HasManyThrough
+    {
+        return $this->applications()->hiredOrPreviouslyHired();
+    }
+
+    /** @return HasMany<CompanyMember, $this> */
+    public function activeRecruiters(): HasMany
+    {
+        return $this->members()->activeRecruiters();
     }
 
     /** @return HasManyThrough<Application, JobListing, $this> */

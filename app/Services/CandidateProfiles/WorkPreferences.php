@@ -21,6 +21,8 @@ final class WorkPreferences
     private const DEFAULTS = [
         'desired_job_title' => null,
         'desired_categories' => [],
+        'desired_subcategory_codes'=>[],
+        'desired_profession_codes'=>[],
         'preferred_industries' => [],
         'preferred_countries' => [],
         'preferred_regions' => [],
@@ -139,7 +141,7 @@ final class WorkPreferences
         foreach ($changes as $field => &$value) {
             $value = match ($field) {
                 'desired_categories', 'preferred_industries', 'preferred_regions', 'preferred_cities', 'preferred_employment_types' => self::integers($value ?? []),
-                'preferred_work_modes', 'preferred_contract_types' => $value ?? [],
+                'desired_subcategory_codes','desired_profession_codes','preferred_work_modes', 'preferred_contract_types' => $value ?? [],
                 'preferred_countries' => array_map(strtoupper(...), $value ?? []),
                 'expected_salary_currency' => $value === null ? null : strtoupper($value),
                 'expected_salary_min', 'expected_salary_max' => MinorUnits::decimalText($value),

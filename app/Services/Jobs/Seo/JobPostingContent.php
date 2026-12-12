@@ -120,7 +120,7 @@ final readonly class JobPostingContent
         ], static fn (mixed $value): bool => is_numeric($value));
         $scheduleType = $conditions['schedule_type'] ?? null;
         $rows = [
-            'employment_type' => [$references['employment_types:'.($job->jobType?->slug ?? '')] ?? $job->jobType?->name],
+            'employment_type' => [$references['employment_types:'.($job->jobType->slug ?? '')] ?? $job->jobType?->name],
             'work_format' => [$references['work_formats:'.($format ?? '')] ?? ($workMode === null ? null : __('enums.work_mode.'.$workMode.'.label'))],
             'responsibilities' => (array) ($form['responsibilities'] ?? []),
             'requirements' => [...(array) ($form['requirements'] ?? []), ...(array) ($form['certificates'] ?? [])],

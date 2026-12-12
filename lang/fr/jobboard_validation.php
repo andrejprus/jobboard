@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'related_category' => 'Choisissez une autre catégorie active associée au métier sélectionné.',
+    'skill_priorities' => 'La liste des compétences doit correspondre à l’ensemble des compétences requises et souhaitées.',
+    'profession_duplicate' => 'Cet intitulé ou l’une de ses variantes existe déjà. Associez la proposition à un métier existant ou refusez-la.',
+    'lpk' => [
+        'original' => 'Conservez l’intitulé lituanien officiel de la classification.',
+    ],
     'occupation_skill_overlap' => 'Retirez cette compétence de l’autre groupe avant de l’ajouter ici.',
     'occupation_branch' => 'Choisissez un élément de la branche professionnelle sélectionnée.',
     'safe_url' => 'Indiquez une adresse HTTP ou HTTPS valide.',

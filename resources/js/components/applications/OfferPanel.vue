@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import UiForm from '@/components/forms/UiForm.vue';
 import { OfferAction, OfferStatus } from '@/generated/enums';
 import { validationErrors } from '@/components/forms/validationErrors';
@@ -137,6 +138,7 @@ function reload() {
         <UiErrorState v-else-if="error" :message="label('loadError')" :action-label="label('refresh')" @retry="reload" />
         <OfferVersions v-else-if="data" :offers="data" :meta="meta" :busy="saving" @page="page = $event">
             <template #actions="{ offer }">
+                <RecruitmentDocuments v-if="!form" subject="offer" :owner="offer.id" :company-id="params.company_id" />
                 <div v-if="!form" class="flex flex-wrap gap-2">
                     <UiButton :icon="actionIcons[action]" v-for="action in actions(offer)" :key="action" variant="secondary" :disabled="saving" @click="choose(offer, action)">
                         {{ label(`action.${action}`) }}

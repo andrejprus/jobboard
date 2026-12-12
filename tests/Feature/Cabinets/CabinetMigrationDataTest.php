@@ -5,9 +5,11 @@ namespace Tests\Feature\Cabinets;
 use App\Enums\Notifications\NotificationCategory;
 use App\Models\Applications\Application;
 use App\Models\Companies\Company;
+use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
+use App\Models\Moderation\Report;
 use App\Models\Notifications\CabinetNotification;
 use App\Models\Skills\Skill;
 use App\Models\SystemHealth\SqliteForeignKeyViolation;
@@ -58,7 +60,7 @@ class CabinetMigrationDataTest extends TestCase
         $employer = $this->employer();
         $seeker = $this->seeker();
         $skill = Skill::factory()->create();
-        $jobs = JobListing::factory()->count(3)->for($employer->company)
+        $jobs = JobListing::factory()->count(3)->for($employer->company)->for(Category::factory()->create())
             ->make(['created_at' => now(), 'updated_at' => now()]);
         JobListing::withoutTimestamps(function () use ($jobs): void {
             foreach ($jobs as $job) {
@@ -99,7 +101,7 @@ class CabinetMigrationDataTest extends TestCase
             'company_id' => null,
             'related_id' => null,
         ]);
-        $this->assertTrue(Schema::hasIndex('cabinet_notifications', ['user_id', 'category', 'id']));
+        $this->assertTrue(Schema::hasIndex((new CabinetNotification)->getTable(), ['user_id', 'category', 'id']));
         $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
     }
 
@@ -107,9 +109,9 @@ class CabinetMigrationDataTest extends TestCase
     {
         $this->assertContains('2026_12_20_000800_create_reports_table', $this->ownMigrations());
         $this->rollbackOwnMigrations();
-        $this->assertFalse(Schema::hasTable('reports'));
-        $this->assertFalse(Schema::hasColumn('users', 'is_admin'));
-        $this->assertFalse(Schema::hasColumn('job_listings', 'moderated_by'));
+        $this->assertFalse(Schema::hasTable((new Report)->getTable()));
+        $this->assertFalse(Schema::hasColumn((new User)->getTable(), 'is_admin'));
+        $this->assertFalse(Schema::hasColumn((new JobListing)->getTable(), 'moderated_by'));
 
         $this->populate();
         $before = $this->rowCounts();
@@ -138,7 +140,7 @@ class CabinetMigrationDataTest extends TestCase
         $this->assertStringContainsString(substr($sqlBefore[$jobTable], (int) strpos($sqlBefore[$jobTable], ', foreign key')), $tableSql($jobTable));
         $this->assertSame(3, JobListing::query()->whereColumn('publication_order_at', 'created_at')->count());
         $this->assertSame(3, JobListing::where('moderation_status', 'approved')->count());
-        $this->assertTrue(Schema::hasColumns('companies', ['verified_at', 'verified_by']));
+        $this->assertTrue(Schema::hasColumns((new Company)->getTable(), ['verified_at', 'verified_by']));
     }
 
     public function test_pending_job_migrations_preserve_installed_job_triggers(): void
@@ -179,13 +181,13 @@ class CabinetMigrationDataTest extends TestCase
         }
         $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
         $this->assertForeignKeysEnabled();
-        $this->assertFalse(Schema::hasColumn('job_listings', 'moderation_status'));
-        $this->assertFalse(Schema::hasColumn('companies', 'verified_by'));
-        $this->assertFalse(Schema::hasColumn('users', 'admin_level'));
+        $this->assertFalse(Schema::hasColumn((new JobListing)->getTable(), 'moderation_status'));
+        $this->assertFalse(Schema::hasColumn((new Company)->getTable(), 'verified_by'));
+        $this->assertFalse(Schema::hasColumn((new User)->getTable(), 'admin_level'));
 
         // ...and they can be applied again.
         $this->artisan('migrate', ['--force' => true])->assertSuccessful();
-        $this->assertTrue(Schema::hasColumns('job_listings', ['moderation_status', 'moderation_note', 'moderated_by', 'moderated_at']));
+        $this->assertTrue(Schema::hasColumns((new JobListing)->getTable(), ['moderation_status', 'moderation_note', 'moderated_by', 'moderated_at']));
         $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
     }
 }

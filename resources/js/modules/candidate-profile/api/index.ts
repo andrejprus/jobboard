@@ -8,6 +8,9 @@ import type { EmployerCandidateDetailResponse, EmployerCandidateInvitationJobPag
 export const deleteAvatar = (...request: [options?: RequestOptions]) =>
     candidateApi.delete<CandidatePrivateProfileResponse>(apiRoutes.audienceCandidateProfileAvatarDelete(), ...request);
 
+export const deleteCover = (...request: [options?: RequestOptions]) =>
+    candidateApi.delete<CandidatePrivateProfileResponse>(apiRoutes.audienceCandidateProfileCoverDelete(), ...request);
+
 export const deleteProfileEntry = (entryId: string | number, ...request: [options?: RequestOptions]) =>
     candidateApi.delete(apiRoutes.audienceCandidateProfileEntriesDelete(entryId), ...request);
 
@@ -46,3 +49,6 @@ export const updateProfileEntry = (path: `/${string}`, ...request: [input?: unkn
 
 export const uploadAvatar = (...request: [input: FormData, options?: RequestOptions]) =>
     candidateApi.post<CandidatePrivateProfileResponse>(apiRoutes.audienceCandidateProfileAvatarStore(), ...request);
+
+export const uploadCover = (...request: [input: FormData, options?: RequestOptions]) =>
+    candidateApi.post<CandidatePrivateProfileResponse>(apiRoutes.audienceCandidateProfileCoverStore(), ...request);

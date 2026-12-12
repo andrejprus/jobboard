@@ -32,6 +32,8 @@ final class UpdateWorkPreferencesRequest extends FormRequest
     ];
 
     private const REFERENCES = [
+        'desired_profession_codes'=>['professions','code'],
+        'desired_subcategory_codes'=>['subcategories','code'],
         'preferred_industries' => ['industries', 'id'],
         'preferred_work_modes' => ['work_formats', 'code'],
         'preferred_contract_types' => ['contract_types', 'code'],
@@ -74,6 +76,8 @@ final class UpdateWorkPreferencesRequest extends FormRequest
         return [
             'desired_job_title' => Fields::text(150)->nullable(),
             'desired_categories' => self::choices()->each($choice()),
+            'desired_subcategory_codes'=>self::choices()->each($code()),
+            'desired_profession_codes'=>self::choices()->each($code()),
             'preferred_industries' => self::choices()->each($choice()),
             'preferred_countries' => self::choices()->each(Fields::countryCode()->required()->distinct()),
             'preferred_regions' => self::choices()->each($choice()),

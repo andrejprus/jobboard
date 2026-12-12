@@ -46,7 +46,7 @@ final class ThemeContrast
     {
         foreach ([$foreground, $background] as $role) {
             if (in_array($role, ThemePalette::EDITABLE, true)) {
-                $errors['tokens.'.$role] ??= __('platform_theme.contrast', [
+                $errors['tokens.'.$role] ??= \Illuminate\Support\Facades\Lang::string('platform_theme.contrast', [
                     'foreground' => __('platform_theme.colors.'.$foreground),
                     'background' => __('platform_theme.colors.'.$background),
                     'minimum' => (string) $minimum,

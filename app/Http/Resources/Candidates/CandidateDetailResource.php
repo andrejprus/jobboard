@@ -23,17 +23,48 @@ abstract class CandidateDetailResource extends CandidateDirectoryResource
 
     protected function details(string $audience, ?int $companyId): array
     {
+        $visibleSkills = $this->whenLoaded('visibleEntrySkills', default: []);
+
         return [
             'history' => $this->whenLoaded('careerEntries', fn ($entries) => $entries
                 ->filter(fn ($entry) => isset(self::ENTRY_FIELDS[$entry->type]))
                 ->sortBy(fn ($entry) => [$entry->sort_order ?? PHP_INT_MAX, $entry->id])
-                ->map(fn ($entry) => ['id' => $entry->id, 'type' => $entry->type, ...Arr::only($entry->data, self::ENTRY_FIELDS[$entry->type])])
+                ->map(static function ($entry) use ($visibleSkills): array {
+                    $row = ['id' => $entry->id, 'type' => $entry->type, ...Arr::only($entry->data, self::ENTRY_FIELDS[$entry->type])];
+                    if ($entry->type === 'work') {
+                        $row = self::withVisibleSkills($row, $visibleSkills);
+                    }
+                    if (in_array($entry->type, ['work', 'certificate'], true)) {
+                        $keys = $entry->type === 'work' ? ['category_key', 'subcategory_code', 'profession_code', 'specialization_id'] : ['certification_id'];
+                        $labels = Arr::only($entry->getAttribute('catalog_labels') ?? [], $keys);
+                        if ($labels !== []) {
+                            $row += array_intersect_key($entry->data, $labels);
+                            $row['catalog_labels'] = $labels;
+                        }
+                    }
+
+                    return $row;
+                })
                 ->values()->all(), []),
             'portfolio' => $this->whenLoaded('careerEntries', fn ($entries) => $entries
                 ->filter(fn ($entry) => $entry->type === 'portfolio')
-                ->map(fn ($entry) => ProfileAssets::portfolioProjection($entry, $audience, $companyId))
+                ->map(static function ($entry) use ($audience, $companyId, $visibleSkills): array {
+                    $item = ProfileAssets::portfolioProjection($entry, $audience, $companyId);
+                    $item['details'] = self::withVisibleSkills($item['details'], $visibleSkills);
+
+                    return $item;
+                })
                 ->values()->all(), []),
         ];
+    }
+
+    private static function withVisibleSkills(array $details, array $visible): array
+    {
+        if (isset($details['skill_ids'])) {
+            $details['skill_ids'] = array_values(array_intersect((array) $details['skill_ids'], $visible));
+        }
+
+        return $details;
     }
 
     protected function contacts(array $profile, bool $employer): array

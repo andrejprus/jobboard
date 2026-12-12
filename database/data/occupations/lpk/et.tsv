@@ -1,0 +1,3088 @@
+architecture	Arhitektuur, maastiku- ja linnaplaneerimine
+air_sea	Lennundus, mere- ja siseveetransport
+auto	Autohooldus ja sõidukite remont
+transport	Maantee- ja raudteetransport
+design	Disain, fotograafia ja kujutav kunst
+mining	Mäetööstus, nafta, gaas ja geoloogia
+environment	Keskkonnakaitse, veemajandus, jäätmekäitlus ja tööohutus
+power	Energeetika, elektrotehnika ja elektroonika
+finance	Rahandus, raamatupidamine, pangandus ja kindlustus
+public	Avalik teenistus ja kohalik omavalitsus
+engineering	Inseneeria, projekteerimine ja automatiseerimine
+technology	IT, programmeerimine ja andmed
+service	Klienditeenindus ja kontaktkeskused
+beauty	Iluteenused ja muud isikuteenused
+culture	Kultuur, kunst, raamatukogud ja religioon
+marketing	Turundus, reklaam ja suhtekorraldus
+craft	Mööbel, puidutöötlemine ja käsitöö
+media	Meedia, tekstiloome, tõlkimine ja trükitööstus
+medical	Meditsiin, hambaravi ja farmaatsia
+metal	Metallitöötlemine, keevitamine ja masinaehitus
+fashion	Mood, tekstiil, rõivad ja jalatsid
+science	Teadus, teadusuuringud ja laborid
+property	Kinnisvara ja hoonete hooldus
+education	Haridus ja õpetamine
+office	Büroohaldus, sekretäritöö ja dokumendihaldus
+security	Turvateenused, politsei ja päästeteenistus
+hr	Personalijuhtimine, värbamine ja koolitus
+food	Toiduainetööstus ja kondiitritöö
+support	Abitööd, post ja kohaletoimetamine
+law	Õigus ja õigusteenused
+sales	Müük, jae- ja hulgikaubandus
+industrial	Tööstus, tootmine ja koostetööd
+horeca	Restoranid, kohvikud ja toitlustus
+management	Juhtimine ja ärikorraldus
+agriculture	Põllumajandus, metsandus ja kalandus
+care	Sotsiaalabi, hooldus ja lastega töötamine
+sport	Sport, tervisetreening ja meelelahutus
+construction	Ehitus, remont ja viimistlus
+telecom	Side, telekommunikatsioon ja ringhääling
+travel	Turism, hotellindus ja üritused
+cleaning	Koristus, majapidamine ja koduteenused
+animals	Veterinaaria ja loomahooldus
+military	Sõjaväeteenistus
+supply	Ostud, varustamine ja logistika
+2161	Hoonearhitektid
+3118	Joonestajad
+2165	Kartograafid ja topograafid
+2162	Maastikuarhitektid
+2164	Linna- ja liiklusplaneerijad
+3154	Lennujuhid
+8350	Laevapere liikmed ja lähedaste erialade töötajad
+7232	Õhusõidukite mootorite mehaanikud ja remontijad
+3153	Õhusõidukite piloodid ja teiste lähedaste erialade spetsialistid
+3152	Laevajuhid ja kaptenid
+3151	Laevamehaanikud
+3155	Lennuohutuse elektroonikaseadmete tehnikud
+7541	Sukeldujad
+7231	Mootorsõidukite mehaanikud ja remontijad
+7234	Jalgrataste ja muude sarnaste sõidukite parandajad
+9122	Sõidukite pesijad
+5245	Tanklaoperaatorid
+5165	Sõiduõpetajad
+5112	Ühissõidukite konduktorid
+8311	Veduri- ja rongijuhid
+9332	Loomveokite ja veoloomade jõul töötavate masinate juhid
+5111	Reisisaatjad
+4323	Transpordiametnikud
+8312	Raudtee pidurdajad, signalistid ja pöörmeseadjad
+8331	Bussi- ja trollijuhid
+8332	Raskeveokite ja muude kaubaveokite juhid
+8322	Sõiduauto-, takso- ja kaubikujuhid
+8321	Mootorrattajuhid
+9331	Käsi- ja pedaalsõidukite juhid
+3432	Sisekujundajad ja dekoraatorid
+2163	Toote- ja rõivadisainerid
+3431	Fotograafid
+2166	Graafilised disainerid ja multimeediadisainerid
+2651	Kujutavad kunstnikud
+8113	Puurkaevude ja puuraukude puurijad ning lähedaste erialade töötajad
+2114	Geoloogid ja geofüüsikud
+2146	Mäeinsenerid, metallurgid ja teiste lähedaste erialade tippspetsialistid
+3121	Mäetööde meistrid ja brigadirid
+8111	Kaevandusseadmete operaatorid
+8112	Mineraalide ja kivimite töötlemise seadmete operaatorid
+3134	Nafta ja maagaasi töötlemise seadmete operaatorid
+8114	Tsemenditootmise ning kivi ja muu mineraalse toorme töötlemise masinate operaatorid
+9311	Kaevanduste ja karjääride abitöölised
+1322	Mäetööstuse juhid
+3117	Mäe- ja metallurgiatehnikud
+7542	Lõhkajad
+3257	Keskkonna- ja töötervishoiu inspektorid ning spetsialistid
+2143	Keskkonnainsenerid
+3132	Jäätmepõletus- ja veepuhastusseadmete operaatorid
+9611	Olmejäätmete kogujad
+9612	Olmejäätmete sorteerijad
+7544	Fumigeerijad ning muud kahjuri- ja umbrohutõrjujad
+2263	Keskkonna- ja töötervishoiu ning hügieeni tippspetsialistid
+2133	Keskkonnakaitse tippspetsialistid
+7411	Ehituselektrikud ja muud elektrikud
+7412	Elektromehaanikud ja elektrimontöörid
+2152	Elektroonikainsenerid
+2151	Elektriinsenerid
+7421	Elektroonikaseadmete mehaanikud ja parandajad
+7413	Elektriliinide paigaldajad ja remontijad
+3131	Elektrijaamade operaatorid
+8182	Aurumasinate ja -katelde operaatorid
+8212	Elektri- ja elektroonikaseadmete koostajad
+3114	Elektroonikatehnikud
+3113	Elektrotehnikud
+4211	Pangakassapidajad ja lähedaste erialade teenindajad
+2411	Arvestusspetsialistid ja raamatupidajad
+2631	Ökonomistid
+2413	Finantsanalüütikud
+3311	Väärtpaberi- ja finantsmaaklerid ning -vahendajad
+1211	Finantsjuhid
+2412	Finants- ja investeerimisnõustajad
+3313	Raamatupidamise abispetsialistid
+3315	Kahjuhindajad ja muud hindajad
+1346	Finants- ja kindlustusteenuste üksuste juhid
+4311	Arve- ja raamatupidamisametnikud
+4313	Palgaarvestajad
+4312	Statistika-, rahandus- ja kindlustusametnikud
+4213	Pandimajade töötajad ja rahalaenuandjad
+3312	Krediidi- ja laenuspetsialistid
+4214	Võlgade sissenõudjad ja lähedaste erialade töötajad
+3321	Kindlustusagendid
+3352	Maksuhalduri nooremspetsialistid
+3359	Mujal liigitamata avaliku teenistuse nooremspetsialistid
+2422	Poliitika- ja haldusspetsialistid
+3354	Tegevuslubade väljastamise spetsialistid
+1113	Omavalitsuse haldusüksuste vanemad
+3351	Tolli- ja piirivalveinspektorid
+1112	Kõrgemad riigiametnikud
+1111	Seadusandjad
+2144	Mehaanikainsenerid
+2141	Tehnoloogia- ja tootmisinsenerid
+2145	Keemiainsenerid
+2149	Mujal liigitamata insenerid
+3119	Mujal liigitamata füüsika- ja tehnikateaduste tehnikud
+3139	Mujal liigitamata protsessijuhtimistehnikud
+3115	Masinaehitustehnikud
+3116	Keemiatööstuse tehnikud
+2521	Andmebaaside projekteerijad ja administraatorid
+2514	Rakenduste arendajad
+2512	Tarkvaraarendajad
+2513	Veebi- ja multimeediaarendajad
+1330	Info- ja kommunikatsioonitehnoloogia juhid
+2522	Süsteemiadministraatorid
+2511	Süsteemianalüütikud
+2529	Mujal liigitamata andmebaasi- ja võrguspetsialistid
+2523	Arvutivõrkude spetsialistid
+3512	Info- ja kommunikatsioonitehnoloogia kasutajatoe tehnikud
+2519	Mujal liigitamata tarkvara ja rakenduste arendajad ning analüütikud
+3513	Arvutivõrkude ja -süsteemide tehnikud
+3511	Info- ja kommunikatsioonitehnoloogia süsteemide käidutehnikud
+3514	Veebitehnikud
+4222	Kontaktkeskuste klienditeenindajad
+4223	Telefonikeskjaama operaatorid
+4229	Mujal liigitamata klienditeabe töötajad
+4226	Üldülesannetega vastuvõtutöötajad
+4225	Päringutele vastajad ja infoteenindajad
+5161	Astroloogid, ennustajad ja lähedaste erialade töötajad
+5142	Kosmeetikud ja lähedaste erialade töötajad
+5141	Juuksurid
+5169	Mujal liigitamata isikuteenuste osutajad
+5163	Matuseteenuste töötajad
+2655	Näitlejad
+2621	Arhiivi- ja muuseumispetsialistid
+4411	Raamatukogutöötajad
+2622	Raamatukoguhoidjad ja teised infospetsialistid
+3413	Usuelu valdkonna abispetsialistid
+2652	Muusikud, lauljad ja heliloojad
+3435	Muud kunsti- ja kultuuriala abispetsialistid
+2659	Mujal liigitamata loometöötajad ja esinejad
+2654	Filmi-, teatri- ja teiste lähedaste alade lavastajad ning produtsendid
+2636	Usuelu valdkonna tippspetsialistid
+2653	Tantsijad ja koreograafid
+3433	Galeriide, muuseumide ja raamatukogude tehnikud
+4227	Küsitlejad
+1222	Reklaami- ja suhtekorraldusjuhid
+2431	Reklaami-, turundus- ja müügispetsialistid
+2432	Suhtekorraldusspetsialistid
+7313	Juveliirid ja väärismetallitöötlejad
+7312	Muusikariistade valmistajad ja häälestajad
+7316	Siltide valmistajad, dekoraatorid, graveerijad ja lähedaste erialade töötajad
+7314	Keraamikud, savinõude valmistajad ja lähedaste erialade töötajad
+7317	Puidust, vitstest ja sarnastest materjalidest käsitööesemete valmistajad
+7311	Täppisseadmete ja -tööriistade valmistajad ja parandajad
+7521	Puidutöömeistrid
+7522	Mööblitislerid ja lähedaste erialade töötajad
+7523	Puidutöötluspinkide seadistajad ja operaatorid
+7534	Mööblipolsterdajad ja lähedaste erialade töötajad
+8172	Puidutöötlemisseadmete operaatorid
+7115	Puusepad ja tislerid
+7319	Mujal liigitamata käsitöölised
+7315	Klaasimeistrid, klaasilõikajad ja -lihvijad
+2641	Autorid ja teised kirjanikud
+2656	Raadio-, televisiooni- ja muude meediakanalite diktorid
+7321	Trükiladujad ja trükivormide ettevalmistajad
+7323	Trükitööde viimistlejad ja köitjad
+7322	Trükitöölised
+2643	Tõlgid, tõlkijad ja keeleteadlased
+2642	Ajakirjanikud
+3251	Hambaarsti assistendid ja suuhügienistid
+2266	Audioloogid ja logopeedid
+2265	Dietistid ja toitumisspetsialistid
+3213	Farmaatsiatehnikud ja proviisori abid
+2262	Proviisorid
+2264	Füsioterapeudid
+3212	Meditsiini- ja patoloogialaborite tehnikud
+3214	Meditsiini- ja hambatehnikud
+3344	Meditsiinisekretärid
+2221	Õendusala tippspetsialistid
+3222	Ämmaemanda abid
+3221	Õendusala abispetsialistid
+3254	Optikud
+2267	Optometristid
+2240	Parameedikud
+3230	Traditsioonilise meditsiini ja rahvameditsiini abispetsialistid
+3256	Arsti assistendid
+3259	Mujal liigitamata tervishoiu abispetsialistid
+2269	Mujal liigitamata tervishoiu tippspetsialistid
+3253	Rahvatervise valdkonna töötajad
+3258	Erakorralise meditsiini töötajad
+1342	Tervishoiuteenuste juhid
+2222	Ämmaemandad
+2230	Traditsioonilise meditsiini ja rahvameditsiini tippspetsialistid
+2261	Hambaarstid
+3255	Füsioteraapia tehnikud ja füsioterapeutide abid
+3211	Meditsiinilise kuvamise ja meditsiiniseadmete tehnikud
+3252	Meditsiinidokumentatsiooni ja terviseinfo tehnikud
+2211	Üldarstid
+2212	Eriarstid
+7214	Metallkonstruktsioonide valmistajad ja montöörid
+7221	Sepad, stantsijad ja sepapresside operaatorid
+7211	Metallivalajad ja valuvormide valmistajad
+7223	Metallitöötluspinkide seadistajad ja operaatorid
+3135	Metallurgiaprotsesside juhtseadmete operaatorid
+8121	Metallide töötlemise seadmete operaatorid
+8122	Metallide poleerimise, galvaanilise katmise ja muu pindamise seadmete operaatorid
+7224	Metallilihvijad ja -poleerijad, tööriistateritajad
+7222	Tööriistavalmistajad ja lähedaste erialade töötajad
+7212	Keevitajad
+7215	Taglastajad ja trossijätkajad
+7213	Plekksepad
+7318	Tekstiilist, nahast ja sarnastest materjalidest käsitööesemete valmistajad
+5241	Moemodellid ja muud modellid
+8156	Jalatsite ja muude sarnaste toodete valmistamise masinate operaatorid
+8154	Pleegitus-, värvimis- ja puhastusmasinate operaatorid
+8151	Kiudude ettevalmistamise, ketramise ja korrutamise masinate operaatorid
+8153	Õmblus- ja tikkimismasinate operaatorid
+8152	Riide- ja silmuskudumismasinate operaatorid
+8155	Karusnaha ja naha töötlemise masinate operaatorid
+7531	Rätsepad, õmblejad, köösnerid ja kübarategijad
+8159	Mujal liigitamata tekstiil-, karusnaha- ja nahktoodete valmistamise masinate operaatorid
+7536	Kingsepad ja lähedaste erialade töötajad
+7535	Karusnahatöötlejad ja parkalid
+7533	Tikkijad ja lähedaste erialade töötajad
+7532	Rõivaste ja muude toodete juurdelõikajad
+2131	Bioloogid, botaanikud, zooloogid ja teiste lähedaste erialade tippspetsialistid
+2633	Filosoofid, ajaloolased ja politoloogid
+2111	Füüsikud ja astronoomid
+2120	Matemaatikud, aktuaarid ja statistikud
+2112	Meteoroloogid
+3314	Statistika, matemaatika ja teiste lähedaste alade abispetsialistid
+2634	Psühholoogid
+1223	Teadus- ja arendustegevuse juhid
+2632	Sotsioloogid, antropoloogid ja teiste lähedaste erialade spetsialistid
+3111	Keemia- ja füüsikateaduste tehnikud
+3141	Bioteaduste tehnikud (välja arvatud meditsiini- ja patoloogialaborite tehnikud)
+2113	Keemikud
+3334	Kinnisvaramaaklerid ja -müüjad
+5153	Hoonete hooldajad
+2356	Mitteformaalõppe IT-praktika õpetajad
+2351	Õppemetoodika spetsialistid
+2352	Hariduslike erivajadustega õpilaste õpetajad
+5312	Õpetaja abid
+2353	Mitteformaalõppe võõrkeeleõpetajad
+2355	Mitteformaalõppe kunstiõpetajad
+2354	Mitteformaalõppe muusikaõpetajad
+2320	Kutseõpetajad
+2310	Kõrgkoolide õppejõud
+2359	Mujal liigitamata õpetajad ja koolitajad
+1345	Haridusvaldkonna juhid
+2341	Algklasside õpetajad
+2330	Põhikooli- ja gümnaasiumiõpetajad
+2342	Koolieelse lasteasutuse õpetajad
+3343	Administraatorid
+4413	Andmete kodeerijad, korrektorid ja muud infotöötluse ametnikud
+4110	Üldülesannetega kontoritöötajad
+4131	Tekstitöötlusoperaatorid
+4132	Andmesisestajad
+4414	Kirjutajad ja lähedaste erialade teenistujad
+3339	Mujal liigitamata äriteenuste agendid
+4419	Mujal liigitamata kontoritöötajad
+4120	Üldülesannetega sekretärid
+4415	Kartoteegipidajad ja paljundustöötajad
+3341	Büroo vanemametnikud
+5414	Turvatöötajad
+5412	Politseinikud
+5411	Tuletõrjujad
+5419	Mujal liigitamata kaitse- ja turvateenuste töötajad
+5413	Vangivalvurid
+3355	Politseispetsialistid ja uurijad
+3333	Töövahendajad ja töölepingute sõlmijad
+1212	Personalijuhid
+4416	Personaliandmete haldajad
+2424	Töötajate koolitus- ja arendusspetsialistid
+2423	Personali- ja karjäärispetsialistid
+7515	Toiduainete ja jookide degusteerijad ning sorteerijad
+7513	Piimatoodete valmistajad
+7514	Puu- ja köögiviljade ning muude sarnaste toodete konservijad
+7511	Lihunikud, kalatöötlejad ja lähedaste erialade töötajad
+7516	Tubakatöötlejad ja tubakatoodete valmistajad
+8160	Toiduainete ja muude sarnaste toodete valmistamise masinate operaatorid
+7512	Pagarid ja kondiitrid
+9621	Kullerid, käskjalad ja pakikandjad
+4412	Postiljonid ja lähedaste erialade töötajad
+9629	Mujal liigitamata abitöölised
+9622	Üldabitöölised
+9623	Automaatidest raha kogujad ja arvestinäitude kontrollijad
+9624	Veevedajad ja küttepuude kogujad
+2611	Juristid
+3411	Õiguse ja teiste lähedaste valdkondade abispetsialistid
+2619	Mujal liigitamata õigusspetsialistid
+3342	Õigusasutuste sekretärid
+2612	Kohtunikud
+5242	Tootetutvustajad
+5230	Kassapidajad ja piletimüüjad
+5249	Mujal liigitamata müüjad
+5244	Kaugmüügi töötajad
+5211	Kioski- ja turumüüjad
+5223	Kaupluste müüjad
+9334	Kaubapaigutajad
+5243	Ukselt uksele müüjad
+1420	Jae- ja hulgikaubanduse juhid
+1221	Müügi- ja turundusjuhid
+2434	Info- ja kommunikatsioonitehnoloogia teenuste müügispetsialistid
+2433	Tehnika- ja meditsiinivaldkonna müügispetsialistid (välja arvatud info- ja kommunikatsioonitehnoloogia)
+5222	Kaupluste vanemtöötajad
+3324	Kaubamaaklerid
+3322	Müügiesindajad
+5212	Toiduainete tänavamüüjad
+9520	Tänavamüüjad (välja arvatud toiduainete müüjad)
+5221	Poepidajad
+3122	Tootmismeistrid ja brigadirid
+7233	Tööstus- ja põllumajandusmasinate mehaanikud ning remontijad
+8132	Fototoodete valmistamise masinate operaatorid
+8131	Keemiatoodete valmistamise seadmete ja masinate operaatorid
+3133	Keemiliste töötlusseadmete juhtimisoperaatorid
+8143	Pabertoodete valmistamise masinate operaatorid
+8171	Tselluloosi- ja paberitootmisseadmete operaatorid
+8142	Plasttoodete valmistamise masinate operaatorid
+8141	Kummitoodete valmistamise masinate operaatorid
+8181	Klaasi- ja keraamikatootmise seadmete operaatorid
+8183	Pakke-, villimis- ja märgistusseadmete operaatorid
+7549	Mujal liigitamata oskus- ja käsitöölised
+8189	Mujal liigitamata paiksete seadmete ja masinate operaatorid
+9329	Mujal liigitamata töötleva tööstuse abitöölised
+8219	Mujal liigitamata koostajad
+1321	Tootmisjuhid
+8211	Mehaaniliste masinate koostajad
+7543	Toodete sorteerijad ja katsetajad (välja arvatud toiduainete ja jookide degusteerijad ning sorteerijad)
+9321	Käsitsi pakkijad
+5132	Baarmenid ja baaridaamid
+9412	Köögiabilised
+5131	Ettekandjad ja kelnerid
+5120	Kokad
+5246	Toitlustusasutuste letimüüjad
+9411	Kiirtoidu valmistajad
+3434	Peakokad
+1412	Restoranide juhid
+2421	Juhtimis- ja korraldusvaldkonna analüütikud
+1120	Ettevõtete, asutuste ja organisatsioonide juhid
+1219	Mujal liigitamata äriteenuste ja haldusjuhid
+1349	Mujal liigitamata erialateenuste juhid
+1439	Mujal liigitamata teenindusvaldkonna juhid
+1213	Poliitika- ja planeerimisjuhid
+1114	Eriotstarbeliste organisatsioonide juhid
+6130	Taime- ja loomakasvatusega tegelevad põllumajandustootjad
+6210	Metsamajanduse ja teiste lähedaste alade töötajad
+3143	Metsanduse abispetsialistid
+8341	Liikuvate põllu- ja metsatöömasinate juhid
+6224	Jahimehed
+6123	Mesinikud
+9215	Metsanduse abitöölised
+9213	Taime- ja loomakasvatusega segamajandite abitöölised
+9211	Taimekasvatuse abitöölised
+9216	Kalanduse ja vesiviljeluse abitöölised
+9214	Aianduse ja köögiviljakasvatuse abitöölised
+9212	Loomakasvatuse abitöölised
+6111	Põllukultuuride ja köögiviljade kasvatajad
+6129	Mujal liigitamata loomakasvatajad
+6122	Linnukasvatajad
+6221	Veeloomade ja -taimede kasvatajad
+6114	Segakultuuride kasvatajad
+6310	Oma tarbeks põllukultuuride kasvatajad
+6330	Oma tarbeks põllukultuure ja loomi kasvatavad talunikud
+1312	Tootmisjuhid kalanduses ja vesiviljeluses
+1311	Tootmisjuhid põllumajanduses ja metsanduses
+6223	Avamerekalurid
+6222	Sisevete- ja rannapüügikalurid
+6340	Oma tarbeks kala püüdvad ning metsasaadusi ja ravimtaimi korjavad inimesed
+6113	Aednikud, köögiviljakasvatajad ning puukoolide ja taimekasvanduste töötajad
+6112	Viljapuude ja marjapõõsaste kasvatajad
+6121	Kariloomakasvatajad
+2132	Põllumajanduse, metsanduse ja kalanduse spetsialistid
+3142	Põllumajandustehnikud
+6320	Oma tarbeks kariloomade kasvatajad
+5162	Teenrid ja seltsilised
+3412	Sotsiaaltöö abispetsialistid
+5311	Lastehoiu töötajad
+5321	Tervishoiu abitöötajad
+5329	Mujal liigitamata isikuhooldustöötajad tervishoius
+5322	Koduhooldustöötajad
+1344	Sotsiaalabi juhid
+1343	Eakate hooldus- ja sotsiaalteenuste juhid
+1341	Lapsehoiuteenuste juhid
+2635	Sotsiaaltöötajad ja -nõustajad
+3353	Sotsiaaltoetuste spetsialistid
+4212	Kihlvedude vahendajad, kasiinotöötajad ja muud hasartmängutöötajad
+3423	Treeningu- ja vabaajainstruktorid ning programmijuhid
+1431	Spordi-, vabaaja- ja kultuuriasutuste juhid
+3422	Sporditreenerid, -instruktorid ja -kohtunikud
+3421	Sportlased ja mängijad
+7114	Betoneerijad
+7133	Ehitustarindite puhastajad
+2142	Ehitusinsenerid
+7124	Isoleerijad
+7112	Müürsepad
+7121	Katusekatjad
+7131	Maalrid ja lähedaste erialade töötajad
+7132	Pihustusvärvijad ja lakkijad
+8343	Kraanade, tõsteseadmete ja muude sarnaste masinate juhid
+8342	Mullatöömasinate ja muude sarnaste masinate juhid
+3123	Ehitusmeistrid ja brigadirid
+7127	Kliima- ja külmutusseadmete paigaldajad
+7113	Kivitöötlejad
+9312	Rajatiste ehituse abitöölised
+9313	Hoonete ehituse abitöölised
+7119	Mujal liigitamata ehitusmontöörid ja lähedaste erialade töötajad
+1323	Ehitusjuhid
+7126	Torustike ja hoonete tehnosüsteemide paigaldajad
+7123	Krohvijad
+7125	Klaasijad
+7111	Väikehoonete ehitajad
+3112	Ehitustehnikud
+7122	Põrandakatete paigaldajad ja plaatijad
+2153	Telekommunikatsiooniinsenerid
+7422	Infotehnoloogia- ja sidesüsteemide paigaldajad ja parandajad
+3522	Telekommunikatsioonitehnikud
+3521	Ringhäälingu ning heli- ja videosüsteemide tehnikud
+4224	Hotellide vastuvõtutöötajad
+5113	Reisijuhid
+4221	Reisikonsultandid ja reisibüroode töötajad
+3332	Konverentside ja ürituste planeerijad
+1411	Hotellide juhid
+9613	Kojamehed ja lähedaste erialade töötajad
+5152	Majapidajad
+9123	Aknapesijad
+8157	Pesumasinate operaatorid
+9129	Muud puhastustöötajad
+9121	Käsitsi pesu pesijad ja triikijad
+9510	Tänaval teenuste osutajad
+5151	Büroode, hotellide ja muude asutuste koristus- ja hooldustööde juhendajad
+9111	Kodukoristajad ja koduabilised
+9112	Büroode, hotellide ja muude asutuste koristajad, toateenijad ja abitöötajad
+5164	Loomade ja lemmikloomade hügieeni- ja hooldustöötajad
+3240	Veterinaartehnikud ja -velskrid
+2250	Loomaarstid
+0110	Kaitseväe ohvitserid
+0310	Kaitseväe reamehed
+0210	Kaitseväe allohvitserid
+3331	Tollivormistus- ja kaubaveoagendid
+9333	Laadijad
+4321	Laoametnikud
+8344	Laadimisplatvormide ja tõstukite juhid
+1324	Varustus-, turustus- ja muude sarnaste teenuste juhid
+4322	Varustusametnikud
+3323	Ostuspetsialistid
+111101	Leedu Seimi liige
+111102	Poliitik (välja arvatud Leedu Seimi liikmed)
+111103	Kohaliku omavalitsuse ametnik
+111190	Muud seadusandjad
+111201	Riigiasutuse kõrgem ametnik
+111202	Diplomaatilise esinduse ametnik
+111290	Muud kõrgemad riigiametnikud
+111301	Omavalitsuse haldusüksuse vanem
+111401	Erakonna või selle allüksuse juht
+111402	Tööandjate organisatsiooni või selle allüksuse juht
+111403	Ametiühingu või selle allüksuse juht
+111404	Fondi või selle allüksuse juht
+111405	Ühiskondliku organisatsiooni või selle allüksuse juht
+111406	Punase Risti peasekretär
+111407	Teaduste akadeemia president
+111408	Teadusnõukogu esimees
+111409	Teaduste akadeemia teadussekretär
+111490	Muud eriotstarbeliste organisatsioonide juhid
+112001	Ettevõtte, asutuse või organisatsiooni juht
+121101	Majandus- ja/või finantsdirektor
+121102	Arvestuse peaspetsialist (pearaamatupidaja)
+121103	Raamatupidamisosakonna juhataja
+121104	Finantsosakonna juhataja
+121105	Majandusosakonna juhataja
+121106	Peafinantsist
+121107	Majandus- ja finantsosakonna juhataja
+121108	Raamatupidamis- ja muid sarnaseid teenuseid osutava väikeettevõtte juht
+121109	Finants- ja raamatupidamisosakonna juhataja
+121110	Peaökonomist
+121111	Kinnisvaratehingute, rendi ja liisinguga tegeleva väikeettevõtte juht
+121190	Muud finantsjuhid
+121201	Personalidirektor
+121202	Töösuhete osakonna juhataja (töökorraldus, töötasu jms)
+121203	Personalijuht
+121204	Personali- ja töövahendusteenuseid osutava väikeettevõtte juht
+121290	Muud personalijuhid
+121301	Avaliku halduse asutuse üksuse juht (ministeeriumi allasutuse osakonna, piirkondliku üksuse või selle struktuuriüksuse juht)
+121302	Strateegilise planeerimise osakonna juhataja
+121303	Üldplaneerimise osakonna juhataja
+121304	Äriarendusjuht
+121390	Muud poliitika- ja planeerimisjuhid
+121901	Teenuste üksuse juht
+121902	Äriteenuste üksuse juht (välja arvatud finants- ja kindlustusteenused)
+121903	Majandusjuht
+121904	Tööohutusjuht
+121905	Haldusjuht
+121906	Töödejuhataja
+121907	Koristus-, kinnisvarahaldus- ja bürooteenuseid osutava väikeettevõtte juht
+121908	Olmeteenuseid osutava väikeettevõtte juht
+121909	Koristus- ja korrastusteenuseid osutava väikeettevõtte juht
+121910	Korteri-, garaaži-, aiandus- või muu sarnase ühistu esimees või haldur
+121911	Arhitektuuri-, inseneri-, tehnilise kontrolli ja analüüsi teenuseid osutava väikeettevõtte juht
+121912	Projektiosakonna juhataja
+121913	Kvaliteedijuht
+121914	Turvajuht
+121915	Klienditeenindusjuht
+121990	Mujal liigitamata äriteenuste ja haldusjuhid
+122101	Kommertsdirektor
+122102	Müügijuht
+122103	Turundusjuht
+122104	Kommertsosakonna juhataja
+122105	Turu-uuringute ja turundusega tegeleva väikeettevõtte juht
+122190	Muud müügi- ja turundusjuhid
+122201	Reklaamiosakonna juhataja
+122202	Suhtekorraldusosakonna juhataja
+122203	Väikese reklaami- ja suhtekorraldusagentuuri juht
+122204	Peakontorite tegevuse ja juhtimisnõustamisega tegeleva väikeettevõtte juht
+122290	Muud reklaami- ja suhtekorraldusjuhid
+122301	Tehnikadirektor
+122302	Tehniline juht
+122303	Peakonstruktor
+122304	Teadus- ja arendusüksuse juht
+122305	Teadus- ja arendusteenuseid osutava väikeettevõtte juht
+122306	Tootearendusjuht
+122307	Laborijuhataja
+122390	Muud teadus- ja arendustegevuse juhid
+131101	Põllumajandusettevõtte või selle üksuse juht
+131102	Peaagronoom
+131103	Peazootehnik
+131104	Peainsener põllu-, metsa- või jahimajanduses
+131105	Metsamajandi või selle üksuse juht
+131106	Metsaülem
+131107	Pealoomaarst
+131108	Veterinaarasutuse või selle üksuse juht
+131190	Muud tootmisjuhid põllumajanduses ja metsanduses
+131201	Kalanduse peaspetsialist
+131202	Kalandusettevõtte või selle üksuse juht
+131203	Kalakasvatuslabori juhataja
+131204	Vesiviljelusettevõtte või selle üksuse juht
+131290	Muud tootmisjuhid kalanduses ja vesiviljeluses
+132101	Käidudirektor
+132102	Tootmisjuht
+132103	Peatehnoloog
+132104	Peamehaanik
+132105	Peainsener
+132106	Peaenergeetik
+132107	Pearadioloog
+132108	Peametroloog
+132109	Peahüdrotehnik
+132110	Ettevõtte või selle üksuse vahetusevanem
+132111	Peakunstnik
+132112	Väikese tootmisettevõtte juht
+132113	Kvaliteedikontrolli juht
+132114	Tehnohoolduse juht
+132190	Muud tootmisjuhid
+132201	Peageoloog
+132202	Väikese kaevandusettevõtte juht
+132290	Muud mäetööstuse juhid
+132301	Ehitusosakonna juhataja
+132302	Peaarhitekt
+132303	Tehnilise järelevalve juht
+132304	Üldehitustööde juht
+132305	Eriehitustööde juht
+132306	Ehitusprojekti juht
+132307	Väikese ehitusettevõtte juht
+132390	Muud ehitusjuhid
+132401	Postiosakonna juhataja
+132402	Transpordiosakonna juhataja
+132403	Logistikaosakonna juhataja
+132404	Laojuht
+132405	Kaubaveoüksuse juht
+132406	Turustusosakonna juhataja
+132407	Varustusosakonna juhataja
+132408	Laondusüksuse juht
+132409	Väikese transpordiettevõtte juht
+132410	Väikese logistikaettevõtte juht
+132411	Väikese laondusettevõtte juht
+132412	Kokkuostuosakonna juhataja
+132413	Saadetiste kättetoimetamise üksuse juht
+132490	Muud varustus-, turustus- ja muude sarnaste teenuste juhid
+133001	Sideosakonna juhataja
+133002	Infotehnoloogia osakonna juhataja
+133003	Väikese info- ja kommunikatsioonitehnoloogia ettevõtte juht
+133004	Väikese sideteenuste ettevõtte juht
+133005	Info- ja kommunikatsioonitehnoloogia projektide või projektiosakonna juht
+133090	Muud info- ja kommunikatsioonitehnoloogia juhid
+134101	Lastesõime-lasteaia, lasteaia-kooli või muu sarnase asutuse juht
+134102	Laste päevakeskuse juhataja
+134103	Väikese haridusasutuse juht (alusharidus, kooliks ettevalmistamine ja laste päevahoid)
+134104	Lastekodu või lastepansionaadi juhataja
+134190	Muud lapsehoiuteenuste juhid
+134201	Peaarst
+134202	Tervishoiuüksuse juht
+134203	Raviasutuse administraator
+134204	Ülemõde
+134205	Õendustöö peakorraldaja
+134206	Ülemämmaemand
+134207	Õendusdirektor
+134208	Ravijuht
+134209	Väikese tervishoiuasutuse juht
+134210	Puuetega inimeste hooldekodu ja/või pansionaadi juhataja
+134290	Muud tervishoiuteenuste juhid
+134301	Eakatele hooldus- ja/või sotsiaalteenuseid osutava asutuse juht
+134302	Sotsiaalasutuse üksuse juht (eakate hooldus- ja sotsiaalteenused)
+134303	Väikese sotsiaalasutuse juht (eakate hooldus- ja sotsiaalteenused)
+134390	Muud eakate hooldus- ja sotsiaalteenuste juhid
+134401	Sotsiaalabi üksuse juht
+134402	Kogukonnakeskuse juhataja
+134403	Perekeskuse juhataja
+134404	Väikese sotsiaalasutuse juht (välja arvatud eakate hooldus- ja sotsiaalteenused)
+134405	Sotsiaalteenuste üksuse juht
+134490	Muud sotsiaalabi juhid
+134501	Algkooli, põhikooli või gümnaasiumi direktor
+134502	Kutseõppeasutuse juht
+134503	Haridusosakonna juhataja
+134504	Kõrgkooli struktuuriüksuse juht
+134505	Väikese haridusasutuse juht (välja arvatud alusharidus, kooliks ettevalmistamine ja laste päevahoid)
+134590	Muud haridusvaldkonna juhid
+134601	Äriteenuste üksuse juht (finants- ja kindlustusteenused)
+134602	Finantsteenuste üksuse juht
+134603	Kindlustusteenuste üksuse juht
+134604	Finants- ja kindlustusteenuseid osutava väikeettevõtte juht
+134690	Muud finants- ja kindlustusteenuste üksuste juhid
+134901	Kultuurivaldkonna üksuse juht (muuseum, kunstigalerii, raamatukogu jms)
+134902	Kultuuriasutuse juht (muuseum, kunstigalerii, raamatukogu jms)
+134903	Õiguskaitseasutuse vahetusevanem
+134904	Õiguskaitseasutuse üksuse juht
+134905	Väikese kultuuriasutuse juht (muuseum, kunstigalerii, raamatukogu jms)
+134906	Kohtu osakonnajuhataja
+134907	Prokuratuuri osakonnajuhataja
+134990	Muud mujal liigitamata erialateenuste juhid
+141101	Majutusettevõtte juht
+141102	Majutusettevõtte üksuse juht
+141103	Väikese majutusettevõtte juht (hotell, kämping või motell)
+141104	Hotelli majapidamisosakonna juhataja
+141190	Muud hotellide juhid
+141201	Toitlustusüksuse juht (restoran, baar, kohvik, söökla jms)
+141202	Toiduvalmistamise juht
+141203	Väikese toitlustusettevõtte juht (restoran, baar, kohvik või söökla)
+141290	Muud restoranide juhid
+142001	Kaupluse osakonnajuhataja
+142002	Jaekaubanduse üksuse juht
+142003	Hulgikaubanduse üksuse juht
+142004	Veterinaarapteegi juhataja
+142005	Väikese jaekaubandusettevõtte juht
+142006	Väikese hulgikaubandusettevõtte juht
+142007	Apteegi juhataja
+142090	Muud jae- ja hulgikaubanduse juhid
+143101	Spordiasutuse juht
+143102	Kultuuriasutuse üksuse juht (välja arvatud muuseumid, kunstigaleriid ja raamatukogud)
+143103	Kultuuriasutuse juht (välja arvatud muuseumid, kunstigaleriid ja raamatukogud)
+143104	Peatreener
+143105	Pealavastaja
+143106	Vabaajaüksuse juht (puhkus ja meelelahutus)
+143107	Spordiosakonna juhataja
+143108	Kunstikollektiivi juht
+143109	Peatoimetaja
+143110	Väikese kultuuriasutuse juht (välja arvatud muuseumid, kunstigaleriid ja raamatukogud)
+143111	Kasiino juhataja
+143112	Väikese spordiasutuse juht
+143113	Kunstiline juht
+143114	Vabaajaasutuse juht (puhkus ja meelelahutus)
+143190	Muud spordi-, vabaaja- ja kultuuriasutuste juhid
+143901	Oksjoni juht
+143902	Kontaktkeskuse juht
+143903	Observatooriumi juhataja
+143904	Reisiosakonna juhataja
+143905	Väikese turismiettevõtte juht
+143906	Konverentsikeskuse juht
+143907	Reisibüroo juht
+143908	Kõnekeskuse (kontaktkeskuse) juht
+143909	Tõlkebüroo juht
+143910	Rendiettevõtte juht
+143911	Remondiettevõtte juht
+143990	Muud mujal liigitamata teenindusvaldkonna juhid
+211101	Astronoom
+211102	Raadioastronoom
+211103	Astrofüüsik
+211104	Ballistik
+211105	Hüdrodünaamika spetsialist
+211106	Füüsik
+211107	Valgusfüüsik
+211108	Optikafüüsik
+211109	Pooljuhtide füüsik
+211110	Hüdroakustik
+211111	Teadur (füüsika ja astronoomia)
+211112	Nanotehnoloogia füüsik
+211113	Meditsiinifüüsik
+211190	Muud füüsikud ja astronoomid
+211201	Klimatoloog
+211202	Sünoptik
+211203	Meteoroloog
+211204	Teadur (meteoroloogia)
+211290	Muud meteoroloogid
+211301	Keemik
+211302	Toiduainetööstuse keemik
+211303	Naftatöötlemise keemik
+211304	Ravimitööstuse keemik
+211305	Plastikeemik
+211306	Kvaliteedikontrolli keemik
+211307	Kummitööstuse keemik
+211308	Tekstiilikeemik
+211309	Kristallograaf
+211310	Spektroskopist
+211311	Teadur (keemia)
+211390	Muud keemikud
+211401	Geodeet
+211402	Geofüüsik
+211403	Hüdroloog
+211404	Mineraloog
+211405	Okeanograaf
+211406	Paleontoloog
+211407	Seismoloog
+211408	Stratigraaf
+211409	Geoloog
+211410	Naftatootmise insenergeoloog
+211411	Teadur (geoloogia ja geofüüsika)
+211490	Muud geoloogid ja geofüüsikud
+212001	Aktuaar
+212002	Operatsioonianalüüsi spetsialist
+212003	Matemaatik
+212004	Teadur (matemaatika)
+212005	Biomeetrik
+212006	Demograaf
+212007	Matemaatilise statistika spetsialist
+212008	Statistik
+212009	Teadur (statistika)
+212010	Andmeteadlane
+212090	Muud matemaatikud, aktuaarid ja statistikud
+213101	Bakterioloog
+213102	Bioloog
+213103	Botaanik
+213104	Tsütoloog
+213105	Embrüoloog
+213106	Geeniinsener
+213107	Entomoloog
+213108	Geneetik
+213109	Histoloog
+213110	Immunoloog
+213111	Mikrobioloog
+213112	Parasitoloog
+213113	Taksonoom
+213114	Zooloog
+213115	Teadur (bioloogia, botaanika, zooloogia ja lähedased erialad)
+213116	Botaaniliste kogude kuraator
+213117	Biokeemik
+213118	Biofüüsik
+213119	Farmakoloog
+213120	Toksikoloog
+213121	Füsioloog
+213122	Teadur (farmakoloogia)
+213123	Meditsiinibioloog
+213124	Meditsiinimikrobioloog
+213125	Meditsiiniparasitoloog
+213126	Biotehnoloog
+213127	Bioinformaatik
+213190	Muud bioloogid, botaanikud, zooloogid ja teiste lähedaste erialade tippspetsialistid
+213201	Agronoom
+213202	Loomakasvatusspetsialist
+213203	Metsnik
+213204	Metsauuenduse ja metsakaitse insener
+213205	Põllukultuuride uurimise spetsialist
+213206	Lillekasvatusspetsialist
+213207	Aiandusspetsialist
+213208	Köögiviljakasvatuse spetsialist
+213209	Puukooli spetsialist
+213210	Metsakasvatuse spetsialist
+213211	Mullateadlane
+213212	Zootehnik
+213213	Metsamajandusinsener
+213214	Haljastusinsener
+213215	Põllumajandusspetsialist
+213216	Teadur (agronoomia ja lähedased erialad)
+213217	Põllumajandusnõustaja
+213218	Talumajanduse nõustaja
+213219	Metsandusnõustaja
+213220	Jahindusuuringute spetsialist
+213221	Jahikorralduse spetsialist
+213222	Kalade aretusspetsialist
+213290	Muud põllumajanduse, metsanduse ja kalanduse spetsialistid
+213301	Ökoloog
+213302	Keskkonnakeemik
+213390	Muud keskkonnakaitse tippspetsialistid
+214101	Käiduinsener
+214102	Kulude hindamise insener
+214103	Juhtimiskorralduse insener
+214104	Tootmise automatiseerimise insener
+214105	Planeerimisinsener
+214106	Tootmiskorralduse insener
+214107	Tsemenditootmise tehnoloog
+214108	Keraamikatehnoloog
+214109	Klaasitehnoloog
+214110	Nahatehnoloog
+214111	Pakendustehnoloog
+214112	Trükitehnoloog
+214113	Tekstiilitehnoloog
+214114	Puidutöötlemise tehnoloog
+214115	Kudumite tehnoloog
+214116	Jalatsitootmise tehnoloog
+214117	Kangakudumise tehnoloog
+214118	Töökorralduse ja normeerimise insener
+214119	Käiduinsener-inspektor
+214120	Puidutöötlemise insener
+214121	Ketrustehnoloog
+214122	Nahktoodete tehnoloog
+214123	Õmblustehnoloog
+214124	Tehnilise ohutuse insener-inspektor
+214125	Vahetuse insener
+214126	Teadur (tehnoloogia ja tootmine)
+214127	Seadmeinsener
+214128	Tootmisinsener
+214129	Robootikainsener
+214190	Muud tehnoloogia- ja tootmisinsenerid
+214201	Ehitusinsener
+214202	Teadur (ehitustehnika ja ehitus)
+214301	Keskkonnakaitseinsener
+214302	Ökoloogiainsener
+214303	Teadur (ökoloogia)
+214390	Muud keskkonnainsenerid
+214401	Lennundusinsener
+214402	Mehhatroonikainsener
+214403	Maanteesõidukite insener
+214404	Määrimistehnika insener
+214405	Põllumajandusmasinate insener
+214406	Kütte-, ventilatsiooni- ja kliimaseadmete insener
+214407	Tööstusseadmete ja -tööriistade insener
+214408	Tööriistainsener
+214409	Tuumaenergeetika insener
+214410	Laevaehitusinsener
+214411	Mehaanikatehnoloog
+214412	Keevitustehnoloog
+214413	Mehaanikainsener
+214414	Konstruktor
+214415	Transpordispetsialist
+214416	Remondiinsener
+214417	Tehnilise dokumentatsiooni insener
+214418	Soojusenergeetika insener
+214419	Keevitusinsener
+214420	Transporditehnoloog
+214421	Standardimisinsener
+214422	Hooldusinsener
+214423	Teadur (masinaehitus ja mehaanika)
+214424	Merelaevade insener
+214490	Muud mehaanikainsenerid
+214501	Keemiatehnoloog
+214502	Toiduainete ja jookide tehnoloog
+214503	Värvitehnoloog
+214504	Paberitehnoloog
+214505	Plastitehnoloog
+214506	Polümeeritehnoloog
+214507	Kummitehnoloog
+214508	Tooraine kvaliteediinsener
+214509	Biofüüsika- ja keemiainsener
+214510	Biokeemiainsener
+214511	Keemiainsener
+214512	Kvaliteediinsener (keemiatehnika)
+214513	Teadur (keemiatehnika ja keemiatehnoloogia)
+214514	Naftatöötlemise insener
+214590	Muud keemiainsenerid
+214601	Lõhketööde insener
+214602	Mäeinsener
+214603	Metallurgiainsener
+214604	Metallitöötlusinsener
+214605	Metallitöötlustehnoloog
+214606	Puurimisinsener
+214607	Teadur (kaevandamine ja metallurgia)
+214608	Nafta ja maagaasi tootmise insener
+214690	Muud mäeinsenerid, metallurgid ja teiste lähedaste erialade tippspetsialistid
+214901	Radiokeemiainsener
+214902	Sideanalüütik (välja arvatud arvutiside)
+214903	Süsteemianalüütik (välja arvatud arvutisüsteemid)
+214904	Süsteemide projekteerija (välja arvatud arvutisüsteemid)
+214905	Tööohutusinsener
+214906	Biomeditsiinitehnika insener
+214907	Optikaseadmete insener
+214908	Materjaliinsener
+214909	Ohutusinsener
+214910	Süsteemiinsener (välja arvatud arvutisüsteemid)
+214911	Automaatikainsener
+214912	Insener-ökonomist
+214913	Süsteemitehnika insener
+214914	Varahalduse insener
+214915	Metroloogiainsener
+214916	Teadur (muud inseneriteadused)
+214917	Lõhkeainete insener
+214918	Merepäästeinsener
+214919	Energeetikainsener
+214920	Biomehaanikainsener
+214921	Kvaliteediinsener
+214922	Nanotehnoloogia insener
+214990	Muud mujal liigitamata insenerid
+215101	Elektriinsener
+215102	Elektrisüsteemide insener
+215103	Elektromehaanikainsener
+215104	Elektrotehnika tehnoloog
+215105	Elektroenergeetikainsener
+215106	Teadur (elektrotehnika)
+215107	Nutikoduinsener
+215190	Muud elektriinsenerid
+215201	Avioonikainsener
+215202	Õhu- ja kosmosesõidukite insener
+215203	Elektroonikainsener
+215204	Kontroll- ja mõõteseadmete insener
+215205	Pooljuhtseadmete elektroonikainsener
+215206	Elektroonikatehnoloog
+215207	Raadioelektroonikainsener
+215208	Teadur (elektroonika)
+215290	Muud elektroonikainsenerid
+215301	Telekommunikatsiooniinsener
+215302	Telekommunikatsioonitehnoloog
+215303	Raadiofüüsika insener
+215304	Teadur (telekommunikatsioon)
+215305	Ringhäälinguinsener
+215390	Muud telekommunikatsiooniinsenerid
+216101	Arhitekt
+216102	Teadur (arhitektuur ja sisekujundus)
+216201	Maastikuarhitekt
+216202	Teadur (maastikukujundus)
+216301	Heraldikaspetsialist
+216302	Rõivadisainer
+216303	Moekunstnik
+216304	Mööblidisainer
+216305	Tööstusdisainer
+216306	Ehtekunstnik
+216307	Pakendidisainer
+216308	Plakatikujundaja
+216309	Tekstiilidisainer
+216310	Kunstnik-disainer
+216390	Muud toote- ja rõivadisainerid
+216401	Liiklusinsener
+216402	Teeliikluse süsteemide planeerija
+216403	Linnaplaneerija
+216404	Ruumilise planeerimise spetsialist
+216490	Muud linna- ja liiklusplaneerijad
+216501	Kartograaf
+216502	Maamõõtja
+216503	Markšeider
+216504	Topograaf
+216505	Maakorraldaja
+216506	Maakorraldusinsener
+216507	Teadur (kartograafia ja topograafia)
+216508	Geodeesiainsener
+216590	Muud kartograafid ja topograafid
+216601	Graafiline disainer
+216602	Veebidisainer
+216603	Multimeediadisainer
+216604	Trükiste kujundaja
+216605	Reklaamidisainer
+216606	Raamatuillustraator
+216690	Muud graafilised disainerid ja multimeediadisainerid
+221101	Perearst
+221102	Abiarst
+221103	Arst-stažöör
+221104	Arst
+221105	Teadur (peremeditsiin)
+221106	Arst-resident (peremeditsiin)
+221190	Muud üldarstid
+221201	Eriarst
+221202	Arst-resident (erialaresidentuur)
+221203	Teadur (meditsiin, välja arvatud peremeditsiin)
+221204	Arst-stažöör erialapraktikal
+222101	Õde
+222102	Teadur (õendusteadus)
+222201	Ämmaemand
+223001	Homöopaat
+223090	Muud traditsioonilise meditsiini ja rahvameditsiini tippspetsialistid
+225001	Loomaarst
+225002	Teadur (veterinaaria)
+226101	Hambaarst
+226102	Teadur (hambaravi)
+226201	Proviisor
+226202	Teadur (farmaatsia)
+226301	Töötervishoiuspetsialist
+226302	Keskkonnahügieenik
+226303	Rahvatervise spetsialist
+226304	Terviseökoloog
+226305	Tervishoiukorraldaja
+226306	Teadur (rahvatervis ja epidemioloogia)
+226307	Tervisekasvatuse spetsialist
+226308	Tööohutuse korraldaja
+226309	Kiirgusohutuse spetsialist
+226310	Tervislike eluviiside spetsialist
+226390	Muud keskkonna- ja töötervishoiu ning hügieeni tippspetsialistid
+226401	Füsioterapeut
+226490	Muud füsioterapeudid
+226501	Dietist
+226502	Sporditoitumise spetsialist
+226503	Arst-dietoloog
+226590	Muud dietistid ja toitumisspetsialistid
+226601	Kõneterapeut
+226602	Audioloog
+226690	Muud audioloogid ja logopeedid
+226701	Optometrist
+226790	Muud optometristid
+226901	Kliiniline patoloog
+226902	Kohtupatoloog
+226903	Arst-patoloog
+226904	Meditsiinientomoloog
+226905	Meditsiinigeneetik
+226906	Kohtuarstlik ekspert
+226907	Teadur (muud tervishoiu, farmaatsia ja veterinaaria valdkonnad, välja arvatud õendus)
+226908	Meditsiiniaudiitor
+226909	Kunstiterapeut
+226910	Tervishoiuteenuste inspektor
+226911	Ravimikäitlemise inspektor
+226912	Tegevusterapeut
+226913	Kinesioloog
+226990	Muud mujal liigitamata tervishoiu tippspetsialistid
+231001	Kõrgkooli õppejõud
+232001	Kutseõpetaja
+233001	Põhikooli- ja/või gümnaasiumiõpetaja
+234101	Algklasside õpetaja
+234102	Algklasside aineõpetaja
+234190	Muud algklasside õpetajad
+234201	Lastesõime-lasteaia kasvataja
+234202	Eelkooliõpetaja
+234203	Alushariduse õpetaja
+234290	Muud koolieelse lasteasutuse õpetajad
+235101	Haridusnõustaja
+235102	Õppekavade koostaja
+235103	Metoodik
+235104	Teadur (õppemeetodid)
+235105	Kooliinspektor
+235106	Haridusteenuste korraldaja
+235107	Andragoog
+235108	Haridusteadlane
+235190	Muud õppemetoodika spetsialistid
+235201	Eripedagoog
+235202	Logopeed
+235203	Pimedate ja vaegnägijate õpetaja (tüflopedagoog)
+235204	Kurtide ja vaegkuuljate õpetaja (surdopedagoog)
+235205	Muude erivajadustega inimeste õpetaja
+235290	Muud hariduslike erivajadustega õpilaste õpetajad
+235301	Mitteformaalõppe võõrkeeleõpetaja
+235401	Mitteformaalõppe muusikaõpetaja
+235501	Mitteformaalõppe kunstiõpetaja
+235601	Mitteformaalõppe infotehnoloogia õpetaja
+235901	Sotsiaalpedagoog
+235902	Kasvataja
+235903	Mitteformaalõppe õpetaja (emakeel ja sarnased õppeained)
+235904	Teadur (muud õpetamise valdkonnad)
+235905	Pikapäevarühma kasvataja
+235906	Mitteformaalõppe õpetaja (sport, kehaline kasvatus ja sarnased alad)
+235907	Mitteformaalõppe õpetaja (matemaatika, füüsika, keemia ja sarnased õppeained)
+235908	Enesearengutreener
+235990	Muud mujal liigitamata õpetajad ja koolitajad
+241101	Arvestusspetsialist (raamatupidaja)
+241102	Audiitor
+241103	Finantskontroller
+241104	Teadur (raamatupidamine)
+241105	Maksejõuetusmenetluse haldur
+241106	Maksejõuetusmenetluse halduri abi
+241190	Muud arvestusspetsialistid ja raamatupidajad
+241201	Kinnisvaraplaneerija
+241202	Finantsnõustaja
+241203	Finantsplaneerija
+241204	Finantshaldur
+241205	Teadur (rahandus)
+241206	Pensioninõustaja
+241207	Investeerimisnõustaja
+241208	Maksunõustaja
+241209	Liisingunõustaja
+241290	Muud finants- ja investeerimisnõustajad
+241301	Investeerimisanalüütik
+241302	Finantsanalüütik
+241303	Pangandusspetsialist
+241390	Muud finantsanalüütikud
+242101	Ärianalüütik
+242102	Töökorralduse ja -meetodite analüütik
+242103	Ärikonsultant
+242104	Juhtimiskonsultant
+242105	Teadur (juhtimine)
+242106	Kvaliteedijuhtimise spetsialist
+242107	Siseaudiitor
+242190	Muud juhtimis- ja korraldusvaldkonna analüütikud
+242201	Projektijuht
+242202	Programmide koordinaator
+242203	Avaliku halduse spetsialist
+242204	Poliitikaanalüütik (tegevussuunad)
+242205	Infoanalüütik
+242206	Haldusspetsialist
+242207	Dokumendihalduse spetsialist
+242290	Muud poliitika- ja haldusspetsialistid
+242301	Karjäärispetsialist
+242302	Tööhõivespetsialist
+242303	Personalispetsialist (personalihaldur)
+242304	Töövahenduskonsultant
+242305	Karjäärinõustaja
+242306	Värbamisspetsialist
+242307	Teadur (personalitöö ja karjäärinõustamine)
+242308	Kutsenõustaja
+242390	Muud personali- ja karjäärispetsialistid
+242401	Personalikoolituse spetsialist
+242402	Töötajate väljaõppe insener
+242403	Tootmisõppe meister
+242490	Muud töötajate koolitus- ja arendusspetsialistid
+243101	Reklaamikampaaniate korraldaja
+243102	Turu-uuringute analüütik
+243103	Logistikaspetsialist (logistikakorraldaja)
+243104	Müügiedenduse spetsialist
+243105	Müügihaldur
+243106	Turundusspetsialist (turunduskorraldaja)
+243107	Turismikorraldaja
+243108	Lepinguinsener
+243109	Tootejuht
+243110	Transpordispetsialist (veokorraldaja)
+243111	Kaupade ja teenuste ostuspetsialist
+243112	Kirjastustegevuse korraldaja
+243113	Digiturunduse spetsialist (digiturunduse korraldaja)
+243114	Reklaamispetsialist (reklaamikorraldaja)
+243115	Varustusspetsialist (varustuskorraldaja)
+243116	Kultuurikorraldaja (kultuuriürituste korraldaja)
+243117	Kliendisuhete spetsialist (kliendihaldur)
+243118	Hinnakujunduse spetsialist
+243119	Spordikorraldaja (spordiürituste korraldaja)
+243190	Muud reklaami-, turundus- ja müügispetsialistid
+243201	Suhtekorraldusspetsialist
+243202	Pressiesindaja
+243203	Lobist
+243290	Muud suhtekorraldusspetsialistid
+243301	Müügiesindaja (välja arvatud info- ja kommunikatsioonitehnoloogia)
+243302	Tööstustoodete müügiesindaja
+243303	Meditsiinitoodete ja ravimite müügiesindaja
+243304	Tehniline müügiesindaja-konsultant (välja arvatud info- ja kommunikatsioonitehnoloogia)
+243305	Garantiihoolduse spetsialist või korraldaja (välja arvatud info- ja kommunikatsioonitehnoloogia)
+243390	Muud tehnika- ja meditsiinivaldkonna müügispetsialistid (välja arvatud info- ja kommunikatsioonitehnoloogia)
+243401	Info- ja kommunikatsioonitehnoloogia teenuste müügiesindaja
+243402	IKT-seadmete garantiihoolduse spetsialist või korraldaja
+243490	Muud info- ja kommunikatsioonitehnoloogia teenuste müügispetsialistid
+251101	IKT-süsteemide analüütik
+251102	Geoinfosüsteemide analüütik
+251103	Graafikasüsteemide analüütik
+251104	IKT-süsteemide arhitekt
+251105	Informaatik
+251106	IKT-nõustaja
+251107	Arvutisüsteemide konsultant
+251108	Majandusinfosüsteemide analüütik
+251109	IT-audiitor
+251110	Kasutajakogemuse analüütik
+251111	Andmeanalüütik
+251112	Andmeteadlane (IT-teadur)
+251190	Muud süsteemianalüütikud
+251201	Arvutisüsteemide insener
+251202	Tarkvarainsener
+251203	Tarkvaraarendaja
+251204	Tarkvara projekteerija
+251205	Tarkvaraanalüütik
+251206	Arvutirakenduste insener
+251207	Pilvetehnoloogia insener
+251208	Kasutajaliidese arendaja
+251290	Muud tarkvaraarendajad
+251301	Veebiarendaja
+251302	Multimeediarakenduste arendaja
+251303	Arvutimängude arendaja
+251304	Veebiteenuste arendaja
+251305	Veebisisu juht
+251306	Kasutajaliidese projekteerija
+251307	Otsingumootoritele optimeerimise ekspert (SEO)
+251390	Muud veebi- ja multimeediaarendajad
+251401	Rakenduste programmeerija
+251402	Majandusinfosüsteemide programmeerija
+251403	Insener-programmeerija
+251404	Teadur (arvutiprogrammeerimine)
+251405	Arvutiprogrammeerija
+251490	Muud rakenduste arendajad
+251901	Tarkvaratestija
+251902	IKT-projektijuht
+251903	IKT kvaliteedijuht
+251904	IKT-testimise analüütik
+251990	Muud mujal liigitamata tarkvara ja rakenduste arendajad ning analüütikud
+252101	Andmebaasianalüütik
+252102	Andmebaasi administraator
+252103	Andmebaasispetsialist
+252104	Andmebaasiprogrammeerija
+252105	Andmesalvestuse spetsialist
+252190	Muud andmebaaside projekteerijad ja administraatorid
+252201	Võrguadministraator
+252202	IKT-süsteemide administraator
+252203	Arvutisüsteemide administraator
+252290	Muud süsteemiadministraatorid
+252301	Arvutiside analüütik
+252302	Võrguanalüütik
+252303	Arvutivõrgu administraator
+252304	Sidesüsteemide programmeerija
+252305	IKT-võrguinsener
+252306	IKT-võrguarhitekt
+252307	IKT jõudluse planeerija
+252390	Muud arvutivõrkude spetsialistid
+252901	Andmekaeveinsener
+252902	Väljaannete küljendaja (arvutiküljendus)
+252903	Teadus- ja tehnikainfo töötlemise insener
+252904	IKT-turbespetsialist
+252905	Arvutipõhise tootmisjuhtimissüsteemi insener
+252906	Arvutiinsener
+252907	IT-süsteemide käiduinsener
+252908	Teadur (muud arvutiteaduse valdkonnad)
+252909	IKT-turbeadministraator
+252910	IKT-turbeinsener
+252911	IKT-turbehaldur
+252912	IT-turbespetsialist
+252913	Teadmustehnoloogia insener
+252914	IKT toimepidevuse juht
+252915	Manussüsteemide turbeinsener
+252916	Digitaalkriminalistika ekspert
+252917	IKT-turbejuht
+252990	Muud mujal liigitamata andmebaasi- ja võrguspetsialistid
+261101	Advokaat
+261102	Volinik või usaldusisik
+261103	Jurist
+261104	Prokurör
+261105	Kohtutäitur
+261190	Muud juristid
+261201	Kohtunik
+261901	Kohtukonsultant
+261902	Õigusnõunik
+261903	Kindlustusnõuete esindaja
+261904	Notar
+261905	Uurija
+261906	Andmekaitseametnik
+261907	Vastavuskontrolli spetsialist
+261908	Kohtulepitaja
+261990	Muud õigusspetsialistid
+262101	Arhivaar
+262102	Fondihoidja
+262103	Muuseumitöötaja
+262104	Teadur (arhiivindus ja museoloogia)
+262190	Muud arhiivi- ja muuseumispetsialistid
+262201	Dokumenteerija
+262202	Äriinfo teenuste spetsialist
+262203	Tehnilise info teenuste spetsialist
+262204	Raamatukoguhoidja
+262205	Bibliograaf
+262206	Teadur (raamatukogundus ja lähedased erialad)
+262290	Muud raamatukoguhoidjad ja infospetsialistid
+263101	Ökonomeetrik
+263102	Ökonomist
+263103	Finantsökonomist
+263104	Tööökonomist
+263105	Majandusanalüütik
+263106	Varustusökonomist
+263107	Lepingute ja nõuete haldamise ökonomist
+263190	Muud ökonomistid
+263201	Antropoloog
+263202	Arheoloog
+263203	Etnoloog
+263204	Geograaf
+263205	Sotsioloog
+263206	Teadur (sotsioloogia, antropoloogia ja lähedased erialad)
+263207	Etnograaf
+263290	Muud sotsioloogid, antropoloogid ja teiste lähedaste erialade spetsialistid
+263301	Genealoog
+263302	Ajaloolane
+263303	Filosoof
+263304	Politoloog
+263305	Teadur (filosoofia, ajalugu, poliitika- ja kultuuriteadused)
+263306	Rahvakultuuri spetsialist
+263307	Kultuuripärandi spetsialist
+263390	Muud filosoofid, ajaloolased ja politoloogid
+263401	Psühholoog
+263402	Kliiniline psühholoog
+263403	Koolipsühholoog
+263404	Organisatsioonipsühholoog
+263405	Psühholoog-psühhoterapeut
+263406	Sotsiaalpsühholoog
+263407	Teadur (psühholoogia)
+263408	Kohtupsühholoog
+263409	Spordipsühholoog
+263410	Sõjaväepsühholoog
+263490	Muud psühholoogid
+263501	Sotsiaalhoolekande spetsialist
+263502	Sotsiaaltöötaja
+263503	Sotsiaalnõustaja
+263504	Sotsiaalse rehabilitatsiooni spetsialist
+263505	Puuetega inimeste rehabilitatsiooni spetsialist
+263506	Teadur (sotsiaaltöö)
+263507	Sotsiaaltöö korraldaja
+263508	Lepitaja
+263509	Lapsendamise spetsialist
+263510	Vaba aja tegevuste spetsialist
+263511	Noorsootöötaja
+263590	Muud sotsiaaltöötajad ja -nõustajad
+263601	Kaplan
+263602	Vaimulik
+263603	Misjonär
+263604	Munk
+263605	Nunn
+263606	Teoloog
+263690	Muud usuelu valdkonna tippspetsialistid
+264101	Kirjanik
+264102	Biograaf
+264103	Reklaamtekstide autor
+264104	Tehniliste tekstide autor
+264105	Kriitik
+264106	Dramaturg
+264107	Teadustoimetaja
+264108	Raamatutoimetaja
+264109	Vahetekstide toimetaja
+264110	Käsikirjade toimetaja
+264111	Stsenaariumide toimetaja
+264112	Luuletaja
+264113	Keeletoimetaja
+264114	Punktkirjas raamatute toimetaja
+264190	Muud autorid ja kirjanikud
+264201	Kolumnist
+264202	Saatejuht
+264203	Spordikommentaator
+264204	Korrespondent
+264205	Toimetaja
+264206	Ajakirjanik
+264207	Tehniline toimetaja
+264208	Reporter
+264290	Muud ajakirjanikud
+264301	Etümoloog
+264302	Grafoloog
+264303	Kirjandusteadlane
+264304	Filoloog
+264305	Folklorist
+264306	Keelekorraldaja
+264307	Leedu keele konsultant
+264308	Keeleteadlane
+264309	Viipekeeletõlk
+264310	Tõlkija ja tõlk
+264311	Teadur (keele- ja kirjandusteadus)
+264312	Subtitreerija
+264390	Muud tõlgid, tõlkijad ja keeleteadlased
+265101	Kunstnik
+265102	Restauraator
+265103	Kunstiteadlane
+265104	Arhitektuurimälestiste restauraator
+265105	Rahvakunstimeister
+265190	Muud kujutavad kunstnikud
+265201	Helilooja
+265202	Muusika arranžeerija
+265203	Muusik
+265204	Muusikateadlane
+265205	Laulja
+265206	Ooperilaulja
+265207	Muusika transponeerija
+265208	Kapellmeister
+265209	Dirigent
+265210	Kontsertmeister
+265211	Dirigendi assistent
+265212	Saatemuusik
+265213	Koorijuht
+265214	Koorijuhi assistent
+265215	Pärimusmuusika esitaja
+265216	Etnomusikoloog
+265290	Muud muusikud, lauljad ja heliloojad
+265301	Balletiseadja
+265302	Koreograaf
+265303	Balletitantsija
+265304	Tantsija
+265305	Rahva- ja pärimustantsija
+265306	Ballettmeister
+265307	Ballettmeistri assistent
+265390	Muud tantsijad ja koreograafid
+265401	Produtsent
+265402	Lavastaja (režissöör)
+265403	Režissööri assistent
+265404	Kontsertide ja etenduste korraldaja
+265490	Muud filmi-, teatri- ja teiste lähedaste alade lavastajad ning produtsendid
+265501	Näitleja
+265502	Parodist
+265503	Jutuvestja
+265504	Miim (pantomiiminäitleja)
+265590	Muud näitlejad
+265601	Uudistelugeja
+265602	Diktor
+265690	Muud raadio-, televisiooni- ja muude meediakanalite diktorid
+265901	Õhtujuht (konferansjee)
+265902	Diskor (DJ)
+265903	Akrobaat
+265904	Kloun
+265905	Koomik
+265906	Hüpnotisöör
+265907	Illusionist
+265908	Loodushäälte jäljendaja
+265909	Žonglöör
+265910	Nukunäitleja
+265911	Metsloomade dresseerija
+265912	Õhuakrobaat
+265913	Huviringi juht
+265914	Folkloorirühma juht
+265915	Rahvakunstnik
+265990	Muud mujal liigitamata loometöötajad ja esinejad
+311101	Astronoomiatehnik
+311102	Keemiatehnik
+311103	Geoloogiatehnik
+311104	Geofüüsikatehnik
+311105	Meteoroloogiatehnik
+311106	Okeanograafiatehnik
+311107	Füüsikatehnik
+311108	Lõhketööde tehnik
+311109	Metroloog
+311110	Metroloogiatehnik
+311111	Metroloog-kontrolör
+311190	Muud keemia- ja füüsikateaduste tehnikud
+311201	Ehitustehnika hindaja
+311202	Ehitustehnik
+311203	Hüdroloogiatehnik
+311204	Topograafiatehnik
+311205	Geotehnik
+311206	Hoonete turvasüsteemide tehnik
+311207	Riikliku tuleohutusjärelevalve inspektor
+311208	Hoonehooldustehnik
+311290	Muud ehitustehnikud
+311301	Elektrotehniliste seadmete hindaja
+311302	Elektrotehnik
+311303	Elektrisüsteemide tehnik
+311304	Elektrienergeetika tehnik
+311305	Elektritoodete kvaliteediinspektor
+311306	Elektromehaanika tehnik
+311390	Muud elektrotehnikud
+311401	Elektroonikaseadmete hindaja
+311402	Elektroonikaseadmete tehnik
+311403	Mõõteseadmete tehnik
+311404	Pooljuhtseadmete tehnik
+311405	Elektroonikatehnik
+311406	Elektroonikatoodete kvaliteediinspektor
+311490	Muud elektroonikatehnikud
+311501	Masinaehituse hindaja
+311502	Laevaehitustehnik
+311503	Masinaehitustehnik
+311504	Õhusõidukite tehnik
+311505	Põllumajandusmasinate tehnik
+311506	Kütte-, ventilatsiooni- ja külmutusseadmete tehnik
+311507	Tööstusmasinate ja -tööriistade tehnik
+311508	Mõõteseadmete tootmise tehnik
+311509	Määrimissüsteemide tehnik
+311510	Laevaehitusseadmete tehnik
+311511	Tuumaenergeetika seadmete tehnik
+311512	Seadmete käidu- ja remonditehnik
+311513	Seadmete käidumeister
+311514	Remonditehnik
+311515	Lennundustehnik
+311516	Laevatehnik
+311517	Mehaanikatehnik
+311518	Merelaevade ekspert
+311519	Sõidukite inspektor
+311520	Mehaanikatoodete kvaliteediinspektor
+311521	Maanteesõidukite tehnoülevaatuspunkti kontrollija
+311522	Transporditehnik
+311523	Mehhatroonikatehnik
+311590	Muud masinaehitustehnikud
+311601	Keemiatehnoloogia hindaja
+311602	Keemiatööstuse tehnik
+311603	Keemiliste protsesside tehnik
+311604	Maagaasi tootmise ja jaotamise tehnik
+311605	Keemialabori tehnik
+311606	Naftamaardla tehnik
+311690	Muud keemiatööstuse tehnikud
+311701	Nafta ja maagaasi tootmise tehnik
+311702	Mäetehnik
+311703	Metallurgiatehnik
+311790	Muud mäe- ja metallurgiatehnikud
+311801	Joonestaja
+311802	Tehniline illustraator
+311890	Muud joonestajad
+311901	Planeerimistehnik
+311902	Tootmismeetodite tehnik
+311903	Ohutustehnik
+311904	Süsteemide projekteerimise tehnik (välja arvatud arvutisüsteemid)
+311905	Töökorralduse ja normeerimise tehnik
+311906	Standardimistehnik
+311907	Tootmistehnoloogia tehnik
+311908	Robootikatehnik
+311990	Muud mujal liigitamata füüsika- ja tehnikateaduste tehnikud
+312101	Naftatootmise meister
+312102	Karjäärimeister
+312103	Puurimistööde brigadir
+312190	Muud mäetööde meistrid ja brigadirid
+312201	Vahetuse meister
+312202	Tootmismeister
+312203	Remondimeister
+312204	Tootmistööde brigadir
+312205	Koostetööde meister
+312206	Keevitustööde meister
+312290	Muud tootmismeistrid ja brigadirid
+312301	Raudtee-ehituse meister
+312302	Sillameister
+312303	Teemeister
+312304	Ehitustööde brigadir
+312305	Ehitusmeister
+312390	Muud ehitusmeistrid ja brigadirid
+313101	Elektrijaama operaator
+313201	Veepuhastusseadmete operaator
+313202	Reoveepuhastusseadmete operaator
+313203	Jäätmepõletusseadme operaator
+313204	Kompressorijaama masinist
+313205	Pumbajaama masinist
+313206	Joogivee puhastusseadme operaator
+313290	Muud jäätmepõletus- ja veepuhastusseadmete operaatorid
+313301	Keemilise ja muu sarnase töötluse seadme operaator
+313302	Keemia- ja muudes sarnastes tööstusharudes kasutatava kuumtöötlusseadme operaator
+313303	Radioaktiivsete ainete keemilise töötlemise seadme operaator
+313390	Muud keemiliste töötlusseadmete juhtimisoperaatorid
+313401	Nafta- ja maagaasitöötlemistehase operaator
+313501	Metallisulatusahju operaator
+313590	Muud metallurgiaprotsesside juhtseadmete operaatorid
+313901	Robotitehnik
+313902	Automaatkoosteliini operaator
+313903	Robotioperaator
+313990	Muud mujal liigitamata protsessijuhtimistehnikud
+314101	Bioloogialaborant
+314102	Farmakoloogialaborant
+314103	Mikrobioloogialaborant
+314104	Biokeemialaborant
+314105	Proovivõtja
+314190	Muud bioteaduste tehnikud (välja arvatud meditsiini- ja patoloogialaborite tehnikud)
+314201	Riiklik tõuaretusinspektor
+314202	Agronoomiatehnik
+314203	Põllukultuuride uurimise tehnik
+314204	Lillekasvatustehnik
+314205	Köögiviljakasvatuse tehnik
+314206	Aiandustehnik
+314207	Mullauuringute tehnik
+314208	Haljastustehnik
+314290	Muud põllumajandustehnikud
+314301	Riiklik keskkonnakaitseinspektor
+314302	Metsandustehnik
+314303	Metsakorraldustehnik
+314304	Metsavaht
+314305	Puiduvarumismeister
+314306	Metsataimla meister
+314307	Metsatakseerija
+314308	Jahindusuuringute tehnik
+314309	Looduskaitseala järelevaataja
+314310	Jahimaade järelevaataja
+314311	Jahinduse asjatundja
+314390	Muud metsanduse abispetsialistid
+315101	Vahimehaanik
+315102	Laeva vanemmehaanik
+315103	Laeva teine mehaanik
+315104	Merelaeva seadmete tehnik
+315105	Laeva külmutusseadmete mehaanik
+315190	Muud laevamehaanikud
+315201	Laevakapten
+315202	Laevajuht
+315203	Stividor
+315204	Kipper
+315205	Sadamakapten
+315206	Loots
+315207	Tüürimees
+315290	Muud laevajuhid ja kaptenid
+315301	Õhusõiduki kapten
+315302	Õhusõiduki navigaator
+315303	Liinilendur
+315304	Helikopteripiloot
+315305	Katselendur
+315306	Lendur-instruktor
+315307	Harrastuslendur
+315308	Ärilise lennunduse piloot
+315309	Pardainsener
+315310	Purilendur
+315311	Vabaõhupalli piloot
+315312	Lennuinstruktor
+315313	Droonioperaator
+315314	Astronaut
+315390	Muud õhusõidukite piloodid ja teiste lähedaste erialade spetsialistid
+315401	Lennuvälja lennujuht
+315402	Lähenemislennujuht
+315403	Lennujuhtimisdispetšer
+315404	Piirkondlik lennujuht
+315405	Lennuinfo operaator
+315406	Lennujuhtide instruktor
+315490	Muud lennujuhid
+315501	Lennuliikluse ohutustehnik
+315502	Lennuväljatehnik
+315590	Muud lennuohutuse elektroonikaseadmete tehnikud
+321101	Radioloogiatehnik
+321102	Funktsionaaldiagnostika tehnoloog
+321103	Perfusionist
+321104	Mammograafiatehnik
+321190	Muud meditsiinilise kuvamise ja meditsiiniseadmete tehnikud
+321201	Patoloogia ja kohtumeditsiini diagnostikatehnoloog
+321202	Biomeditsiinitehnoloog
+321203	Veterinaarlaborant
+321290	Muud meditsiini- ja patoloogialaborite tehnikud
+321301	Farmaatsiatehnik (proviisori abi)
+321401	Hambatehnik
+321402	Ortopeediatehnoloog
+321403	Kirurgiliste instrumentide valmistaja
+321404	Abivahendite tehnik
+321490	Muud meditsiini- ja hambatehnikud
+322101	Abiõde
+322102	Õenduspraktikant
+322190	Muud õendusala abispetsialistid
+322201	Ämmaemanda abi
+322290	Muud ämmaemanda abid
+323001	Diplomita rahvaravitseja
+323002	Ravimtaimetundja
+323090	Muud traditsioonilise meditsiini ja rahvameditsiini abispetsialistid
+324001	Veterinaarvelsker
+324090	Muud veterinaartehnikud ja -velskrid
+325101	Hambaarsti assistent
+325102	Suuhügienist
+325190	Muud hambaarsti assistendid ja suuhügienistid
+325201	Meditsiinistatistik
+325202	Statistikaandmete kodeerija (meditsiin)
+325203	Raviasutuse registraator
+325290	Muud meditsiinidokumentatsiooni ja terviseinfo tehnikud
+325301	Rahvatervise edendamise spetsialist
+325302	Rahvatervise administraator
+325390	Muud rahvatervise valdkonna töötajad
+325401	Optikakaupade müüja
+325402	Prillimeister
+325403	Kontaktläätsede optik
+325490	Muud optikud
+325501	Tegevusterapeudi abi
+325502	Füsioterapeudi abi
+325503	Ravimassaaži spetsialist
+325590	Muud füsioteraapia tehnikud ja füsioterapeutide abid
+325601	Arsti assistent
+325701	Tööhügieeni inspektor
+325702	Tooteohutuse inspektor (välja arvatud toiduained)
+325703	Toiduohutuse inspektor
+325704	Töötervishoiu ja tööohutuse inspektor
+325705	Tarbija- ja tervisekaitseinspektor
+325706	Tööohutuse ja töötervishoiu spetsialist
+325707	Ohtlike jäätmete käitlemise spetsialist
+325790	Muud keskkonna- ja töötervishoiu inspektorid ning spetsialistid
+325801	Kiirabidispetšer
+325802	Erakorralise meditsiini parameedik
+325890	Muud erakorralise meditsiini töötajad
+325901	Õigehäälduse spetsialist
+325902	Kosmetoloog
+325990	Muud mujal liigitamata tervishoiu abispetsialistid
+331101	Väärtpaberimaakler
+331102	Finantsmaakler
+331103	Varahaldur
+331104	Finantstoodetega kaupleja
+331190	Muud väärtpaberi- ja finantsmaaklerid ning -vahendajad
+331201	Laenuspetsialist
+331202	Hüpoteeklaenude spetsialist
+331290	Muud krediidi- ja laenuspetsialistid
+331301	Arvestusspetsialisti abi
+331302	Audiitori assistent
+331390	Muud raamatupidamise abispetsialistid
+331401	Aktuaari assistent
+331402	Matemaatiku assistent
+331403	Statistiku assistent
+331490	Muud statistika, matemaatika ja teiste lähedaste alade abispetsialistid
+331501	Kahjuhindaja
+331502	Kindlustusnõuete ekspert
+331503	Vara või ettevõtte väärtuse hindaja
+331504	Kindlustushüvitiste haldur
+331505	Gemmoloog
+331590	Muud hindajad, sealhulgas kahjuhindajad
+332101	Kindlustusagent (kindlustushaldur)
+332102	Kindlustusmaakler
+332103	Kindlustusriski konsultant
+332190	Muud kindlustusagendid
+332201	Müügijärgse teeninduse konsultant
+332202	Müügiagent (müügikorraldaja)
+332203	Müügiesindaja
+332290	Muud müügiesindajad
+332301	Ostuagent (ostukorraldaja)
+332302	Varustusagent (tarnete korraldaja)
+332303	Tarnija
+332304	Logistik
+332305	Kokkuostja
+332306	Ostuspetsialist
+332390	Muud ostuspetsialistid
+332401	Laevamaakler
+332402	Kaubamaakler
+332490	Muud kaubamaaklerid
+333101	Kaubaveoosakonna agent
+333102	Ekspedeerija
+333103	Tolliagent
+333104	Laevaagent
+333105	Transpordiagent (veokorraldaja)
+333106	Impordi ja ekspordi spetsialist (väliskaubanduse korraldaja)
+333107	Tollideklarant
+333190	Muud tollivormistus- ja kaubaveoagendid
+333201	Ürituste korraldaja
+333202	Konverentside planeerija
+333203	Pulmakorraldaja
+333204	Haridusprogrammide korraldaja
+333205	Ürituste projektijuht
+333290	Muud konverentside ja ürituste planeerijad
+333301	Töövahendaja
+333302	Töölepingute sõlmija
+333390	Muud töövahendajad ja töölepingute sõlmijad
+333401	Kinnisvaramaakler
+333402	Kinnisvaramüüja
+333403	Varavahendaja
+333404	Varamüüja
+333405	Kinnisvarahaldur
+333490	Muud kinnisvaramaaklerid ja -müüjad
+333901	Patendiagent
+333902	Patendivolinik
+333903	Oksjonipidaja
+333904	Kirjandusagent
+333905	Muusikaagent
+333906	Spordiagent
+333907	Teatriagent
+333908	Reklaamiagent (reklaamihaldur)
+333909	Äriteenuste korraldaja
+333910	Reisijateeninduse agent
+333911	Reklaamimüüja
+333912	Giid
+333913	Reisiagent
+333914	Klienditeeninduse korraldaja
+333990	Muud mujal liigitamata äriteenuste agendid
+334101	Bürooadministraator
+334102	Haldusosakonna vanemtöötaja
+334103	Vanemandmesisestaja
+334104	Kõnekeskuse (kontaktkeskuse) rühmajuht
+334190	Muud büroo vanemametnikud
+334201	Kohtuistungi sekretär
+334202	Kohtukantselei sekretär
+334203	Õigusasutuse sekretär
+334290	Muud õigusasutuste sekretärid
+334301	Osakonna või spetsialisti assistent
+334302	Ettevõtte või asutuse juhiabi
+334303	Kirjavahetuse korraldaja
+334304	Stenogrammide töötleja
+334305	Administraator
+334306	Projekti administraator
+334307	Isiklik sekretär (assistent)
+334308	Diplomaatiline kuller
+334309	Konsulaadi sekretär
+334310	Projekti koordinaator
+334311	Juhi assistent
+334390	Muud administraatorid
+334401	Meditsiiniadministraator
+334402	Ilu- ja terviseteenuste administraator
+334490	Muud meditsiinisekretärid
+335101	Riigi piirivalveteenistuse spetsialist
+335102	Riigi piirivalveteenistuse uurija
+335103	Tolliinspektor
+335104	Piirivalvur
+335190	Muud tolli- ja piirivalveinspektorid
+335201	Maksuameti nooremspetsialist
+335202	Impordi- ja ekspordideklarant
+335290	Muud maksuhalduri nooremspetsialistid
+335301	Pensioniosakonna spetsialist
+335302	Toetuste osakonna spetsialist
+335390	Muud sotsiaaltoetuste spetsialistid
+335401	Tegevuslubade väljastamise spetsialist
+335402	Migratsiooniameti spetsialist
+335403	Migratsiooniameti inspektor
+335490	Muud tegevuslubade väljastamise spetsialistid
+335501	Politseiuurija
+335502	Politseispetsialist
+335590	Muud politseispetsialistid ja uurijad
+335901	Tulekahjude uurija
+335902	Tuleohutusspetsialist
+335903	Hinnakontrolli spetsialist
+335904	Avaliku halduse asutuse spetsialist
+335905	Riigiasutuse inspektor
+335990	Muud mujal liigitamata avaliku teenistuse nooremspetsialistid
+341101	Prokuröri abi
+341102	Advokaadi abi
+341103	Kindlustusagendi või -halduri abi
+341104	Kohtuniku abi
+341105	Maakleri assistent
+341106	Juristiabi
+341107	Kohtutäituri abi
+341108	Notari abi
+341109	Eradetektiiv
+341190	Muud õiguse ja teiste lähedaste valdkondade abispetsialistid
+341201	Sotsiaalhoolekande nooremspetsialist
+341202	Isikuhooldustöötaja
+341203	Isiklik abistaja
+341204	Noorte vaba aja tegevuste juhendaja
+341205	Enesearengu nõustaja
+341290	Muud sotsiaaltöö abispetsialistid
+341301	Usukogukonna töötaja
+341302	Käärkambriteenija
+341303	Hingehoidja
+341390	Muud usuelu valdkonna abispetsialistid
+342101	Sportlane
+342102	Elukutseline sportlane
+342190	Muud sportlased ja mängijad
+342201	Sporditreener
+342202	Spordiinstruktor
+342203	Spordikohtunik
+342204	Suusainstruktor
+342205	Ujumisinstruktor
+342206	Pärimusspordi instruktor
+342290	Muud sporditreenerid, -instruktorid ja -kohtunikud
+342301	Purjetamisinstruktor
+342302	Fitnesstreener
+342303	Ratsutamisinstruktor
+342304	Personaaltreener
+342305	Sukeldumisinstruktor
+342306	Jõusaaliinstruktor
+342307	Matkainstruktor
+342390	Muud treeningu- ja vabaajainstruktorid ning programmijuhid
+343101	Fotograaf
+343102	Fotokorrespondent
+343103	Filmioperaator
+343104	Fotoajakirjanik
+343105	Aerofotograaf
+343190	Muud fotograafid
+343201	Sisedekoraator
+343202	Lavakujundaja
+343203	Sisekujundaja
+343290	Muud sisekujundajad ja dekoraatorid
+343301	Taksidermist
+343302	Galeriitehnik
+343303	Muuseumitehnik
+343304	Raamatukogutehnik
+343305	Näitusvahendite kujundaja
+343390	Muud galeriide, muuseumide ja raamatukogude tehnikud
+343401	Peakokk
+343402	Peakondiiter
+343490	Muud peakokad
+343501	Režissööri abi
+343502	Ürituse juht
+343503	Suflöör
+343504	Lavatehnik
+343505	Eriefektide tehnik
+343506	Tänavatantsija
+343507	Tänavamuusik
+343508	Valgustehnik
+343509	Trikkide koordinaator
+343510	Tätoveerija
+343590	Muud mujal liigitamata kunsti- ja kultuuriala abispetsialistid
+351101	Arvutiseadmete operaator
+351102	Andmekeskuse operaator
+351190	Muud info- ja kommunikatsioonitehnoloogia süsteemide käidutehnikud
+351201	Arvutitehnik
+351202	IKT-kasutajatoe korraldaja
+351203	IKT-kasutajatoe tehnik
+351204	IKT-turbetehnik
+351290	Muud info- ja kommunikatsioonitehnoloogia kasutajatoe tehnikud
+351301	Arvutisüsteemide projekteerimise tehnik
+351302	IKT-võrgutehnik
+351390	Muud arvutivõrkude ja -süsteemide tehnikud
+351401	Veebitehnik
+351402	Veebisaidi administraator
+351490	Muud veebitehnikud
+352101	Telekaamera operaator
+352102	Heli- ja videooperaator
+352103	Heliefektide tehnik
+352104	Kaameraoperaatori assistent
+352105	Videomontaaži režissöör
+352106	Heli- ja videotehnik
+352107	Ringhäälingutehnik
+352108	Kinomehaanik
+352190	Muud ringhäälingu ning heli- ja videosüsteemide tehnikud
+352201	Telekommunikatsioonitehnik
+352202	Telekommunikatsiooniseadmete tehnik
+352290	Muud telekommunikatsioonitehnikud
+411001	Aadressiloendite haldaja
+411002	Registraator
+411090	Muud üldülesannetega kontoritöötajad
+412001	Sekretär
+413101	Stenografist
+413102	Tekstitöötlusoperaator (küljendaja)
+413103	Infoedastusoperaator
+413190	Muud tekstitöötlusoperaatorid
+413201	Andmesisestaja
+413202	Arvutioperaator
+413290	Muud andmesisestajad
+421101	Pangateller (kassapidaja)
+421102	Postkontori klienditeenindaja
+421103	Valuutavahetaja
+421104	Inkassaator
+421190	Muud pangakassapidajad ja lähedaste erialade teenindajad
+421201	Kihlveokontori kassapidaja
+421202	Kihlvedude vahendaja
+421203	Kasiinotöötaja (krupjee)
+421290	Muud kihlvedude vahendajad ning kasiino- ja hasartmängutöötajad
+421301	Rahalaenuandja
+421302	Pandimaja töötaja
+421390	Muud pandimajade töötajad ja rahalaenuandjad
+421401	Heategevusannetuste koguja
+421402	Võlgade sissenõudja
+421403	Vee-ettevõtte kontrolör
+421490	Muud võlgade sissenõudjad ja lähedaste erialade töötajad
+422101	Reisikonsultant
+422102	Reisikorraldaja
+422103	Reisibüroo töötaja
+422190	Muud reisikonsultandid ja reisibüroode töötajad
+422201	Kliendikontaktikeskuse operaator
+422290	Muud kontaktkeskuste klienditeenindajad
+422301	Klienditeeninduse operaator
+422302	Telefoniteenindaja
+422390	Muud telefonikeskjaama operaatorid
+422401	Hotelli vastuvõtutöötaja
+422402	Hotellikülaliste vastuvõtja ja teenindaja (concierge)
+422490	Muud hotellide vastuvõtutöötajad
+422501	Kliendiinfo teenindaja
+422590	Muud päringutele vastajad ja infoteenindajad
+422601	Vastuvõtusekretär
+422690	Muud üldülesannetega vastuvõtutöötajad
+422701	Rahvaloendaja
+422702	Küsitleja
+422703	Testostja
+422790	Muud küsitlejad
+422901	Haigla vastuvõtuosakonna töötaja
+422990	Muud mujal liigitamata klienditeabe töötajad
+431101	Oksjonimaja töötaja
+431102	Audiitorühingu töötaja
+431103	Arveametniku abi
+431104	Arveametnik
+431190	Muud arve- ja raamatupidamisametnikud
+431201	Kindlustusasutuse töötaja
+431202	Finantsasutuse töötaja
+431203	Statistikaasutuse töötaja
+431290	Muud statistika-, rahandus- ja kindlustusametnikud
+431301	Palgaarvestaja
+432101	Laovarude arvestaja
+432102	Logistikaettevõtte töötaja
+432103	Kaaluja
+432104	Laohoidja
+432105	Veoste vastuvõtja
+432106	Rekvisiitor
+432107	Kauba vastuvõtja
+432108	Varustuse väljastaja
+432109	Veosekäitleja
+432110	Kaubapakendaja
+432111	Tellimuste komplekteerija (kaubakorjaja)
+432112	Saadetiste ja kaupade sorteerija
+432113	Kokkuostupunkti vastuvõtja
+432190	Muud laoametnikud
+432201	Materjalide tellija
+432202	Tootmise planeerija
+432203	Kalkulaator
+432204	Toodete ja tööriistade komplekteerija
+432290	Muud varustusametnikud
+432301	Lennutransporditeenuste kontrolör
+432302	Maanteetransporditeenuste kontrolör
+432303	Raudteetranspordi revident
+432304	Kohaliku bussiliikluse piletikontrolör
+432305	Liiklusrevident
+432306	Reisirongi kontrolör-revident
+432307	Raudtee tsentralisatsiooniposti korrapidaja
+432308	Depoo korrapidaja
+432309	Dispetšer
+432310	Raudteepargi korrapidaja
+432311	Tööde jaotaja
+432390	Muud transpordiametnikud
+441101	Raamatukogutöötaja
+441102	Videoteegi töötaja
+441103	Fonoteegi töötaja
+441104	Fototeegi töötaja
+441190	Muud raamatukogutöötajad
+441201	Postikuller
+441202	Postiljon
+441203	Kirjakandja
+441204	Pensionide kojukandja
+441205	Ajakirjanduse levitaja
+441290	Muud postiljonid ja lähedaste erialade töötajad
+441301	Info kodeerija
+441302	Korrektor
+441303	Šifreerija
+441390	Muud andmete kodeerijad, korrektorid ja infotöötluse ametnikud
+441501	Dokumendihaldur
+441502	Koopiamasina operaator
+441503	Arhiivikorrastaja
+441590	Muud kartoteegipidajad ja paljundustöötajad
+441601	Personaliosakonna töötaja
+441690	Muud personaliandmete haldajad
+441901	Kataloogikoostaja
+441902	Reklaamiosakonna töötaja
+441903	Kirjavahetuse eest vastutav ametnik
+441904	Kirjastuse töötaja
+441905	Ajakirjandusülevaadete koostaja
+441990	Muud mujal liigitamata kontoritöötajad
+511101	Lennujaama reisisaatja
+511102	Lennusaatja (stjuuard)
+511103	Laevastjuuard
+511104	Vanemstjuuard
+511105	Rongiteenindaja
+511190	Muud reisisaatjad
+511201	Konduktor-kontrolör
+511202	Linnabusside ja trollide piletikontrolör
+511290	Muud ühissõidukite konduktorid
+511301	Ekskursioonijuht
+511302	Reisijuht
+511303	Haridusürituste läbiviija
+511390	Muud reisijuhid
+512001	Kokk
+512002	Kulinaar
+512003	Toidujagaja
+512090	Muud kokad
+513101	Kelner või ettekandja
+513102	Ülemkelner
+513103	Sommeljee
+513190	Muud ettekandjad ja kelnerid
+513201	Baarmen või baaridaam
+513202	Barista
+513290	Muud baarmenid ja baaridaamid
+514101	Juuksur
+514102	Meestejuuksur
+514103	Naistejuuksur
+514104	Juuksur-modelleerija
+514105	Juuksuri assistent
+514106	Juuksur-stilist
+514190	Muud juuksurid
+514201	Saunamees
+514202	Grimeerija
+514203	Jalaravispetsialist
+514204	Kosmeetik
+514205	Jumestaja
+514206	Lavaparukate hooldaja
+514207	Maniküürija
+514208	Pediküürija
+514209	Massöör
+514210	Isiklik stilist
+514211	Iluteenindaja
+514212	Solaariumi konsultant
+514213	Kaalulangetusnõustaja
+514214	Spaateenindaja
+514215	Depilatsioonispetsialist
+514216	Soengu- ja grimmikunstnik
+514290	Muud kosmeetikud ja lähedaste erialade töötajad
+515101	Majandusjuhataja
+515102	Ruumide üldhooldustöötaja
+515103	Majandusosakonna töötaja
+515104	Restoranisaali administraator
+515105	Raviasutuse üksuse majandusjuhataja
+515106	Koristustööde järelevaataja
+515190	Muud büroode, hotellide ja muude asutuste koristus- ja hooldustööde juhendajad
+515201	Kodumajapidaja
+515202	Peremees või perenaine
+515203	Majahaldur
+515290	Muud majapidamisteenuste töötajad
+515301	Hoone hooldaja (majahoidja)
+515302	Kirikuteener
+515390	Muud hoonete hooldajad
+516101	Astroloog
+516102	Ennustaja
+516103	Käejoontelt ennustaja
+516104	Numeroloog
+516190	Muud astroloogid, ennustajad ja lähedaste erialade töötajad
+516201	Seltsiline
+516202	Teener
+516290	Muud teenrid ja seltsilised
+516301	Matusetalitaja
+516302	Matusebüroo töötaja
+516303	Lahkunu korrastaja
+516390	Muud matuseteenuste töötajad
+516401	Veterinaarsanitar
+516402	Lemmikloomade pügaja
+516403	Hobuste ratsastaja
+516404	Koerakasvanduse hooldaja
+516405	Loomaaia loomatalitaja
+516406	Koeratreener
+516407	Võidusõiduhobuste treener
+516408	Künoloog
+516409	Loomaarsti abiline
+516410	Lemmikloomahoidja
+516411	Kassikasvataja
+516412	Koerakasvataja
+516490	Muud loomade ja lemmikloomade hügieeni- ja hooldustöötajad
+516501	Sõiduõpetaja
+516901	Striptiisitantsija
+516902	Seltskondlik saatja
+516903	Klubi peremees
+516904	Tantsupartner
+516905	Saatja pidulikel üritustel
+516990	Muud mujal liigitamata isikuteenuste osutajad
+521101	Kioskimüüja
+521102	Turumüüja
+521103	Tänavaleti müüja
+521104	Müügiauto müüja
+521190	Muud kioski- ja turumüüjad
+521201	Toiduainete tänavamüüja
+522101	Poepidaja
+522190	Muud poepidajad
+522201	Vanemkassapidaja
+522202	Kaubanduskeskuse järelevaataja
+522203	Müügisaali juhataja
+522204	Kaubagrupijuht
+522290	Muud kaupluste vanemtöötajad
+522301	Müüja
+522302	Müüja-konsultant
+522303	Tellimuste vastuvõtja
+522304	Kaupade sorteerija
+522305	Isiklik ostuassistent
+522390	Muud kaupluste müüjad
+523001	Piletikassapidaja
+523002	Kassapidaja
+523003	Kaupluse kassapidaja
+523090	Muud kassapidajad ja piletimüüjad
+524101	Mannekeen
+524102	Kunstimodell (poseerija)
+524103	Moemodell
+524190	Muud modellid, sealhulgas moemodellid
+524201	Tootetutvustaja
+524301	Jaekaubanduse turustusagent
+524302	Ukselt uksele müügi agent
+524390	Muud ukselt uksele müüjad
+524401	Telefonimüügi agent
+524402	Kliendikontaktikeskuse müüja
+524403	Veebimüüja
+524404	Kaugturunduse töötaja
+524490	Muud kaugmüügi töötajad
+524501	Tanklaoperaator
+524601	Puhvetipidaja
+524602	Iseteenindussöökla letimüüja
+524603	Toidutellimuste väljastaja
+524690	Muud toitlustusasutuste letimüüjad
+524901	Renditeenuste müüja
+524902	Kliendinõustaja
+524990	Muud mujal liigitamata müüjad
+531101	Kasvataja abi
+531102	Lapsehoidja
+531103	Lastetoa juhendaja
+531190	Muud lastehoiu töötajad
+531201	Õpetaja abi
+531202	Õpilaste saatja
+531290	Muud õpetaja abid
+532101	Meditsiiniabitöötaja
+532102	Kiirabiparameedik
+532103	Õe abiline
+532190	Muud tervishoiu abitöötajad
+532201	Koduhooldustöötaja
+532901	Meditsiiniliste autoklaavide operaator
+532902	Desinfektor
+532903	Apteegi abitöötaja
+532904	Tootmisruumide desaktiveerija
+532905	Desaktiveerija
+532906	Dosimetrist
+532907	Hambaarsti abiline
+532908	Sanitar
+532909	Sünnitoetaja (doula)
+532990	Muud mujal liigitamata isikuhooldustöötajad tervishoius
+541101	Tuletõrjuja-päästja
+541201	Politseinik
+541301	Vanglaametnik
+541401	Laskur valveteenistuses
+541402	Ihukaitsja
+541403	Lubade büroo korrapidaja
+541404	Turvatöötaja
+541405	Lennujaama turvateenistuse töötaja
+541406	Muuseumi, kunstigalerii või muu sarnase asutuse saalivalvur
+541490	Muud turvatöötajad
+541901	Päästja
+541990	Muud mujal liigitamata kaitse- ja turvateenuste töötajad
+611101	Teraviljakasvataja
+611102	Põllukultuuride kasvataja
+611103	Avamaaköögiviljade kasvataja
+611190	Muud põllukultuuride ja köögiviljade kasvatajad
+611201	Viljapuude ja marjapõõsaste pookija
+611202	Humalakasvataja
+611203	Marjapõõsaste ja viljapuude kasvataja
+611290	Muud viljapuude ja marjapõõsaste kasvatajad
+611301	Lillesibulate kasvataja
+611302	Puukasvataja puukoolis või taimlas
+611303	Iluaednik
+611304	Kasvuhoonetaimede kasvataja
+611305	Seenekasvataja
+611306	Istikukasvataja
+611307	Seemnekasvataja
+611308	Maitsetaimede kasvataja
+611309	Haljastaja
+611310	Köögiviljakasvataja
+611311	Maasikakasvataja
+611312	Lillekasvataja
+611313	Puude lõikaja
+611314	Puittaimede hooldaja (arborist)
+611390	Muud aednikud, köögiviljakasvatajad ning puukoolide ja taimekasvanduste töötajad
+611401	Segakultuuride kasvataja mahetalus
+611402	Segakultuuride kasvataja
+611490	Muud segakultuuride kasvatajad
+612101	Hobusekasvataja
+612102	Veisekasvataja
+612103	Lambakasvataja
+612104	Seakasvataja
+612105	Lambapügaja
+612106	Farmioperaator
+612107	Loomade seemendaja
+612108	Mitut liiki kariloomade kasvataja
+612109	Karusloomakasvataja
+612190	Muud kariloomakasvatajad
+612201	Kodulindude kasvataja
+612202	Linnufarmi operaator
+612290	Muud linnukasvatajad
+612301	Mesinik
+612901	Jaanalinnukasvataja
+612902	Katseloomade kasvataja
+612903	Teokasvataja
+612904	Vihmaussikasvataja
+612905	Looduslike karusloomaliikide kasvataja
+612906	Loomakaitseala järelevaataja
+612990	Muud mujal liigitamata loomakasvatajad
+613001	Taime- ja loomakasvatusega tegelev põllumajandustootja
+621001	Metsataimla tööline
+621002	Metsatööline
+621003	Palgimõõtja
+621090	Muud metsamajanduse ja teiste lähedaste alade töötajad
+622101	Kalatiigi või -basseini tööline
+622102	Kalakasvataja
+622201	Rannakalur
+622202	Siseveekalur
+622301	Kaugpüügikalur
+622401	Jahilindude ja -loomade ajaja
+622402	Jahimees
+711101	Väikehoonete ehitaja
+711201	Müürsepp
+711202	Tulekindla müüritise laduja
+711203	Pottsepp
+711290	Muud müürsepad
+711301	Mälestusmärkide valmistaja ja paigaldaja
+711302	Kivitöötleja
+711303	Kivirestauraator
+711390	Muud kivitöötlejad
+711401	Betoontoodete valaja
+711402	Betoonisegaja
+711403	Armatuuripaigaldaja
+711404	Betoon- ja raudbetoontoodete kontrollija
+711405	Betoneerija
+711406	Raketiste paigaldaja
+711407	Mosaiigipaigaldaja
+711490	Muud betoneerijad
+711501	Dekoratsioonide ehitaja
+711502	Tisler
+711503	Puusepp
+711504	Akende ja uste paigaldaja
+711505	Puitesemete restauraator
+711590	Muud puusepad ja tislerid
+711901	Lammutustööline
+711902	Hoonete monteeritavate konstruktsioonide paigaldaja
+711903	Hoonete ja rajatiste remontija
+711904	Korstnate remontija
+711905	Tellingupaigaldaja
+711906	Asfalteerija
+711907	Teetööline
+711990	Muud mujal liigitamata ehitusmontöörid ja lähedaste erialade töötajad
+712101	Lame- ja kaldkatuste katja
+712102	Lamekatusekatja
+712103	Kaldkatusekatja
+712104	Looduslike orgaaniliste materjalidega kaldkatuste katja
+712201	Sillutisekivide paigaldaja
+712202	Parketipaigaldaja
+712203	Plaatija
+712204	Marmorplaatide paigaldaja
+712205	Vaibapaigaldaja
+712206	Välialade heakorrastaja
+712290	Muud põrandakatete paigaldajad ja plaatijad
+712301	Krohvija
+712401	Isoleerija
+712402	Hoonete soojustaja
+712490	Muud isoleerijad
+712501	Ehitusklaasija
+712502	Sõidukiklaasija
+712590	Muud klaasijad
+712601	Kaevukaevaja
+712602	Torustike paigaldaja
+712603	Torulukksepp
+712690	Muud torustike ja hoonete tehnosüsteemide paigaldajad
+712701	Kliima- ja külmutusseadmete paigaldaja
+713101	Maaler
+713102	Tapeetija
+713103	Viimistluselementide paigaldaja
+713104	Kunstiteoste ja dekoratiivesemete restauraator
+713190	Muud maalrid ja lähedaste erialade töötajad
+713201	Sõidukite lakkija
+713202	Tööstustoodete värvija
+713203	Sõidukite värvija
+713204	Tööstustoodete lakkija
+713290	Muud pihustusvärvijad ja lakkijad
+713301	Korstnapühkija
+713302	Hoonete tarindite puhastaja
+713303	Fassaadide liivapritsiga puhastaja
+713390	Muud ehitustarindite puhastajad
+721101	Valandite kvaliteedikontrollija
+721102	Kopaga metallivalaja
+721103	Metallivalandite vormija
+721104	Metallivalu kärnivalmistaja
+721105	Vormimistoorikute ettevalmistaja
+721190	Muud metallivalajad ja valuvormide valmistajad
+721201	Keevitaja
+721202	Jootja
+721203	Metalli gaaslõikaja
+721290	Muud keevitajad
+721301	Õhusõidukite plekksepp
+721302	Autokeretööline
+721303	Katlalukksepp
+721304	Vasksepp
+721305	Plekksepp
+721306	Valtsija
+721390	Muud plekksepad
+721401	Metallkonstruktsioonide montöör
+721402	Konstruktsioonimetalli märkija
+721403	Neetija
+721404	Laevade metallkonstruktsioonide montöör
+721405	Metallograafialaborant
+721406	Füüsikaliste ja mehaaniliste katsete laborant
+721407	Spektraalanalüüsi laborant
+721408	Laevade metallkerede koostaja
+721409	Metallkonstruktsioonide koostelukksepp
+721490	Muud metallkonstruktsioonide valmistajad ja montöörid
+721501	Taglastaja
+721502	Tõsteseadmete paigaldaja
+721503	Trossijätkaja
+721504	Liftipaigaldaja
+721505	Üritustelkide paigaldaja
+721506	Ürituste tellingute paigaldaja
+721590	Muud taglastajad ja trossijätkajad
+722101	Sepp
+722102	Langeva vasaraga sepistusseadme operaator
+722103	Hobuserautaja
+722104	Stantsipressi operaator
+722105	Sepistamis- ja pressimistööde kontrollija
+722190	Muud sepad, stantsijad ja sepapresside operaatorid
+722201	Relvameister
+722202	Lukumeister
+722203	Tööriistavalmistaja
+722204	Lukksepp
+722205	Teritaja
+722290	Muud tööriistavalmistajad ja lähedaste erialade töötajad
+722301	Metallipuurpingi seadistaja-operaator
+722302	Metallilõikepingi seadistaja-operaator
+722303	Metallilihvpingi seadistaja-operaator
+722304	Metallistantsimispingi seadistaja-operaator
+722305	Metallitreipingi seadistaja-operaator
+722306	Metalliterituspingi seadistaja-operaator
+722307	Metallitöötluspingi seadistaja-operaator
+722308	Metallifreespingi seadistaja-operaator
+722309	Arvjuhtimisega metallitöötluspingi seadistaja-operaator
+722310	Metallihöövelpingi seadistaja-operaator
+722311	Aparaadilukksepp
+722312	Elektroerosioonpingi operaator
+722313	Lukksepa- ja pingitööde kontrollija
+722314	Metallipainutuspingi seadistaja-operaator
+722315	Metalligraveerimispingi operaator
+722316	Emulsiooni valmistaja
+722317	Metalltoodete valmistamise masinate operaator
+722318	Automaatse tööpingiliini seadistaja-operaator
+722390	Muud metallitöötluspinkide seadistajad ja operaatorid
+722401	Metallilihvija
+722402	Metallipoleerija
+722403	Tööriistateritaja
+722490	Muud metallilihvijad ja -poleerijad, tööriistateritajad
+723101	Mootorsõidukite mehaanik
+723102	Mootorsõidukite remontija
+723103	Lukksepp-diagnostik
+723104	Autolukksepp
+723105	Akumehaanik
+723106	Autode restauraator
+723190	Muud mootorsõidukite mehaanikud ja remontijad
+723201	Õhusõidukite kere koostelukksepp
+723202	Õhusõidukite mootorite remontija
+723203	Õhusõidukite mehaanik
+723204	Õhusõidukite restauraator
+723290	Muud õhusõidukite mootorite mehaanikud ja remontijad
+723301	Remondilukksepp
+723302	Põllumajandusmasinate koostelukksepp
+723303	Tööstusseadmete koostelukksepp
+723304	Põllumajandusmasinate mehaanik
+723305	Tööstusseadmete mehaanik
+723306	Laevamehaanik
+723307	Masinamäärija
+723308	Ventilatsiooni- ja kliimaseadmete lukksepp
+723309	Taglase ja haaratsite lukksepp
+723310	Tööstusseadmete paigaldaja
+723311	Külmutusseadmete remontija
+723312	Seadmete kooste- ja remondilukksepp
+723313	Kontrollmõõteriistade ja automaatika lukksepp
+723314	Defektoskopist
+723390	Muud tööstus- ja põllumajandusmasinate mehaanikud ning remontijad
+723401	Jalgrattaparandaja
+723402	Lapsevankrite parandaja
+723490	Muud jalgrataste ja muude sarnaste sõidukite parandajad
+731101	Kaalude seadistaja
+731102	Täppisseadmete kalibreerija
+731103	Optikaseadmete valmistaja
+731104	Täppisseadmete valmistaja
+731105	Optikaseadmete parandaja
+731106	Täppisseadmete parandaja
+731107	Kellassepp
+731108	Täppisseadmete ja -tööriistade kontrollija
+731109	Meditsiiniinstrumentide valmistaja
+731110	Meditsiiniinstrumentide parandaja
+731190	Muud täppisseadmete ja -tööriistade valmistajad ja parandajad
+731201	Orelipaigaldaja
+731202	Pillimeister
+731203	Muusikariistade valmistaja
+731204	Pillihäälestaja
+731290	Muud muusikariistade valmistajad ja häälestajad
+731301	Väärismetallitöötleja
+731302	Tööstusteemantide töötleja
+731303	Juveeltoodete emailija
+731304	Juveeltoodete graveerija
+731305	Juveliir
+731306	Vääriskivide lihvija
+731307	Hõbesepp
+731308	Merevaigu töötlemise meister
+731309	Kullassepp
+731390	Muud juveliirid ja väärismetallitöötlejad
+731401	Keraamika- ja portselantoodete valmistaja
+731402	Keraamikameister
+731403	Savinõude valmistaja
+731404	Keraamika lähtesegu koostaja
+731405	Ehituskeraamika valmistaja
+731490	Muud keraamikud, savinõude valmistajad ja lähedaste erialade töötajad
+731501	Klaasivalmistaja
+731502	Optilise klaasi lõikaja
+731503	Klaasimeister
+731504	Klaasitöötleja
+731505	Klaasehete valmistaja
+731506	Klaasipuhuja
+731590	Muud klaasimeistrid, klaasilõikajad ja -lihvijad
+731601	Graveerija
+731602	Dekoraator
+731603	Dekoratiivmaalija
+731604	Kujundaja
+731605	Klaasihõbetaja
+731606	Siltide valmistaja
+731607	Reklaamtoodete valmistaja
+731690	Muud siltide valmistajad, dekoraatorid, graveerijad ja lähedaste erialade töötajad
+731701	Punutiste valmistaja
+731702	Paberist käsitööesemete valmistaja
+731703	Puidust käsitööesemete valmistaja
+731704	Kunstipäraste punutiste valmistaja
+731705	Punutud mööbli meister
+731706	Pintslimeister
+731707	Puidust mänguasjade valmistaja
+731790	Muud puidust, vitstest ja sarnastest materjalidest käsitööesemete valmistajad
+731801	Käsitsi vaipu kuduv kangur
+731802	Käsitsi rõivaste kuduja
+731803	Käsitsi rõivaste õmbleja
+731804	Nahast käsitööesemete valmistaja
+731805	Tekstiilist käsitööesemete valmistaja
+731806	Tekstiilkiudude töötleja
+731807	Valmistoodete, pooltoodete ja materjalide sorteerija
+731808	Tekstiilkiudude kvaliteedikontrollija
+731809	Komplekteerija
+731810	Trikootoodete valmistaja
+731811	Heegeldaja
+731812	Kuduja
+731813	Paelte valmistaja
+731814	Võrgutegija
+731815	Kangur
+731816	Kudumismeister
+731817	Kudumismeistri abi
+731818	Kangru õpipoiss
+731819	Valmistoodete, pooltoodete ja kangaste komplekteerija
+731890	Muud tekstiilist, nahast ja sarnastest materjalidest käsitööesemete valmistajad
+731901	Küünlavalmistaja
+731902	Eri materjalidest esemete valmistaja
+731903	Butafoor
+731904	Florist
+731905	Kangaste parandaja
+731906	Spordivarustuse remondimeister
+731907	Seebi ja kosmeetikatoodete valmistaja
+731990	Muud mujal liigitamata käsitöölised
+732101	Trükiladuja
+732102	Trükivormide valmistaja
+732103	Linotüübi operaator
+732104	Trükipressi operaator
+732105	Punktkirja trükiplaatide valmistaja
+732106	Lauaprinteri operaator
+732107	Proovitõmmiste valmistaja
+732108	Tiitrite koostaja
+732109	Trükivormide graveerija
+732110	Trükikujutiste ülekandja
+732190	Muud trükiladujad ja trükivormide ettevalmistajad
+732201	Linotüpist
+732202	Monotüpist
+732203	Trükkal
+732204	Trükiseadmete seadistaja
+732205	Trükimasinate operaator
+732290	Muud trükitöölised
+732301	Raamatuköitja
+732302	Dokumentide köitja
+732303	Raamatute viimistleja
+732304	Raamatute dekoreerija
+732305	Raamatuköitmismasinate operaator
+732306	Raamatute reljeeftrükimasinate operaator
+732307	Raamaturestauraator
+732390	Muud trükitööde viimistlejad ja köitjad
+741101	Elektrik
+741102	Lava- ja stuudioelektrik
+741103	Valveelektrik
+741190	Muud elektrikud, sealhulgas ehituselektrikud
+741201	Elektriseadmete hoolduselektrik
+741202	Elektrimontöör
+741203	Elektromehaanik
+741204	Elektriseadmete remontija
+741205	Valveelektrimontöör
+741206	Elektrimasinate remondilukksepp
+741290	Muud elektromehaanikud ja elektrimontöörid
+741301	Kaablimontöör
+741302	Elektriõhuliinide ehitaja
+741303	Maakaabelliinide ehitaja
+741390	Muud elektriliinide paigaldajad ja remontijad
+742101	Elektroonikaseadmete seadistaja
+742102	Elektroonikaseadmete paigaldaja
+742103	Elektroonikaseadmete mehaanik
+742104	Radiomeetrialaborant
+742105	Mehhatroonik
+742106	Elektroonikaseadmete parandaja
+742190	Muud elektroonikaseadmete mehaanikud ja parandajad
+742201	Telekommunikatsiooni elektroonikaseadmete paigaldaja
+742202	Telekommunikatsiooniseadmete paigaldaja
+742203	Arvuti elektroonikaseadmete paigaldaja
+742204	Telekommunikatsiooniseadmete parandaja
+742205	Andmeside- ja telekommunikatsiooniliinide kaablimontöör
+742206	Arvutiseadmete parandaja
+742207	Mobiilseadmete parandaja
+742208	Signalisatsioonisüsteemide paigaldaja
+742290	Muud info- ja kommunikatsioonitehnoloogia süsteemide paigaldajad ja parandajad
+751101	Kalarookija
+751102	Lihunik
+751103	Kalakonservide valmistaja
+751104	Lihakonservide valmistaja
+751105	Lihalõikaja
+751106	Linnuliha töötleja
+751107	Kalafileerija
+751108	Kala pooltoodete valmistaja
+751109	Tehnilise loomse tooraine ettevalmistaja
+751110	Vorstimeister
+751111	Liha pooltoodete valmistaja
+751112	Kala soolaja
+751113	Liha soolaja
+751114	Loomade tapja ja rümbakäitleja
+751115	Kalasuitsutustsehhi tööline
+751116	Lihasuitsutustsehhi tööline
+751117	Keetja-suitsutaja
+751190	Muud lihunikud, kalatöötlejad ja lähedaste erialade töötajad
+751201	Pagar
+751202	Kondiiter
+751203	Šokolaadimeister
+751204	Pastatoodete valmistaja
+751205	Pärmi valmistaja
+751206	Kondiitri abi
+751207	Vormija pagari- ja kondiitritööstuses
+751208	Pagari- ja kondiitritoodete pooltoodete valmistaja
+751209	Pagari abi
+751210	Retsepti järgi koostisainete doseerija
+751290	Muud pagarid ja kondiitrid
+751301	Piimapulbri tootmisseadmete operaator
+751302	Piima vastuvõtja
+751303	Piimatoodete valmistaja
+751304	Piimhappejuuretise valmistaja
+751390	Muud piimatoodete valmistajad
+751401	Puu- ja köögiviljade konservija
+751402	Õlipressija
+751403	Puu- ja köögiviljamahlade valmistaja
+751404	Traditsioonilisel viisil suhkru valmistaja
+751405	Maitseainete valmistaja
+751406	Õllepruulija (traditsiooniline õlletootmine)
+751490	Muud puu- ja köögiviljade ning muude sarnaste toodete konservijad
+751501	Toiduainete sorteerija
+751502	Toiduainete degusteerija
+751503	Toiduainete kontrollija-kaaluja
+751504	Toidutoorme sorteerija-kaaluja
+751505	Toiduainete pakendaja (kaaluja ja pakkija)
+751590	Muud toiduainete ja jookide degusteerijad ning sorteerijad
+751601	Tubakatöötleja
+751602	Sigarivalmistaja
+751603	Sigaretivalmistaja
+751604	Nuusktubaka valmistaja
+751605	Pressitud tubaka (närimistubaka) valmistaja
+751690	Muud tubakatöötlejad ja tubakatoodete valmistajad
+752101	Puidutöötleja
+752102	Puiduvaruja
+752190	Muud puidutöömeistrid
+752201	Puittoodete valmistaja
+752202	Puukingade valmistaja
+752203	Kirstumeister
+752204	Püttsepp
+752205	Rattasepp
+752206	Mööblitisler
+752207	Puunikerdaja
+752208	Mööblirestauraator
+752290	Muud mööblitislerid ja lähedaste erialade töötajad
+752301	Puidu täppislõikepingi operaator
+752302	Puidutöötluspingi seadistaja-operaator
+752303	Puidu sobitaja
+752304	Puidupainutusmasina operaator
+752305	Puidugraveerimismasina operaator
+752306	Mööblitootmismasinate operaator
+752307	Puidu märgistamise masinate operaator
+752308	Puittoodete valmistamise masinate operaator
+752390	Muud puidutöötluspinkide seadistajad ja operaatorid
+753101	Parukameister
+753102	Kübarategija
+753103	Rõivaste ümberõmbleja
+753104	Tellimusrõivaste rätsep
+753105	Teatrikostüümide õmbleja
+753106	Lava- ja stuudiokostüümide hooldaja
+753107	Õmbleja-modelleerija
+753108	Köösner
+753109	Õmbleja
+753190	Muud rätsepad, õmblejad, köösnerid ja kübarategijad
+753201	Juurdelõikaja
+753202	Lõigete valmistaja
+753290	Muud rõivaste ja muude toodete juurdelõikajad
+753301	Tikkija
+753302	Kunstlillede valmistaja
+753303	Pehmete mänguasjade valmistaja
+753304	Kokkuõmbleja
+753305	Pehme mööbli valmistaja
+753390	Muud tikkijad ja lähedaste erialade töötajad
+753401	Polsterdaja
+753490	Muud mööblipolsterdajad ja lähedaste erialade töötajad
+753501	Nahaparkal
+753502	Karusnahatöötleja
+753503	Komplekteerija-arvestaja
+753504	Parkimislahuste valmistaja
+753590	Muud karusnaha- ja nahatöötlejad
+753601	Jalatsivalmistaja
+753602	Nahktoodete valmistaja
+753603	Jalatsiparandaja
+753604	Sadulsepp
+753605	Kingsepp
+753690	Muud kingsepad ja lähedaste erialade töötajad
+754101	Päästetööde sukelduja
+754102	Päästetuuker
+754103	Allveetööline
+754190	Muud sukeldujad
+754201	Lõhkaja
+754202	Pürotehnik
+754290	Muud lõhkajad
+754301	Tehnoloogiliste protsesside kvaliteedikontrollija
+754302	Toodete kvaliteedikontrollija
+754303	Teenuste kvaliteedikontrollija
+754304	Tooraine ja pooltoodete kontrollija
+754305	Toodete sorteerija
+754390	Muud toodete sorteerijad ja katsetajad (välja arvatud toiduainete ja jookide degusteerijad ning sorteerijad)
+754401	Putukatõrje töötaja
+754490	Muud fumigeerijad ning kahjuri- ja umbrohutõrjujad
+754901	Klaasläätsede valmistaja
+754990	Muud mujal liigitamata oskus- ja käsitöölised
+811101	Karjääritööline
+811102	Pidevtoimega kaevandusmasinate operaator
+811190	Muud kaevandusseadmete operaatorid
+811201	Mineraalide töötlemise masinate operaator
+811202	Kivitöötlusmasinate operaator
+811290	Muud mineraalide ja kivimite töötlemise seadmete operaatorid
+811301	Puuraukude puurimisseadmete operaator
+811302	Tsementeerimisseadme masinist
+811303	Kompressori masinist
+811304	Naftatootmisseadmete operaator
+811390	Muud puurkaevude ja puuraukude puurijad ning lähedaste erialade töötajad
+811401	Kivitöötluspinkide operaator
+811402	Valubetoontoodete valmistamise masinate operaator
+811403	Tsementtoodete valmistamise masinate operaator
+811404	Tööstusteemantide töötlemise pinkide operaator
+811405	Mineraalsetest materjalidest toodete valmistamise masinate operaator
+811406	Betoonisegisti operaator
+811407	Tsemendisegisti operaator
+811490	Muud tsemenditootmise ning kivi ja muu mineraalse toorme töötlemise masinate operaatorid
+812101	Valtsimisseadme operaator
+812102	Metallisulataja
+812103	Automaatse metallivormimisliini operaator
+812104	Lõõmutaja
+812105	Karastaja
+812106	Õmblusteta torude ja torukeste tõmbepingi operaator
+812107	Traaditõmbepingi operaator
+812108	Metalliekstruuderi operaator
+812190	Muud metallide töötlemise seadmete operaatorid
+812201	Anodeerija
+812202	Metallikatmismasina operaator
+812203	Metalliviimistlusmasina operaator
+812204	Metalli galvaanilise katmise seadme operaator
+812205	Metalli lamineerimismasina operaator
+812206	Metalli värvimismasina operaator
+812207	Metallipuhastusmasina operaator
+812290	Muud metallide poleerimise, galvaanilise katmise ja muu pindamise seadmete operaatorid
+813101	Keemia- ja muude sarnaste tööstusharude masinate ja seadmete operaator
+813102	Keemiareaktori operaator (välja arvatud nafta ja maagaasi töötlemine)
+813103	Keemiliste lahuste valmistaja
+813104	Keemiliste reagentide ettevalmistusseadme operaator
+813105	Koksitootmisseadme operaator
+813106	Väetisetootmisseadme operaator
+813107	Gaasi veeldamise seadme operaator
+813108	Kummitootmisseadme operaator
+813109	Sünteetilise kiu tootmisseadme operaator
+813110	Radioaktiivsete jäätmete töötleja
+813111	Elektrolüüsiseadme operaator
+813112	Keemilise analüüsi laborant
+813113	Ravimite tootmise masinate operaator
+813114	Hügieenitarvete tootmise masinate operaator
+813115	Laskemoona tootmise masinate operaator
+813116	Lõhkeainete tootmise masinate operaator
+813117	Pürotehniliste toodete valmistamise masinate operaator
+813118	Tikutootmismasina operaator
+813190	Muud keemiatoodete valmistamise seadmete ja masinate operaatorid
+813201	Fotode trükkija
+813202	Fotoretuseerija ja -monteerija
+813203	Kinofilmi ilmutusmasina operaator
+813204	Fotopaberi tootmismasina operaator
+813205	Fotofilmi tootmismasina operaator
+813206	Kinofilmide kopeerimisseadme operaator
+813290	Muud fototoodete valmistamise masinate operaatorid
+814101	Kummiga katmise masina operaator
+814102	Kummisegude valmistamise masina operaator
+814103	Rehvide taastamise masina operaator
+814104	Kummitöötlusmasina operaator
+814105	Kummitoodete valmistamise masina operaator
+814106	Vulkaniseerija
+814107	Rehvide vahetaja ja taastaja
+814190	Muud kummitoodete valmistamise masinate operaatorid
+814201	Plasttoodete valmistamise masina operaator
+814202	Plasti tootmise masina operaator
+814290	Muud plasttoodete valmistamise masinate operaatorid
+814301	Papptoodete valmistamise masina operaator
+814302	Pabertoodete valmistamise masina operaator
+814390	Muud pabertoodete valmistamise masinate operaatorid
+815101	Niidi ja lõnga korrutusmasina operaator
+815102	Ketrusmasina operaator
+815103	Tekstiilkiudude ettevalmistusmasina operaator
+815104	Linatöötlusliini operaator
+815190	Muud kiudude ettevalmistamise, ketramise ja korrutamise masinate operaatorid
+815201	Kangastelgede meister-seadistaja
+815202	Kangastelgede operaator
+815203	Silmuskudumismasina operaator
+815204	Vaibakudumistelgede operaator
+815205	Žakaarkangastelgede operaator
+815206	Pitsivalmistusmasina operaator
+815207	Tekstiiltoodete kvaliteedikontrollija
+815290	Muud riide- ja silmuskudumismasinate operaatorid
+815301	Õmblusmasina operaator
+815302	Tikkimismasina operaator
+815390	Muud õmblus- ja tikkimismasinate operaatorid
+815401	Tekstiili pleegitusmasina operaator
+815402	Tekstiili kuivatusmasina operaator
+815403	Tekstiili värvimismasina operaator
+815404	Tekstiili immutusmasina operaator
+815405	Tekstiilikalandri operaator
+815406	Tekstiiltoodete puhastusseadme operaator
+815407	Tekstiili triikimispressi operaator
+815490	Muud pleegitus-, värvimis- ja puhastusmasinate operaatorid
+815501	Nahatöötlusmasina operaator
+815502	Karusnaha töötlemise masina operaator
+815590	Muud karusnaha ja naha töötlemise masinate operaatorid
+815601	Jalatsitootmismasina operaator
+815690	Muud jalatsite ja muude sarnaste toodete valmistamise masinate operaatorid
+815701	Pesumasina operaator
+815702	Pesumaja triikimismasina operaator
+815703	Pesu puhastusseadme operaator
+815704	Pesurullija
+815705	Pesukuivatusmasina operaator
+815790	Muud pesumasinate operaatorid
+815901	Tekstiiltoodete lõigete valmistamise masina operaator
+815902	Kübaravormide valmistamise masina operaator
+815903	Tekstiiltoodete juurdelõikusmasina operaator
+815904	Kübarate valmistamise masina operaator
+815905	Madratsite valmistamise masina operaator
+815906	Karusnahatoodete mudelite valmistamise masina operaator
+815907	Nahktoodete mudelite valmistamise masina operaator
+815908	Tootmisseadmete remontija
+815990	Muud mujal liigitamata tekstiil-, karusnaha- ja nahktoodete valmistamise masinate operaatorid
+816001	Kalatoodete valmistamise seadmete operaator
+816002	Kala külmutusseadmete operaator
+816003	Liha külmutusseadmete operaator
+816004	Lihatoodete valmistamise seadmete operaator
+816005	Piimatoodete valmistamise seadmete operaator
+816006	Piimatoodete külmseadmete operaator
+816007	Teraviljatöötlusseadmete operaator
+816008	Teraviljaelevaatori liinide ja imisüsteemide operaator
+816009	Leivaküpsetusseadmete operaator
+816010	Šokolaadi tootmisseadmete operaator
+816011	Šokolaaditoodete valmistamise seadmete operaator
+816012	Kondiitritoodete valmistamise seadmete operaator
+816013	Pastatoodete valmistamise seadmete operaator
+816014	Puu- ja köögiviljade külmutusseadmete operaator
+816015	Puu- ja köögiviljade töötlemise seadmete operaator
+816016	Suhkrutootmisseadmete operaator
+816017	Toiduainete tootmisliini operaator
+816018	Karastusjookide tootmisseadmete operaator
+816019	Pudelipesuseadme operaator
+816020	Tubakatoodete valmistamise seadmete operaator
+816021	Alkohoolsete jookide tootmisseadmete operaator
+816090	Muud toiduainete ja muude sarnaste toodete valmistamise masinate operaatorid
+817101	Tselluloosi tootmisseadme operaator
+817102	Papimasina operaator
+817103	Paberi katmismasina operaator
+817104	Paberitootmisseadmete operaator
+817105	Paberikalandri operaator
+817106	Paberi kuivatusmasina operaator
+817107	Paberisorteerija
+817108	Vanapaberi pressija
+817190	Muud tselluloosi- ja paberitootmisseadmete operaatorid
+817201	Puidutöötlusmasinate operaator
+817202	Raamsae operaator
+817203	Saeveski operaator
+817204	Puidutöötlusseadme operaator
+817205	Kihtpuidupressi operaator
+817290	Muud puidutöötlemisseadmete operaatorid
+818101	Klaasitöötluspingi seadistaja-operaator
+818102	Klaasi lõõmutusahju operaator
+818103	Põletusahju operaator
+818104	Klaasisulatusahju operaator
+818105	Klaasi karastusahju operaator
+818106	Klaasipuhumismasina operaator
+818107	Pudelite valmistamise masina operaator
+818108	Keraamika ja portselani tootmise masinate operaator
+818109	Klaasi graveerimismasina operaator
+818110	Klaasi viimistlusmasina operaator
+818111	Klaasitootmismasina operaator
+818112	Klaastoodete valmistamise masina operaator
+818113	Klaasi poleerimismasina operaator
+818114	Keraamika- ja portselantoodete valmistamise masinate operaator
+818115	Klaasi liivapritsiseadme operaator
+818116	Klaastoodete lõõmutaja
+818117	Sulatusahju täitja
+818118	Klaasivormimisseadme operaator
+818119	Klaasitootmise kontrollija
+818120	Klaaskiu tootmismasina operaator
+818121	Glasuuri valmistamise masina operaator
+818122	Klaaskiudtoodete vormija
+818190	Muud klaasi- ja keraamikatootmise seadmete operaatorid
+818201	Vedurikatla operaator
+818202	Laevakatla operaator
+818203	Soojussõlme operaator
+818204	Katlamaja operaator
+818205	Katlamaja meister
+818206	Jäävalmistusmasina operaator
+818207	Õhukompressori operaator
+818208	Gaasikompressori operaator
+818209	Külmutusseadmete operaator
+818210	Ventilatsiooniseadmete operaator
+818211	Teisaldatava kompressori masinist
+818212	Juhtpuldi operaator
+818290	Muud aurumasinate ja -katelde operaatorid
+818301	Pudelitesse villimise seadmete operaator
+818302	Märgistusseadmete operaator
+818303	Korkimisseadme operaator
+818304	Mahutite täitmise seadmete operaator
+818305	Etikettimisseadme operaator
+818306	Kauba märgistamise seadmete operaator
+818307	Pakkimisseadmete operaator
+818308	Templiseadme operaator
+818309	Doseerimis- ja pakkimismasina operaator
+818390	Muud pakke-, villimis- ja märgistusseadmete operaatorid
+818901	Isoleerimismasina operaator
+818902	Granulaatori operaator
+818903	Mikrolülituste tootmisseadmete operaator
+818904	Kaablite ja trosside ühendusseadmete operaator
+818905	Mähkimismasina operaator
+818906	Õhueraldusseadme operaator
+818907	Koopia- ja paljundusmasinate operaator
+818908	Turbabriketipressi operaator
+818909	Turbapressimisseadmete operaator
+818910	Nõudepesumasina operaator
+818911	Pesu- ja puhastusseadmete operaator
+818990	Muud mujal liigitamata paiksete seadmete ja masinate operaatorid
+821101	Põllumajandusmasinate koostaja
+821102	Sõidukimootorite koostaja
+821103	Tööstusmasinate koostaja
+821104	Mehaaniliste masinate koostaja
+821105	Sõidukite koosteliini operaator
+821106	Õhusõidukite koosteliini operaator
+821107	Koosteliini operaator (välja arvatud mootorsõidukite ja õhusõidukite koostamine)
+821190	Muud mehaaniliste masinate koostajad
+821201	Elektrikomponentide koostaja
+821202	Elektriseadmete koostaja
+821203	Elektroonikakomponentide koostaja
+821204	Elektroonikaseadmete koostaja
+821205	Raadioelektroonikaseadmete ja -aparaatide koostaja
+821290	Muud elektri- ja elektroonikaseadmete koostajad
+821901	Metalltoodete koostaja
+821902	Plasttoodete koostaja
+821903	Kummitoodete koostaja
+821904	Rehvimontöör
+821905	Puittoodete koostaja
+821906	Nahktoodete koostaja
+821907	Papptoodete koostaja
+821908	Tekstiiltoodete koostaja
+821909	Eri materjalidest toodete koostaja
+821990	Muud mujal liigitamata koostajad
+831101	Rongijuht
+831102	Rongijuhi abi
+831103	Raudteemasina juht või juhi abi
+831190	Muud veduri- ja rongijuhid
+831201	Raudteetranspordi hooldustöötaja
+831202	Vanempidurdaja raudteel
+831203	Raudtee pöörmeseadja
+831204	Raudtee signalist
+831205	Raudteemontöör
+831206	Rongikoosseisude koostaja
+831207	Rongide manööverdaja
+831208	Pidurdaja raudteel
+831209	Rongiliikluse korraldaja
+831290	Muud raudtee pidurdajad, signalistid ja pöörmeseadjad
+832101	Motokuller
+832190	Muud mootorrattajuhid
+832201	Kiirabiauto juht
+832202	Taksojuht
+832203	Sõiduautojuht
+832204	Autojuht-ekspedeerija
+832205	Kaubikujuht
+832206	Väikebussijuht
+832207	Rahvusvahelise reisijate- ja kaubaveo autojuht
+832208	Eriotstarbelise auto juht
+832290	Muud sõiduauto-, takso- ja kaubikujuhid
+833101	Bussijuht
+833102	Trollijuht
+833103	Rahvusvahelise reisijateveo juht
+833190	Muud bussi- ja trollijuhid
+833201	Veoautojuht
+833202	Tsisternautojuht
+833203	Prügiautojuht
+833204	Raskeveokijuht
+833205	Ohtlikke veoseid vedav autojuht
+833206	Rahvusvahelise kaubaveo autojuht
+833207	Tehnilise abi auto juht
+833208	Autoveoki (treileri) juht
+833209	Eriveoki juht
+833290	Muud raskeveokite ja muude kaubaveokite juhid
+834101	Põllumajandusmasina juht
+834102	Metsamasina operaator
+834190	Muud liikuvate põllu- ja metsatöömasinate juhid
+834201	Teemärgistusmasina operaator
+834202	Buldooserijuht
+834203	Ekskavaatorijuht
+834204	Teerullijuht
+834205	Turbatootmismasina juht
+834206	Teehöövlijuht
+834207	Vaiarammi operaator
+834208	Teekatte laoturi juht
+834209	Tee-ehitusmasina juht
+834210	Tee-ehitusmasina juhi abi
+834211	Vundamendi puurmasina operaator
+834212	Teepuhastusmasina juht
+834213	Pindade ja katendite puhastusmasina operaator
+834290	Muud mullatöömasinate ja muude sarnaste masinate juhid
+834301	Sadamatööline-mehhanisaator
+834302	Hüdromanipulaatori operaator
+834303	Sillaoperaator
+834304	Autokraanajuht
+834305	Konveierioperaator
+834306	Kraanajuht
+834307	Liftioperaator
+834308	Tõsteseadme operaator
+834309	Kanali- ja sadamalüüside operaator
+834310	Troppija
+834311	Lastiarvestaja (talman)
+834312	Eskalaatori järelevaataja
+834313	Karussellioperaator
+834390	Muud kraanade, tõsteseadmete ja muude sarnaste masinate juhid
+834401	Tõsteveoki juht
+834402	Tõsteplatvormi operaator
+834403	Mehhaniseeritud ja automatiseeritud ladude operaator
+834404	Tõstukijuht
+834405	Teisaldaja
+834490	Muud laadimisplatvormide ja tõstukite juhid
+835001	Pootsman
+835002	Laevapere liige
+835003	Majakavaht
+835004	Madrus
+835005	Siseveelaeva madrus
+835006	Kaldameeskonna pootsman
+835007	Kaldameeskonna madrus
+835008	Laevade läbipääsu korraldaja
+835090	Muud laevapere liikmed ja lähedaste erialade töötajad
+911101	Kodukoristaja
+911102	Koduköögi abitööline
+911103	Koduabiline
+911190	Muud kodukoristajad ja koduabilised
+911201	Toateenija
+911202	Koristaja
+911290	Muud büroode, hotellide ja muude asutuste koristajad, toateenijad ja abitöötajad
+912101	Käsitsi triikija
+912102	Käsitsi pesu pesija
+912103	Plekkide keemilise eemaldamise töötaja
+912190	Muud käsitsi pesu pesijad ja triikijad
+912201	Sõidukite puhastaja
+912202	Sõidukite pesija
+912290	Muud sõidukite pesijad
+912301	Aknapesija
+912901	Vaibapuhastaja
+912902	Ujumisbasseini puhastaja
+912903	Grafiti eemaldaja
+912904	Puhastus- ja pesumasinatega töötav koristaja
+912990	Muud mujal liigitamata puhastustöötajad
+921101	Taimekasvatuse abitööline
+921201	Loomakasvatuse abitööline
+921301	Taime- ja loomakasvatusega segamajandi abitööline
+921401	Aianduse ja köögiviljakasvatuse abitööline
+921501	Metsanduse abitööline
+921502	Haljastuse abitööline
+921601	Kalapüügi ja vesiviljeluse abitööline
+931101	Kaevanduse abitööline
+931102	Karjääri abitööline
+931201	Rajatiste ehituse abitööline
+931202	Hauakaevaja
+931203	Pinnase puhastaja
+931204	Mullakaevaja
+931205	Veevarustuse abitööline
+931206	Ehitiste hoolduse abitööline
+931290	Muud rajatiste ehituse abitöölised
+931301	Hoonete ehituse abitööline
+931302	Lammutustööde abitööline
+932101	Käsitsi etikettide kleepija
+932102	Käsitsi pudelitesse villija
+932103	Käsitsi pakkija
+932104	Käsitsi märgistaja
+932190	Muud käsitsi pakkijad
+932901	Töötleva tööstuse abitööline
+932902	Gaasiballoonide vastuvõtja
+932903	Tulekustutite täitja
+932990	Muud mujal liigitamata töötleva tööstuse abitöölised
+933101	Pedaalsõiduki juht
+933201	Kutsar
+933202	Mootorita põllumajandusmasina juht
+933301	Sadamatööline
+933302	Laadija
+933390	Muud laadijad
+933401	Müügisaali töötaja
+933402	Kaubariiulite täitja
+933490	Muud kaubapaigutajad
+941101	Kiirtoidu valmistaja
+941102	Kiirtoidutellimuste vastuvõtja
+941103	Pitsaküpsetaja
+941190	Muud kiirtoidu valmistajad
+941201	Köögiabiline
+941202	Koka abi (välja arvatud koduköögis)
+941203	Nõudepesija
+941290	Muud köögiabilised
+951001	Plakatikleepija
+951002	Kingapuhastaja
+951003	Autoklaaside käsitsi pesija
+951004	Autode valvur
+951005	Tasuta ajakirjandusväljaannete levitaja
+951090	Muud tänaval teenuste osutajad
+952001	Tänavamüüja (välja arvatud toiduainete müüja)
+952002	Teatri kavalehtede müüja
+952090	Muud tänavamüüjad (välja arvatud toiduainete müüjad)
+961101	Prügikorjaja
+961102	Jäätmekoguja
+961190	Muud olmejäätmete kogujad
+961201	Prügila tööline
+961290	Muud olmejäätmete sorteerijad
+961301	Kojamees
+961302	Tänavapuhastaja
+961303	Kalmistuvaht
+961304	Heakorratööline
+961390	Muud kojamehed ja lähedaste erialade töötajad
+962101	Hotelli käskjalg
+962102	Golfipallide kätteandja
+962103	Kojukandja
+962104	Pakikandja
+962105	Liftisaatja
+962190	Muud kullerid, käskjalad ja pakikandjad
+962201	Üldabitööline
+962202	Hooajaline abitööline (välja arvatud põllumajanduses)
+962290	Muud üldabitöölised
+962301	Automaatidest raha koguja
+962302	Müügiautomaatide kontrollija
+962303	Arvestinäitude kontrollija
+962390	Muud automaatidest raha kogujad ja arvestinäitude kontrollijad
+962901	Uksehoidja
+962902	Kiriku hooldaja
+962903	Kirikukellalööja
+962904	Katlamaja tööline
+962905	Lõbustuspargi teenindaja
+962906	Riidehoiutöötaja
+962907	Järelevaataja (korrapidaja)
+962908	Piletikontrolör
+962909	Valvur
+962910	Korrapidaja
+962911	Statist
+962990	Muud mujal liigitamata abitöölised
+011001	Kaitseväe ohvitser
+021001	Kaitseväe allohvitser
+031001	Kaitseväe reamees

@@ -2,7 +2,7 @@
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { deleteAvatar, saveCandidateProfile, uploadAvatar } from '@/modules/candidate-profile/api';
+import { deleteAvatar, deleteCover, saveCandidateProfile, uploadAvatar, uploadCover } from '@/modules/candidate-profile/api';
 import { useLanguageStore } from '@/stores/language';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { computed, ref, watch } from 'vue';
@@ -27,12 +27,14 @@ const props = defineProps({
 const emit = defineEmits(['saved']);
 const data = ref({});
 const avatar = ref(null);
+const cover = ref(null);
 const errors = ref({});
 const problem = ref('');
 const notice = ref('');
 const busy = ref(false);
 const savingProfile = ref(false);
 const uploadProgress = useUploadProgress();
+const coverProgress = useUploadProgress();
 const language = useLanguageStore();
 const { text: uiText } = language;
 const headlineMax = computed(() => props.profile.field_limits?.headline);
@@ -49,6 +51,7 @@ watch(() => props.section, () => {
     problem.value = '';
     notice.value = '';
     avatar.value = null;
+    cover.value = null;
 }, { immediate: true });
 
 
@@ -82,11 +85,12 @@ async function commit(action, successKey, editingPhoto = false) {
         const response = await action();
         if (!editingPhoto) data.value = { ...response.data.profile };
         emit('saved', response.data, editingPhoto);
-        avatar.value = null;
+        if (editingPhoto === 'cover') cover.value = null;
+        else if (editingPhoto) avatar.value = null;
         notice.value = successKey;
         return response.data;
     } catch (reason) {
-        const submittedFields = new Set(['avatar', 'country_code', 'region_id', 'city_id', ...fields.value.map(({ key }) => key)]);
+        const submittedFields = new Set(['avatar', 'cover', 'country_code', 'region_id', 'city_id', ...fields.value.map(({ key }) => key)]);
         errors.value = Object.fromEntries(Object.entries(validationErrors(reason)).filter(([key]) =>
             submittedFields.has(key.split('.')[0].replace(/_document$/, ''))));
         if (!Object.keys(errors.value).length) problem.value = failure(reason, uiText('errors.saveFailed'));
@@ -102,6 +106,13 @@ function upload() {
     const payload = new FormData();
     payload.set('avatar', avatar.value);
     commit(() => uploadProgress.send((onUploadProgress) => uploadAvatar(payload, { onUploadProgress })), 'candidate.profile.photoSaved', true);
+}
+
+function storeCover() {
+    if (!cover.value) return;
+    const payload = new FormData();
+    payload.set('cover', cover.value);
+    commit(() => coverProgress.send((onUploadProgress) => uploadCover(payload, { onUploadProgress })), 'candidate.cover.saved', 'cover');
 }
 
 const pendingChanges = computed(input);
@@ -162,7 +173,8 @@ async function save() {
             <UiLink :to="{ name: 'candidate.profile', query: { section: 'privacy' } }" purpose="text" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</UiLink>
         </p>
 
-        <div v-if="section === 'identity'" class="grid items-start gap-4 rounded-lg border border-subtle bg-canvas p-4 sm:layout-icon-content">
+        <UiForm v-if="section === 'identity'" validation-route="audience.candidate.profile.avatar.store" @submit="upload"
+            class="grid items-start gap-4 rounded-lg border border-subtle bg-canvas p-4 sm:layout-icon-content">
             <UiAvatar v-if="avatarSrc" :src="avatarSrc" :name="profile.name" :aria-label="uiText('candidate.ui.your-profile-photo')" size="xl" />
             <div class="space-y-3">
                 <FormField id="candidate-profile-avatar" :label="uiText('candidate.ui.profile-photo')" name="avatar" :description="uiText('candidate.avatar.fileRequirements')" :error="errors.avatar" :disabled="busy">
@@ -174,10 +186,23 @@ async function save() {
                         @click="commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true)"><UiIcon name="delete" size="inline" /> {{ uiText('candidate.ui.remove-photo') }}</UiButton>
                 </div>
             </div>
-        </div>
+        </UiForm>
+
+        <UiForm v-if="section === 'identity'" validation-route="audience.candidate.profile.cover.store" class="space-y-3" @submit="storeCover">
+            <FormField id="candidate-profile-cover" name="cover" :label="uiText('candidate.cover.label')"
+                :description="uiText('candidate.cover.hint')" :error="errors.cover" :disabled="busy">
+                <FormImageUpload v-model="cover" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880"
+                    :preview-label="uiText('candidate.cover.label')" @ready="storeCover" />
+            </FormField>
+            <UiProgress v-if="coverProgress.active.value" :value="coverProgress.percent.value" :label="uiText('candidate.cover.label')" show-value />
+            <UiButton v-if="profile.profile.cover_url" variant="secondary" type="button" :class="button" :disabled="busy"
+                @click="commit(() => deleteCover(), 'candidate.cover.removed', 'cover')">
+                <UiIcon name="delete" size="inline" /> {{ uiText('candidate.cover.remove') }}
+            </UiButton>
+        </UiForm>
 
         <UiForm validation-route="audience.candidate.profile.update" :validation-values="data" :validation-issues="localIssues" class="space-y-4" @submit="save">
-            <FormErrorSummary v-if="Object.keys(errors).length && !errors.avatar" :errors="errors" :title="uiText('auth.failure.validation')"
+            <FormErrorSummary v-if="Object.keys(errors).length && !errors.avatar && !errors.cover" :errors="errors" :title="uiText('auth.failure.validation')"
                 :field-ids="Object.fromEntries(Object.keys(errors).map((field) => [field, fieldId(field)]))" focus-on-error />
             <EditorFields v-model="data" :fields="fields" :errors="errors" :busy="busy" identity />
             <p v-if="problem" role="alert" class="text-sm text-danger">{{ problem }}</p>

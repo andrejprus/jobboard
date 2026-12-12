@@ -4,6 +4,9 @@ namespace Database\Seeders;
 
 use App\Enums\JobCategories\OccupationLinkKind as Link;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\OccupationImport;
+use App\Services\JobCategories\OccupationIndex;
+use App\Services\JobCategories\OccupationRelease;
 use App\Models\JobCategories\OccupationReferenceLink;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\JobCategories\ReferenceSourceRecord;
@@ -21,15 +24,16 @@ final class OccupationCatalogSeeder extends Seeder
 {
     private const SOURCES = [
         'isco' => 'isco_groups',
-        'nace' => 'industries',
         'skills' => 'skills',
         'occupations' => 'professions',
     ];
 
-    public function run(?string $datasetPath = null): void
+    public function run(?string $datasetPath = null, ?string $locale = null): void
     {
         $dataset = EscoDataset::open($datasetPath ?? database_path('data/occupations'));
-        DB::transaction(function () use ($dataset): void {
+        $inspection = (new OccupationRelease)->inspect($dataset);
+        DB::transaction(function () use ($dataset, $datasetPath, $locale, $inspection): void {
+            $this->callWith(CompanyIndustryClassificationSeeder::class, ['datasetPath' => $datasetPath]);
             $this->call(JobCategoryTreeSeeder::class);
             $branches = ReferenceEntry::query()->where('kind', 'subcategories')->pluck('id', 'code')->all();
             $mapping = require database_path('data/occupations/isco-branches.php');
@@ -37,14 +41,14 @@ final class OccupationCatalogSeeder extends Seeder
                 throw new RuntimeException('An ISCO mapping references a missing JobBoard branch.');
             }
             $fallback = $this->otherOccupations();
-            $installedClassifications = ReferenceSourceRecord::query()->whereIn('source', ['isco-08', 'nace-2-1'])
+            $installedClassifications = ReferenceSourceRecord::query()->where('source', 'isco-08')
                 ->pluck('uri')->flip()->all();
 
             foreach (self::SOURCES as $source => $kind) {
                 foreach (LazyCollection::make(fn () => $dataset->records($source))->chunk(60) as $records) {
                     if ($kind === 'skills') {
-                        $this->addReferences($records->reject($this->isSkill(...))->values()->all(), 'skill_groups', $source, $dataset->version(), $branches, $mapping, $fallback);
-                        $records = $records->filter($this->isSkill(...))->values();
+                        $this->addReferences($records->reject(OccupationRelease::isSkill(...))->values()->all(), 'skill_groups', $source, $dataset->version(), $branches, $mapping, $fallback);
+                        $records = $records->filter(OccupationRelease::isSkill(...))->values();
                     }
                     $this->addReferences($records->all(), $kind, $source, $dataset->version(), $branches, $mapping, $fallback);
                 }
@@ -53,7 +57,18 @@ final class OccupationCatalogSeeder extends Seeder
             $references = ReferenceSourceRecord::query()->pluck('reference_id', 'uri')->all();
             $this->linkSourceConcepts($dataset, $references, $installedClassifications);
             $this->linkEditorialBranches($references);
-            $this->addJobBoardSpecializations($references, $branches);
+            $this->callWith(ProfessionSpecializationsSeeder::class, ['references' => $references]);
+            $this->callWith(LpkOccupationRelationsSeeder::class, ['references' => $references]);
+            $this->callWith(OccupationTranslationsSeeder::class, ['datasetPath' => $datasetPath, 'locale' => $locale]);
+            $this->callWith(ProfessionSynonymsSeeder::class, ['locale' => $locale, 'requireAllTargets' => true]);
+            $this->call(OccupationTermsSeeder::class);
+            $import = OccupationImport::query()->firstOrNew([
+                'source' => 'esco', 'version' => $dataset->version(), 'locale' => $locale ?? '*', 'checksum' => $dataset->checksum(),
+            ]);
+            if (! $import->exists || ($import->statistics['editorial']['checksum'] ?? null) !== $inspection['editorial']['checksum']) {
+                $import->fill(['statistics' => $inspection, 'imported_at' => now()])->save();
+            }
+            OccupationIndex::invalidate();
         }, attempts: 3);
     }
 
@@ -82,7 +97,7 @@ final class OccupationCatalogSeeder extends Seeder
             $source = $catalog[$code]['labels'] ?? [];
             $previous = ['en' => $branch->name, ...$source];
             $defaults = ($editorial[$code] ?? []) + $source;
-            $labels = ($current === [] || $current == $previous) && $defaults !== [] && $branch->created_at == $branch->updated_at
+            $labels = ($current === [] || $current === ['en' => $branch->name] || $current == $previous) && $defaults !== [] && $branch->created_at == $branch->updated_at
                 ? ['en' => $branch->name, ...$defaults] : $current;
             if ($labels !== $current) {
                 ReferenceEntry::withoutTimestamps(fn () => $branch->forceFill(['labels' => $this->json($labels)])->save());
@@ -107,7 +122,6 @@ final class OccupationCatalogSeeder extends Seeder
         return ReferenceEntry::unguarded(fn () => ReferenceEntry::query()->firstOrCreate(['kind' => 'categories', 'code' => 'other-occupations'], [
             'name' => $native->name,
             'native_id' => $native->id,
-            'labels' => $this->json(['lt' => 'Kitos profesijos', 'ru' => 'Другие профессии']),
         ]))->id;
     }
 
@@ -152,7 +166,7 @@ final class OccupationCatalogSeeder extends Seeder
             }
             $identities[] = [
                 'reference_id' => $reference, 'source' => match ($source) {
-                    'isco' => 'isco-08', 'nace' => 'nace-2-1', default => 'esco'
+                    'isco' => 'isco-08', default => 'esco'
                 },
                 'version' => $version, 'uri' => $uri, 'classification_code' => $row['code'] ?? null,
                 'metadata' => $this->json(array_intersect_key($row, array_flip(['synonyms', 'parents', 'types', 'regulation', 'related']))),
@@ -171,11 +185,6 @@ final class OccupationCatalogSeeder extends Seeder
         ], $names));
 
         return Skill::query()->whereIn('name', $names)->pluck('id', 'name');
-    }
-
-    private function isSkill(array $record): bool
-    {
-        return str_starts_with($record['uri'], 'http://data.europa.eu/esco/skill/') && ! empty($record['types']);
     }
 
     private function linkSourceConcepts(EscoDataset $dataset, array $references, array $installedClassifications): void
@@ -206,64 +215,36 @@ final class OccupationCatalogSeeder extends Seeder
                 OccupationReferenceLink::query()->insertOrIgnore($chunk);
             }
         }
-        foreach (['isco', 'nace', 'skills'] as $source) {
-            foreach (LazyCollection::make(fn () => $dataset->records($source))->chunk(80) as $records) {
-                foreach ($records as $row) {
-                    $parent = $references[$row['parents'][0] ?? ''] ?? null;
-                    if ($parent !== null && $parent !== $references[$row['uri']] && ! isset($installedClassifications[$row['uri']])) {
-                        if ($source === 'skills') {
-                            OccupationReferenceLink::query()->insertOrIgnore($this->link($references[$row['uri']], $parent, Link::Broader));
-                        } else {
-                            ReferenceEntry::query()->whereKey($references[$row['uri']])->whereNull('parent_id')->update(['parent_id' => $parent]);
-                        }
+        foreach (LazyCollection::make(fn () => $dataset->records('skills'))->chunk(120) as $records) {
+            $links = [];
+            foreach ($records as $row) {
+                foreach ($row['parents'] ?? [] as $uri) {
+                    $parent = $references[$uri] ?? null;
+                    if ($parent !== null && $parent !== $references[$row['uri']]) {
+                        $links[] = $this->link($references[$row['uri']], $parent, Link::Broader);
                     }
                 }
             }
+            foreach (array_chunk($links, 240) as $chunk) {
+                OccupationReferenceLink::query()->insertOrIgnore($chunk);
+            }
         }
-    }
-
-    private function addJobBoardSpecializations(array $references, array $branches): void
-    {
-        $catalog = require database_path('data/occupations/jobboard-specializations.php');
-        foreach ($catalog['occupations'] as $code => $record) {
-            $source = $references['http://data.europa.eu/esco/occupation/'.$record['esco']] ?? null;
-            if ($source === null) {
-                continue;
+        foreach (LazyCollection::make(fn () => $dataset->records('isco'))->chunk(80) as $records) {
+            $parents = [];
+            foreach ($records as $row) {
+                if (isset($installedClassifications[$row['uri']]) || empty($row['parents'])) {
+                    continue;
+                }
+                $parent = $references[$row['parents'][0]] ?? throw new RuntimeException('Missing ISCO-08 parent.');
+                $parents[$references[$row['uri']]] = $parent;
             }
-            $profession = isset($record['labels']) ? ReferenceEntry::unguarded(fn () => ReferenceEntry::query()->firstOrCreate(['kind' => 'professions', 'code' => $code], [
-                'name' => $record['labels']['en'],
-                'labels' => $this->json($record['labels']),
-                'parent_id' => $branches[$record['branch']],
-            ]))->id : $source;
-            if ($profession !== $source) {
-                OccupationReferenceLink::query()->insertOrIgnore($this->link($profession, $source, Link::Broader));
-            }
-            foreach ($record['also_in'] ?? [] as $branch) {
-                OccupationReferenceLink::query()->insertOrIgnore($this->link($profession, $branches[$branch], Link::Category));
-            }
-            foreach ($record['skills'] ?? [] as $skill) {
-                $reference = $references['http://data.europa.eu/esco/skill/'.$skill] ?? null;
-                if ($reference !== null) {
-                    OccupationReferenceLink::query()->insertOrIgnore($this->link($profession, $reference, Link::OptionalSkill));
+            if ($parents !== []) {
+                $rows = ReferenceEntry::query()->whereKey(array_keys($parents))->whereNull('parent_id')->get()
+                    ->map(static fn (ReferenceEntry $entry): array => [...$entry->getAttributes(), 'parent_id' => $parents[$entry->id]])->all();
+                if ($rows !== []) {
+                    ReferenceEntry::query()->upsert($rows, ['id'], ['parent_id', 'updated_at']);
                 }
             }
-            foreach ($record['positions'] ?? [] as $position => $labels) {
-                $entry = ReferenceEntry::unguarded(fn () => ReferenceEntry::query()->firstOrCreate(['kind' => 'positions', 'code' => $position], [
-                    'name' => $labels['en'], 'labels' => $this->json($labels), 'parent_id' => $profession,
-                ]));
-                $this->linkCertifications($entry->id, $record['position_certifications'][$position] ?? [], $catalog['certifications']);
-            }
-            $this->linkCertifications($profession, $record['certifications'] ?? [], $catalog['certifications']);
-        }
-    }
-
-    private function linkCertifications(int $occupation, array $codes, array $names): void
-    {
-        foreach ($codes as $code) {
-            $entry = ReferenceEntry::unguarded(fn () => ReferenceEntry::query()->firstOrCreate(['kind' => 'certifications', 'code' => $code], [
-                'name' => $names[$code],
-            ]));
-            OccupationReferenceLink::query()->insertOrIgnore($this->link($occupation, $entry->id, Link::Certification));
         }
     }
 

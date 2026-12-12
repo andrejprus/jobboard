@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'related_category' => 'Valige teine aktiivne kategooria, mis on seotud valitud ametiga.',
+    'skill_priorities' => 'Oskuste loend peab vastama nõutavate ja soovituslike oskuste koondloendile.',
+    'profession_duplicate' => 'See nimetus või selle rööpnimetus on juba kataloogis. Siduge ettepanek olemasoleva ametiga või lükake see tagasi.',
+    'lpk' => [
+        'original' => 'Säilitage klassifikaatori ametlik leedukeelne nimetus.',
+    ],
     'occupation_skill_overlap' => 'Enne oskuse lisamist eemaldage see teisest oskuste rühmast.',
     'occupation_branch' => 'Valige valitud ametirühma kuuluv valik.',
     'safe_url' => 'Sisestage kehtiv HTTP- või HTTPS-aadress.',

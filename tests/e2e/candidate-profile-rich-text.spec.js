@@ -168,7 +168,7 @@ test('candidate edits personal, contact and regional settings from a mobile prof
     await page.getByRole('dialog', { name: 'Edit selected image' }).getByRole('button', { name: 'Use edited image' }).click();
     expect((await jsonFrom(await uploaded)).data.profile.avatar).toBe('/api/v1/candidate/profile/avatar');
     await expect(main.getByRole('img', { name: 'Your profile photo' })).toBeVisible();
-    const avatar = main.locator('[aria-labelledby="candidate-profile-name"] img');
+    const avatar = main.locator('[aria-labelledby="candidate-profile-name"] img[src*="/profile/avatar"]');
     await expect(avatar).toHaveAttribute('src', '/api/v1/candidate/profile/avatar?v=1&w=96');
     await avatar.scrollIntoViewIfNeeded();
     await expect.poll(() => avatar.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
@@ -251,4 +251,39 @@ test('a portfolio upload carries its formatted description with the attachment',
     expect(data.assets[0].name).toBe('portfolio.pdf');
     await expect(page.locator('.rich-text strong', { hasText: description })).toBeVisible();
     await expect(page.getByRole('link', { name: 'portfolio.pdf', exact: true })).toBeVisible();
+});
+
+test('candidate replaces a profile cover without discarding identity edits', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await registerCandidate(page, 'profile-cover@example.test');
+    await page.goto('/candidate/profile');
+    const main = page.getByRole('main');
+    const name = main.getByLabel('First name', { exact: true });
+    const hero = main.locator('[aria-labelledby="candidate-profile-name"] img[src*="/profile/cover"]');
+    const url = '/api/v1/candidate/profile/cover';
+    await name.fill('Milda');
+    for (const [index, file] of ['architecture-planning', 'aviation-aerospace'].entries()) {
+        await main.getByLabel('Profile cover', { exact: true }).setInputFiles('database/data/media/studio/images/' + file + '.webp');
+        const uploaded = responseFor(page, 'POST', url);
+        await page.getByRole('dialog', { name: 'Edit selected image' }).getByRole('button', { name: 'Use edited image' }).click();
+        expect((await jsonFrom(await uploaded)).data.profile.cover_url).toBe(url);
+        await expect(hero).toHaveAttribute('src', url + '?v=' + (index + 1) + '&w=320');
+        await expect.poll(() => hero.evaluate((image) => image.complete && image.naturalWidth >= 320)).toBe(true);
+        await expect(name).toHaveValue('Milda');
+    }
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
+    await expect(hero).toBeVisible();
+    await expect(name.or(page.locator('#candidate-profile-first_name'))).toHaveValue('Milda');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'en');
+    await expect(name).toHaveValue('Milda');
+    expect(await horizontalOverflow(page)).toBe(0);
+    await page.reload();
+    await expect(hero).toBeVisible();
+    const deleted = responseFor(page, 'DELETE', url);
+    await main.getByRole('button', { name: 'Remove cover', exact: true }).click();
+    expect((await jsonFrom(await deleted)).data.profile).not.toHaveProperty('cover_url');
+    await expect(hero).toHaveCount(0);
+    await page.reload();
+    await expect(name).toBeVisible();
+    await expect(hero).toHaveCount(0);
 });

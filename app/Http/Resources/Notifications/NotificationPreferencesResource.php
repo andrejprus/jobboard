@@ -10,7 +10,11 @@ final class NotificationPreferencesResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return ['in_app' => $this->resource['in_app'], 'email' => (object) $this->resource['email']];
+        return [
+            'in_app' => $this->resource['in_app'],
+            'email' => (object) $this->resource['email'],
+            'search_digest' => $this->resource['search_digest'],
+        ];
     }
 
     public function withResponse(Request $request, JsonResponse $response): void

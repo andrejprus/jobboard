@@ -2,10 +2,20 @@
 
 namespace App\Http\Resources\Candidates\Admin;
 
+use App\Models\Users\User;
 use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin User
+ * @property-read string|null $profile_category
+ * @property-read bool|int|null $profile_hidden
+ * @property-read string $profile_visibility
+ * @property-read int $profile_completion_percent
+ * @property-read int $resume_count
+ * @property-read string|null $profile_updated_at
+ */
 final class CandidateAdminResource extends JsonResource
 {
     public function toArray(Request $request): array

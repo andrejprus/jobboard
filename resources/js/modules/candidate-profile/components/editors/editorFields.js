@@ -50,6 +50,10 @@ export const legacyExperienceAchievements = localized('achievements', 'candidate
 export const experienceFields = [
     localized('company_name', 'candidate.experience.company', 'text', { maxlength: 150, required: true }),
     localized('job_title', 'candidate.experience.jobTitle', 'text', { maxlength: 150, required: true }),
+    reference('category_key', null, 'categories', { labelKey: 'common.ui.professional-category', valueKey: 'code', allowLegacy: true }),
+    reference('subcategory_code', null, 'subcategories', { labelKey: 'common.ui.subcategory', valueKey: 'code', allowLegacy: true }),
+    reference('profession_code', null, 'professions', { labelKey: 'candidate.profile.professionCatalogLabel', valueKey: 'code', allowLegacy: true }),
+    reference('specialization_id', null, 'positions', { labelKey: 'candidate.profile.catalogSpecialization', valueKey: 'id' }),
     reference('position_code', null, 'positions', {
         labelKey: 'candidate.profile.positionCatalogLabel', valueKey: 'code', allowLegacy: true,
     }),
@@ -94,6 +98,7 @@ export const educationFields = [
 ];
 
 export const certificateFields = [
+    reference('certification_id', null, 'certifications', { labelKey: 'candidate.profile.catalogCertification', valueKey: 'id' }),
     localized('name', 'candidate.records.fields.certificateName', 'text', { maxlength: 150, required: true }),
     localized('issuer', 'candidate.records.fields.issuer', 'text', { maxlength: 150, required: true }),
     localized('issue_date', 'candidate.records.fields.issueDate', 'date'),

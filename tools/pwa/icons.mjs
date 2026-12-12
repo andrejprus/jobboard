@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
-import { IconBriefcase } from '@tabler/icons-vue';
+import { BriefcaseBusiness } from '@lucide/vue';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 
@@ -29,7 +29,7 @@ if (check) {
     try {
         for (const [file, size, scale, height = size] of designs) {
             const icon = await renderToString(createSSRApp({
-                render: () => h(IconBriefcase, { size: height * scale, color: '#fff', strokeWidth: 2 }),
+                render: () => h(BriefcaseBusiness, { size: height * scale, color: '#fff', strokeWidth: 2 }),
             }));
             const page = await browser.newPage({ viewport: { width: size, height } });
             await page.setContent(`<!doctype html><html><body style="margin:0;display:grid;place-items:center;height:100vh;background:${blue}">${icon}</body></html>`);

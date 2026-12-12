@@ -52,7 +52,7 @@ final class SeoConfiguration
     public function settings(string $locale): array
     {
         $defaults = array_fill_keys(self::SETTINGS_FLAGS, true);
-        $data = $this->available('seo_settings')
+        $data = $this->available(SeoSetting::class)
             ? SeoSetting::query()->where('locale', $locale)->first()?->data
             : null;
 
@@ -67,28 +67,28 @@ final class SeoConfiguration
     /** @return array<string, array> */
     public function overridesByLocale(string $path): array
     {
-        return $this->available('seo_metadata')
+        return $this->available(SeoMetadata::class)
             ? SeoMetadata::query()->where('path', $path)->pluck('data', 'locale')->all()
             : [];
     }
 
     public function template(string $type, string $locale): ?array
     {
-        return $this->available('seo_templates')
+        return $this->available(SeoTemplate::class)
             ? SeoTemplate::query()->where('type', $type)->where('locale', $locale)->first()?->data
             : null;
     }
 
     public function redirect(string $path): ?SeoRedirect
     {
-        return $this->available('seo_redirects')
+        return $this->available(SeoRedirect::class)
             ? SeoRedirect::query()->where('source_path', $path)->where('enabled', true)->first()
             : null;
     }
 
     public function publishedLanding(string $slug, string $locale): ?SeoLandingPage
     {
-        if (! $this->available('seo_landing_pages')) {
+        if (! $this->available(SeoLandingPage::class)) {
             return null;
         }
         $landing = $this->publicLandings()->where('slug', $slug)->where('locale', $locale)->first();
@@ -99,7 +99,7 @@ final class SeoConfiguration
     /** @return Collection<int, SeoLandingPage> */
     public function indexableLandings(?string $locale = null): Collection
     {
-        return $this->available('seo_landing_pages')
+        return $this->available(SeoLandingPage::class)
             ? $this->publicLandings()->where('published_indexable', true)->when($locale, fn (Builder $query) => $query->where('locale', $locale))
                 ->orderBy('locale')->orderBy('slug')->get()->each($this->publishedRecord(...))
             : new Collection;
@@ -149,6 +149,7 @@ final class SeoConfiguration
         return Str::squish(PublicPage::plain(implode(' · ', $rendered)));
     }
 
+    /** @return Builder<SeoLandingPage> */
     private function publicLandings(): Builder
     {
         return SeoLandingPage::query()->whereNotNull('published_data')->whereNotNull('published_at')
@@ -157,11 +158,14 @@ final class SeoConfiguration
 
     private function publishedRecord(SeoLandingPage $landing): SeoLandingPage
     {
-        return $landing->forceFill([...$landing->published_data, 'indexable' => $landing->published_indexable, 'approved' => true]);
+        $data = $landing->published_data ?? throw new \LogicException('Unpublished landing page.');
+
+        return $landing->forceFill([...$data, 'indexable' => $landing->published_indexable, 'approved' => true]);
     }
 
-    private function available(string $table): bool
+    /** @param class-string<\Illuminate\Database\Eloquent\Model> $model */
+    private function available(string $model): bool
     {
-        return once(fn () => Schema::hasTable($table));
+        return once(fn () => Schema::hasTable((new $model)->getTable()));
     }
 }

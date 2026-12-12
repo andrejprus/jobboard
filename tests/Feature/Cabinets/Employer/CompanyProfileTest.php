@@ -28,12 +28,12 @@ class CompanyProfileTest extends TestCase
         $profile = CompanyProfile::factory()->withPublicOffice()->create(['short_description' => 'Before migration']);
         $migration = require database_path('migrations/2026_12_26_000140_extend_company_public_profiles.php');
         $migration->down();
-        self::assertFalse(Schema::hasColumn('company_profiles', 'office_latitude'));
-        self::assertFalse(Schema::hasColumn('company_profiles', 'demo_profile_seeded_at'));
+        self::assertFalse(Schema::hasColumn((new CompanyProfile)->getTable(), 'office_latitude'));
+        self::assertFalse(Schema::hasColumn((new CompanyProfile)->getTable(), 'demo_profile_seeded_at'));
         self::assertSame('Before migration', $profile->refresh()->short_description);
         $migration->up();
-        self::assertTrue(Schema::hasColumns('company_profiles', CompanyProfile::PUBLIC_DETAIL_FIELDS));
-        self::assertTrue(Schema::hasColumn('company_profiles', 'demo_profile_seeded_at'));
+        self::assertTrue(Schema::hasColumns((new CompanyProfile)->getTable(), CompanyProfile::PUBLIC_DETAIL_FIELDS));
+        self::assertTrue(Schema::hasColumn((new CompanyProfile)->getTable(), 'demo_profile_seeded_at'));
         self::assertNull($profile->refresh()->office_latitude);
         self::assertSame('Before migration', $profile->short_description);
     }

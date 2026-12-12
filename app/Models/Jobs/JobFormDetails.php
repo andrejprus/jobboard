@@ -2,6 +2,14 @@
 
 namespace App\Models\Jobs;
 
+use App\Actions\Jobs\IndexAdditionalCategories;
+use App\Actions\Jobs\IndexJobCertifications;
+use App\Actions\Jobs\IndexSkillPriorities;
+use App\Models\JobCategories\JobCertificationLink;
+use App\Services\JobCategories\ReferenceCatalog;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobCategoryLink;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\ApplicationMethod;
 use App\Enums\Jobs\JobContactVisibility;
@@ -18,7 +26,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
 
-/** @property array<string, mixed> $data */
+/**
+ * @property array<string, mixed> $data
+ * @property-read array<string, mixed>|null $editor_salary
+ * @property int|null $salary_min_minor
+ * @property int|null $salary_max_minor
+ */
 #[ObservedBy(JobFormIndexingObserver::class)]
 class JobFormDetails extends Model
 {
@@ -31,7 +44,7 @@ class JobFormDetails extends Model
 
     protected $fillable = ['job_id', 'data'];
 
-    protected $hidden = ['salary_min_minor', 'salary_max_minor', 'application_deadline_micros', 'preference_latitude', 'preference_longitude', 'profession_id'];
+    protected $hidden = ['salary_min_minor', 'salary_max_minor', 'application_deadline_micros', 'preference_latitude', 'preference_longitude', 'profession_id', 'subcategory_id', 'specialization_id'];
 
     protected function casts(): array
     {
@@ -43,6 +56,11 @@ class JobFormDetails extends Model
 
     protected static function booted(): void
     {
+        static::saved(static function (self $details): void {
+            app(IndexAdditionalCategories::class)->execute($details);
+            app(IndexJobCertifications::class)->execute($details);
+            app(IndexSkillPriorities::class)->execute($details);
+        });
         static::saving(static function (self $model): void {
             if ($model->isDirty('data')) {
                 $model->forceFill(SalaryAmounts::jobForm($model->data ?? []));
@@ -68,6 +86,26 @@ class JobFormDetails extends Model
         return [(float) $latitude, (float) $longitude];
     }
 
+    /** @return BelongsToMany<Category, $this, JobCategoryLink> */
+    public function additionalCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, JobCategoryLink::class, 'job_id', 'category_id');
+    }
+
+    /** @return BelongsToMany<ReferenceEntry, $this, JobCertificationLink> */
+    public function certifications(): BelongsToMany
+    {
+        return $this->belongsToMany(ReferenceEntry::class, JobCertificationLink::class, 'job_id', 'certification_id')
+            ->withPivot('required')->where('kind', 'certifications');
+    }
+
+    /** @return BelongsToMany<ReferenceEntry, $this, JobCertificationLink> */
+    public function visibleCertifications(): BelongsToMany
+    {
+        return $this->certifications()->where('active', true)
+            ->orderByPivot('required', 'desc')->orderByPivot('certification_id');
+    }
+
     /** @return BelongsTo<JobListing, $this> */
     public function job(): BelongsTo
     {
@@ -84,6 +122,36 @@ class JobFormDetails extends Model
     public function profession(): BelongsTo
     {
         return $this->belongsTo(ReferenceEntry::class)->where('kind', ReferenceKind::Professions);
+    }
+
+    /** @return BelongsTo<ReferenceEntry, $this> */
+    public function specialization(): BelongsTo
+    {
+        return $this->belongsTo(ReferenceEntry::class)->whereIn('kind', [ReferenceKind::Positions, ReferenceKind::Professions]);
+    }
+
+    /** @return BelongsTo<ReferenceEntry, $this> */
+    public function subcategory(): BelongsTo
+    {
+        return $this->belongsTo(ReferenceEntry::class)->where('kind', ReferenceKind::Subcategories);
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeWithOccupation(Builder $query): void
+    {
+        $visible = static fn ($entries) => $entries->select(['id','kind','code','name','active','labels'])
+            ->where('active',true)->withoutInactiveAncestors();
+        $query->with(['profession' => $visible, 'subcategory' => $visible,
+            'specialization' => static fn ($entries) => $visible($entries)->addSelect('parent_id')
+                ->with('broaderLinks:occupation_id,reference_id')]);
+    }
+
+    public function selectedSpecialization(): ?ReferenceEntry
+    {
+        $child = $this->relationLoaded('specialization') ? $this->getRelation('specialization') : null;
+        $parent = $this->relationLoaded('profession') ? $this->getRelation('profession') : null;
+
+        return $child?->specializes($parent) ? $child : null;
     }
 
     private const CARD_FIELDS = [
@@ -107,13 +175,13 @@ class JobFormDetails extends Model
     /** @param Builder<self> $query */
     public function scopeCardFields(Builder $query): void
     {
-        $columns = ['job_id', 'salary_min_minor', 'salary_max_minor'];
+        $columns = ['job_id', 'salary_min_minor', 'salary_max_minor', 'subcategory_id', 'profession_id', 'specialization_id'];
         foreach (self::CARD_FIELDS as $attribute => $path) {
             $columns[] = 'data->'.$path.' as card_'.$attribute;
         }
 
         $query->select($columns)->withCasts(['card_salary' => 'array', 'card_required_skill_ids' => 'array'])
-            ->with('experienceLevel:id,code,name,labels');
+            ->with('experienceLevel:id,code,name,labels')->withOccupation();
     }
 
     public function cardData(): array
@@ -164,12 +232,36 @@ class JobFormDetails extends Model
             unset($application['external_url']);
         }
 
+        foreach (['subcategory', 'profession', 'specialization'] as $name) {
+            $key = $name.'_id';
+            if (! empty($data[$key]) && (! $this->relationLoaded($name)
+                || (int) $data[$key] !== $this->getRelation($name)?->id)) {
+                unset($data[$key]);
+            }
+        }
+        if (isset($data['specialization_id']) && ! $this->selectedSpecialization()) {
+            unset($data['specialization_id']);
+        }
+        if (isset($data['required_certification_ids']) || isset($data['preferred_certification_ids'])) {
+            $entries = $this->relationLoaded('visibleCertifications') ? $this->getRelation('visibleCertifications') : collect();
+            $data['certifications'] = $entries->map(static fn (ReferenceEntry $entry) => [
+                'id' => $entry->id, 'name' => ReferenceCatalog::label($entry, app()->getLocale()),
+            ])->values()->all();
+            foreach (['required_certification_ids', 'preferred_certification_ids'] as $field) {
+                $data[$field] = array_values(array_intersect($data[$field] ?? [], $entries->pluck('id')->all()));
+            }
+        }
+        if (isset($data['additional_category_ids'])) {
+            $visible = $this->relationLoaded('additionalCategories') ? $this->getRelation('additionalCategories')->modelKeys() : [];
+            $data['additional_category_ids'] = array_values(array_intersect($data['additional_category_ids'], $visible));
+        }
+
         return [
             ...Arr::only($data, [
                 'language', 'work_format', 'career_level', 'summary', 'description', 'responsibilities', 'requirements',
                 'preferred_qualifications', 'benefits', 'benefit_codes', 'hiring_process', 'hiring_process_document', 'education_level',
                 'required_skill_ids', 'preferred_skill_ids', 'languages', 'experience_min', 'experience_max',
-                'certificates', 'required_certification_ids', 'preferred_certification_ids',
+                'certificates', 'certifications', 'required_certification_ids', 'preferred_certification_ids',
                 'subcategory_id', 'profession_id', 'specialization_id', 'additional_category_ids',
             ]),
             'salary' => $salary,

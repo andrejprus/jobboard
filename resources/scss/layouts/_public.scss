@@ -152,19 +152,18 @@
 
   .job-search-hero {
     display: grid;
-    gap: var(--ui-space-5);
-    padding: clamp(var(--ui-space-4), 3vw, var(--ui-space-8));
-    background-color: color-mix(in srgb, var(--ui-color-info-bg) 40%, var(--ui-color-surface));
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-4);
   }
 
   .job-search-mark {
     display: grid;
     flex: none;
     place-items: center;
-    inline-size: var(--ui-avatar-48);
+    inline-size: var(--ui-control-height);
     aspect-ratio: 1;
     border-radius: var(--ui-radius-md);
-    background-color: var(--ui-color-surface);
+    background-color: var(--ui-color-info-bg);
     color: var(--ui-color-primary);
   }
 
@@ -296,11 +295,28 @@
     min-block-size: 1lh;
   }
 
-  .home-hero {
-    --ui-font-display: calc(var(--ui-font-page) * 1.15);
+  .form-search-actions.home-search-actions {
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-3);
 
-    @variant lg {
-      --ui-font-display: calc(var(--ui-font-page) * 1.625);
+    @variant md {
+      grid-template-columns: minmax(0, 1fr) fit-content(30%);
+    }
+
+    .form-search-actions-buttons > button {
+      inline-size: 100%;
+    }
+  }
+
+  .home-search-fields {
+    display: grid;
+    gap: var(--ui-space-3);
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+
+    @variant md {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -525,5 +541,14 @@
   .candidate-shell .form-save-bar {
     inset-block-end: calc(var(--ui-candidate-dock-clearance) + env(safe-area-inset-bottom, 0px));
     @variant md { inset-block-end: 0; }
+  }
+}
+
+.guest-header-action.ui-button {
+  min-inline-size: var(--ui-control-height);
+  padding-inline: var(--ui-space-1);
+
+  @variant sm {
+    padding-inline: var(--ui-space-4);
   }
 }

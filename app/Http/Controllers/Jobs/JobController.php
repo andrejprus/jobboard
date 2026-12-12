@@ -26,6 +26,7 @@ use App\Http\Resources\Jobs\JobManagementResource;
 use App\Http\Resources\Jobs\JobPublicResource;
 use App\Http\Resources\Support\MessageResource;
 use App\Models\Jobs\JobListing;
+use App\Queries\Jobs\JobFilterLabels;
 use App\Queries\Jobs\JobManagementQuery;
 use App\Queries\Jobs\JobQuery;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -36,11 +37,12 @@ use Illuminate\Support\Facades\Gate;
 
 class JobController extends Controller
 {
-    public function index(JobSearchRequest $request, JobQuery $query): AnonymousResourceCollection
+    public function index(JobSearchRequest $request, JobQuery $query, JobFilterLabels $labels): AnonymousResourceCollection
     {
         $filters = $request->validated();
 
-        return JobListResource::collection($query->search($filters, $request->location())->appends($filters));
+        return JobListResource::collection($query->search($filters, $request->location())->appends($filters))
+            ->additional($labels->forResults($filters, $request->location()));
     }
 
     public function store(StoreJobRequest $request, CreateJob $create): JsonResponse
@@ -125,7 +127,7 @@ class JobController extends Controller
         Gate::authorize('update', $job);
         $command = $request->command();
         $deadline = $command === JobCommand::Extend ? $request->extensionDeadline() : null;
-        $updated = $update->handle($job, $request->user(), $command, $deadline)->loadMissing(JobQuery::RELATIONS);
+        $updated = $update->handle($job, $request->user(), $command, $deadline)->loadMissing(JobQuery::employerRelations());
         $resource = new JobEmployerResource($updated);
 
         return $command === JobCommand::Copy ? $resource->response()->setStatusCode(201) : $resource;

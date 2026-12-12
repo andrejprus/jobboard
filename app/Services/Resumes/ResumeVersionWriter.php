@@ -5,8 +5,10 @@ namespace App\Services\Resumes;
 use App\Data\Resumes\ResumeDocumentData;
 use App\Exceptions\ApiProblem;
 use App\Models\Resumes\Resume;
+use App\Models\Resumes\ResumeVersion;
 use App\Models\Resumes\ResumeWriteRequest;
 use App\Models\Users\User;
+use App\Rules\Resumes\ResumeOccupation;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +28,15 @@ final class ResumeVersionWriter
             return $resume;
         }
 
-        $document = ResumeDocument::persist($input, $language) + ['language' => $language];
+        $selection = ResumeOccupation::only($input->content);
+        // Clients predating the catalogue omit all three fields. Explicit nulls clear the selection.
+        if ($selection === [] && $targetId !== null) {
+            $latest = ResumeVersion::query()->where('resume_id', $targetId)
+                ->whereRelation('resume', 'user_id', $ownerId)->latest('version')->first(['content']);
+            $selection = ResumeOccupation::only($latest?->content);
+        }
+        $occupation = ResumeOccupation::resolve($selection);
+        $document = ResumeDocument::persist($input->withOccupation($occupation), $language) + ['language' => $language];
         $written = false;
         try {
             [$resume, $written] = DB::transaction(function () use ($ownerId, $document, $prepareResume, $request) {
@@ -38,6 +48,7 @@ final class ResumeVersionWriter
                 }
 
                 $resume = $prepareResume();
+                ResumeOccupation::resolve($document['content'] ?? []);
                 $resume->versions()->create([...$document, 'version' => (int) $resume->versions()->max('version') + 1]);
                 $resume->touch();
                 if ($request !== null) {
@@ -85,6 +96,9 @@ final class ResumeVersionWriter
             $checksum = hash_file('sha256', $input->file->getPathname());
             abort_unless(is_string($checksum), 500);
             $document = ['file' => $checksum, 'filename' => $input->file->getClientOriginalName()];
+            if ($input->content !== []) {
+                $document['occupation'] = $this->canonical($input->content);
+            }
         } else {
             $document = ['content' => $this->canonical($input->content), 'template' => $input->template->value];
         }

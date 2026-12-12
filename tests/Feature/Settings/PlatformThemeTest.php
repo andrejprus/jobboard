@@ -4,6 +4,7 @@ namespace Tests\Feature\Settings;
 
 use App\Models\Audit\AuditLog;
 use App\Models\Settings\Theme;
+use App\Models\Settings\ThemePublication;
 use App\Support\Settings\Theme\ThemePalette;
 use Database\Seeders\PlatformThemeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -221,8 +222,8 @@ final class PlatformThemeTest extends TestCase
 
         $migration = require database_path('migrations/2026_12_24_031100_create_platform_theme_tables.php');
         $migration->down();
-        $this->assertFalse(Schema::hasTable('themes'));
-        $this->assertFalse(Schema::hasTable('theme_publications'));
+        $this->assertFalse(Schema::hasTable((new Theme)->getTable()));
+        $this->assertFalse(Schema::hasTable((new ThemePublication)->getTable()));
         $migration->up();
         $this->get('/theme.css')->assertOk();
     }

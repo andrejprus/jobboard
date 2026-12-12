@@ -52,7 +52,7 @@ class ResumeController
     {
         $data = $request->validated();
 
-        return $files->exportPdf($preview($data['content'], ResumeTemplate::from($data['template']), $data['language']), inline: true);
+        return $files->exportPdf($preview($request->documentContent(), ResumeTemplate::from($data['template']), $data['language']), inline: true);
     }
 
     public function version(ResumeDocumentRequest $request, int $id, AddResumeVersion $addVersion): JsonResponse

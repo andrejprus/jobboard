@@ -19,6 +19,7 @@ use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Services\JobCategories\OccupationIndex;
 use App\Services\Jobs\JobDrafts;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -34,23 +35,29 @@ final readonly class JobFormQuery
             'currencies', 'languages', 'language_levels', 'education_levels', 'contract_types', 'experience_levels', 'benefits',
         ] as $kind) {
             if ($kind === 'subcategories' && $compactTaxonomy) {
-                $reference[$kind] = [];
+                $reference[$kind] = collect();
 
                 continue;
             }
-            $reference[$kind] = $this->catalog->entries($kind)->get()->map(static function ($model) use ($kind, $locale): array {
+            $options = [];
+            foreach ($this->catalog->entries($kind)->get() as $model) {
                 $entry = ReferenceCatalog::present($model, $kind);
                 $code = in_array($kind, ['countries', 'currencies'], true) ? strtoupper($entry->code) : $entry->code;
 
-                return [
+                $options[] = [
                     'id' => $entry->id, 'registry_id' => $entry->registry_id,
                     'parent_id' => $entry->parent_id, 'code' => $code,
                     'name' => ReferenceCatalog::label($entry, $locale, config('app.fallback_locale')),
                 ];
-            });
+            }
+            $reference[$kind] = collect($options);
         }
 
-        $reference += ['regions' => [], 'cities' => []];
+        $index = new OccupationIndex;
+        foreach (['categories','subcategories'] as $kind) {
+            $reference[$kind] = $reference[$kind]->sortBy(static fn (array $row): array => [$index->key($row['name'],$locale),$row['code']])->values();
+        }
+        $reference += ['regions' => collect(), 'cities' => collect()];
 
         $departmentOptions = JobFormDepartment::query()->where('company_id', $company->id)->select('id', 'name');
         $recruiterOptions = CompanyAccess::eligibleStaff($company, null, CompanyAccess::APPLICATIONS_MANAGE)->select('id', 'name');

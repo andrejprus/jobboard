@@ -14,9 +14,9 @@ final class UiLanguageCatalog
     ];
 
     /** @return array<string, string> */
-    public function entries(string $locale): array
+    public function entries(string $locale, bool $includeIconNames = true): array
     {
-        return once(function () use ($locale): array {
+        return once(function () use ($locale, $includeIconNames): array {
             if (! preg_match('/\A'.ManagedLanguage::CODE.'\z/', $locale)) {
                 return [];
             }
@@ -28,6 +28,12 @@ final class UiLanguageCatalog
             $enums = $files->load($locale, 'enums');
             $icons = $files->load($locale, 'icons');
             $platform = [];
+            if ($includeIconNames) {
+                $names = database_path("data/icons/locales/{$locale}.json");
+                if (is_file($names)) {
+                    $platform['icon_names'] = json_decode(file_get_contents($names), true, flags: JSON_THROW_ON_ERROR);
+                }
+            }
             foreach (['platform_theme', 'platform_sections', 'platform_datasets', 'platform_quality', 'seo_admin'] as $group) {
                 $platform[$group] = $files->load($locale, $group);
             }
@@ -46,8 +52,8 @@ final class UiLanguageCatalog
     public function groups(): array
     {
         return array_values(array_unique([
-            ...self::GROUPS,
-            ...array_map(static fn (string $key): string => Str::before($key, '.'), array_keys($this->entries('en'))),
+            ...self::GROUPS, 'icon_names',
+            ...array_map(static fn (string $key): string => Str::before($key, '.'), array_keys($this->entries('en', includeIconNames: false))),
         ]));
     }
 

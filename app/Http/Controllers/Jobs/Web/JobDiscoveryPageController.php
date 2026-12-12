@@ -88,8 +88,10 @@ final class JobDiscoveryPageController
                 breadcrumbs: $breadcrumbs),
             'publicEntry' => 'resources/js/modules/jobs/pages/JobDiscoveryView.vue',
             'publicContent' => ['title' => $title, 'intro' => $description, 'nodes' => $nodes,
-                'jobs' => $page['latest_jobs'], 'page' => $page['page'], 'lastPage' => $page['last_page'], 'path' => $path,
-                'breadcrumbs' => $breadcrumbs, 'links' => $related, 'searchPath' => $geographic ? route('web.public.jobs', $page['jobs_count'] ? $page['filters'] : []) : null],
+                'jobs' => $page['latest_jobs'], 'companies' => $page['companies'], 'page' => $page['page'], 'lastPage' => $page['last_page'], 'path' => $path,
+                'breadcrumbs' => $breadcrumbs, 'links' => $related, 'searchPath' => $geographic || !empty($page['filters'])
+                    ? route('web.public.jobs', $geographic && !$page['jobs_count'] ? [] : $page['filters'])
+                    : null],
         ]);
     }
 }

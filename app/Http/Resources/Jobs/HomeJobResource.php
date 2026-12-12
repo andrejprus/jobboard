@@ -9,13 +9,16 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin JobListing */
 final class HomeJobResource extends JsonResource
 {
+    use JobOccupationFields;
+
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->id,
+            ...$this->occupationFields($request),
             'title' => $this->title,
             'slug' => $this->slug,
-            'description' => $this->description === null ? null : mb_substr($this->description, 0, 1000),
+            'description' => mb_substr($this->description, 0, 1000),
             'location' => JobCardResource::locationText($this->resource),
             'country' => $this->country,
             'city' => $this->city,

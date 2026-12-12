@@ -11,6 +11,8 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
+    'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    'release-journal': stage([npm('check:changelog')], [...gates.documentation, browser('changelog')]),
     environment: stage(gates.environment),
     dependencies: stage(gates.dependencies),
     security: stage(gates.security, [feature('Cabinets/CabinetAccessMatrixTest.php', 'Cabinets/Employer/CompanyTeamWorkflowTest.php', 'Notifications')]),
@@ -46,6 +48,7 @@ export const stages = {
     'public-header-order': stage([feature('Settings/PublicHeaderOrderTest.php')], [browser('system-data')]),
     'header-language': stage([feature('Settings/PublicHeaderOrderTest.php')], [browser('navigation-shell', 'language-switching')]),
     'section-layouts': stage([npm('check:styles')], [browser('section-layouts')]),
+    'guest-header': stage([npm('check:styles'), feature('Settings/PublicHeaderOrderTest.php')], [browser('guest-header', 'navigation-shell', 'header-active-language')]),
     'header-selected-language': stage([npm('check:styles')], [browser('header-active-language', 'navigation-shell')]),
     'navigation-actions': stage([npm('check:navigation-actions'), feature('Jobs/PublicHomeTest.php', 'Jobs/PublicJobDiscoveryTest.php')], [
         browser('navigation-actions', 'navigation-shell'),
@@ -58,12 +61,17 @@ export const stages = {
         npm('test', '--', 'resources/js/modules/jobs/tests/job-form.test.js', 'resources/js/modules/jobs/tests/JobShow.test.js'),
         browser('job-form-fields', 'job-management'),
     ]),
+    icons: stage([feature('Icons'), npm('check:icons')], [browser('tabler-icon-settings', 'tabler-taxonomy')]),
+    avatars: stage([feature('Avatars'), [php, 'tools/avatars/verify-prepare-tabler.php']], [browser('avatar-media')]),
+    media: stage([feature('Database/DevelopmentMediaTest.php', 'Companies/CompanyDocumentsWorkflowTest.php',
+        'Companies/CompanyMediaMetadataTest.php', 'Contracts/ApiProtectedDocumentContractTest.php')], [
+        browser('development-media', 'company-media-metadata', 'avatar-media'),
+    ]),
     'occupation-tree': stage([
-        ['python3', 'tools/occupations/build_branch_links.py', '--check'],
-        feature('JobCategories/OccupationCatalogTest.php', 'JobCategories/ReferenceCatalogTest.php',
-            'JobCategories/OccupationLinksTest.php', 'Jobs/JobFormWorkflowTest.php', 'Jobs/JobDiscoveryTaxonomyTest.php',
+        ...gates.taxonomy,
+        feature('Jobs/JobFormWorkflowTest.php', 'Jobs/JobDiscoveryTaxonomyTest.php',
             'VersionedApi/OpenApiContractTest.php'),
-    ], [browser('job-category-tree', 'reference-job-forms', 'reference-candidate-forms')]),
+    ], [browser('job-category-tree', 'reference-job-forms', 'reference-candidate-forms', 'lpk-admin', 'lpk-candidates', 'lpk-resumes', 'public-job-discovery', 'profession-search')]),
     'job-form-validation': stage([feature('Jobs/JobFormWorkflowTest.php', 'JobRequestsTest.php', 'ApiPerformance/Money/SalaryMinorUnitsTest.php')]),
     'public-pages': stage([feature('Jobs/PublicHomeTest.php', 'Jobs/PublicJobDiscoveryTest.php', 'Companies/PublicCompanyDirectoryTest.php', 'Content/PublicContactTest.php', 'Content/PublicRecoveryTest.php')], [
         browser('public-home', 'public-companies', 'public-job-discovery', 'job-search-center', 'contact-page', 'public-help'),
@@ -121,15 +129,18 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'REL-004': 'deployment', 'CLEAN-001': 'clean-assets', 'DOCS-005': 'release-journal',
+    'REL-003': 'deployment',
     'REL-002': 'deployment', 'REL-005': 'deployment',
     'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',
-    'JOB-009': 'occupation-tree',
+    'JOB-009': 'occupation-tree', 'JOB-010': 'occupation-tree',
+    'UI-029': 'icons', 'UI-030': 'premium-visual', 'MED-001': 'avatars', 'MED-002': 'media',
     'ATS-002': 'interviews', 'DB-002': 'isolation', 'DB-004': 'seeders', 'DB-005': 'seeders', 'SEC-003': 'reports',
     'UI-005': 'platform-theme', 'UI-007': 'platform-pages', 'UI-009': 'menus', 'UI-010': 'public-header-order', 'UI-013': 'input-actions', 'VAL-002': 'candidate-headline-limit',
     'ADMIN-002': 'seeders', 'ADMIN-003': 'settings-revisions', 'ADMIN-004': 'platform-quality',
     'EMPLOYER-004': 'company-management', 'PUBLIC-003': 'company-management', 'DB-006': 'company-management', 'UI-015': 'header-language',
     'UI-017': 'section-layouts', 'UI-018': 'header-selected-language',
-    'UI-027': 'navigation-actions',
+    'UI-027': 'navigation-actions', 'UI-028': 'guest-header', 'REL-001': 'deployment',
     'VAL-003': 'platform-forms', 'VAL-004': 'platform-forms', 'UI-011': 'platform-theme', 'UI-012': 'premium-visual',
     'CI-003': 'automation', 'CI-004': 'dependencies', 'CI-005': 'automation',
 };

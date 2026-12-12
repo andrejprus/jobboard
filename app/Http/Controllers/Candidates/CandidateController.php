@@ -93,7 +93,7 @@ class CandidateController extends Controller
             abort(403);
         }
 
-        $company = $job?->company ?? CompanyAccess::resolve($user, $companyId);
+        $company = $job->company ?? CompanyAccess::resolve($user, $companyId);
         $allowed = $company && CompanyAccess::allows($user, $company, CompanyAccess::CANDIDATES_SEARCH, $job?->id);
         ApiProblem::unless($allowed || $job !== null, 403, 'jobboard_messages.candidate_search_company_required');
 

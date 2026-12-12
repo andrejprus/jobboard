@@ -89,8 +89,18 @@ test('recruiter schedules, confirms, reschedules and cancels an interview across
         await candidate.goto(`/candidate/interviews?interview_id=${interview.id}`);
         await expect(candidate.getByRole('heading', { name: interviewTitle })).toBeVisible();
         await expect(candidate.getByText(message, { exact: true })).toBeVisible();
-        const expectedTime = await candidate.evaluate((iso) => new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso)), interview.starts_at);
-        await expect(candidate.locator('time[datetime="' + interview.starts_at + '"]')).toHaveText(expectedTime);
+        // The date follows the platform's numeric format for the interface language, the time the candidate's zone.
+        const { data: settings } = await jsonFrom(await candidate.request.get('/api/v1/public/settings'));
+        const pattern = {
+            year_month_day_dash: 'yyyy-MM-dd', day_month_year_dot: 'dd.MM.yyyy', day_month_year_slash: 'dd/MM/yyyy',
+            month_day_year_slash: 'MM/dd/yyyy', year_month_day_slash: 'yyyy/MM/dd',
+        }[settings.date_formats.en];
+        const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: '2-digit',
+        }).formatToParts(new Date(interview.starts_at)).map(({ type, value }) => [type, value]));
+        const expectedDay = pattern.replace(/yyyy|MM|dd/g, (token) => ({ yyyy: parts.year, MM: parts.month, dd: parts.day })[token]);
+        await expect(candidate.locator('time[datetime="' + interview.starts_at + '"]'))
+            .toHaveText(`${expectedDay}, ${parts.hour}:${parts.minute} ${parts.dayPeriod}`);
         await expect(candidate.getByText('Online', { exact: true })).toBeVisible();
 
         for (const [view, name] of [[page, 'employer'], [candidate, 'candidate']]) {

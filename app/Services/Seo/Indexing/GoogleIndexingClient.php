@@ -69,7 +69,7 @@ final readonly class GoogleIndexingClient
 
     private static function retryAt(Response $response): ?CarbonInterface
     {
-        $value = trim($response->header('Retry-After') ?? '');
+        $value = trim((string) $response->header('Retry-After'));
         if (preg_match('/\A\d{1,9}\z/', $value) === 1) {
             return CarbonImmutable::now()->addSeconds((int) $value);
         }

@@ -211,17 +211,19 @@
             pointer-events: none;
         }
 
+        > .form-affix + .form-control,
         > .form-control:has(~ .form-select-flag) {
             padding-inline-start: calc(var(--ui-space-3) * 2 + var(--ui-icon-navigation));
         }
 
-        > .form-select-flag {
+        > .form-select-flag, > .form-affix {
             grid-area: 1 / 1;
             align-self: center;
             justify-self: start;
-            margin-inline-start: var(--ui-space-3);
             pointer-events: none;
         }
+
+        > .form-select-flag { margin-inline-start: var(--ui-space-3); }
 
         > .form-input-actions { grid-area: 1 / 2; }
     }

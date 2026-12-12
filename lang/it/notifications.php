@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'search' => [
+        'jobs' => 'Nuove offerte per la tua ricerca salvata',
+        'candidates' => 'Nuovi profili di candidati per la tua ricerca salvata',
+        'body' => 'Consulta gli ultimi risultati nella tua area personale. Vedrai solo quelli ancora disponibili.',
+        'action' => 'Vedi i risultati',
+        'settings' => 'Modifica o disattiva gli avvisi via e-mail',
+    ],
     'application' => [
         'subject' => 'Nuova candidatura per la posizione di :position',
         'title' => 'Nuova candidatura ricevuta',

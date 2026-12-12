@@ -17,7 +17,7 @@ const emit = defineEmits(['update:modelValue', 'change']);
 const id = useId();
 const selected = ref(undefined);
 const focused = ref(undefined);
-const enabled = computed(() => props.disabled ? [] : props.items.filter((item) => !item.disabled));
+const enabled = computed(() => props.items.filter((item) => !item.disabled));
 const active = computed(() => {
     const value = props.modelValue ?? selected.value;
     return enabled.value.find((item) => item.id === value)?.id ?? enabled.value[0]?.id;
@@ -37,6 +37,7 @@ function select(item) {
 }
 
 function keydown(event, item) {
+    if (props.disabled || item.disabled) return;
     const items = enabled.value;
     const index = items.indexOf(item);
     const rtl = event.currentTarget.closest('[dir]')?.getAttribute('dir') === 'rtl';

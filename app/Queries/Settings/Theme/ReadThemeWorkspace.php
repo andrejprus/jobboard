@@ -24,8 +24,8 @@ final class ReadThemeWorkspace
             );
 
             return [
-                'revision' => $theme?->revision ?? Theme::INITIAL_REVISION,
-                'palette' => ThemePalette::resolve($theme?->draft_tokens ?? []),
+                'revision' => $theme->revision ?? Theme::INITIAL_REVISION,
+                'palette' => ThemePalette::resolve($theme->draft_tokens ?? []),
                 'publication' => $historyPage === 1 ? $history?->getCollection()->first() : $theme?->publications()->latest('id')->first(),
                 'history' => $history?->items() ?? [],
                 'history_page' => $historyPage,

@@ -6,7 +6,7 @@ import { compileAsync } from 'sass-embedded';
 import vue from '@vitejs/plugin-vue';
 import { build, preview } from 'vite';
 import { countryFlagAssets } from '../assets/country-flags.mjs';
-import { tablerCatalogPlugin } from '../icons/vite-plugin.mjs';
+import { lucideCatalogPlugin } from '../icons/vite-plugin.mjs';
 
 const project = path.resolve(import.meta.dirname, '../..');
 const output = path.join(project, 'test-results/visual-assets');
@@ -21,7 +21,7 @@ const config = {
         { find: /^vue$/, replacement: fileURLToPath(import.meta.resolve('vue/dist/vue.esm-bundler.js')) },
     ] },
     css: { postcss: project },
-    plugins: [vue(), tablerCatalogPlugin(), countryFlagAssets(), {
+    plugins: [vue(), lucideCatalogPlugin(), countryFlagAssets(), {
         name: 'visual-test-fonts',
         configurePreviewServer(server) {
             server.middlewares.use((request, response, next) => {

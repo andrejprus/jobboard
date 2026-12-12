@@ -1,6 +1,25 @@
 {
+  "schema_version": 2,
+  "dataset": "ESCO / ISCO-08 / NACE Rev. 2.1",
   "version": "v1.2.1",
   "source": "https://ec.europa.eu/esco/api/resource/",
+  "license": "European Commission Decision 2011/833/EU",
+  "license_url": "https://eur-lex.europa.eu/eli/dec/2011/833/oj",
+  "attribution": "European Commission, ESCO. Filtered to project languages and fields.",
+  "requested_locales": [
+    "de",
+    "en",
+    "es",
+    "et",
+    "fr",
+    "it",
+    "lt",
+    "lv",
+    "pl",
+    "pt",
+    "ru",
+    "uk"
+  ],
   "locales": [
     "de",
     "en",
@@ -18,22 +37,81 @@
     "occupations": {
       "rows": 3658,
       "sha256": "d33539afab3c9efa54e171b8179c0969388842cbb9b112f966544e6562c51ba7",
-      "scheme": "http://data.europa.eu/esco/concept-scheme/occupations"
+      "scheme": "http://data.europa.eu/esco/concept-scheme/occupations",
+      "resource": "https://ec.europa.eu/esco/api/resource/occupation",
+      "locales": [
+        "de",
+        "en",
+        "es",
+        "et",
+        "fr",
+        "it",
+        "lt",
+        "lv",
+        "pl",
+        "pt",
+        "uk"
+      ],
+      "downloaded_at": "2026-12-12T16:16:22+00:00"
     },
     "skills": {
       "rows": 14579,
       "sha256": "c67b353720ef11492f169edd1c2ac9e786c98fd7919689b21ce82751e25607a7",
-      "scheme": "http://data.europa.eu/esco/concept-scheme/skills"
+      "scheme": "http://data.europa.eu/esco/concept-scheme/skills",
+      "resource": "https://ec.europa.eu/esco/api/resource/skill",
+      "locales": [
+        "de",
+        "en",
+        "es",
+        "et",
+        "fr",
+        "it",
+        "lt",
+        "lv",
+        "pl",
+        "pt",
+        "uk"
+      ],
+      "downloaded_at": "2026-12-12T16:18:42+00:00"
     },
     "isco": {
       "rows": 619,
       "sha256": "85566996799cc9b0b7de742415737550ba69ecc767768a64a456d63117d30405",
-      "scheme": "http://data.europa.eu/esco/concept-scheme/isco"
+      "scheme": "http://data.europa.eu/esco/concept-scheme/isco",
+      "resource": "https://ec.europa.eu/esco/api/resource/concept",
+      "locales": [
+        "de",
+        "en",
+        "es",
+        "et",
+        "fr",
+        "it",
+        "lt",
+        "lv",
+        "pl",
+        "pt",
+        "uk"
+      ],
+      "downloaded_at": "2026-12-12T16:18:47+00:00"
     },
     "nace": {
       "rows": 1047,
       "sha256": "fb373023a49ca3c75728318c10df6830c91cd0c9f11a1ad8ce836e7da4491481",
-      "scheme": "http://data.europa.eu/ux2/nace2.1/nace2.1"
+      "scheme": "http://data.europa.eu/ux2/nace2.1/nace2.1",
+      "resource": "https://ec.europa.eu/esco/api/resource/concept",
+      "locales": [
+        "de",
+        "en",
+        "es",
+        "et",
+        "fr",
+        "it",
+        "lt",
+        "lv",
+        "pl",
+        "pt"
+      ],
+      "downloaded_at": "2026-12-12T16:18:53+00:00"
     }
   }
 }

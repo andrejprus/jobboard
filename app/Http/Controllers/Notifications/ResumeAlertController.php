@@ -10,7 +10,7 @@ use App\Http\Resources\Notifications\ResumeAlertResource;
 use App\Http\Resources\Support\MessageResource;
 use App\Http\Resources\Support\UnwrappedResourceCollection;
 use App\Models\Notifications\ResumeAlert;
-use App\Queries\Notifications\ResumeAlerts;
+use App\Queries\Candidates\ResumeAlerts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -33,11 +33,11 @@ class ResumeAlertController extends Controller
         return $response;
     }
 
-    public function store(StoreResumeAlertRequest $request, ManageResumeAlerts $alerts): JsonResponse
+    public function store(StoreResumeAlertRequest $request, ManageResumeAlerts $alerts, ResumeAlerts $query): JsonResponse
     {
         $alert = $alerts->create($request->user(), $request->validated());
 
-        return (new ResumeAlertResource($alert))->response()->setStatusCode(201);
+        return (new ResumeAlertResource($query->labeled($alert)))->response()->setStatusCode(201);
     }
 
     public function destroy(Request $request, ResumeAlert $resumeAlert, ManageResumeAlerts $alerts): JsonResponse|Response

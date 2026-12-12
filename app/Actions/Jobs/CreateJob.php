@@ -21,6 +21,7 @@ final readonly class CreateJob
 {
     public function __construct(
         private AuditLogger $audit,
+        private WriteJobOccupation $occupation,
         private CreateCompany $createCompany,
         private UpdateCompany $updateCompany,
     ) {}
@@ -54,12 +55,12 @@ final readonly class CreateJob
                 'status' => $closed ? JobStatus::Closed : JobStatus::Active,
                 'is_draft' => $closed, 'published_at' => $closed ? null : now(),
             ]);
-            $job->skills()->sync($data->skills);
+            $this->occupation->run($job, $data->occupation, $data->skills);
             $this->audit->record('job.created', $job, ['company_id' => $currentCompany->id, 'status' => $job->status?->value]);
 
             return $job;
         }, attempts: 5);
 
-        return $job->load(JobQuery::RELATIONS);
+        return $job->load(JobQuery::employerRelations());
     }
 }

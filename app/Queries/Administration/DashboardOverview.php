@@ -24,7 +24,7 @@ final class DashboardOverview
         return [
             'categories' => $this->catalog->entries('categories')->limit(500)->get()
                 ->map(fn ($item) => [
-                    'id' => $item->id,
+                    'id' => $item->getKey(),
                     'name' => ReferenceCatalog::label(ReferenceCatalog::present($item, 'categories'), $locale, $fallbackLocale),
                 ]),
             'companies' => Company::query()->orderBy('name')->limit(500)->get(['id', 'name']),

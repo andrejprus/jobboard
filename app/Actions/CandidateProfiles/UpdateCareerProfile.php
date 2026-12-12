@@ -6,6 +6,7 @@ use App\Actions\Localization\UpdatePreferredLocale;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\Users\User;
 use App\Rules\CandidateProfiles\ProfileTaxonomy;
+use App\Rules\JobCategories\OccupationPath;
 use Illuminate\Support\Facades\DB;
 
 final class UpdateCareerProfile
@@ -24,6 +25,7 @@ final class UpdateCareerProfile
                 $changes['preferences'] = array_replace($data['preferences'] ?? [], $changes['preferences']);
             }
 
+            $changes = OccupationPath::codes($changes,$data);
             $profile->data = ProfileTaxonomy::withLocation(array_replace($data, $changes), $changes, $data);
             $profile->save();
             if ($preferredLocale !== null) {

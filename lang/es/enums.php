@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Vacante'],
+        'application' => ['label' => 'Candidatura'],
+        'interview' => ['label' => 'Entrevista'],
+        'task' => ['label' => 'Tarea'],
+        'scorecard' => ['label' => 'Ficha de evaluación'],
+        'offer' => ['label' => 'Oferta de empleo'],
+        'talent_entry' => ['label' => 'Registro en la bolsa de talento'],
+        'report' => ['label' => 'Informe'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Descripción del puesto'],
+        'test_assignment' => ['label' => 'Prueba de selección'],
+        'screening_questions' => ['label' => 'Preguntas de preselección'],
+        'cover_letter' => ['label' => 'Carta de presentación'],
+        'screening_answers' => ['label' => 'Respuestas de preselección'],
+        'interview_prep' => ['label' => 'Preparación para la entrevista'],
+        'interview_instructions' => ['label' => 'Instrucciones para la entrevista'],
+        'task_brief' => ['label' => 'Tarea de selección'],
+        'scorecard' => ['label' => 'Ficha de evaluación'],
+        'offer' => ['label' => 'Oferta de empleo'],
+        'talent_note' => ['label' => 'Nota de la bolsa de talento'],
+        'report' => ['label' => 'Informe de selección'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Sinónimo exacto'],
+        'alternative' => ['label' => 'Denominación alternativa'],
+        'abbreviation' => ['label' => 'Abreviatura'],
+        'historical' => ['label' => 'Denominación histórica'],
+        'local' => ['label' => 'Denominación local'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'Pendiente de revisión'],
+        'approved' => ['label' => 'Aprobada'],
+        'rejected' => ['label' => 'Rechazada'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Activo'],
         'blocked' => ['label' => 'Bloqueado'],

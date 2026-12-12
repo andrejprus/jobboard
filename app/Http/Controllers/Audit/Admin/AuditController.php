@@ -12,7 +12,7 @@ final class AuditController
     public function index(SearchAuditLogRequest $request, AuditLogSearch $logs): AnonymousResourceCollection
     {
         return AuditLogResource::collection(
-            $logs->paginate($request->validated('search'), $request->pageSize(), $request->pageNumber())->appends($request->validated()),
+            $logs->paginate($request->validated('search'), $request->pageSize(), $request->pageNumber(), $request->safe()->nullableInteger('reference_id'))->appends($request->validated()),
         );
     }
 }

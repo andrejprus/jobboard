@@ -18,6 +18,7 @@ use SanderMuller\FluentValidation\HasFluentRules;
 class UpdateJobRequest extends FormRequest
 {
     use HasFluentRules;
+    use ResolvesJobOccupation;
 
     /**
      * Only employers may edit jobs; ownership of the job is checked by the controller so a
@@ -37,6 +38,7 @@ class UpdateJobRequest extends FormRequest
     {
         return [
             ...JobMatchingRules::rules(),
+            ...$this->occupationRules(),
             'company_id' => Fields::id()->nullable(),
             'country' => FluentRule::string()
                 ->nullable()
@@ -88,9 +90,10 @@ class UpdateJobRequest extends FormRequest
         $validated = $this->validated();
 
         return new JobUpdateData(
-            $this->safe()->except(['status', 'skills', 'company_id']),
+            $this->safe()->except([...$this->occupationKeys(), 'status', 'skills', 'company_id']),
             isset($validated['status']) ? JobStatus::from($validated['status']) : null,
             array_key_exists('skills', $validated) ? ($validated['skills'] ?? []) : null,
+            $this->safe()->only($this->occupationKeys()),
         );
     }
 }

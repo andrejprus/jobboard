@@ -17,6 +17,11 @@ final class TablerAvatarCatalog
         $this->directory = $directory ?? database_path('data/media/avatars/tabler');
     }
 
+    public function verifySources(): int
+    {
+        return count($this->entries());
+    }
+
     public function hasManifest(): bool
     {
         return is_file($this->directory.'/manifest.json');
@@ -28,9 +33,19 @@ final class TablerAvatarCatalog
         $entries = $this->entries();
         $result = ['total' => count($entries), 'created' => 0, 'unchanged' => 0, 'repaired' => 0];
         $found = AvatarAsset::query()->whereIn('sha256', array_column($entries, 'sha256'))->get()->keyBy('sha256');
+        if ($found->contains(static fn (AvatarAsset $asset) => $asset->source !== 'tabler')) {
+            throw new DomainException('A catalog image conflicts with an existing upload.');
+        }
+        $keys = AvatarAsset::query()->where('source', 'tabler')->pluck('key')->flip();
         foreach ($entries as $entry) {
             $existing = $found->get($entry['sha256']);
-            if ($existing?->matchesChecksum()) {
+            $path = 'avatars/tabler/'.$entry['sha256'].'.webp';
+            $intact = $existing?->path === $path && $existing->matchesChecksum();
+            $metadata = [
+                'path' => $path, 'width' => $entry['width'], 'height' => $entry['height'],
+                'mime' => 'image/webp', 'assignable' => $entry['assignable'] && ($existing->assignable ?? true),
+            ];
+            if ($intact && ! $existing->fill($metadata)->isDirty()) {
                 $result['unchanged']++;
 
                 continue;
@@ -41,10 +56,21 @@ final class TablerAvatarCatalog
                 continue;
             }
 
-            $path = $existing?->path ?? 'avatars/tabler/'.$entry['sha256'].'.webp';
-            $this->write($path, $entry);
-            if ($existing === null) {
-                $this->register($entry, $path);
+            if (! $intact) {
+                $this->write($path, $entry);
+            }
+            if ($existing !== null) {
+                $existing->fill($metadata)->save();
+            } else {
+                $key = $entry['key'];
+                if ($keys->has($key)) {
+                    $key .= '-'.substr($entry['sha256'], 0, 16);
+                }
+                AvatarAsset::query()->createOrFirst(['sha256' => $entry['sha256']], [
+                    ...$metadata, 'source' => 'tabler', 'key' => $key,
+                    'name' => Str::limit(basename($entry['original']), 230, ''),
+                ]);
+                $keys->put($key, true);
             }
         }
 
@@ -54,9 +80,14 @@ final class TablerAvatarCatalog
     /** @return array{total:int,duplicates:array,missing:array,corrupt:array,unassigned:int} */
     public function audit(): array
     {
-        $assets = AvatarAsset::query()->withCount('users')->orderBy('id')->get();
+        $assets = AvatarAsset::query()->withCount('users')->lazyById(100);
         $missing = $corrupt = $fingerprints = [];
+        $total = $unassigned = 0;
         foreach ($assets as $asset) {
+            $total++;
+            if (! $asset->users_count) {
+                $unassigned++;
+            }
             $identity = ['id' => $asset->id, 'key' => $asset->key];
             $checksum = $asset->diskChecksum();
             if ($checksum === null) {
@@ -65,18 +96,18 @@ final class TablerAvatarCatalog
                 continue;
             }
             $fingerprints[$checksum][] = $asset->id;
-            if ($checksum !== $asset->sha256) {
+            if ($checksum !== $asset->sha256 || ! $asset->matchesImageMetadata()) {
                 $corrupt[] = $identity;
             }
         }
 
         return [
-            'total' => $assets->count(),
+            'total' => $total,
             'duplicates' => collect($fingerprints)->filter(static fn (array $matches) => count($matches) > 1)
                 ->map(static fn (array $matches, string $sha) => ['sha256' => $sha, 'ids' => $matches])->values()->all(),
             'missing' => $missing,
             'corrupt' => $corrupt,
-            'unassigned' => $assets->where('users_count', 0)->count(),
+            'unassigned' => $unassigned,
         ];
     }
 
@@ -135,21 +166,6 @@ final class TablerAvatarCatalog
     private function isSha256(mixed $value): bool
     {
         return is_string($value) && preg_match('/^[a-f0-9]{64}$/D', $value) === 1;
-    }
-
-    private function register(array $entry, string $path): void
-    {
-        $key = $entry['key'];
-        if (AvatarAsset::query()->where('source', 'tabler')->where('key', $key)->exists()) {
-            $key .= '-'.substr($entry['sha256'], 0, 16);
-        }
-
-        AvatarAsset::query()->firstOrCreate(['sha256' => $entry['sha256']], [
-            'source' => 'tabler', 'key' => $key, 'path' => $path,
-            'name' => Str::limit(basename($entry['original']), 230, ''),
-            'width' => $entry['width'], 'height' => $entry['height'],
-            'mime' => 'image/webp', 'assignable' => $entry['assignable'],
-        ]);
     }
 
     private function write(string $path, array $entry): void

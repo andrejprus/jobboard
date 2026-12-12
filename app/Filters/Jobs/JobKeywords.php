@@ -3,6 +3,8 @@
 namespace App\Filters\Jobs;
 
 use App\Filters\BooleanSearch;
+use App\Filters\JobCategories\OccupationSearch;
+use App\Models\Jobs\JobFormDetails;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
@@ -25,12 +27,24 @@ final class JobKeywords
         $companies = Company::query()->select($company->getQualifiedKeyName());
         BooleanSearch::whereContainsAny($companies, [$company->qualifyColumn('name')], $terms);
         $skill = new Skill;
-        $skills = Skill::query()->select($skill->getQualifiedKeyName());
+        $skills = Skill::query()->visibleForDiscovery()->select($skill->getQualifiedKeyName());
         SkillNameFilter::apply($skills, $terms);
 
-        $query->where(function (Builder $matches) use ($job, $terms, $companies, $skills, $skill): void {
+        $categories = OccupationSearch::matching('categories',$search)->select('native_id');
+        $profession = OccupationSearch::matching('professions',$search)->select('id');
+        $branches = OccupationSearch::matching('subcategories',$search)->select('id');
+        $specializations = OccupationSearch::matching('positions', $search)->select('id');
+        $forms = JobFormDetails::query()->whereIn('profession_id', $profession)
+            ->orWhereIn('subcategory_id', $branches)->orWhereIn('specialization_id', $specializations)
+            ->orWhereIn('specialization_id', $profession)
+            ->orWhereHas('additionalCategories', static fn (Builder $other) => $other
+                ->whereIn($other->getModel()->getQualifiedKeyName(), $categories))->select('job_id');
+
+        $query->where(function (Builder $matches) use ($job, $terms, $companies, $skills, $skill,$categories,$forms): void {
             BooleanSearch::whereContainsAny($matches, $job->qualifyColumns(['title', 'description']), $terms);
-            $matches->orWhereIn($job->qualifyColumn('company_id'), $companies)
+            $matches->orWhereIn($job->qualifyColumn('category_id'),$categories)
+                ->orWhereIn($job->getQualifiedKeyName(),$forms)
+                ->orWhereIn($job->qualifyColumn('company_id'), $companies)
                 ->orWhereHas('skills', static fn (Builder $linked) => $linked->whereIn($skill->getQualifiedKeyName(), $skills));
         });
     }

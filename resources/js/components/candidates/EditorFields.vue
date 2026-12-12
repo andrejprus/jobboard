@@ -17,6 +17,8 @@ import FormSelect from '@/components/forms/FormSelect.vue';
 import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
 import FormTagInput from '@/components/forms/FormTagInput.vue';
 import FormTextList from '@/components/forms/FormTextList.vue';
+import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
+import { useOccupationSelection } from '@/components/forms/useOccupationSelection';
 import { fetchReferenceOptions } from '@/components/forms/formCatalog';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { useLanguageStore } from '@/stores/language';
@@ -35,13 +37,19 @@ const props = defineProps({
 });
 const emit = defineEmits(['image-ready']);
 const model = defineModel({ type: Object, default: () => ({}) });
+const occupation = useOccupationSelection(model);
+const remote = (field) => ['categories', 'subcategories', 'professions', 'positions'].includes(field.catalog);
 const languageStore = useLanguageStore();
 const lookups = ref({});
 const fetching = ref(new Set());
 const lookupErrors = ref({});
 const skillCache = ref({});
 
-const shown = computed(() => props.fields.filter((field) => !field.hiddenWhen || !model.value[field.hiddenWhen]));
+const shown = computed(() => props.fields.filter((field) => {
+    if (field.key === 'specialization_id') return Boolean(model.value.profession_code && occupation.parent(field.key));
+    if (field.key === 'position_code' && model.value.profession_code && !model.value.position_code) return false;
+    return !field.hiddenWhen || !model.value[field.hiddenWhen];
+}));
 const interfaceLanguages = computed(() => (languageStore.languages ?? []).map(({ code, name }) => ({ value: code, label: name })));
 const location = computed(() => ({ country: model.value.country_code ?? null, region: model.value.region_id ?? null, city: model.value.city_id ?? null }));
 
@@ -110,7 +118,7 @@ async function getOptions(key, load, signal) {
 }
 
 watch(() => [props.fields, languageStore.current], ([fields, locale], _, onCleanup) => {
-    const sources = new Map(fields.filter((field) => field.catalog).map((field) => [field.catalog, field]));
+    const sources = new Map(fields.filter((field) => field.catalog && !remote(field)).map((field) => [field.catalog, field]));
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     lookupErrors.value = {};
@@ -160,6 +168,13 @@ function issue(field) {
             <FormCheckbox :icon="fieldIcon(field.key)" v-else-if="field.type === 'checkbox'" :model-value="Boolean(model[field.key])"
                 :label="field.labelKey ? languageStore.text(field.labelKey) : field.label"
                 @update:model-value="set(field.key, $event)" />
+            <FormReferenceLookup v-else-if="remote(field) && field.type === 'reference-multi'" :kind="field.catalog" multiple
+                :value-key="field.valueKey" :preserve-legacy="field.allowLegacy" :model-value="model[field.key] ?? []"
+                :exclude="model.profession_code ? [model.profession_code] : []" @update:model-value="set(field.key, $event)" />
+            <FormReferenceLookup v-else-if="remote(field)" :kind="field.catalog"
+                :value-key="field.valueKey" :preserve-legacy="field.allowLegacy" :model-value="model[field.key] ?? ''"
+                :parent-id="occupation.parent(field.key)" @resolved="occupation.resolved(field.key, $event)"
+                @selection="occupation.select(field.key, $event)" />
             <FormSelect v-else-if="['choices', 'reference', 'managed-language'].includes(field.type)"
                 :model-value="model[field.key] ?? ''" :options="choices(field)" :loading="fetching.has(field.catalog)"
                 :flag-kind="field.type === 'managed-language' || field.catalog === 'languages' ? 'language' : undefined"

@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Companies\Company;
-use App\Models\JobCategories\Category;
+use Database\Factories\JobCategories\CatalogOccupation;
 use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
@@ -26,6 +26,7 @@ final class DevelopmentSeeder extends Seeder
         DB::transaction($this->seedFixtures(...), attempts: 3);
         $this->call([
             DemoUsersSeeder::class, HiringScenarioSeeder::class, DevelopmentMediaSeeder::class, DemoCompaniesSeeder::class,
+            RecruitmentDocumentsSeeder::class,
         ]);
     }
 
@@ -33,16 +34,16 @@ final class DevelopmentSeeder extends Seeder
     {
         $labels = SystemSeedCatalog::references();
         $jobTypes = JobType::query()->whereIn('slug', array_keys($labels['employment_types']))->orderBy('id')->get();
-        $categories = Category::query()->whereIn('slug', array_keys($labels['categories']))->orderBy('id')->get();
+        $occupations = CatalogOccupation::load(['251203','251208','251901','251207','251111','351203'])->values();
         $skills = collect(['PHP', 'Laravel', 'Vue.js', 'React', 'JavaScript', 'Node.js', 'Python', 'HTML', 'CSS', 'Tailwind', 'MySQL', 'PostgreSQL', 'Git', 'Docker', 'AWS'])
             ->map(static fn (string $name) => Skill::firstOrCreate(['name' => $name]));
 
         $employerCredentials = config('identity.development_sign_in.employer');
         $employer = $this->demoUser($employerCredentials['email'], User::factory()->employer()->state($employerCredentials), 'Test Employer');
-        $this->company($employer, 'tech-corp', 5, $jobTypes, $categories, $skills, 'Tech Corp');
+        $this->company($employer, 'tech-corp', 5, $jobTypes, $occupations, $skills, 'Tech Corp');
         foreach (range(1, 20) as $index) {
             $owner = $this->demoUser("owner-{$index}@demo.jobboard.test", User::factory()->employer());
-            $this->company($owner, 'demo-company-'.$index, 2 + $index % 5, $jobTypes, $categories, $skills);
+            $this->company($owner, 'demo-company-'.$index, 2 + $index % 5, $jobTypes, $occupations, $skills);
         }
 
         foreach (range(1, 10) as $index) {
@@ -67,7 +68,7 @@ final class DevelopmentSeeder extends Seeder
         ));
     }
 
-    private function company(User $owner, string $slug, int $jobs, Collection $jobTypes, Collection $categories, Collection $skills, ?string $name = null): void
+    private function company(User $owner, string $slug, int $jobs, Collection $jobTypes, Collection $occupations, Collection $skills, ?string $name = null): void
     {
         if (! $owner->is_demo || ! $owner->isEmployer()) {
             return;
@@ -85,8 +86,12 @@ final class DevelopmentSeeder extends Seeder
                 continue;
             }
 
-            $job = JobListing::factory()->for($company)->create([
-                'slug' => $jobSlug, 'category_id' => $categories[($index - 1) % $categories->count()]->id,
+            if ($occupations->isEmpty()) {
+                continue;
+            }
+            $occupation = $occupations[($index - 1) % $occupations->count()];
+            $job = JobListing::factory()->for($company)->forOccupation($occupation)->published()->create([
+                'slug' => $jobSlug,
                 'job_type_id' => $jobTypes[($index - 1) % $jobTypes->count()]->id,
             ]);
             $job->skills()->attach($skills->slice($index, 1 + $index % 4)->pluck('id'));

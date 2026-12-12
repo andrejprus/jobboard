@@ -4,6 +4,7 @@ namespace App\Support\Integrations;
 
 use GdImage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 final readonly class WebpImage
@@ -62,5 +63,62 @@ final readonly class WebpImage
         };
 
         return $rotation === 0 ? $image : (imagerotate($image, $rotation, 0) ?: $image);
+    }
+
+    /** The caller authorizes the source file before requesting a derivative. */
+    public static function webpBytes(string $path, int $width): ?string
+    {
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($path), 404);
+        return self::encodeFile($disk->path($path), $width);
+    }
+
+    /** Local originals only. Request paths must be authorized and resolved through Storage first. */
+    public static function encodeFile(string $source, int $width): ?string
+    {
+        if ($width < 1 || ! function_exists('imagewebp')) {
+            return null;
+        }
+        $metadata = @getimagesize($source);
+        if ($metadata === false || $metadata[0] * $metadata[1] > 20_000_000) {
+            return null;
+        }
+
+        $image = match ($metadata[2]) {
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($source),
+            IMAGETYPE_PNG => @imagecreatefrompng($source),
+            IMAGETYPE_WEBP => @imagecreatefromwebp($source),
+            default => false,
+        };
+        if (! $image instanceof GdImage) {
+            return null;
+        }
+
+        if ($metadata[2] === IMAGETYPE_JPEG) {
+            $image = self::orientJpeg($image, $source);
+        }
+
+        $width = min($width, imagesx($image));
+        $height = max(1, (int) round(imagesy($image) * $width / imagesx($image)));
+        $variant = imagecreatetruecolor($width, $height);
+        abort_unless($variant instanceof GdImage, 503);
+        imagealphablending($variant, false);
+        imagesavealpha($variant, true);
+        imagecopyresampled($variant, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
+
+        ob_start();
+        try {
+            $bytes = imagewebp($variant, null, self::QUALITY) ? ob_get_contents() : false;
+        } finally {
+            ob_end_clean();
+        }
+
+        if (! is_string($bytes) || ! str_starts_with($bytes, 'RIFF') || substr($bytes, 8, 4) !== 'WEBP') {
+            return null;
+        }
+
+        $size = @getimagesizefromstring($bytes);
+
+        return $size !== false && $size[0] === $width && $size[1] === $height ? $bytes : null;
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models\CandidateProfiles;
 
 use App\Models\Users\User;
+use App\Enums\CandidateProfiles\ProfileEntryType;
 use Database\Factories\CandidateProfiles\ProfileEntryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,6 +37,17 @@ class ProfileEntry extends Model
     public function ownEntry(): BelongsTo
     {
         return $this->belongsTo(self::class, $this->getKeyName());
+    }
+
+    /** @param Builder<self> $entries */
+    public function scopeCurrentCertificates(Builder $entries, ?string $date = null): void
+    {
+        $date ??= today()->toDateString();
+        $entries->where('type', ProfileEntryType::Certificate)
+            ->whereNotNull('data->certification_id')
+            ->where(static fn (Builder $issued) => $issued->whereNull('data->issued_at')->orWhere('data->issued_at', '<=', $date))
+            ->where(static fn (Builder $valid) => $valid->where('data->does_not_expire', true)
+                ->orWhereNull('data->expires_at')->orWhere('data->expires_at', '>=', $date));
     }
 
     /** @param Builder<self> $entries */

@@ -262,13 +262,14 @@ final class CompanyCatalog
         }
         $companies->whereHas('jobs', function (Builder $jobs) use ($criteria): void {
             $jobs->available();
-            foreach (['category_id', 'job_type_id'] as $field) {
-                if (isset($criteria[$field])) {
-                    $jobs->where($field, $criteria[$field]);
-                }
+            if (isset($criteria['category_id'])) {
+                $jobs->inJobCategory((int) $criteria['category_id']);
+            }
+            if (isset($criteria['job_type_id'])) {
+                $jobs->where('job_type_id',$criteria['job_type_id']);
             }
             $details = array_filter([
-                'data->subcategory_id' => $criteria['subcategory_id'] ?? null,
+                'subcategory_id' => $criteria['subcategory_id'] ?? null,
                 'profession_id' => $criteria['profession_id'] ?? null,
                 'data->specialization_id' => $criteria['specialization_id'] ?? null,
                 'data->conditions->contract_type' => $criteria['contract_type'] ?? null,
@@ -285,7 +286,7 @@ final class CompanyCatalog
 
             $jobs->whereHas('jobFormDetails', function (Builder $form) use ($details, $requireSalary, $criteria): void {
                 foreach ($details as $path => $value) {
-                    if (in_array($path, ['data->subcategory_id', 'data->specialization_id'], true)) {
+                    if ($path === 'data->specialization_id') {
                         $form->whereIn($path, [(int) $value, (string) $value]);
                     } else {
                         $form->where($path, $value);
@@ -460,6 +461,8 @@ final class CompanyCatalog
             ->paginate(10, page: $page);
         $jobs->getCollection()->each(fn (JobListing $job) => $job->setRelation('company', $company));
         $company->setRelation('jobs', $jobs->getCollection())->setAttribute('jobs_count', $jobs->total());
+
+        $company->setRelation('jobDirections', $jobs->total() ? app(CompanyJobDirections::class)->forCompany($company,app()->getLocale()) : []);
 
         return [$company, $jobs];
     }

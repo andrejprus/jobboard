@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'related_category' => 'Selecione outra categoria ativa associada à profissão escolhida.',
+    'skill_priorities' => 'A lista de competências deve corresponder ao conjunto das competências obrigatórias e preferenciais.',
+    'profession_duplicate' => 'Esta designação ou uma das suas variantes já existe. Associe a proposta a uma profissão existente ou rejeite-a.',
+    'lpk' => [
+        'original' => 'Mantenha a designação oficial em lituano que consta da classificação.',
+    ],
     'occupation_skill_overlap' => 'Remova esta competência do outro grupo antes de a adicionar aqui.',
     'occupation_branch' => 'Selecione uma opção do ramo profissional escolhido.',
     'safe_url' => 'Introduza um endereço HTTP ou HTTPS válido.',

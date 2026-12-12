@@ -159,6 +159,17 @@ return [
     'custom' => [
     ],
     'attributes' => [
+        'purpose' => 'Document type',
+        'profession_name' => 'Profession name',
+        'alternative_names' => 'Alternative names',
+        'suggested_skills' => 'Suggested skills',
+        'justification' => 'Why is this profession needed?',
+        'review_note' => 'Review note',
+        'profession_id' => 'Profession',
+        'alternative_names.*' => 'Alternative names',
+        'suggested_skills.*' => 'Suggested skills',
+        'category_id' => 'category',
+        'subcategory_id' => 'subcategory',
         'visibility' => 'Who can access this document',
         'legal_form_id' => 'Legal form',
         'parent_company_id' => 'Parent company',

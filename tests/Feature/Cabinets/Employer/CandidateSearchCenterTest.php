@@ -150,6 +150,26 @@ final class CandidateSearchCenterTest extends TestCase
         $this->assertSame([], $this->ids(['search_mode' => 'keyword', 'search' => 'PHP OR Vue']));
     }
 
+    public function test_deep_boolean_query_preserves_visibility_and_supports_nested_negation(): void
+    {
+        $visible = $this->profile('Frontend engineer Vue');
+        $hidden = $this->profile('Frontend engineer Vue');
+        $other = $this->profile('Frontend engineer Vue trainee');
+        $owner = $this->employer();
+        $hidden->settings()->create(['data' => ['hidden_company_ids' => [$owner->company->id]]]);
+        Sanctum::actingAs($owner);
+
+        foreach ([
+            'Python OR (Frontend AND (Swift OR (Vue AND (Kotlin OR (Engineer AND (React OR (Vue AND NOT trainee)))))))',
+            'NOT NOT NOT NOT NOT NOT NOT NOT "engineer Vue"',
+            '((Vue OR Perl) AND (Php OR Frontend) AND ((Vue AND Developer) OR (Engineer AND Vue))) OR ((Ruby OR Java) AND (Python OR Kotlin) AND ((Swift AND Engineer) OR (Backend AND Scala)))',
+            '((PHP AND Vue) OR (Engineer AND (Vue OR (Ruby AND ("100%" OR (Qt AND (Vue OR (C AND Frontend))))))))',
+        ] as $index => $search) {
+            $this->assertEqualsCanonicalizing($index === 0 ? [$visible->id] : [$visible->id, $other->id],
+                $this->ids(['search_mode' => 'boolean', 'search' => $search]));
+        }
+    }
+
     public function test_invalid_boolean_queries_fail_for_lookup_and_saved_search_with_localized_errors(): void
     {
         Sanctum::actingAs($this->employer());
@@ -277,6 +297,23 @@ final class CandidateSearchCenterTest extends TestCase
     private function ids(array $filters): array
     {
         return array_column($this->getJson(self::API.'/candidate-search?'.http_build_query($filters))->assertOk()->json('data'), 'id');
+    }
+
+    public function test_search_by_proficiency_cannot_reveal_hidden_skills_even_without_a_skill_filter(): void
+    {
+        $candidate = $this->profile('Cloud Architect');
+        $skill = Skill::factory()->create();
+        $candidate->skills()->attach($skill);
+        $candidate->careerEntries()->create(['type' => 'skill', 'data' => ['skill_id' => $skill->id, 'proficiency' => 'expert']]);
+        Sanctum::actingAs($this->employer());
+
+        $url = self::API.'/candidate-search?skill_level=advanced';
+        $this->getJson($url)->assertOk()->assertJsonCount(1, 'data');
+        $this->reference('skills', 'cloud-platform', $skill->id);
+        $skill->referenceEntry()->update(['active' => false]);
+        $this->getJson($url)->assertOk()->assertJsonCount(0, 'data');
+        $skill->referenceEntry()->update(['active' => true]);
+        $this->getJson($url)->assertOk()->assertJsonCount(1, 'data');
     }
 
     private function reference(string $kind, string $code, ?int $native = null): void

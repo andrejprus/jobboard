@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'related_category' => 'Choose a different active category linked to the selected profession.',
+    'skill_priorities' => 'The skills list must match the required and preferred skills combined.',
+    'profession_duplicate' => 'This name or an alternative name already exists. Link the suggestion to an existing profession or reject it.',
+    'lpk' => [
+        'original' => 'Keep the official Lithuanian title from the classification.',
+    ],
     'occupation_skill_overlap' => 'Remove this skill from the other skill group before adding it here.',
     'occupation_branch' => 'Choose an option from the selected occupational branch.',
     'safe_url' => 'Use a valid HTTP or HTTPS address.',

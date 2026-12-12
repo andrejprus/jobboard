@@ -59,6 +59,8 @@
     @endisset
     @if (app()->environment(['local', 'testing']))
     <script id="development-sign-in" type="application/json">@json(config('identity.development_sign_in'))</script>
+    @elseif (!empty($hostedPreviewAccounts))
+    <script id="preview-sign-in" type="application/json">@json($hostedPreviewAccounts)</script>
     @endif
     @vite(['resources/scss/app.scss',
         ...empty($staticPublicPage) ? ['resources/js/app.js'] : [],

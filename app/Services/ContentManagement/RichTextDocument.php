@@ -183,6 +183,7 @@ final class RichTextDocument
                     'bold' => '<strong>'.$html.'</strong>',
                     'italic' => '<em>'.$html.'</em>',
                     'link' => '<a href="'.e($mark['attrs']['href']).'" target="_blank" rel="noopener noreferrer">'.$html.'</a>',
+                    default => self::invalid('description_document'),
                 };
             }
 
@@ -203,6 +204,7 @@ final class RichTextDocument
             'bulletList' => 'ul',
             'orderedList' => 'ol',
             'listItem' => 'li',
+            default => self::invalid('description_document'),
         };
         $attributes = $tag === 'ol' && $node['attrs']['start'] !== 1 ? ' start="'.$node['attrs']['start'].'"' : '';
 

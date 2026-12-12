@@ -11,6 +11,7 @@ use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\ReferenceEntry;
+use App\Rules\JobCategories\OccupationPath;
 use App\Models\Jobs\JobFormDepartment;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
@@ -136,6 +137,7 @@ final class JobFormValidation
 
     public static function normalize(array $form): array
     {
+        $form = OccupationPath::resolve($form, 'form.');
         $mode = $form['work_mode'] ?? null;
         if (is_string($mode) && ($mode = JobWorkMode::tryFrom($mode)) !== null) {
             $form['work_format'] = $mode->referenceCode();
@@ -392,11 +394,11 @@ final class JobFormValidation
         }
     }
 
-    public static function assertSkillLists(array $form): void
+    public static function assertSkillLists(array $form, string $prefix = 'form.'): void
     {
         $skills = [...($form['required_skill_ids'] ?? []), ...($form['preferred_skill_ids'] ?? [])];
         if (count($skills) > 50 || count($skills) !== count(array_unique($skills))) {
-            throw ValidationException::withMessages(['form.preferred_skill_ids' => __('jobboard_validation.skills_limit')]);
+            throw ValidationException::withMessages([$prefix.'preferred_skill_ids' => __('jobboard_validation.skills_limit')]);
         }
     }
 

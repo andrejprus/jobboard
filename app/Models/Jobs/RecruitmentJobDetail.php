@@ -7,6 +7,9 @@ use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property JobPriority $priority
+ */
 final class RecruitmentJobDetail extends Model
 {
     protected $primaryKey = 'job_id';

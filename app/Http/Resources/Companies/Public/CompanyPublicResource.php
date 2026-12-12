@@ -31,6 +31,7 @@ class CompanyPublicResource extends CompanyListResource
             'description_document' => $this->whenNotNull($description === null ? null : $profile?->descriptionDocumentMatching($description)),
             'profile' => $this->whenLoaded('publicProfile', fn () => $profile instanceof CompanyProfile ? $this->narrativeProfile($profile) : null),
             'sections' => $this->when($this->jobsPage !== null && $profile !== null, fn () => new CompanyPublicSectionsResource($this->resource)),
+            'job_directions' => $this->whenLoaded('jobDirections'),
             'jobs' => $this->jobs(),
         ];
     }

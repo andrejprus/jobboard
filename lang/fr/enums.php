@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Offre d’emploi'],
+        'application' => ['label' => 'Candidature'],
+        'interview' => ['label' => 'Entretien'],
+        'task' => ['label' => 'Tâche'],
+        'scorecard' => ['label' => 'Grille d’évaluation'],
+        'offer' => ['label' => 'Proposition d’embauche'],
+        'talent_entry' => ['label' => 'Fiche du vivier de candidats'],
+        'report' => ['label' => 'Rapport'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Description du poste'],
+        'test_assignment' => ['label' => 'Exercice de sélection'],
+        'screening_questions' => ['label' => 'Questions de présélection'],
+        'cover_letter' => ['label' => 'Lettre de motivation'],
+        'screening_answers' => ['label' => 'Réponses aux questions de présélection'],
+        'interview_prep' => ['label' => 'Préparation à l’entretien'],
+        'interview_instructions' => ['label' => 'Consignes pour l’entretien'],
+        'task_brief' => ['label' => 'Tâche de recrutement'],
+        'scorecard' => ['label' => 'Grille d’évaluation'],
+        'offer' => ['label' => 'Offre d’emploi'],
+        'talent_note' => ['label' => 'Note du vivier de talents'],
+        'report' => ['label' => 'Rapport de recrutement'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Synonyme exact'],
+        'alternative' => ['label' => 'Autre intitulé'],
+        'abbreviation' => ['label' => 'Abréviation'],
+        'historical' => ['label' => 'Ancien intitulé'],
+        'local' => ['label' => 'Intitulé local'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'En attente d’examen'],
+        'approved' => ['label' => 'Approuvée'],
+        'rejected' => ['label' => 'Refusée'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Actif'],
         'blocked' => ['label' => 'Bloqué'],

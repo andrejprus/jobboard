@@ -2,6 +2,7 @@
 
 namespace App\Models\Jobs;
 
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Enums\Jobs\ApplicationMethod;
 use App\Enums\Jobs\JobDateFilter;
 use App\Enums\Jobs\JobLifecycle;
@@ -16,6 +17,7 @@ use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Favorites\CandidateFavorite;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobCategoryLink;
 use App\Models\JobCategories\JobType;
 use App\Models\Media\MediaAttachment;
 use App\Models\Moderation\Report;
@@ -37,10 +39,15 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
-use Illuminate\Support\Carbon;
+use Carbon\Carbon;
 
 /**
  * @property Carbon|null $expires_at
+ * @property Carbon|null $publication_order_at
+ * @property Carbon|null $published_at
+ * @property Carbon|null $closed_at
+ * @property-read bool $is_favorite
+ * @property-read int|null $matching_skills
  * @property JobPriority|null $priority
  * @property JobStatus|null $status
  * @property ModerationStatus|null $moderation_status
@@ -50,6 +57,7 @@ use Illuminate\Support\Carbon;
 #[ObservedBy(JobIndexingObserver::class)]
 class JobListing extends Model
 {
+    use HasRecruitmentDocuments;
     public const NEW_DAYS = JobDateFilter::Week->value;
 
     /** @use HasFactory<JobListingFactory> */
@@ -137,6 +145,7 @@ class JobListing extends Model
         return $this->belongsTo(JobType::class);
     }
 
+    /** @return HasMany<Application, $this> */
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class, 'job_id');
@@ -208,30 +217,35 @@ class JobListing extends Model
         return $this->belongsToMany(CompanyMember::class, 'company_member_jobs', 'job_id', 'company_member_id');
     }
 
+    /** @param Builder<self> $query */
     public function scopeWithCardDetails(Builder $query): void
     {
-        $query->with(['skills:id,name', 'jobFormDetails' => fn ($form) => $form->cardFields()]);
+        $query->with(['category.referenceEntry:id,kind,native_id,labels,active', 'skills:id,name', 'jobFormDetails' => fn ($form) => $form->cardFields()]);
     }
 
+    /** @param Builder<self> $query */
     public function scopeActive(Builder $query): void
     {
-        $query->where($this->qualifyColumn('status'), JobStatus::Active);
+        $query->where($this->qualifyColumn('status'), JobStatus::Active)->whereNull($this->qualifyColumn('closed_at'));
     }
 
     /**
      * Jobs the public may see: not hidden by moderation.
+     * @param Builder<self> $query
      */
     public function scopeApproved(Builder $query): void
     {
         $query->where($this->qualifyColumn('moderation_status'), ModerationStatus::Approved);
     }
 
+    /** @param Builder<self> $query */
     public function scopePubliclyVisible(Builder $query): void
     {
         $query->approved()->where($this->qualifyColumn('is_draft'), false)->whereNull($this->qualifyColumn('archived_at'))->whereNull($this->qualifyColumn('paused_at'))
             ->where(fn (Builder $expiry) => $expiry->whereNull($this->qualifyColumn('expires_at'))->orWhere($this->qualifyColumn('expires_at'), '>', now()));
     }
 
+    /** @param Builder<self> $query */
     public function scopeAvailable(Builder $query): void
     {
         $query->publiclyVisible()->active();
@@ -241,6 +255,13 @@ class JobListing extends Model
     public function scopeAvailableForDiscovery(Builder $query, bool $indexableOnly = false): void
     {
         $query->available()->withDiscoverableEmployer($indexableOnly);
+        if ($indexableOnly) {
+            $instant = now();
+            $query->where(fn (Builder $publication) => $publication->whereNull($this->qualifyColumn('published_at'))
+                ->orWhere($this->qualifyColumn('published_at'), '<=', $instant))
+                ->whereDoesntHave('jobFormDetails', static fn (Builder $details) => $details
+                    ->where('application_deadline_micros', '<=', ApplicationDeadline::microseconds($instant)));
+        }
     }
 
     /**
@@ -262,16 +283,19 @@ class JobListing extends Model
         $query->whereIn($this->qualifyColumn('company_id'), $employers);
     }
 
+    /** @param Builder<self> $query */
     public function scopeWithoutDemoEmployers(Builder $query): void
     {
         $query->whereRelation('company.user', 'is_demo', false);
     }
 
+    /** @param Builder<self> $query */
     public function scopeWithIndexableEmployer(Builder $query): void
     {
         $query->withDiscoverableEmployer(indexableOnly: true);
     }
 
+    /** @param Builder<self> $query */
     public function scopeLifecycle(Builder $query, JobLifecycle $state, bool $requireApproval = true): void
     {
         if ($state === JobLifecycle::Archived) {
@@ -286,7 +310,9 @@ class JobListing extends Model
                 ->where(fn (Builder $expiry) => $expiry->whereNull($this->qualifyColumn('expires_at'))->orWhere($this->qualifyColumn('expires_at'), '>', now()))
                 ->when($requireApproval, fn (Builder $visible) => $visible->approved()),
             JobLifecycle::Paused => $query->whereNotNull($this->qualifyColumn('paused_at')),
-            JobLifecycle::Closed => $query->whereNull($this->qualifyColumn('paused_at'))->where($this->qualifyColumn('status'), JobStatus::Closed),
+            JobLifecycle::Closed => $query->whereNull($this->qualifyColumn('paused_at'))
+                ->where(fn (Builder $closed) => $closed->where($this->qualifyColumn('status'), JobStatus::Closed)
+                    ->orWhereNotNull($this->qualifyColumn('closed_at'))),
             JobLifecycle::Expired => $query->active()->whereNull($this->qualifyColumn('paused_at'))->where($this->qualifyColumn('expires_at'), '<=', now()),
             JobLifecycle::Draft => null,
         };
@@ -317,18 +343,18 @@ class JobListing extends Model
 
     public function isAvailable(): bool
     {
-        return $this->status === JobStatus::Active && $this->isPubliclyVisible();
+        return $this->status === JobStatus::Active && ! $this->isClosed() && $this->isPubliclyVisible();
     }
 
     public function isClosed(): bool
     {
-        return $this->status === JobStatus::Closed;
+        return $this->status === JobStatus::Closed || $this->closed_at !== null;
     }
 
     /** @param Builder<self> $query */
     public function scopeNotClosed(Builder $query): void
     {
-        $query->where($this->qualifyColumn('status'), '!=', JobStatus::Closed);
+        $query->where($this->qualifyColumn('status'), '!=', JobStatus::Closed)->whereNull($this->qualifyColumn('closed_at'));
     }
 
     public function acceptsApplications(?string $deadline): bool
@@ -346,7 +372,9 @@ class JobListing extends Model
                 ->orWhere('application_deadline_micros', '<', $now)));
     }
 
-    /** Approved public jobs plus jobs the legacy owner may preview. */
+    /** Approved public jobs plus jobs the legacy owner may preview.
+     * @param Builder<self> $query
+     */
     public function scopeVisibleTo(Builder $query, ?User $viewer): void
     {
         $companyId = $viewer?->isEmployer() && ! $viewer->isBlocked() ? $viewer->company?->getKey() : null;
@@ -356,10 +384,27 @@ class JobListing extends Model
             ->when($companyId !== null, fn (Builder $own) => $own->orWhere($this->qualifyColumn('company_id'), $companyId)));
     }
 
+    /** @param Builder<self> $query */
+    public function scopeInJobCategory(Builder $query, int $id): void
+    {
+        $query->inJobCategories([$id]);
+    }
+
+    /**
+     * @param Builder<self> $query
+     * @param list<int> $ids
+     */
+    public function scopeInJobCategories(Builder $query, array $ids): void
+    {
+        $query->where(fn (Builder $matches) => $matches->whereIn($this->qualifyColumn('category_id'), $ids)
+            ->orWhereIn($this->getQualifiedKeyName(), JobCategoryLink::query()->whereIn('category_id', $ids)->select('job_id')));
+    }
+
+    /** @param Builder<self> $query */
     public function scopeFilter(Builder $query, array $filters, bool $publicIndex = false): void
     {
         if ($filters['category_id'] ?? false) {
-            $query->where('category_id', $filters['category_id']);
+            $query->inJobCategory((int) $filters['category_id']);
         }
 
         if ($filters['type'] ?? false) {
@@ -371,9 +416,16 @@ class JobListing extends Model
         }
     }
 
+    /** @return BelongsToMany<Category, $this, JobCategoryLink> */
+    public function additionalCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, JobCategoryLink::class, 'job_id', 'category_id');
+    }
+
+    /** @return BelongsToMany<Skill, $this> */
     public function skills(): BelongsToMany
     {
-        return $this->belongsToMany(Skill::class, 'job_skill', 'job_listing_id');
+        return $this->belongsToMany(Skill::class, JobSkill::class, 'job_listing_id');
     }
 
     /**

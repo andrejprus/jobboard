@@ -3,6 +3,8 @@ import { JobSearchStatus, RemoteWorkPreference, SalaryPeriod, SalaryTaxType } fr
 export const fieldDefaults = {
     desired_job_title: null,
     desired_categories: [],
+    desired_subcategory_codes: [],
+    desired_profession_codes: [],
     preferred_industries: [],
     preferred_countries: [],
     preferred_regions: [],

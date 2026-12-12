@@ -5,8 +5,7 @@ namespace Database\Seeders;
 use App\Actions\Companies\ManageCompanyMedia;
 use App\Enums\Companies\CompanyMediaType;
 use App\Models\Companies\Company;
-use App\Models\Media\MediaAsset;
-use App\Models\Media\MediaAttachment;
+use Database\Seeders\Support\DemoWorkplace;
 use Database\Seeders\Support\DemoMediaFiles;
 use Database\Seeders\Support\LegacyCompanyFixtures;
 use Illuminate\Database\Seeder;
@@ -16,7 +15,7 @@ final class DevelopmentImagesSeeder extends Seeder
 {
     private const WORKPLACES = ['software', 'design', 'finance', 'logistics', 'retail', 'hospitality', 'manufacturing', 'energy'];
 
-    public function run(ManageCompanyMedia $media): void
+    public function run(ManageCompanyMedia $media, DemoWorkplace $workplace): void
     {
         if (! app()->environment(['local', 'testing'])) {
             return;
@@ -30,6 +29,7 @@ final class DevelopmentImagesSeeder extends Seeder
             ->with(['user', 'publicProfile'])->lazyById(50);
         foreach ($companies as $company) {
             $this->company($media, $company);
+            $workplace->assignJobs($company, self::scene($company));
         }
     }
 
@@ -55,11 +55,6 @@ final class DevelopmentImagesSeeder extends Seeder
             $media->upload($company, $company->user, CompanyMediaType::Office, DemoMediaFiles::image($scene));
             $media->upload($company, $company->user, CompanyMediaType::Office,
                 DemoMediaFiles::image(in_array($scene, ['logistics', 'manufacturing', 'energy'], true) ? 'construction' : 'onboarding'));
-        }
-
-        $asset = MediaAsset::query()->where('code', 'studio-'.$scene)->sole();
-        foreach ($company->jobs()->whereDoesntHave('coverImage')->lazyById(50) as $job) {
-            $job->coverImage()->firstOrCreate(['slot' => MediaAttachment::COVER], ['media_asset_id' => $asset->id]);
         }
     }
 }

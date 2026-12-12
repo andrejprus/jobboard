@@ -15,6 +15,8 @@ use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Queries\Geography\SearchLocationsQuery;
+use App\Queries\Jobs\JobDiscoveryTaxonomy;
+use App\Services\JobCategories\LpkDataset;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Support\MinorUnits;
 use App\Support\SalaryAmounts;
@@ -59,8 +61,10 @@ final readonly class PublishedLandingMetrics
         if ($total === 0) {
             return new SeoLandingInsights($jobs, 0, $searchPath);
         }
-        $categories = Category::query()->visibleForDiscovery()->with('referenceEntry')
-            ->whereKey($jobs->pluck('category_id')->unique()->all())->get()->keyBy('id');
+        $categoryQuery = Category::query()->visibleForDiscovery()->with('referenceEntry')
+            ->whereKey($jobs->pluck('category_id')->unique()->all());
+        JobDiscoveryTaxonomy::localizedOrder($categoryQuery, $locale);
+        $categories = $categoryQuery->orderBy('id')->get()->keyBy('id');
 
         return new SeoLandingInsights(
             $jobs->take(self::JOB_PREVIEW),
@@ -69,7 +73,7 @@ final readonly class PublishedLandingMetrics
             [
                 'companies' => $this->companies($jobs),
                 'categories' => $this->categories($categories, $locale),
-                'professions' => $this->professions($jobs, $categories, $selection['filters']['profession_id'] ?? null, $locale),
+                'professions' => $this->professions($jobs, $categories, self::positiveId($selection['filters']['profession_id'] ?? null), $locale),
                 'locations' => $this->locations($jobs, $selection['location'], $locale),
             ],
             $this->salaries($jobs, $locale),
@@ -101,33 +105,42 @@ final readonly class PublishedLandingMetrics
      * @param  Collection<int, JobListing>  $jobs
      * @param  Collection<int, Category>  $categories
      */
-    private function professions(Collection $jobs, Collection $categories, ?string $selected, string $locale): array
+    private function professions(Collection $jobs, Collection $categories, ?int $selected, string $locale): array
     {
         $registryParents = $categories->pluck('referenceEntry.id')->filter();
-        $subcategoryIds = $jobs->pluck('jobFormDetails.data.subcategory_id')->map(self::positiveId(...))->filter();
+        $subcategoryIds = $jobs->pluck('jobFormDetails.subcategory_id')->filter();
         $parents = $registryParents->merge($subcategoryIds)->unique()->values()->all();
+        $ids = $jobs->pluck('jobFormDetails.profession_id')->push($selected)->filter()->unique()->values()->all();
+        $lpk = static fn (Builder $sources) => $sources->where('source', LpkDataset::SOURCE);
         $entries = ReferenceEntry::query()->where('kind', ReferenceKind::Professions)->where('active', true)
-            ->withoutInactiveAncestors()->where(fn (Builder $candidates) => $candidates->whereIn('parent_id', $parents)
-            ->when($selected !== null, fn (Builder $entries) => $entries->orWhereKey($selected)))
-            ->with('parent.parent')->orderBy('sort_order')->orderBy('id')->limit(200)->get();
+            ->withoutInactiveAncestors()->where(static fn (Builder $candidates) => $candidates->whereKey($ids)
+            ->orWhere(static fn (Builder $legacy) => $legacy->whereIn('parent_id', $parents)->where(JobDiscoveryTaxonomy::legacyProfession(...))))
+            ->withExists(['sourceRecords as lpk' => $lpk, 'parent as lpk_branch' => static fn (Builder $branch) => $branch
+                ->where('kind', ReferenceKind::Subcategories)->whereHas('sourceRecords', $lpk)])
+            ->with('parent.parent')
+            ->orderByDesc('lpk')->orderBy('sort_order')->orderBy('id')->limit(200)->get();
 
         $links = [];
         foreach ($entries as $entry) {
             $parent = $entry->parent;
             $subcategory = $parent?->kind === ReferenceKind::Subcategories->value ? $parent : null;
             $categoryId = ($subcategory === null ? $parent : $parent->parent)?->native_id;
-            $labels = json_decode($entry->labels ?? '{}', true);
-            $titles = is_array($labels) ? array_filter($labels, is_string(...)) : [];
-            $names = array_filter([$entry->name, ...array_values($titles)], fn (string $name): bool => $name !== '');
-            $matches = $categoryId !== null && $jobs->contains(fn (JobListing $job): bool => $categories->has($job->category_id) && (int) $job->category_id === (int) $categoryId
-                && ($subcategory === null || self::positiveId(self::formData($job)['subcategory_id'] ?? null) === $subcategory->id)
-                && collect($names)->contains(fn (string $name): bool => str_contains(strtolower($job->title), strtolower($name))));
-            if ($matches || (string) $entry->id === $selected) {
+            $flat = $entry->getAttribute('lpk') || $entry->getAttribute('lpk_branch');
+            $legacyNames = $flat ? [] : self::legacyNames($entry);
+            $matches = $categoryId !== null && $categories->has($categoryId)
+                && $jobs->contains(static fn (JobListing $job): bool => (int) $job->category_id === (int) $categoryId
+                    && ($subcategory === null || (int) $job->jobFormDetails?->subcategory_id === $subcategory->id)
+                    && self::matchesProfession($job, $entry->id, $legacyNames));
+            if ($matches || $entry->id === $selected) {
+                $filters = ['profession_id' => $entry->id];
+                if ($flat && $subcategory !== null) {
+                    $filters += ['category_id' => $categoryId, 'subcategory_id' => $subcategory->id];
+                }
                 $links[] = [
                     'title' => ReferenceCatalog::label($entry, $locale),
-                    'path' => $matches
+                    'path' => $matches && ! $flat
                         ? route('web.discovery.taxonomy', ['kind' => 'professions', 'entry' => $entry->id], absolute: false)
-                        : route('web.public.jobs', ['profession_id' => $entry->id], absolute: false),
+                        : route('web.public.jobs', $filters, absolute: false),
                 ];
             }
             if (count($links) === self::RELATED_LIMIT) {
@@ -136,6 +149,32 @@ final readonly class PublishedLandingMetrics
         }
 
         return $links;
+    }
+
+    /** @return list<string> */
+    private static function legacyNames(ReferenceEntry $entry): array
+    {
+        $labels = json_decode($entry->labels ?? '{}', true);
+        $names = [$entry->name, ...array_values(is_array($labels) ? $labels : [])];
+
+        return array_values(array_filter($names, static fn (mixed $name): bool => is_string($name) && trim($name) !== ''));
+    }
+
+    /** @param list<string> $legacyNames */
+    private static function matchesProfession(JobListing $job, int $professionId, array $legacyNames): bool
+    {
+        $id = $job->jobFormDetails?->profession_id;
+        if ($id !== null) {
+            return (int) $id === $professionId;
+        }
+
+        foreach ($legacyNames as $name) {
+            if (str_contains(strtolower($job->title), strtolower($name))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param Collection<int, JobListing> $jobs */

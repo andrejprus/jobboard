@@ -2,17 +2,19 @@
 
 namespace App\Http\Resources\Companies\Admin;
 
+use App\Models\Companies\Company;
 use App\Enums\Companies\CompanyVerificationStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin Company */
 final class CompanyAdminResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
         $profile = $this->whenLoaded('publicProfile', default: null);
         $review = $this->whenLoaded('adminReview', default: null);
-        $verification = CompanyVerificationStatus::tryFrom($review?->status ?? '')
+        $verification = CompanyVerificationStatus::tryFrom($review->status ?? '')
             ?? CompanyVerificationStatus::fromVerifiedFlag($this->verified_at !== null);
 
         return [

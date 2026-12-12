@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'search' => [
+        'jobs' => 'Naujos darbo vietos pagal išsaugotą paiešką',
+        'candidates' => 'Nauji kandidatų profiliai pagal išsaugotą paiešką',
+        'body' => 'Naujausius rezultatus peržiūrėkite savo paskyroje. Rodomi tik šiuo metu pasiekiami įrašai.',
+        'action' => 'Peržiūrėti rezultatus',
+        'settings' => 'Keisti arba išjungti pranešimus el. paštu',
+    ],
     'application' => [
         'subject' => 'Nauja paraiška į darbo vietą: :position',
         'title' => 'Gauta nauja paraiška į darbo vietą',

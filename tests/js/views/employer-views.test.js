@@ -203,6 +203,17 @@ describe('Recruitment notification cursors', () => {
 });
 
 describe('ResumeAlerts', () => {
+    const alertRequest = { cache: false, signal: expect.any(AbortSignal) };
+    async function answerDeletion(label) {
+        const dialog = document.querySelector('[role="alertdialog"]');
+        expect(dialog.textContent).toContain('Delete this alert?');
+        expect(api.delete).not.toHaveBeenCalled();
+        const button = Array.from(dialog.querySelectorAll('button')).find((action) => action.textContent.trim() === label);
+        expect(button).toBeDefined();
+        button.click();
+        await flushPromises();
+    }
+
     it('follows the next cursor without exposing unrelated alerts', async () => {
         api.get.mockResolvedValueOnce({
             data: [{ id: 3, name: 'Newest alert' }],
@@ -214,7 +225,8 @@ describe('ResumeAlerts', () => {
         expect(next?.exists()).toBe(true);
         await next.trigger('click');
         await flushPromises();
-        expect(api.get).toHaveBeenCalledWith('/alerts', { params: { cursor: 'older' } });
+        expect(api.get).toHaveBeenCalledWith('/alerts', { ...alertRequest, params: { cursor: 'older' } });
+        expect(api.get.mock.calls[0][1].signal.aborted).toBe(true);
         expect(wrapper.get('[data-test=alert]').text()).toContain('Older alert');
         expect(wrapper.text()).not.toContain('Newest alert');
     });
@@ -229,11 +241,13 @@ describe('ResumeAlerts', () => {
             list = [...list, { id: 3, ...body }];
             return { data: { id: 3, ...body } };
         });
-        api.delete.mockResolvedValue({ data: null, status: 204 });
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+        api.delete.mockImplementation(async (url) => {
+            list = list.filter((alert) => url !== '/alerts/' + alert.id);
+            return { data: null, status: 204 };
+        });
         const { wrapper } = await mountPage(ResumeAlerts, { path: '/employer/alerts', user: employer });
 
-        expect(api.get).toHaveBeenCalledWith('/alerts');
+        expect(api.get).toHaveBeenCalledWith('/alerts', alertRequest);
         expect(wrapper.findAll('[data-test="alert"]')).toHaveLength(2);
         expect(wrapper.text()).toContain('Keywords: PHP, Laravel');
 
@@ -247,16 +261,18 @@ describe('ResumeAlerts', () => {
 
         await wrapper.findAll('[data-test="alert"]')[0].find('button').trigger('click');
         await flushPromises();
-        expect(confirm).toHaveBeenCalled();
+        await answerDeletion('Delete');
         expect(api.delete).toHaveBeenCalledWith('/alerts/1');
+        expect(document.querySelector('[role="alertdialog"]')).toBeNull();
         expect(wrapper.findAll('[data-test="alert"]').map((a) => a.find('h3').text())).toEqual(['Vue', 'Go devs']);
     });
 
     it('does nothing when the delete is not confirmed', async () => {
         api.get.mockResolvedValue({ data: alerts });
-        vi.spyOn(window, 'confirm').mockReturnValue(false);
         const { wrapper } = await mountPage(ResumeAlerts, { path: '/employer/alerts', user: employer });
         await wrapper.find('[data-test="alert"] button').trigger('click');
+        await answerDeletion('Cancel');
+        expect(document.querySelector('[role="alertdialog"]')).toBeNull();
         expect(api.delete).not.toHaveBeenCalled();
         expect(wrapper.findAll('[data-test="alert"]')).toHaveLength(2);
     });
@@ -266,7 +282,6 @@ describe('ResumeAlerts', () => {
         api.get.mockResolvedValue({ data: alerts });
         api.post.mockRejectedValue(httpError(422, { message: 'The name field is required.', errors: { name: ['The name field is required.'], keywords: ['Too long.'] } }));
         api.delete.mockRejectedValue(httpError(403, { message: 'This action is unauthorized.' }));
-        vi.spyOn(window, 'confirm').mockReturnValue(true);
         const { wrapper } = await mountPage(ResumeAlerts, { path: '/employer/alerts', user: employer });
 
         await wrapper.get('input[name="name"]').setValue('Engineering');
@@ -285,7 +300,8 @@ describe('ResumeAlerts', () => {
 
         await wrapper.find('[data-test="alert"] button').trigger('click');
         await flushPromises();
-        expect(wrapper.find('[data-test="list-error"]').text()).toBe('This action is unauthorized.');
+        await answerDeletion('Delete');
+        expect(document.querySelector('[role="alertdialog"] [role="alert"]').textContent).toBe('This action is unauthorized.');
         expect(wrapper.findAll('[data-test="alert"]')).toHaveLength(2);
         expect(alertSpy).not.toHaveBeenCalled();
     });

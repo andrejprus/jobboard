@@ -3,9 +3,10 @@
 namespace App\Actions\Avatars;
 
 use App\Models\Avatars\AvatarAsset;
-use App\Models\Users\User;
+use App\Queries\Avatars\DemoAvatarAccounts;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use SplPriorityQueue;
 
 final class AssignDemoAvatars
 {
@@ -16,25 +17,32 @@ final class AssignDemoAvatars
         }
 
         return DB::transaction(function (): int {
+            $available = new SplPriorityQueue;
             $assets = AvatarAsset::query()->where('source', 'tabler')->where('assignable', true)
-                ->withCount('users')->orderBy('key')->lockForUpdate()->get()
-                ->filter(static fn (AvatarAsset $asset) => $asset->matchesChecksum());
-            if ($assets->isEmpty()) {
+                ->withCount('users')->orderBy('key')->lockForUpdate()->get();
+            // The least used portrait wins. The stable catalog key breaks ties independently of local IDs.
+            foreach ($assets as $rank => $asset) {
+                if ($asset->verified()) {
+                    $available->insert($asset, [-$asset->users_count, -$rank]);
+                }
+            }
+            if ($available->isEmpty()) {
                 return 0;
             }
 
             $assigned = 0;
-            $users = User::query()->where('is_demo', true)->whereNull('avatar_asset_id')
-                ->whereNull('avatar_managed_at')->whereNull('account_deleted_at')
-                ->whereDoesntHave('careerProfile', static fn (Builder $profile) => $profile->where(
-                    static fn (Builder $hasPhoto) => $hasPhoto->whereNotNull('data->avatar_path')->orWhereNotNull('data->avatar'),
-                ))
+            $users = DemoAvatarAccounts::eligible()->whereNull('avatar_managed_at')
+                ->where(static fn (Builder $accounts) => $accounts->whereNull('avatar_asset_id')
+                    ->orWhereHas('avatarAsset', static fn (Builder $assets) => $assets
+                        ->where('source', 'tabler')->where('assignable', false)))
                 ->lockForUpdate();
 
+            $available->setExtractFlags(SplPriorityQueue::EXTR_BOTH);
             foreach ($users->lazyById(100) as $user) {
-                $asset = $assets->sortBy('users_count')->firstOrFail();
+                ['data' => $asset, 'priority' => $priority] = $available->extract();
                 $user->avatarAsset()->associate($asset)->save();
-                $asset->users_count++;
+                $priority[0]--;
+                $available->insert($asset, $priority);
                 $assigned++;
             }
 

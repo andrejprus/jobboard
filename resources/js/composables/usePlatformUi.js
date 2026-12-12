@@ -22,7 +22,7 @@ export const platformUiDefaults = Object.fromEntries([
 ]);
 
 const platformUi = Symbol('platform-ui');
-const tablerIcon = /^tabler:[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const registryIcon = /^(?:lucide|tabler):[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const semanticIcon = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
 function createPlatformUi() {
@@ -41,7 +41,7 @@ function createPlatformUi() {
             if (options.includes(values?.[key])) settings[key] = values[key];
         }
         const icon = values?.ui_brand_icon;
-        if (typeof icon === 'string' && icon.length <= 100 && (icon === 'jobs' || icon === 'companies' || tablerIcon.test(icon))) {
+        if (typeof icon === 'string' && icon.length <= 100 && (icon === 'jobs' || icon === 'companies' || registryIcon.test(icon))) {
             settings.ui_brand_icon = icon;
         }
         for (const key of platformUiSwitches) {
@@ -60,7 +60,7 @@ function createPlatformUi() {
             settings.public_header_icons = Object.fromEntries(publicNav.map(({ id, icon }) => {
                 const selected = values.public_header_icons?.[id];
                 const valid = typeof selected === 'string' && selected.length <= 100
-                    && (tablerIcon.test(selected) || semanticIcon.test(selected));
+                    && (registryIcon.test(selected) || semanticIcon.test(selected));
                 return [id, valid ? selected : icon];
             }));
         }

@@ -18,7 +18,7 @@ final class CompanyDepartmentFactory extends Factory
             'company_id' => Company::factory(),
             'name' => ucfirst($this->faker->unique()->word()).' operations',
             'description' => 'A fictional team with a documented scope of work.',
-            'icon' => 'tabler:users-group',
+            'icon' => 'lucide:user-group',
             'is_active' => true,
             'is_public' => true,
         ];

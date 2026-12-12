@@ -12,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin JobListing */
 class JobListResource extends JsonResource
 {
+    use JobOccupationFields;
+
     protected bool $includeCard = true;
 
     protected bool $includeUnverifiedCompany = true;
@@ -42,8 +44,7 @@ class JobListResource extends JsonResource
             'company' => $this->whenLoaded('company', fn (Company $company) => (new JobCompanyResource(
                 $company, $this->includeUnverifiedCompany,
             ))->resolve($request)),
-            'category' => $this->whenLoaded('category', fn ($category) => $category->name, null),
-            'category_id' => $this->category_id,
+            ...$this->occupationFields($request),
             'type' => $this->whenLoaded('jobType', fn ($type) => $type->name, null),
             'job_type_id' => $this->job_type_id,
             'skills' => $this->whenLoaded('skills', fn () => $this->skills

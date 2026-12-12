@@ -4,6 +4,10 @@ import { fileURLToPath } from 'node:url';
 const spec = JSON.parse(readFileSync(new URL('../../resources/contracts/openapi.json', import.meta.url), 'utf8'));
 const target = fileURLToPath(new URL('../../resources/js/types/openapi.generated.ts', import.meta.url));
 const pending = new Set([
+    'TaxonomyEntryResponse', 'TaxonomyEntryPage', 'OccupationPathPage', 'AdminTaxonomyPage', 'AdminTaxonomyQualityResponse', 'AdminTaxonomyContextResponse', 'AdminOccupationMergeResponse', 'AdminOccupationMergeInput', 'AdminTaxonomyReleaseResponse', 'AdminTaxonomyImportInput',
+    'RecruitmentDocumentPage', 'RecruitmentDocumentUpdate', 'RecruitmentDocumentResponse',
+    'ProfessionSuggestionInput', 'ProfessionReviewInput', 'ProfessionSuggestionResponse', 'ProfessionSuggestionPage',
+    'AdminOccupationAliasInput', 'AdminOccupationAliasUpdate', 'AdminOccupationAliasResponse', 'AdminOccupationAliasPage',
     'AdminOccupationLinksInput', 'AdminOccupationLinksResponse', 'AdminReferencePage',
     'AccountResponse', 'AdminApplicationDetailResponse', 'AdminDashboardResponse', 'AdminUserExportInput', 'ApplicationSubmissionResponse', 'CandidateApplicationDetailResponse', 'CandidateApplicationPage', 'CandidateApplicationResponse',
     'CandidatePrivacyChanges', 'CandidatePrivacyResponse',
@@ -14,7 +18,7 @@ const pending = new Set([
     'ContactMessagePage', 'ContactMessageRequest', 'ContactMessageResponse', 'ContactReceiptResponse',
     'CompanyInvitationIssuedResponse', 'CompanyInvitationPreviewResponse', 'CompanyInvitationRequest', 'CompanyMemberResponse', 'CompanyTeamDepartmentPage', 'CompanyMediaResponse', 'CompanyProfileChanges', 'EmployerCompanyResponse', 'BulkJobActionRequest', 'BulkJobActionResponse', 'EmployerJobManagementPage', 'EmployerJobResponse', 'JobRecruitmentChanges', 'JobRecruitmentResponse', 'EmployerOfferResponse', 'JobCardStatesResponse', 'JobEditorDraftResponse',
     'JobEditorFormInput', 'EmployerAddCandidateSearchListMembers', 'EmployerCandidateSearchListResponse', 'EmployerCreateCandidateSearchList',
-    'EmployerFavoriteCandidatesPage', 'EmployerSavedSearchRequest', 'EmployerSavedSearchResponse',
+    'EmployerFavoriteCandidatesPage', 'LinkResumeAlertRequest', 'EmployerSavedSearchRequest', 'EmployerSavedSearchResponse',
     'EmployerCandidateSearchPage', 'EmployerCandidateDetailResponse', 'EmployerCandidateInvitationJobPage', 'EmployerCandidateInvitationRequest',
     'EmployerCandidateInvitationResponse', 'EmployerStartCandidateConversationRequest', 'EmployerStartCandidateConversationResponse', 'ChatHistoryResponse',
     'OnboardingResponse', 'OnboardingUpdate', 'JobDiscoveryNode', 'JobDiscoveryResponse', 'OccupationRecommendationsResponse', 'PublicCompanyDirectoryResponse', 'PublicCompanyResponse', 'PublicHomeResponse', 'PublicJobPage', 'PublicReferencePage', 'SavedJobSearchPage', 'SavedJobSearchResponse', 'SimilarJobsResponse', 'TwoFactorResponse',

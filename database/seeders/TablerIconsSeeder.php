@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Actions\Icons\SyncTablerIcons;
 use Illuminate\Database\Seeder;
 
+/** Historical CLI name still used by older maintenance scripts. */
 final class TablerIconsSeeder extends Seeder
 {
-    public function run(SyncTablerIcons $sync): void
+    public function run(): void
     {
-        $sync(preserveSettings: true);
+        $this->call(LucideIconsSeeder::class);
     }
 }

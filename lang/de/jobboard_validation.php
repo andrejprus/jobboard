@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'related_category' => 'Wählen Sie eine andere aktive Kategorie, die dem gewählten Beruf zugeordnet ist.',
+    'skill_priorities' => 'Die Liste der Kenntnisse muss mit der Gesamtliste der erforderlichen und erwünschten Kenntnisse übereinstimmen.',
+    'profession_duplicate' => 'Diese Berufsbezeichnung oder eine ihrer Varianten ist bereits vorhanden. Ordnen Sie den Vorschlag einem bestehenden Beruf zu oder lehnen Sie ihn ab.',
+    'lpk' => [
+        'original' => 'Behalten Sie die offizielle litauische Bezeichnung aus der Klassifikation bei.',
+    ],
     'occupation_skill_overlap' => 'Entfernen Sie die Kompetenz aus der anderen Gruppe, bevor Sie sie hier hinzufügen.',
     'occupation_branch' => 'Wählen Sie einen Eintrag aus der ausgewählten Berufsgruppe.',
     'safe_url' => 'Geben Sie eine gültige HTTP- oder HTTPS-Adresse ein.',

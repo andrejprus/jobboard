@@ -3,6 +3,7 @@
 use App\Actions\TranslationManagement\PlanMachineTranslation;
 use App\Data\Applications\ApplicationSubmission;
 use App\Enums\Applications\CandidateApplicationStatus;
+use App\Enums\Notifications\DigestFrequency;
 use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Enums\CandidateProfiles\ProfileEntryType;
@@ -23,7 +24,10 @@ use App\Enums\Interviews\InterviewFormat;
 use App\Enums\Interviews\InterviewResponse;
 use App\Enums\Interviews\InterviewStatus;
 use App\Enums\Interviews\InterviewType;
+use App\Enums\JobCategories\OccupationAliasKind;
 use App\Enums\JobCategories\OccupationLinkKind;
+use App\Enums\Media\DocumentPurpose;
+use App\Enums\Media\DocumentSubject;
 use App\Enums\Jobs\JobCommand;
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Enums\Jobs\JobPriority;
@@ -237,6 +241,8 @@ $schemas['JobEditorConditions']['properties']['weekly_hours']['description'] = '
 foreach (['experience_min', 'experience_max'] as $field) {
     $schemas['JobEditorForm']['properties'][$field]['description'] = 'При записи принимаются только целые годы от 0 до 60. В старых записях может возвращаться дробное значение.';
 }
+$schemas['NotificationPreferencesResponse']['properties']['data']['properties']['search_digest'] = enumSchema(DigestFrequency::class);
+$schemas['NotificationPreferencesChanges']['properties']['search_digest'] = enumSchema(DigestFrequency::class);
 $publicEnumGroup = enumSchema(PublicEnumGroup::class);
 $schemas['PublicEnumGroupName']['properties']['group'] = $publicEnumGroup;
 $schemas['PublicEnumGroup']['properties']['group'] = $publicEnumGroup;
@@ -256,9 +262,14 @@ foreach (['interview_type' => InterviewType::class, 'format' => InterviewFormat:
     }
 }
 $schemas['InterviewResponseInput']['properties']['status'] = enumSchema(InterviewResponse::class);
+$schemas['RecruitmentDocument']['properties']['purpose'] = enumSchema(DocumentPurpose::class);
+$schemas['RecruitmentDocumentMeta']['properties']['purposes']['items'] = enumSchema(DocumentPurpose::class);
 $schemas['OnboardingUpdate']['properties']['operation'] = enumSchema(OnboardingOperation::class);
 $schemas['OnboardingUpdate']['properties']['step'] = $onboardingStep;
 $schemas['OnboardingUpdate']['properties']['version']['minimum'] = 0;
+foreach (['AdminOccupationAlias', 'AdminOccupationAliasInput', 'AdminOccupationAliasUpdate'] as $name) {
+    $schemas[$name]['properties']['kind'] = enumSchema(OccupationAliasKind::class);
+}
 $discoveryKind = enumSchema(JobDiscoveryKind::class);
 $discoveryRoot = enumSchema(JobDiscoveryKind::class, [JobDiscoveryKind::Categories, JobDiscoveryKind::Countries]);
 $schemas['JobDiscoveryNode']['properties']['kind'] = $discoveryKind;
@@ -548,6 +559,9 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             if ($parameter === 'kind' && str_starts_with($name, 'audience.public.job-discovery.')) {
                 $schema = $name === 'audience.public.job-discovery.index' ? $discoveryRoot : $discoveryKind;
             }
+            if ($parameter === 'subject' && str_starts_with($name, 'auth.recruitment-documents.')) {
+                $schema = enumSchema(DocumentSubject::class);
+            }
             if ($parameter === 'linkKind' && str_starts_with($name, 'audience.admin.references.professions.links.')) {
                 $schema = enumSchema(OccupationLinkKind::class, OccupationLinkKind::editable());
             }
@@ -619,6 +633,15 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             }
             $operation['requestBody'] = ['required' => true, 'content' => [
                 'application/json' => jsonMedia($body),
+            ]];
+        }
+        if ($name === 'auth.recruitment-documents.store') {
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'multipart/form-data' => jsonMedia(['type' => 'object', 'required' => ['purpose', 'name', 'file'], 'properties' => [
+                    'purpose' => enumSchema(DocumentPurpose::class),
+                    'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 120],
+                    'file' => ['type' => 'string', 'format' => 'binary', 'description' => 'PDF до 5 МиБ.'],
+                ]]),
             ]];
         }
         if ($name === 'auth.preferences.language') {
@@ -826,6 +849,9 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
         } elseif ($name === 'audience.candidate.resumes.versions.download') {
             $successful = ['description' => 'Файл резюме или его закрытый предпросмотр.', 'headers' => $headers,
                 'content' => array_fill_keys(['application/octet-stream', 'application/pdf', 'text/html'], jsonMedia(['type' => 'string', 'format' => 'binary']))];
+        } elseif ($name === 'audience.admin.taxonomy.export') {
+            $successful = ['description' => 'Профессии и справочники с локализованными названиями, идентификаторами источников и связями.', 'headers' => $headers,
+                'content' => ['application/x-ndjson' => jsonMedia(['type' => 'string', 'format' => 'binary'])]];
         } elseif ($name === 'audience.admin.users.export') {
             $successful = ['description' => 'CSV пользователей с журналированием основания доступа.', 'headers' => $headers,
                 'content' => ['text/csv' => jsonMedia(['type' => 'string', 'format' => 'binary'])]];
@@ -879,7 +905,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             $operation['responses']['410'] = reference('responses', 'Response410');
         }
 
-        if (in_array($name, ['audience.employer.job-form.drafts.store', 'audience.employer.candidates.invite', 'audience.employer.messages.start'], true)) {
+        if (in_array($name, ['audience.employer.profession-suggestions.store', 'audience.employer.job-form.drafts.store', 'audience.employer.candidates.invite', 'audience.employer.messages.start'], true)) {
             $operation['responses']['200'] = $successful;
         }
         if ($conditional) {

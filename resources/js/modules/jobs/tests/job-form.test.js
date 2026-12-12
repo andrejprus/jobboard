@@ -1,4 +1,5 @@
 import { createPinia } from 'pinia';
+import { fixtureQueryPlugin } from '../../../../../tests/js/helpers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { h } from 'vue';
@@ -43,7 +44,7 @@ async function render(path = '/employer/jobs/new?company_id=2', user = null) {
     await router.isReady();
     const pinia = createPinia();
     useAuthStore(pinia).setUser(user);
-    wrapper = mount({ render: () => h(RouterView) }, { global: { plugins: [router, pinia] }, attachTo: document.body });
+    wrapper = mount({ render: () => h(RouterView) }, { global: { plugins: [router, pinia, fixtureQueryPlugin()] }, attachTo: document.body });
     await flushPromises();
 
     return router;

@@ -28,7 +28,9 @@ final class ReferenceController
     {
         return ReferenceEntryResource::collection(
             $references->paginate($kind, $request->pageSize(), $request->pageNumber(), includeInactive: true,
-                parentId: $request->safe()->nullableInteger('parent_id'), search: $request->validated('q'))
+                parentId: $request->safe()->nullableInteger('parent_id'), search: $request->validated('q'),
+                ids:$request->validated('ids') ?? [], locale:$request->validated('locale') ?? $request->attributes->get('api_locale'),
+                codes:$request->validated('codes') ?? [],catalogOnly:$request->safe()->boolean('catalog'))
                 ->appends($request->validated()),
         );
     }
@@ -40,7 +42,8 @@ final class ReferenceController
         $locale = $data['locale'] ?? $request->attributes->get('api_locale') ?? $defaultLocale;
         $entries = $references->paginate(
             $kind, $request->pageSize(), $request->pageNumber(), parentId: $request->safe()->nullableInteger('parent_id'), search: $data['q'] ?? null, ids: $data['ids'] ?? [],
-            includeNarrower: $request->safe()->boolean('include_narrower'),
+            includeNarrower: $request->safe()->boolean('include_narrower'), locale:$locale, codes:$data['codes'] ?? [],
+            catalogOnly:$request->safe()->boolean('catalog'), includePaths: $request->safe()->boolean('include_paths', $request->routeIs('taxonomy.professions.search')),
         );
         $entries->through(fn (object $entry) => new PublicReferenceEntryResource($entry, $locale, $defaultLocale));
 
@@ -54,7 +57,7 @@ final class ReferenceController
         $specialization = $request->validated('specialization_id');
 
         return new OccupationRecommendationsResource(
-            $recommendations->forProfession($profession, $specialization === null ? null : (int) $specialization), $locale, $fallback,
+            $recommendations->forProfession($profession, $specialization === null ? null : (int) $specialization, $locale), $locale, $fallback,
         );
     }
 

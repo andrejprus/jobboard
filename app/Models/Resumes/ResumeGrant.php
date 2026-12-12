@@ -32,6 +32,7 @@ class ResumeGrant extends Model
         return $this->belongsTo(ResumeVersion::class, 'resume_version_id');
     }
 
+    /** @param Builder<self> $query */
     public function scopeAvailableTo(Builder $query, Company $company, ?int $candidate = null): void
     {
         $query->where('company_id', $company->id)->whereHas('version.resume', fn (Builder $resume) => $resume

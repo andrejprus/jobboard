@@ -2,6 +2,7 @@
 
 namespace App\Models\Interviews;
 
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Enums\Interviews\InterviewFormat;
 use App\Enums\Interviews\InterviewStatus;
 use App\Models\Applications\Application;
@@ -14,8 +15,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * @property InterviewStatus $status
+ * @property InterviewFormat $format
+ * @property \Illuminate\Support\Carbon $starts_at
+ * @property \Illuminate\Support\Carbon $ends_at
+ * @property \Illuminate\Support\Carbon|null $proposed_at
+ * @property-read bool $avatar_visible
+ */
 class RecruitmentInterview extends Model
 {
+    use HasRecruitmentDocuments;
     /** @use HasFactory<RecruitmentInterviewFactory> */
     use HasFactory;
 

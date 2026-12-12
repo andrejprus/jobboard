@@ -1,6 +1,6 @@
 {
     "schema_version": 1,
-    "version": 1,
+    "version": 3,
     "code": "candidate-professional",
     "source": "JobBoard",
     "data_source": "user_input",
@@ -16,7 +16,10 @@
         { "key": "professional_summary", "type": "rich-text", "labelKey": "candidate.profile.summary", "maxlength": 5000, "descriptionKey": "candidate.profile.maxCharacters" },
         { "key": "profession", "type": "text", "labelKey": "candidate.profile.mainProfession", "maxlength": 150 },
         { "key": "specialization", "type": "text", "labelKey": "candidate.profile.specialization", "maxlength": 150 },
+        { "key": "category_key", "type": "reference", "labelKey": "common.ui.professional-category", "catalog": "categories", "valueKey": "code", "allowLegacy": true },
+        { "key": "subcategory_code", "type": "reference", "labelKey": "common.ui.subcategory", "catalog": "subcategories", "valueKey": "code", "allowLegacy": true },
         { "key": "profession_code", "type": "reference", "labelKey": "candidate.profile.professionCatalogLabel", "catalog": "professions", "valueKey": "code", "allowLegacy": true },
+        { "key": "specialization_id", "type": "reference", "labelKey": "candidate.profile.catalogSpecialization", "catalog": "positions", "valueKey": "id" },
         { "key": "additional_professions", "type": "tags", "labelKey": "candidate.profile.additionalProfessions" },
         { "key": "qualification", "type": "text", "labelKey": "candidate.profile.qualification", "maxlength": 100 },
         { "key": "additional_profession_codes", "type": "reference-multi", "labelKey": "candidate.profile.additionalProfessionsCatalogLabel", "catalog": "professions", "valueKey": "code", "allowLegacy": true },

@@ -58,18 +58,20 @@ describe('shared form controls', () => {
         expect(wrapper.get('[role=alert]').text()).toBe('Use a different email.');
     });
 
-    it('uses the field purpose for the label and a standalone control without repeating the icon', async () => {
+    it('uses one inline icon for a labeled field and preserves standalone control icons', async () => {
         const name = ref('hr_email');
         const wrapper = mount(defineComponent({
             setup: () => () => h(forms.FormField, { name: name.value, label: 'Contact' }, () => h(forms.FormInput)),
         }));
-        expect(wrapper.get('label .tabler-icon-mail').attributes('aria-hidden')).toBe('true');
+        await nextTick();
+        expect(wrapper.get('label').text()).toBe('Contact');
+        expect(wrapper.get('.form-affix .lucide-mail').attributes('aria-hidden')).toBe('true');
         expect(wrapper.findAll('.ui-icon')).toHaveLength(1);
         name.value = 'phone';
         await nextTick();
-        expect(wrapper.get('label .tabler-icon-phone').attributes('aria-hidden')).toBe('true');
+        expect(wrapper.get('.form-affix .lucide-phone').attributes('aria-hidden')).toBe('true');
         const select = mount(forms.FormSelect, { props: { icon: 'location', options: ['A'], modelValue: '' } });
-        expect(select.get('.form-affix .tabler-icon-map-pin').attributes('aria-hidden')).toBe('true');
+        expect(select.get('.form-affix .lucide-map-pin').attributes('aria-hidden')).toBe('true');
     });
 
     it('keeps select values typed and readonly values in native form submissions', async () => {

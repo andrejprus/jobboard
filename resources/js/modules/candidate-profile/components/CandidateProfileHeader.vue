@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { computed } from 'vue';
+import ProfileCover from './ProfileCover.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -14,7 +15,7 @@ import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import { useLanguageStore } from '@/stores/language';
 import type { CandidatePrivateProfileResponse } from '@/types/openapi.generated';
 
-const props = defineProps<{ data: CandidatePrivateProfileResponse['data']; avatarSrc?: string }>();
+const props = defineProps<{ data: CandidatePrivateProfileResponse['data']; avatarSrc?: string; coverRevision?: number }>();
 const emit = defineEmits(['edit']);
 const language = useLanguageStore();
 const { text: t } = language;
@@ -34,7 +35,8 @@ const status = computed(() => {
 </script>
 
 <template>
-  <UiCard aria-labelledby="candidate-profile-name" variant="muted" padding="lg">
+  <UiCard as="div" role="region" aria-labelledby="candidate-profile-name" variant="muted" padding="lg">
+        <ProfileCover v-if="data.profile.cover_url" :src="data.profile.cover_url" :revision="coverRevision" />
     <div class="grid min-w-0 items-center gap-4 sm:layout-icon-content">
       <UiAvatar :src="avatarSrc" :name="name" size="xl" decorative />
       <div class="grid min-w-0 gap-4">

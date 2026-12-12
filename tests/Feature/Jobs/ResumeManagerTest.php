@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Actions\JobCategories\ImportLpkCatalog;
 use App\Enums\Notifications\CandidateActivityKind;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Resumes\Resume;
 use App\Models\Users\User;
+use App\Services\JobCategories\LpkDataset;
 use App\Services\Notifications\CandidateActivity;
 use App\Services\Reports\ReportFile;
 use App\Services\Resumes\ResumeDocument;
@@ -156,6 +158,29 @@ class ResumeManagerTest extends TestCase
             $this->post(self::API, [...$metadata, 'file' => $invalid], $headers)
                 ->assertUnprocessable()->assertJsonValidationErrors('file');
         }
+    }
+
+    public function test_a_docx_version_can_add_a_profession_without_changing_the_original_file_or_legacy_version(): void
+    {
+        Storage::fake('local');
+        Sanctum::actingAs($this->seeker());
+        $headers = ['Accept' => 'application/json'];
+        $original = self::docx();
+        $originalBytes = $original->get();
+        $legacy = $this->post(self::API, ['title' => 'Existing CV', 'language' => 'lt', 'file' => $original], $headers)
+            ->assertCreated()->json('data');
+        app(ImportLpkCatalog::class)->run(LpkDataset::read(['lt', 'en', 'ru']));
+        $file = self::docx();
+        $bytes = $file->get();
+        $version = $this->post(self::API.'/'.$legacy['id'].'/versions', ['file' => $file, 'profession_code' => '251203'], $headers)
+            ->assertCreated()->assertJsonPath('data.versions.0.subcategory_code', '2512')
+            ->assertJsonPath('data.versions.0.occupation_label', 'Software developer')
+            ->assertJsonPath('data.versions.0.content', null)->assertJsonPath('data.versions.0.pdf_url', null)
+            ->assertJsonPath('data.versions.1.id', $legacy['versions'][0]['id'])
+            ->assertJsonPath('data.versions.1.profession_code', null)->json('data.versions.0');
+        $this->get($version['preview_url'])->assertOk()->assertSee('PHP & Laravel')->assertDontSee('251203');
+        self::assertSame($bytes, $this->get($version['download_url'])->assertDownload('cv.docx')->streamedContent());
+        self::assertSame($originalBytes, $this->get($legacy['versions'][0]['download_url'])->assertDownload('cv.docx')->streamedContent());
     }
 
     public function test_application_contract_preserves_answers_without_inventing_a_resume(): void

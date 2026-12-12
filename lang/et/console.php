@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Leia salvestatud otsingute uued tulemused',
+        'preview' => 'Eelvaade ilma salvestamise ja saatmiseta. Jäta --send ära.',
+        'send' => 'Saada lubatud teavitused ja tellitud e-kirjad',
+    ],
+    'taxonomy' => [
+        'description' => 'Kontrolli ametite kataloogi, seoseid ja tõlgete katvust',
+        'examples' => 'Kuva iga probleemi kohta 0 kuni 100 näidet',
+        'import' => 'Impordi kontrollitud kohalik ESCO versioon',
+        'source' => 'Määrake ESCO manifesti ja andmefailide kaust',
+        'locale' => 'Tõlgete sünkroonimiseks määrake registreeritud keele kood',
+    ],
+    'lpk' => [
+        'description' => 'Kontrolli ja impordi Leedu ametite klassifikaator',
+        'check' => 'Kontrolli lähteandmeid ja kõigi keelte tõlkeid',
+        'dry-run' => 'Kuva uued kirjed, muudatused ja vastuolud ilma salvestamata',
+        'apply' => 'Impordi kontrollitud kirjed ühe tehinguga',
+        'sync-missing' => 'Lisa olemasolevatele kirjetele üksnes puuduvad tõlked',
+        'installed' => 'Kontrolli või ekspordi salvestatud kirjeid',
+        'export' => 'Ekspordi koodid, seosed ülemkirjetega ja tõlked JSON-vormingus',
+        'mode' => 'Vali üks toiming. Kasuta valikut --installed ainult kontrollimisel või eksportimisel.',
+    ],
     'admin' => [
         'description' => 'Loo administraatorikonto',
         'email' => 'Uue administraatori e-posti aadress',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Luba import tootmiskeskkonnas',
         'requires_force' => 'Tootmiskeskkonnas importimiseks määra --force.',
-        'synced' => 'Tableri kataloogis uuendati :count kirjet.',
+        'synced' => 'Lucidei kataloogis uuendati :count kirjet.',
     ],
     'translation_scan' => [
         'description' => 'Kontrolli kataloogide süntaksit, parameetreid ja viiteid PHP-s, Blade’is, Vue’s ja TypeScriptis',

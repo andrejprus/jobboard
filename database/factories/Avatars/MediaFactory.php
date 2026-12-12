@@ -15,12 +15,12 @@ final class MediaFactory extends Factory
     public function definition(): array
     {
         $key = (string) Str::uuid();
-        $bytes = self::rasterFixture($key);
 
         return [
             'source' => 'fixture', 'key' => $key, 'name' => 'Fixture',
             'width' => 24, 'height' => 24, 'mime' => 'image/png',
-            'path' => 'avatars/fixtures/'.$key.'.png', 'sha256' => hash('sha256', $bytes),
+            'path' => 'avatars/fixtures/'.$key.'.png',
+            'sha256' => static fn (array $attrs) => hash('sha256', self::rasterFixture($attrs['key'])),
             'assignable' => true,
         ];
     }

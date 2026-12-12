@@ -247,7 +247,7 @@ return [
         'compare_ids[]' => ['type' => 'array', 'minItems' => 2, 'maxItems' => 4, 'uniqueItems' => true, 'items' => $id],
         'profession' => $text(100), 'qualification' => $text(100), 'language' => $text(100),
         'education' => $text(150), 'certificate' => $text(150), 'work_format' => $text(150),
-        'profession_code' => $text(80), 'experience_level_code' => $text(80), 'education_level_code' => $text(80),
+        'profession_code' => $text(80), 'specialization_id' => $id, 'experience_level_code' => $text(80), 'education_level_code' => $text(80),
         'language_code' => $text(80), 'work_format_code' => $text(80),
         'experience' => ['type' => 'number', 'minimum' => 0, 'maximum' => 100],
         'experience_max' => ['type' => 'number', 'minimum' => 0, 'maximum' => 100],

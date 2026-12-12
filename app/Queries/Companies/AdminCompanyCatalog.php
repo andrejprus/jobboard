@@ -78,8 +78,7 @@ final class AdminCompanyCatalog
             ->when(Schema::hasTable((new CompanyProfile)->getTable()), fn (Builder $companies) => $companies
                 ->with('publicProfile:company_id,legal_name,registration_number,country,legal_address,industry,size'))
             ->withCount([
-                'applications', 'applications as hires_count' => fn (Builder $applications) => $applications->hiredOrPreviouslyHired(),
-                'reports', 'jobs as active_jobs_count' => fn (Builder $jobs) => $jobs->available(),
+                'applications', 'hires', 'reports', 'activeJobs',
             ]);
     }
 }

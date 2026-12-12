@@ -30,8 +30,11 @@ const router = useRouter();
 const mobileMenuOpen = ref(false);
 const desktopQuery = globalThis.matchMedia?.('(min-width: 64rem)');
 const desktopNavigation = ref(desktopQuery?.matches ?? true);
+const tabletQuery = globalThis.matchMedia?.('(min-width: 40rem)');
+const tabletNavigation = ref(tabletQuery?.matches ?? true);
 const header = ref(null);
 const menuTrigger = ref(null);
+const guest = computed(() => !props.workspace && !auth.isAuthenticated);
 const showAccount = computed(() => !props.workspace && auth.isAuthenticated);
 const cabinetIcon = computed(() => ({ admin: 'admin', candidate: 'candidate', employer: 'companies' }[auth.cabinet] ?? 'profile'));
 const platform = usePlatformUi();
@@ -83,8 +86,20 @@ const activity = computed(() => {
     ];
 });
 
+function setMenuTrigger(button) {
+    menuTrigger.value = button?.$el ?? null;
+}
+
 function selectCompany(id) {
     if (companies.value.some((company) => company.id === id)) auth.navigationCompanyId = id;
+}
+
+async function onTabletBreakpoint(event) {
+    const current = document.activeElement;
+    const linkFocused = guest.value && header.value?.contains(current) && current?.closest('.public-navigation-link');
+    tabletNavigation.value = event.matches;
+    await nextTick();
+    if (linkFocused && !current?.isConnected) menuTrigger.value?.focus();
 }
 
 async function onNavigationBreakpoint(event) {
@@ -112,8 +127,14 @@ async function logout() {
 }
 
 watch(() => route.fullPath, () => { mobileMenuOpen.value = false; });
-onMounted(() => desktopQuery?.addEventListener('change', onNavigationBreakpoint));
-onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakpoint));
+onMounted(() => {
+    desktopQuery?.addEventListener('change', onNavigationBreakpoint);
+    tabletQuery?.addEventListener('change', onTabletBreakpoint);
+});
+onUnmounted(() => {
+    desktopQuery?.removeEventListener('change', onNavigationBreakpoint);
+    tabletQuery?.removeEventListener('change', onTabletBreakpoint);
+});
 </script>
 
 <template>
@@ -122,8 +143,8 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
     <SkipLink />
     <UiContainer as="nav" size="page" class="public-navigation whitespace-nowrap" :aria-label="t('navigation.ui.global')">
       <div class="public-navigation-bar flex min-w-0 items-center gap-2 py-1 sm:gap-3">
-        <SiteBrandLink />
-        <PublicNavigationLinks v-if="desktopNavigation && !showAccount" :links="navigation" />
+        <SiteBrandLink :wrap="guest" />
+        <PublicNavigationLinks v-if="desktopNavigation && workspace" :links="navigation" />
         <div class="ms-auto flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
           <template v-if="showAccount">
             <template v-if="desktopNavigation">
@@ -143,20 +164,26 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
             </template>
             <PublicAccountMenu :user="auth.user" :links="accountLinks" :publish="desktopNavigation ? null : publish" @logout="logout" />
           </template>
-          <template v-else-if="!workspace && desktopNavigation">
-            <UiButton :to="guestLinks.login.to" icon="login" variant="ghost" class="max-w-40">
-              <span class="truncate">{{ t(guestLinks.login.labelKey) }}</span>
+          <template v-else-if="guest">
+            <UiButton v-for="(item, action) in guestLinks" :key="action" :to="item.to" :icon="item.icon"
+              :title="t(item.labelKey)" :variant="action === 'login' ? 'ghost' : 'primary'"
+              class="guest-header-action sm:max-w-56 min-h-11 min-w-11 whitespace-normal">
+              <span class="max-sm:sr-only">{{ t(item.labelKey) }}</span>
             </UiButton>
-            <UiButton :to="guestLinks.register.to" icon="register" class="max-w-40"><span class="truncate">{{ t(guestLinks.register.labelKey) }}</span></UiButton>
           </template>
-          <UiButton unstyled :ref="el => { menuTrigger = el && '$el' in el ? el.$el : null }" type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary lg:hidden"
+          <UiButton v-if="!guest" unstyled :ref="setMenuTrigger" type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary lg:hidden"
             :aria-label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true">
             <UiIcon name="menu" size="primary" />
           </UiButton>
           <LanguageSelect icon-only />
         </div>
       </div>
-      <PublicNavigationLinks v-if="desktopNavigation && showAccount" :links="navigation" class="border-t border-subtle py-1" />
+      <div v-if="guest" class="flex min-w-0 items-center justify-between gap-2 whitespace-normal border-t border-subtle py-1">
+        <PublicNavigationLinks :links="desktopNavigation ? navigation : navigation.slice(0, tabletNavigation ? 4 : 2)" guest />
+        <UiIconButton v-if="!desktopNavigation" :ref="setMenuTrigger" variant="ghost" icon="menu" class="min-h-11 min-w-11 shrink-0"
+          :label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true" />
+      </div>
+      <PublicNavigationLinks v-else-if="desktopNavigation && showAccount" :links="navigation" class="border-t border-subtle py-1" />
     </UiContainer>
     <UiDrawer v-if="mobileMenuOpen" v-model:open="mobileMenuOpen" size="sm" :title="t('navigation.menu.title')" :close-label="t('navigation.menu.close')">
       <nav class="grid gap-1 font-semibold text-strong" :aria-label="t('navigation.ui.mobile')">

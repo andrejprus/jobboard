@@ -51,8 +51,8 @@ final class InterviewScheduling
         }
 
         $existing = $interview->exists;
-        $previousStart = $interview->starts_at?->toIso8601String();
-        $previousEnd = $interview->ends_at?->toIso8601String();
+        $previousStart = $existing ? $interview->starts_at->toIso8601String() : null;
+        $previousEnd = $existing ? $interview->ends_at->toIso8601String() : null;
         $interview->fill([
             'organizer_id' => $organizerId, 'starts_at' => $data->start, 'ends_at' => $data->end,
             'timezone' => $data->timezone ?? $interview->timezone ?? 'UTC', 'format' => $data->format,

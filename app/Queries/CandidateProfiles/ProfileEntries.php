@@ -8,6 +8,7 @@ use App\Models\Geography\Country;
 use App\Models\JobCategories\JobType;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Skills\Skill;
+use App\Rules\CandidateProfiles\ProfileSchema;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Support\CandidateProfiles\ProfileEvidence;
 use Illuminate\Database\Eloquent\Builder;
@@ -52,6 +53,8 @@ final class ProfileEntries
         $this->loadSkills($entries);
         $this->loadEvidence($entries);
         $this->loadCatalogLabels($entries);
+        self::loadWorkLabels($entries);
+        self::loadCertificateLabels($entries);
         $work = $entries->where('type', 'work');
         $ids = $work->map(fn (ProfileEntry $entry) => $entry->data['job_type_id'] ?? null)->filter()->unique()->values();
         if ($ids->isEmpty()) {
@@ -63,6 +66,74 @@ final class ProfileEntries
             ->mapWithKeys(fn (JobType $entry) => [$entry->id => ReferenceCatalog::label($entry, app()->getLocale(), config('app.fallback_locale'))]);
         foreach ($work as $entry) {
             $entry->setAttribute('employment_type_label', $labels->get($entry->data['job_type_id'] ?? 0));
+        }
+    }
+
+    /** @param Collection<int, ProfileEntry> $entries */
+    public static function loadCertificateLabels(Collection $entries): void
+    {
+        $certificates = $entries->where('type', 'certificate');
+        $ids = $certificates->pluck('data.certification_id')->filter()->unique()->values()->all();
+        if (! $ids) {
+            return;
+        }
+        $labels = ReferenceEntry::query()->where('kind', 'certifications')->where('active', true)
+            ->whereKey($ids)->get(['id', 'name', 'labels'])->keyBy('id');
+        foreach ($certificates as $certificate) {
+            $entry = $labels->get($certificate->data['certification_id'] ?? null);
+            if ($entry !== null) {
+                $certificate->setAttribute('catalog_labels', [
+                    'certification_id' => ReferenceCatalog::label($entry, app()->getLocale(), config('app.fallback_locale'), 'certifications'),
+                ]);
+            }
+        }
+    }
+
+    /** @param Collection<int, ProfileEntry> $entries */
+    public static function loadWorkLabels(Collection $entries): void
+    {
+        $work = $entries->where('type', 'work');
+        $codes = [];
+        foreach ($work as $entry) {
+            foreach (ProfileSchema::OCCUPATION as $field => [$kind]) {
+                $code = $entry->data[$field] ?? null;
+                if (is_string($code) && $code !== '') {
+                    $codes[$kind][$code] = $code;
+                }
+            }
+        }
+        if ($codes === []) {
+            return;
+        }
+
+        $specializations = $work->pluck('data.specialization_id')->filter()->unique()->values()->all();
+        $records = ReferenceEntry::query()->where('active', true)->withoutInactiveAncestors()
+            ->when($specializations, static fn (Builder $roles) => $roles->with('broaderLinks:occupation_id,reference_id'))
+            ->where(static function (Builder $catalog) use ($codes, $specializations): void {
+                if ($specializations) {
+                    $catalog->whereKey($specializations);
+                }
+                foreach ($codes as $kind => $values) {
+                    $catalog->orWhere(static fn (Builder $matches) => $matches
+                        ->where('kind', $kind)->whereIn('code', array_values($values)));
+                }
+            })->get(['id', 'parent_id', 'kind', 'code', 'name', 'labels', 'active'])->keyBy('id');
+        $labels = $records->keyBy(static fn (ReferenceEntry $entry) => $entry->kind.':'.$entry->code);
+        foreach ($work as $entry) {
+            $resolved = [];
+            foreach (ProfileSchema::OCCUPATION as $field => [$kind]) {
+                $code = $entry->data[$field] ?? null;
+                if (is_string($code) && ($choice = $labels->get($kind.':'.$code))) {
+                    $resolved[$field] = ReferenceCatalog::label($choice, app()->getLocale(), config('app.fallback_locale'));
+                }
+            }
+            $role = $records->get($entry->data['specialization_id'] ?? null);
+            if ($role?->specializes($labels->get('professions:'.($entry->data['profession_code'] ?? '')))) {
+                $resolved['specialization_id'] = ReferenceCatalog::label($role, app()->getLocale(), config('app.fallback_locale'));
+            }
+            if ($resolved !== []) {
+                $entry->setAttribute('catalog_labels', $resolved);
+            }
         }
     }
 

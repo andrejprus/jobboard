@@ -59,6 +59,7 @@ function selectedOptions(nodes) {
         <FormCombobox :icon="icon" ref="combobox" v-bind="{ ...$attrs, ...control.attributes($attrs) }" name="" :data-validation-field="name" reset-on-select
             :clearable="clearable" :clearable-selection="canClear" :clear-selection-label="t('components.selection.clearAll')"
             :options="remaining" :satisfied="selected.length > 0" @select="select" @clear-selection="clear">
+            <template v-if="$slots.actions" #actions="actions"><slot name="actions" v-bind="actions" /></template>
             <template #option="{ option }"><slot name="option" :option="option" /></template>
         </FormCombobox>
         <InputSelections :items="selected" :locked="locked" @remove="remove($event.value)">

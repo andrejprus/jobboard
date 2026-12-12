@@ -26,7 +26,7 @@ function ids() {
         <label v-for="(option, index) in options" :key="index" class="form-choice" :for="optionId(index)">
             <input v-model="model" :id="optionId(index)" type="radio" class="form-choice-input" :name="name || id"
                 :value="option.value" :disabled="option.disabled" :required="required">
-            <UiIcon :name="option.icon ?? icon ?? 'category'" decorative />
+            <UiIcon v-if="!$slots.option || option.icon || icon" :name="option.icon ?? icon ?? 'category'" decorative />
             <span><slot name="option" :option="option">{{ option.label }}</slot></span>
         </label>
     </fieldset>

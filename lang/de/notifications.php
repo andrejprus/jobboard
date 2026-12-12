@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'search' => [
+        'jobs' => 'Neue Stellen für Ihre gespeicherte Suche',
+        'candidates' => 'Neue Kandidatenprofile für Ihre gespeicherte Suche',
+        'body' => 'In Ihrem Konto finden Sie die neuesten Treffer. Sie sehen nur die derzeit verfügbaren Ergebnisse.',
+        'action' => 'Treffer ansehen',
+        'settings' => 'E-Mail-Benachrichtigungen ändern oder abbestellen',
+    ],
     'application' => [
         'subject' => 'Neue Bewerbung auf die Stelle: :position',
         'title' => 'Neue Bewerbung erhalten',

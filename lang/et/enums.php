@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Töökuulutus'],
+        'application' => ['label' => 'Kandideerimisavaldus'],
+        'interview' => ['label' => 'Töövestlus'],
+        'task' => ['label' => 'Ülesanne'],
+        'scorecard' => ['label' => 'Hindamisleht'],
+        'offer' => ['label' => 'Tööpakkumine'],
+        'talent_entry' => ['label' => 'Kandidaatide reservi kirje'],
+        'report' => ['label' => 'Aruanne'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Töökirjeldus'],
+        'test_assignment' => ['label' => 'Proovitöö'],
+        'screening_questions' => ['label' => 'Eelvaliku küsimused'],
+        'cover_letter' => ['label' => 'Kaaskiri'],
+        'screening_answers' => ['label' => 'Eelvaliku vastused'],
+        'interview_prep' => ['label' => 'Töövestluseks valmistumine'],
+        'interview_instructions' => ['label' => 'Töövestluse juhised'],
+        'task_brief' => ['label' => 'Värbamisülesanne'],
+        'scorecard' => ['label' => 'Hindamisleht'],
+        'offer' => ['label' => 'Tööpakkumine'],
+        'talent_note' => ['label' => 'Kandidaatide reservi märkus'],
+        'report' => ['label' => 'Värbamisaruanne'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Täpne sünonüüm'],
+        'alternative' => ['label' => 'Rööpnimetus'],
+        'abbreviation' => ['label' => 'Lühend'],
+        'historical' => ['label' => 'Ajalooline nimetus'],
+        'local' => ['label' => 'Kohalik nimetus'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'Ootab läbivaatamist'],
+        'approved' => ['label' => 'Kinnitatud'],
+        'rejected' => ['label' => 'Tagasi lükatud'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Aktiivne'],
         'blocked' => ['label' => 'Blokeeritud'],

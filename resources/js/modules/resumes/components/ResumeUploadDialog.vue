@@ -12,13 +12,15 @@ import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormFileUpload from '@/components/forms/FormFileUpload.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLanguageSelect from '@/components/forms/FormLanguageSelect.vue';
+import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
+import { useOccupationSelection } from '@/components/forms/useOccupationSelection';
 import EnumSelect from '@/components/forms/EnumSelect.vue';
 import { PublicEnumGroup, ResumeTemplate, ResumeVisibility } from '@/generated/enums';
 import { errorMessage } from '@/localization/apiErrors';
 import { updateResume, uploadResume } from '@/modules/resumes/api';
-import { resumeVisibilityLabels } from '@/modules/resumes/presentation';
+import { resumeOccupationFields, resumeVisibilityLabels, type ResumeOccupation } from '@/modules/resumes/presentation';
 import { useLanguageStore } from '@/stores/language';
-import type { CandidateResume, ResumeBuilderContent, ResumeDraftPreview, ResumeMetadata } from '@/types/openapi.generated';
+import type { CandidateResume, PublicReferenceEntry, ResumeBuilderContent, ResumeDraftPreview, ResumeMetadata } from '@/types/openapi.generated';
 
 const props = defineProps<{ type: 'create' | 'metadata' | 'version'; resume?: CandidateResume | null }>();
 const emit = defineEmits<{ close: []; saved: [] }>();
@@ -29,6 +31,12 @@ const latest = props.resume?.versions[0];
 const mode = ref(props.type === 'version' && latest?.content ? 'build' : 'upload');
 const step = ref('identity');
 const content = ref<Partial<ResumeBuilderContent>>({ ...latest?.content });
+const occupation = ref<ResumeOccupation>({
+    category_key: latest?.category_key ?? null,
+    subcategory_code: latest?.subcategory_code ?? null,
+    profession_code: latest?.profession_code ?? null,
+});
+const selection = useOccupationSelection(occupation);
 const template = ref<ResumeDraftPreview['template']>(latest?.template ?? ResumeTemplate.Classic);
 const title = ref(props.resume?.title ?? '');
 const language = ref(props.resume?.language ?? 'en');
@@ -64,11 +72,16 @@ onBeforeUnmount(() => transfer?.abort());
 
 function focusError(path: string) {
     const field = path.split('.').at(-1);
-    if (['name', 'headline', 'contacts'].includes(field ?? '')) step.value = 'identity';
+    if (['name', 'headline', 'contacts'].includes(field ?? '') || resumeOccupationFields.some((item) => item.field === field)) step.value = 'identity';
     else if (['summary', 'experience'].includes(field ?? '')) step.value = 'experience';
     else if (['education', 'certifications'].includes(field ?? '')) step.value = 'education';
     else if (['skills', 'languages'].includes(field ?? '')) step.value = 'skills';
     else if (field === 'template') step.value = 'preview';
+}
+
+function selectOccupation(field: keyof ResumeOccupation, entry?: PublicReferenceEntry) {
+    selection.select(field, entry);
+    for (const item of resumeOccupationFields) delete errors.value[item.field];
 }
 
 async function save() {
@@ -83,14 +96,17 @@ async function save() {
             await updateResume(props.resume.id, metadata);
         } else {
             const resumeId = props.type === 'create' ? null : props.resume?.id ?? null;
-            const fields = props.type === 'create' ? { ...metadata, ...(defaultResume.value ? { is_default: true } : {}) } : {};
+            const fields = {
+                ...(props.type === 'create' ? { ...metadata, ...(defaultResume.value ? { is_default: true } : {}) } : {}),
+                ...occupation.value,
+            };
             if (mode.value === 'build') {
                 const input = { ...fields, content: content.value, template: template.value };
                 await uploadResume(resumeId, input, { headers: { 'Idempotency-Key': idempotencyKey(JSON.stringify(input), null) } });
             } else if (file.value) {
                 const document = file.value;
                 const input = new FormData();
-                for (const [key, value] of Object.entries(fields)) input.set(key, value === true ? '1' : String(value));
+                for (const [key, value] of Object.entries(fields)) input.set(key, value === true ? '1' : String(value ?? ''));
                 input.set('file', document);
                 const controller = new AbortController();
                 transfer = controller;
@@ -111,7 +127,7 @@ async function save() {
             focusError(Object.keys(issues)[0] ?? '');
             await nextTick();
             errors.value = issues;
-            issue.value = errorMessage(reason, t('errors.saveFailed'));
+            if (!Object.keys(issues).length) issue.value = errorMessage(reason, t('errors.saveFailed'));
         }
     } finally {
         pending.value = false;
@@ -145,10 +161,20 @@ async function save() {
                     <UiButton icon="upload" type="button" :variant="mode === 'upload' ? 'primary' : 'secondary'" :aria-pressed="mode === 'upload'" :disabled="pending" @click="mode = 'upload'">{{ t('common.ui.upload-a-file') }}</UiButton>
                     <UiButton icon="add" type="button" :variant="mode === 'build' ? 'primary' : 'secondary'" :aria-pressed="mode === 'build'" :disabled="pending" @click="mode = 'build'">{{ t('resumes.ui.build-a-resume') }}</UiButton>
                 </div>
+                <div v-if="fileUpload || step === 'identity'" class="grid min-w-0 gap-4 sm:grid-cols-2">
+                    <FormField v-for="item in resumeOccupationFields" :key="item.field" :id="`candidate-resume-${item.field}`"
+                        :class="{ 'sm:col-span-2': item.field === 'profession_code' }" class="min-w-0"
+                        :name="item.field" :icon="item.icon" :label="t(item.label)" :error="errors[item.field]" :disabled="pending">
+                        <FormReferenceLookup :kind="item.kind" value-key="code" preserve-legacy
+                            :model-value="occupation[item.field]" :parent-id="selection.parent(item.field)"
+                            @resolved="selection.resolved(item.field, $event)" @selection="selectOccupation(item.field, $event)" />
+                    </FormField>
+                </div>
                 <FormField v-if="mode === 'upload'" id="candidate-resume-file" name="file" :label="t('resumes.library.file')" :error="errors.file" required :disabled="pending">
                     <FormFileUpload v-model="file" accept=".pdf,.docx" :max-size="10485760" :max-files="1" dropzone />
                 </FormField>
-                <ResumeBuilder v-else v-model="content" v-model:template="template" v-model:step="step" :language="language" :errors="errors" :disabled="pending" />
+                <ResumeBuilder v-else v-model="content" v-model:template="template" v-model:step="step" :occupation="occupation"
+                    :language="language" :errors="errors" :disabled="pending" />
             </template>
             <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="t('resumes.library.uploading')" show-value />
             <p v-if="canceled" role="status" class="text-sm text-secondary">{{ t('resumes.library.uploadCanceled') }}</p>

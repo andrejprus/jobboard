@@ -10,6 +10,7 @@ use App\Models\Users\User;
 use App\Services\Jobs\JobWrites;
 use App\Support\Jobs\ApplicationDeadline;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 
 final readonly class ExtendJob
 {
@@ -20,7 +21,7 @@ final readonly class ExtendJob
         return $this->writes->transition($job, $actor, JobCommand::Extend, function (JobListing $current) use ($expiresAt): void {
             ApiProblem::unless($expiresAt->isFuture(), 422, 'jobboard_validation.job_extend_before_publication');
             ApiProblem::when($current->expires_at !== null && $expiresAt->lessThan($current->expires_at), 422, 'jobs.lifecycle.extensionMustIncrease');
-            $current->expires_at = $expiresAt;
+            $current->expires_at = Carbon::instance($expiresAt);
 
             if ($form = JobFormDetails::forJob($current)) {
                 $details = $form->data;

@@ -32,8 +32,23 @@ final class EscoDataset
         return $this->manifest['version'];
     }
 
+    /** @return array<string,int> */
+    public function totals(): array
+    {
+        return array_map(static fn (array $file): int => $file['rows'], $this->manifest['files']);
+    }
+
+    public function checksum(): string
+    {
+        return hash('sha256', implode('|', array_column($this->manifest['files'], 'sha256')));
+    }
+
+    /** @return Generator<int,array<string,mixed>> */
     public function records(string $name): Generator
     {
+        if (! in_array($name, ['occupations', 'skills', 'isco', 'nace'], true)) {
+            throw new RuntimeException('Invalid ESCO resource.');
+        }
         $path = $this->directory.'/'.$name.'.jsonl.gz';
         $archive = gzopen($path, 'rb');
         if ($archive === false) {

@@ -33,7 +33,7 @@ final class BenchmarkReference extends Model
     public $timestamps = false;
 }
 
-Schema::create('benchmark_references', function (Blueprint $table): void {
+Schema::create((new BenchmarkReference)->getTable(), function (Blueprint $table): void {
     $table->id();
     $table->unsignedBigInteger('country_id');
     $table->boolean('active');

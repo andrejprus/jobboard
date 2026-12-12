@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Jobs;
 
+use App\Http\Requests\Administration\FiltersByReference;
 use App\Enums\Jobs\JobAdminSort;
 use App\Enums\Jobs\JobLifecycle;
 use App\Enums\Moderation\ModerationStatus;
@@ -11,10 +12,12 @@ use App\Rules\Fields;
 
 final class SearchAdminJobsRequest extends AdminPageRequest
 {
+    use FiltersByReference;
+
     public function rules(): array
     {
         return [
-            ...parent::rules(),
+            ...parent::rules(), ...$this->referenceFilter(),
             'search' => Fields::text(255)->nullable(),
             'company' => Fields::id()->nullable(),
             'category' => Fields::id()->nullable(),

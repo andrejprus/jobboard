@@ -5,6 +5,7 @@ namespace App\Http\Requests\Resumes;
 use App\Enums\Resumes\ResumeVisibility;
 use App\Models\Resumes\Resume;
 use App\Rules\Resumes\ResumeFields;
+use App\Rules\Resumes\ResumeOccupation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use SanderMuller\FluentValidation\FluentRule;
@@ -33,6 +34,7 @@ final class UpdateResumeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...ResumeOccupation::rules(editable: false),
             'title' => ResumeFields::title()->sometimes()->required(),
             'language' => ResumeFields::catalogLanguage($this->ownedResume->language, requireKnown: true)->sometimes()->required(),
             'visibility' => ResumeFields::visibility()->sometimes()->required(),

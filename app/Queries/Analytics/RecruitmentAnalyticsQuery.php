@@ -14,6 +14,7 @@ final readonly class RecruitmentAnalyticsQuery
         $metrics = new RecruitmentMetrics($scope, $filters);
 
         return [
+            'company_id' => $scope->company->id,
             'company_structure' => $this->companyStructure->read($scope),
             'metrics' => $metrics->summary(),
             'sources' => $metrics->grouped(RecruitmentReportGroup::Source),

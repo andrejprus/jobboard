@@ -113,7 +113,7 @@ class AuditLoggerTest extends TestCase
         $log = AuditLog::factory()->create();
 
         $this->assertNull(AuditLog::UPDATED_AT);
-        $this->assertFalse(Schema::hasColumn('audit_logs', 'updated_at'));
+        $this->assertFalse(Schema::hasColumn((new AuditLog)->getTable(), 'updated_at'));
 
         try {
             $log->update(['action' => 'tampered']);

@@ -24,7 +24,7 @@ class ConversationPolicy
         if ($job !== null && $conversation->company_id !== null && (int) $job->company_id !== (int) $conversation->company_id) {
             return false;
         }
-        $company = $job?->company ?? $conversation->company;
+        $company = $job->company ?? $conversation->company;
         if ($company === null) {
             return $job === null && ! $conversation->company_bound;
         }

@@ -8,9 +8,11 @@ use App\Models\Resumes\ResumeVersion;
 use App\Models\Users\User;
 use App\Services\Notifications\CandidateActivity;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\LazyCollection;
 
 final class CandidateResumes
 {
@@ -20,6 +22,7 @@ final class CandidateResumes
     public function page(User $user, int $number): LengthAwarePaginator
     {
         $page = $this->timeline($user)->paginate(20, page: $number);
+        ResumeOccupationLabels::attach($page->getCollection());
         CandidateActivity::attachResumeHistory($user, $page->getCollection());
 
         return $page;
@@ -30,6 +33,20 @@ final class CandidateResumes
     {
         return Resume::query()->where('user_id', $user->id)
             ->with(self::DETAILS)->orderByDesc('is_primary')->latest('updated_at')->orderByDesc('id');
+    }
+
+    /** @return LazyCollection<int, Resume> */
+    public function export(int $userId, int $batch): LazyCollection
+    {
+        // The account archive is streamed after the request locale has been restored.
+        $locale = app()->getLocale();
+
+        $attachLabels = static function (Collection $resumes) use ($locale): void {
+            ResumeOccupationLabels::attach($resumes->ensure(Resume::class), $locale);
+        };
+
+        return Resume::query()->where('user_id', $userId)->with(self::DETAILS)
+            ->afterQuery($attachLabels)->lazyById($batch);
     }
 
     /** @return array{count: int, has_version: bool, guidance: list<string>} */
@@ -79,6 +96,9 @@ final class CandidateResumes
 
     public function withDetails(Resume $resume): Resume
     {
-        return $resume->load(self::DETAILS);
+        $resume->load(self::DETAILS);
+        ResumeOccupationLabels::attach([$resume]);
+
+        return $resume;
     }
 }

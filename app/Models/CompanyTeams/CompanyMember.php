@@ -55,6 +55,13 @@ class CompanyMember extends Model
         ];
     }
 
+    /** @param Builder<self> $query */
+    public function scopeActiveRecruiters(Builder $query): void
+    {
+        $query->enabled()->whereIn('role', [TeamMemberRole::Recruiter, TeamMemberRole::HrManager])
+            ->whereHas('user', fn (Builder $actor) => $actor->accountAvailable());
+    }
+
     public function status(): CompanyMembershipStatus
     {
         return $this->membership_status ?? ($this->active ? CompanyMembershipStatus::Active : CompanyMembershipStatus::Inactive);

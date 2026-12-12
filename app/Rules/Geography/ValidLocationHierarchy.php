@@ -73,15 +73,15 @@ final class ValidLocationHierarchy implements ValidationRule
         $ids = array_filter($keys, is_int(...));
         $countries = ($codes === [] && $ids === []) ? collect() : Country::query()->where('is_active', true)
             ->where(fn ($query) => $query->whereIn('code', array_unique($codes))->orWhereIn('id', array_unique($ids)))
-            ->get(['id', 'code', 'name', 'native_name', 'allows_direct_cities']);
+            ->get(['id', 'code', 'name', 'native_name', 'labels', 'allows_direct_cities']);
         $byCode = $countries->keyBy('code');
         $byId = $countries->keyBy('id');
         $regionIds = array_filter(array_column($filters, 'region_id'), is_numeric(...));
         $regions = $regionIds === [] ? collect() : Region::query()->where('is_active', true)
-            ->whereKey(array_unique($regionIds))->get(['id', 'country_id'])->keyBy('id');
+            ->whereKey(array_unique($regionIds))->get(['id', 'country_id', 'name', 'labels'])->keyBy('id');
         $cityIds = array_filter(array_column($filters, 'city_id'), is_numeric(...));
         $cities = $cityIds === [] ? collect() : City::query()->where('is_active', true)
-            ->whereKey(array_unique($cityIds))->get(['id', 'country_id', 'region_id', 'name', 'search_name', 'latitude', 'longitude'])->keyBy('id');
+            ->whereKey(array_unique($cityIds))->get(['id', 'country_id', 'region_id', 'name', 'labels', 'search_name', 'latitude', 'longitude'])->keyBy('id');
 
         return array_map(static fn (array $filter) => self::resolve(
             $filter['country_code'] ?? null,

@@ -4,6 +4,7 @@ namespace App\Actions\CandidateProfiles;
 
 use App\Models\CandidateProfiles\Profile;
 use App\Models\Users\User;
+use App\Services\Avatars\ProfileAvatarPath;
 use App\Services\Integrations\CareerFileStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ final class ManageProfileAvatar
             throw $exception;
         }
 
-        CareerFileStorage::remove($oldPath);
+        CareerFileStorage::remove(ProfileAvatarPath::existing($oldPath));
     }
 
     public function remove(User $user): void
@@ -52,7 +53,7 @@ final class ManageProfileAvatar
 
             return $oldPath;
         }, attempts: 3);
-        CareerFileStorage::remove($oldPath);
+        CareerFileStorage::remove(ProfileAvatarPath::existing($oldPath));
     }
 
     private function preserveManualSelection(User $user): void

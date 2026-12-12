@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Neue Treffer für gespeicherte Suchen ermitteln',
+        'preview' => 'Vorschau ohne Speichern oder Versand. Lassen Sie --send weg.',
+        'send' => 'Zulässige Hinweise und abonnierte E-Mails senden',
+    ],
+    'taxonomy' => [
+        'description' => 'Berufskatalog, Verknüpfungen und Übersetzungsstand prüfen',
+        'examples' => 'Pro Problem 0 bis 100 Beispiele anzeigen',
+        'import' => 'Geprüfte lokale ESCO-Version importieren',
+        'source' => 'Geben Sie das Verzeichnis mit dem ESCO-Manifest und den Datendateien an',
+        'locale' => 'Geben Sie den registrierten Sprachcode zum Abgleich der Übersetzungen an',
+    ],
+    'lpk' => [
+        'description' => 'Die litauische Berufsklassifikation prüfen und importieren',
+        'check' => 'Quelldaten und alle Sprachpakete prüfen',
+        'dry-run' => 'Neue Einträge, Änderungen und Konflikte vor dem Speichern anzeigen',
+        'apply' => 'Geprüfte Einträge in einer Transaktion importieren',
+        'sync-missing' => 'Nur fehlende Übersetzungen vorhandener Einträge ergänzen',
+        'installed' => 'Gespeicherte Einträge prüfen oder exportieren',
+        'export' => 'Codes, hierarchische Zuordnungen und Übersetzungen als JSON exportieren',
+        'mode' => 'Wählen Sie einen Vorgang aus. Verwenden Sie --installed nur zum Prüfen oder Exportieren.',
+    ],
     'admin' => [
         'description' => 'Ein Administratorkonto erstellen',
         'email' => 'E-Mail-Adresse des neuen Administrators',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Import in der Produktionsumgebung zulassen',
         'requires_force' => 'Verwenden Sie --force für den Import in der Produktionsumgebung.',
-        'synced' => 'Im Tabler-Katalog wurden :count Einträge aktualisiert.',
+        'synced' => 'Im Lucide-Katalog wurden :count Einträge aktualisiert.',
     ],
     'translation_scan' => [
         'description' => 'Katalogsyntax, Parameter und Verweise in PHP, Blade, Vue und TypeScript prüfen',

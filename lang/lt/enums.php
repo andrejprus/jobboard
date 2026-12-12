@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Darbo skelbimas'],
+        'application' => ['label' => 'Paraiška'],
+        'interview' => ['label' => 'Darbo pokalbis'],
+        'task' => ['label' => 'Užduotis'],
+        'scorecard' => ['label' => 'Vertinimo lentelė'],
+        'offer' => ['label' => 'Darbo pasiūlymas'],
+        'talent_entry' => ['label' => 'Įrašas kandidatų rezerve'],
+        'report' => ['label' => 'Ataskaita'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Darbo aprašymas'],
+        'test_assignment' => ['label' => 'Bandomoji užduotis'],
+        'screening_questions' => ['label' => 'Pirminės atrankos klausimai'],
+        'cover_letter' => ['label' => 'Motyvacinis laiškas'],
+        'screening_answers' => ['label' => 'Atsakymai į atrankos klausimus'],
+        'interview_prep' => ['label' => 'Pasiruošimas darbo pokalbiui'],
+        'interview_instructions' => ['label' => 'Darbo pokalbio instrukcijos'],
+        'task_brief' => ['label' => 'Atrankos užduotis'],
+        'scorecard' => ['label' => 'Vertinimo lapas'],
+        'offer' => ['label' => 'Darbo pasiūlymas'],
+        'talent_note' => ['label' => 'Kandidatų rezervo pastaba'],
+        'report' => ['label' => 'Darbuotojų atrankos ataskaita'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Tikslus sinonimas'],
+        'alternative' => ['label' => 'Alternatyvus pavadinimas'],
+        'abbreviation' => ['label' => 'Santrumpa'],
+        'historical' => ['label' => 'Istorinis pavadinimas'],
+        'local' => ['label' => 'Vietinis pavadinimas'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'Laukia peržiūros'],
+        'approved' => ['label' => 'Patvirtinta'],
+        'rejected' => ['label' => 'Atmesta'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Aktyvi'],
         'blocked' => ['label' => 'Užblokuota'],

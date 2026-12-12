@@ -1,5 +1,6 @@
 <script setup>
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
@@ -208,6 +209,17 @@ function go(page) {
             <CompanyCertificationsPanel v-if="published.certifications?.length" :certifications="published.certifications" />
             <CompanyCatalogPanel v-if="catalog.business_models?.length" :heading="language.text('company.directory.field.business_model_ids')"
               :entries="catalog.business_models" icon="companies" />
+            <section v-if="company.job_directions?.length" class="ui-section-flow" aria-labelledby="job-directions">
+              <UiHeading as="h2" id="job-directions" size="md">{{ label('jobDirections') }}</UiHeading>
+              <ul class="flex flex-wrap gap-2">
+                <li v-for="direction in company.job_directions" :key="direction.id" class="max-w-full">
+                  <UiButton icon="jobs" variant="secondary" class="max-w-full whitespace-normal text-start"
+                    :to="{ name: 'jobs', query: { company_id: String(company.id), category_id: String(direction.id) } }">
+                    <span class="wrap-anywhere">{{ direction.name }} ({{ formatNumber(direction.jobs_count, {}, language.current) }})</span>
+                  </UiButton>
+                </li>
+              </ul>
+            </section>
             <div v-if="featuredOpenings.length" class="ui-section-flow">
               <UiHeading as="h2" size="md">{{ label('jobs') }}</UiHeading>
               <JobList :jobs="featuredOpenings" :columns="featuredOpenings.length > 1 ? 2 : undefined" variant="compact" load-logos-when-visible />

@@ -17,7 +17,7 @@
   --ui-available-block-size: var(--ui-visible-block-size, 100dvh);
   --ui-available-block-start: var(--ui-visible-block-start, 0px);
 
-  --ui-font-family: 'Medeo Sans', sans-serif;
+  --ui-font-family: 'Inter Variable', 'Medeo Sans', system-ui, sans-serif;
   --ui-font-display-mobile: var(--ui-font-page);
   --ui-font-display-desktop: var(--ui-font-page);
   --ui-font-display: var(--ui-font-display-mobile);
@@ -136,6 +136,7 @@
   --ui-image-ratio-photo: 4 / 3;
   --ui-image-ratio-video: 16 / 9;
   --ui-image-ratio-wide-photo: 3 / 2;
+  --ui-image-ratio-profile-cover: 16 / 5;
   --ui-workspace-nav-row: var(--ui-control-height-compact);
   --ui-workspace-nav-width: 16.25rem;
   --ui-drawer-nav-width: var(--ui-workspace-nav-width);

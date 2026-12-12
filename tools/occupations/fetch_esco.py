@@ -3,6 +3,7 @@
 
 import argparse
 import concurrent.futures
+from datetime import datetime, timezone
 import gzip
 import hashlib
 from itertools import chain
@@ -15,7 +16,7 @@ from urllib.request import urlopen
 
 API = 'https://ec.europa.eu/esco/api/resource/'
 VERSION = 'v1.2.1'
-LANGUAGES = {'de', 'en', 'es', 'et', 'fr', 'it', 'lt', 'lv', 'pl', 'pt', 'uk'}
+LANGUAGES = set(json.loads((Path(__file__).resolve().parents[2] / 'database/data/system/locales.json').read_text())['locales'])
 SCHEMES = {
     'occupations': ('occupation', 'http://data.europa.eu/esco/concept-scheme/occupations'),
     'skills': ('skill', 'http://data.europa.eu/esco/concept-scheme/skills'),
@@ -88,7 +89,10 @@ def sha256(path):
 def manifest_entry(name, schema, directory, total):
     digest = sha256(directory / f'{name}.jsonl.gz')
     print(f'{name}: {total} rows, {digest}', flush=True)
-    return dict(rows=total, sha256=digest, scheme=schema[1])
+    with gzip.open(directory / f'{name}.jsonl.gz', 'rt', encoding='utf-8') as stream:
+        locales = sorted({locale for line in stream for locale in json.loads(line)['labels']})
+    return dict(rows=total, sha256=digest, scheme=schema[1], resource=API + schema[0], locales=locales,
+                downloaded_at=datetime.now(timezone.utc).isoformat(timespec='seconds'))
 
 
 def pack(name, schema, directory, version, previous=None):
@@ -131,10 +135,15 @@ def main():
     manifest_path = args.destination / 'esco-manifest.json'
     previous = json.loads(manifest_path.read_text()) if args.resume and manifest_path.is_file() else {}
     existing = previous.get('files', {}) if (
-        previous.get('version') == args.version and previous.get('source') == API and previous.get('locales') == sorted(LANGUAGES)
+        previous.get('version') == args.version and previous.get('source') == API and previous.get('requested_locales') == sorted(LANGUAGES)
     ) else {}
     files = {name: pack(name, schema, args.destination, args.version, existing.get(name)) for name, schema in SCHEMES.items()}
-    manifest = dict(version=args.version, source=API, locales=sorted(LANGUAGES), files=files)
+    manifest = dict(schema_version=2, dataset='ESCO / ISCO-08 / NACE Rev. 2.1', version=args.version,
+                    source=API, license='European Commission Decision 2011/833/EU',
+                    license_url='https://eur-lex.europa.eu/eli/dec/2011/833/oj',
+                    attribution='European Commission, ESCO. Filtered to project languages and fields.',
+                    requested_locales=sorted(LANGUAGES),
+                    locales=sorted({code for entry in files.values() for code in entry['locales']}), files=files)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
 
 

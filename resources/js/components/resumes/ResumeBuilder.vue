@@ -10,6 +10,7 @@ import FormTextarea from '@/components/forms/FormTextarea.vue';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import UiButton from '@/components/ui/UiButton.vue';
 import { previewResume } from '@/modules/resumes/api';
+import type { ResumeOccupation } from '@/modules/resumes/presentation';
 import type { ResumeBuilderContent, ResumeDraftPreview } from '@/types/openapi.generated';
 
 const ResumePreview = defineAsyncComponent(() => import('./ResumePreview.vue'));
@@ -18,6 +19,7 @@ const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms
 
 const props = defineProps<{
     errors: Record<string, string[]>;
+    occupation: ResumeOccupation;
     language: string;
     disabled?: boolean;
 }>();
@@ -73,7 +75,7 @@ function clearPreview() {
 }
 
 watch([content, () => content.value.name, () => content.value.headline, () => content.value.contacts,
-    template, () => props.language], clearPreview);
+    template, () => props.language, () => props.occupation], clearPreview);
 onBeforeUnmount(clearPreview);
 
 function requireName(target: string) {
@@ -91,7 +93,7 @@ async function preview() {
     request = controller;
     pending.value = true;
     try {
-        const data = await previewResume({ language: props.language, template: template.value, content: { ...content.value, name } }, controller.signal);
+        const data = await previewResume({ ...props.occupation, language: props.language, template: template.value, content: { ...content.value, name } }, controller.signal);
         if (controller.signal.aborted) return;
         if (!(data instanceof Blob) || data.type !== 'application/pdf') throw new Error(t('resumes.builder.previewError'));
         url.value = URL.createObjectURL(data);

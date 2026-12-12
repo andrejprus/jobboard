@@ -18,6 +18,7 @@ use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Rules\Companies\CompanyFields;
+use App\Rules\JobCategories\OccupationPath;
 use App\Rules\Fields;
 use App\Support\MinorUnits;
 use Illuminate\Validation\Rule;
@@ -117,6 +118,10 @@ class PublicCompanyPageRequest extends PublicPageRequest
             }
 
             $data = $validator->validated();
+            OccupationPath::resolve($data, infer: false);
+            if (isset($data['category_id']) && ! Category::query()->visibleForDiscovery()->whereKey($data['category_id'])->exists()) {
+                $validator->errors()->add('category_id', __('jobboard_validation.active_option'));
+            }
             $country = $data['country_code'] ?? null;
             $region = $data['region_id'] ?? null;
             $cities = $data['city_ids'] ?? [];

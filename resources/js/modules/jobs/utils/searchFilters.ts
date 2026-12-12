@@ -5,12 +5,18 @@ export const jobSearchFiltersId = 'job-search-filters';
 export const jobSearchFilterFormId = 'job-search-filter-form';
 
 export const scalarFilters = [
-    'q', 'profession_id', 'category_id', 'subcategory_id', 'company_id',
+    'q', 'profession_id', 'category_id', 'subcategory_id', 'specialization_id', 'company_id',
+    'category_key', 'subcategory_code', 'profession_code',
     'country_code', 'region_id', 'city_id', 'radius_km', 'country', 'city', 'location',
     'employment_type', 'work_mode', 'salary_min', 'salary_max', 'salary_currency', 'salary_period',
     'experience_level', 'education_level', 'published_within',
 ] as const;
-export const listFilters = ['skills', 'languages', 'benefits'] as const;
+export const taxonomyFields = [
+    { field: 'category_ids', primary: 'category_id', kind: 'categories', alias: 'category_key' },
+    { field: 'subcategory_ids', primary: 'subcategory_id', kind: 'subcategories', alias: 'subcategory_code' },
+    { field: 'profession_ids', primary: 'profession_id', kind: 'professions', alias: 'profession_code' },
+] as const;
+export const listFilters = ['skills', 'languages', 'benefits', ...taxonomyFields.map(({ field }) => field)] as const;
 export const flagFilters = ['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new'] as const;
 export const sortOptions = Object.values(JobSearchSort);
 export const payPeriods = Object.values(SalaryPeriod);
@@ -45,6 +51,10 @@ export function hasFilters(selection: SearchSelection): boolean {
 
 export const fieldLabels: Record<FilterKey, string> = {
     q: 'common.fields.search', profession_id: 'candidate.search.profession', category_id: 'common.ui.category',
+    specialization_id: 'jobForm.taxonomy.specialization',
+    category_ids: 'admin.references.kinds.categories', subcategory_ids: 'admin.references.kinds.subcategories',
+    profession_ids: 'admin.references.kinds.professions', category_key: 'common.ui.category',
+    subcategory_code: 'jobForm.ui.subcategory', profession_code: 'candidate.search.profession',
     subcategory_id: 'jobForm.ui.subcategory', company_id: 'jobs.ui.company-name', country_code: 'geography.country',
     region_id: 'geography.region', city_id: 'geography.city', radius_km: 'candidate.ui.search-radius-km',
     country: 'geography.country', city: 'geography.city', location: 'geography.location',
@@ -88,7 +98,13 @@ export function searchPage(query: LocationQuery): number {
 }
 
 export function searchQuery(filters: SearchSelection, page = 1, preview?: string): LocationQueryRaw {
-    return { ...filters, ...(page > 1 ? { page: String(page) } : {}), ...(preview ? { preview } : {}) };
+    const query: LocationQueryRaw = { ...filters };
+    // Brackets preserve all selected IDs in the first server-rendered response as well as Vue Router.
+    for (const { field } of taxonomyFields) {
+        if (filters[field]?.length) query[field + '[]'] = filters[field];
+        delete query[field];
+    }
+    return { ...query, ...(page > 1 ? { page: String(page) } : {}), ...(preview ? { preview } : {}) };
 }
 
 export function savedSearchSelection(filters: Record<string, unknown>): SearchSelection {
@@ -106,7 +122,7 @@ export function savedSearchSelection(filters: Record<string, unknown>): SearchSe
 }
 
 export function savedSearchLocation(search: { id: number; filters: Record<string, unknown> }) {
-    return { name: 'candidate.jobs', query: { ...savedSearchSelection(search.filters), saved_search_id: String(search.id) } };
+    return { name: 'candidate.jobs', query: { ...searchQuery(savedSearchSelection(search.filters)), saved_search_id: String(search.id) } };
 }
 
 export function searchSignature(selection: Record<string, unknown>): string {
@@ -118,7 +134,8 @@ export function searchSignature(selection: Record<string, unknown>): string {
 export function withoutFilter(selection: SearchSelection, key: FilterKey): SearchSelection {
     const next = { ...selection };
     delete next[key];
-    if (key === 'category_id') delete next.subcategory_id;
+    if (key === 'category_id' || key === 'category_key') delete next.subcategory_id;
+    if (key === 'profession_id' || key === 'profession_code') delete next.specialization_id;
     if (key === 'country_code') delete next.region_id;
     if (key === 'country_code' || key === 'region_id') delete next.city_id;
     if (key === 'country_code' || key === 'region_id' || key === 'city_id') delete next.radius_km;

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'search' => [
+        'jobs' => 'De nouvelles offres correspondent à votre recherche enregistrée',
+        'candidates' => 'De nouveaux profils correspondent à votre recherche enregistrée',
+        'body' => 'Consultez les derniers résultats dans votre espace personnel. Seuls les résultats encore disponibles sont affichés.',
+        'action' => 'Voir les résultats',
+        'settings' => 'Modifier ou désactiver les alertes par e-mail',
+    ],
     'application' => [
         'subject' => 'Nouvelle candidature au poste de :position',
         'title' => 'Nouvelle candidature reçue',

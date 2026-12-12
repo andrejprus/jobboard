@@ -15,6 +15,7 @@ final class LocationSearchResource extends LocationResource
             $this->resource instanceof Country => ['country', CountryResource::class],
             $this->resource instanceof Region => ['region', RegionResource::class],
             $this->resource instanceof City => ['city', CityResource::class],
+            default => throw new \UnexpectedValueException('Unsupported location model.'),
         };
 
         return ['kind' => $kind, ...(new $class($this->resource, $this->locale))->resolve($request)];

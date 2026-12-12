@@ -19,6 +19,7 @@ final class SystemSeeder extends Seeder
                 SeoSettingsSeeder::class,
                 SeoTemplatesSeeder::class,
                 SystemReferencesSeeder::class,
+                LpkCatalogSeeder::class,
             ]);
             $this->callWith(GeographySeeder::class, ['missingOnly' => true]);
             $this->call([CompanyIndustryClassificationSeeder::class, CompanyReferencesSeeder::class]);

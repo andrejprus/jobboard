@@ -17,14 +17,19 @@ const props = withDefaults(defineProps<{
 
 const failed = ref(false);
 const avatar = useTemplateRef<HTMLElement>('avatar');
+const image = useTemplateRef<HTMLImageElement>('image');
 const isVisible = ref(!props.loadWhenVisible || typeof IntersectionObserver !== 'function');
 let observer: IntersectionObserver | undefined;
+function reveal() {
+    isVisible.value = true;
+    observer?.disconnect();
+    observer = undefined;
+}
+watch(() => props.loadWhenVisible, (deferred) => { if (!deferred) reveal(); });
 onMounted(() => {
     if (isVisible.value || !avatar.value) return;
     observer = new IntersectionObserver(([entry]) => {
-        if (!entry?.isIntersecting) return;
-        isVisible.value = true;
-        observer?.disconnect();
+        if (entry?.isIntersecting) reveal();
     });
     observer.observe(avatar.value);
 });
@@ -35,16 +40,32 @@ const sizePixels = computed(() => {
     if (Object.hasOwn(namedSizes, size)) return namedSizes[size as keyof typeof namedSizes];
     return pixelSizes.find((pixels) => String(pixels) === String(size)) ?? namedSizes.md;
 });
-const source = computed(() => imageVariant(props.src ?? '', sizePixels.value));
-const double = computed(() => imageVariant(props.src ?? '', sizePixels.value * 2));
+const url = computed(() => {
+    const value = typeof props.src === 'string' ? props.src.trim() : '';
+    if (!value || /^(?:blob:|data:image\/(?:png|webp|jpeg|gif|avif);base64,)/iu.test(value)) return value;
+    try {
+        const target = new URL(value, window.location.href);
+        if (!['http:', 'https:'].includes(target.protocol) || target.username || target.password) return '';
+        return target.origin === window.location.origin && target.pathname.startsWith('/api/v1/')
+            ? target.pathname + target.search : value;
+    } catch {
+        return '';
+    }
+});
+const source = computed(() => imageVariant(url.value, sizePixels.value));
+const double = computed(() => imageVariant(url.value, sizePixels.value * 2));
 watch(source, () => { failed.value = false; });
+function unavailable(event: Event) {
+    if (event.currentTarget === image.value) failed.value = true;
+}
 const monogram = computed(() => props.initials || (props.name ?? '').trim().split(/\s+/u).slice(0, 2).map((part) => [...part][0]).join('').toLocaleUpperCase());
 </script>
 
 <template>
   <span ref="avatar" class="ui-avatar" :data-size="size" :aria-hidden="decorative || undefined" :role="!decorative && name ? 'img' : undefined" :aria-label="!decorative && name ? name : undefined">
-    <img v-if="source && !failed && isVisible" :key="source" :width="sizePixels" :height="sizePixels" alt="" loading="lazy" decoding="async"
-      :srcset="source !== double ? `${source} 1x, ${double} 2x` : undefined" :src="source" @error="failed = true">
+    <img v-if="source && !failed && isVisible" ref="image" :key="source" :width="sizePixels" :height="sizePixels"
+      alt="" loading="lazy" decoding="async" referrerpolicy="same-origin"
+      :srcset="source !== double ? `${source} 1x, ${double} 2x` : undefined" :src="source" @error="unavailable">
     <span v-else aria-hidden="true"><slot>{{ monogram }}</slot></span>
   </span>
 </template>

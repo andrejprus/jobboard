@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Вакансія'],
+        'application' => ['label' => 'Відгук'],
+        'interview' => ['label' => 'Співбесіда'],
+        'task' => ['label' => 'Завдання'],
+        'scorecard' => ['label' => 'Оцінювальний лист'],
+        'offer' => ['label' => 'Пропозиція роботи'],
+        'talent_entry' => ['label' => 'Запис у кадровому резерві'],
+        'report' => ['label' => 'Звіт'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Опис вакансії'],
+        'test_assignment' => ['label' => 'Тестове завдання'],
+        'screening_questions' => ['label' => 'Запитання для попереднього відбору'],
+        'cover_letter' => ['label' => 'Супровідний лист'],
+        'screening_answers' => ['label' => 'Відповіді на запитання відбору'],
+        'interview_prep' => ['label' => 'Підготовка до співбесіди'],
+        'interview_instructions' => ['label' => 'Інструкції до співбесіди'],
+        'task_brief' => ['label' => 'Завдання з добору персоналу'],
+        'scorecard' => ['label' => 'Аркуш оцінювання'],
+        'offer' => ['label' => 'Пропозиція роботи'],
+        'talent_note' => ['label' => 'Нотатка в кадровому резерві'],
+        'report' => ['label' => 'Звіт про добір персоналу'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Точний синонім'],
+        'alternative' => ['label' => 'Інша назва'],
+        'abbreviation' => ['label' => 'Скорочення'],
+        'historical' => ['label' => 'Історична назва'],
+        'local' => ['label' => 'Місцева назва'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'Очікує на розгляд'],
+        'approved' => ['label' => 'Схвалено'],
+        'rejected' => ['label' => 'Відхилено'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Активний'],
         'blocked' => ['label' => 'Заблоковано'],

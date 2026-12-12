@@ -2,9 +2,11 @@
 
 namespace App\Http\Resources\Candidates\Candidate;
 
+use App\Models\Companies\Company;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin Company */
 final class CompanyOptionResource extends JsonResource
 {
     public function toArray(Request $request): array

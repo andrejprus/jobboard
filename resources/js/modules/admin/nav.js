@@ -28,7 +28,7 @@ export const navSections = [
         icon: 'verification',
         labelKey: 'navigation.admin.section.quality',
         items: [
-            { id: 'platform-quality', icon: 'tabler:chart-bar', labelKey: 'navigation.admin.platformQuality', to: pagePath('admin.platform-quality'), status: 'ready', ability: 'admin.quality' },
+            { id: 'platform-quality', icon: 'lucide:chart-bar', labelKey: 'navigation.admin.platformQuality', to: pagePath('admin.platform-quality'), status: 'ready', ability: 'admin.quality' },
             { id: 'moderation', icon: 'security', labelKey: 'navigation.admin.moderation', to: pagePath('admin.moderation'), status: 'ready', ability: 'admin.moderation' },
             { id: 'verification', icon: 'verification', labelKey: 'navigation.admin.verification', to: pagePath('admin.verification'), status: 'ready', ability: 'admin.companies' },
             { id: 'contact-messages', icon: 'email', labelKey: 'navigation.admin.contact-messages', to: pagePath('admin.contact-messages'), status: 'ready', ability: 'admin.moderation' },

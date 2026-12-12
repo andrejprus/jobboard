@@ -74,12 +74,15 @@ final class ManagePublicImage
         return DB::transaction(function () use ($asset, $name, $locale, $description): MediaAsset {
             $current = MediaAsset::query()->lockForUpdate()->findOrFail($asset->id);
             $attributes = $current->alt_text ?? [];
+            $removed = array_fill_keys($current->excluded_alt_locales ?? [], true);
             if ($description === null) {
+                $removed[$locale] = true;
                 unset($attributes[$locale]);
             } else {
+                unset($removed[$locale]);
                 $attributes[$locale] = $description;
             }
-            $current->update(['name' => $name, 'alt_text' => $attributes]);
+            $current->update(['name' => $name, 'alt_text' => $attributes, 'excluded_alt_locales' => array_keys($removed)]);
 
             return $current->loadCount('attachments');
         }, attempts: 3);

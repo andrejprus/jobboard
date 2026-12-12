@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Znajdź nowe wyniki zapisanych wyszukiwań',
+        'preview' => 'Podgląd bez zapisu i wysyłania. Pomiń --send.',
+        'send' => 'Wyślij dozwolone powiadomienia i zamówione wiadomości e-mail',
+    ],
+    'taxonomy' => [
+        'description' => 'Sprawdź katalog zawodów, powiązania i kompletność tłumaczeń',
+        'examples' => 'Wyświetl od 0 do 100 przykładów dla każdego problemu',
+        'import' => 'Importuj zweryfikowaną lokalną wersję ESCO',
+        'source' => 'Podaj katalog zawierający manifest i pliki danych ESCO',
+        'locale' => 'Podaj kod zarejestrowanego języka, aby zsynchronizować tłumaczenia',
+    ],
+    'lpk' => [
+        'description' => 'Sprawdź i zaimportuj litewską klasyfikację zawodów',
+        'check' => 'Sprawdź dane źródłowe i tłumaczenia we wszystkich językach',
+        'dry-run' => 'Wyświetl nowe wpisy, zmiany i konflikty bez zapisywania',
+        'apply' => 'Zaimportuj zweryfikowane wpisy w jednej transakcji',
+        'sync-missing' => 'Uzupełnij wyłącznie brakujące tłumaczenia istniejących wpisów',
+        'installed' => 'Sprawdź lub wyeksportuj zapisane wpisy',
+        'export' => 'Wyeksportuj kody, powiązania hierarchiczne i tłumaczenia w formacie JSON',
+        'mode' => 'Wybierz jedną operację. Opcji --installed używaj tylko podczas sprawdzania lub eksportu.',
+    ],
     'admin' => [
         'description' => 'Utwórz konto administratora',
         'email' => 'Adres e-mail nowego administratora',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Zezwól na import w środowisku produkcyjnym',
         'requires_force' => 'Aby importować w środowisku produkcyjnym, użyj --force.',
-        'synced' => 'Zaktualizowano :count rekordów w katalogu Tabler.',
+        'synced' => 'Zaktualizowano :count rekordów w katalogu Lucide.',
     ],
     'translation_scan' => [
         'description' => 'Sprawdź składnię katalogów, parametry i odwołania w PHP, Blade, Vue i TypeScript',

@@ -2,11 +2,91 @@
     {
         "date": "2026-12-13",
         "sections": {
+            "website": [
+                {
+                    "id": "shared-action-symbols",
+                    "icon": "lucide:shapes",
+                    "text": "Paruošti vienodi naršymo, failų ir veiksmų ženklai. Paieškos, valymo ir išsaugojimo mygtukus skirtinguose puslapiuose bus lengviau atpažinti."
+                },
+                {
+                    "id": "compact-search-and-forms",
+                    "icon": "lucide:search",
+                    "text": "Paieškos laukai ir mygtukai išdėstyti glaudžiau. Laukeliuose esantys ženklai padeda suprasti, ką įvesti ir kaip išvalyti pasirinktą reikšmę."
+                }
+            ],
+            "account": [
+                {
+                    "id": "preview-roles-on-sign-in",
+                    "icon": "login",
+                    "text": "Prisijungimo puslapyje pasirinkite kandidato, darbdavio arba administratoriaus paskyrą ir paspauskite prisijungimo mygtuką. Galėsite saugiai apžiūrėti atskirą demonstracinę aplinką. Joje pakeitimai neišsaugomi."
+                }
+            ],
             "maintenance": [
                 {
                     "id": "pinned-release-dependencies",
                     "icon": "upload",
                     "text": "Pašalinome klaidą, kuri galėjo sustabdyti svetainės naujinimą dar prieš jį paskelbiant. Jei naujinimas buvo sustabdytas, paleiskite jį dar kartą."
+                },
+                {
+                    "id": "published-pages-and-catalogues",
+                    "icon": "upload",
+                    "text": "Atnaujinome svetainės puslapius, darbo skelbimus, įmonių profilius, nuotraukas ir profesijų sąrašus. Jei puslapį buvote atvėrę anksčiau, įkelkite jį iš naujo ir prisijunkite dar kartą."
+                },
+                {
+                    "id": "single-illustration-library",
+                    "icon": "lucide:layout-grid",
+                    "text": "Svetainės veiksmams parinkta viena ženklų biblioteka „Lucide“. Ankstesni piktogramų pasirinkimai susieti su atitinkamais naujais ženklais."
+                },
+                {
+                    "id": "visibility-and-filter-checks",
+                    "icon": "lucide:database",
+                    "text": "Patikrinome, kad skelbimų skaičiuose būtų atsižvelgiama į vietovę ir kitus paieškos filtrus. Pasibaigę ir paslėpti skelbimai į juos neįtraukiami."
+                },
+                {
+                    "id": "release-checks-and-records",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Naujinius tikriname prieš paskelbdami. Patikros rezultatus ir dar likusius darbus fiksuojame projekto priežiūros žurnale."
+                },
+                {
+                    "id": "changelog-by-audience",
+                    "icon": "lucide:book-open",
+                    "text": "Papildėme pakeitimų žurnalą. Norėdami greitai rasti jus dominančias naujienas, pasirinkite sritį arba datą, o paieškos laukelyje įrašykite žodį."
+                },
+                {
+                    "id": "system-release-without-private-transfer",
+                    "icon": "lucide:cloud-upload",
+                    "text": "Įprastas svetainės naujinimas atskirtas nuo paskyrų ir asmeninių failų perkėlimo. Dėl šio pakeitimo iš naujo įkelti dokumentų nereikia."
+                },
+                {
+                    "id": "unused-file-review",
+                    "icon": "lucide:brush-cleaning",
+                    "text": "Pašalinome nebereikalingus laikinus failus. Patikrinome, kurie failai reikalingi darbui be interneto ir svetainės patikroms. Asmeniniai dokumentai ir nuotraukos išsaugoti."
+                }
+            ],
+            "administrators": [
+                {
+                    "id": "demo-portraits-verified",
+                    "icon": "lucide:scan-face",
+                    "text": "Patikrinome demonstracinių paskyrų portretus. Nuotraukos parenkamos iš vietinės kolekcijos, o naudotojo įkelta nuotrauka išsaugoma."
+                }
+            ],
+            "jobSeekers": [
+                {
+                    "id": "candidate-cover-and-documents",
+                    "icon": "lucide:image",
+                    "text": "Paruošta profilio viršelio įkėlimo, keitimo ir šalinimo galimybė. Viršeliui galios tos pačios matomumo nuostatos kaip profilio nuotraukai."
+                }
+            ],
+            "employers": [
+                {
+                    "id": "recruitment-files-and-workplaces",
+                    "icon": "lucide:files",
+                    "text": "Atrankos dalyviams paruošėme dokumentų peržiūrą prie atitinkamo atrankos etapo. Privačius priedus gali atverti tik teisę juos matyti turintys žmonės."
+                },
+                {
+                    "id": "choose-profession-and-skills",
+                    "icon": "lucide:tags",
+                    "text": "Rengdami skelbimą galėsite rinktis profesiją, specializaciją ir siūlomus įgūdžius, o pareigų pavadinimą įrašyti savais žodžiais. Atskirai pažymėsite būtinus ir pageidaujamus įgūdžius."
                 }
             ]
         }
@@ -17,18 +97,28 @@
             "website": [
                 {
                     "id": "android-app-page-texts-and-address",
-                    "icon": "tabler:device-mobile",
+                    "icon": "lucide:smartphone",
                     "text": "Paruoštas puslapis apie „Android“ programėlę: jo ir poraštės tekstai išversti į visas svetainės kalbas, puslapį galima atverti tiesioginiu adresu ir jo turinys matomas iškart. Svetainėje tai atsiras po kito atnaujinimo."
                 },
                 {
                     "id": "portal-name-on-information-pages",
-                    "icon": "tabler:info-circle",
+                    "icon": "lucide:info",
                     "text": "Informaciniuose ir taisyklių puslapiuose vietoj techninio žymens iškart rodomas svetainės pavadinimas. Svetainėje tai atsiras po kito atnaujinimo."
                 },
                 {
                     "id": "browser-sessions-single-heading",
-                    "icon": "tabler:browser",
+                    "icon": "lucide:app-window",
                     "text": "Sutvarkyta naršyklės seansų puslapio antraščių struktūra, kad ekrano skaitytuvai tą patį pavadinimą skelbtų kaip vieną antraštę. Svetainėje tai atsiras po kito atnaujinimo."
+                },
+                {
+                    "id": "guest-navigation-on-two-lines",
+                    "icon": "lucide:panels-top-left",
+                    "text": "Neprisijungus viršutinėje eilutėje rasite logotipą, prisijungimą, registraciją ir kalbų pasirinkimą. Svetainės skyriai perkelti į antrą eilutę, kad nuorodas būtų lengviau perskaityti ir telefone."
+                },
+                {
+                    "id": "occupations-search-by-code-and-name",
+                    "icon": "lucide:list-tree",
+                    "text": "Profesijos galite ieškoti pagal pavadinimą, jo dalį ar klasifikatoriaus kodą. Pasirinkę profesiją iš karto matysite, kuriai darbo sričiai ir grupei ji priklauso."
                 }
             ],
             "administrators": [
@@ -46,38 +136,80 @@
                 },
                 {
                     "id": "publication-waits-for-server-lock",
-                    "icon": "tabler:hourglass",
+                    "icon": "lucide:hourglass",
                     "text": "Svetainės atnaujinimas paruoštas ir patikrintas, bet dar nepaskelbtas: viešoje svetainėje liko gruodžio 11 d. atnaujinimo užraktas. Savininkui leidus jį pašalinti, atnaujinimą reikės paleisti dar kartą."
                 },
                 {
                     "id": "transferred-demo-accounts-marked",
-                    "icon": "tabler:eye-off",
+                    "icon": "lucide:eye-off",
                     "text": "Pataisėme duomenų perkėlimą: anksčiau į viešą svetainę perkeltos demonstracinės paskyros bus pažymėtos kaip demonstracinės, kad jų įmonių ir darbo skelbimų puslapiai nepatektų į paieškos sistemas."
                 },
                 {
                     "id": "publication-default-confirmed-version-and-lock-notice",
-                    "icon": "tabler:lock",
+                    "icon": "lucide:lock",
                     "text": "Įprastas svetainės atnaujinimas nuo šiol visada ruošiamas iš patvirtintos versijos. Jei viešoje svetainėje yra likęs kito atnaujinimo užraktas, paleidimas parodo jo laiką, sustoja ir pats jo nepašalina."
                 },
                 {
                     "id": "publication-only-from-confirmed-version",
-                    "icon": "tabler:shield-check",
+                    "icon": "lucide:shield-check",
                     "text": "Svetainės atnaujinimą galima ruošti ir skelbti vien iš patvirtintos versijos, todėl nebaigti darbai į viešą svetainę nepatenka."
                 },
                 {
                     "id": "full-redesign-request-received",
-                    "icon": "tabler:palette",
+                    "icon": "lucide:palette",
                     "text": "Gautas prašymas iš esmės atnaujinti visos svetainės dizainą. Naujas dizainas dar nepradėtas: pirmiausia reikia susitarti, kokio stiliaus jis turėtų būti ir nuo kurių puslapių pradėti."
                 },
                 {
                     "id": "staged-data-transfer-to-public-site",
-                    "icon": "tabler:database-import",
+                    "icon": "lucide:database-backup",
                     "text": "Paruošėme vietoje sukauptų duomenų perkėlimą į viešą svetainę dalimis: įmonės, jų padaliniai, nariai, dokumentai ir darbo skelbimai perkeliami kartu su failais, o nutrūkus perkėlimui jį galima saugiai pakartoti. Svetainėje atlikti pakeitimai neperrašomi."
                 },
                 {
                     "id": "release-build-fixed-publication-pending",
-                    "icon": "tabler:tool",
+                    "icon": "lucide:wrench",
                     "text": "Sutvarkytos klaidos, dėl kurių nepavyko paruošti svetainės atnaujinimo. Atnaujinimas dar nepaskelbtas: pirmiausia reikia nuspręsti, kuriuos duomenis perkelti į viešą svetainę."
+                },
+                {
+                    "id": "checked-source-catalogue",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Palyginome profesijų sąrašą su pirminiu šaltiniu. Išsaugoti visi kodai, taip pat ir prasidedantys nuliu."
+                },
+                {
+                    "id": "checked-source-connections",
+                    "icon": "lucide:folder-check",
+                    "text": "Dar kartą patikrinome, ar kiekviena profesija priskirta reikiamai grupei. Grupės, kurioms šaltinyje dar nėra priskirtų profesijų, paliktos tuščios."
+                },
+                {
+                    "id": "release-recovered-empty-lock",
+                    "icon": "lucide:lock-open",
+                    "text": "Patikrinome, kad ankstesnis naujinimas baigtas, ir pašalinome užsilikusią kliūtį. Svetainės naujinimas vėl veikia."
+                },
+                {
+                    "id": "first-catalogue-release",
+                    "icon": "lucide:cloud-upload",
+                    "text": "Į viešą svetainę įkėlėme lietuvišką profesijų klasifikatorių ir jo vertimus. Išsaugoti naudotojų duomenys ir įkelti failai."
+                },
+                {
+                    "id": "verified-search-after-deployment",
+                    "icon": "lucide:circle-check",
+                    "text": "Po atnaujinimo patikrinome viešą paiešką visomis svetainės kalbomis ir meniu skirtingo pločio ekranuose."
+                },
+                {
+                    "id": "repeat-publication-preserves-content",
+                    "icon": "lucide:refresh-cw",
+                    "text": "Pakartotinai patikrinome atnaujintą svetainę. Profesijų paieška pasiekiama ir iš naujo atvėrus puslapį."
+                },
+                {
+                    "id": "release-safeguards",
+                    "icon": "lucide:settings-2",
+                    "text": "Atnaujinimo priemonė prieš darbą patikrina, ar tuo metu nevyksta kitas naujinimas. Taip apsaugomi vienu metu atliekami pakeitimai."
+                }
+            ],
+            "translations": [
+                {
+                    "id": "national-catalogue-names",
+                    "icon": "lucide:languages",
+                    "text": "Visų 44 darbo sričių, 436 grupių ir 2 608 profesijų pavadinimai pateikiami dvylika kalbų. Keisdami svetainės kalbą išsaugosite pasirinktą sritį ir grupę."
                 }
             ]
         }

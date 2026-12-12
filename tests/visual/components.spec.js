@@ -99,9 +99,9 @@ test('form error summary moves focus to the field and allows keyboard navigation
 test('alert icons and calendar event counts remain available in forced colors', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await mount(page, 'alerts');
-    await expect(page.locator('.ui-alert[data-tone="success"] svg.tabler-icon-circle-check')).toBeVisible();
+    await expect(page.locator('.ui-alert[data-tone="success"] svg.lucide-circle-check')).toBeVisible();
     await expect(page.getByText('Application sent', { exact: true })).toBeVisible();
-    await expect(page.locator('.ui-alert[data-tone="warning"] svg.tabler-icon-alert-triangle')).toBeVisible();
+    await expect(page.locator('.ui-alert[data-tone="warning"] svg.lucide-triangle-alert')).toBeVisible();
     await expect(page.getByText('Complete your profile', { exact: true })).toBeVisible();
     await expect(page.getByRole('alert')).toContainText('Changes could not be saved');
 
@@ -210,9 +210,9 @@ test('shared components expose the expected control, font and icon sizes', async
     }
 
     await render('icon-labels');
-    for (const [label, glyph] of [['Work from home', 'home'], ['Remote work', 'device-laptop'], ['Keyboard shortcuts', 'keyboard']]) {
+    for (const [label, glyph] of [['Work from home', 'house'], ['Remote work', 'laptop'], ['Keyboard shortcuts', 'keyboard']]) {
         const icon = page.getByRole('img', { name: label });
-        await expect(icon).toHaveClass(new RegExp(`\\btabler-icon-${glyph}\\b`));
+        await expect(icon).toHaveClass(new RegExp(`\\blucide-${glyph}\\b`));
         await expect(icon).toHaveCSS('stroke-width', '2px');
         await expect(icon).toHaveCSS('stroke', await icon.evaluate((element) => getComputedStyle(element.parentElement).color));
     }

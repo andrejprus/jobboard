@@ -4,7 +4,10 @@ namespace App\Actions\Seo\Admin;
 
 use App\Exceptions\ApiProblem;
 use App\Models\Seo\SeoLandingPage;
+use App\Models\Seo\SeoMetadata;
 use App\Models\Seo\SeoRedirect;
+use App\Models\Seo\SeoSetting;
+use App\Models\Seo\SeoTemplate;
 use App\Models\Users\User;
 use App\Policies\Seo\SeoPolicy;
 use App\Services\Seo\PublicSeoPaths;
@@ -56,10 +59,10 @@ final readonly class SaveSeoDocument
         };
         $identity = Arr::only($fields, array_diff($document->getFillable(), ['data', 'approved', 'published_at', 'version']));
         $document->fill($identity);
-        if ($dataKeys) {
+        if ($document instanceof SeoSetting || $document instanceof SeoTemplate || $document instanceof SeoMetadata) {
             $document->data = [...($document->data ?? []), ...Arr::only($fields, $dataKeys)];
         }
-        if ($section === 'metadata') {
+        if ($document instanceof SeoMetadata) {
             ApiProblem::unless($this->paths->targetExists($document->path, $document->locale), 409, 'seo_admin.errors.target_missing');
             $canonical = $document->data['canonical_path'] ?? null;
             ApiProblem::when($canonical !== null && ! $this->paths->targetExists($canonical, $document->locale),

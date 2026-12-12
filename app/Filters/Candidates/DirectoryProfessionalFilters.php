@@ -7,6 +7,7 @@ use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeGrant;
+use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Services\Settings\CandidateVisibility;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +16,7 @@ final class DirectoryProfessionalFilters
 {
     public const SKILL_LEVELS = ['beginner', 'intermediate', 'advanced', 'expert'];
 
+    /** @param Builder<User> $candidates */
     public static function apply(Builder $candidates, Company $company, array $filters): void
     {
         foreach (['headline', 'specialization'] as $field) {
@@ -35,6 +37,7 @@ final class DirectoryProfessionalFilters
             $levels = array_slice(self::SKILL_LEVELS, (int) array_search($filters['skill_level'], self::SKILL_LEVELS, true));
             $candidates->whereHas('careerEntries', fn (Builder $entry) => $entry->where('type', 'skill')
                 ->whereIn('data->proficiency', $levels)
+                ->whereIn('data->skill_id', Skill::query()->visibleForDiscovery()->select('id'))
                 ->when(! empty($filters['skills']), fn (Builder $entry) => $entry->whereIn('data->skill_id', array_map(intval(...), $filters['skills']))));
         }
         if (isset($filters['has_portfolio'])) {

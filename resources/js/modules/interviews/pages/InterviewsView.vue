@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -106,6 +107,8 @@ const { text: uiText } = useLanguageStore();
                 <UiButton type="submit" :class="primary" :disabled="saving"><UiIcon name="send" size="inline" /> {{ uiText('interviews.ui.send-proposal') }}</UiButton>
                 <UiButton variant="secondary" type="button" :class="button" @click="proposing = null"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
             </UiForm>
+            <RecruitmentDocuments v-if="![InterviewStatus.Cancelled, InterviewStatus.Declined].includes(entry.status)"
+                subject="interview" :owner="entry.id" class="mt-3" />
         </li>
     </ol>
     <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />

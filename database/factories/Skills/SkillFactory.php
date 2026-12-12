@@ -18,7 +18,7 @@ class SkillFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => ucfirst($this->faker->unique()->word()).' '.$this->faker->unique()->numberBetween(1, 1_000_000),
+            'name' => ucfirst($this->faker->word()).' '.$this->faker->unique()->numberBetween(1, 1_000_000),
         ];
     }
 }

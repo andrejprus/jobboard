@@ -63,9 +63,10 @@ final class ApiCoreContractTest extends TestCase
 
                 continue;
             }
-            if (in_array($audience, ['countries', 'regions', 'cities', 'locations'], true)) {
+            $taxonomy = in_array($audience, ['job-categories', 'professions', 'skills', 'industries'], true);
+            if ($taxonomy || in_array($audience, ['countries', 'regions', 'cities', 'locations'], true)) {
                 $this->assertIsString($name, $route->uri());
-                $this->assertStringStartsWith('geography.', $name);
+                $this->assertStringStartsWith($taxonomy ? 'taxonomy.' : 'geography.', $name);
                 $this->assertContains('api', $middleware, $name);
                 $this->assertNotContains('auth:sanctum', $middleware, $name);
                 $this->assertNotContains(EnsureAccountIsActive::class, $middleware, $name);

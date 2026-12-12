@@ -30,6 +30,8 @@ function profileText(key: string) {
     const value = profile.value[key];
     return typeof value === 'string' ? value : '';
 }
+const occupation = computed(() => profileText('specialization_label') || profileText('profession_label') || profileText('profession')
+    || profileText('subcategory_label') || profileText('category_label'));
 const place = computed(() => [profileText('city'), profileText('country')].filter(Boolean).join(', '));
 const experience = computed(() => {
     const years = profile.value.experience_years;
@@ -62,8 +64,11 @@ function showPreview(event: MouseEvent) {
         <h3 class="text-card-title font-semibold">
           <UiLink purpose="record" variant="plain" :to="to" class="text-info hover:underline"><bdi>{{ candidate.name }}</bdi></UiLink>
         </h3>
-        <p v-if="profileText('headline') || profileText('profession')" class="mt-1 text-sm font-medium text-secondary">
-          {{ profileText('headline') || profileText('profession') }}
+        <p v-if="profileText('headline')" class="mt-1 text-sm font-medium text-secondary">
+          {{ profileText('headline') }}
+        </p>
+        <p v-if="occupation && occupation !== profileText('headline')" class="mt-1 text-sm text-secondary">
+          {{ occupation }}
         </p>
         <p v-if="place" class="mt-1 flex items-start gap-1 text-sm text-secondary">
           <UiCountryFlag :code="candidate.country_code || profileText('country')"><UiIcon name="location" size="inline" class="shrink-0" /></UiCountryFlag>{{ place }}

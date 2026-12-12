@@ -86,15 +86,15 @@ watch([() => route.query.section, loading], ([section, pending]) => {
 
 <template>
     <div>
-        <section class="home-hero border-b border-subtle bg-surface" aria-labelledby="home-title">
-            <UiContainer size="page" class="grid gap-5 py-6 sm:gap-6 sm:py-12 lg:py-16">
-                <header class="ui-section-flow sm:text-center">
-                    <UiHeading id="home-title" as="h1" size="xl" class="text-balance wrap-anywhere">{{ t('home.title') }}</UiHeading>
+        <section class="home-hero" aria-labelledby="home-title">
+            <UiContainer size="page" class="grid gap-4 pt-6 sm:pt-8">
+                <header class="grid gap-2 text-center">
+                    <UiHeading id="home-title" as="h1" size="lg" class="text-balance wrap-anywhere">{{ t('home.title') }}</UiHeading>
                     <p class="text-pretty text-body text-secondary">{{ t('home.description') }}</p>
                 </header>
                 <HomeJobSearch />
                 <div class="grid items-center gap-2 sm:grid-cols-2 sm:gap-4">
-                    <ul v-if="overview || loading" role="list" class="grid grid-cols-2 gap-3 text-caption text-secondary" :aria-hidden="!overview || undefined">
+                    <ul v-if="overview || loading" role="list" class="flex flex-wrap gap-x-6 gap-y-2 text-caption text-secondary" :aria-hidden="!overview || undefined">
                         <li v-for="stat in overviewStats" :key="stat.key" class="flex items-center gap-2 wrap-anywhere">
                             <UiIcon :name="stat.icon" class="shrink-0 text-muted" />
                             <span v-if="overview" class="tabular-nums">{{ t(stat.label, undefined, { value1: number(overview[stat.key]) }) }}</span>
@@ -110,7 +110,7 @@ watch([() => route.query.section, loading], ([section, pending]) => {
             </UiContainer>
         </section>
 
-        <UiContainer size="page" class="space-y-10 py-8 sm:space-y-12 sm:py-10">
+        <UiContainer size="page" class="space-y-8 py-6">
             <section class="ui-section-flow" aria-labelledby="home-latest">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <UiHeading id="home-latest" as="h2">{{ t('home.featuredJobs') }}</UiHeading>

@@ -1,7 +1,8 @@
 <script setup>
 import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue';
+import { validationErrors } from '@/components/forms/validationErrors';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import { FormField, FormSearchInput, FormSelect } from '@/components/forms';
@@ -25,6 +26,9 @@ const pickerSearch = ref('');
 const pickerPage = ref(1);
 const saving = ref(false);
 const assignmentError = ref('');
+const selectionError = ref([]);
+const pickerForm = useId();
+watch(selection, () => { selectionError.value = []; assignmentError.value = ''; });
 const saved = ref(false);
 const changed = computed(() => (editing.value?.avatar?.id ?? null) !== (selection.value?.id ?? null));
 const accounts = useAdminQuery((signal) => listAvatarAssignments({
@@ -66,19 +70,23 @@ function edit(account) {
 
 async function save() {
     if (!editing.value || !changed.value || saving.value) return;
+    const user = editing.value.id;
     saving.value = true;
     assignmentError.value = '';
 
     try {
-        await assignDemoAvatar(editing.value.id, selection.value?.id ?? null);
+        await assignDemoAvatar(user, selection.value?.id ?? null);
         editing.value = null;
         saved.value = true;
         await accounts.load();
         if (accounts.meta.value && page.value > accounts.meta.value.last_page) {
             await showPage(accounts.meta.value.last_page);
         }
+        await nextTick();
+        (document.getElementById(`avatar-edit-${user}`) ?? document.getElementById('avatar-account-search'))?.focus();
     } catch (failure) {
-        assignmentError.value = errorMessage(failure);
+        selectionError.value = validationErrors(failure).avatar_asset_id ?? [];
+        if (!selectionError.value.length) assignmentError.value = errorMessage(failure);
     } finally {
         saving.value = false;
     }
@@ -90,7 +98,7 @@ onMounted(accounts.load);
 <template>
   <div class="space-y-4">
     <UiForm validation-route="audience.admin.avatar-media.assignments" class="flex flex-wrap items-start gap-3" @submit="applyFilters">
-      <FormField name="q" icon="profile" class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-accounts')">
+      <FormField id="avatar-account-search" name="q" icon="profile" class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-accounts')">
         <FormSearchActions>
           <FormSearchInput v-model="search" maxlength="120" />
           <template #actions>
@@ -123,7 +131,7 @@ onMounted(accounts.load);
               <p class="text-sm text-secondary">{{ account.avatar?.name ?? t('admin.avatar-media.unassigned') }}</p>
             </div>
           </div>
-          <UiButton icon="edit" variant="secondary" size="sm" :aria-label="`${t('admin.avatar-media.change')} · ${account.name}`"
+          <UiButton :id="`avatar-edit-${account.id}`" icon="edit" variant="secondary" size="sm" :aria-label="`${t('admin.avatar-media.change')} · ${account.name}`"
             @click="edit(account)">{{ t('admin.avatar-media.change') }}</UiButton>
         </li>
       </ul>
@@ -145,6 +153,7 @@ onMounted(accounts.load);
           </UiButton>
         </div>
         <AvatarPicker validation-route="audience.admin.avatar-media.index" v-model="selection" :items="choices.data.value ?? []" :loading="choices.loading.value"
+          :form-id="pickerForm" :user-id="editing.id" :selection-error="selectionError" @save="save"
           :error="choices.error.value" :error-state="choices.errorState.value" :disabled="saving"
           :page="choices.meta.value?.current_page" :last-page="choices.meta.value?.last_page"
           :label="t('admin.avatar-media.choose')" :search-label="t('admin.avatar-media.search-images')"
@@ -153,7 +162,7 @@ onMounted(accounts.load);
       </div>
       <template #footer>
         <UiButton icon="close" variant="secondary" :disabled="saving" @click="editing = null">{{ t('editor.cancel') }}</UiButton>
-        <UiButton icon="save" :loading="saving" :disabled="!changed" @click="save">{{ t('admin.avatar-media.save-assignment') }}</UiButton>
+        <UiButton icon="save" type="submit" :form="pickerForm" :loading="saving" :disabled="!changed">{{ t('admin.avatar-media.save-assignment') }}</UiButton>
       </template>
     </UiModal>
   </div>

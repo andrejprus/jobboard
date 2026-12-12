@@ -19,7 +19,7 @@ final class UpdateJobRecruitment
         DB::transaction(function () use ($scope, $job, $data): void {
             $current = $scope->jobs(CompanyAccess::JOBS_MANAGE)->lockForUpdate()->findOrFail($job);
             $actor = $scope->actor->fresh();
-            abort_unless($actor, 403);
+            abort_unless($actor !== null, 403);
             Gate::forUser($actor)->authorize('update', $current);
             $scope = new RecruitmentScope($current->company, $actor);
             ApiProblem::when($current->archived_at !== null, 422, 'jobboard_validation.job_archive_copy');

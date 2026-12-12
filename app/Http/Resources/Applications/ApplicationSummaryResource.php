@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\Applications;
 
+use App\Models\Applications\Application;
 use App\Enums\Applications\ApplicationStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin Application */
 class ApplicationSummaryResource extends JsonResource
 {
     public function toArray(Request $request): array

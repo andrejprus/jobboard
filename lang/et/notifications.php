@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'search' => [
+        'jobs' => 'Salvestatud otsingule vastavad uued tööpakkumised',
+        'candidates' => 'Salvestatud otsingule vastavad uued kandidaatide profiilid',
+        'body' => 'Vaadake uusimaid tulemusi oma kontol. Kuvatakse ainult praegu kättesaadavad kirjed.',
+        'action' => 'Vaata tulemusi',
+        'settings' => 'Muuda e-posti teavitusi või lülita need välja',
+    ],
     'application' => [
         'subject' => 'Uus kandideerimisavaldus ametikohale :position',
         'title' => 'Saabus uus kandideerimisavaldus',

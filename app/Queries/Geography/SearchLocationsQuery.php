@@ -20,7 +20,11 @@ final class SearchLocationsQuery
     /** @return ($kind is 'country' ? Builder<Country> : ($kind is 'region' ? Builder<Region> : Builder<City>)) */
     public function available(string $kind, bool $admin = false): Builder
     {
-        return $this->visibleLocations(self::MODELS[$kind]::query(), $kind, $admin);
+        return match (LocationKind::from($kind)) {
+            LocationKind::Country => $this->visibleLocations(Country::query(), $kind, $admin),
+            LocationKind::Region => $this->visibleLocations(Region::query(), $kind, $admin),
+            LocationKind::City => $this->visibleLocations(City::query(), $kind, $admin),
+        };
     }
 
     /**
@@ -78,7 +82,7 @@ final class SearchLocationsQuery
                 $page = $load();
 
                 return [
-                    'rows' => $page->getCollection()->map(fn (Country $country) => $country->getAttributes())->all(),
+                    'rows' => $page->getCollection()->map(fn (Model $country) => $country->getAttributes())->all(),
                     'total' => $page->total(),
                     'perPage' => $page->perPage(),
                     'page' => $page->currentPage(),
@@ -107,6 +111,7 @@ final class SearchLocationsQuery
         return $this->decorate($query, $kind, $admin, context: true)->firstOrFail();
     }
 
+    /** @return Builder<Country>|Builder<Region>|Builder<City> */
     public function dictionaryCandidates(string $kind, ?string $search): Builder
     {
         if ($kind === LocationKind::City->value && preg_match('/\Acity-([1-9][0-9]{0,17})\z/i', $search ?? '', $match) === 1) {
@@ -141,14 +146,15 @@ final class SearchLocationsQuery
                 ->whereKey($rows->pluck('id')->all())->get()->keyBy('id');
         }
 
-        $page->setCollection($page->getCollection()->map(fn ($row) => $found[$row->directory_kind]->get($row->id))->filter()->values());
+        $page->setCollection($page->getCollection()->map(fn ($row) => $found[$row->getAttribute('directory_kind')]->get($row->getKey()))->filter()->values());
 
         return $page;
     }
 
+    /** @return Builder<Country>|Builder<Region>|Builder<City> */
     private function scope(string $kind, array $filters, bool $admin, ?Model $parent = null): Builder
     {
-        $query = self::MODELS[$kind]::query();
+        $query = $this->available($kind, $admin);
         if ($parent instanceof Country) {
             $query->where('country_id', $parent->id);
         }
@@ -179,23 +185,28 @@ final class SearchLocationsQuery
             });
         }
 
-        return $this->visibleLocations($query, $kind, $admin);
+        return $query;
     }
 
+    /**
+     * @template TBuilder of Builder
+     * @param TBuilder $query
+     * @return TBuilder
+     */
     public function decorate(Builder $query, string $kind, bool $admin, bool $context = false): Builder
     {
         $active = fn (Builder $child) => $child->when(! $admin,
             fn (Builder $active) => $active->where($active->getModel()->qualifyColumn('is_active'), true));
 
-        return match ($kind) {
-            'country' => $query->withCount([
+        return match (LocationKind::from($kind)) {
+            LocationKind::Country => $query->withCount([
                 'regions' => $active,
                 'cities' => fn (Builder $cities) => $active($cities)->when(! $admin,
                     fn (Builder $regional) => $regional->where((new Region)->qualifyColumn('is_active'), true)),
                 'directCities' => $active,
             ]),
-            'region' => $query->withCount(['cities' => $active])->when($context, fn (Builder $region) => $region->with('country')),
-            'city' => $query->when($context, fn (Builder $city) => $city->with(['country', 'region'])),
+            LocationKind::Region => $query->withCount(['cities' => $active])->when($context, fn (Builder $region) => $region->with('country')),
+            LocationKind::City => $query->when($context, fn (Builder $city) => $city->with(['country', 'region'])),
         };
     }
 }

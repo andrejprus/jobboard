@@ -7,7 +7,7 @@ use App\Rules\Fields;
 use App\Services\Localization\ManagedLanguage;
 use SanderMuller\FluentValidation\FluentRule;
 
-final class PublicReferenceFilters extends AdminPageRequest
+class PublicReferenceFilters extends AdminPageRequest
 {
     public function rules(): array
     {
@@ -17,6 +17,9 @@ final class PublicReferenceFilters extends AdminPageRequest
             'parent_id' => Fields::id()->nullable(),
             'q' => Fields::text(100)->nullable(),
             'include_narrower' => FluentRule::boolean()->sometimes(),
+            'include_paths' => FluentRule::boolean()->sometimes(),
+            'catalog' => FluentRule::boolean()->sometimes(),
+            'codes' => FluentRule::list()->nullable()->max(20)->each(Fields::text(80)->required()->distinct()),
             'ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
         ];
     }

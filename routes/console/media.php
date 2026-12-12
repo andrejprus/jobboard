@@ -1,23 +1,12 @@
 <?php
 
 use App\Queries\Media\MediaAudit;
-use App\Support\Media\StudioMedia;
 use Illuminate\Support\Facades\Artisan;
 
-Artisan::command('media:validate', function (): int {
-    $errors = StudioMedia::check();
-    $this->line(json_encode(['assets' => count(StudioMedia::entries()), 'issues' => $errors], JSON_THROW_ON_ERROR));
-    if ($errors === []) {
-        $this->info('MEDIA VERIFIED');
-    }
-
-    return $errors === [] ? 0 : 1;
-})->purpose('Validate the bundled media manifest and its files');
-
 foreach ([
-    'audit' => null, 'report' => null, 'coverage' => ['counts', 'relationships'],
+    'validate' => null, 'audit' => null, 'report' => null, 'coverage' => ['counts', 'relationships'],
     'missing' => ['missing'], 'duplicates' => ['duplicate_bytes'],
-    'relationships' => ['relationships'], 'permissions' => ['non_private'], 'translations' => ['translation_gaps'],
+    'relationships' => ['relationships', 'broken_bindings'], 'permissions' => ['non_private'], 'translations' => ['translation_gaps'],
 ] as $command => $sections) {
     Artisan::command('media:'.$command, function (MediaAudit $audit) use ($sections): int {
         $report = $audit->inspect();
@@ -26,8 +15,9 @@ foreach ([
 
         return match ($sections) {
             null => empty($report['manifest_issues']) && empty($report['missing']) && empty($report['invalid'])
+                && empty($report['avatars']['duplicates']) && empty($report['avatars']['missing']) && empty($report['avatars']['corrupt'])
                 && empty($report['non_private']) && $report['relationships']['orphans'] === 0 ? 0 : 1,
-            ['relationships'] => $report['relationships']['orphans'] === 0 ? 0 : 1,
+            ['relationships', 'broken_bindings'] => $report['relationships']['orphans'] === 0 ? 0 : 1,
             default => ! in_array($sections, [['missing'], ['non_private'], ['translation_gaps']], true)
                 || empty($report[$sections[0]]) ? 0 : 1,
         };

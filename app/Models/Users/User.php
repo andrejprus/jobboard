@@ -20,7 +20,9 @@ use App\Models\Messaging\Message;
 use App\Models\Moderation\Report;
 use App\Models\Notifications\CandidateActivityEvent;
 use App\Models\Notifications\ResumeAlert;
+use App\Models\Notifications\SavedSearchDelivery;
 use App\Models\Resumes\Resume;
+use App\Models\SavedSearches\SavedSearch;
 use App\Models\Settings\UserSetting;
 use App\Models\Skills\Skill;
 use App\Notifications\Identity\ResetPasswordMail;
@@ -42,6 +44,13 @@ use Laravel\Sanctum\HasApiTokens;
 /**
  * @property AdminLevel|null $admin_level
  * @property UserRole|null $role
+ * @property \Illuminate\Support\Carbon|null $terms_accepted_at
+ * @property \Illuminate\Support\Carbon|null $last_login_at
+ * @property list<string>|null $two_factor_recovery_codes
+ * @property-read int $profile_views
+ * @property-read int $resume_views
+ * @property-read int $resume_downloads
+ * @property-read int $companies_invited
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -213,6 +222,7 @@ class User extends Authenticatable implements MustVerifyEmail
         $query->candidates()->whereDoesntHave('settings', fn (Builder $settings) => $settings->where('data->profile_visibility', false));
     }
 
+    /** @return HasOne<UserSetting, $this> */
     public function settings(): HasOne
     {
         return $this->hasOne(UserSetting::class);
@@ -224,6 +234,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(CandidateProfileReview::class);
     }
 
+    /** @return HasOne<Profile, $this> */
     public function careerProfile(): HasOne
     {
         return $this->hasOne(Profile::class);
@@ -306,6 +317,19 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsToMany(Skill::class, 'skill_user');
     }
 
+    /** @return HasMany<SavedSearch, $this> */
+    public function savedSearches(): HasMany
+    {
+        return $this->hasMany(SavedSearch::class);
+    }
+
+    /** @return HasMany<SavedSearchDelivery, $this> */
+    public function searchDeliveries(): HasMany
+    {
+        return $this->hasMany(SavedSearchDelivery::class);
+    }
+
+    /** @return HasMany<ResumeAlert, $this> */
     public function resumeAlerts(): HasMany
     {
         return $this->hasMany(ResumeAlert::class);

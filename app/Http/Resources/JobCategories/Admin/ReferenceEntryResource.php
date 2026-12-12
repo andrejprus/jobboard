@@ -6,6 +6,19 @@ use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @property-read int $id
+ * @property-read int|null $registry_id
+ * @property-read string $code
+ * @property-read string $name
+ * @property-read string|null $description
+ * @property-read string|null $description_document
+ * @property-read int $sort_order
+ * @property-read bool $active
+ * @property-read int|null $parent_id
+ * @property-read string|null $created_at
+ * @property-read string|null $updated_at
+ */
 final class ReferenceEntryResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -26,6 +39,8 @@ final class ReferenceEntryResource extends JsonResource
             'active' => (bool) $this->active,
             'is_active' => (bool) $this->active,
             'parent_id' => $this->parent_id,
+            'lpk' => $this->when($this->lpk ?? false, true),
+            'missing_locales' => $this->when(isset($this->missing_locales),$this->missing_locales ?? []),
             'country_id' => $this->when(isset($this->country_id), $this->country_id ?? null),
             'parent_kind' => $this->parent_kind ?? null,
             'parent_name' => $this->parent_name ?? null,

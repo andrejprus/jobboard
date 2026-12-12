@@ -1,4 +1,4 @@
-import { NotificationCategory as Category } from '@/generated/enums';
+import { type DigestFrequency, NotificationCategory as Category } from '@/generated/enums';
 
 export type NotificationAudience = 'candidate' | 'employer';
 
@@ -43,4 +43,5 @@ export interface NotificationPage {
 export interface NotificationPreferences {
     in_app: Record<NotificationCategory, boolean>;
     email: { applications?: boolean };
+    search_digest: DigestFrequency;
 }

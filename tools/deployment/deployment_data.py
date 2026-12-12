@@ -33,10 +33,14 @@ OPERATIONAL = frozenset({
 })
 # Tables that intentionally stay in their installation. Each one states why.
 EXCLUDED_TABLES = {
+    'saved_search_deliveries': 'курсор рассылки и согласие получателя на отправку принадлежат конкретной установке',
+    'occupation_merges': 'объединения и перенаправления обрабатываются в редакторе справочника каждой установки',
+    'recruitment_documents': 'закрытые документы найма остаются в исходной установке и требуют отдельного доступа',
     'cabinet_notifications': 'уведомления каждая установка создаёт из своих событий, а их ссылка на предмет зависит от категории',
     'platform_settings': 'настройки принадлежат установке и меняются в её панели администратора, значения по умолчанию ставит посев',
 }
-RELEASE_CATALOGS = {'icon_entries', 'avatar_assets', 'themes', 'theme_publications'}
+RELEASE_CATALOGS = {'icon_entries', 'avatar_assets', 'themes', 'theme_publications', 'occupation_branches', 'occupation_terms', 'candidate_occupation_references', 'job_additional_categories',
+                    'job_certifications', 'occupation_imports', 'occupation_synonyms'}
 EDITORIAL = {'platform_content', 'platform_content_revisions'}
 
 
@@ -75,7 +79,8 @@ def linked_files(table, row):
     if table in fields:
         return [row.get(fields[table])]
     if table == 'candidate_profiles':
-        return [json.loads(row.get('data') or '{}').get('avatar_path')]
+        data = json.loads(row.get('data') or '{}')
+        return [path for path in (data.get('avatar_path'), (data.get('cover_file') or {}).get('path')) if path]
     return []
 
 
@@ -245,7 +250,46 @@ def migrate_release(remote, url, inventory):
     print('Журнал применённых миграций сверен с выпуском.')
 
 
-def seed_release(remote, url, inventory):
+def verify_system_release(application):
+    if not (application / 'database/data/occupations/lpk/catalog.json').is_file():
+        raise ValueError('В выпуске отсутствует каталог LPK.')
+    print('Проверяю локальные источники профессий, переводы, значки и изображения в составе выпуска.')
+    with tempfile.TemporaryDirectory(prefix='jobboard-preflight-') as name:
+        environment = {key: value for key, value in os.environ.items() if not key.startswith('DEPLOY_FTP_')}
+        folder = Path(name)
+        environment.update({
+            'APP_ENV': 'production', 'APP_DEBUG': 'false', 'APP_KEY': 'base64:' + base64.b64encode(token_bytes(32)).decode(),
+            'DB_CONNECTION': 'sqlite', 'DB_DATABASE': ':memory:', 'DB_URL': '', 'LARAVEL_STORAGE_PATH': name,
+            'CACHE_STORE': 'array', 'QUEUE_CONNECTION': 'sync', 'SESSION_DRIVER': 'array', 'LOG_CHANNEL': 'null',
+            **{f'APP_{key}_CACHE': str(folder / f'{key.lower()}.php') for key in ('CONFIG', 'SERVICES', 'PACKAGES', 'ROUTES', 'EVENTS')},
+        })
+        result = subprocess.run([os.environ.get('PHP_BIN', 'php'), str(TOOLS / 'verify-system-release.php')],
+                                cwd=application, env=environment, capture_output=True, check=False)
+        if result.returncode:
+            detail = (result.stderr or result.stdout).decode(errors='replace').strip()[:450]
+            raise ValueError(f'Выпуск не прошёл предварительную проверку справочников: {detail}')
+        report = json.loads(result.stdout)
+        if not all(report.get(key, 0) > 0 for key in ('languages', 'occupations', 'avatars', 'scenes')):
+            raise ValueError('В выпуске отсутствуют обязательные справочники.')
+        print('Языков {languages}, профессий ESCO {occupations}, аватаров {avatars}, изображений {scenes}.'.format(**report))
+
+
+def verify_occupations(receipt, directory):
+    catalog = (directory / 'occupations/lpk/catalog.json').read_bytes()
+    source = json.loads(catalog)
+    expected = {'categories': len(source['categories']), 'subcategories': len(source['subcategories']),
+                'professions': len(source['occupations'])}
+    locales = json.loads((directory / 'system/locales.json').read_text(encoding='utf-8'))['locales']
+    if not isinstance(receipt, dict) or receipt.get('sha256') != sha256(catalog).hexdigest():
+        raise ValueError('Сервер не подтвердил версию каталога профессий выпуска.')
+    coverage = receipt.get('coverage')
+    if not isinstance(coverage, dict) or set(locales) - coverage.keys() or not all(row == expected for row in coverage.values()):
+        raise ValueError('Сервер не подтвердил полноту переводов каталога профессий.')
+    print('Проверен LPK. Категорий {categories}, подкатегорий {subcategories}, профессий {professions}, '
+          'языков {languages}, названий {total}.'.format(**expected, languages=len(coverage), total=len(coverage) * sum(expected.values())))
+
+
+def seed_release(remote, url, inventory, data_directory=None):
     count, digest = inventory
     body = json.dumps({'migration_digest': digest}).encode()
     result = send_data(remote, url, body, seed_system=True)
@@ -260,33 +304,50 @@ def seed_release(remote, url, inventory):
               'professions': 'профессий', 'published_policies': 'опубликованных документов'}
     if not isinstance(counts, dict) or set(counts) != labels.keys() or any(type(value) is not int or value < 0 for value in counts.values()):
         raise ValueError('Сервер вернул неполные показатели системного заполнения.')
+    verify_occupations(result.get('lpk'), data_directory or TOOLS.parents[1] / 'database/data')
     print('Системное заполнение завершено. Целостность SQLite и внешние ключи проверены.')
     print('На сервере: ' + ', '.join(f'{label} — {counts[key]}' for key, label in labels.items()) + '.')
     return result
 
 
+def record_groups(tables):
+    """Keep a job, its taxonomy and skill priorities in one transaction on the receiver."""
+    details = {}
+    for table, field in (('job_form_details', 'job_id'), ('job_skill', 'job_listing_id')):
+        for row in tables.get(table) or []:
+            details.setdefault(row[field], []).append((table, row))
+    for table in load_registry():
+        if table in ('job_form_details', 'job_skill'):
+            continue
+        for row in tables.get(table) or []:
+            children = details.pop(row['id'], []) if table == 'job_listings' else []
+            yield [(table, row), *children]
+    if details:
+        raise ValueError('В передаче найдены данные профессии или навыки без вакансии.')
+
+
 def plan_chunks(payload):
-    """Split the transfer into requests in dependency order. A record always travels with its own files."""
+    """Split the transfer in dependency order. A record always travels with its own files."""
     overhead = len(encode({key: payload.get(key) for key in ('source', 'geography', 'avatars', 'lookups')}))
     chunks, tables, files, size, count = [], {}, {}, overhead, 0
-    for table in load_registry():
-        for row in payload['tables'].get(table) or []:
-            paths = [path for path in linked_files(table, row) if path in payload['files']]
-            row_size = len(encode(row))
+    for group in record_groups(payload['tables']):
+        paths = {path for table, row in group for path in linked_files(table, row) if path in payload['files']}
+        row_size = sum(len(encode(row)) for _, row in group)
 
-            def cost(present):
-                return row_size + sum(len(path.encode()) + len(payload['files'][path]) + 8
-                                      for path in set(paths) if path not in present)
+        def cost(present):
+            return row_size + sum(len(path.encode()) + len(payload['files'][path]) + 8
+                                  for path in paths if path not in present)
 
-            if count and (size + cost(files) > CHUNK_BYTES or count >= CHUNK_ROWS):
-                chunks.append({'tables': tables, 'files': files})
-                tables, files, size, count = {}, {}, overhead, 0
-            if overhead + cost({}) > MAX_PAYLOAD - CARRIED_IDS_RESERVE:
-                raise ValueError(f'Запись таблицы {table} с вложениями не помещается в одну передачу.')
-            size += cost(files)
-            count += 1
+        if count and (size + cost(files) > CHUNK_BYTES or count + len(group) > CHUNK_ROWS):
+            chunks.append({'tables': tables, 'files': files})
+            tables, files, size, count = {}, {}, overhead, 0
+        if overhead + cost({}) > MAX_PAYLOAD - CARRIED_IDS_RESERVE:
+            raise ValueError(f'Запись таблицы {group[0][0]} с вложениями не помещается в одну передачу.')
+        size += cost(files)
+        count += len(group)
+        for table, row in group:
             tables.setdefault(table, []).append(row)
-            files.update({path: payload['files'][path] for path in paths})
+        files.update({path: payload['files'][path] for path in sorted(paths)})
     if count:
         chunks.append({'tables': tables, 'files': files})
     return chunks

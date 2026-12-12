@@ -3,6 +3,7 @@
 return [
     'reference' => 'Piktograma',
     'picker' => [
+        'description' => 'Piktograma „{name}“ iš kategorijos „{category}“. Stilius – {style}.',
         'open' => 'Pasirinkti piktogramą',
         'use' => 'Naudoti piktogramą',
         'reset' => 'Naudoti numatytąją',

@@ -2,9 +2,11 @@
 
 namespace App\Http\Resources\ContentManagement;
 
+use App\Models\ContentManagement\PlatformContentRevision;
 use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
 
+/** @mixin PlatformContentRevision */
 final class PlatformContentRevisionResource extends PublishedPlatformContentResource
 {
     public function toArray(Request $request): array

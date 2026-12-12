@@ -7,7 +7,7 @@ use App\Models\Skills\SkillSynonym;
 use App\Rules\Fields;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\JobCategories\ReferenceCatalog;
-use App\Support\Icons\TablerIconCatalog;
+use App\Support\Icons\LucideIconCatalog;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -37,8 +37,10 @@ abstract class SaveReferenceRequest extends FormRequest
                 : FluentRule::field()->rule('missing'),
             'active' => FluentRule::boolean()->sometimes(),
             'icon_code' => ReferenceCatalog::supportsIcons($this->route('kind'))
-                ? FluentRule::string()->sometimes()->nullable()->max(120)->rule(static function (string $attribute, mixed $value, Closure $fail): void {
-                    if (! is_string($value) || ! TablerIconCatalog::contains($value)) {
+                ? FluentRule::string()->sometimes()->nullable()->max(120)->rule(function (string $attribute, mixed $value, Closure $fail): void {
+                    $entry = $this->route('entry');
+                    $current = $entry === null ? null : app(ReferenceCatalog::class)->find((string) $this->route('kind'), (int) $entry);
+                    if (! is_string($value) || ! LucideIconCatalog::selectable($value, $current->icon_code ?? null)) {
                         $fail('validation.in')->translate();
                     }
                 })

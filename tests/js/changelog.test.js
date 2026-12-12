@@ -42,7 +42,7 @@ beforeEach(() => {
     git('config', 'user.name', 'JobBoard fixture');
     git('config', 'user.email', 'fixture@example.test');
     git('config', 'commit.gpgsign', 'false');
-    write('resources/js/components/icons/codes.generated.json', { website: 'tabler:world', search: 'tabler:search' });
+    write('resources/js/components/icons/codes.generated.json', { website: 'lucide:globe', search: 'lucide:search' });
     write(catalog, { sections: { website: 'Svetainė ir paieška' } });
     write(journal, [day('2026-12-09', first)]);
     git('add', '.');

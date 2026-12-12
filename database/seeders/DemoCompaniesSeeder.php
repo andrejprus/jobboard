@@ -79,7 +79,7 @@ final class DemoCompaniesSeeder extends Seeder
                 }
 
                 $recruitment->populate($company, $sector, $location, $count, $showcase);
-                $files->populate($company, $sector[2], $count, $showcase);
+                $files->populate($company, $industry, $sector, $count, $showcase);
                 $company->publicProfile()->update(['demo_profile_seeded_at' => now()]);
             }
         }
@@ -262,13 +262,13 @@ final class DemoCompaniesSeeder extends Seeder
             $names = ['Backend Development', 'Frontend Development', 'Quality Assurance', 'Infrastructure', 'Customer Support', 'Marketing', 'Sales', 'Accounting'];
         }
         $top = $company->departments()->firstOrCreate(['name' => 'Management'], [
-            'icon' => 'tabler:sitemap', 'location_id' => $office->id, 'is_public' => true, 'sort_order' => 0,
+            'icon' => 'lucide:network', 'location_id' => $office->id, 'is_public' => true, 'sort_order' => 0,
         ]);
         $departments = $employees === 1 ? ['Operations'] : ['Human Resources', ...$names];
         foreach ($departments as $index => $name) {
             $company->departments()->firstOrCreate(['name' => $name], [
                 'parent_id' => $top->id, 'description' => $name.' responsibilities and training are tracked within this team.',
-                'icon' => 'tabler:users-group', 'sort_order' => ($index + 1) * 10, 'location_id' => $office->id, 'is_public' => true,
+                'icon' => 'lucide:user-group', 'sort_order' => ($index + 1) * 10, 'location_id' => $office->id, 'is_public' => true,
             ]);
         }
     }

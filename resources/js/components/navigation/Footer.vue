@@ -51,7 +51,7 @@ function currentValue(destination) {
           <UiHeading as="h2" size="sm" class="mb-1 wrap-anywhere">{{ t('navigation.footer.mobile') }}</UiHeading>
           <ul role="list">
             <li>
-              <NavigationLink :to="{ name: 'mobile-app' }" icon="tabler:device-mobile" :label="t('navigation.footer.mobileApp')" :aria-current="route.name === 'mobile-app' ? 'page' : undefined"
+              <NavigationLink :to="{ name: 'mobile-app' }" icon="lucide:smartphone" :label="t('navigation.footer.mobileApp')" :aria-current="route.name === 'mobile-app' ? 'page' : undefined"
                 class="vertical-menu-item min-h-11 rounded-sm py-2 text-sm text-secondary wrap-anywhere hover:text-primary hover:underline underline-offset-4" />
             </li>
           </ul>

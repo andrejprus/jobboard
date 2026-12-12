@@ -8,6 +8,8 @@ use App\Models\Users\User;
 use App\Queries\Jobs\JobQuery;
 use App\Services\Audit\AuditLogger;
 use App\Services\Jobs\JobWrites;
+use App\Rules\Jobs\JobFormRules;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -28,12 +30,17 @@ final readonly class CopyJob
                 'is_draft' => true,
                 'slug' => Str::slug($current->title).'-'.Str::lower(Str::random(6)),
             ])->save();
+            $current->load(['skills:id', 'jobFormDetails:job_id,data']);
             $copy->skills()->sync($current->skills->modelKeys());
+            $occupation = Arr::only($current->jobFormDetails->data ?? [], array_keys(JobFormRules::occupation(false)));
+            if ($occupation !== []) {
+                $copy->jobFormDetails()->create(['data' => ['category_id' => $copy->category_id, ...$occupation]]);
+            }
             $this->audit->record('job.created', $copy, ['copied_from' => $current->id]);
 
             return $copy;
         }, attempts: 5);
 
-        return $copy->load(JobQuery::RELATIONS);
+        return $copy->load(JobQuery::employerRelations());
     }
 }

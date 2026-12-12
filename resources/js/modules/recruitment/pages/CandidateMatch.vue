@@ -9,10 +9,13 @@ import { errorMessage } from '@/localization/apiErrors';
 import CandidateSummary from '@/components/candidates/CandidateSummary.vue';
 import UiErrorState from '@/components/feedback/UiErrorState.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
+import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 
 const route = useRoute();
 const language = useLanguageStore();
+const { text: uiText } = language;
+const auth = useAuthStore();
 const jobId = computed(() => route.params.id);
 const criteria = ref(null);
 const job = ref(null);
@@ -22,6 +25,10 @@ const currentPage = ref(1);
 const lastPage = ref(1);
 const criteriaLabels = {
     skills: 'common.ui.skills',
+    occupation: 'candidate.search.profession',
+    specialization: 'jobForm.taxonomy.specialization',
+    required_certifications: 'jobForm.taxonomy.requiredCertifications',
+    preferred_certifications: 'jobForm.taxonomy.preferredCertifications',
     experience: 'candidate.matching.criteria.experience',
     salary: 'candidate.matching.criteria.salary',
     work_format: 'jobs.ui.work-format',
@@ -32,11 +39,13 @@ const criteriaLabels = {
 const loading = ref(true);
 const error = ref('');
 let lookup;
+let requestedPage = 1;
 
 const fetchMatches = async (page = 1) => {
     lookup?.abort();
     const request = new AbortController();
     lookup = request;
+    requestedPage = page;
     loading.value = true;
     error.value = '';
     try {
@@ -58,15 +67,18 @@ const fetchMatches = async (page = 1) => {
     }
 };
 
-watch([jobId, () => route.query.company_id], () => {
+watch([jobId, () => route.query.company_id, () => auth.user?.id, () => language.current], (next, previous) => {
+    if (previous.length && next.slice(0, 3).every((part, index) => previous[index] === part)) {
+        fetchMatches(requestedPage);
+        return;
+    }
     job.value = null;
     criteria.value = null;
+    candidates.value = [];
     currentPage.value = 1;
     fetchMatches();
 }, { immediate: true });
 onScopeDispose(() => lookup?.abort());
-
-const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
@@ -77,7 +89,7 @@ const { text: uiText } = useLanguageStore();
             <UiLink v-if="job?.slug" :to="{ name: 'job-details', params: { slug: job.slug } }" purpose="text" class="font-medium">{{ uiText('candidate.ui.view-job') }}</UiLink>
         </p>
 
-        <p v-if="criteria?.listed_skills?.length" class="mb-4 text-sm text-secondary">
+        <p v-if="criteria?.listed_skills?.length" class="mb-4 wrap-anywhere text-sm text-secondary">
             {{ uiText('candidate.ui.listed-skills-value1', undefined, { value1: (criteria.listed_skills.map((skill) => skill.name).join(', ')) }) }}
         </p>
 
@@ -95,10 +107,19 @@ const { text: uiText } = useLanguageStore();
                             {{ uiText('candidate.ui.value1-value2-value3-measured', undefined, { value1: (candidate.matching.percent === null ? uiText('candidate.matching.insufficientEvidence') : uiText('candidate.matching.percentMeasured', undefined, { percent: candidate.matching.percent })), value2: (candidate.matching.measured_criteria), value3: (candidate.matching.configured_criteria) }) }}
                         </summary>
                         <dl class="mt-3 grid gap-2 sm:grid-cols-2">
-                            <div v-for="(evidence, key) in candidate.matching.criteria" :key="key">
+                            <div v-for="(evidence, key) in candidate.matching.criteria" :key="key" class="min-w-0 wrap-anywhere">
                                 <dt class="font-medium"><UiIcon name="filters" class="me-1" decorative /> {{ criteriaLabels[key] ? uiText(criteriaLabels[key]) : key }}</dt>
                                 <dd>{{ evidence.score === null ? uiText('candidate.ui.needs-review') : `${Math.round(evidence.score * 100)}%` }}</dd>
                                 <dd v-if="evidence.matched?.length" class="text-muted">{{ evidence.matched.join(', ') }}</dd>
+                                <dd v-if="key === 'skills' && Array.isArray(evidence.required) && evidence.required.length" class="text-muted">
+                                    {{ uiText('jobForm.ui.required-skills') }} · {{ evidence.required.join(', ') }}
+                                </dd>
+                                <dd v-if="key === 'skills' && evidence.preferred?.length" class="text-muted">
+                                    {{ uiText('jobForm.ui.preferred-skills') }} · {{ evidence.preferred.join(', ') }}
+                                </dd>
+                                <dd v-if="evidence.related?.length" class="text-muted">
+                                    {{ uiText('candidate.matching.criteria.relatedOccupation') }} · {{ evidence.related.join(', ') }}
+                                </dd>
                             </div>
                         </dl>
                     </details>

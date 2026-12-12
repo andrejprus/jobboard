@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Rasti naujų rezultatų pagal išsaugotas paieškas',
+        'preview' => 'Peržiūrėti neįrašant ir nesiunčiant. Nenaudokite --send.',
+        'send' => 'Siųsti leidžiamus pranešimus ir užsakytus laiškus',
+    ],
+    'taxonomy' => [
+        'description' => 'Tikrinti profesijų katalogą, ryšius ir vertimų aprėptį',
+        'examples' => 'Rodyti nuo 0 iki 100 įrašų kiekvienai problemai',
+        'import' => 'Importuoti patikrintą vietinę ESCO versiją',
+        'source' => 'Nurodykite aplanką su ESCO manifestu ir duomenų failais',
+        'locale' => 'Norėdami sinchronizuoti vertimus, nurodykite registruotos kalbos kodą',
+    ],
+    'lpk' => [
+        'description' => 'Tikrinti ir importuoti Lietuvos profesijų klasifikatorių',
+        'check' => 'Tikrinti šaltinio duomenis ir visų kalbų vertimus',
+        'dry-run' => 'Peržiūrėti naujus įrašus, pakeitimus ir nesutapimus neįrašant duomenų',
+        'apply' => 'Importuoti patikrintus įrašus viena operacija',
+        'sync-missing' => 'Užpildyti tik trūkstamus esamų įrašų vertimus',
+        'installed' => 'Tikrinti arba eksportuoti įrašytus duomenis',
+        'export' => 'Eksportuoti kodus, hierarchinius ryšius ir vertimus JSON formatu',
+        'mode' => 'Pasirinkite vieną veiksmą. Parinktį --installed naudokite tik tikrindami arba eksportuodami.',
+    ],
     'admin' => [
         'description' => 'Sukurti administratoriaus paskyrą',
         'email' => 'Naujo administratoriaus el. pašto adresas',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Leisti importą gamybinėje aplinkoje',
         'requires_force' => 'Importui gamybinėje aplinkoje nurodykite --force.',
-        'synced' => '„Tabler“ kataloge atnaujinta įrašų – :count.',
+        'synced' => '„Lucide“ kataloge atnaujinta įrašų – :count.',
     ],
     'translation_scan' => [
         'description' => 'Patikrinti katalogų sintaksę, parametrus ir nuorodas PHP, Blade, Vue bei TypeScript',

@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'related_category' => 'Wybierz inną aktywną kategorię powiązaną z wybranym zawodem.',
+    'skill_priorities' => 'Lista umiejętności musi odpowiadać łącznej liście umiejętności wymaganych i mile widzianych.',
+    'profession_duplicate' => 'Ta nazwa lub jej wariant już istnieje. Powiąż zgłoszenie z istniejącym zawodem lub je odrzuć.',
+    'lpk' => [
+        'original' => 'Zachowaj oficjalną litewską nazwę z klasyfikacji.',
+    ],
     'occupation_skill_overlap' => 'Przed dodaniem umiejętności usuń ją z drugiej grupy.',
     'occupation_branch' => 'Wybierz pozycję z wybranej grupy zawodowej.',
     'safe_url' => 'Podaj poprawny adres HTTP lub HTTPS.',

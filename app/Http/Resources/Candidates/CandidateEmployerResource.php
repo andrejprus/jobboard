@@ -5,6 +5,9 @@ namespace App\Http\Resources\Candidates;
 use App\Enums\Applications\ApplicationStatus;
 use Illuminate\Http\Request;
 
+/**
+ * @property-read bool $is_favorite
+ */
 final class CandidateEmployerResource extends CandidateDetailResource
 {
     public function __construct(mixed $resource, private readonly int $companyId)

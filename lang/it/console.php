@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Trova nuovi risultati per le ricerche salvate',
+        'preview' => 'Anteprima senza salvataggio né invio. Ometti --send.',
+        'send' => 'Invia gli avvisi consentiti e le e-mail richieste',
+    ],
+    'taxonomy' => [
+        'description' => 'Verifica il catalogo delle professioni, le relazioni e la copertura delle traduzioni',
+        'examples' => 'Mostra da 0 a 100 esempi per problema',
+        'import' => 'Importa una versione locale verificata di ESCO',
+        'source' => 'Specifica la cartella contenente il manifesto e i file di dati ESCO',
+        'locale' => 'Specifica il codice di una lingua registrata per sincronizzarne le traduzioni',
+    ],
+    'lpk' => [
+        'description' => 'Verifica e importa la classificazione lituana delle professioni',
+        'check' => 'Verifica i dati di origine e le traduzioni in tutte le lingue',
+        'dry-run' => 'Mostra le aggiunte, le modifiche e i conflitti senza salvarli',
+        'apply' => 'Importa le voci verificate in un’unica transazione',
+        'sync-missing' => 'Completa solo le traduzioni mancanti delle voci esistenti',
+        'installed' => 'Verifica o esporta le voci salvate',
+        'export' => 'Esporta codici, relazioni gerarchiche e traduzioni in formato JSON',
+        'mode' => 'Scegli una sola operazione. Usa --installed solo per la verifica o l’esportazione.',
+    ],
     'admin' => [
         'description' => 'Creare un account amministratore',
         'email' => 'Indirizzo e-mail del nuovo amministratore',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Consenti l’importazione in produzione',
         'requires_force' => 'Usa --force per importare in produzione.',
-        'synced' => 'Nel catalogo Tabler sono state aggiornate :count voci.',
+        'synced' => 'Nel catalogo Lucide sono state aggiornate :count voci.',
     ],
     'translation_scan' => [
         'description' => 'Verificare sintassi dei cataloghi, parametri e riferimenti in PHP, Blade, Vue e TypeScript',

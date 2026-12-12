@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Buscar nuevos resultados para las búsquedas guardadas',
+        'preview' => 'Vista previa sin guardar ni enviar. Omite --send.',
+        'send' => 'Enviar los avisos permitidos y los correos solicitados',
+    ],
+    'taxonomy' => [
+        'description' => 'Comprobar el catálogo de ocupaciones, las relaciones y la cobertura de las traducciones',
+        'examples' => 'Mostrar de 0 a 100 ejemplos por problema',
+        'import' => 'Importar una versión local de ESCO verificada',
+        'source' => 'Indique la carpeta que contiene el manifiesto y los archivos de datos de ESCO',
+        'locale' => 'Indique el código de un idioma registrado para sincronizar sus traducciones',
+    ],
+    'lpk' => [
+        'description' => 'Comprobar e importar la clasificación lituana de ocupaciones',
+        'check' => 'Comprobar los datos de origen y las traducciones en todos los idiomas',
+        'dry-run' => 'Ver las altas, los cambios y los conflictos sin guardarlos',
+        'apply' => 'Importar los registros validados en una transacción',
+        'sync-missing' => 'Completar solo las traducciones que faltan en los registros existentes',
+        'installed' => 'Comprobar o exportar los registros guardados',
+        'export' => 'Exportar los códigos, las relaciones jerárquicas y las traducciones en formato JSON',
+        'mode' => 'Elige una operación. Usa --installed únicamente para comprobar o exportar datos.',
+    ],
     'admin' => [
         'description' => 'Crear una cuenta de administrador',
         'email' => 'Correo electrónico del nuevo administrador',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Permitir la importación en producción',
         'requires_force' => 'Use --force para importar en producción.',
-        'synced' => 'Se actualizaron :count entradas en el catálogo de Tabler.',
+        'synced' => 'Se actualizaron :count entradas en el catálogo de Lucide.',
     ],
     'translation_scan' => [
         'description' => 'Comprobar la sintaxis de los catálogos, los parámetros y las referencias en PHP, Blade, Vue y TypeScript',

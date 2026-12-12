@@ -2,9 +2,11 @@
 
 namespace App\Http\Resources\Avatars\Admin;
 
+use App\Models\Avatars\AvatarAsset;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin AvatarAsset */
 final class AvatarAssetResource extends JsonResource
 {
     public function toArray(Request $request): array

@@ -73,6 +73,7 @@ const savedSearchFailed = ref(false);
 const reload = ref(0);
 let lookup;
 let appliedFilters = {};
+let requestedPage = 1;
 
 const fieldIds = {
     search: 'keywords', search_mode: 'candidate-search-mode', skills: 'candidate-skills',
@@ -122,13 +123,14 @@ async function showFilterErrors(messages, signal) {
     }
 }
 
-async function search(targetPage = 1, criteria = currentFilters(), preserveSelection = false) {
+async function search(targetPage = 1, criteria = currentFilters(), preserveSelection = false, refreshLocale = false) {
     lookup?.abort();
     lookup = new AbortController();
     const { signal } = lookup;
-    closePreview(false);
+    if (!refreshLocale) closePreview(false);
     if (!preserveSelection) selected.value = [];
-    loading.value = true;
+    requestedPage = targetPage;
+    if (!refreshLocale || !candidates.value.length) loading.value = true;
     savedSearchFailed.value = false;
     error.value = '';
     fieldErrors.value = {};
@@ -142,6 +144,7 @@ async function search(targetPage = 1, criteria = currentFilters(), preserveSelec
         });
         if (signal.aborted) return;
         candidates.value = response.data ?? [];
+        if (preview.value && !previewCandidate.value) closePreview(false);
         page.value = response.current_page ?? 1;
         lastPage.value = response.last_page ?? 1;
         total.value = response.total ?? candidates.value.length;
@@ -224,13 +227,21 @@ watch(columns, (element, _, onCleanup) => {
         inlinePreview.value = getComputedStyle(element).getPropertyValue('--candidate-preview-inline').trim() === '1';
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(measure);
+    });
     observer.observe(element);
-    onCleanup(() => observer.disconnect());
+    onCleanup(() => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+    });
 }, { flush: 'post' });
 
 watch([activeCompanyId, () => auth.user?.id, () => route.query.search_id, reload], async ([, , searchId], _, onCleanup) => {
     lookup?.abort();
+    lookup = undefined;
     resetCriteria();
     candidates.value = [];
     selected.value = [];
@@ -275,6 +286,8 @@ function retrySearch() {
 }
 
 watch(() => language.current, async (locale, _, onCleanup) => {
+    // Re-fetch the applied request, leaving the unsent draft and the active preview in place.
+    if (lookup && !savedSearchFailed.value) void search(requestedPage, appliedFilters, true, true);
     const ids = selectedSkills.value.map(({ id }) => id);
     if (!ids.length) return;
     const request = new AbortController();

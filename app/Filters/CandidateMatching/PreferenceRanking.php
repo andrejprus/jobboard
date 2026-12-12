@@ -6,6 +6,7 @@ use App\Filters\BooleanSearch;
 use App\Models\Companies\CompanyProfile;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
+use App\Models\JobCategories\Category;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
@@ -14,7 +15,10 @@ use App\Services\CandidateProfiles\WorkPreferences;
 use App\Support\MinorUnits;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\Relation;
+use App\Enums\JobCategories\OccupationLinkKind;
+use App\Models\JobCategories\OccupationReferenceLink;
+use App\Models\JobCategories\JobCertificationLink;
+use App\Models\Jobs\JobSkill;
 
 final class PreferenceRanking
 {
@@ -24,7 +28,7 @@ final class PreferenceRanking
      * @param  Builder<JobListing>  $jobs
      * @return Builder<JobListing>
      */
-    public function apply(Builder $jobs, array $profile, array $skills): Builder
+    public function apply(Builder $jobs, array $profile, array $skills, array $certifications, bool $specializationVisible): Builder
     {
         $preferences = WorkPreferences::resolve($profile);
         if (in_array($preferences['job_search_status'], ['temporarily_unavailable', 'not_interested'], true)) {
@@ -35,7 +39,7 @@ final class PreferenceRanking
         [$location, $locationConflicts] = $this->location($jobs, $profile, $preferences);
         [$conditions, $conditionConflicts] = $this->conditions($job, $preferences);
         [$salary, $salaryConflicts] = $this->salary($job, $preferences);
-        $matches = [...$this->positionsAndSkills($job, $profile, $preferences, $skills), ...$location, ...$conditions, ...$salary];
+        $matches = [...$this->positionsAndSkills($job, $profile, $preferences, $skills, $certifications, $specializationVisible), ...$location, ...$conditions, ...$salary];
         if ($matches === []) {
             return $jobs;
         }
@@ -58,13 +62,17 @@ final class PreferenceRanking
     }
 
     /** @return array<string, Closure(Builder): mixed> */
-    private function positionsAndSkills(JobListing $job, array $profile, array $preferences, array $skills): array
+    private function positionsAndSkills(JobListing $job, array $profile, array $preferences, array $skills, array $certifications, bool $specializationVisible): array
     {
         $matches = [];
-        foreach (['category' => ['category_id', 'desired_categories'], 'employment_type' => ['job_type_id', 'preferred_employment_types']] as $name => [$column, $preference]) {
-            if ($preferences[$preference] !== []) {
-                $matches[$name] = static fn (Builder $query) => $query->whereIn($job->qualifyColumn($column), $preferences[$preference]);
-            }
+        if (($categories = $preferences['desired_categories']) !== []) {
+            $matches['category'] = static fn (Builder $query) => $query
+                ->whereIn($job->qualifyColumn('category_id'), Category::query()->visibleForDiscovery()->whereKey($categories)->select('id'))
+                ->orWhereExists(self::form($job)->whereHas('additionalCategories', static fn (Builder $other) => $other
+                    ->visibleForDiscovery()->whereKey($categories)));
+        }
+        if (($employment = $preferences['preferred_employment_types']) !== []) {
+            $matches['employment_type'] = static fn (Builder $query) => $query->whereIn($job->qualifyColumn('job_type_id'), $employment);
         }
         $stored = (array) ($profile['job_preferences'] ?? []);
         $legacy = (array) ($profile['preferences'] ?? []);
@@ -72,12 +80,54 @@ final class PreferenceRanking
         if (($titles = self::searchWords($positions)) !== []) {
             $matches['title'] = static fn (Builder $query) => BooleanSearch::whereContainsAny($query, [$job->qualifyColumn('title')], $titles);
         }
-        if ($skills !== []) {
-            $matches['skills'] = static function (Builder $query) use ($job, $skills): void {
-                $relation = Relation::noConstraints(fn () => $job->skills());
-                $choices = $relation->whereIn($relation->getQualifiedRelatedKeyName(), $skills)->select($relation->getQualifiedForeignPivotKeyName());
-                $query->whereIn($job->getQualifiedKeyName(), $choices);
+        $groups = [...(array)$preferences['desired_subcategory_codes'], $profile['subcategory_code'] ?? null];
+        $occupations = [...(array)$preferences['desired_profession_codes'], ...(array)($profile['additional_profession_codes'] ?? []),$profile['profession_code'] ?? null];
+        // Reuse the configured category and title weights. A text and code match earns each weight once.
+        foreach (['category'=>['subcategories','subcategory_id',$groups], 'title'=>['professions','profession_id',$occupations]] as $signal=>[$kind,$column,$codes]) {
+            $codes = array_values(array_unique(array_filter($codes,is_string(...))));
+            if ($codes === []) {
+                continue;
+            }
+            $previous = $matches[$signal] ?? null;
+            $entries = ReferenceEntry::query()->where('kind',$kind)->whereIn('code',$codes)
+                ->where('active',true)->withoutInactiveAncestors()->select('id');
+            $matches[$signal] = static function (Builder $query) use ($previous,$job,$column,$entries): void {
+                $query->whereExists(self::form($job)->whereIn($column,$entries));
+                if ($previous) {
+                    $query->orWhere($previous);
+                }
             };
+        }
+        if ($specializationVisible && isset($profile['profession_code'], $profile['specialization_id'])) {
+            $matches['specialization'] = static fn (Builder $query) => $query->whereExists(self::form($job)
+                ->where('specialization_id', $profile['specialization_id'])
+                ->whereRelation('profession', 'code', $profile['profession_code']));
+        }
+        $occupations = array_unique(array_filter($occupations, is_string(...)));
+        if ($occupations !== []) {
+            $choices = ReferenceEntry::query()->where('kind', 'professions')->whereIn('code', $occupations)
+                ->where('active', true)->withoutInactiveAncestors()->pluck('id')->all();
+            $links = OccupationReferenceLink::query()->enabled()->where('kind', OccupationLinkKind::Related);
+            $related = ReferenceEntry::query()->where('kind', 'professions')->where('active', true)
+                ->withoutInactiveAncestors()->whereNotIn('id', $choices)->where(static fn (Builder $near) => $near
+                    ->whereIn('id', (clone $links)->whereIn('reference_id', $choices)->select('occupation_id'))
+                    ->orWhereIn('id', (clone $links)->whereIn('occupation_id', $choices)->select('reference_id')));
+            $matches['related_profession'] = static fn (Builder $query) => $query
+                ->whereIn($job->getQualifiedKeyName(), JobFormDetails::query()
+                    ->whereIn('profession_id', $related->select('id'))->select('job_id'));
+        }
+        if ($skills !== []) {
+            $choices = JobSkill::query()->whereIn('skill_id', $skills)
+                ->whereHas('skill', static fn (Builder $skill) => $skill->visibleForDiscovery())->select('job_listing_id');
+            $matches['skills'] = static fn (Builder $query) => $query->whereIn($job->getQualifiedKeyName(), $choices);
+            $matches['required_skill'] = static fn (Builder $query) => $query->whereIn($job->getQualifiedKeyName(),
+                (clone $choices)->where('required', true));
+        }
+        if ($certifications !== []) {
+            foreach (['required_certification' => true, 'preferred_certification' => false] as $signal => $required) {
+                $matches[$signal] = static fn (Builder $query) => $query->whereIn($job->getQualifiedKeyName(),
+                    JobCertificationLink::query()->where('required', $required)->whereIn('certification_id', $certifications)->select('job_id'));
+            }
         }
 
         $industries = self::referenceValues('industries', $preferences['preferred_industries']);

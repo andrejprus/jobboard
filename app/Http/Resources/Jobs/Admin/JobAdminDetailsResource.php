@@ -2,9 +2,11 @@
 
 namespace App\Http\Resources\Jobs\Admin;
 
+use App\Models\Jobs\JobListing;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin JobListing */
 final class JobAdminDetailsResource extends JsonResource
 {
     public function toArray(Request $request): array

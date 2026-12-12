@@ -96,6 +96,21 @@ describe('shared UI library', () => {
         expect(document.activeElement).toBe(opener);
     });
 
+    it('keeps the selected panel visible while further navigation is disabled', async () => {
+        const tabs = render(ui.UiTabs, {
+            props: { items: [{ id: 'list', label: 'List' }, { id: 'tree', label: 'Tree' }], modelValue: 'tree' },
+            slots: { tree: 'Editable occupations' },
+        });
+
+        await tabs.setProps({ disabled: true });
+        expect(tabs.get('[role="tab"][aria-selected="true"]').text()).toBe('Tree');
+        expect(tabs.findAll('[role="tabpanel"]')[1].isVisible()).toBe(true);
+        await tabs.get('[role="tab"]').trigger('click');
+        expect(tabs.emitted('update:modelValue')).toBeUndefined();
+        await tabs.setProps({ disabled: false });
+        expect(tabs.get('[role="tab"][aria-selected="true"]').text()).toBe('Tree');
+    });
+
     it('supports arrow navigation in tabs without selecting disabled tabs', async () => {
         const tabs = render(ui.UiTabs, {
             props: { items: [{ id: 'active', label: 'Active' }, { id: 'draft', label: 'Draft', disabled: true }, { id: 'closed', label: 'Closed' }] },
@@ -213,8 +228,8 @@ describe('shared UI library', () => {
     it('provides different status symbols by default and preserves a custom icon slot', () => {
         const warning = render(ui.UiAlert, { props: { variant: 'warning', message: 'Enter the missing details' } });
         const success = render(ui.UiAlert, { props: { variant: 'success', message: 'Details saved' } });
-        expect(warning.get('svg.ui-icon').classes()).toContain('tabler-icon-alert-triangle');
-        expect(success.get('svg.ui-icon').classes()).toContain('tabler-icon-circle-check');
+        expect(warning.get('svg.ui-icon').classes()).toContain('lucide-triangle-alert');
+        expect(success.get('svg.ui-icon').classes()).toContain('lucide-circle-check');
         const custom = render(ui.UiAlert, { slots: { icon: '<span data-test="custom-status-icon">!</span>' } });
         expect(custom.find('[data-test="custom-status-icon"]').exists()).toBe(true);
         expect(custom.find('svg').exists()).toBe(false);

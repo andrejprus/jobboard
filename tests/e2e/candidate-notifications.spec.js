@@ -79,10 +79,14 @@ test('a candidate filters unread notices by URL and clears their unread count on
         expect(accessibility.violations).toEqual([]);
         await inbox.getByRole('main').getByRole('link', { name: 'Notification settings' }).click();
         const inApp = inbox.getByRole('group', { name: 'In-app notifications' });
+        const digest = inbox.getByRole('combobox', { name: 'Saved search emails', exact: true });
+        await expect(digest).toHaveValue('off');
+        await digest.selectOption('daily');
         await inApp.getByRole('checkbox', { name: 'System', exact: true }).uncheck();
         await inbox.getByRole('button', { name: 'Save notifications', exact: true }).click();
         await expect(inbox.getByText('Notification settings saved.', { exact: true })).toBeVisible();
         await inbox.reload();
+        await expect(digest).toHaveValue('daily');
         await expect(inApp.getByRole('checkbox', { name: 'System', exact: true })).not.toBeChecked();
         await inbox.goto('/candidate/notifications');
         await expect(item(subjects[1])).toBeVisible();

@@ -51,7 +51,7 @@ final readonly class ChangeUserRole
                 },
             ])->save();
             $this->audit->record('user.role', $account, [
-                'before' => ['role' => $previousRole?->value ?? '', 'level' => $previousLevel?->value],
+                'before' => ['role' => $previousRole->value ?? '', 'level' => $previousLevel?->value],
                 'after' => ['role' => $role->value, 'level' => $nextLevel?->value],
                 ...$this->sessions->revokeAll($account),
             ]);

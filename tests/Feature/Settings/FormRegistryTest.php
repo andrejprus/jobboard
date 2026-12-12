@@ -134,7 +134,7 @@ final class FormRegistryTest extends TestCase
         $profile = '/api/v1/candidate/profile';
         $candidate = $this->seeker();
         $options = ['hide_clear' => ['technologies', 'profession'], 'enable_copy' => ['profession'], 'variant' => 'outline',
-            'clear_icon' => 'tabler:circle-x', 'copy_first' => true];
+            'clear_icon' => 'lucide:circle-x', 'copy_first' => true];
 
         Sanctum::actingAs($candidate);
         $this->patchJson($settings, ['candidate_field_actions' => $options])->assertForbidden();
@@ -162,7 +162,7 @@ final class FormRegistryTest extends TestCase
         $this->assertFalse($fields['technologies']['clearable']);
         $this->assertFalse($fields['technologies']['copyable']);
         $this->assertSame('outline', $fields['profession']['actionVariant']);
-        $this->assertSame('tabler:circle-x', $fields['headline']['clearIcon']);
+        $this->assertSame('lucide:circle-x', $fields['headline']['clearIcon']);
         $this->assertFalse($fields['profession']['copyFirst']);
         $this->patchJson($profile, ['profession' => str_repeat('x', 151)])->assertUnprocessable()->assertJsonValidationErrors(['profession']);
     }
@@ -251,8 +251,8 @@ final class FormRegistryTest extends TestCase
         }
 
         $headline = ['field' => 'headline', 'variant' => 'ghost', 'copy_first' => false, 'clear_tooltip' => 'field'];
-        $openings = ['field' => 'openings', 'clear_icon' => 'tabler:circle-x', 'clear_tooltip' => 'field'];
-        $address = ['field' => 'location.address', 'clear_icon' => 'tabler:circle-x'];
+        $openings = ['field' => 'openings', 'clear_icon' => 'lucide:circle-x', 'clear_tooltip' => 'field'];
+        $address = ['field' => 'location.address', 'clear_icon' => 'lucide:circle-x'];
         $this->patchJson($settings, [
             'candidate_field_actions' => ['variant' => 'outline', 'copy_first' => true, 'overrides' => [$headline]],
             'job_field_actions' => ['overrides' => [$openings, $address]],

@@ -7,7 +7,6 @@ use App\Rules\Candidates\CandidateSearchFilters;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
-use SanderMuller\FluentValidation\RuleSet;
 
 final class StoreSavedCandidateSearchRequest extends CompanyFilterRequest
 {
@@ -30,9 +29,7 @@ final class StoreSavedCandidateSearchRequest extends CompanyFilterRequest
             }
 
             try {
-                $filters = RuleSet::from(CandidateSearchFilters::rules())->validate($validator->validated()['filters']);
-                CandidateSearchFilters::resolve($filters);
-                $this->filters = $filters;
+                $this->filters = CandidateSearchFilters::validated($validator->validated()['filters']);
             } catch (ValidationException $exception) {
                 foreach ($exception->errors() as $field => $messages) {
                     $validator->errors()->merge(['filters.'.$field => $messages]);

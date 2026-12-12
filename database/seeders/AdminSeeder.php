@@ -27,7 +27,7 @@ class AdminSeeder extends Seeder
         try {
             User::factory()->admin()->demo()->create(['name' => 'Test Admin', ...$credentials]);
         } catch (UniqueConstraintViolationException $exception) {
-            if (! User::query()->where('email', $email)->exists()) {
+            if (User::query()->where('email', $email)->doesntExist()) {
                 throw $exception;
             }
         }

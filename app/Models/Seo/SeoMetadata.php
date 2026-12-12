@@ -4,6 +4,9 @@ namespace App\Models\Seo;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property array<string,mixed> $data
+ */
 final class SeoMetadata extends Model
 {
     protected $table = 'seo_metadata';

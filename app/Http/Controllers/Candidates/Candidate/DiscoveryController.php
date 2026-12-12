@@ -17,6 +17,7 @@ use App\Http\Resources\SavedSearches\Candidate\SavedSearchResource;
 use App\Queries\Candidates\CandidateDiscovery;
 use App\Queries\Companies\CompanyCatalog;
 use App\Queries\Jobs\JobDiscovery;
+use App\Queries\Jobs\JobFilterLabels;
 use App\Services\Favorites\FavoriteJobs;
 use App\Services\SavedSearches\SavedJobSearches;
 use Illuminate\Http\JsonResponse;
@@ -26,9 +27,13 @@ use Illuminate\Http\Response;
 
 class DiscoveryController
 {
-    public function jobs(CandidateJobsPageRequest $request, CandidateDiscovery $discovery): AnonymousResourceCollection
+    public function jobs(CandidateJobsPageRequest $request, CandidateDiscovery $discovery, JobFilterLabels $labels): AnonymousResourceCollection
     {
-        return DiscoveryJobResource::collection($discovery->jobs($request->user(), $request->safe()->except('page'), $request->location(), $request->pageNumber())->withQueryString());
+        $filters = $request->safe()->except('page');
+        $jobs = $discovery->jobs($request->user(), $filters, $request->location(), $request->pageNumber());
+
+        return DiscoveryJobResource::collection($jobs->withQueryString())
+            ->additional($labels->forResults($filters, $request->location()));
     }
 
     public function cardStates(JobCardStatesRequest $request): JsonResponse

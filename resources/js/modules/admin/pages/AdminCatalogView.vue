@@ -1,4 +1,5 @@
 <script setup>
+import TaxonomyContext from '../components/TaxonomyContext.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
@@ -17,6 +18,7 @@ import { computed, onScopeDispose, reactive, ref, watch } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import AdminRecordDetail from '../components/AdminRecordDetail.vue';
+import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useCopy } from '../../../localization/cabinets/admin';
 import { catalogs, readableValue } from '../workbench';
@@ -27,6 +29,12 @@ const copy = useCopy();
 const props = defineProps({ page: { type: String, required: true } });
 const auth = useAuthStore();
 const language = useLanguageStore();
+const route = useRoute();
+const referenceId = computed(() => {
+    const key = route?.query?.reference_id;
+    return ['jobs', 'candidates', 'audit-log'].includes(props.page) && typeof key === 'string'
+        && /^[1-9]\d*$/.test(key) && Number.isSafeInteger(Number(key)) ? Number(key) : undefined;
+});
 const { text: uiText } = language;
 const statusGroups = {
     users: 'account_status',
@@ -81,7 +89,7 @@ function displayValue(key, value) {
 }
 
 const { data, meta, loading, error, errorState, load } = useAdminQuery((signal) => listCatalog(definition.value.list(), {
-    params: Object.fromEntries(Object.entries({ ...applied.value, ...pagination }).filter(([, value]) => value !== '')),
+    params: Object.fromEntries(Object.entries({ ...applied.value, ...pagination, reference_id: referenceId.value }).filter(([, value]) => value !== '')),
     signal,
 }));
 
@@ -179,7 +187,7 @@ async function mediaError(failure) {
     }
 }
 
-watch(() => props.page, () => {
+watch([() => props.page, referenceId], () => {
     pagination.sort = undefined;
     pagination.direction = 'desc';
     cancelExportCount();
@@ -198,6 +206,7 @@ watch(() => props.page, () => {
         </UiButton>
       </template>
     </PageHeader>
+    <TaxonomyContext v-if="referenceId" :entry="referenceId" :catalog="page" />
     <CompanyQualityPanel v-if="page === 'companies' && showCompanyQuality" />
 
     <UiModal v-if="exportSelection" open :title="uiText(exportSelection.title)" :busy="exporting" :close-on-backdrop="false"

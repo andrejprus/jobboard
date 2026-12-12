@@ -47,9 +47,10 @@ final class SeoDocumentResource extends JsonResource
                 ...$document->only(['check', 'path', 'status', 'context']),
                 'checked_at' => ApiDate::iso($document->checked_at),
             ],
+            default => throw new \UnexpectedValueException('Unsupported SEO document model.'),
         };
 
         return ['id' => $document->getKey(), ...$fields,
-            'version' => $this->when($document->version !== null, $document->version)];
+            'version' => $this->when(isset($document->version), fn () => $document->version)];
     }
 }

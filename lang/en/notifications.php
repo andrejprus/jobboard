@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'search' => [
+        'jobs' => 'New jobs match your saved search',
+        'candidates' => 'New candidate profiles match your saved search',
+        'body' => 'Open your workspace to review the latest matches. Only currently available results will be shown.',
+        'action' => 'View matches',
+        'settings' => 'Change or turn off email updates',
+    ],
     'application' => [
         'subject' => 'New Job Application: :position',
         'title' => 'New Job Application Received',

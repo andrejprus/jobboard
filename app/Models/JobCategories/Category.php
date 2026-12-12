@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -25,6 +26,18 @@ class Category extends Model
         return $this->hasMany(JobListing::class);
     }
 
+    /** @return CategoryListings<$this> */
+    public function listedJobs(): CategoryListings
+    {
+        return new CategoryListings($this, $this->getKeyName());
+    }
+
+    /** @return BelongsToMany<JobListing, $this, JobCategoryLink> */
+    public function additionalJobs(): BelongsToMany
+    {
+        return $this->belongsToMany(JobListing::class, JobCategoryLink::class, 'category_id', 'job_id');
+    }
+
     /** @return HasManyThrough<JobListing, self, $this> */
     public function jobsInSameNamedCategories(): HasManyThrough
     {
@@ -35,6 +48,13 @@ class Category extends Model
     public function referenceEntry(): HasOne
     {
         return $this->hasOne(ReferenceEntry::class, 'native_id')->where('kind', ReferenceKind::Categories);
+    }
+
+    /** @return HasManyThrough<OccupationTerm, ReferenceEntry, $this> */
+    public function occupationTerms(): HasManyThrough
+    {
+        return $this->hasManyThrough(OccupationTerm::class,ReferenceEntry::class,'native_id','reference_id')
+            ->where((new ReferenceEntry)->qualifyColumn('kind'), ReferenceKind::Categories);
     }
 
     /** @param Builder<self> $query */

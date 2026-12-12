@@ -93,7 +93,7 @@ it('shows a decorative PDF icon next to an uploaded filename and can clear the f
     const row = wrapper.get('li');
     expect(row.text()).toContain('resume');
     expect(row.text()).toMatch(/4\s+bytes?/);
-    await vi.waitFor(() => expect(row.get('svg.tabler-icon-file-type-pdf').attributes('aria-hidden')).toBe('true'));
+    await vi.waitFor(() => expect(row.get('svg.lucide-file-text').attributes('aria-hidden')).toBe('true'));
     await wrapper.get('button[aria-label="Clear selected file"]').trigger('click');
     expect(value.value).toBeNull();
 });
@@ -111,14 +111,14 @@ it('clears and restores rich text through the standard undo action', async () =>
 });
 
 it.each([
-    [{ mime: 'VIDEO/MP4; profile=base', filename: 'wrong.docx' }, 'video'],
-    [{ mime: 'application/octet-stream', filename: 'Résumé.DOCX' }, 'file-type-docx'],
+    [{ mime: 'VIDEO/MP4; profile=base', filename: 'wrong.docx' }, 'file-video-camera'],
+    [{ mime: 'application/octet-stream', filename: 'Résumé.DOCX' }, 'file-type'],
     [{ extension: 'XLSX' }, 'file-spreadsheet'],
     [{ filename: 'data.unknown' }, 'file'],
 ])('uses a matching file pictogram for %j', async (props, icon) => {
     const wrapper = mount(FileIcon, { props });
     views.push(wrapper);
-    await vi.waitFor(() => expect(wrapper.find(`svg.tabler-icon-${icon}`).exists()).toBe(true));
+    await vi.waitFor(() => expect(wrapper.find(`svg.lucide-${icon}`).exists()).toBe(true));
 });
 
 describe('status badges', () => {

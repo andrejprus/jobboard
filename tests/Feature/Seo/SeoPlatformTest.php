@@ -126,6 +126,33 @@ final class SeoPlatformTest extends TestCase
             ->assertDontSee('/blog/technical-interview?lang=fr');
     }
 
+    public function test_specialization_pages_and_sitemap_prefer_verified_ids_to_a_free_form_job_title(): void
+    {
+        $this->withoutVite();
+        $references = app(ReferenceCatalog::class);
+        $category = $references->write('categories', null, ['name' => 'Electrical engineering']);
+        $group = $references->write('subcategories', null, ['name' => 'Power systems', 'parent_id' => $category->registry_id]);
+        $role = $references->write('professions', null, ['name' => 'Power engineer', 'parent_id' => $group->id]);
+        $first = $references->write('positions', null, ['name' => 'Solar engineer', 'parent_id' => $role->id]);
+        $other = $references->write('positions', null, ['name' => 'Wind engineer', 'parent_id' => $role->id]);
+        $job = JobListing::factory()->published()->create(['title' => 'Wind engineer', 'category_id' => $category->id]);
+        $form = $job->jobFormDetails()->create(['data' => [
+            'subcategory_id' => $group->id, 'profession_id' => $role->id, 'specialization_id' => $first->id,
+        ]]);
+        $path = '/job-categories/positions/'.$first->id;
+        $different = '/job-categories/positions/'.$other->id;
+        $this->get($path.'?lang=en')->assertOk()->assertSee($job->title);
+        $this->get($different)->assertNotFound();
+        $this->get('/sitemaps/positions.xml')->assertOk()->assertSee($path)->assertDontSee($different);
+        $form->update(['data' => [...$form->data, 'profession_id' => null]]);
+        $this->get($path)->assertNotFound();
+        $form->update(['data' => [...$form->data, 'profession_id' => $role->id]]);
+        $job->update(['expires_at' => now()->subMinute()]);
+        $this->get($path)->assertNotFound();
+        $this->get('/sitemaps/positions.xml')->assertNotFound()->assertDontSee($path)->assertDontSee($different);
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee('/sitemaps/positions.xml');
+    }
+
     public function test_seo_reference_pages_require_real_jobs_and_material_for_skills(): void
     {
         $this->withoutVite();

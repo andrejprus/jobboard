@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Jobs\Admin;
 
+use App\Http\Resources\Jobs\JobOccupationFields;
 use App\Models\Jobs\JobListing;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -9,15 +10,16 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin JobListing */
 final class JobAdminResource extends JsonResource
 {
+    use JobOccupationFields;
+
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->id,
+            ...$this->occupationFields($request),
             'title' => $this->title,
             'company_id' => $this->company_id,
             'company' => $this->whenLoaded('company', fn ($company) => $company->name, null),
-            'category_id' => $this->category_id,
-            'category' => $this->whenLoaded('category', fn ($category) => $category->name, null),
             'employment_type' => $this->whenLoaded('jobType', fn ($type) => $type->name, null),
             'country' => $this->country,
             'city' => $this->city,

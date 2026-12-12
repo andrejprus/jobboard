@@ -16,7 +16,7 @@ enum ProfileAudience: string
     /** @return list<self> */
     public static function profileCases(): array
     {
-        return array_values(array_filter(self::cases(), static fn (self $case): bool => $case !== self::Inherit));
+        return array_filter(self::cases(), static fn (self $case): bool => $case !== self::Inherit);
     }
 
     /** @return list<self> */

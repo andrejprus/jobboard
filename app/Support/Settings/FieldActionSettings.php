@@ -21,6 +21,7 @@ final class FieldActionSettings
     {
         $options = self::appearance();
         $value = is_array($value) ? $value : [];
+        $value = self::migrateIcon($value);
         $settings = [];
         foreach ($allowed as $action => $actionFields) {
             $submitted = $value[$action] ?? [];
@@ -36,6 +37,15 @@ final class FieldActionSettings
             'copy_first' => ($value['copy_first'] ?? false) === true,
             'overrides' => self::overrides($fields, $allowed['enable_copy'], $value['overrides'] ?? []),
         ];
+    }
+
+    private static function migrateIcon(array $value): array
+    {
+        if (($value['clear_icon'] ?? null) === 'tabler:circle-x') {
+            $value['clear_icon'] = 'lucide:circle-x';
+        }
+
+        return $value;
     }
 
     public static function overrideOptions(): array
@@ -63,6 +73,7 @@ final class FieldActionSettings
                 continue;
             }
 
+            $entry = self::migrateIcon($entry);
             $field = $entry['field'];
             $accepted = array_filter($entry, static fn (mixed $value, string|int $key): bool => match ($key) {
                 'field' => true,

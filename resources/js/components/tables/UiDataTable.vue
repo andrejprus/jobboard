@@ -582,7 +582,7 @@ watchPostEffect((cleanup) => {
                 <span v-if="column.getIsSorted()" class="sr-only">({{ column.getIsSorted() === 'desc' ? tableLabels.sortedDescending : tableLabels.sortedAscending }})</span>
               </UiButton>
               <template v-else>{{ label(column.columnDef.meta) }}</template>
-              <UiIcon v-if="activePin === column.id" name="tabler:pinned" size="inline" class="ms-1 inline-block text-secondary" />
+              <UiIcon v-if="activePin === column.id" name="lucide:pin" size="inline" class="ms-1 inline-block text-secondary" />
             </th>
           </tr>
         </thead>

@@ -25,7 +25,7 @@ const props = defineProps({
     clearSelectionLabel: String,
 });
 const model = defineModel({ type: [String, Number, Boolean], default: null });
-const emit = defineEmits(['search', 'select', 'clear', 'clear-selection', 'open', 'close']);
+const emit = defineEmits(['search', 'select', 'clear', 'clear-selection', 'open', 'close', 'more']);
 const control = useFormControl(props);
 const { text: t } = useLanguageStore();
 const { id, name, unavailable, locked, required, readonly } = control;
@@ -55,9 +55,16 @@ watch(displayedValue, (value) => {
     if (!opened.value || !filtered.value) text.value = value;
 }, { immediate: true });
 
-watch(visibleChoices, () => {
-    if (opened.value) active.value = visibleChoices.value.findIndex((option) => !option.disabled);
+watch(visibleChoices, (choices, before) => {
+    if (!opened.value) return;
+    if (active.value >= 0 && before[active.value]?.value === choices[active.value]?.value && choices[active.value] && !choices[active.value].disabled) return;
+    active.value = choices.findIndex((option) => !option.disabled);
 });
+
+function onScroll(event) {
+    const panel = event.currentTarget;
+    if (panel.scrollHeight - panel.scrollTop <= panel.clientHeight * 1.5) emit('more');
+}
 
 watch(locked, (value) => {
     if (value) close();
@@ -151,6 +158,7 @@ async function move(direction, boundary = false) {
         : Math.max(0, Math.min(available.length - 1, position + direction));
 
     active.value = available[next];
+    if (direction > 0 && next >= available.length - 2) emit('more');
     await nextTick();
     document.getElementById(itemId(active.value))?.scrollIntoView?.({ block: 'nearest' });
 }
@@ -199,10 +207,10 @@ function keyboard(event) {
                     :aria-controls="listId" keep-focus @click="toggleList" />
             </template>
         </InputGroup>
-        <div v-show="opened" class="form-option-panel">
+        <div v-show="opened" class="form-option-panel" @scroll.passive="onScroll">
             <ul :id="listId" role="listbox" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">
                 <li v-for="(item, index) in visibleChoices" :id="itemId(index)" :key="index" role="option"
-                    class="form-option" :aria-selected="Object.is(model, item.value)" :aria-disabled="item.disabled || undefined"
+                    class="form-option" :aria-label="item.ariaLabel" :aria-description="item.description" :aria-selected="Object.is(model, item.value)" :aria-disabled="item.disabled || undefined"
                     :data-active="index === active" @mousedown.prevent @click="choose(item)">
                     <slot name="option" :option="item">{{ item.label }}</slot>
                 </li>

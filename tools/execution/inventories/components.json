@@ -486,6 +486,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/FormReferenceLookup.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/forms/FormRichTextEditor.vue",
     "kind": "Общий",
     "typed": false,
@@ -1045,6 +1051,12 @@
   },
   {
     "path": "resources/js/modules/admin/components/PublicImageLibraryPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/ReferenceTranslations.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []

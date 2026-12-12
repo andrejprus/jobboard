@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import json
 import logging
 import os
@@ -245,6 +246,44 @@ class DeployCommandTest(unittest.TestCase):
         self.assertRegex(result.stderr, r'изменена \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC')
         self.assertTrue(lock.is_dir())
         self.assertFalse((self.domain / 'jobboard/app/retired.php').exists())
+        self.assert_protected()
+
+    def test_recovery_requires_exact_timestamp_empty_directory_old_age_and_explicit_apply(self):
+        lock = self.domain / 'jobboard/.jobboard-deploy.lock'
+        lock.mkdir(parents=True)
+        args = ('--recover-empty-lock', datetime.fromtimestamp(lock.stat().st_mtime, timezone.utc).strftime('%Y%m%d%H%M%S'))
+        recent = self.deploy('--apply', extra=args)
+        self.assertNotEqual(recent.returncode, 0)
+        self.assertIn('меньше суток', recent.stderr)
+        stamp = datetime(2020, 1, 1, tzinfo=timezone.utc).timestamp()
+        os.utime(lock, (stamp, stamp))
+        changed = self.deploy('--apply', extra=args)
+        self.assertNotEqual(changed.returncode, 0)
+        self.assertIn('изменилась', changed.stderr)
+        args = ('--recover-empty-lock', '20200101000000')
+        payload = write(lock, 'payload', 'in progress')
+        os.utime(lock, (stamp, stamp))
+        busy = self.deploy('--apply', extra=args)
+        self.assertNotEqual(busy.returncode, 0)
+        self.assertIn('есть файлы', busy.stderr)
+        self.assertEqual(payload.read_text(), 'in progress')
+        payload.unlink()
+        os.utime(lock, (stamp, stamp))
+        preview = self.deploy('--dry-run', extra=args)
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertTrue(lock.is_dir())
+        guard = self.domain / 'jobboard/.jobboard-deploy-recovery.lock'
+        guard.mkdir()
+        concurrent = self.deploy('--apply', extra=args)
+        self.assertNotEqual(concurrent.returncode, 0)
+        self.assertTrue(lock.is_dir())
+        self.assertTrue(guard.is_dir())
+        guard.rmdir()
+        result = self.deploy('--apply', extra=args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Снята проверенная', result.stdout)
+        self.assertFalse(guard.exists())
+        self.assertFalse(lock.exists())
         self.assert_protected()
 
     def test_invalid_remote_manifest_prevents_changes(self):

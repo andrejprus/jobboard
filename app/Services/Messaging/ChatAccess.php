@@ -24,7 +24,7 @@ final class ChatAccess
             return null;
         }
         $company = CompanyAccess::resolve($user, $companyId);
-        abort_unless($company, 403, __('jobboard_messages.company_access_forbidden'));
+        abort_unless($company !== null, 403, __('jobboard_messages.company_access_forbidden'));
 
         return $company;
     }
@@ -38,7 +38,7 @@ final class ChatAccess
             return true;
         }
 
-        $bound = $conversation->jobListing?->company_id ?? $conversation->company_id;
+        $bound = $conversation->jobListing->company_id ?? $conversation->company_id;
 
         return $bound === null
             ? ! $conversation->company_bound && CompanyAccess::isOwner($actor, $company)

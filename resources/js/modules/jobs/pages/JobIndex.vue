@@ -10,6 +10,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { errorMessage } from '@/localization/apiErrors';
+import { loadReferencePage } from '@/api/references';
 import { readFailure } from '@/api/errors';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
@@ -23,7 +24,9 @@ import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
 import JobSearchEmptyState from '@/components/jobs/JobSearchEmptyState.vue';
 import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchBar from '../components/JobSearchBar.vue';
-import { activeFilterLabels, flagFilters, hasFilters, jobSearchFiltersId, listFilters, savedSearchLocation, scalarFilters, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
+import { activeFilterLabels, flagFilters, hasFilters, jobSearchFiltersId, listFilters, savedSearchLocation, scalarFilters, searchPage, searchQuery, searchSelection, taxonomyFields, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
+
+const OccupationProfile = defineAsyncComponent(() => import('../components/OccupationProfile.vue'));
 
 type Listing = PublicJob & { is_favorite?: boolean };
 type PreviewMode = 'none' | 'drawer' | 'inline';
@@ -169,10 +172,29 @@ watch([filters, page, retry, () => props.candidate, () => language.current], asy
 
     try {
         const options = { signal: controller.signal, ...(revision ? { fresh: true } : {}) };
+        const byCode = taxonomyFields.filter(({ alias }) => selection[alias]);
+        if (byCode.length) {
+            const resolved = await Promise.all(byCode.map(async ({ alias, kind, primary }) => {
+                const code = selection[alias];
+                const { data } = await loadReferencePage(kind, { ...options, params: { codes: [code], locale: language.current, per_page: 1 } });
+                const match = data.data.find((entry) => entry.code === code);
+                if (!match || (selection[primary] && selection[primary] !== String(match.id))) return null;
+                return { [alias]: undefined, [primary]: String(match.id) };
+            }));
+            if (controller.signal.aborted) return;
+            // Conflicting or unavailable codes must reach server validation unchanged.
+            if (resolved.every(Boolean)) {
+                await router.replace({ path: route.path, query: Object.assign({ ...route.query }, ...resolved), hash: route.hash });
+                return;
+            }
+        }
         const response = candidate
             ? await (await import('../api/candidateJobs')).listDiscoveryJobs('jobs', { params, ...options })
             : (await publicJobs.list(params, options)).data;
         if (controller.signal.aborted) return;
+        if (response.filter_labels) {
+            updateLabels(Object.fromEntries(response.filter_labels.map(({ field, value, label }) => [`${field}:${value}`, label])));
+        }
         jobs.value = response.data;
         meta.value = response.meta ?? {};
         if (page.value > (meta.value.last_page ?? 1)) {
@@ -333,6 +355,9 @@ async function goToPage(next: number) {
             </div>
             <JobFilterChips v-if="hasFilters(filters)" :filters="filters" :labels="labels" @remove="remove" @reset="reset" />
         </div>
+
+        <OccupationProfile v-if="!error && Number(filters.profession_id) > 0 && !filters.profession_ids?.length"
+            :profession="Number(filters.profession_id)" :specialization="Number(filters.specialization_id) || undefined" />
 
         <div ref="columns" class="job-search-columns" :data-preview="Boolean(visiblePreview && previewMode === 'inline')">
             <aside :id="jobSearchFiltersId" ref="filterPanel" tabindex="-1" class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Moderation\Admin;
 
+use App\Models\Moderation\Report;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Message;
@@ -10,6 +11,10 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Report
+ * @property-read int|null $assignee_id
+ */
 final class ReportAdminResource extends JsonResource
 {
     private ?array $history = null;

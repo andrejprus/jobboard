@@ -18,7 +18,7 @@ final class CandidateKeywords
     {
         $terms = $phrase ? [$term] : SearchTerms::expand($term);
         $skill = new Skill;
-        $skills = Skill::query()->select($skill->getQualifiedKeyName());
+        $skills = Skill::query()->visibleForDiscovery()->select($skill->getQualifiedKeyName());
         if ($phrase) {
             BooleanSearch::whereContainsAny($skills, [$skill->qualifyColumn('name')], $terms);
         } else {
@@ -31,13 +31,16 @@ final class CandidateKeywords
                 ->whereHas('careerProfile', fn (Builder $career) => BooleanSearch::whereContains($career, 'data->contact_email', $term))
                 ->orWhere(fn (Builder $fallback) => BooleanSearch::whereContains($fallback, $user->qualifyColumn('email'), $term)
                     ->whereDoesntHave('careerProfile', fn (Builder $career) => $career->whereNotNull('data->contact_email')))));
-        $candidate->orWhereHas('skills', static fn (Builder $linked) => $linked->whereIn($skill->getQualifiedKeyName(), $skills))
+        $candidate->orWhere(static fn (Builder $catalog) => CandidateOccupations::byText($catalog, $term))
+            ->orWhereHas('skills', static fn (Builder $linked) => $linked->whereIn($skill->getQualifiedKeyName(), $skills))
             ->orWhereHas('careerProfile', static fn (Builder $profile) => BooleanSearch::whereContainsAny($profile, ['data->headline', ...self::PROFESSIONS, 'data->specialization'], $terms));
     }
 
     public static function profession(Builder $candidate, string $term): void
     {
         $terms = SearchTerms::expand($term);
-        $candidate->whereHas('careerProfile', static fn (Builder $profile) => BooleanSearch::whereContainsAny($profile, self::PROFESSIONS, $terms));
+        $candidate->where(static fn (Builder $match) => $match
+            ->whereHas('careerProfile', static fn (Builder $profile) => BooleanSearch::whereContainsAny($profile, self::PROFESSIONS, $terms))
+            ->orWhere(static fn (Builder $catalog) => CandidateOccupations::byText($catalog,$term,lpkOnly: true)));
     }
 }

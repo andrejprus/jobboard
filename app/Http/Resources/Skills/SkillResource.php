@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\Skills;
 
+use App\Models\Skills\Skill;
 use App\Http\Resources\Support\UnwrappedResource;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Http\Request;
 
+/** @mixin Skill */
 final class SkillResource extends UnwrappedResource
 {
     public function toArray(Request $request): array

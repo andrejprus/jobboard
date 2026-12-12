@@ -5,6 +5,14 @@ namespace App\Http\Resources\ContentManagement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @property-read string $slug
+ * @property-read string $locale
+ * @property-read string $title
+ * @property-read string $body
+ * @property-read string|null $body_document
+ * @property-read int|null $version
+ */
 class PublishedPlatformContentResource extends JsonResource
 {
     public function toArray(Request $request): array

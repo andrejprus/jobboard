@@ -95,7 +95,7 @@ final class CandidateVisibility
     /** @return list<string> */
     public static function fieldsFor(User $candidate, ?Company $company): array
     {
-        $settings = $candidate->settings?->data ?? [];
+        $settings = $candidate->settings->data ?? [];
         $allowed = self::audienceModes($company);
         if ($company !== null && $candidate->getAttribute('privacy_applied')) {
             $allowed[] = ProfileAudience::ApplicationsOnly->value;
@@ -118,6 +118,10 @@ final class CandidateVisibility
         }));
     }
 
+    /**
+     * @param Builder<User> $query
+     * @return Builder<User>
+     */
     public static function whereField(Builder $query, string $field, ?Company $company): Builder
     {
         $key = 'data->field_visibility->'.$field;

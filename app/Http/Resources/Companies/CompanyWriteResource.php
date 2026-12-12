@@ -2,9 +2,11 @@
 
 namespace App\Http\Resources\Companies;
 
+use App\Models\Companies\Company;
 use App\Http\Resources\Support\UnwrappedResource;
 use Illuminate\Http\Request;
 
+/** @mixin Company */
 final class CompanyWriteResource extends UnwrappedResource
 {
     public function toArray(Request $request): array

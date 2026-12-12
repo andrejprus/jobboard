@@ -5,6 +5,9 @@ namespace App\Models\Settings;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property array<string,string> $draft_tokens
+ */
 final class Theme extends Model
 {
     public const LIGHT = 'light';

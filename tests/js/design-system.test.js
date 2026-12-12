@@ -18,7 +18,7 @@ describe('design system source', () => {
         const tokens = read('resources/scss/_tokens.scss');
         const palette = read('resources/scss/themes/_light.scss');
         const theme = read('resources/scss/_theme.scss');
-        const sass = compile(fileURLToPath(new URL('resources/scss/app.scss', root))).css;
+        const sass = compile(fileURLToPath(new URL('resources/scss/app.scss', root)), { loadPaths: [fileURLToPath(new URL('node_modules', root))] }).css;
         expect(css).toContain("'themes/light'");
         expect(palette).toMatch(/--ui-color-primary:\s*#2563eb;/i);
         expect(css).toContain("'tokens'");

@@ -12,6 +12,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property array<string, mixed>|null $content
+ * @property ResumeFormat $format
+ * @property ResumeTemplate|null $template
+ * @property list<array<string,mixed>> $access_history
+ */
 class ResumeVersion extends Model
 {
     /** @use HasFactory<ResumeVersionFactory> */

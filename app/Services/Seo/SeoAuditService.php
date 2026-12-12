@@ -87,6 +87,9 @@ final class SeoAuditService
             }
             $seenAlternates = [];
             foreach ($document->query('//head/link[@rel="alternate"][@hreflang]') as $alternate) {
+                if (! $alternate instanceof DOMElement) {
+                    continue;
+                }
                 $locale = $alternate->getAttribute('hreflang');
                 $href = $alternate->getAttribute('href');
                 if (isset($seenAlternates[$locale]) || ! $this->isLocal($href)) {
@@ -122,6 +125,9 @@ final class SeoAuditService
                 }
             }
             foreach ($document->query('//*[@id="public-page-content"]//a[@href]') as $anchor) {
+                if (! $anchor instanceof DOMElement) {
+                    continue;
+                }
                 $href = $this->localLink($anchor);
                 if ($href !== null) {
                     $links[$href] ??= $url;
@@ -349,7 +355,7 @@ final class SeoAuditService
 
     private function text(DOMXPath $document, string $query): string
     {
-        return trim($document->query($query)->item(0)?->nodeValue ?? '');
+        return trim($document->query($query)->item(0)->nodeValue ?? '');
     }
 
     private function isNoindex(Response $response, DOMXPath $document): bool

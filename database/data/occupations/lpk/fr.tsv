@@ -1,0 +1,3088 @@
+architecture	Architecture, paysage et urbanisme
+air_sea	Aviation, transport maritime et navigation intérieure
+auto	Entretien et réparation de véhicules
+transport	Transport routier et ferroviaire
+design	Design, photographie et arts visuels
+mining	Industries extractives, pétrole, gaz et géologie
+environment	Environnement, eau, déchets et sécurité au travail
+power	Énergie, électrotechnique et électronique
+finance	Finance, comptabilité, banque et assurance
+public	Fonction publique et collectivités territoriales
+engineering	Ingénierie, conception et automatisation
+technology	Informatique, programmation et données
+service	Service client et centres de contact
+beauty	Beauté et services à la personne
+culture	Culture, arts, bibliothèques et religion
+marketing	Marketing, publicité et relations publiques
+craft	Ameublement, travail du bois et artisanat
+media	Médias, rédaction, traduction et imprimerie
+medical	Médecine, soins dentaires et pharmacie
+metal	Travail des métaux, soudage et construction de machines
+fashion	Mode, textile, habillement et chaussures
+science	Sciences, recherche et laboratoires
+property	Immobilier et entretien des bâtiments
+education	Éducation et enseignement
+office	Administration de bureau, secrétariat et gestion documentaire
+security	Sécurité, police et services de secours
+hr	Ressources humaines, recrutement et formation
+food	Industrie agroalimentaire, pâtisserie et confiserie
+support	Travaux auxiliaires, services postaux et livraison
+law	Droit et services juridiques
+sales	Vente, commerce de détail et de gros
+industrial	Industrie, fabrication et assemblage
+horeca	Restaurants, cafés et services de restauration
+management	Direction et gestion d’entreprise
+agriculture	Agriculture, sylviculture et pêche
+care	Aide sociale, soins et accompagnement des enfants
+sport	Sport, remise en forme et divertissement
+construction	Construction, rénovation et travaux de finition
+telecom	Communications, télécommunications et radiodiffusion
+travel	Tourisme, hôtellerie et événementiel
+cleaning	Nettoyage, entretien ménager et services domestiques
+animals	Services vétérinaires et soins aux animaux
+military	Service militaire
+supply	Achats, approvisionnement et logistique
+2161	Architectes du bâtiment
+3118	Dessinateurs techniques
+2165	Cartographes et topographes
+2162	Architectes paysagistes
+2164	Urbanistes et spécialistes de la planification de la circulation routière
+3154	Contrôleurs aériens
+8350	Membres d’équipage de navires et assimilés
+7232	Mécaniciens et réparateurs de moteurs d’aéronefs
+3153	Pilotes d’aéronefs et assimilés
+3152	Officiers de pont et capitaines de navire
+3151	Mécaniciens de marine
+3155	Techniciens en électronique de sécurité aérienne
+7541	Scaphandriers et plongeurs
+7231	Mécaniciens et réparateurs de véhicules à moteur
+7234	Réparateurs de bicyclettes et d’engins similaires
+9122	Laveurs de véhicules
+5245	Agents de station-service
+5165	Moniteurs de conduite
+5112	Contrôleurs et receveurs des transports en commun
+8311	Conducteurs de locomotives
+9332	Conducteurs de véhicules et de machines à traction animale
+5111	Agents d’accompagnement des voyageurs
+4323	Employés des services de transport
+8312	Serre-freins, agents de signalisation et aiguilleurs ferroviaires
+8331	Conducteurs d’autobus et de trolleybus
+8332	Conducteurs de poids lourds et de véhicules de transport de marchandises
+8322	Conducteurs de voitures particulières, de taxis et de camionnettes
+8321	Conducteurs de motocycles
+9331	Conducteurs de véhicules à bras et à pédales
+3432	Designers et décorateurs d’intérieur
+2163	Designers de produits et stylistes de mode
+3431	Photographes
+2166	Graphistes et designers multimédias
+2651	Artistes plasticiens
+8113	Foreurs de puits et assimilés
+2114	Géologues et géophysiciens
+2146	Ingénieurs des mines, métallurgistes et assimilés
+3121	Contremaîtres et chefs d’équipe des industries extractives
+8111	Conducteurs d’installations minières
+8112	Conducteurs d’installations de traitement des minéraux et des roches
+3134	Conducteurs d’installations de raffinage du pétrole et de traitement du gaz naturel
+8114	Conducteurs de machines de fabrication du ciment et de transformation de la pierre et des autres matières minérales
+9311	Manœuvres des mines et des carrières
+1322	Responsables des industries extractives
+3117	Techniciens des mines et de la métallurgie
+7542	Boutefeux
+3257	Inspecteurs et agents de santé environnementale et de santé au travail
+2143	Ingénieurs en environnement
+3132	Conducteurs d’incinérateurs et d’installations de traitement de l’eau
+9611	Agents de collecte des déchets ménagers
+9612	Trieurs de déchets ménagers
+7544	Fumigateurs et agents de lutte contre les nuisibles et les mauvaises herbes
+2263	Spécialistes de la santé environnementale, de la santé au travail et de l’hygiène
+2133	Spécialistes de la protection de l’environnement
+7411	Électriciens du bâtiment et assimilés
+7412	Électromécaniciens et monteurs électriciens
+2152	Ingénieurs en électronique
+2151	Ingénieurs en électricité
+7421	Mécaniciens et réparateurs d’appareils électroniques
+7413	Monteurs et réparateurs de lignes électriques
+3131	Conducteurs de centrales électriques
+8182	Conducteurs de machines à vapeur et de chaudières
+8212	Assembleurs de matériel électrique et électronique
+3114	Techniciens en électronique
+3113	Techniciens en électricité
+4211	Guichetiers de banque et assimilés
+2411	Spécialistes de la comptabilité (comptables)
+2631	Économistes
+2413	Analystes financiers
+3311	Agents de change et courtiers en valeurs mobilières et en produits financiers
+1211	Responsables financiers
+2412	Conseillers financiers et en investissements
+3313	Spécialistes de la comptabilité de niveau intermédiaire
+3315	Experts en sinistres et autres spécialistes de l’évaluation
+1346	Responsables d’unités de services financiers et d’assurance
+4311	Employés de comptabilité et de tenue de livres
+4313	Gestionnaires de paie
+4312	Employés des services statistiques, financiers et d’assurance
+4213	Employés des établissements de prêt sur gage et prêteurs d’argent
+3312	Spécialistes du crédit et des prêts
+4214	Agents de recouvrement de créances et assimilés
+3321	Agents d’assurance
+3352	Agents des services fiscaux de niveau intermédiaire
+3359	Agents de la fonction publique de niveau intermédiaire non classés ailleurs
+2422	Spécialistes des politiques publiques et de l’administration
+3354	Agents chargés de la délivrance de licences
+1113	Chefs de circonscriptions municipales en Lituanie
+3351	Inspecteurs des douanes et des frontières
+1112	Hauts fonctionnaires
+1111	Membres des corps législatifs
+2144	Ingénieurs en mécanique
+2141	Ingénieurs des procédés et de la production
+2145	Ingénieurs chimistes
+2149	Spécialistes de l’ingénierie non classés ailleurs
+3119	Techniciens des sciences physiques et de l’ingénierie non classés ailleurs
+3139	Techniciens du contrôle des procédés industriels non classés ailleurs
+3115	Techniciens en génie mécanique
+3116	Techniciens en génie chimique
+2521	Concepteurs et administrateurs de bases de données
+2514	Développeurs d’applications
+2512	Développeurs de logiciels
+2513	Développeurs web et multimédias
+1330	Responsables des technologies de l’information et de la communication
+2522	Administrateurs de systèmes informatiques
+2511	Analystes de systèmes informatiques
+2529	Spécialistes des bases de données et des réseaux non classés ailleurs
+2523	Spécialistes des réseaux informatiques
+3512	Techniciens d’assistance aux utilisateurs de systèmes informatiques et de communication
+2519	Développeurs et analystes de logiciels et d’applications non classés ailleurs
+3513	Techniciens en réseaux et systèmes informatiques
+3511	Techniciens d’exploitation des systèmes informatiques et de communication
+3514	Techniciens du web
+4222	Agents chargés d’informer la clientèle à distance
+4223	Standardistes téléphoniques
+4229	Employés chargés d’informer la clientèle non classés ailleurs
+4226	Agents d’accueil polyvalents
+4225	Agents des services de renseignements
+5161	Astrologues, voyants et assimilés
+5142	Esthéticiens et assimilés
+5141	Coiffeurs
+5169	Agents de services à la personne non classés ailleurs
+5163	Agents des services funéraires
+2655	Acteurs
+2621	Spécialistes des archives et des musées
+4411	Employés de bibliothèque
+2622	Bibliothécaires et autres spécialistes de l’information
+3413	Professionnels des cultes de niveau intermédiaire
+2652	Musiciens, chanteurs et compositeurs
+3435	Autres professionnels des arts et de la culture de niveau intermédiaire
+2659	Artistes créateurs et interprètes non classés ailleurs
+2654	Réalisateurs, metteurs en scène et producteurs de cinéma, de théâtre et de spectacles
+2636	Ministres du culte et professionnels des religions
+2653	Danseurs et chorégraphes
+3433	Techniciens de galeries d’art, de musées et de bibliothèques
+4227	Enquêteurs de sondage
+1222	Responsables de la publicité et des relations publiques
+2431	Spécialistes de la publicité, du marketing et de la vente
+2432	Spécialistes des relations publiques
+7313	Joailliers et artisans des métaux précieux
+7312	Facteurs et accordeurs d’instruments de musique
+7316	Fabricants d’enseignes, décorateurs, graveurs et assimilés
+7314	Céramistes, potiers et assimilés
+7317	Artisans du bois, de l’osier et de matériaux similaires
+7311	Fabricants et réparateurs d’appareils et d’outils de précision
+7521	Ouvriers qualifiés du traitement du bois
+7522	Ébénistes et assimilés
+7523	Régleurs et conducteurs de machines à bois
+7534	Tapissiers d’ameublement et assimilés
+8172	Conducteurs d’installations pour le travail du bois
+7115	Charpentiers et menuisiers
+7319	Artisans non classés ailleurs
+7315	Artisans verriers, coupeurs et polisseurs de verre
+2641	Auteurs et autres écrivains
+2656	Présentateurs de radio, de télévision et d’autres médias
+7321	Compositeurs et préparateurs de formes imprimantes
+7323	Ouvriers de finition des imprimés et relieurs
+7322	Imprimeurs
+2643	Traducteurs, interprètes et linguistes
+2642	Journalistes
+3251	Assistants dentaires et hygiénistes bucco-dentaires
+2266	Audiologistes et orthophonistes
+2265	Diététiciens et spécialistes de la nutrition
+3213	Techniciens en pharmacie et assistants de pharmaciens
+2262	Pharmaciens
+2264	Kinésithérapeutes
+3212	Techniciens de laboratoires médicaux et d’anatomie pathologique
+3214	Techniciens médicaux et dentaires
+3344	Secrétaires médicaux
+2221	Professionnels des soins infirmiers
+3222	Professionnels de l’obstétrique de niveau intermédiaire
+3221	Professionnels des soins infirmiers de niveau intermédiaire
+3254	Opticiens
+2267	Optométristes
+2240	Praticiens paramédicaux
+3230	Praticiens de niveau intermédiaire des médecines traditionnelles et populaires
+3256	Assistants médicaux
+3259	Professionnels de santé de niveau intermédiaire non classés ailleurs
+2269	Spécialistes de la santé non classés ailleurs
+3253	Agents de santé publique
+3258	Agents des services d’aide médicale urgente
+1342	Responsables des services de santé
+2222	Sages-femmes
+2230	Praticiens des médecines traditionnelles et populaires
+2261	Chirurgiens-dentistes
+3255	Techniciens et assistants en kinésithérapie
+3211	Techniciens en imagerie médicale et en équipements médicaux
+3252	Techniciens des dossiers médicaux et de l’information en santé
+2211	Médecins généralistes
+2212	Médecins spécialistes
+7214	Préparateurs et monteurs de structures métalliques
+7221	Forgerons, estampeurs et conducteurs de presses à forger
+7211	Fondeurs de métaux et mouleurs de fonderie
+7223	Régleurs et conducteurs de machines-outils pour le travail des métaux
+3135	Opérateurs de contrôle des procédés métallurgiques
+8121	Conducteurs d’installations de transformation et de traitement des métaux
+8122	Conducteurs d’installations de polissage, de galvanoplastie et de revêtement des métaux
+7224	Polisseurs et meuleurs de métaux, affûteurs d’outils
+7222	Outilleurs et assimilés
+7212	Soudeurs
+7215	Gréeurs et épisseurs de câbles
+7213	Tôliers
+7318	Artisans du textile, du cuir et de matériaux similaires
+5241	Mannequins et modèles
+8156	Conducteurs de machines de fabrication de chaussures et d’articles similaires
+8154	Conducteurs de machines à blanchir, à teindre et à nettoyer les tissus
+8151	Conducteurs de machines de préparation des fibres, de filature et de retordage
+8153	Conducteurs de machines à coudre et à broder
+8152	Conducteurs de métiers mécaniques à tisser et à tricoter
+8155	Conducteurs de machines à préparer les fourrures et le cuir
+7531	Tailleurs, couturiers, fourreurs et chapeliers
+8159	Conducteurs de machines de fabrication d’articles en textile, en fourrure et en cuir non classés ailleurs
+7536	Cordonniers et assimilés
+7535	Apprêteurs de fourrures et tanneurs
+7533	Brodeurs et assimilés
+7532	Coupeurs de vêtements et d’autres articles
+2131	Biologistes, botanistes, zoologistes et assimilés
+2633	Philosophes, historiens et politologues
+2111	Physiciens et astronomes
+2120	Mathématiciens, actuaires et statisticiens
+2112	Météorologues
+3314	Spécialistes de niveau intermédiaire des statistiques, des mathématiques et des disciplines apparentées
+2634	Psychologues
+1223	Responsables de la recherche et du développement
+2632	Sociologues, anthropologues et assimilés
+3111	Techniciens en chimie et en sciences physiques
+3141	Techniciens des sciences de la vie (hors techniciens de laboratoires médicaux et d’anatomie pathologique)
+2113	Chimistes
+3334	Agents et négociateurs immobiliers
+5153	Gardiens d’immeubles
+2356	Formateurs en informatique pratique dans l’éducation non formelle
+2351	Spécialistes des méthodes d’enseignement
+2352	Enseignants spécialisés auprès des élèves à besoins éducatifs particuliers
+5312	Assistants d’enseignement
+2353	Enseignants de langues étrangères dans l’éducation non formelle
+2355	Enseignants de disciplines artistiques dans l’éducation non formelle
+2354	Enseignants de musique dans l’éducation non formelle
+2320	Enseignants de la formation professionnelle
+2310	Enseignants du supérieur
+2359	Spécialistes de l’enseignement non classés ailleurs
+1345	Responsables du secteur de l’éducation
+2341	Enseignants du primaire
+2330	Enseignants des deux cycles du secondaire
+2342	Enseignants du préscolaire
+3343	Administrateurs
+4413	Agents de codification des données, correcteurs d’épreuves et assimilés
+4110	Employés de bureau polyvalents
+4131	Opérateurs de traitement de texte
+4132	Opérateurs de saisie de données
+4414	Écrivains publics et assimilés
+3339	Agents de services aux entreprises non classés ailleurs
+4419	Employés administratifs non classés ailleurs
+4120	Secrétaires polyvalents
+4415	Employés au classement des fiches et à la reprographie
+3341	Agents principaux des services de bureau
+5414	Agents de sécurité
+5412	Agents de police
+5411	Sapeurs-pompiers
+5419	Agents de protection et de sécurité non classés ailleurs
+5413	Surveillants pénitentiaires
+3355	Spécialistes et enquêteurs de police
+3333	Agents de placement et agents chargés des contrats de travail
+1212	Responsables des ressources humaines
+4416	Employés chargés des dossiers du personnel
+2424	Spécialistes de la formation et du développement des compétences du personnel
+2423	Spécialistes des ressources humaines et de l’orientation professionnelle
+7515	Dégustateurs et trieurs de denrées alimentaires et de boissons
+7513	Fabricants de produits laitiers
+7514	Ouvriers de la conservation des fruits, des légumes et de produits similaires
+7511	Bouchers, préparateurs de poissons et assimilés
+7516	Préparateurs de tabac et fabricants de produits du tabac
+8160	Conducteurs de machines pour la fabrication de denrées alimentaires et de produits connexes
+7512	Boulangers, pâtissiers et confiseurs
+9621	Coursiers, messagers et porteurs de bagages
+4412	Facteurs et assimilés
+9629	Manœuvres non classés ailleurs
+9622	Manœuvres polyvalents
+9623	Collecteurs de recettes de distributeurs automatiques et releveurs de compteurs
+9624	Porteurs d’eau et ramasseurs de bois de chauffage
+2611	Juristes
+3411	Professionnels de niveau intermédiaire du droit et des domaines apparentés
+2619	Juristes non classés ailleurs
+3342	Secrétaires des institutions judiciaires
+2612	Juges
+5242	Démonstrateurs de produits
+5230	Caissiers et vendeurs de billets
+5249	Vendeurs non classés ailleurs
+5244	Vendeurs à distance
+5211	Vendeurs en kiosque et sur les marchés
+5223	Vendeurs en magasin
+9334	Employés de mise en rayon
+5243	Vendeurs au porte-à-porte
+1420	Responsables du commerce de détail et de gros
+1221	Responsables des ventes et du marketing
+2434	Spécialistes de la vente de services informatiques et de communication
+2433	Spécialistes des ventes dans les secteurs technique et médical (hors TIC)
+5222	Employés de magasin chargés de l’encadrement
+3324	Courtiers en marchandises
+3322	Représentants commerciaux
+5212	Vendeurs ambulants de produits alimentaires
+9520	Vendeurs ambulants de produits non alimentaires
+5221	Détaillants en magasin
+3122	Contremaîtres et chefs d’équipe de production
+7233	Mécaniciens et réparateurs de machines agricoles et industrielles
+8132	Conducteurs de machines de fabrication de produits photographiques
+8131	Conducteurs d’installations et de machines de fabrication de produits chimiques
+3133	Opérateurs de contrôle des installations de traitement chimique
+8143	Conducteurs de machines de fabrication d’articles en papier
+8171	Conducteurs d’installations pour la fabrication du papier et de la pâte à papier
+8142	Conducteurs de machines pour la fabrication de produits en matières plastiques
+8141	Conducteurs de machines de fabrication de produits en caoutchouc
+8181	Conducteurs d’installations de verrerie et de céramique
+8183	Conducteurs de machines d’emballage, d’embouteillage et d’étiquetage
+7549	Ouvriers qualifiés et artisans non classés ailleurs
+8189	Conducteurs de machines et d’installations fixes non classés ailleurs
+9329	Manœuvres des industries manufacturières non classés ailleurs
+8219	Monteurs et assembleurs non classés ailleurs
+1321	Responsables de production
+8211	Assembleurs de machines et d’équipements mécaniques
+7543	Trieurs et essayeurs de produits (hors dégustateurs et trieurs de denrées alimentaires et de boissons)
+9321	Emballeurs à la main
+5132	Barmans
+9412	Aides de cuisine
+5131	Serveurs
+5120	Cuisiniers
+5246	Vendeurs au comptoir en restauration
+9411	Préparateurs en restauration rapide
+3434	Chefs cuisiniers
+1412	Directeurs de restaurant
+2421	Analystes en gestion et en organisation
+1120	Dirigeants d’entreprises, d’établissements et d’organisations
+1219	Responsables des services aux entreprises et de l’administration non classés ailleurs
+1349	Responsables des services professionnels non classés ailleurs
+1439	Responsables du secteur des services non classés ailleurs
+1213	Responsables des politiques et de la planification
+1114	Dirigeants d’organisations spécialisées
+6130	Agriculteurs pratiquant la polyculture et l’élevage
+6210	Travailleurs forestiers et assimilés
+3143	Spécialistes de niveau intermédiaire en sylviculture
+8341	Conducteurs d’engins mobiles agricoles et forestiers
+6224	Chasseurs
+6123	Apiculteurs
+9215	Manœuvres forestiers
+9213	Manœuvres des exploitations mixtes de culture et d’élevage
+9211	Manœuvres des exploitations de production végétale
+9216	Manœuvres de la pêche et de l’aquaculture
+9214	Manœuvres en arboriculture fruitière et en maraîchage
+9212	Manœuvres de l’élevage
+6111	Producteurs de grandes cultures et de légumes
+6129	Éleveurs d’animaux non classés ailleurs
+6122	Éleveurs d’oiseaux
+6221	Aquaculteurs
+6114	Agriculteurs pratiquant la polyculture
+6310	Cultivateurs de subsistance
+6330	Agriculteurs pratiquant la culture et l’élevage de subsistance
+1312	Responsables de production dans l’aquaculture et la pêche
+1311	Responsables de la production agricole et forestière
+6223	Pêcheurs en haute mer
+6222	Pêcheurs en eaux intérieures et en zone côtière
+6340	Pêcheurs et cueilleurs de produits forestiers et de plantes médicinales à des fins de subsistance
+6113	Jardiniers, maraîchers, pépiniéristes et producteurs de plants
+6112	Producteurs d’arbres et d’arbustes fruitiers
+6121	Éleveurs de bétail
+2132	Spécialistes de l’agriculture, de la sylviculture et de la pêche
+3142	Techniciens agricoles
+6320	Éleveurs de bétail à des fins de subsistance
+5162	Domestiques et personnes de compagnie
+3412	Travailleurs sociaux de niveau intermédiaire
+5311	Gardes d’enfants
+5321	Auxiliaires de soins
+5329	Agents de soins à la personne non classés ailleurs
+5322	Auxiliaires de vie à domicile
+1344	Responsables des services d’aide sociale
+1343	Responsables des soins et des services sociaux aux personnes âgées
+1341	Responsables des services de garde d’enfants
+2635	Travailleurs sociaux et conseillers en action sociale
+3353	Spécialistes des prestations sociales
+4212	Preneurs de paris, employés de casino et assimilés
+3423	Instructeurs et responsables de programmes de remise en forme et de loisirs
+1431	Directeurs d’établissements sportifs, culturels et de loisirs
+3422	Entraîneurs, moniteurs et arbitres sportifs
+3421	Sportifs et joueurs
+7114	Bétonneurs
+7133	Agents de nettoyage des structures de bâtiment
+2142	Ingénieurs en génie civil
+7124	Ouvriers de l’isolation
+7112	Maçons
+7121	Couvreurs
+7131	Peintres en bâtiment et assimilés
+7132	Peintres au pistolet et vernisseurs
+8343	Conducteurs de grues, d’appareils de levage et d’engins similaires
+8342	Conducteurs d’engins de terrassement et de matériels similaires
+3123	Contremaîtres et chefs d’équipe du bâtiment
+7127	Monteurs d’installations de climatisation et de réfrigération
+7113	Ouvriers de la taille et du façonnage de la pierre
+9312	Manœuvres des chantiers de génie civil
+9313	Manœuvres du bâtiment
+7119	Monteurs de structures de bâtiment et assimilés non classés ailleurs
+1323	Responsables de la construction
+7126	Monteurs de tuyauteries et d’installations techniques du bâtiment
+7123	Plâtriers
+7125	Vitriers
+7111	Constructeurs de petits bâtiments
+3112	Techniciens du génie civil
+7122	Poseurs de revêtements de sol et carreleurs
+2153	Ingénieurs en télécommunications
+7422	Installateurs et réparateurs de systèmes informatiques et de communication
+3522	Techniciens en télécommunications
+3521	Techniciens de radiodiffusion et de systèmes audiovisuels
+4224	Réceptionnistes d’hôtel
+5113	Guides accompagnateurs de voyages
+4221	Conseillers et employés d’agences de voyages
+3332	Organisateurs de conférences et d’événements
+1411	Directeurs d’hôtel
+9613	Agents de propreté urbaine et assimilés
+5152	Gouvernantes et intendants à domicile
+9123	Laveurs de vitres
+8157	Conducteurs de machines de blanchisserie
+9129	Autres nettoyeurs
+9121	Laveurs et repasseurs de linge à la main
+9510	Prestataires de services de rue
+5151	Chefs d’équipe de nettoyage et d’entretien des bureaux, hôtels et autres établissements
+9111	Agents de nettoyage et aides à domicile
+9112	Agents de nettoyage, employés d’étage et aides dans les bureaux, hôtels et autres établissements
+5164	Toiletteurs et soigneurs d’animaux
+3240	Techniciens et assistants vétérinaires
+2250	Vétérinaires
+0110	Officiers des forces armées
+0310	Soldats du rang des forces armées
+0210	Sous-officiers des forces armées
+3331	Agents de dédouanement et de transport de marchandises
+9333	Manutentionnaires
+4321	Employés d’entrepôt
+8344	Conducteurs de plateformes de chargement et de chariots élévateurs
+1324	Responsables de l’approvisionnement, de la distribution et des services connexes
+4322	Employés des services d’approvisionnement
+3323	Spécialistes des achats
+111101	Député au Seimas de Lituanie
+111102	Responsable politique (hors députés au Seimas de Lituanie)
+111103	Agent municipal
+111190	Autres membres des corps législatifs
+111201	Haut fonctionnaire d’une institution de l’État
+111202	Agent d’une mission diplomatique
+111290	Autres hauts fonctionnaires
+111301	Chef de circonscription municipale en Lituanie
+111401	Dirigeant d’un parti politique ou d’une de ses sections
+111402	Dirigeant d’une organisation patronale ou d’une de ses sections
+111403	Dirigeant d’un syndicat ou d’une de ses sections
+111404	Directeur d’une fondation ou d’une de ses antennes
+111405	Dirigeant d’une association ou d’une de ses sections
+111406	Secrétaire général d’une organisation de la Croix-Rouge
+111407	Président de l’Académie des sciences
+111408	Président du conseil scientifique
+111409	Secrétaire scientifique de l’Académie des sciences
+111490	Autres dirigeants d’organisations spécialisées
+112001	Dirigeant d’une entreprise, d’un établissement ou d’une organisation
+121101	Directeur des affaires économiques et/ou financières
+121102	Responsable de la comptabilité (chef comptable)
+121103	Responsable du service comptable
+121104	Responsable du service financier
+121105	Responsable du service des affaires économiques
+121106	Financier en chef
+121107	Responsable du service économique et financier
+121108	Dirigeant d’une petite entreprise de services comptables et connexes
+121109	Responsable du service financier et comptable
+121110	Économiste en chef
+121111	Dirigeant d’une petite entreprise de transactions immobilières, de location et de crédit-bail
+121190	Autres responsables financiers
+121201	Directeur des ressources humaines
+121202	Responsable des relations de travail (organisation du travail, rémunération et questions connexes)
+121203	Responsable du service du personnel
+121204	Dirigeant d’une petite entreprise de services en ressources humaines et en recrutement
+121290	Autres responsables des ressources humaines
+121301	Chef d’unité administrative (service d’un organisme ministériel, service territorial ou subdivision de ce service)
+121302	Responsable du service de planification stratégique
+121303	Responsable du service de planification générale
+121304	Responsable du développement commercial
+121390	Autres responsables des politiques et de la planification
+121901	Responsable du département des services
+121902	Responsable du service aux entreprises (hors services financiers et d’assurance)
+121903	Responsable des services généraux
+121904	Responsable du service de sécurité au travail
+121905	Responsable du service de gestion
+121906	Conducteur de travaux
+121907	Dirigeant d’une petite entreprise de nettoyage, de gestion des bâtiments et de services administratifs
+121908	Dirigeant d’une petite entreprise de services domestiques
+121909	Dirigeant d’une petite entreprise de nettoyage et d’entretien
+121910	Président ou gestionnaire d’une association de copropriétaires, de propriétaires de garages, de jardiniers ou d’un groupement similaire
+121911	Dirigeant d’une petite entreprise d’architecture, d’ingénierie, de contrôle et d’analyse techniques
+121912	Responsable du service des projets
+121913	Responsable du service de gestion de la qualité
+121914	Responsable du service de sécurité
+121915	Responsable du service clientèle
+121990	Responsables des services aux entreprises et de l’administration non classés ailleurs
+122101	Directeur commercial
+122102	Responsable du service des ventes
+122103	Responsable du service marketing
+122104	Responsable du service commercial
+122105	Dirigeant d’une petite entreprise d’études de marché et de marketing
+122190	Autres responsables des ventes et du marketing
+122201	Responsable du service de publicité
+122202	Responsable du service des relations publiques
+122203	Dirigeant d’une petite entreprise de publicité et de relations publiques
+122204	Dirigeant d’une petite entreprise de gestion de sièges sociaux et de conseil en gestion
+122290	Autres responsables de la publicité et des relations publiques
+122301	Directeur technique
+122302	Responsable technique
+122303	Concepteur en chef
+122304	Responsable du service de recherche et développement
+122305	Dirigeant d’une petite entreprise de recherche et développement
+122306	Responsable du développement de produits
+122307	Responsable de laboratoire
+122390	Autres responsables de la recherche et du développement
+131101	Responsable d’une unité agricole
+131102	Agronome en chef
+131103	Zootechnicien en chef
+131104	Ingénieur en chef en agriculture, sylviculture ou gestion cynégétique
+131105	Responsable d’une unité forestière
+131106	Chef de secteur forestier
+131107	Vétérinaire en chef
+131108	Responsable d’un établissement ou d’un service vétérinaire
+131190	Autres responsables de la production agricole et forestière
+131201	Spécialiste en chef des pêches
+131202	Responsable d’une unité de pêche
+131203	Responsable d’un laboratoire de reproduction des poissons
+131204	Responsable d’une exploitation aquacole ou d’une de ses unités
+131290	Autres responsables de production dans l’aquaculture et la pêche
+132101	Directeur de l’exploitation
+132102	Responsable du service de production
+132103	Technologue en chef
+132104	Mécanicien en chef
+132105	Ingénieur en chef
+132106	Énergéticien en chef
+132107	Radiologue en chef
+132108	Métrologue en chef
+132109	Hydraulicien en chef
+132110	Chef de quart d’une entreprise ou d’un service
+132111	Artiste en chef
+132112	Dirigeant d’une petite entreprise de production
+132113	Responsable du service de contrôle qualité
+132114	Responsable du service de maintenance
+132190	Autres responsables de production
+132201	Géologue en chef
+132202	Dirigeant d’une petite entreprise d’extraction
+132290	Autres responsables des industries extractives
+132301	Responsable du service de construction
+132302	Architecte en chef
+132303	Responsable du contrôle technique des travaux
+132304	Conducteur de travaux de construction générale
+132305	Conducteur de travaux de construction spécialisés
+132306	Chef de projet de construction
+132307	Dirigeant d’une petite entreprise de construction
+132390	Autres responsables de la construction
+132401	Responsable d’un bureau de poste
+132402	Responsable du service des transports
+132403	Responsable du service logistique
+132404	Responsable d’entrepôt
+132405	Responsable du service de fret
+132406	Responsable du service de distribution
+132407	Responsable du service des approvisionnements
+132408	Responsable du service d’entreposage
+132409	Dirigeant d’une petite entreprise de transport
+132410	Dirigeant d’une petite entreprise de logistique
+132411	Dirigeant d’une petite entreprise d’entreposage
+132412	Responsable du service des achats
+132413	Responsable du service de livraison de colis
+132490	Autres responsables de l’approvisionnement, de la distribution et des services connexes
+133001	Responsable du service des communications
+133002	Responsable du service informatique
+133003	Dirigeant d’une petite entreprise de technologies de l’information et de la communication
+133004	Dirigeant d’une petite entreprise de services de communication
+133005	Responsable du service des projets informatiques et de communication
+133090	Autres responsables des technologies de l’information et de la communication
+134101	Directeur de crèche, de jardin d’enfants ou d’établissement regroupant maternelle et primaire
+134102	Directeur d’un centre d’accueil de jour pour enfants
+134103	Directeur d’un petit établissement d’éducation préscolaire, de préparation à l’école ou d’accueil de jour pour enfants
+134104	Directeur d’un foyer ou d’un établissement d’hébergement pour enfants
+134190	Autres responsables des services de garde d’enfants
+134201	Médecin-chef
+134202	Responsable d’une unité de soins
+134203	Administrateur d’un établissement médical
+134204	Infirmier en chef
+134205	Administrateur en chef des soins infirmiers
+134206	Sage-femme en chef
+134207	Directeur des soins infirmiers
+134208	Directeur médical
+134209	Directeur d’un petit établissement de santé
+134210	Directeur d’un foyer de soins ou d’une résidence pour personnes en situation de handicap
+134290	Autres responsables des services de santé
+134301	Directeur d’un établissement de soins ou de services sociaux pour personnes âgées
+134302	Chef de service dans un établissement de soins et de services sociaux pour personnes âgées
+134303	Directeur d’un petit établissement de soins et de services sociaux pour personnes âgées
+134390	Autres responsables des soins et des services sociaux aux personnes âgées
+134401	Responsable du service d’aide sociale
+134402	Directeur d’un centre communautaire
+134403	Directeur d’un centre d’aide aux familles
+134404	Directeur d’un petit établissement social (hors soins et services sociaux aux personnes âgées)
+134405	Responsable du service d’action sociale
+134490	Autres responsables des services d’aide sociale
+134501	Directeur d’une école primaire ou d’un établissement du premier ou du second cycle du secondaire
+134502	Directeur d’un établissement de formation professionnelle
+134503	Responsable du service de l’éducation
+134504	Directeur d’une composante d’un établissement d’enseignement supérieur
+134505	Directeur d’un petit établissement éducatif (hors préscolaire, préparation à l’école et accueil de jour des enfants)
+134590	Autres responsables du secteur de l’éducation
+134601	Responsable du service aux entreprises (services financiers et d’assurance)
+134602	Responsable des services financiers
+134603	Responsable des services d’assurance
+134604	Dirigeant d’une petite entreprise de services financiers et d’assurance
+134690	Autres responsables d’unités de services financiers et d’assurance
+134901	Chef de service dans un musée, une galerie d’art, une bibliothèque ou un établissement culturel similaire
+134902	Directeur d’un musée, d’une galerie d’art, d’une bibliothèque ou d’un établissement culturel similaire
+134903	Chef de quart dans un service chargé de l’application de la loi
+134904	Chef d’unité dans un service chargé de l’application de la loi
+134905	Directeur d’un petit établissement culturel (musée, galerie d’art, bibliothèque ou établissement similaire)
+134906	Chef de service au sein d’un tribunal
+134907	Chef de service au sein du parquet
+134990	Autres responsables des services professionnels non classés ailleurs
+141101	Directeur d’une entreprise d’hébergement
+141102	Chef de service dans une entreprise d’hébergement
+141103	Directeur d’un petit établissement d’hébergement (hôtel, camping ou motel)
+141104	Responsable du service des étages
+141190	Autres directeurs d’hôtel
+141201	Responsable d’une unité de restauration (restaurant, bar, café, cantine ou établissement similaire)
+141202	Responsable de la production en cuisine
+141203	Dirigeant d’une petite entreprise de restauration (restaurant, bar, café ou cantine)
+141290	Autres directeurs de restaurant
+142001	Responsable de rayon
+142002	Responsable du service de vente au détail
+142003	Responsable du service de vente en gros
+142004	Gérant de pharmacie vétérinaire
+142005	Dirigeant d’une petite entreprise de commerce de détail
+142006	Dirigeant d’une petite entreprise de commerce de gros
+142007	Gérant de pharmacie
+142090	Autres responsables du commerce de détail et de gros
+143101	Directeur d’un établissement sportif
+143102	Chef de service dans un établissement culturel (hors musées, galeries d’art et bibliothèques)
+143103	Directeur d’un établissement culturel (hors musées, galeries d’art et bibliothèques)
+143104	Entraîneur principal
+143105	Metteur en scène en chef
+143106	Responsable du service des loisirs et des divertissements
+143107	Responsable du service des sports
+143108	Directeur d’un collectif artistique
+143109	Rédacteur en chef
+143110	Directeur d’un petit établissement culturel (hors musées, galeries d’art et bibliothèques)
+143111	Directeur de casino
+143112	Directeur d’un petit établissement sportif
+143113	Directeur artistique
+143114	Directeur d’un établissement de loisirs et de divertissement
+143190	Autres directeurs d’établissements sportifs, culturels et de loisirs
+143901	Responsable de ventes aux enchères
+143902	Responsable d’un centre de contact
+143903	Directeur d’observatoire
+143904	Responsable du service des voyages
+143905	Dirigeant d’une petite entreprise de tourisme
+143906	Directeur d’un centre de conférences
+143907	Directeur d’agence de voyages
+143908	Responsable d’un centre d’appels
+143909	Directeur d’une agence de traduction
+143910	Directeur d’une entreprise de location
+143911	Directeur d’une entreprise de réparation
+143990	Autres responsables du secteur des services non classés ailleurs
+211101	Astronome
+211102	Radioastronome
+211103	Astrophysicien
+211104	Balisticien
+211105	Hydrodynamicien
+211106	Physicien
+211107	Physicien spécialiste de la lumière
+211108	Physicien spécialisé en optique
+211109	Physicien des semi-conducteurs
+211110	Spécialiste de l’acoustique sous-marine
+211111	Chercheur en physique ou en astronomie
+211112	Physicien spécialisé en nanotechnologies
+211113	Physicien médical
+211190	Autres physiciens et astronomes
+211201	Climatologue
+211202	Prévisionniste météo
+211203	Météorologue
+211204	Chercheur en météorologie
+211290	Autres météorologues
+211301	Chimiste
+211302	Chimiste de l’industrie agroalimentaire
+211303	Chimiste du raffinage du pétrole
+211304	Chimiste de l’industrie pharmaceutique
+211305	Chimiste des matières plastiques
+211306	Chimiste en contrôle qualité
+211307	Chimiste du caoutchouc
+211308	Chimiste du textile
+211309	Cristallographe
+211310	Spectroscopiste
+211311	Chercheur en chimie
+211390	Autres chimistes
+211401	Géodésien
+211402	Géophysicien
+211403	Hydrologue
+211404	Minéralogiste
+211405	Océanographe
+211406	Paléontologue
+211407	Sismologue
+211408	Stratigraphe
+211409	Géologue
+211410	Ingénieur géologue en exploitation pétrolière
+211411	Chercheur en géologie ou en géophysique
+211490	Autres géologues et géophysiciens
+212001	Actuaire
+212002	Analyste en recherche opérationnelle
+212003	Mathématicien
+212004	Chercheur en mathématiques
+212005	Biométricien
+212006	Démographe
+212007	Statisticien mathématicien
+212008	Statisticien
+212009	Chercheur en statistique
+212010	Scientifique des données
+212090	Autres mathématiciens, actuaires et statisticiens
+213101	Bactériologiste
+213102	Biologiste
+213103	Botaniste
+213104	Cytologiste
+213105	Embryologiste
+213106	Ingénieur en génie génétique
+213107	Entomologiste
+213108	Généticien
+213109	Histologiste
+213110	Immunologiste
+213111	Microbiologiste
+213112	Parasitologue
+213113	Taxonomiste
+213114	Zoologiste
+213115	Chercheur en biologie, botanique, zoologie ou dans une discipline apparentée
+213116	Conservateur de collections botaniques
+213117	Biochimiste
+213118	Biophysicien
+213119	Pharmacologue
+213120	Toxicologue
+213121	Physiologiste
+213122	Chercheur en pharmacologie
+213123	Biologiste médical
+213124	Microbiologiste médical
+213125	Parasitologue médical
+213126	Biotechnologue
+213127	Bioinformaticien
+213190	Autres biologistes, botanistes, zoologistes et assimilés
+213201	Agronome
+213202	Spécialiste de l’élevage
+213203	Forestier
+213204	Ingénieur en boisement et en protection des forêts
+213205	Spécialiste de l’étude des cultures
+213206	Spécialiste de la floriculture
+213207	Spécialiste de l’arboriculture fruitière
+213208	Spécialiste des cultures maraîchères
+213209	Spécialiste des pépinières
+213210	Spécialiste de la sylviculture
+213211	Pédologue
+213212	Zootechnicien
+213213	Ingénieur forestier
+213214	Ingénieur en aménagement paysager
+213215	Spécialiste de l’agriculture
+213216	Chercheur en agronomie ou dans une discipline apparentée
+213217	Conseiller agricole
+213218	Conseiller en gestion d’exploitation agricole
+213219	Conseiller en sylviculture
+213220	Spécialiste des études cynégétiques
+213221	Spécialiste de la gestion cynégétique
+213222	Sélectionneur en pisciculture
+213290	Autres spécialistes de l’agriculture, de la sylviculture et de la pêche
+213301	Écologue
+213302	Chimiste de l’environnement
+213390	Autres spécialistes de la protection de l’environnement
+214101	Ingénieur d’exploitation
+214102	Ingénieur en estimation des coûts
+214103	Ingénieur en organisation des systèmes de gestion
+214104	Ingénieur en automatisation de la production
+214105	Ingénieur en planification
+214106	Ingénieur en organisation de la production
+214107	Technologue en fabrication du ciment
+214108	Technologue en fabrication de céramiques
+214109	Technologue en fabrication du verre
+214110	Technologue du cuir
+214111	Technologue en emballage
+214112	Technologue en impression
+214113	Technologue en production textile
+214114	Technologue en transformation du bois
+214115	Technologue en bonneterie
+214116	Technologue en fabrication de chaussures
+214117	Technologue en tissage
+214118	Ingénieur en organisation du travail et en détermination des temps standards
+214119	Ingénieur inspecteur d’exploitation
+214120	Ingénieur en transformation du bois
+214121	Technologue en filature
+214122	Technologue en fabrication d’articles en cuir
+214123	Technologue en confection
+214124	Ingénieur inspecteur en sécurité technique
+214125	Ingénieur de quart
+214126	Chercheur en technologies et procédés de production
+214127	Ingénieur en équipements
+214128	Ingénieur de production
+214129	Ingénieur en robotique
+214190	Autres ingénieurs des procédés et de la production
+214201	Ingénieur en génie civil
+214202	Chercheur en génie civil et en construction
+214301	Ingénieur en protection de l’environnement
+214302	Ingénieur écologue
+214303	Chercheur en écologie
+214390	Autres ingénieurs en environnement
+214401	Ingénieur aéronautique
+214402	Ingénieur en mécatronique
+214403	Ingénieur en véhicules routiers
+214404	Ingénieur en lubrification
+214405	Ingénieur en machinisme agricole
+214406	Ingénieur en chauffage, ventilation et climatisation
+214407	Ingénieur en équipements et outillages industriels
+214408	Ingénieur en outillage
+214409	Ingénieur en énergie nucléaire
+214410	Ingénieur en construction navale
+214411	Technologue en mécanique
+214412	Technologue en soudage
+214413	Ingénieur en mécanique
+214414	Ingénieur de conception
+214415	Spécialiste des transports
+214416	Ingénieur en réparation
+214417	Ingénieur en documentation technique
+214418	Ingénieur en énergétique thermique
+214419	Ingénieur en soudage
+214420	Technologue des transports
+214421	Ingénieur en normalisation
+214422	Ingénieur de maintenance
+214423	Chercheur en génie mécanique et en mécanique
+214424	Ingénieur en génie maritime
+214490	Autres ingénieurs en mécanique
+214501	Technologue en chimie
+214502	Technologue des aliments et des boissons
+214503	Technologue en fabrication de peintures
+214504	Technologue en papeterie
+214505	Technologue en plasturgie
+214506	Technologue des polymères
+214507	Technologue du caoutchouc
+214508	Ingénieur qualité des matières premières
+214509	Ingénieur en biophysique et en chimie
+214510	Ingénieur biochimiste
+214511	Ingénieur chimiste
+214512	Ingénieur qualité en génie chimique
+214513	Chercheur en génie chimique et en technologie chimique
+214514	Ingénieur en raffinage du pétrole
+214590	Autres ingénieurs chimistes
+214601	Ingénieur en travaux de minage
+214602	Ingénieur des mines
+214603	Ingénieur métallurgiste
+214604	Ingénieur en transformation des métaux
+214605	Technologue en transformation des métaux
+214606	Ingénieur en forage de puits
+214607	Chercheur en exploitation minière et en métallurgie
+214608	Ingénieur en extraction de pétrole et de gaz naturel
+214690	Autres ingénieurs des mines, métallurgistes et assimilés
+214901	Ingénieur en radiochimie
+214902	Analyste des communications (hors communications informatiques)
+214903	Analyste de systèmes (hors systèmes informatiques)
+214904	Concepteur de systèmes (hors systèmes informatiques)
+214905	Ingénieur en sécurité au travail
+214906	Ingénieur biomédical
+214907	Ingénieur en équipements optiques
+214908	Ingénieur en matériaux
+214909	Ingénieur en sécurité
+214910	Ingénieur systèmes (hors systèmes informatiques)
+214911	Ingénieur en automatismes
+214912	Ingénieur économiste
+214913	Ingénieur en systèmes techniques
+214914	Ingénieur en gestion des actifs
+214915	Ingénieur en métrologie
+214916	Chercheur dans d’autres domaines de l’ingénierie
+214917	Ingénieur en explosifs
+214918	Ingénieur en sauvetage maritime
+214919	Ingénieur en énergie
+214920	Ingénieur en biomécanique
+214921	Ingénieur qualité
+214922	Ingénieur en nanotechnologies
+214990	Autres spécialistes de l’ingénierie non classés ailleurs
+215101	Ingénieur en électricité
+215102	Ingénieur en systèmes électriques
+215103	Ingénieur électromécanicien
+215104	Technologue en électrotechnique
+215105	Ingénieur en énergie électrique
+215106	Chercheur en génie électrique
+215107	Ingénieur en domotique
+215190	Autres ingénieurs en électricité
+215201	Ingénieur en avionique
+215202	Ingénieur en aéronautique et en astronautique
+215203	Ingénieur en électronique
+215204	Ingénieur en instrumentation de mesure et de contrôle
+215205	Ingénieur en électronique des dispositifs à semi-conducteurs
+215206	Technologue en électronique
+215207	Ingénieur en radioélectronique
+215208	Chercheur en électronique
+215290	Autres ingénieurs en électronique
+215301	Ingénieur en télécommunications
+215302	Technologue en télécommunications
+215303	Ingénieur en radiophysique
+215304	Chercheur en télécommunications
+215305	Ingénieur en radiodiffusion
+215390	Autres ingénieurs en télécommunications
+216101	Architecte
+216102	Chercheur en architecture et en aménagement intérieur
+216201	Architecte paysagiste
+216202	Chercheur en aménagement paysager
+216301	Héraldiste
+216302	Styliste de vêtements
+216303	Créateur de mode
+216304	Designer de mobilier
+216305	Designer industriel
+216306	Designer en bijouterie
+216307	Concepteur d’emballages
+216308	Affichiste
+216309	Designer textile
+216310	Artiste designer
+216390	Autres designers de produits et stylistes de mode
+216401	Ingénieur en circulation routière
+216402	Planificateur des systèmes de circulation routière
+216403	Urbaniste
+216404	Spécialiste de l’aménagement du territoire
+216490	Autres urbanistes et spécialistes de la planification de la circulation routière
+216501	Cartographe
+216502	Géomètre
+216503	Géomètre des mines
+216504	Topographe
+216505	Spécialiste de l’aménagement foncier
+216506	Ingénieur en aménagement foncier
+216507	Chercheur en cartographie et en topographie
+216508	Ingénieur géodésien
+216590	Autres cartographes et topographes
+216601	Graphiste
+216602	Designer de sites web
+216603	Designer multimédia
+216604	Graphiste en édition imprimée
+216605	Graphiste publicitaire
+216606	Illustrateur de livres
+216690	Autres graphistes et designers multimédias
+221101	Médecin de famille
+221102	Médecin assistant
+221103	Médecin stagiaire
+221104	Docteur en médecine
+221105	Chercheur en médecine de famille
+221106	Médecin résident en médecine de famille
+221190	Autres médecins généralistes
+221201	Médecin spécialiste
+221202	Médecin résident en spécialité
+221203	Chercheur en médecine (hors médecine de famille)
+221204	Médecin stagiaire en pratique spécialisée
+222101	Infirmier
+222102	Chercheur en soins infirmiers
+222201	Sage-femme
+223001	Homéopathe
+223090	Autres praticiens des médecines traditionnelles et populaires
+225001	Vétérinaire
+225002	Chercheur en médecine vétérinaire
+226101	Chirurgien-dentiste
+226102	Chercheur en odontologie
+226201	Pharmacien
+226202	Chercheur en pharmacie
+226301	Spécialiste de la santé au travail
+226302	Hygiéniste de l’environnement
+226303	Spécialiste de la santé publique
+226304	Écologue de la santé
+226305	Gestionnaire de services de soins
+226306	Chercheur en santé publique et en épidémiologie
+226307	Spécialiste de l’éducation à la santé
+226308	Coordinateur de la sécurité au travail
+226309	Spécialiste de la radioprotection
+226310	Spécialiste de la promotion des modes de vie sains
+226390	Autres spécialistes de la santé environnementale, de la santé au travail et de l’hygiène
+226401	Kinésithérapeute
+226490	Autres kinésithérapeutes
+226501	Diététicien
+226502	Spécialiste de la nutrition sportive
+226503	Médecin nutritionniste
+226590	Autres diététiciens et spécialistes de la nutrition
+226601	Orthophoniste
+226602	Audiologiste
+226690	Autres audiologistes et orthophonistes
+226701	Optométriste
+226790	Autres optométristes
+226901	Pathologiste clinique
+226902	Pathologiste médico-légal
+226903	Médecin pathologiste
+226904	Entomologiste médical
+226905	Généticien médical
+226906	Expert en médecine légale
+226907	Chercheur dans d’autres domaines de la santé, de la pharmacie et de la médecine vétérinaire (hors soins infirmiers)
+226908	Auditeur médical
+226909	Art-thérapeute
+226910	Inspecteur des services de santé
+226911	Inspecteur des activités pharmaceutiques
+226912	Ergothérapeute
+226913	Kinésiologue
+226990	Autres spécialistes de la santé non classés ailleurs
+231001	Enseignant du supérieur
+232001	Professeur d’enseignement professionnel
+233001	Enseignant du premier ou du second cycle du secondaire
+234101	Enseignant du primaire
+234102	Enseignant d’une discipline à l’école primaire
+234190	Autres enseignants du primaire
+234201	Éducateur en crèche ou en jardin d’enfants
+234202	Enseignant en classe préparatoire à l’école primaire
+234203	Enseignant du préscolaire
+234290	Autres enseignants du préscolaire
+235101	Conseiller en éducation
+235102	Concepteur de programmes d’enseignement
+235103	Spécialiste des méthodes pédagogiques
+235104	Chercheur en méthodes d’enseignement
+235105	Inspecteur des écoles
+235106	Responsable des services éducatifs
+235107	Spécialiste de l’éducation des adultes (andragogue)
+235108	Spécialiste des sciences de l’éducation
+235190	Autres spécialistes des méthodes d’enseignement
+235201	Enseignant spécialisé
+235202	Logopède en milieu scolaire
+235203	Enseignant spécialisé auprès des personnes aveugles ou malvoyantes
+235204	Enseignant spécialisé auprès des personnes sourdes ou malentendantes
+235205	Enseignant auprès de personnes ayant d’autres besoins éducatifs particuliers
+235290	Autres enseignants spécialisés auprès des élèves à besoins éducatifs particuliers
+235301	Enseignant de langues étrangères dans l’éducation non formelle
+235401	Enseignant de musique dans l’éducation non formelle
+235501	Enseignant de disciplines artistiques dans l’éducation non formelle
+235601	Enseignant d’informatique dans l’éducation non formelle
+235901	Éducateur social
+235902	Éducateur
+235903	Enseignant de langue maternelle et de disciplines apparentées dans l’éducation non formelle
+235904	Chercheur dans d’autres domaines de l’enseignement
+235905	Éducateur chargé de l’accueil périscolaire après la classe
+235906	Enseignant de sport, d’éducation physique et de disciplines apparentées dans l’éducation non formelle
+235907	Enseignant de mathématiques, de physique, de chimie et de disciplines apparentées dans l’éducation non formelle
+235908	Coach en développement personnel
+235990	Autres spécialistes de l’enseignement non classés ailleurs
+241101	Spécialiste de la comptabilité (comptable)
+241102	Auditeur
+241103	Contrôleur financier
+241104	Chercheur en comptabilité
+241105	Administrateur de procédures d’insolvabilité
+241106	Assistant d’un administrateur de procédures d’insolvabilité
+241190	Autres spécialistes de la comptabilité (comptables)
+241201	Planificateur de projets immobiliers
+241202	Conseiller financier
+241203	Planificateur financier
+241204	Gestionnaire financier
+241205	Chercheur en finance
+241206	Conseiller en matière de retraite
+241207	Conseiller en investissements
+241208	Conseiller fiscal
+241209	Conseiller en crédit-bail
+241290	Autres conseillers financiers et en investissements
+241301	Analyste en investissements
+241302	Analyste financier
+241303	Spécialiste des opérations bancaires
+241390	Autres analystes financiers
+242101	Analyste d’affaires
+242102	Analyste en organisation et méthodes
+242103	Conseiller d’entreprise
+242104	Consultant en management
+242105	Chercheur en sciences de gestion
+242106	Responsable qualité
+242107	Auditeur interne
+242190	Autres analystes en gestion et en organisation
+242201	Chef de projet
+242202	Coordinateur de programmes
+242203	Spécialiste de l’administration publique
+242204	Analyste des politiques et des orientations stratégiques
+242205	Analyste de l’information
+242206	Spécialiste de l’administration
+242207	Spécialiste de la gestion documentaire
+242290	Autres spécialistes des politiques publiques et de l’administration
+242301	Spécialiste de la gestion de carrière
+242302	Spécialiste de l’emploi
+242303	Spécialiste de la gestion du personnel
+242304	Conseiller en placement professionnel
+242305	Conseiller en orientation professionnelle
+242306	Spécialiste du recrutement
+242307	Chercheur en ressources humaines et en orientation professionnelle
+242308	Conseiller en choix de métier
+242390	Autres spécialistes des ressources humaines et de l’orientation professionnelle
+242401	Spécialiste de la formation du personnel
+242402	Ingénieur en formation du personnel
+242403	Maître d’apprentissage en production industrielle
+242490	Autres spécialistes de la formation et du développement des compétences du personnel
+243101	Organisateur de campagnes publicitaires
+243102	Analyste d’études de marché
+243103	Spécialiste de la gestion logistique
+243104	Spécialiste des techniques de promotion des ventes
+243105	Responsable des ventes
+243106	Spécialiste du marketing
+243107	Responsable des activités touristiques
+243108	Ingénieur chargé des contrats
+243109	Chef de produit
+243110	Spécialiste de la gestion des transports
+243111	Spécialiste des achats de biens et de services
+243112	Spécialiste de la coordination éditoriale
+243113	Spécialiste du marketing numérique
+243114	Spécialiste de la publicité
+243115	Spécialiste de la gestion des approvisionnements
+243116	Organisateur d’événements culturels
+243117	Spécialiste de la gestion de la relation client
+243118	Spécialiste de la tarification
+243119	Organisateur d’événements sportifs
+243190	Autres spécialistes de la publicité, du marketing et de la vente
+243201	Chargé des relations publiques
+243202	Porte-parole auprès de la presse
+243203	Représentant d’intérêts (lobbyiste)
+243290	Autres spécialistes des relations publiques
+243301	Représentant commercial (hors TIC)
+243302	Représentant commercial en produits industriels
+243303	Représentant commercial en produits médicaux et pharmaceutiques
+243304	Représentant ou conseiller technico-commercial (hors TIC)
+243305	Spécialiste de la gestion des services de garantie (hors TIC)
+243390	Autres spécialistes des ventes dans les secteurs technique et médical (hors TIC)
+243401	Représentant commercial en services informatiques et de communication
+243402	Spécialiste de la gestion des services de garantie en informatique et communication
+243490	Autres spécialistes de la vente de services informatiques et de communication
+251101	Analyste de systèmes informatiques et de communication
+251102	Analyste de systèmes d’information géographique
+251103	Analyste de systèmes graphiques
+251104	Architecte de systèmes informatiques et de communication
+251105	Informaticien
+251106	Consultant en technologies de l’information et de la communication
+251107	Consultant en systèmes informatiques
+251108	Analyste de systèmes d’information économique
+251109	Auditeur informatique
+251110	Analyste de l’expérience utilisateur
+251111	Analyste de données
+251112	Scientifique des données (chercheur en informatique)
+251190	Autres analystes de systèmes informatiques
+251201	Ingénieur en systèmes informatiques
+251202	Ingénieur logiciel
+251203	Développeur de logiciels
+251204	Concepteur de logiciels
+251205	Analyste logiciel
+251206	Ingénieur en applications informatiques
+251207	Ingénieur en informatique en nuage
+251208	Développeur d’interfaces utilisateur
+251290	Autres développeurs de logiciels
+251301	Développeur web
+251302	Développeur d’applications multimédias
+251303	Développeur de jeux vidéo sur ordinateur
+251304	Développeur de services web
+251305	Responsable des contenus web
+251306	Concepteur d’interfaces utilisateur
+251307	Expert en référencement naturel
+251390	Autres développeurs web et multimédias
+251401	Programmeur d’applications
+251402	Programmeur de systèmes d’information économique
+251403	Ingénieur programmeur
+251404	Chercheur en programmation informatique
+251405	Programmeur informatique
+251490	Autres développeurs d’applications
+251901	Testeur de logiciels
+251902	Chef de projet en technologies de l’information et de la communication
+251903	Responsable de l’assurance qualité des TIC
+251904	Analyste de tests en informatique et communication
+251990	Autres développeurs et analystes de logiciels et d’applications non classés ailleurs
+252101	Analyste de bases de données
+252102	Administrateur de bases de données
+252103	Spécialiste des bases de données
+252104	Programmeur de bases de données
+252105	Spécialiste du stockage des données
+252190	Autres concepteurs et administrateurs de bases de données
+252201	Administrateur de réseaux
+252202	Administrateur de systèmes informatiques et de communication
+252203	Administrateur de systèmes informatiques
+252290	Autres administrateurs de systèmes informatiques
+252301	Analyste des communications informatiques
+252302	Analyste réseau
+252303	Administrateur de réseau informatique
+252304	Programmeur de systèmes de communication
+252305	Ingénieur en réseaux informatiques et de communication
+252306	Architecte de réseaux informatiques et de communication
+252307	Responsable de la planification des capacités des TIC
+252390	Autres spécialistes des réseaux informatiques
+252901	Ingénieur en fouille de données
+252902	Maquettiste en publication assistée par ordinateur
+252903	Ingénieur en traitement de l’information scientifique et technique
+252904	Spécialiste de la sécurité des TIC
+252905	Ingénieur en systèmes informatisés de gestion de la production
+252906	Ingénieur informaticien
+252907	Ingénieur d’exploitation des systèmes informatiques
+252908	Chercheur dans d’autres domaines de l’informatique
+252909	Administrateur de la sécurité des TIC
+252910	Ingénieur en sécurité des TIC
+252911	Gestionnaire de la sécurité des TIC
+252912	Spécialiste de la sécurité informatique
+252913	Ingénieur des connaissances
+252914	Responsable de la continuité d’activité des TIC
+252915	Ingénieur en sécurité des systèmes embarqués
+252916	Expert en investigation numérique
+252917	Responsable de la sécurité des TIC
+252990	Autres spécialistes des bases de données et des réseaux non classés ailleurs
+261101	Avocat
+261102	Mandataire ou fiduciaire
+261103	Juriste
+261104	Procureur
+261105	Huissier de justice
+261190	Autres juristes
+261201	Juge
+261901	Conseiller auprès d’un tribunal
+261902	Jurisconsulte
+261903	Mandataire chargé des réclamations d’assurance
+261904	Notaire
+261905	Enquêteur
+261906	Délégué à la protection des données
+261907	Responsable de la conformité
+261908	Médiateur judiciaire
+261990	Autres spécialistes du droit
+262101	Archiviste
+262102	Conservateur de collections
+262103	Spécialiste des musées
+262104	Chercheur en archivistique et en muséologie
+262190	Autres spécialistes des archives et des musées
+262201	Documentaliste
+262202	Spécialiste des services d’information commerciale
+262203	Spécialiste des services d’information technique
+262204	Bibliothécaire
+262205	Bibliographe
+262206	Chercheur en bibliothéconomie ou dans une discipline apparentée
+262290	Autres bibliothécaires et spécialistes de l’information
+263101	Économètre
+263102	Économiste
+263103	Économiste financier
+263104	Économiste du travail
+263105	Économiste analyste
+263106	Économiste des approvisionnements
+263107	Économiste chargé de la gestion des contrats et des réclamations
+263190	Autres économistes
+263201	Anthropologue
+263202	Archéologue
+263203	Ethnologue
+263204	Géographe
+263205	Sociologue
+263206	Chercheur en sociologie, anthropologie ou dans une discipline apparentée
+263207	Ethnographe
+263290	Autres sociologues, anthropologues et assimilés
+263301	Généalogiste
+263302	Historien
+263303	Philosophe
+263304	Politologue
+263305	Chercheur en philosophie, histoire, sciences politiques ou études culturelles
+263306	Spécialiste des cultures ethniques
+263307	Spécialiste du patrimoine culturel
+263390	Autres philosophes, historiens et politologues
+263401	Psychologue
+263402	Psychologue en milieu médical
+263403	Psychologue scolaire
+263404	Psychologue des organisations
+263405	Psychologue psychothérapeute
+263406	Psychologue social
+263407	Chercheur en psychologie
+263408	Psychologue judiciaire
+263409	Psychologue du sport
+263410	Psychologue militaire
+263490	Autres psychologues
+263501	Spécialiste de l’aide sociale
+263502	Travailleur social
+263503	Conseiller social
+263504	Spécialiste de la réadaptation sociale
+263505	Spécialiste de la réadaptation des personnes en situation de handicap
+263506	Chercheur en travail social
+263507	Responsable du travail social
+263508	Médiateur
+263509	Spécialiste de l’adoption
+263510	Spécialiste des activités de loisirs
+263511	Animateur jeunesse
+263590	Autres travailleurs sociaux et conseillers en action sociale
+263601	Aumônier
+263602	Ministre du culte
+263603	Missionnaire
+263604	Moine
+263605	Religieuse
+263606	Théologien
+263690	Autres ministres du culte et professionnels des religions
+264101	Écrivain
+264102	Biographe
+264103	Concepteur-rédacteur publicitaire
+264104	Rédacteur technique
+264105	Critique
+264106	Dramaturge
+264107	Éditeur scientifique
+264108	Éditeur de livres
+264109	Éditeur de textes de liaison et de narration
+264110	Réviseur de manuscrits
+264111	Réviseur de scénarios
+264112	Poète
+264113	Styliste littéraire
+264114	Éditeur de livres en braille
+264190	Autres auteurs et écrivains
+264201	Chroniqueur
+264202	Animateur d’émission
+264203	Commentateur sportif
+264204	Correspondant de presse
+264205	Rédacteur
+264206	Journaliste
+264207	Éditeur technique
+264208	Reporter
+264290	Autres journalistes
+264301	Étymologiste
+264302	Graphologue
+264303	Spécialiste de la littérature
+264304	Philologue
+264305	Folkloriste
+264306	Spécialiste de la normalisation linguistique
+264307	Conseiller en langue lituanienne
+264308	Linguiste
+264309	Interprète en langue des signes
+264310	Traducteur ou interprète
+264311	Chercheur en linguistique et en littérature
+264312	Sous-titreur
+264390	Autres traducteurs, interprètes et linguistes
+265101	Artiste plasticien
+265102	Restaurateur d’œuvres d’art
+265103	Historien de l’art
+265104	Restaurateur de monuments architecturaux
+265105	Artisan d’art populaire
+265190	Autres artistes plasticiens
+265201	Compositeur
+265202	Arrangeur musical
+265203	Musicien
+265204	Musicologue
+265205	Chanteur
+265206	Chanteur d’opéra
+265207	Transpositeur de partitions musicales
+265208	Maître de chapelle
+265209	Chef d’orchestre
+265210	Premier violon solo
+265211	Assistant du chef d’orchestre
+265212	Musicien accompagnateur
+265213	Chef de chœur
+265214	Assistant du chef de chœur
+265215	Interprète de musique folklorique
+265216	Ethnomusicologue
+265290	Autres musiciens, chanteurs et compositeurs
+265301	Arrangeur de ballet
+265302	Chorégraphe
+265303	Danseur de ballet
+265304	Danseur
+265305	Danseur de danses folkloriques et traditionnelles
+265306	Maître de ballet
+265307	Assistant du maître de ballet
+265390	Autres danseurs et chorégraphes
+265401	Producteur
+265402	Réalisateur ou metteur en scène
+265403	Assistant à la réalisation ou à la mise en scène
+265404	Organisateur de concerts et de spectacles
+265490	Autres réalisateurs, metteurs en scène et producteurs de cinéma, de théâtre et de spectacles
+265501	Acteur
+265502	Parodiste
+265503	Conteur
+265504	Mime (acteur de pantomime)
+265590	Autres acteurs
+265601	Présentateur du journal d’information
+265602	Annonceur de radio ou de télévision
+265690	Autres présentateurs de radio, de télévision et d’autres médias
+265901	Présentateur d’événements (maître de cérémonie)
+265902	Disc-jockey (animateur de soirées dansantes)
+265903	Acrobate
+265904	Clown
+265905	Humoriste
+265906	Hypnotiseur
+265907	Illusionniste
+265908	Imitateur de sons de la nature
+265909	Jongleur
+265910	Marionnettiste
+265911	Dresseur d’animaux sauvages
+265912	Acrobate aérien
+265913	Animateur de club de loisirs
+265914	Directeur d’un groupe folklorique
+265915	Artiste de tradition populaire
+265990	Autres artistes créateurs et interprètes non classés ailleurs
+311101	Technicien en astronomie
+311102	Technicien en chimie
+311103	Technicien en géologie
+311104	Technicien en géophysique
+311105	Technicien en météorologie
+311106	Technicien en océanographie
+311107	Technicien en physique
+311108	Technicien en travaux de minage
+311109	Métrologue
+311110	Technicien en métrologie
+311111	Contrôleur en métrologie
+311190	Autres techniciens en chimie et en sciences physiques
+311201	Métreur en génie civil
+311202	Technicien en génie civil
+311203	Technicien en hydrologie
+311204	Technicien en topographie
+311205	Technicien en géotechnique
+311206	Technicien des systèmes de sécurité des bâtiments
+311207	Inspecteur du service national de prévention des incendies
+311208	Technicien du service d’entretien des bâtiments
+311290	Autres techniciens du génie civil
+311301	Évaluateur d’équipements électrotechniques
+311302	Électrotechnicien
+311303	Technicien en systèmes électriques
+311304	Technicien en énergie électrique
+311305	Inspecteur qualité des produits électriques
+311306	Technicien en électromécanique
+311390	Autres techniciens en électricité
+311401	Évaluateur d’équipements électroniques
+311402	Technicien en équipements électroniques
+311403	Technicien en instruments de mesure
+311404	Technicien en dispositifs à semi-conducteurs
+311405	Technicien en électronique
+311406	Inspecteur qualité des produits électroniques
+311490	Autres techniciens en électronique
+311501	Technicien en estimation des coûts en génie mécanique
+311502	Technicien en construction navale
+311503	Technicien en construction de machines
+311504	Technicien aéronautique
+311505	Technicien en machinisme agricole
+311506	Technicien en chauffage, ventilation et réfrigération
+311507	Technicien en machines et outillages industriels
+311508	Technicien de fabrication d’instruments de mesure
+311509	Technicien en lubrification
+311510	Technicien en équipements de construction navale
+311511	Technicien en équipements de production d’énergie nucléaire
+311512	Technicien d’exploitation et de réparation des équipements
+311513	Contremaître d’exploitation des équipements
+311514	Technicien de réparation
+311515	Technicien en génie aéronautique
+311516	Technicien en génie maritime
+311517	Technicien en mécanique
+311518	Expert maritime
+311519	Inspecteur de véhicules
+311520	Inspecteur qualité des produits mécaniques
+311521	Contrôleur en centre de contrôle technique des véhicules routiers
+311522	Technicien des transports
+311523	Technicien en mécatronique
+311590	Autres techniciens en génie mécanique
+311601	Évaluateur de technologies chimiques
+311602	Technicien en génie chimique
+311603	Technicien en procédés chimiques
+311604	Technicien en extraction et distribution de gaz naturel
+311605	Technicien de laboratoire de chimie
+311606	Technicien d’exploitation de gisement pétrolier
+311690	Autres techniciens en génie chimique
+311701	Technicien en extraction de pétrole et de gaz naturel
+311702	Technicien en génie minier
+311703	Technicien en métallurgie
+311790	Autres techniciens des mines et de la métallurgie
+311801	Dessinateur technique
+311802	Illustrateur technique
+311890	Autres dessinateurs techniques
+311901	Technicien en planification
+311902	Technicien des méthodes de production
+311903	Technicien en équipements de sécurité
+311904	Technicien en conception de systèmes (hors systèmes informatiques)
+311905	Technicien en organisation du travail et en détermination des temps standards
+311906	Technicien en normalisation
+311907	Technicien des procédés industriels
+311908	Technicien en robotique
+311990	Autres techniciens des sciences physiques et de l’ingénierie non classés ailleurs
+312101	Contremaître en extraction pétrolière
+312102	Contremaître de carrière
+312103	Chef d’équipe de forage
+312190	Autres contremaîtres et chefs d’équipe des industries extractives
+312201	Contremaître de quart
+312202	Contremaître d’unité de production
+312203	Contremaître d’atelier de réparation
+312204	Chef d’équipe de production
+312205	Contremaître d’assemblage
+312206	Contremaître en soudage
+312290	Autres contremaîtres et chefs d’équipe de production
+312301	Contremaître de pose de voies ferrées
+312302	Contremaître de travaux sur les ponts
+312303	Contremaître de travaux routiers
+312304	Chef d’équipe du bâtiment
+312305	Contremaître du bâtiment
+312390	Autres contremaîtres et chefs d’équipe du bâtiment
+313101	Conducteur de centrale électrique
+313201	Conducteur d’installations de traitement de l’eau
+313202	Conducteur d’appareils de traitement des eaux usées
+313203	Conducteur d’incinérateur de déchets
+313204	Machiniste de station de compression
+313205	Machiniste de station de pompage
+313206	Conducteur d’installation de production d’eau potable
+313290	Autres conducteurs d’incinérateurs et d’installations de traitement de l’eau
+313301	Conducteur d’installation de traitement chimique ou similaire
+313302	Conducteur d’installation de traitement thermique pour procédés chimiques et similaires
+313303	Conducteur d’installation de traitement chimique des matières radioactives
+313390	Autres opérateurs de contrôle des installations de traitement chimique
+313401	Opérateur d’usine de raffinage du pétrole et de traitement du gaz naturel
+313501	Conducteur de four de fusion des métaux
+313590	Autres opérateurs de contrôle des procédés métallurgiques
+313901	Technicien sur robots
+313902	Conducteur de ligne d’assemblage automatisée
+313903	Opérateur de robots
+313990	Autres techniciens du contrôle des procédés industriels non classés ailleurs
+314101	Laborantin en biologie
+314102	Laborantin en pharmacologie
+314103	Laborantin en microbiologie
+314104	Laborantin en biochimie
+314105	Agent de prélèvement d’échantillons
+314190	Autres techniciens des sciences de la vie (hors techniciens de laboratoires médicaux et d’anatomie pathologique)
+314201	Inspecteur d’État chargé de la sélection animale
+314202	Technicien en agronomie
+314203	Technicien d’expérimentation en cultures
+314204	Technicien en floriculture
+314205	Technicien en cultures maraîchères
+314206	Technicien en arboriculture fruitière
+314207	Technicien en pédologie
+314208	Technicien en aménagement paysager
+314290	Autres techniciens agricoles
+314301	Inspecteur d’État chargé de la protection de l’environnement
+314302	Technicien en sylviculture
+314303	Technicien en aménagement forestier
+314304	Garde forestier
+314305	Contremaître d’exploitation forestière
+314306	Contremaître de pépinière forestière
+314307	Agent d’inventaire forestier
+314308	Technicien en études cynégétiques
+314309	Garde de réserve naturelle
+314310	Garde-chasse
+314311	Spécialiste de la chasse
+314390	Autres spécialistes de niveau intermédiaire en sylviculture
+315101	Officier mécanicien de quart
+315102	Chef mécanicien de navire
+315103	Second mécanicien de navire
+315104	Technicien des équipements de navires de mer
+315105	Mécanicien frigoriste de bord
+315190	Autres mécaniciens de marine
+315201	Capitaine de navire
+315202	Officier de pont
+315203	Acconier
+315204	Skipper
+315205	Capitaine de port
+315206	Pilote maritime
+315207	Navigateur maritime
+315290	Autres officiers de pont et capitaines de navire
+315301	Commandant de bord d’aéronef
+315302	Navigateur aérien
+315303	Pilote de ligne
+315304	Pilote d’hélicoptère
+315305	Pilote d’essai
+315306	Pilote instructeur
+315307	Pilote privé
+315308	Pilote de l’aviation commerciale
+315309	Mécanicien navigant
+315310	Pilote de planeur
+315311	Pilote de ballon libre
+315312	Instructeur de vol
+315313	Télépilote de drone
+315314	Astronaute
+315390	Autres pilotes d’aéronefs et assimilés
+315401	Contrôleur d’aérodrome
+315402	Contrôleur d’approche
+315403	Régulateur du trafic aérien
+315404	Contrôleur aérien régional
+315405	Opérateur d’information de vol
+315406	Contrôleur aérien instructeur
+315490	Autres contrôleurs aériens
+315501	Technicien de la sécurité aérienne
+315502	Technicien d’aérodrome
+315590	Autres techniciens en électronique de sécurité aérienne
+321101	Technologue en radiologie
+321102	Technologue en explorations fonctionnelles
+321103	Perfusionniste
+321104	Technologue en mammographie
+321190	Autres techniciens en imagerie médicale et en équipements médicaux
+321201	Technologue en diagnostic anatomopathologique et médico-légal
+321202	Technologue biomédical
+321203	Laborantin vétérinaire
+321290	Autres techniciens de laboratoires médicaux et d’anatomie pathologique
+321301	Préparateur en pharmacie (assistant du pharmacien)
+321401	Prothésiste dentaire
+321402	Technologue en orthopédie
+321403	Fabricant de matériel chirurgical
+321404	Technicien en aides techniques pour personnes en situation de handicap
+321490	Autres techniciens médicaux et dentaires
+322101	Infirmier assistant
+322102	Infirmier stagiaire
+322190	Autres professionnels des soins infirmiers de niveau intermédiaire
+322201	Sage-femme assistante
+322290	Autres professionnels de l’obstétrique de niveau intermédiaire
+323001	Praticien non diplômé de médecine populaire
+323002	Herboriste
+323090	Autres praticiens de niveau intermédiaire des médecines traditionnelles et populaires
+324001	Technicien vétérinaire
+324090	Autres techniciens et assistants vétérinaires
+325101	Assistant dentaire
+325102	Hygiéniste bucco-dentaire
+325190	Autres assistants dentaires et hygiénistes bucco-dentaires
+325201	Statisticien médical
+325202	Agent de codification des données statistiques médicales
+325203	Agent d’accueil et d’enregistrement en établissement médical
+325290	Autres techniciens des dossiers médicaux et de l’information en santé
+325301	Spécialiste de la promotion de la santé publique
+325302	Administrateur de santé publique
+325390	Autres agents de santé publique
+325401	Vendeur d’articles d’optique
+325402	Lunetier
+325403	Opticien spécialisé en lentilles de contact
+325490	Autres opticiens
+325501	Assistant en ergothérapie
+325502	Assistant en kinésithérapie
+325503	Spécialiste du massage thérapeutique
+325590	Autres techniciens et assistants en kinésithérapie
+325601	Assistant médical
+325701	Inspecteur de l’hygiène du travail
+325702	Inspecteur de la sécurité des produits non alimentaires
+325703	Inspecteur de la sécurité sanitaire des aliments
+325704	Inspecteur de la santé et de la sécurité au travail
+325705	Inspecteur de la protection des consommateurs et de la sécurité sanitaire
+325706	Spécialiste de la santé et de la sécurité au travail
+325707	Spécialiste de la gestion des déchets dangereux
+325790	Autres inspecteurs et agents de santé environnementale et de santé au travail
+325801	Régulateur des appels d’urgence médicale
+325802	Ambulancier paramédical en soins d’urgence
+325890	Autres agents des services d’aide médicale urgente
+325901	Spécialiste de la prononciation (orthoépie)
+325902	Cosmétologue
+325990	Autres professionnels de santé de niveau intermédiaire non classés ailleurs
+331101	Courtier en valeurs mobilières
+331102	Courtier financier
+331103	Gestionnaire d’actifs
+331104	Négociateur en produits financiers
+331190	Autres agents de change et courtiers en valeurs mobilières et en produits financiers
+331201	Spécialiste des prêts
+331202	Spécialiste du crédit hypothécaire
+331290	Autres spécialistes du crédit et des prêts
+331301	Assistant comptable
+331302	Assistant d’audit
+331390	Autres spécialistes de la comptabilité de niveau intermédiaire
+331401	Assistant d’actuaire
+331402	Assistant de mathématicien
+331403	Assistant statisticien
+331490	Autres spécialistes de niveau intermédiaire des statistiques, des mathématiques et des disciplines apparentées
+331501	Expert en sinistres
+331502	Expert en réclamations d’assurance
+331503	Évaluateur de biens ou d’entreprises
+331504	Gestionnaire des indemnisations d’assurance
+331505	Gemmologue
+331590	Autres experts en sinistres et spécialistes de l’évaluation
+332101	Agent d’assurance
+332102	Courtier en assurances
+332103	Conseiller en risques d’assurance
+332190	Autres agents d’assurance
+332201	Conseiller de service après-vente
+332202	Agent commercial
+332203	Représentant commercial
+332290	Autres représentants commerciaux
+332301	Agent des achats
+332302	Agent d’approvisionnement
+332303	Fournisseur
+332304	Logisticien
+332305	Acheteur
+332306	Spécialiste des achats
+332390	Autres spécialistes des achats
+332401	Courtier maritime
+332402	Courtier en marchandises
+332490	Autres courtiers en marchandises
+333101	Agent du service du fret
+333102	Transitaire
+333103	Courtier en douane
+333104	Agent maritime
+333105	Agent de transport
+333106	Spécialiste de l’import-export
+333107	Déclarant en douane
+333190	Autres agents de dédouanement et de transport de marchandises
+333201	Organisateur d’événements
+333202	Organisateur de conférences
+333203	Organisateur de mariages
+333204	Organisateur de programmes éducatifs
+333205	Responsable événementiel
+333290	Autres organisateurs de conférences et d’événements
+333301	Agent de placement
+333302	Agent chargé de la conclusion des contrats de travail
+333390	Autres agents de placement et agents chargés des contrats de travail
+333401	Agent immobilier (courtier)
+333402	Vendeur de biens immobiliers
+333403	Agent de transactions patrimoniales
+333404	Vendeur de biens
+333405	Administrateur de biens
+333490	Autres agents et négociateurs immobiliers
+333901	Agent de brevets
+333902	Mandataire en brevets
+333903	Commissaire-priseur
+333904	Agent littéraire
+333905	Agent de représentation d’œuvres musicales
+333906	Agent sportif
+333907	Agent de théâtre
+333908	Agent de publicité
+333909	Responsable des services aux entreprises
+333910	Agent du service des passagers
+333911	Vendeur d’espaces publicitaires
+333912	Guide touristique
+333913	Agent de voyages
+333914	Gestionnaire du service clientèle
+333990	Autres agents de services aux entreprises non classés ailleurs
+334101	Administrateur de bureau
+334102	Employé principal du service administratif
+334103	Opérateur principal de saisie de données
+334104	Chef d’équipe d’un centre d’appels ou de contact
+334190	Autres agents principaux des services de bureau
+334201	Greffier d’audience
+334202	Secrétaire de l’administration d’un tribunal
+334203	Secrétaire d’une institution judiciaire
+334290	Autres secrétaires des institutions judiciaires
+334301	Assistant de service ou de spécialiste
+334302	Assistant de direction d’une entreprise ou d’un établissement
+334303	Agent chargé de la correspondance
+334304	Agent chargé des comptes rendus sténographiques
+334305	Administrateur
+334306	Administrateur de projet
+334307	Secrétaire particulier (assistant personnel)
+334308	Courrier diplomatique
+334309	Secrétaire de consulat
+334310	Coordinateur de projet
+334311	Assistant de gestion
+334390	Autres administrateurs
+334401	Administrateur de services médicaux
+334402	Administrateur de services de soins esthétiques et de bien-être
+334490	Autres secrétaires médicaux
+335101	Spécialiste du service national des gardes-frontières
+335102	Enquêteur du service national des gardes-frontières
+335103	Inspecteur des douanes
+335104	Garde-frontière
+335190	Autres inspecteurs des douanes et des frontières
+335201	Agent de niveau intermédiaire de l’inspection fiscale
+335202	Déclarant à l’importation et à l’exportation
+335290	Autres agents des services fiscaux de niveau intermédiaire
+335301	Spécialiste du service des retraites
+335302	Spécialiste du service des allocations
+335390	Autres spécialistes des prestations sociales
+335401	Agent chargé de la délivrance de licences
+335402	Spécialiste des services de l’immigration
+335403	Inspecteur des services de l’immigration
+335490	Autres agents chargés de la délivrance de licences
+335501	Enquêteur de police
+335502	Spécialiste des services de police
+335590	Autres spécialistes et enquêteurs de police
+335901	Enquêteur sur les causes d’incendie
+335902	Spécialiste de la sécurité incendie
+335903	Spécialiste du contrôle des prix
+335904	Spécialiste au sein d’une administration publique
+335905	Inspecteur d’une institution de l’État
+335990	Autres agents de la fonction publique de niveau intermédiaire non classés ailleurs
+341101	Assistant du procureur
+341102	Assistant d’avocat
+341103	Assistant d’un agent ou d’un gestionnaire d’assurance
+341104	Assistant de juge
+341105	Assistant de courtier
+341106	Assistant juridique
+341107	Clerc d’huissier de justice
+341108	Clerc de notaire
+341109	Détective privé
+341190	Autres professionnels de niveau intermédiaire du droit et des domaines apparentés
+341201	Spécialiste de l’aide sociale de niveau intermédiaire
+341202	Auxiliaire de vie
+341203	Assistant personnel
+341204	Animateur d’activités de loisirs pour les jeunes
+341205	Conseiller en développement personnel
+341290	Autres travailleurs sociaux de niveau intermédiaire
+341301	Employé d’une communauté religieuse
+341302	Sacristain
+341303	Accompagnateur spirituel
+341390	Autres professionnels des cultes de niveau intermédiaire
+342101	Sportif
+342102	Sportif professionnel
+342190	Autres sportifs et joueurs
+342201	Entraîneur sportif
+342202	Moniteur de sport
+342203	Arbitre sportif
+342204	Moniteur de ski
+342205	Moniteur de natation
+342206	Moniteur de sports traditionnels
+342290	Autres entraîneurs, moniteurs et arbitres sportifs
+342301	Moniteur de voile
+342302	Moniteur de remise en forme
+342303	Moniteur d’équitation
+342304	Entraîneur personnel
+342305	Moniteur de plongée
+342306	Moniteur de salle de musculation
+342307	Moniteur d’activités touristiques
+342390	Autres instructeurs et responsables de programmes de remise en forme et de loisirs
+343101	Photographe
+343102	Correspondant photographe
+343103	Opérateur de prise de vues cinématographiques
+343104	Photojournaliste
+343105	Photographe aérien
+343190	Autres photographes
+343201	Décorateur d’intérieur
+343202	Concepteur de décors
+343203	Designer d’intérieur
+343290	Autres designers et décorateurs d’intérieur
+343301	Taxidermiste
+343302	Technicien de galerie d’art
+343303	Technicien de musée
+343304	Technicien de bibliothèque
+343305	Décorateur de supports d’exposition
+343390	Autres techniciens de galeries d’art, de musées et de bibliothèques
+343401	Chef cuisinier
+343402	Chef pâtissier
+343490	Autres chefs cuisiniers
+343501	Assistant du réalisateur ou du metteur en scène
+343502	Animateur d’événements
+343503	Souffleur de théâtre
+343504	Technicien de scène
+343505	Technicien en effets spéciaux
+343506	Danseur de rue
+343507	Musicien de rue
+343508	Technicien d’éclairage
+343509	Coordinateur de cascades
+343510	Tatoueur
+343590	Autres professionnels des arts et de la culture de niveau intermédiaire non classés ailleurs
+351101	Opérateur de matériel informatique
+351102	Opérateur de centre de données
+351190	Autres techniciens d’exploitation des systèmes informatiques et de communication
+351201	Technicien informatique
+351202	Responsable du service d’assistance aux utilisateurs des TIC
+351203	Technicien du service d’assistance aux utilisateurs des TIC
+351204	Technicien en sécurité des TIC
+351290	Autres techniciens d’assistance aux utilisateurs de systèmes informatiques et de communication
+351301	Technicien en conception de systèmes informatiques
+351302	Technicien en réseaux informatiques et de communication
+351390	Autres techniciens en réseaux et systèmes informatiques
+351401	Technicien du web
+351402	Administrateur de site web
+351490	Autres techniciens du web
+352101	Cadreur de télévision
+352102	Opérateur de prise de son et d’image
+352103	Technicien en effets sonores
+352104	Assistant opérateur de prise de vues
+352105	Chef monteur vidéo
+352106	Technicien audiovisuel
+352107	Technicien de radiodiffusion
+352108	Projectionniste
+352190	Autres techniciens de radiodiffusion et de systèmes audiovisuels
+352201	Technicien en télécommunications
+352202	Technicien en équipements de télécommunications
+352290	Autres techniciens en télécommunications
+411001	Gestionnaire de listes d’adresses
+411002	Agent d’enregistrement
+411090	Autres employés de bureau polyvalents
+412001	Secrétaire
+413101	Sténographe
+413102	Opérateur de traitement de texte et de mise en page
+413103	Opérateur de transmission de l’information
+413190	Autres opérateurs de traitement de texte
+413201	Opérateur de saisie de données
+413202	Opérateur sur ordinateur
+413290	Autres opérateurs de saisie de données
+421101	Guichetier de banque
+421102	Guichetier en bureau de poste
+421103	Employé de bureau de change
+421104	Convoyeur de fonds
+421190	Autres guichetiers de banque et assimilés
+421201	Caissier de bureau de paris
+421202	Preneur de paris
+421203	Employé de casino (croupier)
+421290	Autres preneurs de paris, employés de casino et assimilés
+421301	Prêteur d’argent
+421302	Employé d’un établissement de prêt sur gage
+421390	Autres employés des établissements de prêt sur gage et prêteurs d’argent
+421401	Collecteur de dons caritatifs
+421402	Agent de recouvrement de créances
+421403	Contrôleur du service des eaux
+421490	Autres agents de recouvrement de créances et assimilés
+422101	Conseiller en voyages
+422102	Organisateur de voyages
+422103	Employé d’agence de voyages
+422190	Autres conseillers et employés d’agences de voyages
+422201	Opérateur de centre de relation client
+422290	Autres agents chargés d’informer la clientèle à distance
+422301	Opérateur du service clientèle
+422302	Téléopérateur
+422390	Autres standardistes téléphoniques
+422401	Réceptionniste d’hôtel
+422402	Concierge d’hôtel chargé de l’accueil et du service aux clients
+422490	Autres réceptionnistes d’hôtel
+422501	Agent d’information de la clientèle
+422590	Autres agents des services de renseignements
+422601	Secrétaire d’accueil
+422690	Autres agents d’accueil polyvalents
+422701	Agent recenseur
+422702	Enquêteur de sondage
+422703	Client mystère
+422790	Autres enquêteurs de sondage
+422901	Agent d’accueil et d’admission à l’hôpital
+422990	Autres employés chargés d’informer la clientèle non classés ailleurs
+431101	Employé de maison de ventes aux enchères
+431102	Employé de cabinet d’audit
+431103	Aide-comptable chargé de la tenue des livres
+431104	Teneur de livres
+431190	Autres employés de comptabilité et de tenue de livres
+431201	Employé d’un organisme d’assurance
+431202	Employé d’un établissement financier
+431203	Employé d’un service de statistique
+431290	Autres employés des services statistiques, financiers et d’assurance
+431301	Agent chargé du calcul des salaires
+432101	Comptable des stocks
+432102	Employé d’une entreprise de logistique
+432103	Agent de pesage
+432104	Magasinier
+432105	Réceptionnaire de fret
+432106	Accessoiriste
+432107	Réceptionnaire de marchandises
+432108	Agent de distribution des équipements
+432109	Agent de traitement du fret
+432110	Conditionneur de marchandises
+432111	Préparateur de commandes (préleveur d’articles)
+432112	Trieur de colis et de marchandises
+432113	Réceptionnaire du service des achats
+432190	Autres employés d’entrepôt
+432201	Agent chargé des commandes de matériaux
+432202	Planificateur de production
+432203	Employé chargé du calcul des coûts
+432204	Préparateur de lots de produits et d’outils
+432290	Autres employés des services d’approvisionnement
+432301	Contrôleur des services de transport aérien
+432302	Contrôleur des services de transport routier
+432303	Inspecteur des transports ferroviaires
+432304	Contrôleur des transports routiers locaux de voyageurs
+432305	Inspecteur de la circulation
+432306	Contrôleur vérificateur des trains de voyageurs
+432307	Agent de permanence au poste de commande centralisée
+432308	Agent de permanence au dépôt
+432309	Régulateur de transport
+432310	Agent de permanence au faisceau de voies ferrées
+432311	Agent de répartition des travaux
+432390	Autres employés des services de transport
+441101	Employé de bibliothèque
+441102	Vidéothécaire
+441103	Phonothécaire
+441104	Photothécaire
+441190	Autres employés de bibliothèque
+441201	Coursier postal
+441202	Facteur
+441203	Distributeur de courrier
+441204	Agent de distribution des pensions de retraite
+441205	Distributeur de presse
+441290	Autres facteurs et assimilés
+441301	Agent de codification de l’information
+441302	Correcteur d’épreuves
+441303	Chiffreur
+441390	Autres agents de codification des données, correcteurs d’épreuves et assimilés
+441501	Gestionnaire de documents
+441502	Opérateur de reprographie
+441503	Agent d’archives
+441590	Autres employés au classement des fiches et à la reprographie
+441601	Employé du service du personnel
+441690	Autres employés chargés des dossiers du personnel
+441901	Catalogueur
+441902	Employé du service de publicité
+441903	Employé du service du courrier
+441904	Employé d’édition
+441905	Chroniqueur de presse
+441990	Autres employés administratifs non classés ailleurs
+511101	Agent d’accompagnement des passagers à l’aéroport
+511102	Agent de bord d’avion (steward)
+511103	Agent de bord de navire (steward)
+511104	Chef de cabine
+511105	Agent d’accompagnement des trains
+511190	Autres agents d’accompagnement des voyageurs
+511201	Receveur-contrôleur
+511202	Contrôleur de titres de transport dans les autobus et trolleybus urbains
+511290	Autres contrôleurs et receveurs des transports en commun
+511301	Guide d’excursions
+511302	Guide accompagnateur de voyages
+511303	Animateur d’activités éducatives
+511390	Autres guides accompagnateurs de voyages
+512001	Cuisinier
+512002	Spécialiste de l’art culinaire
+512003	Agent de distribution des repas
+512090	Autres cuisiniers
+513101	Serveur
+513102	Maître d’hôtel
+513103	Sommelier
+513190	Autres serveurs
+513201	Barman
+513202	Barista
+513290	Autres barmans
+514101	Coiffeur
+514102	Coiffeur pour hommes
+514103	Coiffeur pour femmes
+514104	Coiffeur créateur
+514105	Assistant coiffeur
+514106	Styliste capillaire
+514190	Autres coiffeurs
+514201	Préposé aux bains de vapeur
+514202	Maquilleur de scène
+514203	Pédicure-podologue
+514204	Esthéticien
+514205	Maquilleur professionnel
+514206	Perruquier de scène
+514207	Manucure
+514208	Pédicure
+514209	Masseur
+514210	Styliste personnel
+514211	Employé de soins de beauté
+514212	Conseiller en centre de bronzage
+514213	Conseiller en amincissement
+514214	Praticien de soins de bien-être en spa
+514215	Spécialiste de l’épilation
+514216	Concepteur de maquillages et de coiffures
+514290	Autres esthéticiens et assimilés
+515101	Intendant
+515102	Agent d’entretien général des locaux
+515103	Agent des services généraux
+515104	Responsable de salle de restaurant
+515105	Gestionnaire de l’intendance ou économe d’un service de soins
+515106	Superviseur des travaux de nettoyage
+515190	Autres chefs d’équipe de nettoyage et d’entretien des bureaux, hôtels et autres établissements
+515201	Intendant de maison
+515202	Maître ou maîtresse de maison
+515203	Gestionnaire d’immeuble
+515290	Autres employés des services domestiques
+515301	Gardien d’immeuble (intendant)
+515302	Agent chargé du maintien de l’ordre dans une église
+515390	Autres gardiens d’immeubles
+516101	Astrologue
+516102	Voyant
+516103	Chiromancien
+516104	Numérologue
+516190	Autres astrologues, voyants et assimilés
+516201	Personne de compagnie
+516202	Valet de chambre
+516290	Autres domestiques et personnes de compagnie
+516301	Accompagnateur de cortège funèbre
+516302	Employé de pompes funèbres
+516303	Agent de préparation et de présentation des défunts
+516390	Autres agents des services funéraires
+516401	Agent sanitaire vétérinaire
+516402	Toiletteur pour animaux de compagnie
+516403	Débourreur de chevaux
+516404	Gardien de chenil d’élevage
+516405	Soigneur animalier en parc zoologique
+516406	Dresseur de chiens
+516407	Entraîneur de chevaux de course
+516408	Cynologue
+516409	Aide vétérinaire
+516410	Gardien d’animaux de compagnie
+516411	Éleveur de chats
+516412	Éleveur de chiens
+516490	Autres toiletteurs et soigneurs d’animaux
+516501	Moniteur de conduite
+516901	Danseur de strip-tease
+516902	Accompagnateur pour sorties mondaines
+516903	Hôte de club
+516904	Partenaire de danse
+516905	Accompagnateur de réception
+516990	Autres agents de services à la personne non classés ailleurs
+521101	Vendeur en kiosque
+521102	Vendeur sur les marchés
+521103	Vendeur sur un étal de rue
+521104	Vendeur ambulant en véhicule
+521190	Autres vendeurs en kiosque et sur les marchés
+521201	Vendeur ambulant de produits alimentaires
+522101	Détaillant en magasin
+522190	Autres détaillants en magasin
+522201	Chef de caisse
+522202	Superviseur de centre commercial
+522203	Responsable de surface de vente
+522204	Responsable de catégorie de produits
+522290	Autres employés de magasin chargés de l’encadrement
+522301	Vendeur
+522302	Vendeur-conseil
+522303	Agent de traitement des commandes
+522304	Trieur de marchandises
+522305	Conseiller personnel en achats
+522390	Autres vendeurs en magasin
+523001	Caissier de billetterie
+523002	Caissier
+523003	Caissier de magasin
+523090	Autres caissiers et vendeurs de billets
+524101	Mannequin
+524102	Modèle posant pour des artistes
+524103	Mannequin de défilé de mode
+524190	Autres mannequins et modèles
+524201	Démonstrateur de produits
+524301	Agent de distribution dans le commerce de détail
+524302	Agent de vente au porte-à-porte
+524390	Autres vendeurs au porte-à-porte
+524401	Vendeur par téléphone
+524402	Vendeur en centre de relation client
+524403	Vendeur en ligne
+524404	Agent de télémarketing
+524490	Autres vendeurs à distance
+524501	Agent de station-service
+524601	Employé de buffet
+524602	Vendeur au comptoir d’une cantine en libre-service
+524603	Agent de remise des commandes en restauration
+524690	Autres vendeurs au comptoir en restauration
+524901	Vendeur de services de location
+524902	Conseiller clientèle
+524990	Autres vendeurs non classés ailleurs
+531101	Assistant d’éducateur
+531102	Agent de garde d’enfants
+531103	Surveillant de salle de jeux pour enfants
+531190	Autres gardes d’enfants
+531201	Assistant d’enseignement
+531202	Accompagnateur d’élèves
+531290	Autres assistants d’enseignement
+532101	Auxiliaire médical
+532102	Ambulancier paramédical en équipe de secours
+532103	Aide-soignant
+532190	Autres auxiliaires de soins
+532201	Auxiliaire de vie à domicile
+532901	Conducteur d’autoclaves médicaux
+532902	Agent de désinfection
+532903	Aide en pharmacie
+532904	Agent de décontamination radioactive de locaux industriels
+532905	Agent de décontamination radioactive
+532906	Dosimétriste
+532907	Aide dentaire
+532908	Agent de service hospitalier
+532909	Doula
+532990	Autres agents de soins à la personne non classés ailleurs
+541101	Sapeur-pompier secouriste
+541201	Agent de police
+541301	Surveillant pénitentiaire
+541401	Fusilier de garde
+541402	Garde du corps
+541403	Agent de permanence au bureau des laissez-passer
+541404	Agent de sécurité
+541405	Agent de sûreté aéroportuaire
+541406	Surveillant de musée, de galerie d’art ou d’établissement similaire
+541490	Autres agents de sécurité
+541901	Sauveteur
+541990	Autres agents de protection et de sécurité non classés ailleurs
+611101	Céréalier
+611102	Producteur de grandes cultures
+611103	Producteur de légumes de plein champ
+611190	Autres producteurs de grandes cultures et de légumes
+611201	Greffeur d’arbres et d’arbustes fruitiers
+611202	Producteur de houblon
+611203	Producteur d’arbres et d’arbustes fruitiers
+611290	Autres producteurs d’arbres et d’arbustes fruitiers
+611301	Producteur de bulbes
+611302	Pépiniériste spécialisé dans la production d’arbres et de jeunes plants
+611303	Jardinier d’ornement
+611304	Producteur de plantes sous serre
+611305	Champignonniste
+611306	Producteur de jeunes plants
+611307	Producteur de semences
+611308	Producteur de plantes aromatiques
+611309	Ouvrier paysagiste
+611310	Maraîcher
+611311	Producteur de fraises
+611312	Floriculteur
+611313	Élagueur
+611314	Arboriste spécialisé dans l’entretien des végétaux ligneux
+611390	Autres jardiniers, maraîchers, pépiniéristes et producteurs de plants
+611401	Polyculteur en agriculture biologique
+611402	Polyculteur
+611490	Autres agriculteurs pratiquant la polyculture
+612101	Éleveur de chevaux
+612102	Éleveur de bovins
+612103	Éleveur d’ovins
+612104	Éleveur de porcs
+612105	Tondeur de moutons
+612106	Opérateur en exploitation d’élevage
+612107	Inséminateur de bétail
+612108	Éleveur de plusieurs espèces de bétail
+612109	Éleveur d’animaux à fourrure
+612190	Autres éleveurs de bétail
+612201	Éleveur de volailles
+612202	Opérateur en élevage avicole
+612290	Autres éleveurs d’oiseaux
+612301	Apiculteur
+612901	Éleveur d’autruches
+612902	Éleveur d’animaux de laboratoire
+612903	Héliciculteur
+612904	Lombriculteur
+612905	Éleveur d’animaux sauvages à fourrure
+612906	Garde de réserve animalière
+612990	Autres éleveurs d’animaux non classés ailleurs
+613001	Agriculteur pratiquant la polyculture et l’élevage
+621001	Ouvrier de pépinière forestière
+621002	Ouvrier forestier
+621003	Mesureur de grumes
+621090	Autres travailleurs forestiers et assimilés
+622101	Ouvrier piscicole sur étang ou bassin
+622102	Pisciculteur
+622201	Pêcheur côtier
+622202	Pêcheur en eaux intérieures
+622301	Pêcheur en haute mer
+622401	Rabatteur de gibier à plume et à poil
+622402	Chasseur
+711101	Constructeur de petits bâtiments
+711201	Maçon
+711202	Maçon en matériaux réfractaires
+711203	Maçon poêlier
+711290	Autres maçons
+711301	Fabricant et poseur de monuments
+711302	Tailleur de pierre
+711303	Restaurateur de pierre
+711390	Autres ouvriers de la taille et du façonnage de la pierre
+711401	Mouleur de produits en béton
+711402	Ouvrier chargé du malaxage du béton
+711403	Ferrailleur du bâtiment
+711404	Contrôleur de produits en béton et en béton armé
+711405	Bétonneur
+711406	Coffreur
+711407	Poseur de mosaïques
+711490	Autres bétonneurs
+711501	Constructeur de décors
+711502	Menuisier
+711503	Charpentier
+711504	Poseur de portes et fenêtres
+711505	Restaurateur d’objets en bois
+711590	Autres charpentiers et menuisiers
+711901	Ouvrier de démolition
+711902	Monteur de structures préfabriquées de bâtiment
+711903	Ouvrier de réparation de bâtiments et d’ouvrages
+711904	Réparateur de conduits de cheminée
+711905	Monteur d’échafaudages
+711906	Asphalteur
+711907	Ouvrier routier
+711990	Autres monteurs de structures de bâtiment et assimilés non classés ailleurs
+712101	Couvreur de toitures plates et inclinées
+712102	Couvreur de toitures plates
+712103	Couvreur de toitures inclinées
+712104	Couvreur de toitures inclinées en matériaux organiques
+712201	Paveur
+712202	Poseur de parquet
+712203	Carreleur
+712204	Poseur de marbre
+712205	Poseur de moquette
+712206	Ouvrier d’aménagement des espaces extérieurs
+712290	Autres poseurs de revêtements de sol et carreleurs
+712301	Plâtrier
+712401	Monteur en isolation
+712402	Poseur d’isolation thermique des bâtiments
+712490	Autres ouvriers de l’isolation
+712501	Vitrier du bâtiment
+712502	Vitrier automobile
+712590	Autres vitriers
+712601	Puisatier
+712602	Monteur de tuyauteries
+712603	Plombier
+712690	Autres monteurs de tuyauteries et d’installations techniques du bâtiment
+712701	Monteur d’installations de climatisation et de réfrigération
+713101	Peintre en bâtiment
+713102	Poseur de papier peint
+713103	Poseur d’éléments de finition
+713104	Restaurateur d’œuvres d’art et d’objets décoratifs
+713190	Autres peintres en bâtiment et assimilés
+713201	Vernisseur de véhicules
+713202	Peintre sur produits industriels
+713203	Peintre en carrosserie
+713204	Vernisseur de produits industriels
+713290	Autres peintres au pistolet et vernisseurs
+713301	Ramoneur
+713302	Agent de nettoyage des structures de bâtiment
+713303	Sableur de façades
+713390	Autres agents de nettoyage des structures de bâtiment
+721101	Contrôleur qualité des pièces de fonderie
+721102	Ouvrier de coulée du métal à la poche
+721103	Mouleur en fonderie de métaux
+721104	Noyauteur en fonderie
+721105	Préparateur d’ébauches de moulage
+721190	Autres fondeurs de métaux et mouleurs de fonderie
+721201	Soudeur
+721202	Braseur
+721203	Oxycoupeur de métaux
+721290	Autres soudeurs
+721301	Formeur de panneaux d’aéronefs
+721302	Carrossier
+721303	Ajusteur de chaudières
+721304	Chaudronnier en cuivre
+721305	Tôlier
+721306	Lamineur
+721390	Autres tôliers
+721401	Monteur de structures métalliques
+721402	Traceur en construction métallique
+721403	Riveteur
+721404	Monteur de structures métalliques navales
+721405	Laborantin en métallographie
+721406	Laborantin en essais physiques et mécaniques
+721407	Laborantin en analyse spectrale
+721408	Assembleur de coques métalliques de navires
+721409	Ajusteur-monteur de structures métalliques
+721490	Autres préparateurs et monteurs de structures métalliques
+721501	Gréeur
+721502	Monteur d’appareils de levage
+721503	Épisseur de câbles
+721504	Monteur d’ascenseurs
+721505	Monteur de chapiteaux événementiels
+721506	Monteur d’échafaudages pour événements
+721590	Autres gréeurs et épisseurs de câbles
+722101	Forgeron
+722102	Conducteur de marteau-pilon à chute libre
+722103	Maréchal-ferrant
+722104	Conducteur de presse d’emboutissage
+722105	Contrôleur des travaux de forgeage et de pressage
+722190	Autres forgerons, estampeurs et conducteurs de presses à forger
+722201	Armurier
+722202	Serrurier
+722203	Outilleur
+722204	Ajusteur
+722205	Affûteur
+722290	Autres outilleurs et assimilés
+722301	Régleur-conducteur de perceuses à métaux
+722302	Régleur-conducteur de machines de découpe des métaux
+722303	Régleur-conducteur de rectifieuses à métaux
+722304	Régleur-conducteur de machines d’emboutissage des métaux
+722305	Régleur-conducteur de tours à métaux
+722306	Régleur-conducteur d’affûteuses à métaux
+722307	Régleur-conducteur de machines-outils pour le travail des métaux
+722308	Régleur-conducteur de fraiseuses à métaux
+722309	Régleur-conducteur de machines-outils à commande numérique pour le travail des métaux
+722310	Régleur-conducteur de raboteuses à métaux
+722311	Ajusteur d’appareils
+722312	Opérateur en électroérosion
+722313	Contrôleur des travaux d’ajustage et d’usinage
+722314	Régleur-conducteur de machines de pliage des métaux
+722315	Conducteur de machines de gravure sur métal
+722316	Préparateur d’émulsions
+722317	Conducteur de machines de fabrication d’articles métalliques
+722318	Régleur-conducteur de ligne automatisée de machines-outils
+722390	Autres régleurs et conducteurs de machines-outils pour le travail des métaux
+722401	Meuleur de métaux
+722402	Polisseur de métaux
+722403	Affûteur d’outils
+722490	Autres polisseurs et meuleurs de métaux, affûteurs d’outils
+723101	Mécanicien de véhicules à moteur
+723102	Réparateur de véhicules à moteur
+723103	Mécanicien en diagnostic automobile
+723104	Ajusteur automobile
+723105	Technicien en batteries automobiles
+723106	Restaurateur d’automobiles
+723190	Autres mécaniciens et réparateurs de véhicules à moteur
+723201	Ajusteur-monteur de cellules d’aéronefs
+723202	Réparateur de moteurs d’aéronefs
+723203	Mécanicien d’aéronefs
+723204	Restaurateur d’aéronefs
+723290	Autres mécaniciens et réparateurs de moteurs d’aéronefs
+723301	Ajusteur-réparateur
+723302	Ajusteur-monteur de machines agricoles
+723303	Ajusteur-monteur d’équipements industriels
+723304	Mécanicien de machines agricoles
+723305	Mécanicien d’équipements industriels
+723306	Mécanicien de marine
+723307	Graisseur
+723308	Ajusteur de systèmes de ventilation et de climatisation
+723309	Ajusteur de gréements et de dispositifs de préhension
+723310	Monteur d’équipements industriels
+723311	Réparateur d’installations frigorifiques
+723312	Ajusteur chargé du montage et de la réparation des équipements
+723313	Ajusteur d’instruments de mesure, de contrôle et d’automatismes
+723314	Contrôleur en essais non destructifs
+723390	Autres mécaniciens et réparateurs de machines agricoles et industrielles
+723401	Réparateur de bicyclettes
+723402	Réparateur de poussettes
+723490	Autres réparateurs de bicyclettes et d’engins similaires
+731101	Régleur de balances
+731102	Étalonneur d’instruments de précision
+731103	Fabricant d’instruments d’optique
+731104	Fabricant d’instruments de précision
+731105	Réparateur d’instruments d’optique
+731106	Réparateur d’instruments de précision
+731107	Horloger
+731108	Contrôleur d’instruments et d’outils de précision
+731109	Fabricant d’instruments médicaux
+731110	Réparateur d’instruments médicaux
+731190	Autres fabricants et réparateurs d’appareils et d’outils de précision
+731201	Installateur d’orgues
+731202	Maître artisan en instruments de musique
+731203	Facteur d’instruments de musique
+731204	Accordeur d’instruments de musique
+731290	Autres facteurs et accordeurs d’instruments de musique
+731301	Ouvrier en métaux précieux
+731302	Tailleur de diamants industriels
+731303	Émailleur en bijouterie
+731304	Graveur en bijouterie
+731305	Bijoutier-joaillier
+731306	Lapidaire en pierres précieuses
+731307	Orfèvre spécialisé dans l’argenterie
+731308	Artisan spécialisé dans le travail de l’ambre
+731309	Orfèvre spécialisé dans le travail de l’or
+731390	Autres joailliers et artisans des métaux précieux
+731401	Fabricant d’articles en céramique et en porcelaine
+731402	Maître céramiste
+731403	Potier
+731404	Préparateur de mélanges de matières premières céramiques
+731405	Fabricant de produits céramiques pour la construction
+731490	Autres céramistes, potiers et assimilés
+731501	Fabricant de verre
+731502	Coupeur de verre optique
+731503	Maître verrier
+731504	Ouvrier du façonnage du verre
+731505	Fabricant de bijoux en verre
+731506	Souffleur de verre
+731590	Autres artisans verriers, coupeurs et polisseurs de verre
+731601	Graveur
+731602	Décorateur
+731603	Dessinateur-décorateur
+731604	Artiste décorateur
+731605	Argenteur de verre
+731606	Fabricant d’enseignes
+731607	Fabricant de supports publicitaires
+731690	Autres fabricants d’enseignes, décorateurs, graveurs et assimilés
+731701	Vannier
+731702	Artisan d’objets en papier
+731703	Artisan d’objets en bois
+731704	Vannier d’art
+731705	Maître vannier en ameublement
+731706	Fabricant artisanal de pinceaux
+731707	Fabricant de jouets en bois
+731790	Autres artisans du bois, de l’osier et de matériaux similaires
+731801	Artisan tisserand de tapis
+731802	Artisan tricoteur de vêtements
+731803	Artisan couturier
+731804	Artisan du cuir
+731805	Artisan textile
+731806	Ouvrier de transformation des fibres textiles
+731807	Trieur de produits finis, de produits semi-finis et de matériaux
+731808	Contrôleur qualité des fibres textiles
+731809	Préparateur de lots
+731810	Ouvrier en bonneterie
+731811	Crocheteur textile
+731812	Tricoteur
+731813	Rubanier
+731814	Fabricant de filets
+731815	Tisserand
+731816	Maître tisserand
+731817	Assistant du maître tisserand
+731818	Apprenti tisserand
+731819	Préparateur de lots de produits finis, de produits semi-finis et de tissus
+731890	Autres artisans du textile, du cuir et de matériaux similaires
+731901	Fabricant de bougies
+731902	Fabricant d’objets en matériaux divers
+731903	Fabricant d’accessoires de scène
+731904	Fleuriste
+731905	Rentrayeur de tissus
+731906	Réparateur de matériel de sport
+731907	Fabricant de savons et de produits cosmétiques
+731990	Autres artisans non classés ailleurs
+732101	Compositeur typographe
+732102	Fabricant de formes imprimantes
+732103	Conducteur de linotype
+732104	Conducteur de presse d’imprimerie
+732105	Fabricant de plaques d’impression en braille
+732106	Opérateur de matériel d’impression de bureau
+732107	Tireur d’épreuves d’imprimerie
+732108	Opérateur de titrage
+732109	Graveur en imprimerie
+732110	Opérateur de transfert d’images en imprimerie
+732190	Autres compositeurs et préparateurs de formes imprimantes
+732201	Linotypiste
+732202	Monotypiste
+732203	Imprimeur
+732204	Régleur de matériel d’impression
+732205	Conducteur de machines d’impression
+732290	Autres imprimeurs
+732301	Relieur de livres
+732302	Relieur de documents
+732303	Ouvrier de finition des livres
+732304	Décorateur de livres
+732305	Conducteur de machines de reliure
+732306	Conducteur de machines de gaufrage de livres
+732307	Restaurateur de livres
+732390	Autres ouvriers de finition des imprimés et relieurs
+741101	Électricien
+741102	Électricien de scène et de studio
+741103	Électricien de permanence
+741190	Autres électriciens du bâtiment et assimilés
+741201	Électricien de maintenance des équipements électriques
+741202	Monteur électricien
+741203	Électromécanicien
+741204	Réparateur d’équipements électriques
+741205	Monteur électricien de permanence
+741206	Ajusteur-réparateur de machines électriques
+741290	Autres électromécaniciens et monteurs électriciens
+741301	Câbleur électricien
+741302	Monteur de lignes électriques aériennes
+741303	Poseur de lignes électriques souterraines
+741390	Autres monteurs et réparateurs de lignes électriques
+742101	Régleur d’équipements électroniques
+742102	Installateur d’équipements électroniques
+742103	Mécanicien d’équipements électroniques
+742104	Laborantin en radiométrie
+742105	Mécatronicien
+742106	Réparateur d’équipements électroniques
+742190	Autres mécaniciens et réparateurs d’appareils électroniques
+742201	Installateur de matériel électronique de télécommunications
+742202	Installateur d’équipements de télécommunications
+742203	Installateur de matériel électronique informatique
+742204	Réparateur d’équipements de télécommunications
+742205	Câbleur de lignes de transmission de données et de télécommunications
+742206	Réparateur de matériel informatique
+742207	Réparateur d’appareils mobiles
+742208	Installateur de systèmes d’alarme
+742290	Autres installateurs et réparateurs de systèmes informatiques et de communication
+751101	Préparateur de poisson
+751102	Boucher
+751103	Ouvrier de conserverie de poisson
+751104	Ouvrier de conserverie de viande
+751105	Découpeur de viande
+751106	Préparateur de volailles
+751107	Fileteur de poisson
+751108	Préparateur de produits semi-finis à base de poisson
+751109	Préparateur de matières premières à usage industriel
+751110	Fabricant de saucisses
+751111	Préparateur de produits semi-finis à base de viande
+751112	Saleur de poisson
+751113	Saleur de viande
+751114	Ouvrier d’abattage
+751115	Ouvrier de fumoir à poisson
+751116	Ouvrier de fumoir à viande
+751117	Ouvrier de cuisson et de fumage
+751190	Autres bouchers, préparateurs de poissons et assimilés
+751201	Boulanger
+751202	Pâtissier-confiseur
+751203	Chocolatier
+751204	Fabricant de pâtes alimentaires
+751205	Fabricant de levure
+751206	Aide-pâtissier
+751207	Façonneur en boulangerie-pâtisserie
+751208	Préparateur de produits semi-finis en boulangerie-pâtisserie
+751209	Aide-boulanger
+751210	Préparateur de mélanges selon les recettes de boulangerie-pâtisserie
+751290	Autres boulangers, pâtissiers et confiseurs
+751301	Conducteur d’installations de fabrication de lait en poudre
+751302	Réceptionnaire de lait
+751303	Fabricant de produits laitiers
+751304	Fabricant de ferments lactiques
+751390	Autres fabricants de produits laitiers
+751401	Ouvrier de conserverie de fruits et légumes
+751402	Presseur d’huile
+751403	Fabricant de jus de fruits et de légumes
+751404	Fabricant de sucre selon des méthodes traditionnelles
+751405	Préparateur d’épices
+751406	Brasseur de bière selon des méthodes traditionnelles
+751490	Autres ouvriers de la conservation des fruits, des légumes et de produits similaires
+751501	Trieur de produits alimentaires
+751502	Dégustateur de produits alimentaires
+751503	Contrôleur-peseur de produits alimentaires
+751504	Trieur-peseur de matières premières alimentaires
+751505	Conditionneur de produits alimentaires (pesage et emballage)
+751590	Autres dégustateurs et trieurs de denrées alimentaires et de boissons
+751601	Préparateur de tabac
+751602	Fabricant de cigares
+751603	Fabricant de cigarettes
+751604	Fabricant de tabac à priser
+751605	Fabricant de tabac à mâcher pressé
+751690	Autres préparateurs de tabac et fabricants de produits du tabac
+752101	Ouvrier du travail du bois
+752102	Préparateur de bois
+752190	Autres ouvriers qualifiés du traitement du bois
+752201	Fabricant d’articles en bois
+752202	Sabotier
+752203	Fabricant de cercueils
+752204	Tonnelier
+752205	Charron
+752206	Ébéniste
+752207	Sculpteur sur bois
+752208	Restaurateur de meubles
+752290	Autres ébénistes et assimilés
+752301	Conducteur de machines de sciage de précision du bois
+752302	Régleur-conducteur de machines à bois
+752303	Appareilleur de pièces de bois
+752304	Conducteur de machines de cintrage du bois
+752305	Conducteur de machines de gravure sur bois
+752306	Conducteur de machines de fabrication de meubles
+752307	Conducteur de machines de marquage du bois
+752308	Conducteur de machines de fabrication d’articles en bois
+752390	Autres régleurs et conducteurs de machines à bois
+753101	Perruquier
+753102	Chapelier
+753103	Retoucheur de vêtements
+753104	Couturier sur mesure
+753105	Couturier de costumes de théâtre
+753106	Habilleur de scène et de studio
+753107	Couturier-modéliste
+753108	Fourreur
+753109	Couturier
+753190	Autres tailleurs, couturiers, fourreurs et chapeliers
+753201	Coupeur en confection
+753202	Patronnier
+753290	Autres coupeurs de vêtements et d’autres articles
+753301	Brodeur
+753302	Fabricant de fleurs artificielles
+753303	Fabricant de jouets en peluche
+753304	Assembleur en couture
+753305	Fabricant de meubles rembourrés
+753390	Autres brodeurs et assimilés
+753401	Tapissier d’ameublement
+753490	Autres tapissiers d’ameublement et assimilés
+753501	Tanneur
+753502	Apprêteur de fourrures
+753503	Préparateur de lots chargé de la tenue des registres
+753504	Préparateur de bains de tannage
+753590	Autres apprêteurs de fourrures et tanneurs
+753601	Fabricant de chaussures
+753602	Fabricant d’articles en cuir
+753603	Réparateur de chaussures
+753604	Sellier
+753605	Cordonnier
+753690	Autres cordonniers et assimilés
+754101	Plongeur chargé des opérations de sauvetage
+754102	Plongeur sauveteur
+754103	Scaphandrier de travaux sous-marins
+754190	Autres scaphandriers et plongeurs
+754201	Boutefeu
+754202	Pyrotechnicien
+754290	Autres boutefeux
+754301	Contrôleur qualité des procédés industriels
+754302	Contrôleur qualité des produits
+754303	Contrôleur qualité des services
+754304	Contrôleur des matières premières et des produits semi-finis
+754305	Trieur de produits
+754390	Autres trieurs et essayeurs de produits (hors dégustateurs et trieurs de denrées alimentaires et de boissons)
+754401	Agent de désinsectisation
+754490	Autres fumigateurs et agents de lutte contre les nuisibles et les mauvaises herbes
+754901	Fabricant de lentilles en verre
+754990	Autres ouvriers qualifiés et artisans non classés ailleurs
+811101	Ouvrier de carrière
+811102	Conducteur de machines d’extraction minière en continu
+811190	Autres conducteurs d’installations minières
+811201	Conducteur de machines de traitement des minéraux
+811202	Conducteur de machines de transformation de la pierre
+811290	Autres conducteurs d’installations de traitement des minéraux et des roches
+811301	Conducteur d’installations de forage de puits
+811302	Conducteur d’unité de cimentation
+811303	Conducteur de compresseur
+811304	Conducteur d’installations d’extraction de pétrole
+811390	Autres foreurs de puits et assimilés
+811401	Conducteur de machines-outils pour le travail de la pierre
+811402	Conducteur de machines de fabrication de produits en béton coulé
+811403	Conducteur de machines de fabrication de produits en ciment
+811404	Conducteur de machines-outils de taille de diamants industriels
+811405	Conducteur de machines de fabrication de produits en matières minérales
+811406	Conducteur de bétonnière
+811407	Conducteur de malaxeur à ciment
+811490	Autres conducteurs de machines de fabrication du ciment et de transformation de la pierre et des autres matières minérales
+812101	Conducteur de laminoir
+812102	Fondeur de métaux
+812103	Conducteur de ligne automatisée de formage des métaux
+812104	Ouvrier de recuit des métaux
+812105	Trempeur de métaux
+812106	Conducteur de banc d’étirage de tubes et de tuyaux sans soudure
+812107	Conducteur de banc de tréfilage
+812108	Conducteur d’extrudeuse de métaux
+812190	Autres conducteurs d’installations de transformation et de traitement des métaux
+812201	Anodiseur
+812202	Conducteur de machines de revêtement des métaux
+812203	Conducteur de machines de finition des métaux
+812204	Conducteur de machines de galvanisation des métaux
+812205	Conducteur de machines de revêtement des métaux par laminage
+812206	Conducteur de machines de peinture sur métal
+812207	Conducteur de machines de nettoyage des métaux
+812290	Autres conducteurs d’installations de polissage, de galvanoplastie et de revêtement des métaux
+813101	Conducteur de machines et d’installations de procédés chimiques ou similaires
+813102	Conducteur de réacteur chimique (hors traitement du pétrole et du gaz naturel)
+813103	Préparateur de solutions chimiques
+813104	Conducteur d’appareils de préparation de réactifs chimiques
+813105	Conducteur d’installation de production de coke
+813106	Conducteur d’installation de production d’engrais
+813107	Conducteur d’installation de liquéfaction des gaz
+813108	Conducteur d’installation de production de caoutchouc
+813109	Conducteur d’installation de production de fibres synthétiques
+813110	Opérateur de traitement des déchets radioactifs
+813111	Conducteur d’appareil d’électrolyse
+813112	Laborantin en analyse chimique
+813113	Conducteur de machines de fabrication de produits pharmaceutiques
+813114	Conducteur de machines de fabrication d’articles de toilette
+813115	Conducteur de machines de fabrication de munitions
+813116	Conducteur de machines de fabrication d’explosifs
+813117	Conducteur de machines de fabrication d’articles pyrotechniques
+813118	Conducteur de machines de fabrication d’allumettes
+813190	Autres conducteurs d’installations et de machines de fabrication de produits chimiques
+813201	Tireur de photographies
+813202	Retoucheur-monteur de photographies
+813203	Conducteur de machines de développement de films cinématographiques
+813204	Conducteur de machines de fabrication de papier photographique
+813205	Conducteur de machines de fabrication de pellicules photographiques
+813206	Conducteur de matériel de duplication de films cinématographiques
+813290	Autres conducteurs de machines de fabrication de produits photographiques
+814101	Conducteur de machines de caoutchoutage
+814102	Conducteur de machines de préparation de mélanges de caoutchouc
+814103	Conducteur de machines de rechapage de pneus
+814104	Conducteur de machines de transformation du caoutchouc
+814105	Conducteur de machines de fabrication de produits en caoutchouc
+814106	Vulcanisateur
+814107	Ouvrier de remplacement et de reconditionnement des pneus
+814190	Autres conducteurs de machines de fabrication de produits en caoutchouc
+814201	Conducteur de machines de fabrication de produits en matières plastiques
+814202	Conducteur de machines de fabrication de matières plastiques
+814290	Autres conducteurs de machines pour la fabrication de produits en matières plastiques
+814301	Conducteur de machines de fabrication d’articles en carton
+814302	Conducteur de machines de fabrication d’articles en papier
+814390	Autres conducteurs de machines de fabrication d’articles en papier
+815101	Conducteur de machines de retordage de fils et de filés
+815102	Conducteur de métiers à filer
+815103	Conducteur de machines de préparation des fibres textiles
+815104	Conducteur de ligne de transformation du lin
+815190	Autres conducteurs de machines de préparation des fibres, de filature et de retordage
+815201	Maître régleur de métiers à tisser
+815202	Conducteur de métiers à tisser
+815203	Conducteur de machines à tricoter
+815204	Conducteur de métiers à tisser les tapis
+815205	Conducteur de métiers Jacquard
+815206	Conducteur de métiers à dentelle
+815207	Contrôleur qualité des articles textiles
+815290	Autres conducteurs de métiers mécaniques à tisser et à tricoter
+815301	Opérateur de machines à coudre
+815302	Opérateur de machines à broder
+815390	Autres conducteurs de machines à coudre et à broder
+815401	Conducteur de machines de blanchiment des textiles
+815402	Conducteur de machines de séchage des textiles
+815403	Conducteur de machines de teinture des textiles
+815404	Conducteur de machines d’imprégnation des textiles
+815405	Conducteur de calandres textiles
+815406	Conducteur d’équipements de nettoyage des textiles
+815407	Conducteur de presse à repasser les textiles
+815490	Autres conducteurs de machines à blanchir, à teindre et à nettoyer les tissus
+815501	Conducteur de machines de traitement du cuir
+815502	Conducteur de machines de traitement des fourrures
+815590	Autres conducteurs de machines à préparer les fourrures et le cuir
+815601	Conducteur de machines de fabrication de chaussures
+815690	Autres conducteurs de machines de fabrication de chaussures et d’articles similaires
+815701	Conducteur de machines à laver
+815702	Conducteur de machines à repasser en blanchisserie
+815703	Conducteur d’équipements de nettoyage du linge
+815704	Calandreur en blanchisserie
+815705	Conducteur de machines de séchage du linge
+815790	Autres conducteurs de machines de blanchisserie
+815901	Conducteur de machines de fabrication de patrons pour articles textiles
+815902	Conducteur de machines de fabrication de formes à chapeaux
+815903	Conducteur de machines de coupe d’articles textiles
+815904	Conducteur de machines de fabrication de chapeaux
+815905	Conducteur de machines de fabrication de matelas
+815906	Conducteur de machines de fabrication de modèles d’articles en fourrure
+815907	Conducteur de machines de fabrication de modèles d’articles en cuir
+815908	Réparateur d’équipements de production
+815990	Autres conducteurs de machines de fabrication d’articles en textile, en fourrure et en cuir non classés ailleurs
+816001	Conducteur d’installations de fabrication de produits à base de poisson
+816002	Conducteur d’installations de congélation du poisson
+816003	Conducteur d’installations de congélation de la viande
+816004	Conducteur d’installations de fabrication de produits à base de viande
+816005	Conducteur d’installations de fabrication de produits laitiers
+816006	Conducteur d’installations de réfrigération des produits laitiers
+816007	Conducteur d’installations de transformation des céréales
+816008	Conducteur de lignes de manutention et de réseaux d’aspiration en silo à grains
+816009	Conducteur d’installations de cuisson du pain
+816010	Conducteur d’installations de fabrication de chocolat
+816011	Conducteur d’installations de fabrication de produits chocolatés
+816012	Conducteur d’installations de fabrication de pâtisseries et de confiseries
+816013	Conducteur d’installations de fabrication de pâtes alimentaires
+816014	Conducteur d’installations de congélation des fruits et légumes
+816015	Conducteur d’installations de transformation des fruits et légumes
+816016	Conducteur d’installations de production de sucre
+816017	Conducteur de ligne de production alimentaire
+816018	Conducteur d’installations de production de boissons sans alcool
+816019	Conducteur d’installations de lavage de bouteilles
+816020	Conducteur d’installations de fabrication de produits du tabac
+816021	Conducteur d’installations de production de boissons alcoolisées
+816090	Autres conducteurs de machines pour la fabrication de denrées alimentaires et de produits connexes
+817101	Conducteur d’installation de production de pâte à papier
+817102	Conducteur de machine à carton
+817103	Conducteur de machine de couchage du papier
+817104	Conducteur d’installations de fabrication du papier
+817105	Calandreur de papier
+817106	Conducteur de machine de séchage du papier
+817107	Trieur de papier
+817108	Presseur de vieux papiers
+817190	Autres conducteurs d’installations pour la fabrication du papier et de la pâte à papier
+817201	Conducteur de machines de transformation du bois
+817202	Conducteur de scie à châssis
+817203	Opérateur de scierie
+817204	Conducteur d’installation de travail du bois
+817205	Conducteur de presse à bois stratifié
+817290	Autres conducteurs d’installations pour le travail du bois
+818101	Régleur-conducteur de machines-outils pour le travail du verre
+818102	Conducteur de four de recuisson du verre
+818103	Conducteur de four de cuisson
+818104	Conducteur de four de fusion du verre
+818105	Conducteur de four de trempe du verre
+818106	Conducteur de machines de soufflage du verre
+818107	Conducteur de machines de fabrication de bouteilles
+818108	Conducteur de machines de fabrication de céramique et de porcelaine
+818109	Conducteur de machines de gravure sur verre
+818110	Conducteur de machines de finition du verre
+818111	Conducteur de machines de fabrication de verre
+818112	Conducteur de machines de fabrication d’articles en verre
+818113	Conducteur de machines de polissage du verre
+818114	Conducteur de machines de fabrication d’articles en céramique et en porcelaine
+818115	Conducteur de sableuse à verre
+818116	Ouvrier de recuisson des articles en verre
+818117	Chargeur de four de verrerie
+818118	Opérateur de formage du verre
+818119	Contrôleur de la production de verre
+818120	Conducteur de machines de fabrication de fibres de verre
+818121	Conducteur de machines de fabrication de glaçures céramiques
+818122	Mouleur d’articles en fibre de verre
+818190	Autres conducteurs d’installations de verrerie et de céramique
+818201	Conducteur de chaudière de locomotive
+818202	Conducteur de chaudière de navire
+818203	Conducteur de sous-station de chauffage
+818204	Conducteur de chaufferie
+818205	Contremaître de chaufferie
+818206	Conducteur de machines de fabrication de glace
+818207	Conducteur de compresseur d’air
+818208	Conducteur de compresseur de gaz
+818209	Conducteur d’installations frigorifiques
+818210	Conducteur d’équipements de ventilation
+818211	Machiniste de compresseur mobile
+818212	Opérateur de pupitre de commande
+818290	Autres conducteurs de machines à vapeur et de chaudières
+818301	Conducteur d’installations d’embouteillage
+818302	Conducteur d’équipements de marquage
+818303	Conducteur d’équipements de capsulage
+818304	Conducteur d’installations de remplissage de conteneurs
+818305	Conducteur d’étiqueteuse
+818306	Conducteur d’équipements de marquage des marchandises
+818307	Conducteur d’équipements d’emballage
+818308	Conducteur de machines d’estampillage
+818309	Conducteur de machine de conditionnement et d’emballage
+818390	Autres conducteurs de machines d’emballage, d’embouteillage et d’étiquetage
+818901	Conducteur de machines d’isolation
+818902	Conducteur de granulateur
+818903	Conducteur d’installations de fabrication de microcircuits
+818904	Conducteur d’équipements de raccordement de câbles et de cordages
+818905	Conducteur de machines de bobinage
+818906	Conducteur d’appareils de séparation de l’air
+818907	Conducteur de machines de copie et de reproduction
+818908	Conducteur de presse à briquettes de tourbe
+818909	Conducteur d’installations de pressage de la tourbe
+818910	Opérateur de lave-vaisselle
+818911	Conducteur d’équipements de lavage et de nettoyage
+818990	Autres conducteurs de machines et d’installations fixes non classés ailleurs
+821101	Assembleur de machines agricoles
+821102	Assembleur de moteurs de véhicules
+821103	Assembleur de machines industrielles
+821104	Assembleur d’équipements mécaniques
+821105	Conducteur de ligne d’assemblage de véhicules
+821106	Conducteur de ligne d’assemblage d’aéronefs
+821107	Conducteur de ligne d’assemblage (hors véhicules à moteur et aéronefs)
+821190	Autres assembleurs de machines et d’équipements mécaniques
+821201	Assembleur de composants électriques
+821202	Assembleur d’équipements électriques
+821203	Assembleur de composants électroniques
+821204	Assembleur d’équipements électroniques
+821205	Assembleur d’équipements et d’appareils radioélectroniques
+821290	Autres assembleurs de matériel électrique et électronique
+821901	Assembleur d’articles métalliques
+821902	Assembleur d’articles en plastique
+821903	Assembleur d’articles en caoutchouc
+821904	Monteur de pneumatiques
+821905	Assembleur d’articles en bois
+821906	Assembleur d’articles en cuir
+821907	Assembleur d’articles en carton
+821908	Assembleur d’articles textiles
+821909	Assembleur d’articles en matériaux divers
+821990	Autres monteurs et assembleurs non classés ailleurs
+831101	Conducteur de train
+831102	Aide-conducteur de train
+831103	Conducteur ou aide-conducteur d’engins ferroviaires
+831190	Autres conducteurs de locomotives
+831201	Agent d’entretien du matériel ferroviaire
+831202	Serre-frein principal
+831203	Aiguilleur ferroviaire
+831204	Agent de signalisation ferroviaire
+831205	Poseur de voies ferrées
+831206	Agent de formation des rames
+831207	Agent de manœuvre des trains
+831208	Serre-frein
+831209	Régulateur du trafic ferroviaire
+831290	Autres serre-freins, agents de signalisation et aiguilleurs ferroviaires
+832101	Livreur à moto
+832190	Autres conducteurs de motocycles
+832201	Conducteur d’ambulance
+832202	Chauffeur de taxi
+832203	Conducteur de voiture particulière
+832204	Chauffeur-livreur chargé des expéditions
+832205	Conducteur de fourgonnette
+832206	Conducteur de minibus
+832207	Conducteur de transport international de voyageurs et de marchandises
+832208	Conducteur de véhicule spécial
+832290	Autres conducteurs de voitures particulières, de taxis et de camionnettes
+833101	Conducteur d’autobus
+833102	Conducteur de trolleybus
+833103	Conducteur de transport international de voyageurs
+833190	Autres conducteurs d’autobus et de trolleybus
+833201	Conducteur de camion
+833202	Conducteur de camion-citerne
+833203	Conducteur de benne à ordures ménagères
+833204	Conducteur de poids lourd
+833205	Conducteur routier de matières dangereuses
+833206	Conducteur routier international de marchandises
+833207	Conducteur de dépanneuse
+833208	Conducteur de camion porte-voitures
+833209	Conducteur de camion spécial
+833290	Autres conducteurs de poids lourds et de véhicules de transport de marchandises
+834101	Conducteur de machines agricoles
+834102	Conducteur d’engins forestiers
+834190	Autres conducteurs d’engins mobiles agricoles et forestiers
+834201	Conducteur de machine de marquage routier
+834202	Conducteur de bulldozer
+834203	Conducteur de pelle mécanique
+834204	Conducteur de rouleau compresseur
+834205	Conducteur de machines d’extraction de tourbe
+834206	Conducteur de niveleuse
+834207	Conducteur d’engin de battage de pieux
+834208	Conducteur de finisseur routier
+834209	Conducteur d’engins de construction routière
+834210	Aide-conducteur d’engins de construction routière
+834211	Conducteur de foreuse de fondations
+834212	Conducteur de balayeuse routière
+834213	Conducteur de machine de nettoyage des surfaces et des revêtements
+834290	Autres conducteurs d’engins de terrassement et de matériels similaires
+834301	Docker conducteur d’engins
+834302	Conducteur de bras hydrauliques
+834303	Opérateur de pont mobile
+834304	Conducteur de grue mobile sur camion
+834305	Conducteur de convoyeur
+834306	Grutier
+834307	Opérateur d’ascenseur
+834308	Conducteur d’appareil de levage
+834309	Éclusier de canal et de port
+834310	Élingueur
+834311	Pointeur de marchandises portuaires
+834312	Surveillant d’escalier mécanique
+834313	Opérateur de manège
+834390	Autres conducteurs de grues, d’appareils de levage et d’engins similaires
+834401	Conducteur de camion élévateur
+834402	Conducteur de plateforme élévatrice
+834403	Opérateur d’entrepôt mécanisé et automatisé
+834404	Cariste (conducteur de chariot élévateur)
+834405	Agent de transport interne
+834490	Autres conducteurs de plateformes de chargement et de chariots élévateurs
+835001	Maître d’équipage
+835002	Membre d’équipage de navire
+835003	Gardien de phare
+835004	Matelot
+835005	Marinier
+835006	Maître d’équipage à terre
+835007	Matelot à terre
+835008	Agent chargé du passage des navires
+835090	Autres membres d’équipage de navires et assimilés
+911101	Agent de nettoyage à domicile
+911102	Aide de cuisine chez un particulier
+911103	Employé de maison
+911190	Autres agents de nettoyage et aides à domicile
+911201	Employé d’étage
+911202	Agent de nettoyage
+911290	Autres agents de nettoyage, employés d’étage et aides dans les bureaux, hôtels et autres établissements
+912101	Repasseur à la main
+912102	Laveur de linge à la main
+912103	Détacheur en nettoyage à sec
+912190	Autres laveurs et repasseurs de linge à la main
+912201	Agent de nettoyage de véhicules
+912202	Laveur de véhicules
+912290	Autres laveurs de véhicules
+912301	Laveur de vitres
+912901	Nettoyeur de tapis
+912902	Nettoyeur de piscines
+912903	Agent de nettoyage de graffitis
+912904	Agent de nettoyage mécanisé
+912990	Autres nettoyeurs non classés ailleurs
+921101	Manœuvre en production végétale
+921201	Manœuvre d’élevage
+921301	Manœuvre en exploitation mixte de culture et d’élevage
+921401	Manœuvre en arboriculture fruitière et en maraîchage
+921501	Manœuvre forestier
+921502	Manœuvre en aménagement paysager
+921601	Manœuvre de la pêche et de l’aquaculture
+931101	Manœuvre des industries extractives
+931102	Manœuvre de carrière
+931201	Manœuvre de chantier de génie civil
+931202	Fossoyeur
+931203	Ouvrier de défrichage
+931204	Terrassier
+931205	Manœuvre du service des eaux
+931206	Manœuvre d’entretien des ouvrages
+931290	Autres manœuvres des chantiers de génie civil
+931301	Manœuvre du bâtiment
+931302	Manœuvre de démolition
+932101	Étiqueteur à la main
+932102	Embouteilleur à la main
+932103	Emballeur à la main
+932104	Marqueur à la main
+932190	Autres emballeurs à la main
+932901	Manœuvre de l’industrie manufacturière
+932902	Réceptionnaire de bouteilles de gaz
+932903	Agent de remplissage d’extincteurs
+932990	Autres manœuvres des industries manufacturières non classés ailleurs
+933101	Conducteur de véhicule à pédales
+933201	Meneur d’attelage
+933202	Conducteur de machine agricole non motorisée
+933301	Docker
+933302	Manutentionnaire
+933390	Autres manutentionnaires
+933401	Employé de surface de vente
+933402	Employé de réassort
+933490	Autres employés de mise en rayon
+941101	Préparateur en restauration rapide
+941102	Employé chargé des commandes en restauration rapide
+941103	Pizzaiolo
+941190	Autres préparateurs en restauration rapide
+941201	Aide de cuisine
+941202	Aide-cuisinier (hors cuisine à domicile)
+941203	Plongeur en restauration
+941290	Autres aides de cuisine
+951001	Colleur d’affiches
+951002	Cireur de chaussures
+951003	Laveur de vitres automobiles à la main
+951004	Gardien de voitures
+951005	Distributeur de presse gratuite
+951090	Autres prestataires de services de rue
+952001	Vendeur ambulant de produits non alimentaires
+952002	Vendeur de programmes de théâtre
+952090	Autres vendeurs ambulants de produits non alimentaires
+961101	Éboueur
+961102	Collecteur de déchets
+961190	Autres agents de collecte des déchets ménagers
+961201	Ouvrier de décharge
+961290	Autres trieurs de déchets ménagers
+961301	Agent d’entretien des abords d’immeubles
+961302	Balayeur de rues
+961303	Gardien de cimetière
+961304	Agent d’entretien des espaces extérieurs
+961390	Autres agents de propreté urbaine et assimilés
+962101	Chasseur d’hôtel
+962102	Préposé à la distribution des balles de golf
+962103	Livreur à domicile
+962104	Porteur de bagages
+962105	Liftier (préposé à l’ascenseur)
+962190	Autres coursiers, messagers et porteurs de bagages
+962201	Manœuvre polyvalent
+962202	Manœuvre saisonnier (hors agriculture)
+962290	Autres manœuvres polyvalents
+962301	Collecteur de recettes de distributeurs automatiques
+962302	Contrôleur de distributeurs automatiques
+962303	Releveur de compteurs
+962390	Autres collecteurs de recettes de distributeurs automatiques et releveurs de compteurs
+962901	Portier
+962902	Bedeau
+962903	Sonneur de cloches d’église
+962904	Ouvrier de chaufferie
+962905	Agent d’accueil et d’accompagnement en parc d’attractions
+962906	Préposé au vestiaire
+962907	Surveillant chargé du maintien de l’ordre
+962908	Contrôleur de billets
+962909	Gardien
+962910	Agent de permanence
+962911	Figurant
+962990	Autres manœuvres non classés ailleurs
+011001	Officier des forces armées
+021001	Sous-officier des forces armées
+031001	Soldat du rang des forces armées

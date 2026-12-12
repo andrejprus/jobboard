@@ -29,7 +29,9 @@ const titleId = useId();
         <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
             <li v-for="node in nodes" :key="node.kind + '-' + node.id" class="min-w-0">
                 <UiLink purpose="record" variant="plain" :to="searchFilters
-                    ? { name: 'jobs', query: { ...searchFilters, category_id: node.id } }
+                    ? { name: 'jobs', query: { lang: localizedUrl, ...searchFilters, ...(node.kind === 'cities'
+                        ? { country_code: node.country_code, region_id: node.region_id ?? undefined, city_id: node.id }
+                        : { category_id: node.id }) } }
                     : discoveryLink(discoveryGroup[node.kind], localizedUrl, node)"
                     class="ui-surface flex h-full flex-col gap-3 rounded-lg p-4 hover:border-control">
                     <UiImage v-if="node.image" :src="node.image.url" alt="" :width="node.image.width" :height="node.image.height"

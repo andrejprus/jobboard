@@ -16,6 +16,9 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 /**
  * A complaint about a job, a company or a user (see App\Enums\Moderation\ReportTarget), filed by an account and
  * resolved or dismissed by an administrator with `admin.moderation`.
+ * @property ReportReason $reason
+ * @property ReportStatus $status
+ * @property \Illuminate\Support\Carbon|null $resolved_at
  */
 class Report extends Model
 {

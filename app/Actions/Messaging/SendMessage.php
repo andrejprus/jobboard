@@ -69,7 +69,7 @@ final class SendMessage
 
                 $contact = ChatAccess::contact($freshActor, $current);
                 $translator = $this->languages->translatorFor($contact->preferred_locale ?? app()->getLocale());
-                $companyId = $contact->isEmployer() ? ($current->jobListing?->company_id ?? $current->company_id) : null;
+                $companyId = $contact->isEmployer() ? ($current->jobListing->company_id ?? $current->company_id) : null;
                 $this->notifications->handle($contact, $translator->get('jobboard_messages.message_received'), '',
                     context: new NotificationContext(NotificationCategory::Messages, $current->id, $companyId));
 

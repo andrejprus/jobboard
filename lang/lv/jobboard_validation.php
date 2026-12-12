@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'related_category' => 'Izvēlieties citu aktīvu kategoriju, kas saistīta ar izvēlēto profesiju.',
+    'skill_priorities' => 'Prasmju sarakstam jāsakrīt ar obligāto un vēlamo prasmju kopīgo sarakstu.',
+    'profession_duplicate' => 'Šāds nosaukums vai tā alternatīva jau ir katalogā. Saistiet priekšlikumu ar esošu profesiju vai noraidiet to.',
+    'lpk' => [
+        'original' => 'Saglabājiet klasifikatorā norādīto oficiālo nosaukumu lietuviešu valodā.',
+    ],
     'occupation_skill_overlap' => 'Pirms prasmes pievienošanas noņemiet to no otras prasmju grupas.',
     'occupation_branch' => 'Izvēlieties iespēju no atlasītās profesiju grupas.',
     'safe_url' => 'Norādiet derīgu HTTP vai HTTPS adresi.',

@@ -34,7 +34,7 @@ final class LegacyAccountResource extends UnwrappedResource
             ]), null),
             'skills' => $this->whenLoaded('skills', fn ($skills) => $skills->map(fn (Skill $skill) => [
                 ...Arr::only($skill->attributesToArray(), ['id', 'name', 'created_at', 'updated_at']),
-                'pivot' => $skill->pivot->only(['user_id', 'skill_id']),
+                'pivot' => $skill->getRelation('pivot')->only(['user_id', 'skill_id']),
             ])->all(), []),
             'cabinet' => $user->cabinet(),
             'admin_level' => $user->admin_level?->value,

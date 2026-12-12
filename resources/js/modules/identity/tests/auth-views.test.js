@@ -1,4 +1,4 @@
-import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import LoginView from '@/modules/identity/pages/LoginView.vue';
 import RegisterView from '@/modules/identity/pages/RegisterView.vue';
 import ForgotPasswordView from '@/modules/identity/pages/ForgotPasswordView.vue';
@@ -58,6 +58,7 @@ describe('LoginView', () => {
         const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
         try {
             expect(wrapper.findAll('[data-test="demo-account"]')).toHaveLength(3);
+            expect(wrapper.find('[data-test="preview-notice"]').exists()).toBe(false);
             await wrapper.get('[data-account-role="employer"] button').trigger('click');
             expect(wrapper.get('#email').element.value).toBe('employer@example.com');
             expect(wrapper.get('#password').element.value).toBe('password');
@@ -66,6 +67,119 @@ describe('LoginView', () => {
             fixture.remove();
             wrapper.unmount();
         }
+    });
+
+    describe('hosted preview', () => {
+        const roles = ['admin', 'candidate', 'employer'];
+        const accounts = Object.fromEntries(roles.map(role => [role, {
+            email: role + '@preview.invalid', password: 'synthetic preview passphrase',
+        }]));
+        const previewActive = () => document.cookie.split('; ').includes('jobboard_demo=1');
+        let fixture;
+
+        beforeEach(() => {
+            fixture = document.createElement('script');
+            fixture.id = 'preview-sign-in';
+            fixture.type = 'application/json';
+            fixture.textContent = JSON.stringify(accounts);
+            document.head.append(fixture);
+        });
+
+        afterEach(() => {
+            fixture.remove();
+            document.cookie = 'jobboard_demo=; Max-Age=0; Path=/; Secure; SameSite=Lax';
+        });
+
+        it.each(roles)('uses the %s preview only from validated submission through logout', async role => {
+            const requests = [];
+            api.get.mockImplementation(async path => {
+                requests.push([path, previewActive()]);
+                return { data: {} };
+            });
+            api.post.mockImplementation(async path => {
+                requests.push([path, previewActive()]);
+                return { data: { user: { id: 8, cabinet: role } } };
+            });
+            const { wrapper, router, auth } = await mountPage(LoginView, { path: '/login', user: null, attachTo: document.body });
+            expect(wrapper.get('[data-test="preview-notice"]').text()).toContain('read-only');
+            expect(wrapper.findAll('[data-test="demo-account"]')).toHaveLength(3);
+            await wrapper.get('[data-account-role="' + role + '"] button').trigger('click');
+            expect(document.activeElement).toBe(wrapper.get('#email').element);
+            expect(wrapper.get('#email').element.value).toBe(accounts[role].email);
+            expect(wrapper.get('#password').element.value).toBe(accounts[role].password);
+            expect(previewActive()).toBe(false);
+            expect(requests).toEqual([]);
+            await wrapper.get('form').trigger('submit');
+            await flushPromises();
+            expect(requests).toEqual([['/sanctum/csrf-cookie', true], ['/v1/auth/login', true]]);
+            expect(api.post).toHaveBeenCalledWith('/v1/auth/login', accounts[role]);
+            expect(router.currentRoute.value.path).toBe('/' + role);
+            expect(wrapper.get('#password').element.value).toBe('');
+            expect(previewActive()).toBe(true);
+            await auth.logout();
+            expect(requests.at(-1)).toEqual(['/v1/auth/logout', true]);
+            expect(previewActive()).toBe(false);
+            expect(auth.logoutPending).toBe(false);
+        });
+
+        it('recognises a typed preview address, clears a rejected sign-in and keeps the normal retry separate', async () => {
+            const csrf = [];
+            api.get.mockImplementation(async () => { csrf.push(previewActive()); return { data: {} }; });
+            api.post.mockRejectedValueOnce(httpError(422, { errors: { email: ['Check your email or password.'] } }));
+            api.post.mockResolvedValueOnce({ data: { user: { ...seeker } } });
+            const { wrapper, auth } = await mountPage(LoginView, { path: '/login', user: null });
+            await wrapper.get('#email').setValue(accounts.candidate.email);
+            await wrapper.get('form').trigger('submit');
+            await flushPromises();
+            expect(csrf).toEqual([]);
+            expect(previewActive()).toBe(false);
+            await wrapper.get('#password').setValue('incorrect password');
+            await wrapper.get('form').trigger('submit');
+            await flushPromises();
+            expect(csrf).toEqual([true]);
+            expect(previewActive()).toBe(false);
+            expect(auth.isAuthenticated).toBe(false);
+            expect(wrapper.get('#email').attributes('aria-invalid')).toBe('true');
+            await wrapper.get('[data-account-role="candidate"] button').trigger('click');
+            await wrapper.get('#email').setValue('other@preview.invalid');
+            document.cookie = 'jobboard_demo=1; Path=/; Secure; SameSite=Lax';
+            await wrapper.get('form').trigger('submit');
+            await flushPromises();
+            expect(csrf).toEqual([true, false]);
+            expect(previewActive()).toBe(false);
+            expect(auth.isAuthenticated).toBe(true);
+        });
+
+        it('removes the preview marker if the CSRF request fails without sending any credentials', async () => {
+            api.get.mockRejectedValue(httpError(503));
+            const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
+            await wrapper.get('[data-account-role="admin"] button').trigger('click');
+            await wrapper.get('form').trigger('submit');
+            await flushPromises();
+            expect(api.get).toHaveBeenCalledWith('/sanctum/csrf-cookie', { baseURL: '' });
+            expect(api.post).not.toHaveBeenCalled();
+            expect(previewActive()).toBe(false);
+        });
+
+        it('does not retry a failed preview logout against the normal site', async () => {
+            const { auth } = await mountPage(LoginView, { path: '/login', user: null });
+            auth.setUser({ id: 8, cabinet: 'employer' });
+            document.cookie = 'jobboard_demo=1; Path=/; Secure; SameSite=Lax';
+            api.post.mockRejectedValueOnce(httpError(503));
+            await auth.logout();
+            expect(api.post).toHaveBeenCalledTimes(1);
+            expect(previewActive()).toBe(false);
+            expect(auth.logoutPending).toBe(false);
+        });
+
+        it.each(['{', '{}', JSON.stringify({ ...accounts, admin: { ...accounts.admin, email: 'admin@example.com' } })])(
+            'ignores malformed or non-preview accounts and preserves the login form', async payload => {
+                fixture.textContent = payload;
+                const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
+                expect(wrapper.find('[data-test="demo-sign-in"]').exists()).toBe(false);
+                expect(wrapper.find('[data-test="login-submit"]').exists()).toBe(true);
+            },
+        );
     });
 
     it('keeps the user signed out during a second-factor prompt and submits the pasted code', async () => {

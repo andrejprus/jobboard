@@ -120,7 +120,7 @@ test('configured professional actions appear in the preview and in the candidate
     await page.locator('#candidate-action-variant').selectOption('outline');
     await page.getByRole('checkbox', { name: 'Show copy before clear' }).setChecked(true);
     await page.locator('#candidate-action-field-variant').selectOption('ghost');
-    await page.locator('#candidate-action-field-icon').selectOption('tabler:circle-x');
+    await page.locator('#candidate-action-field-icon').selectOption('lucide:circle-x');
     await page.locator('#candidate-action-field-tooltip').selectOption('field');
     await page.locator('#candidate-action-field-order').selectOption('after');
     const preview = page.locator('details').filter({ has: page.getByText('Preview', { exact: true }) });
@@ -157,7 +157,7 @@ test('configured professional actions appear in the preview and in the candidate
         await expect(headlineActions.nth(1)).toHaveAttribute('data-input-action', 'copy');
         const headlineClear = headlineField.getByRole('button', { name: 'Clear field: Professional headline' });
         await expect(headlineClear).toHaveAttribute('data-variant', 'ghost');
-        await expect(headlineClear.locator('svg')).toHaveClass(/tabler-icon-circle-x/u);
+        await expect(headlineClear.locator('svg')).toHaveClass(/lucide-circle-x/u);
         await copy.press('Space');
         if (browserName === 'chromium') {
             await expect.poll(() => candidate.evaluate(() => navigator.clipboard.readText())).toBe('Interaction designer');
@@ -186,7 +186,7 @@ test('vacancy input actions reach the preview and the employer editor', async ({
     await section.locator('#field-action-clear-title').uncheck();
     await section.locator('#field-action-copy-title').check();
     await section.locator('#job-action-variant').selectOption('outline');
-    await section.locator('#job-clear-icon').selectOption('tabler:circle-x');
+    await section.locator('#job-clear-icon').selectOption('lucide:circle-x');
     await section.locator('#job-action-field-variant').selectOption('ghost');
 
     const preview = section.locator('details');
@@ -226,7 +226,7 @@ test('vacancy input actions reach the preview and the employer editor', async ({
         await openings.fill('8');
         const clear = openingGroup.getByRole('button', { name: 'Clear field: Open positions' });
         await expect(clear).toHaveAttribute('data-variant', 'outline');
-        await expect(clear.locator('svg')).toHaveClass(/tabler-icon-circle-x/u);
+        await expect(clear.locator('svg')).toHaveClass(/lucide-circle-x/u);
         await openingGroup.getByRole('button', { name: 'Restore default' }).press('Enter');
         await expect(openings).toHaveValue('1');
         await expect(openings).toBeFocused();

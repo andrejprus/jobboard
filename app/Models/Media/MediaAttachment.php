@@ -18,6 +18,7 @@ final class MediaAttachment extends Model
         return $this->belongsTo(MediaAsset::class, 'media_asset_id');
     }
 
+    /** @return MorphTo<Model, $this> */
     public function attachable(): MorphTo
     {
         return $this->morphTo();

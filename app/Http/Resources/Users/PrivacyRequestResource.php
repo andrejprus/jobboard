@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\Users;
 
+use App\Models\Users\CandidatePrivacyRequest;
 use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin CandidatePrivacyRequest */
 final class PrivacyRequestResource extends JsonResource
 {
     public function toArray(Request $request): array

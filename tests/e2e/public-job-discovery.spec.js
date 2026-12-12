@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { checkPublicLocales, horizontalOverflow, selectInterfaceLanguage, signIn } from './helpers';
+import { lpkPaths } from './occupation-fixture';
 
 const widths = [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560];
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -32,6 +33,75 @@ test('robots publishes an XML sitemap for the public site', async ({ request }) 
     const markup = await catalog.text();
     expect(markup).toContain(`<link rel="canonical" href="${catalogUrl.href}" />`);
     expect(markup).not.toContain(escoNotice);
+});
+
+test.describe('LPK without JavaScript', () => {
+    test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+
+    test('a sitemap subcategory links to the localized category, search, and vacancy', async ({ page }) => {
+        const { data, category, branch } = await lpkPaths(page.request);
+        const sitemap = await page.request.get('/sitemaps/subcategories.xml');
+        expect(sitemap.ok()).toBe(true);
+        const target = new URL(`${branch}?lang=lt`, sitemap.url());
+        expect(await sitemap.text()).toContain(`<loc>${target.href}</loc>`);
+        const first = await page.goto(target.href);
+        expect(first.ok()).toBe(true);
+        const main = page.locator('#public-page-content');
+        await expect(main.getByRole('heading', { level: 1 })).toHaveText('Programinės įrangos kūrėjai');
+        await expect(main.locator(`nav a[href$="${category}?lang=lt"]`)).toHaveText('IT, programavimas ir duomenys');
+        await expect(main.locator('a[href="/jobs/seo-fixture-engineer?lang=lt"]')).toHaveText('Search Fixture Engineer');
+        await expect(main.locator('a[href^="/job-categories/professions/"]')).toHaveCount(0);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', target.href);
+        await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', new URL(`${branch}?lang=en`, sitemap.url()).href);
+        const search = main.locator('a[href*="subcategory_id="]');
+        const query = new URL(await search.getAttribute('href'), page.url()).searchParams;
+        expect(query.get('category_id')).toBe(String(data.category_id));
+        expect(query.get('subcategory_id')).toBe(String(data.subcategory.id));
+        expect(query.get('lang')).toBe('lt');
+        expect(query.has('profession_id')).toBe(false);
+        expect(await horizontalOverflow(page)).toBe(0);
+    });
+});
+
+test('LPK visitors switch language and open a two-level branch in the directory', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+    });
+    const { data, category, branch } = await lpkPaths(page.request);
+    await page.goto(`${category}?lang=en&source=directory`);
+    const main = page.locator('main#main');
+    const link = main.locator(`a[href^="${branch}?"]`);
+    await expect(link).toContainText('Software developers');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
+    await expect(link).toContainText('Programinės įrangos kūrėjai');
+    await expect(link).toHaveAttribute('href', `${branch}?lang=lt`);
+    expect(new URL(page.url()).searchParams.get('source')).toBe('directory');
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Programinės įrangos kūrėjai');
+    await expect(main.getByRole('heading', { name: 'Search Fixture Engineer' })).toBeVisible();
+    await expect(main.locator('nav [aria-current="page"]')).toHaveText('Programinės įrangos kūrėjai');
+    await expect(main.locator(`nav a[href="${category}?lang=lt"]`)).toHaveText('IT, programavimas ir duomenys');
+    await expect(main.locator('a[href^="/job-categories/professions/"]')).toHaveCount(0);
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(await horizontalOverflow(page)).toBe(0);
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'en');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Software developers');
+    await expect(page).toHaveURL(new RegExp(`${branch}\\?lang=en$`));
+    await expect(main.locator('a[href^="/job-categories/professions/"]')).toHaveCount(0);
+    expect(await horizontalOverflow(page)).toBe(0);
+    const browse = main.getByRole('link', { name: 'Browse jobs', exact: true });
+    await browse.click();
+    await expect(page).toHaveURL(/\/jobs\?/u);
+    const filters = new URL(page.url()).searchParams;
+    expect(filters.get('category_id')).toBe(String(data.category_id));
+    expect(filters.get('subcategory_id')).toBe(String(data.subcategory.id));
+    expect(filters.get('lang')).toBe('en');
+    expect(filters.has('profession_id')).toBe(false);
+    await expect(main.getByRole('heading', { name: 'Search Fixture Engineer' })).toBeVisible();
+    expect(errors).toEqual([]);
 });
 
 test('visitors explore the profession tree and search within the selected branch', async ({ page }) => {
@@ -145,6 +215,10 @@ test('active locales render the public catalog in their own language on a narrow
         const catalog = page.locator('main#main');
         const branches = catalog.locator('a.ui-surface[href^="/job-categories/categories/"]');
         await expect(branches.first()).toBeVisible();
+        const locale = new URL(page.url()).searchParams.get('lang');
+        const names = await branches.locator('.font-semibold').allTextContents();
+        expect(names).toEqual([...names].sort(new Intl.Collator(locale).compare));
+        await expect(branches.first()).toHaveAttribute('href', new RegExp(`\\?lang=${locale}$`));
         const offsets = await branches.evaluateAll((links) => links.map((link) => {
             const title = link.querySelector('.font-semibold');
             const row = title.parentElement.parentElement;

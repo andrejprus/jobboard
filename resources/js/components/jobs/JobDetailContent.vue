@@ -63,18 +63,26 @@ const lists = computed<Partial<Record<string, { title: string; items: string[] }
     responsibilities: { title: 'jobs.detail.responsibilities', items: strings(form.value?.responsibilities) },
     requirements: { title: 'jobs.detail.requirements', items: strings(form.value?.requirements) },
     preferred: { title: 'jobs.detail.preferred', items: strings(form.value?.preferred_qualifications) },
-    certificates: { title: 'jobs.detail.certificates', items: strings(form.value?.certificates) },
 }));
 
-const skills = computed(() => {
-    const required = new Set((form.value?.required_skill_ids ?? []).map(Number));
-    const preferred = new Set((form.value?.preferred_skill_ids ?? []).map(Number));
-    const all = props.job.skills ?? [];
+type Qualification = { id: number; name: string };
+function groups(all: readonly Qualification[], mandatory: readonly unknown[], optional: readonly unknown[], labels: [string, string]) {
+    const required = new Set(mandatory.map(Number));
+    const preferred = new Set(optional.map(Number));
     return [
-        { key: 'jobForm.ui.required-skills', values: all.filter((skill) => required.has(skill.id)) },
-        { key: 'jobForm.ui.preferred-skills', values: all.filter((skill) => preferred.has(skill.id) && !required.has(skill.id)) },
-        { key: null, values: all.filter((skill) => !required.has(skill.id) && !preferred.has(skill.id)) },
+        { key: labels[0], values: all.filter(({ id }) => required.has(id)) },
+        { key: labels[1], values: all.filter(({ id }) => preferred.has(id) && !required.has(id)) },
+        { key: null, values: all.filter(({ id }) => !required.has(id) && !preferred.has(id)) },
     ].filter(({ values }) => values.length);
+}
+
+const skills = computed(() => groups(props.job.skills ?? [], form.value?.required_skill_ids ?? [],
+    form.value?.preferred_skill_ids ?? [], ['jobForm.ui.required-skills', 'jobForm.ui.preferred-skills']));
+const certificates = computed(() => groups(form.value?.certifications ?? [], form.value?.required_certification_ids ?? [],
+    form.value?.preferred_certification_ids ?? [], ['jobForm.taxonomy.requiredCertifications', 'jobForm.taxonomy.preferredCertifications']));
+const otherCertificates = computed(() => {
+    const displayed = new Set(form.value?.certifications?.map(({ name }) => name));
+    return strings(form.value?.certificates).filter((name) => !displayed.has(name));
 });
 const languages = computed(() => (form.value?.languages ?? []).map(asJobRecord).flatMap((record) => {
     const code = textOf(record.language);
@@ -136,6 +144,7 @@ const locationRows = computed(() => [
 
 const hasDescription = computed(() => Boolean(summary.value || richTextPlain(description.value).trim()));
 const otherSections = computed<Record<string, { id: string; label: string; visible: boolean }>>(() => ({
+    certificates: { id: 'job-certificates', label: t('jobs.detail.certificates'), visible: Boolean(certificates.value.length || otherCertificates.value.length) },
     skills: { id: 'job-skills', label: t('common.ui.skills'), visible: Boolean(skills.value.length) },
     education: { id: 'job-education', label: t('jobForm.ui.education-level'), visible: Boolean(education.value) },
     languages: { id: 'job-language-requirements', label: t('candidate.records.section.languages'), visible: Boolean(languages.value.length) },
@@ -195,14 +204,17 @@ function focusSection(id: string) {
                 </ul>
             </section>
 
-            <section v-else-if="key === 'skills'" class="job-detail-section" :aria-labelledby="id">
+            <section v-else-if="key === 'skills' || key === 'certificates'" class="job-detail-section" :aria-labelledby="id">
                 <UiHeading as="h2" :id="id" tabindex="-1">{{ label }}</UiHeading>
-                <div v-for="group in skills" :key="group.key ?? 'skills'" class="space-y-2">
+                <div v-for="group in (key === 'skills' ? skills : certificates)" :key="group.key ?? key" class="space-y-2">
                     <UiHeading v-if="group.key" as="h3">{{ t(group.key) }}</UiHeading>
                     <ul role="list" class="flex flex-wrap gap-2">
                         <li v-for="skill in group.values" :key="skill.id"><UiBadge variant="info">{{ skill.name }}</UiBadge></li>
                     </ul>
                 </div>
+                <ul v-if="key === 'certificates' && otherCertificates.length" class="list-disc space-y-1 ps-5 text-secondary">
+                    <li v-for="item in otherCertificates" :key="item" class="wrap-anywhere">{{ item }}</li>
+                </ul>
             </section>
 
             <section v-else-if="key === 'education'" class="job-detail-section" :aria-labelledby="id">

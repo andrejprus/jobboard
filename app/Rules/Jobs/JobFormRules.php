@@ -31,6 +31,23 @@ final class JobFormRules
 
     public const MAX_LANGUAGES = 20;
 
+    public static function occupation(bool $complete): array
+    {
+        $skills = fn () => FluentRule::list()->nullable()->max(50)->each(Fields::id()->required()->distinct());
+
+        return [
+            'subcategory_id' => Fields::id()->nullable()->when($complete,
+                fn ($rule) => $rule->rule(Rule::exists(ReferenceEntry::class, 'id')->where('kind', 'subcategories')->where('active', true))),
+            'profession_id' => Fields::id()->nullable(),
+            'specialization_id' => Fields::id()->nullable(),
+            'additional_category_ids' => FluentRule::list()->nullable()->max(10)->each(Fields::id()->required()->distinct()),
+            'required_skill_ids' => $skills(),
+            'preferred_skill_ids' => $skills(),
+            'required_certification_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
+            'preferred_certification_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
+        ];
+    }
+
     /** @param list<string> $fields */
     public static function schema(array $fields, bool $complete, array $futureDates = []): array
     {
@@ -43,17 +60,12 @@ final class JobFormRules
         $amount = fn () => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('form.salary.currency'));
         $bool = fn () => FluentRule::boolean()->sometimes();
         $bounds = fn (int $min, int $max) => FluentRule::numeric()->between($min, $max)->nullable();
-        $skills = fn () => FluentRule::list()->nullable()->max(50)->each(Fields::id()->required()->distinct());
         $referenceCode = fn () => Fields::text(80)->rule('regex:/^[a-z0-9][a-z0-9_-]*$/D');
 
         $rules = [
             'title' => $presence($minTitle(150)),
-            'category_id' => $presence(Fields::id())->when($complete, fn ($rule) => $rule->rule(NativeReferences::exists(Category::class))),
-            'subcategory_id' => Fields::id()->nullable()->when($complete,
-                fn ($rule) => $rule->rule(Rule::exists(ReferenceEntry::class, 'id')->where('kind', 'subcategories')->where('active', true))),
-            'profession_id' => Fields::id()->nullable(),
-            'specialization_id' => Fields::id()->nullable(),
-            'additional_category_ids' => FluentRule::list()->nullable()->max(10)->each(Fields::id()->required()->distinct()),
+            'category_id' => $presence(Fields::id())->rule(NativeReferences::exists(Category::class)),
+            ...self::occupation($complete),
             'job_type_id' => $presence(Fields::id())->when($complete, fn ($rule) => $rule->rule(NativeReferences::exists(JobType::class))),
             'language' => $presence($locale()),
             'work_mode' => FluentRule::enum(JobWorkMode::class)->sometimes()->required(),
@@ -104,10 +116,6 @@ final class JobFormRules
                     'city_name' => Fields::text(120)->nullable(),
                 ])
             ),
-            'required_skill_ids' => $skills(),
-            'preferred_skill_ids' => $skills(),
-            'required_certification_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
-            'preferred_certification_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
             'languages' => FluentRule::list()->nullable()->max(self::MAX_LANGUAGES)->each(FluentRule::array(['language', 'level', 'required'])->children([
                 'language' => $presence($locale())->rule('distinct'),
                 'level' => $presence(FluentRule::enum(LanguageProficiency::class)),

@@ -31,7 +31,8 @@ mkdir -p "$web" "$application/bootstrap/cache" "$application/database" \
 cp -R app config lang resources routes "$application/"
 cp artisan composer.json composer.lock .env.example "$application/"
 cp bootstrap/app.php bootstrap/providers.php "$application/bootstrap/"
-cp -R database/data database/factories database/migrations database/seeders "$application/database/"
+python3 tools/deployment/release_catalog.py "$application/database/data"
+cp -R database/factories database/migrations database/seeders "$application/database/"
 test -s "$application/resources/contracts/openapi.json"
 
 composer --working-dir="$application" install --no-dev --optimize-autoloader --no-interaction

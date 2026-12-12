@@ -23,7 +23,7 @@ final class ReferenceSeoPageController
         $name = ReferenceCatalog::label($reference, $locale, fallbackName: $skill?->name);
         $body = PublicPage::plain(ReferenceCatalog::description($reference, $locale));
         $intro = __('seo.discovery.description', ['name' => $name]);
-        $jobs = $skill ? $skill->jobs()->available()->withoutDemoEmployers() : $catalog->positionJobs($position);
+        $jobs = $skill ? $skill->jobs()->availableForDiscovery(true) : $catalog->positionJobs($position);
         $page = $jobs->with('company:id,name')->reorder()->orderByDesc('published_at')->paginate(10, page: $request->pageNumber());
         if (! $request->isValidPage($page->lastPage()) || $page->isEmpty()) {
             return PublicPage::render(['noIndex' => true], 404);

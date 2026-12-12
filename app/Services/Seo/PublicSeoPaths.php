@@ -67,6 +67,7 @@ final readonly class PublicSeoPaths
         }
     }
 
+    /** @return array{'jobs'|'companies'|'landing', string}|null */
     private static function detail(string $path): ?array
     {
         if ($path === '/jobs/create' || preg_match('~\A/(jobs|companies|landing)/([a-z0-9][a-z0-9-]*)\z~D', $path, $parts) !== 1) {

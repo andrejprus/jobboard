@@ -2,6 +2,7 @@
 import { segment, type RouteKey } from './segment';
 
 export const audiencePublicCandidateAvatar = (candidate: RouteKey) => `/v1/public/candidates/${segment(candidate)}/avatar` as const;
+export const audiencePublicCandidateCover = (candidate: RouteKey) => `/v1/public/candidates/${segment(candidate)}/cover` as const;
 export const audiencePublicCandidatePortfolioAsset = (candidate: RouteKey, id: RouteKey, asset: RouteKey) => `/v1/public/candidates/${segment(candidate)}/portfolio/${segment(id)}/assets/${segment(asset)}` as const;
 export const audiencePublicCandidatesShow = (candidate: RouteKey) => `/v1/public/candidates/${segment(candidate)}` as const;
 export const audiencePublicCategoriesIndex = () => '/v1/public/categories' as const;
@@ -31,6 +32,8 @@ export const audiencePublicJobsSimilar = (slug: RouteKey) => `/v1/public/jobs/${
 export const audiencePublicLanguagesIndex = () => '/v1/public/languages' as const;
 export const audiencePublicMediaImage = (fingerprint: RouteKey) => `/v1/public/media/images/${segment(fingerprint)}` as const;
 export const audiencePublicOpenapi = () => '/v1/public/openapi.json' as const;
+export const audiencePublicRecruitmentDocumentsDownload = (owner: RouteKey, document: RouteKey) => `/v1/public/jobs/${segment(owner)}/documents/${segment(document)}/download` as const;
+export const audiencePublicRecruitmentDocumentsIndex = (owner: RouteKey) => `/v1/public/jobs/${segment(owner)}/documents` as const;
 export const audiencePublicReferencesIndex = (kind: RouteKey) => `/v1/public/references/${segment(kind)}` as const;
 export const audiencePublicReferencesProfessionsRecommendations = (profession: RouteKey) => `/v1/public/references/professions/${segment(profession)}/recommendations` as const;
 export const audiencePublicSettings = () => '/v1/public/settings' as const;

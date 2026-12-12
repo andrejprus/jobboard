@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'search' => [
+        'jobs' => 'Nowe oferty pracy pasujące do zapisanego wyszukiwania',
+        'candidates' => 'Nowe profile kandydatów pasujące do zapisanego wyszukiwania',
+        'body' => 'Sprawdź najnowsze wyniki na swoim koncie. Na liście pojawią się tylko aktualnie dostępne pozycje.',
+        'action' => 'Zobacz wyniki',
+        'settings' => 'Zmień lub wyłącz powiadomienia e-mail',
+    ],
     'application' => [
         'subject' => 'Nowa aplikacja na stanowisko: :position',
         'title' => 'Otrzymano nową aplikację na stanowisko',

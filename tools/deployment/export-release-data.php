@@ -151,6 +151,9 @@ try {
             $records[$table] = [];
             foreach ($query->cursor() as $record) {
                 $row = $record->getAttributes();
+                if ($table === 'user_settings') {
+                    $row['data'] = deploymentAccountPreferences($row['data']);
+                }
                 if ($installed !== null) {
                     $catalog[$table]['total'] = ($catalog[$table]['total'] ?? 0) + 1;
                     [$identity, $content] = catalogSignature($table, $row, $names);

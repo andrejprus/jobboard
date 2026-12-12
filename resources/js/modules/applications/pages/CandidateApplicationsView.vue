@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { ApplicationStatus } from '@/generated/enums';
@@ -158,6 +159,7 @@ async function withdraw() {
                 <CandidateOfferPanel v-if="openOffers === application.id" :key="application.status === ApplicationStatus.Withdrawn ? ApplicationStatus.Withdrawn : application.id"
                     :application-id="application.id" @responded="offerResponse(application)" />
             </div>
+            <RecruitmentDocuments :key="application.status" class="mt-3" subject="application" :owner="application.id" />
         </li>
     </ul>
     <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="loadPage" />

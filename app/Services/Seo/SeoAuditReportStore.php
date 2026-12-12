@@ -24,7 +24,7 @@ final class SeoAuditReportStore
         $runs = new SeoAuditRun;
         $runs->getConnection()->transaction(function () use ($started, $metrics, $findings): void {
             $current = SeoAuditRun::query()->lockForUpdate()->first() ?? new SeoAuditRun;
-            if ($current->started_at?->greaterThan($started)) {
+            if ($current->exists && $current->started_at->greaterThan($started)) {
                 return;
             }
 

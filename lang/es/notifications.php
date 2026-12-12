@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'search' => [
+        'jobs' => 'Nuevas ofertas para tu búsqueda guardada',
+        'candidates' => 'Nuevos perfiles de candidatos para tu búsqueda guardada',
+        'body' => 'Consulta los últimos resultados en tu cuenta. Solo verás los que siguen disponibles.',
+        'action' => 'Ver resultados',
+        'settings' => 'Cambiar o desactivar las alertas por correo',
+    ],
     'application' => [
         'subject' => 'Nueva candidatura para el puesto de :position',
         'title' => 'Se ha recibido una nueva candidatura',

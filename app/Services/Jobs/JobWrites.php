@@ -46,7 +46,7 @@ final readonly class JobWrites
     {
         $current = JobListing::query()->where('company_id', $job->company_id)->lockForUpdate()->findOrFail($job->id);
         $currentActor = $actor->fresh();
-        abort_unless($currentActor, 403);
+        abort_unless($currentActor !== null, 403);
         Gate::forUser($currentActor)->authorize('update', $current);
         if ($companyWide) {
             Gate::forUser($currentActor)->authorize('create', [JobListing::class, $current->company]);

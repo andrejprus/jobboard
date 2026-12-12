@@ -2,6 +2,9 @@
 
 namespace App\Services\JobCategories;
 
+use App\Enums\JobCategories\ReferenceKind;
+use App\Exceptions\ApiProblem;
+use App\Models\JobCategories\OccupationMerge;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\Geography\Region;
@@ -23,7 +26,7 @@ use Locale;
 final class ReferenceCatalog
 {
     public const KINDS = [
-        'categories', 'subcategories', 'professions', 'positions', 'skills', 'skill_synonyms', 'industries',
+        'categories', 'subcategories', 'professions', 'positions', 'skills', 'skill_groups', 'isco_groups', 'skill_synonyms', 'industries',
         'countries', 'regions', 'cities', 'currencies', 'languages', 'language_levels',
         'education_levels', 'experience_levels', 'employment_types', 'work_formats', 'contract_types',
         'benefits', 'application_statuses', 'rejection_reasons', 'certifications',
@@ -35,25 +38,29 @@ final class ReferenceCatalog
     public const READ_ONLY_KINDS = ['countries', 'regions', 'cities', 'skill_synonyms', 'application_statuses'];
 
     private const TAXONOMY_ICONS = [
-        'categories' => 'tabler:category',
-        'subcategories' => 'tabler:sitemap',
-        'professions' => 'tabler:briefcase',
-        'positions' => 'tabler:id-badge-2',
-        'industries' => 'tabler:building-factory-2',
-        'benefits' => 'tabler:gift',
-        'benefit_categories' => 'tabler:gift',
-        'technology_categories' => 'tabler:tools',
-        'technologies' => 'tabler:tools',
-        'technology_specializations' => 'tabler:tool',
-        'legal_forms' => 'tabler:building-bank',
-        'business_models' => 'tabler:briefcase',
-        'ownership_types' => 'tabler:building',
-        'culture_attributes' => 'tabler:users-group',
-        'workplace_facilities' => 'tabler:armchair',
-        'social_platforms' => 'tabler:world',
-        'department_templates' => 'tabler:sitemap',
-        'hiring_stage_templates' => 'tabler:list-check',
-        'company_certification_types' => 'tabler:certificate',
+        'categories' => 'lucide:layout-grid',
+        'subcategories' => 'lucide:network',
+        'professions' => 'lucide:briefcase-business',
+        'positions' => 'lucide:id-card',
+        'skills' => 'lucide:wrench',
+        'skill_groups' => 'lucide:network',
+        'isco_groups' => 'lucide:folders',
+        'certifications' => 'lucide:award',
+        'industries' => 'lucide:factory',
+        'benefits' => 'lucide:gift',
+        'benefit_categories' => 'lucide:gift',
+        'technology_categories' => 'lucide:wrench',
+        'technologies' => 'lucide:wrench',
+        'technology_specializations' => 'lucide:wrench',
+        'legal_forms' => 'lucide:landmark',
+        'business_models' => 'lucide:briefcase-business',
+        'ownership_types' => 'lucide:building',
+        'culture_attributes' => 'lucide:user-group',
+        'workplace_facilities' => 'lucide:armchair',
+        'social_platforms' => 'lucide:globe',
+        'department_templates' => 'lucide:network',
+        'hiring_stage_templates' => 'lucide:list-checks',
+        'company_certification_types' => 'lucide:certificate',
     ];
 
     public const ICON_COLUMNS = [
@@ -85,13 +92,18 @@ final class ReferenceCatalog
 
         $model = self::NATIVE[$kind] ?? null;
         if ($model !== null) {
-            return $model::query()->with('referenceEntry.parent.parent.parent')
+            return $model::query()->with(['referenceEntry' => static fn ($entries) => $entries->with('parent.parent.parent')
+                ->when($kind === 'categories', static fn ($categories) => $categories->withExists([
+                    'sourceRecords as lpk' => static fn (Builder $source) => $source->where('source', LpkDataset::SOURCE),
+                ]))])
                 ->when(! $includeInactive, fn (Builder $entries) => $entries->visibleForDiscovery())
                 ->withAggregate(['referenceEntry as reference_priority' => fn (Builder $reference) => $reference->where('sort_order', '>', 0)], 'sort_order')
                 ->orderBy('reference_priority')->orderBy('name')->orderBy('id');
         }
 
         return ReferenceEntry::query()->with('parent.parent.parent')
+            ->when(in_array($kind,['subcategories','professions'],true),fn (Builder $records) => $records
+                ->withExists(['sourceRecords as lpk' => static fn (Builder $source) => $source->where('source', LpkDataset::SOURCE)]))
             ->when($kind === 'industries', fn (Builder $industries) => $industries
                 ->withExists(['sourceRecords as follows_economic_classification' => fn (Builder $source) => $source->where('source', 'nace-2-1')])
                 ->orderBy('follows_economic_classification'))
@@ -102,7 +114,7 @@ final class ReferenceCatalog
             ->orderBy('sort_order')->orderBy('name')->orderBy('id');
     }
 
-    public static function present(Model $entry, string $kind, ?int $occupationParent = null): object
+    public static function present(Model $entry, string $kind, ?int $occupationParent = null, ?string $locale = null): \stdClass
     {
         if ($entry instanceof City || $entry instanceof Country || $entry instanceof Region) {
             return GeographicReferences::present($entry);
@@ -111,26 +123,33 @@ final class ReferenceCatalog
             return (object) [
                 'id' => $entry->id, 'registry_id' => null, 'code' => 'synonym-'.$entry->id, 'name' => $entry->name,
                 'parent_id' => $entry->skill_id, 'parent_kind' => 'skills', 'parent_name' => $entry->skill->name,
-                'active' => $entry->skill->referenceEntry?->active ?? true, 'sort_order' => 0,
+                'active' => $entry->skill->referenceEntry->active ?? true, 'sort_order' => 0,
                 'created_at' => $entry->getRawOriginal('created_at'), 'updated_at' => $entry->getRawOriginal('updated_at'),
                 'description' => null,
             ];
         }
         $reference = $entry instanceof ReferenceEntry ? $entry : $entry->getRelation('referenceEntry');
         $parent = $reference?->getRelation('parent');
+        $subcategory = $kind === 'subcategories' ? $reference : ($kind === 'professions' && $parent?->kind === 'subcategories' ? $parent : null);
+        $category = $subcategory?->getRelation('parent') ?? ($kind === 'professions' && $parent?->kind === 'categories' ? $parent : null);
 
         return (object) [
-            'id' => $entry->getKey(), 'registry_id' => $reference?->id, 'name' => $entry->name,
-            'code' => $reference?->code ?? ($entry instanceof Skill ? (string) $entry->id : $entry->slug),
+            'id' => $entry->getKey(), 'registry_id' => $reference?->id, 'name' => $entry->getAttribute('name'),
+            'code' => $reference->code ?? ($entry instanceof Skill ? (string) $entry->id : $entry->getAttribute('slug')),
             'labels' => $reference?->labels, 'description_labels' => $reference?->description_labels,
             'description' => $reference?->description, 'description_document' => $reference?->description_document,
-            'active' => $reference?->active ?? true, 'sort_order' => $reference?->sort_order ?? 0,
+            'active' => $reference->active ?? true, 'sort_order' => $reference->sort_order ?? 0,
             'created_at' => $entry->getRawOriginal('created_at'),
             'updated_at' => $reference?->getRawOriginal('updated_at') ?? $entry->getRawOriginal('updated_at'),
             'parent_id' => $occupationParent ?? $reference?->parent_id,
             'country_id' => $reference?->country_id,
+            'category_id' => $category?->native_id,
+            'category_key' => $category?->code,
+            'subcategory_id' => $subcategory?->id,
+            'subcategory_code' => $subcategory?->code,
+            'lpk' => (bool) ($reference->lpk ?? false),
             'parent_kind' => $occupationParent === null ? $parent?->kind : 'professions',
-            'parent_name' => $parent?->name,
+            'parent_name' => $parent ? self::label($parent, $locale ?? app()->getLocale()) : null,
             'icon_code' => $reference?->icon_code,
             'default_icon_code' => $reference === null ? self::TAXONOMY_ICONS[$kind] ?? null : self::defaultIcon($reference, $kind),
         ];
@@ -138,9 +157,21 @@ final class ReferenceCatalog
 
     public static function initializeCategoryIcons(): void
     {
-        foreach (require database_path('data/icons/reference-categories.php') as $code => $icon) {
-            ReferenceEntry::withoutTimestamps(fn () => ReferenceEntry::query()->where('kind', 'categories')->where('code', $code)
-                ->whereNull('default_icon_code')->update(['default_icon_code' => $icon]));
+        $defaults = require database_path('data/icons/reference-categories.php');
+        $entries = ReferenceEntry::query()->where('kind', ReferenceKind::Categories)
+            ->whereIn('code', array_keys($defaults))
+            ->where(fn (Builder $query) => $query->whereNull('default_icon_code')
+                ->orWhereLike('default_icon_code', 'tabler:%'))
+            ->get();
+
+        // Both existing and incoming rows have the same complete column set.
+        // On conflict only the system default may change. The editor owns icon_code.
+        foreach ($entries->chunk(80) as $batch) {
+            $rows = $batch->map(static fn (ReferenceEntry $entry): array => [
+                ...$entry->getAttributes(), 'default_icon_code' => $defaults[$entry->code],
+            ])->all();
+            ReferenceEntry::withoutTimestamps(static fn () => ReferenceEntry::query()
+                ->upsert($rows, ['id'], ['default_icon_code']));
         }
     }
 
@@ -162,10 +193,10 @@ final class ReferenceCatalog
             $root = $grandparent?->relationLoaded('parent') ? $grandparent->getRelation('parent') : null;
 
             return $entry->default_icon_code
-                ?? $parent?->icon_code ?? $parent?->default_icon_code
-                ?? $grandparent?->icon_code ?? $grandparent?->default_icon_code
-                ?? $root?->icon_code ?? $root?->default_icon_code
-                ?? self::TAXONOMY_ICONS[$root?->kind ?? $grandparent?->kind ?? $parent?->kind ?? $kind ?? ''] ?? null;
+                ?? $parent->icon_code ?? $parent->default_icon_code
+                ?? $grandparent->icon_code ?? $grandparent->default_icon_code
+                ?? $root->icon_code ?? $root->default_icon_code
+                ?? self::TAXONOMY_ICONS[$root->kind ?? $grandparent->kind ?? $parent->kind ?? $kind ?? ''] ?? null;
         }
 
         $fallbackKind = $entry->root_icon_kind ?? $entry->grandparent_icon_kind ?? $entry->parent_kind ?? $kind;
@@ -188,7 +219,7 @@ final class ReferenceCatalog
         }
         if ($kind === 'languages' && class_exists(Locale::class)) {
             $display = Locale::getDisplayName($entry->code, $locale);
-            if (is_string($display) && $display !== '' && $display !== $entry->code) {
+            if (is_string($display) && $display !== $entry->code) {
                 return $display;
             }
         }
@@ -211,7 +242,7 @@ final class ReferenceCatalog
         return self::present($this->entries($kind, includeInactive: true)->findOrFail($id), $kind);
     }
 
-    /** @param Collection<int, object> $entries */
+    /** @param Collection<int, covariant object> $entries */
     public function loadSkillSynonyms(Collection $entries): void
     {
         if ($entries->isEmpty()) {
@@ -229,9 +260,12 @@ final class ReferenceCatalog
     {
         abort_unless(in_array($kind, self::KINDS, true), 404);
         abort_if(in_array($kind, self::READ_ONLY_KINDS, true), 405);
+        if ($kind === 'professions' && $id !== null && OccupationMerge::query()->whereKey($id)->exists()) {
+            throw ApiProblem::translated(409, 'api_errors.conflict', code: 'occupation_merged');
+        }
         $record = $id === null ? null : $this->find($kind, $id);
         $nativeModel = self::NATIVE[$kind] ?? null;
-        $code = $record?->code ?? ($data['code'] ?? Str::slug($data['name']));
+        $code = $record->code ?? ($data['code'] ?? Str::slug($data['name']));
         $name = $data['name'] ?? $record->name;
 
         if ($code === '' || strlen($code) > 80) {
@@ -244,6 +278,34 @@ final class ReferenceCatalog
 
         $parent = array_key_exists('parent_id', $data) ? $data['parent_id'] : $record?->parent_id;
         $this->validateParent($kind, $parent, $record?->registry_id);
+
+        if ($record?->lpk && $name !== $record->name) {
+            throw ValidationException::withMessages(['name'=>__('jobboard_validation.lpk.original')]);
+        }
+        if ($record?->lpk && isset($data['code']) && $data['code'] !== $record->code) {
+            throw ValidationException::withMessages(['code'=>__('jobboard_validation.reference_code')]);
+        }
+        if ($record?->lpk && $parent !== $record->parent_id) {
+            throw ValidationException::withMessages(['parent_id'=>__('jobboard_validation.reference_parent')]);
+        }
+        if (in_array($kind, OccupationIndex::INDEXED, true) && isset($data['labels'])) {
+            $saved = json_decode($record->labels ?? '{}',true,flags:JSON_THROW_ON_ERROR);
+            if ($record?->lpk && isset($data['labels']['lt']) && ($saved['lt'] ?? null) !== $data['labels']['lt']) {
+                throw ValidationException::withMessages(['labels.lt'=>__('jobboard_validation.lpk.original')]);
+            }
+            $data['labels'] = array_replace($saved,$data['labels']);
+        }
+
+        $editedDescriptions = [];
+        if (in_array($kind, OccupationIndex::INDEXED, true) && isset($data['description_labels'])) {
+            $saved = json_decode($record->description_labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+            foreach ($data['description_labels'] as $language => $description) {
+                if (($saved[$language] ?? null) !== $description) {
+                    $editedDescriptions[$language] = 'editor';
+                }
+            }
+            $data['description_labels'] = array_replace($saved, $data['description_labels']);
+        }
 
         $nativeId = null;
         if ($nativeModel !== null) {
@@ -265,13 +327,13 @@ final class ReferenceCatalog
 
         $attributes = [
             'kind' => $kind, 'code' => $code, 'native_id' => $nativeId, 'name' => $name, 'parent_id' => $parent,
-            'labels' => isset($data['labels']) ? json_encode($data['labels'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : ($record?->labels ?? '{}'),
+            'labels' => isset($data['labels']) ? json_encode($data['labels'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : ($record->labels ?? '{}'),
             'description_labels' => isset($data['description_labels'])
                 ? json_encode($data['description_labels'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)
-                : ($record?->description_labels ?? '{}'),
+                : ($record->description_labels ?? '{}'),
             'description' => array_key_exists('description', $data) ? $data['description'] : $record?->description,
-            'sort_order' => $data['sort_order'] ?? $record?->sort_order ?? 0,
-            'active' => $data['active'] ?? $record?->active ?? true,
+            'sort_order' => $data['sort_order'] ?? $record->sort_order ?? 0,
+            'active' => $data['active'] ?? $record->active ?? true,
             'updated_at' => now(),
         ];
         if ($kind === 'legal_forms') {
@@ -286,6 +348,9 @@ final class ReferenceCatalog
         }
 
         $registryEntry = $record?->registry_id ? ReferenceEntry::query()->findOrFail($record->registry_id) : new ReferenceEntry;
+        if ($editedDescriptions) {
+            $registryEntry->description_revisions = $editedDescriptions + ($registryEntry->description_revisions ?? []);
+        }
         $registryEntry->forceFill($attributes)->save();
 
         $entry = $this->find($kind, $nativeId ?? $registryEntry->getKey());
@@ -340,7 +405,7 @@ final class ReferenceCatalog
     private function validateParent(string $kind, ?int $parent, ?int $entry): void
     {
         if ($parent === null) {
-            if (in_array($kind, ['technologies', 'technology_specializations'], true)) {
+            if (in_array($kind, ['subcategories','technologies', 'technology_specializations'], true)) {
                 throw ValidationException::withMessages(['parent_id' => [__('jobboard_validation.reference_parent')]]);
             }
 
@@ -351,7 +416,8 @@ final class ReferenceCatalog
             'subcategories' => ['categories'],
             'professions' => ['categories', 'subcategories'],
             'positions' => ['categories', 'subcategories', 'professions'],
-            'industries' => ['industries'],
+            'industries', 'isco_groups', 'skill_groups' => [$kind],
+            'skills' => ['skill_groups'],
             'benefits' => ['benefit_categories'],
             'technologies' => ['technology_categories'],
             'technology_specializations' => ['technologies'],
@@ -361,7 +427,7 @@ final class ReferenceCatalog
         if (! ReferenceEntry::query()->whereKey($parent)->whereIn('kind', $allowedParents)->exists()) {
             throw ValidationException::withMessages(['parent_id' => [__('jobboard_validation.reference_parent')]]);
         }
-        if ($kind === 'industries') {
+        if (in_array($kind, ['industries', 'skill_groups','isco_groups'], true)) {
             $seen = $entry === null ? [] : [$entry => true];
             while ($parent !== null) {
                 if (isset($seen[$parent])) {

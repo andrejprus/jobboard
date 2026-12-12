@@ -7,6 +7,14 @@ use App\Services\Localization\ManagedLanguage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @property-read string $code
+ * @property-read string $name
+ * @property-read string|null $native_name
+ * @property-read string|null $labels
+ * @property-read string|null $direction
+ * @property-read bool|int $is_default
+ */
 final class PublicLanguageResource extends JsonResource
 {
     public function toArray(Request $request): array

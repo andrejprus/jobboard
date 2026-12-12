@@ -5,28 +5,29 @@ includes:
 parameters:
     level: 5
     paths:
-        - app/Actions/CandidateProfiles/ProfileEntryWriter.php
-        - app/Actions/CandidateProfiles/ReorderWorkExperience.php
-        - app/Actions/CandidateProfiles/ReplaceProfileSkills.php
-        - app/Actions/Geography/ImportGeographyCorrections.php
-        - app/Console/Commands/Resumes/RelocateApplicationDocuments.php
-        - app/Http/Requests
-        - app/Rules
-        - app/Filters/Geography/LocationFilters.php
-        - app/Filters/Jobs/JobSearchFilters.php
-        - app/Queries/Applications/CandidateApplications.php
-        - app/Queries/CandidateProfiles/CareerProfile.php
-        - app/Queries/CandidateProfiles/ProfileEntries.php
-        - app/Queries/Candidates/CandidateDirectory.php
-        - app/Queries/Companies/CompanyCatalog.php
-        - app/Queries/JobCategories/NativeReferences.php
-        - app/Queries/Jobs/JobDiscovery.php
-        - app/Queries/Jobs/JobDiscoveryGeography.php
-        - app/Queries/Jobs/JobDiscoveryTaxonomy.php
-        - app/Queries/Jobs/PublicHomeQuery.php
-        - app/Queries/Jobs/PublicJobDiscovery.php
-        - app/Queries/Resumes/CandidateResumes.php
-        - app/Services/CandidateProfiles/WorkPreferences.php
-        - app/Support/SystemHealth/SqliteQueryPlan.php
+        - app
+        - database/factories
+        - database/seeders
+        - database/migrations/2026_12_28_000010_index_occupation_catalog.php
+        - database/migrations/2026_12_28_000011_index_candidate_occupations.php
+        - database/migrations/2026_12_28_000012_index_additional_job_categories.php
+        - database/migrations/2026_12_28_000013_upgrade_lucide_icons.php
+        - database/migrations/2026_12_28_000014_create_profession_suggestions.php
+        - database/migrations/2026_12_28_000015_create_recruitment_documents.php
+        - database/migrations/2026_12_28_000016_index_occupation_synonyms_and_imports.php
+        - database/migrations/2026_12_28_000017_preserve_occupation_redirects.php
+        - database/migrations/2026_12_28_000018_track_candidate_specialization_paths.php
+        - database/migrations/2026_12_28_000019_index_job_certifications.php
+        - database/migrations/2026_12_28_000020_index_recommendation_evidence.php
+        - database/migrations/2026_12_28_000021_track_search_digest_delivery.php
+        - database/migrations/2026_12_28_000022_preserve_removed_media_captions.php
+        - database/migrations/2026_12_28_000023_track_taxonomy_description_sources.php
+        - routes
+        - config
+        - bootstrap/app.php
         - tools/architecture/database.php
+        - tests/Architecture/EloquentBoundaryRule.php
     tmpDir: storage/framework/cache/phpstan-validation
+
+rules:
+    - Tests\Architecture\EloquentBoundaryRule

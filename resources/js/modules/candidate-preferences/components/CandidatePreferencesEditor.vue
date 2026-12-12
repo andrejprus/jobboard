@@ -10,6 +10,7 @@ import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormCurrencyInput from '@/components/forms/FormCurrencyInput.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
+import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
@@ -285,6 +286,12 @@ onUnmounted(() => catalogRequest?.abort());
           <div class="grid items-start gap-4 sm:grid-cols-2">
             <FormField id="desired_job_title" name="desired_job_title" :label="uiText('candidate.ui.desired-job-title')" :error="matches('desired_job_title')" class="sm:col-span-2">
               <FormInput v-model.trim="form.desired_job_title" maxlength="150" />
+            </FormField>
+            <FormField icon="category" id="desired_subcategory_codes" name="desired_subcategory_codes" :label="uiText('candidate.preferences.desiredSubcategories')" :error="matches('desired_subcategory_codes')">
+              <FormReferenceLookup v-model="form.desired_subcategory_codes" kind="subcategories" value-key="code" multiple preserve-legacy />
+            </FormField>
+            <FormField icon="jobs" id="desired_profession_codes" name="desired_profession_codes" :label="uiText('candidate.preferences.desiredProfessions')" :error="matches('desired_profession_codes')">
+              <FormReferenceLookup v-model="form.desired_profession_codes" kind="professions" value-key="code" multiple preserve-legacy />
             </FormField>
             <FormField icon="jobs" id="desired_categories" name="desired_categories" :label="uiText('candidate.ui.job-categories')" :error="matches('desired_categories')">
               <FormMultiSelect v-model="form.desired_categories" :options="catalogOptions('desired_categories')" :size="4" :loading="catalogsLoading" />

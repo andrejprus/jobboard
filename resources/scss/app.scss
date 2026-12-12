@@ -1,5 +1,7 @@
 @use 'sass:meta';
 @use 'tailwind';
+@use '@fontsource-variable/inter/wght.css';
+@use '@fontsource-variable/inter/wght-italic.css';
 @use '../pwa/medeo';
 @use 'themes/light';
 @use 'tokens';

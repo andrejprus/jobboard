@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import { OfferResponse, OfferStatus } from '@/generated/enums';
 import { answerOffer, listCandidateOffers } from '@/modules/offers/api';
 import { ref } from 'vue';
@@ -58,6 +59,7 @@ function reload() {
         <UiErrorState v-else-if="error" :message="label('loadError')" :action-label="label('refresh')" @retry="reload" />
         <OfferVersions v-else-if="data" :offers="data" :meta="meta" :busy="saving" @page="refresh">
             <template #actions="{ offer }">
+                <RecruitmentDocuments subject="offer" :owner="offer.id" />
                 <div v-if="offer.status === OfferStatus.Sent && meta.can_respond" class="flex flex-wrap gap-2">
                     <UiButton icon="confirm" :disabled="saving" @click="pending = { offer, response: OfferResponse.Accept }">{{ label('action.accept') }}</UiButton>
                     <UiButton icon="reject" variant="secondary" :disabled="saving" @click="pending = { offer, response: OfferResponse.Decline }">{{ label('action.decline') }}</UiButton>

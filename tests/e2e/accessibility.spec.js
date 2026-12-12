@@ -4,7 +4,7 @@ import { signIn, horizontalOverflow } from './helpers';
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-test('display typography uses the local Medeo face across writing systems and viewport sizes', async ({ page }) => {
+test('display typography uses local Inter Variable across writing systems and viewport sizes', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/');
     const heading = page.locator('main h1');
@@ -19,7 +19,7 @@ test('display typography uses the local Medeo face across writing systems and vi
         .reduce((total, { encodedBodySize }) => total + encodedBodySize, 0));
     expect(initialFontBytes).toBeGreaterThan(0);
     expect(initialFontBytes).toBeLessThan(160_000);
-    for (const [width, minimum, maximum] of [[320, 32, 33], [390, 32, 33], [1024, 48, 50], [1440, 52, 52]]) {
+    for (const [width, minimum, maximum] of [[320, 28, 28], [390, 28, 28], [1024, 30, 31], [1440, 32, 32]]) {
         await page.setViewportSize({ width, height: 900 });
         const size = await heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
         expect(size).toBeGreaterThanOrEqual(minimum);
@@ -34,7 +34,7 @@ test('display typography uses the local Medeo face across writing systems and vi
             sample.textContent = text;
             document.body.append(sample);
         }
-        await document.fonts.load('400 16px "Medeo Sans"', samples.join(' '));
+        await document.fonts.load('400 16px "Inter Variable"', samples.join(' '));
     }, samples);
     const session = await page.context().newCDPSession(page);
     try {
@@ -46,7 +46,7 @@ test('display typography uses the local Medeo face across writing systems and vi
             const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
             expect(fonts.length).toBeGreaterThan(0);
             if (index < 4) {
-                expect(fonts.every(({ familyName, isCustomFont }) => familyName.startsWith('Medeo') && isCustomFont)).toBe(true);
+                expect(fonts.every(({ familyName, isCustomFont }) => familyName.startsWith('Inter') && isCustomFont)).toBe(true);
             }
         }
     } finally {
@@ -56,7 +56,9 @@ test('display typography uses the local Medeo face across writing systems and vi
     const fontUrls = await page.evaluate(() => performance.getEntriesByType('resource')
         .map(({ name }) => new URL(name)).filter(({ pathname }) => pathname.endsWith('.woff2'))
         .map(({ origin, pathname }) => ({ origin, pathname })));
-    expect(fontUrls).toContainEqual({ origin: new URL(page.url()).origin, pathname: '/pwa/fonts/MedeoSans.woff2' });
+    for (const subset of ['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext', 'greek']) {
+        expect(fontUrls.some(({ pathname }) => pathname.includes(`/inter-${subset}-wght-normal-`))).toBe(true);
+    }
     expect(fontUrls.every(({ origin }) => origin === new URL(page.url()).origin)).toBe(true);
     expect(fontUrls.some(({ pathname }) => pathname.includes('noto-sans-arabic'))).toBe(false);
 });
@@ -105,7 +107,7 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
     await expect(details).toBeFocused();
     await page.keyboard.press('Enter');
     await expectWrapped(page.getByRole('heading', { name: title, exact: true }));
-    await expect(page.getByRole('link', { name: 'Back to jobs', exact: true }).locator('svg.tabler-icon-arrow-left')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to jobs', exact: true }).locator('svg.lucide-arrow-left')).toBeVisible();
     await expectWrapped(page.locator('.ui-breadcrumbs [aria-current="page"]'));
     await expectWrapped(page.locator('[data-test="job-salary"]').filter({ hasText: salary }));
     await expectWrapped(page.getByRole('link', { name: website, exact: true }));
@@ -117,7 +119,7 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
 async function check(page) {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('body')).toHaveCSS('font-family', /Medeo Sans/);
+    await expect(page.locator('body')).toHaveCSS('font-family', /^['"]?Inter Variable/);
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(248, 250, 252)');
     const navigationIcon = page.locator('.ui-icon[data-size="navigation"]').first();
     await expect(navigationIcon).toHaveCSS('width', '20px');
@@ -146,12 +148,12 @@ test('a sign-in field keeps a visible border and an independent keyboard focus r
     await expect(password).toHaveAccessibleName('Password');
     const reveal = page.getByRole('button', { name: 'Show password' });
     await expect(reveal).toHaveAttribute('aria-controls', 'password');
-    await expect(reveal.locator('svg.tabler-icon-eye')).toHaveAttribute('aria-hidden', 'true');
+    await expect(reveal.locator('svg.lucide-eye')).toHaveAttribute('aria-hidden', 'true');
     await password.fill('a synthetic value for the visibility check');
     await reveal.press('Enter');
     await expect(password).toHaveAttribute('type', 'text');
     const conceal = page.getByRole('button', { name: 'Hide password' });
-    await expect(conceal.locator('svg.tabler-icon-eye-off')).toHaveAttribute('aria-hidden', 'true');
+    await expect(conceal.locator('svg.lucide-eye-off')).toHaveAttribute('aria-hidden', 'true');
     await conceal.press('Enter');
     await expect(password).toHaveAttribute('type', 'password');
     await expect(password).toHaveValue('a synthetic value for the visibility check');
@@ -190,8 +192,8 @@ test('the mobile navigation has no overlap, supports keyboard opening and restor
     expect(await horizontalOverflow(page)).toBe(0);
 
     const header = page.getByRole('navigation', { name: 'Global' });
-    const jobs = header.getByRole('link', { name: 'Find Jobs', exact: true, includeHidden: true });
-    await expect(jobs).toHaveCount(0);
+    const jobs = header.getByRole('link', { name: 'Find Jobs', exact: true });
+    await expect(jobs).toBeVisible();
     await button.click();
     await expect(dialog.getByRole('link', { name: 'Find Jobs', exact: true })).toBeVisible();
     await page.setViewportSize({ width: 1024, height: 900 });
@@ -199,7 +201,7 @@ test('the mobile navigation has no overlap, supports keyboard opening and restor
     await expect(jobs).toBeVisible();
     await expect(header.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(jobs).toHaveCount(0);
+    await expect(jobs).toBeVisible();
     await expect(button).toBeVisible();
 });
 

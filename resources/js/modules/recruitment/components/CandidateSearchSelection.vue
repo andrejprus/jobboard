@@ -114,8 +114,8 @@ onScopeDispose(() => lookup?.abort());
             <UiDescriptionItem v-if="candidate.profile?.headline" icon="document" :label="t('candidate.profile.headline')" term-class="font-medium text-strong" value-class="text-secondary">
                 {{ candidate.profile.headline }}
             </UiDescriptionItem>
-            <UiDescriptionItem v-if="candidate.profile?.profession" icon="jobs" :label="t('candidate.search.profession')" term-class="font-medium text-strong" value-class="text-secondary">
-                {{ candidate.profile.profession }}
+            <UiDescriptionItem v-if="candidate.profile?.profession_label || candidate.profile?.profession" icon="jobs" :label="t('candidate.search.profession')" term-class="font-medium text-strong" value-class="text-secondary">
+                {{ candidate.profile.specialization_label || candidate.profile.profession_label || candidate.profile.profession }}
             </UiDescriptionItem>
             <UiDescriptionItem v-if="candidate.profile?.specialization" icon="jobs" :label="t('candidate.profile.specialization')" term-class="font-medium text-strong" value-class="text-secondary">
                 {{ candidate.profile.specialization }}

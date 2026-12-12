@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property IndexingType $type
+ * @property IndexingStatus $status
+ * @property \Carbon\CarbonImmutable|null $review_at
+ */
 final class IndexingRequest extends Model
 {
     protected $fillable = [

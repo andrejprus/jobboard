@@ -32,6 +32,7 @@ const removalError = ref('');
 const removing = ref(false);
 const removed = ref(false);
 const uploadTrigger = ref(null);
+const uploadForm = ref(null);
 const uploading = ref(false);
 const uploadError = ref('');
 const imageError = ref([]);
@@ -82,6 +83,13 @@ async function upload() {
     } finally {
         uploading.value = false;
     }
+}
+
+async function submitImage() {
+    imageError.value = [];
+    uploadError.value = '';
+    await nextTick();
+    uploadForm.value?.$el.requestSubmit();
 }
 
 async function remove() {
@@ -178,14 +186,15 @@ onMounted(assets.load);
       <UiAlert v-if="removalError" variant="danger" :message="removalError" announce />
     </UiConfirmDialog>
     <UiModal :open="uploadOpen" :title="t('admin.avatar-media.upload')" :busy="uploading" @close="uploadOpen = false">
-      <div class="space-y-3">
+      <UiForm ref="uploadForm" validation-route="audience.admin.avatar-media.store" :validation-values="{ image }" class="space-y-3" @submit="upload">
         <UiAlert v-if="uploadError" variant="danger" :message="uploadError" announce />
-        <FormField icon="photo" :label="t('admin.avatar-media.image-file')" :description="t('admin.avatar-media.image-help')"
+        <FormField name="image" icon="photo" :label="t('admin.avatar-media.image-file')" :description="t('admin.avatar-media.image-help')"
           :error="imageError" :disabled="uploading" required>
           <FormImageUpload v-model="image" data-autofocus accept=".jpg,.jpeg,.png,.webp" :max-size="5 * 1024 * 1024"
-            @ready="upload" />
+            @ready="submitImage" />
         </FormField>
-      </div>
+        <UiButton v-if="uploadError && image" icon="refresh" type="submit" :loading="uploading">{{ t('common.retry') }}</UiButton>
+      </UiForm>
       <template #footer>
         <UiButton icon="close" variant="secondary" :disabled="uploading" @click="uploadOpen = false">{{ t('editor.cancel') }}</UiButton>
       </template>

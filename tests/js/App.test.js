@@ -205,7 +205,9 @@ describe('PublicLayout shell', () => {
         expect(router.currentRoute.value.fullPath).toBe('/');
     });
 
-    it('opens and closes the mobile menu, and every mobile link closes it (guest)', async () => {
+    it('opens and closes the mobile menu, and every mobile link closes it (guest)', async ({ onTestFinished }) => {
+        vi.stubGlobal('matchMedia', (media) => ({ matches: false, media, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+        onTestFinished(() => vi.unstubAllGlobals());
         const { wrapper, router } = await mountPublic({ path: '/', user: null });
         expect(menuOpen(wrapper)).toBe(false);
 

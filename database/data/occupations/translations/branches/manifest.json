@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "source": "JobBoard",
+  "source_sha256": "5e58de95b2ee7a686db584111ebb980f8f66ea3f01be383e6681cf12a681c1ee",
+  "files": {
+    "de": {
+      "rows": 1315,
+      "sha256": "ee7bc83c8729be6320e15302519b6876089c6ab6822553218cb18a1be25cb5e2",
+      "source": "JobBoard"
+    },
+    "es": {
+      "rows": 1315,
+      "sha256": "7346d3ca16536f26e68daa32d63f922088b06ed1d285059c165580813f5d12aa",
+      "source": "JobBoard"
+    },
+    "et": {
+      "rows": 1315,
+      "sha256": "eb450ffa595f6f4c49ba83aada8c6389f4a1105f070b9890961a2494d5d2d245",
+      "source": "JobBoard"
+    },
+    "fr": {
+      "rows": 1315,
+      "sha256": "85ebb4a9b28f0e2abc9ca04819698fa5e7f850a627ddd6d5798b1e96d0265adb",
+      "source": "JobBoard"
+    },
+    "it": {
+      "rows": 1315,
+      "sha256": "0154d111ff7939db548e3a9a45de8cfc2c80dca99e19715e1dcc156b06c72354",
+      "source": "JobBoard"
+    },
+    "lt": {
+      "rows": 1315,
+      "sha256": "679660c2f2df1d47cf42cf41a70db6ade6ec4e462a8bd3860783f54272e18973",
+      "source": "JobBoard"
+    },
+    "lv": {
+      "rows": 1315,
+      "sha256": "fd7b813d896ef701cd36beff666a2405eb0aabbfc196ddcf48c383e9d4eb1310",
+      "source": "JobBoard"
+    },
+    "pl": {
+      "rows": 1315,
+      "sha256": "1f9a4707c7fe3ae91719875a8ae3a5045a3d9fa3f68955ebd1c9f5a286d233bb",
+      "source": "JobBoard"
+    },
+    "pt": {
+      "rows": 1315,
+      "sha256": "bbfac69f0e6afaf5bd1a29d6f6affa450882e6239b1876b4ad8ea8c52af4e0ab",
+      "source": "JobBoard"
+    },
+    "ru": {
+      "rows": 1315,
+      "sha256": "5b64c581a97248c470dcbde8c0c730e2c1e2286c810bfbce3e9b9f14f2344200",
+      "source": "JobBoard"
+    },
+    "uk": {
+      "rows": 1315,
+      "sha256": "992dd4ba41da881708d9ffc9ba321e1fffaac7bf1338baeed72eb940a2992b65",
+      "source": "JobBoard"
+    }
+  }
+}

@@ -8,6 +8,8 @@ use App\Models\Settings\Theme;
 use App\Models\SystemHealth\SqliteForeignKeyViolation as ReleaseForeignKeyViolation;
 use App\Models\SystemHealth\SqliteIntegrityCheck;
 use App\Models\Users\User;
+use App\Queries\JobCategories\LpkCoverage;
+use App\Services\JobCategories\LpkDataset;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException as ReleaseQueryException;
@@ -85,6 +87,16 @@ try {
             if ($kernel->call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]) !== 0) {
                 throw new RuntimeException('System seeding failed');
             }
+            $phase = 'lpk';
+            $locales = LpkDataset::locales();
+            $coverage = $app->make(LpkCoverage::class)->inspect(LpkDataset::read($locales), $locales, true, false);
+            if ($coverage['issues'] !== []) {
+                throw new RuntimeException('Occupation catalog coverage failed');
+            }
+            $receipt['lpk'] = [
+                'sha256' => hash_file('sha256', database_path('data/occupations/lpk/catalog.json')),
+                'coverage' => $coverage['coverage'],
+            ];
             $phase = 'integrity';
             if (! SqliteIntegrityCheck::passes()) {
                 throw new RuntimeException('SQLite integrity check failed');
@@ -112,7 +124,7 @@ try {
     ];
     if ($stage === 'prepare') {
         $phase = 'catalogs';
-        foreach (['IconRegistrySeeder', 'PlatformThemeSeeder'] as $seeder) {
+        foreach (['IconRegistrySeeder', 'PlatformThemeSeeder', 'LpkCatalogSeeder'] as $seeder) {
             if ($kernel->call('db:seed', ['--class' => $seeder, '--force' => true]) !== 0) {
                 throw new RuntimeException('Catalog installation failed');
             }
@@ -163,6 +175,7 @@ try {
         'Migration failed' => 'migration-failed',
         'Unexpected migration inventory' => 'migration-inventory',
         'System seeding failed' => 'seed-failed',
+        'Occupation catalog coverage failed' => 'lpk-coverage',
         'Catalog entry missing' => 'catalog-missing',
         default => $error instanceof ReleaseQueryException ? (string) ($error->errorInfo[0] ?? 'database') : 'runtime',
     };

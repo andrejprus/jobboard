@@ -194,7 +194,7 @@ final class ImportGeographyAction
         $alternateByRegion = [];
         foreach ($dataset->cities($code) as $row) {
             $name = GeographyNames::normalize(ImportGeographyAttributes::text($row, 'name', 255));
-            $region = $regions->get($row['region_code'] ?? '')?->id ?? 0;
+            $region = $regions->get($row['region_code'] ?? '')->id ?? 0;
             $identity = $this->identity($row);
             if ($legacy->has($name)) {
                 $byName[$name][] = $identity;

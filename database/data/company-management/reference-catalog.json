@@ -25,7 +25,7 @@
         "uk": "AB · Публічне товариство з обмеженою відповідальністю"
       },
       "description_labels": {},
-      "icon": "tabler:building-bank",
+      "icon": "lucide:landmark",
       "parent": null,
       "country": "LT",
       "sort": 10
@@ -48,7 +48,7 @@
         "uk": "UAB · Приватне товариство з обмеженою відповідальністю"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": "LT",
       "sort": 20
@@ -71,7 +71,7 @@
         "uk": "MB · Мале товариство"
       },
       "description_labels": {},
-      "icon": "tabler:users",
+      "icon": "lucide:users",
       "parent": null,
       "country": "LT",
       "sort": 30
@@ -94,7 +94,7 @@
         "uk": "IĮ · Індивідуальне підприємство"
       },
       "description_labels": {},
-      "icon": "tabler:user",
+      "icon": "lucide:user-round",
       "parent": null,
       "country": "LT",
       "sort": 40
@@ -117,7 +117,7 @@
         "uk": "VšĮ · Громадська установа"
       },
       "description_labels": {},
-      "icon": "tabler:school",
+      "icon": "lucide:graduation-cap",
       "parent": null,
       "country": "LT",
       "sort": 50
@@ -140,7 +140,7 @@
         "uk": "Асоціація"
       },
       "description_labels": {},
-      "icon": "tabler:users-group",
+      "icon": "lucide:user-group",
       "parent": null,
       "country": "LT",
       "sort": 60
@@ -163,7 +163,7 @@
         "uk": "Фонд благодійності та допомоги"
       },
       "description_labels": {},
-      "icon": "tabler:heart-handshake",
+      "icon": "lucide:heart-handshake",
       "parent": null,
       "country": "LT",
       "sort": 70
@@ -186,7 +186,7 @@
         "uk": "ŽŪB · Агрофірма"
       },
       "description_labels": {},
-      "icon": "tabler:plant",
+      "icon": "lucide:sprout",
       "parent": null,
       "country": "LT",
       "sort": 80
@@ -209,7 +209,7 @@
         "uk": "KB · Кооперативне товариство"
       },
       "description_labels": {},
-      "icon": "tabler:users-group",
+      "icon": "lucide:user-group",
       "parent": null,
       "country": "LT",
       "sort": 90
@@ -232,7 +232,7 @@
         "uk": "TŪB · Повне товариство"
       },
       "description_labels": {},
-      "icon": "tabler:users",
+      "icon": "lucide:users",
       "parent": null,
       "country": "LT",
       "sort": 100
@@ -255,7 +255,7 @@
         "uk": "KŪB · Товариство з обмеженою відповідальністю"
       },
       "description_labels": {},
-      "icon": "tabler:users",
+      "icon": "lucide:users",
       "parent": null,
       "country": "LT",
       "sort": 110
@@ -278,7 +278,7 @@
         "uk": "BĮ · Бюджетна установа"
       },
       "description_labels": {},
-      "icon": "tabler:building-bank",
+      "icon": "lucide:landmark",
       "parent": null,
       "country": "LT",
       "sort": 120
@@ -301,7 +301,7 @@
         "uk": "VĮ · Державне підприємство"
       },
       "description_labels": {},
-      "icon": "tabler:building-bank",
+      "icon": "lucide:landmark",
       "parent": null,
       "country": "LT",
       "sort": 130
@@ -324,7 +324,7 @@
         "uk": "SĮ · Комунальне підприємство"
       },
       "description_labels": {},
-      "icon": "tabler:building-community",
+      "icon": "lucide:building-complex",
       "parent": null,
       "country": "LT",
       "sort": 140
@@ -360,7 +360,7 @@
         "ru": "Самостоятельная деятельность, зарегистрированная в Государственной налоговой инспекции физическим лицом. Регистрация не создает юридического лица.",
         "uk": "Незалежна діяльність, зареєстрована в ДПІ фізичною особою. Реєстрація не створює юридичної особи."
       },
-      "icon": "tabler:user",
+      "icon": "lucide:user-round",
       "parent": null,
       "country": "LT",
       "sort": 150
@@ -396,7 +396,7 @@
         "ru": "Предприятие поставляет продукты или услуги другим предприятиям.",
         "uk": "Підприємство постачає товари чи послуги іншим підприємствам."
       },
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 10
@@ -432,7 +432,7 @@
         "ru": "Предприятие поставляет товары или услуги потребителям.",
         "uk": "Підприємство постачає продукти або послуги споживачам."
       },
-      "icon": "tabler:shopping-cart",
+      "icon": "lucide:shopping-cart",
       "parent": null,
       "country": null,
       "sort": 20
@@ -468,7 +468,7 @@
         "ru": "Предприятие поставляет продукты или услуги государственным органам.",
         "uk": "Підприємство постачає продукти або послуги органам державної влади."
       },
-      "icon": "tabler:building-bank",
+      "icon": "lucide:landmark",
       "parent": null,
       "country": null,
       "sort": 30
@@ -504,7 +504,7 @@
         "ru": "Потребители совершают сделки напрямую друг с другом.",
         "uk": "Споживачі здійснюють операції безпосередньо один з одним."
       },
-      "icon": "tabler:users-group",
+      "icon": "lucide:user-group",
       "parent": null,
       "country": null,
       "sort": 40
@@ -540,7 +540,7 @@
         "ru": "Производитель продает напрямую потребителям.",
         "uk": "Виробник продає безпосередньо споживачам."
       },
-      "icon": "tabler:package",
+      "icon": "lucide:package",
       "parent": null,
       "country": null,
       "sort": 50
@@ -576,7 +576,7 @@
         "ru": "Клиенты получают доступ к централизованно размещенному программному обеспечению как к услуге.",
         "uk": "Клієнти отримують доступ до централізованого програмного забезпечення як послуги."
       },
-      "icon": "tabler:cloud",
+      "icon": "lucide:cloud",
       "parent": null,
       "country": null,
       "sort": 60
@@ -612,7 +612,7 @@
         "ru": "Платформа связывает клиентов с независимыми продавцами или поставщиками.",
         "uk": "Платформа з’єднує клієнтів із незалежними продавцями чи постачальниками."
       },
-      "icon": "tabler:shopping-cart",
+      "icon": "lucide:shopping-cart",
       "parent": null,
       "country": null,
       "sort": 70
@@ -635,7 +635,7 @@
         "uk": "Роздрібна торгівля"
       },
       "description_labels": {},
-      "icon": "tabler:building-store",
+      "icon": "lucide:store",
       "parent": null,
       "country": null,
       "sort": 80
@@ -658,7 +658,7 @@
         "uk": "Оптова торгівля"
       },
       "description_labels": {},
-      "icon": "tabler:packages",
+      "icon": "lucide:boxes",
       "parent": null,
       "country": null,
       "sort": 90
@@ -681,7 +681,7 @@
         "uk": "Виробництво"
       },
       "description_labels": {},
-      "icon": "tabler:building-factory-2",
+      "icon": "lucide:factory",
       "parent": null,
       "country": null,
       "sort": 100
@@ -704,7 +704,7 @@
         "uk": "Консультації"
       },
       "description_labels": {},
-      "icon": "tabler:messages",
+      "icon": "lucide:messages-square",
       "parent": null,
       "country": null,
       "sort": 110
@@ -727,7 +727,7 @@
         "uk": "Підписка"
       },
       "description_labels": {},
-      "icon": "tabler:calendar",
+      "icon": "lucide:calendar",
       "parent": null,
       "country": null,
       "sort": 120
@@ -750,7 +750,7 @@
         "uk": "Франшиза"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 130
@@ -773,7 +773,7 @@
         "uk": "Агентство"
       },
       "description_labels": {},
-      "icon": "tabler:briefcase",
+      "icon": "lucide:briefcase-business",
       "parent": null,
       "country": null,
       "sort": 140
@@ -796,7 +796,7 @@
         "uk": "Аутсорсинг"
       },
       "description_labels": {},
-      "icon": "tabler:arrows-exchange",
+      "icon": "lucide:arrow-left-right",
       "parent": null,
       "country": null,
       "sort": 150
@@ -819,7 +819,7 @@
         "uk": "Збільшення персоналу"
       },
       "description_labels": {},
-      "icon": "tabler:user-plus",
+      "icon": "lucide:user-plus",
       "parent": null,
       "country": null,
       "sort": 160
@@ -842,7 +842,7 @@
         "uk": "Товарна компанія"
       },
       "description_labels": {},
-      "icon": "tabler:package",
+      "icon": "lucide:package",
       "parent": null,
       "country": null,
       "sort": 170
@@ -865,7 +865,7 @@
         "uk": "Сервісна компанія"
       },
       "description_labels": {},
-      "icon": "tabler:headset",
+      "icon": "lucide:headset",
       "parent": null,
       "country": null,
       "sort": 180
@@ -888,7 +888,7 @@
         "uk": "У приватній власності"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 10
@@ -911,7 +911,7 @@
         "uk": "Опубліковано"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 20
@@ -934,7 +934,7 @@
         "uk": "Державна"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 30
@@ -957,7 +957,7 @@
         "uk": "Комунальна власність"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 40
@@ -980,7 +980,7 @@
         "uk": "Кооперативна власність"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 50
@@ -1003,7 +1003,7 @@
         "uk": "У власності працівника"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 60
@@ -1026,7 +1026,7 @@
         "uk": "Сімейна власність"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 70
@@ -1049,7 +1049,7 @@
         "uk": "Змішана форма власності"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 80
@@ -1072,7 +1072,7 @@
         "uk": "Фінансові переваги"
       },
       "description_labels": {},
-      "icon": "tabler:coins",
+      "icon": "lucide:coins",
       "parent": null,
       "country": null,
       "sort": 10
@@ -1095,7 +1095,7 @@
         "uk": "Здоров'я і благополуччя"
       },
       "description_labels": {},
-      "icon": "tabler:heart-rate-monitor",
+      "icon": "lucide:heart-pulse",
       "parent": null,
       "country": null,
       "sort": 20
@@ -1118,7 +1118,7 @@
         "uk": "Організація роботи та обладнання"
       },
       "description_labels": {},
-      "icon": "tabler:armchair",
+      "icon": "lucide:armchair",
       "parent": null,
       "country": null,
       "sort": 30
@@ -1141,7 +1141,7 @@
         "uk": "Навчання та просування"
       },
       "description_labels": {},
-      "icon": "tabler:school",
+      "icon": "lucide:graduation-cap",
       "parent": null,
       "country": null,
       "sort": 40
@@ -1164,7 +1164,7 @@
         "uk": "Проїзд і стоянка"
       },
       "description_labels": {},
-      "icon": "tabler:bus",
+      "icon": "lucide:bus",
       "parent": null,
       "country": null,
       "sort": 50
@@ -1187,7 +1187,7 @@
         "uk": "Харчування та прохолодні напої"
       },
       "description_labels": {},
-      "icon": "tabler:salad",
+      "icon": "lucide:salad",
       "parent": null,
       "country": null,
       "sort": 60
@@ -1210,7 +1210,7 @@
         "uk": "Відпустка та підтримка родини"
       },
       "description_labels": {},
-      "icon": "tabler:beach",
+      "icon": "lucide:sun",
       "parent": null,
       "country": null,
       "sort": 70
@@ -1233,7 +1233,7 @@
         "uk": "Переїзд і мобільність"
       },
       "description_labels": {},
-      "icon": "tabler:plane",
+      "icon": "lucide:plane",
       "parent": null,
       "country": null,
       "sort": 80
@@ -1256,7 +1256,7 @@
         "uk": "Спільнота компанії"
       },
       "description_labels": {},
-      "icon": "tabler:users-group",
+      "icon": "lucide:user-group",
       "parent": null,
       "country": null,
       "sort": 90
@@ -4123,7 +4123,7 @@
         "uk": "Командна робота"
       },
       "description_labels": {},
-      "icon": "tabler:users-group",
+      "icon": "lucide:user-group",
       "parent": null,
       "country": null,
       "sort": 10
@@ -4146,7 +4146,7 @@
         "uk": "Інновація"
       },
       "description_labels": {},
-      "icon": "tabler:bulb",
+      "icon": "lucide:lightbulb",
       "parent": null,
       "country": null,
       "sort": 20
@@ -4169,7 +4169,7 @@
         "uk": "Прозорість"
       },
       "description_labels": {},
-      "icon": "tabler:eye",
+      "icon": "lucide:eye",
       "parent": null,
       "country": null,
       "sort": 30
@@ -4192,7 +4192,7 @@
         "uk": "Автономність"
       },
       "description_labels": {},
-      "icon": "tabler:route",
+      "icon": "lucide:route",
       "parent": null,
       "country": null,
       "sort": 40
@@ -4215,7 +4215,7 @@
         "uk": "Гнучкість"
       },
       "description_labels": {},
-      "icon": "tabler:calendar",
+      "icon": "lucide:calendar",
       "parent": null,
       "country": null,
       "sort": 50
@@ -4238,7 +4238,7 @@
         "uk": "Відповідальність"
       },
       "description_labels": {},
-      "icon": "tabler:shield-check",
+      "icon": "lucide:shield-check",
       "parent": null,
       "country": null,
       "sort": 60
@@ -4261,7 +4261,7 @@
         "uk": "Безперервне навчання"
       },
       "description_labels": {},
-      "icon": "tabler:school",
+      "icon": "lucide:graduation-cap",
       "parent": null,
       "country": null,
       "sort": 70
@@ -4284,7 +4284,7 @@
         "uk": "Відкрите спілкування"
       },
       "description_labels": {},
-      "icon": "tabler:messages",
+      "icon": "lucide:messages-square",
       "parent": null,
       "country": null,
       "sort": 80
@@ -4307,7 +4307,7 @@
         "uk": "Ініціатива співробітників"
       },
       "description_labels": {},
-      "icon": "tabler:sparkles",
+      "icon": "lucide:sparkles",
       "parent": null,
       "country": null,
       "sort": 90
@@ -4330,7 +4330,7 @@
         "uk": "Стійкість"
       },
       "description_labels": {},
-      "icon": "tabler:leaf",
+      "icon": "lucide:leaf",
       "parent": null,
       "country": null,
       "sort": 100
@@ -4353,7 +4353,7 @@
         "uk": "Клієнтоорієнтованість"
       },
       "description_labels": {},
-      "icon": "tabler:headset",
+      "icon": "lucide:headset",
       "parent": null,
       "country": null,
       "sort": 110
@@ -4376,7 +4376,7 @@
         "uk": "Плоска ієрархія"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 120
@@ -4399,7 +4399,7 @@
         "uk": "Міжнародна команда"
       },
       "description_labels": {},
-      "icon": "tabler:world",
+      "icon": "lucide:globe",
       "parent": null,
       "country": null,
       "sort": 130
@@ -4422,7 +4422,7 @@
         "uk": "Наставництво"
       },
       "description_labels": {},
-      "icon": "tabler:school",
+      "icon": "lucide:graduation-cap",
       "parent": null,
       "country": null,
       "sort": 140
@@ -4445,7 +4445,7 @@
         "uk": "Структуроване управління"
       },
       "description_labels": {},
-      "icon": "tabler:clipboard-list",
+      "icon": "lucide:clipboard-list",
       "parent": null,
       "country": null,
       "sort": 150
@@ -4468,7 +4468,7 @@
         "uk": "Середовище співпраці"
       },
       "description_labels": {},
-      "icon": "tabler:users-group",
+      "icon": "lucide:user-group",
       "parent": null,
       "country": null,
       "sort": 160
@@ -4491,7 +4491,7 @@
         "uk": "Індивідуальне робоче місце"
       },
       "description_labels": {},
-      "icon": "tabler:desk",
+      "icon": "lucide:table",
       "parent": null,
       "country": null,
       "sort": 10
@@ -4514,7 +4514,7 @@
         "uk": "Робочий простір відкритого планування"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 20
@@ -4537,7 +4537,7 @@
         "uk": "Приватний кабінет"
       },
       "description_labels": {},
-      "icon": "tabler:door",
+      "icon": "lucide:door-closed",
       "parent": null,
       "country": null,
       "sort": 30
@@ -4560,7 +4560,7 @@
         "uk": "Кімнати для переговорів"
       },
       "description_labels": {},
-      "icon": "tabler:users-group",
+      "icon": "lucide:user-group",
       "parent": null,
       "country": null,
       "sort": 40
@@ -4583,7 +4583,7 @@
         "uk": "Зона релаксації"
       },
       "description_labels": {},
-      "icon": "tabler:armchair",
+      "icon": "lucide:armchair",
       "parent": null,
       "country": null,
       "sort": 50
@@ -4606,7 +4606,7 @@
         "uk": "кухня"
       },
       "description_labels": {},
-      "icon": "tabler:tools-kitchen-2",
+      "icon": "lucide:utensils",
       "parent": null,
       "country": null,
       "sort": 60
@@ -4629,7 +4629,7 @@
         "uk": "Кафетерій"
       },
       "description_labels": {},
-      "icon": "tabler:salad",
+      "icon": "lucide:salad",
       "parent": null,
       "country": null,
       "sort": 70
@@ -4652,7 +4652,7 @@
         "uk": "Душ"
       },
       "description_labels": {},
-      "icon": "tabler:bath",
+      "icon": "lucide:bath",
       "parent": null,
       "country": null,
       "sort": 80
@@ -4675,7 +4675,7 @@
         "uk": "Зберігання велосипедів"
       },
       "description_labels": {},
-      "icon": "tabler:bike",
+      "icon": "lucide:person-cycling",
       "parent": null,
       "country": null,
       "sort": 90
@@ -4698,7 +4698,7 @@
         "uk": "Паркінг"
       },
       "description_labels": {},
-      "icon": "tabler:parking",
+      "icon": "lucide:circle-letter-p",
       "parent": null,
       "country": null,
       "sort": 100
@@ -4721,7 +4721,7 @@
         "uk": "Зарядка електромобілів"
       },
       "description_labels": {},
-      "icon": "tabler:charging-pile",
+      "icon": "lucide:ev-charger",
       "parent": null,
       "country": null,
       "sort": 110
@@ -4744,7 +4744,7 @@
         "uk": "Кондиціонер"
       },
       "description_labels": {},
-      "icon": "tabler:air-conditioning",
+      "icon": "lucide:air-vent",
       "parent": null,
       "country": null,
       "sort": 120
@@ -4767,7 +4767,7 @@
         "uk": "Ергономічний робочий простір"
       },
       "description_labels": {},
-      "icon": "tabler:armchair",
+      "icon": "lucide:armchair",
       "parent": null,
       "country": null,
       "sort": 130
@@ -4790,7 +4790,7 @@
         "uk": "Тихий номер"
       },
       "description_labels": {},
-      "icon": "tabler:volume-off",
+      "icon": "lucide:volume-off",
       "parent": null,
       "country": null,
       "sort": 140
@@ -4813,7 +4813,7 @@
         "uk": "Доступний вхід"
       },
       "description_labels": {},
-      "icon": "tabler:accessible",
+      "icon": "lucide:accessibility",
       "parent": null,
       "country": null,
       "sort": 150
@@ -4836,7 +4836,7 @@
         "uk": "Доступний ліфт"
       },
       "description_labels": {},
-      "icon": "tabler:elevator",
+      "icon": "lucide:arrow-up-down",
       "parent": null,
       "country": null,
       "sort": 160
@@ -4859,7 +4859,7 @@
         "uk": "Доступна вбиральня"
       },
       "description_labels": {},
-      "icon": "tabler:accessible",
+      "icon": "lucide:accessibility",
       "parent": null,
       "country": null,
       "sort": 170
@@ -4882,7 +4882,7 @@
         "uk": "Доступна парковка"
       },
       "description_labels": {},
-      "icon": "tabler:parking",
+      "icon": "lucide:circle-letter-p",
       "parent": null,
       "country": null,
       "sort": 180
@@ -4905,7 +4905,7 @@
         "uk": "Допоміжні технології"
       },
       "description_labels": {},
-      "icon": "tabler:devices",
+      "icon": "lucide:monitor-smartphone",
       "parent": null,
       "country": null,
       "sort": 190
@@ -4928,7 +4928,7 @@
         "uk": "Пристосоване робоче місце"
       },
       "description_labels": {},
-      "icon": "tabler:accessible",
+      "icon": "lucide:accessibility",
       "parent": null,
       "country": null,
       "sort": 200
@@ -4951,7 +4951,7 @@
         "uk": "Слухова допомога"
       },
       "description_labels": {},
-      "icon": "tabler:ear",
+      "icon": "lucide:ear",
       "parent": null,
       "country": null,
       "sort": 210
@@ -4974,7 +4974,7 @@
         "uk": "Візуальна допомога"
       },
       "description_labels": {},
-      "icon": "tabler:eye",
+      "icon": "lucide:eye",
       "parent": null,
       "country": null,
       "sort": 220
@@ -4997,7 +4997,7 @@
         "uk": "Промислове обладнання"
       },
       "description_labels": {},
-      "icon": "tabler:building-factory-2",
+      "icon": "lucide:factory",
       "parent": null,
       "country": null,
       "sort": 230
@@ -5020,7 +5020,7 @@
         "uk": "Лабораторне обладнання"
       },
       "description_labels": {},
-      "icon": "tabler:flask",
+      "icon": "lucide:flask-conical",
       "parent": null,
       "country": null,
       "sort": 240
@@ -5043,7 +5043,7 @@
         "uk": "Мови програмування"
       },
       "description_labels": {},
-      "icon": "tabler:code",
+      "icon": "lucide:code-xml",
       "parent": null,
       "country": null,
       "sort": 10
@@ -5066,7 +5066,7 @@
         "uk": "Програмні рамки"
       },
       "description_labels": {},
-      "icon": "tabler:packages",
+      "icon": "lucide:boxes",
       "parent": null,
       "country": null,
       "sort": 20
@@ -5089,7 +5089,7 @@
         "uk": "Бази даних і аналітика"
       },
       "description_labels": {},
-      "icon": "tabler:database",
+      "icon": "lucide:database",
       "parent": null,
       "country": null,
       "sort": 30
@@ -5112,7 +5112,7 @@
         "uk": "Інфраструктура та доставка"
       },
       "description_labels": {},
-      "icon": "tabler:server",
+      "icon": "lucide:server",
       "parent": null,
       "country": null,
       "sort": 40
@@ -5135,7 +5135,7 @@
         "uk": "Бізнес системи"
       },
       "description_labels": {},
-      "icon": "tabler:briefcase",
+      "icon": "lucide:briefcase-business",
       "parent": null,
       "country": null,
       "sort": 50
@@ -5158,7 +5158,7 @@
         "uk": "Дизайн та інженерія"
       },
       "description_labels": {},
-      "icon": "tabler:compass",
+      "icon": "lucide:compass",
       "parent": null,
       "country": null,
       "sort": 60
@@ -5181,7 +5181,7 @@
         "uk": "Медичне обладнання та інформатика"
       },
       "description_labels": {},
-      "icon": "tabler:stethoscope",
+      "icon": "lucide:stethoscope",
       "parent": null,
       "country": null,
       "sort": 70
@@ -5204,7 +5204,7 @@
         "uk": "Виробничі системи"
       },
       "description_labels": {},
-      "icon": "tabler:building-factory-2",
+      "icon": "lucide:factory",
       "parent": null,
       "country": null,
       "sort": 80
@@ -5227,7 +5227,7 @@
         "uk": "Складське господарство та логістика"
       },
       "description_labels": {},
-      "icon": "tabler:truck",
+      "icon": "lucide:truck",
       "parent": null,
       "country": null,
       "sort": 90
@@ -5250,7 +5250,7 @@
         "uk": "Технологія будівництва"
       },
       "description_labels": {},
-      "icon": "tabler:helmet",
+      "icon": "lucide:hard-hat",
       "parent": null,
       "country": null,
       "sort": 100
@@ -5273,7 +5273,7 @@
         "uk": "Системи гостинності"
       },
       "description_labels": {},
-      "icon": "tabler:building-store",
+      "icon": "lucide:store",
       "parent": null,
       "country": null,
       "sort": 110
@@ -5296,7 +5296,7 @@
         "uk": "Викладання і навчання"
       },
       "description_labels": {},
-      "icon": "tabler:school",
+      "icon": "lucide:graduation-cap",
       "parent": null,
       "country": null,
       "sort": 120
@@ -5319,7 +5319,7 @@
         "uk": "Агротехніка"
       },
       "description_labels": {},
-      "icon": "tabler:tractor",
+      "icon": "lucide:tractor",
       "parent": null,
       "country": null,
       "sort": 130
@@ -7642,7 +7642,7 @@
         "uk": "LinkedIn"
       },
       "description_labels": {},
-      "icon": "tabler:brand-linkedin",
+      "icon": "lucide:briefcase-business",
       "parent": null,
       "country": null,
       "sort": 10
@@ -7665,7 +7665,7 @@
         "uk": "Facebook"
       },
       "description_labels": {},
-      "icon": "tabler:brand-facebook",
+      "icon": "lucide:messages-square",
       "parent": null,
       "country": null,
       "sort": 20
@@ -7688,7 +7688,7 @@
         "uk": "Instagram"
       },
       "description_labels": {},
-      "icon": "tabler:brand-instagram",
+      "icon": "lucide:camera",
       "parent": null,
       "country": null,
       "sort": 30
@@ -7711,7 +7711,7 @@
         "uk": "YouTube"
       },
       "description_labels": {},
-      "icon": "tabler:brand-youtube",
+      "icon": "lucide:square-play",
       "parent": null,
       "country": null,
       "sort": 40
@@ -7734,7 +7734,7 @@
         "uk": "TikTok"
       },
       "description_labels": {},
-      "icon": "tabler:brand-tiktok",
+      "icon": "lucide:eighth-notes",
       "parent": null,
       "country": null,
       "sort": 50
@@ -7757,7 +7757,7 @@
         "uk": "X"
       },
       "description_labels": {},
-      "icon": "tabler:brand-x",
+      "icon": "lucide:messages-square",
       "parent": null,
       "country": null,
       "sort": 60
@@ -7780,7 +7780,7 @@
         "uk": "Telegram"
       },
       "description_labels": {},
-      "icon": "tabler:brand-telegram",
+      "icon": "lucide:send",
       "parent": null,
       "country": null,
       "sort": 70
@@ -7803,7 +7803,7 @@
         "uk": "WhatsApp"
       },
       "description_labels": {},
-      "icon": "tabler:brand-whatsapp",
+      "icon": "lucide:message-circle",
       "parent": null,
       "country": null,
       "sort": 80
@@ -7826,7 +7826,7 @@
         "uk": "GitHub"
       },
       "description_labels": {},
-      "icon": "tabler:brand-github",
+      "icon": "lucide:git-branch",
       "parent": null,
       "country": null,
       "sort": 90
@@ -7849,7 +7849,7 @@
         "uk": "GitLab"
       },
       "description_labels": {},
-      "icon": "tabler:brand-gitlab",
+      "icon": "lucide:git-branch",
       "parent": null,
       "country": null,
       "sort": 100
@@ -7872,7 +7872,7 @@
         "uk": "Discord"
       },
       "description_labels": {},
-      "icon": "tabler:brand-discord",
+      "icon": "lucide:message-circle",
       "parent": null,
       "country": null,
       "sort": 110
@@ -7895,7 +7895,7 @@
         "uk": "Glassdoor"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 120
@@ -7918,7 +7918,7 @@
         "uk": "Behance"
       },
       "description_labels": {},
-      "icon": "tabler:brand-behance",
+      "icon": "lucide:globe",
       "parent": null,
       "country": null,
       "sort": 130
@@ -7941,7 +7941,7 @@
         "uk": "Dribbble"
       },
       "description_labels": {},
-      "icon": "tabler:brand-dribbble",
+      "icon": "lucide:globe",
       "parent": null,
       "country": null,
       "sort": 140
@@ -7964,7 +7964,7 @@
         "uk": "Threads"
       },
       "description_labels": {},
-      "icon": "tabler:brand-threads",
+      "icon": "lucide:at-sign",
       "parent": null,
       "country": null,
       "sort": 150
@@ -7987,7 +7987,7 @@
         "uk": "Інша платформа"
       },
       "description_labels": {},
-      "icon": "tabler:world",
+      "icon": "lucide:globe",
       "parent": null,
       "country": null,
       "sort": 160
@@ -8010,7 +8010,7 @@
         "uk": "Виконавче управління"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 10
@@ -8033,7 +8033,7 @@
         "uk": "Людські ресурси"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 20
@@ -8056,7 +8056,7 @@
         "uk": "вербування"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 30
@@ -8079,7 +8079,7 @@
         "uk": "Фінанси"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 40
@@ -8102,7 +8102,7 @@
         "uk": "Бухгалтерський облік"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 50
@@ -8125,7 +8125,7 @@
         "uk": "юридичний"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 60
@@ -8148,7 +8148,7 @@
         "uk": "Інформаційні технології"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 70
@@ -8171,7 +8171,7 @@
         "uk": "Розробка програмного забезпечення"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 80
@@ -8194,7 +8194,7 @@
         "uk": "Інфраструктура"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 90
@@ -8217,7 +8217,7 @@
         "uk": "Кібербезпека"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 100
@@ -8240,7 +8240,7 @@
         "uk": "Управління продуктами"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 110
@@ -8263,7 +8263,7 @@
         "uk": "Дизайн"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 120
@@ -8286,7 +8286,7 @@
         "uk": "Маркетинг"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 130
@@ -8309,7 +8309,7 @@
         "uk": "Продажі"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 140
@@ -8332,7 +8332,7 @@
         "uk": "Підтримка клієнтів"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 150
@@ -8355,7 +8355,7 @@
         "uk": "Операції"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 160
@@ -8378,7 +8378,7 @@
         "uk": "Логістика"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 170
@@ -8401,7 +8401,7 @@
         "uk": "Закупівлі"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 180
@@ -8424,7 +8424,7 @@
         "uk": "Виробництво"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 190
@@ -8447,7 +8447,7 @@
         "uk": "Гарантія якості"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 200
@@ -8470,7 +8470,7 @@
         "uk": "Дослідження та розробки"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 210
@@ -8493,7 +8493,7 @@
         "uk": "Адміністрація"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 220
@@ -8516,7 +8516,7 @@
         "uk": "Управління об'єктами"
       },
       "description_labels": {},
-      "icon": "tabler:sitemap",
+      "icon": "lucide:network",
       "parent": null,
       "country": null,
       "sort": 230
@@ -8539,7 +8539,7 @@
         "uk": "застосування"
       },
       "description_labels": {},
-      "icon": "tabler:file-plus",
+      "icon": "lucide:file-plus",
       "parent": null,
       "country": null,
       "sort": 10
@@ -8562,7 +8562,7 @@
         "uk": "Перегляд резюме"
       },
       "description_labels": {},
-      "icon": "tabler:file-search",
+      "icon": "lucide:file-search",
       "parent": null,
       "country": null,
       "sort": 20
@@ -8585,7 +8585,7 @@
         "uk": "Співбесіда з рекрутером"
       },
       "description_labels": {},
-      "icon": "tabler:messages",
+      "icon": "lucide:messages-square",
       "parent": null,
       "country": null,
       "sort": 30
@@ -8608,7 +8608,7 @@
         "uk": "Технічна співбесіда"
       },
       "description_labels": {},
-      "icon": "tabler:tools",
+      "icon": "lucide:wrench",
       "parent": null,
       "country": null,
       "sort": 40
@@ -8631,7 +8631,7 @@
         "uk": "Практичне завдання"
       },
       "description_labels": {},
-      "icon": "tabler:clipboard-check",
+      "icon": "lucide:clipboard-check",
       "parent": null,
       "country": null,
       "sort": 50
@@ -8654,7 +8654,7 @@
         "uk": "Фінальна співбесіда"
       },
       "description_labels": {},
-      "icon": "tabler:message-check",
+      "icon": "lucide:message-square-check",
       "parent": null,
       "country": null,
       "sort": 60
@@ -8677,7 +8677,7 @@
         "uk": "Пропозиція роботи"
       },
       "description_labels": {},
-      "icon": "tabler:file-certificate",
+      "icon": "lucide:file-badge",
       "parent": null,
       "country": null,
       "sort": 70
@@ -8700,7 +8700,7 @@
         "uk": "Онбордінг"
       },
       "description_labels": {},
-      "icon": "tabler:door-enter",
+      "icon": "lucide:log-in",
       "parent": null,
       "country": null,
       "sort": 80
@@ -8736,7 +8736,7 @@
         "ru": "Системы менеджмента качества.",
         "uk": "Системи управління якістю."
       },
-      "icon": "tabler:certificate",
+      "icon": "lucide:certificate",
       "parent": null,
       "country": null,
       "sort": 10
@@ -8772,7 +8772,7 @@
         "ru": "Системы экологического менеджмента.",
         "uk": "Системи екологічного менеджменту."
       },
-      "icon": "tabler:leaf",
+      "icon": "lucide:leaf",
       "parent": null,
       "country": null,
       "sort": 20
@@ -8808,7 +8808,7 @@
         "ru": "Системы управления информационной безопасностью.",
         "uk": "Системи управління інформаційною безпекою."
       },
-      "icon": "tabler:shield-check",
+      "icon": "lucide:shield-check",
       "parent": null,
       "country": null,
       "sort": 30
@@ -8844,7 +8844,7 @@
         "ru": "Системы управления охраной труда и промышленной безопасностью.",
         "uk": "Системи управління охороною праці."
       },
-      "icon": "tabler:helmet",
+      "icon": "lucide:hard-hat",
       "parent": null,
       "country": null,
       "sort": 40
@@ -8880,7 +8880,7 @@
         "ru": "Системы управления безопасностью пищевых продуктов.",
         "uk": "Системи управління безпечністю харчових продуктів."
       },
-      "icon": "tabler:tools-kitchen-2",
+      "icon": "lucide:utensils",
       "parent": null,
       "country": null,
       "sort": 50
@@ -8903,7 +8903,7 @@
         "uk": "Професійна акредитація"
       },
       "description_labels": {},
-      "icon": "tabler:certificate",
+      "icon": "lucide:certificate",
       "parent": null,
       "country": null,
       "sort": 60
@@ -8926,7 +8926,7 @@
         "uk": "Галузева сертифікація"
       },
       "description_labels": {},
-      "icon": "tabler:certificate",
+      "icon": "lucide:certificate",
       "parent": null,
       "country": null,
       "sort": 70
@@ -8949,7 +8949,7 @@
         "uk": "Екологічна сертифікація"
       },
       "description_labels": {},
-      "icon": "tabler:leaf",
+      "icon": "lucide:leaf",
       "parent": null,
       "country": null,
       "sort": 80
@@ -8972,7 +8972,7 @@
         "uk": "Атестація роботодавця"
       },
       "description_labels": {},
-      "icon": "tabler:certificate",
+      "icon": "lucide:certificate",
       "parent": null,
       "country": null,
       "sort": 90
@@ -8995,7 +8995,7 @@
         "uk": "Банківська справа"
       },
       "description_labels": {},
-      "icon": "tabler:building-bank",
+      "icon": "lucide:landmark",
       "parent": null,
       "country": null,
       "sort": 10
@@ -9018,7 +9018,7 @@
         "uk": "страхування"
       },
       "description_labels": {},
-      "icon": "tabler:shield-check",
+      "icon": "lucide:shield-check",
       "parent": null,
       "country": null,
       "sort": 20
@@ -9041,7 +9041,7 @@
         "uk": "Охорона здоров'я"
       },
       "description_labels": {},
-      "icon": "tabler:stethoscope",
+      "icon": "lucide:stethoscope",
       "parent": null,
       "country": null,
       "sort": 30
@@ -9064,7 +9064,7 @@
         "uk": "Фармацевтика"
       },
       "description_labels": {},
-      "icon": "tabler:pill",
+      "icon": "lucide:pill",
       "parent": null,
       "country": null,
       "sort": 40
@@ -9087,7 +9087,7 @@
         "uk": "Архітектура"
       },
       "description_labels": {},
-      "icon": "tabler:compass",
+      "icon": "lucide:compass",
       "parent": null,
       "country": null,
       "sort": 50
@@ -9110,7 +9110,7 @@
         "uk": "Енергія"
       },
       "description_labels": {},
-      "icon": "tabler:bolt",
+      "icon": "lucide:bolt",
       "parent": null,
       "country": null,
       "sort": 60
@@ -9133,7 +9133,7 @@
         "uk": "Телекомунікації"
       },
       "description_labels": {},
-      "icon": "tabler:antenna-bars-5",
+      "icon": "lucide:antenna",
       "parent": null,
       "country": null,
       "sort": 70
@@ -9156,7 +9156,7 @@
         "uk": "Транспорт"
       },
       "description_labels": {},
-      "icon": "tabler:truck",
+      "icon": "lucide:truck",
       "parent": null,
       "country": null,
       "sort": 80
@@ -9179,7 +9179,7 @@
         "uk": "Складське господарство"
       },
       "description_labels": {},
-      "icon": "tabler:building-warehouse",
+      "icon": "lucide:warehouse",
       "parent": null,
       "country": null,
       "sort": 90
@@ -9202,7 +9202,7 @@
         "uk": "Оптова торгівля"
       },
       "description_labels": {},
-      "icon": "tabler:packages",
+      "icon": "lucide:boxes",
       "parent": null,
       "country": null,
       "sort": 100
@@ -9225,7 +9225,7 @@
         "uk": "Електронна комерція"
       },
       "description_labels": {},
-      "icon": "tabler:shopping-cart",
+      "icon": "lucide:shopping-cart",
       "parent": null,
       "country": null,
       "sort": 110
@@ -9248,7 +9248,7 @@
         "uk": "Освіта"
       },
       "description_labels": {},
-      "icon": "tabler:school",
+      "icon": "lucide:graduation-cap",
       "parent": null,
       "country": null,
       "sort": 120
@@ -9271,7 +9271,7 @@
         "uk": "Наука та дослідження"
       },
       "description_labels": {},
-      "icon": "tabler:microscope",
+      "icon": "lucide:microscope",
       "parent": null,
       "country": null,
       "sort": 130
@@ -9294,7 +9294,7 @@
         "uk": "Маркетинг і реклама"
       },
       "description_labels": {},
-      "icon": "tabler:speakerphone",
+      "icon": "lucide:megaphone",
       "parent": null,
       "country": null,
       "sort": 140
@@ -9317,7 +9317,7 @@
         "uk": "Дизайн"
       },
       "description_labels": {},
-      "icon": "tabler:palette",
+      "icon": "lucide:palette",
       "parent": null,
       "country": null,
       "sort": 150
@@ -9340,7 +9340,7 @@
         "uk": "Нерухомість"
       },
       "description_labels": {},
-      "icon": "tabler:building",
+      "icon": "lucide:building",
       "parent": null,
       "country": null,
       "sort": 160
@@ -9363,7 +9363,7 @@
         "uk": "Харчування та ресторани"
       },
       "description_labels": {},
-      "icon": "tabler:tools-kitchen-2",
+      "icon": "lucide:utensils",
       "parent": null,
       "country": null,
       "sort": 170
@@ -9386,7 +9386,7 @@
         "uk": "Готелі та проживання"
       },
       "description_labels": {},
-      "icon": "tabler:bed",
+      "icon": "lucide:bed",
       "parent": null,
       "country": null,
       "sort": 180
@@ -9409,7 +9409,7 @@
         "uk": "Туризм"
       },
       "description_labels": {},
-      "icon": "tabler:plane",
+      "icon": "lucide:plane",
       "parent": null,
       "country": null,
       "sort": 190
@@ -9432,7 +9432,7 @@
         "uk": "Сільське господарство"
       },
       "description_labels": {},
-      "icon": "tabler:tractor",
+      "icon": "lucide:tractor",
       "parent": null,
       "country": null,
       "sort": 200
@@ -9455,7 +9455,7 @@
         "uk": "Автомобільний"
       },
       "description_labels": {},
-      "icon": "tabler:car",
+      "icon": "lucide:car",
       "parent": null,
       "country": null,
       "sort": 210
@@ -9478,7 +9478,7 @@
         "uk": "Навколишнє середовище та збереження"
       },
       "description_labels": {},
-      "icon": "tabler:leaf",
+      "icon": "lucide:leaf",
       "parent": null,
       "country": null,
       "sort": 220
@@ -9501,7 +9501,7 @@
         "uk": "Приватна охорона"
       },
       "description_labels": {},
-      "icon": "tabler:shield-lock",
+      "icon": "lucide:shield-lock",
       "parent": null,
       "country": null,
       "sort": 230
@@ -9524,7 +9524,7 @@
         "uk": "Юридичні послуги"
       },
       "description_labels": {},
-      "icon": "tabler:scale",
+      "icon": "lucide:scale",
       "parent": null,
       "country": null,
       "sort": 240
@@ -9547,7 +9547,7 @@
         "uk": "Консультації"
       },
       "description_labels": {},
-      "icon": "tabler:messages",
+      "icon": "lucide:messages-square",
       "parent": null,
       "country": null,
       "sort": 250
@@ -9570,7 +9570,7 @@
         "uk": "Державне управління"
       },
       "description_labels": {},
-      "icon": "tabler:building-bank",
+      "icon": "lucide:landmark",
       "parent": null,
       "country": null,
       "sort": 260
@@ -9593,7 +9593,7 @@
         "uk": "Некомерційний сектор"
       },
       "description_labels": {},
-      "icon": "tabler:heart-handshake",
+      "icon": "lucide:heart-handshake",
       "parent": null,
       "country": null,
       "sort": 270
@@ -9616,7 +9616,7 @@
         "uk": "Розробка програмного забезпечення"
       },
       "description_labels": {},
-      "icon": "tabler:code",
+      "icon": "lucide:code-xml",
       "parent": "industries:technology",
       "country": null,
       "sort": 10
@@ -9639,7 +9639,7 @@
         "uk": "Розробка програмного забезпечення для бізнесу"
       },
       "description_labels": {},
-      "icon": "tabler:code",
+      "icon": "lucide:code-xml",
       "parent": "industries:software-development",
       "country": null,
       "sort": 10

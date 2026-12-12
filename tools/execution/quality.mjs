@@ -33,7 +33,15 @@ export const gates = {
         ['python3', '-m', 'unittest', 'discover', '-s', 'tools/geography', '-p', 'test_*.py'],
         ['python3', 'tools/geography/verify.py'],
     ],
-    seeders: [phpTest('tests/Feature/Database/SystemSeederTest.php', 'tests/Feature/Database/SystemDatasetStatusTest.php', 'tests/Feature/Settings/SystemDatasetSyncTest.php')],
+    taxonomy: [
+        [php, 'artisan', 'taxonomy:discover', '--json'],
+        [php, 'artisan', 'taxonomy:import-esco', '--dry-run'],
+        ['python3', 'tools/occupations/build_branch_links.py', '--check'],
+        ['python3', 'tools/occupations/branch_translations.py', '--check'],
+        ['python3', 'tools/occupations/editorial_translations.py', '--check'],
+        phpTest('tests/Feature/JobCategories'),
+    ],
+    seeders: [phpTest('tests/Feature/JobCategories/ProfessionalTaxonomyTest.php', 'tests/Feature/Database/SystemSeederTest.php', 'tests/Feature/Database/SystemDatasetStatusTest.php', 'tests/Feature/Settings/SystemDatasetSyncTest.php')],
     'platform-quality': [phpTest('tests/Feature/Settings/PlatformQualityTest.php'), [process.execPath, '--test', 'tools/execution/quality.test.mjs']],
     menus: [[process.execPath, 'tools/execution/navigation.mjs'], phpTest('tests/Feature/Settings/PublicHeaderOrderTest.php')],
     pages: [phpTest('tests/Feature/Settings/JobDetailSectionsTest.php', 'tests/Feature/Content/PublicRecoveryTest.php')],
@@ -72,7 +80,7 @@ export const gates = {
 
 export const profiles = {
     quick: ['environment', 'architecture', 'documentation', 'git'],
-    full: ['environment', 'frontend', 'architecture', 'php', 'database', 'seeders', 'platform-quality', 'menus', 'pages', 'forms', 'fields', 'api', 'security', 'localization', 'design-system', 'design', 'browser', 'compatibility', 'accessibility', 'visual', 'visual-routes', 'seo', 'structured-data', 'performance', 'documentation', 'git'],
+    full: ['environment', 'frontend', 'architecture', 'php', 'database', 'seeders', 'taxonomy', 'platform-quality', 'menus', 'pages', 'forms', 'fields', 'api', 'security', 'localization', 'design-system', 'design', 'browser', 'compatibility', 'accessibility', 'visual', 'visual-routes', 'seo', 'structured-data', 'performance', 'documentation', 'git'],
 };
 
 function windowsPackageCli(program, args) {

@@ -6,6 +6,7 @@ use App\Data\CandidateProfiles\ProfileEntryChanges;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Skills\Skill;
 use App\Rules\CandidateProfiles\ProfileSchema;
+use App\Rules\JobCategories\OccupationPath;
 use App\Rules\CandidateProfiles\ProfileTaxonomy;
 use App\Rules\Resumes\ResumeFields;
 use App\Services\ContentManagement\RichTextDocument;
@@ -93,6 +94,12 @@ abstract class ProfileEntryPayloadRequest extends FormRequest
                     throw ValidationException::withMessages($errors);
                 }
                 $changed = array_intersect_key($fields, $changes);
+                if ($type === 'certificate' && isset($changed['certification_id'])) {
+                    $changed['certification_id'] = (int) $changed['certification_id'];
+                }
+                if ($type === 'work') {
+                    $changed = OccupationPath::codes($changed,$stored);
+                }
                 if ($type === 'work' && array_key_exists('achievement_items', $changed)) {
                     $changed['achievements_document'] = WorkAchievements::document($changed['achievement_items'] ?? []);
                     $changed['achievements'] = null;

@@ -2,8 +2,10 @@
 
 namespace App\Http\Resources\Geography;
 
+use App\Models\Geography\City;
 use Illuminate\Http\Request;
 
+/** @mixin City */
 final class CityResource extends LocationResource
 {
     public function toArray(Request $request): array

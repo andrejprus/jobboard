@@ -4,17 +4,18 @@ use App\Models\Avatars\AvatarAsset;
 use App\Queries\Avatars\AvatarCoverage;
 use App\Services\Avatars\TablerAvatarCatalog;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Console\Command;
 
-$runImport = function (TablerAvatarCatalog $catalog, bool $dryRun): int {
+$runImport = static function (Command $command, TablerAvatarCatalog $catalog, bool $dryRun): int {
     try {
         $summary = $catalog->import($dryRun);
     } catch (DomainException $exception) {
-        $this->error($exception->getMessage());
+        $command->error($exception->getMessage());
 
         return 1;
     }
 
-    $this->line(json_encode($summary, JSON_THROW_ON_ERROR));
+    $command->line(json_encode($summary, JSON_THROW_ON_ERROR));
 
     return 0;
 };
@@ -26,18 +27,18 @@ Artisan::command('avatars:import {--source=tabler}', function (TablerAvatarCatal
         return 1;
     }
 
-    return $runImport->call($this, $catalog, false);
+    return $runImport($this, $catalog, false);
 })->purpose('Import the locally prepared Tabler avatars');
 
 Artisan::command('avatars:sync {--dry-run}', function (TablerAvatarCatalog $catalog) use ($runImport): int {
-    return $runImport->call($this, $catalog, (bool) $this->option('dry-run'));
+    return $runImport($this, $catalog, (bool) $this->option('dry-run'));
 })->purpose('Compare or synchronize the local Tabler collection');
 
 Artisan::command('avatars:coverage', function (AvatarCoverage $coverage): void {
     $this->line(json_encode($coverage->measure(), JSON_THROW_ON_ERROR));
 })->purpose('Measure avatar coverage of demonstration accounts');
 
-foreach (['avatars:validate', 'avatars:statistics', 'avatars:duplicates', 'avatars:missing', 'media:audit'] as $name) {
+foreach (['avatars:validate', 'avatars:statistics', 'avatars:duplicates', 'avatars:missing'] as $name) {
     Artisan::command($name, function (TablerAvatarCatalog $catalog) use ($name): int {
         $audit = $catalog->audit();
         $result = match ($name) {
@@ -48,7 +49,7 @@ foreach (['avatars:validate', 'avatars:statistics', 'avatars:duplicates', 'avata
         };
         $this->line(json_encode($result, JSON_THROW_ON_ERROR));
 
-        return in_array($name, ['avatars:validate', 'media:audit'], true)
+        return $name === 'avatars:validate'
             && ($audit['missing'] !== [] || $audit['duplicates'] !== [] || $audit['corrupt'] !== []) ? 1 : 0;
     })->purpose('Inspect local avatar media and stored checksums');
 }

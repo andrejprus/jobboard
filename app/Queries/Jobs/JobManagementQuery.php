@@ -19,6 +19,7 @@ use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Jobs\JobPublication;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final class JobManagementQuery
@@ -57,17 +58,17 @@ final class JobManagementQuery
 
         $counts = ['favorites as saves_count'];
         if ($readApplications) {
-            $counts['applications as hired_count'] = fn (Builder $applications) => $applications->whereNull('withdrawn_at')
+            $counts['applications as hired_count'] = fn (Builder|Relation $applications) => $applications->whereNull('withdrawn_at')
                 ->where(fn (Builder $status) => $status
                     ->whereRelation('recruitmentCase', 'public_status', ApplicationStatus::Hired)
                     ->orWhere(fn (Builder $legacy) => $legacy->whereDoesntHave('recruitmentCase')
                         ->where('status', ApplicationStatus::Hired)));
-            $counts['interviews'] = fn (Builder $interviews) => $interviews
+            $counts['interviews'] = fn (Builder|Relation $interviews) => $interviews
                 ->where($interviews->getModel()->qualifyColumn('company_id'), $company->id)
                 ->whereNotIn($interviews->getModel()->qualifyColumn('status'), [InterviewStatus::Cancelled, InterviewStatus::Declined]);
         }
         if ($readOffers) {
-            $counts['applications as offers_count'] = fn (Builder $applications) => $applications->whereHas(
+            $counts['applications as offers_count'] = fn (Builder|Relation $applications) => $applications->whereHas(
                 'stageTransitions', fn (Builder $history) => $history->where('company_id', $company->id)
                     ->where('public_status', ApplicationStatus::Offer),
             );
@@ -82,8 +83,8 @@ final class JobManagementQuery
             $department = $form?->editorDepartment;
             $recruiter = $recruitment?->recruiter;
             $job->forceFill([
-                'priority' => $recruitment?->priority ?? JobPriority::Normal,
-                'openings' => $recruitment?->openings ?? 1,
+                'priority' => $recruitment->priority ?? JobPriority::Normal,
+                'openings' => $recruitment->openings ?? 1,
                 'department_id' => $department?->id, 'department_name' => $department?->name,
                 'recruiter_id' => $recruiter?->id, 'recruiter_name' => $recruiter?->name,
                 'editor_salary' => $form?->editor_salary,

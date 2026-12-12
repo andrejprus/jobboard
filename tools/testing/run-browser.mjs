@@ -38,20 +38,26 @@ function discover() {
         if (!includesLocaleSweep(suite)) return [{
             args: [file, '--output=' + directory],
             missingSettings: usesMissingSettings(suite.file),
-            occupations: suite.file.endsWith('job-category-tree.spec.js'),
+            occupations: /(?:job-category-tree|candidate-professional-records|lpk-candidates)\.spec\.js$/u.test(suite.file),
         }];
         return [
             { args: [file, '--grep-invert=@' + localeSweep, '--output=' + directory] },
             { args: [file, '--grep=@' + localeSweep, '--output=' + directory + '-locale-sweep'] },
         ];
     });
-    return groups.map((group, index) => ({ ...group, port: basePort + index }));
+    const projects = isolatedProjects.length ? isolatedProjects : defaultProject;
+    return groups.flatMap((group) => projects.map((project) => {
+        const name = project.slice('--project='.length);
+        if (!/^[\w-]+$/u.test(name)) throw new Error('Provide an exact Playwright project name for each isolated run.');
+        const args = group.args.map((option) => option.startsWith('--output=') ? option + '-' + name : option);
+        return { ...group, args: [project, ...args] };
+    })).map((group, index) => ({ ...group, port: basePort + index }));
 }
 
-// A fresh database per specification isolates persisted preferences and keeps real API quotas enabled.
+// A fresh database per browser and specification isolates persisted preferences and keeps real API quotas enabled.
 const runs = isolate ? discover() : [{
     args: options, port: basePort, missingSettings: options.some(usesMissingSettings),
-    occupations: options.some((option) => option.includes('job-category-tree')),
+    occupations: options.some((option) => /(?:job-category-tree|candidate-professional-records|lpk-candidates)/u.test(option)),
 }];
 if (isolate) console.log('Playwright artifacts: ' + reportRoot);
 // Use a disposable app-data directory for the bundled Firefox on macOS.
@@ -62,7 +68,7 @@ try {
         const env = { ...process.env, ...firefoxData.env, JOBBOARD_E2E_PORT: String(port) };
         if (missingSettings) env.JOBBOARD_E2E_DATASET_SYNC = '1';
         if (occupations) env.JOBBOARD_E2E_OCCUPATIONS = '1';
-        const child = spawnSync(process.execPath, [cli, 'test', '--config', config, ...defaultProject, ...isolatedProjects, ...args], { env, stdio: 'inherit' });
+        const child = spawnSync(process.execPath, [cli, 'test', '--config', config, ...(isolate ? [] : defaultProject), ...args], { env, stdio: 'inherit' });
         if (child.status !== 0) {
             failed.push({ args, port, result: child.error?.message ?? child.signal ?? child.status ?? 1 });
         }

@@ -6,6 +6,10 @@ use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property array<string,mixed>|null $details
+ * @property-read string|null $actor_name
+ */
 final class RecruitmentActivity extends Model
 {
     public const UPDATED_AT = null;

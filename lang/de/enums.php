@@ -1,6 +1,42 @@
 <?php
 
 return [
+    'document_subject' => [
+        'job' => ['label' => 'Stellenanzeige'],
+        'application' => ['label' => 'Bewerbung'],
+        'interview' => ['label' => 'Vorstellungsgespräch'],
+        'task' => ['label' => 'Aufgabe'],
+        'scorecard' => ['label' => 'Bewertungsbogen'],
+        'offer' => ['label' => 'Stellenangebot'],
+        'talent_entry' => ['label' => 'Eintrag im Talentpool'],
+        'report' => ['label' => 'Bericht'],
+    ],
+    'document_purpose' => [
+        'job_description' => ['label' => 'Stellenbeschreibung'],
+        'test_assignment' => ['label' => 'Probeaufgabe'],
+        'screening_questions' => ['label' => 'Fragen zur Vorauswahl'],
+        'cover_letter' => ['label' => 'Anschreiben'],
+        'screening_answers' => ['label' => 'Antworten zur Vorauswahl'],
+        'interview_prep' => ['label' => 'Vorbereitung auf das Vorstellungsgespräch'],
+        'interview_instructions' => ['label' => 'Hinweise zum Vorstellungsgespräch'],
+        'task_brief' => ['label' => 'Aufgabe im Bewerbungsverfahren'],
+        'scorecard' => ['label' => 'Bewertungsbogen'],
+        'offer' => ['label' => 'Stellenangebot'],
+        'talent_note' => ['label' => 'Notiz im Talentpool'],
+        'report' => ['label' => 'Personalbeschaffungsbericht'],
+    ],
+    'occupation_alias_kind' => [
+        'exact' => ['label' => 'Synonym mit gleicher Bedeutung'],
+        'alternative' => ['label' => 'Alternative Bezeichnung'],
+        'abbreviation' => ['label' => 'Abkürzung'],
+        'historical' => ['label' => 'Historische Bezeichnung'],
+        'local' => ['label' => 'Regionale Bezeichnung'],
+    ],
+    'profession_suggestion_status' => [
+        'pending' => ['label' => 'Prüfung ausstehend'],
+        'approved' => ['label' => 'Genehmigt'],
+        'rejected' => ['label' => 'Abgelehnt'],
+    ],
     'account_status' => [
         'active' => ['label' => 'Aktiv'],
         'blocked' => ['label' => 'Gesperrt'],

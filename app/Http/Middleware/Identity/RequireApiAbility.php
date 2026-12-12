@@ -44,6 +44,10 @@ final class RequireApiAbility
             return DeviceTokenAbility::AccountRead;
         }
 
+        if ($request->routeIs('auth.recruitment-documents.*')) {
+            return DeviceTokenAbility::forCabinet($cabinet, ! $request->isMethodSafe());
+        }
+
         if (str_starts_with($path, 'api/v1/account/') || str_starts_with($path, 'api/v1/auth/')) {
             return null;
         }

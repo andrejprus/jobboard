@@ -8,6 +8,7 @@ use App\Models\Companies\Company;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobListing;
+use Database\Factories\JobCategories\CatalogOccupation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -27,15 +28,27 @@ class JobListingFactory extends Factory
 
         return [
             'company_id' => Company::factory(),
-            'category_id' => Category::factory(),
+            'category_id' => static fn () => Category::query()->visibleForDiscovery()->where('slug','technology')->value('id') ?? Category::factory(),
             'job_type_id' => JobType::factory(), // Will likely be overridden
             'title' => $title,
             'slug' => Str::slug($title).'-'.Str::random(6),
             'description' => $this->faker->paragraphs(3, true),
-            'location' => $this->faker->city().', '.$this->faker->stateAbbr(),
+            'location' => $this->faker->city(),
             'salary_range' => '$'.$this->faker->numberBetween(50, 150).'k - $'.$this->faker->numberBetween(160, 250).'k',
             'status' => JobStatus::Active,
         ];
+    }
+
+    public function forOccupation(CatalogOccupation|string $choice, array $details = []): self
+    {
+        $occupation = is_string($choice) ? CatalogOccupation::find($choice) : $choice;
+        return $this->state(['category_id'=>$occupation->ids['category_id'],'title'=>$occupation->name])
+            ->afterCreating(static function (JobListing $job) use ($occupation,$details): void {
+                if ($job->category_id !== $occupation->ids['category_id']) {
+                    throw new \InvalidArgumentException('LPK: '.$occupation->codes['profession_code']);
+                }
+                $job->jobFormDetails()->create(['data'=>[...$details,...$occupation->ids]]);
+            });
     }
 
     public function published(): self

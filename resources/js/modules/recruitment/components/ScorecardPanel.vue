@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
@@ -143,6 +144,7 @@ function addTemplate() {
               </dd>
             </div>
           </dl>
+          <RecruitmentDocuments class="mt-2" subject="scorecard" :owner="score.id" :company-id="params.company_id" />
         </li>
       </ul>
     </WorkspaceStatus>

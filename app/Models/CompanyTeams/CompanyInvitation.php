@@ -6,6 +6,13 @@ use App\Enums\CompanyTeams\CompanyInvitationStatus;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property TeamMemberRole $role
+ * @property array<string,mixed> $member_data
+ * @property \Illuminate\Support\Carbon $expires_at
+ * @property \Illuminate\Support\Carbon|null $revoked_at
+ * @property \Illuminate\Support\Carbon|null $accepted_at
+ */
 final class CompanyInvitation extends Model
 {
     protected $fillable = [

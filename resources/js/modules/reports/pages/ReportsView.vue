@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
@@ -107,5 +108,6 @@ function preview() {
         <p v-else class="mt-3 text-sm text-secondary">{{ uiText('employer.reports.previewEmpty') }}</p>
       </div>
     </div>
+    <RecruitmentDocuments v-if="data?.company_id" subject="report" :owner="data.company_id" :company-id="data.company_id" class="mt-4" />
   </WorkspaceStatus>
 </template>

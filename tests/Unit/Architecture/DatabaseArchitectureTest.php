@@ -190,4 +190,59 @@ final class DatabaseArchitectureTest extends TestCase
 
         self::assertSame(['raw', 'raw', 'table', 'table', 'table', 'table', 'raw'], array_column($findings, 'rule'));
     }
+
+    public function test_it_checks_schema_lookups_and_methods_that_forward_table_identifiers(): void
+    {
+        $findings = (new DatabaseArchitecture(['jobs' => true]))->inspect('app/Actions/Example.php', <<<'SOURCE'
+            <?php
+            use Illuminate\Support\Facades\Schema as Structure;
+            use App\Models\Jobs\JobListing;
+            class Access {
+                public function available(): bool {
+                    $name = 'jo'.'bs';
+                    return $this->installed($name) && self::present('jobs') && Structure::hasColumn('jobs', 'created_at');
+                }
+                private function installed(string $name): bool { return Structure::hasTable($name); }
+                private static function present(string $table): bool { return Structure::hasIndex($table, ['id']); }
+                private function model(): bool { return $this->installed((new JobListing)->getTable()); }
+            }
+            SOURCE);
+        self::assertSame(['table', 'table', 'table'], array_column($findings, 'rule'));
+        self::assertSame(['available'], array_values(array_unique(array_column($findings, 'method'))));
+    }
+
+    public function test_it_resolves_callable_facades_and_dynamic_raw_expressions_without_flagging_factories(): void
+    {
+        $findings = (new DatabaseArchitecture)->inspect('app/Queries/Example.php', <<<'SOURCE'
+            <?php
+            use Illuminate\Support\Facades\DB as Store;
+            use App\Models\Jobs\JobListing;
+            use Database\Factories\UserFactory;
+            function execute(UserFactory $factory): void {
+                $read = [Store::class, 'se'.'lect'];
+                $read('fixture');
+                call_user_func([Store::class, 'table'], 'jobs');
+                $query = JobListing::query();
+                $op = 'where'.'Raw';
+                call_user_func_array([$query, $op], ['example']);
+                $factory->raw();
+            }
+            SOURCE);
+        self::assertSame(['raw', 'table', 'raw'], array_column($findings, 'rule'));
+    }
+
+    public function test_it_disallows_generated_sql_expressions_in_schema_without_rejecting_schema_builder_itself(): void
+    {
+        $findings = (new DatabaseArchitecture)->inspect('database/migrations/example.php', <<<'SOURCE'
+            <?php
+            use Illuminate\Support\Facades\Schema;
+            use Illuminate\Database\Schema\Blueprint;
+            Schema::table('jobs', function (Blueprint $table): void {
+                $table->string('name')->index();
+                $table->string('summary')->virtualAs('fixture expression');
+                $table->string('stored_summary')->storedAs('fixture expression');
+            });
+            SOURCE);
+        self::assertSame(['raw', 'raw'], array_column($findings, 'rule'));
+    }
 }

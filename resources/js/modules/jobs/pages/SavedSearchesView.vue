@@ -1,4 +1,5 @@
 <script setup>
+import { watch } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -20,7 +21,9 @@ async function remove(id) {
     }, uiText('employer.workspace.searchRemoved'));
 }
 
-const { text: uiText } = useLanguageStore();
+const language = useLanguageStore();
+const { text: uiText } = language;
+watch(() => language.current, () => refresh(meta.value.current_page ?? 1));
 </script>
 
 <template>
@@ -39,7 +42,7 @@ const { text: uiText } = useLanguageStore();
         <li v-for="search in data" :key="search.id" :class="card" class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <UiLink purpose="record" :to="savedSearchLocation(search)" :class="link" class="wrap-anywhere">{{ search.title }}</UiLink>
-                <p class="mt-1 text-sm text-secondary">{{ [search.filters.q ?? search.filters.search, search.filters.location, day(search.created_at)].filter(Boolean).join(' · ') }}</p>
+                <p class="mt-1 text-sm text-secondary">{{ [search.filters.q ?? search.filters.search, search.filters.location, ...(search.filter_labels ?? []).map(({ label }) => label), day(search.created_at)].filter(Boolean).join(' · ') }}</p>
             </div>
             <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="remove(search.id)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}<span class="sr-only"> {{ search.title }}</span></UiButton>
         </li>

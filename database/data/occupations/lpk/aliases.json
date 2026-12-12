@@ -1,0 +1,11 @@
+{
+    "251203": ["Programuotojas", "Programinės įrangos programuotojas", "Software developer", "Softwareentwickler", "Программист", "Разработчик ПО", "Разработчик программного обеспечения", "Розробник ПЗ", "Programista", "Desarrollador de software", "Développeur logiciel"],
+    "251901": ["QA", "QA tester", "Quality assurance tester", "Тестировщик ПО", "Тестувальник ПЗ", "Programinės įrangos testavimo specialistas"],
+    "251111": ["Data analyst", "Аналитик данных", "Аналітик даних", "Duomenų analizės specialistas"],
+    "251301": ["Web developer", "Webentwickler", "Веб-разработчик", "Interneto svetainių kūrėjas"],
+    "252102": ["DBA", "Database administrator", "Администратор баз данных", "Duomenų bazių administratorius"],
+    "252202": ["Sysadmin", "System administrator", "Системный администратор", "Сисадмин"],
+    "251307": ["SEO specialist", "SEO specialistas", "Специалист по поисковой оптимизации"],
+    "251110": ["UX analyst", "UX analitikas", "Аналитик пользовательского опыта"],
+    "251306": ["UI designer", "UI dizaineris", "Дизайнер интерфейсов"]
+}

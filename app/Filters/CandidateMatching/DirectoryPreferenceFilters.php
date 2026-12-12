@@ -8,7 +8,7 @@ use App\Services\CandidateProfiles\WorkPreferences;
 use App\Support\MinorUnits;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\CandidateProfiles\Profile;
 
 final class DirectoryPreferenceFilters
 {
@@ -73,10 +73,8 @@ final class DirectoryPreferenceFilters
     /**
      * An explicit current null clears the saved legacy preference.
      *
-     * @template ProfileModel of Model
-     *
-     * @param  Builder<ProfileModel>  $profile
-     * @param  Closure(Builder<ProfileModel>, string): Builder<ProfileModel>  $match
+     * @param Builder<Profile> $profile
+     * @param Closure(Builder<Profile>, string): Builder<Profile> $match
      */
     private static function wherePreference(Builder $profile, string $current, string $legacy, Closure $match): void
     {

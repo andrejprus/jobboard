@@ -77,7 +77,7 @@ const { text: uiText } = useLanguageStore();
       <header class="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3">
           <span class="grid size-10 shrink-0 place-items-center rounded-lg border border-info-line bg-info-surface text-primary">
-            <UiIcon name="tabler:device-desktop" size="navigation" />
+            <UiIcon name="lucide:monitor" size="navigation" />
           </span>
           <div class="min-w-0">
             <p class="font-semibold text-strong">{{ t('auth.browserSessions') }}</p>
@@ -95,7 +95,7 @@ const { text: uiText } = useLanguageStore();
           class="flex min-w-0 flex-col gap-3 rounded-lg border border-subtle bg-canvas p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-4">
           <div class="flex min-w-0 flex-1 items-start gap-3">
             <span class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-muted text-secondary">
-              <UiIcon name="tabler:browser" size="navigation" />
+              <UiIcon name="lucide:app-window" size="navigation" />
             </span>
             <div class="min-w-0 flex-1">
               <p class="break-words text-sm font-medium text-strong">{{ session.user_agent || t('auth.browser') }}</p>

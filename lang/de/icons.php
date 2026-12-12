@@ -3,6 +3,7 @@
 return [
     'reference' => 'Symbol',
     'picker' => [
+        'description' => '{name} aus der Kategorie „{category}“ im Stil „{style}“.',
         'open' => 'Symbol auswählen',
         'use' => 'Symbol verwenden',
         'reset' => 'Standard verwenden',

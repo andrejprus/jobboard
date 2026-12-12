@@ -26,7 +26,7 @@ final class CandidatePrivacy
     public static function read(User $user): array
     {
         $base = Arr::only(UserSetting::resolve($user), ['profile_visibility', 'show_contact_to_employers']);
-        $extended = array_replace(self::DEFAULTS, Arr::only($user->settings?->data ?? [], array_keys(self::DEFAULTS)));
+        $extended = array_replace(self::DEFAULTS, Arr::only($user->settings->data ?? [], array_keys(self::DEFAULTS)));
 
         if (! $base['profile_visibility']) {
             $extended['profile_audience'] = ProfileAudience::Private->value;

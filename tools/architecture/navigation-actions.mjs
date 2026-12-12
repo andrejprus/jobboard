@@ -16,7 +16,7 @@ const bladePrimitives = new Set([
 ]);
 const sourceDirectories = ['resources/js', 'resources/views'];
 const frontendIconsPath = 'resources/js/components/icons/codes.generated.json';
-const bladeIconsPath = 'resources/views/components/tabler-icon.blade.php';
+const bladeIconsPath = 'resources/views/components/lucide-icon.blade.php';
 const staged = process.argv.includes('--staged');
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
 const readSource = (file) => staged ? git('show', `:${file}`) : readFileSync(join(root, file), 'utf8');

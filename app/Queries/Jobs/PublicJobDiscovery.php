@@ -8,6 +8,7 @@ use App\Filters\Jobs\JobSearchFilters;
 use App\Models\Companies\Company;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,6 +52,9 @@ final readonly class PublicJobDiscovery
     {
         [$hierarchy, $filters, $location] = $context;
         $branches = $this->branches($kind, $hierarchy, $filters, $location, $indexableOnly);
+        if ($branches !== null && ! $kind->belongsToGeography()) {
+            JobDiscoveryTaxonomy::localizedOrder($branches, app()->getLocale());
+        }
         $children = $branches
             ?->orderByDesc('jobs_count')
             ->orderBy('discovery_sort_order')
@@ -61,7 +65,7 @@ final readonly class PublicJobDiscovery
         $geographic = $kind->belongsToGeography();
         $country = $kind === JobDiscoveryKind::Countries && $detail;
         $rootKind = $geographic ? JobDiscoveryKind::Countries : JobDiscoveryKind::Categories;
-        $childrenKind = $detail ? $this->childKind($kind, $location) : $kind;
+        $childrenKind = $detail ? $this->childKind($kind, $location, $hierarchy) : $kind;
         $directoryOnly = $geographic && $childrenKind !== null && $children?->total() === 0;
         if ($directoryOnly) {
             $children = $this->geography->directory($childrenKind, $location)->paginate(self::PAGE_SIZE, page: $page);
@@ -80,9 +84,13 @@ final readonly class PublicJobDiscovery
             'jobs_count' => $detail ? $filterJobs(JobListing::query())->count() : null,
             'latest_jobs' => $detail ? $this->jobs->latestPublic($filters, $location, $indexableOnly) : [],
             'cities' => $country && $childrenKind === JobDiscoveryKind::Regions ? $this->geography->branches(JobDiscoveryKind::Cities, $location, allCities: true, indexableOnly: $indexableOnly)
-                ->orderByDesc('jobs_count')->orderBy('id')->limit(8)->get() : [],
+                ->orderByDesc('jobs_count')->orderBy('id')->limit(8)->get()
+                : ($detail && ! $geographic ? $this->geography->popularCities($filterJobs) : []),
+            'popular_professions' => $detail && ($kind === JobDiscoveryKind::Categories
+                || ($kind === JobDiscoveryKind::Subcategories && $childrenKind === null))
+                ? $this->popularProfessions($filterJobs) : [],
             'categories' => $detail && $geographic ? $this->categories($filterJobs) : [],
-            'companies' => $detail && $geographic ? $this->companies($filterJobs) : [],
+            'companies' => $detail ? $this->companies($filterJobs) : [],
             'skills' => $detail && ! $geographic ? $this->skills($filterJobs) : [],
         ];
     }
@@ -92,19 +100,22 @@ final readonly class PublicJobDiscovery
      *
      * @return iterable<array{kind: JobDiscoveryKind, id: int}>
      */
-    public function sitemapChildren(JobDiscoveryKind $kind, array $context): iterable
+    public function sitemapNodes(JobDiscoveryKind $kind, ?int $id): iterable
     {
-        [$hierarchy, $filters, $location] = $context;
+        if ($kind === JobDiscoveryKind::Categories) {
+            yield from $this->taxonomy->sitemapNodes();
+
+            return;
+        }
+        [$hierarchy, $filters, $location] = $this->context($kind, $id);
         $branches = $this->branches($kind, $hierarchy, $filters, $location, indexableOnly: true);
         if ($branches === null) {
             return;
         }
-        $childKind = $hierarchy === [] ? $kind : $this->childKind($kind, $location);
-        $model = $branches->getModel();
-        $key = $model->getQualifiedKeyName();
-        $columns = $model instanceof ReferenceEntry ? [$key, $model->qualifyColumn('kind')] : [$key];
-        foreach ($branches->select($columns)->orderBy($key)->cursor() as $entry) {
-            yield ['kind' => isset($entry->kind) ? JobDiscoveryKind::from($entry->kind) : $childKind, 'id' => (int) $entry->getKey()];
+        $childKind = $hierarchy === [] ? $kind : $this->childKind($kind, $location, $hierarchy);
+        $key = $branches->getModel()->getQualifiedKeyName();
+        foreach ($branches->select($key)->orderBy($key)->cursor() as $entry) {
+            yield ['kind' => $childKind, 'id' => (int) $entry->getKey()];
         }
     }
 
@@ -116,7 +127,7 @@ final readonly class PublicJobDiscovery
                 : $this->taxonomy->categories($indexableOnly);
         }
 
-        $child = $this->childKind($kind, $location);
+        $child = $this->childKind($kind, $location, $hierarchy);
         if ($child === null) {
             return null;
         }
@@ -135,8 +146,12 @@ final readonly class PublicJobDiscovery
             : $this->taxonomy->branches($child, (int) $parent, $filters, $indexableOnly);
     }
 
-    private function childKind(JobDiscoveryKind $kind, array $location): ?JobDiscoveryKind
+    private function childKind(JobDiscoveryKind $kind, array $location, array $hierarchy): ?JobDiscoveryKind
     {
+        if ($kind === JobDiscoveryKind::Subcategories && end($hierarchy)['entry']->lpk) {
+            return null;
+        }
+
         return $kind === JobDiscoveryKind::Countries && $location['country']?->allows_direct_cities
             ? JobDiscoveryKind::Cities
             : $kind->childKind();
@@ -152,15 +167,37 @@ final readonly class PublicJobDiscovery
     }
 
     /**
+     * Return a bounded set of search shortcuts, independent of the two navigation levels.
+     *
+     * @param  \Closure(Builder<JobListing>): Builder<JobListing> $filter
+     * @return Collection<int, ReferenceEntry>
+     */
+    private function popularProfessions(\Closure $filter): Collection
+    {
+        $listing = new JobListing;
+        $matches = $filter($listing->newQuery())->select($listing->getQualifiedKeyName());
+        $assigned = JobFormDetails::query()->whereNotNull('profession_id')
+            ->whereIn('job_id', clone $matches)->select('profession_id');
+
+        return ReferenceEntry::query()->where('kind', JobDiscoveryKind::Professions)->where('active', true)
+            ->whereIn('id', $assigned)->withoutInactiveAncestors()->select(['id', 'name', 'labels'])
+            ->withCount(['professionJobs as jobs_count' => static fn (Builder $jobs) => $jobs
+                ->whereIn($listing->getQualifiedKeyName(), $matches)])
+            ->orderByDesc('jobs_count')->orderBy('id')->limit(8)->get();
+    }
+
+    /**
      * @param  \Closure(Builder<JobListing>): Builder<JobListing>  $filter
      * @return Collection<int, Category>
      */
     private function categories(\Closure $filter): Collection
     {
-        return Category::query()->select(['id', 'name'])->visibleForDiscovery()
+        $categories = Category::query()->select(['id', 'name'])->visibleForDiscovery()
             ->with(['referenceEntry:id,kind,native_id,labels,icon_code,default_icon_code', 'coverImage.asset'])
-            ->whereHas('jobs', $filter)->withCount(['jobs' => $filter])
-            ->orderByDesc('jobs_count')->orderBy('id')->limit(8)->get();
+            ->whereHas('listedJobs', $filter)->withCount(['listedJobs as jobs_count' => $filter]);
+        JobDiscoveryTaxonomy::localizedOrder($categories, app()->getLocale());
+
+        return $categories->orderByDesc('jobs_count')->orderBy('id')->limit(8)->get();
     }
 
     /**

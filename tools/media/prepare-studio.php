@@ -61,6 +61,8 @@ foreach ($scenes as $code => $description) {
 $manifest = $folder.'/manifest.json';
 if (is_file($manifest)) {
     $previous = json_decode(file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
-    $entries += array_filter($previous['assets'] ?? [], fn (array $entry) => $entry['generation_status'] !== 'generated');
+    foreach ($previous['assets'] as $code => $old) {
+        $entries[$code] = ($entries[$code] ?? []) + $old;
+    }
 }
 file_put_contents($folder.'/manifest.json', json_encode(['schema_version' => 1, 'assets' => $entries], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");

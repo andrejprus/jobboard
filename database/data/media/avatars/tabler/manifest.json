@@ -1078,7 +1078,7 @@
             "sha256": "269188bbf92e21b8088a7e59c603aec3d62c54bbfb4bee4b4bf28a3ad2c9cb21",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/11a4d4864dcf30df4a0967cb07f41569.jpg",
@@ -3458,7 +3458,7 @@
             "sha256": "0bf31dff43569853aa31f87596c40222af31ec5eaf731a545daa34d6924141d9",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/339b0dc7012e25498281a019a3a866b0.jpg",
@@ -4382,7 +4382,7 @@
             "sha256": "6176c4ee018536e5a29af37371ac23dec0057447011940c18b57b41646b96cc2",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/4d4eab456ec4db4fbc4b8d5d6d9a3faf.jpg",
@@ -6846,7 +6846,7 @@
             "sha256": "5d6ef280ac063f635941bcde1a2de7f2ce50e5c4b31a76031148eae5a537292c",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/728ac6fc6f5a00b61538245263358da3.jpg",
@@ -7686,7 +7686,7 @@
             "sha256": "5d7ab60e5bf4ba239d308ccec3b91075123132dd16f8eba5468dbc13ca4d16b5",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/830be0b8399bbcaa8b757b8b4e3f6828.jpg",
@@ -8778,7 +8778,7 @@
             "sha256": "b5bc1229230d37ba0a4988b48c55553c021becc415c532f8d1756e5ec893f5dd",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/9609910f4f63e6b69d6ba5d7378d27f2.jpg",
@@ -9170,7 +9170,7 @@
             "sha256": "c734987940eb1a78ee2017e1e4927c87dd19b66814a11cf7e5f8c1d6437444b4",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/9af13dfbad4a481a81e2cf18f599951d.jpg",
@@ -9506,7 +9506,7 @@
             "sha256": "ac1b274f3b02e73e0eb218f886e26c71b04cc10787b4223f34604c4ba4c74f33",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/9f7760482ee8cb2452f9474fba791c7b.jpg",
@@ -9702,7 +9702,7 @@
             "sha256": "0edd0c9a8f31bce43953e277abf65324d478fd60254dd403ad9d7f713e113c97",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/a43937106fda1c786c9ee61e9b5a8797.jpg",
@@ -10570,7 +10570,7 @@
             "sha256": "429b5f0bce8793e357d260f2c376917a76a5ae4bf3672bc85b0054ca8ca8e678",
             "width": 400,
             "height": 400,
-            "assignable": true,
+            "assignable": false,
             "variants": [
                 {
                     "original": "jpg/b31c8cf22bf3f424ccf502b7d1a2ba31.jpg",

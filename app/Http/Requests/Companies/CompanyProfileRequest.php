@@ -25,10 +25,15 @@ final class CompanyProfileRequest extends CompanyRecruitmentRequest
         $registrationCode = is_numeric($registrationCountry) ? Country::query()->whereKey((int) $registrationCountry)->value('code') : null;
         $country = $registrationCode ?? ($this->has('country_code') ? $this->input('country_code') : $current?->country_code);
 
+        $departments = (array) $this->input('departments', []);
+        $departmentIds = array_filter(array_column(array_slice($departments, 0, 80), 'id'), is_numeric(...));
+        $icons = $departmentIds ? $this->scope()->company->departments()
+            ->whereKey(array_values($departmentIds))->pluck('icon', 'id')->all() : [];
+
         return [
             ...CompanyFields::profileRules(false, CompanyFields::country($country), $current),
             ...CompanyManagementRules::profile($this->scope()->company),
-            ...CompanyManagementRules::collections(),
+            ...CompanyManagementRules::collections($icons, $departments),
         ];
     }
 

@@ -3,10 +3,13 @@
 namespace Tests\Feature\Cabinets;
 
 use App\Enums\Moderation\ModerationStatus;
+use App\Models\Audit\AuditLog;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Moderation\Report;
+use App\Models\Security\SecurityEvent;
 use App\Models\Settings\PlatformSetting;
+use App\Models\Settings\UserSetting;
 use App\Models\SystemHealth\SqliteSchemaEntry;
 use App\Models\Users\User;
 use Illuminate\Database\QueryException;
@@ -24,14 +27,14 @@ class CabinetSchemaTest extends TestCase
     public function test_the_new_tables_and_columns_exist(): void
     {
         $columns = [
-            'users' => ['is_admin', 'admin_level', 'blocked_at', 'blocked_reason', 'last_login_at'],
-            'job_listings' => ['moderation_status', 'moderation_note', 'moderated_by', 'moderated_at'],
-            'companies' => ['verified_at', 'verified_by'],
-            'user_settings' => ['id', 'user_id', 'data', 'created_at', 'updated_at'],
-            'platform_settings' => ['id', 'key', 'value', 'updated_by', 'created_at', 'updated_at'],
-            'audit_logs' => ['id', 'actor_id', 'action', 'subject_type', 'subject_id', 'meta', 'ip', 'user_agent', 'created_at'],
-            'security_events' => ['id', 'user_id', 'email', 'type', 'ip', 'user_agent', 'meta', 'created_at'],
-            'reports' => ['id', 'reporter_id', 'reportable_type', 'reportable_id', 'reason', 'details', 'status', 'resolved_by', 'resolved_at', 'resolution_note', 'created_at', 'updated_at'],
+            (new User)->getTable() => ['is_admin', 'admin_level', 'blocked_at', 'blocked_reason', 'last_login_at'],
+            (new JobListing)->getTable() => ['moderation_status', 'moderation_note', 'moderated_by', 'moderated_at'],
+            (new Company)->getTable() => ['verified_at', 'verified_by'],
+            (new UserSetting)->getTable() => ['id', 'user_id', 'data', 'created_at', 'updated_at'],
+            (new PlatformSetting)->getTable() => ['id', 'key', 'value', 'updated_by', 'created_at', 'updated_at'],
+            (new AuditLog)->getTable() => ['id', 'actor_id', 'action', 'subject_type', 'subject_id', 'meta', 'ip', 'user_agent', 'created_at'],
+            (new SecurityEvent)->getTable() => ['id', 'user_id', 'email', 'type', 'ip', 'user_agent', 'meta', 'created_at'],
+            (new Report)->getTable() => ['id', 'reporter_id', 'reportable_type', 'reportable_id', 'reason', 'details', 'status', 'resolved_by', 'resolved_at', 'resolution_note', 'created_at', 'updated_at'],
         ];
 
         foreach ($columns as $table => $expected) {
@@ -39,20 +42,20 @@ class CabinetSchemaTest extends TestCase
             $this->assertTrue(Schema::hasColumns($table, $expected), $table);
         }
 
-        $this->assertFalse(Schema::hasColumn('audit_logs', 'updated_at'));
-        $this->assertFalse(Schema::hasColumn('security_events', 'updated_at'));
+        $this->assertFalse(Schema::hasColumn((new AuditLog)->getTable(), 'updated_at'));
+        $this->assertFalse(Schema::hasColumn((new SecurityEvent)->getTable(), 'updated_at'));
     }
 
     public function test_indexes(): void
     {
         $indexes = [
-            'users' => [['is_admin']],
-            'job_listings' => [['moderation_status']],
-            'audit_logs' => [['action'], ['subject_type', 'subject_id']],
-            'security_events' => [['ip'], ['type', 'created_at']],
-            'reports' => [['status'], ['reportable_type', 'reportable_id']],
-            'platform_settings' => [['key']],
-            'user_settings' => [['user_id']],
+            (new User)->getTable() => [['is_admin']],
+            (new JobListing)->getTable() => [['moderation_status']],
+            (new AuditLog)->getTable() => [['action'], ['subject_type', 'subject_id']],
+            (new SecurityEvent)->getTable() => [['ip'], ['type', 'created_at']],
+            (new Report)->getTable() => [['status'], ['reportable_type', 'reportable_id']],
+            (new PlatformSetting)->getTable() => [['key']],
+            (new UserSetting)->getTable() => [['user_id']],
         ];
 
         foreach ($indexes as $table => $sets) {
@@ -61,25 +64,25 @@ class CabinetSchemaTest extends TestCase
             }
         }
 
-        $this->assertTrue(Schema::hasIndex('platform_settings', ['key'], 'unique'));
-        $this->assertTrue(Schema::hasIndex('user_settings', ['user_id'], 'unique'));
+        $this->assertTrue(Schema::hasIndex((new PlatformSetting)->getTable(), ['key'], 'unique'));
+        $this->assertTrue(Schema::hasIndex((new UserSetting)->getTable(), ['user_id'], 'unique'));
     }
 
     public function test_foreign_keys_and_their_delete_actions(): void
     {
         $actions = [
-            'job_listings' => ['moderated_by' => 'set null'],
-            'companies' => ['user_id' => 'cascade', 'verified_by' => 'set null'],
-            'user_settings' => ['user_id' => 'cascade'],
-            'platform_settings' => ['updated_by' => 'set null'],
-            'audit_logs' => ['actor_id' => 'set null'],
-            'security_events' => ['user_id' => 'set null'],
-            'reports' => ['reporter_id' => 'cascade', 'resolved_by' => 'set null'],
+            (new JobListing)->getTable() => ['moderated_by' => 'set null'],
+            (new Company)->getTable() => ['user_id' => 'cascade', 'verified_by' => 'set null'],
+            (new UserSetting)->getTable() => ['user_id' => 'cascade'],
+            (new PlatformSetting)->getTable() => ['updated_by' => 'set null'],
+            (new AuditLog)->getTable() => ['actor_id' => 'set null'],
+            (new SecurityEvent)->getTable() => ['user_id' => 'set null'],
+            (new Report)->getTable() => ['reporter_id' => 'cascade', 'resolved_by' => 'set null'],
         ];
 
         foreach ($actions as $table => $expected) {
             $found = collect(Schema::getForeignKeys($table))
-                ->filter(fn (array $fk) => $fk['foreign_table'] === 'users')
+                ->filter(fn (array $fk) => $fk['foreign_table'] === (new User)->getTable())
                 ->mapWithKeys(fn (array $fk) => [$fk['columns'][0] => $fk['on_delete']])
                 ->all();
 
@@ -92,10 +95,15 @@ class CabinetSchemaTest extends TestCase
         $sql = fn (string $table) => SqliteSchemaEntry::query()->where('type', 'table')->where('name', $table)->value('sql');
 
         $this->assertStringContainsString("check (\"status\" in ('active', 'closed'))", $sql((new JobListing)->getTable()));
-        $this->assertStringContainsString('foreign key("company_id") references "companies"("id") on delete cascade', $sql((new JobListing)->getTable()));
+        $companyKey = collect(Schema::getForeignKeys((new JobListing)->getTable()))->sole(
+            static fn (array $key): bool => $key['columns'] === ['company_id']
+        );
+        $this->assertSame((new Company)->getTable(), $companyKey['foreign_table']);
+        $this->assertSame([(new Company)->getKeyName()], $companyKey['foreign_columns']);
+        $this->assertSame('cascade', $companyKey['on_delete']);
         $this->assertStringContainsString("check (\"role\" in ('seeker', 'employer'))", $sql((new User)->getTable()));
-        $this->assertTrue(Schema::hasIndex('job_listings', ['slug'], 'unique'));
-        $this->assertTrue(Schema::hasIndex('companies', ['slug'], 'unique'));
+        $this->assertTrue(Schema::hasIndex((new JobListing)->getTable(), ['slug'], 'unique'));
+        $this->assertTrue(Schema::hasIndex((new Company)->getTable(), ['slug'], 'unique'));
     }
 
     public function test_deleting_a_reporter_deletes_the_report_but_deleting_the_resolver_keeps_it(): void

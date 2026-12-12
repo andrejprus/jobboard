@@ -12,11 +12,13 @@ use App\Models\JobCategories\ReferenceEntry;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\CandidateProfiles\ValidLanguageLevel;
 use App\Rules\Fields;
+use App\Rules\JobCategories\OccupationPath;
 use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\RuleSet;
 
 final class CandidateSearchFilters
 {
@@ -24,7 +26,7 @@ final class CandidateSearchFilters
     {
         $catalogCode = static function (string $kind) {
             $rule = Rule::exists(ReferenceEntry::class, 'code')->where('kind', $kind)->where('active', true);
-            if ($kind === ReferenceKind::Professions->value) {
+            if (in_array($kind,[ReferenceKind::Professions->value,ReferenceKind::Subcategories->value],true)) {
                 $rule->where(fn ($query) => $query->whereIn('id', ReferenceEntry::query()
                     ->where('kind', $kind)->withoutInactiveAncestors()->select('id')));
             }
@@ -44,9 +46,12 @@ final class CandidateSearchFilters
                 ->rule(new ValidCandidateSearchExpression),
             'headline' => Fields::text(150)->nullable(),
             'specialization' => Fields::text(150)->nullable(),
+            'specialization_id' => Fields::id()->nullable(),
             'profession' => FluentRule::string()
                 ->nullable()
                 ->max(100),
+            'category_key' => $catalogCode(ReferenceKind::Categories->value),
+            'subcategory_code' => $catalogCode(ReferenceKind::Subcategories->value),
             'profession_code' => $catalogCode(ReferenceKind::Professions->value),
             'country' => FluentRule::string()
                 ->nullable()
@@ -74,6 +79,9 @@ final class CandidateSearchFilters
                 ->nullable()
                 ->max(150),
             'education_level_code' => $catalogCode('education_levels'),
+            'certification_id' => Fields::id()->nullable()->bail()->rule(
+                Rule::exists(ReferenceEntry::class, 'id')->where('kind', 'certifications')->where('active', true)
+            ),
             'certificate' => FluentRule::string()
                 ->nullable()
                 ->max(150),
@@ -97,12 +105,35 @@ final class CandidateSearchFilters
         ];
     }
 
+    /** @return array<string, mixed> */
+    public static function validated(array $selection): array
+    {
+        $filters = RuleSet::from(self::rules())->validate($selection);
+        self::resolve($filters);
+
+        return self::normalized($filters);
+    }
+
     public static function resolve(array $filters): array
     {
         if (isset($filters['experience'], $filters['experience_max']) && $filters['experience'] > $filters['experience_max']) {
             throw ValidationException::withMessages(['experience_max' => __('candidate_search.experience_order')]);
         }
 
+        OccupationPath::codes($filters);
+
         return LocationFilters::resolve($filters);
+    }
+
+    /** Normalize only validated fields. Location resolution returns a separate structure. */
+    public static function normalized(array $filters): array
+    {
+        foreach (['specialization_id', 'certification_id'] as $field) {
+            if (isset($filters[$field])) {
+                $filters[$field] = (int) $filters[$field];
+            }
+        }
+
+        return $filters;
     }
 }

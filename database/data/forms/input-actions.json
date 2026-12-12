@@ -1,5 +1,5 @@
 {
     "variants": ["ghost", "outline"],
-    "clear_icons": ["close", "tabler:circle-x"],
+    "clear_icons": ["close", "lucide:circle-x"],
     "clear_tooltips": ["action", "field"]
 }

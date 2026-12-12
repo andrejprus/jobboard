@@ -42,7 +42,7 @@ final class ReadConversation
             [
                 'older_before' => $after === null && $more ? $messages->first()?->id : null,
                 'has_more_after' => $after !== null && $more,
-                'next_after' => $messages->last()?->id ?? $after,
+                'next_after' => $messages->last()->id ?? $after,
                 'unread_count' => $conversation->messages()->where('sender_id', '!=', $viewer->id)->whereNull('read_at')->count(),
                 'first_unread_id' => $firstUnread,
             ],

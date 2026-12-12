@@ -38,7 +38,7 @@ final class GeographicReferences
             ->through(self::present(...));
     }
 
-    public static function present(City|Country|Region $place): object
+    public static function present(City|Country|Region $place): \stdClass
     {
         [$kind, $parent, $parentKind] = match (true) {
             $place instanceof Country => [LocationKind::Country, null, null],

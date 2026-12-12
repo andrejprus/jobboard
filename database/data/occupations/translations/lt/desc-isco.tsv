@@ -1,0 +1,619 @@
+0	Ši grupė apima savanoriškai arba pagal šaukimą karo tarnybą atliekančius asmenis, kuriems taikoma karinė drausmė. Civiliai krašto apsaugos įstaigų darbuotojai priskiriami kitoms profesijų grupėms.
+01	Šiai grupei priklauso karininko laipsnį turintys kariai, atsakingi už vadovavimą kariniams vienetams arba už specializuotą profesinę veiklą.
+011	Karininkai organizuoja karinių padalinių veiklą, vadovauja jų personalui arba atlieka specialisto pareigas sausumos, jūrų ir oro pajėgose.
+0110	Vadovauja padaliniams arba dirba pagal savo specialybę eidami karininko pareigas. Šiam pogrupiui priskiriami kariai, kurių laipsnis prilygsta jaunesniojo leitenanto laipsniui arba yra aukštesnis.
+02	Šiai grupei priklauso įvairiose ginkluotosiose pajėgose tarnaujantys puskarininkiai. Jie tiesiogiai prižiūri karių veiklą, užtikrina karinę drausmę arba atlieka profesines užduotis.
+021	Puskarininkiai prižiūri eilinių karių tarnybą, rūpinasi drausme padalinyje ir atlieka savo specialybę atitinkančius darbus.
+0210	Paskirsto eiliniams kariams kasdienes užduotis, prižiūri, kaip jos atliekamos, ir užtikrina karinę drausmę. Šias pareigas eina seržantai ir kitus puskarininkių laipsnius turintys kariai.
+03	Čia priskiriami privalomąją ar savanorišką karo tarnybą atliekantys kariai, neturintys karininko ar puskarininkio laipsnio.
+031	Šios grupės kariai atlieka jiems pavestas karinės tarnybos užduotis arba dirba darbus, atitinkančius civilines specialybes.
+0310	Tarnauja eiliniais sausumos, jūrų ar oro pajėgų padaliniuose ir atlieka pareigas pagal paskirtį bei turimą specialybę.
+1	Vadovai nustato įmonių, įstaigų ar jų padalinių veiklos kryptis, planuoja darbus ir atsako už rezultatus. Jie priima sprendimus dėl lėšų, personalo ir kitų išteklių paskirstymo.
+11	Aukščiausio lygmens vadovai ir pareigūnai formuoja valstybės, įmonės ar organizacijos politiką, nustato tikslus ir kartu su kitais vadovais vertina, kaip jie įgyvendinami.
+111	Šios grupės pareigūnai rengia teisės aktus, formuoja viešąją politiką arba vadovauja bendruomenėms ir jų interesams atstovaujančioms organizacijoms. Jie prižiūri, kaip įgyvendinami priimti sprendimai.
+1111	Nustato viešosios politikos kryptis, svarsto, priima, keičia ar panaikina įstatymus ir kitus teisės aktus. Dirba parlamentuose, tarybose, vyriausybėse ar tarptautinėse institucijose.
+1112	Konsultuoja valdžios institucijas politikos klausimais, vadovauja viešojo administravimo įstaigoms ir prižiūri įstatymų įgyvendinimą. Gali atstovauti valstybei užsienyje ar dirbti tarpvyriausybinėse organizacijose.
+1113	Tvarko kaimo ar tradicinės bendruomenės reikalus, dalyvauja priimant vietos sprendimus ir atlieka apeigines pareigas pagal papročius bei susitarimus su valdžios institucijomis.
+1114	Nustato politinių partijų, profesinių sąjungų, darbdavių asociacijų, labdaros ar kitų organizacijų veiklos kryptis, koordinuoja jų darbą ir atstovauja narių interesams.
+112	Šiai grupei priskiriami vadovai, atsakingi už visos įmonės ar organizacijos veiklą ir jos rezultatus. Jie veikia pagal valdybos ar kito valdymo organo nustatytas gaires.
+1120	Nustato įmonės veiklos tikslus, derina padalinių vadovų darbą, tvirtina planus ir vertina jų vykdymą. Už veiklos rezultatus atsiskaito valdybai ar kitam valdymo organui.
+12	Šios srities vadovai organizuoja administravimo, finansų, personalo valdymo, rinkodaros, pardavimo ir plėtros veiklą savo organizacijoje arba teikia šias paslaugas kitoms įmonėms.
+121	Vadovauja už finansus, personalą, strateginį planavimą ar administravimą atsakingiems padaliniams arba tokių paslaugų įmonėms. Planuoja išteklius ir kontroliuoja veiklos rezultatus.
+1211	Planuoja organizacijos finansines operacijas, vadovauja biudžeto rengimui ir prižiūri lėšų naudojimą. Finansinius sprendimus derina su kitų padalinių ir įmonės vadovais.
+1212	Formuoja ir įgyvendina personalo politiką, organizuoja darbuotojų atranką ir mokymą, koordinuoja darbo santykių, darbuotojų saugos ir sveikatos klausimų sprendimą.
+1213	Vadovauja strateginių planų rengimui ir organizuoja konsultacijas politikos formavimo klausimais valstybės įstaigose, nevyriausybinėse organizacijose ar privačiose įmonėse.
+1219	Vadovauja pastatų priežiūros, valymo, bendrojo administravimo ir kitas verslo paslaugas teikiantiems padaliniams ar įmonėms, kurių vadovai nepriskiriami kitiems šios srities pogrupiams.
+122	Šie vadovai planuoja ir derina pardavimo, rinkodaros, reklamos, viešųjų ryšių, mokslinių tyrimų ir plėtros darbus. Jie atsako už atitinkamo padalinio ar paslaugų įmonės veiklą.
+1221	Nustato pardavimo tikslus, parenka rinkodaros priemones ir platinimo kanalus, organizuoja pardavimo komandos darbą ir vertina rezultatus.
+1222	Planuoja reklamos kampanijas, koordinuoja ryšius su visuomene ir žiniasklaida, prižiūri, kaip skleidžiama informacija apie organizaciją.
+1223	Nustato mokslinių tyrimų ir eksperimentinės plėtros prioritetus, skiria išteklius projektams, derina tyrėjų darbą ir vertina pasiektus rezultatus.
+13	Šios grupės vadovai organizuoja prekių gamybą arba specializuotų profesinių ir techninių paslaugų teikimą. Jie vadovauja padaliniui arba visai įmonei, kurioje nėra kelių vadovavimo lygių.
+131	Šios grupės vadovai planuoja ir koordinuoja augalininkystės, gyvulininkystės, miškininkystės, žvejybos ir akvakultūros darbus stambiuose ūkiuose bei kooperatyvuose.
+1311	Organizuoja stambių žemės ar miškų ūkių veiklą, planuoja augalų auginimą, derliaus nuėmimą, gyvulių veisimą ir auginimą ar miško išteklių naudojimą.
+1312	Vadovauja žvejybos ir akvakultūros įmonėms, organizuoja žuvų, vėžiagyvių ir moliuskų gaudymą ar auginimą parduoti. Taip pat planuoja žuvų auginimą vandens telkiniams įžuvinti.
+132	Šie vadovai atsako už pramonės gamybą, išteklių gavybą, statybas ar logistiką. Jie derina gamybos darbus, tiekimą, sandėliavimą ir vežimą įmonėje ar jos padalinyje.
+1321	Organizuoja prekių gamybą, elektros, dujų ar vandens tiekimą arba atliekų surinkimą, apdorojimą ir šalinimą. Planuoja įmonės ar padalinio gamybos pajėgumus ir vertina darbo rezultatus.
+1322	Planuoja ir koordinuoja naudingųjų iškasenų gavybą kasyklose bei karjeruose arba naftos ir gamtinių dujų gavybos įmonėse.
+1323	Organizuoja gyvenamųjų namų, kitų pastatų ir inžinerinių statinių statybą. Derina rangovų darbus, kontroliuoja išlaidas ir tikrina, ar laikomasi terminų bei kokybės reikalavimų.
+1324	Planuoja ir koordinuoja prekių tiekimą, vežimą, sandėliavimą ir paskirstymą arba organizuoja keleivių vežimą bei transporto infrastruktūros naudojimą.
+133	Šios srities vadovai atsako už įmonės kompiuterinių ir telekomunikacijų sistemų plėtrą, priežiūrą ir naudojimą arba vadovauja šių paslaugų teikėjams.
+1330	Įvertina informacinių ir ryšių technologijų poreikius, planuoja sistemų įsigijimą ar kūrimą ir koordinuoja jų diegimo, eksploatavimo bei priežiūros darbus.
+134	Šiai grupei priklauso švietimo, sveikatos priežiūros, socialinių ir kitų profesinių paslaugų įstaigų vadovai, taip pat finansų bei draudimo įstaigų padalinių vadovai.
+1341	Organizuoja ir vertina vaikų priežiūrą dienos centruose, prieš pamokas, po jų ir per atostogas. Planuoja paslaugas ir derina darbuotojų veiklą.
+1342	Vadovauja klinikinių ir bendruomenės sveikatos priežiūros paslaugų teikimui ligoninėse, klinikose ar visuomenės sveikatos įstaigose. Vertina paslaugų kokybę ir prieinamumą.
+1343	Planuoja ir vertina vyresnio amžiaus žmonių priežiūrą namuose bei globos įstaigose, organizuoja pagalbą jiems ir jų šeimoms.
+1344	Vadovauja socialinės paramos ir bendruomeninių paslaugų programoms, koordinuoja pajamų rėmimo priemones, pagalbą šeimoms ir paslaugas vaikams.
+1345	Organizuoja ugdymą ir administracinį darbą mokyklose, kolegijose, universitetų fakultetuose bei kituose švietimo įstaigų padaliniuose. Vertina mokymo ir studijų kokybę.
+1346	Vadovauja banko, kredito unijos ar draudimo įmonės padaliniui, koordinuoja klientų aptarnavimą ir konsultuoja finansų bei draudimo klausimais.
+1349	Vadovauja specializuotas profesines paslaugas teikiančioms įstaigoms, kurių vadovams nenumatytas atskiras pogrupis. Tai gali būti bibliotekos, teisinių paslaugų įmonės, policijos, pataisos ar priešgaisrinės apsaugos įstaigos.
+14	Šios grupės vadovai organizuoja apgyvendinimo, maitinimo, prekybos, kultūros, poilsio ir kitų klientus tiesiogiai aptarnaujančių įmonių veiklą.
+141	Vadovauja įstaigoms, kurios apgyvendina svečius, tiekia maistą ir gėrimus ar teikia kitas svetingumo paslaugas. Planuoja personalo darbą ir prižiūri aptarnavimo kokybę.
+1411	Organizuoja viešbučio, motelio ar panašios įstaigos darbą, koordinuoja kambarių užsakymą, svečių priėmimą, apgyvendinimą ir kitas paslaugas.
+1412	Vadovauja restoranams, kavinėms ir kitoms maitinimo įstaigoms, derina virtuvės ir aptarnaujančio personalo darbą, prižiūri maisto tiekimą bei svečių aptarnavimą.
+142	Šiai grupei priklauso vadovai, atsakingi už mažmeninės ar didmeninės prekybos įmonės arba atskiro prekybos skyriaus veiklos kryptį, biudžetą ir darbuotojus.
+1420	Planuoja parduotuvės, jos skyriaus ar didmeninės prekybos įmonės veiklą, formuoja prekių asortimentą, valdo atsargas, sudaro biudžetą ir parenka personalą.
+143	Šie vadovai planuoja sporto, kultūros, poilsio, kelionių ir kitų paslaugų įstaigų veiklą, organizuoja klientų aptarnavimą ir vertina darbo rezultatus.
+1431	Vadovauja sporto, kultūros ar laisvalaikio įstaigoms, planuoja renginių ir užsiėmimų programas, organizuoja patalpų naudojimą bei lankytojų aptarnavimą.
+1439	Vadovauja kelionių agentūroms, konferencijų, prekybos ar klientų aptarnavimo centrams ir kitoms paslaugų įmonėms, kurių vadovams nenumatytas atskiras pogrupis.
+2	Specialistai atlieka tyrimus, kuria ir taiko mokslo ar meno žinias, sprendžia sudėtingus savo srities uždavinius ir moko kitus.
+21	Šiai grupei priklauso gamtos ir tiksliųjų mokslų, inžinerijos, architektūros ir dizaino specialistai. Jie tiria reiškinius, kuria teorijas bei metodus ir pritaiko juos projektuodami ar tobulindami gaminius ir sistemas.
+211	Šie specialistai tiria medžiagas, fizikinius ir cheminius reiškinius, Žemės sandarą, atmosferą bei dangaus kūnus. Tyrimų išvadas taiko prognozėms, išteklių paieškai ir technologijų plėtrai.
+2111	Tiria materiją, erdvę, laiką, energiją, jėgas ir laukus, aiškina jų tarpusavio ryšius bei Visatos reiškinius. Fizikos ir astronomijos žinias taiko moksle, pramonėje ir medicinoje.
+2112	Tiria atmosferos sudėtį, sandarą ir judėjimą, rengia trumpalaikes ir ilgalaikes orų prognozes visuomenei, aviacijai, laivybai ir žemės ūkiui.
+2113	Tiria medžiagų sudėtį, savybes ir cheminius virsmus. Kuria naujus produktus, tobulina analizės metodus ir kontroliuoja gamybos procesus bei gaminių kokybę.
+2114	Tiria Žemės sandarą ir joje vykstančius procesus, vertina naudingųjų iškasenų bei vandens išteklius. Konsultuoja statybos, išteklių gavybos ir poveikio aplinkai klausimais.
+212	Šie specialistai plėtoja matematikos, draudimo matematikos ir statistikos teoriją, kuria modelius bei metodus inžinerijos, verslo ir mokslo uždaviniams spręsti.
+2120	Sudaro matematinius modelius, vertina draudimo ir kitą finansinę riziką, planuoja statistinius tyrimus, analizuoja duomenis ir konsultuoja dėl rezultatų taikymo.
+213	Šios srities specialistai tiria gyvus organizmus ir jų ryšius su aplinka. Įgytas žinias taiko žmonių sveikatai ir gamtai saugoti, žemės, miškų bei žuvininkystės ūkių veiklai gerinti.
+2131	Tiria augalų, gyvūnų, mikroorganizmų ir kitų gyvybės formų sandarą, funkcijas bei sąveiką su aplinka. Tyrimų rezultatus taiko sveikatos ir aplinkos apsaugos srityse.
+2132	Konsultuoja ūkius dėl žemės, miškų ir žuvų išteklių valdymo, dirvožemio būklės, derliaus ir produkcijos realizavimo. Rengia našumo didinimo bei išteklių naudojimo planus.
+2133	Vertina oro, vandens ir dirvožemio taršą, triukšmą, klimato kaitą ir gamtos išteklių nykimą. Siūlo, kaip išvengti žalos aplinkai, ją mažinti ir atkurti pažeistas ekosistemas.
+214	Šie inžinieriai projektuoja statinius, mašinas ir pramonės procesus, organizuoja įrengimo, bandymų bei priežiūros darbus. Elektrotechnikos, elektronikos ir telekomunikacijų inžinieriai sudaro atskirą grupę.
+2141	Projektuoja pramonės gamybos procesus ir įrenginius, organizuoja jų diegimą, naudojimą bei priežiūrą. Derina gamybos etapus, vertina sąnaudas, našumą ir saugą.
+2142	Projektuoja pastatus ir inžinerinius statinius, vadovauja jų statybai, organizuoja eksploatavimą bei priežiūrą ir konsultuoja dėl statybinių medžiagų savybių.
+2143	Vertina statybos projektų poveikį aplinkai, projektuoja ir diegia taršos prevencijos, atliekų perdirbimo, šalinimo bei aplinkos atkūrimo sistemas.
+2144	Projektuoja mašinas, mechanizmus, laivus, orlaivius ir pramonės įrenginius. Vadovauja jų gamybai ir priežiūrai, tiria medžiagų bei gaminių mechanines savybes.
+2145	Kuria pramoninius cheminius procesus ir prižiūri jų taikymą perdirbant naftą, gaminant maistą, vaistus bei sintetines medžiagas. Organizuoja chemijos pramonės įrenginių priežiūrą.
+2146	Kuria ir tobulina mineralų, vandens, naftos ir dujų gavybos bei metalų išgavimo iš rūdų technologijas. Tiria lydinius, keramiką ir kitas medžiagas.
+2149	Sprendžia specializuotus inžinerijos uždavinius, kuriems nenumatytas atskiras pogrupis, pavyzdžiui, darbuotojų saugos, biomedicinos, optikos, medžiagų ar branduolinės energetikos srityse.
+215	Šie inžinieriai projektuoja elektros, elektronikos ir telekomunikacijų sistemas bei jų komponentus, vadovauja įrengimo ir eksploatavimo darbams. Kuria veikimo ir saugos kontrolės sistemas.
+2151	Projektuoja elektros sistemas, variklius ir kitus elektros įrenginius, prižiūri jų įrengimą, eksploatavimą bei remontą ir konsultuoja dėl elektrotechninių medžiagų naudojimo.
+2152	Tiria ir projektuoja elektronines grandines, prietaisus bei sistemas, vadovauja jų gamybai, eksploatavimui ir remontui. Vertina elektronikos komponentų ir medžiagų savybes.
+2153	Projektuoja telekomunikacijų tinklus ir ryšio įrangą, vadovauja jų diegimui, eksploatavimui bei priežiūrai ir konsultuoja ryšio technologijų klausimais.
+216	Šios grupės specialistai planuoja teritorijas, atlieka vietovės matavimus, sudaro žemėlapius ir projektuoja pastatus bei jų aplinką. Grupei priklauso ir gaminių, grafikos bei multimedijos dizaineriai.
+2161	Projektuoja gyvenamuosius, visuomeninius, komercinius ir pramoninius pastatus, planuoja jų statybą, priežiūrą bei atnaujinimą ir stebi, kaip įgyvendinami projektai.
+2162	Projektuoja parkus, skverus, pakeles ir kitas atviras erdves prie gyvenamųjų namų, įmonių ar viešųjų įstaigų. Planuoja ir prižiūri šių teritorijų įrengimą, tvarkymą bei atkūrimą.
+2163	Kuria drabužių ir kitų gaminių dizainą, rengia brėžinius, modelius bei techninius aprašus vienetinei, serijinei ar masinei gamybai.
+2164	Planuoja miestų ir kaimo teritorijų naudojimą bei eismo sistemas. Tiria ekonominių, aplinkos ir socialinių veiksnių įtaką žemės naudojimui bei transporto srautams.
+2165	Tiksliai nustato gamtinių ir žmogaus sukurtų objektų padėtį bei ribas. Pagal matavimo duomenis sudaro ir atnaujina sausumos, jūrų, požeminių erdvių bei dangaus kūnų žemėlapius ir planus.
+2166	Kuria vaizdinį ir audiovizualinį turinį spaudai, reklamai, filmams, skaitmeninei žiniasklaidai bei kompiuteriniams žaidimams. Rengia grafikos darbus, animaciją ir specialiuosius efektus.
+22	Šie specialistai tiria, kaip išsaugoti ir atkurti žmonių bei gyvūnų sveikatą. Mokslo žinias jie taiko medicinoje, slaugoje, akušerijoje, odontologijoje, farmacijoje, veterinarijoje ir sveikatos stiprinimo srityje.
+221	Gydytojai diagnozuoja ir gydo fizines bei psichikos ligas, traumas ir kitus sveikatos sutrikimus, rūpinasi jų prevencija. Jie planuoja pacientų gydymą, koordinuoja kitų specialistų darbą, gali mokyti ir atlikti mokslinius tyrimus.
+2211	Teikia tęstinę bendrąją medicinos pagalbą įvairaus amžiaus žmonėms ir šeimoms. Diagnozuoja bei gydo įvairias ligas, rūpinasi jų prevencija ir prireikus siunčia pacientus pas gydytojus specialistus.
+2212	Diagnozuoja ir gydo tam tikras ligas, dirba su konkrečiomis pacientų grupėmis arba taiko specializuotus gydymo metodus. Atlieka savo srities tyrimus ir stebi pacientų būklę.
+222	Slaugos ir akušerijos specialistai savarankiškai ar kartu su gydytojais planuoja, teikia ir vertina pagalbą pacientams, taip pat prižiūri moteris nėštumo, gimdymo ir pogimdyminiu laikotarpiu.
+2221	Nustato, kokios slaugos reikia dėl ligos, traumos, amžiaus ar kitų sveikatos rizikos veiksnių. Sudaro ir įgyvendina slaugos planus, stebi pacientų būklę ir koordinuoja kitų slaugos darbuotojų veiklą.
+2222	Planuoja ir teikia akušerinę priežiūrą prieš nėštumą, nėštumo metu, per gimdymą ir po jo. Prižiūri gimdyvę bei naujagimį ir vertina jų sveikatos būklę.
+223	Šie specialistai studijuoja konkrečių kultūrų medicinos teorijas ir praktikas. Įgytas žinias taiko vertindami pacientų būklę ir teikdami tradicinės bei papildomosios medicinos paslaugas.
+2230	Įvertina paciento nusiskundimus, konsultuoja sveikatos klausimais ir taiko konkrečios kultūros tradicijomis grindžiamus papildomosios medicinos metodus.
+224	Šios grupės specialistai savarankiškai ar iš dalies prižiūrimi gydytojo teikia konsultavimo, diagnostikos, gydymo ir profilaktikos paslaugas. Jų veiklos apimtis siauresnė nei gydytojų.
+2240	Vertina pacientų sveikatos būklę, konsultuoja dėl bendruomenėje dažnų ligų ir traumų, pagal savo kompetenciją teikia medicinos pagalbą ir rūpinasi ligų prevencija.
+225	Veterinarijos specialistai rūpinasi gyvūnų sveikata ir ligų prevencija. Jie gali gydyti įvairius gyvūnus, specializuotis gydydami konkrečios rūšies gyvūnus ar tam tikras ligas arba konsultuoti veterinarijos preparatų gamintojus.
+2250	Apžiūri gyvūnus, diagnozuoja ir gydo jų ligas, sužalojimus bei funkcinius sutrikimus, konsultuoja gyvūnų laikytojus dėl priežiūros ir ligų profilaktikos.
+226	Grupė apima odontologijos, farmacijos, aplinkos ir profesinės sveikatos, mitybos bei reabilitacijos specialistus. Jai taip pat priklauso klausos, kalbos ir regos sutrikimus vertinantys ir gydantys specialistai.
+2261	Diagnozuoja ir gydo dantų, žandikaulių, burnos ertmės bei aplinkinių audinių ligas, sužalojimus ir raidos sutrikimus. Padeda pacientams išsaugoti ar atkurti burnos sveikatą.
+2262	Ruošia, saugo ir išduoda vaistinius preparatus, tikrina receptus, konsultuoja dėl vaistų vartojimo ir galimo nepageidaujamo poveikio. Dalyvauja vertinant gydymą vaistais.
+2263	Vertina aplinkos ir darbo sąlygų poveikį žmonių sveikatai. Rengia ir įgyvendina programas higienos sąlygoms gerinti, profesinėms ligoms ir traumoms išvengti.
+2264	Vertina judėjimo sutrikimus, sudaro ir įgyvendina individualias reabilitacijos programas. Judesiu ir kitais fiziniais veiksniais padeda atkurti judėjimo funkcijas ir mažinti skausmą.
+2265	Vertina žmonių mitybos įpročius ir maistinių medžiagų poreikį, sudaro mitybos planus ir stebi jų poveikį sveikatai.
+2266	Vertina klausos, kalbos, bendravimo ir rijimo sutrikimus, parenka pagalbines priemones bei reabilitacijos būdus. Konsultuoja dėl klausos apsaugos ir bendravimo įgūdžių.
+2267	Tiria regą, nustato regėjimo sutrikimus, parenka optines korekcijos priemones ir konsultuoja dėl akių priežiūros.
+2269	Teikia kitur nepriskirtas diagnostikos, prevencijos, gydymo ir reabilitacijos paslaugas. Šiai sričiai priklauso ergoterapija, pėdų priežiūra, osteopatija ir kitos specializuotos veiklos.
+23	Švietimo specialistai moko įvairių dalykų teorijos ir praktikos skirtingose ugdymo pakopose. Jie rengia mokymo medžiagą, tobulina mokymo metodus, gali atlikti tyrimus ir skelbti mokslo darbus.
+231	Universitetų ir kitų aukštųjų mokyklų dėstytojai derina studentų mokymą pagal studijų programas su moksliniais tyrimais ir jų rezultatų sklaida.
+2310	Rengia ir skaito paskaitas, veda seminarus bei praktinius užsiėmimus, konsultuoja studentus ir vertina jų darbus. Atlieka tyrimus, rašo mokslinius straipsnius ir knygas.
+232	Šios grupės mokytojai rengia jaunuolius ir suaugusiuosius darbui pagal konkrečią profesiją, kuriai paprastai nereikia aukštojo išsilavinimo.
+2320	Moko profesinių dalykų, demonstruoja darbo būdus, vadovauja mokinių praktikai ir vertina įgytus įgūdžius profesinio bei tęstinio mokymo įstaigose.
+233	Pagrindinio ir vidurinio ugdymo pakopose šie mokytojai dėsto vieną ar kelis bendrojo ugdymo dalykus. Konkrečiai profesijai rengiantys mokytojai sudaro atskirą grupę.
+2330	Planuoja ir veda dalyko pamokas pagrindinio bei vidurinio ugdymo klasėse, parenka mokymo medžiagą, skiria užduotis ir vertina mokinių pažangą.
+234	Šie pedagogai organizuoja ugdomąją veiklą iki mokyklos lankymo pradžios ir moko įvairių dalykų pradinėse klasėse. Jie padeda vaikams įgyti pagrindinių mokymosi bei bendravimo įgūdžių.
+2341	Moko pradinių klasių mokinius skaityti, rašyti, skaičiuoti ir pažinti aplinką. Planuoja pamokas, stebi vaikų pažangą ir aptaria ją su tėvais.
+2342	Organizuoja žaidimus ir ugdomuosius užsiėmimus ikimokyklinio amžiaus vaikams, skatina jų pažintinę, fizinę bei socialinę raidą.
+235	Ši grupė apima mokymo metodų ir specialiojo ugdymo specialistus, neformaliojo švietimo mokytojus bei kitus pedagogus, teikiančius individualias mokymo ar konsultavimo paslaugas.
+2351	Tiria ir kuria mokymo metodus, programas bei priemones, konsultuoja pedagogus. Vertina mokytojų darbą ir ugdymo įstaigų rezultatus, siūlo, kaip gerinti ugdymo kokybę.
+2352	Pritaiko mokymą vaikams, jaunuoliams ir suaugusiesiems, turintiems negalią, mokymosi sunkumų ar kitų specialiųjų ugdymosi poreikių. Padeda lavinti jų pažintinius, socialinius, emocinius ir fizinius gebėjimus.
+2353	Moko vaikus ir suaugusiuosius negimtosios kalbos, reikalingos persikėlus gyventi į kitą šalį, dirbant, mokantis ar siekiant asmeninių tikslų. Veda papildomus užsiėmimus ir kalbų kursus.
+2354	Individualiai ar nedidelėmis grupėmis moko muzikos teorijos, dainavimo, grojimo ir kūrinių atlikimo neformaliojo švietimo užsiėmimuose.
+2355	Neformaliojo ugdymo užsiėmimuose moko šokio, vaidybos, dailės ir kitų meno sričių teorijos bei praktikos. Muzikos mokytojai priskiriami atskiram pogrupiui.
+2356	Rengia ir veda neformaliojo mokymo kursus, kuriuose moko naudotis kompiuteriais, programine įranga ir kitomis informacinėmis technologijomis.
+2359	Konsultuoja mokinius mokymosi klausimais arba privačiai moko dalykų, kuriems nenumatytas atskiras mokytojų pogrupis. Kalbų ir menų mokytojai klasifikuojami atskirai.
+24	Šios grupės specialistai analizuoja įmonių veiklą ir finansus, konsultuoja valdymo ir personalo klausimais. Jie taip pat vykdo rinkodaros, pardavimo bei viešųjų ryšių programas.
+241	Finansų specialistai organizuoja apskaitą, analizuoja finansinius duomenis, planuoja investicijas ir valdo privačių asmenų, įmonių ar viešųjų įstaigų lėšas.
+2411	Organizuoja ir tvarko apskaitą, rengia finansines ataskaitas. Tikrina, ar ūkinės operacijos užregistruotos tiksliai, o apskaitos dokumentai atitinka nustatytus standartus.
+2412	Sudaro finansinius planus fiziniams asmenims ir organizacijoms, konsultuoja dėl investavimo galimybių ir klientų pavedimu investuoja bei valdo jų lėšas.
+2413	Taikydami kiekybinius metodus analizuoja finansinius ir rinkos duomenis, vertina, kaip jie veikia viešųjų ar privačių įstaigų investicinius sprendimus.
+242	Šie specialistai analizuoja organizacijų valdymą, rengia veiklos politiką ir padeda veiksmingiau organizuoti darbą, atrinkti darbuotojus bei tobulinti jų kompetencijas.
+2421	Tiria organizacijų struktūrą, darbo metodus, sistemas ir procedūras, nustato veiklos trikdžius ir siūlo, kaip geriau paskirstyti atsakomybę bei išteklius.
+2422	Rengia ir analizuoja politikos nuostatas, kuriomis vadovaudamosi valdžios institucijos ir įmonės planuoja, įgyvendina bei keičia savo programas ar veiklos tvarką.
+2423	Konsultuoja dėl personalo politikos, darbuotojų atrankos ir karjeros galimybių. Analizuoja profesijų reikalavimus, padeda žmonėms pasirinkti tinkamą darbą ar mokymosi kryptį.
+2424	Nustato, kokių gebėjimų reikia vadovams ir darbuotojams, rengia mokymo bei kvalifikacijos tobulinimo programas, organizuoja mokymus ir vertina jų naudą.
+243	Šios grupės specialistai viešina organizacijų veiklą, skatina prekių ir paslaugų pardavimą. Įmonių vardu jie parduoda pramonės, medicinos ir informacinių technologijų produktus.
+2431	Tiria naujų bei esamų prekių ir paslaugų paklausą, nustato tikslines vartotojų grupes, rengia reklamos strategijas ir koordinuoja kampanijas.
+2432	Rengia ir įgyvendina komunikacijos strategijas, padedančias visuomenei suprasti organizacijos veiklą ir palankiai ją vertinti. Stebi viešąją nuomonę ir vertina komunikacijos rezultatus.
+2433	Atstovauja įmonėms parduodami pramonės įrangą, medicinos ir farmacijos prekes bei susijusias paslaugas kitoms organizacijoms. Informacinių ir ryšių technologijų pardavimas priskiriamas atskiram pogrupiui.
+2434	Didmeninės prekybos klientams parduoda kompiuterinę ir programinę įrangą, ryšio priemones bei jų diegimo ir kitas informacinių technologijų paslaugas. Konsultuoja dėl produktų savybių ir naudojimo.
+25	Šios srities specialistai projektuoja, kuria, išbando ir tobulina informacines sistemas, rengia techninę dokumentaciją. Jie prižiūri duomenų bazes, tinklus ir kitą infrastruktūrą, užtikrina duomenų vientisumą bei saugumą.
+251	Šiai grupei priklauso specialistai, kurie analizuoja naudotojų poreikius, projektuoja informacines sistemas, kuria ir išbando programinę įrangą bei vertina jos kokybę.
+2511	Nagrinėja klientų darbo procesus, informacinių technologijų poreikius ir kylančias problemas. Rengia ir padeda įgyvendinti pasiūlymus, kaip tobulinti esamas ar projektuoti naujas informacines sistemas.
+2512	Analizuoja taikomųjų programų ir operacinių sistemų reikalavimus, projektuoja, kuria, išbando ir prižiūri tuos reikalavimus atitinkančią programinę įrangą.
+2513	Projektuoja, programuoja ir atnaujina interneto svetaines bei interaktyviąsias programas, kuriose derinami tekstas, grafika, animacija, garsas ir vaizdo įrašai.
+2514	Pagal technines užduotis ir specifikacijas rašo, taiso ir prižiūri taikomųjų programų bei operacinių sistemų kodą.
+2519	Atlieka specializuotus programinės įrangos kūrimo ir analizės darbus, kuriems nenumatytas atskiras pogrupis. Pavyzdžiui, planuoja programų bandymus ir tikrina, ar jos atitinka kokybės reikalavimus.
+252	Šie specialistai projektuoja ir prižiūri duomenų bazes, kompiuterių tinklus, operacines sistemas ir kitą informacinių technologijų infrastruktūrą. Jie rūpinasi sistemų našumu, patikimumu ir saugumu.
+2521	Projektuoja duomenų bazių struktūrą, diegia ir administruoja duomenų bazes, kontroliuoja prieigą, stebi našumą ir rūpinasi duomenų vientisumu.
+2522	Diegia, konfigūruoja ir prižiūri organizacijos informacines sistemas. Stebi jų veikimą, tvarko naudotojų paskyras ir užtikrina paslaugų prieinamumą bei saugumą.
+2523	Projektuoja ir išbando kompiuterių tinklus, diegia ir konfigūruoja tinklo įrangą bei programas. Stebi duomenų perdavimą, šalina veikimo sutrikimus ir didina tinklo našumą.
+2529	Atlieka kitur nepriskirtus duomenų bazių ir tinklų priežiūros darbus, pavyzdžiui, vertina informacinių ir ryšių sistemų saugumą bei organizuoja duomenų apsaugą.
+26	Šie specialistai tiria visuomenės reiškinius, teikia teisines, socialines ir kitas profesines paslaugas. Grupė apima ir kultūros paveldo saugojimą, informacijos sklaidą, kalbų tyrimus bei meninę kūrybą.
+261	Teisės specialistai nagrinėja teisinius klausimus, konsultuoja klientus, rengia teisės aktus ir kitus dokumentus. Jie atstovauja proceso dalyviams, palaiko kaltinimą arba nagrinėja bylas teisme.
+2611	Konsultuoja klientus, rengia teisinius dokumentus, atstovauja klientų interesams institucijose ir teismuose. Pagal einamas pareigas gali ginti proceso dalyvius arba palaikyti valstybinį kaltinimą.
+2612	Pirmininkauja teismo posėdžiams civilinėse ir baudžiamosiose bylose, vertina įrodymus, taiko teisės normas ir priima sprendimus ar nuosprendžius.
+2619	Atlieka specializuotas teisines funkcijas, nesusijusias su atstovavimu bylose, kaltinimo palaikymu ar teisėjavimu. Pavyzdžiui, konsultuoja teisės klausimais, rengia sutartis ir tvirtina turto perleidimo sandorius.
+262	Bibliotekų, archyvų, muziejų ir galerijų specialistai sudaro, tvarko ir saugo dokumentų, leidinių bei meno kūrinių rinkinius. Jie padeda lankytojams rasti ir naudoti reikalingą informaciją.
+2621	Renka, vertina, aprašo ir saugo istorinę, kultūrinę, meninę ar administracinę vertę turinčius dokumentus ir daiktus. Kuria ilgalaikio saugojimo sistemas ir rengia rinkinius pristatyti visuomenei.
+2622	Atrenka ir kataloguoja leidinius bei kitus informacijos šaltinius, prižiūri bibliotekų fondus ir informacijos saugyklas, padeda skaitytojams atlikti paiešką.
+263	Šios grupės specialistai tiria visuomenę, žmogaus elgesį, ekonomiką, politiką, istoriją ar filosofiją. Kiti teikia socialinę pagalbą, konsultuoja žmones ir šeimas ar rūpinasi religinių bendruomenių gyvenimu.
+2631	Analizuoja ekonominius duomenis, kuria modelius ūkio reiškiniams paaiškinti ir jų raidai prognozuoti. Konsultuoja įmones, interesų grupes ir valdžios institucijas dėl ekonominių sprendimų.
+2632	Tiria visuomenių kilmę, sandarą ir raidą, žmonių veiklos bei aplinkos sąlygų sąveiką. Konsultuoja, kaip tyrimų rezultatus taikyti formuojant socialinę ir ekonominę politiką.
+2633	Nagrinėja žmogaus būties ir patirties klausimus, tiria istorijos laikotarpius, politines sistemas, judėjimus bei elgseną. Skelbia tyrimų išvadas ir aiškina jų reikšmę visuomenei.
+2634	Tiria atskirų žmonių ir grupių psichikos procesus bei elgesį. Konsultuoja ir padeda žmonėms įveikti asmeninius, bendravimo, mokymosi ar darbo sunkumus.
+2635	Padeda asmenims, šeimoms ir bendruomenėms spręsti socialines bei asmenines problemas. Ugdo savarankiškumą ir padeda gauti reikiamas paslaugas susidūrus su skurdu, nedarbu, negalia ar priklausomybe.
+2636	Puoselėja religines tradicijas, veda pamaldas, atlieka apeigas ir teikia tikintiesiems dvasinę bei moralinę pagalbą.
+264	Šie specialistai kuria literatūros ir kitus tekstus, renka, aiškina ir skleidžia naujienas, tiria kalbas bei verčia raštu ir žodžiu.
+2641	Renka medžiagą, planuoja ir rašo knygas, scenarijus, pjeses, esė, kalbas, vadovus bei techninius aprašus. Periodinei spaudai skirtus žurnalistinius tekstus rengiantys autoriai priskiriami kitam pogrupiui.
+2642	Renka ir tikrina informaciją apie įvykius ir visuomenės gyvenimą, ima interviu, rengia naujienas, reportažus bei analitines publikacijas įvairioms žiniasklaidos priemonėms.
+2643	Verčia tekstus ir sakytinę kalbą iš vienos kalbos į kitą, perteikdami originalo prasmę ir stilių. Taip pat tiria kalbų kilmę, raidą ir sandarą.
+265	Šie menininkai perteikia idėjas ir įspūdžius vaizdu, garsu, žodžiu ar judesiu. Jie tapo, kuria ir atlieka muziką, interpretuoja scenarijus, režisuoja pasirodymus ir veda renginius bei laidas.
+2651	Kuria paveikslus, skulptūras, grafikos darbus, iliustracijas ir karikatūras pasirinktomis dailės technikomis. Gali restauruoti pažeistus meno kūrinius.
+2652	Kuria ir aranžuoja muziką, dainuoja, groja instrumentais arba diriguoja chorams, ansambliams bei orkestrams.
+2653	Kuria šokius, derina judesius su muzika ir vadovauja repeticijoms. Šoka pavieniui, poromis ar trupėse scenoje, kine ir televizijoje.
+2654	Organizuoja filmų, radijo ir televizijos laidų, spektaklių bei kitų scenos kūrinių rengimą. Formuoja meninę koncepciją ir derina kūrybinės bei techninės komandos darbą.
+2655	Kuria personažus ir atlieka vaidmenis teatre, kine, televizijoje ar radijo spektakliuose, pasitelkdami balsą, mimiką ir judesius.
+2656	Skaito žinias bei pranešimus, pristato atlikėjus ir laidų svečius, ima interviu, komentuoja įvykius radijuje, televizijoje ir viešuose renginiuose.
+2659	Rengia ir atlieka kitur nepriskirtus scenos, cirko ar pramoginius numerius. Tai klounų, iliuzionistų, akrobatų ir kitų panašių atlikėjų veikla.
+3	Šios grupės darbuotojai teikia techninę pagalbą atliekant tyrimus ir taikant mokslo ar meno metodus praktikoje. Jie taip pat atlieka specializuotas verslo ir viešojo administravimo užduotis.
+31	Šie specialistai teikia techninę pagalbą mokslininkams ir inžinieriams, prižiūri gavybos, gamybos ir statybos darbus. Grupei taip pat priklauso laivybos ir aviacijos specialistai bei technikai.
+311	Technikai prisideda prie fizinių mokslų tyrimų ir inžinerijos projektų, atlieka matavimus, rengia brėžinius, padeda išbandyti įrangą ir vertinti gamybos procesų efektyvumą.
+3111	Atlieka matavimus ir kitus techninius darbus chemijos, fizikos, geologijos, geofizikos, meteorologijos bei astronomijos tyrimuose. Padeda pritaikyti rezultatus pramonėje, medicinoje ir kitose srityse.
+3112	Padeda projektuoti, statyti, prižiūrėti ir remontuoti pastatus, tiltus, kelius, vandentiekio bei nuotekų sistemas ir kitus inžinerinius statinius. Atlieka matavimus ir rengia techninius duomenis.
+3113	Padeda tirti ir projektuoti elektros įrangą bei skirstomuosius tinklus. Dalyvauja gaminant įrenginius, montuojant, prižiūrint ir remontuojant elektros sistemas.
+3114	Padeda inžinieriams projektuoti ir išbandyti elektroninę įrangą, dalyvauja ją gaminant, montuojant, prižiūrint ir remontuojant.
+3115	Atlieka techninius darbus projektuojant ir gaminant mašinas, jų mazgus bei kitus mechaninius įrenginius. Padeda juos surinkti, išbandyti ir prižiūrėti.
+3116	Padeda atlikti cheminės inžinerijos tyrimus, projektuoti ir įrengti chemijos pramonės gamyklas. Dalyvauja eksploatuojant, prižiūrint bei remontuojant gamybos įrangą.
+3117	Padeda tirti ir tobulinti iškasenų gavybą bei metalų išgavimą iš rūdų. Atlieka techninius darbus kasyklose, naftos ir dujų transportavimo bei saugojimo įrenginiuose.
+3118	Pagal eskizus, matavimus ir kitus duomenis rengia techninius brėžinius, žemėlapius bei iliustracijas. Parengtus vaizdus gali perkelti ant spaudos plokščių.
+3119	Padeda atlikti kitur nepriskirtus inžinerinius tyrimus ir kurti darbo metodus, pavyzdžiui, saugos, biomedicinos, aplinkos apsaugos ar gamybos inžinerijos srityse.
+312	Šios grupės meistrai ir brigadininkai sudaro darbų grafikus, paskirsto užduotis ir tiesiogiai prižiūri darbuotojus kasyklose, gamybos įmonėse ar statybvietėse.
+3121	Organizuoja kalnakasių ir karjerų darbininkų darbą požeminėse bei antžeminėse kasyklose, prižiūri gavybos eigą ir užduočių vykdymą.
+3122	Derina technologinių procesų technikų, mašinų operatorių, surinkėjų ir kitų gamybos darbuotojų darbą, prižiūri, kaip laikomasi gamybos grafiko.
+3123	Planuoja ir paskirsto statybininkų užduotis, koordinuoja brigadų darbą ir tikrina, kaip statomi ar remontuojami pastatai bei kiti statiniai.
+313	Technikai naudojasi valdymo pultais bei kompiuterinėmis sistemomis sudėtingiems pramonės procesams stebėti ir reguliuoti. Jie prižiūri energetikos, vandentvarkos, atliekų tvarkymo, chemijos, naftos perdirbimo ir metalurgijos įrenginius.
+3131	Valdo elektrinių įrangą ir iš valdymo centrų stebi energijos gamybą bei paskirstymą tinkluose. Prižiūri turbinas, generatorius ir pagalbinius įrenginius.
+3132	Valdo ir stebi atliekų deginimo, nuotekų valymo ir vandens ruošimo įrenginius. Reguliuoja atliekų tvarkymo, vandens filtravimo ir tiekimo procesus.
+3133	Stebi ir reguliuoja chemijos gamyklų technologinius procesus, prižiūri medžiagų distiliavimo, filtravimo, atskyrimo, kaitinimo ir gryninimo įrenginius.
+3134	Valdo naftos ir gamtinių dujų perdirbimo įrangą, stebi, kaip apdorojami pagrindiniai ir šalutiniai produktai, prižiūri technologinius įrenginius.
+3135	Iš valdymo pultų stebi ir reguliuoja metalų lydymo, gryninimo, valcavimo, terminio apdorojimo ir išspaudimo procesus.
+3139	Valdo kelių tarpusavyje susijusių procesų įrangą kitur nepriskirtose gamybos srityse, pavyzdžiui, surinkimo linijose arba celiuliozės ir popieriaus gamyklose.
+314	Šie specialistai padeda tirti gyvuosius organizmus, prižiūrėti ir saugoti gamtos išteklius. Jie atlieka techninius darbus biologijos, žemės ūkio, žuvininkystės ir miškininkystės srityse.
+3141	Teikia techninę pagalbą biologams ir kitiems mokslininkams, tiriantiems gyvuosius organizmus bei jų aplinką ir taikantiems tyrimų rezultatus gamtos apsaugai. Medicinos laboratorijų technikai klasifikuojami atskirai.
+3142	Atlieka žemės ūkio bandymus, renka ir apibendrina jų duomenis, teikia techninę pagalbą mokslininkams, ūkininkams bei ūkių vadovams.
+3143	Padeda atlikti miškų tyrimus, vertina miško išteklius ir prižiūri miškotvarkos, medienos ruošos, gamtos išteklių išsaugojimo bei aplinkos apsaugos darbus.
+315	Šios grupės specialistai veda laivus, pilotuoja orlaivius, koordinuoja eismą ir prižiūri saugiai laivybai bei skrydžiams reikalingas technines sistemas.
+3151	Vadovauja laivo mechaninių, elektros ir elektroninių įrenginių eksploatavimui, dalyvauja jų priežiūros bei remonto darbuose laive ar krante.
+3152	Vadovauja laivo įgulai, planuoja kelionę, veda laivą jūroje, vidaus vandenyse ar uostuose. Gali atlikti su laivyba susijusias pareigas krante.
+3153	Pilotuoja keleivius, paštą ir krovinius gabenančius orlaivius. Rengiasi skrydžiui, valdo orlaivio sistemas ir stebi jų veikimą skrydžio metu.
+3154	Koordinuoja orlaivių judėjimą oro erdvėje ir aerodrome, palaiko ryšį su įgulomis ir perduoda skrydžiui svarbią informaciją.
+3155	Atlieka skrydžių valdymo ir oro navigacijos sistemų projektavimo, diegimo, eksploatavimo, techninės priežiūros bei remonto darbus.
+32	Šie darbuotojai padeda nustatyti ir gydyti žmonių bei gyvūnų ligas ir sužalojimus. Paprastai jie vykdo gydytojų, slaugytojų, veterinarijos gydytojų ar kitų specialistų parengtus priežiūros planus.
+321	Medicinos ir farmacijos technikai padeda diagnozuoti ligas ir gydyti pacientus. Jie dirba su medicinos įranga, atlieka laboratorinius tyrimus, padeda išduoti vaistus arba gamina ir pritaiko protezus.
+3211	Tikrina ir valdo rentgeno, ultragarso bei kitą medicininio vaizdinimo įrangą, parengia diagnostikai reikalingus vaizdus. Prižiūrimi sveikatos priežiūros specialisto gali dirbti su spindulinės terapijos įranga.
+3212	Atlieka klinikinius kūno skysčių ir audinių tyrimus, kurių rezultatai padeda įvertinti paciento sveikatos būklę ar nustatyti mirties priežastį.
+3213	Vadovaujami vaistininko ar kito sveikatos priežiūros specialisto padeda paruošti, paženklinti ir išduoti vaistinius preparatus, tvarko jų apskaitą.
+3214	Pagal sveikatos priežiūros specialistų nurodymus projektuoja, gamina, pritaiko ir taiso galūnių bei dantų protezus, įtvarus, klausos aparatus ir kitas pagalbines priemones.
+322	Šie specialistai teikia pagrindines slaugos ir asmens priežiūros paslaugas, padeda prižiūrėti moteris prieš gimdymą, per jį ir po jo. Paprastai dirba pagal kitų sveikatos priežiūros specialistų sudarytus planus.
+3221	Prižiūrimi slaugytojo ar gydytojo padeda slaugyti žmones, kuriems dėl amžiaus, ligos, traumos ar negalios reikalinga kasdienė pagalba ir priežiūra.
+3222	Pagal akušerių ar gydytojų parengtus planus teikia pagrindines priežiūros paslaugas ir konsultuoja moteris prieš nėštumą, nėštumo metu, per gimdymą ir po jo.
+323	Šie specialistai teikia tradicinės ir papildomosios medicinos paslaugas, remdamiesi skirtingų kultūrų papročiais bei sukaupta patirtimi.
+3230	Naudoja vaistažoles ir kitas tradicines priemones savarankiškai arba pagal sveikatos priežiūros specialisto parengtą planą.
+324	Šie darbuotojai padeda veterinarijos gydytojams prižiūrėti gyvūnus, konsultuoti jų laikytojus, nustatyti ligas ir rūpintis jų prevencija. Jų profesinės funkcijos siauresnės nei veterinarijos gydytojų.
+3240	Prižiūri veterinarijos įstaigoje gydomus ar laikinai laikomus gyvūnus, atlieka įprastas priežiūros užduotis ir padeda veterinarijos gydytojui per apžiūras bei operacijas.
+325	Grupė apima odontologijos, regos korekcijos, fizioterapijos, skubiosios pagalbos ir kitų sričių darbuotojus, padedančius rūpintis žmonių sveikata. Jie taip pat tvarko medicinos duomenis ir dirba bendruomenėse.
+3251	Padeda gydytojui odontologui, teikia pagrindines burnos priežiūros paslaugas ir rūpinasi dantų bei burnos ligų profilaktika pagal sudarytą priežiūros planą.
+3252	Diegia ir prižiūri pacientų sveikatos įrašų tvarkymo, saugojimo bei paieškos sistemas. Užtikrina, kad dokumentai būtų tvarkomi laikantis teisės aktų, profesinės etikos ir įstaigos reikalavimų.
+3253	Lanko bendruomenės narius namuose, moko rūpintis sveikata ir padeda šeimoms gauti sveikatos priežiūros bei socialines paslaugas. Stebi, ar žmonės sulaukė reikalingos pagalbos.
+3254	Pagal akių gydytojo ar optometrijos specialisto receptą parenka ir pritaiko akinių ar kontaktinius lęšius. Prižiūri akinius ir kitas regos korekcijos priemones.
+3255	Pagal reabilitacijos planą padeda taikyti fizinės terapijos priemones pacientams, kurių judėjimas sutriko dėl ligos, traumos ar negalios.
+3256	Tiesiogiai prižiūrimi gydytojo ar kito sveikatos priežiūros specialisto atlieka paprastas klinikines ir administracines užduotis, padeda priimti bei prižiūrėti pacientus.
+3257	Tikrina, kaip laikomasi aplinkos higienos ir saugos reikalavimų darbo vietose, gamybos ir paslaugų įmonėse. Padeda įgyvendinti ir vertinti darbo bei sanitarinių sąlygų gerinimo programas.
+3258	Teikia skubiąją medicinos pagalbą susirgusiems ar sužeistiems žmonėms įvykio vietoje ir pakeliui į sveikatos priežiūros įstaigą.
+3259	Teikia specializuotas pagalbines sveikatos priežiūros paslaugas, kurioms nenumatytas atskiras pogrupis, pavyzdžiui, konsultuoja šeimos planavimo ar ŽIV klausimais.
+33	Šie specialistai atlieka finansinius skaičiavimus, tvarko apskaitą ir dokumentus, tarpininkauja sudarant sandorius bei teikia verslo paslaugas. Grupė apima ir darbuotojus, prižiūrinčius, kaip laikomasi valstybės nustatytų taisyklių.
+331	Šios grupės darbuotojai registruoja finansines operacijas, vertina turtą bei paskolų paraiškas ir prekiauja finansinėmis priemonėmis. Jie taip pat atlieka statistinius, matematinius ir draudimo rizikos skaičiavimus.
+3311	Įmonės ar klientų pavedimu perka ir parduoda akcijas, obligacijas, valiutą ir kitas finansines priemones. Rekomenduoja sandorius klientams ar įmonės vadovams.
+3312	Analizuoja paskolų ir kredito paraiškose pateiktus finansinius duomenis, vertina klientų mokumą. Priima sprendimą dėl finansavimo arba teikia rekomendaciją vadovybei.
+3313	Tvarko išsamią įmonės finansinių operacijų apskaitą, tikrina įrašų tikslumą ir lygina juos su operacijas pagrindžiančiais dokumentais.
+3314	Prižiūrimi statistikų, matematikų ar aktuarų padeda planuoti duomenų rinkimą, renka ir apdoroja duomenis, atlieka skaičiavimus ir parengia rezultatų suvestines.
+3315	Nustato nekilnojamojo ir kito turto bei įvairių prekių vertę, vertina draudžiamųjų įvykių padarytą žalą ir apskaičiuoja nuostolius.
+332	Šie tarpininkai įmonių ar įstaigų vardu perka ir parduoda žaliavas, prekes, draudimo, vežimo ir kitas paslaugas. Jie padeda pirkėjams ir pardavėjams susitarti dėl sandorio.
+3321	Konsultuoja naujus ir esamus klientus dėl draudimo sąlygų, siūlo gyvybės, turto, transporto, civilinės atsakomybės ir kitų rūšių draudimą, sudaro sutartis.
+3322	Įmonės vardu siūlo ir parduoda prekes bei paslaugas verslo klientams ir kitoms organizacijoms, paaiškina produktų savybes bei pardavimo sąlygas.
+3323	Organizacijos vardu perka jos veiklai ar perpardavimui skirtas prekes ir paslaugas, lygina tiekėjų pasiūlymus ir derasi dėl kainų bei tiekimo sąlygų.
+3324	Savo įmonės ar klientų vardu sudaro didmeninius žaliavų ir kitų prekių pirkimo bei pardavimo sandorius, tarpininkauja užsakant krovinių gabenimo jūra paslaugas.
+333	Verslo paslaugų agentai užmezga dalykinius ryšius, tvarko muitinės formalumus, padeda įdarbinti žmones ir tarpininkauja sudarant sutartis. Jie taip pat organizuoja renginius bei nekilnojamojo turto sandorius.
+3331	Tvarko krovinių vežimo dokumentus ir atlieka muitinės formalumus, tikrina draudimo dokumentus, importo bei eksporto licencijas ir kitus leidimus.
+3332	Planuoja konferencijas, seminarus, priėmimus ir kitus renginius, užsako patalpas bei paslaugas, derina tiekėjų darbą ir renginio eigą.
+3333	Ieško kandidatų į laisvas darbo vietas, vertina, ar jų gebėjimai atitinka darbdavių reikalavimus, ir organizuoja darbuotojų samdymą konkretiems projektams.
+3334	Klientų vardu organizuoja nekilnojamojo turto pirkimą, pardavimą ir nuomą, tarpininkauja derantis dėl sąlygų ir administruoja patikėtą turtą.
+3339	Tarpininkauja parduodant reklamos plotą ar sudarant sutartis dėl sportininkų ir menininkų veiklos, leidybos bei pasirodymų. Šiam pogrupiui priskiriami ir aukcionų bei grupinių kelionių organizatoriai.
+334	Šie darbuotojai išmano konkrečios įstaigos veiklą, tvarko dalykinę korespondenciją ir specializuotus dokumentus, derina darbo organizavimo klausimus. Jie gali prižiūrėti kitų raštinės darbuotojų darbą.
+3341	Paskirsto užduotis raštinės ir kitiems administracinį darbą atliekantiems darbuotojams, derina jų veiklą ir tikrina, ar darbai atlikti tiksliai ir laiku.
+3342	Padeda teisininkams tvarkyti korespondenciją, bylų medžiagą bei dokumentus ir derinti susitikimus. Darbe taiko teisės terminijos ir teisinių procedūrų žinias.
+3343	Organizuoja vadovų ir specialistų susitikimus, palaiko ryšius su kitais padaliniais bei partneriais, rengia dalykinius laiškus, ataskaitas ir posėdžių protokolus.
+3344	Išmanydami medicinos terminiją ir sveikatos priežiūros įstaigos darbo tvarką rengia dokumentus, derina vizitus, perduoda informaciją ir padeda organizuoti medicinos darbuotojų veiklą.
+335	Šie specialistai taiko valstybės nustatytas sienos kirtimo, mokesčių, socialinių išmokų ir leidimų išdavimo taisykles. Jie taip pat atlieka patikrinimus ir tiria teisės pažeidimų aplinkybes.
+3351	Tikrina valstybės sieną kertančius asmenis, transporto priemones, prekes ir jų dokumentus, prižiūri, kaip laikomasi muitinės bei sienos kirtimo reikalavimų.
+3352	Nagrinėja mokesčių deklaracijas, pardavimo sąskaitas ir kitus dokumentus, nustato, kokius mokesčius, muitus ar rinkliavas turi sumokėti asmenys ir įmonės, apskaičiuoja jų dydį.
+3353	Nagrinėja prašymus skirti socialinę paramą, nustato asmens teisę į išmokas ar paslaugas, apskaičiuoja išmokos dydį arba parenka tinkamas paslaugas.
+3354	Vertina prašymus išduoti pasus, verslo, statybos, prekių importo ar eksporto leidimus ir licencijas. Tikrina, ar pareiškėjai atitinka reikalavimus, ir nustato taikytinas leidimų sąlygas.
+3355	Tiria nusikalstamų veikų aplinkybes, renka ir vertina informaciją, padedančią nustatyti įtariamuosius ir užkirsti kelią kitiems nusikaltimams.
+3359	Tikrina, kaip laikomasi reikalavimų žemės ūkio, žuvininkystės, miškininkystės, kainų, darbo užmokesčio, matų ir svorių srityse, kai tokiai priežiūrai nenumatytas atskiras pogrupis.
+34	Šios grupės darbuotojai teikia praktinę ir techninę pagalbą teisės, socialinių paslaugų, religijos, sporto, meno ir kultūros srityse. Grupei priklauso ir virtuvės darbą organizuojantys kulinarijos specialistai.
+341	Šie specialistai padeda vykdyti teisines procedūras ir tyrimus, įgyvendinti socialinės pagalbos programas bei organizuoti religinių bendruomenių veiklą.
+3411	Padeda teisininkams teismuose ir kontorose, tvarko teisinius dokumentus, susijusius su draudimu, turto perleidimu, paskolomis ir kitais sandoriais. Klientų pavedimu gali atlikti tyrimus.
+3412	Administruoja ir įgyvendina socialinės paramos programas, organizuoja bendruomenines paslaugas ir padeda žmonėms įveikti asmeninius bei socialinius sunkumus.
+3413	Padeda dvasininkams ir religinėms bendruomenėms, skleidžia tikėjimo mokymą, dalyvauja religinėje veikloje ir teikia dvasinę paramą.
+342	Šiai grupei priklauso varžybose dalyvaujantys sportininkai, juos rengiantys treneriai, varžybų teisėjai, kūno rengybos ir aktyvaus poilsio instruktoriai.
+3421	Sistemingai treniruojasi ir dalyvauja pasirinktos sporto šakos varžybose individualiai arba komandoje, siekdami geriausio sportinio rezultato.
+3422	Rengia sportininkus mėgėjus ir profesionalus varžyboms, padeda gerinti jų rezultatus ir skatina sportuoti. Organizuoja varžybas ir teisėjauja pagal nustatytas taisykles.
+3423	Veda kūno rengybos, aktyvaus poilsio ir nuotykių gamtoje užsiėmimus pavieniams dalyviams bei grupėms, moko atlikti pratimus ir prižiūri dalyvių veiklą.
+343	Šie specialistai fotografuoja, projektuoja interjerus, įrengia parodas, tvarko kultūros vertybių rinkinius ar prisideda prie scenos ir kino kūrinių. Grupei priklauso ir virtuvės meistrai, kuriantys patiekalus bei valgiaraščius.
+3431	Fotografuoja žmones, renginius, vietoves, gaminius ir kitus objektus. Parenka apšvietimą bei kompoziciją, apdoroja ir parengia nuotraukas naudoti.
+3432	Projektuoja gyvenamųjų, prekybos, darbo ir viešųjų patalpų interjerus pagal jų paskirtį. Parenka apdailą, baldus bei dekorą, koordinuoja ir padeda atlikti įrengimo darbus.
+3433	Paruošia meno kūrinius ir kitus rinkinių objektus saugoti ar eksponuoti, įrengia parodas. Padeda bibliotekininkams tvarkyti fondų apskaitą, katalogus ir dokumentų paieškos sistemas.
+3434	Kuria patiekalus, sudaro valgiaraščius ir vadovauja virtuvės darbui. Planuoja maisto ruošimą ir prižiūri, kaip patiekalai gaminami bei pateikiami svečiams.
+3435	Padeda režisieriams ir aktoriams rengti spektaklius, filmus, televizijos laidas ar reklamą, atlieka kitus kūrybinius ir techninius darbus, kuriems nenumatytas atskiras pogrupis.
+35	Šie technikai užtikrina kasdienį kompiuterių ir ryšio sistemų bei tinklų veikimą. Jie taip pat prižiūri garso, vaizdo ir kitų signalų perdavimo įrangą sausumoje, laivuose bei orlaiviuose.
+351	Šios grupės technikai prižiūri kompiuterines sistemas, ryšio tinklus ir interneto svetaines, stebi jų veikimą ir padeda naudotojams spręsti technines problemas.
+3511	Stebi kasdienį kompiuterinių ir ryšio sistemų darbą, prižiūri techninę bei programinę įrangą ir išorinius įrenginius, nustato veikimo sutrikimus.
+3512	Vietoje ar nuotoliniu būdu padeda naudotojams įdiegti ir prižiūrėti įrangą. Nustato ir šalina programų, kompiuterių, tinklų, duomenų bazių bei interneto ryšio sutrikimus.
+3513	Įrengia, eksploatuoja ir prižiūri kompiuterių tinklus bei kitas duomenų perdavimo sistemas, tikrina ryšio kokybę ir šalina gedimus.
+3514	Stebi interneto ir intraneto svetainių veikimą, prižiūri žiniatinklio serverių techninę bei programinę įrangą ir užtikrina svetainių prieinamumą.
+352	Telekomunikacijų ir transliavimo technikai padeda kurti ir įrengti ryšio sistemas, prižiūri signalų perdavimą, garso bei vaizdo įrašymo, montavimo ir transliavimo įrangą.
+3521	Valdo garso ir vaizdo įrašymo bei montavimo įrangą, kontroliuoja radijo ir televizijos laidų transliavimą ir kitų ryšio signalų perdavimą.
+3522	Padeda atlikti telekomunikacijų inžinerijos tyrimus, projektuoti ir gaminti ryšio sistemas. Montuoja, tikrina, prižiūri ir remontuoja telekomunikacijų įrangą.
+4	Šie darbuotojai registruoja, tvarko, saugo ir suranda informaciją, atlieka skaičiavimus. Jie taip pat aptarnauja klientus, priima mokėjimus, padeda organizuoti keliones ir derina susitikimus.
+41	Šios grupės darbuotojai pagal nustatytą tvarką atlieka bendruosius raštinės darbus, tvarko korespondenciją, renka ir redaguoja tekstus bei įveda duomenis.
+411	Šie tarnautojai atlieka kasdienius administracinius darbus įstaigoje, registruoja dokumentus, tvarko duomenis ir teikia informaciją bendradarbiams.
+4110	Rūšiuoja ir registruoja dokumentus, daro jų kopijas, pildo formas, suranda reikiamus įrašus, atsako į įprastas užklausas ir tvarko paštą.
+412	Bendrąsias sekretoriaus funkcijas atliekantys darbuotojai rūpinasi įstaigos korespondencija ir dokumentų parengimu, priima prašymus dėl susitikimų ir padeda organizuoti darbą.
+4120	Renka ir maketuoja tekstus, tikrina bendradarbių parengtus dokumentus, tvarko gaunamus ir siunčiamus laiškus, derina susitikimų laiką.
+413	Šie darbuotojai įveda ir apdoroja tekstus bei duomenis, redaguoja dokumentus ir parengia juos saugoti, skelbti, perduoti ar toliau apdoroti.
+4131	Klaviatūra renka, redaguoja ir spausdina tekstus, perrašo diktuojamą ar užrašytą medžiagą, gali stenografuoti.
+4132	Įveda koduotus, statistinius, finansinius ir kitus skaitinius duomenis į duomenų bazes, skaičiuokles ar kitas sistemas. Patikrina įrašus ir parengia duomenis skaičiavimams.
+42	Klientus aptarnaujantys darbuotojai atlieka pinigines operacijas, teikia informaciją, organizuoja keliones, registruoja lankytojus ir sujungia skambinančiuosius. Jie taip pat apklausia žmones ir renka prašymams reikalingus duomenis.
+421	Šie darbuotojai atlieka pinigines operacijas bankuose, pašto skyriuose, lažybų ir lošimų vietose ar lombarduose. Grupei priklauso ir skolų išieškotojai.
+4211	Aptarnauja banko ar pašto skyriaus klientus, priima, keičia ir išmoka pinigus, tvarko perlaidas arba teikia pašto paslaugas.
+4212	Nustato lažybų koeficientus, priima statymus už sporto ir kitų įvykių baigtį, išmoka laimėjimus arba veda azartinius lošimus.
+4213	Vertina užstatą ir įformina paskolas klientams, kurie įkeičia daiktus, nekilnojamąjį turtą ar kitaip užtikrina paskolos grąžinimą.
+4214	Išieško pradelstus mokėjimus ir neapmokėtų čekių sumas, registruoja gautas įmokas. Šiam pogrupiui priklauso ir labdaros aukų rinkėjai.
+422	Šie darbuotojai tiesiogiai arba nuotoliniu būdu teikia ir renka informaciją apie prekes, paslaugas ir keliones. Jie priima lankytojus, sujungia skambučius, registruoja užsakymus ir atlieka apklausas.
+4221	Konsultuoja dėl kelionių krypčių, sudaro maršrutus, rezervuoja transporto bilietus ir nakvynę, registruoja išvykstančius keleivius.
+4222	Klientų aptarnavimo centre telefonu ar elektroninėmis priemonėmis atsako į klausimus apie įmonės prekes, paslaugas ir taisykles, padeda atlikti finansines operacijas.
+4223	Valdo telefonų skirstymo įrangą, sujungia skambinančiuosius, priima pranešimus apie ryšio sutrikimus, užrašo ir perduoda žinutes.
+4224	Priima ir registruoja svečius, tvarko kambarių užsakymus, skiria kambarius, išduoda raktus ir informuoja apie paslaugas. Išvykstantiems svečiams pateikia sąskaitas ir priima mokėjimus.
+4225	Tiesiogiai aptarnaudami klientus atsako į žodines ir rašytines užklausas, nagrinėja skundus dėl organizacijos prekių, paslaugų ir taisyklių. Prireikus nurodo, kur kreiptis papildomos informacijos.
+4226	Sutinka įstaigos lankytojus, klientus ir svečius, atsako į jų klausimus, nukreipia pas reikiamus darbuotojus ir registruoja vizitams.
+4227	Pagal tyrimo klausimyną apklausia žmones, tiksliai užrašo jų atsakymus ir parengia duomenis rinkos ar kitų tyrimų analizei.
+4229	Atlieka kitur nepriskirtus klientų informavimo darbus, pavyzdžiui, surenka ir patikrina prašymų duomenis, pagal kuriuos nustatoma asmens teisė gauti paslaugas.
+43	Šie tarnautojai renka ir apdoroja apskaitos, statistikos bei finansinius duomenis, registruoja pinigų ir prekių judėjimą. Jie taip pat tvarko gamybos medžiagų apskaitą ir derina vežimo grafikus.
+431	Tvarko skaitinius apskaitos, statistikos, draudimo ir finansų duomenis, atlieka įprastus skaičiavimus, registruoja atsiskaitymus ir apskaičiuoja darbo užmokestį.
+4311	Skaičiuoja, rūšiuoja ir registruoja pirminių finansinių dokumentų duomenis, tikrina įrašus ir papildo apskaitos registrus.
+4312	Renka ir apdoroja statistinius bei draudimo rizikai vertinti reikalingus duomenis, rengia suvestines. Tvarko bankų, draudimo įmonių ir kitų finansų įstaigų operacijų dokumentus.
+4313	Renka ir tikrina duomenis apie darbuotojų darbo laiką bei atlygį, apskaičiuoja darbo užmokestį, priedus ir kitas priklausančias išmokas.
+432	Šios grupės darbuotojai registruoja žaliavų ir prekių judėjimą, apskaičiuoja gamybai reikalingų medžiagų kiekį ir derina keleivių bei krovinių vežimo laiką.
+4321	Tvarko sandėlio atsargų apskaitą, registruoja gautas, pasvertas, išduotas ir išsiųstas gamybos medžiagas bei pagamintas prekes.
+4322	Apskaičiuoja gamybos, statybos ir kitiems darbams reikalingų medžiagų kiekį bei numato, kada jų reikės. Rengia ir tikrina gamybos operacijų grafikus.
+4323	Registruoja keleivių ir krovinių vežimo geležinkeliais, keliais bei oru duomenis, derina išvykimo ir atvykimo laiką, rengia ataskaitas vadovams.
+44	Šiai grupei priklauso specializuotus raštinės darbus atliekantys tarnautojai, kurie tvarko dokumentų rinkinius, paštą bei personalo duomenis ir parengia informaciją tolesniam apdorojimui.
+441	Šie tarnautojai aptarnauja bibliotekų skaitytojus, skirsto ir pristato korespondenciją, koduoja duomenis, tikrina tekstus, tvarko bylas ar padeda žmonėms rašyti dokumentus.
+4411	Išduoda ir priima knygas, periodinius leidinius, garso bei vaizdo įrašus, rūšiuoja ir išdėsto juos lentynose, teikia skaitytojams bendrą informaciją apie bibliotekos paslaugas.
+4412	Rūšiuoja, registruoja ir pristato laiškus bei siuntas pašto klientams ar įstaigos padaliniams, tvarko su siuntomis susijusius dokumentus.
+4413	Pagal nustatytas taisykles priskiria informacijai kodus, lygina korektūros tekstus su originalais, žymi ir taiso klaidas.
+4414	Skaito dokumentus, rašo laiškus ir pildo formas žmonėms, kurie patys negali skaityti ar rašyti.
+4415	Sistemina laiškus, sąskaitas, kvitus ir kitus dokumentus, pagal užklausas suranda juos bylose ar kartotekose, kopijuoja, skenuoja arba siunčia faksu.
+4416	Tvarko ir atnaujina duomenis apie darbuotojų pareigas, perkėlimą, paaukštinimą, veiklos vertinimą, atostogas, darbo užmokestį, kvalifikaciją ir mokymus.
+4419	Atlieka kitur nepriskirtus raštinės darbus, pavyzdžiui, rengia dalykinius laiškus, atrenka spaudos iškarpas ar padeda administruoti leidybą.
+5	Šių profesijų darbuotojai aptarnauja keliautojus ir lankytojus, ruošia maistą, rūpinasi žmonių priežiūra, buitimi ir saugumu. Jie taip pat pristato ir parduoda prekes parduotuvėse, prekyvietėse bei kitose vietose.
+51	Ši grupė apima kelionių, apgyvendinimo, maitinimo, buities, grožio ir kitas asmenines paslaugas. Čia taip pat priskiriami gyvūnų priežiūros, dresavimo ir vairavimo mokymo darbai.
+511	Šie darbuotojai aptarnauja keleivius įvairiose transporto priemonėse, tikrina bilietus arba lydi turistus kelionėse, pažintinėse išvykose ir ekskursijose.
+5111	Orlaiviuose ir laivuose rūpinasi keleivių patogumu bei saugumu, patiekia maistą ir gėrimus. Laivuose gali derinti kajučių priežiūros darbus ir keleivių laisvalaikio veiklą.
+5112	Tikrina ir išduoda bilietus traukiniuose, tramvajuose, autobusuose ir kitose viešojo transporto priemonėse, padeda keleiviams ir rūpinasi jų saugumu.
+5113	Lydi keliautojus ir turistų grupes, veda ekskursijas po istorines vietoves, įmones, parkus ir kitus lankytinus objektus, pasakoja apie jų istoriją bei ypatybes.
+512	Šios grupės darbuotojai planuoja ir ruošia maistą maitinimo įstaigose, viešbučiuose, laivuose, keleiviniuose traukiniuose arba privačiuose namuose.
+5120	Atrenka ir paruošia produktus, gamina patiekalus pagal receptus arba vyriausiojo virėjo nurodymus ir prieš patiekdami patikrina jų kokybę.
+513	Šie darbuotojai priima svečių užsakymus, patiekia maistą ir gėrimus prie stalų ar baro maitinimo įstaigose, klubuose, laivuose ir traukiniuose.
+5131	Aptarnauja svečius prie stalų, pristato valgiaraštį, priima užsakymus, patiekia maistą ir gėrimus, pateikia sąskaitas.
+5132	Ruošia ir maišo alkoholinius bei nealkoholinius gėrimus, patiekia juos klientams prie baro arba perduoda padavėjams.
+514	Grožio paslaugų darbuotojai prižiūri plaukus, barzdą ir odą, kuria šukuosenas, atlieka makiažą bei kitas išvaizdos priežiūros procedūras.
+5141	Kerpa, dažo, tiesina ir garbanoja plaukus, formuoja šukuosenas, skuta ar trumpina barzdą bei ūsus, rūpinasi galvos odos būkle.
+5142	Atlieka veido ir kūno priežiūros procedūras, parenka bei naudoja kosmetikos priemones, daro makiažą ir teikia kitas grožio paslaugas.
+515	Šie darbuotojai atsako už gyvenamųjų, komercinių ir pramoninių patalpų švarą bei tvarką. Jie sudaro valymo ir ūkio darbų grafikus, derina kitų darbuotojų užduotis ir prižiūri jų vykdymą.
+5151	Organizuoja ir tikrina valytojų bei kambarinių darbą biuruose, viešbučiuose ir kitose įstaigose, patys padeda palaikyti patalpų, baldų ir įrangos švarą.
+5152	Tvarko privačių namų arba nedidelių apgyvendinimo įstaigų ūkį, rūpinasi atsargomis, maistu ir patalpų priežiūra savarankiškai ar padedami kitų darbuotojų.
+5153	Prižiūri daugiabučius, viešbučius, biurus, maldos namus ar kitus pastatus ir jų teritoriją. Atlieka smulkų remontą, praneša apie gedimus, prireikus prižiūri rangovų darbą.
+516	Čia priskiriami asmeniniai palydovai, astrologai, gyvūnų priežiūros ir dresavimo darbuotojai, laidojimo paslaugų teikėjai, vairavimo instruktoriai bei kitų asmeninių paslaugų darbuotojai.
+5161	Remdamiesi astrologinėmis interpretacijomis, delno linijomis, kortomis ar kitais būrimo būdais aiškina klientams praeities įvykius ir pateikia ateities spėjimus.
+5162	Palaiko draugiją klientui ar darbdaviui, lydi į išvykas, padeda priimti svečius ir prižiūri drabužius bei kitus asmeninius daiktus.
+5163	Derina su artimaisiais laidotuvių eigą, organizuoja atsisveikinimo ceremoniją ir rūpinasi mirusiojo palaikų paruošimu bei laidojimu.
+5164	Šeria, prižiūri, kerpa ir dresuoja gyvūnus, palaiko švarą jų laikymo vietose. Gali padėti veterinarijos darbuotojams klinikose, prieglaudose, veislynuose ar zoologijos soduose.
+5165	Moko vairuoti motorines transporto priemones, aiškina kelių eismo taisykles ir saugaus vairavimo principus. Vertina mokinių pasirengimą vairavimo egzaminui.
+5169	Teikia kitur nepriskirtas asmenines paslaugas, pavyzdžiui, lydi klientus į pobūvius, šoka su jais poroje arba pasitinka ir užima klubų lankytojus.
+52	Šios grupės darbuotojai pristato ir parduoda prekes bei paslaugas parduotuvėse, prekyvietėse, klientų namuose ar nuotoliniu būdu. Jie gali priimti mokėjimus arba savarankiškai tvarkyti mažos parduotuvės veiklą.
+521	Prekiauja iš prekystalių turguose ir gatvėse arba viešose vietose ruošia ir parduoda iš karto vartoti skirtą maistą bei gėrimus.
+5211	Išdėsto ir parduoda įvairias prekes prie prekystalių dengtose ar atvirose turgavietėse, gatvėse ir kitose lauko prekybos vietose.
+5212	Gatvėse, stotyse, kino teatruose ir kitose viešose vietose parduoda iš karto vartoti skirtus karštus bei šaltus patiekalus, užkandžius ir gėrimus. Juos gali paruošti prekybos vietoje.
+522	Ši grupė apima parduotuvių darbuotojus, kurie konsultuoja pirkėjus ir parduoda prekes bei paslaugas, savarankiškai tvarko mažas krautuves ar prižiūri kitų pardavėjų darbą.
+5221	Savarankiškai arba su keliais padėjėjais tvarko nedidelę mažmeninės prekybos parduotuvę, užsako prekes, nustato kainas, aptarnauja pirkėjus ir stebi atsargų likučius.
+5222	Paskirsto užduotis pardavėjams, kasininkams ir kitiems prekybos salės darbuotojams, derina jų darbą ir tikrina klientų aptarnavimo kokybę.
+5223	Tiesiogiai aptarnauja mažmeninės ar didmeninės prekybos klientus, padeda išsirinkti prekes ir paslaugas, paaiškina jų savybes bei paskirtį ir įformina pardavimą.
+523	Šie darbuotojai registruoja pardavimus, priima mokėjimus už prekes, paslaugas ar įėjimą į renginius parduotuvių, restoranų ir kitų įstaigų kasose.
+5230	Kasos aparatu, kainų skaitytuvu ar kompiuteriu apskaičiuoja mokėtiną sumą, priima mokėjimus, išduoda kvitus ar bilietus ir patikrina kasos likutį.
+524	Šie darbuotojai demonstruoja prekes, parduoda jas klientų namuose, nuotoliniu būdu ar degalinėse, aptarnauja pirkėjus prie maisto prekystalių. Parduotuvių ir turgaviečių pardavėjai bei kasininkai priskiriami kitoms grupėms.
+5241	Demonstruoja drabužius ir aksesuarus, pozuoja fotografams bei dailininkams, filmuojasi reklamoje, kine ar televizijoje.
+5242	Prekybos vietose, parodose ar klientų namuose demonstruoja prekių savybes ir naudojimo būdus, atsako į galimų pirkėjų klausimus.
+5243	Lankosi pas galimus klientus, dažniausiai jų namuose, pristato prekes bei paslaugas, priima užsakymus ir sudaro pardavimo sandorius.
+5244	Telefonu ar kitomis elektroninio ryšio priemonėmis susisiekia su esamais ir galimais klientais, siūlo prekes bei paslaugas, priima užsakymus ir tariasi dėl pardavimo atstovo apsilankymo.
+5245	Degalinėse parduoda degalus, tepalus ir kitas automobilių prekes. Gali pripildyti transporto priemonių bakus, valyti automobilius ir atlikti smulkius priežiūros darbus.
+5246	Prie maisto prekystalio priima klientų užsakymus, baigia ruošti paprastus patiekalus, juos patiekia arba supakuoja išsinešti.
+5249	Parduoda prekes ar paslaugas srityse, kurioms nenumatytas atskiras pardavėjų pogrupis, pavyzdžiui, siūlo klientams daiktų nuomos paslaugas ir paaiškina jų sąlygas.
+53	Šie darbuotojai prižiūri vaikus, ligonius, sveikstančius ir vyresnio amžiaus žmones bei asmenis su negalia. Kasdienę pagalbą teikia namuose, ugdymo, gydymo ir globos įstaigose.
+531	Šios grupės darbuotojai rūpinasi vaikais, stebi jų veiklą ir padeda pedagogams mokyklose, ikimokyklinio ugdymo, vaikų priežiūros ir globos įstaigose.
+5311	Prižiūri vaikus globos namuose, dienos centruose ir užsiėmimuose prieš pamokas, po jų ar per atostogas. Rūpinasi vaikų saugumu, kasdieniais poreikiais ir laisvalaikiu.
+5312	Padeda mokytojams parengti ugdymo priemones ir organizuoti veiklą, prižiūri vaikus mokyklose bei darželiuose ir padeda jiems atlikti kasdienes užduotis.
+532	Šie darbuotojai gydymo įstaigose ir namuose teikia kasdienę pagalbą pacientams, senjorams ir asmenims su negalia. Jie padeda judėti, rūpintis asmens higiena bei atlikti kitus kasdienius darbus.
+5321	Prižiūrimi sveikatos priežiūros specialistų, pagal nustatytą planą padeda ligoninių, klinikų ir slaugos įstaigų pacientams apsirengti, pavalgyti, nusiprausti bei judėti.
+5322	Namuose prižiūri žmones, kuriems dėl amžiaus, ligos, traumos ar negalios reikia pagalbos. Padeda pasirūpinti asmens higiena, pavalgyti, judėti ir tvarkyti kasdienius reikalus.
+5329	Atlieka kitur nepriskirtus pagalbinius pacientų priežiūros darbus, pavyzdžiui, palydi pacientus ligoninėje arba padeda odontologijos, medicininio vaizdinimo ir farmacijos darbuotojams.
+54	Ši grupė apima profesijas, susijusias su žmonių gyvybės ir turto apsauga, pagalba nelaimių atvejais, viešosios tvarkos palaikymu bei įstatymų laikymosi priežiūra.
+541	Šie darbuotojai gelbsti žmones, gesina gaisrus, prižiūri viešąją tvarką, saugo objektus arba užtikrina tvarką įkalinimo įstaigose.
+5411	Rūpinasi gaisrų prevencija, gesina gaisrus ir atlieka gelbėjimo darbus per avarijas bei kitas nelaimes, saugodami žmonių gyvybę ir turtą.
+5412	Palaiko viešąją tvarką, patruliuoja viešose vietose, prižiūri, kaip laikomasi teisės aktų, ir sulaiko teisės pažeidimais įtariamus asmenis.
+5413	Prižiūri suimtuosius ir nuteistuosius laisvės atėmimo vietose, rūpinasi jų saugumu ir užtikrina vidaus tvarkos laikymąsi.
+5414	Saugo objektus ir turtą nuo vagysčių bei niokojimo, kontroliuoja patekimą į patalpas ir palaiko tvarką įstaigose bei viešuose renginiuose.
+5419	Atlieka kitur nepriskirtas žmonių apsaugos užduotis, pavyzdžiui, gelbsti besimaudančiuosius, padeda pėstiesiems saugiai pereiti gatvę ar tikrina, kaip laikomasi gyvūnų laikymo taisyklių.
+6	Šios grupės darbuotojai augina augalus ir gyvūnus, prižiūri miškus, žvejoja, medžioja ir renka gamtos gėrybes. Gaunama produkcija skirta parduoti arba savo namų ūkio poreikiams.
+61	Šie darbuotojai planuoja ir atlieka žemės ūkio darbus, kad galėtų nuolat tiekti augalininkystės bei gyvulininkystės produkciją supirkėjams, prekybos įmonėms ar turgavietėms.
+611	Šiai grupei priklauso augintojai, kurie rinkai tiekia lauko, sodo ir daržo augalų derlių, sodmenis bei dekoratyvinius augalus. Jie taip pat įveisia ir prižiūri želdinius.
+6111	Planuoja lauko darbus, augina javus, techninius augalus, bulves ir kitas lauko daržoves. Nuima derlių ir reguliariai tiekia produkciją pirkėjams.
+6112	Augina vaismedžius, riešutmedžius, uogakrūmius, vynmedžius ir kitus derlių duodančius medžius bei krūmus. Renka vaisius, uogas, lapus ar sulą parduoti.
+6113	Įveisia ir prižiūri želdinius parkuose bei soduose, augina gėles, daržoves ir sodinukus, ruošia sėklas bei svogūnėlius prekybai.
+6114	Viename ūkyje augina kelių rūšių kultūrinius augalus, pavyzdžiui, javus, daržoves ir vaismedžius. Derina skirtingų augalų priežiūros darbus ir ruošia derlių parduoti.
+612	Šie augintojai veisia ir prižiūri gyvulius, paukščius, vabzdžius bei kitus gyvūnus. Rinkai tiekia gyvūninės kilmės produktus arba darbui, sportui ir laisvalaikiui auginamus gyvūnus.
+6121	Veisia ir augina galvijus, avis, kiaules, ožkas, arklius ir kitus gyvulius mėsai, pienui, vilnai, kailiams ar odoms gauti arba darbui, sportui ir laisvalaikiui.
+6122	Veisia ir augina vištas, kalakutus, žąsis, antis bei kitus naminius paukščius, tiekia rinkai paukštieną, kiaušinius ir veislinius paukščius.
+6123	Veisia ir prižiūri bites, šilkverpius bei kitus vabzdžius, surenka ir paruošia parduoti medų, vašką, šilką ar kitą produkciją.
+6129	Veisia ir augina parduoti skirtus gyvūnus, kurių augintojams nenumatytas atskiras pogrupis, pavyzdžiui, laukinius žinduolius, medžiojamuosius paukščius, roplius ar sraiges.
+613	Šie darbuotojai planuoja ir atlieka mišriojo ūkio darbus. Tame pačiame ūkyje jie augina kultūrinius augalus bei gyvūnus ir reguliariai tiekia rinkai abiejų ūkio šakų produkciją.
+6130	Dirba žemę, augina lauko ar sodo augalus, nuima derlių ir kartu veisia, šeria bei prižiūri gyvulius. Ruošia parduoti augalinę ir gyvūninę produkciją.
+62	Šios grupės darbuotojai prižiūri ir naudoja miškų išteklius, verčiasi žuvininkyste ar medžiokle. Produkciją nuolat parduoda supirkėjams, prekybos įmonėms arba turguose.
+621	Šie darbuotojai planuoja ir vykdo natūralių bei įveistų miškų auginimo, apsaugos ir naudojimo darbus, rūpinasi miškų išteklių atkūrimu.
+6210	Sodina ir prižiūri miško želdinius, saugo medynus, ruošia medieną ir kitą miško produkciją, atkuria iškirstus plotus.
+622	Šios grupės darbuotojai veisia ir augina vandens organizmus, žvejoja arba verčiasi medžiokle, kad galėtų reguliariai tiekti produkciją rinkai.
+6221	Akvakultūros ūkiuose veisia ir augina žuvis, midijas, austres bei kitus vandens organizmus, prižiūri jų auginimo vietas ir paruošia produkciją parduoti.
+6222	Savarankiškai ar žvejybos laivo įguloje gaudo žuvis ir renka kitus vandens organizmus upėse, ežeruose bei jūros priekrantėje, paruošia laimikį parduoti.
+6223	Dirba žvejybos laivų kapitonais ar įgulos nariais, žvejoja atviros jūros gelmėse ir ruošia laimikį tiekti supirkėjams bei prekybos įmonėms.
+6224	Verčiasi versline žinduolių, paukščių ar roplių medžiokle, tiekia rinkai mėsą, kailius, plunksnas ir kitą gyvūninės kilmės produkciją.
+63	Šie žmonės augina augalus ir gyvulius, žvejoja, medžioja arba renka gamtos gėrybes pirmiausia savo šeimos reikmėms. Dalį produkcijos gali parduoti ir gauti nedidelių pajamų.
+631	Šios grupės ūkininkai augina lauko augalus, daržoves, vaisius ar uogas daugiausia tam, kad aprūpintų maistu savo šeimą.
+6310	Įdirba žemę, sėja ir prižiūri pasėlius, augina daržoves ar vaismedžius, nuima ir saugo derlių savo namų ūkiui. Perteklių gali parduoti.
+632	Šios grupės ūkininkai pragyvena daugiausia iš savo namų ūkio reikmėms auginamų gyvulių. Nedidelių pajamų gali gauti parduodami dalį produkcijos.
+6320	Veisia, gano, šeria ir prižiūri gyvulius, kad aprūpintų savo šeimą pienu, mėsa, vilna ir kitais reikalingais produktais.
+633	Šie ūkininkai savo pragyvenimui derina augalininkystę ir gyvulininkystę. Šeimos maisto atsargas gali papildyti žvejodami, medžiodami ar rinkdami laukinius augalus.
+6330	Augina lauko, daržo ar sodo augalus, nuima derlių, kartu laiko ir prižiūri gyvulius. Gautą produkciją daugiausia suvartoja savo ūkyje, kartais dalį parduoda.
+634	Šiai grupei priklauso žmonės, kurie save ir savo šeimas išlaiko žvejodami, medžiodami bei rinkdami laukinius augalus ir kitas gamtos gėrybes.
+6340	Gaudo žuvis, renka vandens organizmus, uogas, vaistažoles ir kitus laukinius augalus arba medžioja šeimos reikmėms. Kartais parduoda nedidelę laimikio ar surinktų gėrybių dalį.
+7	Šios grupės darbuotojai taiko profesines žinias ir praktinius įgūdžius statydami pastatus, apdirbdami metalą, gamindami bei taisydami įrangą. Jie taip pat atlieka spaudos darbus, gamina maistą, tekstilės, medžio ir kitus dirbinius.
+71	Šie darbininkai stato ir remontuoja pastatus, įrengia konstrukcijas, inžinerines sistemas ir atlieka apdailos darbus. Pastatų elektros instaliacijos darbus atliekantys elektrikai priskiriami kitai grupei.
+711	Šios grupės statybininkai įrengia pamatus, stato sienas, montuoja ir remontuoja laikančiąsias konstrukcijas. Jie apdirba akmenį, betonuoja, atlieka dailidžių ir kitus statybos darbus.
+7111	Stato, prižiūri ir remontuoja gyvenamuosius namus bei kitus nedidelius pastatus, naudodami tradicines ar šiuolaikines statybos medžiagas ir technologijas.
+7112	Iš plytų, tašyto akmens ar blokelių mūrija ir remontuoja sienas, pertvaras, arkas bei kitas konstrukcijas.
+7113	Pjauna, skaldo ir tašo akmens blokus bei plokštes statiniams ar paminklams. Akmenyje iškala raštus, užrašus ir figūras.
+7114	Gamina ir montuoja klojinius, lieja betono bei gelžbetonio konstrukcijas, lygina ir taiso betoninius paviršius, įrengia mozaikinio betono dangas.
+7115	Pjauna, formuoja ir jungia medienos bei kitų medžiagų dalis, montuoja ir taiso pastatų konstrukcijas, duris, langus bei kitus stalių gaminius.
+7119	Atlieka specializuotus statybos darbus, kuriems nenumatytas atskiras pogrupis, pavyzdžiui, montuoja pastolius, prižiūri aukštus statinius ar griauna pastatus.
+712	Šie darbininkai dengia stogus, kloja grindis, apdailina sienas, įrengia izoliaciją ir stiklina langus. Jie taip pat montuoja bei prižiūri vamzdynus, vėdinimo ir šaldymo sistemas.
+7121	Įrengia ir remontuoja įvairių pastatų stogus, kloja dangą, sandarina sandūras ir prižiūri lietaus vandens nuvedimo elementus.
+7122	Kloja, prižiūri ir remontuoja grindų dangas, dengia grindis, sienas ir kitus paviršius plytelėmis, mozaika ar kiliminėmis dangomis.
+7123	Montuoja ir remontuoja gipso kartono plokštes, tinkuoja vidaus bei išorės paviršius, įrengia dekoratyvines ir apsaugines tinko dangas.
+7124	Įrengia ir taiso pastatų, katilų, vamzdynų, šaldymo bei oro kondicionavimo įrangos izoliaciją.
+7125	Matuoja, pjauna ir apdoroja lakštinį stiklą bei veidrodžius, pritaiko ir įstato juos į langus, duris, vitrinas ar kitus rėmus.
+7126	Montuoja, prižiūri ir remontuoja vandens, dujų, nuotekų, šildymo bei vėsinimo vamzdynus, ortakius ir santechnikos įrangą. Dirba ir su hidraulinių bei pneumatinių įrenginių vamzdynais.
+7127	Surenka ir montuoja oro kondicionavimo bei šaldymo sistemas, tikrina jų veikimą, atlieka techninę priežiūrą ir remontą.
+713	Šie darbininkai ruošia ir dažo pastatų, transporto priemonių bei gaminių paviršius, klijuoja tapetus arba valo statinių išorę ir dūmtraukius.
+7131	Paruošia statinių paviršius, dengia juos apsauginiais bei dekoratyviniais dažais, ant sienų ir lubų klijuoja tapetus ar kitas dangas.
+7132	Purškimo ir lakavimo įranga dengia pramonės gaminius, transporto priemones ir konstrukcijas dažų, lako ar kitų apsauginių medžiagų sluoksniu.
+7133	Valo pastatų fasadus ir kitų statinių išorinius paviršius, šalina suodžius iš dūmtraukių.
+72	Šios grupės darbininkai lieja, kala, suvirina ir kitaip apdirba metalą, stato metalines konstrukcijas, gamina įrankius. Jie derina stakles, montuoja, prižiūri bei taiso mašinas ir transporto priemones.
+721	Šie darbininkai ruošia metalo liejimo formas, suvirina ir pjauna metalą, gamina skardos dirbinius, montuoja bei remontuoja metalines konstrukcijas ir kėlimo įrangą.
+7211	Pagal modelius ir brėžinius gamina metalui lieti skirtas formas ir šerdis, nuo kurių priklauso liejinio išorė bei vidinės ertmės.
+7212	Suvirina metalines dalis ir pjauna metalą dujų liepsna, elektros lanku ar kitais šilumos šaltiniais.
+7213	Iš plieno, vario, aliuminio ir kitų metalų lakštų gamina, montuoja bei taiso skardos dirbinius ir jų dalis.
+7214	Paruošia metalinių konstrukcijų dalis, surenka, stato ir išmontuoja pastatų bei kitų statinių metalinius karkasus.
+7215	Montuoja kėlimo įrangą, skirtą įrenginiams ir konstrukcijų dalims perkelti. Įrengia, sujungia ir prižiūri lynus bei atotampas statybvietėse ir statiniuose.
+722	Šios grupės meistrai kala metalą, gamina ir taiso įrankius bei mechanizmų dalis. Jie parengia metalo apdirbimo stakles, jomis dirba, šlifuoja paviršius ir galanda įrankius.
+7221	Plaktukais ir kalimo presais formuoja metalo ruošinius, tempia vielą, gamina bei taiso įrankius, žemės ūkio padargus ir kitus metalinius dirbinius.
+7222	Rankiniais įrankiais ir staklėmis tiksliai apdirba metalą, gamina ir taiso specialius įrankius, štampus, šablonus, spynas bei mašinų dalis.
+7223	Derina metalo apdirbimo stakles, paruošia jas operatoriams arba patys apdirba detales, laikydamiesi nustatytų matmenų ir leistinų nuokrypių.
+7224	Šlifuoja ir poliruoja metalinių gaminių paviršius, galanda pjovimo bei kitus darbo įrankius, atkuria jų briaunas.
+723	Šie mechanikai montuoja, tikrina ir remontuoja variklius, transporto priemones, žemės ūkio bei pramonės mašinas ir kitą mechaninę įrangą.
+7231	Tikrina, prižiūri ir remontuoja lengvųjų automobilių, sunkvežimių, motociklų ir kitų motorinių transporto priemonių variklius bei mechaninius mazgus.
+7232	Montuoja ir prižiūri orlaivių variklius, konstrukcijų mazgus, hidraulines bei pneumatines sistemas, atlieka einamąjį ir kapitalinį remontą.
+7233	Montuoja, tikrina, prižiūri ir remontuoja žemės ūkio bei pramonės mašinas ir mechaninius įrenginius. Automobilių, orlaivių ir elektros variklių mechanikai priskiriami kitiems pogrupiams.
+7234	Surenka, reguliuoja ir taiso dviračius, rikšas, vaikiškus vežimėlius, žmonėms su negalia skirtus vežimėlius ir kitas nevariklines transporto priemones.
+73	Šiai grupei priklauso rankdarbių meistrai, juvelyrai, muzikos instrumentų bei tiksliųjų prietaisų gamintojai ir taisytojai. Ji taip pat apima leidinių rengimą spaudai, spausdinimą ir įrišimą.
+731	Amatininkai derina meninius ir rankų darbo įgūdžius kurdami, gamindami, taisydami bei dekoruodami dirbinius. Jie dirba su metalu, stiklu, keramika, mediena, tekstile, oda ir kitomis medžiagomis.
+7311	Gamina, montuoja, reguliuoja, kalibruoja ir taiso mechaninius laikrodžius, navigacijos, meteorologijos, optikos ir kitus tiksliuosius prietaisus.
+7312	Gamina, surenka, remontuoja, restauruoja ir derina muzikos instrumentus. Dažniausiai dirba su vienos rūšies instrumentais, pavyzdžiui, styginiais ar pučiamaisiais.
+7313	Kuria, gamina, vertina ir taiso papuošalus bei apeiginius dirbinius iš tauriųjų metalų. Šlifuoja ir įtvirtina brangakmenius, graviruoja ornamentus, apdirba pramonei skirtus deimantus.
+7314	Rankomis ar įrenginiais formuoja keramikos ir porceliano indus, santechnikos gaminius, plytas, plyteles bei abrazyvinius diskus.
+7315	Pagal pavyzdžius formuoja išlydytą stiklą, pučia, lieja ir presuoja stiklo dirbinius, juos pjausto, šlifuoja bei poliruoja.
+7316	Kuria užrašus, iškabas ir dekoratyvinius piešinius, puošia medžio, metalo, tekstilės, stiklo ar keramikos dirbinius. Graviruoja ir ėsdina raides, figūras bei ornamentus.
+7317	Tradiciniais būdais apdirba medieną, vyteles, šiaudus, nendres ir kitas medžiagas. Drožia buities bei puošybos dirbinius, pina krepšius ir baldus, gamina šepečius bei šluotas.
+7318	Pagal tradicinius raštus audžia, mezga, siuvinėja ir siuva drabužius bei namų tekstilę. Iš odos ir kitų medžiagų gamina avalynę, rankines, diržus ir kitus aksesuarus.
+7319	Tradiciniais amato būdais kuria kitur nepriskirtus dirbinius, pavyzdžiui, iš netauriųjų metalų ar akmens.
+732	Šie darbininkai parengia tekstą ir vaizdus spaudai, derina bei valdo spausdinimo įrangą, įriša leidinius ir atlieka galutinę spaudinių apdailą.
+7321	Renka, tikrina ir maketuoja tekstus, komponuoja grafinius elementus, parengia maketus spausdinti arba skelbti kitose vaizdinėse laikmenose.
+7322	Parengia ir valdo skaitmeninės, iškiliosios, ofsetinės, fleksografinės, giliosios ir kitų rūšių spaudos mašinas, stebi atspaudų kokybę.
+7323	Rankomis arba mašinomis lanksto, komplektuoja ir įriša knygas bei kitus leidinius, apipjauna spaudinius ir atlieka jų apdailą.
+74	Šios grupės darbuotojai įrengia ir prižiūri elektros instaliaciją, perdavimo linijas, elektros mašinas bei aparatus. Jie taip pat montuoja ir taiso elektroninę įrangą bei telekomunikacijų sistemas.
+741	Šie darbininkai įrengia pastatų elektros tinklus, montuoja ir remontuoja elektros įrangą, tiesia bei prižiūri elektros perdavimo ir skirstymo linijas.
+7411	Įrengia, prižiūri ir remontuoja pastatų elektros instaliaciją, apšvietimo įtaisus ir kitą prie elektros tinklo jungiamą įrangą.
+7412	Montuoja, reguliuoja ir taiso elektros mašinas, aparatus bei kitus elektros įrenginius gamyklose, dirbtuvėse, pastatuose ir transporto priemonėse.
+7413	Tiesia, jungia ir remontuoja elektros perdavimo bei skirstymo linijas ir kabelius, prižiūri susijusius tinklo įrenginius.
+742	Šios grupės meistrai įrengia ir prižiūri elektroninius prietaisus, valdymo sistemas, kompiuterius ir ryšio įrangą. Jie taip pat montuoja antenas, tiesia kabelius ir šalina gedimus.
+7421	Montuoja, reguliuoja, prižiūri ir remontuoja elektroninius matavimo prietaisus, valdymo sistemas, prekybos ir biuro įrangą.
+7422	Įrengia ir prižiūri telekomunikacijų bei duomenų perdavimo įrangą, antenas, kabelius ir jų kanalus, surenka bei taiso kompiuterius.
+75	Šie darbininkai perdirba žemės ūkio ir žuvininkystės žaliavas į maisto bei kitus produktus, gamina ir taiso medienos, tekstilės, odos, kailių bei kitus dirbinius.
+751	Šios grupės darbuotojai ruošia mėsą ir žuvį, kepa duoną, gamina konditerijos bei pieno produktus, konservuoja vaisius ir daržoves. Jie taip pat vertina maisto bei gėrimų kokybę arba ruošia tabako gaminius.
+7511	Skerdžia gyvulius, išpjausto mėsą, darinėja žuvis ir ruošia mėsos bei žuvų gaminius. Konservuoja produktus džiovindami, sūdydami ar rūkydami.
+7512	Kepa duoną, bandeles, pyragus ir kitus miltinius gaminius, ruošia tortus ir rankomis gamina saldumynus iš šokolado bei cukraus.
+7513	Perdirba pieną, gamina sviestą, įvairių rūšių sūrius, grietinėlę ir kitus pieno produktus, tikrina jų kokybę.
+7514	Perdirba ir konservuoja vaisius, daržoves, riešutus bei kitus augalinius produktus, juos verda, džiovina, sūdo, spaudžia sultis ar aliejų.
+7515	Apžiūri ir ragauja žemės ūkio produktus, maistą bei gėrimus, vertina jų skonį, kvapą, išvaizdą ir pagal kokybę skirsto į rūšis.
+7516	Atrenka, rūšiuoja ir paruošia tabako lapus, iš jų gamina įvairių rūšių tabako produktus.
+752	Šie meistrai džiovina ir apsaugo medieną, gamina, puošia bei taiso baldus ir kitus medinius dirbinius. Jie taip pat derina ir valdo medienos apdirbimo stakles.
+7521	Džiovina, impregnuoja ir kitaip apdoroja rąstus, lentas bei kitą medieną rankomis arba naudodami džiovyklas, talpyklas ir kitą įrangą.
+7522	Staklėmis ir rankiniais įrankiais gamina, dekoruoja bei taiso medinius baldus, vežimus, ratus, modelius, šablonus ir kitus medinius dirbinius bei jų dalis.
+7523	Derina ir valdo automatines ar pusiau automatines pjovimo, obliavimo, gręžimo, tekinimo ir drožybos stakles, kuriomis gaminamos baldų ir kitų medinių dirbinių dalys.
+753	Šie meistrai kuria lekalus, kerpa medžiagas, siuva ir taiso drabužius, gamina avalynę ir kitus tekstilės, odos bei kailių dirbinius. Grupė apima ir kailių bei odų išdirbimą, baldų ir sėdynių apmušimą.
+7531	Pagal užsakymą siuva, pritaiko ir taiso kostiumus, paltus, sukneles bei kitus drabužius iš audinių, odos ar kailio. Gali gaminti galvos apdangalus ir perukus.
+7532	Sudaro tikslius drabužių ir kitų siuvinių lekalus, pagal juos sužymi ir sukerpa audinius, odą, kailius bei kitas medžiagas.
+7533	Daugiausia rankomis susiuva, taiso ir siuvinėja drabužius, pirštines bei kitus tekstilės, odos ar kailio gaminius. Siuva ir palapines, bures bei tentus.
+7534	Aptraukia baldus, transporto priemonių sėdynes ir kitus įrenginius audiniu, oda ar kitomis medžiagomis, taiso bei keičia apmušalus. Gamina pagalves, antklodes ir čiužinius.
+7535	Valo, raugina, šlifuoja ir dažo gyvūnų odas bei kailius, paruošia juos drabužiams ir kitiems dirbiniams gaminti.
+7536	Siuva, pritaiko ir taiso įprastą, individualiai užsakytą bei ortopedinę avalynę. Gamina ir taiso lagaminus, rankines, diržus bei kitus natūralios ar dirbtinės odos gaminius.
+754	Grupė apima įvairius specializuotus darbus po vandeniu, kasyklose ir statybvietėse, ne maisto prekių kokybės patikrą, kenkėjų kontrolę ir kitur nepriskirtus amatus.
+7541	Po vandeniu apžiūri, montuoja, remontuoja ir iškelia įrangą bei konstrukcijas. Fotografuoja povandeninius objektus, renka tyrimų medžiagą, ieško dingusių žmonių ir daiktų.
+7542	Atlieka specializuotus sprogdinimo darbus kasyklose, karjeruose ir statinių griovimo aikštelėse.
+7543	Tikrina, bando, sveria ir rūšiuoja žaliavas, dalis bei ne maisto gaminius. Nustato defektus, nusidėvėjimą ir nuokrypius nuo kokybės reikalavimų.
+7544	Saugo pasėlius, pastatus ir jų aplinką nuo kenkėjų, naikina piktžoles ir padeda mažinti žalą derliui, turtui bei žmonių sveikatai.
+7549	Atlieka kitur nepriskirtus kvalifikuotus amato darbus, pavyzdžiui, formuoja ir poliruoja optinius lęšius arba kuria gėlių kompozicijas parodoms ir vitrinoms.
+8	Šių profesijų darbuotojai vietoje arba nuotoliniu būdu valdo pramonės ir žemės ūkio įrenginius, vairuoja transporto priemones bei judamąsias mašinas. Jie taip pat surenka gaminius iš dalių pagal technines specifikacijas.
+81	Šie operatoriai prižiūri pramonės įrenginius ir valdo mašinas, kurios gamybos metu lieka vienoje vietoje. Jie stebi įrangos veikimą ir tikrina gaminių kokybę.
+811	Šios grupės darbuotojai valdo kasybos, mineralinių žaliavų apdorojimo ir gręžimo įrangą. Jie taip pat valdo betono bei akmens gaminių gamybos ir apdailos mašinas.
+8111	Požeminėse ir antžeminėse kasyklose bei karjeruose mašinomis ir rankiniais įrankiais išgauna uolienas, rūdas bei kitas naudingąsias iškasenas.
+8112	Valdo uolienų, mineralų ir akmens apdorojimo įrangą, stebi, kaip žaliavos smulkinamos, rūšiuojamos bei paruošiamos naudoti ar toliau perdirbti.
+8113	Montuoja ir valdo gręžimo įrangą, skirtą gręžiniams įrengti, uolienų mėginiams paimti, vandeniui, naftai ar dujoms išgauti.
+8114	Valdo mašinas, kuriomis gaminami ir apdailinami surenkamieji betono elementai, bitumo bei akmens gaminiai, liejamas statybai skirtas dirbtinis akmuo.
+812	Šie operatoriai prižiūri ir valdo atskiras technologines operacijas atliekančius įrenginius, skirtus rūdoms perdirbti, metalams apdirbti ir jų paviršiams padengti.
+8121	Valdo ir reguliuoja atskirus rūdų perdirbimo, metalų gryninimo, grūdinimo, valcavimo ar išspaudimo įrenginius, stebi jų veikimą ir atlieka įprastą priežiūrą.
+8122	Valdo metalo poliravimo ir dengimo įrangą, kuria pagerinamas gaminių atsparumas korozijai bei dilimui, suteikiamos dekoratyvinės, elektrinės ar magnetinės savybės.
+813	Šie operatoriai valdo įrangą, kuria iš cheminių medžiagų ir kitų sudedamųjų dalių gaminami vaistai, higienos priemonės, fotografijos medžiagos ir kiti chemijos pramonės produktai.
+8131	Prižiūri ir valdo chemijos pramonės įrenginius, kuriuose maišomos bei apdorojamos žaliavos, ruošiami ir pakuojami cheminiai gaminiai.
+8132	Valdo fotojuostų ir fotopopieriaus gamybos įrangą bei aparatus, kuriais ryškinamos eksponuotos juostos ir spausdinamos nuotraukos.
+814	Šių mašinų operatoriai ruošia gumos ir plastikų mišinius, formuoja iš jų detales ir gaminius arba gamina įvairias pakuotes bei kitus dirbinius iš popieriaus ir kartono.
+8141	Valdo gumos mišinių ruošimo įrangą ir mašinas, kuriomis iš natūralaus ar sintetinio kaučiuko gaminamos padangos, avalynė, izoliacinės medžiagos ir kiti gaminiai.
+8142	Valdo mašinas, kuriose iš žaliavų mišinių ruošiami plastikai ir formuojamos įvairių dydžių bei paskirties plastikinės detalės.
+8143	Prižiūri ir valdo mašinas, kuriomis iš popieriaus, kartono ir panašių medžiagų gaminamos dėžutės, vokai, maišeliai bei kiti gaminiai.
+815	Šie operatoriai valdo pluošto, verpalų, audinių, odų ir kailių apdorojimo mašinas. Jie taip pat dirba su drabužių, avalynės ir kitų gaminių gamybos, taisymo bei valymo įranga.
+8151	Valdo natūralaus pluošto ruošimo, verpimo, siūlų dvejinimo, sukimo ir vyniojimo mašinas, stebi verpalų tolygumą bei tvirtumą.
+8152	Derina ir valdo audimo bei mezgimo mašinas, kuriomis gaminami audiniai, trikotažas, nėriniai, kilimai ir kiti tekstilės gaminiai. Prižiūri, kaip mašinos dygsniuoja ar siuvinėja audinius.
+8153	Siuvimo ir siuvinėjimo mašinomis siuva, taiso ir puošia tekstilės, odos ar kailio gaminius, apsiūna sagų kilpas, prisiuva sagas ir įtvirtina akutes.
+8154	Valdo įrenginius, kuriais balinami, dažomi, valomi, sutraukiami ar kitaip apdorojami tekstilės pluoštai, verpalai bei audiniai.
+8155	Valdo mašinas, kuriomis gyvūnų odos ir kailiai valomi, rauginami, šlifuojami, dažomi ir paruošiami tolesnei gamybai.
+8156	Valdo ir prižiūri avalynės, rankinių ir kitų aksesuarų gamybos bei taisymo mašinas. Dažniausiai dirba su odos gaminiais.
+8157	Skalbyklose ir cheminėse valyklose valdo skalbimo, cheminio valymo, lyginimo ir kitas audinių priežiūros mašinas.
+8159	Dirba su kitur nepriskirtomis tekstilės, odos ir kailių apdirbimo mašinomis, pavyzdžiui, gaminančiomis kepures, palapines, čiužinius, pynes ar apdailos juosteles.
+816	Šie operatoriai derina ir prižiūri maisto pramonės įrangą, skirtą mėsai, žuvims, grūdams ir kitoms žaliavoms apdoroti, kepiniams bei gėrimams gaminti. Grupei priklauso ir tabako apdorojimo mašinų operatoriai.
+8160	Valdo skerdimo, mėsos išpjaustymo, produktų smulkinimo, maišymo, kaitinimo, kepimo ar šaldymo mašinas. Stebi maisto, gėrimų ar tabako žaliavų perdirbimo eigą.
+817	Šios grupės darbuotojai valdo lentpjūvių įrangą ir medienos plokščių, plaušienos bei popieriaus gamybos įrenginius. Jie ruošia medieną ir jos perdirbimo produktus toliau naudoti.
+8171	Prižiūri ir valdo įrenginius, kuriais iš medienos ar kitų celiuliozinių žaliavų ruošiama plaušiena, gaminamas, dengiamas ir apdailinamas popierius.
+8172	Valdo lentpjūvių ir kitą pirminio medienos apdirbimo įrangą. Ja pjauna rąstus, ruošia medienos lukštą, gamina fanerą bei medienos drožlių plokštes.
+818	Čia priskiriami stiklo ir keramikos gamybos, garo jėgainių bei katilinių, pakavimo ir ženklinimo įrangos operatoriai. Grupė apima ir kitus stacionariųjų mašinų operatorius, nepriskirtus konkrečiai gamybos šakai.
+8181	Valdo krosnis ir kitą stiklo, keramikos, porceliano, plytelių bei plytų gamybos įrangą, prižiūri gaminių terminį apdorojimą ir dekoravimą.
+8182	Valdo ir prižiūri garo variklius, katilus, turbinas bei pagalbinius įrenginius, tiekiančius energiją ir šilumą pastatams, pramonės įmonėms ar laivams.
+8183	Valdo mašinas, kurios sveria, pakuoja ir ženklina produktus, pripildo butelius ar kitą tarą ir klijuoja etiketes.
+8189	Prižiūri ir valdo stacionariąsias mašinas, kurioms nenumatytas atskiras pogrupis, pavyzdžiui, silicio lustų gamybos ar kabelių ir lynų sujungimo įrangą.
+82	Šie darbuotojai pagal nustatytą darbų tvarką jungia iš anksto pagamintas dalis į mazgus, įrenginius ar baigtus gaminius. Surinkimo linijose kiekvienas darbuotojas gali atlikti tik dalį operacijų.
+821	Ši grupė apima mechaninių mašinų, elektros ir elektroninės įrangos bei kitų gaminių surinkimą. Darbuotojai sujungia dalis pagal techninius brėžinius ir tikrina surinktus mazgus.
+8211	Pagal nustatytą technologinę tvarką surenka variklių, transporto priemonių, turbinų, orlaivių ir kitų mašinų mechaninius mazgus.
+8212	Pagal technines specifikacijas surenka ar keičia elektros, elektromechaninės ir elektroninės įrangos komponentus, tikrina jų sujungimus.
+8219	Iš paruoštų dalių surenka kitur nepriskirtus gaminius, pavyzdžiui, baldus, duris, dėžes, akinių rėmelius ar plastikinius žaislus. Patikrina, ar gaminiai atitinka brėžinius.
+83	Šiai grupei priklauso lokomotyvų mašinistai, motorinių transporto priemonių vairuotojai, judamųjų žemės ūkio bei pramonės įrenginių operatoriai ir laivų denio darbininkai.
+831	Šie darbuotojai vairuoja lokomotyvus arba padeda mašinistams, formuoja traukinių sąstatus, reguliuoja geležinkelio eismą ir prižiūri krovininius traukinius kelionėje.
+8311	Valdo keleivinių ar krovininių traukinių lokomotyvus arba padeda juos valdyti mašinistams. Kelionės metu stebi lokomotyvo įrenginių veikimą.
+8312	Prižiūri krovininius traukinius, valdo geležinkelio signalus ir iešmus, perstato vagonus ir formuoja sąstatus stotyse, kasyklose ar karjeruose.
+832	Šie vairuotojai lengvaisiais automobiliais, furgonais, motociklais ir motoriniais triračiais veža keleivius, medžiagas ar prekes ir rūpinasi transporto priemonių būkle.
+8321	Vairuoja ir prižiūri motociklus bei motorinius triračius, pritaikytus keleiviams vežti arba siuntoms, prekėms ir medžiagoms pristatyti.
+8322	Lengvaisiais automobiliais, taksi ar furgonais veža keleivius, pristato paštą bei prekes, prižiūri vairuojamas transporto priemones.
+833	Šios grupės darbuotojai autobusais, troleibusais ir tramvajais veža keleivius arba sunkiosiomis krovininėmis transporto priemonėmis gabena prekes, skysčius, paštą ir sunkius krovinius.
+8331	Vairuoja miesto ar tolimojo susisiekimo autobusus, troleibusus ir tramvajus, rūpinasi keleivių įlaipinimu, išlaipinimu ir kelionės saugumu.
+8332	Vairuoja ir prižiūri sunkvežimius bei vilkikus, trumpais ir ilgais maršrutais gabena prekes, skysčius bei sunkias medžiagas.
+834	Šie operatoriai vairuoja ir valdo specialiąsias mašinas, kuriomis dirbama žemė, tvarkomi miškai, kasamas ir perkeliamas gruntas arba keliami bei gabenami kroviniai.
+8341	Valdo ir prižiūri traktorius, kombainus bei kitas judamąsias mašinas, skirtas augalininkystės, sodininkystės ir miškų ūkio darbams.
+8342	Ekskavatoriais, buldozeriais, greideriais ir kita technika kasa, perkelia, paskleidžia, lygina bei tankina gruntą ir panašias medžiagas.
+8343	Valdo stacionariuosius ir mobiliuosius kranus, keltuvus bei kitus kėlimo įrenginius, stebi jų veikimą keliant ir perkeliant krovinius.
+8344	Vairuoja ir valdo šakinius krautuvus bei panašias mašinas, kuriomis perveža ir kelia padėklus su prekėmis, krauna juos į rietuves ar stelažus.
+835	Šiai grupei priklauso jūrų ir vidaus vandenų laivų denio įgulos nariai, atliekantys budėjimo, švartavimo ir laivo priežiūros darbus.
+8350	Budi denyje, pagal nurodymus vairuoja laivą, tvarko švartavimo lynus ir krovos įrangą. Prižiūri laivo denį, korpusą bei gelbėjimo priemones.
+9	Šios grupės darbuotojai atlieka paprastus pasikartojančius darbus, kuriems gali prireikti rankinių įrankių ir nemažai fizinių pastangų.
+91	Valytojai ir pagalbininkai palaiko švarą namuose, įstaigose bei transporto priemonėse. Jie taip pat rankomis skalbia, valo ir lygina drabužius bei kitus tekstilės gaminius.
+911	Šie darbuotojai tvarko gyvenamąsias patalpas, svečių kambarius, biurus ir keleivinio transporto salonus, valo baldus bei įrangą ir prižiūri namų tekstilę.
+9111	Šluoja, siurbia ir plauna patalpas, prižiūri skalbinius, perka buities reikmenis, ruošia bei patiekia maistą ir padeda atlikti kitus namų ruošos darbus.
+9112	Valo ir tvarko biurus, viešbučių kambarius, kitas įstaigų patalpas bei keleivinių transporto priemonių salonus, keičia patalynę ir papildo higienos priemonių atsargas.
+912	Šie darbuotojai rankomis plauna transporto priemones, langus, vitrinas ir kitus paviršius, valo tekstilės gaminius ir atlieka specializuotus valymo darbus.
+9121	Rankomis skalbia, lygina arba chemiškai valo drabužius, patalynę ir kitus tekstilės gaminius, šalina dėmes.
+9122	Plauna ir poliruoja transporto priemonių išorę, siurbia bei valo salonus, sėdynes, langus ir kitus paviršius.
+9123	Plauna ir blizgina pastatų langus, vitrinas, stiklines pertvaras bei kitus stiklo paviršius.
+9129	Atlieka kitur nepriskirtus valymo darbus. Naudodami specialią įrangą ir priemones valo kilimus, minkštus baldus, akmens sienas, baseinus ar aušinimo bokštus.
+92	Šie darbininkai atlieka paprastus pasikartojančius darbus žemės ir miškų ūkiuose, parkuose, soduose, žvejybos bei akvakultūros įmonėse.
+921	Padeda auginti ir prižiūrėti augalus bei gyvūnus, surinkti derlių, tvarkyti želdynus ir miškus, auginti ar gaudyti žuvis. Darbus atlieka pagal ūkio darbuotojų nurodymus.
+9211	Padeda sodinti ir prižiūrėti lauko augalus, skina vaisius, renka riešutus bei daržoves ir atlieka kitus pagalbinius derliaus nuėmimo darbus.
+9212	Šeria gyvulius ir paukščius, tvarko jų laikymo vietas, padeda prižiūrėti kitus ūkiuose auginamus gyvūnus, įskaitant vabzdžius.
+9213	Mišriame ūkyje prižiūri pasėlius, padeda nuimti derlių, ruošia pašarus, šeria gyvulius ir valo jų laikymo patalpas.
+9214	Soduose, parkuose, daigynuose ir šiltnamiuose padeda sodinti, laistyti bei prižiūrėti medžius, krūmus, gėles ir daržoves, ruošia sodmenis bei sėklas.
+9215	Padeda sodinti ir prižiūrėti mišką, tvarko kirtavietes, atlieka pagalbinius medienos ruošos bei pjovimo darbus.
+9216	Padeda auginti, gaudyti ir surinkti žuvis bei kitus vandens organizmus akvakultūros ūkiuose, vidaus vandenyse, priekrantėje ar atviroje jūroje.
+93	Šie darbininkai padeda kasyklose, statybvietėse, gamybos įmonėse ir sandėliuose. Jie taip pat krauna ir gabena krovinius, valdo rankines, pedalines ar gyvulių traukiamas transporto priemones.
+931	Šie darbuotojai padeda išgauti naudingąsias iškasenas, statyti, remontuoti ir griauti statinius. Jie perneša medžiagas, tvarko darbo vietas ir atlieka kitus paprastus fizinius darbus.
+9311	Kasyklose ir karjeruose padeda paruošti darbo vietas, perneša įrankius, renka, krauna ir perveža išgautas medžiagas.
+9312	Atlieka pagalbinius darbus tiesiant bei remontuojant kelius ir geležinkelius, statant užtvankas ar kitus inžinerinius statinius. Kasa gruntą, paskleidžia medžiagas ir tvarko darbo vietą.
+9313	Padeda statyti ir griauti pastatus, atneša įrankius bei statybines medžiagas, renka ir išneša statybines atliekas.
+932	Šie darbininkai padeda mašinų operatoriams ir surinkėjams gamybos įmonėse, rankomis atlieka pasikartojančias ruošimo, pakavimo ir kitas pagalbines užduotis.
+9321	Rankomis sveria, vynioja, pakuoja ir ženklina medžiagas bei gaminius, sudeda juos į dėžes ar kitą tarą.
+9329	Tiekia medžiagas prie mašinų ir surinkimo linijų, rūšiuoja detales ir atlieka kitus paprastus gamybos darbus. Gatavų gaminių pakavimas ir ženklinimas priskiriami atskiram pogrupiui.
+933	Šie darbuotojai veža keleivius ar prekes rankinėmis, pedalinėmis ar gyvulių traukiamomis transporto priemonėmis, tvarko krovinius bei bagažą ir pildo prekių lentynas.
+9331	Dviračiais, rikšomis, rankiniais vežimėliais ar panašiomis priemonėmis veža keleivius, pristato pranešimus, siuntas ir prekes.
+9332	Vadelioja keleivius ar krovinius vežančius kinkinius ir valdo gyvulių traukiamas žemės ūkio ar kitas mašinas.
+9333	Pakuoja, neša, pakrauna ir iškrauna baldus bei kitus daiktus, tvarko laivų ir orlaivių krovinius, krauna ir rikiuoja prekes sandėliuose.
+9334	Papildo parduotuvių lentynas ir ekspozicijas prekėmis, prižiūri, kad jos būtų švarios, tvarkingai išdėstytos ir lengvai pasiekiamos pirkėjams.
+94	Šios grupės darbuotojai padeda ruošti ir patiekti maistą bei gėrimus, gamina paprastus patiekalus pagal užsakymus, palaiko švarą virtuvėje ir valgomajame.
+941	Šiai grupei priklauso greitojo maisto ruošėjai ir virtuvės pagalbininkai. Jie paruošia produktus, atlieka paprastus gaminimo darbus, nurenka stalus ir plauna indus.
+9411	Pagal užsakymą iš kelių sudedamųjų dalių greitai paruošia nesudėtingus patiekalus ir gėrimus. Gali priimti užsakymus ir aptarnauti klientus prie prekystalio ar stalų.
+9412	Padeda virtuvės darbuotojams paruošti produktus, nurenka stalus, plauna indus bei įrankius, valo virtuvės patalpas ir darbo paviršius.
+95	Šie darbuotojai gatvėse, stotyse ir kitose viešose vietose parduoda ne maisto prekes arba teikia įvairias paslaugas praeiviams.
+951	Grupė apima vietoje teikiamas smulkias paslaugas viešose erdvėse, nuo avalynės ir automobilių langų valymo iki daiktų priežiūros bei nedidelių pavedimų vykdymo.
+9510	Gatvėse ar kitose viešose vietose valo batus, plauna automobilių langus, dalija lankstinukus, prižiūri klientų daiktus ar vykdo smulkius pavedimus.
+952	Šie prekeiviai gatvėse ir kitose viešose vietose siūlo nedidelį ne maisto prekių asortimentą. Paruošto vartoti maisto pardavėjai priskiriami kitai grupei.
+9520	Siūlo ir parduoda smulkias ne maisto prekes praeiviams gatvėse, keleiviams stotyse ar žiūrovams prie kino teatrų ir kitų renginių vietų.
+96	Šie darbininkai surenka ir rūšiuoja atliekas, tvarko viešąsias erdves, išnešioja siuntas ar atlieka įvairius paprastus priežiūros darbus įstaigose bei namų ūkiuose.
+961	Grupė apima atliekų surinkimą iš pastatų, kiemų ir gatvių, antrinių žaliavų atranką ir viešųjų vietų valymą.
+9611	Iš pastatų, kiemų, gatvių bei kitų vietų surenka buitines atliekas ir antrines žaliavas, sukrauna jas į atliekavežius ir išveža.
+9612	Atliekų tvarkymo įmonėse, sąvartynuose ar viešose vietose atpažįsta ir atrenka perdirbti tinkamus daiktus, rūšiuoja juos pagal medžiagas.
+9613	Šluoja ir valo kiemus, gatves, parkus, stočių, oro uostų ir kitas viešąsias teritorijas, surenka šiukšles ir palaiko tvarką.
+962	Šie darbininkai pristato siuntas, neša bagažą, atlieka smulkų remontą, aptarnauja prekybos automatus ir nurašo skaitiklių rodmenis. Jie taip pat gabena vandenį ar malkas ir aptarnauja lankytojus.
+9621	Pėsčiomis išnešioja pranešimus, dokumentus ir siuntas įstaigose ar tarp jų, pristato siuntinius gyventojams. Viešbučiuose, stotyse ir oro uostuose neša keleivių bagažą.
+9622	Valo, dažo ir prižiūri pastatus, jų teritorijas bei įrenginius, atlieka smulkius remonto ir kitus pagalbinius ūkio darbus.
+9623	Papildo prekybos automatus prekėmis ir surenka pinigus iš prekybos bei stovėjimo bilietų automatų. Šiam pogrupiui taip pat priklauso darbuotojai, tikrinantys elektros, dujų ir vandens skaitiklių rodmenis.
+9624	Semia vandenį buities reikmėms, renka malkas kurui ar parduoti. Krovinius neša patys arba gabena rankiniais ar gyvulių traukiamais vežimėliais.
+9629	Atlieka kitur nepriskirtus paprastus darbus, pavyzdžiui, išduoda ir tikrina stovėjimo ar įėjimo bilietus, priima daiktus į rūbinę ir padeda renginių lankytojams.

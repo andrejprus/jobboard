@@ -1,3 +1,4 @@
+code|lt|ru|de|es|et|fr|it|lv|pl|pt|uk
 software-development|Programinės įrangos kūrimas|Разработка программного обеспечения|Softwareentwicklung|Desarrollo de software|Tarkvaraarendus|Développement logiciel|Sviluppo software|Programmatūras izstrāde|Tworzenie oprogramowania|Desenvolvimento de software|Розроблення програмного забезпечення
 it-infrastructure|IT infrastruktūra|ИТ-инфраструктура|IT-Infrastruktur|Infraestructura informática|IT-taristu|Infrastructure informatique|Infrastrutture informatiche|IT infrastruktūra|Infrastruktura IT|Infraestrutura informática|ІТ-інфраструктура
 artificial-intelligence-data|Dirbtinis intelektas ir duomenys|Искусственный интеллект и данные|Künstliche Intelligenz und Daten|Inteligencia artificial y datos|Tehisintellekt ja andmed|Intelligence artificielle et données|Intelligenza artificiale e dati|Mākslīgais intelekts un dati|Sztuczna inteligencja i dane|Inteligência artificial e dados|Штучний інтелект і дані

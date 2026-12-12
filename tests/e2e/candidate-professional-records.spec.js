@@ -39,6 +39,10 @@ test('a candidate maintains professional records and picks several pieces of evi
     await main.getByRole('link', { name: 'Certifications', exact: true }).click();
     const pdf = { name: 'credential.pdf', mimeType: 'application/pdf', buffer: pdfDocument() };
     await button('Add certificate').click();
+    const catalog = field('Certification from the catalog');
+    await catalog.selectOption({ label: 'Project Management Professional (PMP)' });
+    const certificationId = Number(await catalog.inputValue());
+    expect(certificationId).toBeGreaterThan(0);
     await field('Certificate name').fill('Accessibility certificate');
     await field('Issuing organization').fill('Design Institute');
     await field('Issue date').fill('2024-05-01');
@@ -50,9 +54,11 @@ test('a candidate maintains professional records and picks several pieces of evi
     await field('Certificate document').setInputFiles(pdf);
     const first = await save('Save certificate');
     expect(first.details).toMatchObject({
+        certification_id: certificationId,
         does_not_expire: true, expiration_date: null, credential_id: 'A11Y-103',
         credential_url: 'https://example.test/credentials/A11Y-103',
     });
+    await expect(main.getByText('Certification from the catalog · Project Management Professional (PMP)', { exact: true })).toBeVisible();
     const download = page.waitForEvent('download');
     await main.getByRole('link', { name: 'Download certificate' }).click();
     expect((await download).suggestedFilename()).toBe('credential.pdf');
@@ -104,6 +110,7 @@ test('a candidate maintains professional records and picks several pieces of evi
     await expect(certificates).toBeFocused();
     await expect(button('Remove Engineering certificate')).toHaveCount(0);
     await expect(button('Remove Accessibility certificate')).toBeVisible();
+    await expect(main.getByRole('region', { name: 'Aistė Jonaitė', exact: true })).toBeVisible();
     const accessibility = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);

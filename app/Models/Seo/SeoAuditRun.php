@@ -4,6 +4,9 @@ namespace App\Models\Seo;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property \Carbon\CarbonImmutable $started_at
+ */
 final class SeoAuditRun extends Model
 {
     public $timestamps = false;

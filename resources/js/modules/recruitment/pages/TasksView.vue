@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -39,7 +40,7 @@ const columns = [{ key: 'title', labelKey: 'employer.ui.task' }, { key: 'status'
 
 function edit(row) {
     editing.value = row?.id ?? null;
-    const date = row?.due_at ? new Date(row.due_at.replace(' ', 'T') + 'Z') : null;
+    const date = row?.due_at ? new Date(row.due_at) : null;
     form.title = row?.title ?? '';
     form.description = row?.description_document ?? row?.description ?? '';
     form.priority = row?.priority ?? TaskPriority.Normal;
@@ -99,6 +100,7 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
             <UiAvatar :name="row.assignee.name" :src="row.assignee.avatar_url" :size="24" decorative />
             <span class="min-w-0 wrap-anywhere">{{ uiText('employer.ui.assignee') }} · {{ row.assignee.name }}</span>
           </p>
+          <RecruitmentDocuments subject="task" :owner="row.id" :company-id="params.company_id" class="mt-2" />
         </template>
         <template #cell-status="{ row }">{{ taskStatusLabel(row.status) }}</template>
         <template #cell-priority="{ row }">{{ priorityLabel(row.priority) }}</template>

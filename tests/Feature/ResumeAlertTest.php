@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Notifications\ResumeAlert;
+use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -44,6 +45,44 @@ class ResumeAlertTest extends TestCase
             ->assertJsonPath('user_id', $employer->id);
 
         $this->assertSame(['skills' => [3]], $employer->resumeAlerts()->first()->search_criteria);
+    }
+
+    public function test_personal_alert_can_be_linked_once_to_an_authorized_workspace_and_keeps_localized_filters(): void
+    {
+        $catalog = app(ReferenceCatalog::class);
+        $category = $catalog->write('categories', null, ['name' => 'Computing']);
+        $group = $catalog->write('subcategories', null, ['name' => 'Development', 'parent_id' => $category->registry_id]);
+        $role = $catalog->write('professions', null, ['name' => 'Web developer', 'labels' => ['de' => 'Webentwickler'], 'parent_id' => $group->id]);
+        $other = $catalog->write('professions', null, ['name' => 'Analyst', 'parent_id' => $group->id]);
+        $position = $catalog->write('positions', null, ['name' => 'PHP developer', 'parent_id' => $role->id]);
+        $owner = $this->employer();
+        $outsider = $this->employer();
+        $de = ['Accept-Language' => 'de'];
+        Sanctum::actingAs($owner);
+        $criteria = ['category_key' => 'computing', 'subcategory_code' => $group->code, 'profession_code' => $role->code, 'specialization_id' => $position->id];
+        $input = ['name' => 'Technical roles', 'keywords' => 'Cloud'];
+        $this->postJson('/api/alerts', $input + ['search_criteria' => ['profession_code' => $other->code] + $criteria])
+            ->assertUnprocessable()->assertJsonValidationErrors('search_criteria.specialization_id');
+        $this->postJson('/api/alerts', $input + ['search_criteria' => ['company_id' => $outsider->company->id]])
+            ->assertUnprocessable()->assertJsonValidationErrors('search_criteria');
+        $id = $this->postJson('/api/alerts', $input + ['search_criteria' => $criteria])->assertCreated()
+            ->assertJsonPath('search_criteria.profession_code', $role->code)->json('id');
+        $this->getJson('/api/alerts', $de)->assertOk()->assertJsonPath('0.filter_labels.2.label', 'Webentwickler');
+        $url = '/api/v1/employer/saved-searches/'.$id.'/link-alert';
+        $this->putJson($url)->assertUnprocessable()->assertJsonValidationErrors('company_id');
+        $this->putJson($url, ['company_id' => $outsider->company->id])->assertForbidden();
+        Sanctum::actingAs($outsider);
+        $this->putJson($url, ['company_id' => $outsider->company->id])->assertNotFound();
+        Sanctum::actingAs($owner);
+        $this->getJson('/api/v1/employer/saved-searches')->assertOk()->assertJsonCount(0, 'data');
+        $this->putJson($url, ['company_id' => $owner->company->id], $de)->assertOk()->assertJsonPath('data.filters.search', 'Cloud')
+            ->assertJsonPath('data.filters.specialization_id', $position->id)->assertJsonPath('data.filter_labels.2.label', 'Webentwickler');
+        $this->putJson($url, ['company_id' => $owner->company->id])->assertOk()->assertJsonPath('data.id', $id);
+        $this->getJson('/api/alerts')->assertOk()->assertJsonCount(0);
+        $this->getJson('/api/v1/employer/saved-searches', $de)->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.filter_labels.2.label', 'Webentwickler');
+        $this->getJson('/api/v1/employer/saved-searches/'.$id, $de)->assertOk()->assertJsonPath('data.filter_labels.2.label', 'Webentwickler');
+        $this->deleteJson('/api/alerts/'.$id)->assertForbidden();
     }
 
     public function test_store_validates_input(): void

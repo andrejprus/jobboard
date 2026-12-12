@@ -6,7 +6,11 @@ use App\Models\JobOffers\RecruitmentOffer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin RecruitmentOffer */
+/**
+ * @mixin RecruitmentOffer
+ * @property-read string $job
+ * @property-read string $company
+ */
 final class OfferSummaryResource extends JsonResource
 {
     public function toArray(Request $request): array

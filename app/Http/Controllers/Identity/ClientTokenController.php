@@ -15,7 +15,6 @@ use App\Services\Identity\AccessTokens;
 use App\Services\Identity\Cabinets;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
 final class ClientTokenController
@@ -46,8 +45,8 @@ final class ClientTokenController
 
     public function destroy(Request $request, AccessTokens $tokens): Response
     {
-        $token = $request->user()->currentAccessToken();
-        abort_unless($token instanceof PersonalAccessToken, 403);
+        $token = AccessTokens::deviceToken($request->user()->currentAccessToken());
+        abort_if($token === null, 403);
 
         $tokens->revokeDevice($request->user(), $token);
 

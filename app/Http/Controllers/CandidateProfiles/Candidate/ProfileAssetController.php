@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\CandidateProfiles\Candidate;
 
 use App\Actions\CandidateProfiles\ManageProfileAvatar;
+use App\Actions\CandidateProfiles\ManageProfileCover;
+use App\Http\Requests\CandidateProfiles\StoreCoverRequest;
+use App\Http\Responses\ProfileCoverImage;
 use App\Http\Requests\CandidateProfiles\EmployerAvatarRequest;
 use App\Http\Requests\CandidateProfiles\StoreAvatarRequest;
 use App\Http\Requests\Companies\CompanyFilterRequest;
@@ -20,6 +23,41 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ProfileAssetController
 {
     public function __construct(private readonly CareerProfile $career) {}
+
+    public function storeCover(StoreCoverRequest $request, ManageProfileCover $cover): CandidatePrivateResource
+    {
+        $user = $request->user();
+        $cover->replace($user, $request->validated('cover'));
+
+        return new CandidatePrivateResource($this->career->describeForEdit($user));
+    }
+
+    public function removeCover(Request $request, ManageProfileCover $cover): CandidatePrivateResource
+    {
+        $user = $request->user();
+        $cover->replace($user, null);
+
+        return new CandidatePrivateResource($this->career->describeForEdit($user));
+    }
+
+    public function cover(ImageVariantRequest $request, ProfileAssetQuery $assets): StreamedResponse
+    {
+        return ProfileCoverImage::respond($assets->cover($request->user()->id), $request->safe()->nullableInteger('w'));
+    }
+
+    public function publicCover(ImageVariantRequest $request, int $candidate, ProfileAssetQuery $assets): StreamedResponse
+    {
+        $candidateId = $assets->visibleUser(null, $candidate, 'avatar', $request->user('sanctum'));
+
+        return ProfileCoverImage::respond($assets->cover($candidateId), $request->safe()->nullableInteger('w'));
+    }
+
+    public function employerCover(EmployerAvatarRequest $request, int $candidate, ProfileAssetQuery $assets): StreamedResponse
+    {
+        $candidateId = $assets->visibleUser($this->employerCompany($request), $candidate, 'avatar');
+
+        return ProfileCoverImage::respond($assets->cover($candidateId), $request->safe()->nullableInteger('w'));
+    }
 
     public function storeAvatar(StoreAvatarRequest $request, ManageProfileAvatar $avatar): CandidatePrivateResource
     {

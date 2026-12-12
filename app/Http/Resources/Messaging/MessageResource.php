@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\Messaging;
 
+use App\Models\Messaging\Message;
 use App\Http\Resources\Support\UnwrappedResource;
 use App\Models\Messaging\MessageAttachment;
 use Illuminate\Http\Request;
 
+/** @mixin Message */
 final class MessageResource extends UnwrappedResource
 {
     public function __construct(

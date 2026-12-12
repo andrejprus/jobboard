@@ -7,6 +7,18 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Pagination\LengthAwarePaginator;
 
+/**
+ * @property-read int $id
+ * @property-read string $name
+ * @property-read string|null $native_name
+ * @property-read array<string,string>|null $labels
+ * @property-read array<string,string>|null $description_labels
+ * @property-read string|null $description
+ * @property-read string $slug
+ * @property-read bool $is_active
+ * @property-read int $sort_order
+ * @property-read list<string>|null $alternate_names
+ */
 abstract class LocationResource extends JsonResource
 {
     final public function __construct(mixed $resource, protected readonly string $locale)

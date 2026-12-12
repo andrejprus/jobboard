@@ -15,6 +15,7 @@ Route::middleware('can:candidates.search')->group(function () {
     Route::delete('/favorite-candidates/{candidate}', [CandidateWorkspaceController::class, 'removeCandidate'])->where(RouteId::constraints('candidate'))->name('favorite-candidates.destroy');
     Route::get('/saved-searches', [CandidateWorkspaceController::class, 'searches'])->name('saved-searches.index');
     Route::post('/saved-searches', [CandidateWorkspaceController::class, 'saveSearch'])->name('saved-searches.store');
+    Route::put('/saved-searches/{search}/link-alert', [CandidateWorkspaceController::class, 'linkAlert'])->where(RouteId::constraints('search'))->name('saved-searches.link-alert');
     Route::get('/saved-searches/{search}', [CandidateWorkspaceController::class, 'search'])->where(RouteId::constraints('search'))->name('saved-searches.show');
     Route::delete('/saved-searches/{search}', [CandidateWorkspaceController::class, 'removeSearch'])->where(RouteId::constraints('search'))->name('saved-searches.destroy');
     Route::get('/candidate-lists', [CandidateWorkspaceController::class, 'lists'])->name('candidate-lists.index');

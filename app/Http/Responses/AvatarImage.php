@@ -3,8 +3,9 @@
 namespace App\Http\Responses;
 
 use App\Models\Avatars\AvatarAsset;
+use App\Services\Avatars\AvatarVariants;
+use App\Services\Avatars\ProfileAvatarPath;
 use App\Services\Integrations\CareerFileStorage;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class AvatarImage
@@ -15,21 +16,28 @@ final class AvatarImage
             return self::respond($asset['catalog'], $width);
         }
 
-        $path = $width === null ? null : CareerFileStorage::inlineImagePath($asset);
+        $path = ProfileAvatarPath::existing($asset['path'] ?? null);
+        abort_unless($path !== null && CareerFileStorage::inlineImagePath($asset) === $path, 404);
+        $variant = $width === null ? null : ImageVariant::webp($path, $width);
+        $response = $variant ?? CareerFileStorage::read($asset, inline: true);
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
 
-        return ($path !== null && $width !== null ? ImageVariant::webp($path, $width) : null)
-            ?? CareerFileStorage::read($asset, inline: true);
+        return $response;
     }
 
     public static function respond(AvatarAsset $asset, ?int $width): StreamedResponse
     {
-        abort_unless($asset->isAvailable() && in_array($asset->mime, ['image/jpeg', 'image/png', 'image/webp'], true), 404);
-        $variant = $width === null ? null : ImageVariant::webp($asset->path, $width);
+        abort_unless($asset->assignable, 404);
 
-        return $variant ?? Storage::disk('local')->response($asset->path, 'avatar', [
-            'Content-Type' => $asset->mime,
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return self::preview($asset, $width);
+    }
+
+    public static function preview(AvatarAsset $asset, ?int $width): StreamedResponse
+    {
+        abort_unless($asset->verified(), 404);
+        $variant = $width === null ? null : AvatarVariants::path($asset, $width);
+
+        return $variant === null ? PrivateFileResponse::inline($asset->path, $asset->mime)
+            : PrivateFileResponse::inline($variant, 'image/webp');
     }
 }

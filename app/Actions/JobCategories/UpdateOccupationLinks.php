@@ -8,6 +8,8 @@ use App\Models\JobCategories\OccupationReferenceLink;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Queries\JobCategories\OccupationLinks;
 use App\Services\Audit\AuditLogger;
+use App\Services\JobCategories\LpkDataset;
+use App\Services\JobCategories\OccupationIndex;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -39,6 +41,7 @@ final readonly class UpdateOccupationLinks
             OccupationReferenceLink::query()->upsert(array_map(static fn (int $target): array => [
                 'occupation_id' => $id, 'kind' => $kind->value, 'reference_id' => $target, 'enabled' => true,
             ], $added), ['occupation_id', 'kind', 'reference_id'], ['enabled']);
+            OccupationIndex::invalidate();
             $this->audit->record('reference.occupation_links_updated', null, [
                 'entry_id' => $id, 'kind' => $kind->value, 'added' => count($added), 'removed' => count($removed),
             ]);
@@ -52,6 +55,13 @@ final readonly class UpdateOccupationLinks
     {
         if ($added === []) {
             return;
+        }
+        if ($kind === OccupationLinkKind::Category && $profession->sourceRecords()->where('source',LpkDataset::SOURCE)->exists()) {
+            throw ValidationException::withMessages(['reference_ids'=>__('jobboard_validation.occupation_branch')]);
+        }
+        if ($kind === OccupationLinkKind::Related && (in_array($profession->id, $added, true)
+            || $profession->linkedOccupations()->wherePivot('kind', $kind)->whereKey($added)->exists())) {
+            throw ValidationException::withMessages(['reference_ids' => __('jobboard_validation.active_option')]);
         }
         $valid = ReferenceEntry::query()->whereKey($added)->whereIn('kind', $kind->targetKinds())
             ->where('active', true)->withoutInactiveAncestors()

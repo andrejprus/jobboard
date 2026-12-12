@@ -33,7 +33,7 @@ final readonly class InviteCandidate
             if (CandidateActivityEvent::query()->where($key)->exists()) {
                 return false;
             }
-            $form = $job->jobFormDetails?->data ?? [];
+            $form = $job->jobFormDetails->data ?? [];
             ApiProblem::unless($job->acceptsApplications($form['conditions']['application_deadline'] ?? null), 422, 'jobboard_validation.applications_closed');
             ApiProblem::when(($form['application']['method'] ?? 'internal') === 'external', 422, 'jobboard_validation.applications_external');
             CandidateActivity::record($profile, CandidateActivityKind::ApplicationInvite, $actor, $company, $job->id);

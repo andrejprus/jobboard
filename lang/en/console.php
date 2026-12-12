@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'digests' => [
+        'description' => 'Find new matches for saved searches',
+        'preview' => 'Preview deliveries without writing or sending. Omit --send.',
+        'send' => 'Send eligible notices and subscribed emails',
+    ],
+    'taxonomy' => [
+        'description' => 'Check the occupational catalog, relationships and translation coverage',
+        'examples' => 'Show 0 to 100 example records per issue',
+        'import' => 'Import a verified local ESCO release',
+        'source' => 'Specify a directory containing the ESCO manifest and data files',
+        'locale' => 'Use a registered language code to synchronize its translations',
+    ],
+    'lpk' => [
+        'description' => 'Check and import the Lithuanian Classification of Occupations',
+        'check' => 'Check source data and all language packages',
+        'dry-run' => 'Preview additions, changes and conflicts without writing',
+        'apply' => 'Import validated records in one transaction',
+        'sync-missing' => 'Fill only missing translations in existing records',
+        'installed' => 'Use stored records for the check or export',
+        'export' => 'Export codes, parent links and translations as JSON',
+        'mode' => 'Choose one operation. Use --installed only when checking or exporting.',
+    ],
     'admin' => [
         'description' => 'Create an administrator account',
         'email' => 'E-mail address of the new administrator',
@@ -85,7 +107,7 @@ return [
     'icons_sync' => [
         'force' => 'Allow the import in production',
         'requires_force' => 'Pass --force to import in production.',
-        'synced' => 'Updated :count entries in the Tabler catalog.',
+        'synced' => 'Updated :count entries in the Lucide catalog.',
     ],
     'translation_scan' => [
         'description' => 'Check catalog syntax, parameters and references in PHP, Blade, Vue and TypeScript',

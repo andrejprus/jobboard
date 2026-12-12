@@ -1,4 +1,5 @@
 <script setup>
+import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -290,6 +291,7 @@ function updateStatus(row, status) {
                 <UiButton icon="close" variant="ghost" :disabled="saving" @click="cancellation = row">{{ t('employer.ui.cancel-interview') }}</UiButton>
               </template>
             </div>
+            <RecruitmentDocuments v-if="meta.can_manage" subject="interview" :owner="row.id" :company-id="params.company_id" />
           </li>
         </ul>
         <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />

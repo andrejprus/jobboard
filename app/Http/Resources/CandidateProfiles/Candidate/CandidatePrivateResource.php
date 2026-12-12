@@ -20,6 +20,9 @@ class CandidatePrivateResource extends JsonResource
         }
         $data += array_filter($user->only(['first_name', 'last_name', 'country_code']), fn ($value) => $value !== null);
         $profile = $this->resource['profile'];
+        if ($this->resource['has_cover'] ?? false) {
+            $data['cover_url'] = ProfileAssets::coverUrl($user->id, 'candidate');
+        }
         $avatar = ProfileAssets::avatarUrl($profile, $user->id, 'candidate');
         if ($avatar !== null) {
             $data['avatar'] = $avatar;

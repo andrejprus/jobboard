@@ -2,6 +2,7 @@ import argparse
 from base64 import b64encode
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import ftplib
 import hashlib
 from io import BytesIO
@@ -21,7 +22,7 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from deployment_data import migrate_release, prepare_data, release_migrations, seed_release, sync_data
+from deployment_data import migrate_release, prepare_data, release_migrations, seed_release, sync_data, verify_system_release
 
 
 # The publisher's own code. When it builds a release this is an exported commit; local data stays in the project.
@@ -31,6 +32,7 @@ PINNED_COMMIT = os.environ.get('JOBBOARD_PUBLISHER_COMMIT')
 MANIFEST = 'jobboard/.deploy-manifest.json'
 VITE_MANIFEST = 'public_html/build/manifest.json'
 LOCK = 'jobboard/.jobboard-deploy.lock'
+RECOVERY_LOCK = 'jobboard/.jobboard-deploy-recovery.lock'
 STAGING_FILE = f'{LOCK}/payload'
 MAX_MANIFEST = 8 * 1024 * 1024
 ERRORS = ftplib.all_errors + (ValueError, subprocess.CalledProcessError)
@@ -279,12 +281,43 @@ class Remote:
             return None
         changed = re.fullmatch(r'(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\.\d+)?', found.get('modify', ''))
         when = '{}-{}-{} {}:{}:{} UTC'.format(*changed.groups()) if changed else 'неизвестно когда'
-        return (f'На сервере есть блокировка {LOCK}, изменена {when}. Убедитесь, что другая публикация не идёт, '
-                'и только после этого удалите этот каталог вместе с файлом payload, если он остался.')
+        hint = f" Для проверки пустой блокировки старше суток укажите --recover-empty-lock {found['modify']}." if changed else ''
+        return f'На сервере есть блокировка {LOCK}, изменена {when}. Проверьте, завершился ли прошлый выпуск.' + hint
+
+    def check_empty_lock(self, expected):
+        self.listings.clear()
+        before = self.stat(LOCK)
+        if not before or before.get('type') != 'dir' or before.get('modify') != expected:
+            raise ValueError('Блокировка отсутствует или изменилась. Повторите проверку выпуска.')
+        try:
+            modified = datetime.strptime(expected.split('.')[0], '%Y%m%d%H%M%S').replace(tzinfo=timezone.utc)
+        except ValueError as error:
+            raise ValueError('Не удалось проверить время изменения блокировки.') from error
+        if time() - modified.timestamp() < 24 * 3600:
+            raise ValueError('С момента изменения блокировки прошло меньше суток.')
+        if any(facts.get('type') not in ('cdir', 'pdir') for facts in self.entries(LOCK).values()):
+            raise ValueError('В каталоге блокировки есть файлы. Автоматическое восстановление остановлено.')
+        self.listings.clear()
+        if self.stat(LOCK) != before:
+            raise ValueError('Блокировка изменилась во время проверки.')
 
     @contextmanager
-    def lock(self):
+    def lock(self, recover=None):
         self.ensure_dir('jobboard')
+        if recover:
+            # Serialize stale-lock checks. A second recovery must not remove a newly acquired lock.
+            try:
+                self.ftp.mkd(self.path(RECOVERY_LOCK))
+            except ftplib.error_perm as error:
+                raise ValueError(f'Восстановление уже выполняется или нет доступа к {RECOVERY_LOCK}.') from error
+            try:
+                self.check_empty_lock(recover)
+                self.ftp.rmd(self.path(LOCK))
+                self.listings.clear()
+                print('Снята проверенная пустая блокировка предыдущего выпуска.')
+            finally:
+                self.ftp.rmd(self.path(RECOVERY_LOCK))
+
         try:
             self.ftp.mkd(self.path(LOCK))
         except ftplib.error_perm as error:
@@ -347,7 +380,12 @@ def make_plan(remote, files, web_root=False, *, force_upload=False):
         raise ValueError('FTP-аккаунту нужен доступ к каталогу домена, где виден public_html и может быть создан соседний закрытый jobboard.')
     old, pending = previous_state(remote)
     uploads = []
-    for path in sorted(files, key=upload_order):
+    start = reported = monotonic()
+    for number, path in enumerate(sorted(files, key=upload_order), 1):
+        now = monotonic()
+        if now - reported >= 5:
+            print(f'Сверено {number - 1} из {len(files)} файлов. Прошло {round(now - start)} с.')
+            reported = now
         details = remote.file(path)
         if force_upload or old.get(path) != files[path].digest or details is None or details.get('size') != str(files[path].size):
             uploads.append(path)
@@ -615,18 +653,21 @@ def connection_settings():
 
 
 def run(ftp, directory, release, args):
+    recover = vars(args).get('recover_empty_lock')
     force_upload = vars(args).get('force_upload', False)
     if args.data_only:
         ftp.cwd(directory)
         remote = Remote(ftp, direct=True)
         active_rules = public_router_status(remote)
         report_lock(remote)
+        if recover:
+            remote.check_empty_lock(recover)
         application = release / 'jobboard' if release else PROJECT
         data = prepare_data(PROJECT, args.data_source, args.web_root, application)
         if args.dry_run:
             print('Предварительная проверка завершена. На сервере изменений нет.')
             return
-        with remote.lock():
+        with remote.lock(recover):
             verify_web_root(remote, args.web_root, active_rules)
             sync_data(remote, PROJECT, args.web_root, data, application)
         return
@@ -637,6 +678,7 @@ def run(ftp, directory, release, args):
     if inventory:
         print(f'Для сверки и применения подготовлены миграции выпуска: {inventory[0]}.')
     if args.seed_system:
+        verify_system_release(release / 'jobboard')
         print('После сверки миграций будет выполнено системное заполнение базы на сервере.')
     ftp.cwd(directory)
     print(f'Проверяю файлы в каталоге сервера {ftp.pwd()}.')
@@ -645,6 +687,8 @@ def run(ftp, directory, release, args):
     if args.web_root:
         del files['public_html/.htaccess']
     report_lock(remote)
+    if recover:
+        remote.check_empty_lock(recover)
     if force_upload:
         print('Полная перезапись файлов выпуска, включая совпадающие с предыдущим манифестом.')
     plan = make_plan(remote, files, args.web_root, force_upload=force_upload)
@@ -659,7 +703,7 @@ def run(ftp, directory, release, args):
     if args.dry_run:
         print('Предварительная проверка завершена. На сервере изменений нет.')
         return
-    with remote.lock():
+    with remote.lock(recover):
         if make_plan(remote, files, args.web_root, force_upload=force_upload) != plan:
             raise ValueError('Сервер изменился после проверки. Запустите публикацию заново.')
         bundle_url = None
@@ -675,11 +719,14 @@ def run(ftp, directory, release, args):
         if args.migrate:
             migrate_release(remote, args.web_root, inventory)
         if args.seed_system:
-            seed_release(remote, args.web_root, inventory)
+            seed_release(remote, args.web_root, inventory, release / 'jobboard/database/data')
         if uploads or obsolete or pending:
             remote.write_state({path: file.digest for path, file in files.items()}, set())
         if args.merge_data:
             sync_data(remote, PROJECT, args.web_root, data, release / 'jobboard')
+        if vars(args).get('replace_site'):
+            from installation_sync import publish_installation
+            publish_installation(remote, args.installation, resume=args.resume_site)
     print(f'Публикация завершена. Загружено {len(uploads)} файлов, удалено {len(obsolete)}.')
     print('Проверьте сайт по HTTPS и выполните необходимые команды обслуживания через панель хостинга.')
 
@@ -723,6 +770,10 @@ def main():
     options.add_argument('--apply', action='store_true', help='публиковать, этот режим применяется по умолчанию')
     parser.add_argument('--release-dir', type=Path, help='использовать готовый каталог выпуска')
     parser.add_argument('--force-upload', action='store_true', help='передать все файлы выпуска поверх серверных без переноса локальной базы')
+    parser.add_argument('--replace-site', action='store_true', help='заменить прикладные данные и вложения сайта локальными')
+    parser.add_argument('--preview-fixture', type=Path, help='новая изолированная демонстрация для --replace-site')
+    parser.add_argument('--resume-site', action='store_true', help='продолжить --replace-site с проверкой переданных вложений')
+    parser.add_argument('--recover-empty-lock', metavar='UTC', help='сверить время пустой блокировки старше суток, снять только с --apply')
     parser.add_argument('--revision', help='ревизия Git для сборки выпуска, по умолчанию HEAD')
     parser.add_argument('--web-root', metavar='HTTPS_URL', help='публиковать через FTP-аккаунт с корнем в веб-каталоге Apache')
     parser.add_argument('--initialize', action='store_true', help='создать настройки и новую SQLite для первого запуска')
@@ -733,8 +784,19 @@ def main():
     args = parser.parse_args()
     password = None
     try:
+        if args.replace_site:
+            if (not (args.apply or args.dry_run) or not args.migrate or args.seed_system or not args.release_dir
+                    or not args.preview_fixture or args.force_upload == args.resume_site
+                    or args.merge_data or args.data_only or args.initialize or args.revision):
+                raise ValueError('Для --replace-site нужны --dry-run или --apply, --release-dir, --preview-fixture, '
+                                 '--migrate и один из режимов --force-upload или --resume-site без посева и слияния.')
+        elif args.resume_site or args.preview_fixture:
+            raise ValueError('Для --preview-fixture и --resume-site нужен явный --replace-site.')
         if args.force_upload and (not (args.apply or args.dry_run) or args.data_only or args.initialize or args.merge_data):
             raise ValueError('Для --force-upload укажите --dry-run или --apply без переноса данных. На сайте используйте --migrate.')
+        if args.recover_empty_lock is not None and (not (args.apply or args.dry_run)
+                or not re.fullmatch(r'\d{14}(?:\.\d+)?', args.recover_empty_lock)):
+            raise ValueError('Для восстановления укажите отметку UTC из проверки и явный --dry-run или --apply.')
         if args.revision and args.release_dir:
             raise ValueError('--revision собирает новый выпуск: не указывайте --release-dir.')
         if args.seed_system and not args.migrate:
@@ -757,6 +819,9 @@ def main():
         host, user, mode, port, directory, password = connection_settings()
         if args.web_root and mode != 'ftps':
             raise ValueError('Публикация в веб-каталог Apache требует FTPS.')
+        if args.replace_site:
+            from installation_sync import prepare_installation
+            args.installation = prepare_installation(PROJECT, args.web_root, args.preview_fixture)
         tls = ssl.create_default_context() if mode == 'ftps' else None
         client = ftplib.FTP_TLS(context=tls, timeout=30) if tls else ftplib.FTP(timeout=30)
         with tempfile.TemporaryDirectory(prefix='jobboard-deploy-') as scratch:

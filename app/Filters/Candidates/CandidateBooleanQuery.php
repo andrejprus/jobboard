@@ -46,20 +46,47 @@ final class CandidateBooleanQuery
     /** @param Closure(Builder, string, bool): void $term */
     public static function apply(Builder $query, array $node, Closure $term): void
     {
-        $query->where(fn (Builder $group) => self::expression($group, $node, $term));
+        $plan = self::plan($node);
+        $query->where(fn (Builder $group) => self::expression($group, $plan, $term));
+    }
+
+    /**
+     * Push negations to terms and visit the deepest operands first. SQLite can reduce
+     * those groups before parsing their siblings. No operand or binding is repeated.
+     */
+    private static function plan(array $node, bool $negated = false): array
+    {
+        if (isset($node['value'])) {
+            return $node + ['negated' => $negated, 'depth' => $negated ? 1 : 0];
+        }
+        if ($node['operator'] === 'NOT') {
+            return self::plan($node['children'][0], ! $negated);
+        }
+
+        $operator = ($node['operator'] === 'OR') !== $negated ? 'OR' : 'AND';
+        $children = [];
+        foreach ($node['children'] as $operand) {
+            $child = self::plan($operand, $negated);
+            if ($child['operator'] === $operator) {
+                array_push($children, ...$child['children']);
+            } else {
+                $children[] = $child;
+            }
+        }
+        usort($children, static fn (array $a, array $b) => $b['depth'] <=> $a['depth']);
+
+        return ['operator' => $operator, 'children' => $children, 'depth' => $children[0]['depth'] + 1];
     }
 
     private static function expression(Builder $query, array $node, Closure $term): void
     {
         $operator = $node['operator'];
         if (isset($node['value'])) {
-            $term($query, $node['value'], $operator === 'phrase');
-
-            return;
-        }
-
-        if ($operator === 'NOT') {
-            $query->whereNot(fn (Builder $group) => self::expression($group, $node['children'][0], $term));
+            if ($node['negated']) {
+                $query->whereNot(fn (Builder $group) => $term($group, $node['value'], $operator === 'phrase'));
+            } else {
+                $term($query, $node['value'], $operator === 'phrase');
+            }
 
             return;
         }

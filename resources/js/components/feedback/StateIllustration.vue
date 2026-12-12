@@ -5,12 +5,12 @@ import type { IconName } from '../icons/registry';
 
 const props = defineProps<{ state: string }>();
 const icons: Record<string, IconName> = {
-    offline: 'tabler:wifi-off',
+    offline: 'lucide:wifi-off',
     forbidden: 'password',
     'not-found': 'search',
     error: 'warning',
 };
-const icon = computed(() => icons[props.state] ?? 'tabler:inbox');
+const icon = computed(() => icons[props.state] ?? 'lucide:inbox');
 </script>
 
 <template>

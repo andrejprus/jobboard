@@ -125,7 +125,7 @@ class SecurityEventsTest extends TestCase
         $event = SecurityEvent::factory()->create();
 
         $this->assertNull(SecurityEvent::UPDATED_AT);
-        $this->assertFalse(Schema::hasColumn('security_events', 'updated_at'));
+        $this->assertFalse(Schema::hasColumn((new SecurityEvent)->getTable(), 'updated_at'));
         $this->assertInstanceOf(SecurityEventType::class, $event->type);
 
         $this->expectException(\LogicException::class);

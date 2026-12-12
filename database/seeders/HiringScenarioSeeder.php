@@ -21,7 +21,8 @@ use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
-use App\Models\JobCategories\Category;
+use App\Models\JobCategories\ReferenceEntry;
+use Database\Factories\JobCategories\CatalogOccupation;
 use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobListing;
 use App\Models\Settings\UserSetting;
@@ -63,14 +64,16 @@ final class HiringScenarioSeeder extends Seeder
                 'demonstration-verification-sample.pdf', fn (UploadedFile $file) => $storeVerification->run(
                     $employer, $company, $file->path(), $file->getClientOriginalName(), $file->getMimeType(), $file->getSize(),
                 ));
-            $category = Category::query()->where('slug', 'engineering')->first();
+            if (!ReferenceEntry::query()->fromLpk()->exists()) {
+                $this->call(LpkCatalogSeeder::class);
+            }
+            $occupation = CatalogOccupation::find('251207');
             $jobType = JobType::query()->where('slug', 'full-time')->first();
             if ($jobType === null) {
                 $this->call(SystemReferencesSeeder::class);
                 $jobType = JobType::query()->where('slug', 'full-time')->sole();
             }
-            $factory = JobListing::factory()->for($company);
-            $job = ($category === null ? $factory : $factory->for($category))->create([
+            $job = JobListing::factory()->for($company)->forOccupation($occupation)->create([
                 'title' => 'Platform engineer',
                 'job_type_id' => $jobType->id,
             ]);
@@ -79,14 +82,14 @@ final class HiringScenarioSeeder extends Seeder
             $skill->synonyms()->firstOrCreate(['normalized_name' => 'ecmascript'], ['name' => 'ECMAScript']);
             $job->skills()->attach($skill);
             $candidate->skills()->attach($skill);
-            Profile::factory()->for($candidate)->create();
+            Profile::factory()->for($candidate)->forOccupation($occupation)->create();
             ProfileEntry::factory()->for($candidate)->skill($skill)->create();
-            ProfileEntry::factory()->for($candidate)->create();
+            ProfileEntry::factory()->for($candidate)->forOccupation($occupation)->create();
 
             $resume = DemoMediaFiles::upload(DemoMediaFiles::pdf($candidate->name, 'Platform engineer',
                 'Sample experience with document access, file delivery and automated acceptance tests.'), 'demonstration-engineering-resume.pdf',
                 fn (UploadedFile $file) => $uploadResume($candidate, new ResumeUploadData('Engineering resume', 'en', ResumeVisibility::ApplicationsOnly, true),
-                    ResumeDocumentData::fromValidated(['file' => $file])));
+                    ResumeDocumentData::fromValidated(['file' => $file,...$occupation->codes])));
             $application = $submit->handle($candidate, (string) $job->id, new ApplicationSubmission(
                 resumeVersionId: $resume->versions()->firstOrFail()->id,
                 coverLetter: 'I would like to discuss the engineering role.',

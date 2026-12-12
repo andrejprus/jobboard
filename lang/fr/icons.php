@@ -3,6 +3,7 @@
 return [
     'reference' => 'Icône',
     'picker' => [
+        'description' => 'Icône « {name} » de la catégorie « {category} », de style « {style} ».',
         'open' => 'Choisir une icône',
         'use' => 'Utiliser l’icône',
         'reset' => 'Utiliser l’icône par défaut',

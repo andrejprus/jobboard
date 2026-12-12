@@ -7,6 +7,7 @@
 .ui-image[data-ratio='1/1'] { --ui-image-ratio: var(--ui-image-ratio-square); }
 .ui-image[data-ratio='4/3'] { --ui-image-ratio: var(--ui-image-ratio-photo); }
 .ui-image[data-ratio='16/9'] { --ui-image-ratio: var(--ui-image-ratio-video); }
+.ui-image[data-ratio='16/5'] { --ui-image-ratio: var(--ui-image-ratio-profile-cover); }
 .ui-image[data-ratio='3/2'] { --ui-image-ratio: var(--ui-image-ratio-wide-photo); }
 .ui-image[data-fit='contain'] { --ui-image-fit: contain; }
 .ui-image[data-fit='fill'] { --ui-image-fit: fill; }

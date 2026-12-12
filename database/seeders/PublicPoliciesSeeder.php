@@ -60,7 +60,7 @@ final class PublicPoliciesSeeder extends Seeder
                     }
 
                     $revisions->project($slug, $locale, $title, $body, $encoded, publish: true);
-                    $revisions->append(null, $slug, $locale, ($current?->version ?? 0) + 1, TranslationStatus::Published, $title, $body, $encoded);
+                    $revisions->append(null, $slug, $locale, ($current->version ?? 0) + 1, TranslationStatus::Published, $title, $body, $encoded);
                 }
             }
         }, attempts: 5);

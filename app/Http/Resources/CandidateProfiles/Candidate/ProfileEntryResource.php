@@ -2,11 +2,13 @@
 
 namespace App\Http\Resources\CandidateProfiles\Candidate;
 
+use App\Models\CandidateProfiles\ProfileEntry;
 use App\Services\CandidateProfiles\ProfileAssets;
 use App\Support\CandidateProfiles\ProfileInput;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin ProfileEntry */
 class ProfileEntryResource extends JsonResource
 {
     public function toArray(Request $request): array

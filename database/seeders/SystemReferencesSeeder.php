@@ -38,7 +38,7 @@ final class SystemReferencesSeeder extends Seeder
                 };
                 $labels = $native === null || $native->name === $name ? $entry['labels'] : [];
                 $rows[] = [
-                    'kind' => $kind, 'code' => $code, 'native_id' => $native?->id, 'name' => $native?->name ?? $name,
+                    'kind' => $kind, 'code' => $code, 'native_id' => $native?->id, 'name' => $native->name ?? $name,
                     'labels' => json_encode((object) $labels, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
                     'search_terms' => ReferenceSearchTerms::flatten($labels),
                     'created_at' => $now, 'updated_at' => $now,
@@ -51,6 +51,5 @@ final class SystemReferencesSeeder extends Seeder
         }
 
         $this->call(JobCategoryTreeSeeder::class);
-        ReferenceCatalog::initializeCategoryIcons();
     }
 }

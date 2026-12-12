@@ -3,6 +3,7 @@
 namespace App\Data\Resumes;
 
 use App\Enums\Resumes\ResumeTemplate;
+use App\Rules\Resumes\ResumeOccupation;
 use Illuminate\Http\UploadedFile;
 
 final readonly class ResumeDocumentData
@@ -11,8 +12,15 @@ final readonly class ResumeDocumentData
 
     public static function fromValidated(array $data): self
     {
+        $codes = ResumeOccupation::only($data);
+
         return isset($data['file'])
-            ? new self($data['file'], [], null)
-            : new self(null, $data['content'], ResumeTemplate::from($data['template']));
+            ? new self($data['file'], $codes, null)
+            : new self(null, $data['content'] + $codes, ResumeTemplate::from($data['template']));
+    }
+
+    public function withOccupation(array $codes): self
+    {
+        return new self($this->file, array_diff_key($this->content, ResumeOccupation::KINDS) + $codes, $this->template);
     }
 }

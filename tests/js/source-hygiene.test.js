@@ -40,9 +40,10 @@ describe('frontend sources', () => {
                 : withoutInterfacePreferences;
             const withoutRecentIcons = rel === 'resources/js/components/icon-picker/IconPicker.vue'
                 && text.includes("const recentKey = 'jobboard:recent-icon-codes';")
+                && text.includes('const next = [icon.code, ...recents.value.map(({ code }) => code).filter((code) => code !== icon.code)].slice(0, recentLimit);')
                 ? withoutColumnPreferences
                     .replace('localStorage.getItem(recentKey)', '')
-                    .replace('localStorage.setItem(recentKey, JSON.stringify(recentCodes.value))', '')
+                    .replace('localStorage.setItem(recentKey, JSON.stringify(next))', '')
                 : withoutColumnPreferences;
             const withoutWorkspacePreferences = rel === 'resources/js/components/navigation/WorkspaceNavigationSearch.vue'
                 && text.includes('`jobboard:workspace-menu:v1:${accountId}:${audience}')
@@ -116,7 +117,7 @@ describe('frontend sources', () => {
 });
 
 describe('Tailwind v4 setup', () => {
-    const css = compile(path.join(ROOT, 'resources/scss/app.scss')).css;
+    const css = compile(path.join(ROOT, 'resources/scss/app.scss'), { loadPaths: [path.join(ROOT, 'node_modules')] }).css;
 
     it('regression: the SCSS entry loads the forms and typography plugins and no template uses removed v3 classes', async () => {
         expect(css).toContain("@import 'tailwindcss' source(none);");
@@ -141,7 +142,7 @@ describe('Tailwind v4 setup', () => {
         const out = compiler.build(['border-gray-300', 'rounded-md']);
         // @tailwindcss/forms gives text inputs a border, so `border-gray-300 rounded-md` inputs are no longer borderless
         expect(out).toMatch(/\[type=['"]?text['"]?\][^{]*\{[^}]*border-width:\s*1px/);
-        const sass = compile(path.join(ROOT, 'resources/scss/app.scss')).css;
+        const sass = compile(path.join(ROOT, 'resources/scss/app.scss'), { loadPaths: [path.join(ROOT, 'node_modules')] }).css;
         expect(sass).toContain('border-color: var(--ui-color-border)');
         expect(sass).toMatch(/button:not\(:disabled\)[\s\S]*cursor: pointer/);
         expect(sass).toMatch(/::placeholder[\s\S]*color: var\(--ui-color-text-muted\)/);

@@ -4,6 +4,8 @@ use App\Enums\Analytics\DashboardPeriod;
 use App\Enums\Applications\ApplicationStatus;
 use App\Enums\Applications\CandidateApplicationGroup;
 use App\Enums\Applications\CandidateApplicationStatus;
+use App\Enums\Media\DocumentPurpose;
+use App\Enums\Media\DocumentSubject;
 use App\Enums\BusinessModule;
 use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
@@ -50,7 +52,9 @@ use App\Enums\Interviews\InterviewFormat;
 use App\Enums\Interviews\InterviewResponse;
 use App\Enums\Interviews\InterviewStatus;
 use App\Enums\Interviews\InterviewType;
+use App\Enums\JobCategories\OccupationAliasKind;
 use App\Enums\JobCategories\OccupationLinkKind;
+use App\Enums\JobCategories\ProfessionSuggestionStatus;
 use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\JobOffers\OfferAction;
 use App\Enums\JobOffers\OfferResponse;
@@ -180,12 +184,16 @@ return [
         'location_sort' => LocationSort::class,
         'moderation_status' => ModerationStatus::class,
         'notification_category' => NotificationCategory::class,
+        'document_subject' => DocumentSubject::class,
+        'document_purpose' => DocumentPurpose::class,
+        'occupation_alias_kind' => OccupationAliasKind::class,
         'offer_action' => OfferAction::class,
         'offer_response' => OfferResponse::class,
         'offer_status' => OfferStatus::class,
         'privacy_request_kind' => PrivacyRequestKind::class,
         'privacy_request_status' => PrivacyRequestStatus::class,
         'probation_period_unit' => ProbationPeriodUnit::class,
+        'profession_suggestion_status' => ProfessionSuggestionStatus::class,
         'profile_audience' => ProfileAudience::class,
         'profile_entry_type' => ProfileEntryType::class,
         'recruitment_metric' => RecruitmentMetric::class,

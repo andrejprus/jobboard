@@ -4,6 +4,7 @@ import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
+import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import { JobDateFilter } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormCurrencyInput from '@/components/forms/FormCurrencyInput.vue';
@@ -12,6 +13,7 @@ import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
+import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
@@ -24,7 +26,7 @@ import { useLanguageStore } from '@/stores/language';
 import { usePlatformUi } from '@/composables/usePlatformUi';
 import JobFilterLookup from './JobFilterLookup.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
-import { fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilters, payPeriods, scalarFilters, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
+import { fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilters, payPeriods, scalarFilters, taxonomyFields, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
 
 const props = defineProps<{ validationRoute?: string; filters: SearchSelection; errors?: ReturnType<typeof validationErrors>; externalSubmit?: boolean }>();
 const emit = defineEmits<{ apply: [filters: SearchSelection]; draft: [filters: SearchSelection]; labels: [labels: FilterLabels] }>();
@@ -38,7 +40,8 @@ const fieldError = (field: FilterKey) => draft.value[field] === props.filters[fi
 const parentId = ref<number | null>(null);
 const locationFields = ['country_code', 'region_id', 'city_id', 'country', 'city', 'location'] as const;
 const groupFields = {
-    basics: ['category_id', 'subcategory_id', 'employment_type', 'work_mode', 'profession_id', 'company_id'],
+    basics: ['category_id', 'subcategory_id', 'employment_type', 'work_mode', 'profession_id', 'specialization_id', 'company_id'],
+    occupations: taxonomyFields.map(({ field }) => field),
     location: [...locationFields, 'radius_km', 'relocation', 'visa_sponsorship'],
     salary: ['salary_currency', 'salary_period', 'salary_min', 'salary_max', 'has_salary'],
     qualifications: ['experience_level', 'education_level', 'skills', 'languages', 'benefits'],
@@ -50,6 +53,7 @@ const openGroups = ref<FilterGroup[]>([]);
 const visibleGroups = computed(() => groupNames.filter((group) => group !== 'salary' || platform.settings.ui_search_salary));
 const groupPresentation = {
     basics: { label: 'common.ui.vacancy-details', icon: 'briefcase' },
+    occupations: { label: 'jobs.search.occupationGroups', icon: 'category' },
     location: { label: 'geography.location', icon: 'location' },
     salary: { label: 'jobForm.ui.salary', icon: 'currency' },
     qualifications: { label: 'jobs.search.qualifications', icon: 'skills' },
@@ -103,6 +107,7 @@ const salaryOpen = computed(() => openGroups.value.includes('salary'));
 const locationOpen = computed(() => openGroups.value.includes('location'));
 const radiusCity = ref<number>();
 const hasCoordinates = computed(() => radiusCity.value !== undefined && String(radiusCity.value) === draft.value.city_id);
+const groupLabels = ref<Partial<Record<(typeof taxonomyFields)[number]['field'], Record<string, string>>>>({});
 const labels = ref<Partial<Record<ScalarFilter, { value: string; label: string }>>>({});
 const normalized = (value: string | number | null | undefined) => value == null || value === '' ? undefined : String(value);
 const location = computed(() => ({ country: draft.value.country_code ?? null, region: draft.value.region_id ?? null, city: draft.value.city_id ?? null }));
@@ -111,7 +116,11 @@ const category = computed({
     get: () => draft.value.category_id ?? '',
     set: (value) => {
         const next = normalized(value);
-        if (next !== draft.value.category_id) draft.value.subcategory_id = undefined;
+        if (next !== draft.value.category_id) {
+            draft.value.subcategory_id = undefined;
+            draft.value.profession_id = undefined;
+            draft.value.specialization_id = undefined;
+        }
         draft.value.category_id = next;
     },
 });
@@ -172,6 +181,11 @@ watch([storedSkills, locale], async ([serialized, currentLocale], [, previousLoc
 
 const displayedLabels = computed(() => {
     const next: FilterLabels = {};
+    for (const { field } of taxonomyFields) {
+        for (const [value, label] of Object.entries(groupLabels.value[field] ?? {})) {
+            next[`${field}:${value}`] = label;
+        }
+    }
     for (const field of scalarFilters) {
         const entry = labels.value[field];
         if (entry) next[`${field}:${entry.value}`] = entry.label;
@@ -206,6 +220,25 @@ function setCatalog(selection: { parentId: number | null; category?: string; emp
     recordLabel('category_id', selection.category);
     recordLabel('employment_type', selection.employment);
     recordLabel('work_mode', selection.mode);
+}
+
+function chooseSubcategory(entry?: PublicReferenceEntry) {
+    const id = normalized(entry?.id);
+    if (draft.value.subcategory_id !== id) {
+        draft.value.profession_id = undefined;
+        draft.value.specialization_id = undefined;
+    }
+    if (entry?.category_id) draft.value.category_id = String(entry.category_id);
+    draft.value.subcategory_id = id;
+}
+
+function chooseProfession(entry?: PublicReferenceEntry) {
+    if (entry?.category_id) {
+        draft.value.category_id = String(entry.category_id);
+        draft.value.subcategory_id = normalized(entry.subcategory_id);
+    }
+    if (draft.value.profession_id !== normalized(entry?.id)) draft.value.specialization_id = undefined;
+    draft.value.profession_id = normalized(entry?.id);
 }
 
 function updateLocation(selection: { country: string | null; region: number | null; city: number | null }) {
@@ -270,14 +303,27 @@ watch(selection, (next) => emit('draft', next));
                         @selection="setCatalog">
                         <template #after-category>
                             <JobFilterLookup v-if="!draft.category_id || parentId || draft.subcategory_id"
-                                v-model="draft.subcategory_id" id="job-search-subcategory" name="subcategory_id" kind="subcategories" :parent-id="parentId"
+                                :model-value="draft.subcategory_id" @selection="chooseSubcategory" id="job-search-subcategory" name="subcategory_id" kind="subcategories" :parent-id="parentId"
                                 :label="t(fieldLabels.subcategory_id)" :error="fieldError('subcategory_id')" @label="recordLabel('subcategory_id', $event)" />
                         </template>
                     </JobSearchCatalog>
-                    <JobFilterLookup v-model="draft.profession_id" id="job-search-profession" name="profession_id" kind="professions" :label="t(fieldLabels.profession_id)"
+                    <JobFilterLookup :model-value="draft.profession_id" @selection="chooseProfession" :parent-id="Number(draft.subcategory_id) || parentId" id="job-search-profession" name="profession_id" kind="professions" :label="t(fieldLabels.profession_id)"
                         :error="fieldError('profession_id')" @label="recordLabel('profession_id', $event)" />
+                    <JobFilterLookup v-if="draft.profession_id || draft.specialization_id" v-model="draft.specialization_id"
+                        id="job-search-specialization" name="specialization_id" kind="positions" :parent-id="Number(draft.profession_id) || null"
+                        :label="t(fieldLabels.specialization_id)" :error="fieldError('specialization_id')" @label="recordLabel('specialization_id', $event)" />
                     <JobFilterLookup v-model="draft.company_id" id="job-search-company" name="company_id" kind="companies" :label="t(fieldLabels.company_id)"
                         :error="fieldError('company_id')" @label="recordLabel('company_id', $event)" />
+                </div>
+            </template>
+            <template #occupations>
+                <div class="job-filter-fields" data-filter-group="occupations">
+                    <p class="text-sm text-secondary">{{ t('jobs.search.occupationGroupsHint') }}</p>
+                    <FormField v-for="{ field, primary, kind } in taxonomyFields" :key="field" :name="field" :id="'job-search-' + field"
+                        :icon="fieldIcon(kind, 'search')" :label="t(fieldLabels[field])" :error="fieldError(field)">
+                        <FormReferenceLookup multiple :model-value="draft[field] ?? []" :kind="kind" :exclude="draft[primary] ? [draft[primary]] : []"
+                            @update:model-value="draft[field] = Array.isArray($event) ? $event : []" @labels="groupLabels[field] = $event" />
+                    </FormField>
                 </div>
             </template>
             <template #location>

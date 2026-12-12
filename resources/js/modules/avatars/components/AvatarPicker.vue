@@ -15,6 +15,9 @@ const props = defineProps({
     page: { type: Number, default: 1 },
     lastPage: { type: Number, default: 1 },
     validationRoute: String,
+    formId: { type: String, required: true },
+    userId: { type: Number, required: true },
+    selectionError: { type: Array, default: () => [] },
     loading: Boolean,
     disabled: Boolean,
     error: { type: String, default: '' },
@@ -24,7 +27,7 @@ const props = defineProps({
     submitLabel: { type: String, required: true },
     emptyMessage: { type: String, required: true },
 });
-const emit = defineEmits(['update:modelValue', 'search', 'page', 'retry']);
+const emit = defineEmits(['update:modelValue', 'search', 'page', 'retry', 'save']);
 const search = ref('');
 const selection = computed({
     get: () => props.modelValue?.id,
@@ -39,26 +42,31 @@ const selection = computed({
         <FormSearchActions>
           <FormSearchInput v-model="search" maxlength="120" data-autofocus />
           <template #actions>
-            <UiButton icon="confirm" type="submit" variant="secondary" :disabled="disabled">{{ submitLabel }}</UiButton>
+            <UiButton icon="search" type="submit" variant="secondary" :disabled="disabled">{{ submitLabel }}</UiButton>
           </template>
         </FormSearchActions>
       </FormField>
     </UiForm>
-    <AvatarMediaResults :loading="loading" :empty="!items.length" :empty-message="emptyMessage" :error="error"
-      :error-state="errorState" :page="page" :last-page="lastPage" :disabled="disabled"
-      @retry="emit('retry')" @page="emit('page', $event)">
-      <FormRadioGroup v-model="selection" :disabled="disabled" :label="label" :options="items"
-        class="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 [&>legend]:sr-only [&_.form-choice]:flex-col
-          [&_.form-choice]:rounded-lg [&_.form-choice]:border [&_.form-choice]:border-control [&_.form-choice]:bg-surface
-          [&_.form-choice]:p-2 [&_.form-choice]:text-center [&_.form-choice:has(:checked)]:border-info-line
-          [&_.form-choice:has(:checked)]:bg-info-surface">
-        <template #option="{ option }">
-          <span class="flex max-w-full flex-col items-center gap-2">
-            <UiAvatar :name="option.name" :src="option.preview_url" :size="64" decorative />
-            <span class="max-w-full wrap-anywhere text-sm">{{ option.name }}</span>
-          </span>
-        </template>
-      </FormRadioGroup>
-    </AvatarMediaResults>
+    <UiForm :id="formId" validation-route="audience.admin.avatar-media.assign" :validation-route-params="{ user: userId }"
+      :validation-values="{ avatar_asset_id: selection ?? null }" @submit="emit('save')">
+      <AvatarMediaResults :loading="loading" :empty="!items.length" :empty-message="emptyMessage" :error="error"
+        :error-state="errorState" :page="page" :last-page="lastPage" :disabled="disabled"
+        @retry="emit('retry')" @page="emit('page', $event)">
+        <FormField name="avatar_asset_id" icon="photo" :error="selectionError" :disabled="disabled">
+          <FormRadioGroup v-model="selection" icon="photo" :label="label" :options="items"
+            class="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 [&>legend]:sr-only [&_.form-choice]:flex-col
+              [&_.form-choice]:rounded-lg [&_.form-choice]:border [&_.form-choice]:border-control [&_.form-choice]:bg-surface
+              [&_.form-choice]:p-2 [&_.form-choice]:text-center [&_.form-choice:has(:checked)]:border-info-line
+              [&_.form-choice:has(:checked)]:bg-info-surface">
+            <template #option="{ option }">
+              <span class="flex max-w-full flex-col items-center gap-2">
+                <UiAvatar :name="option.name" :src="option.preview_url" :size="64" decorative />
+                <span class="max-w-full wrap-anywhere text-sm">{{ option.name }}</span>
+              </span>
+            </template>
+          </FormRadioGroup>
+        </FormField>
+      </AvatarMediaResults>
+    </UiForm>
   </div>
 </template>

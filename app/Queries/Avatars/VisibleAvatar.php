@@ -23,7 +23,8 @@ final class VisibleAvatar
 
         return $allowed->where(static fn (Builder $users) => $users
             ->whereHas('careerProfile', static fn (Builder $profile) => $profile->whereNotNull('data->avatar_path'))
-            ->orWhere(static fn (Builder $demo) => $demo->where('is_demo', true)->whereHas('avatarAsset')));
+            ->orWhere(static fn (Builder $demo) => $demo->where('is_demo', true)
+                ->whereHas('avatarAsset', static fn (Builder $assets) => $assets->where('assignable', true))));
     }
 
     public function forContact(User $viewer, int $userId): AvatarAsset
@@ -62,7 +63,7 @@ final class VisibleAvatar
         if ($viewer->isEmployer() && $person->isEmployer()) {
             return CompanyAccess::companies($viewer)
                 ->where(static fn (Builder $companies) => $companies->where('user_id', $person->id)
-                    ->orWhereHas('members', static fn (Builder $members) => $members->where('user_id', $person->id)->where('active', true)))
+                    ->orWhereHas('members', static fn (Builder $members) => $members->where('user_id', $person->id)->enabled()))
                 ->exists();
         }
 

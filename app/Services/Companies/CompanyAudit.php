@@ -76,7 +76,7 @@ final class CompanyAudit
         $catalogGaps = [];
         foreach (ReferenceEntry::query()->whereIn('kind', self::CATALOGS)->where('active', true)
             ->select(['id', 'kind', 'labels'])->lazyById(200) as $entry) {
-            $labels = is_string($entry->labels) ? json_decode($entry->labels, true, flags: JSON_THROW_ON_ERROR) : (array) $entry->labels;
+            $labels = json_decode($entry->labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
             foreach ($localeCodes as $code) {
                 if (! filled($labels[$code] ?? null)) {
                     $count = $catalogGaps[$entry->kind][$code] ?? 0;

@@ -36,9 +36,16 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
 
     private const FLUENT_RULE = 'sandermuller\\fluentvalidation\\fluentrule';
 
+    private const SCHEMA_TABLE_METHODS = [
+        'hastable', 'hascolumn', 'hascolumns', 'hasindex', 'getcolumns', 'getcolumnlisting', 'getcolumntype',
+        'getindexes', 'getindexlisting', 'getforeignkeys', 'table', 'create', 'drop', 'dropifexists',
+        'whentablehascolumn', 'whentabledoesnthavecolumn', 'rename',
+    ];
+
     private const RAW = [
         'raw', 'selectraw', 'whereraw', 'orwhereraw', 'havingraw', 'orhavingraw', 'orderbyraw',
-        'groupbyraw', 'fromraw', 'ororderbyraw', 'whererowvaluesraw',
+        'groupbyraw', 'fromraw', 'virtualas', 'storedas', 'ororderbyraw', 'whererowvaluesraw',
+        'whereintegerinraw', 'orwhereintegerinraw', 'whereintegernotinraw', 'orwhereintegernotinraw',
     ];
 
     private const EXECUTION = [
@@ -68,6 +75,12 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
 
     private array $values = [];
 
+    /** @var array<string, array{Expr, string}|null> */
+    private array $callbacks = [];
+
+    /** @var array<string, array<string,int>> */
+    private array $schemaWrappers = [];
+
     private string $path = '';
 
     private ?string $template = null;
@@ -84,6 +97,8 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
         $this->template = str_ends_with($path, '.blade.php') ? $source : null;
         $this->compiled = $this->template === null ? $source : self::compileBlade($source);
         $nodes = (new NodeTraverser(new NameResolver, new ParentConnectingVisitor(weakReferences: true)))->traverse(self::parse($this->compiled));
+        $this->callbacks = [];
+        $this->schemaWrappers = self::schemaDelegates($nodes);
         (new NodeTraverser($this))->traverse($nodes);
 
         return $this->template === null ? $this->findings : array_values(array_unique($this->findings, SORT_REGULAR));
@@ -119,7 +134,7 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
         }
         if ($node instanceof Stmt\Function_ || $node instanceof Stmt\ClassMethod) {
             $this->context[] = ['method', $node->name->toString()];
-            $this->types = $this->values = [];
+            $this->callbacks = $this->types = $this->values = [];
         }
         if ($node instanceof Name) {
             $type = self::name($node);
@@ -132,9 +147,10 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
         }
         if ($node instanceof Node\Param && $node->var instanceof Expr\Variable && is_string($node->var->name)) {
             $this->types[$node->var->name] = self::name($node->type);
-            unset($this->values[$node->var->name]);
+            unset($this->callbacks[$node->var->name], $this->values[$node->var->name]);
         }
         if ($node instanceof Expr\Assign && $node->var instanceof Expr\Variable && is_string($node->var->name)) {
+            $this->callbacks[$node->var->name] = $this->callablePair($node->expr);
             $this->types[$node->var->name] = $this->type($node->expr);
             $this->values[$node->var->name] = $this->literal($node->expr);
         }
@@ -145,6 +161,9 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
         }
         if ($node instanceof Expr\New_ && self::nativeDatabase(self::name($node->class))) {
             $this->add($node, 'raw', 'Используйте модели Eloquent или Schema Builder.');
+        }
+        if ($node instanceof Expr\FuncCall) {
+            $this->inspectCallback($node);
         }
         if ($node instanceof Expr\FuncCall && in_array(self::name($node->name), ['mysqli_query', 'mysqli_prepare', 'pg_query', 'pg_query_params', 'pg_prepare', 'sqlite_query'], true)) {
             $this->add($node, 'raw', 'Выполняйте операции через модель Eloquent.');
@@ -175,6 +194,7 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
         $tableLiteral = $literal !== null && $this->tableName($literal);
         $receiver = $node instanceof Expr\StaticCall ? $class : $this->type($node->var);
         $connection = in_array($receiver, [self::DB, 'db'], true) || str_starts_with($receiver, 'illuminate\\database\\') && str_contains($receiver, 'connection');
+        $this->inspectSchema($node, $receiver, $method);
         $pdo = self::nativeDatabase($receiver);
         $queryBuilder = in_array($receiver, ['illuminate\\database\\eloquent\\builder', 'illuminate\\database\\query\\builder'], true);
         $factoryValues = $method === 'raw' && str_starts_with($receiver, 'database\\factories\\');
@@ -214,6 +234,95 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
                     && isset($arguments[1]) && $arguments[1] instanceof Node\Arg && $this->qualifiedColumn($arguments[1]->value, $queryBuilder))) {
             $this->add($node, 'table', 'Квалифицируйте столбец через модель или используйте отношение.');
         }
+    }
+
+    /** @return array<string,array<string,int>> */
+    private static function schemaDelegates(array $statements): array
+    {
+        $finder = new NodeFinder;
+        $delegates = [];
+        foreach ($finder->findInstanceOf($statements, Stmt\Class_::class) as $class) {
+            $owner = $class->namespacedName?->toString() ?? $class->name?->toString() ?? '(anonymous)';
+            foreach ($class->getMethods() as $method) {
+                foreach ($finder->findInstanceOf($method->stmts ?? [], Expr\StaticCall::class) as $call) {
+                    if (self::name($call->class) !== self::SCHEMA || ! in_array(self::name($call->name), self::SCHEMA_TABLE_METHODS, true)) {
+                        continue;
+                    }
+                    $argument = $call->getRawArgs()[0] ?? null;
+                    if (! $argument instanceof Node\Arg || ! $argument->value instanceof Expr\Variable) {
+                        continue;
+                    }
+                    foreach ($method->params as $position => $parameter) {
+                        if ($parameter->var instanceof Expr\Variable && $parameter->var->name === $argument->value->name) {
+                            $delegates[$owner][self::name($method->name)] = $position;
+                        }
+                    }
+                }
+            }
+        }
+
+        return $delegates;
+    }
+
+    private function inspectSchema(Expr\StaticCall|Expr\MethodCall|Expr\NullsafeMethodCall $node, string $receiver, string $method): void
+    {
+        if (str_starts_with($this->path, 'database/migrations/')) {
+            return;
+        }
+        $position = null;
+        if ($receiver === self::SCHEMA && in_array($method, self::SCHEMA_TABLE_METHODS, true)) {
+            $position = 0;
+        } elseif ($node instanceof Expr\StaticCall && in_array($receiver, ['self', 'static'], true)
+            || ! $node instanceof Expr\StaticCall && $node->var instanceof Expr\Variable && $node->var->name === 'this') {
+            $owner = array_column($this->context, 1, 0)['class'] ?? '';
+            $position = $this->schemaWrappers[$owner][$method] ?? null;
+        }
+        $arg = $position === null ? null : ($node->getRawArgs()[$position] ?? null);
+        if ($arg instanceof Node\Arg && $this->literal($arg->value) !== null) {
+            $this->add($node, 'table', 'Получите идентификатор схемы из модели. Имена таблиц задаются при определении схемы.');
+        }
+    }
+
+    /** @return array{Expr,string}|null */
+    private function callablePair(Expr $source): ?array
+    {
+        if ($source instanceof Expr\Variable && is_string($source->name)) {
+            return $this->callbacks[$source->name] ?? null;
+        }
+        if (! $source instanceof Expr\Array_ || count($source->items) !== 2) {
+            return null;
+        }
+        $object = $source->items[0]->value ?? null;
+        $operation = $source->items[1]->value ?? null;
+        if (! $object instanceof Expr || ! $operation instanceof Expr) {
+            return null;
+        }
+        $method = $this->literal($operation);
+
+        return $method === null || $method === '' ? null : [$object, $method];
+    }
+
+    private function inspectCallback(Expr\FuncCall $node): void
+    {
+        $callback = $node->name;
+        $arguments = $node->getRawArgs();
+        if (in_array(self::name($callback), ['call_user_func', 'call_user_func_array', 'forward_static_call', 'forward_static_call_array'], true)) {
+            $first = array_shift($arguments);
+            if (! $first instanceof Node\Arg) {
+                return;
+            }
+            $callback = $first->value;
+        }
+        $pair = $callback instanceof Expr ? $this->callablePair($callback) : null;
+        if ($pair === null) {
+            return;
+        }
+        [$receiver, $method] = $pair;
+        $class = $this->literal($receiver);
+        $call = $class !== null && $class !== ''
+            ? new Expr\StaticCall(new Name($class), $method, $arguments, $node->getAttributes())
+            : new Expr\MethodCall($receiver, $method, $arguments, $node->getAttributes());
+        $this->inspectCall($call);
     }
 
     private function isTransactionConnection(Expr $node): bool

@@ -17,8 +17,9 @@ async function createProfession(browser, baseURL) {
         await admin.getByRole('button', { name: 'Add entry', exact: true }).click();
         await admin.getByRole('textbox', { name: 'Name', exact: true }).fill('Browser systems analyst');
         await admin.getByRole('textbox', { name: 'Stable code', exact: true }).fill('browser-systems-analyst');
-        await admin.getByRole('textbox', { name: 'Localized names (JSON)', exact: true }).fill('{"lt":"Naršyklės sistemų analitikas"}');
-        await admin.locator('#reference-description-labels').fill('{"lt":"Naršyklių sistemų analizė"}');
+        await admin.locator('textarea[name="labels.lt"]').fill('Naršyklės sistemų analitikas');
+        await admin.getByRole('button', { name: 'Descriptions by language' }).click();
+        await admin.locator('textarea[name="description_labels.lt"]').fill('Naršyklių sistemų analizė');
         const parentField = admin.locator('#reference-parent');
         await parentField.fill('Browser systems taxonomy');
         const options = admin.getByRole('listbox', { name: 'Parent category or profession' }).getByRole('option');
@@ -33,7 +34,13 @@ async function createProfession(browser, baseURL) {
         const { data } = await response.json();
         expect(data.parent_id).toBe(parent.registry_id);
         expect(data.description_labels.lt).toBe('Naršyklių sistemų analizė');
-        return data;
+        const special = await admin.request.post('/api/v1/admin/references/positions', {
+            headers: { ...sessionHeaders(admin), 'X-XSRF-TOKEN': decodeURIComponent(csrf) },
+            data: { name: 'Browser performance analyst', parent_id: data.registry_id,
+                labels: { en: 'Browser performance analyst', lt: 'Naršyklės našumo analitikas' } },
+        });
+        expect(special.status(), await special.text()).toBe(201);
+        return { ...data, specialization: (await special.json()).data };
     } finally {
         await context.close();
     }
@@ -45,12 +52,21 @@ test('a candidate keeps the authored profession and the stable catalog value acr
     const title = page.locator('#candidate-profile-profession');
     const category = page.locator('#candidate-profile-profession_code');
     await title.fill('Systems analyst for distributed teams');
-    await category.selectOption(profession.code);
-    await expect(category.locator('option:checked')).toHaveText('Browser systems analyst');
+    const root = page.locator('#candidate-profile-category_key');
+    await expect(root).toHaveValue('IT, programming and data');
+    await page.locator('.form-field').filter({ has: root }).locator('button[data-input-action=clear]').click();
+    await expect(category).toHaveValue('');
+    await category.fill('Browser systems analyst');
+    await page.getByRole('option', { name: /Browser systems analyst/u }).click();
+    await expect(category).toHaveValue(/Browser systems analyst/u);
+    const specialization = page.locator('#candidate-profile-specialization_id');
+    await specialization.fill('Browser performance');
+    await page.getByRole('option', { name: /Browser performance analyst/u }).click();
+    await expect(specialization).toHaveValue(/Browser performance analyst/u);
 
     await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
-    await expect(category.locator('option:checked')).toHaveText('Naršyklės sistemų analitikas');
-    await expect(category).toHaveValue(profession.code);
+    await expect(category).toHaveValue(/Naršyklės sistemų analitikas/u);
+    await expect(specialization).toHaveValue(/Naršyklės našumo analitikas/u);
     await expect(title).toHaveValue('Systems analyst for distributed teams');
 
     const saved = page.waitForResponse((response) =>
@@ -60,10 +76,16 @@ test('a candidate keeps the authored profession and the stable catalog value acr
     expect(response.ok(), await response.text()).toBe(true);
     const { data } = await response.json();
     expect(data.profile.profession_code).toBe(profession.code);
+    expect(data.profile.specialization_id).toBe(profession.specialization.registry_id);
     expect(data.profile.profession).toBe('Systems analyst for distributed teams');
 
     await selectInterfaceLanguage(page.getByTestId('interface-language'), 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.reload();
+    await expect(specialization).toHaveValue(/Browser performance analyst/u);
+    await page.locator('.form-field').filter({ has: category }).locator('button[data-input-action=clear]').click();
+    await expect(specialization).not.toBeVisible();
+    await expect(title).toHaveValue('Systems analyst for distributed teams');
 });
 
 test('resume upload records the chosen language code from the public catalog', async ({ page }) => {

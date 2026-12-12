@@ -10,16 +10,20 @@ final class LegacyJobSkills
 {
     public static function check(Validator $validator): void
     {
-        if ($validator->errors()->has('skills')) {
-            return;
+        $ids = [];
+        foreach (['skills', 'required_skill_ids', 'preferred_skill_ids'] as $name) {
+            $list = $validator->getData()[$name] ?? null;
+            if (! is_array($list) || $validator->errors()->has($name)) {
+                continue;
+            }
+
+            foreach ($list as $index => $id) {
+                if (! $validator->errors()->has($name.'.'.$index)) {
+                    $ids[$name.'.'.$index] = $id;
+                }
+            }
         }
-        $ids = array_filter(
-            $validator->getData()['skills'] ?? [],
-            fn ($id, $index) => ! $validator->errors()->has("skills.{$index}"),
-            ARRAY_FILTER_USE_BOTH,
-        );
-        foreach (BatchedIds::missing($ids, Skill::query()->visibleForDiscovery()) as $index) {
-            $field = "skills.{$index}";
+        foreach (BatchedIds::missing($ids, Skill::query()->visibleForDiscovery()) as $field) {
             $validator->errors()->add($field, __('validation.exists', ['attribute' => $validator->getDisplayableAttribute($field)]));
         }
     }

@@ -7,6 +7,9 @@ use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property array<string,mixed>|null $body_document
+ */
 final class RecruitmentNote extends Model
 {
     public const UPDATED_AT = null;

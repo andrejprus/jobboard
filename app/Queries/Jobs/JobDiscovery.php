@@ -10,6 +10,7 @@ use App\Models\Jobs\JobListing;
 use App\Models\SavedSearches\SavedSearch;
 use App\Models\Users\User;
 use App\Rules\Geography\ValidLocationHierarchy;
+use App\Rules\Jobs\JobTaxonomyFilters;
 use App\Services\SavedSearches\SavedJobSearches;
 use App\Services\Settings\CandidatePrivacy;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,8 +51,13 @@ final class JobDiscovery
         }
 
         $profile ??= Profile::query()->where('user_id', $user->id)->value('data') ?? [];
-        $skills ??= $user->skills()->allRelatedIds()->all();
-        $query = app(PreferenceRanking::class)->apply($query, $profile, $skills);
+        $skills ??= $user->skills()->visibleForDiscovery()->pluck($user->skills()->getQualifiedRelatedKeyName())->all();
+        $certifications = ReferenceEntry::query()->where('kind', 'certifications')->where('active', true)
+            ->whereIn('id', $user->careerEntries()->currentCertificates()->select('data->certification_id'))->pluck('id')->all();
+        $specialization = isset($profile['specialization_id']) ? Profile::query()->where('user_id', $user->id)
+            ->whereHas('visibleSpecializations', static fn (Builder $linked) => $linked->whereKey($profile['specialization_id']))
+            ->exists() : false;
+        $query = app(PreferenceRanking::class)->apply($query, $profile, $skills, $certifications, $specialization);
 
         return $query->whereDoesntHave('applications', fn (Builder $q) => $q->where('user_id', $user->id))
             ->withCount(['skills as matching_skills' => fn (Builder $q) => $q->whereKey($skills)])
@@ -67,13 +73,14 @@ final class JobDiscovery
     {
         $searches ??= SavedJobSearches::forMatching($user);
         $places = ValidLocationHierarchy::checkSearches($searches->pluck('filters')->all());
-        $searches = $searches->filter(fn ($search, int $key) => $places[$key]['errors'] === []);
+        $invalid = JobTaxonomyFilters::invalid($searches->pluck('filters')->all());
+        $searches = $searches->filter(fn ($search, int $key) => $places[$key]['errors'] === [] && ! isset($invalid[$key]));
         $query = self::query($user);
         if ($searches->isEmpty()) {
             return $query->whereKey([]);
         }
 
-        $professionIds = $searches->map(fn (SavedSearch $search): int => (int) ($search->filters['profession_id'] ?? 0))
+        $professionIds = $searches->flatMap(fn (SavedSearch $search): array => JobTaxonomyFilters::ids($search->filters, 'profession_id'))
             ->filter()->unique()->values()->all();
         $titles = $professionIds === [] ? [] : JobSearchFilters::professionTitles(ReferenceEntry::query()->whereKey($professionIds));
         $ranges = [];
