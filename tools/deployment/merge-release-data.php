@@ -525,7 +525,11 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                     if ($local === $current) {
                                         $base[$column] = [$local, $current];
                                     } elseif (($local !== $previousLocal && $current === $previousServer)
-                                        || ($previousLocal === null && $remote[$column] === null)) {
+                                        || ($previousLocal === null && $remote[$column] === null)
+                                        // Accounts sent before this flag existed still hold its default. It is only raised,
+                                        // and never again after both sides have agreed, so a later server edit stays.
+                                        || ($table === 'users' && $column === 'is_demo' && $value && ! $remote[$column]
+                                            && ($previousLocal === null || $current === $previousServer))) {
                                         $changes[$column] = $value;
                                         $base[$column] = [$local, $local];
                                     } elseif ($previousLocal === null) {

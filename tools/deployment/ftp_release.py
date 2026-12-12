@@ -280,7 +280,7 @@ class Remote:
         changed = re.fullmatch(r'(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\.\d+)?', found.get('modify', ''))
         when = '{}-{}-{} {}:{}:{} UTC'.format(*changed.groups()) if changed else 'неизвестно когда'
         return (f'На сервере есть блокировка {LOCK}, изменена {when}. Убедитесь, что другая публикация не идёт, '
-                'и только после этого удалите этот пустой каталог.')
+                'и только после этого удалите этот каталог вместе с файлом payload, если он остался.')
 
     @contextmanager
     def lock(self):

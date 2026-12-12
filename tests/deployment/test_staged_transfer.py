@@ -116,6 +116,44 @@ class CatalogExportTest(unittest.TestCase):
         self.assertEqual(report['excluded'], ['job_form_departments.manager_id'])
 
 
+class DemoFlagTest(unittest.TestCase):
+    def test_an_account_sent_before_the_flag_existed_is_marked_once_and_later_server_edits_stay(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'fixture.sqlite'
+            path.touch()
+            result = php_fixture(path, r'''
+                $schema->create('users', function (Blueprint $table): void {
+                    $table->id(); $table->string('name'); $table->string('email'); $table->string('role');
+                    $table->string('password')->default('fixture'); $table->boolean('is_demo')->default(false);
+                });
+                $schema->create('deployment_data_links', function (Blueprint $table): void {
+                    $table->string('source'); $table->string('table_name'); $table->string('source_key');
+                    $table->string('target_key'); $table->text('field_hashes');
+                    $table->unique(['source', 'table_name', 'source_key']);
+                });
+                $hash = fn (mixed $value) => hash('sha256', deploymentDataJson($value));
+                foreach ([1 => true, 2 => false] as $id => $local) {
+                    deploymentDataQuery($database, 'users')->forceCreate(['id' => $id, 'name' => 'Account', 'email' => $id.'@example.org',
+                        'role' => 'employer', 'is_demo' => ! $local]);
+                    $database->table('deployment_data_links')->insert(['source' => 'site', 'table_name' => 'users',
+                        'source_key' => deploymentDataJson(['id' => $id]), 'target_key' => deploymentDataJson(['id' => $id]),
+                        'field_hashes' => deploymentDataJson(['is_demo' => [$hash((int) $local), $hash((int) ! $local)]])]);
+                }
+                $payload = ['source' => 'site', 'tables' => ['users' => [
+                    ['id' => 1, 'name' => 'Account', 'email' => '1@example.org', 'role' => 'employer', 'is_demo' => 1],
+                    ['id' => 2, 'name' => 'Account', 'email' => '2@example.org', 'role' => 'employer', 'is_demo' => 0],
+                ]]];
+                $read = fn () => deploymentDataQuery($database, 'users')->orderBy('id')->pluck('is_demo')->all();
+                mergeDeploymentData($database, $payload, dirname($argv[2]));
+                $first = $read();
+                deploymentDataQuery($database, 'users')->whereKey(1)->update(['is_demo' => false]);
+                mergeDeploymentData($database, $payload, dirname($argv[2]));
+                echo json_encode([$first, $read()]);
+            ''')
+            # The second account is demonstration on the server only, and nothing lowers that.
+            self.assertEqual(result, [[1, 1], [0, 1]])
+
+
 class SchemaGuardTest(unittest.TestCase):
     def test_a_local_schema_that_differs_from_the_release_stops_before_any_server_write(self):
         with tempfile.TemporaryDirectory() as folder:

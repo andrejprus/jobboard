@@ -28,6 +28,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "transferred-demo-accounts-marked",
+                    "icon": "tabler:eye-off",
+                    "text": "Pataisėme duomenų perkėlimą: anksčiau į viešą svetainę perkeltos demonstracinės paskyros bus pažymėtos kaip demonstracinės, kad jų įmonių ir darbo skelbimų puslapiai nepatektų į paieškos sistemas."
+                },
+                {
                     "id": "publication-default-confirmed-version-and-lock-notice",
                     "icon": "tabler:lock",
                     "text": "Įprastas svetainės atnaujinimas nuo šiol visada ruošiamas iš patvirtintos versijos. Jei viešoje svetainėje yra likęs kito atnaujinimo užraktas, paleidimas parodo jo laiką, sustoja ir pats jo nepašalina."
