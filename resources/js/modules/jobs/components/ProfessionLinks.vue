@@ -9,6 +9,7 @@ import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
 import type { PublicReferencePage } from '@/types/openapi.generated';
 import { loadProfessionList, type ProfessionList } from '../api/discovery';
+import { discoveryLink } from '../utils/discoveryRoutes';
 
 const props = defineProps<{ list: ProfessionList; profession: number; specialization?: number }>();
 const route = useRoute();
@@ -19,17 +20,22 @@ const result = shallowRef<PublicReferencePage>();
 const error = ref('');
 const revision = ref(0);
 const loading = ref(false);
-const title = computed(() => t(props.list === 'related' ? 'jobs.discovery.relatedOccupations' : 'admin.taxonomy.specializations'));
+const title = computed(() => t(props.list === 'related' ? 'jobs.discovery.relatedOccupations' : 'jobs.discovery.specializations'));
+const relatedSpecialization = computed(() => props.list === 'related' ? props.specialization : undefined);
 
-watch([page, revision], async ([current], _, onCleanup) => {
+watch([() => props.list, () => props.profession, relatedSpecialization, () => language.current], () => {
+    page.value = 1;
+    result.value = undefined;
+}, { flush: 'sync' });
+watch([() => props.list, () => props.profession, relatedSpecialization, () => language.current, page, revision], async ([list, profession, specialization, locale, current], _, onCleanup) => {
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     error.value = '';
     loading.value = true;
     try {
-        const { data } = await loadProfessionList(props.list, props.profession, {
+        const { data } = await loadProfessionList(list, profession, {
             signal: controller.signal,
-            params: { locale: language.current, page: current, per_page: 12, specialization_id: props.list === 'related' ? props.specialization : undefined },
+            params: { locale, page: current, per_page: 12, specialization_id: specialization },
         });
         if (!controller.signal.aborted) result.value = data;
     } catch (reason) {
@@ -42,7 +48,7 @@ watch([page, revision], async ([current], _, onCleanup) => {
 function target(id: number) {
     const lang = route.query.lang ? language.current : undefined;
     if (props.list === 'related') {
-        return { name: 'jobs', query: { lang, profession_id: id } };
+        return discoveryLink('categories', lang, { id, kind: 'professions' });
     }
     const query = route.name === 'jobs' ? route.query : { lang };
     return { name: 'jobs', query: { ...query, profession_id: props.profession, specialization_id: id, page: undefined } };

@@ -50,7 +50,7 @@ final class LpkDiscoveryTest extends TestCase
         return $listing;
     }
 
-    public function test_lpk_navigation_ends_at_the_subcategory_and_retains_localized_search_and_listing_links(): void
+    public function test_lpk_navigation_keeps_two_levels_and_links_to_public_occupation_profiles(): void
     {
         $this->install();
         $category = $this->entry('technology');
@@ -83,21 +83,24 @@ final class LpkDiscoveryTest extends TestCase
             ->assertJsonMissingPath('data.latest_jobs.0.profession.labels')->assertJsonMissingPath('data.hierarchy.1.labels');
         $this->getJson('/api/v1/public/jobs/'.$job->slug, ['Accept-Language' => 'lt'])->assertOk()
             ->assertJsonCount(2, 'data.taxonomy')->assertJsonPath('data.taxonomy.1.name', 'Programinės įrangos kūrėjai');
-        $this->getJson(self::API.'professions/'.$developer->id)->assertNotFound();
-        $this->getJson(self::API.'professions/'.$customRole->id)->assertNotFound();
-        $this->get($professionPath)->assertNotFound()->assertSee('noindex');
+        $this->getJson(self::API.'professions/'.$developer->id)->assertOk()->assertJsonPath('data.latest_jobs.0.id', $job->id)
+            ->assertJsonCount(3, 'data.hierarchy')->assertJsonPath('data.filters.profession_id', $developer->id);
+        $this->getJson(self::API.'professions/'.$customRole->id)->assertOk()->assertJsonPath('data.jobs_count', 0);
+        $this->get('/job-categories/professions/'.$customRole->id)->assertOk()->assertSee('noindex');
+        $this->get($professionPath.'?lang=lt')->assertOk()->assertHeader('Content-Language', 'lt')
+            ->assertSee('Programinės įrangos kūrėjas')->assertSee('/jobs/'.$job->slug.'?lang=lt');
         $this->get('/job-categories/positions/'.$specialty->id)->assertNotFound()->assertSee('noindex');
         $this->get('/sitemaps/positions.xml')->assertNotFound();
-        self::assertFalse(app(PublicSeoPaths::class)->targetExists($professionPath));
+        self::assertTrue(app(PublicSeoPaths::class)->targetExists($professionPath));
 
-        $this->get($categoryPath.'?lang=lt')->assertOk()->assertSee($branchPath.'?lang=lt')->assertDontSee('/job-categories/professions/');
+        $this->get($categoryPath.'?lang=lt')->assertOk()->assertSee($branchPath.'?lang=lt')->assertSee($professionPath.'?lang=lt');
         $this->get($branchPath.'?lang=lt')->assertOk()->assertHeader('Content-Language', 'lt')
             ->assertSee('<title>Programinės įrangos kūrėjai, IT, programavimas ir duomenys', false)
             ->assertSee('rel="canonical" href="'.url($branchPath).'?lang=lt"', false)
             ->assertSee('hreflang="en" href="'.url($branchPath).'?lang=en"', false)
             ->assertSee('aria-current="page">Programinės įrangos kūrėjai', false)
             ->assertSee($categoryPath.'?lang=lt')->assertSee('/jobs?'.http_build_query($filters))
-            ->assertSee('/jobs/'.$job->slug.'?lang=lt')->assertDontSee('/job-categories/professions/');
+            ->assertSee('/jobs/'.$job->slug.'?lang=lt')->assertSee($professionPath.'?lang=lt');
         $this->get($branchPath.'?lang=en')->assertOk()->assertSee('Software developers')
             ->assertSee('hreflang="lt" href="'.url($branchPath).'?lang=lt"', false);
         $this->get($branchPath.'?lang=en&page=2')->assertNotFound()->assertSee('noindex');
@@ -147,7 +150,7 @@ final class LpkDiscoveryTest extends TestCase
             ->assertJsonPath('data.latest_jobs.0.subcategory.code', '0110')->assertJsonPath('data.latest_jobs.0.profession.code', '011001');
         $this->get($emptyPath)->assertOk()->assertSee('noindex');
         $this->get($hiddenPath)->assertOk()->assertSee('noindex')->assertDontSee('Application team lead');
-        $this->get('/sitemaps/professions.xml')->assertOk()->assertSee($legacyPath)->assertDontSee('/job-categories/professions/'.$officer->id);
+        $this->get('/sitemaps/professions.xml')->assertOk()->assertSee($legacyPath)->assertSee('/job-categories/professions/'.$officer->id.'?lang=en');
         $this->get('/sitemaps/subcategories.xml')->assertOk()->assertSee($branchPath.'?lang=lt')
             ->assertDontSee($emptyPath.'?')->assertDontSee($hiddenPath.'?');
 

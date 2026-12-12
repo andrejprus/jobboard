@@ -4,6 +4,7 @@ import { FormCheckbox, FormField, FormSelect } from '@/components/forms';
 import UiForm from '@/components/forms/UiForm.vue';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
 import type { AdminOccupationMergeInput, AdminOccupationMergeResponse } from '@/types/openapi.generated';
@@ -85,11 +86,11 @@ async function close() {
                 </FormField>
                 <dl v-if="selected" class="grid min-w-0 gap-2 text-sm" role="status">
                     <div class="grid min-w-0 gap-1">
-                        <dt class="text-secondary">{{ t('admin.ui.stable-code') }}</dt>
+                        <dt class="flex items-center gap-1 text-secondary"><UiIcon name="lucide:hash" size="inline" />{{ t('admin.ui.stable-code') }}</dt>
                         <dd class="wrap-anywhere"><bdi>{{ code }}</bdi></dd>
                     </div>
                     <div class="grid min-w-0 gap-1">
-                        <dt class="text-secondary">{{ t('admin.taxonomy.merge.target') }}</dt>
+                        <dt class="flex items-center gap-1 text-secondary"><UiIcon name="lucide:git-merge" size="inline" />{{ t('admin.taxonomy.merge.target') }}</dt>
                         <dd class="wrap-anywhere font-semibold"><bdi>{{ selected.label }}</bdi></dd>
                     </div>
                 </dl>

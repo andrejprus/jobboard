@@ -56,7 +56,7 @@ final class CandidateOccupations
     /** @param Builder<Profile> $profiles */
     public static function related(Builder $profiles, ReferenceEntry $target): void
     {
-        $links = OccupationReferenceLink::query()->enabled()->where('kind', OccupationLinkKind::Related);
+        $links = OccupationReferenceLink::query()->relatedProfessions();
         $profiles->whereHas('visibleOccupations', static function (Builder $choices) use ($links, $target): void {
             $id = $choices->getModel()->getQualifiedKeyName();
             $choices->where('kind', 'professions')->where(static fn (Builder $linked) => $linked
@@ -79,6 +79,15 @@ final class CandidateOccupations
             if ($kind === null || $kind === 'categories') {
                 $path->orWhereIn('parent_id', ReferenceEntry::query()->where('kind', 'subcategories')
                     ->whereIn('parent_id', $matched)->select('id'));
+            }
+            if (in_array($kind, ['categories', 'subcategories'], true)) {
+                $links = OccupationReferenceLink::query()->enabled()->where('kind', OccupationLinkKind::Category)
+                    ->whereHas('reference', static fn (Builder $branch) => $branch->where('active', true)
+                        ->where(static fn (Builder $choices) => $choices->whereIn($choices->getModel()->getQualifiedKeyName(), $matched)
+                            ->when($kind === 'categories', static fn (Builder $roots) => $roots
+                                ->orWhere(static fn (Builder $children) => $children->where('kind', 'subcategories')->whereIn('parent_id', $matched)))))
+                    ->select('occupation_id');
+                $path->orWhereIn($path->getModel()->getQualifiedKeyName(), $links);
             }
         });
     }

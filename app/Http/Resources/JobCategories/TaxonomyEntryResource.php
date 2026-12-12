@@ -5,8 +5,8 @@ namespace App\Http\Resources\JobCategories;
 use App\Models\JobCategories\OccupationSynonym;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\JobCategories\ReferenceSourceRecord;
-use App\Services\JobCategories\OccupationPaths;
 use App\Services\JobCategories\LpkDataset;
+use App\Services\JobCategories\OccupationPaths;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -31,6 +31,11 @@ final class TaxonomyEntryResource extends JsonResource
             'jobs_count' => $this->whenCounted('jobs'),
             'children_count' => $this->whenCounted('children'),
             'is_essential' => $this->when(isset($this->essential), (bool) ($this->essential ?? false)),
+            'relationship' => $this->when(isset($this->narrower_occupation), fn (): string => match (true) {
+                $this->resource->getAttribute('directly_related_from') || $this->resource->getAttribute('directly_related_to') => 'related',
+                (bool) $this->resource->getAttribute('narrower_occupation') => 'narrower',
+                default => 'broader',
+            }),
             'paths' => $this->whenLoaded('secondaryBranches', fn () => OccupationPaths::for($this->resource, $this->locale)),
             'aliases' => $this->whenLoaded('synonyms', fn () => $this->synonyms->map(static fn (OccupationSynonym $alias) => [
                 'name' => $alias->name, 'kind' => $alias->kind->value, 'locale' => $alias->locale,

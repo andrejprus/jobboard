@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { defineAsyncComponent, toRef } from 'vue';
+import { computed, defineAsyncComponent, toRef } from 'vue';
+import UiAccordion from '@/components/ui/UiAccordion.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
+import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import { useTaxonomyContext } from '../api/taxonomy';
 
 const OccupationMergeEditor = defineAsyncComponent(() => import('./OccupationMergeEditor.vue'));
 const props = defineProps<{ entry: number; catalog?: string; disabled?: boolean }>();
 const emit = defineEmits<{ locked: [locked: boolean]; merged: [canonicalId: number] }>();
 const auth = useAuthStore();
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
 const { data, error, isFetching, refetch } = useTaxonomyContext(toRef(props, 'entry'));
+const translationOrigins = computed(() => data.value?.translation_origins ?? []);
 const jobs = ['categories', 'subcategories', 'professions', 'positions', 'skills', 'certifications'];
 const candidates = ['categories', 'subcategories', 'professions', 'positions', 'skills', 'industries', 'certifications'];
 const origin = (status: string) => t(status === 'unverified' ? 'common.status.unverified' : 'admin.taxonomy.origin.' + status);
@@ -36,7 +41,7 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
             </div>
             <template v-if="!catalog">
                 <dl v-if="data.description_origin && !data.sources.length" class="flex flex-wrap gap-2 text-sm text-muted">
-                    <dt>{{ t('editor.referenceDescription') }}</dt>
+                    <dt class="flex items-center gap-1"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt>
                     <dd class="text-foreground">{{ origin(data.description_origin) }}</dd>
                 </dl>
                 <div v-for="source in data.sources" :key="source.uri" class="space-y-1 text-sm text-muted">
@@ -46,10 +51,10 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                     </p>
                     <dl class="flex flex-wrap gap-x-4 gap-y-1">
                         <div v-if="source.label_source" class="flex gap-2">
-                            <dt>{{ t('common.ui.name') }}</dt><dd class="text-foreground">{{ origin(source.label_source) }}</dd>
+                            <dt class="flex items-center gap-1"><UiIcon name="lucide:tag" size="inline" />{{ t('common.ui.name') }}</dt><dd class="text-foreground">{{ origin(source.label_source) }}</dd>
                         </div>
                         <div v-if="source.description_source" class="flex gap-2">
-                            <dt>{{ t('editor.referenceDescription') }}</dt><dd class="text-foreground">{{ origin(source.description_source) }}</dd>
+                            <dt class="flex items-center gap-1"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt><dd class="text-foreground">{{ origin(source.description_source) }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -57,6 +62,26 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                     <b>{{ t('admin.references.kinds.isco_groups') }}</b>
                     <span>{{ classification.code }}</span> {{ classification.name }}
                 </div>
+                <UiAccordion v-if="translationOrigins.length" :items="[{ id: 'translation-origins', label: t('admin.translations.languageCoverage') }]" :disabled="disabled">
+                    <template #translation-origins>
+                        <ul class="divide-y divide-border">
+                            <li v-for="translation in translationOrigins" :key="translation.locale" class="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-2 text-sm">
+                                <UiFlagLabel class="min-w-32 font-semibold" :locale="translation.locale"
+                                    :label="displayName(language.current, 'language', translation.locale)" />
+                                <dl class="flex flex-wrap gap-x-4 gap-y-1">
+                                    <div class="flex flex-wrap gap-2">
+                                        <dt class="flex items-center gap-1 text-muted"><UiIcon name="lucide:tag" size="inline" />{{ t('common.ui.name') }}</dt>
+                                        <dd>{{ translation.label_source ? origin(translation.label_source) : t('admin.translations.noValue') }}</dd>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        <dt class="flex items-center gap-1 text-muted"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt>
+                                        <dd>{{ translation.description_source ? origin(translation.description_source) : t('admin.translations.noValue') }}</dd>
+                                    </div>
+                                </dl>
+                            </li>
+                        </ul>
+                    </template>
+                </UiAccordion>
             </template>
             <nav class="flex flex-wrap items-center gap-2" :aria-label="t('admin.taxonomy.context')">
                 <UiButton v-if="catalog !== 'jobs' && jobs.includes(data.kind) && auth.can('admin.jobs')" icon="jobs" size="sm" variant="secondary"

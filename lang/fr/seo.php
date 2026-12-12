@@ -25,6 +25,11 @@ return [
         'deadline' => 'Date limite de candidature',
     ],
     'discovery' => [
+        'aliases' => 'Autres intitulés',
+        'essential_skills' => 'Compétences essentielles',
+        'optional_skills' => 'Compétences facultatives',
+        'certifications' => 'Certifications recommandées',
+        'popular_professions' => 'Métiers populaires',
         'categories' => 'Offres d’emploi ouvertes par métier',
         'locations' => 'Offres d’emploi ouvertes par lieu de travail',
         'description' => 'Consultez les offres ouvertes et les entreprises qui recrutent dans la rubrique « :name ».',

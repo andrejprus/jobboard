@@ -25,6 +25,11 @@ return [
         'deadline' => 'Bewerbungsfrist',
     ],
     'discovery' => [
+        'aliases' => 'Alternative Berufsbezeichnungen',
+        'essential_skills' => 'Wesentliche Kompetenzen',
+        'optional_skills' => 'Optionale Kompetenzen',
+        'certifications' => 'Empfohlene Zertifikate',
+        'popular_professions' => 'Beliebte Berufe',
         'categories' => 'Offene Stellen nach Beruf',
         'locations' => 'Offene Stellen nach Arbeitsort',
         'description' => 'Entdecken Sie offene Stellen und einstellende Unternehmen unter „:name“.',

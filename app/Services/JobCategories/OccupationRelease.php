@@ -18,6 +18,9 @@ final class OccupationRelease
             'occupations/jobboard-specializations.json',
             'occupations/jobboard-branch-links.json',
             'occupations/jobboard-branches.txt',
+            'occupations/jobboard-branch-labels.txt',
+            'occupations/jobboard-root-labels.txt',
+            'occupations/isco-branches.php',
             'occupations/lpk-esco.csv',
             'occupations/lpk-skill-profiles.json',
             'company-management/nace-translations.json',
@@ -28,13 +31,13 @@ final class OccupationRelease
         return hash_final($digest);
     }
 
-    /** @return array{version:string,checksum:string,editorial:array{checksum:string,labels:int,descriptions:int,corrections:int},records:array<string,int>,concepts:array<string,int>,links:array<string,int>,languages:array<string,array<string,int>>} */
+    /** @return array{version:string,checksum:string,editorial:array{checksum:string,labels:int,descriptions:int,corrections:int},records:array<string,int>,concepts:array<string,int>,links:array<string,int>,languages:array<string,array<string,int>>,untyped_occupation_skills:array<string,string>} */
     public function inspect(EscoDataset $dataset): array
     {
         $translations = EditorialOccupationLabels::open($dataset);
         $editorial = ['checksum' => self::editorialChecksum(), 'labels' => 0, 'descriptions' => 0, 'corrections' => 0];
-        $trees = $concepts = $languages = $links = $targets = $codes = [];
-        foreach (['isco', 'nace', 'skills', 'occupations'] as $name) {
+        $trees = $concepts = $languages = $links = $targets = $codes = $untypedSkills = [];
+        foreach (['isco', 'nace', 'occupations', 'skills'] as $name) {
             $known = [];
             $parents = [];
             foreach ($dataset->records($name) as $row) {
@@ -44,8 +47,14 @@ final class OccupationRelease
                 }
                 $uri = $row['uri'];
                 $code = $row['code'] ?? '';
+                // ESCO omits hasSkillType for some digital competencies. Its own
+                // essential and optional references still identify them as skills.
+                if ($name === 'skills' && isset($targets['skills'][$uri]) && ! self::isTypedSkill($row)
+                    && str_starts_with($uri, 'http://data.europa.eu/esco/skill/')) {
+                    $untypedSkills[$uri] = $row['labels']['en'];
+                }
                 $kind = match ($name) {
-                    'skills' => self::isSkill($row) ? 'skills' : 'skill_groups',
+                    'skills' => self::isTypedSkill($row) || isset($untypedSkills[$uri]) ? 'skills' : 'skill_groups',
                     'occupations' => 'professions',
                     default => $name,
                 };
@@ -99,7 +108,8 @@ final class OccupationRelease
         }
         $translations->assertComplete();
         foreach ($targets as $name => $references) {
-            if (array_diff_key($references, $trees[$name])) {
+            $known = $name === 'skills' ? array_filter($trees[$name], static fn (string $kind): bool => $kind === 'skills') : $trees[$name];
+            if (array_diff_key($references, $known)) {
                 throw new RuntimeException("Unknown {$name} relation in ESCO.");
             }
         }
@@ -107,11 +117,12 @@ final class OccupationRelease
         return [
             'version' => $dataset->version(), 'checksum' => $dataset->checksum(), 'records' => $dataset->totals(),
             'concepts' => $concepts, 'editorial' => $editorial, 'links' => $links, 'languages' => $languages,
+            'untyped_occupation_skills' => $untypedSkills,
         ];
     }
 
     /** @param array<string,mixed> $record */
-    public static function isSkill(array $record): bool
+    public static function isTypedSkill(array $record): bool
     {
         return str_starts_with($record['uri'], 'http://data.europa.eu/esco/skill/') && ! empty($record['types']);
     }

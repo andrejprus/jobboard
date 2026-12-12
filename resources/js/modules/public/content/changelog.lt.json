@@ -23,6 +23,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "professional-taxonomy-occupation-paths-and-skills",
+                    "icon": "lucide:list-tree",
+                    "text": "Atnaujinome profesijų katalogą. Rengdami skelbimą galite ieškoti visame kataloge, keisti tos pačios profesijos kelią ir pasirinkti, kurie įgūdžiai būtini, o kurie pageidaujami. Prie susijusių profesijų rodomi penki papildomi skaitmeniniai įgūdžiai. Profesijų puslapiuose rasite atvirų darbo vietų. Rekomendacijose atsižvelgiame į giminingas profesijas ir įmonės veiklos sritį. Katalogo tvarkytojai gali matyti vertimų šaltinius ir trūkstamus aprašus."
+                },
+                {
                     "id": "android-test-apk-verified",
                     "icon": "lucide:smartphone",
                     "text": "Paruošėme bandomąją „JobBoard“ programėlės versiją, skirtą „Android“ įrenginiams. Patikrinome, ar ją galima įdiegti ir paleisti. Viešam atsisiuntimui reikės atskirai pasirašytos leidimo versijos."

@@ -6,15 +6,24 @@ use App\Models\JobCategories\ReferenceEntry;
 use App\Models\JobCategories\ReferenceSourceRecord;
 use App\Services\JobCategories\LpkDataset;
 use App\Services\JobCategories\ReferenceCatalog;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** @mixin ReferenceEntry */
 final class TaxonomyContextResource extends JsonResource
 {
+    /** @param list<string> $locales */
+    public function __construct(ReferenceEntry $entry, private readonly array $locales)
+    {
+        parent::__construct($entry);
+    }
+
     public function toArray(Request $request): array
     {
         $locale = app()->getLocale();
+        $labels = (array) json_decode($this->resource->labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+        $descriptions = (array) json_decode($this->resource->description_labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
 
         return [
             'registry_id' => $this->id,
@@ -34,9 +43,10 @@ final class TaxonomyContextResource extends JsonResource
                     default => $source->source,
                 }, 'uri' => $source->uri, 'version' => $source->version,
                 'code' => $source->classification_code,
-                'label_source' => $this->origin($source, $locale, 'labels'),
-                'description_source' => $this->origin($source, $locale, 'description_labels'),
+                'label_source' => $this->origin($source, $locale, 'labels', $labels[$locale] ?? null),
+                'description_source' => $this->origin($source, $locale, 'description_labels', $descriptions[$locale] ?? null),
             ])),
+            'translation_origins' => $this->whenLoaded('sourceRecords', fn () => $this->translationOrigins($labels, $descriptions)),
             'classifications' => $this->whenLoaded('occupationReferences', fn () => $this->occupationReferences
                 ->map(static fn (ReferenceEntry $entry) => [
                     'registry_id' => $entry->id, 'code' => $entry->sourceRecords->firstWhere('source', 'isco-08')->classification_code ?? $entry->code, 'name' => ReferenceCatalog::label($entry, $locale),
@@ -44,10 +54,44 @@ final class TaxonomyContextResource extends JsonResource
         ];
     }
 
-    private function origin(ReferenceSourceRecord $source, string $locale, string $field): ?string
+    /**
+     * @param  array<string,mixed>  $labels
+     * @param  array<string,mixed>  $descriptions
+     * @return list<array{locale:string,label_source:string|null,description_source:string|null}>
+     */
+    private function translationOrigins(array $labels, array $descriptions): array
     {
-        $value = json_decode($this->resource->getAttribute($field) ?? '{}', true, flags: JSON_THROW_ON_ERROR)[$locale] ?? null;
-        if (blank($value)) {
+        $sources = $this->sourceRecords;
+
+        return array_map(fn (string $language) => [
+            'locale' => $language,
+            'label_source' => $this->translationOrigin($sources, $language, 'labels', $labels[$language] ?? null),
+            'description_source' => $this->translationOrigin($sources, $language, 'description_labels', $descriptions[$language] ?? null),
+        ], $this->locales);
+    }
+
+    /** @param Collection<int, ReferenceSourceRecord> $sources */
+    private function translationOrigin(Collection $sources, string $locale, string $field, mixed $value): ?string
+    {
+        if (! is_string($value) || blank($value)) {
+            return null;
+        }
+        if ($field === 'description_labels' && ($origin = $this->resource->descriptionOrigin($locale)) !== null) {
+            return $origin;
+        }
+        $statuses = $sources->map(fn (ReferenceSourceRecord $source) => $this->origin($source, $locale, $field, $value));
+        foreach (['official', 'editorial', 'editor'] as $status) {
+            if ($statuses->containsStrict($status)) {
+                return $status;
+            }
+        }
+
+        return 'unverified';
+    }
+
+    private function origin(ReferenceSourceRecord $source, string $locale, string $field, mixed $value): ?string
+    {
+        if (! is_string($value) || blank($value)) {
             return null;
         }
         if ($field === 'description_labels' && ($origin = $this->resource->descriptionOrigin($locale)) !== null) {

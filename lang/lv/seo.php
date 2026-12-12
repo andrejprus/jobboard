@@ -25,6 +25,11 @@ return [
         'deadline' => 'Pieteikšanās termiņš',
     ],
     'discovery' => [
+        'aliases' => 'Alternatīvie profesijas nosaukumi',
+        'essential_skills' => 'Pamatprasmes',
+        'optional_skills' => 'Papildu prasmes',
+        'certifications' => 'Ieteicamie sertifikāti',
+        'popular_professions' => 'Populāras profesijas',
         'categories' => 'Atvērtās vakances pēc profesijas',
         'locations' => 'Atvērtās vakances pēc darba vietas',
         'description' => 'Apskatiet vakances un darba devējus sadaļā „:name”.',

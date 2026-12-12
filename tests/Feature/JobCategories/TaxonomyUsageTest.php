@@ -3,6 +3,10 @@
 namespace Tests\Feature\JobCategories;
 
 use App\Actions\JobCategories\WriteReference;
+use App\Enums\JobCategories\OccupationLinkKind;
+use App\Models\JobCategories\OccupationReferenceLink;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\JobCategories\ReferenceSourceRecord;
 use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -105,5 +109,77 @@ final class TaxonomyUsageTest extends TestCase
             ->assertJsonPath('data.description_labels.en', 'Charts the route.')
             ->assertJsonPath('data.description_labels.lt', 'Sudaro maršrutą.');
         $this->patchJson($url, ['description_labels' => ['en' => ' ']])->assertJsonValidationErrors('description_labels.en');
+    }
+
+    public function test_context_reports_provenance_by_active_locale_including_missing_values(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $write = app(WriteReference::class);
+        $category = $write->run('categories', null, ['name' => 'Navigation']);
+        $role = $write->run('professions', null, [
+            'name' => 'Navigator', 'parent_id' => $category->registry_id,
+            'labels' => ['de' => 'Navigator', 'en' => 'Navigator', 'fr' => 'Navigateur'],
+        ]);
+        $record = ReferenceEntry::query()->findOrFail($role->id);
+        $record->forceFill(['description_labels' => json_encode([
+            'en' => 'Plans a route.', 'de' => 'Plant die Route.',
+        ], JSON_THROW_ON_ERROR)])->save();
+        $record->sourceRecords()->save((new ReferenceSourceRecord)->forceFill([
+            'source' => 'esco', 'version' => 'fixture', 'uri' => 'https://example.test/occupations/navigator',
+            'metadata' => [
+                'seeded' => [
+                    'labels' => ['en' => hash('xxh3', 'Navigator'), 'de' => hash('xxh3', 'Navigator'), 'fr' => hash('xxh3', 'Navigateur')],
+                    'description_labels' => ['en' => hash('xxh3', 'Plans a route.'), 'de' => hash('xxh3', 'Plant die Route.')],
+                ],
+                'translation_sources' => ['en' => 'official', 'de' => 'editorial', 'fr' => 'official'],
+                'description_sources' => ['en' => 'official', 'de' => 'editorial'],
+            ],
+        ]));
+        $this->patchJson(self::PREFIX.'references/professions/'.$role->id, [
+            'description_labels' => ['en' => 'Charts a route.'],
+        ])->assertOk();
+
+        $context = $this->getJson(self::PREFIX.'taxonomy/entries/'.$role->id, ['Accept-Language' => 'en'])->assertOk()
+            ->assertJsonPath('data.sources.0.description_source', 'editor')
+            ->assertJsonPath('data.sources.0.label_source', 'official');
+        $origins = collect($context->json('data.translation_origins'))->keyBy('locale');
+        $this->assertSame(['locale' => 'en', 'label_source' => 'official', 'description_source' => 'editor'], $origins->get('en'));
+        $this->assertSame(['locale' => 'de', 'label_source' => 'editorial', 'description_source' => 'editorial'], $origins->get('de'));
+        $this->assertSame(['locale' => 'fr', 'label_source' => 'official', 'description_source' => null], $origins->get('fr'));
+        $this->assertSame(['locale' => 'lt', 'label_source' => null, 'description_source' => null], $origins->get('lt'));
+    }
+
+    public function test_tree_and_quality_count_only_valid_distinct_links(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $write = app(WriteReference::class);
+        $root = $write->run('categories', null, ['name' => 'Surveying']);
+        $branch = $write->run('subcategories', null, ['name' => 'Marine surveying', 'parent_id' => $root->registry_id]);
+        $primary = $write->run('professions', null, ['name' => 'Marine surveyor', 'parent_id' => $branch->id]);
+        $secondary = $write->run('professions', null, ['name' => 'Hydrographic surveyor', 'parent_id' => $root->registry_id]);
+        $skill = $write->run('skills', null, ['name' => 'Survey the seabed']);
+        $isco = (new ReferenceEntry)->forceFill(['kind' => 'isco_groups', 'code' => 'isco-fixture', 'name' => 'Surveyors']);
+        $isco->save();
+        $link = static fn (int $role, int $target, OccupationLinkKind $kind, bool $enabled = true) => ReferenceEntry::query()->findOrFail($role)
+            ->outgoingLinks()->save((new OccupationReferenceLink)->forceFill(['reference_id' => $target, 'kind' => $kind, 'enabled' => $enabled]));
+        $link($primary->id, $branch->id, OccupationLinkKind::Category);
+        $link($secondary->id, $branch->id, OccupationLinkKind::Category);
+        $link($primary->id, $isco->id, OccupationLinkKind::Classification);
+        $link($secondary->id, $isco->id, OccupationLinkKind::Classification, false);
+        $link($secondary->id, $branch->id, OccupationLinkKind::Classification);
+        $link($primary->id, $skill->registry_id, OccupationLinkKind::EssentialSkill);
+        $link($secondary->id, $branch->id, OccupationLinkKind::EssentialSkill);
+
+        $tree = self::PREFIX.'taxonomy/tree';
+        $this->getJson($tree.'?parent_id='.$root->registry_id.'&q=marine-surveying')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.registry_id', $branch->id)
+            ->assertJsonPath('data.0.professions_count', 2);
+        $this->getJson($tree.'?parent_id='.$branch->id)->assertOk()->assertJsonCount(2, 'data');
+        $this->getJson(self::PREFIX.'taxonomy/quality')->assertOk()->assertJsonPath('data.counts.isco_mappings', 1)
+            ->assertJsonPath('data.problems.without_skills', 1)->assertJsonPath('data.problems.empty_branches', 0);
+        $this->getJson(self::PREFIX.'taxonomy/entries/'.$secondary->id)->assertOk()->assertJsonPath('data.classifications', []);
+        $this->getJson($tree.'?issue=without_skills')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.registry_id', $secondary->id);
     }
 }

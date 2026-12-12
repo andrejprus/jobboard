@@ -1044,7 +1044,25 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/admin/components/OccupationAliasEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/admin/components/OccupationLinksEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/OccupationMergeEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/ProfessionSuggestions.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1057,6 +1075,36 @@
   },
   {
     "path": "resources/js/modules/admin/components/ReferenceTranslations.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/TaxonomyBranch.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/TaxonomyBrowser.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/TaxonomyContext.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/TaxonomyExchange.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/TaxonomyPathNode.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1356,6 +1404,12 @@
   },
   {
     "path": "resources/js/modules/candidate-profile/components/CandidateProfileHeader.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/ProfileCover.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1836,6 +1890,24 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/OccupationProfile.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/ProfessionLinks.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/ProfessionSuggestionForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/SavedSearchDialog.vue",
     "kind": "Модульный",
     "typed": true,
@@ -1991,6 +2063,12 @@
     "routes": [
       "candidate.saved-searches"
     ]
+  },
+  {
+    "path": "resources/js/modules/media/components/RecruitmentDocuments.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
   },
   {
     "path": "resources/js/modules/messaging/pages/ChatView.vue",

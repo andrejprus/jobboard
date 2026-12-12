@@ -1,9 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, shallowRef } from 'vue';
 import { FormMultiSelect, FormSelect } from '@/components/forms';
 import InputActionButton from '@/components/forms/InputActionButton.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
 import JobField from '@/components/jobs/JobField.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import JobFilterLookup from '../JobFilterLookup.vue';
 import { fieldId, optionRows } from '../../schemas/jobFormFields';
@@ -18,12 +20,12 @@ const children = useReferenceOptions(() => parent.value === null ? null : 'subca
     parentId: parent,
 });
 const selectableSubcategories = computed(() => children.options.value.map(({ value, label }) => ({ value, label })));
-const isLpk = ref(false);
 const professionParent = computed(() => props.form.subcategory_id ?? parent.value);
-const resolvedProfession = ref();
+const searchAll = ref(false);
+const resolvedProfession = shallowRef();
+const currentProfession = computed(() => resolvedProfession.value?.id === props.form.profession_id ? resolvedProfession.value : undefined);
 const extraCategories = computed(() => {
-    const linked = resolvedProfession.value?.id === props.form.profession_id
-        ? resolvedProfession.value?.related_category_ids ?? [] : [];
+    const linked = currentProfession.value?.related_category_ids ?? [];
     const selected = props.form.additional_category_ids ?? [];
     return optionRows(props.categories.filter(({ id, registry_id }) => id !== props.form.category_id
         && (!registry_id || linked.includes(id) || selected.includes(id))));
@@ -31,11 +33,17 @@ const extraCategories = computed(() => {
 
 function resolveProfession(entry) {
     resolvedProfession.value = entry;
-    isLpk.value = Boolean(entry?.lpk);
+}
+
+async function changeSearchScope() {
+    searchAll.value = !searchAll.value;
+    await nextTick();
+    document.getElementById(fieldId('profession_id'))?.focus();
 }
 
 function chooseCategory(id) {
     if (id === props.form.category_id) return;
+    searchAll.value = false;
     emit('change', {
         category_id: id,
         additional_category_ids: [],
@@ -47,11 +55,13 @@ function chooseCategory(id) {
 
 function chooseSubcategory(id) {
     if (id === props.form.subcategory_id) return;
+    searchAll.value = false;
     emit('change', { subcategory_id: id, profession_id: null, specialization_id: null, additional_category_ids: [] });
 }
 
 function chooseProfession(entry) {
     resolveProfession(entry);
+    if (entry) searchAll.value = false;
     const category = entry?.category_id ?? props.form.category_id;
     emit('change', {
         profession_id: entry?.id ?? null,
@@ -81,15 +91,23 @@ function chooseProfession(entry) {
                 </FormSelect>
             </template>
         </JobField>
-        <JobFilterLookup :id="fieldId('profession_id')" name="profession_id" kind="professions"
-            :label="t('candidate.search.profession')" :error="errors?.profession_id" :parent-id="professionParent"
-            :model-value="String(form.profession_id ?? '')" @selection="chooseProfession" @resolved="resolveProfession" />
-        <JobFilterLookup v-if="!isLpk && (form.profession_id || form.specialization_id)" :id="fieldId('specialization_id')" name="specialization_id" kind="positions"
+        <div class="min-w-0 space-y-1">
+            <JobFilterLookup :id="fieldId('profession_id')" name="profession_id" kind="professions"
+                :label="t('candidate.search.profession')" :error="errors?.profession_id" :parent-id="searchAll ? undefined : professionParent"
+                :model-value="String(form.profession_id ?? '')" @selection="chooseProfession" @resolved="resolveProfession" />
+            <UiButton v-if="professionParent" icon="search" size="sm" variant="ghost" :aria-controls="fieldId('profession_id')"
+                @click="changeSearchScope">
+                {{ t(searchAll ? 'jobForm.taxonomy.searchSelectedBranch' : 'jobForm.taxonomy.searchAllProfessions') }}
+            </UiButton>
+        </div>
+        <JobFilterLookup v-if="form.profession_id || form.specialization_id" :id="fieldId('specialization_id')" name="specialization_id" kind="positions"
             :label="t('jobForm.taxonomy.specialization')" :error="errors?.specialization_id" :parent-id="form.profession_id"
             :disabled="form.profession_id == null" :model-value="String(form.specialization_id ?? '')"
             @update:model-value="emit('change', { specialization_id: $event ? Number($event) : null })" />
         <details v-if="extraCategories.length || form.additional_category_ids?.length" class="sm:col-span-2">
-            <summary class="cursor-pointer text-sm font-medium">{{ t('jobForm.taxonomy.additionalCategories') }}</summary>
+            <summary class="cursor-pointer text-sm font-medium">
+                <UiIcon name="category" class="me-1" decorative /> {{ t('jobForm.taxonomy.additionalCategories') }}
+            </summary>
             <JobField name="additional_category_ids" :label="t('jobForm.taxonomy.additionalCategories')" :errors="errors" class="mt-2">
                 <FormMultiSelect icon="category" :model-value="form.additional_category_ids" :options="extraCategories"
                     @update:model-value="emit('change', { additional_category_ids: $event })">

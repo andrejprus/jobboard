@@ -50,7 +50,9 @@ test.describe('LPK without JavaScript', () => {
         await expect(main.getByRole('heading', { level: 1 })).toHaveText('Programinės įrangos kūrėjai');
         await expect(main.locator(`nav a[href$="${category}?lang=lt"]`)).toHaveText('IT, programavimas ir duomenys');
         await expect(main.locator('a[href="/jobs/seo-fixture-engineer?lang=lt"]')).toHaveText('Search Fixture Engineer');
-        await expect(main.locator('a[href^="/job-categories/professions/"]')).toHaveCount(0);
+        const profilePath = `/job-categories/professions/${data.profession.id}?lang=lt`;
+        const profileLink = main.locator(`a[href="${profilePath}"]`);
+        await expect(profileLink).toHaveText('Programinės įrangos kūrėjas');
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', target.href);
         await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', new URL(`${branch}?lang=en`, sitemap.url()).href);
         const search = main.locator('a[href*="subcategory_id="]');
@@ -60,6 +62,9 @@ test.describe('LPK without JavaScript', () => {
         expect(query.get('lang')).toBe('lt');
         expect(query.has('profession_id')).toBe(false);
         expect(await horizontalOverflow(page)).toBe(0);
+        await profileLink.click();
+        await expect(main.getByRole('heading', { level: 1 })).toHaveText('Programinės įrangos kūrėjas');
+        await expect(main.locator('a[href="/jobs/seo-fixture-engineer?lang=lt"]')).toBeVisible();
     });
 });
 
@@ -84,13 +89,14 @@ test('LPK visitors switch language and open a two-level branch in the directory'
     await expect(main.getByRole('heading', { name: 'Search Fixture Engineer' })).toBeVisible();
     await expect(main.locator('nav [aria-current="page"]')).toHaveText('Programinės įrangos kūrėjai');
     await expect(main.locator(`nav a[href="${category}?lang=lt"]`)).toHaveText('IT, programavimas ir duomenys');
-    await expect(main.locator('a[href^="/job-categories/professions/"]')).toHaveCount(0);
+    const profilePath = `/job-categories/professions/${data.profession.id}`;
+    await expect(main.locator(`a[href="${profilePath}?lang=lt"]`)).toBeVisible();
     await page.setViewportSize({ width: 320, height: 800 });
     expect(await horizontalOverflow(page)).toBe(0);
     await selectInterfaceLanguage(page.getByTestId('interface-language'), 'en');
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Software developers');
     await expect(page).toHaveURL(new RegExp(`${branch}\\?lang=en$`));
-    await expect(main.locator('a[href^="/job-categories/professions/"]')).toHaveCount(0);
+    await expect(main.locator(`a[href="${profilePath}?lang=en"]`)).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
     const browse = main.getByRole('link', { name: 'Browse jobs', exact: true });
     await browse.click();
@@ -100,6 +106,9 @@ test('LPK visitors switch language and open a two-level branch in the directory'
     expect(filters.get('subcategory_id')).toBe(String(data.subcategory.id));
     expect(filters.get('lang')).toBe('en');
     expect(filters.has('profession_id')).toBe(false);
+    await expect(main.getByRole('heading', { name: 'Search Fixture Engineer' })).toBeVisible();
+    await page.goto(`${profilePath}?lang=en`);
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Software developer');
     await expect(main.getByRole('heading', { name: 'Search Fixture Engineer' })).toBeVisible();
     expect(errors).toEqual([]);
 });

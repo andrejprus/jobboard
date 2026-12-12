@@ -478,7 +478,7 @@
         "admin",
         "admin.references"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, icons",
+      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, icons, jobForm, enums",
       "redirect": false
     },
     {
@@ -784,7 +784,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, media",
       "redirect": false
     },
     {
@@ -828,7 +828,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, media",
       "redirect": false
     },
     {
@@ -840,7 +840,7 @@
         "candidate",
         "applications.own"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, media",
       "redirect": false
     },
     {
@@ -972,7 +972,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -983,7 +983,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1104,7 +1104,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1126,7 +1126,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1137,7 +1137,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1148,7 +1148,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1170,7 +1170,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1225,7 +1225,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -2740,6 +2740,36 @@
       ]
     },
     {
+      "uri": "api/v1/admin/profession-suggestions",
+      "method": "GET|HEAD",
+      "name": "audience.admin.profession-suggestions.index",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\ProfessionSuggestionController@index",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/profession-suggestions/{suggestion}",
+      "method": "PATCH",
+      "name": "audience.admin.profession-suggestions.update",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\ProfessionSuggestionController@update",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
       "uri": "api/v1/admin/references",
       "method": "GET|HEAD",
       "name": "audience.admin.references.kinds",
@@ -3116,6 +3146,171 @@
         "App\\Http\\Middleware\\Identity\\RequireApiAbility",
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.settings"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/entries/{entry}",
+      "method": "GET|HEAD",
+      "name": "audience.admin.taxonomy.context",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@context",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/entries/{entry}/aliases",
+      "method": "GET|HEAD",
+      "name": "audience.admin.taxonomy.aliases.index",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationSynonymController@index",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/entries/{entry}/aliases",
+      "method": "POST",
+      "name": "audience.admin.taxonomy.aliases.store",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationSynonymController@save",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/entries/{entry}/aliases/{synonym}",
+      "method": "PATCH",
+      "name": "audience.admin.taxonomy.aliases.update",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationSynonymController@save",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/entries/{entry}/merge",
+      "method": "GET|HEAD",
+      "name": "audience.admin.taxonomy.merge.preview",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationMergeController@preview",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/entries/{entry}/merge",
+      "method": "POST",
+      "name": "audience.admin.taxonomy.merge.apply",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationMergeController@apply",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/export",
+      "method": "GET|HEAD",
+      "name": "audience.admin.taxonomy.export",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@export",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/import",
+      "method": "POST",
+      "name": "audience.admin.taxonomy.import",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@import",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/quality",
+      "method": "GET|HEAD",
+      "name": "audience.admin.taxonomy.quality",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@quality",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/release",
+      "method": "GET|HEAD",
+      "name": "audience.admin.taxonomy.release",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@release",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/taxonomy/tree",
+      "method": "GET|HEAD",
+      "name": "audience.admin.taxonomy.tree",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@tree",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
       ]
     },
     {
@@ -3932,6 +4127,71 @@
         "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
         "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
         "App\\Http\\Middleware\\Identity\\RequireBrowserSession:authenticated"
+      ]
+    },
+    {
+      "uri": "api/v1/auth/recruitment-documents/{subject}/{owner}",
+      "method": "GET|HEAD",
+      "name": "auth.recruitment-documents.index",
+      "action": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@index",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility"
+      ]
+    },
+    {
+      "uri": "api/v1/auth/recruitment-documents/{subject}/{owner}",
+      "method": "POST",
+      "name": "auth.recruitment-documents.store",
+      "action": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@store",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility"
+      ]
+    },
+    {
+      "uri": "api/v1/auth/recruitment-documents/{subject}/{owner}/{document}",
+      "method": "DELETE",
+      "name": "auth.recruitment-documents.destroy",
+      "action": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@destroy",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility"
+      ]
+    },
+    {
+      "uri": "api/v1/auth/recruitment-documents/{subject}/{owner}/{document}",
+      "method": "PATCH",
+      "name": "auth.recruitment-documents.update",
+      "action": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@update",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility"
+      ]
+    },
+    {
+      "uri": "api/v1/auth/recruitment-documents/{subject}/{owner}/{document}/download",
+      "method": "GET|HEAD",
+      "name": "auth.recruitment-documents.download",
+      "action": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@download",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility"
       ]
     },
     {
@@ -4826,6 +5086,51 @@
       ]
     },
     {
+      "uri": "api/v1/candidate/profile/cover",
+      "method": "DELETE",
+      "name": "audience.candidate.profile.cover.delete",
+      "action": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@removeCover",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:candidate",
+        "Illuminate\\Auth\\Middleware\\Authorize:profile.own"
+      ]
+    },
+    {
+      "uri": "api/v1/candidate/profile/cover",
+      "method": "GET|HEAD",
+      "name": "audience.candidate.profile.cover.show",
+      "action": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@cover",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:candidate",
+        "Illuminate\\Auth\\Middleware\\Authorize:profile.own"
+      ]
+    },
+    {
+      "uri": "api/v1/candidate/profile/cover",
+      "method": "POST",
+      "name": "audience.candidate.profile.cover.store",
+      "action": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@storeCover",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:candidate",
+        "Illuminate\\Auth\\Middleware\\Authorize:profile.own"
+      ]
+    },
+    {
       "uri": "api/v1/candidate/profile/entries",
       "method": "GET|HEAD",
       "name": "audience.candidate.profile.entries.index",
@@ -5670,6 +5975,20 @@
       "method": "GET|HEAD",
       "name": "audience.employer.candidate-avatar",
       "action": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@employerAvatar",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer"
+      ]
+    },
+    {
+      "uri": "api/v1/employer/candidates/{candidate}/cover",
+      "method": "GET|HEAD",
+      "name": "audience.employer.candidate-cover",
+      "action": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@employerCover",
       "middleware": [
         "api",
         "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
@@ -6648,6 +6967,21 @@
       ]
     },
     {
+      "uri": "api/v1/employer/profession-suggestions",
+      "method": "POST",
+      "name": "audience.employer.profession-suggestions.store",
+      "action": "App\\Http\\Controllers\\JobCategories\\ProfessionSuggestionController@store",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer",
+        "Illuminate\\Auth\\Middleware\\Authorize:jobs.manage"
+      ]
+    },
+    {
       "uri": "api/v1/employer/reports",
       "method": "GET|HEAD",
       "name": "audience.employer.reports",
@@ -6740,6 +7074,21 @@
       "method": "GET|HEAD",
       "name": "audience.employer.saved-searches.show",
       "action": "App\\Http\\Controllers\\Candidates\\CandidateWorkspaceController@search",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer",
+        "Illuminate\\Auth\\Middleware\\Authorize:candidates.search"
+      ]
+    },
+    {
+      "uri": "api/v1/employer/saved-searches/{search}/link-alert",
+      "method": "PUT",
+      "name": "audience.employer.saved-searches.link-alert",
+      "action": "App\\Http\\Controllers\\Candidates\\CandidateWorkspaceController@linkAlert",
       "middleware": [
         "api",
         "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
@@ -7103,6 +7452,56 @@
       ]
     },
     {
+      "uri": "api/v1/industries",
+      "method": "GET|HEAD",
+      "name": "taxonomy.industries.index",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/job-categories",
+      "method": "GET|HEAD",
+      "name": "taxonomy.categories.index",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/job-categories/{category}",
+      "method": "GET|HEAD",
+      "name": "taxonomy.categories.show",
+      "action": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@category",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/job-categories/{category}/children",
+      "method": "GET|HEAD",
+      "name": "taxonomy.categories.children",
+      "action": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@children",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/job-categories/{category}/professions",
+      "method": "GET|HEAD",
+      "name": "taxonomy.categories.professions",
+      "action": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@children",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
       "uri": "api/v1/locations/search",
       "method": "GET|HEAD",
       "name": "geography.search",
@@ -7111,6 +7510,86 @@
         "api",
         "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
         "Illuminate\\Routing\\Middleware\\ThrottleRequests:120,1"
+      ]
+    },
+    {
+      "uri": "api/v1/professions",
+      "method": "GET|HEAD",
+      "name": "taxonomy.professions.index",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/professions/search",
+      "method": "GET|HEAD",
+      "name": "taxonomy.professions.search",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/professions/{profession}",
+      "method": "GET|HEAD",
+      "name": "taxonomy.professions.show",
+      "action": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@profession",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/professions/{profession}/categories",
+      "method": "GET|HEAD",
+      "name": "taxonomy.professions.categories",
+      "action": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@paths",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/professions/{profession}/certifications",
+      "method": "GET|HEAD",
+      "name": "taxonomy.professions.certifications",
+      "action": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@related",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/professions/{profession}/related",
+      "method": "GET|HEAD",
+      "name": "taxonomy.professions.related",
+      "action": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@related",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/professions/{profession}/skills",
+      "method": "GET|HEAD",
+      "name": "taxonomy.professions.skills",
+      "action": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@related",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/professions/{profession}/specializations",
+      "method": "GET|HEAD",
+      "name": "taxonomy.professions.specializations",
+      "action": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@specializations",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
       ]
     },
     {
@@ -7128,6 +7607,16 @@
       "method": "GET|HEAD",
       "name": "audience.public.candidate-avatar",
       "action": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@publicAvatar",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/public/candidates/{candidate}/cover",
+      "method": "GET|HEAD",
+      "name": "audience.public.candidate-cover",
+      "action": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@publicCover",
       "middleware": [
         "api",
         "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
@@ -7341,6 +7830,26 @@
       ]
     },
     {
+      "uri": "api/v1/public/jobs/{owner}/documents",
+      "method": "GET|HEAD",
+      "name": "audience.public.recruitment-documents.index",
+      "action": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@publicIndex",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/public/jobs/{owner}/documents/{document}/download",
+      "method": "GET|HEAD",
+      "name": "audience.public.recruitment-documents.download",
+      "action": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@publicDownload",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
       "uri": "api/v1/public/jobs/{slug}",
       "method": "GET|HEAD",
       "name": "audience.public.jobs.show",
@@ -7493,6 +8002,16 @@
         "api",
         "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
         "Illuminate\\Routing\\Middleware\\ThrottleRequests:120,1"
+      ]
+    },
+    {
+      "uri": "api/v1/skills/search",
+      "method": "GET|HEAD",
+      "name": "taxonomy.skills.search",
+      "action": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
       ]
     },
     {

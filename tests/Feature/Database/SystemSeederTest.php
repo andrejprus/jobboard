@@ -48,6 +48,9 @@ final class SystemSeederTest extends TestCase
     {
         $this->useGeographySeedFixture();
         $this->seed(SystemSeeder::class);
+        $profession = ReferenceEntry::query()->where('kind', 'professions')->whereHas('sourceRecords', fn ($source) => $source
+            ->where('uri', 'http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1'))->sole();
+        $this->assertTrue($profession->occupationReferences()->wherePivot('kind', 'classification')->exists());
         $admin = $this->admin();
         Sanctum::actingAs($admin);
         $this->patchJson('/api/v1/admin/settings', ['ui_home_companies' => false])->assertOk();
@@ -74,6 +77,7 @@ final class SystemSeederTest extends TestCase
         $this->seed(SystemSeeder::class);
 
         $this->assertEquals($expected, $categories->sole());
+        $this->assertSame($profession->id, ReferenceEntry::query()->where('kind', 'professions')->where('code', $profession->code)->sole()->id);
         $this->assertSame($cityIds, City::query()->orderBy('id')->pluck('id')->all());
         $this->assertDatabaseHas(City::class, ['name' => 'Vilnius', 'labels->en' => 'Vilnius (edited)', 'sort_order' => 999]);
         $this->assertDatabaseHas(ManagedLocale::class, ['code' => 'lt', 'active' => false]);

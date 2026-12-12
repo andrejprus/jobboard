@@ -166,7 +166,7 @@
     "taxonomy.professions.specializations": {"method": "GET", "uri": "api/v1/professions/{profession}/specializations", "schema": "PublicReferencePage", "description": "Специализации выбранной профессии."},
     "taxonomy.professions.skills": {"method": "GET", "uri": "api/v1/professions/{profession}/skills", "schema": "TaxonomyEntryPage", "description": "Связанные навыки с признаком важности. Необязательный specialization_id проверяется по профессии."},
     "taxonomy.professions.certifications": {"method": "GET", "uri": "api/v1/professions/{profession}/certifications", "schema": "TaxonomyEntryPage", "description": "Рекомендуемые сертификаты профессии и выбранной специализации."},
-    "taxonomy.professions.related": {"method": "GET", "uri": "api/v1/professions/{profession}/related", "schema": "TaxonomyEntryPage", "description": "Смежные профессии с учётом видимости ветвей."},
+    "taxonomy.professions.related": {"method": "GET", "uri": "api/v1/professions/{profession}/related", "schema": "TaxonomyEntryPage", "description": "Смежные, более широкие и более узкие профессии с учётом видимости ветвей. Поле relationship описывает связь относительно запрошенной профессии."},
     "taxonomy.skills.search": {"method": "GET", "uri": "api/v1/skills/search", "schema": "PublicReferencePage", "description": "Постраничный поиск навыков по строке q и языку locale."},
     "taxonomy.industries.index": {"method": "GET", "uri": "api/v1/industries", "schema": "PublicReferencePage", "description": "Отрасли компаний, включая NACE Rev. 2.1."},
     "audience.public.references.index": {"method": "GET", "uri": "api/v1/public/references/{kind}", "schema": "PublicReferencePage", "description": "Активные записи выбранной локали. Поиск q принимает название, синоним, транслитерацию или код. parent_id задаёт ветвь, catalog=1 ограничивает список каталогом LPK. Для восстановления выбора передайте до 20 ids[] либо codes[]. Размер страницы от 1 до 50."},
@@ -417,6 +417,7 @@
     "TaxonomyEntryPage": {"data": ["@TaxonomyEntry", 50], "meta": {"current_page": "integer", "last_page": "integer", "total": "integer"}},
     "TaxonomyEntry": {
       "$extends": "PublicReferenceEntry", "kind": "string", "jobs_count?": "integer", "children_count?": "integer", "is_essential?": "boolean",
+      "relationship?": "string",
       "aliases?": [{"name": "string", "kind": "string", "locale": "string"}],
       "classifications?": [{"source": "string", "version": "string|null", "code": "string|null", "uri": "string|null", "isco_code": "string"}]
     },
@@ -444,6 +445,7 @@
     "AdminTaxonomyContextResponse": {"data": {
       "merge_eligible": "boolean", "canonical_id": "integer|null", "description_origin": "string|null",
       "registry_id": "integer", "kind": "string", "name": "string", "code": "string", "active": "boolean",
+      "translation_origins?": [{"locale": "string", "label_source": "string|null", "description_source": "string|null"}],
       "sources": [{"source": "string", "version": "string", "uri": "string", "code": "string|null", "label_source": "string|null", "description_source": "string|null"}],
       "classifications": [{"registry_id": "integer", "code": "string", "name": "string"}]
     }},

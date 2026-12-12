@@ -10,6 +10,7 @@ use App\Models\Audit\AuditLog;
 use App\Models\Companies\Company;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -17,6 +18,7 @@ use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Jobs\Seo\JobSeoEligibility;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final class JobQuery
@@ -28,8 +30,8 @@ final class JobQuery
             'jobFormDetails' => self::occupationDetails(...)];
     }
 
-    /** @param \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\Jobs\JobFormDetails, JobListing> $details */
-    private static function occupationDetails(\Illuminate\Database\Eloquent\Relations\HasOne $details): void
+    /** @param HasOne<JobFormDetails, JobListing> $details */
+    private static function occupationDetails(HasOne $details): void
     {
         $details->withOccupation()->with([
             'visibleCertifications:id,name,labels',
@@ -46,7 +48,7 @@ final class JobQuery
 
     private const SEO_RELATIONS = ['company:id,user_id,name,slug', 'company.user:id,is_demo,blocked_at,account_deleted_at', 'jobFormDetails:job_id,data,updated_at'];
 
-    private const REFERENCE_RELATIONS = ['category:id,name','category.referenceEntry:id,kind,native_id,labels,active','jobType:id,name'];
+    private const REFERENCE_RELATIONS = ['category:id,name', 'category.referenceEntry:id,kind,native_id,labels,active', 'jobType:id,name'];
 
     private const COMPANY_COLUMNS = ['id', 'name', 'slug', 'logo', 'website', 'description', 'verified_at'];
 
@@ -66,9 +68,9 @@ final class JobQuery
     }
 
     /** @return Collection<int, JobListing> */
-    public function latestPublic(array $filters = [], array $location = ['country' => null, 'region' => null, 'city' => null], bool $indexableOnly = false): Collection
+    public function latestPublic(array $filters = [], array $location = ['country' => null, 'region' => null, 'city' => null], bool $indexableOnly = false, ?array $professions = null): Collection
     {
-        $jobs = JobSearchFilters::apply($this->compactPublicList($indexableOnly), $filters, $location);
+        $jobs = JobSearchFilters::apply($this->compactPublicList($indexableOnly), $filters, $location, $professions);
 
         return JobSearchFilters::order($jobs, $filters)->limit(6)->get();
     }
@@ -96,7 +98,7 @@ final class JobQuery
     public function similarTo(string $slug): Collection
     {
         $source = JobListing::query()->publiclyVisible()->where('slug', $slug)
-            ->with(['skills:id','jobFormDetails'=>static fn ($form) => $form->withOccupation()])->firstOrFail(['id', 'category_id']);
+            ->with(['skills:id', 'jobFormDetails' => static fn ($form) => $form->withOccupation()])->firstOrFail(['id', 'category_id']);
         $profession = $source->jobFormDetails?->profession?->id;
         $branch = $source->jobFormDetails?->subcategory?->id;
         $skillIds = $source->skills->modelKeys();
@@ -108,11 +110,11 @@ final class JobQuery
                 $query->whereHas('skills', $sharedSkills);
                 $query->orWhere('category_id', $source->category_id);
             })
-            ->when($profession,static fn (Builder $jobs) => $jobs->withExists([
-                'jobFormDetails as same_profession'=>static fn (Builder $form) => $form->where('profession_id',$profession),
+            ->when($profession, static fn (Builder $jobs) => $jobs->withExists([
+                'jobFormDetails as same_profession' => static fn (Builder $form) => $form->where('profession_id', $profession),
             ])->orderByDesc('same_profession'))
-            ->when($branch,static fn (Builder $jobs) => $jobs->withExists([
-                'jobFormDetails as same_branch'=>static fn (Builder $form) => $form->where('subcategory_id',$branch),
+            ->when($branch, static fn (Builder $jobs) => $jobs->withExists([
+                'jobFormDetails as same_branch' => static fn (Builder $form) => $form->where('subcategory_id', $branch),
             ])->orderByDesc('same_branch'))
             ->withCount(['skills as shared_skills' => $sharedSkills])
             ->orderByDesc('shared_skills')->orderByPublication()->orderByDesc('id')
@@ -193,7 +195,7 @@ final class JobQuery
 
     public function attachHistory(JobListing $job): void
     {
-        $job->load(['jobFormDetails'=>static fn ($form)=>$form->withOccupation()]);
+        $job->load(['jobFormDetails' => static fn ($form) => $form->withOccupation()]);
         $job->setRelation('jobHistory', AuditLog::query()
             ->where('subject_type', $job->getMorphClass())->where('subject_id', $job->id)
             ->whereIn('action', ['job.created', 'job.updated', 'job.lifecycle'])

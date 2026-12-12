@@ -4,10 +4,12 @@ import { forbiddenPackages, forbiddenPath } from '../../tools/execution/reposito
 
 it('recognizes forbidden project paths without conflating editorial stories and local checks', () => {
     for (const path of ['.github/workflows/check.yml', '.github/actions/test/action.yaml', 'ui/.storybook', 'public/storybook-static',
-        'frontend/Button.stories.ts', 'legacy/.circleci/config.yaml', 'nested/docs', '.github/dependabot.yml']) {
+        'frontend/Button.stories.ts', 'legacy/.circleci/config.yaml', 'nested/docs', 'docs/reports/other.md',
+        'nested/docs/reports/professional-taxonomy-modernization.md', '.github/dependabot.yml']) {
         expect(forbiddenPath(path), path).toBe(true);
     }
-    for (const path of ['.github/ISSUE_TEMPLATE/bug.md', 'content/stories/first-day.md', 'tools/testing/local-smoke.mjs', 'public/documents/file.pdf']) {
+    for (const path of ['.github/ISSUE_TEMPLATE/bug.md', 'content/stories/first-day.md', 'tools/testing/local-smoke.mjs',
+        'public/documents/file.pdf', 'docs/reports/professional-taxonomy-modernization.md']) {
         expect(forbiddenPath(path), path).toBe(false);
     }
 });

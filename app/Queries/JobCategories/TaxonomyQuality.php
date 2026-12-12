@@ -51,7 +51,9 @@ final class TaxonomyQuality
         $counts['relationships'] = OccupationReferenceLink::query()->enabled()->count();
         $counts['esco_occupations'] = ReferenceSourceRecord::query()->where('source', 'esco')
             ->whereRelation('reference', 'kind', ReferenceKind::Professions)->count();
-        $counts['isco_mappings'] = OccupationReferenceLink::query()->enabled()->where('kind', Link::Classification)->count();
+        $counts['isco_mappings'] = OccupationReferenceLink::query()->enabled()->where('kind', Link::Classification)
+            ->whereRelation('occupation', 'kind', ReferenceKind::Professions)
+            ->whereRelation('reference', 'kind', 'isco_groups')->count();
         $counts['suggestions'] = ProfessionSuggestion::query()->where('status', ProfessionSuggestionStatus::Pending)->count();
 
         $labels = $this->labels($locales);
@@ -82,15 +84,16 @@ final class TaxonomyQuality
         $entries = ReferenceEntry::query();
         $professions = [ReferenceKind::Subcategories->value, ReferenceKind::Categories->value];
         $branches = static fn (Builder $children) => $children->where('kind', ReferenceKind::Professions)->where('active', true);
-        $noSkills = static fn (Builder $links) => $links->where('enabled', true)->whereIn('kind', [Link::EssentialSkill, Link::OptionalSkill])
-            ->whereRelation('reference', 'active', true);
+        $hasSkills = static fn (Builder $links) => $links->where('enabled', true)->whereIn('kind', [Link::EssentialSkill, Link::OptionalSkill])
+            ->whereHas('reference', static fn (Builder $skill) => $skill->where('kind', ReferenceKind::Skills)->where('active', true));
 
         return match ($issue) {
             'without_category' => $entries->where('kind', ReferenceKind::Professions)
                 ->whereDoesntHave('parent', static fn (Builder $q) => $q->whereIn('kind', $professions))
-                ->whereDoesntHave('outgoingLinks', static fn (Builder $link) => $link->enabled()->where('kind', Link::Category)),
+                ->whereDoesntHave('outgoingLinks', static fn (Builder $link) => $link->enabled()->where('kind', Link::Category)
+                    ->whereHas('reference', static fn (Builder $branch) => $branch->whereIn('kind', $professions))),
             'without_skills' => $entries->where('kind', ReferenceKind::Professions)
-                ->whereDoesntHave('outgoingLinks', $noSkills),
+                ->whereDoesntHave('outgoingLinks', $hasSkills),
             'empty_branches' => $entries->where('kind', ReferenceKind::Subcategories)
                 ->whereDoesntHave('children', $branches)
                 ->whereDoesntHave('incomingLinks', static fn (Builder $links) => $links->enabled()->where('kind', Link::Category)

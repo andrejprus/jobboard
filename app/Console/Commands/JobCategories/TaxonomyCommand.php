@@ -47,7 +47,8 @@ final class TaxonomyCommand extends Command
 
             return self::INVALID;
         }
-        $releaseData = $release->inspect(EscoDataset::open(database_path('data/occupations')));
+        $dataset = EscoDataset::open(database_path('data/occupations'));
+        $releaseData = $release->inspect($dataset);
         $tree = EditorialBranches::read();
         $expected = $releaseData['concepts'];
         $report = [
@@ -99,6 +100,21 @@ final class TaxonomyCommand extends Command
                     $errors[$source] = $count - $present;
                 }
             }
+            foreach (['isco-08' => ['isco', 'isco_groups'], 'nace-2-1' => ['nace', 'industries']] as $source => [$file, $kind]) {
+                if (isset($sources[$source])) {
+                    $invalid = $this->invalidClassifications($dataset, $source, $file, $kind);
+                    if ($invalid !== 0) {
+                        $errors[$source.'_identity_or_parent'] = $invalid;
+                    }
+                }
+            }
+            foreach (isset($sources['esco']) ? ['professions', 'skills', 'skill_groups'] : [] as $kind) {
+                $present = ReferenceSourceRecord::query()->where('source', 'esco')->whereRelation('reference', 'kind', $kind)->count();
+                $report['esco_concepts'][$kind] = $present;
+                if ($present < $expected[$kind]) {
+                    $errors['esco_missing_'.$kind] = $expected[$kind] - $present;
+                }
+            }
         }
 
         if (in_array($command, ['taxonomy:check', 'taxonomy:validate', 'taxonomy:relationships'], true)) {
@@ -117,6 +133,25 @@ final class TaxonomyCommand extends Command
         }
 
         return $this->report($report, $errors);
+    }
+
+    private function invalidClassifications(EscoDataset $dataset, string $source, string $file, string $kind): int
+    {
+        $installed = ReferenceSourceRecord::query()->where('source', $source)->with('reference:id,kind,parent_id')
+            ->get(['uri', 'reference_id', 'classification_code'])->keyBy('uri');
+        $invalid = 0;
+        foreach ($dataset->records($file) as $record) {
+            $current = $installed->get($record['uri']);
+            $parent = $record['parents'][0] ?? null;
+            $expectedParent = $parent === null ? null : $installed->get($parent)?->reference_id;
+
+            if ($current?->classification_code !== $record['code'] || $current->reference?->kind !== $kind
+                || ($parent !== null && $expectedParent === null) || $current->reference->parent_id !== $expectedParent) {
+                $invalid++;
+            }
+        }
+
+        return $invalid;
     }
 
     private function report(array $report, array $errors): int

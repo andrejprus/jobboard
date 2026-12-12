@@ -12,7 +12,8 @@
     ],
     "contracts": [
       "App\\Actions\\Notifications\\ManageResumeAlerts",
-      "App\\Http\\Resources\\Notifications\\ResumeAlertResource"
+      "App\\Http\\Resources\\Notifications\\ResumeAlertResource",
+      "App\\Queries\\Candidates\\ResumeAlerts"
     ],
     "schema": null
   },
@@ -31,7 +32,7 @@
     "contracts": [
       "App\\Http\\Resources\\Notifications\\ResumeAlertResource",
       "App\\Http\\Resources\\Support\\UnwrappedResourceCollection",
-      "App\\Queries\\Notifications\\ResumeAlerts"
+      "App\\Queries\\Candidates\\ResumeAlerts"
     ],
     "schema": null
   },
@@ -291,6 +292,7 @@
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\JobListResource",
+      "App\\Queries\\Jobs\\JobFilterLabels",
       "App\\Queries\\Jobs\\JobQuery"
     ],
     "schema": null
@@ -1792,6 +1794,42 @@
     "schema": "AccountDeletionResponse"
   },
   {
+    "uri": "/api/v1/admin/profession-suggestions",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.profession-suggestions.index",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\ProfessionSuggestionController@index",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\ReviewProfessionSuggestionRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\ProfessionSuggestionResource",
+      "App\\Queries\\JobCategories\\ProfessionSuggestions"
+    ],
+    "schema": "ProfessionSuggestionPage"
+  },
+  {
+    "uri": "/api/v1/admin/profession-suggestions/{suggestion}",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "audience.admin.profession-suggestions.update",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\ProfessionSuggestionController@update",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\ReviewProfessionSuggestionRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\JobCategories\\ReviewProfessionSuggestion",
+      "App\\Http\\Resources\\JobCategories\\ProfessionSuggestionResource",
+      "App\\Queries\\JobCategories\\ProfessionSuggestions"
+    ],
+    "schema": "ProfessionSuggestionResponse"
+  },
+  {
     "uri": "/api/v1/admin/references",
     "methods": [
       "GET",
@@ -2205,6 +2243,193 @@
       "App\\Http\\Resources\\Settings\\SystemDatasetSyncResource"
     ],
     "schema": "SystemDatasetSyncResponse"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/entries/{entry}",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.taxonomy.context",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@context",
+    "requests": [],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\Admin\\TaxonomyContextResource",
+      "App\\Queries\\JobCategories\\TaxonomyExchange"
+    ],
+    "schema": "AdminTaxonomyContextResponse"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/entries/{entry}/aliases",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.admin.taxonomy.aliases.store",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationSynonymController@save",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\OccupationSynonymRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\JobCategories\\WriteOccupationSynonym",
+      "App\\Http\\Resources\\JobCategories\\Admin\\OccupationSynonymResource"
+    ],
+    "schema": "AdminOccupationAliasResponse"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/entries/{entry}/aliases",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.taxonomy.aliases.index",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationSynonymController@index",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\OccupationSynonymRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\Admin\\OccupationSynonymResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection",
+      "App\\Queries\\JobCategories\\OccupationSynonyms"
+    ],
+    "schema": "AdminOccupationAliasPage"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/entries/{entry}/aliases/{synonym}",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "audience.admin.taxonomy.aliases.update",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationSynonymController@save",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\OccupationSynonymRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\JobCategories\\WriteOccupationSynonym",
+      "App\\Http\\Resources\\JobCategories\\Admin\\OccupationSynonymResource"
+    ],
+    "schema": "AdminOccupationAliasResponse"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/entries/{entry}/merge",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.admin.taxonomy.merge.apply",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationMergeController@apply",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\OccupationMergeRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\JobCategories\\MergeDuplicateProfession",
+      "App\\Http\\Resources\\JobCategories\\Admin\\OccupationMergeResource"
+    ],
+    "schema": "AdminOccupationMergeResponse"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/entries/{entry}/merge",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.taxonomy.merge.preview",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\OccupationMergeController@preview",
+    "requests": [],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\Admin\\OccupationMergeResource",
+      "App\\Queries\\JobCategories\\OccupationMerges"
+    ],
+    "schema": "AdminOccupationMergeResponse"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/export",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.taxonomy.export",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@export",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyExchangeRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\Admin\\TaxonomyExportResource",
+      "App\\Queries\\JobCategories\\TaxonomyExchange"
+    ],
+    "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/import",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.admin.taxonomy.import",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@import",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyExchangeRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\JobCategories\\ImportProfessionalTaxonomy",
+      "App\\Http\\Resources\\JobCategories\\Admin\\TaxonomyReleaseResource"
+    ],
+    "schema": "AdminTaxonomyReleaseResponse"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/quality",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.taxonomy.quality",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@quality",
+    "requests": [],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\Admin\\TaxonomyQualityResource"
+    ],
+    "schema": "AdminTaxonomyQualityResponse"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/release",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.taxonomy.release",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@release",
+    "requests": [],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\Admin\\TaxonomyReleaseResource",
+      "App\\Queries\\JobCategories\\TaxonomyExchange"
+    ],
+    "schema": "AdminTaxonomyReleaseResponse"
+  },
+  {
+    "uri": "/api/v1/admin/taxonomy/tree",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.taxonomy.tree",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\TaxonomyController@tree",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyTreeRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\Admin\\TaxonomyNodeResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection",
+      "App\\Queries\\JobCategories\\TaxonomyTree"
+    ],
+    "schema": "AdminTaxonomyPage"
   },
   {
     "uri": "/api/v1/admin/themes",
@@ -3120,6 +3345,86 @@
     "schema": null
   },
   {
+    "uri": "/api/v1/auth/recruitment-documents/{subject}/{owner}",
+    "methods": [
+      "POST"
+    ],
+    "name": "auth.recruitment-documents.store",
+    "module": "media",
+    "handler": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@store",
+    "requests": [
+      "App\\Http\\Requests\\Media\\Recruitment\\StoreDocumentRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Media\\Recruitment\\StoreDocument",
+      "App\\Http\\Resources\\Media\\RecruitmentDocumentResource"
+    ],
+    "schema": "RecruitmentDocumentResponse"
+  },
+  {
+    "uri": "/api/v1/auth/recruitment-documents/{subject}/{owner}",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "auth.recruitment-documents.index",
+    "module": "media",
+    "handler": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@index",
+    "requests": [
+      "App\\Http\\Requests\\Media\\Recruitment\\DocumentRequest"
+    ],
+    "contracts": [],
+    "schema": "RecruitmentDocumentPage"
+  },
+  {
+    "uri": "/api/v1/auth/recruitment-documents/{subject}/{owner}/{document}",
+    "methods": [
+      "DELETE"
+    ],
+    "name": "auth.recruitment-documents.destroy",
+    "module": "media",
+    "handler": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@destroy",
+    "requests": [
+      "App\\Http\\Requests\\Media\\Recruitment\\DocumentRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Media\\Recruitment\\DeleteDocument"
+    ],
+    "schema": null
+  },
+  {
+    "uri": "/api/v1/auth/recruitment-documents/{subject}/{owner}/{document}",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "auth.recruitment-documents.update",
+    "module": "media",
+    "handler": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@update",
+    "requests": [
+      "App\\Http\\Requests\\Media\\Recruitment\\RenameDocumentRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Media\\Recruitment\\RenameDocument",
+      "App\\Http\\Resources\\Media\\RecruitmentDocumentResource"
+    ],
+    "schema": "RecruitmentDocumentResponse"
+  },
+  {
+    "uri": "/api/v1/auth/recruitment-documents/{subject}/{owner}/{document}/download",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "auth.recruitment-documents.download",
+    "module": "media",
+    "handler": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@download",
+    "requests": [
+      "App\\Http\\Requests\\Media\\Recruitment\\DocumentRequest"
+    ],
+    "contracts": [],
+    "schema": null
+  },
+  {
     "uri": "/api/v1/auth/register/candidate",
     "methods": [
       "POST"
@@ -3633,7 +3938,8 @@
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\Candidate\\DiscoveryJobResource",
-      "App\\Queries\\Candidates\\CandidateDiscovery"
+      "App\\Queries\\Candidates\\CandidateDiscovery",
+      "App\\Queries\\Jobs\\JobFilterLabels"
     ],
     "schema": "CandidateJobSearchPage"
   },
@@ -4124,6 +4430,55 @@
     "name": "audience.candidate.profile.avatar.show",
     "module": "candidate-profiles",
     "handler": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@avatar",
+    "requests": [
+      "App\\Http\\Requests\\Media\\ImageVariantRequest"
+    ],
+    "contracts": [
+      "App\\Queries\\CandidateProfiles\\ProfileAssetQuery"
+    ],
+    "schema": null
+  },
+  {
+    "uri": "/api/v1/candidate/profile/cover",
+    "methods": [
+      "DELETE"
+    ],
+    "name": "audience.candidate.profile.cover.delete",
+    "module": "candidate-profiles",
+    "handler": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@removeCover",
+    "requests": [],
+    "contracts": [
+      "App\\Actions\\CandidateProfiles\\ManageProfileCover",
+      "App\\Http\\Resources\\CandidateProfiles\\Candidate\\CandidatePrivateResource"
+    ],
+    "schema": "CandidatePrivateProfileResponse"
+  },
+  {
+    "uri": "/api/v1/candidate/profile/cover",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.candidate.profile.cover.store",
+    "module": "candidate-profiles",
+    "handler": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@storeCover",
+    "requests": [
+      "App\\Http\\Requests\\CandidateProfiles\\StoreCoverRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\CandidateProfiles\\ManageProfileCover",
+      "App\\Http\\Resources\\CandidateProfiles\\Candidate\\CandidatePrivateResource"
+    ],
+    "schema": "CandidatePrivateProfileResponse"
+  },
+  {
+    "uri": "/api/v1/candidate/profile/cover",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.candidate.profile.cover.show",
+    "module": "candidate-profiles",
+    "handler": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@cover",
     "requests": [
       "App\\Http\\Requests\\Media\\ImageVariantRequest"
     ],
@@ -5131,6 +5486,23 @@
     "name": "audience.employer.candidate-avatar",
     "module": "candidate-profiles",
     "handler": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@employerAvatar",
+    "requests": [
+      "App\\Http\\Requests\\CandidateProfiles\\EmployerAvatarRequest"
+    ],
+    "contracts": [
+      "App\\Queries\\CandidateProfiles\\ProfileAssetQuery"
+    ],
+    "schema": null
+  },
+  {
+    "uri": "/api/v1/employer/candidates/{candidate}/cover",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.employer.candidate-cover",
+    "module": "candidate-profiles",
+    "handler": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@employerCover",
     "requests": [
       "App\\Http\\Requests\\CandidateProfiles\\EmployerAvatarRequest"
     ],
@@ -6285,6 +6657,24 @@
     "schema": "RecruitmentPipelineStagesResponse"
   },
   {
+    "uri": "/api/v1/employer/profession-suggestions",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.employer.profession-suggestions.store",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\ProfessionSuggestionController@store",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\StoreProfessionSuggestionRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\JobCategories\\SubmitProfessionSuggestion",
+      "App\\Http\\Resources\\JobCategories\\ProfessionSuggestionResource",
+      "App\\Queries\\JobCategories\\ProfessionSuggestions"
+    ],
+    "schema": "ProfessionSuggestionResponse"
+  },
+  {
     "uri": "/api/v1/employer/reports",
     "methods": [
       "POST"
@@ -6403,6 +6793,23 @@
     "contracts": [
       "App\\Http\\Resources\\Candidates\\SavedCandidateSearchResource",
       "App\\Queries\\Candidates\\CandidateWorkspace"
+    ],
+    "schema": "EmployerSavedSearchResponse"
+  },
+  {
+    "uri": "/api/v1/employer/saved-searches/{search}/link-alert",
+    "methods": [
+      "PUT"
+    ],
+    "name": "audience.employer.saved-searches.link-alert",
+    "module": "candidates",
+    "handler": "App\\Http\\Controllers\\Candidates\\CandidateWorkspaceController@linkAlert",
+    "requests": [
+      "App\\Http\\Requests\\Candidates\\LinkResumeAlertRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Candidates\\LinkResumeAlert",
+      "App\\Http\\Resources\\Candidates\\SavedCandidateSearchResource"
     ],
     "schema": "EmployerSavedSearchResponse"
   },
@@ -6847,6 +7254,95 @@
     "schema": "CompanyTeamAssignmentsPage"
   },
   {
+    "uri": "/api/v1/industries",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.industries.index",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\PublicReferenceFilters"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\PublicReferenceEntryResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection",
+      "App\\Queries\\JobCategories\\ReferenceEntries"
+    ],
+    "schema": "PublicReferencePage"
+  },
+  {
+    "uri": "/api/v1/job-categories",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.categories.index",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\PublicReferenceFilters"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\PublicReferenceEntryResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection",
+      "App\\Queries\\JobCategories\\ReferenceEntries"
+    ],
+    "schema": "PublicReferencePage"
+  },
+  {
+    "uri": "/api/v1/job-categories/{category}",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.categories.show",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@category",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\TaxonomyEntryResource"
+    ],
+    "schema": "TaxonomyEntryResponse"
+  },
+  {
+    "uri": "/api/v1/job-categories/{category}/children",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.categories.children",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@children",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\Support\\CompactPageCollection"
+    ],
+    "schema": "PublicReferencePage"
+  },
+  {
+    "uri": "/api/v1/job-categories/{category}/professions",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.categories.professions",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@children",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\Support\\CompactPageCollection"
+    ],
+    "schema": "PublicReferencePage"
+  },
+  {
     "uri": "/api/v1/locations/search",
     "methods": [
       "GET",
@@ -6862,6 +7358,150 @@
       "App\\Http\\Resources\\Geography\\LocationSearchResource"
     ],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/professions",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.professions.index",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\PublicReferenceFilters"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\PublicReferenceEntryResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection",
+      "App\\Queries\\JobCategories\\ReferenceEntries"
+    ],
+    "schema": "PublicReferencePage"
+  },
+  {
+    "uri": "/api/v1/professions/search",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.professions.search",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\PublicReferenceFilters"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\PublicReferenceEntryResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection",
+      "App\\Queries\\JobCategories\\ReferenceEntries"
+    ],
+    "schema": "PublicReferencePage"
+  },
+  {
+    "uri": "/api/v1/professions/{profession}",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.professions.show",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@profession",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\TaxonomyEntryResource"
+    ],
+    "schema": "TaxonomyEntryResponse"
+  },
+  {
+    "uri": "/api/v1/professions/{profession}/categories",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.professions.categories",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@paths",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\OccupationPathResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection"
+    ],
+    "schema": "OccupationPathPage"
+  },
+  {
+    "uri": "/api/v1/professions/{profession}/certifications",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.professions.certifications",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@related",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\TaxonomyEntryResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection"
+    ],
+    "schema": "TaxonomyEntryPage"
+  },
+  {
+    "uri": "/api/v1/professions/{profession}/related",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.professions.related",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@related",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\TaxonomyEntryResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection"
+    ],
+    "schema": "TaxonomyEntryPage"
+  },
+  {
+    "uri": "/api/v1/professions/{profession}/skills",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.professions.skills",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@related",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\TaxonomyEntryResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection"
+    ],
+    "schema": "TaxonomyEntryPage"
+  },
+  {
+    "uri": "/api/v1/professions/{profession}/specializations",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.professions.specializations",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\TaxonomyController@specializations",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\TaxonomyRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\Support\\CompactPageCollection"
+    ],
+    "schema": "PublicReferencePage"
   },
   {
     "uri": "/api/v1/public/candidates/{candidate}",
@@ -6888,6 +7528,23 @@
     "name": "audience.public.candidate-avatar",
     "module": "candidate-profiles",
     "handler": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@publicAvatar",
+    "requests": [
+      "App\\Http\\Requests\\Media\\ImageVariantRequest"
+    ],
+    "contracts": [
+      "App\\Queries\\CandidateProfiles\\ProfileAssetQuery"
+    ],
+    "schema": null
+  },
+  {
+    "uri": "/api/v1/public/candidates/{candidate}/cover",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.public.candidate-cover",
+    "module": "candidate-profiles",
+    "handler": "App\\Http\\Controllers\\CandidateProfiles\\Candidate\\ProfileAssetController@publicCover",
     "requests": [
       "App\\Http\\Requests\\Media\\ImageVariantRequest"
     ],
@@ -7226,9 +7883,38 @@
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\JobListResource",
+      "App\\Queries\\Jobs\\JobFilterLabels",
       "App\\Queries\\Jobs\\JobQuery"
     ],
     "schema": "PublicJobPage"
+  },
+  {
+    "uri": "/api/v1/public/jobs/{owner}/documents",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.public.recruitment-documents.index",
+    "module": "media",
+    "handler": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@publicIndex",
+    "requests": [
+      "App\\Http\\Requests\\Support\\PageRequest"
+    ],
+    "contracts": [],
+    "schema": "RecruitmentDocumentPage"
+  },
+  {
+    "uri": "/api/v1/public/jobs/{owner}/documents/{document}/download",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.public.recruitment-documents.download",
+    "module": "media",
+    "handler": "App\\Http\\Controllers\\Media\\RecruitmentDocumentController@publicDownload",
+    "requests": [],
+    "contracts": [],
+    "schema": null
   },
   {
     "uri": "/api/v1/public/jobs/{slug}",
@@ -7482,5 +8168,24 @@
       "App\\Http\\Resources\\Geography\\CityResource"
     ],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/skills/search",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "taxonomy.skills.search",
+    "module": "job-categories",
+    "handler": "App\\Http\\Controllers\\JobCategories\\Admin\\ReferenceController@publicIndex",
+    "requests": [
+      "App\\Http\\Requests\\JobCategories\\PublicReferenceFilters"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\JobCategories\\PublicReferenceEntryResource",
+      "App\\Http\\Resources\\Support\\CompactPageCollection",
+      "App\\Queries\\JobCategories\\ReferenceEntries"
+    ],
+    "schema": "PublicReferencePage"
   }
 ]

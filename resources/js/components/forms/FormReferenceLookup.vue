@@ -43,15 +43,18 @@ const many = computed({
     get: () => Array.isArray(model.value) ? model.value : [],
     set: (value: string[]) => { model.value = value; },
 });
-const single = computed({
-    get: () => typeof model.value === 'number' ? String(model.value)
-        : typeof model.value === 'string' && model.value ? model.value : undefined,
-    set: (value: string | null | undefined) => {
-        const row = rows.value.find((item) => item.value === value);
-        model.value = row?.key ?? value ?? '';
-        emit('selection', row?.entry);
-    },
-});
+const single = computed(() => typeof model.value === 'number' ? String(model.value)
+    : typeof model.value === 'string' && model.value ? model.value : undefined);
+
+function selectChoice(choice: Choice) {
+    model.value = choice.key ?? choice.value;
+    emit('selection', choice.entry);
+}
+
+function clearChoice() {
+    model.value = '';
+    emit('selection', undefined);
+}
 
 type Page = { items: Choice[]; last: number };
 
@@ -172,7 +175,8 @@ const search = computed(() => ({
                 action="refresh" :disabled="locked" @click="retry++" />
         </template>
     </FormMultiSelect>
-    <FormCombobox v-else v-model="single" v-bind="{ ...$attrs, ...search }" :options="choices" :selected-label="selected[0]?.label" clearable>
+    <FormCombobox v-else :model-value="single" v-bind="{ ...$attrs, ...search }" :options="choices" :selected-label="selected[0]?.label"
+        clearable @select="selectChoice" @clear="clearChoice">
         <template #option="{ option }">
             <span class="wrap-anywhere"><bdi v-if="option.entry?.lpk" class="me-2 text-secondary tabular-nums">{{ option.entry.code }}</bdi><bdi>{{ option.label }}</bdi>
                 <bdi v-if="option.description" class="block text-xs text-secondary">{{ option.description }}</bdi>

@@ -350,6 +350,26 @@ class WorkPreferencesTest extends TestCase
         $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('data.0.id', $travel->id);
     }
 
+    public function test_recommendations_prefer_canonical_company_industry_and_read_legacy_labels_only_without_an_id(): void
+    {
+        $industry = $this->reference('industries', 'technology-industry-fixture', 'Technology Industry');
+        $other = $this->reference('industries', 'food-industry-fixture', 'Food Industry');
+        $canonical = $this->employer()->company;
+        $canonical->publicProfile()->updateOrCreate([], ['industry_id' => $industry]);
+        $matching = $this->job('Canonical industry', null, ['company_id' => $canonical->id]);
+        $legacy = $this->employer()->company;
+        $legacy->publicProfile()->updateOrCreate([], ['industry' => 'Technology Industry']);
+        $older = $this->job('Legacy industry', null, ['company_id' => $legacy->id]);
+        $conflict = $this->employer()->company;
+        $conflict->publicProfile()->updateOrCreate([], ['industry_id' => $other, 'industry' => 'Technology Industry']);
+        $this->job('Different canonical industry', null, ['company_id' => $conflict->id]);
+
+        Sanctum::actingAs($this->seeker());
+        $this->patchJson(self::API.'/preferences', ['preferred_industries' => [$industry]])->assertOk();
+        $ids = $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 2)->json('data.*.id');
+        $this->assertEqualsCanonicalizing([$matching->id, $older->id], $ids);
+    }
+
     public function test_remote_country_limit_overrides_the_employers_listed_office_country(): void
     {
         $eligible = $this->job('Engineer can work from Lithuania', [

@@ -870,7 +870,9 @@
         "geography",
         "settings",
         "translations",
-        "icons"
+        "icons",
+        "jobForm",
+        "enums"
       ],
       "fixture": "static"
     },
@@ -1579,7 +1581,8 @@
         "notifications",
         "settings",
         "enums",
-        "onboarding"
+        "onboarding",
+        "media"
       ],
       "fixture": "static"
     },
@@ -1699,7 +1702,8 @@
         "notifications",
         "settings",
         "enums",
-        "onboarding"
+        "onboarding",
+        "media"
       ],
       "fixture": "static"
     },
@@ -1729,7 +1733,8 @@
         "notifications",
         "settings",
         "enums",
-        "onboarding"
+        "onboarding",
+        "media"
       ],
       "fixture": "static"
     },
@@ -2103,7 +2108,8 @@
         "settings",
         "resumes",
         "onboarding",
-        "enums"
+        "enums",
+        "media"
       ],
       "fixture": "employer.jobs.show"
     },
@@ -2135,7 +2141,8 @@
         "settings",
         "resumes",
         "onboarding",
-        "enums"
+        "enums",
+        "media"
       ],
       "fixture": "employer.jobs.edit"
     },
@@ -2487,7 +2494,8 @@
         "settings",
         "resumes",
         "onboarding",
-        "enums"
+        "enums",
+        "media"
       ],
       "fixture": "employer.applications.show"
     },
@@ -2551,7 +2559,8 @@
         "settings",
         "resumes",
         "onboarding",
-        "enums"
+        "enums",
+        "media"
       ],
       "fixture": "static"
     },
@@ -2583,7 +2592,8 @@
         "settings",
         "resumes",
         "onboarding",
-        "enums"
+        "enums",
+        "media"
       ],
       "fixture": "static"
     },
@@ -2615,7 +2625,8 @@
         "settings",
         "resumes",
         "onboarding",
-        "enums"
+        "enums",
+        "media"
       ],
       "fixture": "static"
     },
@@ -2679,7 +2690,8 @@
         "settings",
         "resumes",
         "onboarding",
-        "enums"
+        "enums",
+        "media"
       ],
       "fixture": "static"
     },
@@ -2839,7 +2851,8 @@
         "settings",
         "resumes",
         "onboarding",
-        "enums"
+        "enums",
+        "media"
       ],
       "fixture": "static"
     },

@@ -25,7 +25,7 @@ final class ReferenceSeoPageController
         $intro = __('seo.discovery.description', ['name' => $name]);
         $jobs = $skill ? $skill->jobs()->availableForDiscovery(true) : $catalog->positionJobs($position);
         $page = $jobs->with('company:id,name')->reorder()->orderByDesc('published_at')->paginate(10, page: $request->pageNumber());
-        if (! $request->isValidPage($page->lastPage()) || $page->isEmpty()) {
+        if (! $request->isValidPage($page->lastPage()) || ($page->isEmpty() && ($position === null || $body === ''))) {
             return PublicPage::render(['noIndex' => true], 404);
         }
         $breadcrumb = [
@@ -40,7 +40,7 @@ final class ReferenceSeoPageController
         $breadcrumb[] = ['title' => $name, 'url' => $hasOriginalCopy ? PublicPage::absoluteUrl($path) : $seo->localizedUrl($path, $locale)];
 
         return PublicPage::render([
-            ...$seo->metadata($path, $name, $body ?: $intro, ! $request->isSearchVariant(),
+            ...$seo->metadata($path, $name, $body ?: $intro, ! $request->isSearchVariant() && $page->isNotEmpty(),
                 localized: ! $hasOriginalCopy, page: $request->pageNumber(), type: 'discovery',
                 variables: ['specialization' => $position !== null ? $name : null, 'jobs_count' => $page->total()], breadcrumbs: $breadcrumb),
             'staticPublicPage' => true,

@@ -214,6 +214,16 @@
             </ul>
         </section>
     @endif
+    @if (!empty($content['popularProfessions']))
+        <section class="ui-section-flow">
+            <h2 class="text-section-heading">{{ __('seo.discovery.popular_professions') }}</h2>
+            <ul class="space-y-2">
+                @foreach ($content['popularProfessions'] as $profession)
+                    <li><x-action icon="briefcase" data-variant="secondary" :href="$linkTo($profession['path'])">{{ $profession['title'] }}</x-action></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
     @if (!empty($content['nodes']))
         <ul class="space-y-2">
             @foreach ($content['nodes'] as $node)

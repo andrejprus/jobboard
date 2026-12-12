@@ -204,6 +204,11 @@ export type AdminTaxonomyContextResponse = {
         "name": string;
         "code": string;
         "active": boolean;
+        "translation_origins"?: Array<{
+            "locale": string;
+            "label_source": string | null;
+            "description_source": string | null;
+        }>;
         "sources": Array<{
             "source": string;
             "version": string;
@@ -3336,6 +3341,7 @@ export type TaxonomyEntry = PublicReferenceEntry & {
     "jobs_count"?: number;
     "children_count"?: number;
     "is_essential"?: boolean;
+    "relationship"?: string;
     "aliases"?: Array<{
         "name": string;
         "kind": string;

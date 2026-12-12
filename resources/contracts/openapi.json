@@ -38852,7 +38852,7 @@
                         }
                     }
                 ],
-                "description": "Смежные профессии с учётом видимости ветвей.",
+                "description": "Смежные, более широкие и более узкие профессии с учётом видимости ветвей. Поле relationship описывает связь относительно запрошенной профессии.",
                 "responses": {
                     "200": {
                         "description": "Операция выполнена.",
@@ -49835,6 +49835,9 @@
                             "is_essential": {
                                 "type": "boolean"
                             },
+                            "relationship": {
+                                "type": "string"
+                            },
                             "aliases": {
                                 "type": "array",
                                 "items": {
@@ -50523,6 +50526,42 @@
                             },
                             "active": {
                                 "type": "boolean"
+                            },
+                            "translation_origins": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "locale": {
+                                            "type": "string"
+                                        },
+                                        "label_source": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "description_source": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "locale",
+                                        "label_source",
+                                        "description_source"
+                                    ]
+                                }
                             },
                             "sources": {
                                 "type": "array",

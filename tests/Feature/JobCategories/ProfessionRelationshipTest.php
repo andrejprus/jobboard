@@ -15,6 +15,7 @@ final class ProfessionRelationshipTest extends TestCase
     use RefreshDatabase;
 
     private const PROFILE = '/api/v1/candidate/profile';
+
     private const DIRECTORY = '/api/v1/employer/candidate-search';
 
     private function professions(): array
@@ -34,6 +35,50 @@ final class ProfessionRelationshipTest extends TestCase
         $relation->forceFill(['kind' => OccupationLinkKind::Broader, 'reference_id' => $main->registry_id, 'enabled' => true])->save();
 
         return [$category, $group, $main, $other, $specialist, $narrower, $relation];
+    }
+
+    public function test_public_related_professions_preserve_direction_and_enabled_relationships(): void
+    {
+        [, , $main, $other, , $narrower, $relation] = $this->professions();
+        $link = ReferenceEntry::query()->findOrFail($other->id)->outgoingLinks()->make();
+        $link->forceFill(['kind' => OccupationLinkKind::Related, 'reference_id' => $main->registry_id, 'enabled' => true])->save();
+
+        $endpoint = static fn ($profession): string => '/api/v1/professions/'.$profession->id.'/related?locale=en';
+        $this->getJson($endpoint($main))->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonFragment(['id' => $narrower->id, 'relationship' => 'narrower'])
+            ->assertJsonFragment(['id' => $other->id, 'relationship' => 'related']);
+        $this->getJson($endpoint($narrower))->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $main->id)->assertJsonPath('data.0.relationship', 'broader');
+        $relation->forceFill(['enabled' => false])->save();
+        $this->getJson($endpoint($narrower))->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_candidate_search_and_vacancy_matching_use_enabled_secondary_profession_branches(): void
+    {
+        [, , $profession] = $this->professions();
+        $writer = app(WriteReference::class);
+        $category = $writer->run('categories', null, ['name' => 'Industrial Design']);
+        $branch = $writer->run('subcategories', null, ['name' => 'Computer-aided Design', 'parent_id' => $category->registry_id]);
+        $link = ReferenceEntry::query()->findOrFail($profession->id)->outgoingLinks()->make();
+        $link->forceFill(['kind' => OccupationLinkKind::Category, 'reference_id' => $branch->id, 'enabled' => true])->save();
+        $candidate = $this->seeker();
+        $candidate->careerProfile()->create(['data' => ['profession_code' => $profession->code]]);
+        $employer = $this->employer();
+        $job = JobListing::factory()->published()->for($employer->company)->create([
+            'category_id' => $category->id, 'country' => null, 'city' => null,
+        ]);
+        $job->jobFormDetails()->create(['data' => ['subcategory_id' => $branch->id]]);
+        Sanctum::actingAs($employer);
+
+        $endpoint = '/api/v1/employer/jobs/'.$job->id.'/matches';
+        $this->getJson(self::DIRECTORY.'?category_key='.$category->code)->assertOk()->assertJsonPath('data.0.id', $candidate->id);
+        $this->getJson(self::DIRECTORY.'?subcategory_code='.$branch->code)->assertOk()->assertJsonPath('data.0.id', $candidate->id);
+        $this->getJson($endpoint)->assertOk()->assertJsonPath('candidates.data.0.id', $candidate->id)
+            ->assertJsonPath('candidates.data.0.matching.criteria.occupation.score', 1);
+
+        $link->forceFill(['enabled' => false])->save();
+        $this->getJson(self::DIRECTORY.'?category_key='.$category->code)->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson($endpoint)->assertOk()->assertJsonCount(0, 'candidates.data');
     }
 
     public function test_recommendations_order_an_exact_specialization_above_a_broad_role_and_use_only_enabled_related_paths(): void

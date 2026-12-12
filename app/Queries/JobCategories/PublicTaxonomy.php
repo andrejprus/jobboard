@@ -57,13 +57,21 @@ final class PublicTaxonomy
             $subjects[] = $this->visible()->specializesOccupation($profession)->findOrFail($specialization, ['id'])->id;
         }
         $query = $this->visible();
-        $links = OccupationReferenceLink::query()->enabled()->whereIn('occupation_id', $subjects);
+        $links = OccupationReferenceLink::query()->whereIn('occupation_id', $subjects);
         if ($group === 'related') {
-            $links->where('kind', Link::Related);
-            $reverse = OccupationReferenceLink::query()->enabled()->where('kind', Link::Related)->whereIn('reference_id', $subjects);
+            $links->relatedProfessions();
+            $reverse = OccupationReferenceLink::query()->relatedProfessions()->whereIn('reference_id', $subjects);
             $query->where('kind', ReferenceKind::Professions)->whereKeyNot($subjects)
                 ->where(static fn (Builder $matches) => $matches->whereIn('id', $links->select('reference_id'))
                     ->orWhereIn('id', $reverse->select('occupation_id')))
+                ->withExists([
+                    'incomingLinks as directly_related_from' => static fn (Builder $relation) => $relation->where('enabled', true)
+                        ->where('kind', Link::Related)->whereIn('occupation_id', $subjects),
+                    'outgoingLinks as directly_related_to' => static fn (Builder $relation) => $relation->where('enabled', true)
+                        ->where('kind', Link::Related)->whereIn('reference_id', $subjects),
+                    'outgoingLinks as narrower_occupation' => static fn (Builder $relation) => $relation->where('enabled', true)
+                        ->where('kind', Link::Broader)->whereIn('reference_id', $subjects),
+                ])
                 ->with('secondaryBranches.parent');
         } else {
             $types = match ($group) {
@@ -71,7 +79,7 @@ final class PublicTaxonomy
                 'certifications' => [Link::Certification],
                 default => abort(404),
             };
-            $query->where('kind', $group)->whereIn('id', $links->whereIn('kind', $types)->select('reference_id'));
+            $query->where('kind', $group)->whereIn('id', $links->enabled()->whereIn('kind', $types)->select('reference_id'));
             if ($group === 'skills') {
                 $query->withExists(['incomingLinks as essential' => fn (Builder $links) => $links->where('enabled', true)
                     ->whereIn('occupation_id', $subjects)->where('kind', Link::EssentialSkill)])->orderByDesc('essential');
@@ -86,7 +94,7 @@ final class PublicTaxonomy
     }
 
     /**
-     * @param Builder<JobListing> $jobs
+     * @param  Builder<JobListing>  $jobs
      * @return Builder<JobListing>
      */
     private static function available(Builder $jobs): Builder

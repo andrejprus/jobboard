@@ -5,17 +5,17 @@ namespace App\Http\Controllers\JobCategories\Admin;
 use App\Actions\JobCategories\ImportProfessionalTaxonomy;
 use App\Http\Requests\JobCategories\TaxonomyExchangeRequest;
 use App\Http\Requests\JobCategories\TaxonomyTreeRequest;
-use App\Http\Resources\JobCategories\Admin\TaxonomyExportResource;
 use App\Http\Resources\JobCategories\Admin\TaxonomyContextResource;
-use App\Http\Resources\JobCategories\Admin\TaxonomyReleaseResource;
-use App\Queries\JobCategories\TaxonomyExchange;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Http\Resources\JobCategories\Admin\TaxonomyExportResource;
 use App\Http\Resources\JobCategories\Admin\TaxonomyNodeResource;
 use App\Http\Resources\JobCategories\Admin\TaxonomyQualityResource;
+use App\Http\Resources\JobCategories\Admin\TaxonomyReleaseResource;
 use App\Http\Resources\Support\CompactPageCollection;
 use App\Models\JobCategories\ReferenceEntry;
+use App\Queries\JobCategories\TaxonomyExchange;
 use App\Queries\JobCategories\TaxonomyQuality;
 use App\Queries\JobCategories\TaxonomyTree;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final readonly class TaxonomyController
 {
@@ -39,7 +39,7 @@ final readonly class TaxonomyController
 
     public function context(TaxonomyExchange $exchange, int $entry): TaxonomyContextResource
     {
-        return new TaxonomyContextResource($exchange->context($entry));
+        return new TaxonomyContextResource($exchange->context($entry), $this->quality->locales());
     }
 
     public function release(TaxonomyExchange $exchange): TaxonomyReleaseResource

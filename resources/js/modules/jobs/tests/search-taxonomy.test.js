@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ref } from 'vue';
+import { useOccupationSelection } from '@/components/forms/useOccupationSelection';
 import { activeFilterLabels, savedSearchLocation, searchQuery, searchSelection, searchSignature, withoutFilter } from '../utils/searchFilters';
 
 describe('occupation filter links', () => {
@@ -17,5 +19,22 @@ describe('occupation filter links', () => {
         expect(activeFilterLabels(applied, { 'profession_ids:30': 'Arzt' }, { 'profession_ids:30': 'Doctor', 'profession_ids:35': 'Old' }))
             .toEqual({ 'profession_ids:30': 'Arzt' });
         expect(withoutFilter(applied, 'profession_id')).toEqual({ profession_ids: ['30', '40'], city_id: '5' });
+    });
+
+    it('can change the path to the same occupation without clearing work history data', () => {
+        const model = ref({ category_key: 'software-development', subcategory_code: 'backend', profession_code: 'backend-developer',
+            specialization_id: 8, job_title: 'Server-side engineer', skills: [2, 4] });
+        const selection = useOccupationSelection(model);
+        selection.select('profession_code', { id: 5, code: 'backend-developer', category_key: 'software-development', subcategory_id: 17, subcategory_code: 'api' });
+
+        expect(model.value).toEqual({ category_key: 'software-development', subcategory_code: 'api', profession_code: 'backend-developer',
+            specialization_id: 8, job_title: 'Server-side engineer', skills: [2, 4] });
+        expect(selection.parent('profession_code')).toBe(17);
+        expect(selection.parent('specialization_id')).toBe(5);
+
+        selection.select('subcategory_code');
+        expect(model.value).toMatchObject({ subcategory_code: null, profession_code: null, specialization_id: null,
+            job_title: 'Server-side engineer', skills: [2, 4] });
+        expect(selection.parent('specialization_id')).toBeUndefined();
     });
 });

@@ -25,6 +25,11 @@ return [
         'deadline' => 'Paraiškų teikimo pabaiga',
     ],
     'discovery' => [
+        'aliases' => 'Kiti profesijos pavadinimai',
+        'essential_skills' => 'Esminiai įgūdžiai',
+        'optional_skills' => 'Papildomi įgūdžiai',
+        'certifications' => 'Rekomenduojami sertifikatai',
+        'popular_professions' => 'Populiarios profesijos',
         'categories' => 'Atviros darbo vietos pagal profesiją',
         'locations' => 'Atviros darbo vietos pagal darbo vietovę',
         'description' => 'Peržiūrėkite skilties „:name“ laisvas darbo vietas ir darbuotojų ieškančias įmones.',

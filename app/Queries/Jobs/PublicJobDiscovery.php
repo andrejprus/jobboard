@@ -25,7 +25,7 @@ final readonly class PublicJobDiscovery
     ) {}
 
     /**
-     * @return array{list<array{kind: JobDiscoveryKind, entry: object}>, array<string, int|string>, array}
+     * @return array{list<array{kind: JobDiscoveryKind, entry: object}>, array<string, int|string>, array, array<int,list<string>>|null}
      */
     public function context(JobDiscoveryKind $kind, ?int $id): array
     {
@@ -42,15 +42,23 @@ final readonly class PublicJobDiscovery
                 ? strtoupper($node['entry']->code)
                 : (int) $node['entry']->id;
         }
+        $exactProfessions = null;
+        if ($kind === JobDiscoveryKind::Professions) {
+            $role = end($hierarchy)['entry'];
+            if ($role->standard_profession || $role->standard_branch) {
+                $filters = ['profession_id' => (int) $role->id];
+                $exactProfessions = [(int) $role->id => []];
+            }
+        }
         $location = LocationFilters::resolve($filters, fail: false);
         abort_if($location['errors'] !== [], 404);
 
-        return [$hierarchy, $filters, $location];
+        return [$hierarchy, $filters, $location, $exactProfessions];
     }
 
     public function page(JobDiscoveryKind $kind, array $context, int $page, bool $indexableOnly = false): array
     {
-        [$hierarchy, $filters, $location] = $context;
+        [$hierarchy, $filters, $location, $exactProfessions] = $context;
         $branches = $this->branches($kind, $hierarchy, $filters, $location, $indexableOnly);
         if ($branches !== null && ! $kind->belongsToGeography()) {
             JobDiscoveryTaxonomy::localizedOrder($branches, app()->getLocale());
@@ -60,7 +68,7 @@ final readonly class PublicJobDiscovery
             ->orderBy('discovery_sort_order')
             ->orderBy($branches->getModel()->getQualifiedKeyName())
             ->paginate(self::PAGE_SIZE, page: $page);
-        $filterJobs = fn (Builder $jobs): Builder => $this->available($jobs, $filters, $location, $indexableOnly);
+        $filterJobs = fn (Builder $jobs): Builder => $this->available($jobs, $filters, $location, $indexableOnly, $exactProfessions);
         $detail = $hierarchy !== [];
         $geographic = $kind->belongsToGeography();
         $country = $kind === JobDiscoveryKind::Countries && $detail;
@@ -82,7 +90,7 @@ final readonly class PublicJobDiscovery
             'page' => $page,
             'last_page' => $children?->lastPage() ?? 1,
             'jobs_count' => $detail ? $filterJobs(JobListing::query())->count() : null,
-            'latest_jobs' => $detail ? $this->jobs->latestPublic($filters, $location, $indexableOnly) : [],
+            'latest_jobs' => $detail ? $this->jobs->latestPublic($filters, $location, $indexableOnly, $exactProfessions) : [],
             'cities' => $country && $childrenKind === JobDiscoveryKind::Regions ? $this->geography->branches(JobDiscoveryKind::Cities, $location, allCities: true, indexableOnly: $indexableOnly)
                 ->orderByDesc('jobs_count')->orderBy('id')->limit(8)->get()
                 : ($detail && ! $geographic ? $this->geography->popularCities($filterJobs) : []),
@@ -159,17 +167,18 @@ final readonly class PublicJobDiscovery
 
     /**
      * @param  Builder<JobListing>  $jobs
+     * @param  array<int,list<string>>|null  $professions
      * @return Builder<JobListing>
      */
-    private function available(Builder $jobs, array $filters, array $location, bool $indexableOnly): Builder
+    private function available(Builder $jobs, array $filters, array $location, bool $indexableOnly, ?array $professions): Builder
     {
-        return JobSearchFilters::apply($jobs->availableForDiscovery($indexableOnly), $filters, $location);
+        return JobSearchFilters::apply($jobs->availableForDiscovery($indexableOnly), $filters, $location, $professions);
     }
 
     /**
      * Return a bounded set of search shortcuts, independent of the two navigation levels.
      *
-     * @param  \Closure(Builder<JobListing>): Builder<JobListing> $filter
+     * @param  \Closure(Builder<JobListing>): Builder<JobListing>  $filter
      * @return Collection<int, ReferenceEntry>
      */
     private function popularProfessions(\Closure $filter): Collection

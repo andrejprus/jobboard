@@ -25,6 +25,11 @@ return [
         'deadline' => 'Fin del plazo de solicitud',
     ],
     'discovery' => [
+        'aliases' => 'Denominaciones alternativas',
+        'essential_skills' => 'Competencias esenciales',
+        'optional_skills' => 'Competencias opcionales',
+        'certifications' => 'Certificaciones recomendadas',
+        'popular_professions' => 'Ocupaciones populares',
         'categories' => 'Vacantes abiertas por profesión',
         'locations' => 'Vacantes abiertas por lugar de trabajo',
         'description' => 'Consulta las vacantes abiertas y las empresas que contratan en «:name».',

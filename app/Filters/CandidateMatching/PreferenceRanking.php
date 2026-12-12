@@ -7,18 +7,17 @@ use App\Models\Companies\CompanyProfile;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobCertificationLink;
+use App\Models\JobCategories\OccupationReferenceLink;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Jobs\JobPreferenceWeight;
+use App\Models\Jobs\JobSkill;
 use App\Services\CandidateProfiles\WorkPreferences;
 use App\Support\MinorUnits;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
-use App\Enums\JobCategories\OccupationLinkKind;
-use App\Models\JobCategories\OccupationReferenceLink;
-use App\Models\JobCategories\JobCertificationLink;
-use App\Models\Jobs\JobSkill;
 
 final class PreferenceRanking
 {
@@ -80,19 +79,19 @@ final class PreferenceRanking
         if (($titles = self::searchWords($positions)) !== []) {
             $matches['title'] = static fn (Builder $query) => BooleanSearch::whereContainsAny($query, [$job->qualifyColumn('title')], $titles);
         }
-        $groups = [...(array)$preferences['desired_subcategory_codes'], $profile['subcategory_code'] ?? null];
-        $occupations = [...(array)$preferences['desired_profession_codes'], ...(array)($profile['additional_profession_codes'] ?? []),$profile['profession_code'] ?? null];
+        $groups = [...(array) $preferences['desired_subcategory_codes'], $profile['subcategory_code'] ?? null];
+        $occupations = [...(array) $preferences['desired_profession_codes'], ...(array) ($profile['additional_profession_codes'] ?? []), $profile['profession_code'] ?? null];
         // Reuse the configured category and title weights. A text and code match earns each weight once.
-        foreach (['category'=>['subcategories','subcategory_id',$groups], 'title'=>['professions','profession_id',$occupations]] as $signal=>[$kind,$column,$codes]) {
-            $codes = array_values(array_unique(array_filter($codes,is_string(...))));
+        foreach (['category' => ['subcategories', 'subcategory_id', $groups], 'title' => ['professions', 'profession_id', $occupations]] as $signal => [$kind,$column,$codes]) {
+            $codes = array_values(array_unique(array_filter($codes, is_string(...))));
             if ($codes === []) {
                 continue;
             }
             $previous = $matches[$signal] ?? null;
-            $entries = ReferenceEntry::query()->where('kind',$kind)->whereIn('code',$codes)
-                ->where('active',true)->withoutInactiveAncestors()->select('id');
-            $matches[$signal] = static function (Builder $query) use ($previous,$job,$column,$entries): void {
-                $query->whereExists(self::form($job)->whereIn($column,$entries));
+            $entries = ReferenceEntry::query()->where('kind', $kind)->whereIn('code', $codes)
+                ->where('active', true)->withoutInactiveAncestors()->select('id');
+            $matches[$signal] = static function (Builder $query) use ($previous, $job, $column, $entries): void {
+                $query->whereExists(self::form($job)->whereIn($column, $entries));
                 if ($previous) {
                     $query->orWhere($previous);
                 }
@@ -107,11 +106,11 @@ final class PreferenceRanking
         if ($occupations !== []) {
             $choices = ReferenceEntry::query()->where('kind', 'professions')->whereIn('code', $occupations)
                 ->where('active', true)->withoutInactiveAncestors()->pluck('id')->all();
-            $links = OccupationReferenceLink::query()->enabled()->where('kind', OccupationLinkKind::Related);
+            $links = OccupationReferenceLink::query()->relatedProfessions();
             $related = ReferenceEntry::query()->where('kind', 'professions')->where('active', true)
                 ->withoutInactiveAncestors()->whereNotIn('id', $choices)->where(static fn (Builder $near) => $near
-                    ->whereIn('id', (clone $links)->whereIn('reference_id', $choices)->select('occupation_id'))
-                    ->orWhereIn('id', (clone $links)->whereIn('occupation_id', $choices)->select('reference_id')));
+                ->whereIn('id', (clone $links)->whereIn('reference_id', $choices)->select('occupation_id'))
+                ->orWhereIn('id', (clone $links)->whereIn('occupation_id', $choices)->select('reference_id')));
             $matches['related_profession'] = static fn (Builder $query) => $query
                 ->whereIn($job->getQualifiedKeyName(), JobFormDetails::query()
                     ->whereIn('profession_id', $related->select('id'))->select('job_id'));
@@ -130,14 +129,21 @@ final class PreferenceRanking
             }
         }
 
-        $industries = self::referenceValues('industries', $preferences['preferred_industries']);
+        $selectedIndustries = $preferences['preferred_industries'] === [] ? collect() : ReferenceEntry::query()
+            ->where('kind', 'industries')->where('active', true)->withoutInactiveAncestors()->whereKey($preferences['preferred_industries'])
+            ->get(['id', 'code', 'name']);
+        $industryIds = $selectedIndustries->pluck('id')->all();
+        $industries = $selectedIndustries->flatMap(static fn (ReferenceEntry $entry): array => [$entry->code, $entry->name])->unique()->all();
         if (! array_key_exists('preferred_industries', $stored)) {
             $industries = [...$industries, ...(array) ($legacy['industries'] ?? [])];
         }
-        if ($industries !== []) {
+        if ($preferences['preferred_industries'] !== [] || $industries !== []) {
             $matches['industry'] = static fn (Builder $query) => $query->whereExists(
                 CompanyProfile::query()->select('company_id')->whereColumn('company_id', $job->qualifyColumn('company_id'))
-                    ->where(static fn (Builder $companies) => self::whereFoldedIn($companies, 'industry', $industries)),
+                    ->where(static fn (Builder $companies) => $companies->whereIn('industry_id', $industryIds)
+                        ->when($industries !== [], static fn (Builder $matches) => $matches
+                            ->orWhere(static fn (Builder $legacy) => $legacy->whereNull('industry_id')
+                                ->where(static fn (Builder $labels) => self::whereFoldedIn($labels, 'industry', $industries))))),
             );
         }
 
@@ -433,13 +439,6 @@ final class PreferenceRanking
     private static function form(JobListing $job): Builder
     {
         return JobFormDetails::query()->whereColumn('job_id', $job->getQualifiedKeyName())->select('job_id');
-    }
-
-    /** @return list<string> */
-    private static function referenceValues(string $kind, array $ids): array
-    {
-        return $ids === [] ? [] : ReferenceEntry::query()->where('kind', $kind)->whereKey($ids)
-            ->get(['id', 'code', 'name'])->flatMap(static fn (ReferenceEntry $entry) => [$entry->code, $entry->name])->unique()->values()->all();
     }
 
     private static function whereFoldedIn(Builder $query, string $field, array $values): void

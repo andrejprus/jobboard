@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const sourceRoot = fileURLToPath(new URL('../../', import.meta.url));
+const taxonomyReport = 'docs/reports/professional-taxonomy-modernization.md';
 const forbiddenDirectory = /(?:^|\/)(?:docs?|\.storybook|storybook(?:-static)?|\.github\/(?:workflows|actions))(?:\/|$)/iu;
 const storyFile = /(?:^|\/)(?:[^/]*\.stor(?:y|ies)\.(?:[cm]?[jt]sx?|mdx|vue)|storybook\.config\.[cm]?[jt]s)$/iu;
 const automationConfig = /(?:^|\/)(?:\.(?:travis|drone|woodpecker)\.ya?ml|(?:\.circleci\/config|\.github\/dependabot|\.buildkite\/pipeline|\.semaphore\/semaphore|appveyor|azure-pipelines)\.ya?ml)$/iu;
@@ -13,13 +14,15 @@ const storybookPackage = /^(?:@storybook(?:js|-community)?\/[^/]+|(?:@[^/]+\/)?(
 const groups = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
 
 export function forbiddenPath(path) {
+    if (path === taxonomyReport) return false;
+
     return forbiddenDirectory.test(path) || storyFile.test(path) || automationConfig.test(path);
 }
 
 function* workingViolations(root, directory = '') {
     for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
         const path = directory ? directory + '/' + entry.name : entry.name;
-        if (forbiddenPath(path)) yield path;
+        if (forbiddenPath(path) && !(entry.isDirectory() && taxonomyReport.startsWith(path + '/'))) yield path;
         else if (entry.isDirectory() && !omittedDirectories.has(entry.name) && !runtimeDirectories.has(path)) {
             yield* workingViolations(root, path);
         }

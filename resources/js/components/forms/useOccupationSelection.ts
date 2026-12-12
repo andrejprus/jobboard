@@ -28,9 +28,14 @@ export function useOccupationSelection(model: Ref<Record<string, unknown>>) {
     function select(name: string, entry?: PublicReferenceEntry) {
         const previous = model.value;
         const code = (name.endsWith('_id') ? entry?.id : entry?.code) ?? null;
-        if (previous[name] === code) return;
+        const sameRecord = previous[name] === code;
+        const path = name === 'profession_code' && entry ? {
+            category_key: entry.category_key ?? null,
+            subcategory_code: entry.subcategory_code ?? null,
+        } : undefined;
+        if (sameRecord && (!path || (previous.category_key === path.category_key && previous.subcategory_code === path.subcategory_code))) return;
         const next: Record<string, unknown> = { ...previous, [name]: code };
-        if (['category_key', 'subcategory_code', 'profession_code'].includes(name) && previous.specialization_id != null) {
+        if (!sameRecord && ['category_key', 'subcategory_code', 'profession_code'].includes(name) && previous.specialization_id != null) {
             next.specialization_id = null;
         }
         if (name === 'category_key') {
@@ -42,9 +47,10 @@ export function useOccupationSelection(model: Ref<Record<string, unknown>>) {
             profession.value = undefined;
             next.profession_code = null;
             if (entry?.category_key) next.category_key = entry.category_key;
-        } else if (name === 'profession_code' && entry) {
-            next.category_key = entry.category_key ?? null;
-            next.subcategory_code = entry.subcategory_code ?? null;
+        } else if (path) {
+            if (previous.category_key !== path.category_key) category.value = undefined;
+            branch.value = entry?.subcategory_id;
+            Object.assign(next, path);
         }
         resolved(name, entry);
         model.value = next;

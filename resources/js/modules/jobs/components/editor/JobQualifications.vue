@@ -48,14 +48,19 @@ watch([() => props.form.required_certification_ids, () => props.form.preferred_c
         }
         try {
             const groups = await Promise.all([required, preferred].filter((ids) => ids.length)
-                .map((ids) => loadReferencePage('certifications', { signal: request.signal, params: { ids, locale } })));
+                .map((ids) => loadReferencePage('certifications', { signal: request.signal, params: { ids, locale, per_page: ids.length } })));
             if (!request.signal.aborted) savedCertifications.value = groups.flatMap(({ data }) => data.data);
         } catch { /* The selected IDs stay in the draft during a lookup failure. */ }
     }, { immediate: true });
 
-const suggestedSkills = computed(() => [...new Map([...(recommended.value?.essential_skills ?? []), ...(recommended.value?.optional_skills ?? [])]
-    .map((item) => [item.id, item])).values()]
-    .filter(({ id }) => !props.form.required_skill_ids.includes(id) && !props.form.preferred_skill_ids.includes(id)));
+const suggestedSkills = computed(() => {
+    const chosen = new Set([...props.form.required_skill_ids, ...props.form.preferred_skill_ids]);
+    return [
+        { title: uiText('jobs.discovery.essentialSkills'), items: recommended.value?.essential_skills ?? [] },
+        { title: uiText('jobs.discovery.optionalSkills'), items: recommended.value?.optional_skills ?? [] },
+    ].map(({ title, items }) => ({ title, items: items.filter(({ id }) => !chosen.has(id)) }))
+        .filter(({ items }) => items.length);
+});
 
 function chooseCertificate(field, other, values) {
     props.form[field] = values;
@@ -97,11 +102,23 @@ function group(field) {
       <FormSkillsSelect v-model="preferredSkills" :max-skills="50 - form.required_skill_ids.length" />
     </JobField>
     <details v-if="suggestedSkills.length" class="rounded-md border border-subtle p-3">
-      <summary class="cursor-pointer text-sm font-medium">{{ uiText('jobForm.taxonomy.suggestedSkills') }}</summary>
-      <div class="mt-2 flex flex-wrap gap-2">
-        <UiButton v-for="skill in suggestedSkills" :key="skill.id" size="sm" variant="outline" icon="add" :disabled="remaining <= 0"
-          @click="preferredSkills = [...preferredSkills, skill]">{{ skill.name }}</UiButton>
-      </div>
+      <summary class="cursor-pointer text-sm font-medium">
+          <UiIcon name="skills" class="me-1" decorative /> {{ uiText('jobForm.taxonomy.suggestedSkills') }}
+      </summary>
+      <section v-for="{ title, items } in suggestedSkills" :key="title" class="mt-3 space-y-2">
+          <UiHeading as="h3" size="sm">{{ title }}</UiHeading>
+          <ul class="divide-y divide-subtle" role="list">
+              <li v-for="skill in items" :key="skill.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span class="min-w-0 flex-1 wrap-anywhere">{{ skill.name }}</span>
+                  <div class="flex min-w-0 flex-wrap gap-1" role="group" :aria-label="skill.name">
+                      <UiButton size="sm" variant="outline" icon="add" :disabled="remaining <= 0"
+                          @click="requiredSkills = [...requiredSkills, skill]">{{ uiText('jobForm.ui.required-skills') }}</UiButton>
+                      <UiButton size="sm" variant="outline" icon="add" :disabled="remaining <= 0"
+                          @click="preferredSkills = [...preferredSkills, skill]">{{ uiText('jobForm.ui.preferred-skills') }}</UiButton>
+                  </div>
+              </li>
+          </ul>
+      </section>
     </details>
     <p v-else-if="recommended === false" role="status" class="text-sm text-muted">{{ uiText('common.reference.unavailable') }}</p>
     <JobField v-if="options.references.education_levels.length || form.education_level" v-model="form.education_level" name="education_level"

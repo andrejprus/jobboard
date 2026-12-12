@@ -14,8 +14,8 @@ use App\Models\Geography\Country;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
-use App\Rules\Jobs\JobTaxonomyFilters;
 use App\Rules\Jobs\JobFormRules;
+use App\Rules\Jobs\JobTaxonomyFilters;
 use App\Support\MinorUnits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -240,7 +240,6 @@ final class JobSearchFilters
      */
     public static function matchProfessionTitles(Builder $jobs, array $professions, ?string $professionColumn = null): void
     {
-        $professions = array_filter($professions);
         if ($professions === []) {
             $jobs->whereKey([]);
 
@@ -248,13 +247,16 @@ final class JobSearchFilters
         }
 
         $title = $jobs->getModel()->qualifyColumn('title');
-        $jobs->where(static function (Builder $matches) use ($professions, $professionColumn, $title): void {
+        $historical = array_filter($professions);
+        $jobs->where(static function (Builder $matches) use ($professions, $historical, $professionColumn, $title): void {
             $matches->whereHas('jobFormDetails', static fn (Builder $form) => $form
                 ->whereIn('profession_id', array_keys($professions))
                 ->when($professionColumn !== null, fn (Builder $correlated) => $correlated->whereColumn('profession_id', $professionColumn)));
-            $matches->orWhere(static fn (Builder $legacy) => $legacy
-                ->whereDoesntHave('jobFormDetails', static fn (Builder $form) => $form->whereNotNull('profession_id'))
-                ->where(static fn (Builder $titles) => self::matchLegacyProfessionTitles($titles, $professions, $professionColumn, $title)));
+            if ($historical !== []) {
+                $matches->orWhere(static fn (Builder $legacy) => $legacy
+                    ->whereDoesntHave('jobFormDetails', static fn (Builder $form) => $form->whereNotNull('profession_id'))
+                    ->where(static fn (Builder $titles) => self::matchLegacyProfessionTitles($titles, $historical, $professionColumn, $title)));
+            }
         });
     }
 

@@ -25,9 +25,9 @@ const revision = ref(0);
 const localeQuery = computed(() => route.query.lang ? language.current : undefined);
 const aliases = computed(() => [...new Set(profile.value?.aliases?.map((row) => row.name))].filter((name) => name !== profile.value?.name));
 const skills = computed(() => [
-    { title: t('admin.references.occupationLinks.essential'), items: recommendations.value?.essential_skills },
-    { title: t('admin.references.occupationLinks.optional'), items: recommendations.value?.optional_skills },
-    { title: t('jobForm.ui.certificates'), items: recommendations.value?.certifications },
+    { title: t('jobs.discovery.essentialSkills'), items: recommendations.value?.essential_skills },
+    { title: t('jobs.discovery.optionalSkills'), items: recommendations.value?.optional_skills },
+    { title: t('jobs.detail.certificates'), items: recommendations.value?.certifications },
 ].filter((group) => group.items?.length));
 
 watch([selected, () => props.profession, () => props.specialization, () => language.current, revision],
@@ -81,7 +81,7 @@ watch([selected, () => props.profession, () => props.specialization, () => langu
                         </ul>
                     </div>
                 </div>
-                <p v-if="recommendations?.qualification_review" class="text-sm text-secondary">{{ t('jobForm.taxonomy.qualificationReview') }}</p>
+                <p v-if="recommendations?.qualification_review" class="text-sm text-secondary">{{ t('jobs.discovery.qualificationReview') }}</p>
                 <ProfessionLinks list="related" :profession="profession" :specialization="specialization" />
             </div>
             <StateBlock v-else-if="selected" state="loading" />

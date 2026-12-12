@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import type { IconName } from '@/components/icons/registry';
 import UiPagination from '@/components/navigation/UiPagination.vue';
@@ -9,6 +9,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import type { AdminTaxonomyPath } from '@/types/openapi.generated';
 import { useTaxonomyBranch, type TaxonomyIssue } from '../api/taxonomy';
+import TaxonomyPathNode, { type TaxonomySearchNode } from './TaxonomyPathNode.vue';
 
 const props = defineProps<{ parentId?: number; query?: string; issue?: TaxonomyIssue; trail?: number[]; disabled?: boolean }>();
 const emit = defineEmits<{ select: [row: AdminTaxonomyPath, trigger: EventTarget | null] }>();
@@ -19,6 +20,23 @@ const expanded = ref<number>();
 watch(() => [props.query, props.issue, props.parentId], () => { page.value = 1; expanded.value = undefined; }, { flush: 'sync' });
 watch(page, () => { expanded.value = undefined; });
 const { data, isFetching, error, refetch } = useTaxonomyBranch(props, page);
+const paths = computed<TaxonomySearchNode[]>(() => {
+    const root: TaxonomySearchNode[] = [];
+    for (const match of data.value?.data ?? []) {
+        let branch = root;
+        const ancestors = props.query || props.issue ? match.ancestors : [];
+        for (const ancestor of [...ancestors, match]) {
+            let node = branch.find(({ path }) => path.registry_id === ancestor.registry_id);
+            if (!node) {
+                node = { path: ancestor, children: [] };
+                branch.push(node);
+            }
+            if (ancestor === match) node.match = match;
+            branch = node.children;
+        }
+    }
+    return root;
+});
 const kindLabel = (kind: string) => t('admin.references.kinds.' + kind);
 const percent = (value: number) => formatNumber(value / 100, { style: 'percent' }, language.current);
 const toggle = (id: number) => { expanded.value = expanded.value === id ? undefined : id; };
@@ -35,20 +53,14 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
         </p>
         <p v-else-if="!data?.data.length" role="status" class="text-sm text-muted">{{ t('components.noData') }}</p>
         <ul v-else class="divide-y divide-border" :aria-label="t('admin.taxonomy.tree')">
-            <li v-for="node in data.data" :key="node.registry_id" :data-taxonomy-code="node.code" class="min-w-0 py-3">
-                <ol v-if="(query || issue) && node.ancestors.length" class="mb-2 flex flex-wrap items-center gap-1">
-                    <li v-for="parent in node.ancestors" :key="parent.registry_id" class="flex min-w-0 items-center gap-1">
-                        <UiButton variant="ghost" size="sm" icon="category" :disabled="disabled" @click="emit('select', parent, $event.currentTarget)">
-                            <span dir="auto" class="wrap-anywhere">{{ parent.name }}</span>
-                        </UiButton>
-                        <UiIcon name="chevron-right" class="text-muted" />
-                    </li>
-                </ol>
+            <TaxonomyPathNode v-for="item in paths" :key="item.path.registry_id" :node="item" :disabled="disabled"
+                @select="(row, trigger) => emit('select', row, trigger)">
+              <template #match="{ node, hasPathChildren }">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="min-w-0 flex-1 basis-64">
                         <div class="flex items-center gap-2">
                             <UiIcon :name="(node.icon ?? 'category') as IconName" color="primary" size="navigation" />
-                            <UiButton v-if="node.children_count && !trail?.includes(node.registry_id)" unstyled
+                            <UiButton v-if="node.children_count && !hasPathChildren && !trail?.includes(node.registry_id)" unstyled
                                 class="flex min-h-10 min-w-0 items-center gap-2 rounded-md text-start font-semibold hover:text-primary"
                                 :aria-expanded="expanded === node.registry_id" :disabled="disabled" @click="toggle(node.registry_id)">
                                 <span class="wrap-anywhere" dir="auto">{{ node.name }}</span>
@@ -67,19 +79,19 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
                     </div>
                     <dl class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                         <div v-if="node.kind === 'categories'">
-                            <dt class="text-muted">{{ kindLabel('subcategories') }}</dt><dd class="font-semibold">{{ node.branches_count }}</dd>
+                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="lucide:list-tree" size="inline" />{{ kindLabel('subcategories') }}</dt><dd class="font-semibold">{{ node.branches_count }}</dd>
                         </div>
                         <div v-if="node.kind === 'subcategories' || node.professions_count">
-                            <dt class="text-muted">{{ kindLabel('professions') }}</dt><dd class="font-semibold">{{ node.professions_count }}</dd>
+                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="jobs" size="inline" />{{ kindLabel('professions') }}</dt><dd class="font-semibold">{{ node.professions_count }}</dd>
                         </div>
                         <div v-if="node.kind === 'professions'">
-                            <dt class="text-muted">{{ t('admin.taxonomy.specializations') }}</dt><dd class="font-semibold">{{ node.specializations_count }}</dd>
+                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="lucide:git-branch" size="inline" />{{ t('admin.taxonomy.specializations') }}</dt><dd class="font-semibold">{{ node.specializations_count }}</dd>
                         </div>
                         <div v-if="['categories', 'subcategories', 'professions', 'positions'].includes(node.kind)">
-                            <dt class="text-muted">{{ t('admin.dashboard.activeJobs') }}</dt><dd class="font-semibold">{{ node.jobs_count }}</dd>
+                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="briefcase" size="inline" />{{ t('admin.dashboard.activeJobs') }}</dt><dd class="font-semibold">{{ node.jobs_count }}</dd>
                         </div>
                         <div>
-                            <dt class="text-muted">{{ t('admin.references.localizedNames') }}</dt>
+                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="languages" size="inline" />{{ t('admin.references.localizedNames') }}</dt>
                             <dd class="font-semibold">
                                 {{ percent(node.coverage) }}
                                 <span v-if="node.missing_locales.length" class="font-normal text-danger">
@@ -88,7 +100,7 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-muted">{{ t('admin.taxonomy.descriptions') }}</dt>
+                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="document" size="inline" />{{ t('admin.taxonomy.descriptions') }}</dt>
                             <dd class="font-semibold">
                                 {{ percent(node.description_coverage) }}
                                 <span v-if="node.missing_description_locales.length" class="font-normal text-danger">
@@ -104,7 +116,8 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
                 <TaxonomyBranch v-if="expanded === node.registry_id" :parent-id="node.registry_id"
                     :trail="[...(trail ?? []), node.registry_id]" :disabled="disabled" class="mt-2 border-s border-border ps-2 sm:ps-4"
                     @select="(row, trigger) => emit('select', row, trigger)" />
-            </li>
+              </template>
+            </TaxonomyPathNode>
         </ul>
         <UiPagination v-if="data && data.meta.last_page > 1" v-model:page="page" :disabled="disabled || isFetching"
             :label="t('admin.taxonomy.tree')" :last-page="data.meta.last_page" />

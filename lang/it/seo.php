@@ -25,6 +25,11 @@ return [
         'deadline' => 'Scadenza delle candidature',
     ],
     'discovery' => [
+        'aliases' => 'Denominazioni alternative',
+        'essential_skills' => 'Competenze essenziali',
+        'optional_skills' => 'Competenze facoltative',
+        'certifications' => 'Certificazioni consigliate',
+        'popular_professions' => 'Professioni più cercate',
         'categories' => 'Posizioni aperte per professione',
         'locations' => 'Posizioni aperte per luogo di lavoro',
         'description' => 'Consulta le posizioni aperte e le aziende che assumono nella sezione «:name».',

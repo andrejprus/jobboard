@@ -36,6 +36,7 @@ final readonly class TaxonomyExchange
         $record = ReferenceEntry::query()->whereIn('kind', TaxonomyQuality::KINDS)
             ->with(['merge', 'sourceRecords', 'occupationReferences.sourceRecords:id,reference_id,source,classification_code', 'occupationReferences' => static fn ($references) => $references
                 ->wherePivot('enabled', true)->wherePivot('kind', OccupationLinkKind::Classification)
+                ->where($references->getModel()->qualifyColumn('kind'), 'isco_groups')
                 ->select($references->getModel()->qualifyColumns(['id', 'code', 'name', 'labels']))])
             ->findOrFail($entry, ['id', 'kind', 'name', 'code', 'active', 'labels', 'description_labels', 'description_revisions']);
         $record->setAttribute('merge_eligible', $record->kind === 'professions' && $record->active

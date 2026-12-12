@@ -3,12 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\Companies\Company;
-use Database\Factories\JobCategories\CatalogOccupation;
 use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Support\Settings\SystemSeedCatalog;
+use Database\Factories\JobCategories\CatalogOccupation;
 use Database\Factories\Users\UserFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -22,7 +22,7 @@ final class DevelopmentSeeder extends Seeder
             return;
         }
 
-        $this->call(SystemSeeder::class);
+        $this->callWith(SystemSeeder::class, ['includeTaxonomy' => false]);
         DB::transaction($this->seedFixtures(...), attempts: 3);
         $this->call([
             DemoUsersSeeder::class, HiringScenarioSeeder::class, DevelopmentMediaSeeder::class, DemoCompaniesSeeder::class,
@@ -34,7 +34,7 @@ final class DevelopmentSeeder extends Seeder
     {
         $labels = SystemSeedCatalog::references();
         $jobTypes = JobType::query()->whereIn('slug', array_keys($labels['employment_types']))->orderBy('id')->get();
-        $occupations = CatalogOccupation::load(['251203','251208','251901','251207','251111','351203'])->values();
+        $occupations = CatalogOccupation::load(['251203', '251208', '251901', '251207', '251111', '351203'])->values();
         $skills = collect(['PHP', 'Laravel', 'Vue.js', 'React', 'JavaScript', 'Node.js', 'Python', 'HTML', 'CSS', 'Tailwind', 'MySQL', 'PostgreSQL', 'Git', 'Docker', 'AWS'])
             ->map(static fn (string $name) => Skill::firstOrCreate(['name' => $name]));
 

@@ -67,8 +67,11 @@ test('taxonomy tree loads branches, opens the exact editor and drills into quali
     await search.fill('backend-developer');
     const backend = row('backend-developer');
     const expander = backend.locator('button[aria-expanded]').first();
-    await expect(backend).toContainText('Software development');
+    await expect(backend.locator('xpath=ancestor::li[@data-taxonomy-path][1]')).toContainText('Backend development');
+    await expect(backend.locator('xpath=ancestor::li[@data-taxonomy-path][2]')).toContainText('Software development');
     await expect(backend).toContainText('100%');
+    await search.fill('Backend engineer');
+    await expect(expander).toBeVisible();
     await expander.focus();
     await page.keyboard.press('Enter');
     const laravel = backend.locator('[data-taxonomy-code="laravel-developer"]');
@@ -170,7 +173,13 @@ test('occupation tree clears dependent selections and keeps independently select
 
     await page.getByRole('button', { name: 'Qualifications', exact: true }).click();
     await page.getByText('Suggested skills', { exact: true }).click();
-    await page.getByRole('button', { name: 'PHP', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Optional skills', exact: true })).toBeVisible();
+    await page.getByRole('group', { name: 'PHP', exact: true }).getByRole('button', { name: 'Required skills', exact: true }).click();
+    const required = page.locator('.form-field').filter({ has: page.getByRole('combobox', { name: 'Required skills', exact: true }) });
+    await expect(required.getByRole('button', { name: 'Remove PHP', exact: true })).toBeVisible();
+    await page.getByRole('group', { name: 'Eloquent ORM', exact: true }).getByRole('button', { name: 'Preferred skills', exact: true }).click();
+    const preferred = page.locator('.form-field').filter({ has: page.getByRole('combobox', { name: 'Preferred skills', exact: true }) });
+    await expect(preferred.getByRole('button', { name: 'Remove Eloquent ORM', exact: true })).toBeVisible();
     const certificate = page.getByRole('combobox', { name: 'Required certifications', exact: true });
     await certificate.fill('Kubernetes');
     await page.getByRole('option', { name: 'Certified Kubernetes Application Developer', exact: true }).click();
@@ -190,7 +199,8 @@ test('occupation tree clears dependent selections and keeps independently select
 
     await page.getByRole('button', { name: 'Qualifications', exact: true }).click();
     await expect(page.getByText('The occupation changed. Review the skills you selected.', { exact: true })).toBeVisible();
-    await expect(page.getByText('PHP', { exact: true })).toBeVisible();
+    await expect(required.getByRole('button', { name: 'Remove PHP', exact: true })).toBeVisible();
+    await expect(preferred.getByRole('button', { name: 'Remove Eloquent ORM', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove Certified Kubernetes Application Developer', exact: true })).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
 
@@ -211,6 +221,11 @@ test('global profession lookup selects a secondary path and restores that branch
     const profession = page.getByRole('combobox', { name: 'Profession', exact: true });
     const category = page.getByRole('combobox', { name: 'Professional category', exact: true });
     const branch = page.getByLabel('Subcategory', { exact: true });
+    await category.selectOption({ label: 'Software development' });
+    await branch.selectOption({ label: 'Frontend development' });
+    await page.getByRole('button', { name: 'Search all professions', exact: true }).press('Enter');
+    await expect(profession).toBeFocused();
+    await expect(branch.locator('option:checked')).toHaveText('Frontend development');
     await profession.fill('backend-developer');
     const api = page.getByRole('option', { name: 'Software development / API development / Backend developer', exact: true });
     await expect(api).toBeVisible();
@@ -223,6 +238,14 @@ test('global profession lookup selects a secondary path and restores that branch
     await page.reload();
     await expect(branch.locator('option:checked')).toHaveText('API development');
     await expect(profession).toHaveValue('Backend developer');
+    const specialization = page.getByRole('combobox', { name: 'Specialization', exact: true });
+    await specialization.fill('Laravel');
+    await page.getByRole('option', { name: 'Laravel developer', exact: true }).click();
+    await page.getByRole('button', { name: 'Search all professions', exact: true }).press('Enter');
+    await profession.fill('backend-developer');
+    await page.getByRole('option', { name: 'Software development / Backend development / Backend developer', exact: true }).click();
+    await expect(branch.locator('option:checked')).toHaveText('Backend development');
+    await expect(specialization).toHaveValue('Laravel developer');
     expect(await horizontalOverflow(page)).toBe(0);
 });
 
@@ -263,7 +286,7 @@ test('localized aliases enter search immediately and an administrator can retire
     await page.getByRole('tab', { name: 'Occupation tree', exact: true }).click();
     await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('backend-developer');
     const role = page.locator('[data-taxonomy-code="backend-developer"]');
-    await role.getByRole('button', { name: 'Edit', exact: true }).click();
+    await role.getByRole('button', { name: 'Edit', exact: true }).and(role.getByTitle('Backend developer', { exact: true })).click();
     const aliases = page.getByRole('region', { name: 'Alternative titles' });
     await aliases.getByRole('button', { name: 'Alternative titles' }).click();
     const term = 'Connected services developer ' + browserName;

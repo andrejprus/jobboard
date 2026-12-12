@@ -65,6 +65,8 @@ final class ProfessionalTaxonomyTest extends TestCase
         $this->getJson($role.'/skills?specialization_id='.$this->entry('positions', 'android-developer')->id)->assertNotFound();
 
         $lpk = $this->entry('professions', '251203');
+        $this->getJson('/api/v1/public/references/professions?q=Software%20developer&locale=en&per_page=5')->assertOk()
+            ->assertJsonFragment(['id' => $lpk->id]);
         $esco = ReferenceSourceRecord::query()->where('uri', 'http://data.europa.eu/esco/occupation/f2b15a0e-e65a-438a-affb-29b9d50b77d1')->firstOrFail();
         $this->getJson('/api/v1/professions/'.$lpk->id.'/related?locale=en')->assertOk()
             ->assertJsonFragment(['id' => $esco->reference_id]);

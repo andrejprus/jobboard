@@ -25,6 +25,11 @@ return [
         'deadline' => 'Kandideerimise tähtaeg',
     ],
     'discovery' => [
+        'aliases' => 'Alternatiivsed ametinimetused',
+        'essential_skills' => 'Põhioskused',
+        'optional_skills' => 'Valikulised oskused',
+        'certifications' => 'Soovitatud tunnistused',
+        'popular_professions' => 'Populaarsed ametid',
         'categories' => 'Avatud töökohad ameti järgi',
         'locations' => 'Avatud töökohad töökoha asukoha järgi',
         'description' => 'Vaata vabu töökohti ja värbavaid ettevõtteid rubriigis „:name“.',

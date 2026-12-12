@@ -6,7 +6,6 @@ use App\Enums\JobCategories\ReferenceKind;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
-use App\Queries\Jobs\JobDiscoveryTaxonomy;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\LazyCollection;
@@ -32,7 +31,8 @@ final class ReferenceSeoCatalog
     {
         $position = $this->positions()->whereKey($id)->first();
 
-        return $position !== null && $this->positionJobs($position)->exists() ? $position : null;
+        return $position !== null && (filled(ReferenceCatalog::description($position, app()->getLocale())) || $this->positionJobs($position)->exists())
+            ? $position : null;
     }
 
     /** @return Builder<ReferenceEntry> */
@@ -40,8 +40,7 @@ final class ReferenceSeoCatalog
     {
         return ReferenceEntry::query()->where('kind', ReferenceKind::Positions)->where('active', true)
             ->withoutInactiveAncestors()
-            ->whereHas('parent', static fn (Builder $profession) => $profession->where('kind', ReferenceKind::Professions)
-                ->where(JobDiscoveryTaxonomy::legacyProfession(...)))
+            ->whereRelation('parent', 'kind', ReferenceKind::Professions)
             ->with('parent.parent.parent');
     }
 

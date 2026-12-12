@@ -4,7 +4,7 @@
     {
       "module": "admin",
       "pages": 23,
-      "components": 37,
+      "components": 45,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -94,7 +94,7 @@
     {
       "module": "candidate-profile",
       "pages": 3,
-      "components": 14,
+      "components": 15,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -104,7 +104,7 @@
       "module": "candidate-profiles",
       "pages": 0,
       "components": 0,
-      "apiOperations": 19,
+      "apiOperations": 24,
       "factories": 2,
       "translatedEnums": 4,
       "enumCases": 20
@@ -113,7 +113,7 @@
       "module": "candidates",
       "pages": 0,
       "components": 0,
-      "apiOperations": 23,
+      "apiOperations": 24,
       "factories": 0,
       "translatedEnums": 3,
       "enumCases": 9
@@ -203,10 +203,10 @@
       "module": "job-categories",
       "pages": 0,
       "components": 0,
-      "apiOperations": 10,
-      "factories": 2,
-      "translatedEnums": 0,
-      "enumCases": 0
+      "apiOperations": 38,
+      "factories": 3,
+      "translatedEnums": 2,
+      "enumCases": 8
     },
     {
       "module": "job-offers",
@@ -220,7 +220,7 @@
     {
       "module": "jobs",
       "pages": 16,
-      "components": 36,
+      "components": 39,
       "apiOperations": 27,
       "factories": 2,
       "translatedEnums": 19,
@@ -247,11 +247,11 @@
     {
       "module": "media",
       "pages": 0,
-      "components": 0,
-      "apiOperations": 6,
-      "factories": 0,
-      "translatedEnums": 0,
-      "enumCases": 0
+      "components": 1,
+      "apiOperations": 13,
+      "factories": 1,
+      "translatedEnums": 2,
+      "enumCases": 20
     },
     {
       "module": "messaging",
@@ -482,94 +482,95 @@
       "key": "api-schemas",
       "label": "Схема ответа в core.json",
       "unit": "Зарегистрированные операции API",
-      "numerator": 213,
-      "denominator": 446
+      "numerator": 247,
+      "denominator": 487
     },
     {
       "key": "api-resource-references",
       "label": "Явная ссылка на Resource в методе",
       "unit": "Зарегистрированные операции API",
-      "numerator": 367,
-      "denominator": 446
+      "numerator": 400,
+      "denominator": 487
     }
   ],
   "enumLocales": [
     {
       "locale": "de",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "en",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "es",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "et",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "fr",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "it",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "lt",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "lv",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "pl",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "pt",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "ru",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     },
     {
       "locale": "uk",
-      "expected": 565,
-      "found": 565,
+      "expected": 593,
+      "found": 593,
       "missing": []
     }
   ],
   "unclassifiedEnums": [],
   "seeders": [
     "AdminSeeder.php",
+    "CategoryImagesSeeder.php",
     "CitiesSeeder.php",
     "CompanyIndustryClassificationSeeder.php",
     "CompanyReferencesSeeder.php",
@@ -586,12 +587,20 @@
     "IconRegistrySeeder.php",
     "JobCategoryTreeSeeder.php",
     "JobDetailSectionsSeeder.php",
+    "JobPreferenceWeightsSeeder.php",
     "LpkCatalogSeeder.php",
+    "LpkOccupationRelationsSeeder.php",
     "LucideIconsSeeder.php",
     "OccupationCatalogSeeder.php",
+    "OccupationTermsSeeder.php",
+    "OccupationTranslationsSeeder.php",
     "PlatformThemeSeeder.php",
     "PlatformUiSettingsSeeder.php",
+    "ProfessionSpecializationsSeeder.php",
+    "ProfessionSynonymsSeeder.php",
+    "ProfessionalTaxonomySeeder.php",
     "PublicPoliciesSeeder.php",
+    "RecruitmentDocumentsSeeder.php",
     "RegionsSeeder.php",
     "RegistrationTermsSeeder.php",
     "SeoSettingsSeeder.php",
@@ -604,6 +613,7 @@
     "TablerAvatarsSeeder.php",
     "TablerIconsSeeder.php",
     "TalentPoolSeeder.php",
+    "TaxonomyDescriptionsSeeder.php",
     "UserAvatarsSeeder.php"
   ],
   "navigation": [
@@ -742,8 +752,8 @@
     },
     "professionalForm": {
       "code": "candidate-professional",
-      "version": 2,
-      "fields": 17,
+      "version": 3,
+      "fields": 18,
       "configurableFields": 1
     }
   },

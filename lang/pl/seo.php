@@ -25,6 +25,11 @@ return [
         'deadline' => 'Termin składania aplikacji',
     ],
     'discovery' => [
+        'aliases' => 'Alternatywne nazwy zawodów',
+        'essential_skills' => 'Kluczowe umiejętności',
+        'optional_skills' => 'Dodatkowe umiejętności',
+        'certifications' => 'Zalecane certyfikaty',
+        'popular_professions' => 'Popularne zawody',
         'categories' => 'Aktualne oferty pracy według zawodu',
         'locations' => 'Aktualne oferty pracy według miejsca pracy',
         'description' => 'Sprawdź dostępne oferty pracy i zatrudniające firmy w sekcji „:name”.',

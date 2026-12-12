@@ -17,6 +17,8 @@ import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import type { IconName } from '@/components/icons/registry';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import type { JobDiscoveryResponse } from '@/types/openapi.generated';
@@ -122,7 +124,10 @@ function changePage(next: number) {
         <UiBreadcrumbs :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
         <div :class="{ 'ui-surface rounded-lg p-4 sm:p-6': root === 'countries' }">
             <PageHeader :title="title" :description="activeNode?.description ?? ''">
-                <template v-if="activeNode?.country_code" #leading><UiCountryFlag :code="activeNode.country_code" /></template>
+                <template v-if="activeNode?.country_code || activeNode?.icon" #leading>
+                    <UiCountryFlag v-if="activeNode.country_code" :code="activeNode.country_code" />
+                    <UiIcon v-else-if="activeNode.icon" :name="activeNode.icon as IconName" size="category" class="text-primary" decorative />
+                </template>
                 <template v-if="data && (data.jobs_count || root === 'countries')" #actions>
                     <UiButton icon="jobs" :to="{ name: 'jobs', query: jobSearch }">{{ t('navigation.browseJobs') }}</UiButton>
                 </template>
@@ -169,7 +174,7 @@ function changePage(next: number) {
                     <ul class="flex flex-wrap gap-2" role="list">
                         <li v-for="role in data.popular_professions" :key="role.id" class="min-w-0">
                             <UiButton icon="jobs" variant="secondary" size="sm"
-                                :to="{ name: 'jobs', query: { lang: localizedUrl, profession_id: role.id } }">
+                                :to="discoveryLink('categories', localizedUrl, { kind: 'professions', id: role.id })">
                                 {{ role.name }} · {{ jobCount(role.jobs_count) }}
                             </UiButton>
                         </li>

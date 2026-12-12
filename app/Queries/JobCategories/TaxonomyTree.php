@@ -18,7 +18,7 @@ final readonly class TaxonomyTree
     public function __construct(private TaxonomyQuality $quality) {}
 
     /**
-     * @param list<string> $locales
+     * @param  list<string>  $locales
      * @return LengthAwarePaginator<int,ReferenceEntry>
      */
     public function page(?int $parentId, ?string $search, ?string $issue, string $locale, array $locales, int $size, int $page): LengthAwarePaginator
@@ -41,7 +41,9 @@ final readonly class TaxonomyTree
         $items->whereIn('kind', [ReferenceKind::Categories->value, ReferenceKind::Subcategories->value])->loadCount([
             'professions',
             'incomingLinks as secondary_count' => static fn ($links) => $links->where('enabled', true)->where('kind', Link::Category)
-                ->whereRelation('occupation', 'kind', ReferenceKind::Professions),
+                ->whereHas('occupation', static fn (Builder $occupation) => $occupation->where('kind', ReferenceKind::Professions)
+                    ->where(static fn (Builder $branch) => $branch->whereNull('parent_id')
+                        ->orWhereColumn($branch->qualifyColumn('parent_id'), '<>', $links->qualifyColumn('reference_id')))),
         ]);
         $items->where('kind', ReferenceKind::Professions->value)->loadCount([
             'specializations', 'professionJobs as jobs_count' => $available,

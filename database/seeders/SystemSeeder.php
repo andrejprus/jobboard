@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\DB;
 
 final class SystemSeeder extends Seeder
 {
-    public function run(): void
+    public function run(bool $includeTaxonomy = true): void
     {
-        DB::transaction(function (): void {
+        DB::transaction(function () use ($includeTaxonomy): void {
             $this->call([
                 SystemSettingsSeeder::class,
                 SystemLanguagesSeeder::class,
@@ -22,8 +22,14 @@ final class SystemSeeder extends Seeder
                 LpkCatalogSeeder::class,
             ]);
             $this->callWith(GeographySeeder::class, ['missingOnly' => true]);
-            $this->call([CompanyIndustryClassificationSeeder::class, CompanyReferencesSeeder::class]);
+            if (! $includeTaxonomy) {
+                $this->call(CompanyIndustryClassificationSeeder::class);
+            }
+            $this->call(CompanyReferencesSeeder::class);
         }, attempts: 5);
+        if ($includeTaxonomy) {
+            $this->callWith(ProfessionalTaxonomySeeder::class, ['includeLpk' => false]);
+        }
         $this->call(SystemImagesSeeder::class);
     }
 }

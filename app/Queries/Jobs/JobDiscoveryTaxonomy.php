@@ -42,7 +42,11 @@ final readonly class JobDiscoveryTaxonomy
     private function entryQuery(JobDiscoveryKind $kind): Builder
     {
         return ReferenceEntry::query()->where('kind', $kind)->where('active', true)
-            ->when($kind === JobDiscoveryKind::Professions, self::legacyProfession(...))
+            ->when($kind === JobDiscoveryKind::Professions, static fn (Builder $entries) => $entries->withExists([
+                'sourceRecords as standard_profession' => static fn (Builder $source) => $source->whereIn('source', ['esco', LpkDataset::SOURCE]),
+                'parent as standard_branch' => static fn (Builder $branch) => $branch->where('kind', JobDiscoveryKind::Subcategories)
+                    ->whereRelation('sourceRecords', 'source', LpkDataset::SOURCE),
+            ]))
             ->when($kind === JobDiscoveryKind::Subcategories, static fn (Builder $entries) => $entries
                 ->withExists(['sourceRecords as lpk' => static fn (Builder $source) => $source->where('source', LpkDataset::SOURCE)]))
             ->withoutInactiveAncestors()->with('parent.parent.parent');
@@ -107,8 +111,9 @@ final readonly class JobDiscoveryTaxonomy
     }
 
     /**
-     * Read both levels as sets. Only legacy branches can have their own
-     * profession pages and require the former title-matching rules.
+     * Read both navigation levels as sets. Test legacy title matches only
+     * for the branches that use them. Check catalog occupations by the
+     * canonical profession attached to a published vacancy.
      *
      * @return iterable<array{kind: JobDiscoveryKind, id: int}>
      */
@@ -141,6 +146,11 @@ final readonly class JobDiscoveryTaxonomy
                 yield from $this->professionNodes($this->branches(JobDiscoveryKind::Professions, $branch->id, $filters, true));
             }
         }
+
+        $catalog = ReferenceEntry::query()->where('kind', JobDiscoveryKind::Professions)->where('active', true)
+            ->withoutInactiveAncestors()
+            ->whereHas('professionJobs', static fn (Builder $jobs) => $jobs->availableForDiscovery(true));
+        yield from $this->professionNodes($catalog);
     }
 
     /**

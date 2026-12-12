@@ -25,6 +25,11 @@ return [
         'deadline' => 'Applications close',
     ],
     'discovery' => [
+        'aliases' => 'Alternative titles',
+        'essential_skills' => 'Essential skills',
+        'optional_skills' => 'Optional skills',
+        'certifications' => 'Recommended certifications',
+        'popular_professions' => 'Popular occupations',
         'categories' => 'Browse open jobs by profession',
         'locations' => 'Browse open jobs by workplace',
         'description' => 'Explore open vacancies and hiring companies for :name.',

@@ -36,6 +36,12 @@ final class OccupationReferenceLink extends Model
         $query->where('enabled', true);
     }
 
+    /** @param Builder<self> $query */
+    public function scopeRelatedProfessions(Builder $query): void
+    {
+        $query->enabled()->whereIn('kind', [OccupationLinkKind::Related, OccupationLinkKind::Broader]);
+    }
+
     protected function casts(): array
     {
         return ['kind' => OccupationLinkKind::class, 'enabled' => 'boolean'];

@@ -53,8 +53,7 @@ try {
             const verify = ['tools/testing/verify-fixture.php', fixture, 'testing'];
             run(verify, environment, Boolean(values.json));
             if (prepare) {
-                run(['artisan', 'migrate', '--env=testing', '--pretend', '--no-interaction'], environment, Boolean(values.json));
-                run(verify, environment, true);
+                // Data migrations read rows created by earlier migrations in the verified fixture.
                 run(['artisan', 'migrate', '--env=testing', '--no-interaction'], environment, Boolean(values.json));
             }
             run([...verify, '--integrity'], environment, true);

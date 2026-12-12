@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.JOBBOARD_E2E_PORT || 8161);
+const serverTimeout = Number(process.env.JOBBOARD_E2E_SERVER_TIMEOUT_MS || 120_000);
 const brandedBrowsers = process.env.JOBBOARD_BRANDED_BROWSERS === '1' ? [
     { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
     {
@@ -41,7 +42,7 @@ export default defineConfig({
     webServer: {
         command: `node tools/testing/serve-app.mjs ${port}`,
         url: `http://127.0.0.1:${port}/up`,
-        timeout: 120_000,
+        timeout: serverTimeout,
         gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
         reuseExistingServer: false,
         stderr: 'ignore',

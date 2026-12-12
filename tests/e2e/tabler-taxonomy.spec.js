@@ -1,5 +1,53 @@
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow, signIn } from './helpers';
+import { horizontalOverflow, sessionHeaders, signIn } from './helpers';
+
+test('occupation search expands the shared path and reports provenance in the editor', async ({ browserName, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, 'admin', '/admin/references');
+    const cookie = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
+    const create = async (kind, data) => {
+        const response = await page.request.post('/api/v1/admin/references/' + kind, {
+            headers: { ...sessionHeaders(page), 'X-XSRF-TOKEN': decodeURIComponent(cookie.value) }, data,
+        });
+        expect(response.status(), await response.text()).toBe(201);
+        return (await response.json()).data;
+    };
+    const label = 'Maritime survey ' + browserName;
+    const root = await create('categories', { name: label });
+    const branch = await create('subcategories', { name: 'Underwater surveying', parent_id: root.registry_id });
+    const role = await create('professions', {
+        name: 'Acoustic surveyor', code: 'acoustic-surveyor-' + browserName, parent_id: branch.registry_id,
+        description_labels: { en: 'Maps the seabed using acoustic measurements.' },
+    });
+    const otherRole = await create('professions', {
+        name: 'Acoustic survey technician', code: 'acoustic-survey-technician-' + browserName, parent_id: branch.registry_id,
+    });
+    const tree = page.getByRole('tab', { name: 'Occupation tree', exact: true });
+    await tree.click();
+    await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('acoustic-survey');
+    const path = page.locator('[data-taxonomy-path="' + branch.registry_id + '"]');
+    await expect(path).toHaveCount(1);
+    await expect(path.getByRole('button', { name: branch.name, exact: true })).toBeVisible();
+    const row = path.locator('[data-taxonomy-code="' + role.code + '"]');
+    await expect(row).toBeVisible();
+    await expect(path.locator('[data-taxonomy-code="' + otherRole.code + '"]')).toBeVisible();
+    await row.getByRole('button', { name: 'Edit', exact: true }).click();
+    const context = page.locator('[data-taxonomy-context]');
+    await context.getByRole('button', { name: 'Coverage by language', exact: true }).press('Enter');
+    const origins = context.getByRole('region', { name: 'Coverage by language' });
+    await expect(origins.getByRole('listitem').filter({ hasText: 'English' })).toContainText('Edited by an administrator');
+    await expect(origins.getByRole('listitem').filter({ hasText: 'French' })).toBeVisible();
+    expect(await horizontalOverflow(page)).toBe(0);
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(row.getByRole('button', { name: 'Edit', exact: true })).toBeFocused();
+    await page.getByRole('tab', { name: 'Catalog quality', exact: true }).click();
+    await page.locator('[data-taxonomy-issue="without_skills"]').click();
+    await page.getByRole('searchbox', { name: 'Search', exact: true }).fill(otherRole.code);
+    await expect(path.locator('[data-taxonomy-code="' + otherRole.code + '"]')).toBeVisible();
+    await expect(path.locator('[data-taxonomy-code="' + role.code + '"]')).toHaveCount(0);
+    await page.getByRole('tab', { name: 'Table', exact: true }).click();
+    await expect(page.getByRole('combobox', { name: 'Reference list' })).toBeVisible();
+});
 
 test('administrators save and reset a category icon shown on the public site', async ({ browser, baseURL, page }) => {
     const jobs = await page.request.get('/api/v1/public/jobs?q=Platform+Engineer+E2E');

@@ -4,23 +4,23 @@ namespace App\Queries\JobCategories;
 
 use App\Filters\BooleanSearch;
 use App\Filters\JobCategories\OccupationSearch;
-use App\Models\JobCategories\ReferenceSourceRecord;
-use App\Services\JobCategories\LpkDataset;
-use App\Services\JobCategories\OccupationIndex;
-use App\Services\JobCategories\OccupationPaths;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\JobCategories\ReferenceEntry;
+use App\Models\JobCategories\ReferenceSourceRecord;
 use App\Models\Localization\ManagedLocale;
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillSynonym;
 use App\Queries\Geography\GeographicReferences;
+use App\Services\JobCategories\LpkDataset;
+use App\Services\JobCategories\OccupationIndex;
+use App\Services\JobCategories\OccupationPaths;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 final readonly class ReferenceEntries
 {
@@ -31,28 +31,30 @@ final readonly class ReferenceEntries
         bool $includeNarrower = false, ?string $locale = null, array $codes = [], bool $catalogOnly = false, bool $includePaths = false,
     ): LengthAwarePaginator {
         $locale ??= app()->getLocale();
-        $search = filled($search) ? Str::squish((string)$search) : null;
-        $occupational = in_array($kind,OccupationIndex::KINDS,true);
+        $search = filled($search) ? Str::squish((string) $search) : null;
+        $occupational = in_array($kind, OccupationIndex::KINDS, true);
         $installed = $occupational && ReferenceSourceRecord::query()->where('source', LpkDataset::SOURCE)->exists();
-        $fetch = fn () => $this->page($kind,$pageSize,$page,$includeInactive,$parentId,$search,$ids,$includeNarrower,$locale,$codes,$installed && $catalogOnly, $includePaths);
+        $fetch = fn () => $this->page($kind, $pageSize, $page, $includeInactive, $parentId, $search, $ids, $includeNarrower, $locale, $codes, $installed && $catalogOnly, $includePaths);
         if (! $installed || $includeInactive) {
             return $fetch();
         }
-        $key = 'jobboard:occupations:public:v3:'.OccupationIndex::revision().':'.hash('sha256',json_encode([
-            $kind,$pageSize,$page,$parentId,$search,$ids,$includeNarrower,$locale,$codes,$catalogOnly,$includePaths,
-        ],JSON_THROW_ON_ERROR));
+        $key = 'jobboard:occupations:public:v3:'.OccupationIndex::revision().':'.hash('sha256', json_encode([
+            $kind, $pageSize, $page, $parentId, $search, $ids, $includeNarrower, $locale, $codes, $catalogOnly, $includePaths,
+        ], JSON_THROW_ON_ERROR));
         $data = Cache::remember($key, 300, static function () use ($fetch): array {
             $matches = $fetch();
+
             // The database cache disallows restoring objects. Store only scalar fields and arrays.
-            return ['items'=>array_map(static fn (object $item): array => (array) $item, $matches->items()),'total'=>$matches->total()];
+            return ['items' => array_map(static fn (object $item): array => (array) $item, $matches->items()), 'total' => $matches->total()];
         });
 
         $items = array_map(static fn (array $item): object => (object) $item, $data['items']);
-        return new LengthAwarePaginator($items,$data['total'],$pageSize,$page,['path'=>LengthAwarePaginator::resolveCurrentPath()]);
+
+        return new LengthAwarePaginator($items, $data['total'], $pageSize, $page, ['path' => LengthAwarePaginator::resolveCurrentPath()]);
     }
 
     private function page(string $kind, int $pageSize, int $page, bool $includeInactive, ?int $parentId, ?string $search, array $ids,
-        bool $includeNarrower, string $locale, array $codes, bool $catalogOnly,bool $includePaths): LengthAwarePaginator
+        bool $includeNarrower, string $locale, array $codes, bool $catalogOnly, bool $includePaths): LengthAwarePaginator
     {
         $occupationParent = $includeNarrower && $kind === 'positions' && $parentId !== null
             && ReferenceEntry::query()->whereKey($parentId)->where('kind', 'professions')->where('active', true)
@@ -68,7 +70,7 @@ final readonly class ReferenceEntries
             $entries->whereKey($ids);
         }
         if (in_array($kind, OccupationIndex::KINDS, true)) {
-            $this->occupations($entries,$kind,$search,$locale,$codes,$catalogOnly && ! $ids && ! $codes);
+            $this->occupations($entries, $kind, $search, $locale, $codes, $catalogOnly && ! $ids && ! $codes);
         } else {
             if (filled($search)) {
                 $this->search($entries, $kind, (string) $search);
@@ -102,18 +104,18 @@ final readonly class ReferenceEntries
             $this->catalog->loadSkillSynonyms($pageOfEntries->getCollection());
         }
 
-        if ($includeInactive && in_array($kind,OccupationIndex::INDEXED,true)) {
+        if ($includeInactive && in_array($kind, OccupationIndex::INDEXED, true)) {
             $locales = LpkDataset::locales();
             foreach ($pageOfEntries as $entry) {
-                $labels = json_decode($entry->labels ?? '{}',true,flags:JSON_THROW_ON_ERROR);
-                $entry->missing_locales = array_values(array_filter($locales,static fn (string $code): bool => blank($labels[$code] ?? null)));
+                $labels = json_decode($entry->labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+                $entry->missing_locales = array_values(array_filter($locales, static fn (string $code): bool => blank($labels[$code] ?? null)));
             }
         }
 
         return $pageOfEntries;
     }
 
-    private function occupations(Builder $entries,string $kind,?string $search,string $locale,array $codes,bool $catalogOnly): void
+    private function occupations(Builder $entries, string $kind, ?string $search, string $locale, array $codes, bool $catalogOnly): void
     {
         $category = $kind === 'categories';
         if ($catalogOnly) {
@@ -124,13 +126,13 @@ final readonly class ReferenceEntries
             }
         }
         if ($codes) {
-            $entries->whereIn($category ? 'slug':'code',$codes);
+            $entries->whereIn($category ? 'slug' : 'code', $codes);
         }
         $entries->reorder();
         if ($search !== null) {
             if ($category) {
                 $entries->where(static function (Builder $categories) use ($search): void {
-                    BooleanSearch::whereContainsAny($categories,['name','slug'],[$search]);
+                    BooleanSearch::whereContainsAny($categories, ['name', 'slug'], [$search]);
                     $categories->orWhereIn($categories->getModel()->getQualifiedKeyName(),
                         OccupationSearch::matching('categories', $search, includeInactive: true)->select('native_id'));
                 });
@@ -142,14 +144,22 @@ final readonly class ReferenceEntries
                             OccupationSearch::matching('positions', $search)->select('parent_id'));
                     }
                 });
-                $digits = str_replace(' ','',$search);
+                $digits = str_replace(' ', '', $search);
                 if (preg_match('/\A(?:[0-9]{4}|[0-9]{6})\z/', $digits)) {
-                    $entries->withExists(['sourceRecords as exact_lpk'=>static fn (Builder $sources) => $sources
-                        ->where('source',LpkDataset::SOURCE)->where('classification_code',$digits)])->orderByDesc('exact_lpk');
+                    $entries->withExists(['sourceRecords as exact_lpk' => static fn (Builder $sources) => $sources
+                        ->where('source', LpkDataset::SOURCE)->where('classification_code', $digits)])->orderByDesc('exact_lpk');
+                }
+                if ($kind === 'professions') {
+                    $normalized = OccupationIndex::normalize($search);
+                    $entries->withExists([
+                        'occupationTerms as exact_local_name' => static fn (Builder $terms) => $terms->where('locale', $locale)->where('normalized', $normalized),
+                        'occupationTerms as exact_name' => static fn (Builder $terms) => $terms->where('normalized', $normalized),
+                        'synonyms as exact_alias' => static fn (Builder $aliases) => $aliases->where('active', true)->where('normalized', $normalized),
+                    ])->orderByDesc('exact_local_name')->orderByDesc('exact_name')->orderByDesc('exact_alias');
                 }
             }
         }
-        $entries->withMin(['occupationTerms as local_order'=>static fn (Builder $terms) => $terms->where('locale',$locale)],'sort_key')
+        $entries->withMin(['occupationTerms as local_order' => static fn (Builder $terms) => $terms->where('locale', $locale)], 'sort_key')
             ->orderBy('local_order')->orderBy($category ? 'slug' : 'code');
     }
 

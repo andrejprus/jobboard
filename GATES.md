@@ -603,3 +603,7 @@ Scope: Рабочие интерфейсы платформы, соискате�
   EVIDENCE: automatic-evidence=v1; definition-sha256=ffb2d7144631da69b47ecba70f98793ab4e53aeb8a21ad2b5b3c84a83b88f570; exit=0; EXPECT=matched; output-sha256=98b8b66a7c0bf361f5cfc3665eb40b82f583be899ae48c84dfe8c36ee3a7bfd4; output-bytes=742; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=6fdf4e4e8256/63 entries
 - [x] APK3: Приложение устанавливается и открывается в эмуляторе Android.
   EVIDENCE: На новой фикстуре Android 15 `adb install` завершился успешно. Холодный запуск открыл `MainActivity`. WebView загрузил главную страницу JobBoard с поиском вакансий и меню.
+
+## Международный профессиональный каталог (JOB-010)
+
+На новой SQLite проверены полный системный посев, состав поставки ESCO, иерархии ISCO-08 и NACE, все заданные ветви, редакторские правки при повторе и прямые названия на активных языках. Laravel и Chromium проверили поиск профессии, запись вакансии и профиля, публичный HTML с JavaScript и без него, подбор, права и навигацию в административном каталоге. Версии, измеренные показатели и открытые результаты редакционной проверки приведены в [отчёте](docs/reports/professional-taxonomy-modernization.md).

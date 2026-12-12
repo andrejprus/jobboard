@@ -3,6 +3,7 @@ import { computed, nextTick, onScopeDispose, reactive, ref, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { JobDraftStatus, JobFormIntent } from '@/generated/enums';
 import { apiValidationErrors } from '@/api/errors';
+import { loadReferencePage } from '@/api/references';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import { jobEditorApi } from '../api/editor';
@@ -178,6 +179,19 @@ export function useJobForm() {
     }
 
     watch([currentScope, () => route.query.draft_id], () => initialize(), { immediate: true });
+    watch([() => language.current, currentScope], async ([locale, scope], [previousLocale, previousScope], onCleanup) => {
+        if (locale === previousLocale || scope !== previousScope) return;
+        const ids = [...new Set([...form.required_skill_ids, ...form.preferred_skill_ids])];
+        if (!ids.length) return;
+        const request = new AbortController();
+        onCleanup(() => request.abort());
+        try {
+            const { data } = await loadReferencePage('skills', { params: { ids, locale, per_page: ids.length }, signal: request.signal });
+            if (request.signal.aborted) return;
+            const entries = new Map(data.data.map(({ id, name }) => [id, name]));
+            selectedSkills.value = selectedSkills.value.map((skill) => entries.has(skill.id) ? { ...skill, name: entries.get(skill.id) } : skill);
+        } catch { /* The editor retains the selected labels if the catalog is unavailable. */ }
+    });
     watch([() => language.current, options], async ([locale, currentOptions], _, onCleanup) => {
         if (!currentOptions || locale === optionsLocale) return;
         const request = new AbortController();

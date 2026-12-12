@@ -5,12 +5,12 @@ namespace Database\Seeders;
 use App\Enums\JobCategories\OccupationLinkKind as Link;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\OccupationImport;
-use App\Services\JobCategories\OccupationIndex;
-use App\Services\JobCategories\OccupationRelease;
 use App\Models\JobCategories\OccupationReferenceLink;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\JobCategories\ReferenceSourceRecord;
 use App\Models\Skills\Skill;
+use App\Services\JobCategories\OccupationIndex;
+use App\Services\JobCategories\OccupationRelease;
 use App\Support\Settings\EscoDataset;
 use App\Support\Settings\ReferenceSearchTerms;
 use Illuminate\Database\Seeder;
@@ -43,12 +43,15 @@ final class OccupationCatalogSeeder extends Seeder
             $fallback = $this->otherOccupations();
             $installedClassifications = ReferenceSourceRecord::query()->where('source', 'isco-08')
                 ->pluck('uri')->flip()->all();
+            $untypedSkills = $inspection['untyped_occupation_skills'];
+            $isSkill = static fn (array $row): bool => OccupationRelease::isTypedSkill($row) || isset($untypedSkills[$row['uri']]);
+            $this->restoreUntypedSkills($untypedSkills);
 
             foreach (self::SOURCES as $source => $kind) {
                 foreach (LazyCollection::make(fn () => $dataset->records($source))->chunk(60) as $records) {
                     if ($kind === 'skills') {
-                        $this->addReferences($records->reject(OccupationRelease::isSkill(...))->values()->all(), 'skill_groups', $source, $dataset->version(), $branches, $mapping, $fallback);
-                        $records = $records->filter(OccupationRelease::isSkill(...))->values();
+                        $this->addReferences($records->reject($isSkill)->values()->all(), 'skill_groups', $source, $dataset->version(), $branches, $mapping, $fallback);
+                        $records = $records->filter($isSkill)->values();
                     }
                     $this->addReferences($records->all(), $kind, $source, $dataset->version(), $branches, $mapping, $fallback);
                 }
@@ -70,6 +73,21 @@ final class OccupationCatalogSeeder extends Seeder
             }
             OccupationIndex::invalidate();
         }, attempts: 3);
+    }
+
+    /** @param array<string,string> $officialNames English source labels keyed by URI */
+    private function restoreUntypedSkills(array $officialNames): void
+    {
+        $sources = ReferenceSourceRecord::query()->where('source', 'esco')->whereIn('uri', array_keys($officialNames))
+            ->whereRelation('reference', 'kind', 'skill_groups')->with('reference')->get();
+        foreach ($sources as $source) {
+            $reference = $source->reference ?? throw new RuntimeException('An ESCO skill has no entry.');
+            $skill = Skill::query()->firstOrCreate(['name' => $officialNames[$source->uri]]);
+            if ($skill->referenceEntry()->exists()) {
+                throw new RuntimeException("Duplicate skill identity for {$source->uri}.");
+            }
+            ReferenceEntry::withoutTimestamps(fn () => $reference->forceFill(['kind' => 'skills', 'native_id' => $skill->id])->save());
+        }
     }
 
     /** @param array<string, int> $references */

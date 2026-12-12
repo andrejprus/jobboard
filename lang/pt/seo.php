@@ -25,6 +25,11 @@ return [
         'deadline' => 'Prazo de candidatura',
     ],
     'discovery' => [
+        'aliases' => 'Designações alternativas',
+        'essential_skills' => 'Competências essenciais',
+        'optional_skills' => 'Competências opcionais',
+        'certifications' => 'Certificações recomendadas',
+        'popular_professions' => 'Profissões populares',
         'categories' => 'Vagas abertas por profissão',
         'locations' => 'Vagas abertas por local de trabalho',
         'description' => 'Veja as vagas abertas e as empresas a contratar na secção «:name».',

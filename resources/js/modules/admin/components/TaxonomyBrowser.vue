@@ -4,6 +4,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
+import type { IconName } from '@/components/icons/registry';
 import UiForm from '@/components/forms/UiForm.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
@@ -29,6 +30,12 @@ const data = computed(() => health?.data.value);
 const numbers = (value: number) => formatNumber(value, {}, language.current);
 const metrics = new Set(["categories","subcategories","professions","positions","skills","skill_groups","certifications","industries","isco_groups"]);
 const label = (name: string) => t((metrics.has(name) ? 'admin.references.kinds.' : 'admin.taxonomy.') + name);
+const metricIcons: Partial<Record<string, IconName>> = {
+    categories: 'category', subcategories: 'lucide:list-tree', professions: 'jobs', positions: 'briefcase',
+    skills: 'skills', skill_groups: 'skills', certifications: 'verification', industries: 'companies', isco_groups: 'category',
+    specializations: 'lucide:git-branch', synonyms: 'lucide:tag', relationships: 'link', esco_occupations: 'jobs', isco_mappings: 'link',
+    suggestions: 'messages', labels: 'languages', missing: 'languages', descriptions_translated: 'document', descriptions_missing: 'document',
+};
 async function selectIssue(key: TaxonomyIssue) {
     issue.value = key;
     search.value = '';
@@ -59,7 +66,10 @@ async function selectIssue(key: TaxonomyIssue) {
                 <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
                     <div v-for="(value, key) in { ...data.counts, labels: data.translations.labels, missing: data.translations.missing, descriptions_translated: data.translations.descriptions_translated, descriptions_missing: data.translations.descriptions_missing }"
                         :key="key" class="flex items-baseline justify-between gap-3 border-b border-border pb-2">
-                        <dt class="text-sm text-muted">{{ label(key) }}</dt><dd class="font-semibold tabular-nums">{{ numbers(value) }}</dd>
+                        <dt class="flex items-center gap-1 text-sm text-muted">
+                            <UiIcon :name="metricIcons[key] ?? 'statistics'" size="inline" />{{ label(key) }}
+                        </dt>
+                        <dd class="font-semibold tabular-nums">{{ numbers(value) }}</dd>
                     </div>
                 </dl>
                 <UiHeading>{{ t('admin.taxonomy.problems') }}</UiHeading>

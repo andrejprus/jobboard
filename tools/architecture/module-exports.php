@@ -192,7 +192,7 @@ return [
     ProfessionConsolidating::class => ['CandidateProfiles'],
     SavedSearchKind::class => ['JobCategories','Candidates'],
     ProfileEntries::class => ['Candidates'],
-    OccupationLinkKind::class => ['CandidateMatching', 'Candidates', 'Jobs'],
+    OccupationLinkKind::class => ['Candidates', 'Jobs'],
     JobQuery::class => ['Seo'],
     PublicJobDiscovery::class => ['Seo'],
     JobSearchFilters::class => ['Seo'],

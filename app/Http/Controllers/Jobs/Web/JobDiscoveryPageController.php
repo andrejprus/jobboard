@@ -5,10 +5,16 @@ namespace App\Http\Controllers\Jobs\Web;
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Http\Requests\Support\PublicPageRequest;
 use App\Http\Resources\Jobs\JobDiscoveryResource;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Queries\JobCategories\OccupationRecommendations;
+use App\Queries\JobCategories\PublicTaxonomy;
 use App\Queries\Jobs\PublicJobDiscovery;
 use App\Queries\Seo\ReferenceSeoCatalog;
+use App\Services\JobCategories\OccupationPaths;
+use App\Services\JobCategories\ReferenceCatalog;
 use App\Support\PublicPage;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class JobDiscoveryPageController
@@ -18,6 +24,8 @@ final class JobDiscoveryPageController
         PublicJobDiscovery $discovery,
         PublicPage $seo,
         ReferenceSeoCatalog $references,
+        PublicTaxonomy $taxonomy,
+        OccupationRecommendations $recommendations,
         ?JobDiscoveryKind $kind = null,
         ?int $entry = null,
     ): Response {
@@ -63,7 +71,14 @@ final class JobDiscoveryPageController
             $nodes[] = [...JobDiscoveryResource::node(JobDiscoveryKind::Cities, $city, $locale), 'url' => JobDiscoveryKind::Cities->pagePath($city->id)];
         }
         $description = PublicPage::plain($description) ?: __('seo.discovery.description', ['name' => $contextTitle]);
-        $related = $kind === JobDiscoveryKind::Professions && $entry !== null ? $references->relatedPositions($entry, $locale) : [];
+        $profile = $kind === JobDiscoveryKind::Professions && $entry !== null
+            ? $this->occupationProfile($taxonomy, $recommendations, $references, $entry, $locale)
+            : [];
+        $popular = $page['popular_professions'] instanceof Collection
+            ? $page['popular_professions']->map(static fn (ReferenceEntry $profession): array => [
+                'title' => ReferenceCatalog::label($profession, $locale),
+                'path' => JobDiscoveryKind::Professions->pagePath($profession->id),
+            ])->all() : [];
         $breadcrumbs = [['title' => __('seo.pages.home_link'), 'url' => $seo->localizedUrl(route('web.public.home', absolute: false), $locale)]];
         $breadcrumbs[] = ['title' => $geographic ? __('seo.discovery.locations') : __('seo.discovery.categories'), 'url' => $seo->localizedUrl($root, $locale)];
         $variables = ['location' => $geographic ? $title : '', 'jobs_count' => $page['jobs_count'], 'count' => $page['jobs_count']];
@@ -89,9 +104,38 @@ final class JobDiscoveryPageController
             'publicEntry' => 'resources/js/modules/jobs/pages/JobDiscoveryView.vue',
             'publicContent' => ['title' => $title, 'intro' => $description, 'nodes' => $nodes,
                 'jobs' => $page['latest_jobs'], 'companies' => $page['companies'], 'page' => $page['page'], 'lastPage' => $page['last_page'], 'path' => $path,
-                'breadcrumbs' => $breadcrumbs, 'links' => $related, 'searchPath' => $geographic || !empty($page['filters'])
-                    ? route('web.public.jobs', $geographic && !$page['jobs_count'] ? [] : $page['filters'])
+                'breadcrumbs' => $breadcrumbs, 'popularProfessions' => $popular, ...$profile,
+                'searchPath' => $geographic || ! empty($page['filters'])
+                    ? route('web.public.jobs', $geographic && ! $page['jobs_count'] ? [] : $page['filters'])
                     : null],
         ]);
+    }
+
+    private function occupationProfile(PublicTaxonomy $taxonomy, OccupationRecommendations $recommendations, ReferenceSeoCatalog $references, int $id, string $locale): array
+    {
+        $profession = $taxonomy->profession($id, $locale);
+        $label = static fn (ReferenceEntry $entry): string => ReferenceCatalog::label($entry, $locale);
+        $suggestions = $recommendations->forProfession($id, locale: $locale);
+        $sections = [];
+        foreach (['aliases', 'essential_skills', 'optional_skills', 'certifications'] as $group) {
+            $items = $group === 'aliases'
+                ? $profession->synonyms->pluck('name')->reject(static fn (string $name): bool => $name === $label($profession))
+                : $suggestions[$group]->map($label);
+            $sections[] = ['label' => __('seo.discovery.'.$group), 'items' => $items->unique()->take(12)->values()->all()];
+        }
+        $paths = array_map(static fn (array $path): array => [
+            'title' => implode(' / ', array_filter([$path['category_name'], $path['subcategory_name']])),
+            'path' => $path['subcategory_id'] === null ? JobDiscoveryKind::Categories->pagePath($path['category_id'])
+                : JobDiscoveryKind::Subcategories->pagePath($path['subcategory_id']),
+        ], array_slice(OccupationPaths::for($profession, $locale), 0, 12));
+        $related = $taxonomy->related($id, 'related', $locale, 12, 1, null, null)->getCollection()
+            ->map(static fn (ReferenceEntry $role): array => [
+                'title' => $label($role), 'path' => JobDiscoveryKind::Professions->pagePath($role->id),
+            ])->all();
+
+        return [
+            'sections' => array_filter($sections, static fn (array $section): bool => $section['items'] !== []),
+            'links' => [...$paths, ...$references->relatedPositions($id, $locale), ...$related],
+        ];
     }
 }
