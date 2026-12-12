@@ -163,7 +163,7 @@ class MigrationReleaseTest(unittest.TestCase):
                     patch.object(ftp_release, 'public_router_status'), patch.object(ftp_release, 'make_plan', return_value=({}, set(), [], [])), \
                     patch.object(ftp_release, 'migrate_release') as migrate, patch.object(ftp_release, 'seed_release') as seed, \
                     patch.object(ftp_release, 'prepare_data') as collect, \
-                    patch.object(ftp_release, 'publish') as publish:
+                    patch.object(ftp_release, 'report_lock'), patch.object(ftp_release, 'publish') as publish:
                 ftp_release.run(Mock(), '/', release, args)
                 migrate.assert_not_called()
                 seed.assert_not_called()

@@ -24,7 +24,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from deployment_data import migrate_release, prepare_data, release_migrations, seed_release, sync_data
 
 
-# The publisher's own code. With --revision it is an exported commit, while local data stays in the project.
+# The publisher's own code. When it builds a release this is an exported commit; local data stays in the project.
 SOURCE = Path(__file__).resolve().parents[2]
 PROJECT = Path(os.environ.get('JOBBOARD_PUBLISHER_PROJECT') or SOURCE)
 PINNED_COMMIT = os.environ.get('JOBBOARD_PUBLISHER_COMMIT')
@@ -272,13 +272,25 @@ class Remote:
             raise ValueError('Манифест выпуска превышает разрешённый размер.')
         self.put_bytes(MANIFEST, payload)
 
+    def lock_notice(self):
+        """Describe an existing publication lock without touching it."""
+        found = self.stat(LOCK)
+        if found is None:
+            return None
+        changed = re.fullmatch(r'(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\.\d+)?', found.get('modify', ''))
+        when = '{}-{}-{} {}:{}:{} UTC'.format(*changed.groups()) if changed else 'неизвестно когда'
+        return (f'На сервере есть блокировка {LOCK}, изменена {when}. Убедитесь, что другая публикация не идёт, '
+                'и только после этого удалите этот пустой каталог.')
+
     @contextmanager
     def lock(self):
         self.ensure_dir('jobboard')
         try:
             self.ftp.mkd(self.path(LOCK))
         except ftplib.error_perm as error:
-            raise ValueError(f'Не удалось открыть блокировку {LOCK}. Проверьте права и другие запуски.') from error
+            self.listings.clear()
+            raise ValueError(f'Не удалось открыть блокировку {LOCK}. Проверьте права и другие запуски. '
+                             f'{self.lock_notice() or ""}'.rstrip()) from error
         self.listings.clear()
         try:
             yield
@@ -292,6 +304,12 @@ class Remote:
                 print(f'Проверьте серверный каталог блокировки {LOCK} перед повтором.', file=sys.stderr)
                 if not deploy_failed:
                     raise
+
+
+def report_lock(remote):
+    notice = remote.lock_notice()
+    if notice:
+        print(notice, flush=True)
 
 
 def previous_state(remote):
@@ -591,13 +609,15 @@ def run(ftp, directory, release, args):
         ftp.cwd(directory)
         remote = Remote(ftp, direct=True)
         active_rules = public_router_status(remote)
-        data = prepare_data(PROJECT, args.data_source, args.web_root, PROJECT)
+        report_lock(remote)
+        application = release / 'jobboard' if release else PROJECT
+        data = prepare_data(PROJECT, args.data_source, args.web_root, application)
         if args.dry_run:
             print('Предварительная проверка завершена. На сервере изменений нет.')
             return
         with remote.lock():
             verify_web_root(remote, args.web_root, active_rules)
-            sync_data(remote, PROJECT, args.web_root, data)
+            sync_data(remote, PROJECT, args.web_root, data, application)
         return
 
     print('Проверяю состав выпуска и вычисляю контрольные суммы.')
@@ -613,6 +633,7 @@ def run(ftp, directory, release, args):
     active_rules = public_router_status(remote) if args.web_root else None
     if args.web_root:
         del files['public_html/.htaccess']
+    report_lock(remote)
     plan = make_plan(remote, files, args.web_root)
     _, pending, uploads, obsolete = plan
     mib = sum(files[path].size for path in uploads) / (1024 * 1024)
@@ -684,7 +705,7 @@ def main():
     options.add_argument('--dry-run', action='store_true', help='показать план без изменений на сервере')
     options.add_argument('--apply', action='store_true', help='публиковать, этот режим применяется по умолчанию')
     parser.add_argument('--release-dir', type=Path, help='использовать готовый каталог выпуска')
-    parser.add_argument('--revision', help='собрать выпуск из зафиксированной ревизии Git, а не из рабочего дерева')
+    parser.add_argument('--revision', help='ревизия Git для сборки выпуска, по умолчанию HEAD')
     parser.add_argument('--web-root', metavar='HTTPS_URL', help='публиковать через FTP-аккаунт с корнем в веб-каталоге Apache')
     parser.add_argument('--initialize', action='store_true', help='создать настройки и новую SQLite для первого запуска')
     parser.add_argument('--migrate', action='store_true', help='применить миграции выпуска в существующей базе сервера')
@@ -692,18 +713,10 @@ def main():
     parser.add_argument('--merge-data', action='store_true', help='объединить локальные записи с данными сервера после загрузки кода')
     parser.add_argument('--data-only', action='store_true', help='объединить данные без публикации кода')
     args = parser.parse_args()
-    if args.revision and not PINNED_COMMIT:
-        try:
-            return run_pinned(args.revision, sys.argv[1:])
-        except KeyboardInterrupt:
-            return 130
-        except (ValueError, OSError, subprocess.CalledProcessError) as error:
-            print(f'Ошибка публикации. {error}', file=sys.stderr)
-            return 1
     password = None
     try:
-        if args.revision and (args.release_dir or args.data_only):
-            raise ValueError('--revision собирает новый выпуск: не указывайте --release-dir и --data-only.')
+        if args.revision and args.release_dir:
+            raise ValueError('--revision собирает новый выпуск: не указывайте --release-dir.')
         if args.seed_system and not args.migrate:
             raise ValueError('Для --seed-system укажите --migrate и --web-root.')
         if args.migrate and (not args.web_root or args.initialize or args.merge_data or args.data_only):
@@ -718,6 +731,9 @@ def main():
             url = urlsplit(args.web_root)
             if url.scheme != 'https' or not url.hostname or url.username or url.password or url.path or url.query or url.fragment:
                 raise ValueError('Для --web-root укажите HTTPS-адрес поддомена без вложенного пути.')
+        # A release built here always comes from a commit: the working tree may hold unfinished work.
+        if args.release_dir is None and not PINNED_COMMIT:
+            return run_pinned(args.revision or 'HEAD', sys.argv[1:])
         host, user, mode, port, directory, password = connection_settings()
         if args.web_root and mode != 'ftps':
             raise ValueError('Публикация в веб-каталог Apache требует FTPS.')
@@ -725,7 +741,7 @@ def main():
         client = ftplib.FTP_TLS(context=tls, timeout=30) if tls else ftplib.FTP(timeout=30)
         with tempfile.TemporaryDirectory(prefix='jobboard-deploy-') as scratch:
             release = args.release_dir
-            if release is None and not args.data_only:
+            if release is None:
                 print('Собираю production-выпуск JobBoard.')
                 release = Path(scratch) / 'release'
                 if PINNED_COMMIT:

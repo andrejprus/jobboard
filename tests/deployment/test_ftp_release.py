@@ -193,6 +193,20 @@ class DeployCommandTest(unittest.TestCase):
         self.assertEqual((self.domain / 'jobboard/app/new-entry.php').read_text(), 'next release')
         self.assert_protected()
 
+    def test_a_held_lock_is_reported_and_left_in_place(self):
+        lock = self.domain / 'jobboard/.jobboard-deploy.lock'
+        lock.mkdir(parents=True)
+        preview = self.deploy('--dry-run')
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertIn('На сервере есть блокировка', preview.stdout)
+        result = self.deploy('--apply')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('На сервере есть блокировка', result.stderr)
+        self.assertRegex(result.stderr, r'изменена \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC')
+        self.assertTrue(lock.is_dir())
+        self.assertFalse((self.domain / 'jobboard/app/retired.php').exists())
+        self.assert_protected()
+
     def test_invalid_remote_manifest_prevents_changes(self):
         manifest = write(self.domain, 'jobboard/.deploy-manifest.json', json.dumps({
             'version': 1, 'files': {'jobboard/storage/app/private/resumes/id.pdf': '0' * 64}, 'pending': [],

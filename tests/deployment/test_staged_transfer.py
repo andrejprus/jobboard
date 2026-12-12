@@ -180,6 +180,13 @@ pathlib.Path(os.environ['JOBBOARD_PUBLISHER_PROJECT'], 'seen.json').write_text(j
             kind, script, received, length = json.loads((project / 'seen.json').read_text())
             self.assertEqual((kind, received, length), ('committed', arguments, 40))
             self.assertNotIn(str(project), script)
+            (project / 'seen.json').unlink()
+            with patch.object(ftp_release, 'PROJECT', project), patch.object(ftp_release, 'PINNED_COMMIT', None), \
+                    patch('sys.argv', ['ftp_release.py', '--dry-run']):
+                self.assertEqual(ftp_release.main(), 0)
+            kind, script, received, _ = json.loads((project / 'seen.json').read_text())
+            self.assertEqual((kind, received), ('committed', ['--dry-run']))
+            self.assertNotIn(str(project), script)
 
 
 class StagedTransferTest(unittest.TestCase):

@@ -28,6 +28,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "publication-default-confirmed-version-and-lock-notice",
+                    "icon": "tabler:lock",
+                    "text": "Įprastas svetainės atnaujinimas nuo šiol visada ruošiamas iš patvirtintos versijos. Jei viešoje svetainėje yra likęs kito atnaujinimo užraktas, paleidimas parodo jo laiką, sustoja ir pats jo nepašalina."
+                },
+                {
                     "id": "publication-only-from-confirmed-version",
                     "icon": "tabler:shield-check",
                     "text": "Svetainės atnaujinimą galima ruošti ir skelbti vien iš patvirtintos versijos, todėl nebaigti darbai į viešą svetainę nepatenka."
