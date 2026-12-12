@@ -28,6 +28,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "publication-waits-for-server-lock",
+                    "icon": "tabler:hourglass",
+                    "text": "Svetainės atnaujinimas paruoštas ir patikrintas, bet dar nepaskelbtas: viešoje svetainėje liko gruodžio 11 d. atnaujinimo užraktas. Savininkui leidus jį pašalinti, atnaujinimą reikės paleisti dar kartą."
+                },
+                {
                     "id": "transferred-demo-accounts-marked",
                     "icon": "tabler:eye-off",
                     "text": "Pataisėme duomenų perkėlimą: anksčiau į viešą svetainę perkeltos demonstracinės paskyros bus pažymėtos kaip demonstracinės, kad jų įmonių ir darbo skelbimų puslapiai nepatektų į paieškos sistemas."
