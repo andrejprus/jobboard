@@ -23,6 +23,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "android-test-apk-verified",
+                    "icon": "lucide:smartphone",
+                    "text": "Paruošėme bandomąją „JobBoard“ programėlės versiją, skirtą „Android“ įrenginiams. Patikrinome, ar ją galima įdiegti ir paleisti. Viešam atsisiuntimui reikės atskirai pasirašytos leidimo versijos."
+                },
+                {
                     "id": "pinned-release-dependencies",
                     "icon": "upload",
                     "text": "Pašalinome klaidą, kuri galėjo sustabdyti svetainės naujinimą dar prieš jį paskelbiant. Jei naujinimas buvo sustabdytas, paleiskite jį dar kartą."

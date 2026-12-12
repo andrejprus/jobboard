@@ -590,3 +590,16 @@ Scope: Рабочие интерфейсы платформы, соискате�
 ## Отдельная страница частых вопросов
 
 Приёмка проверяет переходы с главной, из подвала, с контактов и прежнего адреса, 30 ответов на каждом встроенном языке, поиск и клавиатурное раскрытие. В кабинете проверяются выбор языка, изменение списка, закрытый черновик и публикация с действующими правами. [Браузерные проверки](tests/e2e/faq-page.spec.js) · [Управление](docs/modules/administrator.md#частые-вопросы)
+
+## Локальная сборка Android (REL-006)
+
+- [x] APK1: Gradle заново собирает установочный APK для локальной проверки.
+  CHECK: android/gradlew -p android :app:assembleDebug --rerun-tasks
+  EXPECT: BUILD SUCCESSFUL
+  EVIDENCE: automatic-evidence=v1; definition-sha256=764fe49089bcc89a6717981fdfcba004912b4f32313f008887ba1baae2d42257; exit=0; EXPECT=matched; output-sha256=775ed1ce49762a0d7fcd6906fbaaef668953b04f6107456abfadd6773d103636; output-bytes=2516; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=6fdf4e4e8256/63 entries
+- [x] APK2: Android SDK подтверждает подпись, выравнивание и идентификатор пакета.
+  CHECK: "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-debug.apk && "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c 4 android/app/build/outputs/apk/debug/app-debug.apk && "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging android/app/build/outputs/apk/debug/app-debug.apk
+  EXPECT: package: name='dev.prus.jobboard.debug'
+  EVIDENCE: automatic-evidence=v1; definition-sha256=ffb2d7144631da69b47ecba70f98793ab4e53aeb8a21ad2b5b3c84a83b88f570; exit=0; EXPECT=matched; output-sha256=98b8b66a7c0bf361f5cfc3665eb40b82f583be899ae48c84dfe8c36ee3a7bfd4; output-bytes=742; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=6fdf4e4e8256/63 entries
+- [x] APK3: Приложение устанавливается и открывается в эмуляторе Android.
+  EVIDENCE: На новой фикстуре Android 15 `adb install` завершился успешно. Холодный запуск открыл `MainActivity`. WebView загрузил главную страницу JobBoard с поиском вакансий и меню.
