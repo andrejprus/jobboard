@@ -74,20 +74,25 @@ final readonly class PublicJobDiscovery
         $lithuania = $geographic && ($filters['country_code'] ?? 'LT') === 'LT';
         $external = $lithuania && $detail ? $this->external->page($filters, 1, 6) : null;
         $totals = $lithuania && $childrenKind ? ($this->municipalities->counts()[$childrenKind->value] ?? []) : [];
-        $size = self::PAGE_SIZE;
-        if ($directory && ($kind === JobDiscoveryKind::Regions || ($kind === JobDiscoveryKind::Countries && ! $detail)) && $childrenKind) {
-            // The first HTML contains the entire directory. API clients read bounded batches.
-            $size = $indexableOnly ? max(1, $this->geography->directory($childrenKind, $location)->count()) : 1024;
-        }
-        $children = $totals && $branches
-            ? $this->geography->withMunicipalities($childrenKind, $location, $branches, $totals, $page, $size)
-            : $branches?->orderByDesc('jobs_count')
-                ->orderBy('discovery_sort_order')
-                ->orderBy($branches->getModel()->getQualifiedKeyName())
-                ->paginate($size, page: $page);
-        $directoryOnly = $geographic && $childrenKind !== null && $children?->total() === 0;
-        if ($directoryOnly) {
-            $children = $this->geography->directory($childrenKind, $location)->paginate($size, page: $page);
+        $fullDirectory = $directory && $childrenKind && $branches && ($kind === JobDiscoveryKind::Regions || ($kind === JobDiscoveryKind::Countries && ! $detail));
+        if ($fullDirectory) {
+            $items = $this->geography->allLocations($childrenKind, $location, $branches, $totals);
+            $directoryOnly = ! array_any($items, static fn ($node) => $node->getAttribute('jobs_count') > 0);
+            $children = $page === 1 ? $items : [];
+            $lastPage = 1;
+        } else {
+            $paginator = $totals && $branches
+                ? $this->geography->withMunicipalities($childrenKind, $location, $branches, $totals, $page, self::PAGE_SIZE)
+                : $branches?->orderByDesc('jobs_count')
+                    ->orderBy('discovery_sort_order')
+                    ->orderBy($branches->getModel()->getQualifiedKeyName())
+                    ->paginate(self::PAGE_SIZE, page: $page);
+            $directoryOnly = $geographic && $childrenKind !== null && $paginator?->total() === 0;
+            if ($directoryOnly) {
+                $paginator = $this->geography->directory($childrenKind, $location)->paginate(self::PAGE_SIZE, page: $page);
+            }
+            $children = $paginator?->items() ?? [];
+            $lastPage = $paginator?->lastPage() ?? 1;
         }
 
         return [
@@ -97,9 +102,9 @@ final readonly class PublicJobDiscovery
             'filters' => $filters,
             'children_kind' => $childrenKind,
             'directory_only' => $directoryOnly,
-            'children' => $children?->items() ?? [],
+            'children' => $children,
             'page' => $page,
-            'last_page' => $children?->lastPage() ?? 1,
+            'last_page' => $lastPage,
             'jobs_count' => $detail ? $filterJobs(JobListing::query())->count() + ($external?->total() ?? 0) : null,
             'uzt' => $external,
             'latest_jobs' => $detail ? $this->jobs->latestPublic($filters, $location, $indexableOnly, $exactProfessions) : [],

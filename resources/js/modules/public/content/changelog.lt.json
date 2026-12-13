@@ -4,6 +4,26 @@
         "sections": {
             "website": [
                 {
+                    "id": "region-town-full",
+                    "icon": "lucide:list",
+                    "text": "Visas regiono gyvenvietes rasite tame pačiame puslapyje. Nuorodos ir vėliavos išlieka ir ilguose sąrašuose."
+                },
+                {
+                    "id": "region-town-review",
+                    "icon": "lucide:list-checks",
+                    "text": "Vietovių sąraše matysite, kiek pavadinimų atitinka paiešką. Išvalę lauką vėl matysite visas vietoves."
+                },
+                {
+                    "id": "region-town-finder",
+                    "icon": "lucide:search",
+                    "text": "Gyvenvietę rasite įrašę dalį pavadinimo net be lietuviškų raidžių. Pasirinkę raidę iškart pereisite prie jos sąrašo."
+                },
+                {
+                    "id": "region-town-flags",
+                    "icon": "lucide:flag",
+                    "text": "Ilguose gyvenviečių sąrašuose prie pavadinimų vėl matysite šalies vėliavą. Visos vietovės lieka viename puslapyje."
+                },
+                {
                     "id": "quiet-search-prompt",
                     "icon": "lucide:search",
                     "text": "Paieškos laukelyje nebekartojamas tas pats paaiškinimas. Įrašykite bent dvi vietovės pavadinimo raides, kad pamatytumėte pasiūlymus."

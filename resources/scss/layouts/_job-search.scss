@@ -268,19 +268,87 @@
   }
 }
 
+.location-filters {
+  display: grid;
+  gap: var(--ui-space-3);
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr));
+
+  .form-choice {
+    min-block-size: var(--ui-control-height);
+  }
+}
+
+.location-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+
+  .ui-link {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--ui-space-10);
+    min-block-size: var(--ui-space-10);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--ui-radius-md);
+    background-color: var(--ui-color-info-bg);
+
+    &:is(:hover, :focus-visible) {
+      text-decoration: underline;
+    }
+  }
+}
+
+.location-letter {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--ui-layer-content);
+  background-color: var(--ui-color-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: var(--ui-space-2);
+  padding-block: var(--ui-space-2);
+  border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+
+  span {
+    margin-inline-start: var(--ui-space-2);
+    font-weight: 400;
+    color: var(--ui-color-text-secondary);
+  }
+}
+
 .location-index {
-  gap: var(--ui-space-2) var(--ui-space-4);
+  gap: var(--ui-space-1) var(--ui-space-4);
 
   > li {
     min-inline-size: 0;
     overflow-wrap: anywhere;
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto var(--ui-space-10);
   }
 
   .ui-link {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    gap: var(--ui-space-2);
+    padding-inline: var(--ui-space-2);
+    scroll-margin-block-start: calc(var(--ui-control-height) + var(--ui-space-4));
     min-block-size: var(--ui-space-10);
+    border-radius: var(--ui-radius-md);
+    text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+      text-decoration: underline;
+    }
+  }
+
+  .ui-country-flag { flex-shrink: 0; }
+
+  .location-jobs {
+    margin-inline-start: auto;
+    border-radius: var(--ui-radius-md);
+    padding: var(--ui-space-1) var(--ui-space-2);
+    background-color: var(--ui-color-info-bg);
+    font-size: var(--ui-font-small);
   }
 }

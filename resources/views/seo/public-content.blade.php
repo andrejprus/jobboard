@@ -189,6 +189,33 @@
             @endforeach
         </ul>
     @endif
+    @if (!empty($content['letters']))
+        <h2 class="text-section-heading">{{ $portalLabels['geography.cities'] }}</h2>
+        <nav id="location-letters" class="location-letters" aria-label="{{ $portalLabels['geography.alphabet'] }}">
+            @foreach ($content['letters'] as $letter => $items)
+                <x-content-link purpose="reference" href="#location-{{ $letter }}">{{ $letter }}</x-content-link>
+            @endforeach
+        </nav>
+        @foreach ($content['letters'] as $letter => $items)
+            <section class="location-group">
+                <h3 id="location-{{ $letter }}" tabindex="-1" class="location-letter">{{ $letter }} <span>{{ count($items) }}</span></h3>
+                <ul class="location-index grid sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($items as $node)
+                        <li>
+                            <x-content-link purpose="record" :href="$linkTo($node['url'])" class="discovery-branch">
+                                @if ($content['directoryFlag'])
+                                    <img src="{{ $content['directoryFlag'] }}" alt="" width="20" height="15" class="ui-country-flag">
+                                @endif
+                                <span>{{ $node['name'] }}</span>
+                                @if ($node['jobs_count'])<span class="location-jobs">{{ str_replace('{count}', (string) $node['jobs_count'], $portalLabels['jobs.search.total']) }}</span>@endif
+                            </x-content-link>
+                            @if (filled($node['description']))<p>{{ \App\Support\PublicPage::plain($node['description']) }}</p>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endforeach
+    @endif
     @if (!empty($content['jobs']) && count($content['jobs']) > 0)
         <section class="ui-section-flow">
             <h2 class="text-section-heading">{{ __('seo.pages.jobs_title') }}</h2>
@@ -277,13 +304,7 @@
             </ul>
         </section>
     @endif
-    @if (!empty($content['nodes']) && count($content['nodes']) > 100 && $content['nodes'][0]['kind'] === 'cities')
-        <ul class="location-index grid sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($content['nodes'] as $node)
-                <li><x-content-link purpose="record" :href="$linkTo($node['url'])">{{ $node['name'] }}</x-content-link>@if($node['jobs_count']) ({{ $node['jobs_count'] }})@endif @if(filled($node['description']))<p>{{ \App\Support\PublicPage::plain($node['description']) }}</p>@endif</li>
-            @endforeach
-        </ul>
-    @elseif (!empty($content['nodes']))
+    @if (empty($content['letters']) && !empty($content['nodes']))
         <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($content['nodes'] as $node)
                 <li>

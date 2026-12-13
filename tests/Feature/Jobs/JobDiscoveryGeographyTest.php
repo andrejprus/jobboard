@@ -57,6 +57,32 @@ final class JobDiscoveryGeographyTest extends TestCase
         self::assertSame(3, collect($country['children'])->firstWhere('id', $county->id)['jobs_count']);
     }
 
+    public function test_full_region_lists_every_visible_place_even_when_only_one_has_a_job(): void
+    {
+        $this->withoutVite();
+        $region = $this->geographicRegion('LT', 'LT-LIST', 'Directory County');
+        $city = $this->geographicCity($region, 'Šalčininkai');
+        $hidden = $this->geographicCity($region, 'Hidden Town');
+        $hidden->update(['is_active' => false]);
+        for ($i = 1; $i <= 1024; $i++) {
+            $this->geographicCity($region, 'Village '.$i);
+        }
+        $local = JobListing::factory()->published()->create(['country' => 'LT']);
+        $local->jobFormDetails()->create(['data' => ['location' => [
+            'country' => 'LT', 'region_id' => $region->id, 'city_id' => $city->id,
+        ]]]);
+
+        $data = $this->getJson(self::API.'regions/'.$region->id.'?directory=1')->assertOk()
+            ->assertJsonPath('data.last_page', 1)->assertJsonCount(1025, 'data.children')
+            ->assertJsonPath('data.children.0.jobs_count', 1)->json('data.children');
+        self::assertNotContains($hidden->id, array_column($data, 'id'));
+        self::assertCount(1025, array_unique(array_column($data, 'id')));
+        $html = $this->get('/job-locations/regions/'.$region->id.'?lang=lt')->assertOk()
+            ->assertSee('href="#location-Š"', false)->assertSee('id="location-Š"', false)
+            ->assertSee('Village 1024')->assertDontSee('Hidden Town')->assertDontSee('rel="next"', false);
+        self::assertSame(1025, substr_count($html->getContent(), 'class="ui-link discovery-branch"'));
+    }
+
     public function test_country_counts_respect_structured_precedence_and_legacy_names(): void
     {
         $country = Country::factory()->create([

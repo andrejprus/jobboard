@@ -220,7 +220,7 @@
     {
       "module": "jobs",
       "pages": 16,
-      "components": 43,
+      "components": 44,
       "apiOperations": 28,
       "factories": 2,
       "translatedEnums": 19,

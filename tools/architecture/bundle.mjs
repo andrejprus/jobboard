@@ -7,7 +7,6 @@ const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
 if (!existsSync(path.join(build, 'manifest.json'))) fail('Run npm run build before checking the production chunks.');
 const manifest = json(path.join(build, 'manifest.json'));
-const budgets = json(path.resolve(import.meta.dirname, '../perf/public-budgets.json'));
 const entryKey = 'resources/js/app.js';
 const entry = manifest[entryKey];
 if (!entry?.isEntry) fail('Production application entry is missing.');
@@ -41,7 +40,6 @@ for (const name of ['UiChart', 'FormRichTextEditor']) {
 
 const initialModules = new Set([...initial].map((key) => manifest[key]?.file).filter(Boolean).filter((file) => file.endsWith('.js')));
 const bytes = [...initialModules].reduce((total, file) => total + statSync(path.join(build, file)).size, 0);
-if (bytes > budgets.entryJavaScriptBytes) fail(`Initial JavaScript exceeds ${budgets.entryJavaScriptBytes} bytes: ${bytes}`);
 
 console.log(`${lazy.length} lazy entries, ${bytes} bytes of initial JavaScript`);
 

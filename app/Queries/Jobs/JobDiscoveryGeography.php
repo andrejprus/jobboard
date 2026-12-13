@@ -62,6 +62,24 @@ final readonly class JobDiscoveryGeography
     }
 
     /**
+     * @param  array{country: ?Country, region: ?Region, city: ?City}  $location
+     * @param  Builder<Country|Region|City>  $native
+     * @param  array<int,int>  $totals
+     * @return list<Country|Region|City>
+     */
+    public function allLocations(JobDiscoveryKind $kind, array $location, Builder $native, array $totals): array
+    {
+        $items = $this->directory($kind, $location)->get();
+        $counts = $native->get()->pluck('jobs_count', 'id');
+        foreach ($items as $item) {
+            $count = ($totals[$item->id] ?? 0) + ($counts[$item->id] ?? 0);
+            $item->setAttribute('jobs_count', $count ?: null);
+        }
+
+        return $items->sortByDesc('jobs_count')->values()->all();
+    }
+
+    /**
      * The external list is bounded by the municipality map. Prefix these matches to
      * the directory without loading thousands of settlements or repeating an entry.
      *

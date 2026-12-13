@@ -77,6 +77,7 @@ final class JobDiscoveryPageController
         foreach ($page['cities'] as $city) {
             $nodes[] = [...JobDiscoveryResource::node(JobDiscoveryKind::Cities, $city, $locale), 'url' => JobDiscoveryKind::Cities->pagePath($city->id)];
         }
+        $letters = $kind === JobDiscoveryKind::Regions ? JobDiscoveryResource::letterGroups($nodes, $locale) : [];
         $description = PublicPage::plain($description) ?: __('seo.discovery.description', ['name' => $contextTitle]);
         $profile = $kind === JobDiscoveryKind::Professions && $entry !== null
             ? $this->occupationProfile($taxonomy, $recommendations, $references, $entry, $locale)
@@ -111,6 +112,7 @@ final class JobDiscoveryPageController
             'directoryBootstrap' => $initial,
             'publicEntry' => 'resources/js/modules/jobs/pages/JobDiscoveryView.vue',
             'publicContent' => ['title' => $title, 'intro' => $description, 'nodes' => $nodes,
+                'letters' => $letters, 'directoryFlag' => $letters ? PublicPage::countryFlag($page['filters']['country_code']) : null,
                 'uzt' => UztVacancyResource::collection($page['uzt']?->getCollection() ?? collect())->resolve($request),
                 'jobs' => $page['latest_jobs'], 'companies' => $page['companies'], 'page' => $page['page'], 'lastPage' => $page['last_page'], 'path' => $path,
                 'breadcrumbs' => $breadcrumbs, 'popularProfessions' => $popular, ...$profile,

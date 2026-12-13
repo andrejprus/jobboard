@@ -87,6 +87,24 @@ final class JobDiscoveryResource extends JsonResource
         ];
     }
 
+    public static function letterGroups(array $nodes, string $locale): array
+    {
+        $letters = [];
+        foreach ($nodes as $node) {
+            $letter = mb_strtoupper(mb_substr(trim($node['name']), 0, 1));
+            $letters[$letter][] = $node;
+        }
+        $collator = class_exists(\Collator::class) ? new \Collator($locale) : null;
+        $compare = static fn ($a, $b): int => $collator ? (int) $collator->compare($a, $b) : strnatcasecmp($a, $b);
+        uksort($letters, $compare);
+        foreach ($letters as $letter => $items) {
+            usort($items, static fn ($a, $b): int => $compare($a['name'], $b['name']));
+            $letters[$letter] = $items;
+        }
+
+        return $letters;
+    }
+
     private static function cover(?object $entry): ?MediaAsset
     {
         if ((! $entry instanceof Category && ! $entry instanceof City) || ! $entry->relationLoaded('coverImage')) {

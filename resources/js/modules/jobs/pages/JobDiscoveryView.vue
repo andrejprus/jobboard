@@ -20,6 +20,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import type { JobDiscoveryResponse } from '@/types/openapi.generated';
 import { loadJobDiscovery } from '../api/discovery';
+import LocationDirectory from '../components/LocationDirectory.vue';
 import JobDiscoveryBranches from '../components/JobDiscoveryBranches.vue';
 import { discoveryGroup, discoveryKind, discoveryLink, discoveryRoots, type DiscoveryRoot } from '../utils/discoveryRoutes';
 
@@ -178,7 +179,8 @@ function changePage(next: number) {
                     <UiIcon name="info" decorative /> {{ t('jobs.discovery.emptyDirectory') }}
                 </p>
                 <section v-if="branchNodes.length || directProfessions.length" class="space-y-4" :class="{ 'location-directory': geography }">
-                    <JobDiscoveryBranches :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry) || geography" />
+                    <LocationDirectory v-if="data.kind === 'regions'" :key="entry ?? undefined" :nodes="branchNodes" :localized-url="localizedUrl" />
+                    <JobDiscoveryBranches v-else :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry) || geography" />
                     <JobDiscoveryBranches :title="t('jobs.discovery.professions')" :nodes="directProfessions" :localized-url="localizedUrl" heading />
                     <div v-if="!continuous && data.last_page > 1" class="space-y-2 text-center">
                         <p class="text-sm text-secondary tabular-nums">{{ t('jobs.search.page', undefined, { page: data.page, total: data.last_page }) }}</p>

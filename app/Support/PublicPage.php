@@ -37,6 +37,17 @@ final readonly class PublicPage
         return rtrim(config('app.url'), '/').($path === '/' ? '' : $path);
     }
 
+    public static function countryFlag(string $code): ?string
+    {
+        $code = strtolower($code);
+        if (! preg_match('/^[a-z]{2}$/D', $code)) {
+            return null;
+        }
+        $file = (glob(public_path('build/assets/flags/*/'.$code.'.svg')) ?: [])[0] ?? null;
+
+        return $file ? '/build/assets/flags/'.basename(dirname($file)).'/'.$code.'.svg' : null;
+    }
+
     public static function plain(?string $value): string
     {
         return trim(html_entity_decode(strip_tags($value ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'));

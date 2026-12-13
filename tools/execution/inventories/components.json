@@ -1914,6 +1914,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/LocationDirectory.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/OccupationProfile.vue",
     "kind": "Модульный",
     "typed": true,

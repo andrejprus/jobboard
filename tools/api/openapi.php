@@ -3,7 +3,6 @@
 use App\Actions\TranslationManagement\PlanMachineTranslation;
 use App\Data\Applications\ApplicationSubmission;
 use App\Enums\Applications\CandidateApplicationStatus;
-use App\Enums\Notifications\DigestFrequency;
 use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Enums\CandidateProfiles\ProfileEntryType;
@@ -26,8 +25,6 @@ use App\Enums\Interviews\InterviewStatus;
 use App\Enums\Interviews\InterviewType;
 use App\Enums\JobCategories\OccupationAliasKind;
 use App\Enums\JobCategories\OccupationLinkKind;
-use App\Enums\Media\DocumentPurpose;
-use App\Enums\Media\DocumentSubject;
 use App\Enums\Jobs\JobCommand;
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Enums\Jobs\JobPriority;
@@ -36,6 +33,9 @@ use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Enums\Jobs\ScreeningQuestionType;
 use App\Enums\Localization\PublicEnumGroup;
+use App\Enums\Media\DocumentPurpose;
+use App\Enums\Media\DocumentSubject;
+use App\Enums\Notifications\DigestFrequency;
 use App\Enums\Resumes\ResumeFormat;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Enums\Resumes\ResumeVisibility;
@@ -552,7 +552,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
         }
         if (str_starts_with($name, 'audience.public.job-discovery.')) {
             $operation['parameters'][] = requestParameter('query', 'directory', ['type' => 'integer', 'enum' => [0, 1],
-                'description' => 'Порции до 1024 записей для непрерывного списка стран или городов региона.']);
+                'description' => 'Полный список стран или населённых пунктов региона без разбиения на страницы.']);
         }
         if ($unsafe && $browserOnly) {
             $operation['parameters'][] = reference('parameters', 'Csrf');
