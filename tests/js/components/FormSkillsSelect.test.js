@@ -113,15 +113,18 @@ describe('FormSkillsSelect', () => {
         expect(onSubmit).not.toHaveBeenCalled();
     });
 
-    it('says when nothing matches and clears results for an empty query', async () => {
+    it('restores initial suggestions after an unmatched query is cleared', async () => {
         api.get.mockResolvedValue(skillPage());
         const { wrapper, input } = await mountPicker();
 
         await type(input, 'zzz');
         expect(wrapper.text()).toContain('No skills match "zzz".');
 
+        api.get.mockResolvedValueOnce(skillPage(PHP));
         await type(input, '   ');
-        expect(api.get).toHaveBeenCalledTimes(1);
+        expect(api.get).toHaveBeenCalledTimes(2);
+        expect(api.get.mock.calls[1][1].params.q).toBeUndefined();
+        expect(wrapper.get('[role=option]').text()).toBe('PHP');
         expect(wrapper.text()).not.toContain('No skills match');
     });
 
@@ -148,7 +151,7 @@ describe('FormSkillsSelect', () => {
 
     it('offers active catalog suggestions on opening and restores them after clearing the query', async () => {
         api.get.mockResolvedValueOnce(skillPage(PHP, CPP)).mockResolvedValueOnce(skillPage(CSHARP)).mockResolvedValueOnce(skillPage(PHP, CPP));
-        const { wrapper, input } = await mountPicker([PHP], { suggestOnOpen: true });
+        const { wrapper, input } = await mountPicker([PHP]);
         expect(api.get).not.toHaveBeenCalled();
         await input.trigger('focus');
         await vi.advanceTimersByTimeAsync(1);

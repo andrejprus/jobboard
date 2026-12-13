@@ -148,7 +148,7 @@ function changePage(next: number) {
 <template>
     <UiRegion class="min-w-0 space-y-6 py-5 sm:py-6">
         <UiBreadcrumbs :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
-        <JobDiscoveryHeading :title="title" :node="activeNode" :hierarchy="data?.hierarchy ?? []" :geography="geography"
+        <JobDiscoveryHeading :title="title" :node="activeNode" :hierarchy="data?.hierarchy ?? []" :geography="geography && (!entry || Boolean(activeNode))"
                 :locale="localizedUrl" :show-jobs="Boolean(data && (data.jobs_count || geography))" :job-search="jobSearch"
                 :jobs-count="data?.jobs_count" :place-count="data?.children.length">
 

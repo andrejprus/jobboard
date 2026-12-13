@@ -15,21 +15,21 @@ const language = useLanguageStore();
 const { text: t } = language;
 const prompt = computed(() => props.scope ? t('geography.chooseCity') : t('home.search.locationPrompt'));
 const term = ref('');
+const opened = ref(false);
 const place = defineModel<Place | null>({ default: null });
 const activePlace = computed(() => place.value ? `${place.value.kind}:${place.value.id}` : props.current?.key);
 const label = computed(() => place.value ? placeLabel(place.value) : props.current?.label ?? '');
-const { rows: places, loading, failed } = useOptionSearch<Place>([term, () => language.current, () => props.scope], () => {
+const { rows: places, loading, failed, loadMore } = useOptionSearch<Place>([opened, term, () => language.current, () => props.scope], () => {
+    if (!opened.value) return;
     const query = term.value;
-    if (query.length < 2) return;
     const locale = language.current;
     const scope = props.scope;
     return {
-        delay: 250,
-        async fetch(signal) {
+        delay: query ? 250 : 0,
+        async fetch(signal, page) {
             const { searchPlaces } = await import('@/modules/geography/searchPlaces');
             if (signal.aborted) return { items: [] };
-            const result = await searchPlaces(query, locale, signal, scope);
-            return { items: result.data };
+            return searchPlaces(query, locale, signal, scope, page);
         },
     };
 });
@@ -70,6 +70,11 @@ function clear() {
     emit('selected', null);
 }
 
+function close() {
+    opened.value = false;
+    if (!props.allowCustomValue) term.value = '';
+}
+
 function cancel() {
     term.value = '';
     emit('search', null);
@@ -85,11 +90,12 @@ function updateLocation(input: string) {
 </script>
 
 <template>
-    <FormField name="location" :label="scope ? t('geography.city') : t('geography.location')" icon="location" :error="failed ? t('common.reference.unavailable') : undefined">
+    <FormField name="location" :label="scope ? t('geography.city') : t('geography.location')" icon="location">
         <FormSearchActions>
             <FormCombobox icon="location" :model-value="activePlace" :selected-label="label" :options="options" :filter="false" aria-autocomplete="list"
-                :placeholder="prompt" :minimum-search="2" :options-loading="loading" :aria-busy="loading || undefined" maxlength="120" clearable
-                :allow-custom-value="allowCustomValue" @cancel="cancel" @search="updateLocation" @select="choose" @clear="clear">
+                :placeholder="prompt" :options-loading="loading" :aria-busy="loading || undefined" maxlength="120" clearable
+                :allow-custom-value="allowCustomValue" @open="opened = true" @close="close" @more="loadMore"
+                @cancel="cancel" @search="updateLocation" @select="choose" @clear="clear">
                 <template #prefix>
                     <UiCountryFlag :code="countryCode(place) ?? current?.country"><UiIcon name="location" size="inline" /></UiCountryFlag>
                 </template>
@@ -97,7 +103,7 @@ function updateLocation(input: string) {
                     <span class="flex min-w-0 items-center gap-2"><UiCountryFlag :code="countryCode(option.place)" /><span class="min-w-0 wrap-anywhere">{{ option.label }}</span></span>
                 </template>
                 <template #empty>
-                    {{ loading ? t('jobs.search.loading') : t('home.search.noLocations') }}
+                    {{ t(loading ? 'jobs.search.loading' : failed ? 'common.reference.unavailable' : 'home.search.noLocations') }}
                 </template>
             </FormCombobox>
             <template v-if="$slots.actions" #actions><slot name="actions" /></template>

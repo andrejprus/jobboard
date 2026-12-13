@@ -15,4 +15,8 @@ if git ls-files --error-unmatch -- deploy.command >/dev/null 2>&1; then
     exit 1
 fi
 
+if [ "$(git config --local --get jobboard.autoRelease)" = true ]; then
+    python3 -B tools/deployment/auto_release.py prepare || exit 1
+fi
+
 exec node "$(dirname "$0")/../tools/changelog/check.mjs" --staged

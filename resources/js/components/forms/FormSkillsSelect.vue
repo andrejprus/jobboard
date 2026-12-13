@@ -19,7 +19,6 @@ const props = defineProps({
     maxSkills: Number,
     debounce: { type: Number, default: 300 },
     searchPlaceholder: String,
-    suggestOnOpen: Boolean,
     clearable: { type: Boolean, default: true },
 });
 const model = defineModel({ type: Array, default: () => [] });
@@ -53,7 +52,7 @@ function search(query) {
     matches.value = [];
     const text = query.trim();
     term.value = text;
-    pending.value = !props.options && !locked.value && !limitReached.value && (Boolean(text) || (props.suggestOnOpen && open.value));
+    pending.value = !props.options && !locked.value && !limitReached.value && (Boolean(text) || open.value);
     if (!pending.value) return;
     const controller = new AbortController();
     request = controller;
@@ -71,7 +70,7 @@ function search(query) {
 
 function setOpen(value) {
     open.value = value;
-    if (props.suggestOnOpen) search('');
+    search('');
 }
 
 watch(() => language.current, () => search(term.value));
@@ -127,9 +126,8 @@ onBeforeUnmount(() => {
                 </template>
                 <template #empty>
                     <template v-if="pending">{{ uiText('components.ui.searching-skills') }}</template>
-                    <template v-else-if="options">{{ uiText('components.ui.no-matching-options') }}</template>
+                    <template v-else-if="options || !term">{{ uiText('components.ui.no-matching-options') }}</template>
                     <template v-else-if="term && !error">{{ uiText('components.ui.no-skills-match-value1', undefined, { value1: term }) }}</template>
-                    <template v-else-if="!error">{{ uiText('components.skills.searchPrompt') }}</template>
                 </template>
             </FormCombobox>
             <template v-if="$slots.actions" #actions><slot name="actions" /></template>

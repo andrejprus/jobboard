@@ -170,6 +170,8 @@ def release_files(root):
                     digest.update(block)
                 files[name] = File(source, stream.tell(), digest.hexdigest())
     android = 'jobboard/resources/android/'
+    if any(path.lower().endswith('.apk') and path != android + 'jobboard.apk' for path in files):
+        raise ValueError('В пакете найден дополнительный APK.')
     if android + 'release.json' in files or android + 'jobboard.apk' in files:
         apk = files.get(android + 'jobboard.apk')
         if not apk or android + 'release.json' not in files:
@@ -405,7 +407,16 @@ def make_plan(remote, files, web_root=False, *, force_upload=False):
         details = remote.file(path)
         if force_upload or old.get(path) != files[path].digest or details is None or details.get('size') != str(files[path].size):
             uploads.append(path)
-    obsolete = sorted(path for path in (old.keys() | pending) - files.keys() if remote.file(path) is not None)
+    candidates = (old.keys() | pending) - files.keys()
+    # Older, versioned APKs can predate the deployment manifest. Only the dedicated
+    # publisher directory is managed here, never public uploads or user storage.
+    android = 'jobboard/resources/android'
+    if android + '/jobboard.apk' in files:
+        for name, info in remote.entries(android).items():
+            if (info.get('type') == 'file' and name != 'jobboard.apk' and '/' not in name
+                    and name.lower().endswith('.apk') and managed(android + '/' + name)):
+                candidates.add(android + '/' + name)
+    obsolete = sorted(path for path in candidates if remote.file(path) is not None)
     return old, pending, uploads, obsolete
 
 

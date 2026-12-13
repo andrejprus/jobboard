@@ -1,46 +1,55 @@
 <script setup lang="ts">
-import UiText from '@/components/ui/UiText.vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import UiTabs from '@/components/navigation/UiTabs.vue';
+import ChangelogHeader from '../components/ChangelogHeader.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import ChangelogFilters from '../components/ChangelogFilters.vue';
 import ChangelogTimeline from '../components/ChangelogTimeline.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { LocationQuery } from 'vue-router';
-import UiIcon from '@/components/icons/UiIcon.vue';
-import UiHeading from '@/components/ui/UiHeading.vue';
 import copy from '@/localization/fixed/changelog.lt.json';
 import { formatApplicationName } from '@/localization/applicationName';
 import { formatDate, formatNumber } from '@/localization/format';
-import history from '../content/changelog.lt.json';
+import website from '../content/changelog.lt.json';
+import mobile from '../content/changelog.mobile.lt.json';
 
-type Section = keyof typeof copy.sections;
-type Change = { id: string; text: string; icon: string };
-type Day = { date: string; sections: Partial<Record<Section, Change[]>> };
+import ChangelogCategories from '../components/ChangelogCategories.vue';
+import type { Day, Section } from '../content/changelog';
+
 type Filters = { q: string; section: Section | ''; date: string };
 
 const route = useRoute();
 const router = useRouter();
-const days: Day[] = history;
-const availableSections = (Object.keys(copy.sections) as Section[])
-    .filter((section) => days.some((day) => day.sections[section]?.length));
-const dateValues = new Set(days.map(({ date }) => date));
-const sectionValues = new Set<string>(availableSections);
+const tabs = [
+    { id: 'website', icon: 'website', label: copy.tabs.website },
+    { id: 'mobile', icon: 'smartphone', label: copy.tabs.mobile },
+];
+const tab = computed(() => route.query.tab === 'mobile' ? 'mobile' : 'website');
+const days = computed<Day[]>(() => tab.value === 'mobile' ? mobile : website);
+const availableSections = computed(() => (Object.keys(copy.sections) as Section[])
+    .filter((section) => days.value.some((day) => day.sections[section]?.length)));
 const displayDate = (date: string) => formatDate(date, { dateStyle: 'long' }, 'lt');
 
-const sectionOptions = [
+const sectionOptions = computed(() => [
     { value: '', label: copy.filters.allSections },
-    ...availableSections.map((value) => ({ value, label: copy.sections[value] })),
-];
-const dateOptions = [
+    ...availableSections.value.map((value) => ({ value, label: copy.sections[value] })),
+]);
+const dateOptions = computed(() => [
     { value: '', label: copy.filters.allDates },
-    ...days.map(({ date }) => ({ value: date, label: displayDate(date) })),
-];
+    ...days.value.map(({ date }) => ({ value: date, label: displayDate(date) })),
+]);
+
+function changeTab(next: string) {
+    clearTimeout(pending);
+    return router.push({ name: 'changelog', query: { tab: next === 'mobile' ? 'mobile' : undefined, lang: route.query.lang } });
+}
 
 function readFilters(query: LocationQuery): Filters {
     return {
         q: typeof query.q === 'string' ? query.q.trim() : '',
-        section: typeof query.section === 'string' && sectionValues.has(query.section) ? query.section as Section : '',
-        date: typeof query.date === 'string' && dateValues.has(query.date) ? query.date : '',
+        section: typeof query.section === 'string' && availableSections.value.includes(query.section as Section) ? query.section as Section : '',
+        date: typeof query.date === 'string' && days.value.some(({ date }) => date === query.date) ? query.date : '',
     };
 }
 
@@ -48,12 +57,14 @@ const active = computed(() => readFilters(route.query));
 const draft = ref<Filters>({ ...active.value });
 let pending: ReturnType<typeof setTimeout> | undefined;
 watch(active, (filters) => {
-    if (draft.value.q.trim() === filters.q && draft.value.date === filters.date && draft.value.section === filters.section) return;
     clearTimeout(pending);
+    if (draft.value.q.trim() === filters.q && draft.value.date === filters.date && draft.value.section === filters.section) return;
     draft.value = { ...filters };
 });
 watch(draft, () => {
     clearTimeout(pending);
+    const { q, section, date } = draft.value;
+    if (q.trim() === active.value.q && section === active.value.section && date === active.value.date) return;
     pending = setTimeout(applyFilters, 180);
 }, { deep: true });
 onBeforeUnmount(() => clearTimeout(pending));
@@ -61,12 +72,12 @@ onBeforeUnmount(() => clearTimeout(pending));
 const canClear = computed(() => [active.value, draft.value].some(({ q, section, date }) => q || section || date));
 const normalize = (text: string) => text.toLocaleLowerCase('lt').normalize('NFD').replace(/\p{M}/gu, '');
 
-const results = computed(() => {
-    const { q, section, date } = draft.value;
+const matches = computed(() => {
+    const { q, date } = draft.value;
     const terms = q ? normalize(q).split(/\s+/u).filter(Boolean) : [];
-    const sections = section ? [section] : availableSections;
+    const sections = availableSections.value;
 
-    return days.flatMap((day) => {
+    return days.value.flatMap((day) => {
         if (date && day.date !== date) return [];
         const matches = sections.flatMap((key) => {
             const changes = day.sections[key] ?? [];
@@ -77,6 +88,23 @@ const results = computed(() => {
             return entries.length ? [{ key, entries }] : [];
         });
         return matches.length ? [{ date: day.date, sections: matches }] : [];
+    });
+});
+
+const categories = computed(() => {
+    const totals = new Map<Section, number>();
+    for (const day of matches.value) {
+        for (const { key, entries } of day.sections) {
+            totals.set(key, (totals.get(key) ?? 0) + entries.length);
+        }
+    }
+    return availableSections.value.map((key) => ({ key, count: totals.get(key) ?? 0 }));
+});
+const results = computed(() => {
+    if (!draft.value.section) return matches.value;
+    return matches.value.flatMap((day) => {
+        const sections = day.sections.filter(({ key }) => key === draft.value.section);
+        return sections.length ? [{ date: day.date, sections }] : [];
     });
 });
 
@@ -96,7 +124,7 @@ function applyFilters() {
     const { q, section, date } = draft.value;
     return router.push({
         name: 'changelog',
-        query: { q: q.trim() || undefined, section: section || undefined, date: date || undefined },
+        query: { tab: tab.value === 'mobile' ? 'mobile' : undefined, lang: route.query.lang, q: q.trim() || undefined, section: section || undefined, date: date || undefined },
     });
 }
 
@@ -109,17 +137,21 @@ function clearFilters() {
 
 <template>
   <UiRegion lang="lt" dir="ltr" role="region" :aria-label="copy.title" data-changelog
-    class="grid min-w-0 gap-8 py-8 sm:py-12">
-    <UiRegion as="header" class="ui-section-flow">
-      <UiHeading as="h1" size="xl" id="changelog-title" class="changelog-line gap-3">
-        <UiIcon name="history" size="category" class="text-primary" /><UiText as="span" inherit>{{ copy.title }}</UiText>
-      </UiHeading>
-      <UiText inherit class="wrap-anywhere text-secondary">{{ formatApplicationName(copy.intro) }}</UiText>
-    </UiRegion>
-
-    <ChangelogFilters v-model:query="draft.q" v-model:section="draft.section" v-model:date="draft.date"
-      :section-options="sectionOptions" :date-options="dateOptions" :can-clear="canClear" :match-count="matchCount"
-      :result-message="resultMessage" @apply="applyFilters" @clear="clearFilters" />
-    <ChangelogTimeline v-if="matchCount" :results="results" :display-date="displayDate" />
+    class="changelog-page">
+    <ChangelogHeader :date="results[0]?.date ?? days[0]?.date" />
+    <UiTabs class="changelog-tabs" :items="tabs" :model-value="tab" :label="copy.title" @update:model-value="changeTab">
+      <template #[tab]>
+        <UiRegion class="changelog-panel">
+          <ChangelogFilters v-model:query="draft.q" v-model:section="draft.section" v-model:date="draft.date"
+            :section-options="sectionOptions" :date-options="dateOptions" :can-clear="canClear" :match-count="matchCount"
+            :result-message="resultMessage" @apply="applyFilters" @clear="clearFilters" />
+          <UiRegion class="changelog-results">
+            <ChangelogCategories v-if="categories.length > 1" v-model="draft.section" :items="categories" />
+            <ChangelogTimeline v-if="matchCount" :results="results" :display-date="displayDate" />
+            <StateBlock v-else :title="copy.results.none" :message="copy.results.hint" />
+          </UiRegion>
+        </UiRegion>
+      </template>
+    </UiTabs>
   </UiRegion>
 </template>

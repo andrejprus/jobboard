@@ -1,0 +1,61 @@
+[
+    {
+        "date": "2026-12-14",
+        "sections": {
+            "mobile": [
+                {
+                    "id": "android-location-shortcut",
+                    "icon": "smartphone",
+                    "text": "Atnaujinkite „Android“ programėlę į 1.4 versiją. Palaikykite pirštą ant programėlės piktogramos ir pasirinkite „Darbai pagal vietovę“. Taip pat patobulinome telefono mygtuko „Atgal“ veikimą."
+                },
+                {
+                    "id": "android-europe-shortcut",
+                    "icon": "smartphone",
+                    "text": "Įdiekite programėlės 1.3 versiją. Palaikę pirštą ant jos piktogramos, galėsite iškart atverti puslapį „Darbas Europoje“."
+                }
+            ]
+        }
+    },
+    {
+        "date": "2026-12-13",
+        "sections": {
+            "mobile": [
+                {
+                    "id": "android-release-12",
+                    "icon": "smartphone",
+                    "text": "Telefone galite įdiegti „Android“ programėlės 1.2 versiją."
+                },
+                {
+                    "id": "android-register-update",
+                    "icon": "smartphone",
+                    "text": "Paskelbėme „Android“ programėlės 1.1 versiją. Atnaujinę programėlę galėsite grįžti į ankstesnį puslapį telefono grįžimo gestu. Atvėrus klaviatūrą formai paliekama vietos virš jos."
+                },
+                {
+                    "id": "android-public-download",
+                    "icon": "lucide:smartphone",
+                    "text": "„Android“ programėlę jau galite atsisiųsti iš svetainės. Mobiliosios programėlės puslapyje pasirinkite atsisiuntimo mygtuką."
+                },
+                {
+                    "id": "android-version-sequence",
+                    "icon": "lucide:list-checks",
+                    "text": "Patikrinome, kaip keisis programėlės versijos numeris. Po 1.9 bus 2.0, paskui 2.1. Tai būsimų versijų numeriai, todėl dabar papildomai nieko diegti nereikia."
+                },
+                {
+                    "id": "android-version-display",
+                    "icon": "lucide:smartphone",
+                    "text": "Programėlės versiją žymime dviem skaičiais. Atsisiųsto failo pavadinime rasite įdiegiamos versijos numerį."
+                },
+                {
+                    "id": "android-webview-site-release",
+                    "icon": "lucide:smartphone",
+                    "text": "Iš naujo paruošėme bandomąją „Android“ programėlę. Jei ją jau turite, naujausius svetainės pakeitimus pamatysite vėl atvėrę programėlę. Jos iš naujo diegti nereikia."
+                },
+                {
+                    "id": "android-test-apk-verified",
+                    "icon": "lucide:smartphone",
+                    "text": "Paruošėme bandomąją „JobBoard“ programėlės versiją, skirtą „Android“ įrenginiams. Patikrinome, ar ją galima įdiegti ir paleisti. Viešam atsisiuntimui reikės atskirai pasirašytos leidimo versijos."
+                }
+            ]
+        }
+    }
+]

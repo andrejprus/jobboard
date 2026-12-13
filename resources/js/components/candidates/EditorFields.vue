@@ -200,7 +200,7 @@ function issue(field) {
             <FormLocationSelect v-else-if="field.type === 'location'" :model-value="location" required-level="country"
                 @update:model-value="setLocation" />
             <FormSkillsSelect v-else-if="['skill', 'skills'].includes(field.type)" :model-value="selectedSkills(field)"
-                :max-skills="field.type === 'skill' ? 1 : 50" :suggest-on-open="field.type === 'skill'" @update:model-value="setSkills(field, $event)" />
+                :max-skills="field.type === 'skill' ? 1 : 50" @update:model-value="setSkills(field, $event)" />
             <FormTagInput v-else-if="field.type === 'tags'" :model-value="model[field.key] ?? []"
                 :clearable="field.clearable ?? true"
                 :max-tags="field.maxTags ?? 30" :max-length="field.maxlength ?? 150" @update:model-value="set(field.key, $event)" />

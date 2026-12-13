@@ -39,6 +39,7 @@
         "check:icons:capacitor": "vite build --mode capacitor --outDir build-analysis/capacitor && node tools/icons/check-capacitor.mjs",
         "check:dependencies": "npm run audit:dependencies && npm audit",
         "check:performance": "npm run quality -- performance",
+        "release:publish": "python3 -B tools/deployment/auto_release.py publish",
         "check:changelog": "node tools/changelog/check.mjs",
         "execution:inventory": "node tools/execution/inventory.mjs",
         "quality": "node tools/execution/quality.mjs",

@@ -66,6 +66,11 @@ const many = computed({
     get: () => Array.isArray(model.value) ? model.value : [],
     set: (value: string[]) => applySelection(value, rows.value),
 });
+// Skip pages fully covered by selected or excluded values, even when there is no scrollbar.
+watch([loading, choices, many], () => {
+    if (!opened.value || loading.value || failed.value) return;
+    if (!choices.value.some(({ value }) => !props.multiple || !many.value.includes(value))) loadMore();
+});
 const single = computed(() => typeof model.value === 'number' ? String(model.value)
     : typeof model.value === 'string' && model.value ? model.value : undefined);
 

@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const journal = 'resources/js/modules/public/content/changelog.lt.json';
+const mobileJournal = 'resources/js/modules/public/content/changelog.mobile.lt.json';
+const journals = ['resources/js/modules/public/content/changelog.lt.json', mobileJournal];
 const catalog = 'resources/js/localization/fixed/changelog.lt.json';
 const iconCodes = 'resources/js/components/icons/codes.generated.json';
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
@@ -18,11 +19,16 @@ function calendarDate(value) {
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function validate(history, titles, icons) {
-    requireValid(Array.isArray(history) && history.length, 'Нужен JSON со списком дней журнала.');
+function validate(readJson) {
+    const titles = readJson(catalog).sections;
     requireValid(isObject(titles), 'Нужен литовский каталог названий разделов.');
-    const entries = new Map();
-    const texts = new Set();
+    const shared = { titles, icons: readJson(iconCodes), entries: new Map(), texts: new Set() };
+    for (const file of journals) validateJournal(file, readJson(file), shared);
+    return shared.entries;
+}
+
+function validateJournal(file, history, { titles, icons, entries, texts }) {
+    requireValid(Array.isArray(history) && history.length, 'Нужен JSON со списком дней журнала.');
     let previousDate;
 
     for (const day of history) {
@@ -32,6 +38,8 @@ function validate(history, titles, icons) {
         previousDate = day.date;
 
         for (const [section, changes] of Object.entries(day.sections)) {
+            requireValid(file === mobileJournal ? section === 'mobile' : section !== 'mobile',
+                `В файле ${file} недопустим раздел «${section}».`);
             requireValid(Object.hasOwn(titles, section) && typeof titles[section] === 'string' && titles[section].trim(),
                 `Не указан заголовок для раздела «${section}».`);
             requireValid(Array.isArray(changes) && changes.length, `Добавьте записи за ${day.date} в разделе «${section}».`);
@@ -49,12 +57,10 @@ function validate(history, titles, icons) {
             }
         }
     }
-
-    return entries;
 }
 
 function git(args, fatal = true) {
-    const result = spawnSync('git', args, { encoding: 'utf8' });
+    const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: Infinity });
     if (result.error) throw result.error;
     if (result.status === 0) return result.stdout;
     if (fatal) throw new Error(result.stderr.trim() || 'Не удалось прочитать данные Git.');
@@ -76,20 +82,23 @@ function previousEntries(history) {
 function checkStaged() {
     if (!git(['diff', '--cached', '--name-only', '-z', '--'])) return;
 
-    const entries = validate(indexedJson(journal), indexedJson(catalog).sections, indexedJson(iconCodes));
-    const previous = previousEntries(JSON.parse(git(['show', `HEAD:${journal}`], false) ?? '[]'));
+    const entries = validate(indexedJson);
+    // HEAD may predate the split, but every existing journal contributes to the same history.
+    const files = git(['rev-parse', '--verify', '--quiet', 'HEAD'], false)
+        ? git(['ls-tree', '--name-only', 'HEAD', '--', ...journals]).trim().split('\n').filter(Boolean) : [];
+    const previous = files.flatMap(file => previousEntries(JSON.parse(git(['show', `HEAD:${file}`]))));
     const previousIds = new Set(previous.map(({ id }) => id));
     const previousTexts = new Set(previous.map(({ text }) => normalized(text)));
     requireValid([...entries].some(([id, text]) => !previousIds.has(id) && !previousTexts.has(text)),
-        `Перед коммитом добавьте новую запись на литовском в ${journal} и включите файл в индекс Git.`);
-    requireValid(git(['diff', '--cached', '--name-only', '--', 'README.md']).trim() === 'README.md',
+        'Перед коммитом добавьте новую запись на литовском в журнал сайта или приложения и включите файл в индекс Git.');
+    requireValid(git(['diff', '--cached', '--name-only', '--diff-filter=AM', '--', 'README.md']).trim() === 'README.md',
         'Перед коммитом обновите README.md вместе с журналом изменений.');
 }
 
 try {
     const options = process.argv.slice(2);
     if (options.length === 0) {
-        validate(JSON.parse(readFileSync(journal, 'utf8')), JSON.parse(readFileSync(catalog, 'utf8')).sections, JSON.parse(readFileSync(iconCodes, 'utf8')));
+        validate(file => JSON.parse(readFileSync(file, 'utf8')));
     } else {
         requireValid(options.length === 1 && options[0] === '--staged', 'Допустимый параметр проверки журнала: --staged.');
         checkStaged();

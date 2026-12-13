@@ -1,6 +1,5 @@
 package dev.prus.jobboard;
 
-import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
@@ -20,19 +19,25 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
-public final class MainActivity extends Activity {
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
+
+public final class MainActivity extends ComponentActivity {
     private static final String APP_ORIGIN = "https://jobboard.prus.dev";
     private static final String START_URL = APP_ORIGIN + "/";
     private static final String EUROPE_ACTION = "dev.prus.jobboard.action.JOBS_IN_EUROPE";
-    private static final String EUROPE_URL = APP_ORIGIN + "/jobs-in-europe";
+    private static final String LOCATIONS_ACTION = "dev.prus.jobboard.action.JOB_LOCATIONS";
     private static final int FILE_PICKER_REQUEST = 1401;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePickerCallback;
-    private Runnable removeBackHandler;
+    private final OnBackPressedCallback webHistory = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            webView.goBack();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +46,7 @@ public final class MainActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         webView = new WebView(this);
+        getOnBackPressedDispatcher().addCallback(this, webHistory);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setBackgroundColor(Color.WHITE);
         webView.setAccessibilityPaneTitle(getString(R.string.app_name));
@@ -127,7 +133,8 @@ public final class MainActivity extends Activity {
         setContentView(root);
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
-            webView.loadUrl(EUROPE_ACTION.equals(getIntent().getAction()) ? EUROPE_URL : START_URL);
+            String shortcut = shortcutUrl(getIntent());
+            webView.loadUrl(shortcut != null ? shortcut : START_URL);
         } else {
             updateBackHandler(webView);
         }
@@ -136,8 +143,15 @@ public final class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        // The launcher selects a fixed destination. Ignore any caller-supplied URLs or extras.
-        if (EUROPE_ACTION.equals(intent.getAction())) webView.loadUrl(EUROPE_URL);
+        String shortcut = shortcutUrl(intent);
+        if (shortcut != null && !shortcut.equals(webView.getUrl())) webView.loadUrl(shortcut);
+    }
+
+    // Only fixed launcher destinations may open inside the portal.
+    private static String shortcutUrl(Intent intent) {
+        if (EUROPE_ACTION.equals(intent.getAction())) return APP_ORIGIN + "/jobs-in-europe";
+        if (LOCATIONS_ACTION.equals(intent.getAction())) return APP_ORIGIN + "/job-locations";
+        return null;
     }
 
     private void configureSystemBars() {
@@ -168,22 +182,7 @@ public final class MainActivity extends Activity {
     // Vue router changes the WebView history without a full page load.
     // Let Android handle the root gesture when there is no page to return to.
     private void updateBackHandler(WebView view) {
-        if (android.os.Build.VERSION.SDK_INT < 33 || isDestroyed()) return;
-        if (!view.canGoBack()) {
-            if (removeBackHandler != null) removeBackHandler.run();
-            removeBackHandler = null;
-        } else if (removeBackHandler == null) {
-            OnBackInvokedDispatcher dispatcher = getOnBackInvokedDispatcher();
-            OnBackInvokedCallback callback = view::goBack;
-            dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
-            removeBackHandler = () -> dispatcher.unregisterOnBackInvokedCallback(callback);
-        }
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        webHistory.setEnabled(view.canGoBack());
     }
 
     @Override
@@ -205,8 +204,6 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (removeBackHandler != null) removeBackHandler.run();
-        removeBackHandler = null;
         if (filePickerCallback != null) filePickerCallback.onReceiveValue(null);
         if (webView != null) {
             webView.stopLoading();

@@ -96,6 +96,9 @@ test('country and region share city suggestions with a flag and keep the chosen 
         await main.getByRole('link', { name: branch }).click();
         await expect(main.locator('.discovery-heading .ui-country-flag')).toBeVisible();
         await expect(field).toHaveValue('');
+        await main.locator('.discovery-location-search [data-input-action=expand]').click();
+        await expect(main.locator('.discovery-location-search').getByRole('option').first()).toBeVisible();
+        await field.press('Escape');
         await field.fill('Vilni');
         const city = page.getByRole('option', { name: /^Vilnius\b/u }).first();
         await expect(city.locator('.ui-country-flag')).toBeVisible();

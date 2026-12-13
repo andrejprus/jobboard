@@ -9,11 +9,6 @@
                     "text": "Puslapyje „Darbas Europoje“ rasite Lietuvos, Latvijos ir Švedijos skelbimus bei nuorodas į Vokietijos, Suomijos ir EURES darbo paieškos svetaines. Pasirinkite šalį, kurioje norite dirbti."
                 },
                 {
-                    "id": "android-europe-shortcut",
-                    "icon": "smartphone",
-                    "text": "Įdiekite programėlės 1.3 versiją. Palaikę pirštą ant jos piktogramos, galėsite iškart atverti puslapį „Darbas Europoje“."
-                },
-                {
                     "id": "android-feature-actions",
                     "icon": "lucide:list-checks",
                     "text": "Programėlės puslapyje galite iškart pradėti darbo paiešką, peržiūrėti įmones arba pereiti į kandidato ar darbdavio paskyrą. Pasirinkite norimą veiksmą."
@@ -77,6 +72,26 @@
                     "id": "changelog-first-line-icons",
                     "icon": "history",
                     "text": "Pakeitimų istorijoje piktogramos rodomos šalia pirmosios teksto eilutės. Pasirinkite datą, kad peržiūrėtumėte tos dienos naujienas."
+                },
+                {
+                    "id": "search-dropdown-options",
+                    "icon": "lucide:map-pin",
+                    "text": "Darbo paieškoje paspauskite vietovės laukelio rodyklę. Iškart matysite šalis, o pasirinktos šalies ar regiono puslapyje – miestus. Įgūdžius taip pat galite rinktis nepradėję rašyti."
+                },
+                {
+                    "id": "journal-day-navigation",
+                    "icon": "calendar",
+                    "text": "Pakeitimų istorijoje atskyrėme dienas ir temas. Įveskite paieškos žodį arba pasirinkite datą, kad greičiau rastumėte naujienas."
+                },
+                {
+                    "id": "journal-platform-tabs",
+                    "icon": "history",
+                    "text": "Svetainės ir programėlės naujienas rasite atskirose kortelėse. Pasirinkite „Mobilioji programėlė“, jei norite sužinoti, kas pasikeitė jūsų telefone."
+                },
+                {
+                    "id": "journal-category-filter",
+                    "icon": "category",
+                    "text": "Pakeitimų istorijoje kairėje pasirinkite sritį. Skaičius šalia jos rodo, kiek įrašų atitinka paiešką ir datą. Telefone sritį pasirinkite virš įrašų."
                 }
             ],
             "maintenance": [
@@ -84,6 +99,11 @@
                     "id": "vacancy-location-release",
                     "icon": "lucide:map-pinned",
                     "text": "Paskelbėme atnaujintą darbo paiešką. Patikrinome, kad pasirinkus šalį išlieka įvesti paieškos žodžiai. Nukopijuokite paieškos nuorodą, jei vėliau norėsite grįžti prie tų pačių filtrų."
+                },
+                {
+                    "id": "single-current-android-download",
+                    "icon": "history",
+                    "text": "Svetainės ir programėlės pakeitimus skelbiame atskirai. Atsisiuntimo puslapyje visada rasite naujausią programėlės versiją."
                 }
             ]
         }
@@ -130,7 +150,7 @@
                 {
                     "id": "vue-pages-and-android",
                     "icon": "smartphone",
-                    "text": "Atnaujinome svetainės puslapius ir kaip jie įkeliami. Pagrindinį turinį ir nuorodas matysite dar prieš pradedant veikti interaktyviems įrankiams. Telefone galite įdiegti „Android“ programėlės 1.2 versiją."
+                    "text": "Atnaujinome svetainės puslapius ir kaip jie įkeliami. Pagrindinį turinį ir nuorodas matysite dar prieš pradedant veikti interaktyviems įrankiams."
                 },
                 {
                     "id": "support-contact-forms",
@@ -141,11 +161,6 @@
                     "id": "document-reading-guide",
                     "icon": "document",
                     "text": "Privatumo politikoje, naudojimo taisyklėse, slapukų nustatymuose ir prieinamumo pareiškime reikiamą skyrių rasite turinyje. Telefone palieskite „Šiame puslapyje“, tada pasirinkite skyriaus pavadinimą."
-                },
-                {
-                    "id": "android-register-update",
-                    "icon": "smartphone",
-                    "text": "Paskelbėme „Android“ programėlės 1.1 versiją. Atnaujinę programėlę galėsite grįžti į ankstesnį puslapį telefono grįžimo gestu. Atvėrus klaviatūrą formai paliekama vietos virš jos."
                 },
                 {
                     "id": "unified-site-navigation",
@@ -368,11 +383,6 @@
                     "text": "Telefone pagrindinis meniu rodomas vienu stulpeliu. Planšetėje matysite visas naršymo parinktis."
                 },
                 {
-                    "id": "android-public-download",
-                    "icon": "lucide:smartphone",
-                    "text": "Mobiliosios programėlės puslapyje pasirinkite atsisiuntimo mygtuką. Prieš diegdami „Android“ programėlę galite patikrinti jos versiją, dydį ir kontrolinę sumą."
-                },
-                {
                     "id": "shared-action-symbols",
                     "icon": "lucide:shapes",
                     "text": "Paruošti vienodi naršymo, failų ir veiksmų ženklai. Paieškos, valymo ir išsaugojimo mygtukus skirtinguose puslapiuose bus lengviau atpažinti."
@@ -450,16 +460,6 @@
                     "id": "unified-templates-check",
                     "icon": "lucide:list-checks",
                     "text": "Suvienodinome puslapių, laiškų ir dokumentų šablonus. Prieš paskelbdami pakeitimus tikriname, ar nuorodos veikia ir ar tekstas rodomas pasirinkta kalba. Jums nieko keisti nereikia."
-                },
-                {
-                    "id": "android-version-sequence",
-                    "icon": "lucide:list-checks",
-                    "text": "Patikrinome, kaip keisis programėlės versijos numeris. Po 1.9 bus 2.0, paskui 2.1. Tai būsimų versijų numeriai, todėl dabar papildomai nieko diegti nereikia."
-                },
-                {
-                    "id": "android-version-display",
-                    "icon": "lucide:smartphone",
-                    "text": "Programėlės atsisiuntimo puslapyje ir APK failo pavadinime versiją žymime dviem skaičiais. Dabartinę versiją atpažinsite iš failo „JobBoard-1.1.apk“."
                 },
                 {
                     "id": "account-help-pages-release",
@@ -602,19 +602,9 @@
                     "text": "Svetainėje jau veikia atnaujinta profesijų paieška. Įveskite pareigų pavadinimą, pasirinkite tinkamą profesijos sritį ir pažymėkite būtinus bei pageidaujamus įgūdžius. Visas naujienas rasite pakeitimų žurnale."
                 },
                 {
-                    "id": "android-webview-site-release",
-                    "icon": "lucide:smartphone",
-                    "text": "Iš naujo paruošėme bandomąją „Android“ programėlę. Jei ją jau turite, naujausius svetainės pakeitimus pamatysite vėl atvėrę programėlę. Jos iš naujo diegti nereikia."
-                },
-                {
                     "id": "professional-taxonomy-occupation-paths-and-skills",
                     "icon": "lucide:list-tree",
                     "text": "Atnaujinome profesijų katalogą. Rengdami skelbimą galite ieškoti visame kataloge, keisti tos pačios profesijos kelią ir pasirinkti, kurie įgūdžiai būtini, o kurie pageidaujami. Prie susijusių profesijų rodomi penki papildomi skaitmeniniai įgūdžiai. Profesijų puslapiuose rasite atvirų darbo vietų. Rekomendacijose atsižvelgiame į giminingas profesijas ir įmonės veiklos sritį. Katalogo tvarkytojai gali matyti vertimų šaltinius ir trūkstamus aprašus."
-                },
-                {
-                    "id": "android-test-apk-verified",
-                    "icon": "lucide:smartphone",
-                    "text": "Paruošėme bandomąją „JobBoard“ programėlės versiją, skirtą „Android“ įrenginiams. Patikrinome, ar ją galima įdiegti ir paleisti. Viešam atsisiuntimui reikės atskirai pasirašytos leidimo versijos."
                 },
                 {
                     "id": "pinned-release-dependencies",

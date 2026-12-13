@@ -1,6 +1,10 @@
 {
     "title": "Pakeitimų istorija",
     "intro": "Raskite „{appName}“ pakeitimus pagal sritį, datą arba paieškos žodžius.",
+    "tabs": {
+        "website": "Svetainė",
+        "mobile": "Mobilioji programėlė"
+    },
     "filters": {
         "label": "Pakeitimų paieška",
         "query": "Paieškos žodžiai",
@@ -27,6 +31,7 @@
         "employers": "Darbdaviams",
         "administrators": "Administratoriams",
         "translations": "Kalbos ir vertimai",
-        "maintenance": "Svetainės priežiūra"
+        "maintenance": "Svetainės priežiūra",
+        "mobile": "„Android“ programėlė"
     }
 }

@@ -4,9 +4,14 @@ cd "$(dirname "$0")/../.."
 sign="$HOME/.android/jobboard-signing"
 tools="${ANDROID_HOME:?}/build-tools/36.0.0"
 test -r "$sign/release.p12" && test -r "$sign/password" || { echo 'Нет ключа подписи JobBoard' >&2; exit 1; }
-android/gradlew -p android :app:verifyMobileVersion :app:assembleRelease
 build=android/app/build/outputs/apk/release
 apk="$build/jobboard.apk"
+trap 'rm -f "$apk" "$build/app-release-unsigned.apk"' EXIT
+if [ "$#" -gt 0 ]; then
+    case "$1" in ''|*[!0-9]*) exit 2 ;; esac
+    set -- "-PjobboardReleaseCode=$1"
+fi
+android/gradlew -p android :app:verifyMobileVersion :app:assembleRelease "$@"
 "$tools/apksigner" sign --ks "$sign/release.p12" --ks-key-alias jobboard --ks-pass "file:$sign/password" \
     --v4-signing-enabled false --out "$apk" "$build/app-release-unsigned.apk"
 "$tools/zipalign" -c 4 "$apk"
@@ -33,6 +38,13 @@ if manifest.exists():
 data = dict(version=package[2], code=int(package[1]), certificate=signers[0],
             bytes=apk.stat().st_size, sha256=hashlib.sha256(apk.read_bytes()).hexdigest())
 os.replace(apk, folder/'jobboard.apk')
-manifest.write_text(json.dumps(data,indent=2)+'\n')
-print('ANDROID RELEASE SIGNED',data['version'],data['sha256'])
+temporary = manifest.with_suffix('.tmp')
+temporary.write_text(json.dumps(data, indent=2)+'\n')
+temporary.replace(manifest)
+# Only build products in the managed Android output directories belong to this publisher.
+for root in (folder, Path('android/app/build/outputs/apk')):
+    for old in root.rglob('*.apk'):
+        if old != folder/'jobboard.apk' and old.is_file():
+            old.unlink()
+print('ANDROID RELEASE SIGNED', data['version'])
 PY

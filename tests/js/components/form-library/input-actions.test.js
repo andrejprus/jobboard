@@ -113,3 +113,20 @@ it('generates only on request, preserves an existing identifier on title changes
     expect(wrapper.find('[data-input-action="clear"]').exists()).toBe(false);
     expect(wrapper.get('[data-input-action="copy"]').attributes('disabled')).toBeUndefined();
 });
+
+it('shows an empty result on first expansion, closes and can be reopened while focused', async () => {
+    const wrapper = await render(FormCombobox, { options: [], emptyMessage: 'Nothing here' });
+    const input = wrapper.get('[role=combobox]');
+    await wrapper.get('[data-input-action=expand]').trigger('click');
+    expect(wrapper.get('[role=status]').text()).toBe('Nothing here');
+    expect(input.attributes('aria-expanded')).toBe('true');
+    await wrapper.get('[data-input-action=collapse]').trigger('click');
+    expect(input.attributes('aria-expanded')).toBe('false');
+    await input.trigger('click');
+    await wrapper.setProps({ options: [{ value: 1, label: 'Vilnius' }] });
+    expect(input.attributes('aria-activedescendant')).toBeUndefined();
+    await input.trigger('keydown', { key: 'ArrowDown' });
+    expect(input.attributes('aria-activedescendant')).toBe(wrapper.get('[role=option]').attributes('id'));
+    await input.trigger('keydown', { key: 'Escape' });
+    expect(input.attributes('aria-expanded')).toBe('false');
+});

@@ -98,6 +98,46 @@ final class InformationPagesTest extends TestCase
         $this->get('/terms?lang=en')->assertOk()->assertSee('Use Fixture Portal to search for work')->assertDontSee('{appName}', false);
     }
 
+    public function test_changelog_links_and_entries_follow_the_requested_tab_and_day_without_javascript(): void
+    {
+        $this->withoutVite();
+        $archiveByDate = static function (string $file): array {
+            $days = json_decode(file_get_contents(resource_path('js/modules/public/content/'.$file)), true, flags: JSON_THROW_ON_ERROR);
+
+            return array_column($days, 'sections', 'date');
+        };
+        $website = $archiveByDate('changelog.lt.json');
+        $mobile = $archiveByDate('changelog.mobile.lt.json');
+
+        foreach ([
+            ['', 'Svetainė', $website, array_key_first($website)],
+            ['&tab=mobile', 'Mobilioji programėlė', $mobile, array_key_first($mobile)],
+            ['&tab=mobile&date=2026-12-13', 'Mobilioji programėlė', $mobile, '2026-12-13'],
+            ['&tab=unknown&date=2026-12-13', 'Svetainė', $website, '2026-12-13'],
+            ['&tab=mobile&date=invalid', 'Mobilioji programėlė', $mobile, array_key_first($mobile)],
+        ] as [$query, $active, $archive, $date]) {
+            $html = $this->get('/changelog?lang=en'.$query)->assertOk()->getContent();
+            $page = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+            $this->assertSame('lt', $page->querySelector('main')->getAttribute('lang'));
+            $this->assertSame($date, $page->querySelector('main time')->getAttribute('datetime'));
+            $links = [];
+            foreach ($page->querySelectorAll('main .changelog-switch a') as $link) {
+                $this->assertNotNull($link->querySelector('svg > *'));
+                $title = trim($link->textContent);
+                $this->assertSame($title === $active, $link->getAttribute('aria-current') === 'page');
+                $links[$title] = $link->getAttribute('href');
+            }
+            $this->assertSame(['Svetainė' => '/changelog?lang=en', 'Mobilioji programėlė' => '/changelog?tab=mobile&lang=en'], $links);
+            $rows = $page->querySelectorAll('main .changelog-entries li');
+            $entries = array_merge(...array_values($archive[$date]));
+            $this->assertNotEmpty($entries);
+            $this->assertSame(count($entries), $rows->length);
+            foreach ($entries as $index => $entry) {
+                $this->assertSame(str_replace('{appName}', config('app.name'), $entry['text']), trim($rows->item($index)->textContent));
+            }
+        }
+    }
+
     public function test_faq_categories_and_registration_links_are_present_before_javascript(): void
     {
         $this->withoutVite();

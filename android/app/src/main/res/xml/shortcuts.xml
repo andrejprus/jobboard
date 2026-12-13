@@ -9,4 +9,13 @@
             android:targetPackage="@string/shortcut_target_package"
             android:targetClass="dev.prus.jobboard.MainActivity" />
     </shortcut>
+    <shortcut
+        android:shortcutId="job_locations"
+        android:icon="@drawable/ic_job_locations"
+        android:shortcutShortLabel="@string/job_locations">
+        <intent
+            android:action="dev.prus.jobboard.action.JOB_LOCATIONS"
+            android:targetPackage="@string/shortcut_target_package"
+            android:targetClass="dev.prus.jobboard.MainActivity" />
+    </shortcut>
 </shortcuts>

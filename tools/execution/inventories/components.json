@@ -2651,7 +2651,19 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/public/components/ChangelogCategories.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/public/components/ChangelogFilters.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/ChangelogHeader.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []

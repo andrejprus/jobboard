@@ -55,7 +55,7 @@ async function verifyPublicLayout(page, interactive) {
                 const header = edges(document.querySelector('.public-navigation'), true);
                 const content = edges(document.querySelector(interactive ? 'main > .ui-container' : 'main.ui-container'), true);
                 const changelog = document.querySelector('[data-changelog][role="region"]');
-                const panels = changelog ? [...changelog.querySelectorAll('form, ol')] : [];
+                const panels = changelog ? [...changelog.querySelectorAll('form, .changelog-results')] : [];
                 const footer = edges(document.querySelector(interactive ? 'footer > .ui-container' : 'footer.ui-container'), true);
 
                 return { header, content, footer, panels: panels.map((panel) => edges(panel)),
@@ -243,4 +243,57 @@ test('all journal sections separate headings, illustrated entries and neighborin
         }
         expect(await horizontalOverflow(page)).toBe(0);
     }
+});
+
+test('the tabs keep web updates and Android releases separate through filters, reload and history', async ({ page }) => {
+    await page.goto('/changelog?lang=de');
+    const history = page.locator('[data-changelog]');
+    const tabs = history.getByRole('tab');
+    await expect(tabs).toHaveText(['Svetainė', 'Mobilioji programėlė']);
+    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+    await expect(history.getByText('Puslapyje „Darbas Europoje“', { exact: false })).toBeVisible();
+    const update = history.getByText('Atnaujinkite „Android“ programėlę į 1.4', { exact: false });
+    await expect(update).toHaveCount(0);
+    await tabs.first().press('ArrowRight');
+    await expect(tabs.last()).toBeFocused();
+    await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
+    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('tab') === 'mobile' && searchParams.get('lang') === 'de');
+    await expect(history.getByText('Puslapyje „Darbas Europoje“', { exact: false })).toHaveCount(0);
+    await expect(update).toBeVisible();
+    await history.getByLabel('Data', { exact: true }).selectOption('2026-12-13');
+    await expect(page).toHaveURL(/date=2026-12-13/);
+    await page.reload();
+    await expect(history.locator('time')).toHaveAttribute('datetime', '2026-12-13');
+    await expect(update).toHaveCount(0);
+    await history.getByRole('button', { name: 'Išvalyti filtrus' }).click();
+    await expect(update).toBeVisible();
+    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('tab') === 'mobile' && !searchParams.has('date'));
+    await tabs.first().click();
+    await expect(update).toHaveCount(0);
+    await page.goBack();
+    await expect(update).toBeVisible();
+    for (const width of [320, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await horizontalOverflow(page)).toBe(0);
+    }
+});
+
+test('category sidebar filters all days and reflects date and search counts', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/changelog?date=2026-12-14');
+    const sidebar = page.getByRole('complementary', { name: 'Sritis' });
+    const section = sidebar.getByRole('button', { name: /Svetainės priežiūra/ });
+    await section.click();
+    await expect(section).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/section=maintenance/);
+    const entries = page.locator('.changelog-entries li');
+    await expect(section.locator('.ui-badge')).toHaveText(String(await entries.count()));
+    await expect(page.locator('.changelog-topic h3')).toHaveText(['Svetainės priežiūra']);
+    await page.getByRole('searchbox').fill('Puslapyje „Darbas Europoje“');
+    await expect(section.locator('.ui-badge')).toHaveText('0');
+    await sidebar.getByRole('button', { name: /Visos sritys/ }).click();
+    await expect(entries).toHaveCount(1);
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect(sidebar).toBeHidden();
+    await expect(page.getByLabel('Sritis', { exact: true }).filter({ visible: true })).toHaveValue('');
 });

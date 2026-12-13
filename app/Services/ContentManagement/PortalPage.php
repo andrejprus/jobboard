@@ -61,22 +61,33 @@ final readonly class PortalPage
             default => [$labels['auth.signInTitle'], $labels['auth.signInDescription']],
         };
 
+        $tab = null;
+        if ($path === 'changelog') {
+            $tab = request()->query('tab') === 'mobile' ? 'mobile' : 'website';
+        }
         $view->with('pageTitle', $title)->with('portalPage', [
             'title' => $title, 'intro' => $intro, 'path' => $path,
-            'day' => $path === 'changelog' ? $this->changelogDay(request()->query('date')) : null,
+            'tab' => $tab,
+            'day' => $tab ? $this->changelogDay($tab, request()->query('date')) : null,
         ]);
     }
 
-    private function changelogDay(mixed $date): array
+    private function changelogDay(string $tab, mixed $date): ?array
     {
-        $days = json_decode(file_get_contents(resource_path('js/modules/public/content/changelog.lt.json')), true, flags: JSON_THROW_ON_ERROR);
+        $file = $tab === 'mobile' ? 'js/modules/public/content/changelog.mobile.lt.json' : 'js/modules/public/content/changelog.lt.json';
+        $days = json_decode(file_get_contents(resource_path($file)), true, flags: JSON_THROW_ON_ERROR);
+        $latest = null;
         foreach ($days as $day) {
-            if ($day['date'] === $date) {
+            if (! $day['sections']) {
+                continue;
+            }
+            if (! is_string($date) || $day['date'] === $date) {
                 return $day;
             }
+            $latest ??= $day;
         }
 
-        return $days[0];
+        return $latest;
     }
 
     /** @return array{brand: string, links: array<string, array{route: string, labelKey: string, icon: string}>} */

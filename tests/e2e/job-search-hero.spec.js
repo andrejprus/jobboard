@@ -128,3 +128,27 @@ test('Escape discards the location draft and an unmatched location can be submit
     await expect(page).toHaveURL(({ searchParams }) => !searchParams.has('location'));
     await expect(location).toHaveValue('');
 });
+
+test('one click opens location choices without typing, supports reopening and keeps other filters', async ({ page }) => {
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto('/jobs?lang=en&q=Platform');
+        const field = page.locator('.job-search-hero .form-combobox');
+        const input = field.getByRole('combobox');
+        const open = field.locator('button[data-input-action=expand]');
+        await open.click();
+        await expect(field.getByRole('option').first()).toBeVisible();
+        await expect(input).toHaveAttribute('aria-expanded', 'true');
+        await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/u);
+        await field.locator('button[data-input-action=collapse]').click();
+        await expect(input).toHaveAttribute('aria-expanded', 'false');
+        await open.click();
+        await expect(field.getByRole('option').first()).toBeVisible();
+        await input.press('Escape');
+        await input.press('ArrowDown');
+        await expect(input).toHaveAttribute('aria-activedescendant', /.+/u);
+        await input.press('Enter');
+        await expect(page).toHaveURL(({ searchParams }) => searchParams.has('country_code') && searchParams.get('q') === 'Platform');
+        expect(await horizontalOverflow(page)).toBe(0);
+    }
+});

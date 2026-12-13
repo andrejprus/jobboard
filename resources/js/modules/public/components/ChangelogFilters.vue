@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import UiForm from '@/components/forms/UiForm.vue';
-import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import FormSearchInput from '@/components/forms/FormSearchInput.vue';
@@ -19,9 +18,9 @@ const date = defineModel<string>('date', { required: true });
 
 <template>
   <div class="grid gap-4">
-    <UiForm :aria-label="copy.filters.label" class="ui-surface grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
+    <UiForm :aria-label="copy.filters.label" class="changelog-filters ui-surface grid gap-4 p-4 sm:p-5"
       @submit="onApply">
-      <FormField icon="search" id="changelog-query" :label="copy.filters.query" class="min-w-0 sm:col-span-2">
+      <FormField icon="search" id="changelog-query" name="q" :label="copy.filters.query" class="min-w-0">
         <FormSearchActions>
           <FormSearchInput v-model="query" :clearable="false" />
           <template #actions>
@@ -34,17 +33,16 @@ const date = defineModel<string>('date', { required: true });
           </template>
         </FormSearchActions>
       </FormField>
-      <FormField icon="category" id="changelog-section" :label="copy.filters.section" class="min-w-0">
+      <FormField v-if="sectionOptions.length > 2" icon="category" id="changelog-section" name="section" :label="copy.filters.section" class="min-w-0 lg:hidden">
         <FormSelect v-model="section" :clearable="false" :options="sectionOptions" />
       </FormField>
-      <FormField icon="calendar" id="changelog-date" :label="copy.filters.date" class="min-w-0">
+      <FormField icon="calendar" id="changelog-date" name="date" :label="copy.filters.date" class="min-w-0">
         <FormSelect v-model="date" :clearable="false" :options="dateOptions" />
       </FormField>
     </UiForm>
 
-    <p role="status" aria-atomic="true" :class="matchCount ? 'changelog-line gap-2 text-sm text-secondary' : 'sr-only'">
+    <p role="status" aria-atomic="true" :class="matchCount ? 'changelog-summary changelog-line gap-2 text-sm text-secondary' : 'sr-only'">
       <UiIcon name="document" /><span>{{ resultMessage }}</span>
     </p>
-    <StateBlock v-if="!matchCount" :title="copy.results.none" :message="copy.results.hint" />
   </div>
 </template>

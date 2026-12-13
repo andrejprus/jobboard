@@ -66,6 +66,8 @@ function updateGeography(location) {
             <FormSelect v-else-if="type === 'select'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []"
                 :empty-value="null" :placeholder="t('company.manager.select')" />
             <FormMultiSelect v-else-if="field === 'remote_work_countries' || field === 'remote_work_regions'" icon="location"
+                :disabled="field === 'remote_work_regions' && !model.remote_work_countries?.length"
+                :placeholder="field === 'remote_work_regions' && !model.remote_work_countries?.length ? t('geography.chooseCountryFirst') : undefined"
                 :missing-label="field === 'remote_work_regions' ? t('geography.region') : t('geography.country')"
                 :model-value="model[field]" :options="options[field] ?? []" @update:model-value="update(field, $event)">
                 <template #option="{ option }">

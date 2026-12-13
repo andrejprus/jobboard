@@ -5,7 +5,8 @@ plugins {
 }
 
 // One increment per release. The last digit is the minor version.
-val releaseCode = 13
+val releaseCode = providers.gradleProperty("jobboardReleaseCode").orNull?.toInt()
+    ?: (JsonSlurper().parse(rootProject.file("../resources/android/release.json")) as Map<*, *>)["code"].toString().toInt()
 fun mobileVersion(code: Int): String = "${code / 10}.${code % 10}"
 
 android {
@@ -38,6 +39,10 @@ android {
     }
 }
 
+dependencies {
+    implementation("androidx.activity:activity:1.13.0")
+}
+
 // Keep launcher labels in sync with the portal's translation catalogue.
 abstract class GenerateShortcutResources : DefaultTask() {
     @get:Input abstract val appId: Property<String>
@@ -53,18 +58,20 @@ abstract class GenerateShortcutResources : DefaultTask() {
         val res = output.get().asFile
         res.deleteRecursively()
         val defaultLanguage = config["default"]
+        val shortcuts = mapOf("jobs_in_europe" to "jobs.europe.title", "job_locations" to "jobs.discovery.locations")
         for (locale in (config["locales"] as Map<*, *>).keys) {
             val labels = JsonSlurper().parse(catalog.file("${locale}.json").get().asFile) as Map<*, *>
-            val title = labels["jobs.europe.title"] as? String
-            require(!title.isNullOrBlank()) { "Missing jobs.europe.title for $locale" }
+            val strings = shortcuts.entries.joinToString("") { (name, key) ->
+                val title = labels[key] as? String
+                require(!title.isNullOrBlank()) { "Missing $key for $locale" }
+                val escaped = title.replace("&", "&amp;").replace("<", "&lt;").replace("\"", "\\\"")
+                """<string name="$name">"$escaped"</string>"""
+            }
             val values = res.resolve(if (locale == defaultLanguage) "values" else "values-$locale")
             values.mkdirs()
-            val label = title.replace("&", "&amp;").replace("<", "&lt;").replace("\"", "\\\"")
             val target = if (locale == defaultLanguage)
                 """<string name="shortcut_target_package" translatable="false">${appId.get()}</string>""" else ""
-            values.resolve("shortcuts.xml").writeText(
-                """<resources>$target<string name="jobs_in_europe">"$label"</string></resources>"""
-            )
+            values.resolve("shortcuts.xml").writeText("<resources>$target$strings</resources>")
         }
     }
 }
