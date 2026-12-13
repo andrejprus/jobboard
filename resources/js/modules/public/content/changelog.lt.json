@@ -333,6 +333,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "job-filter-phone-check",
+                    "icon": "lucide:smartphone",
+                    "text": "Patikrinome darbo paiešką telefone. Pasirinktų kategorijų ir subkategorijų pavadinimai rodomi jūsų kalba. Slinkite sąrašu ir pažymėkite norimas sritis. Pasirinkimo mygtukai lieka matomi lango apačioje."
+                },
+                {
                     "id": "integrated-portal-verification",
                     "icon": "lucide:list-checks",
                     "text": "Patikrinome, kaip įkeliami puslapiai ir kaip veikia darbo paieška telefone. Ištaisėme klaidą, dėl kurios pasirinkus mėnesinį atlyginimą kartais nepavykdavo pritaikyti filtrų."
