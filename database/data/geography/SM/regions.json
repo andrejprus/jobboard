@@ -29,7 +29,8 @@
       "lt": "Kjezanuova",
       "uk": "К'єзануова",
       "ru": "Кьезануова",
-      "lv": "Kjezanuova"
+      "lv": "Kjezanuova",
+      "et": "Chiesanuova (San Marino)"
     }
   },
   {
@@ -45,7 +46,14 @@
       "en": "Domagnano",
       "es": "Domagnano",
       "de": "Domagnano",
-      "pt": "Domagnano"
+      "pt": "Domagnano",
+      "lt": "Domanjanas",
+      "ru": "Доманьяно",
+      "pl": "Domagnano",
+      "lv": "Domanjāno",
+      "et": "Domagnano",
+      "uk": "Доманьяно",
+      "it": "Domagnano"
     }
   },
   {
@@ -115,7 +123,14 @@
       "en": "San Marino",
       "es": "San Marino",
       "de": "San Marino",
-      "pt": "San Marino"
+      "pt": "San Marino",
+      "lt": "San Marinas",
+      "ru": "Сан-Марино",
+      "pl": "San Marino",
+      "lv": "Sanmarīno",
+      "et": "San Marino",
+      "uk": "Сан-Марино",
+      "it": "Città di San Marino"
     },
     "alternate_names": [
       "Castello di San Marino Citta"
@@ -146,6 +161,11 @@
     "native_name": "Serravalle",
     "type": "municipality",
     "source": "geonames",
-    "external_id": "3166650"
+    "external_id": "3166650",
+    "labels": {
+      "lt": "Seravalė",
+      "ru": "Серравалле",
+      "uk": "Серравалле"
+    }
   }
 ]

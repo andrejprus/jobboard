@@ -11,6 +11,7 @@ final class PublicHomeResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            ...UztVacancyResource::section($this->resource['uzt'] ?? null),
             'total_jobs' => $this->resource['total_jobs'],
             'total_hiring_companies' => $this->resource['total_hiring_companies'],
             'latest_jobs' => HomeJobResource::collection($this->resource['latest_jobs']),

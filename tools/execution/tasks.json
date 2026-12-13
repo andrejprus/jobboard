@@ -1,5 +1,96 @@
 [
   {
+    "id": "JOB-039",
+    "title": "Исправить фильтрацию зарплат и переработать заголовок выдачи /jobs",
+    "priority": "P0",
+    "status": "completed",
+    "dependencies": [
+      "REL-008"
+    ],
+    "acceptance": "Проверить фильтры UŽT и портала, валюту, сумму, период, обе сортировки и доступный адаптивный счётчик без постоянной подсказки.",
+    "completed_at": "2026-12-13",
+    "files": "resources/js/modules/jobs/components/JobResultsHeader.vue, resources/js/modules/jobs/components/JobSortSelect.vue, resources/scss/layouts/_job-search.scss, app/Filters/Jobs/JobSearchFilters.php, app/Queries/Jobs/UztSearch.php, resources/js/modules/jobs/utils/searchFilters.ts, tests/e2e/jobs-layout-refactor.spec.js",
+    "evidence": "Проверены валюты, периоды, границы и обе сортировки при повторном открытии и на всех страницах. На дату выпуска диапазону 1500,50–2250 EUR без пересчёта периода соответствует 55 вакансий UŽT."
+  },
+  {
+    "id": "REL-009",
+    "title": "Обновить журнал и опубликовать код через deploy.command",
+    "priority": "P0",
+    "status": "completed",
+    "dependencies": [
+      "REL-008"
+    ],
+    "acceptance": "Сверить состав выпуска и функциональность по HTTPS. Сохранить общую БД, настройки и пользовательские данные.",
+    "completed_at": "2026-12-13",
+    "files": "README.md, resources/js/modules/public/content/changelog.lt.json, tools/deployment",
+    "evidence": "Выпущено через deploy.command. Сверены манифест, миграции, ключи MariaDB, состояние UŽT, скачивание APK, новые записи журнала, вход, география и поиск по HTTPS."
+  },
+  {
+    "id": "I18N-039",
+    "title": "Вернуть видимый выбор языков",
+    "priority": "P0",
+    "status": "completed",
+    "dependencies": [
+      "REL-008"
+    ],
+    "acceptance": "Переключать языки в шапке на телефоне и компьютере, сохранять фильтры, проверить кабинет и подвал.",
+    "completed_at": "2026-12-13",
+    "files": "resources/js/components/navigation/LanguageSelect.vue, resources/js/stores/language.js, resources/views/app.blade.php",
+    "evidence": "Проверены видимость кнопки и клавиатура, смена языка у гостя и в кабинетах, сохранение фильтров с JavaScript и без него."
+  },
+  {
+    "id": "UI-039",
+    "title": "Исправить выравнивание на /jobs и проверить портал",
+    "priority": "P0",
+    "status": "completed",
+    "dependencies": [
+      "REL-008"
+    ],
+    "acceptance": "Проверить списки, поля, шапку и подвал, в том числе на узких и широких экранах, исправить обнаруженные дефекты.",
+    "completed_at": "2026-12-13",
+    "files": ".unlazy/rel008/align.cjs, resources/scss/layouts/_job-search.scss, resources/js/modules/jobs/components/JobSearchBar.vue, resources/js/modules/jobs/components/JobResultsHeader.vue, resources/js/modules/jobs/components/JobFilters.vue, resources/js/modules/jobs/components/JobFilterChips.vue, resources/scss/layouts/_public.scss",
+    "evidence": "Проверены основные публичные страницы и кабинеты. В выдаче выровнены поля, счётчик и сортировка на разных ширинах и языках. Отдельные состояния административных форм не входили в обход."
+  },
+  {
+    "id": "GEO-039",
+    "title": "Показывать вакансии внизу /job-locations/regions/39",
+    "priority": "P0",
+    "status": "completed",
+    "dependencies": [
+      "REL-008"
+    ],
+    "acceptance": "Показать действующие объявления UŽT в географических разделах, переход к отфильтрованному поиску, исключить другие регионы.",
+    "completed_at": "2026-12-13",
+    "files": "app/Queries/Jobs/UztGeography.php, app/Queries/Jobs/UztSearch.php, tests/Feature/Jobs/UztGeographyTest.php",
+    "evidence": "Проверены первый HTML, Vue и переход к поиску. На дату выпуска региону соответствуют 29 разных актуальных вакансий UŽT."
+  },
+  {
+    "id": "GEO-018",
+    "title": "Проверить переводы регионов всех стран",
+    "priority": "P0",
+    "status": "completed",
+    "dependencies": [
+      "REL-008"
+    ],
+    "acceptance": "На /job-locations/countries/18 показывать Vilniaus apskritis для lt. Проверить все страны и языки, поиск, крошки и сохранение ручных названий.",
+    "completed_at": "2026-12-13",
+    "files": "app/Support/Geography/GeographyNames.php, database/seeders/RegionLabelsSeeder.php",
+    "evidence": "Проверены все страны каталога и активные языки, литовские названия, поиск и сохранение изменений редактора. Без подтверждённого перевода используется местное название."
+  },
+  {
+    "id": "REL-008",
+    "title": "Обновить навигацию, поиск, серверное отображение и выпустить портал с Android APK",
+    "priority": "P0",
+    "status": "completed",
+    "dependencies": [
+      "REL-007"
+    ],
+    "acceptance": "Опубликовать подписанный APK в первом HTML и Vue /mobile-app, проверить скачивание, установку и запуск. Сравнить /login. Обновить журнал. Через deploy.command удалить весь старый код и сборку сайта, установить полный выпуск с сохранением MySQL, .env, пользовательских файлов и настроек хостинга. Проверить обе установки. Переработать шапку, подвал и хлебные крошки на всех языках и размерах экрана. Обновить дизайн, поля и фильтры /jobs, выравнивание /job-locations. Обеспечить начальный HTML Laravel по всему порталу и проверить с отключённым JavaScript и после запуска Vue. Удалить из пути вакансии «Grįžti į darbo skelbimus», обновить журнал и выложить изменения на сервер. На /job-locations/regions/39 и в географическом поиске добавить автодополнение и флаги, проверить фильтрацию по родителю. Переработать региональный каталог, улучшить общие элементы интерфейса. Проверить перечисления всего проекта и переводы всех вариантов. Полностью обновить оформление /mobile-app и проверить на узком экране. Удалить левый блок Job Board, занять подвалом всю ширину контейнера. Полностью обновить /about на всех языках. Полностью переработать оформление и типографику подвала. Унифицировать блок поиска по образцу стран 64 и 66, включая /job-locations и остальные географические формы поиска. В /jobs?country_code=AD добавить окно с флажками и иконками категорий и подкатегорий, проверить языки профессий и правки в админке. Импортировать официальные действующие вакансии UŽT из набора 2894 по CE, логистике и производству. Обход всех страниц, обновление по номеру, срок, ссылка на оригинал, CC BY 4.0, исключение контактов, проверка сервера перед ежедневным запуском. Удалить все подтверждённые демонстрационные данные, включая тестовые записи закрытой очереди, сохранить реальные данные. Сверить полный LPK 2023 с официальным Excel и формировать K6 из первых четырёх цифр.",
+    "completed_at": "2026-12-13",
+    "files": "android/, app/, resources/, lang/, routes/, database/migrations/, tests/, tools/, README.md и GATES.md",
+    "evidence": "Опубликован код через deploy.command --clean-code. Сверены вход, браузерный поиск, SSR, APK и подпись. Проверены UŽT с сервера, действующие карточки, уникальность и привязка к LPK. Подтверждённые демонстрационные записи удалены транзакцией с проверкой состава. Прямой автоматический просмотр оригинала UŽT ограничен Cloudflare. Подробности и ограничения в README.md."
+  },
+  {
     "id": "REL-007",
     "title": "Опубликовать JobBoard, собрать APK, перевести обе установки на MySQL и подключить мост PHP",
     "priority": "P0",
@@ -1416,12 +1507,12 @@
     "id": "AUTH-003",
     "title": "Показать выбор демонстрационного входа на опубликованном сайте",
     "priority": "P0",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [],
-    "acceptance": "Сравнить /login на обоих доменах. На удалённом стенде показать панель с тремя ролями и заполнением формы, проверить вход и выход в браузере. Изолировать демонстрацию от рабочих прав, личных данных и обычного входа.",
-    "completed_at": null,
-    "files": "resources/js/modules/identity, resources/views, приложение Laravel, тесты входа",
-    "evidence": "Сверены исходные различия в браузере и условия выпуска. Идёт проверка."
+    "acceptance": "Восстановить на /login обоих доменов данные администратора, кандидата и работодателя, заполнение формы, вход и выход для каждой роли. Демонстрация работает без записи в MariaDB и без нового файла SQLite. Проверить изоляцию и опубликовать через deploy.command. На jobboard.prus.dev/login вывести справа три карточки входа, как на jobboard.test/login. На телефоне разместить их под формой. Проверить совпадение при прямом открытии и при переходе из меню.",
+    "completed_at": "2026-12-13",
+    "files": "resources/js/modules/identity, resources/views, приложение Laravel, тесты входа, tests/e2e/login-roles.spec.js",
+    "evidence": "Опубликовано. На обоих адресах проверены вход и выход для каждой роли и заполнение с клавиатуры. При ширине 1024 и 1440 пикселей карточки справа, при 390 пикселях под формой. Координаты совпали. Рабочие права демонстрации не выдаются."
   },
   {
     "id": "REL-003",

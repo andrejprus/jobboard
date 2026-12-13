@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Jobs\Web;
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Http\Requests\Support\PublicPageRequest;
 use App\Http\Resources\Jobs\JobDiscoveryResource;
+use App\Http\Resources\Jobs\UztVacancyResource;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Queries\JobCategories\OccupationRecommendations;
 use App\Queries\JobCategories\PublicTaxonomy;
@@ -103,10 +104,11 @@ final class JobDiscoveryPageController
                 breadcrumbs: $breadcrumbs),
             'publicEntry' => 'resources/js/modules/jobs/pages/JobDiscoveryView.vue',
             'publicContent' => ['title' => $title, 'intro' => $description, 'nodes' => $nodes,
+                'uzt' => UztVacancyResource::collection($page['uzt']?->getCollection() ?? collect())->resolve($request),
                 'jobs' => $page['latest_jobs'], 'companies' => $page['companies'], 'page' => $page['page'], 'lastPage' => $page['last_page'], 'path' => $path,
                 'breadcrumbs' => $breadcrumbs, 'popularProfessions' => $popular, ...$profile,
                 'searchPath' => $geographic || ! empty($page['filters'])
-                    ? route('web.public.jobs', $geographic && ! $page['jobs_count'] ? [] : $page['filters'])
+                    ? route('web.public.jobs', $page['filters'])
                     : null],
         ]);
     }

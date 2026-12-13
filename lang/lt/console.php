@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'uzt' => ['description' => 'Tikrinti ir įkelti viešus UŽT skelbimus'],
+    'demo_review' => ['description' => 'Peržiūrėti patvirtintus bandomuosius duomenis prieš šalinimą', 'confirm' => 'Prieš --apply --confirm=<digest> paleiskite --dry-run.'],
     'digests' => [
         'description' => 'Rasti naujų rezultatų pagal išsaugotas paieškas',
         'preview' => 'Peržiūrėti neįrašant ir nesiunčiant. Nenaudokite --send.',

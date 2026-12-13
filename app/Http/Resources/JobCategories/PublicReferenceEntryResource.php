@@ -46,6 +46,7 @@ final class PublicReferenceEntryResource extends JsonResource
             'related_category_ids' => $this->when(isset($this->related_category_ids), $this->related_category_ids ?? []),
             'paths' => $this->when(isset($this->paths), $this->paths ?? []),
             'lpk' => $this->when($this->lpk ?? false, true),
+            'sodra_k6' => $this->when(isset($this->sodra_k6), $this->sodra_k6 ?? null),
             'country_id' => $this->when(isset($this->country_id), $this->country_id ?? null),
             'parent_kind' => $this->parent_kind ?? null,
             'sort_order' => (int) $this->sort_order,

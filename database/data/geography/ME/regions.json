@@ -9,7 +9,21 @@
     "external_id": "3343959",
     "alternate_names": [
       "Andrijevica"
-    ]
+    ],
+    "labels": {
+      "en": "Andrijevica",
+      "lt": "Andrijevicos opština",
+      "ru": "Андриевица",
+      "pl": "Andrijevica (gmina)",
+      "lv": "Andrijevicas pašvaldība",
+      "et": "Andrijevica vald",
+      "uk": "Андрієвиця",
+      "de": "Gemeinde Andrijevica",
+      "fr": "Municipalité d’Andrijevica",
+      "es": "Municipio de Andrijevica",
+      "it": "Andrijevica",
+      "pt": "Andrijevica"
+    }
   },
   {
     "country_code": "ME",
@@ -21,7 +35,21 @@
     "external_id": "3204508",
     "alternate_names": [
       "Bar"
-    ]
+    ],
+    "labels": {
+      "en": "Bar",
+      "lt": "Baro opština",
+      "ru": "Бар",
+      "pl": "Bar (gmina)",
+      "lv": "Baras pašvaldība",
+      "et": "Bari vald",
+      "uk": "Бар",
+      "de": "Gemeinde Bar",
+      "fr": "Municipalité de Bar",
+      "es": "Municipio de Bar",
+      "it": "Comune di Bar",
+      "pt": "Bar (Montenegro)"
+    }
   },
   {
     "country_code": "ME",
@@ -33,7 +61,21 @@
     "external_id": "3199070",
     "alternate_names": [
       "Berane"
-    ]
+    ],
+    "labels": {
+      "en": "Berane",
+      "lt": "Beranės opština",
+      "ru": "Беране",
+      "pl": "Berane",
+      "lv": "Beranes pašvaldība",
+      "et": "Berane vald",
+      "uk": "Беране",
+      "de": "Berane",
+      "fr": "Berane",
+      "es": "Municipio de Berane",
+      "it": "Berane",
+      "pt": "Berane"
+    }
   },
   {
     "country_code": "ME",
@@ -51,7 +93,11 @@
       "es": "Bijelo Polje",
       "fr": "Bijelo Polje",
       "de": "Bijelo Polje",
-      "pt": "Bijelo Polje"
+      "pt": "Bijelo Polje",
+      "pl": "Bijelo Polje (gmina)",
+      "lv": "Bijelo Poljes pašvaldība",
+      "et": "Bijelo Polje vald",
+      "it": "Bijelo Polje"
     }
   },
   {
@@ -64,7 +110,21 @@
     "external_id": "3203104",
     "alternate_names": [
       "Budva"
-    ]
+    ],
+    "labels": {
+      "en": "Budva",
+      "lt": "Budvos opština",
+      "ru": "Будва",
+      "pl": "Budva (gmina)",
+      "lv": "Budvas pašvaldība",
+      "et": "Budva vald",
+      "uk": "Будва",
+      "de": "Gemeinde Budva",
+      "fr": "Municipalité de Budva",
+      "es": "Municipio de Budva",
+      "it": "Budua",
+      "pt": "Budva (município)"
+    }
   },
   {
     "country_code": "ME",
@@ -76,7 +136,21 @@
     "external_id": "3202640",
     "alternate_names": [
       "Cetinje"
-    ]
+    ],
+    "labels": {
+      "en": "Cetinje",
+      "lt": "Cetinės opština",
+      "ru": "Цетине",
+      "pl": "Cetynia (gmina)",
+      "lv": "Cetiņes pašvaldība",
+      "et": "Cetinje vald",
+      "uk": "Муніципалітет Цетине",
+      "de": "Gemeinde Cetinje",
+      "fr": "Cetinje",
+      "es": "Municipio de Cetinje",
+      "it": "Comune di Cetinje",
+      "pt": "Cetinje"
+    }
   },
   {
     "country_code": "ME",
@@ -88,7 +162,21 @@
     "external_id": "3202193",
     "alternate_names": [
       "Danilovgrad"
-    ]
+    ],
+    "labels": {
+      "en": "Danilovgrad",
+      "lt": "Danilovgrado opština",
+      "ru": "Даниловград",
+      "pl": "Danilovgrad",
+      "lv": "Danilovgradas pašvaldība",
+      "et": "Danilovgradi vald",
+      "uk": "Муніципалітет Даниловград",
+      "de": "Gemeinde Danilovgrad",
+      "fr": "Municipalité de Danilovgrad",
+      "es": "Municipio de Danilovgrad",
+      "it": "Comune di Danilovgrad",
+      "pt": "Município de Danilovgrad"
+    }
   },
   {
     "country_code": "ME",
@@ -107,7 +195,10 @@
       "es": "Herceg Novi",
       "fr": "Herceg Novi",
       "de": "Herceg Novi",
-      "pt": "Herceg Novi"
+      "pt": "Herceg Novi",
+      "pl": "Herceg Novi (gmina)",
+      "lv": "Herceg-Novas pašvaldība",
+      "et": "Herceg Novi vald"
     }
   },
   {
@@ -121,7 +212,21 @@
     "alternate_names": [
       "Opstina Kolasin",
       "Opština Kolašin"
-    ]
+    ],
+    "labels": {
+      "en": "Kolašin",
+      "lt": "Kolašino opština",
+      "ru": "Колашин",
+      "pl": "Kolašin",
+      "lv": "Kolašinas pašvaldība",
+      "et": "Kolašini vald",
+      "uk": "Муніципалітет Колашин",
+      "de": "Gemeinde Kolašin",
+      "fr": "Kolašin",
+      "es": "Municipio de Kolašin",
+      "it": "Kolašin",
+      "pt": "Kolašin"
+    }
   },
   {
     "country_code": "ME",
@@ -138,7 +243,9 @@
       "es": "Kotor",
       "fr": "Kotor",
       "de": "Kotor",
-      "pt": "Kotor"
+      "pt": "Kotor",
+      "pl": "Kotor",
+      "et": "Kotori vald"
     }
   },
   {
@@ -157,7 +264,11 @@
       "es": "Mojkovac",
       "fr": "Mojkovac",
       "de": "Mojkovac",
-      "pt": "Mojkovac"
+      "pt": "Mojkovac",
+      "pl": "Mojkovac",
+      "lv": "Mojkovacas pašvaldība",
+      "et": "Mojkovaci vald",
+      "it": "Comune di Mojkovac"
     }
   },
   {
@@ -171,7 +282,21 @@
     "alternate_names": [
       "Opstina Niksic",
       "Opština Nikšić"
-    ]
+    ],
+    "labels": {
+      "en": "Nikšić",
+      "lt": "Nikšičiaus opština",
+      "ru": "Никшич",
+      "pl": "Gmina Nikšić",
+      "lv": "Nikšičas pašvaldība",
+      "et": "Nikšići vald",
+      "uk": "Муніципалітет Никшич",
+      "de": "Gemeinde Nikšić",
+      "fr": "Municipalité de Nikšić",
+      "es": "Municipio de Nikšić",
+      "it": "Comune di Nikšić",
+      "pt": "Município de Niksic"
+    }
   },
   {
     "country_code": "ME",
@@ -183,7 +308,21 @@
     "external_id": "3193227",
     "alternate_names": [
       "Opstina Plav"
-    ]
+    ],
+    "labels": {
+      "en": "Plav",
+      "lt": "Plavo opština",
+      "ru": "Плав",
+      "pl": "Plav (gmina)",
+      "lv": "Plavas pašvaldība",
+      "et": "Plavi vald",
+      "uk": "Плав",
+      "de": "Gemeinde Plav",
+      "fr": "Municipalité de Plav",
+      "es": "Municipio de Plav",
+      "it": "Comune di Plav",
+      "pt": "Município de Plav"
+    }
   },
   {
     "country_code": "ME",
@@ -195,7 +334,21 @@
     "external_id": "3193160",
     "alternate_names": [
       "Pljevlja"
-    ]
+    ],
+    "labels": {
+      "en": "Pljevlja",
+      "lt": "Plevlios opština",
+      "ru": "Плевля",
+      "pl": "Gmina Pljevlja",
+      "lv": "Pljevljas pašvaldība",
+      "et": "Pljevlja vald",
+      "uk": "Муніципалітет Плевля",
+      "de": "Gemeinde Pljevlja",
+      "fr": "Municipalité de Pljevlja",
+      "es": "Municipio de Pljevlja",
+      "it": "Comune di Pljevlja",
+      "pt": "Pljevlja"
+    }
   },
   {
     "country_code": "ME",
@@ -208,7 +361,21 @@
     "alternate_names": [
       "Opstina Pluzine",
       "Opština Plužine"
-    ]
+    ],
+    "labels": {
+      "en": "Plužine",
+      "lt": "Plužinės opština",
+      "ru": "Плужине",
+      "pl": "Gmina Plužine",
+      "lv": "Plužines pašvaldība",
+      "et": "Plužine vald",
+      "uk": "Муніципалітет Плужине",
+      "de": "Gemeinde Plužine",
+      "fr": "Municipalité de Plužine",
+      "es": "Municipio de Plužine",
+      "it": "Comune di Plužine",
+      "pt": "Município de Pluzine"
+    }
   },
   {
     "country_code": "ME",
@@ -220,7 +387,17 @@
     "external_id": "3189077",
     "alternate_names": [
       "Podgorica"
-    ]
+    ],
+    "labels": {
+      "en": "Podgorica",
+      "lt": "Podgoricos opština",
+      "pl": "Podgorica",
+      "et": "Podgorica vald",
+      "de": "Großgemeinde Podgorica",
+      "fr": "Podgorica",
+      "es": "Municipio de Podgorica",
+      "pt": "Podgorica"
+    }
   },
   {
     "country_code": "ME",
@@ -259,7 +436,21 @@
     "alternate_names": [
       "Opstina Savnik",
       "Opština Šavnik"
-    ]
+    ],
+    "labels": {
+      "en": "Šavnik",
+      "lt": "Šavniko opština",
+      "ru": "муниципалитет Шавник",
+      "pl": "Gmina Šavnik",
+      "lv": "Šavnikas pašvaldība",
+      "et": "Šavniki vald",
+      "uk": "Муніципалітет Шавник",
+      "de": "Gemeinde Šavnik",
+      "fr": "Municipalité de Šavnik",
+      "es": "Municipio de Šavnik",
+      "it": "Comune di Šavnik",
+      "pt": "Šavnik"
+    }
   },
   {
     "country_code": "ME",
@@ -271,7 +462,20 @@
     "external_id": "3189071",
     "alternate_names": [
       "Tivat"
-    ]
+    ],
+    "labels": {
+      "en": "Tivat",
+      "lt": "Tivato opština",
+      "ru": "Тиват",
+      "pl": "Gmina Tivat",
+      "et": "Tivati vald",
+      "uk": "Муніципалітет Тиват",
+      "de": "Gemeinde Tivat",
+      "fr": "Tivat",
+      "es": "Municipio de Tivat",
+      "it": "Comune di Teodo",
+      "pt": "Tivat"
+    }
   },
   {
     "country_code": "ME",
@@ -283,7 +487,21 @@
     "external_id": "3188514",
     "alternate_names": [
       "Ulcinj"
-    ]
+    ],
+    "labels": {
+      "en": "Ulcinj",
+      "lt": "Ulcinio opština",
+      "ru": "Улцинь",
+      "pl": "Ulcinj",
+      "lv": "Ulciņas pašvaldība",
+      "et": "Ulcinji vald",
+      "uk": "Улцинь",
+      "de": "Gemeinde Ulcinj",
+      "fr": "Municipalité d’Ulcinj",
+      "es": "Municipio de Ulcinj",
+      "it": "Comune di Ulkinj",
+      "pt": "Ulcinj"
+    }
   },
   {
     "country_code": "ME",
@@ -296,7 +514,21 @@
     "alternate_names": [
       "Opstina Zabljak",
       "Opština Žabljak"
-    ]
+    ],
+    "labels": {
+      "en": "Žabljak",
+      "lt": "Žabliako opština",
+      "ru": "Жабляк",
+      "pl": "Gmina Žabljak",
+      "lv": "Žabļakas pašvaldība",
+      "et": "Žabljaki vald",
+      "uk": "Муніципалітет Жабляк",
+      "de": "Gemeinde Žabljak",
+      "fr": "Municipalité de Žabljak",
+      "es": "Municipio de Žabljak",
+      "it": "Comune di Žabljak",
+      "pt": "Žabljak"
+    }
   },
   {
     "country_code": "ME",
@@ -367,6 +599,10 @@
     "native_name": "Zeta",
     "type": "municipality",
     "source": "geonames",
-    "external_id": "12640530"
+    "external_id": "12640530",
+    "labels": {
+      "de": "Gemeinde Zeta",
+      "it": "Comune di Zeta"
+    }
   }
 ]

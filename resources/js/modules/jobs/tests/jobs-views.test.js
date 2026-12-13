@@ -55,14 +55,25 @@ describe('JobIndex', () => {
         expect(lastSearch()).toEqual({ page: 1, q: 'vue' });
     });
 
-    it('sends date-filter values without translating them and disables salary sorting without comparability', async () => {
+    it('sorts the published amounts in EUR by default and preserves a selected period', async () => {
+        respondByUrl(api.get, { ...options, '/jobs': page([]) });
+        for (const [path, period] of [['/jobs', 'reported'], ['/jobs?salary_currency=EUR&salary_period=monthly', 'monthly']]) {
+            const { wrapper } = await mountPage(JobIndex, { path });
+            await wrapper.get('#job-search-sort').setValue('salary_desc');
+            await flushPromises();
+            expect(lastSearch()).toEqual({ page: 1, salary_currency: 'EUR', salary_period: period, sort: 'salary_desc' });
+            wrapper.unmount();
+        }
+    });
+
+    it('sends date-filter values without translating them', async () => {
         respondByUrl(api.get, { ...options, '/jobs': page([]) });
         const { wrapper } = await mountSearch();
         const form = await openFilters(wrapper);
 
         const date = form.get('#job-search-published');
         expect(date.get('option[value="7"]').text()).toBe('Last 7 days');
-        expect(wrapper.get('#job-search-sort option[value="salary_desc"]').attributes('disabled')).toBeDefined();
+        expect(wrapper.get('#job-search-sort option[value="salary_desc"]').attributes('disabled')).toBeUndefined();
         await date.setValue('7');
         await form.trigger('submit');
         await flushPromises();

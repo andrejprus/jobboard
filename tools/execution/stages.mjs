@@ -19,7 +19,11 @@ export const stages = {
     storage: stage([feature('Contracts/ApiProtectedDocumentContractTest.php', 'Jobs/ResumeManagerTest.php', 'Chat/ChatWorkspaceTest.php')]),
     permissions: stage([feature('Cabinets/CabinetAccessMatrixTest.php', 'Cabinets/CabinetIsolationTest.php', 'Cabinets/Employer/CompanyTeamWorkflowTest.php')]),
     database: stage(gates.database.slice(0, 2), gates.database.slice(2)),
-    geography: stage([feature('GeographyApiTest.php', 'GeographyImportTest.php')], [
+    'salary-search': stage([feature('Jobs/JobSearchCenterTest.php', 'Jobs/UztImportTest.php')], [browser('jobs-layout-refactor')]),
+    'regional-jobs': stage([feature('Jobs/JobDiscoveryGeographyTest.php', 'Jobs/UztGeographyTest.php', 'Jobs/UztImportTest.php')], [browser('geography')]),
+    'role-preview': stage([feature('Account/HostedPreviewTest.php')], [browser('account', 'login-roles')]),
+    'search-layout': stage([npm('check:styles'), npm('check:types')], [browser('jobs-layout-refactor')]),
+    geography: stage([feature('GeographyApiTest.php', 'GeographyImportTest.php', 'RegionLabelsTest.php')], [
         ['python3', 'tools/geography/verify.py'], browser('geography', 'public-job-discovery'),
     ]),
     backend: stage([[php, 'tools/architecture/backend.php'], [php, 'tools/architecture/modules.php']], [feature('Architecture', 'HttpValidation', 'ApiResources')]),
@@ -131,7 +135,7 @@ const stagesByGroup = {
 const taskOverrides = {
     'REL-004': 'deployment', 'CLEAN-001': 'clean-assets', 'DOCS-005': 'release-journal',
     'REL-003': 'deployment',
-    'REL-002': 'deployment', 'REL-005': 'deployment', 'REL-006': 'release-journal', 'REL-007': 'deployment',
+    'REL-002': 'deployment', 'REL-005': 'deployment', 'REL-006': 'release-journal', 'REL-007': 'deployment', 'REL-008': 'deployment',
     'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',
     'JOB-009': 'occupation-tree', 'JOB-010': 'occupation-tree',
     'UI-029': 'icons', 'UI-030': 'premium-visual', 'MED-001': 'avatars', 'MED-002': 'media',
@@ -139,6 +143,8 @@ const taskOverrides = {
     'UI-005': 'platform-theme', 'UI-007': 'platform-pages', 'UI-009': 'menus', 'UI-010': 'public-header-order', 'UI-013': 'input-actions', 'VAL-002': 'candidate-headline-limit',
     'ADMIN-002': 'seeders', 'ADMIN-003': 'settings-revisions', 'ADMIN-004': 'platform-quality',
     'EMPLOYER-004': 'company-management', 'PUBLIC-003': 'company-management', 'DB-006': 'company-management', 'UI-015': 'header-language',
+    'REL-009': 'deployment', 'JOB-039': 'salary-search',
+    'I18N-039': 'header-selected-language', 'GEO-039': 'regional-jobs', 'AUTH-003': 'role-preview', 'UI-039': 'search-layout',
     'UI-017': 'section-layouts', 'UI-018': 'header-selected-language',
     'UI-027': 'navigation-actions', 'UI-028': 'guest-header', 'REL-001': 'deployment',
     'VAL-003': 'platform-forms', 'VAL-004': 'platform-forms', 'UI-011': 'platform-theme', 'UI-012': 'premium-visual',

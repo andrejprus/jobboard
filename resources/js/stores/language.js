@@ -2,6 +2,7 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { setApiLocale } from '@/api/client';
 import { localizationApi } from '@/api/localization';
+import { inPreview } from '@/modules/identity/preview';
 import { sessionApi } from '@/modules/identity/api/session';
 import { nextPageParameters } from '@/api/pagination';
 import { commonLanguageGroups } from '@/localization/groups';
@@ -93,7 +94,14 @@ export const useLanguageStore = defineStore('language', () => {
 
     function prime(bootstrap) {
         const { languages: available, translations } = bootstrap ?? {};
-        if (!Array.isArray(available) || !translations?.groups || !translations.entries
+        if (!Array.isArray(available)) return;
+        if (!translations && available.some(({ code }) => code === document.documentElement.lang)) {
+            languages.value = available;
+            apply(document.documentElement.lang);
+            load = Promise.resolve();
+            return;
+        }
+        if (!translations?.groups || !translations.entries
             || !available.some(({ code }) => code === translations.locale)) return;
         languages.value = available;
         rememberMessages(translations.locale, translations.groups, translations.entries,
@@ -140,7 +148,7 @@ export const useLanguageStore = defineStore('language', () => {
     }
 
     function updatePreference(user, code, signal) {
-        if (!user || user.preferred_locale === code) return Promise.resolve();
+        if (!user || inPreview() || user.preferred_locale === code) return Promise.resolve();
         const write = preferenceWrite.catch(() => undefined).then(async () => {
             if (signal.aborted || account?.id !== user.id) return;
             await sessionApi.chooseLocale(code);

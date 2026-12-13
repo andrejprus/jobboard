@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Seo;
 
+use App\Services\ContentManagement\AndroidRelease;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,7 +15,7 @@ final class InformationPagesTest extends TestCase
         $this->withoutVite();
         config(['app.name' => 'Fixture Portal']);
 
-        $this->get('/about?lang=en')->assertOk()->assertSee('Welcome to Fixture Portal!')->assertDontSee('{appName}', false);
+        $this->get('/about?lang=en')->assertOk()->assertSee('On Fixture Portal,')->assertSee('Who makes the decision?')->assertDontSee('placeholder')->assertDontSee('{appName}', false);
         $this->get('/contact?lang=en')->assertOk()->assertDontSee('{appName}', false);
         $this->get('/faq?lang=en')->assertOk()->assertSee('on Fixture Portal.')->assertDontSee('{appName}', false);
         $this->get('/terms?lang=en')->assertOk()->assertSee('Use Fixture Portal to search for work')->assertDontSee('{appName}', false);
@@ -25,6 +26,7 @@ final class InformationPagesTest extends TestCase
         $this->withoutVite();
         config(['app.name' => 'Fixture Portal']);
 
+        app()->instance(AndroidRelease::class, new AndroidRelease(storage_path('framework/testing/no-apk')));
         $this->get('/mobile-app?lang=en')->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, follow')
             ->assertSee('id="public-page-content"', false)
@@ -51,5 +53,45 @@ final class InformationPagesTest extends TestCase
         foreach ($keys[1] as $key) {
             $response->assertSee($english[$key]);
         }
+    }
+
+    public function test_download_requires_an_intact_release_and_matching_manifest(): void
+    {
+        $this->withoutVite();
+        $folder = sys_get_temp_dir().'/android-'.bin2hex(random_bytes(10));
+        mkdir($folder, 0700);
+        $release = new AndroidRelease($folder);
+        app()->instance(AndroidRelease::class, $release);
+        $bytes = 'Synthetic package';
+        try {
+            file_put_contents($release->path(), $bytes);
+            $this->get('/mobile-app/download')->assertNotFound();
+            file_put_contents($folder.'/release.json', json_encode([
+                'version' => '1.2.3', 'bytes' => strlen($bytes), 'sha256' => hash('sha256', $bytes),
+            ], JSON_THROW_ON_ERROR));
+            $this->get('/mobile-app?lang=en')->assertOk()->assertSee('Download APK')
+                ->assertSee('href="/mobile-app/download"', false)->assertSee(hash('sha256', $bytes));
+            $this->get('/mobile-app/download')->assertDownload('JobBoard-1.2.3.apk')
+                ->assertHeader('Content-Type', 'application/vnd.android.package-archive');
+            file_put_contents($release->path(), strrev($bytes));
+            $this->get('/mobile-app/download')->assertNotFound();
+            $this->get('/mobile-app?lang=en')->assertDontSee('href="/mobile-app/download"', false);
+        } finally {
+            @unlink($release->path());
+            @unlink($folder.'/release.json');
+            rmdir($folder);
+        }
+    }
+
+    public function test_guest_pages_render_real_localized_content_and_keep_accounts_private(): void
+    {
+        $this->withoutVite();
+        foreach (['login', 'register', 'register/candidate', 'register/employer', 'forgot-password', 'candidate', 'admin', 'employer', 'help', 'report-content', 'changelog'] as $path) {
+            $this->get('/'.$path.'?lang=lt')->assertOk()->assertHeader('Content-Language', 'lt')
+                ->assertSee('id="portal-page-content"', false)->assertSee('href="/jobs?lang=lt"', false)
+                ->assertDontSee('id="workspace-page-content"', false)->assertDontSee('startup-skeleton')
+                ->assertSee('noindex, nofollow');
+        }
+        $this->get('/changelog')->assertSee('Pakeitimų istorija');
     }
 }

@@ -12,7 +12,14 @@
       "de": "Oslo",
       "en": "Oslo",
       "es": "Oslo",
-      "pt": "Oslo"
+      "pt": "Oslo",
+      "lt": "Oslas",
+      "ru": "Осло",
+      "pl": "Oslo",
+      "lv": "Oslo",
+      "et": "Oslo",
+      "uk": "Осло",
+      "it": "Oslo"
     },
     "alternate_names": [
       "Oslo County"
@@ -54,7 +61,14 @@
       "de": "Møre og Romsdal",
       "en": "Møre og Romsdal",
       "es": "More og Romsdal",
-      "pt": "More og Romsdal"
+      "pt": "More og Romsdal",
+      "lt": "Miorė ir Rumsdalis",
+      "ru": "Мёре-ог-Ромсдал",
+      "pl": "Møre og Romsdal",
+      "lv": "Mēre un Rumsdāle",
+      "et": "Møre og Romsdal",
+      "uk": "Мере-ог-Ромсдал",
+      "it": "Møre og Romsdal"
     },
     "alternate_names": [
       "More og Romsdal fylke"
@@ -95,7 +109,8 @@
       "lt": "Estfoldas",
       "lv": "Estfolla",
       "uk": "Естфол",
-      "ru": "Эстфолл"
+      "ru": "Эстфолл",
+      "fr": "Comté d’Østfold"
     },
     "alternate_names": [
       "Ostfold",
@@ -139,7 +154,14 @@
       "fr": "Buskerud",
       "de": "Buskerud",
       "es": "Buskerud",
-      "pt": "Buskerud"
+      "pt": "Buskerud",
+      "lt": "Biuskeriudas",
+      "ru": "Бускеруд",
+      "pl": "Buskerud",
+      "lv": "Buskeruda",
+      "et": "Buskerud",
+      "uk": "Бускерюд",
+      "it": "Buskerud"
     }
   },
   {
@@ -210,7 +232,9 @@
     "external_id": "12110596",
     "labels": {
       "lv": "Agdere",
-      "uk": "Агдер"
+      "uk": "Агдер",
+      "ru": "Агдер",
+      "es": "Reino de Agder"
     }
   },
   {
@@ -224,7 +248,8 @@
     "labels": {
       "ru": "Вестланн",
       "lv": "Vestlanne",
-      "uk": "Вестланн"
+      "uk": "Вестланн",
+      "es": "Provincia de Vestland\""
     }
   },
   {

@@ -1,7 +1,9 @@
 import * as apiRoutes from '@/generated/apiRoutes';
 import client from '@/api/client';
 
-export const reportKinds = ['query', 'page', 'country', 'device', 'sitemaps'] as const;
+import { SearchConsoleReport } from '@/generated/enums';
+
+export const reportKinds = Object.values(SearchConsoleReport);
 type ReportKind = typeof reportKinds[number];
 type Provider = 'google_search_console' | 'bing_webmaster';
 type Status = 'not_configured' | 'unavailable' | 'available' | 'no_data' | 'unsupported';

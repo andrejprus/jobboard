@@ -18,7 +18,8 @@
       "uk": "Ааргау",
       "es": "Argovia",
       "et": "Aargau kanton",
-      "pl": "Argowia"
+      "pl": "Argowia",
+      "de": "Aargau"
     },
     "alternate_names": [
       "Aargau"
@@ -43,7 +44,8 @@
       "uk": "Аппенцелль-Іннерроден",
       "es": "Appenzell Rodas Interiores",
       "et": "Appenzell Innerrhoden",
-      "pl": "Appenzell Innerrhoden"
+      "pl": "Appenzell Innerrhoden",
+      "de": "Appenzell Innerrhoden"
     }
   },
   {
@@ -65,7 +67,8 @@
       "uk": "Аппенцелль-Ауссерроден",
       "es": "Appenzell Rodas Exteriores",
       "et": "Appenzell Ausserrhoden",
-      "pl": "Appenzell Ausserrhoden"
+      "pl": "Appenzell Ausserrhoden",
+      "de": "Appenzell Außerrhoden"
     }
   },
   {
@@ -87,7 +90,8 @@
       "uk": "Берн",
       "es": "Berna",
       "et": "Berni kanton",
-      "pl": "Berno"
+      "pl": "Berno",
+      "de": "Bern"
     },
     "alternate_names": [
       "Bern"
@@ -112,7 +116,8 @@
       "uk": "Базель-Ланд",
       "es": "Basilea-Campiña",
       "et": "Basel-Landschaft",
-      "pl": "Bazylea-Okręg"
+      "pl": "Bazylea-Okręg",
+      "de": "Basel-Landschaft"
     }
   },
   {
@@ -159,7 +164,8 @@
       "uk": "Фрібур",
       "es": "Friburgo",
       "et": "Fribourgi kanton",
-      "pl": "Fryburg"
+      "pl": "Fryburg",
+      "de": "Freiburg"
     },
     "alternate_names": [
       "Fribourg"
@@ -211,7 +217,8 @@
       "uk": "Гларус",
       "es": "Cantón de Glaris",
       "et": "Glaruse kanton",
-      "pl": "Glarus"
+      "pl": "Glarus",
+      "de": "Glarus"
     }
   },
   {
@@ -259,7 +266,8 @@
       "uk": "Юра",
       "ru": "Юра",
       "pt": "Jura",
-      "pl": "Jura"
+      "pl": "Jura",
+      "fr": "canton du Jura"
     },
     "alternate_names": [
       "Canton de Jura"
@@ -310,7 +318,8 @@
       "uk": "Невшатель",
       "ru": "Невшатель",
       "pt": "Neuchâtel",
-      "pl": "Neuchâtel"
+      "pl": "Neuchâtel",
+      "fr": "canton de Neuchâtel"
     },
     "alternate_names": [
       "Canton de Neuchatel",
@@ -336,7 +345,8 @@
       "uk": "Нідвальден",
       "es": "Nidwalden",
       "et": "Nidwalden",
-      "pl": "Nidwalden"
+      "pl": "Nidwalden",
+      "de": "Nidwalden"
     }
   },
   {
@@ -358,7 +368,8 @@
       "uk": "Обвальден",
       "es": "Obwalden",
       "et": "Obwalden",
-      "pl": "Obwalden"
+      "pl": "Obwalden",
+      "de": "Obwalden"
     }
   },
   {
@@ -377,7 +388,10 @@
       "es": "Cantón de San Galo",
       "pt": "São Galo",
       "ru": "Санкт-Галлен",
-      "uk": "Санкт-Галлен"
+      "uk": "Санкт-Галлен",
+      "lt": "Sankt Galeno kantonas",
+      "lv": "Sanktgallenes kantons",
+      "et": "Sankt Galleni kanton"
     },
     "alternate_names": [
       "Saint Gallen"
@@ -402,7 +416,8 @@
       "uk": "Шаффгаузен",
       "es": "Cantón de Schaffhausen",
       "et": "Schaffhauseni kanton",
-      "pl": "Szafuza"
+      "pl": "Szafuza",
+      "de": "Schaffhausen"
     }
   },
   {
@@ -424,7 +439,8 @@
       "uk": "Золотурн",
       "es": "Soleura",
       "et": "Solothurni kanton",
-      "pl": "Solura"
+      "pl": "Solura",
+      "de": "Solothurn"
     },
     "alternate_names": [
       "Solothurn"
@@ -449,7 +465,8 @@
       "uk": "Швіц",
       "es": "Schwyz",
       "et": "Schwyzi kanton",
-      "pl": "Schwyz"
+      "pl": "Schwyz",
+      "de": "Schwyz"
     }
   },
   {
@@ -471,7 +488,8 @@
       "uk": "Тургау",
       "es": "Turgovia",
       "et": "Thurgau kanton",
-      "pl": "Turgowia"
+      "pl": "Turgowia",
+      "de": "Thurgau"
     }
   },
   {
@@ -492,7 +510,9 @@
       "uk": "Тічино",
       "ru": "Тичино",
       "pt": "Ticino",
-      "pl": "Ticino"
+      "pl": "Ticino",
+      "en": "Ticino",
+      "it": "canton Ticino"
     },
     "alternate_names": [
       "Cantone Ticino"
@@ -517,7 +537,8 @@
       "uk": "Урі",
       "es": "Uri",
       "et": "Uri kanton",
-      "pl": "Uri"
+      "pl": "Uri",
+      "de": "Uri"
     }
   },
   {
@@ -539,7 +560,8 @@
       "uk": "Во",
       "es": "Vaud",
       "et": "Vaud' kanton",
-      "pl": "Vaud"
+      "pl": "Vaud",
+      "fr": "canton de Vaud"
     }
   },
   {
@@ -561,7 +583,8 @@
       "uk": "Вале",
       "es": "Valais",
       "et": "Valais' kanton",
-      "pl": "Valais"
+      "pl": "Valais",
+      "de": "Wallis"
     }
   },
   {
@@ -583,7 +606,8 @@
       "uk": "Цуг",
       "es": "Cantón de Zug",
       "et": "Zugi kanton",
-      "pl": "Zug"
+      "pl": "Zug",
+      "de": "Zug"
     }
   },
   {

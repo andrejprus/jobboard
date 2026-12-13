@@ -71,14 +71,17 @@ $notificationPage = [
 
 $jobAmount = ['type' => 'string', 'pattern' => '^(?:0|[1-9][0-9]{0,8})(?:[.][0-9]{1,4})?$',
     'description' => 'Точная сумма в основных денежных единицах. Требует salary_currency и salary_period.'];
-$jobFlags = array_fill_keys(['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new'],
+$jobFlags = array_fill_keys(['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new', 'business_travel_required'],
     ['type' => 'integer', 'enum' => [0, 1]]);
 $jobLists = [
+    ...array_fill_keys(['category_ids[]', 'subcategory_ids[]', 'profession_ids[]', 'certifications[]'],
+        ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id]),
     'skills[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
     'languages[]' => ['type' => 'array', 'maxItems' => 12, 'uniqueItems' => true, 'items' => $text(20)],
     'benefits[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $text(80)],
 ];
 $jobSearch = [
+    'specialization_id' => $id, 'schedule_type' => $backed(JobScheduleType::class), 'contract_type' => $text(80),
     ...$place, ...$placeNames, 'location' => $text(150), 'search' => $text(255), 'q' => $text(150),
     'category_id' => $id, 'subcategory_id' => $id, 'profession_id' => $id, 'company_id' => $id,
     'type' => [...$id, 'description' => 'Прежний идентификатор типа занятости.'],
@@ -87,7 +90,8 @@ $jobSearch = [
     'radius_km' => [...$id, 'maximum' => 500, 'description' => 'Радиус от города с координатами, в пределах выбранной страны.'],
     'salary_min' => $jobAmount, 'salary_max' => $jobAmount,
     'salary_currency' => ['type' => 'string', 'pattern' => '^[A-Z]{3}$'],
-    'salary_period' => $backed(SalaryPeriod::class),
+    'salary_period' => ['type' => 'string', 'enum' => [...SalaryPeriod::values(), \App\Filters\Jobs\JobSearchFilters::AS_REPORTED],
+        'description' => 'reported сравнивает опубликованные суммы без пересчёта времени. Для конкретного периода требуется подтверждённая единица оплаты.'],
     'experience_level' => $text(80), 'education_level' => $text(80),
     'published_within' => $backed(JobDateFilter::class),
     'sort' => [...$backed(JobSearchSort::class),

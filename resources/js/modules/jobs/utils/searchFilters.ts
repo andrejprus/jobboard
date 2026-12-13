@@ -9,17 +9,18 @@ export const scalarFilters = [
     'category_key', 'subcategory_code', 'profession_code',
     'country_code', 'region_id', 'city_id', 'radius_km', 'country', 'city', 'location',
     'employment_type', 'work_mode', 'salary_min', 'salary_max', 'salary_currency', 'salary_period',
-    'experience_level', 'education_level', 'published_within',
+    'experience_level', 'education_level', 'published_within', 'schedule_type', 'contract_type',
 ] as const;
 export const taxonomyFields = [
     { field: 'category_ids', primary: 'category_id', kind: 'categories', alias: 'category_key' },
     { field: 'subcategory_ids', primary: 'subcategory_id', kind: 'subcategories', alias: 'subcategory_code' },
     { field: 'profession_ids', primary: 'profession_id', kind: 'professions', alias: 'profession_code' },
 ] as const;
-export const listFilters = ['skills', 'languages', 'benefits', ...taxonomyFields.map(({ field }) => field)] as const;
-export const flagFilters = ['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new'] as const;
+export const listFilters = ['skills', 'languages', 'benefits', 'certifications', ...taxonomyFields.map(({ field }) => field)] as const;
+export const flagFilters = ['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new', 'business_travel_required'] as const;
 export const sortOptions = Object.values(JobSearchSort);
-export const payPeriods = Object.values(SalaryPeriod);
+export const defaultSalarySearch = { salary_currency: 'EUR', salary_period: 'reported' } as const;
+export const payPeriods = [defaultSalarySearch.salary_period, ...Object.values(SalaryPeriod)];
 
 export type ScalarFilter = typeof scalarFilters[number];
 export type ListFilter = typeof listFilters[number];
@@ -62,6 +63,8 @@ export const fieldLabels: Record<FilterKey, string> = {
     salary_max: 'jobForm.ui.maximum-salary', salary_currency: 'common.ui.currency', salary_period: 'common.ui.pay-period',
     experience_level: 'jobForm.ui.career-level', education_level: 'jobForm.ui.education-level',
     skills: 'common.ui.skills', languages: 'candidate.records.section.languages', benefits: 'company.public.field.benefits',
+    certifications: 'jobs.detail.certificates', schedule_type: 'jobForm.fields.scheduleType',
+    contract_type: 'jobForm.ui.contract-type', business_travel_required: 'jobForm.fields.businessTravel',
     published_within: 'jobs.search.publishedWithin', has_salary: 'jobs.search.hasSalary',
     verified_company: 'jobs.search.verifiedCompany', no_experience: 'jobs.search.noExperience', internship: 'jobs.search.internship',
     relocation: 'jobForm.ui.relocation-assistance', visa_sponsorship: 'jobForm.ui.visa-sponsorship', only_new: 'jobs.search.onlyNew',
@@ -100,7 +103,7 @@ export function searchPage(query: LocationQuery): number {
 export function searchQuery(filters: SearchSelection, page = 1, preview?: string): LocationQueryRaw {
     const query: LocationQueryRaw = { ...filters };
     // Brackets preserve all selected IDs in the first server-rendered response as well as Vue Router.
-    for (const { field } of taxonomyFields) {
+    for (const field of listFilters) {
         if (filters[field]?.length) query[field + '[]'] = filters[field];
         delete query[field];
     }

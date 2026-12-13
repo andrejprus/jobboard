@@ -27,6 +27,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 final class JobSearchFilters
 {
+    /** Search by the stated amount, without time conversion or inferring the unit. */
+    public const AS_REPORTED = 'reported';
+
     /**
      * @param  Builder<JobListing>  $query
      * @param  array<int, list<string>>|null  $professions
@@ -113,6 +116,9 @@ final class JobSearchFilters
         $workMode = $filters['work_mode'] ?? null;
         $details = array_filter([
             'work_format' => is_string($workMode) ? (JobWorkMode::tryFrom($workMode)?->referenceCode() ?? $workMode) : null,
+            'conditions->schedule_type' => $filters['schedule_type'] ?? null,
+            'conditions->contract_type' => $filters['contract_type'] ?? null,
+            'conditions->business_travel_required' => ($filters['business_travel_required'] ?? false) ? true : null,
             'career_level' => $filters['experience_level'] ?? null,
             'education_level' => $filters['education_level'] ?? null,
             'experience_min' => ($filters['no_experience'] ?? false) ? 0 : null,
@@ -122,8 +128,9 @@ final class JobSearchFilters
         $salary = self::sort($filters)->sortsSalary() || ($filters['has_salary'] ?? false)
             || isset($filters['salary_currency']) || isset($filters['salary_period']);
 
-        if ($details !== [] || $salary || ! empty($filters['languages']) || ! empty($filters['benefits'])) {
-            $query->whereHas('jobFormDetails', function (Builder $form) use ($details, $salary, $filters): void {
+        $certifications = $filters['certifications'] ?? [];
+        if ($details !== [] || $salary || $certifications || ! empty($filters['languages']) || ! empty($filters['benefits'])) {
+            $query->whereHas('jobFormDetails', function (Builder $form) use ($details, $salary, $filters, $certifications): void {
                 foreach ($details as $path => $value) {
                     $column = 'data->'.$path;
                     if (is_bool($value)) {
@@ -133,6 +140,10 @@ final class JobSearchFilters
                     } else {
                         $form->where($column, $value);
                     }
+                }
+                if ($certifications) {
+                    $form->whereHas('visibleCertifications', static fn (Builder $entries) => $entries
+                        ->whereKey($certifications)->withoutInactiveAncestors(), '=', count($certifications));
                 }
                 foreach ($filters['languages'] ?? [] as $language) {
                     $form->where(function (Builder $matches) use ($language): void {
@@ -194,7 +205,7 @@ final class JobSearchFilters
     {
         $currency = $filters['salary_currency'] ?? null;
         $period = $filters['salary_period'] ?? null;
-        $period = is_string($period) ? (SalaryPeriod::tryFrom($period) ?? $period) : null;
+        $period = is_string($period) && $period !== self::AS_REPORTED ? (SalaryPeriod::tryFrom($period) ?? $period) : null;
         JsonFlag::enabled($query, 'data->salary->visible');
         $query->where(fn (Builder $available) => $available->whereNotNull('salary_min_minor')->orWhereNotNull('salary_max_minor'))
             ->when($currency !== null, fn (Builder $salary) => $salary->where('data->salary->currency', $currency))

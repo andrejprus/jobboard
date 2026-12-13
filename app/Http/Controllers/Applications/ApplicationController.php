@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Applications;
 
 use App\Actions\Applications\SubmitApplication;
 use App\Data\Applications\ApplicationSubmission;
-use App\Data\Applications\ApplicationSubmissionFailure;
+use App\Enums\Applications\ApplicationSubmissionFailure;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Applications\LegacyApplicationPageRequest;
 use App\Http\Requests\Applications\SubmitApplicationRequest;

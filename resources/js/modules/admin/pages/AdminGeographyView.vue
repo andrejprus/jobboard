@@ -1,7 +1,9 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
+import FormCombobox from '@/components/forms/FormCombobox.vue';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
+import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
@@ -18,6 +20,8 @@ const { text } = useGeographyLabels();
 const query = ref('');
 const term = computed(() => query.value.trim());
 const selected = ref([]);
+const matches = shallowRef({ options: [], pending: false, failed: false });
+const picked = shallowRef(null);
 const editor = ref(null);
 const revision = ref(0);
 const exporting = ref(false);
@@ -26,7 +30,23 @@ const crumbs = computed(() => [{ label: text('title') }, ...selected.value.map((
     label: geographicName(row), country: 'phone_code' in row ? row.code : undefined,
 }))]);
 
-watch(term, () => { selected.value = []; });
+function search(value) {
+    picked.value = null;
+    selected.value = [];
+    query.value = value;
+}
+
+function choose(option) {
+    picked.value = option;
+    selected.value = option?.trail ?? [];
+}
+
+function updateMatches(page) {
+    matches.value = page;
+    if (picked.value && !page.pending && !page.failed) {
+        choose(page.options.find(({ value }) => value === picked.value.value));
+    }
+}
 
 function edit(kind, record, trail) {
     selected.value = trail;
@@ -79,15 +99,24 @@ async function exportRows() {
         <UiAlert v-if="exportError" variant="danger" announce :title="text('exportError')" />
         <div class="mb-4 space-y-3">
             <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
-            <FormField icon="search" :label="text('search')" class="max-w-md">
-                <FormSearchInput v-model="query" :placeholder="text('searchPlaceholder')" maxlength="100">
-                    <template #prefix><UiIcon name="search" /></template>
-                </FormSearchInput>
+            <FormField icon="search" id="admin-geography-search" name="q" :label="text('search')" class="location-search-panel">
+                <FormCombobox :model-value="picked?.value" :selected-label="picked?.label ?? query" :clearable-selection="Boolean(query)"
+                    :options="matches.options" :options-loading="matches.pending" :filter="false" aria-autocomplete="list"
+                    :placeholder="text('searchPlaceholder')" maxlength="100" @search="search" @select="choose">
+                    <template #prefix><UiCountryFlag :code="picked?.code" /></template>
+                    <template #option="{ option }">
+                        <UiFlagLabel :code="option.code">
+                            <span class="block">{{ option.label }}</span>
+                            <span class="block text-xs text-muted">{{ option.description }}</span>
+                        </UiFlagLabel>
+                    </template>
+                    <template #empty>{{ text(matches.pending ? 'loading' : matches.failed ? 'fetchError' : 'empty') }}</template>
+                </FormCombobox>
             </FormField>
         </div>
         <UiCard>
             <GeographyBranch :kind="term ? 'search' : 'countries'" :query="term" :revision="revision"
-                @inspect="selected = $event" @edit="edit" @add="add" />
+                :selected-key="picked?.value" @results="updateMatches" @inspect="selected = $event" @edit="edit" @add="add" />
         </UiCard>
         <GeographyEditor v-if="editor" v-bind="editor" @close="editor = null" @saved="saved" />
     </section>

@@ -62,6 +62,22 @@ final class ImportGeographyAttributes
         ];
     }
 
+    /** Keep editorial labels unless they exactly match a superseded value in the release. */
+    public static function regionLabels(array $row, array $saved): array
+    {
+        $labels = self::labels($row);
+        $replaced = self::labels(['labels' => $row['replaced_labels'] ?? []]);
+        foreach ($saved as $locale => $value) {
+            if (is_string($value) && trim($value) !== ''
+                && (! isset($labels[$locale]) || $value !== ($replaced[$locale] ?? null))) {
+                $labels[$locale] = $value;
+            }
+        }
+        ksort($labels, SORT_STRING);
+
+        return $labels;
+    }
+
     public static function names(array $row, ?object $old, array $aliases = []): array
     {
         $name = self::text($row, 'name', 255);

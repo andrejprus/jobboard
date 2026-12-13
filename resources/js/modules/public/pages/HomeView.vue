@@ -25,6 +25,7 @@ import HomeJobSearch from '../components/HomeJobSearch.vue';
 import { loadPublicHome } from '../api';
 import { faqLink, publicDiscoveryLinks } from '../footerLinks';
 
+const UztVacancies = defineAsyncComponent(() => import('@/modules/jobs/components/UztVacancies.vue'));
 const StateBlock = defineAsyncComponent(() => import('@/components/feedback/StateBlock.vue'));
 
 const auth = useAuthStore();
@@ -119,7 +120,8 @@ watch([() => route.query.section, loading], ([section, pending]) => {
                 <JobListSkeleton v-if="loading && !overview" :label="t('jobs.search.loading')" :columns="3" compact />
                 <StateBlock v-else-if="error && !overview" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="revision++" />
                 <JobList v-else-if="overview?.latest_jobs.length" :jobs="overview.latest_jobs" :columns="3" variant="compact" load-logos-when-visible />
-                <StateBlock v-else :title="t('home.noOpenJobs')" />
+                <StateBlock v-else-if="!overview?.uzt?.data.length" :title="t('home.noOpenJobs')" />
+                <UztVacancies v-if="overview?.uzt?.data.length" :items="overview.uzt.data" />
             </section>
 
             <template v-if="overview">

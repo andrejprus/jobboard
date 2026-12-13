@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from national import NATIONAL, region, settlement
 from regions import COUNTRY_TYPES, ENDONYMS, IE_CODES, IE_PRINCIPAL, LT_CODES, PL_GEO_CODES, SUFFIXES, TYPES
 from sources import COUNTRIES, DIRECT, DISABLED, EXTRA_DUMPS, LOCALES, NATIVE_LOCALES, fetch_sources
+from subdivisions import enrich_regions, regional_labels
 
 P_TYPES = {
     "PPLC": "city", "PPLA": "settlement", "PPLA2": "settlement", "PPLA3": "settlement",
@@ -440,6 +441,7 @@ def source_details(metadata):
 
 def prepare(cache, output):
     metadata = fetch_sources(cache)
+    subdivisions = regional_labels(lambda name: (cache / name).read_bytes())
     national = official_insert(cache)
     adm1 = code_table(cache / "admin1CodesASCII.txt")
     adm2 = code_table(cache / "admin2Codes.txt")
@@ -473,6 +475,7 @@ def prepare(cache, output):
                     areas.append(area)
             areas, places, stats = generate_geo_places(cache, country, labels, areas, paths, ids, hierarchy, adm2, features)
         areas.sort(key=lambda row: row["code"])
+        enrich_regions(areas, subdivisions)
         places.sort(key=lambda row: (row["region_code"] or "", row["name"], row["source"], row["external_id"]))
         if not places or (not areas and country not in DIRECT):
             raise ValueError(f"Empty required geography for {country}: {stats}")

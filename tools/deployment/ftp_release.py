@@ -115,6 +115,7 @@ def managed(path):
     return allowed and not any(
         part.lower().startswith(('.env', '.jobboard-', '.git'))
         or re.search(r'\.(?:sqlite[0-9]*|db)(?:$|[-.])', part, re.IGNORECASE)
+        or (path != 'public_html/.htaccess' and part.lower().startswith(('.htaccess', '.user.ini', 'php.ini', '.htpasswd')))
         or part in ('.DS_Store', 'auth.json')
         for part in parts
     )
@@ -161,6 +162,14 @@ def release_files(root):
                 for block in iter(lambda: stream.read(1024 * 1024), b''):
                     digest.update(block)
                 files[name] = File(source, stream.tell(), digest.hexdigest())
+    android = 'jobboard/resources/android/'
+    if android + 'release.json' in files or android + 'jobboard.apk' in files:
+        apk = files.get(android + 'jobboard.apk')
+        if not apk or android + 'release.json' not in files:
+            raise ValueError('Неполный выпуск Android.')
+        info = json.loads(files[android + 'release.json'].source.read_text())
+        if apk.digest != info.get('sha256') or apk.size != info.get('bytes'):
+            raise ValueError('APK не соответствует подписанному выпуску.')
     missing = REQUIRED_FILES - files.keys()
     if missing:
         raise ValueError(f'Выпуск неполный. Отсутствуют {", ".join(sorted(missing))}.')
@@ -496,7 +505,7 @@ def content_digest(files, uploads):
     return digest.hexdigest()
 
 
-def publish_bundle(remote, files, uploads, url):
+def publish_bundle(remote, files, uploads, url, *, clean=False):
     print('Собираю архив для передачи выпуска.')
     remote_archive = f'{LOCK}/release.zip'
     runner_name = f'jobboard-stage-{uuid4().hex}.php'
@@ -531,6 +540,9 @@ def publish_bundle(remote, files, uploads, url):
             runner = runner.replace('__KEY_HASH__', hashlib.sha256(key.encode()).hexdigest())
             runner = runner.replace('__ARCHIVE_HASH__', digest.hexdigest())
             runner = runner.replace('__EXPIRES_AT__', str(int(time()) + 600))
+            if clean:
+                cleanup = (SOURCE / 'tools/deployment/clean-code.php').read_text().split('declare(strict_types=1);', 1)[1]
+                runner = runner.replace('/* __CLEAN_CODE__ */', cleanup).replace("'__CLEAN_DIGEST__'", repr(content_digest(files, uploads)))
             remote.put_bytes(runner_name, runner.encode())
             print('Размещаю файлы в закрытых каталогах.')
             request = Request(f'{url}/{runner_name}', method='POST', headers={'X-JobBoard-Release-Key': key})
@@ -551,6 +563,10 @@ def publish_bundle(remote, files, uploads, url):
                 raise ValueError('Сервер не подтвердил размещение всех файлов выпуска.')
             if result.get('content_sha256') != content_digest(files, uploads):
                 raise ValueError('Контрольная сумма записанных файлов не совпала с выпуском.')
+            if clean:
+                if not result.get('removed'):
+                    raise ValueError('Не подтверждено удаление прежнего кода.')
+                print('Удалено файлов прежнего выпуска:', result['removed'])
             print(f'Проверены SHA-256 записанных файлов: {progress.completed}.')
         finally:
             for path in (runner_name, remote_archive):
@@ -558,7 +574,7 @@ def publish_bundle(remote, files, uploads, url):
                     remote.delete(path)
 
 
-def publish(remote, files, plan, bundle_url=None):
+def publish(remote, files, plan, bundle_url=None, *, clean=False):
     old, pending, uploads, obsolete = plan
     for directory in RUNTIME_DIRS:
         remote.ensure_dir(directory)
@@ -567,7 +583,7 @@ def publish(remote, files, plan, bundle_url=None):
         retained = {path: digest for path, digest in old.items() if path not in uploads}
         remote.write_state(retained, pending | set(uploads))
     if uploads and bundle_url:
-        publish_bundle(remote, files, uploads, bundle_url)
+        publish_bundle(remote, files, uploads, bundle_url, clean=clean)
     elif uploads:
         progress = Progress(len(uploads))
         try:
@@ -691,7 +707,22 @@ def run(ftp, directory, release, args):
         remote.check_empty_lock(recover)
     if force_upload:
         print('Полная перезапись файлов выпуска, включая совпадающие с предыдущим манифестом.')
-    plan = make_plan(remote, files, args.web_root, force_upload=force_upload)
+    clean = vars(args).get('clean_code', False)
+
+    def plan_release():
+        if not clean:
+            return make_plan(remote, files, args.web_root, force_upload=force_upload)
+        if not active_rules or remote.file('jobboard/.env') is None or 'jobboard/resources/android/jobboard.apk' not in files:
+            raise ValueError('Для переустановки требуется настроенный сайт и полный выпуск с APK.')
+        old, pending = previous_state(remote)
+        # All code trees are scanned and replaced in the authenticated server handler.
+        stale = sorted(path for path in (old.keys() | pending) - files.keys()
+                       if not path.startswith(('public_html/build/', *('jobboard/' + tree for tree in APP_ROOTS)))
+                       and path != 'public_html/.htaccess' and remote.file(path) is not None)
+        print('Полная очистка каталогов кода перед установкой. Настройки и данные сохраняются.')
+        return old, pending, sorted(files, key=upload_order), stale
+
+    plan = plan_release()
     _, pending, uploads, obsolete = plan
     mib = sum(files[path].size for path in uploads) / (1024 * 1024)
     print(f'К загрузке {len(uploads)} файлов ({mib:.1f} МиБ). К удалению {len(obsolete)} файлов.')
@@ -704,7 +735,7 @@ def run(ftp, directory, release, args):
         print('Предварительная проверка завершена. На сервере изменений нет.')
         return
     with remote.lock(recover):
-        if make_plan(remote, files, args.web_root, force_upload=force_upload) != plan:
+        if plan_release() != plan:
             raise ValueError('Сервер изменился после проверки. Запустите публикацию заново.')
         bundle_url = None
         if args.web_root:
@@ -715,7 +746,7 @@ def run(ftp, directory, release, args):
                 bundle_url = args.web_root
         if args.initialize:
             initialize_site(remote, release, args.web_root)
-        publish(remote, files, plan, bundle_url)
+        publish(remote, files, plan, bundle_url, clean=clean)
         if args.migrate:
             migrate_release(remote, args.web_root, inventory)
         if args.seed_system:
@@ -769,6 +800,7 @@ def main():
     options.add_argument('--dry-run', action='store_true', help='показать план без изменений на сервере')
     options.add_argument('--apply', action='store_true', help='публиковать, этот режим применяется по умолчанию')
     parser.add_argument('--release-dir', type=Path, help='использовать готовый каталог выпуска')
+    parser.add_argument('--clean-code', action='store_true', help='переустановить каталоги приложения и сборку без удаления данных')
     parser.add_argument('--force-upload', action='store_true', help='передать все файлы выпуска поверх серверных без переноса локальной базы')
     parser.add_argument('--replace-site', action='store_true', help='заменить прикладные данные и вложения сайта локальными')
     parser.add_argument('--preview-fixture', type=Path, help='новая изолированная демонстрация для --replace-site')
@@ -784,6 +816,9 @@ def main():
     args = parser.parse_args()
     password = None
     try:
+        if args.clean_code and (not args.web_root or not args.force_upload or not args.migrate or args.replace_site
+                                or args.initialize or args.merge_data or args.data_only or args.seed_system):
+            raise ValueError('Для --clean-code укажите --force-upload --migrate и --apply или --dry-run без замены данных или посева.')
         if args.replace_site:
             if (not (args.apply or args.dry_run) or not args.migrate or args.seed_system or not args.release_dir
                     or not args.preview_fixture or args.force_upload == args.resume_site

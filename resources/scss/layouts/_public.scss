@@ -264,11 +264,7 @@
   }
 
   .job-filter-form[data-drawer] {
-    --job-filter-padding: var(--ui-space-2);
-  }
-
-  .job-filter-accordion :is(.ui-accordion-trigger, .ui-accordion-content) {
-    padding-inline: var(--job-filter-padding, var(--ui-space-4));
+    --job-filter-padding: 0px;
   }
 
   .job-filter-accordion .ui-accordion-trigger > svg {
@@ -546,9 +542,30 @@
 
 .guest-header-action.ui-button {
   min-inline-size: var(--ui-control-height);
-  padding-inline: var(--ui-space-1);
+  padding-inline: var(--ui-space-4);
+}
 
-  @variant sm {
-    padding-inline: var(--ui-space-4);
+.public-navigation-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-1);
+  padding-block: var(--ui-space-2);
+  border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+
+  @variant lg {
+    display: flex;
+
+    li { flex: 1 1 auto; }
+  }
+
+  .public-navigation-link {
+    justify-content: center;
+    padding-block: var(--ui-space-2);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  [aria-current="page"] {
+    box-shadow: inset 0 calc(-1 * var(--ui-border-width) * 2) var(--ui-color-primary);
   }
 }

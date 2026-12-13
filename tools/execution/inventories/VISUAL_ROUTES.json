@@ -221,7 +221,8 @@
         "editor",
         "jobs",
         "offers",
-        "public"
+        "public",
+        "home"
       ],
       "fixture": "static"
     },
@@ -239,7 +240,8 @@
         "editor",
         "jobs",
         "offers",
-        "public"
+        "public",
+        "home"
       ],
       "fixture": "static"
     },

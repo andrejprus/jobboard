@@ -9,11 +9,27 @@ test('mobile app page explains live updates and footer links include icons at co
         await expect(main.getByRole('heading', { level: 1, name: 'Portal Fixture on Android' })).toBeVisible();
         await expect(main.getByText(/changes to the website appear in the app/u)).toBeVisible();
         await expect(main.getByRole('heading', { name: 'Find work that fits your life' })).toBeVisible();
-        await expect(main.getByRole('button', { name: 'APK is being prepared' })).toBeVisible();
+        const release = page.locator('meta[name="android-release"]');
+        if (await release.count()) {
+            const link = main.getByRole('link', { name: 'Download APK', exact: true });
+            await expect(link).toHaveAttribute('href', '/mobile-app/download');
+            await expect(link).toHaveAttribute('download', /^JobBoard-\d+\.\d+\.\d+\.apk$/u);
+            if (width === 390) {
+                const [file] = await Promise.all([page.waitForEvent('download'), link.click()]);
+                expect(await file.failure()).toBeNull();
+                const { createHash } = await import('node:crypto');
+                const hash = createHash('sha256');
+                for await (const chunk of await file.createReadStream()) hash.update(chunk);
+                expect(hash.digest('hex')).toBe(await release.getAttribute('data-sha256'));
+            }
+        } else {
+            await expect(main.getByRole('status')).toContainText('APK is being prepared');
+            await expect(main.locator('a[download]')).toHaveCount(0);
+        }
         await expect(page.locator('body')).toHaveJSProperty('scrollWidth', width);
 
         const links = page.locator('.site-footer nav a');
-        expect(await links.count()).toBeGreaterThan(0);
+        await expect(links.first()).toBeAttached();
         for (const link of await links.all()) {
             await expect(link.locator('.ui-icon')).toHaveCount(1);
         }

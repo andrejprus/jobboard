@@ -3,6 +3,7 @@
 namespace Tests\Feature\Seo;
 
 use App\Enums\Identity\AdminLevel;
+use App\Enums\Seo\SeoTemplateType;
 use App\Models\Seo\SeoTemplate;
 use App\Models\Users\User;
 use App\Services\Seo\SeoConfiguration;
@@ -156,6 +157,6 @@ final class SeoManagementTest extends TestCase
 
         $this->seed([SeoSettingsSeeder::class, SeoTemplatesSeeder::class]);
         $this->assertSame(['title' => 'Redaguotas šablonas'], $template->refresh()->data);
-        $this->assertDatabaseCount(SeoTemplate::class, 12 * count(SeoConfiguration::TEMPLATE_TYPES));
+        $this->assertDatabaseCount(SeoTemplate::class, 12 * count(SeoTemplateType::values()));
     }
 }

@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-09.1",
-  "retrieved_at": "2026-12-09",
+  "version": "2026-12-13.1",
+  "retrieved_at": "2026-12-13",
   "license_notice": "Selected records, converted hierarchy and labels. Individual source licensing and exceptions apply.",
   "sources": {
     "geonames": {
@@ -615,6 +615,66 @@
           "last_modified": null,
           "content_type": "text/plain; charset=utf-8",
           "retrieved_at": "2026-12-09"
+        },
+        "cldr-subdivisions-en.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/en.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "997a14da1144bb66f36a829db1783afe41f7529e33070afbe964bdd8e387b1d2"
+        },
+        "cldr-subdivisions-lt.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/lt.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "fd6cd878dbafe294b99f7670026e570de463223ba411ac443323202f3e4bb87f"
+        },
+        "cldr-subdivisions-ru.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/ru.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "9ea401cea67c2a7b506340453a978569aa955457d108c3673a0776fe4d48329c"
+        },
+        "cldr-subdivisions-pl.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/pl.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "306a67aef7c7c0c5421947d5f53247b959ac5be59862cc9f5a41b39561149a97"
+        },
+        "cldr-subdivisions-lv.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/lv.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "49900006b526fa981cd03a76f8fcd042348803d3f3fbcf9d3eb96354218a99ab"
+        },
+        "cldr-subdivisions-et.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/et.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "bdcc7fdbe89e88fbda19435dbefb2a142b1573275ff7bfb59ca32dcbf2a77360"
+        },
+        "cldr-subdivisions-uk.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/uk.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "65f4d2daa1f31436bd15f4e281ffaa99d49991ad6327deca249d354ac3779ce3"
+        },
+        "cldr-subdivisions-de.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/de.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "7cb92c1ba2bcc2a8f14210c4adc4534260637aacdeeeb7a821fe5a989842b178"
+        },
+        "cldr-subdivisions-fr.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/fr.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "6b8127e03bff045e95517b77b2f74b5c9484761e4389693afe41eb477c45e765"
+        },
+        "cldr-subdivisions-es.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/es.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "287bde26d858e1564090f4fce680844fa7ef8644ae62030022fe165be9315ddf"
+        },
+        "cldr-subdivisions-it.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/it.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "d2b6245c56479ee8cbf74eb723120457051eadcd7c27b9a23db88a7660eec666"
+        },
+        "cldr-subdivisions-pt.xml": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/pt.xml",
+          "retrieved_at": "2026-12-13",
+          "sha256": "90184154e43949ea9e4d61a4570726addcad6f1cf0b12ef638f6ddb1fd7e422b"
         }
       }
     },
@@ -751,7 +811,7 @@
     },
     "LT/regions.json": {
       "records": 10,
-      "sha256": "a0b6addb52c54d8d59b0d29df889114ae0d24b24e22821b54184758cd7ca0707"
+      "sha256": "980bc2a8be1928e55e028a09a5a697c731879e9fdf5fd75d70afc7c91e4450c8"
     },
     "LT/cities.jsonl": {
       "records": 20881,
@@ -759,7 +819,7 @@
     },
     "LV/regions.json": {
       "records": 42,
-      "sha256": "f64614aaddf0b70238515b4f9eb5fa1868a1ad74bcaf5994e938225f49090c8f"
+      "sha256": "6d42e158904108bc02898e95d59eb83ae9dfc9563b5ad9e4bade6adc855b0928"
     },
     "LV/cities.jsonl": {
       "records": 6338,
@@ -767,7 +827,7 @@
     },
     "EE/regions.json": {
       "records": 15,
-      "sha256": "ed64ddb8d4392caa877045d7cd2f0cf00a25f04c7e910c8f1400f70acb49a5b2"
+      "sha256": "9eab416a77dc6a26c5fd680b4f2254e40eee82a73943758a863fe634ed8e8799"
     },
     "EE/cities.jsonl": {
       "records": 4717,
@@ -775,7 +835,7 @@
     },
     "PL/regions.json": {
       "records": 16,
-      "sha256": "eec414eda878f0d329763234e3ee5fa5a8904aaf3c4ed9b81894e8468e227df2"
+      "sha256": "217f1595bb551614504a19cc91d66da0c44a1b7abbe014a5cb2ada87f0ea8a23"
     },
     "PL/cities.jsonl": {
       "records": 101865,
@@ -783,7 +843,7 @@
     },
     "DE/regions.json": {
       "records": 16,
-      "sha256": "58ed8b04b101aed2b37cb66f53aa7568daf77f13c0b4959bca2a8823983a3842"
+      "sha256": "a951c663b1f091d01d5aa6e756b4465390c92138a426dd87302fceabd0aab0ef"
     },
     "DE/cities.jsonl": {
       "records": 46957,
@@ -791,7 +851,7 @@
     },
     "FR/regions.json": {
       "records": 18,
-      "sha256": "ac705805121d24a25716a6d95387c960a14bed619ac6a7d252698ed8ba25b0cd"
+      "sha256": "d27fa2cdb602e83838f4b5b6e664fa17dd45185cea99f2bb5a1c490d9faada77"
     },
     "FR/cities.jsonl": {
       "records": 85917,
@@ -799,7 +859,7 @@
     },
     "IT/regions.json": {
       "records": 20,
-      "sha256": "0d3161b10fa006f5ef8b10ee208eaeaf6d7c859f541149a31d97600e57335cee"
+      "sha256": "7591c64a89320b141b6b28c941f546b7f235967a664a653b9091976c371b0c36"
     },
     "IT/cities.jsonl": {
       "records": 62843,
@@ -807,7 +867,7 @@
     },
     "ES/regions.json": {
       "records": 19,
-      "sha256": "c32a5bb06ccfff00c287f0a6740cdc886c959e82b486a4e51f3623257f5fb562"
+      "sha256": "f62c352a2df1b3fb25731fae770106ca4e19f43bfc2d32d541c5c372c8e47392"
     },
     "ES/cities.jsonl": {
       "records": 30672,
@@ -815,7 +875,7 @@
     },
     "PT/regions.json": {
       "records": 20,
-      "sha256": "5c9509a694001c51d43b93c931ea86aecd53de142176c7ffe5cc70e873f734d3"
+      "sha256": "ba5b8760baf575316d17691b311dcc254119854e520a9013c055e145223279bd"
     },
     "PT/cities.jsonl": {
       "records": 16610,
@@ -823,7 +883,7 @@
     },
     "NL/regions.json": {
       "records": 12,
-      "sha256": "f493f69dda0eb32da914e517ab1117c4fc0a3ce22822ba033965ee6de5d84c35"
+      "sha256": "24a6e3ce1773961a21cf6c6b4ebf7a05f69a140ccabf9b2580c7ca6aec1b2b80"
     },
     "NL/cities.jsonl": {
       "records": 7787,
@@ -831,7 +891,7 @@
     },
     "BE/regions.json": {
       "records": 3,
-      "sha256": "667d567e50983e8142e59408f0cb4f52580d7ff740b0439f26600cddf81f70bd"
+      "sha256": "90bf48c45d156be6c86ce582be222d98678c5b5c993b87da161e31c941cecd24"
     },
     "BE/cities.jsonl": {
       "records": 12664,
@@ -839,7 +899,7 @@
     },
     "LU/regions.json": {
       "records": 12,
-      "sha256": "7fab5d04212339b84a43c8fa4017cc6d601d016231df4035123817ac5a6e3cb0"
+      "sha256": "004abf5f0e75659ccaa9842d27b0264b4083f0df5d781ac62de3f2e3304f2d40"
     },
     "LU/cities.jsonl": {
       "records": 692,
@@ -847,7 +907,7 @@
     },
     "AT/regions.json": {
       "records": 9,
-      "sha256": "150667093f6a8cbd98485bcfbbd70ef2ac7e2b405555a074f27f0225cad0a03f"
+      "sha256": "a57182d9dc9a6e624601c4db23fc692898dbfe3833513ebac1cb0ae62a66c284"
     },
     "AT/cities.jsonl": {
       "records": 20907,
@@ -855,7 +915,7 @@
     },
     "CZ/regions.json": {
       "records": 14,
-      "sha256": "4723396a69994dbe2ecfac55e903fa07e329871b523c0156efcb4d8d9972873d"
+      "sha256": "03988ccda0fa753cf516464d3ec0f03e68e62af3018b8dabab20968dad1db05d"
     },
     "CZ/cities.jsonl": {
       "records": 16626,
@@ -863,7 +923,7 @@
     },
     "SK/regions.json": {
       "records": 8,
-      "sha256": "8305d3353075871019bcea4d6b7c4f0e71900999e7d73589f8ed21126c860c93"
+      "sha256": "8919e708c77994a564662cf552cc89fd47bbc0cef1ffe313f6d4becedaceb481"
     },
     "SK/cities.jsonl": {
       "records": 5031,
@@ -871,7 +931,7 @@
     },
     "HU/regions.json": {
       "records": 20,
-      "sha256": "7539b0354dd35609aa8adaa00cb96e3b26dfa539c5be356a63e86a29f9c3af29"
+      "sha256": "b275de932c8ac9410d4940c11de2f87426ea41ddac4af841b785093a3f90a3a9"
     },
     "HU/cities.jsonl": {
       "records": 15858,
@@ -879,7 +939,7 @@
     },
     "RO/regions.json": {
       "records": 42,
-      "sha256": "e79ebce01225cdb2975085f5b302be19a3bede015782121acde2e5b9b1e260da"
+      "sha256": "30e7a2179c2077e62bd8876dd4408e05276f8f2628ed082423dea80259031c9f"
     },
     "RO/cities.jsonl": {
       "records": 18239,
@@ -887,7 +947,7 @@
     },
     "BG/regions.json": {
       "records": 28,
-      "sha256": "a68e04c630b9e4fb1fdd6779765ca325947560b33ff2d241a0f29c427f1a923f"
+      "sha256": "259887c7da882ae618d5b59bb2b219f1870f5ba34654eda6e324cadb61dc7155"
     },
     "BG/cities.jsonl": {
       "records": 7152,
@@ -895,7 +955,7 @@
     },
     "HR/regions.json": {
       "records": 21,
-      "sha256": "3ee9410512d57dd10bb076b4d6651845f991796c19eb48cccf0434a53baab7ae"
+      "sha256": "3b3a404c75ec7284c2e861d5525d6ae796ca0f1c22beeb7ddab4b1ad10da17c0"
     },
     "HR/cities.jsonl": {
       "records": 11513,
@@ -903,7 +963,7 @@
     },
     "SI/regions.json": {
       "records": 212,
-      "sha256": "dd5798120299e66190719fd54bc0baf18829ee24099cad62fad472e6817f7bd3"
+      "sha256": "a4fc19de1bb499b43127d8f8e9f43ac403947d81c6a7cd29e62be17d47986969"
     },
     "SI/cities.jsonl": {
       "records": 6562,
@@ -911,7 +971,7 @@
     },
     "GR/regions.json": {
       "records": 14,
-      "sha256": "b951798f99949e258b87ebdd379c103734220cb18fb6b656baa76c7027219490"
+      "sha256": "a8358cb59ae087a78746a96a91b5ff0033f29969076343f4d82a7a0d90e44494"
     },
     "GR/cities.jsonl": {
       "records": 14997,
@@ -927,7 +987,7 @@
     },
     "MT/regions.json": {
       "records": 68,
-      "sha256": "2b97e604ddbee91fa9c3e8dd3892dfde78a2ae282db486ed3bc67631155f19b2"
+      "sha256": "178bd1718236ef2a0242c9eccbba0d3fdd649680001657a117632e6cca3a9dc0"
     },
     "MT/cities.jsonl": {
       "records": 287,
@@ -935,7 +995,7 @@
     },
     "DK/regions.json": {
       "records": 5,
-      "sha256": "83aae0946b1d178df924cf086f4aa09d1ca48f5946ec21146a2c3c53800d4de8"
+      "sha256": "15877bc112949dd1d9c3bad463c01754517ac2d30f648361cef971695cdcb451"
     },
     "DK/cities.jsonl": {
       "records": 7289,
@@ -943,7 +1003,7 @@
     },
     "SE/regions.json": {
       "records": 21,
-      "sha256": "9f53a03b8d611ff04e8eb189d5fab79155329417de867e0e5da617ad8fc4a76a"
+      "sha256": "8cf025d42337079e22c25b8cd5db862a553f90bfd2222ba30a82791eadbf7179"
     },
     "SE/cities.jsonl": {
       "records": 28468,
@@ -951,7 +1011,7 @@
     },
     "FI/regions.json": {
       "records": 19,
-      "sha256": "4341ad2882a897439ef822c05d1c649a0e95f00a1547c67d409f077c022762f8"
+      "sha256": "23fd603d4b7faa741176b0091f62a35ad25af676994d3266cfdb28a339a43040"
     },
     "FI/cities.jsonl": {
       "records": 29533,
@@ -959,7 +1019,7 @@
     },
     "IE/regions.json": {
       "records": 26,
-      "sha256": "3e5427ba653a85c58df622e57024c406473313c13d83745fcadd2af1fe2a0c0b"
+      "sha256": "2000ce778263859c16260b5827fd05c489c6a8c00be0f8a847a2722e64c61f1b"
     },
     "IE/cities.jsonl": {
       "records": 12158,
@@ -975,7 +1035,7 @@
     },
     "NO/regions.json": {
       "records": 15,
-      "sha256": "237e5b8e70d31582845d4acbd55915acf3e6d36a7fdab2c36af668ff6cef169d"
+      "sha256": "7c7c5efe7f776ee7b9320622ee77486de3e175a4f0d54f8944a857b8ff2e24ce"
     },
     "NO/cities.jsonl": {
       "records": 13803,
@@ -983,7 +1043,7 @@
     },
     "CH/regions.json": {
       "records": 26,
-      "sha256": "fc903070128f56d96e3351a145e1272131eda5a16759002c2dfe539f2cdb4363"
+      "sha256": "debda0dcbbbeaba9540ab9e9b97c6387cc58e833b4c2ee7f59979b4e6a8909ec"
     },
     "CH/cities.jsonl": {
       "records": 13185,
@@ -991,7 +1051,7 @@
     },
     "IS/regions.json": {
       "records": 64,
-      "sha256": "fa46ba87bdf9ab50aa59f47f0b8c914897443ba4c5ca9337981a84fc040d27b8"
+      "sha256": "0f0fce92038731ef3d560f059ac3020682ee25f560e4de72213d78c30e89737e"
     },
     "IS/cities.jsonl": {
       "records": 116,
@@ -999,7 +1059,7 @@
     },
     "LI/regions.json": {
       "records": 11,
-      "sha256": "49459b091e1999268da6d833e603103b35360575b29d6db23ed342e653f82a7d"
+      "sha256": "7b880d8733b35fc0374e2d7a5b2d065e050359820c4f2b7427f0a480159f67bd"
     },
     "LI/cities.jsonl": {
       "records": 360,
@@ -1007,7 +1067,7 @@
     },
     "UA/regions.json": {
       "records": 27,
-      "sha256": "f61817f345169012a5f3cd01941a924fce9d00a8f2369305e549542b6f0289c3"
+      "sha256": "3fcea9643eb5de8d3287ccfe9ad9162b977bbee3c53a6c9481414466335dbee5"
     },
     "UA/cities.jsonl": {
       "records": 33338,
@@ -1015,7 +1075,7 @@
     },
     "MD/regions.json": {
       "records": 37,
-      "sha256": "0ccba9feb0165b0c999246579f7043a36565ef3292ce750f7c9a60f991f5ac5e"
+      "sha256": "01f383f85346edc285d100062bfd4763ec838278a445e9eee0778f829893bfa1"
     },
     "MD/cities.jsonl": {
       "records": 1795,
@@ -1023,7 +1083,7 @@
     },
     "RS/regions.json": {
       "records": 25,
-      "sha256": "948a182023fa2120ae6c21296432279322ccb8ed4957d44c4338108854f81f3a"
+      "sha256": "e3ce2a81d9be0c63ef96c7c22f511f71efd7b3855b82f0285bf65607767fecaa"
     },
     "RS/cities.jsonl": {
       "records": 9506,
@@ -1031,7 +1091,7 @@
     },
     "ME/regions.json": {
       "records": 25,
-      "sha256": "fa6e630dbece5cb47e3a4b85736ce41cab80bbe3171156e6a20b4b49950fb289"
+      "sha256": "88d2ea415a638bb73724fcccefd8bd026b730d0d7472342c98a87f18eb6ff1df"
     },
     "ME/cities.jsonl": {
       "records": 4012,
@@ -1039,7 +1099,7 @@
     },
     "AL/regions.json": {
       "records": 12,
-      "sha256": "16ded1e1586fff92f5cad081a233563e216565534ff8feab6972aed057cb5f88"
+      "sha256": "3f3479ae3ebf195bceed50ef6d15738b10ca2c841637281194c503b83a599030"
     },
     "AL/cities.jsonl": {
       "records": 4436,
@@ -1047,7 +1107,7 @@
     },
     "BA/regions.json": {
       "records": 3,
-      "sha256": "7731cb382788240008d16b20b9c68b50d6debe232b264e398e913d8ca1a82e5d"
+      "sha256": "1d38e78574f9133dc36c35105a36efc1c6856196144a457a13f2e67f62a24419"
     },
     "BA/cities.jsonl": {
       "records": 21179,
@@ -1055,7 +1115,7 @@
     },
     "MK/regions.json": {
       "records": 71,
-      "sha256": "1a6362334cc4e0eefb12944108b061777f5904dd8bc4cbf4ff92cb385f9f7958"
+      "sha256": "051d7c64ff002521a3a889f0b14eb572ccaef64ae8cb6da6f92b4d01e6c06aca"
     },
     "MK/cities.jsonl": {
       "records": 2509,
@@ -1063,7 +1123,7 @@
     },
     "AD/regions.json": {
       "records": 7,
-      "sha256": "f36a4baec51cf9fce6b1e8c484c1546b2d2004077f617cc1e7c9b48af1774de1"
+      "sha256": "ea8584747fe0de40178292d26672f15b827673eac12c0fd19be10adc9cee5a78"
     },
     "AD/cities.jsonl": {
       "records": 72,
@@ -1079,7 +1139,7 @@
     },
     "SM/regions.json": {
       "records": 9,
-      "sha256": "d7b7cac834849f4b15df3a9e2b2b7356ad537a8daf2904da274dc0f8c3418e75"
+      "sha256": "404b03db0ea35c190813654e975a2212e032d757657639cfc17c48e07c37be18"
     },
     "SM/cities.jsonl": {
       "records": 21,
@@ -1095,7 +1155,7 @@
     },
     "BY/regions.json": {
       "records": 7,
-      "sha256": "361dfd15024766532abcfd897817eb549bbb00eb6ded88e6a3da436af96188e1"
+      "sha256": "2e5e79b1269d628510d0c99c7e2c2b80fdd969891d4dd977f8bec873c0adbf26"
     },
     "BY/cities.jsonl": {
       "records": 24340,
@@ -1103,7 +1163,7 @@
     },
     "RU/regions.json": {
       "records": 83,
-      "sha256": "371290405d3d5b67e680232b983f6b39559ec255c0e53db73764d81d28b68b6c"
+      "sha256": "90cd11f137e9c7809725648a555ed3fdc9dad564a6ea0be40ec5d2c024408c4c"
     },
     "RU/cities.jsonl": {
       "records": 191992,
@@ -1111,7 +1171,7 @@
     },
     "TR/regions.json": {
       "records": 81,
-      "sha256": "a25dc39d56da63734dcf2edf977a031e1ec4cf29317defb7bd4375ce53add06e"
+      "sha256": "9b7ed76d53ba7807e40c86df124fdfc557538eaff5ae83a1f219bb6082f4210b"
     },
     "TR/cities.jsonl": {
       "records": 54852,
@@ -1119,7 +1179,7 @@
     },
     "GE/regions.json": {
       "records": 12,
-      "sha256": "60a1ba0e1ef348a552bf1381b0edc0fd4b5bf74edb353478472dcc6ce0de3511"
+      "sha256": "89fcfe77e22714ab5ef3a15007b9d1934d1c6fdcc608c6f3bf663b1dea568acb"
     },
     "GE/cities.jsonl": {
       "records": 4796,
@@ -1127,7 +1187,7 @@
     },
     "AM/regions.json": {
       "records": 11,
-      "sha256": "f677347c5aa62353227a106bcd8647d013ab75d8ee1bc7ec7444196eaa275984"
+      "sha256": "4ece7d2bfd9766b7f28d59fe7d54432b196385c396b22ecad2582da1b84d8b8f"
     },
     "AM/cities.jsonl": {
       "records": 1384,
@@ -1135,7 +1195,7 @@
     },
     "AZ/regions.json": {
       "records": 71,
-      "sha256": "282ee014cc2d6e7db344fe1a67781f89be843bafc7f3431efa38fc0e6f80f4db"
+      "sha256": "b323ef5436edc74e86f48436de96f09af65344859c49f3460b59e89a818aa40a"
     },
     "AZ/cities.jsonl": {
       "records": 5051,
@@ -1143,7 +1203,7 @@
     },
     "XK/regions.json": {
       "records": 7,
-      "sha256": "56e62cdde50cd71e0cb4a52896b63ac3bf7061d53aa673322c7fb4c13cf8e8e3"
+      "sha256": "c9eb7e4ee10390fa9c9d0961edbf0444abf8bc093fbc8233f9e2e526a25e6d87"
     },
     "XK/cities.jsonl": {
       "records": 2590,
@@ -1174,7 +1234,7 @@
         "city": 82,
         "village": 6256
       },
-      "translations": 5711,
+      "translations": 5873,
       "skipped": 4819,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1192,7 +1252,7 @@
         "town": 185,
         "village": 4459
       },
-      "translations": 4275,
+      "translations": 4293,
       "skipped": 0,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1212,7 +1272,7 @@
         "settlement_part": 38139,
         "village": 43641
       },
-      "translations": 4663,
+      "translations": 4678,
       "skipped": 0,
       "duplicates": 0,
       "corrected_links": 1,
@@ -1230,7 +1290,7 @@
         "settlement": 140,
         "town": 386
       },
-      "translations": 8913,
+      "translations": 8921,
       "skipped": 196,
       "duplicates": 10614,
       "corrected_links": 5,
@@ -1250,7 +1310,7 @@
         "settlement": 83532,
         "village": 36
       },
-      "translations": 18732,
+      "translations": 18757,
       "skipped": 253,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1268,7 +1328,7 @@
         "settlement": 58278,
         "village": 8
       },
-      "translations": 4710,
+      "translations": 4740,
       "skipped": 208,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1286,7 +1346,7 @@
         "settlement": 29125,
         "village": 25
       },
-      "translations": 4783,
+      "translations": 4811,
       "skipped": 244,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1304,7 +1364,7 @@
         "settlement": 16508,
         "village": 3
       },
-      "translations": 537,
+      "translations": 565,
       "skipped": 5,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1322,7 +1382,7 @@
         "settlement": 6739,
         "village": 1
       },
-      "translations": 1408,
+      "translations": 1417,
       "skipped": 16,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1341,7 +1401,7 @@
         "settlement": 12465,
         "village": 1
       },
-      "translations": 796,
+      "translations": 797,
       "skipped": 11,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1358,7 +1418,7 @@
         "locality": 68,
         "settlement": 572
       },
-      "translations": 264,
+      "translations": 326,
       "skipped": 0,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1374,7 +1434,7 @@
         "settlement": 19615,
         "village": 35
       },
-      "translations": 1627,
+      "translations": 1631,
       "skipped": 7,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1391,7 +1451,7 @@
         "locality": 4,
         "settlement": 16461
       },
-      "translations": 1817,
+      "translations": 1890,
       "skipped": 9,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1408,7 +1468,7 @@
         "locality": 31,
         "settlement": 4946
       },
-      "translations": 514,
+      "translations": 521,
       "skipped": 38,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1427,7 +1487,7 @@
         "settlement": 9906,
         "village": 1
       },
-      "translations": 804,
+      "translations": 870,
       "skipped": 166,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1446,7 +1506,7 @@
         "settlement": 15421,
         "village": 2
       },
-      "translations": 1440,
+      "translations": 1464,
       "skipped": 8,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1464,7 +1524,7 @@
         "locality": 87,
         "settlement": 5971
       },
-      "translations": 902,
+      "translations": 1086,
       "skipped": 87,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1482,7 +1542,7 @@
         "settlement": 10937,
         "village": 2
       },
-      "translations": 807,
+      "translations": 907,
       "skipped": 118,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1501,7 +1561,7 @@
         "settlement": 6361,
         "village": 1
       },
-      "translations": 5967,
+      "translations": 7394,
       "skipped": 78,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1520,7 +1580,7 @@
         "settlement": 14233,
         "village": 1
       },
-      "translations": 6989,
+      "translations": 7053,
       "skipped": 561,
       "duplicates": 0,
       "corrected_links": 1,
@@ -1558,7 +1618,7 @@
         "locality": 1,
         "settlement": 189
       },
-      "translations": 302,
+      "translations": 919,
       "skipped": 0,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1574,7 +1634,7 @@
         "settlement": 6455,
         "village": 1
       },
-      "translations": 359,
+      "translations": 367,
       "skipped": 12,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1592,7 +1652,7 @@
         "settlement": 27863,
         "village": 14
       },
-      "translations": 962,
+      "translations": 969,
       "skipped": 5,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1610,7 +1670,7 @@
         "settlement": 24673,
         "village": 32
       },
-      "translations": 28610,
+      "translations": 28628,
       "skipped": 39,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1629,7 +1689,7 @@
         "settlement": 8102,
         "village": 7
       },
-      "translations": 1227,
+      "translations": 1489,
       "skipped": 1,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1666,7 +1726,7 @@
         "settlement": 12385,
         "village": 5
       },
-      "translations": 709,
+      "translations": 734,
       "skipped": 10,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1685,7 +1745,7 @@
         "settlement": 7874,
         "village": 4
       },
-      "translations": 2401,
+      "translations": 2425,
       "skipped": 15,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1703,7 +1763,7 @@
         "settlement": 110,
         "village": 1
       },
-      "translations": 157,
+      "translations": 319,
       "skipped": 1,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1720,7 +1780,7 @@
         "locality": 17,
         "settlement": 49
       },
-      "translations": 37,
+      "translations": 57,
       "skipped": 1,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1738,7 +1798,7 @@
         "settlement": 32441,
         "village": 5
       },
-      "translations": 39974,
+      "translations": 40016,
       "skipped": 423,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1756,7 +1816,7 @@
         "locality": 2,
         "settlement": 1776
       },
-      "translations": 2329,
+      "translations": 2397,
       "skipped": 21,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1774,7 +1834,7 @@
         "locality": 1035,
         "settlement": 8450
       },
-      "translations": 1316,
+      "translations": 1588,
       "skipped": 9,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1792,7 +1852,7 @@
         "locality": 529,
         "settlement": 3467
       },
-      "translations": 217,
+      "translations": 419,
       "skipped": 29,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1811,7 +1871,7 @@
         "settlement": 4152,
         "village": 1
       },
-      "translations": 460,
+      "translations": 536,
       "skipped": 12,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1829,7 +1889,7 @@
         "settlement": 18735,
         "village": 1
       },
-      "translations": 670,
+      "translations": 678,
       "skipped": 807,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1847,7 +1907,7 @@
         "locality": 153,
         "settlement": 2257
       },
-      "translations": 975,
+      "translations": 1267,
       "skipped": 264,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1865,7 +1925,7 @@
         "locality": 2,
         "settlement": 59
       },
-      "translations": 108,
+      "translations": 115,
       "skipped": 0,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1891,7 +1951,7 @@
         "city": 1,
         "settlement": 20
       },
-      "translations": 80,
+      "translations": 98,
       "skipped": 3,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1921,7 +1981,7 @@
         "settlement": 24017,
         "village": 6
       },
-      "translations": 24678,
+      "translations": 24697,
       "skipped": 2546,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1940,7 +2000,7 @@
         "settlement": 188974,
         "village": 19
       },
-      "translations": 46256,
+      "translations": 46405,
       "skipped": 11274,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1959,7 +2019,7 @@
         "settlement": 52823,
         "village": 14
       },
-      "translations": 2761,
+      "translations": 2788,
       "skipped": 222,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1977,7 +2037,7 @@
         "locality": 2,
         "settlement": 4761
       },
-      "translations": 5763,
+      "translations": 5771,
       "skipped": 622,
       "duplicates": 0,
       "corrected_links": 0,
@@ -1996,7 +2056,7 @@
         "settlement": 1208,
         "village": 64
       },
-      "translations": 2655,
+      "translations": 2666,
       "skipped": 887,
       "duplicates": 0,
       "corrected_links": 0,
@@ -2014,7 +2074,7 @@
         "locality": 3,
         "settlement": 5001
       },
-      "translations": 7790,
+      "translations": 8195,
       "skipped": 243,
       "duplicates": 0,
       "corrected_links": 0,
@@ -2032,7 +2092,7 @@
         "locality": 309,
         "settlement": 2247
       },
-      "translations": 106,
+      "translations": 155,
       "skipped": 14,
       "duplicates": 0,
       "corrected_links": 0,

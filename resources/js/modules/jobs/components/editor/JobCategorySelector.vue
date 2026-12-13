@@ -24,6 +24,10 @@ const professionParent = computed(() => props.form.subcategory_id ?? parent.valu
 const searchAll = ref(false);
 const resolvedProfession = shallowRef();
 const currentProfession = computed(() => resolvedProfession.value?.id === props.form.profession_id ? resolvedProfession.value : undefined);
+const lpkCodes = computed(() => {
+    const entry = currentProfession.value;
+    return entry?.lpk && entry.sodra_k6 ? `LPK 2023 · ${entry.code} / 1-SD K6 · ${entry.sodra_k6}` : null;
+});
 const extraCategories = computed(() => {
     const linked = currentProfession.value?.related_category_ids ?? [];
     const selected = props.form.additional_category_ids ?? [];
@@ -95,6 +99,9 @@ function chooseProfession(entry) {
             <JobFilterLookup :id="fieldId('profession_id')" name="profession_id" kind="professions"
                 :label="t('candidate.search.profession')" :error="errors?.profession_id" :parent-id="searchAll ? undefined : professionParent"
                 :model-value="String(form.profession_id ?? '')" @selection="chooseProfession" @resolved="resolveProfession" />
+            <p v-if="lpkCodes" role="status" class="flex items-start gap-2 text-sm text-secondary tabular-nums">
+                <UiIcon name="verification" /><bdi dir="ltr">{{ lpkCodes }}</bdi>
+            </p>
             <UiButton v-if="professionParent" icon="search" size="sm" variant="ghost" :aria-controls="fieldId('profession_id')"
                 @click="changeSearchScope">
                 {{ t(searchAll ? 'jobForm.taxonomy.searchSelectedBranch' : 'jobForm.taxonomy.searchAllProfessions') }}

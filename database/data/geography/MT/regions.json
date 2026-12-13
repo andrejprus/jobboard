@@ -9,7 +9,20 @@
     "external_id": "8299700",
     "alternate_names": [
       "Attard"
-    ]
+    ],
+    "labels": {
+      "en": "Attard",
+      "lt": "Atardas",
+      "ru": "Аттард",
+      "pl": "Attard",
+      "lv": "Atarda",
+      "uk": "Аттард",
+      "de": "Attard",
+      "fr": "Attard",
+      "es": "Attard",
+      "it": "Attard",
+      "pt": "Attard"
+    }
   },
   {
     "country_code": "MT",
@@ -25,7 +38,12 @@
       "en": "Balzan",
       "es": "Balzan",
       "de": "Balzan",
-      "pt": "Balzan"
+      "pt": "Balzan",
+      "pl": "Balzan",
+      "lv": "Balzana",
+      "uk": "Бальцан",
+      "fr": "Balzan",
+      "it": "Balzan"
     }
   },
   {
@@ -35,7 +53,20 @@
     "native_name": "Il-Birgu",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299702"
+    "external_id": "8299702",
+    "labels": {
+      "en": "Birgu",
+      "lt": "Birgu",
+      "ru": "Биргу",
+      "pl": "Birgu",
+      "lv": "Birgu",
+      "uk": "Біргу",
+      "de": "Vittoriosa",
+      "fr": "Birgu",
+      "es": "Birgu",
+      "it": "Vittoriosa",
+      "pt": "Birgu"
+    }
   },
   {
     "country_code": "MT",
@@ -46,7 +77,9 @@
     "source": "geonames",
     "external_id": "8299703",
     "labels": {
-      "ru": "Биркиркара"
+      "ru": "Биркиркара",
+      "uk": "Біркіркара",
+      "it": "Birchircara"
     }
   },
   {
@@ -59,7 +92,14 @@
     "external_id": "8299704",
     "alternate_names": [
       "Birzebbuga"
-    ]
+    ],
+    "labels": {
+      "lt": "Birzebudžia",
+      "ru": "Бирзеббуджа",
+      "lv": "Birzebudžia",
+      "uk": "Бірзеббуджа",
+      "it": "Birzebbugia"
+    }
   },
   {
     "country_code": "MT",
@@ -68,7 +108,15 @@
     "native_name": "Bormla",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299705"
+    "external_id": "8299705",
+    "labels": {
+      "en": "Cospicua",
+      "ru": "Бормла",
+      "uk": "Бормла",
+      "de": "Cospicua",
+      "it": "Cospicua",
+      "pt": "Cospicua"
+    }
   },
   {
     "country_code": "MT",
@@ -80,7 +128,20 @@
     "external_id": "8299706",
     "alternate_names": [
       "Dingli"
-    ]
+    ],
+    "labels": {
+      "en": "Dingli",
+      "lt": "Dinglis (Malta)",
+      "ru": "Дингли",
+      "pl": "Dingli",
+      "lv": "Dingli",
+      "uk": "Дінглі",
+      "de": "Dingli",
+      "fr": "Dingli",
+      "es": "Dingli",
+      "it": "Dingli",
+      "pt": "Dingli"
+    }
   },
   {
     "country_code": "MT",
@@ -89,7 +150,21 @@
     "native_name": "Il-Fgura",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299707"
+    "external_id": "8299707",
+    "labels": {
+      "en": "Fgura",
+      "lt": "Fgura",
+      "ru": "Фгура",
+      "pl": "Fgura",
+      "lv": "Fgura",
+      "et": "Fgura",
+      "uk": "Фгура",
+      "de": "Fgura",
+      "fr": "Fgura",
+      "es": "Fgura",
+      "it": "Figura",
+      "pt": "Fgura"
+    }
   },
   {
     "country_code": "MT",
@@ -104,7 +179,13 @@
       "es": "Floriana",
       "fr": "Floriana",
       "de": "Floriana",
-      "pt": "Floriana"
+      "pt": "Floriana",
+      "lt": "Floriana",
+      "ru": "Флориана",
+      "pl": "Floriana",
+      "lv": "Floriana",
+      "uk": "Флоріана",
+      "it": "Floriana"
     }
   },
   {
@@ -114,7 +195,20 @@
     "native_name": "Il-Fontana",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299709"
+    "external_id": "8299709",
+    "labels": {
+      "en": "Fontana",
+      "lt": "Fontana",
+      "ru": "Фонтана",
+      "pl": "Fontana (Malta)",
+      "lv": "Fontana",
+      "uk": "Фонтана",
+      "de": "Fontana",
+      "fr": "Fontana (Gozo)",
+      "es": "Fontana (Malta)",
+      "it": "Fontana",
+      "pt": "Fontana (Malta)"
+    }
   },
   {
     "country_code": "MT",
@@ -131,7 +225,9 @@
       "es": "Ghajnsielem",
       "fr": "Ghajnsielem",
       "de": "Ghajnsielem",
-      "pt": "Ghajnsielem"
+      "pt": "Ghajnsielem",
+      "lv": "Gadžnsīlema",
+      "uk": "Айнсілем"
     }
   },
   {
@@ -144,7 +240,20 @@
     "external_id": "8299711",
     "alternate_names": [
       "L-Gharb"
-    ]
+    ],
+    "labels": {
+      "en": "Għarb",
+      "lt": "Garbas",
+      "ru": "Арб",
+      "pl": "Għarb",
+      "lv": "Garba",
+      "uk": "Арб",
+      "de": "Għarb",
+      "fr": "Għarb",
+      "es": "Għarb",
+      "it": "Garbo",
+      "pt": "Għarb"
+    }
   },
   {
     "country_code": "MT",
@@ -156,7 +265,20 @@
     "external_id": "8299712",
     "alternate_names": [
       "Hal Gharghur"
-    ]
+    ],
+    "labels": {
+      "en": "Għargħur",
+      "lt": "Garguras",
+      "ru": "Гаргур",
+      "pl": "Għargħur",
+      "lv": "Gargura",
+      "uk": "Гаргур",
+      "de": "Għargħur",
+      "fr": "Għargħur",
+      "es": "Għargħur",
+      "it": "Gargur",
+      "pt": "Għargħur"
+    }
   },
   {
     "country_code": "MT",
@@ -168,7 +290,20 @@
     "external_id": "8299713",
     "alternate_names": [
       "L-Ghasri"
-    ]
+    ],
+    "labels": {
+      "en": "Għasri",
+      "lt": "Gasris",
+      "ru": "Асри",
+      "pl": "Għasri",
+      "lv": "Gasri",
+      "uk": "Асрі",
+      "de": "Għasri",
+      "fr": "Għasri",
+      "es": "Għasri",
+      "it": "Għasri",
+      "pt": "Għasri"
+    }
   },
   {
     "country_code": "MT",
@@ -180,7 +315,20 @@
     "external_id": "8299714",
     "alternate_names": [
       "Hal Ghaxaq"
-    ]
+    ],
+    "labels": {
+      "en": "Għaxaq",
+      "lt": "Gašakas",
+      "ru": "Ашак",
+      "pl": "Għaxaq",
+      "lv": "Gašaka",
+      "uk": "Гашак",
+      "de": "Għaxaq",
+      "fr": "Għaxaq",
+      "es": "Għaxaq",
+      "it": "Asciac",
+      "pt": "Għaxaq"
+    }
   },
   {
     "country_code": "MT",
@@ -189,7 +337,20 @@
     "native_name": "Il-Gudja",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299715"
+    "external_id": "8299715",
+    "labels": {
+      "en": "Gudja",
+      "lt": "Gudža",
+      "ru": "Гудья",
+      "pl": "Gudja",
+      "lv": "Gudža",
+      "uk": "Гудья",
+      "de": "Gudja",
+      "fr": "Gudja",
+      "es": "Gudja",
+      "it": "Gudia",
+      "pt": "Gudja"
+    }
   },
   {
     "country_code": "MT",
@@ -201,7 +362,20 @@
     "external_id": "8299716",
     "alternate_names": [
       "Il-Gzira"
-    ]
+    ],
+    "labels": {
+      "en": "Gżira",
+      "lt": "Gzira",
+      "ru": "Гзира",
+      "pl": "Gżira",
+      "lv": "Gzira",
+      "uk": "Гзіра",
+      "de": "Gżira",
+      "fr": "Gżira",
+      "es": "Gżira",
+      "it": "Gezira",
+      "pt": "Gżira"
+    }
   },
   {
     "country_code": "MT",
@@ -213,7 +387,20 @@
     "external_id": "8299717",
     "alternate_names": [
       "Il-Hamrun"
-    ]
+    ],
+    "labels": {
+      "en": "Ħamrun",
+      "lt": "Hamrūnas",
+      "ru": "Хамрун",
+      "pl": "Ħamrun",
+      "lv": "Hamrūna",
+      "uk": "Хамрун",
+      "de": "Ħamrun",
+      "fr": "Hamrun",
+      "es": "Ħamrun",
+      "it": "Ħamrun",
+      "pt": "Ħamrun"
+    }
   },
   {
     "country_code": "MT",
@@ -222,7 +409,20 @@
     "native_name": "L-Iklin",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299718"
+    "external_id": "8299718",
+    "labels": {
+      "en": "Iklin",
+      "lt": "Iklinas",
+      "ru": "Иклин",
+      "pl": "Iklin",
+      "lv": "Iklina",
+      "uk": "Іклін",
+      "de": "Iklin",
+      "fr": "Iklin",
+      "es": "Iklin",
+      "it": "L’Iclin",
+      "pt": "Iklin"
+    }
   },
   {
     "country_code": "MT",
@@ -231,7 +431,20 @@
     "native_name": "L-Imdina",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299719"
+    "external_id": "8299719",
+    "labels": {
+      "en": "Mdina",
+      "lt": "Mdina",
+      "ru": "Мдина",
+      "pl": "Mdina",
+      "lv": "Mdina",
+      "uk": "Мдіна",
+      "de": "Mdina",
+      "fr": "Mdina",
+      "es": "Mdina",
+      "it": "Medina",
+      "pt": "Mdina"
+    }
   },
   {
     "country_code": "MT",
@@ -243,7 +456,20 @@
     "external_id": "8299720",
     "alternate_names": [
       "L-Imgarr"
-    ]
+    ],
+    "labels": {
+      "en": "Mġarr",
+      "lt": "Mgaras",
+      "ru": "Мджарр",
+      "pl": "Mġarr",
+      "lv": "Mgara",
+      "uk": "Мджарр",
+      "de": "Mġarr",
+      "fr": "Mġarr",
+      "es": "Mġarr",
+      "it": "Mugiarro",
+      "pt": "Mġarr"
+    }
   },
   {
     "country_code": "MT",
@@ -252,7 +478,20 @@
     "native_name": "L-Imqabba",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299721"
+    "external_id": "8299721",
+    "labels": {
+      "en": "Mqabba",
+      "lt": "Mkaba",
+      "ru": "Мкабба",
+      "pl": "Mqabba",
+      "lv": "Mkaba",
+      "uk": "Мкаба",
+      "de": "Mqabba",
+      "fr": "Mqabba",
+      "es": "Mqabba",
+      "it": "Micabba",
+      "pt": "Mqabba"
+    }
   },
   {
     "country_code": "MT",
@@ -261,7 +500,21 @@
     "native_name": "L-Imsida",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299722"
+    "external_id": "8299722",
+    "labels": {
+      "en": "Msida",
+      "lt": "Msida",
+      "ru": "Мсида",
+      "pl": "Msida",
+      "lv": "Msida",
+      "et": "Msida",
+      "uk": "Мсіда",
+      "de": "Msida",
+      "fr": "Msida",
+      "es": "Msida",
+      "it": "Misida",
+      "pt": "Msida"
+    }
   },
   {
     "country_code": "MT",
@@ -276,7 +529,13 @@
       "es": "Mtarfa",
       "fr": "Mtarfa",
       "de": "Mtarfa",
-      "pt": "Mtarfa"
+      "pt": "Mtarfa",
+      "lt": "Mtarfa",
+      "ru": "Мтарфа",
+      "pl": "Mtarfa",
+      "lv": "Mtarfa",
+      "uk": "Мтарфа",
+      "it": "Marfa"
     }
   },
   {
@@ -292,7 +551,13 @@
       "es": "Senglea",
       "fr": "Senglea",
       "de": "Senglea",
-      "pt": "Senglea"
+      "pt": "Senglea",
+      "lt": "Isla",
+      "ru": "Сенглеа (Л-Исла)",
+      "pl": "Isla",
+      "lv": "Sengleja",
+      "uk": "Сенглея",
+      "it": "Senglea"
     }
   },
   {
@@ -302,7 +567,21 @@
     "native_name": "Il-Kalkara",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299725"
+    "external_id": "8299725",
+    "labels": {
+      "en": "Kalkara",
+      "lt": "Kalkara",
+      "ru": "Калькара",
+      "pl": "Kalkara",
+      "lv": "Kalkara",
+      "et": "Kalkara",
+      "uk": "Калкара",
+      "de": "Kalkara",
+      "fr": "Kalkara",
+      "es": "Kalkara",
+      "it": "Calcara",
+      "pt": "Kalkara"
+    }
   },
   {
     "country_code": "MT",
@@ -314,7 +593,20 @@
     "external_id": "8299726",
     "alternate_names": [
       "Ta' Kercem"
-    ]
+    ],
+    "labels": {
+      "en": "Kerċem",
+      "lt": "Kercemas",
+      "ru": "Керчем",
+      "pl": "Kerċem",
+      "lv": "Kerčema",
+      "uk": "Керчем",
+      "de": "Kerċem",
+      "fr": "Kerċem",
+      "es": "Kerċem",
+      "it": "Kerċem",
+      "pt": "Kerċem"
+    }
   },
   {
     "country_code": "MT",
@@ -326,7 +618,20 @@
     "external_id": "8299727",
     "alternate_names": [
       "Kirkop"
-    ]
+    ],
+    "labels": {
+      "en": "Kirkop",
+      "lt": "Kirkopas",
+      "ru": "Киркоп",
+      "pl": "Kirkop",
+      "lv": "Kirkopa",
+      "uk": "Кіркоп",
+      "de": "Kirkop",
+      "fr": "Kirkop",
+      "es": "Kirkop",
+      "it": "Chircop",
+      "pt": "Kirkop"
+    }
   },
   {
     "country_code": "MT",
@@ -338,7 +643,20 @@
     "external_id": "8299728",
     "alternate_names": [
       "Lija"
-    ]
+    ],
+    "labels": {
+      "en": "Lija",
+      "lt": "Lidža",
+      "ru": "Лия",
+      "pl": "Lija",
+      "lv": "Lidža",
+      "uk": "Лія",
+      "de": "Lija",
+      "fr": "Lija",
+      "es": "Lija",
+      "it": "Lia",
+      "pt": "Lija"
+    }
   },
   {
     "country_code": "MT",
@@ -350,7 +668,21 @@
     "external_id": "8299729",
     "alternate_names": [
       "Luqa"
-    ]
+    ],
+    "labels": {
+      "en": "Luqa",
+      "lt": "Luka",
+      "ru": "Лука",
+      "pl": "Luqa",
+      "lv": "Luka",
+      "et": "Luqa",
+      "uk": "Лука",
+      "de": "Luqa",
+      "fr": "Luqa",
+      "es": "Luqa",
+      "it": "Luca",
+      "pt": "Luqa"
+    }
   },
   {
     "country_code": "MT",
@@ -359,7 +691,19 @@
     "native_name": "Il-Marsa",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299730"
+    "external_id": "8299730",
+    "labels": {
+      "en": "Marsa",
+      "lt": "Marsa",
+      "ru": "Марса (Мальта)",
+      "pl": "Marsa",
+      "uk": "Марса (Мальта)",
+      "de": "Marsa",
+      "fr": "Marsa",
+      "es": "Marsa",
+      "it": "Marsa",
+      "pt": "Marsa"
+    }
   },
   {
     "country_code": "MT",
@@ -368,7 +712,12 @@
     "native_name": "Marsaskala",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299731"
+    "external_id": "8299731",
+    "labels": {
+      "ru": "Марсаскала",
+      "uk": "Марсаскала",
+      "it": "Marsascala"
+    }
   },
   {
     "country_code": "MT",
@@ -377,7 +726,14 @@
     "native_name": "Marsaxlokk",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299732"
+    "external_id": "8299732",
+    "labels": {
+      "lt": "Marsašlokas",
+      "ru": "Марсашлокк",
+      "lv": "Marsašloka",
+      "uk": "Марсашлокк",
+      "it": "Marsa Scirocco"
+    }
   },
   {
     "country_code": "MT",
@@ -389,7 +745,21 @@
     "external_id": "8299733",
     "alternate_names": [
       "Il-Mellieha"
-    ]
+    ],
+    "labels": {
+      "en": "Mellieħa",
+      "lt": "Meliha",
+      "ru": "Меллиха",
+      "pl": "Mellieħa",
+      "lv": "Melliha",
+      "et": "Mellieħa",
+      "uk": "Мелліха",
+      "de": "Mellieħa",
+      "fr": "Mellieħa",
+      "es": "Mellieħa",
+      "it": "Mellieħa",
+      "pt": "Mellieħa"
+    }
   },
   {
     "country_code": "MT",
@@ -398,7 +768,20 @@
     "native_name": "Il-Mosta",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299734"
+    "external_id": "8299734",
+    "labels": {
+      "en": "Mosta",
+      "lt": "Mosta",
+      "ru": "Моста",
+      "pl": "Mosta",
+      "lv": "Mosta",
+      "uk": "Моста",
+      "de": "Mosta",
+      "fr": "Mosta",
+      "es": "Mosta",
+      "it": "Musta",
+      "pt": "Mosta"
+    }
   },
   {
     "country_code": "MT",
@@ -407,7 +790,20 @@
     "native_name": "Il-Munxar",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299735"
+    "external_id": "8299735",
+    "labels": {
+      "en": "Munxar",
+      "lt": "Munšaras",
+      "ru": "Муншар",
+      "pl": "Munxar",
+      "lv": "Munšara",
+      "uk": "Муншар",
+      "de": "Munxar",
+      "fr": "Munxar",
+      "es": "Munxar",
+      "it": "Monsciar",
+      "pt": "Munxar"
+    }
   },
   {
     "country_code": "MT",
@@ -416,7 +812,20 @@
     "native_name": "In-Nadur",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299736"
+    "external_id": "8299736",
+    "labels": {
+      "en": "Nadur",
+      "lt": "Naduras",
+      "ru": "Надур",
+      "pl": "Nadur",
+      "lv": "Nadura",
+      "uk": "Нудур",
+      "de": "Nadur",
+      "fr": "Nadur",
+      "es": "Nadur",
+      "it": "Nadur",
+      "pt": "Nadur"
+    }
   },
   {
     "country_code": "MT",
@@ -425,7 +834,20 @@
     "native_name": "In-Naxxar",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299737"
+    "external_id": "8299737",
+    "labels": {
+      "en": "Naxxar",
+      "lt": "Našaras",
+      "ru": "Нашар",
+      "pl": "Naxxar",
+      "lv": "Našara",
+      "uk": "Нашар",
+      "de": "Naxxar",
+      "fr": "Naxxar",
+      "es": "Naxxar",
+      "it": "Nasciaro",
+      "pt": "Naxxar"
+    }
   },
   {
     "country_code": "MT",
@@ -434,7 +856,11 @@
     "native_name": "Paola",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299738"
+    "external_id": "8299738",
+    "labels": {
+      "ru": "Паола",
+      "uk": "Паола"
+    }
   },
   {
     "country_code": "MT",
@@ -443,7 +869,13 @@
     "native_name": "Pembroke",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299739"
+    "external_id": "8299739",
+    "labels": {
+      "lt": "Pembrukas",
+      "ru": "Пемброк",
+      "lv": "Pembroka",
+      "uk": "Пембрук"
+    }
   },
   {
     "country_code": "MT",
@@ -455,7 +887,18 @@
     "external_id": "8299740",
     "alternate_names": [
       "Tal-Pieta"
-    ]
+    ],
+    "labels": {
+      "en": "Pietà",
+      "lt": "Pieta",
+      "ru": "Пьета",
+      "pl": "Pietà",
+      "de": "Pietà",
+      "fr": "Pietà",
+      "es": "Pietà",
+      "it": "Pietà",
+      "pt": "Pietà (Malta)"
+    }
   },
   {
     "country_code": "MT",
@@ -464,7 +907,20 @@
     "native_name": "Il-Qala",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299741"
+    "external_id": "8299741",
+    "labels": {
+      "en": "Qala",
+      "lt": "Kala",
+      "ru": "Кала",
+      "pl": "Qala",
+      "lv": "Kala",
+      "uk": "Кала",
+      "de": "Qala",
+      "fr": "Qala",
+      "es": "Qala",
+      "it": "La Cala",
+      "pt": "Qala"
+    }
   },
   {
     "country_code": "MT",
@@ -476,7 +932,21 @@
     "external_id": "8299742",
     "alternate_names": [
       "Qormi"
-    ]
+    ],
+    "labels": {
+      "en": "Qormi",
+      "lt": "Kormis",
+      "ru": "Корми",
+      "pl": "Qormi",
+      "lv": "Kormi",
+      "et": "Qormi",
+      "uk": "Кормі",
+      "de": "Qormi",
+      "fr": "Qormi",
+      "es": "Qormi",
+      "it": "Curmi",
+      "pt": "Qormi"
+    }
   },
   {
     "country_code": "MT",
@@ -485,7 +955,20 @@
     "native_name": "Il-Qrendi",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299743"
+    "external_id": "8299743",
+    "labels": {
+      "en": "Qrendi",
+      "lt": "Krendis",
+      "ru": "Куренди",
+      "pl": "Qrendi",
+      "lv": "Krendi",
+      "uk": "Кренді",
+      "de": "Qrendi",
+      "fr": "Qrendi",
+      "es": "Qrendi",
+      "it": "Crendi",
+      "pt": "Qrendi"
+    }
   },
   {
     "country_code": "MT",
@@ -494,7 +977,20 @@
     "native_name": "Ir-Rabat",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299744"
+    "external_id": "8299744",
+    "labels": {
+      "en": "Rabat",
+      "lt": "Rabatas",
+      "ru": "Рабат",
+      "pl": "Rabat",
+      "lv": "Rabata",
+      "uk": "Рабат",
+      "de": "Rabat",
+      "fr": "Rabat²",
+      "es": "Rabat",
+      "it": "Rabat²",
+      "pt": "Rabat (Malta)"
+    }
   },
   {
     "country_code": "MT",
@@ -509,7 +1005,14 @@
       "es": "Victoria",
       "fr": "Victoria",
       "de": "Victoria",
-      "pt": "Vitória"
+      "pt": "Vitória",
+      "lt": "Viktorija",
+      "ru": "Виктория",
+      "pl": "Victoria",
+      "lv": "Viktorija",
+      "et": "Victoria (Gozo)",
+      "uk": "Вікторія",
+      "it": "Rabat"
     }
   },
   {
@@ -522,7 +1025,20 @@
     "external_id": "8299746",
     "alternate_names": [
       "Safi"
-    ]
+    ],
+    "labels": {
+      "en": "Safi",
+      "lt": "Safis",
+      "ru": "Сафи",
+      "pl": "Safi",
+      "lv": "Safi",
+      "uk": "Сафі",
+      "de": "Safi",
+      "fr": "Safi",
+      "es": "Safi",
+      "it": "Safi",
+      "pt": "Safi"
+    }
   },
   {
     "country_code": "MT",
@@ -537,7 +1053,12 @@
       "es": "Saint John",
       "fr": "Saint John",
       "de": "Saint John",
-      "pt": "Saint John"
+      "pt": "Saint John",
+      "lt": "San Gvanas",
+      "ru": "Сан-Гванн",
+      "lv": "Sangvana",
+      "uk": "Сан-Гванн",
+      "it": "San Giovanni"
     }
   },
   {
@@ -553,7 +1074,13 @@
       "es": "Saint Julian",
       "fr": "Saint Julian",
       "de": "Saint Julian",
-      "pt": "Saint Julian"
+      "pt": "Saint Julian",
+      "lt": "Sent Džuliansas",
+      "ru": "Сент-Джулианс",
+      "pl": "St. Julian’s",
+      "lv": "Sentdžuliansa",
+      "uk": "Сент-Джуліанс",
+      "it": "San Giuliano"
     },
     "alternate_names": [
       "Saint Julian's"
@@ -572,7 +1099,12 @@
       "es": "Saint Lawrence",
       "fr": "Saint Lawrence",
       "de": "Saint Lawrence",
-      "pt": "Saint Lawrence"
+      "pt": "Saint Lawrence",
+      "lt": "San Lavrencas",
+      "ru": "Сан-Лоренц",
+      "lv": "Senlorenca",
+      "uk": "Сан-Лоренц",
+      "it": "San Lorenzo"
     }
   },
   {
@@ -588,7 +1120,12 @@
       "es": "Saint Lucia",
       "fr": "Saint Lucia",
       "de": "Saint Lucia",
-      "pt": "Saint Lucia"
+      "pt": "Saint Lucia",
+      "lt": "Santa Lusija",
+      "ru": "Санта-Лучия",
+      "lv": "Senlūsija",
+      "uk": "Санта-Лучія",
+      "it": "Santa Lucia"
     }
   },
   {
@@ -604,7 +1141,13 @@
       "de": "St. Paul's Bay",
       "es": "Saint Paul's Bay",
       "fr": "Saint Paul's Bay",
-      "pt": "Saint Paul's Bay"
+      "pt": "Saint Paul's Bay",
+      "lt": "San Polo Bėjus",
+      "ru": "Сент-Полс-Бэй",
+      "pl": "St Paul’s Bay",
+      "lv": "Senpola līcis",
+      "uk": "Сан-Пауль-іль-Бахар",
+      "it": "Baia di San Paolo"
     }
   },
   {
@@ -620,7 +1163,9 @@
       "es": "Saint Venera",
       "fr": "Saint Venera",
       "de": "Saint Venera",
-      "pt": "Saint Venera"
+      "pt": "Saint Venera",
+      "ru": "Санта-Венера",
+      "uk": "Санта-Венера"
     }
   },
   {
@@ -633,7 +1178,20 @@
     "external_id": "8299753",
     "alternate_names": [
       "Sannat"
-    ]
+    ],
+    "labels": {
+      "en": "Sannat",
+      "lt": "Sanatas",
+      "ru": "Саннат",
+      "pl": "Sannat",
+      "lv": "Sanata",
+      "uk": "Саннат",
+      "de": "Sannat",
+      "fr": "Sannat",
+      "es": "Sannat",
+      "it": "Sannat",
+      "pt": "Sannat"
+    }
   },
   {
     "country_code": "MT",
@@ -645,7 +1203,20 @@
     "external_id": "8299754",
     "alternate_names": [
       "Is-Siggiewi"
-    ]
+    ],
+    "labels": {
+      "en": "Siġġiewi",
+      "lt": "Sidživis",
+      "ru": "Сиггиеви",
+      "pl": "Siġġiewi",
+      "lv": "Sidživija",
+      "uk": "Сіґґієві",
+      "de": "Siġġiewi",
+      "fr": "Siġġiewi",
+      "es": "Siġġiewi",
+      "it": "Suggeui",
+      "pt": "Siġġiewi"
+    }
   },
   {
     "country_code": "MT",
@@ -654,7 +1225,20 @@
     "native_name": "Tas-Sliema",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299755"
+    "external_id": "8299755",
+    "labels": {
+      "en": "Sliema",
+      "lt": "Slima",
+      "ru": "Слима",
+      "pl": "Sliema",
+      "lv": "Sliema",
+      "uk": "Сліма",
+      "de": "Sliema",
+      "fr": "Sliema",
+      "es": "Sliema",
+      "it": "Sliema",
+      "pt": "Sliema"
+    }
   },
   {
     "country_code": "MT",
@@ -663,7 +1247,20 @@
     "native_name": "Is-Swieqi",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299756"
+    "external_id": "8299756",
+    "labels": {
+      "en": "Swieqi",
+      "lt": "Svikis",
+      "ru": "Свийи",
+      "pl": "Swieqi",
+      "lv": "Svieki",
+      "uk": "Свікі",
+      "de": "Swieqi",
+      "fr": "Swieqi",
+      "es": "Swieqi",
+      "it": "Swieqi",
+      "pt": "Swieqi"
+    }
   },
   {
     "country_code": "MT",
@@ -675,7 +1272,20 @@
     "external_id": "8299757",
     "alternate_names": [
       "Tarxien"
-    ]
+    ],
+    "labels": {
+      "en": "Tarxien",
+      "lt": "Taršinas",
+      "ru": "Таршин",
+      "pl": "Tarxien",
+      "lv": "Taršina",
+      "uk": "Таршіен",
+      "de": "Tarxien",
+      "fr": "Tarxien",
+      "es": "Tarxien",
+      "it": "Tarscen",
+      "pt": "Tarxien"
+    }
   },
   {
     "country_code": "MT",
@@ -687,7 +1297,13 @@
     "external_id": "8299758",
     "alternate_names": [
       "Ta' Xbiex"
-    ]
+    ],
+    "labels": {
+      "lt": "Tašbišas",
+      "ru": "Ташбиеш",
+      "lv": "Tašbiša",
+      "uk": "Та-Шбіш"
+    }
   },
   {
     "country_code": "MT",
@@ -702,7 +1318,14 @@
       "es": "Valletta",
       "fr": "Valletta",
       "de": "Valletta",
-      "pt": "Valletta"
+      "pt": "Valletta",
+      "lt": "Valeta",
+      "ru": "Валлетта",
+      "pl": "Valletta",
+      "lv": "Valeta",
+      "et": "Valletta",
+      "uk": "Валлетта",
+      "it": "La Valletta"
     }
   },
   {
@@ -715,7 +1338,20 @@
     "external_id": "8299759",
     "alternate_names": [
       "Ix-Xaghra"
-    ]
+    ],
+    "labels": {
+      "en": "Xagħra",
+      "lt": "Šagra",
+      "ru": "Шаара",
+      "pl": "Xagħra",
+      "lv": "Šagra",
+      "uk": "Шаара",
+      "de": "Xagħra",
+      "fr": "Xagħra",
+      "es": "Xagħra",
+      "it": "Caccia",
+      "pt": "Xagħra"
+    }
   },
   {
     "country_code": "MT",
@@ -724,7 +1360,20 @@
     "native_name": "Ix-Xewkija",
     "type": "local_council",
     "source": "geonames",
-    "external_id": "8299760"
+    "external_id": "8299760",
+    "labels": {
+      "en": "Xewkija",
+      "lt": "Šeukidža",
+      "ru": "Шевкия",
+      "pl": "Xewkija",
+      "lv": "Šeukidža",
+      "uk": "Шевкія",
+      "de": "Xewkija",
+      "fr": "Xewkija",
+      "es": "Xewkija",
+      "it": "Xeuchia",
+      "pt": "Xewkija"
+    }
   },
   {
     "country_code": "MT",
@@ -736,7 +1385,20 @@
     "external_id": "8299761",
     "alternate_names": [
       "Ix-Xghajra"
-    ]
+    ],
+    "labels": {
+      "en": "Xgħajra",
+      "lt": "Šgaira",
+      "ru": "Шайра",
+      "pl": "Xgħajra",
+      "lv": "Šgaira",
+      "uk": "Шайра",
+      "de": "Xgħajra",
+      "fr": "Xgħajra",
+      "es": "Xgħajra",
+      "it": "Sciaira",
+      "pt": "Xgħajra"
+    }
   },
   {
     "country_code": "MT",
@@ -748,7 +1410,20 @@
     "external_id": "8299762",
     "alternate_names": [
       "Haz-Zabbar"
-    ]
+    ],
+    "labels": {
+      "en": "Żabbar",
+      "lt": "Zabaras",
+      "ru": "Заббар",
+      "pl": "Żabbar",
+      "lv": "Zabara",
+      "uk": "Заббар",
+      "de": "Żabbar",
+      "fr": "Żabbar",
+      "es": "Żabbar",
+      "it": "Zabbar",
+      "pt": "Żabbar"
+    }
   },
   {
     "country_code": "MT",
@@ -760,7 +1435,20 @@
     "external_id": "8299763",
     "alternate_names": [
       "Haz-Zebbug"
-    ]
+    ],
+    "labels": {
+      "en": "Żebbuġ",
+      "lt": "Zebudžas²",
+      "ru": "Зеббудж",
+      "pl": "Żebbuġ²",
+      "lv": "Zebuča",
+      "uk": "Зеббудж",
+      "de": "Żebbuġ²",
+      "fr": "Żebbuġ²",
+      "es": "Żebbuġ²",
+      "it": "Casal Zebbugi",
+      "pt": "Żebbuġ"
+    }
   },
   {
     "country_code": "MT",
@@ -772,7 +1460,18 @@
     "external_id": "8299764",
     "alternate_names": [
       "Iz-Zebbug"
-    ]
+    ],
+    "labels": {
+      "en": "Żebbuġ Gozo",
+      "lt": "Zebudžas",
+      "ru": "Зеббудж Гоцо",
+      "pl": "Żebbuġ",
+      "de": "Żebbuġ",
+      "fr": "Żebbuġ",
+      "es": "Żebbuġ",
+      "it": "Żebbuġ",
+      "pt": "Żebbuġ (Gozo)"
+    }
   },
   {
     "country_code": "MT",
@@ -784,7 +1483,20 @@
     "external_id": "8299765",
     "alternate_names": [
       "Iz-Zejtun"
-    ]
+    ],
+    "labels": {
+      "en": "Żejtun",
+      "lt": "Zeitūnas",
+      "ru": "Зейтун",
+      "pl": "Żejtun",
+      "lv": "Zejtuna",
+      "uk": "Зейтун",
+      "de": "Żejtun",
+      "fr": "Żejtun",
+      "es": "Żejtun",
+      "it": "Zeitun",
+      "pt": "Żejtun"
+    }
   },
   {
     "country_code": "MT",
@@ -796,6 +1508,19 @@
     "external_id": "8299766",
     "alternate_names": [
       "Iz-Zurrieq"
-    ]
+    ],
+    "labels": {
+      "en": "Żurrieq",
+      "lt": "Zurikas",
+      "ru": "Зуррик",
+      "pl": "Żurrieq",
+      "lv": "Zurrī",
+      "uk": "Зуррік",
+      "de": "Żurrieq",
+      "fr": "Żurrieq",
+      "es": "Żurrieq",
+      "it": "Zurrico",
+      "pt": "Żurrieq"
+    }
   }
 ]

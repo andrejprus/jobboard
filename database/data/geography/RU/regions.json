@@ -18,7 +18,8 @@
       "lv": "Adigeja",
       "uk": "Адигея",
       "et": "Adõgee",
-      "pl": "Adygeja"
+      "pl": "Adygeja",
+      "ru": "Адыгея"
     },
     "alternate_names": [
       "Respublika Adygeya"
@@ -68,7 +69,8 @@
       "uk": "Алтайський край",
       "es": "Krai de Altái",
       "et": "Altai krai",
-      "pl": "Kraj Ałtajski"
+      "pl": "Kraj Ałtajski",
+      "ru": "Алтайский край"
     },
     "alternate_names": [
       "Altayskiy Kray"
@@ -93,7 +95,8 @@
       "lv": "Amūras apgabals",
       "uk": "Амурська область",
       "et": "Amuuri oblast",
-      "pl": "Obwód amurski"
+      "pl": "Obwód amurski",
+      "ru": "Амурская область"
     }
   },
   {
@@ -115,7 +118,8 @@
       "uk": "Архангельська область",
       "es": "Óblast de Arcángel",
       "et": "Arhangelski oblast",
-      "pl": "Obwód archangielski"
+      "pl": "Obwód archangielski",
+      "ru": "Архангельская область"
     },
     "alternate_names": [
       "Arkhangelsk Oblast",
@@ -141,7 +145,8 @@
       "uk": "Астраханська область",
       "es": "Astracán",
       "et": "Astrahani oblast",
-      "pl": "Obwód astrachański"
+      "pl": "Obwód astrachański",
+      "ru": "Астраханская область"
     }
   },
   {
@@ -163,7 +168,8 @@
       "uk": "Башкортостан",
       "es": "Baskortostán",
       "et": "Baškortostan",
-      "pl": "Baszkortostan"
+      "pl": "Baszkortostan",
+      "ru": "Башкортостан"
     },
     "alternate_names": [
       "Bashkortostan"
@@ -188,7 +194,8 @@
       "uk": "Бєлгородська область",
       "es": "Óblast de Bélgorod",
       "et": "Belgorodi oblast",
-      "pl": "Obwód biełgorodzki"
+      "pl": "Obwód biełgorodzki",
+      "ru": "Белгородская область"
     }
   },
   {
@@ -210,7 +217,8 @@
       "uk": "Брянська область",
       "es": "Óblast de Briansk",
       "et": "Brjanski oblast",
-      "pl": "Obwód briański"
+      "pl": "Obwód briański",
+      "ru": "Брянская область"
     }
   },
   {
@@ -227,7 +235,13 @@
       "de": "Burjatien",
       "en": "Buryatiya Republic",
       "pt": "República da Buriácia",
-      "uk": "Бурятія"
+      "uk": "Бурятія",
+      "lt": "Buriatija",
+      "ru": "Бурятия",
+      "pl": "Buriacja",
+      "lv": "Burjatija",
+      "et": "Burjaatia",
+      "it": "Buriazia"
     },
     "alternate_names": [
       "Respublika Buryatiya"
@@ -252,7 +266,8 @@
       "lv": "Čečenija",
       "uk": "Чечня",
       "et": "Tšetšeeni Vabariik",
-      "pl": "Czeczenia"
+      "pl": "Czeczenia",
+      "ru": "Чечня"
     },
     "alternate_names": [
       "Chechenskaya Respublika"
@@ -277,7 +292,8 @@
       "uk": "Челябінська область",
       "es": "Cheliábinsk",
       "et": "Tšeljabinski oblast",
-      "pl": "Obwód czelabiński"
+      "pl": "Obwód czelabiński",
+      "ru": "Челябинская область"
     },
     "alternate_names": [
       "Chelyabinsk"
@@ -302,7 +318,8 @@
       "lv": "Čukotkas autonomais apvidus",
       "uk": "Чукотський автономний округ",
       "et": "Tšuktšimaa",
-      "pl": "Czukocki Okręg Autonomiczny"
+      "pl": "Czukocki Okręg Autonomiczny",
+      "ru": "Чукотский автономный округ"
     },
     "alternate_names": [
       "Chukotskiy Avtonomnyy Okrug"
@@ -327,7 +344,8 @@
       "pt": "Chuváchia",
       "uk": "Чуваська Республіка",
       "lt": "Čiuvašija",
-      "lv": "Čuvašija"
+      "lv": "Čuvašija",
+      "ru": "Чувашия"
     },
     "alternate_names": [
       "Chuvashskaya Respublika"
@@ -352,7 +370,8 @@
       "pt": "Daguestão",
       "uk": "Дагестан",
       "lv": "Dagestāna",
-      "lt": "Dagestanas"
+      "lt": "Dagestanas",
+      "ru": "Дагестан"
     }
   },
   {
@@ -369,7 +388,13 @@
       "de": "Inguschetien",
       "en": "Ingushetiya Republic",
       "pt": "República da Inguíchia",
-      "uk": "Інгушетія"
+      "uk": "Інгушетія",
+      "lt": "Ingušija",
+      "ru": "Ингушетия",
+      "pl": "Inguszetia",
+      "lv": "Ingušija",
+      "et": "Inguššia",
+      "it": "Inguscezia"
     },
     "alternate_names": [
       "Respublika Ingushetiya"
@@ -389,7 +414,13 @@
       "en": "Irkutsk Oblast",
       "es": "Óblast de Irkutsk",
       "pt": "Oblast de Irkutsk",
-      "uk": "Іркутська область"
+      "uk": "Іркутська область",
+      "lt": "Irkutsko sritis",
+      "ru": "Иркутская область",
+      "pl": "Obwód irkucki",
+      "lv": "Irkutskas apgabals",
+      "et": "Irkutski oblast",
+      "it": "Oblast’ di Irkutsk"
     }
   },
   {
@@ -411,7 +442,8 @@
       "uk": "Івановська область",
       "es": "Óblast de Ivánovo",
       "et": "Ivanovo oblast",
-      "pl": "Obwód iwanowski"
+      "pl": "Obwód iwanowski",
+      "ru": "Ивановская область"
     }
   },
   {
@@ -433,7 +465,8 @@
       "lv": "Kabarda-Balkārija",
       "uk": "Кабардино-Балкарія",
       "et": "Kabardi-Balkaaria",
-      "pl": "Kabardo-Bałkaria"
+      "pl": "Kabardo-Bałkaria",
+      "ru": "Кабардино-Балкария"
     },
     "alternate_names": [
       "Kabardino-Balkarskaya Respublika"
@@ -458,7 +491,8 @@
       "uk": "Калінінградська область",
       "es": "Óblast de Kaliningrado",
       "et": "Kaliningradi oblast",
-      "pl": "obwód królewiecki"
+      "pl": "obwód królewiecki",
+      "ru": "Калининградская область"
     }
   },
   {
@@ -480,7 +514,8 @@
       "lv": "Kalmikija",
       "uk": "Калмикія",
       "et": "Kalmõkkia",
-      "pl": "Kałmucja"
+      "pl": "Kałmucja",
+      "ru": "Калмыкия"
     },
     "alternate_names": [
       "Kalmykiya"
@@ -505,7 +540,8 @@
       "uk": "Калузька область",
       "es": "Kaluga",
       "et": "Kaluga oblast",
-      "pl": "Obwód kałuski"
+      "pl": "Obwód kałuski",
+      "ru": "Калужская область"
     }
   },
   {
@@ -527,7 +563,8 @@
       "uk": "Карачаєво-Черкесія",
       "es": "Karacháyevo-Cherkesia",
       "et": "Karatšai-Tšerkessia",
-      "pl": "Karaczajo-Czerkiesja"
+      "pl": "Karaczajo-Czerkiesja",
+      "ru": "Карачаево-Черкесия"
     },
     "alternate_names": [
       "Karachayevo-Cherkesiya"
@@ -552,7 +589,8 @@
       "lv": "Karēlijas Republika",
       "pl": "Republika Karelii",
       "pt": "República da Carélia",
-      "uk": "Республіка Карелія"
+      "uk": "Республіка Карелія",
+      "ru": "Республика Карелия"
     },
     "alternate_names": [
       "Karelia",
@@ -572,7 +610,14 @@
       "de": "Oblast Kemerowo",
       "en": "Kemerovo Oblast",
       "es": "Kuzbás",
-      "pt": "Kuzbass"
+      "pt": "Kuzbass",
+      "lt": "Kemerovo sritis",
+      "ru": "Кемеровская область",
+      "pl": "Obwód kemerowski",
+      "lv": "Kemerovas apgabals",
+      "et": "Kemerovo oblast",
+      "uk": "Кемеровська область",
+      "it": "Oblast’ di Kemerovo"
     }
   },
   {
@@ -594,7 +639,8 @@
       "lv": "Habarovskas novads",
       "uk": "Хабаровський край",
       "et": "Habarovski krai",
-      "pl": "Kraj Chabarowski"
+      "pl": "Kraj Chabarowski",
+      "ru": "Хабаровский край"
     },
     "alternate_names": [
       "Khabarovsk",
@@ -620,7 +666,8 @@
       "lv": "Hakasija",
       "uk": "Хакасія",
       "et": "Hakassia",
-      "pl": "Chakasja"
+      "pl": "Chakasja",
+      "ru": "Хакасия"
     },
     "alternate_names": [
       "Respublika Khakasiya"
@@ -639,7 +686,14 @@
       "en": "Khanty-Mansi-Yugra",
       "de": "Autonome Kreis der Chanten und Mansen",
       "es": "Janti-Mansí",
-      "pt": "Khanty-Mansia"
+      "pt": "Khanty-Mansia",
+      "lt": "Chantų Mansija",
+      "ru": "Ханты-Мансийский автономный округ — Югра",
+      "pl": "Chanty-Mansyjski Okręg Autonomiczny - Jugra",
+      "lv": "Hantu-mansu autonomais apvidus-Jugra",
+      "et": "Handi-Mansimaa",
+      "uk": "Ханти-Мансійський автономний округ — Югра",
+      "it": "Circondario autonomo degli Chanty-Mansi-Jugra"
     },
     "alternate_names": [
       "Khanty-Mansiyskiy Avtonomnyy Okrug-Yugra"
@@ -664,7 +718,8 @@
       "uk": "Кіровська область",
       "es": "Óblast de Kírov",
       "et": "Kirovi oblast",
-      "pl": "Obwód kirowski"
+      "pl": "Obwód kirowski",
+      "ru": "Кировская область"
     }
   },
   {
@@ -708,7 +763,8 @@
       "uk": "Костромська область",
       "es": "Óblast de Kostromá",
       "et": "Kostroma oblast",
-      "pl": "Obwód kostromski"
+      "pl": "Obwód kostromski",
+      "ru": "Костромская область"
     }
   },
   {
@@ -755,7 +811,8 @@
       "uk": "Курганська область",
       "es": "Kurgán",
       "et": "Kurgani oblast",
-      "pl": "Obwód kurgański"
+      "pl": "Obwód kurgański",
+      "ru": "Курганская область"
     }
   },
   {
@@ -777,7 +834,8 @@
       "uk": "Курська область",
       "es": "óblast de Kursk",
       "et": "Kurski oblast",
-      "pl": "Obwód kurski"
+      "pl": "Obwód kurski",
+      "ru": "Курская область"
     }
   },
   {
@@ -824,7 +882,8 @@
       "uk": "Липецька область",
       "es": "Óblast de Lípetsk",
       "et": "Lipetski oblast",
-      "pl": "Obwód lipiecki"
+      "pl": "Obwód lipiecki",
+      "ru": "Липецкая область"
     }
   },
   {
@@ -846,7 +905,8 @@
       "uk": "Магаданська область",
       "es": "Magadán",
       "et": "Magadani oblast",
-      "pl": "Obwód magadański"
+      "pl": "Obwód magadański",
+      "ru": "Магаданская область"
     }
   },
   {
@@ -868,7 +928,8 @@
       "lv": "Marijela",
       "uk": "Марій Ел",
       "et": "Marimaa",
-      "pl": "Mari El"
+      "pl": "Mari El",
+      "ru": "Марий Эл"
     },
     "alternate_names": [
       "Respublika Mariy-El"
@@ -893,7 +954,8 @@
       "lv": "Mordvija",
       "uk": "Мордовія",
       "et": "Mordva",
-      "pl": "Mordowia"
+      "pl": "Mordowia",
+      "ru": "Мордовия"
     },
     "alternate_names": [
       "Respublika Mordoviya"
@@ -935,7 +997,11 @@
       "fr": "Moscou",
       "es": "Moscú",
       "lt": "Maskva",
-      "pt": "Moscou"
+      "pt": "Moscou",
+      "pl": "Moskwa",
+      "lv": "Maskava",
+      "et": "Moskva",
+      "it": "Mosca"
     },
     "alternate_names": [
       "Moskva"
@@ -960,7 +1026,8 @@
       "lt": "Murmansko sritis",
       "lv": "Murmanskas apgabals",
       "uk": "Мурманська область",
-      "es": "Óblast de Múrmansk"
+      "es": "Óblast de Múrmansk",
+      "ru": "Мурманская область"
     },
     "alternate_names": [
       "Murmansk"
@@ -985,7 +1052,8 @@
       "lv": "Ņencu autonomais apvidus",
       "uk": "Ненецький автономний округ",
       "et": "Neenetsimaa",
-      "pl": "Nieniecki Okręg Autonomiczny"
+      "pl": "Nieniecki Okręg Autonomiczny",
+      "ru": "Ненецкий автономный округ"
     },
     "alternate_names": [
       "Nenets",
@@ -1011,7 +1079,8 @@
       "uk": "Нижньогородська область",
       "es": "Óblast de Nizhni Nóvgorod",
       "et": "Nižni Novgorodi oblast",
-      "pl": "Obwód niżnonowogrodzki"
+      "pl": "Obwód niżnonowogrodzki",
+      "ru": "Нижегородская область"
     }
   },
   {
@@ -1033,7 +1102,8 @@
       "uk": "Новгородська область",
       "es": "Óblast de Nóvgorod",
       "et": "Novgorodi oblast",
-      "pl": "Obwód nowogrodzki"
+      "pl": "Obwód nowogrodzki",
+      "ru": "Новгородская область"
     }
   },
   {
@@ -1055,7 +1125,8 @@
       "uk": "Новосибірська область",
       "es": "Novosibirsk",
       "et": "Novosibirski oblast",
-      "pl": "Obwód nowosybirski"
+      "pl": "Obwód nowosybirski",
+      "ru": "Новосибирская область"
     }
   },
   {
@@ -1077,7 +1148,8 @@
       "uk": "Омська область",
       "es": "Omsk",
       "et": "Omski oblast",
-      "pl": "Obwód omski"
+      "pl": "Obwód omski",
+      "ru": "Омская область"
     }
   },
   {
@@ -1094,7 +1166,13 @@
       "en": "Orenburg Oblast",
       "es": "Oblast de Orenburg",
       "pt": "Oblast de Orenburgo",
-      "uk": "Оренбурзька область"
+      "uk": "Оренбурзька область",
+      "lt": "Orenburgo sritis",
+      "ru": "Оренбургская область",
+      "pl": "Obwód orenburski",
+      "lv": "Orenburgas apgabals",
+      "et": "Orenburgi oblast",
+      "it": "Oblast’ di Orenburg"
     }
   },
   {
@@ -1141,7 +1219,8 @@
       "uk": "Пензенська область",
       "es": "Óblast de Penza",
       "et": "Penza oblast",
-      "pl": "Obwód penzeński"
+      "pl": "Obwód penzeński",
+      "ru": "Пензенская область"
     }
   },
   {
@@ -1163,7 +1242,8 @@
       "lv": "Piejūras novads",
       "uk": "Приморський край",
       "et": "Primorje krai",
-      "pl": "Kraj Nadmorski"
+      "pl": "Kraj Nadmorski",
+      "ru": "Приморский край"
     },
     "alternate_names": [
       "Primorskiy Kray",
@@ -1189,7 +1269,8 @@
       "uk": "Псковська область",
       "es": "Óblast de Pskov",
       "et": "Pihkva oblast",
-      "pl": "Obwód pskowski"
+      "pl": "Obwód pskowski",
+      "ru": "Псковская область"
     }
   },
   {
@@ -1211,7 +1292,8 @@
       "uk": "Ростовська область",
       "es": "Rostov",
       "et": "Rostovi oblast",
-      "pl": "Obwód rostowski"
+      "pl": "Obwód rostowski",
+      "ru": "Ростовская область"
     }
   },
   {
@@ -1233,7 +1315,8 @@
       "uk": "Рязанська область",
       "es": "Óblast de Riazán",
       "et": "Rjazani oblast",
-      "pl": "Obwód riazański"
+      "pl": "Obwód riazański",
+      "ru": "Рязанская область"
     }
   },
   {
@@ -1250,7 +1333,13 @@
       "en": "Sakha",
       "de": "Sacha",
       "pt": "Sakha",
-      "uk": "Саха (Якутія)"
+      "uk": "Саха (Якутія)",
+      "lt": "Jakutija",
+      "ru": "Якутия",
+      "pl": "Jakucja",
+      "lv": "Saha",
+      "et": "Sahha",
+      "it": "Sacha-Jacuzia"
     },
     "alternate_names": [
       "Republic of Sakha (Yakutia)"
@@ -1275,7 +1364,8 @@
       "lv": "Sahalīnas apgabals",
       "uk": "Сахалінська область",
       "et": "Sahhalini oblast",
-      "pl": "Obwód sachaliński"
+      "pl": "Obwód sachaliński",
+      "ru": "Сахалинская область"
     }
   },
   {
@@ -1297,7 +1387,8 @@
       "uk": "Самарська область",
       "es": "Óblast de Samara",
       "et": "Samara oblast",
-      "pl": "Obwód samarski"
+      "pl": "Obwód samarski",
+      "ru": "Самарская область"
     }
   },
   {
@@ -1314,7 +1405,11 @@
       "es": "San Petersburgo",
       "et": "Peterburi",
       "de": "Sankt Petersburg",
-      "pt": "São Petersburgo"
+      "pt": "São Petersburgo",
+      "lt": "Sankt Peterburgas",
+      "pl": "Petersburg",
+      "lv": "Sanktpēterburga",
+      "it": "San Pietroburgo"
     },
     "alternate_names": [
       "Sankt-Peterburg",
@@ -1365,7 +1460,8 @@
       "lv": "Ziemeļosetija-Alānija",
       "uk": "Північна Осетія — Аланія",
       "et": "Põhja-Osseetia",
-      "pl": "Osetia Północna-Alania"
+      "pl": "Osetia Północna-Alania",
+      "ru": "Республика Северная Осетия-Алания"
     },
     "alternate_names": [
       "North Ossetia-Alania"
@@ -1390,7 +1486,8 @@
       "uk": "Смоленська область",
       "es": "Óblast de Smolensk",
       "et": "Smolenski oblast",
-      "pl": "Obwód smoleński"
+      "pl": "Obwód smoleński",
+      "ru": "Смоленская область"
     }
   },
   {
@@ -1412,7 +1509,8 @@
       "uk": "Ставропольський край",
       "es": "Krai de Stávropol",
       "et": "Stavropoli krai",
-      "pl": "Kraj Stawropolski"
+      "pl": "Kraj Stawropolski",
+      "ru": "Ставропольский край"
     }
   },
   {
@@ -1434,7 +1532,8 @@
       "lv": "Sverdlovskas apgabals",
       "uk": "Свердловська область",
       "et": "Sverdlovski oblast",
-      "pl": "Obwód swierdłowski"
+      "pl": "Obwód swierdłowski",
+      "ru": "Свердловская область"
     }
   },
   {
@@ -1456,7 +1555,8 @@
       "uk": "Тамбовська область",
       "es": "Tambov",
       "et": "Tambovi oblast",
-      "pl": "Obwód tambowski"
+      "pl": "Obwód tambowski",
+      "ru": "Тамбовская область"
     }
   },
   {
@@ -1473,7 +1573,13 @@
       "fr": "République de Tatarstan",
       "de": "Tatarstan",
       "en": "Tatarstan Republic",
-      "uk": "Татарстан"
+      "uk": "Татарстан",
+      "lt": "Tatarstanas",
+      "ru": "Татарстан",
+      "pl": "Tatarstan",
+      "lv": "Tatarstāna",
+      "et": "Tatarstan",
+      "it": "Tatarstan"
     }
   },
   {
@@ -1490,7 +1596,13 @@
       "en": "Tomsk Oblast",
       "es": "Óblast de Tomsk",
       "pt": "Oblast de Tomsk",
-      "uk": "Томська область"
+      "uk": "Томська область",
+      "lt": "Tomsko sritis",
+      "ru": "Томская область",
+      "pl": "Obwód tomski",
+      "lv": "Tomskas apgabals",
+      "et": "Tomski oblast",
+      "it": "Oblast’ di Tomsk"
     }
   },
   {
@@ -1512,7 +1624,8 @@
       "uk": "Тульська область",
       "es": "Óblast de Tula",
       "et": "Tula oblast",
-      "pl": "Obwód tulski"
+      "pl": "Obwód tulski",
+      "ru": "Тульская область"
     }
   },
   {
@@ -1534,7 +1647,8 @@
       "uk": "Тверська область",
       "es": "Óblast de Tver",
       "et": "Tveri oblast",
-      "pl": "Obwód twerski"
+      "pl": "Obwód twerski",
+      "ru": "Тверская область"
     }
   },
   {
@@ -1556,7 +1670,8 @@
       "lv": "Tjumeņas apgabals",
       "uk": "Тюменська область",
       "et": "Tjumeni oblast",
-      "pl": "Obwód tiumeński"
+      "pl": "Obwód tiumeński",
+      "ru": "Тюменская область"
     }
   },
   {
@@ -1578,7 +1693,8 @@
       "uk": "Тива",
       "es": "Tuvá",
       "et": "Tõva",
-      "pl": "Tuwa"
+      "pl": "Tuwa",
+      "ru": "Тыва"
     },
     "alternate_names": [
       "Respublika Tyva"
@@ -1597,7 +1713,14 @@
       "fr": "République d'Oudmourtie",
       "de": "Udmurtien",
       "en": "Udmurtiya Republic",
-      "pt": "República de Udmúrtia"
+      "pt": "República de Udmúrtia",
+      "lt": "Udmurtija",
+      "ru": "Удмуртия",
+      "pl": "Udmurcja",
+      "lv": "Udmurtija",
+      "et": "Udmurtia",
+      "uk": "Удмуртія",
+      "it": "Udmurtia"
     },
     "alternate_names": [
       "Udmurtskaya Respublika"
@@ -1622,7 +1745,8 @@
       "lv": "Uļjanovskas apgabals",
       "uk": "Ульяновська область",
       "pl": "Obwód uljanowski",
-      "pt": "Oblast de Ulianovsk"
+      "pt": "Oblast de Ulianovsk",
+      "ru": "Ульяновская область"
     },
     "alternate_names": [
       "Ulyanovsk"
@@ -1673,7 +1797,8 @@
       "uk": "Волгоградська область",
       "es": "Volgogrado",
       "et": "Volgogradi oblast",
-      "pl": "Obwód wołgogradzki"
+      "pl": "Obwód wołgogradzki",
+      "ru": "Волгоградская область"
     }
   },
   {
@@ -1695,7 +1820,8 @@
       "uk": "Вологодська область",
       "es": "Óblast de Vólogda",
       "et": "Vologda oblast",
-      "pl": "Obwód wołogodzki"
+      "pl": "Obwód wołogodzki",
+      "ru": "Вологодская область"
     }
   },
   {
@@ -1717,7 +1843,8 @@
       "uk": "Воронезька область",
       "es": "Óblast de Vorónezh",
       "et": "Voroneži oblast",
-      "pl": "Obwód woroneski"
+      "pl": "Obwód woroneski",
+      "ru": "Воронежская область"
     }
   },
   {
@@ -1739,7 +1866,8 @@
       "uk": "Ямало-Ненецький автономний округ",
       "es": "Yamalia-Nenetsia",
       "et": "Jamali Neenetsi autonoomne ringkond",
-      "pl": "Jamalsko-Nieniecki Okręg Autonomiczny"
+      "pl": "Jamalsko-Nieniecki Okręg Autonomiczny",
+      "ru": "Ямало-Ненецкий автономный округ"
     },
     "alternate_names": [
       "Yamalo-Nenets",
@@ -1765,7 +1893,8 @@
       "uk": "Ярославська область",
       "es": "Óblast de Yaroslavl",
       "et": "Jaroslavli oblast",
-      "pl": "Obwód jarosławski"
+      "pl": "Obwód jarosławski",
+      "ru": "Ярославская область"
     }
   },
   {
@@ -1787,7 +1916,8 @@
       "pt": "Oblast Autônomo Judaico",
       "lt": "Žydų autonominė sritis",
       "lv": "Ebreju autonomais apgabals",
-      "uk": "Єврейська автономна область"
+      "uk": "Єврейська автономна область",
+      "ru": "Еврейская автономная область"
     },
     "alternate_names": [
       "Yevrey (Jewish) Autonomous Oblast"
@@ -1828,7 +1958,14 @@
       "fr": "Kraï de Krasnoïarsk",
       "de": "Region Krasnojarsk",
       "en": "Krasnoyarsk Krai",
-      "pt": "Krai de Krasnoyarsk"
+      "pt": "Krai de Krasnoyarsk",
+      "lt": "Krasnojarsko kraštas",
+      "ru": "Красноярский край",
+      "pl": "Kraj Krasnojarski",
+      "lv": "Krasnojarskas novads",
+      "et": "Krasnojarski krai",
+      "uk": "Красноярський край",
+      "it": "Territorio di Krasnojarsk"
     },
     "alternate_names": [
       "Krasnoyarskiy Kray"
@@ -1847,7 +1984,13 @@
       "de": "Region Kamtschatka",
       "en": "Kamchatka",
       "es": "Kamchatka",
-      "pt": "Kamchatka"
+      "pt": "Kamchatka",
+      "lt": "Kamčiatkos kraštas",
+      "pl": "Kraj Kamczacki",
+      "lv": "Kamčatkas novads",
+      "et": "Kamtšatka krai",
+      "uk": "Камчатський край",
+      "it": "Territorio della Kamčatka"
     },
     "alternate_names": [
       "Kamchatka Krai"
@@ -1867,7 +2010,13 @@
       "fr": "Kraï de Transbaïkalie",
       "de": "Region Transbaikalien",
       "pt": "Zabaykalskiy (Transbaikal) Kray",
-      "uk": "Забайкальський край"
+      "uk": "Забайкальський край",
+      "lt": "Užbaikalės kraštas",
+      "ru": "Забайкальский край",
+      "pl": "Kraj Zabajkalski",
+      "lv": "Aizbaikāla novads",
+      "et": "Taga-Baikali krai",
+      "it": "Territorio della Transbajkalia"
     },
     "alternate_names": [
       "Transbaikal Territory"

@@ -13,7 +13,12 @@
       "en": "Bjelovar-Bilogora County",
       "es": "Bjelovar-Bilogora",
       "fr": "Bjelovar-Bilogora",
-      "pt": "Bjelovar-Bilogora"
+      "pt": "Bjelovar-Bilogora",
+      "lt": "Bjelovaro–Bilogoros apskritis",
+      "ru": "Беловарско-Билогорская жупания",
+      "lv": "Bjelovaras-Bilogoras župānija",
+      "et": "Bjelovari-Bilo gora maakond",
+      "uk": "Беловарсько-Білогорська жупанія"
     }
   },
   {
@@ -30,7 +35,12 @@
       "it": "Brod e Posavina",
       "en": "Brod-Posavina County",
       "fr": "Brod-Posavina",
-      "pt": "Brod-Posavina"
+      "pt": "Brod-Posavina",
+      "lt": "Brodo–Posavinos apskritis",
+      "ru": "Бродско-Посавская жупания",
+      "lv": "Brodas-Posavinas župānija",
+      "et": "Brodi-Posavina maakond",
+      "uk": "Бродсько-Посавська жупанія"
     }
   },
   {
@@ -49,7 +59,10 @@
       "en": "Dubrovnik-Neretva County",
       "pt": "Dubrovnik-Neretva",
       "ru": "Дубровницко-Неретванская жупания",
-      "uk": "Дубровницько-Неретванська жупанія"
+      "uk": "Дубровницько-Неретванська жупанія",
+      "lt": "Dubrovnikų–Neretvos apskritis",
+      "lv": "Dubrovnikas-Neretvas župānija",
+      "et": "Dubrovniki-Neretva maakond"
     }
   },
   {
@@ -66,7 +79,12 @@
       "it": "Regione istriana",
       "de": "Gespanschaft Istrien",
       "fr": "Istrie",
-      "pt": "Ístria"
+      "pt": "Ístria",
+      "lt": "Istrijos apskritis",
+      "ru": "Истрийская жупания",
+      "lv": "Istrijas župānija",
+      "et": "Istra maakond",
+      "uk": "Істрійська жупанія"
     }
   },
   {
@@ -83,7 +101,12 @@
       "en": "Karlovac County",
       "es": "Karlovac",
       "fr": "Karlovac",
-      "pt": "Karlovac"
+      "pt": "Karlovac",
+      "lt": "Karlovaco apskritis",
+      "ru": "Карловачка",
+      "lv": "Karlovacas župānija",
+      "et": "Karlovaci maakond",
+      "uk": "Карловацька жупанія"
     }
   },
   {
@@ -100,7 +123,12 @@
       "de": "Gespanschaft Koprivnica-Križevci",
       "es": "Koprivnica-Krizevci",
       "fr": "Koprivnica-Krizevci",
-      "pt": "Koprivnica-Krizevci"
+      "pt": "Koprivnica-Krizevci",
+      "lt": "Koprivnicų–Križevcų apskritis",
+      "ru": "Копривницко-Крижевацкая жупания",
+      "lv": "Koprivnica Križevci župānija",
+      "et": "Koprivnica-Križevci maakond",
+      "uk": "Копривницько-Крижевецька жупанія"
     },
     "alternate_names": [
       "Koprivnica-Krizevci County",
@@ -121,7 +149,12 @@
       "it": "Krapina e Zagorje",
       "de": "Gespanschaft Krapina-Zagorje",
       "fr": "Krapina-Zagorje",
-      "pt": "Krapina-Zagorje"
+      "pt": "Krapina-Zagorje",
+      "lt": "Krapinos–Zagorjės apskritis",
+      "ru": "Крапинско-Загорская жупания",
+      "lv": "Krapinas-Zagorjes župānija",
+      "et": "Krapina-Zagorje maakond",
+      "uk": "Крапинсько-Загорська жупанія"
     }
   },
   {
@@ -138,7 +171,12 @@
       "de": "Gespanschaft Lika-Senj",
       "es": "Lika-Senj",
       "fr": "Lika-Senj",
-      "pt": "Lika-Senj"
+      "pt": "Lika-Senj",
+      "lt": "Likos–Senio apskritis",
+      "ru": "Лицко-Сеньская жупания",
+      "lv": "Likas-Seņas župānija",
+      "et": "Lika-Senji maakond",
+      "uk": "Ліцько-Сенська жупанія"
     }
   },
   {
@@ -157,7 +195,10 @@
       "uk": "Меджимурська жупанія",
       "es": "Medimurje",
       "fr": "Medimurje",
-      "pt": "Medimúrje"
+      "pt": "Medimúrje",
+      "lt": "Medžimurjės apskritis",
+      "lv": "Medžimurjes župānija",
+      "et": "Međimurje maakond"
     },
     "alternate_names": [
       "Megimurje",
@@ -179,7 +220,12 @@
       "de": "Gespanschaft Osijek-Baranja",
       "en": "County of Osijek-Baranja",
       "fr": "Osijek-Baranja",
-      "pt": "Osijek-Baranja"
+      "pt": "Osijek-Baranja",
+      "lt": "Osijeko–Baranijos apskritis",
+      "ru": "Осиецко-Бараньская жупания",
+      "lv": "Osijekas-Baranjas župānija",
+      "et": "Osijeki-Baranja maakond",
+      "uk": "Осієцько-Баранська жупанія"
     },
     "alternate_names": [
       "Osijek-Baranja County"
@@ -199,7 +245,12 @@
       "en": "Požega-Slavonia County",
       "de": "Gespanschaft Požega-Slawonien",
       "fr": "Pozega-Slavonia",
-      "pt": "Pozega-Slavonia"
+      "pt": "Pozega-Slavonia",
+      "lt": "Požegos–Slavonijos apskritis",
+      "ru": "Пожежско-Славонская жупания",
+      "lv": "Požegas-Slavonskas župānija",
+      "et": "Požega-Slavoonia maakond",
+      "uk": "Пожезько-Славонська жупанія"
     },
     "alternate_names": [
       "Pozega-Slavonia County",
@@ -220,7 +271,12 @@
       "de": "Gespanschaft Primorje-Gorski kotar",
       "en": "Primorje-Gorski Kotar County",
       "fr": "Primorje-Gorski Kotar",
-      "pt": "Primorje-Gorski Kotar"
+      "pt": "Primorje-Gorski Kotar",
+      "lt": "Primorjės–Kalnų Kotaro apskritis",
+      "ru": "Приморско-Горанская жупания",
+      "lv": "Primorskas-Goranskas župānija",
+      "et": "Primorje-Gora maakond",
+      "uk": "Приморсько-Ґоранська жупанія"
     }
   },
   {
@@ -237,7 +293,12 @@
       "de": "Gespanschaft Šibenik-Knin",
       "en": "Šibenik-Knin County",
       "fr": "Sibenik-Knin",
-      "pt": "Sibenik-Knin"
+      "pt": "Sibenik-Knin",
+      "lt": "Šibeniko–Knino apskritis",
+      "ru": "Шибенско-Книнская жупания",
+      "lv": "Šibenikas-Kninas županija",
+      "et": "Šibeniki-Knini maakond",
+      "uk": "Шибеницько-Кнінська жупанія"
     },
     "alternate_names": [
       "Sibenik-Knin County",
@@ -258,7 +319,12 @@
       "de": "Gespanschaft Sisak-Moslavina",
       "en": "Sisak-Moslavina County",
       "fr": "Sisak-Moslavina",
-      "pt": "Sisak-Moslavina"
+      "pt": "Sisak-Moslavina",
+      "lt": "Sisako–Moslavinos apskritis",
+      "ru": "Сисацко-Мославинская жупания",
+      "lv": "Sisakas-Moslavinas župānija",
+      "et": "Sisaki-Moslavina maakond",
+      "uk": "Сісацько-Мославінська жупанія"
     }
   },
   {
@@ -277,7 +343,10 @@
       "de": "Gespanschaft Split-Dalmatien",
       "pt": "Split-Dalmatia",
       "ru": "Сплитско-Далматинская жупания",
-      "uk": "Сплітсько-Далматинська жупанія"
+      "uk": "Сплітсько-Далматинська жупанія",
+      "lt": "Splito–Dalmatijos apskritis",
+      "lv": "Splitas-Dalmācijas župānija",
+      "et": "Spliti-Dalmaatsia maakond"
     }
   },
   {
@@ -294,7 +363,12 @@
       "de": "Gespanschaft Varaždin",
       "es": "Varazdin",
       "fr": "Varazdin",
-      "pt": "Varazdin"
+      "pt": "Varazdin",
+      "lt": "Varaždino apskritis",
+      "ru": "Вараждинская жупания",
+      "lv": "Varaždinas župānija",
+      "et": "Varaždini maakond",
+      "uk": "Вараждинська жупанія"
     },
     "alternate_names": [
       "Varazdin County",
@@ -315,7 +389,12 @@
       "de": "Gespanschaft Virovitica-Podravina",
       "es": "Virovitica-Podravina",
       "fr": "Virovitica-Podravina",
-      "pt": "Virovitica-Podravina"
+      "pt": "Virovitica-Podravina",
+      "lt": "Viroviticos–Podravinos apskritis",
+      "ru": "Вировитицко-Подравская жупания",
+      "lv": "Viroviticas–Podravinas župānija",
+      "et": "Virovitica-Podravina maakond",
+      "uk": "Вировитицько-Подравська жупанія"
     }
   },
   {
@@ -332,7 +411,12 @@
       "en": "Vukovar-Srijem County",
       "de": "Gespanschaft Vukovar-Syrmien",
       "fr": "Vukovar-Srijem",
-      "pt": "Vukovar-Srijem"
+      "pt": "Vukovar-Srijem",
+      "lt": "Vukovaro–Srijemo apskritis",
+      "ru": "Вуковарско-Сремская жупания",
+      "lv": "Vukovaras-Srijemas župānija",
+      "et": "Vukovari-Srijemi maakond",
+      "uk": "Вуковарсько-Сремська жупанія"
     }
   },
   {
@@ -349,7 +433,12 @@
       "en": "Zadar County",
       "es": "Zadar",
       "fr": "Zadar",
-      "pt": "Zadar"
+      "pt": "Zadar",
+      "lt": "Zadaro apskritis",
+      "ru": "Задарская жупания",
+      "lv": "Zadaras župānija",
+      "et": "Zadari maakond",
+      "uk": "Задарська жупанія"
     }
   },
   {
@@ -366,7 +455,12 @@
       "en": "Zagreb County",
       "es": "Zagreb",
       "fr": "Zagreb",
-      "pt": "Zagreb"
+      "pt": "Zagreb",
+      "lt": "Zagrebo apskritis",
+      "ru": "Загребская жупания",
+      "lv": "Zagrebas župānija",
+      "et": "Zagrebi maakond",
+      "uk": "Загребська жупанія"
     }
   },
   {
@@ -383,7 +477,13 @@
       "it": "Città di Zagabria",
       "en": "City of Zagreb",
       "es": "Zagreb",
-      "pt": "Zagreb"
+      "pt": "Zagreb",
+      "lt": "Zagrebas",
+      "ru": "Загреб",
+      "pl": "Zagrzeb",
+      "lv": "Zagreba",
+      "et": "Zagreb",
+      "uk": "Загреб"
     }
   }
 ]

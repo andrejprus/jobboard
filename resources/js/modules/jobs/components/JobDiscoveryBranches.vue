@@ -10,7 +10,7 @@ import { useLanguageStore } from '@/stores/language';
 import type { JobDiscoveryNode, JobDiscoveryResponse } from '@/types/openapi.generated';
 import { discoveryGroup, discoveryLink } from '../utils/discoveryRoutes';
 
-defineProps<{
+const props = defineProps<{
     title: string;
     nodes: JobDiscoveryNode[];
     localizedUrl?: string;
@@ -18,9 +18,22 @@ defineProps<{
     searchFilters?: JobDiscoveryResponse['data']['filters'];
 }>();
 
-const language = useLanguageStore();
-const { text: t } = language;
+const { text: t } = useLanguageStore();
 const titleId = useId();
+
+function branchLink(node: JobDiscoveryNode) {
+    const { searchFilters, localizedUrl } = props;
+    if (!searchFilters) return discoveryLink(discoveryGroup[node.kind], localizedUrl, node);
+
+    const filter = node.kind === 'cities'
+        ? { country_code: node.country_code, region_id: node.region_id ?? undefined, city_id: node.id }
+        : { category_id: node.id };
+    return { name: 'jobs', query: { lang: localizedUrl, ...searchFilters, ...filter } };
+}
+
+function branchIcon(node: JobDiscoveryNode): IconName {
+    return node.icon as IconName || (discoveryGroup[node.kind] === 'countries' ? 'location' : 'jobs');
+}
 </script>
 
 <template>
@@ -28,27 +41,24 @@ const titleId = useId();
         <UiHeading v-if="heading" :id="titleId" as="h2">{{ title }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
             <li v-for="node in nodes" :key="node.kind + '-' + node.id" class="min-w-0">
-                <UiLink purpose="record" variant="plain" :to="searchFilters
-                    ? { name: 'jobs', query: { lang: localizedUrl, ...searchFilters, ...(node.kind === 'cities'
-                        ? { country_code: node.country_code, region_id: node.region_id ?? undefined, city_id: node.id }
-                        : { category_id: node.id }) } }
-                    : discoveryLink(discoveryGroup[node.kind], localizedUrl, node)"
-                    class="ui-surface flex h-full flex-col gap-3 rounded-lg p-4 hover:border-control">
+                <UiLink purpose="record" variant="plain" :to="branchLink(node)"
+                    class="discovery-branch ui-surface flex h-full flex-col justify-center gap-3 rounded-lg p-4 hover:border-control">
                     <UiImage v-if="node.image" :src="node.image.url" alt="" :width="node.image.width" :height="node.image.height"
                         aspect-ratio="16/9" class="w-full" />
-                    <span class="flex w-full items-start gap-3">
-                        <UiCountryFlag v-if="node.country_code" :code="node.country_code" class="shrink-0" />
-                        <UiIcon v-else :name="(node.icon ?? (discoveryGroup[node.kind] === 'countries' ? 'location' : 'jobs')) as IconName"
-                            :size="node.icon ? 'category' : 'inline'" class="shrink-0 text-primary" />
-                        <span class="min-w-0 flex-1 wrap-anywhere">
-                            <span class="block font-semibold text-strong">{{ node.name }}</span>
-                            <span v-if="node.jobs_count !== null" class="block text-caption text-secondary">
+                    <span class="discovery-branch-row">
+                        <UiCountryFlag :code="node.country_code">
+                            <UiIcon :name="branchIcon(node)" :size="discoveryGroup[node.kind] === 'countries' ? 'navigation' : 'category'"
+                                class="text-primary" decorative />
+                        </UiCountryFlag>
+                        <span class="discovery-branch-copy">
+                            <span class="font-semibold text-strong">{{ node.name }}</span>
+                            <span v-if="node.jobs_count !== null" class="discovery-branch-count text-caption text-secondary tabular-nums">
                                 {{ t('jobs.search.total', undefined, { count: node.jobs_count }) }}
                             </span>
-                            <span v-if="node.description" class="mt-1 block text-sm text-secondary">{{ node.description }}</span>
                         </span>
-                        <UiIcon name="forward" class="shrink-0 text-secondary" />
+                        <UiIcon name="forward" class="text-secondary rtl:rotate-180" decorative />
                     </span>
+                    <span v-if="node.description" class="block text-sm text-secondary wrap-anywhere">{{ node.description }}</span>
                 </UiLink>
             </li>
         </ul>

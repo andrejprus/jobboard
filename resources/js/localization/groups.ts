@@ -38,8 +38,8 @@ const publicGroups: Readonly<Record<string, readonly string[] | undefined>> = {
     privacy: ['public'],
     terms: ['public'],
     faq: ['home', 'public', 'faq'],
-    about: ['public'],
-    'mobile-app': ['public'],
+    about: ['public', 'home'],
+    'mobile-app': ['public', 'home'],
     'account-sessions': ['auth', 'settings'],
     'account-security': ['auth', 'settings'],
 };

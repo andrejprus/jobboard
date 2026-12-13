@@ -37,7 +37,12 @@
       "fr": "Municipalité de Chişinău",
       "de": "Gemeinde Chişinău",
       "pt": "Município de Chisináu",
-      "uk": "Кишинів"
+      "uk": "Кишинів",
+      "lt": "Kišiniovas",
+      "pl": "Kiszyniów",
+      "lv": "Kišiņeva",
+      "et": "Chișinău",
+      "it": "Chișinău"
     },
     "alternate_names": [
       "Chisinau Municipality",
@@ -61,7 +66,8 @@
       "pt": "Unidade territorial autónoma da Transnístria",
       "fr": "Transnistrie",
       "es": "Unidad territorial autónoma con un estatus jurídico especial Transnistria",
-      "et": "Dnestri vasakkalda autonoomne territoriaalüksus"
+      "et": "Dnestri vasakkalda autonoomne territoriaalüksus",
+      "it": "unità amministrative territoriali della sponda sinistra del Dnestr"
     },
     "alternate_names": [
       "Transnistria"
@@ -101,7 +107,21 @@
       "Balti",
       "Bălţi",
       "Municipiul Balti"
-    ]
+    ],
+    "labels": {
+      "en": "Bălţi",
+      "lt": "Belcis",
+      "ru": "Бельцы",
+      "pl": "Bielce",
+      "lv": "Belci",
+      "et": "Bălți",
+      "uk": "Бєльці",
+      "de": "Bălți",
+      "fr": "Municipalité de Bălți",
+      "es": "Bălți",
+      "it": "Bălți",
+      "pt": "Bălţi"
+    }
   },
   {
     "country_code": "MD",
@@ -140,7 +160,13 @@
       "es": "Municipio de Bender",
       "fr": "Municipalité de Bender",
       "de": "Gemeinde Bender",
-      "pt": "Município de Bender"
+      "pt": "Município de Bender",
+      "lt": "Benderai",
+      "pl": "Bender",
+      "lv": "Bendera",
+      "et": "Bender",
+      "uk": "Бендери",
+      "it": "Bender"
     }
   },
   {
@@ -221,7 +247,20 @@
       "Calarasi",
       "Călăraşi",
       "Raionul Calarasi"
-    ]
+    ],
+    "labels": {
+      "en": "Călărași",
+      "lt": "Kelerašio rajonas",
+      "ru": "Каларашский район",
+      "pl": "Rejon Călăraşi",
+      "lv": "Kelerasu rajons",
+      "uk": "Калараський район",
+      "de": "Rajon Călărași",
+      "fr": "Raion de Călărași",
+      "es": "Distrito de Călărași",
+      "it": "distretto di Călărași",
+      "pt": "Călărași"
+    }
   },
   {
     "country_code": "MD",
@@ -235,7 +274,20 @@
       "Causeni",
       "Căuşeni",
       "Raionul Causeni"
-    ]
+    ],
+    "labels": {
+      "en": "Căușeni",
+      "lt": "Keušenio rajonas",
+      "ru": "Каушанский район",
+      "pl": "Rejon Căuşeni",
+      "lv": "Keušenu rajons",
+      "uk": "Каушенський район",
+      "de": "Rajon Căușeni",
+      "fr": "Raion de Căușeni",
+      "es": "Distrito de Căuşeni",
+      "it": "distretto di Căuşeni",
+      "pt": "Căuşeni (condado)"
+    }
   },
   {
     "country_code": "MD",
@@ -280,7 +332,9 @@
       "it": "distretto di Criuleni",
       "lt": "Kriulenio rajonas",
       "uk": "Кріуленський район",
-      "lv": "Krjulenu rajons"
+      "lv": "Krjulenu rajons",
+      "fr": "Raion de Criuleni",
+      "pt": "Criuleni (condado)"
     }
   },
   {
@@ -324,7 +378,11 @@
       "pt": "Condado de Drochia",
       "ru": "Дрокиевский район",
       "es": "Drochia",
-      "de": "Drochia"
+      "de": "Drochia",
+      "lt": "Drokijos rajonas",
+      "lv": "Drokijas rajons",
+      "uk": "Дрокійський район",
+      "it": "distretto di Drochia"
     },
     "alternate_names": [
       "Raionul Drochia"
@@ -371,7 +429,11 @@
       "pt": "Condado de Edineţ",
       "ru": "Единецкий район",
       "es": "Distrito de Edinet",
-      "de": "Distrikt Edinet"
+      "de": "Distrikt Edinet",
+      "lt": "Jedineco rajonas",
+      "lv": "Jedinecas rajons",
+      "uk": "Єдинецький район",
+      "it": "distretto di Edineț"
     },
     "alternate_names": [
       "Raionul Edinet"
@@ -557,7 +619,11 @@
       "pt": "Condado de Ocniţa",
       "ru": "Окницкий район",
       "es": "Distrito de Ocnita",
-      "de": "Distrikt Ocnita"
+      "de": "Distrikt Ocnita",
+      "lt": "Oknicos rajonas",
+      "lv": "Oknicas rajons",
+      "uk": "Окницький район",
+      "it": "distretto di Ocniţa"
     },
     "alternate_names": [
       "Raionul Ocnita"
@@ -581,7 +647,8 @@
       "es": "Distrito de Orhei",
       "it": "Distretto di Orhei",
       "uk": "Оргіївський район",
-      "lt": "Orhėjaus rajonas"
+      "lt": "Orhėjaus rajonas",
+      "lv": "Orhejas rajons"
     },
     "alternate_names": [
       "Orhei"
@@ -725,7 +792,12 @@
       "es": "Stefan-Voda",
       "fr": "Stefan-Voda",
       "de": "Stefan-Voda",
-      "pt": "Stefan-Voda"
+      "pt": "Stefan-Voda",
+      "lt": "Štefan Vodės rajonas",
+      "pl": "Rejon Ştefan Vodă",
+      "lv": "Štefanvodes rajons",
+      "uk": "Штефан-Водський район",
+      "it": "distretto di Ştefan Vodă"
     },
     "alternate_names": [
       "Raionul Stefan Voda"
@@ -825,7 +897,9 @@
       "es": "Distrito de Ungheni",
       "it": "Distretto di Ungheni",
       "uk": "Унгенський район",
-      "et": "Ungheni rajoon"
+      "et": "Ungheni rajoon",
+      "lt": "Ungenio rajonas",
+      "lv": "Ungenu rajons"
     },
     "alternate_names": [
       "Raionul Ungheni"

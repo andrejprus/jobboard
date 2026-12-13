@@ -8,7 +8,7 @@ import UiDropdownItem from '@/components/overlays/UiDropdownItem.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 
-defineProps({ footer: Boolean, iconOnly: Boolean });
+defineProps({ footer: Boolean, compact: Boolean });
 const language = useLanguageStore();
 const router = useRouter();
 const failure = ref(false);
@@ -55,14 +55,15 @@ async function change(locale, close) {
   <div v-if="language.enabled && selected" class="relative min-w-0">
     <UiDropdown :placement="footer ? 'top-start' : 'bottom-end'" :focus-checked="!footer" fit-viewport>
       <template #trigger="{ attrs }">
-        <UiButton v-bind="attrs" variant="secondary" :size="iconOnly ? 'md' : 'sm'"
+        <UiButton v-bind="attrs" variant="secondary" :size="footer ? 'sm' : 'md'"
           :aria-labelledby="`${labelId} ${nameId}`" :aria-busy="language.pending !== null"
           :data-test="footer ? 'footer-language' : 'interface-language'" :data-locale="selected.code"
-          :class="iconOnly ? 'ui-icon-button min-h-11 min-w-11' : 'max-w-36 gap-2 px-2 text-xs'">
+          :class="footer ? 'max-w-36 gap-2 px-2 text-xs' : 'min-h-11 min-w-11 max-w-44 gap-1 px-2 text-sm sm:gap-2'">
           <span :id="labelId" class="sr-only">{{ footer ? language.text('navigation.footer.language') : language.text('navigation.language.label') }}</span>
           <UiCountryFlag :locale="selected.code"><UiIcon name="languages" size="navigation" /></UiCountryFlag>
-          <span :id="nameId" :lang="selected.code" :dir="selected.direction ?? 'auto'" :class="iconOnly ? 'sr-only' : 'min-w-0 truncate'">{{ selected.label }}</span>
-          <span v-if="!iconOnly"><UiIcon name="expand" /></span>
+          <span :id="nameId" :lang="selected.code" :dir="selected.direction ?? 'auto'" :class="footer ? 'min-w-0 truncate' : compact ? 'sr-only' : 'sr-only sm:not-sr-only sm:truncate'">{{ selected.label }}</span>
+          <span v-if="!footer" aria-hidden="true" class="text-xs font-semibold uppercase" :class="{ 'sm:hidden': !compact }">{{ selected.code.split('-')[0] }}</span>
+          <UiIcon name="expand" size="inline" />
         </UiButton>
       </template>
       <template #default="{ close }">

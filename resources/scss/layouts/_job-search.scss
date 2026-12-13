@@ -1,0 +1,269 @@
+@use '../abstracts/mixins' as ui;
+
+@layer components {
+  .job-search-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ui-space-4);
+    padding: clamp(var(--ui-space-3), 2.5cqi, var(--ui-space-6));
+    background-color: color-mix(in srgb, var(--ui-color-info-bg) 40%, var(--ui-color-surface));
+    box-shadow: var(--ui-shadow-card);
+
+    .job-search-mark {
+      color: var(--ui-color-on-primary);
+      background-color: var(--ui-color-primary);
+    }
+
+    .job-search-bar,
+    .job-search-quick,
+    .job-search-feedback {
+      grid-column: 1 / -1;
+      min-inline-size: 0;
+    }
+  }
+
+  .job-search-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .job-search-bar {
+    --ui-input-height: var(--ui-control-height-large);
+  }
+
+  .job-search-results {
+    container: job-results / inline-size;
+  }
+
+  .job-results-header {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--ui-space-4);
+  }
+
+  .job-results-count {
+    min-inline-size: var(--ui-control-height);
+
+    .ui-badge {
+      justify-content: center;
+      min-inline-size: inherit;
+    }
+  }
+
+  .job-results-sort {
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  }
+
+  @container job-results (width < 22rem) {
+    .job-results-header { padding-inline: var(--ui-space-3); }
+    .job-results-sort { font-size: var(--ui-font-secondary); }
+  }
+
+  @container job-results (width < 28rem) or (36rem <= width < 44rem) {
+    .job-results-sort .form-label { @include ui.visually-hidden; }
+    .job-results-sort .form-select-layout { grid-column: 1 / -1; }
+  }
+
+  @container job-results (width >= 36rem) {
+    .job-results-header {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .job-results-sort {
+      justify-self: end;
+      inline-size: min(100%, 2 * var(--ui-grid-column-md));
+    }
+  }
+
+  @container job-search (width >= 48rem) {
+    .job-search-sidebar-header {
+      padding-block: var(--ui-space-3);
+
+      .ui-heading { min-block-size: var(--ui-control-height); }
+    }
+
+    .job-results-summary { min-block-size: var(--ui-control-height); }
+  }
+
+  .job-search-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+    padding-block-start: var(--ui-space-3);
+    border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+
+    --ui-radius-sm: var(--ui-radius-pill);
+  }
+
+  @container job-search (width < 32rem) {
+    .job-filter-trigger .ui-button,
+    .job-filter-chips > .ui-button { inline-size: 100%; }
+
+    .job-filter-chips > ul { flex-basis: 100%; }
+
+    .job-search-hero {
+      gap: var(--ui-space-3) var(--ui-space-2);
+
+      .job-search-save {
+        inline-size: var(--ui-control-height);
+      }
+
+      .job-search-quick .ui-button {
+        --ui-hit-area-min: var(--ui-control-height);
+      }
+
+      .job-search-quick {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        .ui-button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      }
+
+      .job-search-save-label {
+        display: none;
+      }
+
+      .form-search-actions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  }
+
+  @container job-search (width < 21rem) {
+    .job-search-hero .job-search-quick { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @container job-search (width >= 72rem) {
+    .job-search-hero {
+      grid-template-columns: fit-content(34%) minmax(0, 1fr) fit-content(24%);
+      align-items: end;
+    }
+
+    .job-search-heading {
+      min-block-size: var(--ui-control-height-large);
+    }
+
+    .job-search-hero .job-search-bar {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .job-search-save {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  .occupation-filter,
+  .occupation-filter-results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-2);
+  }
+
+  .occupation-filter-results {
+    align-content: start;
+    gap: var(--ui-space-3);
+    block-size: clamp(
+      var(--ui-occupation-results-min-height),
+      var(--ui-available-block-size) - var(--ui-occupation-dialog-clearance),
+      var(--ui-occupation-results-max-height)
+    );
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--ui-space-1);
+  }
+
+  .occupation-choice {
+    display: flex;
+    align-items: center;
+    border-radius: var(--ui-radius-md);
+    padding-inline: var(--ui-space-2) var(--ui-space-1);
+
+    &:is(:hover, :focus-within) { background-color: var(--ui-color-surface-muted); }
+    &[data-selected='true'] { background-color: var(--ui-color-selected-bg); }
+
+    .form-choice {
+      min-inline-size: 0;
+      flex: 1;
+      cursor: pointer;
+      padding-block: var(--ui-space-2);
+
+      &:has(:disabled) {
+        opacity: var(--ui-opacity-disabled);
+        cursor: default;
+      }
+
+      .ui-icon { color: var(--ui-color-primary); }
+    }
+  }
+
+  .occupation-children {
+    display: grid;
+    gap: var(--ui-space-1);
+    margin-block: var(--ui-space-1) var(--ui-space-3);
+    margin-inline-start: var(--ui-space-3);
+    padding-inline-start: var(--ui-space-2);
+    border-inline-start: var(--ui-border-emphasis-width) solid var(--ui-color-border);
+
+    .form-choice { font-weight: var(--ui-weight-normal); }
+  }
+
+  .discovery-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-4);
+  }
+
+  .location-search-panel {
+    padding: clamp(var(--ui-space-3), 3vw, var(--ui-space-6));
+    border: var(--ui-border-width) solid var(--ui-color-border);
+    border-radius: var(--ui-radius-xl);
+    background-color: color-mix(in srgb, var(--ui-color-info-bg) 40%, var(--ui-color-surface));
+    box-shadow: var(--ui-shadow-card);
+
+    .discovery-heading .ui-country-flag {
+      flex-shrink: 0;
+      inline-size: 1.5em;
+      block-size: auto;
+    }
+  }
+
+  .location-directory .discovery-branch {
+    transition: border-color var(--ui-motion-fast) ease, background-color var(--ui-motion-fast) ease;
+
+    &:is(:hover, :focus-visible) {
+      background: var(--ui-color-info-bg);
+      border-color: var(--ui-color-primary);
+    }
+  }
+}
+
+@container job-search (width >= 72rem) {
+  .job-search-hero .job-search-save { --ui-button-height: var(--ui-control-height-large); }
+}
+
+.job-filter-action,
+.job-filter-accordion :is(.ui-accordion-trigger, .ui-accordion-content) {
+  padding-inline: var(--job-filter-padding, var(--ui-space-4));
+}
+
+.uzt-vacancy {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--ui-space-4);
+  padding: clamp(var(--ui-space-4), 3vw, var(--ui-space-6));
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-xl);
+  overflow-wrap: anywhere;
+  background-color: var(--ui-color-surface);
+
+  .ui-button {
+    max-inline-size: 100%;
+    block-size: auto;
+    white-space: normal;
+    text-align: start;
+  }
+}

@@ -2,10 +2,11 @@
 
 namespace App\Http\Resources\Moderation\Admin;
 
-use App\Models\Moderation\Report;
+use App\Enums\Moderation\ReportTarget;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Message;
+use App\Models\Moderation\Report;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Report
+ *
  * @property-read int|null $assignee_id
  */
 final class ReportAdminResource extends JsonResource
@@ -31,10 +33,10 @@ final class ReportAdminResource extends JsonResource
         return [
             'id' => $this->id,
             'target_type' => match (Relation::getMorphedModel($this->reportable_type)) {
-                JobListing::class => 'job',
-                Company::class => 'company',
-                User::class => 'candidate',
-                Message::class => 'message',
+                JobListing::class => ReportTarget::Job->value,
+                Company::class => ReportTarget::Company->value,
+                User::class => ReportTarget::Candidate->value,
+                Message::class => ReportTarget::Message->value,
                 default => 'unknown',
             },
             'target_id' => $this->reportable_id,

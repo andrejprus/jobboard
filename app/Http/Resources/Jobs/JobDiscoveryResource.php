@@ -33,6 +33,7 @@ final class JobDiscoveryResource extends JsonResource
             'page' => $page['page'],
             'last_page' => $page['last_page'],
             'jobs_count' => $page['jobs_count'],
+            ...UztVacancyResource::section($page['uzt'] ?? null),
             'latest_jobs' => HomeJobResource::collection($page['latest_jobs']),
             'cities' => $this->nodes(JobDiscoveryKind::Cities, $page['cities'], $locale),
             'popular_professions' => collect($page['popular_professions'])->map(static fn (ReferenceEntry $profession): array => [
@@ -48,7 +49,7 @@ final class JobDiscoveryResource extends JsonResource
                 'logo' => $company->logo,
                 'verified' => $company->verified_at !== null,
                 'jobs_count' => (int) $company->getAttribute('jobs_count'),
-             ])->values()->all(),
+            ])->values()->all(),
             'skills' => collect($page['skills'])->map(static fn (Skill $skill): array => [
                 'id' => (int) $skill->id,
                 'name' => ReferenceCatalog::label($skill->getRelation('referenceEntry') ?? $skill, $locale, config('app.fallback_locale'), fallbackName: $skill->name),

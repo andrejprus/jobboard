@@ -1,6 +1,8 @@
 <script setup>
 import { fieldIcon } from '@/components/forms/fieldIcons';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
@@ -54,8 +56,21 @@ function updateGeography(location) {
             :label="type === 'checkbox' ? undefined : t(labelKey ?? common[field] ?? `company.manager.field.${field}`)"
             :name="prefix + field" :error="inputError(errors, prefix, field)" :class="{ 'sm:col-span-2': ['geography', 'textarea'].includes(type) }">
             <FormCheckbox :icon="fieldIcon(field)" v-if="type === 'checkbox'" :model-value="model[field]" @update:model-value="update(field, $event)" :label="t(labelKey ?? common[field] ?? `company.manager.field.${field}`)" />
-            <FormSelect v-else-if="type === 'select' || type === 'country'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []"
+            <FormCombobox v-else-if="type === 'country'" icon="location" :model-value="model[field]" :options="options[field] ?? []"
+                :placeholder="t('company.manager.select')" @update:model-value="update(field, $event)">
+                <template #prefix><UiCountryFlag :code="options[field]?.find((country) => country.value === model[field])?.code" /></template>
+                <template #option="{ option }">
+                    <span class="flex items-center gap-2"><UiCountryFlag :code="option.code" />{{ option.label }}</span>
+                </template>
+            </FormCombobox>
+            <FormSelect v-else-if="type === 'select'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []"
                 :empty-value="null" :placeholder="t('company.manager.select')" />
+            <FormMultiSelect v-else-if="field === 'remote_work_countries' || field === 'remote_work_regions'" icon="location"
+                :model-value="model[field]" :options="options[field] ?? []" @update:model-value="update(field, $event)">
+                <template #option="{ option }">
+                    <span class="flex items-center gap-2"><UiCountryFlag :code="option.country_code ?? option.code" />{{ option.label }}</span>
+                </template>
+            </FormMultiSelect>
             <FormMultiSelect v-else-if="type === 'multi'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []" />
             <FormLocationSelect v-else-if="type === 'geography'" :model-value="{ country: model.country_code, region: model.region_id, city: model.city_id }"
                 @update:model-value="updateGeography" />

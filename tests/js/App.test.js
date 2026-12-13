@@ -1,10 +1,10 @@
-import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { h } from 'vue';
 import App from '@/App.vue';
 import PublicLayout from '@/components/layouts/PublicLayout.vue';
 import { providePlatformUi } from '@/composables/usePlatformUi';
 import api from '@/api/client';
-import { mountPage, httpError, seeker, employer, flushPromises } from './helpers';
+import { mountPage, seeker, employer, flushPromises } from './helpers';
 
 vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
@@ -12,6 +12,31 @@ vi.mock('@/api/client', async (importOriginal) => ({
 }));
 
 const admin = Object.freeze({ ...seeker, id: 1, name: 'Ada Admin', cabinet: 'admin', abilities: ['admin.users'] });
+
+// jsdom does not evaluate media queries. Reuse the same MediaQueryList across resizes.
+function headerViewport(initialWidth) {
+    let width = initialWidth;
+    const queries = new Map();
+    const matches = (media) => {
+        const match = /^\(min-width: (\d+)rem\)$/u.exec(media);
+        return Boolean(match && width >= Number(match[1]) * 16);
+    };
+    vi.stubGlobal('matchMedia', (media) => {
+        if (!queries.has(media)) queries.set(media, Object.assign(new EventTarget(), { media, matches: matches(media) }));
+        return queries.get(media);
+    });
+    return async (nextWidth) => {
+        width = nextWidth;
+        for (const query of queries.values()) {
+            if (query.matches === matches(query.media)) continue;
+            query.matches = matches(query.media);
+            query.dispatchEvent(new Event('change'));
+        }
+        await flushPromises();
+    };
+}
+
+afterEach(() => vi.unstubAllGlobals());
 
 const menu = (wrapper) => wrapper.find('[role="dialog"]');
 const menuOpen = (wrapper) => menu(wrapper).exists();
@@ -31,7 +56,7 @@ const mountPublic = async (options) => {
     await flushPromises();
     return result;
 };
-const desktopLinks = (wrapper) => wrapper.findAll('nav a').map((a) => a.text());
+const desktopLinks = (wrapper) => wrapper.findAll('header nav a').map((a) => a.text());
 const openAccount = (wrapper) => wrapper.get('[data-test="public-account-toggle"]').trigger('click');
 const accountItems = (wrapper) => wrapper.findAll('[role="menuitem"]').map((item) => item.text().trim());
 
@@ -93,9 +118,11 @@ describe('PublicLayout shell', () => {
             if (path === '/v1/public/settings') return { data: { data: {} } };
             throw new Error(`Unexpected GET ${path}`);
         });
+        const resize = headerViewport(1280);
         const { wrapper } = await mountPublic({ user: employer });
         const path = '/employer/jobs/new?company_id=12';
-        expect(wrapper.get(`nav a[href="${path}"]`).text()).toBe('Post a job');
+        expect(wrapper.get(`header nav a[href="${path}"]`).text()).toBe('Post a job');
+        await resize(390);
         await openMenu(wrapper);
         expect(menu(wrapper).get(`a[href="${path}"]`).text()).toBe('Post a job');
     });
@@ -125,37 +152,59 @@ describe('PublicLayout shell', () => {
         expect(wrapper.find('header a[href="/candidate/messages"]').exists()).toBe(true);
     });
 
-    // jsdom has no layout, so these check the DOM the layout depends on.
-    it('keeps navigation controls on a single row and allows long account names to wrap', async () => {
-        for (const user of [null, seeker, employer]) {
-            const { wrapper } = await mountPage(PublicLayout, { path: '/', user });
-            const who = user?.role ?? 'guest';
-            // every piece of header text shown at lg and up (the hamburger button is lg:hidden)
-            const items = wrapper
-                .find('nav')
-                .findAll('a, button, span')
-                .filter((el) => el.text().trim() && !el.element.closest('.lg\\:hidden'));
-            expect(items.length, who).toBeGreaterThanOrEqual(user ? 7 : 6);
-            // white-space is inherited: each item, or an ancestor, must forbid wrapping
-            const wrappable = items.filter((el) => !el.element.closest('.whitespace-nowrap, .truncate')).map((el) => el.text().trim());
-            expect(wrappable, who).toEqual([]);
+    it.each([
+        ['guest', null, 640],
+        ['candidate', seeker, 1024],
+        ['employer', employer, 1024],
+    ])('switches the %s header from a one-column drawer to inline navigation at its breakpoint', async (_, user, breakpoint) => {
+        const resize = headerViewport(1280);
+        const { wrapper } = await mountPublic({ path: '/', user });
+        const header = wrapper.get('header');
+        const trigger = 'button[aria-haspopup="dialog"]';
+        const links = () => header.findAll('.public-navigation-tabs a');
+        const labels = links().map((link) => link.text());
+        expect(labels).toEqual(expect.arrayContaining(['Home', 'Find Jobs', 'Companies', 'About Us', 'Contact Us']));
+        expect(header.find(trigger).exists()).toBe(false);
+        for (const link of links()) {
+            expect(link.attributes('title')).toBe(link.text());
+            expect(link.find('.wrap-anywhere').exists()).toBe(true);
         }
 
-        // The account name may wrap independently of the navigation links.
-        const { wrapper } = await mountPage(PublicLayout, { path: '/', user: employer });
-        const name = wrapper.find('nav').findAll('span').find((s) => s.text() === 'Erin Employer');
-        expect(name.classes()).toEqual(expect.arrayContaining(['hidden', 'xl:block', 'whitespace-normal', 'wrap-anywhere']));
-        expect(name.element.parentElement.getAttribute('title')).toBe('Erin Employer');
+        await resize(breakpoint - 1);
+        expect(links()).toHaveLength(0);
+        expect(header.get(trigger).attributes('aria-expanded')).toBe('false');
+        await openMenu(wrapper);
+        expect(header.get(trigger).attributes('aria-expanded')).toBe('true');
+        expect(menu(wrapper).get('nav').classes()).toContain('grid-cols-1');
+        expect(menu(wrapper).findAll('.public-navigation-link').map((link) => link.text())).toEqual(labels);
+
+        await resize(breakpoint);
+        expect(menuOpen(wrapper)).toBe(false);
+        expect(header.find(trigger).exists()).toBe(false);
+        expect(links().map((link) => link.text())).toEqual(labels);
+        if (!user) expect(desktopLinks(wrapper)).toEqual(expect.arrayContaining(['Log in', 'Register']));
+    });
+
+    it('allows long account names to wrap and keeps the full name on the trigger', async () => {
+        const name = 'Erin Employer with a very long company account name';
+        const { wrapper } = await mountPublic({ user: { ...employer, name } });
+        const trigger = wrapper.get('[data-test="public-account-toggle"]');
+        expect(trigger.attributes('title')).toBe(name);
+        expect(trigger.get('.whitespace-normal.wrap-anywhere').text()).toBe(name);
     });
 
     it('exposes matching profile, security and logout actions in the account menu and mobile drawer', async () => {
+        const resize = headerViewport(1280);
         const { wrapper } = await mountPublic({ path: '/', user: employer });
         await openAccount(wrapper);
         expect(accountItems(wrapper)).toEqual(['Profile settings', 'Active sessions', 'Log out']);
+        await openAccount(wrapper);
+        await resize(390);
         await openMenu(wrapper);
         expect(menu(wrapper).findAll('a, button').map((item) => item.text().trim()).slice(-4))
             .toEqual(['Employer cabinet', 'Profile settings', 'Active sessions', 'Log out']);
 
+        await resize(1280);
         const asSeeker = await mountPublic({ user: seeker });
         await openAccount(asSeeker.wrapper);
         expect(accountItems(asSeeker.wrapper)).toEqual(['Profile settings', 'Active sessions', 'Log out']);
@@ -205,9 +254,8 @@ describe('PublicLayout shell', () => {
         expect(router.currentRoute.value.fullPath).toBe('/');
     });
 
-    it('opens and closes the mobile menu, and every mobile link closes it (guest)', async ({ onTestFinished }) => {
-        vi.stubGlobal('matchMedia', (media) => ({ matches: false, media, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-        onTestFinished(() => vi.unstubAllGlobals());
+    it('opens and closes the mobile menu, and every mobile link closes it (guest)', async () => {
+        headerViewport(390);
         const { wrapper, router } = await mountPublic({ path: '/', user: null });
         expect(menuOpen(wrapper)).toBe(false);
 
@@ -228,18 +276,21 @@ describe('PublicLayout shell', () => {
     });
 
     it('every mobile link closes the menu and Log out signs out (employer)', async () => {
+        headerViewport(390);
         api.post.mockResolvedValue({ data: {} });
         const { wrapper, router, auth } = await mountPublic({ path: '/jobs', user: employer });
 
         await openMenu(wrapper);
         expect(menu(wrapper).text()).toContain('Erin Employer');
-        for (const label of ['Employer cabinet']) {
-            await openMenu(wrapper);
-            await menu(wrapper).findAll('a').find((a) => a.text() === label).trigger('click');
+        const destinations = menu(wrapper).findAll('a').map((link) => link.attributes('href'));
+        expect(destinations).toEqual(expect.arrayContaining(['/jobs', '/employer', '/account/sessions']));
+        for (const href of destinations) {
+            if (!menuOpen(wrapper)) await openMenu(wrapper);
+            await menu(wrapper).get(`a[href="${href}"]`).trigger('click');
             await flushPromises();
-            expect(menuOpen(wrapper), label).toBe(false);
+            expect(menuOpen(wrapper), href).toBe(false);
+            expect(router.currentRoute.value.fullPath).toBe(href);
         }
-        expect(router.currentRoute.value.fullPath).toBe('/employer');
 
         await openMenu(wrapper);
         await menu(wrapper).findAll('button').find((b) => b.text() === 'Log out').trigger('click');

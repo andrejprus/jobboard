@@ -14,7 +14,8 @@
       "lt": "Drentė",
       "lv": "Drente",
       "uk": "Дренте",
-      "et": "Drenthe provints"
+      "et": "Drenthe provints",
+      "de": "Provinz Drente"
     },
     "alternate_names": [
       "Provincie Drenthe"
@@ -34,7 +35,8 @@
       "pt": "Flevolândia",
       "lt": "Flevolandas",
       "lv": "Flevolande",
-      "uk": "Флеволанд"
+      "uk": "Флеволанд",
+      "de": "Provinz Flevoland"
     },
     "alternate_names": [
       "Provincie Flevoland"
@@ -84,7 +86,8 @@
       "lt": "Gelderlandas",
       "uk": "Гелдерланд",
       "et": "Gelderlandi provints",
-      "pl": "Geldria"
+      "pl": "Geldria",
+      "de": "Provinz Gelderland"
     },
     "alternate_names": [
       "Provincie Gelderland"
@@ -108,7 +111,8 @@
       "lt": "Groningeno provincija",
       "lv": "Groningena",
       "uk": "Гронінген",
-      "et": "Groningeni provints"
+      "et": "Groningeni provints",
+      "de": "Provinz Groningen"
     },
     "alternate_names": [
       "Provincie Groningen"
@@ -132,7 +136,8 @@
       "lv": "Limburga",
       "uk": "Лімбург",
       "et": "Limburgi provints",
-      "pl": "Limburgia"
+      "pl": "Limburgia",
+      "de": "Provinz Limburg"
     },
     "alternate_names": [
       "Provincie Limburg"
@@ -204,7 +209,8 @@
       "lt": "Overeiselis",
       "lv": "Overeisela",
       "uk": "Оверейсел",
-      "et": "Overijsseli provints"
+      "et": "Overijsseli provints",
+      "de": "Provinz Overijssel"
     },
     "alternate_names": [
       "Provincie Overijssel"
@@ -223,7 +229,10 @@
       "pt": "Utreque",
       "lt": "Utrechto",
       "lv": "Utrehta",
-      "uk": "Утрехт"
+      "uk": "Утрехт",
+      "et": "Utrechti provints",
+      "de": "Provinz Utrecht",
+      "es": "Provincia de Utrecht"
     },
     "alternate_names": [
       "Provincie Utrecht"

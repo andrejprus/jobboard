@@ -15,7 +15,11 @@
       "ru": "Федерация Боснии и Герцеговины",
       "it": "Federazione di Bosnia ed Erzegovina",
       "pt": "Federação da Bósnia e Herzegovina",
-      "uk": "Федерація Боснії і Герцеговини"
+      "uk": "Федерація Боснії і Герцеговини",
+      "lt": "Bosnijos ir Hercegovinos Federacija",
+      "pl": "Federacja Bośni i Hercegowiny",
+      "lv": "Bosnijas un Hercegovinas Federācija",
+      "et": "Bosnia ja Hertsegoviina Föderatsioon"
     },
     "alternate_names": [
       "Federation of B&H"
@@ -35,7 +39,11 @@
       "it": "Repubblica Serba di Bosnia ed Erzegovina",
       "pt": "República Srpska",
       "ru": "Республика Сербская",
-      "uk": "Республіка Сербська"
+      "uk": "Республіка Сербська",
+      "lt": "Serbų respublika",
+      "pl": "Republika Serbska",
+      "lv": "Serbu Republika",
+      "et": "Serblaste Vabariik"
     },
     "alternate_names": [
       "Srpska"

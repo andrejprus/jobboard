@@ -228,16 +228,21 @@ test('active locales render the public catalog in their own language on a narrow
         const names = await branches.locator('.font-semibold').allTextContents();
         expect(names).toEqual([...names].sort(new Intl.Collator(locale).compare));
         await expect(branches.first()).toHaveAttribute('href', new RegExp(`\\?lang=${locale}$`));
-        const offsets = await branches.evaluateAll((links) => links.map((link) => {
-            const title = link.querySelector('.font-semibold');
-            const row = title.parentElement.parentElement;
-            const top = title.getBoundingClientRect().top;
-            return [row.firstElementChild, row.lastElementChild].map((icon) => Math.abs(icon.getBoundingClientRect().top - top));
-        }));
-        for (const [leading, trailing] of offsets) {
-            expect(leading).toBeLessThanOrEqual(1);
-            expect(trailing).toBeLessThanOrEqual(1);
-        }
+        // A translated title and its count may occupy separate lines. Both icons center on the entire copy.
+        await expect.poll(() => branches.evaluateAll((links) => links.flatMap((link) => {
+            const row = link.querySelector('.discovery-branch-row');
+            const copy = row?.querySelector('.discovery-branch-copy');
+            const icons = row?.querySelectorAll(':scope > .ui-icon');
+            if (!copy || icons?.length !== 2) return [link.getAttribute('href')];
+            const box = copy.getBoundingClientRect();
+            const center = box.top + box.height / 2;
+            const aligned = [...icons].every((icon) => {
+                const bounds = icon.getBoundingClientRect();
+                return Math.abs(bounds.top + bounds.height / 2 - center) <= 1
+                    && (bounds.right <= box.left || bounds.left >= box.right);
+            });
+            return aligned && row.scrollWidth <= row.clientWidth + 1 ? [] : [link.getAttribute('href')];
+        })), locale).toEqual([]);
         await expect(catalog.locator(escoNoticeLink)).toHaveCount(0);
     }, { localeInUrl: true });
 });

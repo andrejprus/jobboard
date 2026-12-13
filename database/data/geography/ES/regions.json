@@ -38,7 +38,10 @@
       "ru": "Арагон",
       "it": "Aragona",
       "pt": "Aragão",
-      "uk": "Арагон"
+      "uk": "Арагон",
+      "lt": "Aragonas",
+      "pl": "Aragonia",
+      "lv": "Aragona"
     }
   },
   {
@@ -86,7 +89,8 @@
       "uk": "Кантабрія",
       "et": "Kantaabria",
       "pl": "Kantabria",
-      "pt": "Cantábria"
+      "pt": "Cantábria",
+      "es": "Cantabria"
     }
   },
   {
@@ -106,7 +110,10 @@
       "pl": "Ceuta",
       "pt": "Ceuta",
       "ru": "Сеута",
-      "uk": "Сеута"
+      "uk": "Сеута",
+      "lt": "Seuta",
+      "lv": "Seuta",
+      "es": "Ceuta"
     }
   },
   {
@@ -198,7 +205,11 @@
       "de": "Katalonien",
       "ru": "Каталония",
       "pt": "Catalunha",
-      "uk": "Каталонія"
+      "uk": "Каталонія",
+      "lt": "Katalonija",
+      "pl": "Katalonia",
+      "lv": "Katalonija",
+      "et": "Kataloonia"
     }
   },
   {
@@ -220,7 +231,8 @@
       "uk": "Естремадура",
       "pl": "Estremadura",
       "pt": "Estremadura",
-      "et": "Extremadura"
+      "et": "Extremadura",
+      "es": "Extremadura"
     }
   },
   {
@@ -260,7 +272,11 @@
       "ru": "Балеарские Острова",
       "pt": "Ilhas Baleares",
       "it": "Isole Baleari",
-      "uk": "Балеарські острови"
+      "uk": "Балеарські острови",
+      "lt": "Balearų salos",
+      "pl": "Baleary",
+      "lv": "Baleāru Salas",
+      "et": "Baleaarid"
     },
     "alternate_names": [
       "Comunitat Autonoma de les Illes Balears",
@@ -329,7 +345,13 @@
       "fr": "Melilla",
       "de": "Melilla",
       "pt": "Melilha",
-      "uk": "Мелілья"
+      "uk": "Мелілья",
+      "lt": "Melilja",
+      "pl": "Melilla",
+      "lv": "Melilja",
+      "et": "Melilla",
+      "es": "Melilla",
+      "it": "Melilla"
     }
   },
   {
@@ -351,7 +373,8 @@
       "lv": "Navarra",
       "uk": "Наварра",
       "et": "Navarra",
-      "pl": "Nawarra"
+      "pl": "Nawarra",
+      "es": "Navarra"
     }
   },
   {
@@ -370,7 +393,11 @@
       "ru": "Страна Басков",
       "it": "Paesi Baschi",
       "pt": "País Basco",
-      "uk": "Країна Басків"
+      "uk": "Країна Басків",
+      "lt": "Baskija",
+      "pl": "Kraj Basków",
+      "lv": "Basku Zeme",
+      "et": "Baski autonoomne piirkond"
     },
     "alternate_names": [
       "Euskal Autonomia Erkidegoa"
@@ -395,7 +422,8 @@
       "pt": "La Rioja",
       "de": "La Rioja",
       "et": "La Rioja",
-      "pl": "La Rioja"
+      "pl": "La Rioja",
+      "es": "La Rioja²"
     }
   },
   {

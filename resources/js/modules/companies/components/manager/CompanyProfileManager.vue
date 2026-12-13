@@ -118,13 +118,20 @@ watch([countryChoices, () => model.value.profile.workplace.remote_work_countries
         const controller = new AbortController();
         onCleanup(() => controller.abort());
         try {
-            const results = await Promise.all(countries.map((country) =>
-                fetchGeography(apiRoutes.geographyRegions(country.code), {
-                    params: { locale, per_page: 50 }, signal: controller.signal,
-                })));
-            if (!controller.signal.aborted) {
-                remoteRegions.value = results.flatMap((result) => (result.data ?? []).map((region) => ({ value: region.id, label: geographicName(region) })));
-            }
+            const results = await Promise.all(countries.map(async (country) => {
+                const options = [];
+                for (let page = 1; !controller.signal.aborted; page++) {
+                    const result = await fetchGeography(apiRoutes.geographyRegions(country.code), {
+                        params: { locale, per_page: 50, page }, signal: controller.signal,
+                    });
+                    options.push(...(result.data ?? []).map((region) => ({
+                        value: region.id, label: geographicName(region), country_code: country.code,
+                    })));
+                    if (page >= (result.meta?.last_page ?? 1)) break;
+                }
+                return options;
+            }));
+            if (!controller.signal.aborted) remoteRegions.value = results.flat();
         } catch {
             if (!controller.signal.aborted) referenceError.value = true;
         }

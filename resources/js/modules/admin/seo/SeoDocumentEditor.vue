@@ -57,7 +57,8 @@ function options(field) {
     if (field.key === 'locale') return availableLanguages.value;
     return (field.options ?? []).map((value) => ({
         value,
-        label: field.key === 'type' ? t(`seo_admin.types.${value}`, value) : String(value),
+        label: field.key === 'type' ? t(`seo_admin.types.${value}`, value)
+            : field.key === 'status' ? t(`enums.seo_redirect_status.${value}.label`, String(value)) : String(value),
     }));
 }
 

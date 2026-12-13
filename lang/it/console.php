@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'uzt' => ['description' => 'Verificare e importare le offerte pubbliche UŽT'],
+    'demo_review' => ['description' => 'Verificare i dati dimostrativi prima di eliminarli', 'confirm' => 'Esegui --dry-run prima di --apply --confirm=<digest>.'],
     'digests' => [
         'description' => 'Trova nuovi risultati per le ricerche salvate',
         'preview' => 'Anteprima senza salvataggio né invio. Ometti --send.',

@@ -2,9 +2,9 @@
 
 namespace App\Actions\Seo\Admin;
 
+use App\Enums\Seo\SearchConsoleReport;
 use App\Models\Users\User;
 use App\Policies\Seo\SeoPolicy;
-use App\Services\Seo\Indexing\SearchConsoleReport;
 use App\Services\Seo\Indexing\SearchProviderDiagnostics;
 
 final readonly class FetchSearchProviderReport

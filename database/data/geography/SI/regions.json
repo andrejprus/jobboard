@@ -33,7 +33,17 @@
     "source": "geonames",
     "external_id": "3239282",
     "labels": {
-      "en": "Municipality of Beltinci"
+      "en": "Municipality of Beltinci",
+      "lt": "Beltincio savivaldybė",
+      "ru": "Бельтинци",
+      "pl": "Gmina Beltinci",
+      "lv": "Beltincu pašvaldība",
+      "uk": "Белтинці",
+      "de": "Gemeinde Beltinci",
+      "fr": "Municipalité de Beltinci",
+      "es": "Municipio de Beltinci",
+      "it": "Comune di Beltinci",
+      "pt": "Município de Beltinci"
     }
   },
   {
@@ -48,7 +58,14 @@
       "fr": "Bled",
       "en": "Municipality of Bled",
       "es": "Bled",
-      "pt": "Bled"
+      "pt": "Bled",
+      "lt": "Bledo savivaldybė",
+      "ru": "Блед",
+      "pl": "Gmina Bled",
+      "lv": "Bledas pašvaldība",
+      "uk": "Блед (община)",
+      "de": "Gemeinde Bled",
+      "it": "Bled"
     }
   },
   {
@@ -86,7 +103,13 @@
       "en": "Municipality of Borovnica",
       "es": "Borovnica",
       "de": "Borovnica",
-      "pt": "Borovnica"
+      "pt": "Borovnica",
+      "lt": "Borovnicos savivaldybė",
+      "ru": "Боровница",
+      "pl": "Gmina Borovnica",
+      "lv": "Borovnicas pašvaldība",
+      "uk": "Боровниця (община)",
+      "it": "Borovnica"
     }
   },
   {
@@ -98,7 +121,17 @@
     "source": "geonames",
     "external_id": "3239100",
     "labels": {
-      "en": "Municipality of Bovec"
+      "en": "Municipality of Bovec",
+      "lt": "Boveco savivaldybė",
+      "ru": "Бовец",
+      "pl": "Gmina Bovec",
+      "lv": "Bovecas pašvaldība",
+      "uk": "Бовец",
+      "de": "Gemeinde Bovec",
+      "fr": "Municipalité de Bovec",
+      "es": "Municipalidad del Bovec",
+      "it": "Comune di Bovec",
+      "pt": "Bovec"
     }
   },
   {
@@ -110,7 +143,17 @@
     "source": "geonames",
     "external_id": "3239083",
     "labels": {
-      "en": "Municipality of Brda"
+      "en": "Municipality of Brda",
+      "lt": "Brdos savivaldybė",
+      "ru": "Брда",
+      "pl": "Gmina Brda",
+      "lv": "Brdas pašvaldība",
+      "uk": "Брда",
+      "de": "Brda",
+      "fr": "Brda",
+      "es": "Brda",
+      "it": "Collio",
+      "pt": "Brda"
     }
   },
   {
@@ -122,7 +165,17 @@
     "source": "geonames",
     "external_id": "3203411",
     "labels": {
-      "en": "Municipality of Brežice"
+      "en": "Municipality of Brežice",
+      "lt": "Brežicės savivaldybė",
+      "ru": "Брежице",
+      "pl": "Gmina Brežice",
+      "lv": "Brežices pašvaldība",
+      "uk": "Брежице",
+      "de": "Gemeinde Brežice",
+      "fr": "Brežice",
+      "es": "Brežice",
+      "it": "Brežice",
+      "pt": "Município de Brezice"
     },
     "alternate_names": [
       "Municipality of Brezice"
@@ -137,7 +190,17 @@
     "source": "geonames",
     "external_id": "3239071",
     "labels": {
-      "en": "Municipality of Brezovica"
+      "en": "Municipality of Brezovica",
+      "lt": "Brezovicos savivaldybė",
+      "ru": "Брезовица",
+      "pl": "Gmina Brezovica",
+      "lv": "Brezovicas pašvaldība",
+      "uk": "Брезовиця (община)",
+      "de": "Brezovica",
+      "fr": "Brezovica",
+      "es": "Municipalidad del Brezovica",
+      "it": "Brezovica",
+      "pt": "Brezovica"
     }
   },
   {
@@ -149,7 +212,17 @@
     "source": "geonames",
     "external_id": "3202780",
     "labels": {
-      "en": "Urban Municipality of Celje"
+      "en": "Urban Municipality of Celje",
+      "lt": "Celjės miesto savivaldybė",
+      "ru": "Целе",
+      "pl": "Gmina miejska Celje",
+      "lv": "Celjes pilsētas pašvaldība",
+      "uk": "Целє",
+      "de": "Stadtgemeinde Celje",
+      "fr": "Celje (Municipalité urbaine)",
+      "es": "Ciudad del Celje",
+      "it": "Celje",
+      "pt": "Cidade Municipal de Celje"
     }
   },
   {
@@ -167,7 +240,11 @@
       "es": "Cerklje na Gorenjskem",
       "fr": "Cerklje na Gorenjskem",
       "de": "Cerklje na Gorenjskem",
-      "pt": "Cerklje na Gorenjskem"
+      "pt": "Cerklje na Gorenjskem",
+      "lt": "Cerkle na Gorenskjemo savivaldybė",
+      "ru": "Церкле-на-Гореньскем",
+      "lv": "Cerklje na Gorenjskemas pašvaldība",
+      "it": "Cerklje na Gorenjskem"
     }
   },
   {
@@ -179,7 +256,17 @@
     "source": "geonames",
     "external_id": "3202707",
     "labels": {
-      "en": "Municipality of Cerknica"
+      "en": "Municipality of Cerknica",
+      "lt": "Cerknicos savivaldybė",
+      "ru": "Церкница",
+      "pl": "Gmina Cerknica",
+      "lv": "Cerknicas pašvaldība",
+      "uk": "Церкниця (община)",
+      "de": "Gemeinde Cerknica",
+      "fr": "Cerknica",
+      "es": "Municipalidad del Cerknica",
+      "it": "Circonio",
+      "pt": "Município de Cerknica"
     }
   },
   {
@@ -198,7 +285,10 @@
       "es": "Cerkno",
       "fr": "Cerkno",
       "de": "Cerkno",
-      "pt": "Cerkno"
+      "pt": "Cerkno",
+      "ru": "Церкно",
+      "pl": "Gmina Cerkno",
+      "lv": "Cerkno pašvaldība"
     }
   },
   {
@@ -210,7 +300,17 @@
     "source": "geonames",
     "external_id": "3239286",
     "labels": {
-      "en": "Municipality of Črenšovci"
+      "en": "Municipality of Črenšovci",
+      "lt": "Črenšovcio savivaldybė",
+      "ru": "Креншовцы",
+      "pl": "Gmina Črenšovci",
+      "lv": "Črenšovcu pašvaldība",
+      "uk": "Чреншовці",
+      "de": "Črenšovci",
+      "fr": "Črenšovci",
+      "es": "Municipalidad del Črenšovci",
+      "it": "Črenšovci",
+      "pt": "Črenšovci"
     },
     "alternate_names": [
       "Municipality of Crensovci"
@@ -275,7 +375,17 @@
     "source": "geonames",
     "external_id": "3239051",
     "labels": {
-      "en": "Municipality of Divača"
+      "en": "Municipality of Divača",
+      "lt": "Divačos savivaldybė",
+      "ru": "Дивача",
+      "pl": "Gmina Divača",
+      "lv": "Divačas pašvaldība",
+      "uk": "Дівача",
+      "de": "Gemeinde Divača",
+      "fr": "Municipalité de Divača",
+      "es": "Divača",
+      "it": "Divaccia",
+      "pt": "Divaca"
     },
     "alternate_names": [
       "Municipality of Divaca"
@@ -290,7 +400,17 @@
     "source": "geonames",
     "external_id": "3239193",
     "labels": {
-      "en": "Municipality of Dobrepolje"
+      "en": "Municipality of Dobrepolje",
+      "lt": "Dobrepolės savivaldybė",
+      "ru": "Добреполье",
+      "pl": "Gmina Dobrepolje",
+      "lv": "Dobrepoļes pašvaldība",
+      "uk": "Добреполє",
+      "de": "Dobrepolje",
+      "fr": "Dobrepolje",
+      "es": "Minicipalidad Dobrepolje",
+      "it": "Dobrepolje",
+      "pt": "Dobrepolje"
     }
   },
   {
@@ -346,7 +466,17 @@
     "source": "geonames",
     "external_id": "3201252",
     "labels": {
-      "en": "Municipality of Dravograd"
+      "en": "Municipality of Dravograd",
+      "lt": "Dravogrado savivaldybė",
+      "ru": "Дравоград",
+      "pl": "Gmina Dravograd",
+      "lv": "Dravogradas pašvaldība",
+      "uk": "Дравоград",
+      "de": "Gemeinde Dravograd",
+      "fr": "Dravograd",
+      "es": "Dravograd",
+      "it": "Dravograd",
+      "pt": "Dravograd"
     }
   },
   {
@@ -358,7 +488,17 @@
     "source": "geonames",
     "external_id": "3239216",
     "labels": {
-      "en": "Municipality of Duplek"
+      "en": "Municipality of Duplek",
+      "lt": "Dupleko savivaldybė",
+      "ru": "Дуплек",
+      "pl": "Gmina Duplek",
+      "lv": "Duplekas pašvaldība",
+      "uk": "Дуплек",
+      "de": "Duplek",
+      "fr": "Duplek",
+      "es": "Duplek",
+      "it": "Duplek",
+      "pt": "Duplek"
     }
   },
   {
@@ -395,7 +535,17 @@
     "source": "geonames",
     "external_id": "3239245",
     "labels": {
-      "en": "Municipality of Gorišnica"
+      "en": "Municipality of Gorišnica",
+      "lt": "Gorišnicos savivaldybė",
+      "ru": "Горишница",
+      "pl": "Gmina Gorišnica",
+      "lv": "Gorišnicas pašvaldība",
+      "uk": "Горишниця",
+      "de": "Gorišnica",
+      "fr": "Gorišnica",
+      "es": "Municipalidad del Gorišnica",
+      "it": "Gorišnica",
+      "pt": "Gorišnica"
     },
     "alternate_names": [
       "Municipality of Gorisnica"
@@ -410,7 +560,13 @@
     "source": "geonames",
     "external_id": "3200196",
     "labels": {
-      "en": "Municipality of Gornja Radgona"
+      "en": "Municipality of Gornja Radgona",
+      "ru": "Горня Радгона",
+      "pl": "Gmina Gornja Radgona",
+      "uk": "Горня Радгона",
+      "de": "Gemeinde Gornja Radgona",
+      "fr": "Gornja Radgona",
+      "it": "Gornja Radgona"
     }
   },
   {
@@ -422,7 +578,17 @@
     "source": "geonames",
     "external_id": "3239133",
     "labels": {
-      "en": "Municipality of Gornji Grad"
+      "en": "Municipality of Gornji Grad",
+      "lt": "Gorni Grado savivaldybė",
+      "ru": "Горний Град",
+      "pl": "Gmina Gornji Grad",
+      "lv": "Gornji Gradas pašvaldība",
+      "uk": "Горній Град (община)",
+      "de": "Gornji Grad",
+      "fr": "Gornji Grad",
+      "es": "Municipalidad del Gornji Grad",
+      "it": "Gornji Grad",
+      "pt": "Gornji Grad"
     }
   },
   {
@@ -434,7 +600,17 @@
     "source": "geonames",
     "external_id": "3239275",
     "labels": {
-      "en": "Municipality of Gornji Petrovci"
+      "en": "Municipality of Gornji Petrovci",
+      "lt": "Gornio Petrovco savivaldybė",
+      "ru": "Горни-Петровцы",
+      "pl": "Gmina Gornji Petrovci",
+      "lv": "Gornji Petrovcu pašvaldība",
+      "uk": "Горні Петровці",
+      "de": "Gemeinde Gornji Petrovci",
+      "fr": "Municipalité de Gornji Petrovci",
+      "es": "Municipalidad del Gornji Petrovci",
+      "it": "Gornji Petrovci",
+      "pt": "Município de Gornji Petrovci"
     }
   },
   {
@@ -446,7 +622,17 @@
     "source": "geonames",
     "external_id": "3199522",
     "labels": {
-      "en": "Municipality of Grosuplje"
+      "en": "Municipality of Grosuplje",
+      "lt": "Grosuplės savivaldybė",
+      "ru": "Гросупле",
+      "pl": "Gmina Grosuplje",
+      "lv": "Grosupljes pašvaldība",
+      "uk": "Гросуплє (община)",
+      "de": "Gemeinde Grosuplje",
+      "fr": "Municipalité de Grosuplje",
+      "es": "Municipalidad del Grosuplje",
+      "it": "Grosuplje",
+      "pt": "Município de Grosuplje"
     }
   },
   {
@@ -480,7 +666,17 @@
     "source": "geonames",
     "external_id": "3239050",
     "labels": {
-      "en": "Municipality of Hrpelje–Kozina"
+      "en": "Municipality of Hrpelje–Kozina",
+      "lt": "Hrpelje-Kozinos savivaldybė",
+      "ru": "Хрпелье-Козина",
+      "pl": "Gmina Hrpelje-Kozina",
+      "lv": "Hrpelje–Kozinas pašvaldība",
+      "uk": "Хрпелє-Козіна",
+      "de": "Hrpelje-Kozina",
+      "fr": "Hrpelje-Kozina",
+      "es": "Municipalidad del Hrpelje-Kozina",
+      "it": "Erpelle-Cosina",
+      "pt": "Hrpelje-Kozina"
     },
     "alternate_names": [
       "Municipality of Hrpelje-Kozina"
@@ -502,7 +698,8 @@
       "es": "Idrija",
       "fr": "Idrija",
       "de": "Idrija",
-      "pt": "Idrija"
+      "pt": "Idrija",
+      "pl": "Gmina Idrija"
     }
   },
   {
@@ -556,7 +753,17 @@
     "source": "geonames",
     "external_id": "3239191",
     "labels": {
-      "en": "Municipality of Ivančna Gorica"
+      "en": "Municipality of Ivančna Gorica",
+      "lt": "Ivančna Gorica",
+      "ru": "Иванчна Горица",
+      "pl": "Gmina Ivančna Gorica",
+      "lv": "Ivančna Gorica pašvaldība",
+      "uk": "Іванчна Гориця (община)",
+      "de": "Ivančna Gorica",
+      "fr": "Ivančna Gorica",
+      "es": "Municipalidad del Ivančna Gorica",
+      "it": "Ivančna Gorica",
+      "pt": "Ivančna Gorica"
     },
     "alternate_names": [
       "Municipality of Ivancna Gorica"
@@ -579,7 +786,10 @@
       "es": "Izola-Isola",
       "fr": "Izola-Isola",
       "de": "Izola-Isola",
-      "pt": "Izola-Isola"
+      "pt": "Izola-Isola",
+      "lt": "Izola",
+      "lv": "Izola",
+      "et": "Izola"
     }
   },
   {
@@ -591,7 +801,17 @@
     "source": "geonames",
     "external_id": "3239251",
     "labels": {
-      "en": "Municipality of Juršinci"
+      "en": "Municipality of Juršinci",
+      "lt": "Juršincio savivaldybė",
+      "ru": "Юршинци",
+      "pl": "Gmina Juršinci",
+      "lv": "Juršincu pašvaldība",
+      "uk": "Юршинці",
+      "de": "Juršinci",
+      "fr": "Juršinci",
+      "es": "Juršinci",
+      "it": "Juršinci",
+      "pt": "Juršinci"
     },
     "alternate_names": [
       "Municipality of Jursinci"
@@ -614,7 +834,9 @@
       "it": "Comune di Canale d'Isonzo",
       "pl": "Gmina Kanal ob Soči",
       "es": "Kanal ob Soci Municipio",
-      "fr": "Kanal ob Soci Municipalité"
+      "fr": "Kanal ob Soci Municipalité",
+      "lt": "Kanal ob Sočis",
+      "lv": "Kanala ob Soči"
     },
     "alternate_names": [
       "Municipality of Kanal ob Soci"
@@ -629,7 +851,17 @@
     "source": "geonames",
     "external_id": "3239227",
     "labels": {
-      "en": "Municipality of Kidričevo"
+      "en": "Municipality of Kidričevo",
+      "lt": "Kidričevas",
+      "ru": "Кидричево",
+      "pl": "Gmina Kidričevo",
+      "lv": "Kidričevo pašvaldība",
+      "uk": "Кидричево",
+      "de": "Kidričevo",
+      "fr": "Kidričevo",
+      "es": "Municipalidad del Kidričevo",
+      "it": "Kidričevo",
+      "pt": "Kidričevo"
     },
     "alternate_names": [
       "Municipality of Kidricevo"
@@ -666,7 +898,18 @@
     "source": "geonames",
     "external_id": "3239280",
     "labels": {
-      "en": "Municipality of Kobilje"
+      "en": "Municipality of Kobilje",
+      "lt": "Kobilės savivaldybė",
+      "ru": "Кобилье",
+      "pl": "Gmina Kobilje",
+      "lv": "Kobiljes pašvaldība",
+      "et": "Kobilje vald",
+      "uk": "Кобилє",
+      "de": "Kobilje",
+      "fr": "Kobilje",
+      "es": "Kobilje",
+      "it": "Kobilje",
+      "pt": "Kobilje"
     }
   },
   {
@@ -678,7 +921,17 @@
     "source": "geonames",
     "external_id": "3239078",
     "labels": {
-      "en": "Municipality of Komen"
+      "en": "Municipality of Komen",
+      "lt": "Komeno savivaldybė",
+      "ru": "Комен",
+      "pl": "Komen",
+      "lv": "Komenas pašvaldība",
+      "uk": "Комен",
+      "de": "Komen",
+      "fr": "Komen",
+      "es": "Komen",
+      "it": "Komen",
+      "pt": "Komen"
     }
   },
   {
@@ -698,7 +951,8 @@
       "es": "Koper-Capodistria",
       "fr": "Koper-Capodistria",
       "de": "Koper-Capodistria",
-      "pt": "Koper-Capodistria"
+      "pt": "Koper-Capodistria",
+      "pl": "Gmina miejska Koper"
     }
   },
   {
@@ -710,7 +964,17 @@
     "source": "geonames",
     "external_id": "3239243",
     "labels": {
-      "en": "Municipality of Kozje"
+      "en": "Municipality of Kozje",
+      "lt": "Kozjės savivaldybė",
+      "ru": "Козье",
+      "pl": "Gmina Kozje",
+      "lv": "Kozjes pašvaldība",
+      "uk": "Козє",
+      "de": "Kozje",
+      "fr": "Kozje",
+      "es": "Kozje",
+      "it": "Kozje",
+      "pt": "Kozje"
     }
   },
   {
@@ -722,7 +986,18 @@
     "source": "geonames",
     "external_id": "3197377",
     "labels": {
-      "en": "Urban Municipality of Kranj"
+      "en": "Urban Municipality of Kranj",
+      "lt": "Kranis",
+      "ru": "Крань",
+      "pl": "Gmina miejska Kranj",
+      "lv": "Kraņas pilsētas pašvaldība",
+      "et": "Kranj",
+      "uk": "Крань",
+      "de": "Gemeinde Kranj",
+      "fr": "Kranj",
+      "es": "Municipalidad Ciudad de Kranj",
+      "it": "Kranj",
+      "pt": "Cidade Municipal de Kranj"
     }
   },
   {
@@ -738,7 +1013,13 @@
       "en": "Municipality of Kranjska Gora",
       "es": "Kranjska Gora",
       "fr": "Kranjska Gora",
-      "pt": "Kranjska Gora"
+      "pt": "Kranjska Gora",
+      "lt": "Kranska Gora",
+      "ru": "Краньска-Гора",
+      "pl": "Gmina Kranjska Gora",
+      "lv": "Kranjskas Goras pašvaldība",
+      "uk": "Краньска Гора",
+      "it": "Kranjska Gora"
     }
   },
   {
@@ -750,7 +1031,17 @@
     "source": "geonames",
     "external_id": "3197146",
     "labels": {
-      "en": "Urban Municipality of Krško"
+      "en": "Urban Municipality of Krško",
+      "lt": "Krško savivaldybė",
+      "ru": "Кршко",
+      "pl": "Gmina Krško",
+      "lv": "Krško pašvaldība",
+      "uk": "Кршко",
+      "de": "Gemeinde Krško",
+      "fr": "Krško",
+      "es": "Municipalidad del Krško",
+      "it": "Krško",
+      "pt": "Município de Krsko"
     },
     "alternate_names": [
       "Urban Municipality of Krsko"
@@ -765,7 +1056,17 @@
     "source": "geonames",
     "external_id": "3239213",
     "labels": {
-      "en": "Municipality of Kungota"
+      "en": "Municipality of Kungota",
+      "lt": "Kungotos savivaldybė",
+      "ru": "Кунгота",
+      "pl": "Gmina Kungota",
+      "lv": "Kungotas pašvaldība",
+      "uk": "Кунгота",
+      "de": "Kungota",
+      "fr": "Kungota",
+      "es": "Kungota",
+      "it": "Kungota",
+      "pt": "Kungota"
     }
   },
   {
@@ -822,7 +1123,17 @@
     "source": "geonames",
     "external_id": "3239184",
     "labels": {
-      "en": "Municipality of Ljubno"
+      "en": "Municipality of Ljubno",
+      "lt": "Liubno savivaldybė",
+      "ru": "Любно",
+      "pl": "Gmina Ljubno",
+      "lv": "Ljubno pašvaldība",
+      "uk": "Любно",
+      "de": "Ljubno",
+      "fr": "Ljubno",
+      "es": "Ljubno",
+      "it": "Ljubno",
+      "pt": "Ljubno"
     }
   },
   {
@@ -856,7 +1167,17 @@
     "source": "geonames",
     "external_id": "3239059",
     "labels": {
-      "en": "Municipality of Loški Potok"
+      "en": "Municipality of Loški Potok",
+      "lt": "Loški Potoko savivaldybė",
+      "ru": "Лошки-Поток",
+      "pl": "Gmina Loški Potok",
+      "lv": "Loški Potokas pašvaldība",
+      "uk": "Лошкий Поток",
+      "de": "Loški Potok",
+      "fr": "Loški Potok",
+      "es": "Loški Potok",
+      "it": "Loški Potok",
+      "pt": "Loški Potok"
     },
     "alternate_names": [
       "Municipality of Loski Potok"
@@ -893,7 +1214,17 @@
     "source": "geonames",
     "external_id": "3239113",
     "labels": {
-      "en": "Municipality of Medvode"
+      "en": "Municipality of Medvode",
+      "lt": "Medvodės",
+      "ru": "Медводе",
+      "pl": "Gmina Medvode",
+      "lv": "Medvodes pašvaldība",
+      "uk": "Медводе",
+      "de": "Medvode",
+      "fr": "Medvode",
+      "es": "Medvode",
+      "it": "Medvode",
+      "pt": "Medvode"
     }
   },
   {
@@ -905,7 +1236,17 @@
     "source": "geonames",
     "external_id": "3239114",
     "labels": {
-      "en": "Municipality of Mengeš"
+      "en": "Municipality of Mengeš",
+      "lt": "Mengešo savivaldybė",
+      "ru": "Менгеш",
+      "pl": "Gmina Mengeš",
+      "lv": "Mengešas pašvaldība",
+      "uk": "Менгеш",
+      "de": "Mengeš",
+      "fr": "Mengeš",
+      "es": "Mengeš",
+      "it": "Mengeš",
+      "pt": "Mengeš"
     },
     "alternate_names": [
       "Municipality of Menges"
@@ -924,7 +1265,13 @@
       "en": "Municipality of Metlika",
       "es": "Metlika",
       "fr": "Metlika",
-      "pt": "Metlika"
+      "pt": "Metlika",
+      "lt": "Metlika",
+      "ru": "Метлика",
+      "pl": "Gmina Metlika",
+      "lv": "Metlika",
+      "uk": "Метлика",
+      "it": "Metlika"
     }
   },
   {
@@ -936,7 +1283,13 @@
     "source": "geonames",
     "external_id": "3239177",
     "labels": {
-      "en": "Municipality of Mežica"
+      "en": "Municipality of Mežica",
+      "ru": "Межица",
+      "pl": "Gmina Mežica",
+      "uk": "Межиця",
+      "de": "Mežica",
+      "fr": "Mežica",
+      "it": "Mežica"
     },
     "alternate_names": [
       "Municipality of Mezica"
@@ -958,7 +1311,10 @@
       "es": "Mislinja",
       "fr": "Mislinja",
       "de": "Mislinja",
-      "pt": "Mislinja"
+      "pt": "Mislinja",
+      "lt": "Mislinja",
+      "lv": "Mislinja",
+      "it": "Mislinja"
     }
   },
   {
@@ -970,7 +1326,17 @@
     "source": "geonames",
     "external_id": "3239132",
     "labels": {
-      "en": "Municipality of Moravče"
+      "en": "Municipality of Moravče",
+      "lt": "Moravčės savivaldybė",
+      "ru": "Моравче",
+      "pl": "Gmina Moravče",
+      "lv": "Moravčes pašvaldība",
+      "uk": "Моравче",
+      "de": "Moravče",
+      "fr": "Moravče",
+      "es": "Municipalidad del Moravče",
+      "it": "Moravče",
+      "pt": "Moravče"
     },
     "alternate_names": [
       "Municipality of Moravce"
@@ -1007,7 +1373,17 @@
     "source": "geonames",
     "external_id": "3194791",
     "labels": {
-      "en": "Municipality of Mozirje"
+      "en": "Municipality of Mozirje",
+      "lt": "Mozirjės savivaldybė",
+      "ru": "Мозирье",
+      "pl": "Gmina Mozirje",
+      "lv": "Mozirjes pašvaldība",
+      "uk": "Мозирє (община)",
+      "de": "Mozirje",
+      "fr": "Mozirje",
+      "es": "Mozirje",
+      "it": "Mozirje",
+      "pt": "Mozirje"
     }
   },
   {
@@ -1019,7 +1395,17 @@
     "source": "geonames",
     "external_id": "3194647",
     "labels": {
-      "en": "Urban Municipality of Murska Sobota"
+      "en": "Urban Municipality of Murska Sobota",
+      "lt": "Murska Sobotos savivaldybė",
+      "ru": "Мурска-Собота",
+      "pl": "Gmina miejska Murska Sobota",
+      "lv": "Murska Sobotas pilsēta",
+      "uk": "Мурська Собота",
+      "de": "Gemeinde Murska Sobota",
+      "fr": "Murska Sobota",
+      "es": "Ciudad Municipalidad Murska Sobota",
+      "it": "Murska Sobota",
+      "pt": "Cidade Municipal de Murska Sobota"
     }
   },
   {
@@ -1031,7 +1417,17 @@
     "source": "geonames",
     "external_id": "3239179",
     "labels": {
-      "en": "Municipality of Muta"
+      "en": "Municipality of Muta",
+      "lt": "Mutos savivaldybė",
+      "ru": "Мута",
+      "pl": "Gmina Muta",
+      "lv": "Mutas pašvaldība",
+      "uk": "Мута",
+      "de": "Muta",
+      "fr": "Muta",
+      "es": "Muta",
+      "it": "Muta",
+      "pt": "Muta"
     }
   },
   {
@@ -1043,7 +1439,17 @@
     "source": "geonames",
     "external_id": "3239104",
     "labels": {
-      "en": "Municipality of Naklo"
+      "en": "Municipality of Naklo",
+      "lt": "Naklo savivaldybė",
+      "ru": "Накло",
+      "pl": "Gmina Naklo",
+      "lv": "Naklo pašvaldība",
+      "uk": "Накло (община)",
+      "de": "Gemeinde Naklo",
+      "fr": "Naklo",
+      "es": "Municipalidad del Naklo",
+      "it": "Naklo",
+      "pt": "Município de Naklo"
     }
   },
   {
@@ -1055,7 +1461,17 @@
     "source": "geonames",
     "external_id": "3239294",
     "labels": {
-      "en": "Municipality of Nazarje"
+      "en": "Municipality of Nazarje",
+      "lt": "Nazarjės savivaldybė",
+      "ru": "Назарье",
+      "pl": "Gmina Nazarje",
+      "lv": "Nazarjes pašvaldība",
+      "uk": "Назарє (община)",
+      "de": "Nazarje",
+      "fr": "Nazarje",
+      "es": "Municipalidad del Nazarje",
+      "it": "Nazarje",
+      "pt": "Nazarje"
     }
   },
   {
@@ -1067,7 +1483,16 @@
     "source": "geonames",
     "external_id": "3194451",
     "labels": {
-      "en": "Urban Municipality of Nova Gorica"
+      "en": "Urban Municipality of Nova Gorica",
+      "lt": "Nova Gorica",
+      "ru": "Нова-Горица",
+      "pl": "Gmina miejska Nova Gorica",
+      "uk": "Нова Гориця",
+      "de": "Nova Gorica",
+      "fr": "Nova Gorica",
+      "es": "Nova Gorica",
+      "it": "Nova Gorica",
+      "pt": "Nova Gorica"
     }
   },
   {
@@ -1079,7 +1504,17 @@
     "source": "geonames",
     "external_id": "3239285",
     "labels": {
-      "en": "Municipality of Odranci"
+      "en": "Municipality of Odranci",
+      "lt": "Odrancis",
+      "ru": "Одранци",
+      "pl": "Gmina Odranci",
+      "lv": "Odranci",
+      "uk": "Одранці",
+      "de": "Odranci",
+      "fr": "Odranci",
+      "es": "Odranci",
+      "it": "Odranci",
+      "pt": "Odranci"
     }
   },
   {
@@ -1091,7 +1526,17 @@
     "source": "geonames",
     "external_id": "3193964",
     "labels": {
-      "en": "Municipality of Ormož"
+      "en": "Municipality of Ormož",
+      "lt": "Ormožas",
+      "ru": "Ормож",
+      "pl": "Ormož",
+      "lv": "Ormoža",
+      "uk": "Ормож",
+      "de": "Ormož",
+      "fr": "Ormož",
+      "es": "Ormož",
+      "it": "Ormož",
+      "pt": "Ormoz"
     },
     "alternate_names": [
       "Municipality of Ormoz"
@@ -1106,7 +1551,15 @@
     "source": "geonames",
     "external_id": "3239061",
     "labels": {
-      "en": "Municipality of Osilnica"
+      "en": "Municipality of Osilnica",
+      "ru": "Осилница",
+      "pl": "Gmina Osilnica",
+      "uk": "Осилниця",
+      "de": "Osilnica",
+      "fr": "Osilnica",
+      "es": "Municipio de Osilnica",
+      "it": "Osilnica",
+      "pt": "Osilnica"
     }
   },
   {
@@ -1162,7 +1615,17 @@
     "source": "geonames",
     "external_id": "3239241",
     "labels": {
-      "en": "Municipality of Podčetrtek"
+      "en": "Municipality of Podčetrtek",
+      "lt": "Podčetrteko savivaldybė",
+      "ru": "Подчертрек",
+      "pl": "Gmina Podčetrtek",
+      "lv": "Podčetrtekas pašvaldība",
+      "uk": "Подчетртек",
+      "de": "Podčetrtek",
+      "fr": "Podčetrtek",
+      "es": "Podčetrtek",
+      "it": "Podčetrtek",
+      "pt": "Podčetrtek"
     },
     "alternate_names": [
       "Municipality of Podcetrtek"
@@ -1186,7 +1649,8 @@
       "en": "Municipality of Postojna",
       "fr": "Postojna",
       "de": "Postojna",
-      "pt": "Postojna"
+      "pt": "Postojna",
+      "lv": "Postojnas pašvaldība"
     }
   },
   {
@@ -1198,7 +1662,11 @@
     "source": "geonames",
     "external_id": "3239268",
     "labels": {
-      "en": "Municipality of Puconci"
+      "en": "Municipality of Puconci",
+      "ru": "Пуцонци",
+      "pl": "Gmina Puconci",
+      "uk": "Пуцонці",
+      "de": "Puconci"
     }
   },
   {
@@ -1210,7 +1678,17 @@
     "source": "geonames",
     "external_id": "3239224",
     "labels": {
-      "en": "Municipality of Rače–Fram"
+      "en": "Municipality of Rače–Fram",
+      "lt": "Rače-Framo savivaldybė",
+      "ru": "Раче-Фрам",
+      "pl": "Gmina Rače-Fram",
+      "lv": "Rače–Framas pašvaldība",
+      "uk": "Раче-Фрам",
+      "de": "Rače-Fram",
+      "fr": "Rače-Fram",
+      "es": "Rače-Fram",
+      "it": "Rače-Fram",
+      "pt": "Rače-Fram"
     },
     "alternate_names": [
       "Municipality of Race-Fram"
@@ -1232,7 +1710,8 @@
       "pl": "Gmina Radeče",
       "es": "Radece Municipio",
       "fr": "Radece Municipalité",
-      "pt": "Radece Município"
+      "pt": "Radece Município",
+      "it": "Radeče"
     },
     "alternate_names": [
       "Municipality of Radece"
@@ -1249,7 +1728,12 @@
     "labels": {
       "uk": "Раденці",
       "pl": "Gmina Radenci",
-      "en": "Municipality of Radenci"
+      "en": "Municipality of Radenci",
+      "ru": "Раденци",
+      "de": "Radenci",
+      "fr": "Radenci",
+      "it": "Radenci",
+      "pt": "Radenci"
     }
   },
   {
@@ -1267,7 +1751,11 @@
       "es": "Radlje ob Dravi",
       "fr": "Radlje ob Dravi",
       "de": "Radlje ob Dravi",
-      "pt": "Radlje ob Dravi"
+      "pt": "Radlje ob Dravi",
+      "lt": "Radlio ob Dravio savivaldybė",
+      "pl": "Gmina Radlje ob Dravi",
+      "lv": "Radljes ob Dravu pašvaldība",
+      "it": "Radlje ob Dravi"
     }
   },
   {
@@ -1301,7 +1789,17 @@
     "source": "geonames",
     "external_id": "3239270",
     "labels": {
-      "en": "Municipality of Rogašovci"
+      "en": "Municipality of Rogašovci",
+      "lt": "Ragašovcio savivaldybė",
+      "ru": "Рогашовци",
+      "pl": "Gmina Rogašovci",
+      "lv": "Rogašovcu pašvaldība",
+      "uk": "Рогашовці",
+      "de": "Rogašovci",
+      "fr": "Rogašovci",
+      "es": "Rogašovci",
+      "it": "Rogašovci",
+      "pt": "Rogašovci"
     },
     "alternate_names": [
       "Municipality of Rogasovci"
@@ -1316,7 +1814,17 @@
     "source": "geonames",
     "external_id": "3239234",
     "labels": {
-      "en": "Municipality of Rogaška Slatina"
+      "en": "Municipality of Rogaška Slatina",
+      "lt": "Rogaška Slatina",
+      "ru": "Рогашка-Слатина",
+      "pl": "Rogaška Slatina",
+      "lv": "Rogaška Slatina",
+      "uk": "Рогашка Слатина",
+      "de": "Rogaška Slatina",
+      "fr": "Rogaska Slatina",
+      "es": "Rogaška Slatina",
+      "it": "Rogaška Slatina",
+      "pt": "Rogaska Slatina"
     },
     "alternate_names": [
       "Municipality of Rogaska Slatina"
@@ -1331,7 +1839,17 @@
     "source": "geonames",
     "external_id": "3239237",
     "labels": {
-      "en": "Municipality of Rogatec"
+      "en": "Municipality of Rogatec",
+      "lt": "Rogateko savivaldybė",
+      "ru": "Рогатец",
+      "pl": "Gmina Rogatec",
+      "lv": "Rogatecas pašvaldība",
+      "uk": "Рогатець (община)",
+      "de": "Rogatec",
+      "fr": "Rogatec",
+      "es": "Municipalidad del Rogatec",
+      "it": "Rogatec",
+      "pt": "Rogatec"
     }
   },
   {
@@ -1343,7 +1861,17 @@
     "source": "geonames",
     "external_id": "3239195",
     "labels": {
-      "en": "Municipality of Semič"
+      "en": "Municipality of Semič",
+      "lt": "Semičiaus savivaldybė",
+      "ru": "Семич",
+      "pl": "Gmina Semič",
+      "lv": "Semičas pašvaldība",
+      "uk": "Семич",
+      "de": "Semič",
+      "fr": "Municipalité de Semič",
+      "es": "Municipalidad Semič",
+      "it": "Semič",
+      "pt": "Semič"
     },
     "alternate_names": [
       "Municipality of Semic"
@@ -1358,7 +1886,17 @@
     "source": "geonames",
     "external_id": "3239111",
     "labels": {
-      "en": "Municipality of Šenčur"
+      "en": "Municipality of Šenčur",
+      "lt": "Šenčuro savivaldybė",
+      "ru": "Шенчур",
+      "pl": "Gmina Šenčur",
+      "lv": "Šenčuras pašvaldība",
+      "uk": "Шенчур (община)",
+      "de": "Šenčur",
+      "fr": "Šenčur",
+      "es": "Municipalidad del Šenčur",
+      "it": "Šenčur",
+      "pt": "Šenčur"
     },
     "alternate_names": [
       "Municipality of Sencur"
@@ -1373,7 +1911,17 @@
     "source": "geonames",
     "external_id": "3239214",
     "labels": {
-      "en": "Municipality of Šentilj"
+      "en": "Municipality of Šentilj",
+      "lt": "Šentilio savivaldybė",
+      "ru": "Шентиль",
+      "pl": "Gmina Šentilj",
+      "lv": "Šentiljas pašvaldība",
+      "uk": "Шентиль",
+      "de": "Šentilj",
+      "fr": "Šentilj",
+      "es": "Šentilj",
+      "it": "Šentilj",
+      "pt": "Šentilj"
     },
     "alternate_names": [
       "Municipality of Sentilj"
@@ -1388,7 +1936,17 @@
     "source": "geonames",
     "external_id": "3239197",
     "labels": {
-      "en": "Municipality of Šentjernej"
+      "en": "Municipality of Šentjernej",
+      "lt": "Šenternėjaus savivaldybė",
+      "ru": "Шентджернедж",
+      "pl": "Gmina Šentjernej",
+      "lv": "Šentjernejas pašvaldība",
+      "uk": "Шентєрней",
+      "de": "Šentjernej",
+      "fr": "Šentjernej",
+      "es": "Municipalidad del Šentjernej",
+      "it": "Šentjernej",
+      "pt": "Šentjernej"
     },
     "alternate_names": [
       "Municipality of Sentjernej"
@@ -1425,7 +1983,17 @@
     "source": "geonames",
     "external_id": "3190944",
     "labels": {
-      "en": "Municipality of Sežana"
+      "en": "Municipality of Sežana",
+      "lt": "Sežanos savivaldybė",
+      "ru": "Сежана",
+      "pl": "Gmina Sežana",
+      "lv": "Sežanas pašvaldība",
+      "uk": "Сежана",
+      "de": "Gemeinde Sežana",
+      "fr": "Municipalité de Sežana",
+      "es": "Municipalidad del Sežana",
+      "it": "Comune di Sežana",
+      "pt": "Município de Sezana"
     },
     "alternate_names": [
       "Municipality of Sezana"
@@ -1440,7 +2008,17 @@
     "source": "geonames",
     "external_id": "3239199",
     "labels": {
-      "en": "Municipality of Škocjan"
+      "en": "Municipality of Škocjan",
+      "lt": "Škocjano savivaldybė",
+      "ru": "Шкоцьян",
+      "pl": "Gmina Škocjan",
+      "lv": "Škocjanas pašvaldība",
+      "uk": "Шкоцян",
+      "de": "Škocjan",
+      "fr": "Škocjan",
+      "es": "Škocjan",
+      "it": "Škocjan",
+      "pt": "Škocjan"
     },
     "alternate_names": [
       "Municipality of Skocjan"
@@ -1480,7 +2058,17 @@
     "source": "geonames",
     "external_id": "3239066",
     "labels": {
-      "en": "Municipality of Škofljica"
+      "en": "Municipality of Škofljica",
+      "lt": "Škoflicos savivaldybė",
+      "ru": "Шкофлица",
+      "pl": "Gmina Škofljica",
+      "lv": "Škofljicas pašvaldība",
+      "uk": "Шкофліца (община)",
+      "de": "Škofljica",
+      "fr": "Škofljica",
+      "es": "Škofljica",
+      "it": "Škofljica",
+      "pt": "Škofljica"
     },
     "alternate_names": [
       "Municipality of Skofljica"
@@ -1495,7 +2083,17 @@
     "source": "geonames",
     "external_id": "3190535",
     "labels": {
-      "en": "Urban Municipality of Slovenj Gradec"
+      "en": "Urban Municipality of Slovenj Gradec",
+      "lt": "Slovėn Gradeco miesto savivaldybė",
+      "ru": "Словень-Градец",
+      "pl": "Gmina miejska Slovenj Gradec",
+      "lv": "Slovenjas Gradecas pilsētas pašvaldība",
+      "uk": "Словень Градець",
+      "de": "Gemeinde Slovenj Gradec",
+      "fr": "Slovenj Gradec",
+      "es": "Slovenj Gradec",
+      "it": "Slovenj Gradec",
+      "pt": "Cidade Slovenj Gradec"
     }
   },
   {
@@ -1514,7 +2112,10 @@
       "es": "Konjice Eslovena",
       "fr": "Konjice Slovène",
       "de": "Slowenische Konjice",
-      "pt": "Konjice Eslovena"
+      "pt": "Konjice Eslovena",
+      "lt": "Slovenske Kondžicė",
+      "lv": "Slovenske Konjice",
+      "it": "Slovenske Konjice"
     }
   },
   {
@@ -1526,7 +2127,17 @@
     "source": "geonames",
     "external_id": "3190509",
     "labels": {
-      "en": "Municipality of Šmarje pri Jelšah"
+      "en": "Municipality of Šmarje pri Jelšah",
+      "lt": "Šmare pri Jelša",
+      "ru": "Шмарье-при-Елшах",
+      "pl": "Gmina Šmarje pri Jelšah",
+      "lv": "Šmarjes pri Jelšahas pašvaldība",
+      "uk": "Шмарє-при-Єлшах (община)",
+      "de": "Šmarje pri Jelšah",
+      "fr": "Šmarje pri Jelšah",
+      "es": "Municipalidad del Šmarje pri Jelšah",
+      "it": "Šmarje pri Jelšah",
+      "pt": "Šmarje pri Jelšah"
     },
     "alternate_names": [
       "Municipality of Smarje pri Jelsah"
@@ -1541,7 +2152,17 @@
     "source": "geonames",
     "external_id": "3239187",
     "labels": {
-      "en": "Municipality of Šmartno ob Paki"
+      "en": "Municipality of Šmartno ob Paki",
+      "lt": "Šmartnas prie Pakos",
+      "ru": "Шмартно-об-Паки",
+      "pl": "Gmina Šmartno ob Paki",
+      "lv": "Šmartno ob Paku pašvaldība",
+      "uk": "Шмартно-об-Пакі (община)",
+      "de": "Šmartno ob Paki",
+      "fr": "Šmartno ob Paki",
+      "es": "Municipalidad Šmartno ob Paki",
+      "it": "Šmartno ob Paki",
+      "pt": "Šmartno ob Paki"
     },
     "alternate_names": [
       "Municipality of Smartno ob Paki"
@@ -1556,7 +2177,17 @@
     "source": "geonames",
     "external_id": "3239185",
     "labels": {
-      "en": "Municipality of Šoštanj"
+      "en": "Municipality of Šoštanj",
+      "lt": "Šoštanio savivaldybė",
+      "ru": "Шоштань",
+      "pl": "Gmina Šoštanj",
+      "lv": "Šoštanjas pašvaldība",
+      "uk": "Шоштань",
+      "de": "Šoštanj",
+      "fr": "Šoštanj",
+      "es": "Šoštanj",
+      "it": "Šoštanj",
+      "pt": "Šoštanj"
     },
     "alternate_names": [
       "Municipality of Sostanj"
@@ -1571,7 +2202,17 @@
     "source": "geonames",
     "external_id": "3239226",
     "labels": {
-      "en": "Municipality of Starše"
+      "en": "Municipality of Starše",
+      "lt": "Staršės savivaldybė",
+      "ru": "Старше",
+      "pl": "Gmina Starše",
+      "lv": "Staršes pašvaldība",
+      "uk": "Старше",
+      "de": "Starše",
+      "fr": "Starše",
+      "es": "Starše",
+      "it": "Starše",
+      "pt": "Starše"
     },
     "alternate_names": [
       "Municipality of Starse"
@@ -1586,7 +2227,17 @@
     "source": "geonames",
     "external_id": "3239200",
     "labels": {
-      "en": "Municipality of Štore"
+      "en": "Municipality of Štore",
+      "lt": "Štorės savivaldybė",
+      "ru": "Шторе",
+      "pl": "Gmina Štore",
+      "lv": "Štores pašvaldība",
+      "uk": "Шторе (община)",
+      "de": "Štore",
+      "fr": "Štore",
+      "es": "Štore",
+      "it": "Štore",
+      "pt": "Štore"
     },
     "alternate_names": [
       "Municipality of Store"
@@ -1601,7 +2252,16 @@
     "source": "geonames",
     "external_id": "3239259",
     "labels": {
-      "en": "Municipality of Sveti Jurij ob Ščavnici"
+      "en": "Municipality of Sveti Jurij ob Ščavnici",
+      "lt": "Šventasis Jurijus Ščavnicoje",
+      "ru": "Святи-Юрий-об-Шчавници",
+      "pl": "Gmina Sveti Jurij ob Ščavnici",
+      "lv": "Sveti Jurija ob Ščavnicu pašvaldība",
+      "uk": "Светий Юрій-об-Щавниці",
+      "de": "Sveti Jurij",
+      "fr": "Sveti Jurij",
+      "it": "Sveti Jurij ob Ščavnici",
+      "pt": "Sveti Jurij ob Ščavnici"
     },
     "alternate_names": [
       "Municipality of Sveti Jurij ob Scavnici"
@@ -1616,7 +2276,17 @@
     "source": "geonames",
     "external_id": "3189037",
     "labels": {
-      "en": "Municipality of Tolmin"
+      "en": "Municipality of Tolmin",
+      "lt": "Tolminas",
+      "ru": "Толмин",
+      "pl": "Gmina Tolmin",
+      "lv": "Tolminas pašvaldība",
+      "uk": "Толмин",
+      "de": "Tolmin",
+      "fr": "Tolmin",
+      "es": "Tolmin",
+      "it": "Tolmino",
+      "pt": "Tolmin"
     }
   },
   {
@@ -1628,7 +2298,16 @@
     "source": "geonames",
     "external_id": "3188914",
     "labels": {
-      "en": "Municipality of Trbovlje"
+      "en": "Municipality of Trbovlje",
+      "lt": "Trbovlės",
+      "ru": "Трбовле",
+      "pl": "Gmina Trbovlje",
+      "uk": "Трбовлє",
+      "de": "Trbovlje",
+      "fr": "Trbovlje",
+      "es": "Trbovlje",
+      "it": "Trbovlje",
+      "pt": "Trbovlje"
     }
   },
   {
@@ -1665,7 +2344,17 @@
     "source": "geonames",
     "external_id": "3188687",
     "labels": {
-      "en": "Municipality of Tržič"
+      "en": "Municipality of Tržič",
+      "lt": "Trižčės savivaldybė",
+      "ru": "Тржич",
+      "pl": "Gmina Tržič",
+      "lv": "Tržičas pašvaldība",
+      "uk": "Тржич",
+      "de": "Tržič",
+      "fr": "Tržič",
+      "es": "Tržič",
+      "it": "Tržič",
+      "pt": "Tržič"
     },
     "alternate_names": [
       "Municipality of Trzic"
@@ -1680,7 +2369,14 @@
     "source": "geonames",
     "external_id": "3239283",
     "labels": {
-      "en": "Municipality of Turnišče"
+      "en": "Municipality of Turnišče",
+      "ru": "Турнишче",
+      "pl": "Gmina Turnišče",
+      "uk": "Турнище",
+      "de": "Turnišče",
+      "fr": "Turnišče",
+      "it": "Turnišče",
+      "pt": "Turnišče"
     },
     "alternate_names": [
       "Municipality of Turnisce"
@@ -1695,7 +2391,12 @@
     "source": "geonames",
     "external_id": "3189074",
     "labels": {
-      "en": "Urban Municipality of Velenje"
+      "en": "Urban Municipality of Velenje",
+      "ru": "Веленье",
+      "pl": "Gmina miejska Velenje",
+      "uk": "Веленє",
+      "de": "Velenje",
+      "it": "Velenje"
     }
   },
   {
@@ -1707,7 +2408,17 @@
     "source": "geonames",
     "external_id": "3239062",
     "labels": {
-      "en": "Municipality of Velike Lašče"
+      "en": "Municipality of Velike Lašče",
+      "lt": "Velike Laščės savivaldybė",
+      "ru": "Велике-Лашче",
+      "pl": "Gmina Velike Lašče",
+      "lv": "Velike Laščes pašvaldība",
+      "uk": "Велике Лаще (община)",
+      "de": "Gemeinde Velike Lašče",
+      "fr": "Velike Lašče",
+      "es": "Velike Lašče",
+      "it": "Velike Lašče",
+      "pt": "Velike Lasce Kommune"
     },
     "alternate_names": [
       "Municipality of Velike Lasce"
@@ -1722,7 +2433,17 @@
     "source": "geonames",
     "external_id": "3239075",
     "labels": {
-      "en": "Municipality of Vipava"
+      "en": "Municipality of Vipava",
+      "lt": "Vipavos savivaldybė",
+      "ru": "Випава",
+      "pl": "Gmina Vipava",
+      "lv": "Vipavas pašvaldība",
+      "uk": "Віпава",
+      "de": "Gemeinde Vipava",
+      "fr": "Municipalité de Vipava",
+      "es": "Municipalidad del Vipava",
+      "it": "Comune di Vipava",
+      "pt": "Município de Vipava"
     }
   },
   {
@@ -1736,7 +2457,15 @@
     "labels": {
       "uk": "Витанє",
       "pl": "Gmina Vitanje",
-      "en": "Municipality of Vitanje"
+      "en": "Municipality of Vitanje",
+      "lt": "Vitanė",
+      "ru": "Витанье",
+      "lv": "Vitanje",
+      "de": "Vitanje",
+      "fr": "Vitanje",
+      "es": "Vitanje",
+      "it": "Vitanje",
+      "pt": "Vitanje"
     }
   },
   {
@@ -1749,7 +2478,16 @@
     "external_id": "3239112",
     "labels": {
       "uk": "Водице",
-      "en": "Municipality of Vodice"
+      "en": "Municipality of Vodice",
+      "lt": "Vodicė",
+      "ru": "Водице",
+      "pl": "Gmina Vodice",
+      "lv": "Vodice",
+      "de": "Vodice",
+      "fr": "Vodice",
+      "es": "Vodice",
+      "it": "Vodice",
+      "pt": "Vodice (Eslovênia)"
     }
   },
   {
@@ -1761,7 +2499,17 @@
     "source": "geonames",
     "external_id": "3187213",
     "labels": {
-      "en": "Municipality of Vrhnika"
+      "en": "Municipality of Vrhnika",
+      "lt": "Vrchnikos savivaldybė",
+      "ru": "Врхника",
+      "pl": "Gmina Vrhnika",
+      "lv": "Vrhnikas pašvaldība",
+      "uk": "Врхника",
+      "de": "Gemeinde Vrhnika",
+      "fr": "Municipalité de Vrhnika",
+      "es": "Municipalidad del Vrhnika",
+      "it": "Nauporto",
+      "pt": "Município de Vrhnika"
     }
   },
   {
@@ -1773,7 +2521,17 @@
     "source": "geonames",
     "external_id": "3239180",
     "labels": {
-      "en": "Municipality of Vuzenica"
+      "en": "Municipality of Vuzenica",
+      "lt": "Vuzenica",
+      "ru": "Вузеница",
+      "pl": "Gmina Vuzenica",
+      "lv": "Vuzenicas pašvaldība",
+      "uk": "Вузениця",
+      "de": "Vuzenica",
+      "fr": "Vuzenica",
+      "es": "Vuzenica",
+      "it": "Vuzenica",
+      "pt": "Vuzenica"
     }
   },
   {
@@ -1803,7 +2561,17 @@
     "source": "geonames",
     "external_id": "3239247",
     "labels": {
-      "en": "Municipality of Zavrč"
+      "en": "Municipality of Zavrč",
+      "lt": "Zavrčo savivaldybė",
+      "ru": "Заврч",
+      "pl": "Gmina Zavrč",
+      "lv": "Zavrčas pašvaldība",
+      "uk": "Заврч",
+      "de": "Zavrč",
+      "fr": "Zavrč",
+      "es": "Zavrč",
+      "it": "Zavrč",
+      "pt": "Zavrč"
     },
     "alternate_names": [
       "Municipality of Zavrc"
@@ -1843,7 +2611,14 @@
     "source": "geonames",
     "external_id": "3239087",
     "labels": {
-      "en": "Municipality of Žiri"
+      "en": "Municipality of Žiri",
+      "ru": "Жири",
+      "pl": "Gmina Žiri",
+      "uk": "Жири",
+      "de": "Žiri",
+      "fr": "Žiri",
+      "it": "Žiri",
+      "pt": "Žiri"
     },
     "alternate_names": [
       "Municipality of Ziri"
@@ -1883,7 +2658,18 @@
     "source": "geonames",
     "external_id": "3344930",
     "labels": {
-      "en": "Municipality of Benedikt"
+      "en": "Municipality of Benedikt",
+      "lt": "Benedikt",
+      "ru": "Бенедикт",
+      "pl": "Benedikt",
+      "lv": "Benediktas pašvaldība",
+      "et": "Benedikt",
+      "uk": "Бенедикт",
+      "de": "Benedikt",
+      "fr": "Benedikt",
+      "es": "Benedikt",
+      "it": "Benedikt",
+      "pt": "Benedikt"
     }
   },
   {
@@ -1895,7 +2681,17 @@
     "source": "geonames",
     "external_id": "3344912",
     "labels": {
-      "en": "Municipality of Bistrica ob Sotli"
+      "en": "Municipality of Bistrica ob Sotli",
+      "lt": "Bistricos ir Sotlio savivaldybė",
+      "ru": "Бистрица-об-Сотли",
+      "pl": "Gmina Bistrica ob Sotli",
+      "lv": "Bistricas ob Sotli pašvaldība",
+      "uk": "Бистриця-об-Сотлі (община)",
+      "de": "Gemeinde Bistrica ob Sotli",
+      "fr": "Municipalité de Bistrica ob Sotli",
+      "es": "Municipio de Bistrica ob Sotli",
+      "it": "Bistrica ob Sotli",
+      "pt": "Município de Bistrica de Sotli"
     }
   },
   {
@@ -1907,7 +2703,17 @@
     "source": "geonames",
     "external_id": "3344899",
     "labels": {
-      "en": "Municipality of Bloke"
+      "en": "Municipality of Bloke",
+      "lt": "Blokės savivaldybė",
+      "ru": "Блоке (Словения)",
+      "pl": "Gmina Bloke",
+      "lv": "Blokes pašvaldība",
+      "uk": "Блоке",
+      "de": "Bloke",
+      "fr": "Bloke",
+      "es": "Municipalidad del Bloke",
+      "it": "Bloke",
+      "pt": "Bloke"
     }
   },
   {
@@ -1919,7 +2725,17 @@
     "source": "geonames",
     "external_id": "3344905",
     "labels": {
-      "en": "Municipality of Braslovče"
+      "en": "Municipality of Braslovče",
+      "lt": "Braslovčės savivaldybė",
+      "ru": "Брасловче",
+      "pl": "Gmina Braslovče",
+      "lv": "Braslovčes pašvaldība",
+      "uk": "Брасловче (община)",
+      "de": "Gemeinde Braslovče",
+      "fr": "Municipalité de Braslovče",
+      "es": "Braslovče",
+      "it": "Braslovče",
+      "pt": "Município de Braslovce"
     },
     "alternate_names": [
       "Municipality of Braslovce"
@@ -1934,7 +2750,17 @@
     "source": "geonames",
     "external_id": "3344938",
     "labels": {
-      "en": "Municipality of Cankova"
+      "en": "Municipality of Cankova",
+      "lt": "Cankovos savivaldybė",
+      "ru": "Канкова",
+      "pl": "Gmina Cankova",
+      "lv": "Cankovas pašvaldība",
+      "uk": "Цанкова",
+      "de": "Gemeinde Cankova",
+      "fr": "Cankova",
+      "es": "Municipalidad del Cankova",
+      "it": "Cankova",
+      "pt": "Município de Cankova"
     }
   },
   {
@@ -1946,7 +2772,17 @@
     "source": "geonames",
     "external_id": "3344929",
     "labels": {
-      "en": "Municipality of Cerkvenjak"
+      "en": "Municipality of Cerkvenjak",
+      "lt": "Cerkveniako savivaldybė",
+      "ru": "Церквеняк",
+      "pl": "Gmina Cerkvenjak",
+      "lv": "Cerkvenjakas pašvaldība",
+      "uk": "Церквеняк",
+      "de": "Gemeinde Cerkvenjak",
+      "fr": "Municipalité de Cerkvenjak",
+      "es": "Municipalidad del Cerkvenjak",
+      "it": "Cerkvenjak",
+      "pt": "Município de Cerkvenjak"
     }
   },
   {
@@ -1980,7 +2816,17 @@
     "source": "geonames",
     "external_id": "3344913",
     "labels": {
-      "en": "Municipality of Dobje"
+      "en": "Municipality of Dobje",
+      "lt": "Dobdžės savivaldybė",
+      "ru": "Добье",
+      "pl": "Gmina Dobje",
+      "lv": "Dobjes pašvaldība",
+      "uk": "Добє (община)",
+      "de": "Dobje",
+      "fr": "Dobje",
+      "es": "Dobje",
+      "it": "Dobje",
+      "pt": "Dobje"
     }
   },
   {
@@ -1998,7 +2844,11 @@
       "es": "Dobrna",
       "fr": "Dobrna",
       "de": "Dobrna",
-      "pt": "Dobrna"
+      "pt": "Dobrna",
+      "lt": "Dobrnos savivaldybė",
+      "ru": "Добрна",
+      "lv": "Dobrnas pašvaldība",
+      "it": "Dobrna"
     }
   },
   {
@@ -2010,7 +2860,17 @@
     "source": "geonames",
     "external_id": "3239096",
     "labels": {
-      "en": "Municipality of Dobrova–Polhov Gradec"
+      "en": "Municipality of Dobrova–Polhov Gradec",
+      "lt": "Dobrova-Polchov Gradeco savivaldybė",
+      "ru": "Доброва-Полхов Градец",
+      "pl": "Gmina Dobrova-Polhov Gradec",
+      "lv": "Dobrovas–Polhovas Gradecas pašvaldība",
+      "uk": "Доброва-Полхов Градець",
+      "de": "Dobrova-Polhov Gradec",
+      "fr": "Dobrova-Polhov Gradec",
+      "es": "Dobrova-Polhov Gradec",
+      "it": "Dobrova-Polhov Gradec",
+      "pt": "Dobrova-Polhov Gradec"
     },
     "alternate_names": [
       "Municipality of Dobrova-Polhov Gradec"
@@ -2025,7 +2885,12 @@
     "source": "geonames",
     "external_id": "3344936",
     "labels": {
-      "en": "Municipality of Dobrovnik"
+      "en": "Municipality of Dobrovnik",
+      "ru": "Добровник",
+      "pl": "Gmina Dobrovnik",
+      "uk": "Добровник",
+      "de": "Gemeinde Dobrovnik",
+      "it": "Dobrovnik"
     }
   },
   {
@@ -2059,7 +2924,12 @@
     "source": "geonames",
     "external_id": "3201729",
     "labels": {
-      "en": "Municipality of Domžale"
+      "en": "Municipality of Domžale",
+      "ru": "Домжале",
+      "pl": "Gmina Domžale",
+      "uk": "Домжале (община)",
+      "de": "Gemeinde Domžale",
+      "es": "Municipio de Domžale"
     },
     "alternate_names": [
       "Municipality of Domzale"
@@ -2118,7 +2988,17 @@
     "source": "geonames",
     "external_id": "3344920",
     "labels": {
-      "en": "Municipality of Hoče–Slivnica"
+      "en": "Municipality of Hoče–Slivnica",
+      "lt": "Hoče-Slivnicos savivaldybė",
+      "ru": "Хоче-Сливница",
+      "pl": "Gmina Hoče-Slivnica",
+      "lv": "Hoče–Slivnicas pašvaldība",
+      "uk": "Хоче-Сливниця",
+      "de": "Hoče-Slivnica",
+      "fr": "Hoče-Slivnica",
+      "es": "Hoče-Slivnica",
+      "it": "Hoče-Slivnica",
+      "pt": "Hoče-Slivnica"
     },
     "alternate_names": [
       "Municipality of Hoce-Slivnica",
@@ -2134,7 +3014,17 @@
     "source": "geonames",
     "external_id": "3344940",
     "labels": {
-      "en": "Municipality of Hodoš"
+      "en": "Municipality of Hodoš",
+      "lt": "Hodošo savivaldybė",
+      "ru": "Ходош",
+      "pl": "Gmina Hodoš",
+      "lv": "Hodošas pašvaldība",
+      "uk": "Ходош",
+      "de": "Gemeinde Hodoš",
+      "fr": "Hodos",
+      "es": "Municipalidad Hodoš",
+      "it": "Hodoš",
+      "pt": "Município de Hodos"
     },
     "alternate_names": [
       "Municipality of Hodos"
@@ -2149,7 +3039,17 @@
     "source": "geonames",
     "external_id": "3344897",
     "labels": {
-      "en": "Municipality of Horjul"
+      "en": "Municipality of Horjul",
+      "lt": "Chorjulo savivaldybė",
+      "ru": "Хорьюл",
+      "pl": "Gmina Horjul",
+      "lv": "Horjulas pašvaldība",
+      "uk": "Хорюл",
+      "de": "Horjul",
+      "fr": "Horjul",
+      "es": "Horjul",
+      "it": "Horjul",
+      "pt": "Horjul"
     }
   },
   {
@@ -2161,7 +3061,17 @@
     "source": "geonames",
     "external_id": "3198646",
     "labels": {
-      "en": "Municipality of Jesenice"
+      "en": "Municipality of Jesenice",
+      "lt": "Jesenicės",
+      "ru": "Есенице",
+      "pl": "Gmina Jesenice",
+      "lv": "Jesenices pašvaldība",
+      "uk": "Єсеніце",
+      "de": "Jesenice",
+      "fr": "Jesenice",
+      "es": "Jesenice",
+      "it": "Jesenice",
+      "pt": "Jesenice"
     }
   },
   {
@@ -2173,7 +3083,17 @@
     "source": "geonames",
     "external_id": "3344894",
     "labels": {
-      "en": "Municipality of Jezersko"
+      "en": "Municipality of Jezersko",
+      "lt": "Ezersko savivaldybė",
+      "ru": "Езерско",
+      "pl": "Gmina Jezersko",
+      "lv": "Jezersko pašvaldība",
+      "uk": "Єзерско (община)",
+      "de": "Jezersko",
+      "fr": "Jezersko (Slovénie)",
+      "es": "Municipalidad del Jezersko",
+      "it": "Jezersko",
+      "pt": "Jezersko (Eslovênia)"
     }
   },
   {
@@ -2185,7 +3105,17 @@
     "source": "geonames",
     "external_id": "3198364",
     "labels": {
-      "en": "Municipality of Kamnik"
+      "en": "Municipality of Kamnik",
+      "lt": "Kamniko savivaldybė",
+      "ru": "Камник",
+      "pl": "Gmina Kamnik",
+      "lv": "Kamnikas pašvaldība",
+      "uk": "Камник (община)",
+      "de": "Gemeinde Kamnik",
+      "fr": "Kamnik",
+      "es": "Municipalidad Kamnik",
+      "it": "Kamnik",
+      "pt": "Município de Kamnik"
     }
   },
   {
@@ -2197,7 +3127,17 @@
     "source": "geonames",
     "external_id": "3197942",
     "labels": {
-      "en": "Municipality of Kočevje"
+      "en": "Municipality of Kočevje",
+      "lt": "Kočevė",
+      "ru": "Кочевье",
+      "pl": "Gmina Kočevje",
+      "lv": "Kočevjes pašvaldība",
+      "uk": "Кочевʼє",
+      "de": "Kočevje",
+      "fr": "Kočevje",
+      "es": "Kočevje",
+      "it": "Kočevje",
+      "pt": "Kočevje"
     },
     "alternate_names": [
       "Municipality of Kocevje"
@@ -2234,7 +3174,17 @@
     "source": "geonames",
     "external_id": "3344908",
     "labels": {
-      "en": "Municipality of Kostel"
+      "en": "Municipality of Kostel",
+      "lt": "Kostelo savivaldybė",
+      "ru": "Костел",
+      "pl": "Gmina Kostel",
+      "lv": "Kostelas pašvaldība",
+      "uk": "Костел",
+      "de": "Gemeinde Kostel",
+      "fr": "Municipalité de Kostel",
+      "es": "Municipalidad del Kostel",
+      "it": "Kostel",
+      "pt": "Kostel"
     }
   },
   {
@@ -2246,7 +3196,17 @@
     "source": "geonames",
     "external_id": "3344932",
     "labels": {
-      "en": "Municipality of Križevci"
+      "en": "Municipality of Križevci",
+      "lt": "Križevcio savivaldybė",
+      "ru": "Крижевци",
+      "pl": "Gmina Križevci",
+      "lv": "Križevci pašvaldība",
+      "uk": "Крижевці",
+      "de": "Križevci",
+      "fr": "Križevci",
+      "es": "Municipalidad del Križevci",
+      "it": "Križevci",
+      "pt": "Križevci"
     },
     "alternate_names": [
       "Municipality of Krizevci"
@@ -2261,7 +3221,17 @@
     "source": "geonames",
     "external_id": "3239272",
     "labels": {
-      "en": "Municipality of Kuzma"
+      "en": "Municipality of Kuzma",
+      "lt": "Kuzmos savivaldybė",
+      "ru": "Кузма",
+      "pl": "Gmina Kuzma",
+      "lv": "Kuzmas pašvaldība",
+      "uk": "Кузма",
+      "de": "Kuzma",
+      "fr": "Kuzma",
+      "es": "Municipalidad del Kuzma",
+      "it": "Kuzma",
+      "pt": "Kuzma"
     }
   },
   {
@@ -2273,7 +3243,17 @@
     "source": "geonames",
     "external_id": "3196684",
     "labels": {
-      "en": "Municipality of Lenart"
+      "en": "Municipality of Lenart",
+      "lt": "Lenarto savivaldybė",
+      "ru": "Ленарт",
+      "pl": "Gmina Lenart",
+      "lv": "Lenartas pašvaldība",
+      "uk": "Ленарт",
+      "de": "Gemeinde Lenart",
+      "fr": "Municipalité de Lenart",
+      "es": "Municipalidad del Lenart",
+      "it": "Comune di Lenart",
+      "pt": "Lenart"
     }
   },
   {
@@ -2291,7 +3271,12 @@
       "es": "Lendava-Lendva",
       "fr": "Lendava-Lendva",
       "de": "Lendava-Lendva",
-      "pt": "Lendava-Lendva"
+      "pt": "Lendava-Lendva",
+      "lt": "Lendava",
+      "pl": "Gmina Lendava",
+      "lv": "Lendava",
+      "et": "Lendava",
+      "it": "Lendava"
     }
   },
   {
@@ -2303,7 +3288,17 @@
     "source": "geonames",
     "external_id": "3196424",
     "labels": {
-      "en": "Municipality of Litija"
+      "en": "Municipality of Litija",
+      "lt": "Litija",
+      "ru": "Лития",
+      "pl": "Gmina Litija",
+      "lv": "Litijas pašvaldība",
+      "uk": "Літія",
+      "de": "Litija",
+      "fr": "Litija",
+      "es": "Litija",
+      "it": "Litija",
+      "pt": "Litija"
     }
   },
   {
@@ -2321,7 +3316,9 @@
       "es": "Ljutomer",
       "fr": "Ljutomer",
       "de": "Ljutomer",
-      "pt": "Ljutomer"
+      "pt": "Ljutomer",
+      "ru": "Лютомер",
+      "it": "Ljutomer"
     }
   },
   {
@@ -2360,7 +3357,14 @@
     "source": "geonames",
     "external_id": "3344918",
     "labels": {
-      "en": "Municipality of Lovrenc na Pohorju"
+      "en": "Municipality of Lovrenc na Pohorju",
+      "ru": "Ловренс на Похорю",
+      "pl": "Gmina Lovrenc na Pohorju",
+      "uk": "Ловренц-на-Похорю",
+      "de": "Lovrenc na Pohorju",
+      "fr": "Lovrenc na Pohorju",
+      "it": "Lovrenc na Pohorju",
+      "pt": "Lovrenc na Pohorju"
     }
   },
   {
@@ -2372,7 +3376,17 @@
     "source": "geonames",
     "external_id": "3239134",
     "labels": {
-      "en": "Municipality of Luče"
+      "en": "Municipality of Luče",
+      "lt": "Lučės savivaldybė",
+      "ru": "Люче",
+      "pl": "Gmina Luče",
+      "lv": "Lučes pašvaldība",
+      "uk": "Луче",
+      "de": "Luče",
+      "fr": "Luče",
+      "es": "Municipalidad del Luce",
+      "it": "Luče",
+      "pt": "Luče"
     },
     "alternate_names": [
       "Municipality of Luce"
@@ -2387,7 +3401,17 @@
     "source": "geonames",
     "external_id": "3239229",
     "labels": {
-      "en": "Municipality of Majšperk"
+      "en": "Municipality of Majšperk",
+      "lt": "Majšperko savivaldybė",
+      "ru": "Майшперк",
+      "pl": "Gmina Majšperk",
+      "lv": "Majšperkas pašvaldība",
+      "uk": "Майшперк",
+      "de": "Majšperk",
+      "fr": "Majšperk",
+      "es": "Municipalidad del Majšperk",
+      "it": "Majšperk",
+      "pt": "Majšperk"
     },
     "alternate_names": [
       "Municipality of Majsperk"
@@ -2424,7 +3448,17 @@
     "source": "geonames",
     "external_id": "3344925",
     "labels": {
-      "en": "Municipality of Markovci"
+      "en": "Municipality of Markovci",
+      "lt": "Markovcio savivaldybė",
+      "ru": "Марковцы",
+      "pl": "Gmina Markovci",
+      "lv": "Markovcu pašvaldība",
+      "uk": "Марковці",
+      "de": "Markovci",
+      "fr": "Markovci",
+      "es": "Municipalidad del Markovci",
+      "it": "Markovci",
+      "pt": "Markovci"
     }
   },
   {
@@ -2436,7 +3470,14 @@
     "source": "geonames",
     "external_id": "3344921",
     "labels": {
-      "en": "Municipality of Miklavž na Dravskem Polju"
+      "en": "Municipality of Miklavž na Dravskem Polju",
+      "ru": "Миклавж на Дравскем полю",
+      "pl": "Gmina Miklavž na Dravskem polju",
+      "uk": "Миклавж-на-Дравськем Полю",
+      "de": "Miklavž na Dravskem Polju",
+      "fr": "Miklavž na Dravskem polju",
+      "it": "Miklavž na Dravskem polju",
+      "pt": "Miklavž na Dravskem polju"
     },
     "alternate_names": [
       "Municipality of Miklavz na Dravskem Polju"
@@ -2451,7 +3492,17 @@
     "source": "geonames",
     "external_id": "3239080",
     "labels": {
-      "en": "Municipality of Miren–Kostanjevica"
+      "en": "Municipality of Miren–Kostanjevica",
+      "lt": "Miren-Kostanevicos savivaldybė",
+      "ru": "Мирен-Костаньевица",
+      "pl": "Gmina Miren-Kostanjevica",
+      "lv": "Miren–Kostanjevicas pašvaldība",
+      "uk": "Мірен-Костанєвіца",
+      "de": "Miren-Kostanjevica",
+      "fr": "Miren-Kostanjevica",
+      "es": "Miren-Kostanjevica",
+      "it": "Merna-Castagnevizza",
+      "pt": "Miren-Kostanjevica"
     },
     "alternate_names": [
       "Municipality of Miren-Kostanjevica"
@@ -2491,7 +3542,17 @@
     "source": "geonames",
     "external_id": "3194350",
     "labels": {
-      "en": "Urban Municipality of Novo Mesto"
+      "en": "Urban Municipality of Novo Mesto",
+      "lt": "Novo Mesto miesto savivaldybė",
+      "ru": "Ново-Место",
+      "pl": "Novo Mesto",
+      "lv": "Novo Mesto pilsētas pašvaldība",
+      "uk": "Ново Место",
+      "de": "Stadtgemeinde von Novo Mesto",
+      "fr": "Novo Mesto",
+      "es": "Novo mesto",
+      "it": "Novo Mesto",
+      "pt": "Cidade Municipal do Novo"
     }
   },
   {
@@ -2530,7 +3591,13 @@
       "es": "Piran-Pirano",
       "fr": "Piran-Pirano",
       "de": "Piran-Pirano",
-      "pt": "Piran-Pirano"
+      "pt": "Piran-Pirano",
+      "lt": "Piranas",
+      "ru": "Пиран",
+      "pl": "Gmina Piran",
+      "lv": "Pirana",
+      "et": "Piran",
+      "uk": "Піран"
     }
   },
   {
@@ -2542,7 +3609,17 @@
     "source": "geonames",
     "external_id": "3344924",
     "labels": {
-      "en": "Municipality of Podlehnik"
+      "en": "Municipality of Podlehnik",
+      "lt": "Podlechniko savivaldybė",
+      "ru": "Подлехник",
+      "pl": "Gmina Podlehnik",
+      "lv": "Podlehnikas pašvaldība",
+      "uk": "Подлехник",
+      "de": "Podlehnik",
+      "fr": "Podlehnik",
+      "es": "Municipalidad del Podlehnik",
+      "it": "Podlehnik",
+      "pt": "Podlehnik"
     }
   },
   {
@@ -2561,7 +3638,10 @@
       "es": "Podvelka",
       "fr": "Podvelka",
       "de": "Podvelka",
-      "pt": "Podvelka"
+      "pt": "Podvelka",
+      "lt": "Podvelkos savivaldybė",
+      "lv": "Podvelkas pašvaldība",
+      "it": "Podvelka"
     }
   },
   {
@@ -2573,7 +3653,17 @@
     "source": "geonames",
     "external_id": "3344906",
     "labels": {
-      "en": "Municipality of Polzela"
+      "en": "Municipality of Polzela",
+      "lt": "Polzelos savivaldybė",
+      "ru": "Ползела",
+      "pl": "Gmina Polzela",
+      "lv": "Polzelas pašvaldība",
+      "uk": "Ползела (община)",
+      "de": "Polzela",
+      "fr": "Polzela",
+      "es": "Municipalidad del Polzela",
+      "it": "Polzela",
+      "pt": "Polzela"
     }
   },
   {
@@ -2607,7 +3697,17 @@
     "source": "geonames",
     "external_id": "3239107",
     "labels": {
-      "en": "Municipality of Preddvor"
+      "en": "Municipality of Preddvor",
+      "lt": "Predoro savivaldybė",
+      "ru": "Преддвор",
+      "pl": "Gmina Preddvor",
+      "lv": "Preddvoras pašvaldība",
+      "uk": "Преддвор (община)",
+      "de": "Preddvor",
+      "fr": "Preddvor",
+      "es": "Preddvor",
+      "it": "Preddvor",
+      "pt": "Preddvor"
     }
   },
   {
@@ -2627,7 +3727,9 @@
       "es": "Prevalje",
       "fr": "Prevalje",
       "de": "Prevalje",
-      "pt": "Prevalje"
+      "pt": "Prevalje",
+      "lv": "Prevaljes pašvaldība",
+      "it": "Prevalje"
     }
   },
   {
@@ -2646,7 +3748,11 @@
       "es": "Ptuj",
       "fr": "Ptuj",
       "de": "Ptuj",
-      "pt": "Ptuj"
+      "pt": "Ptuj",
+      "pl": "Gmina miejska Ptuj",
+      "lv": "Ptuja",
+      "et": "Ptuj",
+      "it": "Ptuj"
     }
   },
   {
@@ -2658,7 +3764,17 @@
     "source": "geonames",
     "external_id": "3239175",
     "labels": {
-      "en": "Municipality of Ravne na Koroškem"
+      "en": "Municipality of Ravne na Koroškem",
+      "lt": "Ravnė na Koroškemas",
+      "ru": "Равне-на-Корошкем",
+      "pl": "Gmina Ravne na Koroškem",
+      "lv": "Ravne uz Koroškema",
+      "uk": "Равне-на-Корошкем",
+      "de": "Ravne na Koroškem",
+      "fr": "Ravne na Koroškem",
+      "es": "Ravne na Koroškem",
+      "it": "Ravne na Koroškem",
+      "pt": "Ravne na Koroškem"
     },
     "alternate_names": [
       "Municipality of Ravne na Koroskem"
@@ -2673,7 +3789,17 @@
     "source": "geonames",
     "external_id": "3344941",
     "labels": {
-      "en": "Municipality of Razkrižje"
+      "en": "Municipality of Razkrižje",
+      "lt": "Razkrižės savivaldybė",
+      "ru": "Разкрижье",
+      "pl": "Gmina Razkrižje",
+      "lv": "Razkrižjes pašvaldība",
+      "uk": "Разкрижє",
+      "de": "Gemeinde Razkrižje",
+      "fr": "Municipalité de Razkrižje",
+      "es": "Municipalidad del Razkrižje",
+      "it": "Comune di Razkrižje",
+      "pt": "Município de Razkrizje"
     },
     "alternate_names": [
       "Municipality of Razkrizje"
@@ -2688,7 +3814,17 @@
     "source": "geonames",
     "external_id": "3191679",
     "labels": {
-      "en": "Municipality of Ribnica"
+      "en": "Municipality of Ribnica",
+      "lt": "Ribnicos savivaldybė",
+      "ru": "Рибница",
+      "pl": "Gmina Ribnica",
+      "lv": "Ribnicas pašvaldība",
+      "uk": "Рибниця",
+      "de": "Ribnica",
+      "fr": "Ribnica",
+      "es": "Ribnica",
+      "it": "Ribnica",
+      "pt": "Ribnica"
     }
   },
   {
@@ -2700,7 +3836,17 @@
     "source": "geonames",
     "external_id": "3344917",
     "labels": {
-      "en": "Municipality of Ribnica na Pohorju"
+      "en": "Municipality of Ribnica na Pohorju",
+      "lt": "Ribnica na Pochordžu",
+      "ru": "Рибница-на-Похорью",
+      "pl": "Gmina Ribnica na Pohorju",
+      "lv": "Ribnicas na Pohorju pašvaldība",
+      "uk": "Рибниця-на-Похорю",
+      "de": "Ribnica na Pohorju",
+      "fr": "Ribnica na Pohorju",
+      "es": "Municipalidad Ribnica na Pohorju",
+      "it": "Ribnica na Pohorju",
+      "pt": "Ribnica na Pohorju"
     }
   },
   {
@@ -2737,7 +3883,17 @@
     "source": "geonames",
     "external_id": "3344943",
     "labels": {
-      "en": "Municipality of Šalovci"
+      "en": "Municipality of Šalovci",
+      "lt": "Šalovcis",
+      "ru": "Шаловци",
+      "pl": "Gmina Šalovci",
+      "lv": "Šalovci",
+      "uk": "Шаловці",
+      "de": "Šalovci",
+      "fr": "Šalovci",
+      "es": "Šalovci",
+      "it": "Šalovci",
+      "pt": "Šalovci"
     },
     "alternate_names": [
       "Municipality of Salovci"
@@ -2752,7 +3908,17 @@
     "source": "geonames",
     "external_id": "3344919",
     "labels": {
-      "en": "Municipality of Selnica ob Dravi"
+      "en": "Municipality of Selnica ob Dravi",
+      "lt": "Selnica ob Dravis",
+      "ru": "Сельница-об-Драви",
+      "pl": "Gmina Selnica ob Dravi",
+      "lv": "Selnica ob Dravi",
+      "uk": "Селниця-об-Драві",
+      "de": "Selnica ob Dravi",
+      "fr": "Selnica ob Dravi",
+      "es": "Selnica ob Dravi",
+      "it": "Selnica ob Dravi",
+      "pt": "Selnica ob Dravi"
     }
   },
   {
@@ -2764,7 +3930,17 @@
     "source": "geonames",
     "external_id": "3344898",
     "labels": {
-      "en": "Municipality of Šempeter–Vrtojba"
+      "en": "Municipality of Šempeter–Vrtojba",
+      "lt": "Šempeter-Vurtobos savivaldybė",
+      "ru": "Шемпетер-Вртойба",
+      "pl": "Šempeter pri Gorici",
+      "lv": "Šempeter–Vrtojbas pašvaldība",
+      "uk": "Шемпетер-Вртойба",
+      "de": "Šempeter-Vrtojba",
+      "fr": "Šempeter-Vrtojba",
+      "es": "Šempeter-Vrtojba",
+      "it": "San Pietro-Vertoiba",
+      "pt": "Šempeter-Vrtojba"
     },
     "alternate_names": [
       "Municipality of Sempeter-Vrtojba"
@@ -2811,7 +3987,10 @@
       "es": "Bistrica Eslovena",
       "fr": "Bistrica Slovène",
       "de": "Slowenische Bistrica",
-      "pt": "Bistrica Eslovena"
+      "pt": "Bistrica Eslovena",
+      "lt": "Slovenska Bistrica",
+      "lv": "Slovenska Bistrica",
+      "it": "Slovenska Bistrica"
     }
   },
   {
@@ -2823,7 +4002,17 @@
     "source": "geonames",
     "external_id": "3344942",
     "labels": {
-      "en": "Municipality of Šmartno pri Litiji"
+      "en": "Municipality of Šmartno pri Litiji",
+      "lt": "Šmartno pri Litidžis",
+      "ru": "Шмартно-при-Литии",
+      "pl": "Gmina Šmartno pri Litiji",
+      "lv": "Šmartno Pri Litiji",
+      "uk": "Шмартно-при-Літії (община)",
+      "de": "Šmartno pri Litiji",
+      "fr": "Šmartno pri Litiji",
+      "es": "Šmartno pri Litiji",
+      "it": "Šmartno pri Litiji",
+      "pt": "Šmartno pri Litiji"
     },
     "alternate_names": [
       "Municipality of Smartno pri Litiji"
@@ -2838,7 +4027,17 @@
     "source": "geonames",
     "external_id": "3344900",
     "labels": {
-      "en": "Municipality of Sodražica"
+      "en": "Municipality of Sodražica",
+      "lt": "Dodražicos savivaldybė",
+      "ru": "Содражица",
+      "pl": "Gmina Sodražica",
+      "lv": "Sodražicas pašvaldība",
+      "uk": "Содражиця",
+      "de": "Sodražica",
+      "fr": "Sodražica",
+      "es": "Municipalidad del Sodražica",
+      "it": "Sodražica",
+      "pt": "Sodražica"
     },
     "alternate_names": [
       "Municipality of Sodrazica"
@@ -2898,7 +4097,17 @@
     "source": "geonames",
     "external_id": "3344928",
     "labels": {
-      "en": "Municipality of Sveti Andraž v Slovenskih Goricah"
+      "en": "Municipality of Sveti Andraž v Slovenskih Goricah",
+      "lt": "Šventojo Andriaus Slovėnų Kalnuose savivaldybė",
+      "ru": "Свети-Андраж",
+      "pl": "Gmina Sveti Andraž v Slovenskih goricah",
+      "lv": "Sveti Andražas v Slovenskih Goricah pašvaldība",
+      "uk": "Светий Андраж-в-Словенських Горицях",
+      "de": "Sveti Andraž v Slovenskih goricah",
+      "fr": "Sveti Andraž v Slovenskih goricah",
+      "es": "Sveti Andraž v Slovenskih Goricah",
+      "it": "Sveti Andraž v Slovenskih goricah",
+      "pt": "Sveti Andraž v Slovenskih goricah"
     },
     "alternate_names": [
       "Municipality of Sveti Andraz v Slovenskih Goricah"
@@ -2914,7 +4123,16 @@
     "external_id": "3344904",
     "labels": {
       "uk": "Табор",
-      "en": "Municipality of Tabor"
+      "en": "Municipality of Tabor",
+      "lt": "Taboro savivaldybė",
+      "ru": "Табор",
+      "pl": "Gmina Tabor",
+      "lv": "Taboras pašvaldība",
+      "de": "Tabor",
+      "fr": "Tabor",
+      "es": "Tabor",
+      "it": "Tabor",
+      "pt": "Tabor"
     }
   },
   {
@@ -2926,7 +4144,14 @@
     "source": "geonames",
     "external_id": "3344937",
     "labels": {
-      "en": "Municipality of Tišina"
+      "en": "Municipality of Tišina",
+      "ru": "Тишина",
+      "pl": "Gmina Tišina",
+      "uk": "Тишина",
+      "de": "Tišina",
+      "fr": "Tišina",
+      "it": "Tišina",
+      "pt": "Tišina"
     },
     "alternate_names": [
       "Municipality of Tisina"
@@ -2941,7 +4166,17 @@
     "source": "geonames",
     "external_id": "3344927",
     "labels": {
-      "en": "Municipality of Trnovska Vas"
+      "en": "Municipality of Trnovska Vas",
+      "lt": "Trnovska Vaso savivaldybė",
+      "ru": "Трновска-Вас",
+      "pl": "Gmina Trnovska vas",
+      "lv": "Trnovska Vasas pašvaldība",
+      "uk": "Трновська Вас",
+      "de": "Trnovska vas",
+      "fr": "Trnovska vas",
+      "es": "Trnovska vas",
+      "it": "Trnovska vas",
+      "pt": "Trnovska vas"
     }
   },
   {
@@ -2953,7 +4188,17 @@
     "source": "geonames",
     "external_id": "3344901",
     "labels": {
-      "en": "Municipality of Trzin"
+      "en": "Municipality of Trzin",
+      "lt": "Trzinas",
+      "ru": "Трзин",
+      "pl": "Gmina Trzin",
+      "lv": "Trzina",
+      "uk": "Трзин",
+      "de": "Trzin",
+      "fr": "Trzin",
+      "es": "Trzin",
+      "it": "Trzin",
+      "pt": "Trzin"
     }
   },
   {
@@ -2965,7 +4210,17 @@
     "source": "geonames",
     "external_id": "3344934",
     "labels": {
-      "en": "Municipality of Velika Polana"
+      "en": "Municipality of Velika Polana",
+      "lt": "Velika Polanos savivaldybė",
+      "ru": "Велика-Плана",
+      "pl": "Gmina Velika Polana",
+      "lv": "Velika Polanas pašvaldība",
+      "uk": "Велика Полана",
+      "de": "Velika Polana",
+      "fr": "Velika Polana",
+      "es": "Municipalidad de Vekila Polana",
+      "it": "Velika Polana",
+      "pt": "Velika Polana"
     }
   },
   {
@@ -2977,7 +4232,17 @@
     "source": "geonames",
     "external_id": "3344933",
     "labels": {
-      "en": "Municipality of Veržej"
+      "en": "Municipality of Veržej",
+      "lt": "Veržėjaus savivaldybė",
+      "ru": "Вержей",
+      "pl": "Gmina Veržej",
+      "lv": "Veržejas pašvaldība",
+      "uk": "Вержей",
+      "de": "Veržej",
+      "fr": "Veržej",
+      "es": "Veržej",
+      "it": "Veržej",
+      "pt": "Veržej"
     },
     "alternate_names": [
       "Municipality of Verzej"
@@ -2992,7 +4257,13 @@
     "source": "geonames",
     "external_id": "3239231",
     "labels": {
-      "en": "Municipality of Videm"
+      "en": "Municipality of Videm",
+      "pl": "Gmina Videm",
+      "uk": "Видем",
+      "de": "Videm",
+      "fr": "Videm",
+      "it": "Videm",
+      "pt": "Videm"
     }
   },
   {
@@ -3004,7 +4275,17 @@
     "source": "geonames",
     "external_id": "3239202",
     "labels": {
-      "en": "Municipality of Vojnik"
+      "en": "Municipality of Vojnik",
+      "lt": "Voiniko savivaldybė",
+      "ru": "Войник",
+      "pl": "Gmina Vojnik",
+      "lv": "Vojnikas pašvaldība",
+      "uk": "Войник (община)",
+      "de": "Gemeinde Vojnik",
+      "fr": "Municipalité deVojnik",
+      "es": "Municipalidad del Vojnik",
+      "it": "Vojnik",
+      "pt": "Vojnik kommune"
     }
   },
   {
@@ -3016,7 +4297,17 @@
     "source": "geonames",
     "external_id": "3344903",
     "labels": {
-      "en": "Municipality of Vransko"
+      "en": "Municipality of Vransko",
+      "lt": "Vranskas",
+      "ru": "Вранско",
+      "pl": "Gmina Vransko",
+      "lv": "Vransko",
+      "uk": "Врансько (община)",
+      "de": "Vransko",
+      "fr": "Vransko",
+      "es": "Vransko",
+      "it": "Vransko",
+      "pt": "Vransko"
     }
   },
   {
@@ -3028,7 +4319,17 @@
     "source": "geonames",
     "external_id": "3186843",
     "labels": {
-      "en": "Municipality of Žalec"
+      "en": "Municipality of Žalec",
+      "lt": "Žaleco savivaldybė",
+      "ru": "Жалец",
+      "pl": "Gmina Žalec",
+      "lv": "Žalecas pašvaldība",
+      "uk": "Жалець (община)",
+      "de": "Žalec",
+      "fr": "Žalec",
+      "es": "Žalec",
+      "it": "Žalec",
+      "pt": "Žalec"
     },
     "alternate_names": [
       "Municipality of Zalec"
@@ -3043,7 +4344,17 @@
     "source": "geonames",
     "external_id": "3344923",
     "labels": {
-      "en": "Municipality of Žetale"
+      "en": "Municipality of Žetale",
+      "lt": "Žetalės savivaldybė",
+      "ru": "Жетале",
+      "pl": "Gmina Žetale",
+      "lv": "Žetales pašvaldība",
+      "uk": "Жетале",
+      "de": "Žetale",
+      "fr": "Žetale",
+      "es": "Minicipalidad del Žetale",
+      "it": "Žetale",
+      "pt": "Žetale"
     },
     "alternate_names": [
       "Municipality of Zetale"
@@ -3058,7 +4369,17 @@
     "source": "geonames",
     "external_id": "3344893",
     "labels": {
-      "en": "Municipality of Žirovnica"
+      "en": "Municipality of Žirovnica",
+      "lt": "Žirovnicos savivaldybė",
+      "ru": "Жировница",
+      "pl": "Gmina Žirovnica",
+      "lv": "Žirovnicas pašvaldība",
+      "uk": "Жировніца",
+      "de": "Žirovnica",
+      "fr": "Žirovnica (Slovénie)",
+      "es": "Žirovnica",
+      "it": "Žirovnica",
+      "pt": "Žirovnica"
     },
     "alternate_names": [
       "Municipality of Zirovnica"
@@ -3073,7 +4394,18 @@
     "source": "geonames",
     "external_id": "3344909",
     "labels": {
-      "en": "Municipality of Žužemberk"
+      "en": "Municipality of Žužemberk",
+      "lt": "Žužemberkas",
+      "ru": "Жужемберк",
+      "pl": "Gmina Žužemberk",
+      "lv": "Žužemberka",
+      "et": "Žužemberki vald",
+      "uk": "Жужемберк",
+      "de": "Žužemberk",
+      "fr": "Žužemberk",
+      "es": "Žužemberk",
+      "it": "Žužemberk",
+      "pt": "Žužemberk"
     },
     "alternate_names": [
       "Municipality of Zuzemberk"
@@ -3088,7 +4420,13 @@
     "source": "geonames",
     "external_id": "8133579",
     "labels": {
-      "en": "Municipality of Apače"
+      "en": "Municipality of Apače",
+      "ru": "Апаче",
+      "pl": "Gmina Apače",
+      "uk": "Апаче",
+      "de": "Apače",
+      "es": "Municipio de Apače",
+      "it": "Comune di Apače"
     },
     "alternate_names": [
       "Municipality of Apace",
@@ -3104,7 +4442,11 @@
     "source": "geonames",
     "external_id": "8133580",
     "labels": {
-      "en": "Municipality of Cirkulane"
+      "en": "Municipality of Cirkulane",
+      "ru": "Циркулане",
+      "pl": "Gmina Cirkulane",
+      "uk": "Циркулане",
+      "de": "Cirkulane"
     }
   },
   {
@@ -3136,7 +4478,12 @@
     "source": "geonames",
     "external_id": "8133581",
     "labels": {
-      "en": "Municipality of Kostanjevica na Krki"
+      "en": "Municipality of Kostanjevica na Krki",
+      "ru": "Костаньевица на Крки",
+      "pl": "Gmina Kostanjevica na Krki",
+      "uk": "Костанєвиця-на-Кркі (община)",
+      "de": "Kostanjevica na Krki",
+      "it": "Kostanjevica na Krki"
     }
   },
   {
@@ -3154,7 +4501,9 @@
       "es": "Log-Dragomer",
       "fr": "Log-Dragomer",
       "de": "Log-Dragomer",
-      "pt": "Log-Dragomer"
+      "pt": "Log-Dragomer",
+      "ru": "Лог-Драгомер",
+      "it": "Log-Dragomer"
     },
     "alternate_names": [
       "Log–Dragomer",
@@ -3170,7 +4519,14 @@
     "source": "geonames",
     "external_id": "8133583",
     "labels": {
-      "en": "Municipality of Makole"
+      "en": "Municipality of Makole",
+      "ru": "Маколе",
+      "pl": "Gmina Makole",
+      "uk": "Маколе",
+      "de": "Makole",
+      "fr": "Makole",
+      "it": "Makole",
+      "pt": "Makole"
     }
   },
   {
@@ -3182,7 +4538,14 @@
     "source": "geonames",
     "external_id": "11288255",
     "labels": {
-      "en": "Municipality of Mirna"
+      "en": "Municipality of Mirna",
+      "ru": "Мирна",
+      "pl": "Gmina Mirna",
+      "uk": "Мирна",
+      "de": "Mirna",
+      "fr": "Mirna",
+      "it": "Mirna",
+      "pt": "Mirna"
     },
     "alternate_names": [
       "Mirna"
@@ -3220,7 +4583,14 @@
     "source": "geonames",
     "external_id": "8133585",
     "labels": {
-      "en": "Municipality of Poljčane"
+      "en": "Municipality of Poljčane",
+      "ru": "Поличане",
+      "pl": "Gmina Poljčane",
+      "uk": "Польчане",
+      "de": "Poljčane",
+      "fr": "Poljčane",
+      "it": "Poljčane",
+      "pt": "Poljčane"
     },
     "alternate_names": [
       "Municipality of Poljcane",
@@ -3236,7 +4606,14 @@
     "source": "geonames",
     "external_id": "8133586",
     "labels": {
-      "en": "Municipality of Rečica ob Savinji"
+      "en": "Municipality of Rečica ob Savinji",
+      "ru": "Речица на Савиньи",
+      "pl": "Gmina Rečica ob Savinji",
+      "uk": "Речиця-об-Савиньї",
+      "de": "Rečica ob Savinji",
+      "fr": "Rečica ob Savinji",
+      "it": "Rečica ob Savinji",
+      "pt": "Rečica ob Savinji"
     },
     "alternate_names": [
       "Municipality of Recica ob Savinji",
@@ -3257,7 +4634,10 @@
       "es": "Rence-Vogrsko",
       "fr": "Rence-Vogrsko",
       "de": "Rence-Vogrsko",
-      "pt": "Rence-Vogrsko"
+      "pt": "Rence-Vogrsko",
+      "ru": "Ренче Вогрско",
+      "pl": "Gmina Renče-Vogrsko",
+      "uk": "Ренче-Вогрско"
     },
     "alternate_names": [
       "Municipality of Rence-Vogrsko",
@@ -3277,7 +4657,11 @@
       "en": "Municipality of Šentrupert",
       "es": "Sentrupert",
       "fr": "Sentrupert",
-      "pt": "Sentrupert"
+      "pt": "Sentrupert",
+      "ru": "Шентруперт",
+      "pl": "Gmina Šentrupert",
+      "uk": "Шентруперт",
+      "it": "Šentrupert"
     },
     "alternate_names": [
       "Municipality of Sentrupert",
@@ -3293,7 +4677,11 @@
     "source": "geonames",
     "external_id": "8133593",
     "labels": {
-      "en": "Municipality of Šmarješke Toplice"
+      "en": "Municipality of Šmarješke Toplice",
+      "ru": "Шмарьешке Топлице",
+      "pl": "Gmina Šmarješke Toplice",
+      "uk": "Шмарєшке Топлице",
+      "de": "Šmarješke Toplice"
     },
     "alternate_names": [
       "Municipality of Smarjeske Toplice"
@@ -3308,7 +4696,14 @@
     "source": "geonames",
     "external_id": "8133588",
     "labels": {
-      "en": "Municipality of Središče ob Dravi"
+      "en": "Municipality of Središče ob Dravi",
+      "ru": "Шредище на Драви",
+      "pl": "Gmina Središče ob Dravi",
+      "uk": "Средище-об-Драві",
+      "de": "Središče ob Dravi",
+      "fr": "Središče ob Dravi",
+      "it": "Središče ob Dravi",
+      "pt": "Središče ob Dravi"
     },
     "alternate_names": [
       "Municipality of Sredisce ob Dravi",
@@ -3324,7 +4719,14 @@
     "source": "geonames",
     "external_id": "8133589",
     "labels": {
-      "en": "Municipality of Straža"
+      "en": "Municipality of Straža",
+      "ru": "Стража",
+      "pl": "Gmina Straža",
+      "uk": "Стража",
+      "de": "Straža",
+      "fr": "Straža",
+      "it": "Straža",
+      "pt": "Straža"
     },
     "alternate_names": [
       "Municipality of Straza",
@@ -3340,7 +4742,14 @@
     "source": "geonames",
     "external_id": "8133590",
     "labels": {
-      "en": "Municipality of Sveta Trojica v Slovenskih Goricah"
+      "en": "Municipality of Sveta Trojica v Slovenskih Goricah",
+      "ru": "Светы Троица в Словенких горицах",
+      "pl": "Gmina Sveta Trojica v Slovenskih goricah",
+      "uk": "Света Троїца-в-Словенських Горицях",
+      "de": "Sveta Trojica v Slovenskih goricah",
+      "fr": "Sveta Trojica v Slovenskih goricah",
+      "it": "Sveta Trojica v Slovenskih goricah",
+      "pt": "Sveta Trojica v Slovenskih goricah"
     }
   },
   {
@@ -3352,7 +4761,15 @@
     "source": "geonames",
     "external_id": "8469236",
     "labels": {
-      "en": "Municipality of Sveti Jurij v Slovenskih Goricah"
+      "en": "Municipality of Sveti Jurij v Slovenskih Goricah",
+      "ru": "Свети Юрий в Словенских горицах",
+      "pl": "Gmina Sveti Jurij v Slovenskih goricah",
+      "uk": "Светий Юрій-в-Словенських Горицях",
+      "de": "Sveti Jurij v Slovenskih goricah",
+      "fr": "Sveti Jurij v Slovenskih goricah",
+      "es": "Sveti Jurij v Slovenskih Goricah",
+      "it": "Sveti Jurij v Slovenskih goricah",
+      "pt": "Sveti Jurij v Slovenskih goricah"
     }
   },
   {
@@ -3364,7 +4781,14 @@
     "source": "geonames",
     "external_id": "8133591",
     "labels": {
-      "en": "Municipality of Sveti Tomaž"
+      "en": "Municipality of Sveti Tomaž",
+      "ru": "Свети Томаж",
+      "pl": "Gmina Sveti Tomaž",
+      "uk": "Светий Томаж",
+      "de": "Sveti Tomaž",
+      "fr": "Sveti Tomaž",
+      "it": "Sveti Tomaž",
+      "pt": "Sveti Tomaž"
     },
     "alternate_names": [
       "Municipality of Sveti Tomaz",
@@ -3384,8 +4808,16 @@
       "de": "Ankaran",
       "en": "Municipality of Ankaran",
       "pl": "Gmina Ankaran",
-      "es": "Ankaran Municipality",
+      "es": "Ankaran",
+      "fr": "Ankaran",
+      "pt": "Ankaran",
+      "lt": "Ankaran",
+      "lv": "Ankaran",
+      "et": "Ankaran"
+    },
+    "replaced_labels": {
       "fr": "Ankaran Municipality",
+      "es": "Ankaran Municipality",
       "pt": "Ankaran Municipality"
     }
   }

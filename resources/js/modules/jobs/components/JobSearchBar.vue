@@ -40,7 +40,7 @@ onScopeDispose(() => clearTimeout(timer));
         <FormField icon="search" id="search" name="q" :label="t('home.search.keyword')" :error="keyword === props.keyword ? errors : undefined">
             <FormSearchActions>
                 <FormSearchInput :model-value="keyword" maxlength="150" :pending="pending" :placeholder="t('home.search.keywordPrompt')"
-                    class="min-h-12" @update:model-value="input" @clear="submit" />
+                    @update:model-value="input" @clear="submit" />
                 <template #actions>
                     <UiButton type="submit" icon="search" class="h-12 w-full">{{ t('common.ui.search') }}</UiButton>
                 </template>

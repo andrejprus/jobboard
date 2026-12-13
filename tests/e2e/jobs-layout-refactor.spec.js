@@ -3,7 +3,7 @@ import { horizontalOverflow } from './helpers';
 
 const vacancy = 'Platform Engineer E2E';
 const search = 'q=Platform+Engineer+E2E&work_mode=hybrid&lang=en';
-const groupNames = ['Vacancy details', 'Location', 'Salary', 'Skills and qualifications', 'Publication and other filters'];
+const groupNames = ['Vacancy details', 'More occupations and categories', 'Location', 'Salary', 'Skills and qualifications', 'Publication and other filters'];
 
 const parameters = (page) => Object.fromEntries(new URL(page.url()).searchParams);
 const filterParameters = (page) => Object.keys(parameters(page)).filter((key) => key !== 'lang');
@@ -19,13 +19,18 @@ async function expectVacancy(page) {
     await expect(card.getByTestId('job-salary')).toContainText(/Monthly · Gross/u);
 }
 
-async function expectSearchInOneRow(page) {
+async function expectSearchLayout(page) {
     const searchForm = page.locator('#main').getByRole('search');
     const input = searchForm.getByRole('searchbox', { name: 'Profession or skill' });
     const submit = searchForm.getByRole('button', { name: 'Search', exact: true });
     await expect(input).toBeVisible();
     await expect(submit).toBeVisible();
     const [field, button] = await Promise.all([input.boundingBox(), submit.boundingBox()]);
+    if (page.viewportSize().width < 512) {
+        expect(button.y).toBeGreaterThanOrEqual(field.y + field.height);
+        expect(button.width).toBeGreaterThanOrEqual(field.width);
+        return;
+    }
     expect(button.x).toBeGreaterThanOrEqual(field.x + field.width - 1);
     const overlap = Math.min(button.y + button.height, field.y + field.height) - Math.max(button.y, field.y);
     expect(overlap).toBeGreaterThanOrEqual(Math.min(button.height, field.height) * 0.75);
@@ -70,7 +75,7 @@ test('desktop groups restore URL filters and keep a collapsed draft until apply'
 
     await page.goto(`/jobs?${search}&salary_currency=EUR&salary_period=monthly`);
     await expectVacancy(page);
-    await expectSearchInOneRow(page);
+    await expectSearchLayout(page);
     const accordion = await expectGroupedFilters(rail);
     const [railBox, cardBox] = await Promise.all([rail.boundingBox(), jobCard(page).boundingBox()]);
     expect(railBox.x + railBox.width).toBeLessThan(cardBox.x);
@@ -85,6 +90,9 @@ test('desktop groups restore URL filters and keep a collapsed draft until apply'
     await page.screenshot({ path: testInfo.outputPath('jobs-filter-rail-desktop.png'), animations: 'disabled' });
 
     await vacancyGroup.press('ArrowDown');
+    const occupations = group(accordion, 'More occupations and categories');
+    await expect(occupations).toBeFocused();
+    await occupations.press('ArrowDown');
     await expect(locationGroup).toBeFocused();
     await locationGroup.press('End');
     await expect(publicationGroup).toBeFocused();
@@ -131,7 +139,7 @@ test('at 320 pixels the same filters fit in the keyboard-operated drawer', async
 
     await page.goto(`/jobs?${search}&country_code=LT`);
     await expectVacancy(page);
-    await expectSearchInOneRow(page);
+    await expectSearchLayout(page);
     await expect(page.getByRole('complementary', { name: 'Search filters', exact: true })).toBeHidden();
     await page.screenshot({ path: testInfo.outputPath('jobs-results-mobile.png'), animations: 'disabled' });
     await trigger.press('Enter');
@@ -172,4 +180,26 @@ test('at 320 pixels the same filters fit in the keyboard-operated drawer', async
     await expect.poll(() => filterParameters(page)).toEqual([]);
     await expect(page.getByRole('searchbox', { name: 'Profession or skill' })).toHaveValue('');
     expect(await horizontalOverflow(page)).toBe(0);
+});
+
+test('salary bounds accept a decimal comma and keep the selected range when sorting', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/jobs?lang=en');
+    const rail = page.getByRole('complementary', { name: 'Search filters', exact: true });
+    await group(rail, 'Salary').click();
+    await rail.locator('#job-search-salary_min').fill('1500,50');
+    await rail.locator('#job-search-salary_max').fill('2250');
+    await expect(rail.locator('#job-search-currency')).toHaveValue('EUR');
+    await expect(rail.locator('#job-search-period')).toHaveValue('reported');
+    await rail.getByRole('button', { name: 'Apply filters', exact: true }).click();
+    const expected = { salary_currency: 'EUR', salary_period: 'reported', salary_min: '1500.50', salary_max: '2250' };
+    await expect.poll(() => parameters(page)).toMatchObject(expected);
+    for (const sort of ['salary_desc', 'salary_asc']) {
+        await page.locator('#job-search-sort').selectOption(sort);
+        await expect.poll(() => parameters(page)).toMatchObject({ ...expected, sort });
+    }
+    await page.reload();
+    await expect(page.locator('#job-search-sort')).toHaveValue('salary_asc');
+    await expect(page.locator('.job-results-header .form-description')).toHaveCount(0);
+    await expect(rail.locator('#job-search-salary_min')).toHaveValue('1500.50');
 });

@@ -15,7 +15,11 @@
       "en": "Prague",
       "it": "Praga",
       "pt": "Praga",
-      "ru": "Прага"
+      "ru": "Прага",
+      "lt": "Praha",
+      "lv": "Prāga",
+      "et": "Praha",
+      "uk": "Прага"
     },
     "alternate_names": [
       "Hlavni mesto Praha"
@@ -86,7 +90,13 @@
       "en": "Vysocina",
       "es": "Vysocina",
       "fr": "Vysocina",
-      "pt": "Vysocina"
+      "pt": "Vysocina",
+      "lt": "Vysočinos kraštas",
+      "ru": "Край Высочина",
+      "lv": "Visočinas apgabals",
+      "et": "Vysočina",
+      "uk": "Край Височіна",
+      "it": "regione di Vysočina"
     },
     "alternate_names": [
       "Kraj Vysocina"
@@ -105,7 +115,14 @@
       "en": "Carlsbad Region",
       "es": "Región de Carlsbad",
       "fr": "Région de Carlsbad",
-      "pt": "Região de Carlsbad"
+      "pt": "Região de Carlsbad",
+      "lt": "Karlovi Varų kraštas",
+      "ru": "Карловарский край",
+      "pl": "Kraj karlowarski",
+      "lv": "Karlovi Varu reģions",
+      "et": "Karlovy Vary maakond",
+      "uk": "Карловарський край",
+      "it": "regione di Karlovy Vary"
     },
     "alternate_names": [
       "Karlovarsky kraj"
@@ -124,7 +141,14 @@
       "en": "Hradec Králové Region",
       "es": "Región de Hradec Králové",
       "fr": "Région de Hradec Králové",
-      "pt": "Região de Hradec Králové"
+      "pt": "Região de Hradec Králové",
+      "lt": "Hradec Kralovės kraštas",
+      "ru": "Краловеградецкий край",
+      "pl": "Kraj hradecki",
+      "lv": "Hradeckrāloves apgabals",
+      "et": "Hradec Králové maakond",
+      "uk": "Краловоградецький край",
+      "it": "regione di Hradec Králové"
     },
     "alternate_names": [
       "Hradec Kralove Region",
@@ -144,7 +168,14 @@
       "en": "Liberec Region",
       "es": "Región de Liberec",
       "fr": "Région de Liberec",
-      "pt": "Região de Liberec"
+      "pt": "Região de Liberec",
+      "lt": "Libereco kraštas",
+      "ru": "Либерецкий край",
+      "pl": "Kraj liberecki",
+      "lv": "Liberecas apriņķis",
+      "et": "Libereci maakond",
+      "uk": "Ліберецький край",
+      "it": "regione di Liberec"
     },
     "alternate_names": [
       "Liberecky kraj"
@@ -163,7 +194,14 @@
       "en": "Olomouc Region",
       "es": "Región de Olomouc",
       "fr": "Région d'Olomouc",
-      "pt": "Região de Olomouc"
+      "pt": "Região de Olomouc",
+      "lt": "Olomouco kraštas",
+      "ru": "Оломоуцкий край",
+      "pl": "Kraj ołomuniecki",
+      "lv": "Olomoucas apgabals",
+      "et": "Olomouci maakond",
+      "uk": "Оломоуцький край",
+      "it": "regione di Olomouc"
     },
     "alternate_names": [
       "Olomoucky kraj"
@@ -182,7 +220,14 @@
       "de": "Mährisch-Schlesische Region",
       "en": "Moravian-Silesian Region",
       "es": "Región de Moravia-Silesia",
-      "pt": "Região de Morávia-Silésia"
+      "pt": "Região de Morávia-Silésia",
+      "lt": "Moravijos-Silezijos kraštas",
+      "ru": "Моравскосилезский край",
+      "pl": "Kraj morawsko-śląski",
+      "lv": "Morāvijas-Silēzijas apgabals",
+      "et": "Morava-Sileesia maakond",
+      "uk": "Мораво-Сілезький край",
+      "it": "regione di Moravia-Slesia"
     },
     "alternate_names": [
       "Moravskoslezsky kraj"
@@ -201,7 +246,14 @@
       "en": "Pardubice Region",
       "es": "Región de Pardubice",
       "fr": "Région de Pardubice",
-      "pt": "Região de Pardubice"
+      "pt": "Região de Pardubice",
+      "lt": "Pardubicių kraštas",
+      "ru": "Пардубицкий край",
+      "pl": "Kraj pardubicki",
+      "lv": "Pardubices apgabals",
+      "et": "Pardubice maakond",
+      "uk": "Пардубицький край",
+      "it": "regione di Pardubice"
     },
     "alternate_names": [
       "Pardubicky kraj"
@@ -220,7 +272,14 @@
       "en": "Plzeň Region",
       "es": "Región de Plzeň",
       "fr": "Région de Plzeň",
-      "pt": "Região de Plzeň"
+      "pt": "Região de Plzeň",
+      "lt": "Pilzeno kraštas",
+      "ru": "Пльзенский край",
+      "pl": "Kraj pilzneński",
+      "lv": "Plzeņas apgabals",
+      "et": "Plzeňi maakond",
+      "uk": "Пльзенський край",
+      "it": "regione di Plzeň"
     },
     "alternate_names": [
       "Plzen Region",
@@ -266,7 +325,14 @@
       "en": "Ústí nad Labem Region",
       "es": "Región de Ústí nad Labem",
       "fr": "Région d'Ústí nad Labem",
-      "pt": "Região de Ústí nad Labem"
+      "pt": "Região de Ústí nad Labem",
+      "lt": "Ūsčio kraštas",
+      "ru": "Устецкий край",
+      "pl": "Kraj ustecki",
+      "lv": "Ūstu pie Labas apriņķis",
+      "et": "Ústí maakond",
+      "uk": "Устецький край",
+      "it": "regione di Ústí nad Labem"
     },
     "alternate_names": [
       "Ustecky kraj",
@@ -286,7 +352,14 @@
       "de": "Zliner Region",
       "es": "Zlín",
       "fr": "Zlín",
-      "pt": "Zlín"
+      "pt": "Zlín",
+      "lt": "Zlyno kraštas",
+      "ru": "Злинский край",
+      "pl": "Kraj zliński",
+      "lv": "Zlīnas apgabals",
+      "et": "Zlíni maakond",
+      "uk": "Злінський край",
+      "it": "regione di Zlín"
     },
     "alternate_names": [
       "Zlin",

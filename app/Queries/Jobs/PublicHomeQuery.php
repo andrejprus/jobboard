@@ -6,13 +6,13 @@ use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
 use App\Models\Localization\ManagedLocale;
 use App\Queries\Companies\CompanyCatalog;
-use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\JobCategories\OccupationIndex;
+use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Database\Eloquent\Builder;
 
 final readonly class PublicHomeQuery
 {
-    public function __construct(private JobQuery $jobs, private CompanyCatalog $companies) {}
+    public function __construct(private JobQuery $jobs, private CompanyCatalog $companies, private UztSearch $external) {}
 
     public function read(string $locale, bool $indexableOnly = false): array
     {
@@ -35,7 +35,7 @@ final readonly class PublicHomeQuery
             });
 
         $index = new OccupationIndex;
-        $categories = $categories->sortBy(static fn (array $row): array => [$index->key($row['name'],$locale),$row['id']])->values();
+        $categories = $categories->sortBy(static fn (array $row): array => [$index->key($row['name'], $locale), $row['id']])->values();
         $listing = new JobListing;
         $sameLocation = fn (Builder $jobs): Builder => $countJobs($jobs)->whereColumn(
             $jobs->getModel()->qualifyColumn('country'), $listing->qualifyColumn('country'),
@@ -47,8 +47,11 @@ final readonly class PublicHomeQuery
                 ->whereColumn($jobs->getModel()->getQualifiedKeyName(), '<', $listing->getQualifiedKeyName()))
             ->orderByDesc('jobs_count')->orderBy('city')->orderBy('country')->limit(8)->get();
 
+        $external = $this->external->page([], 1, 3);
+
         return [
-            'total_jobs' => (clone $available)->count(),
+            'uzt' => $external,
+            'total_jobs' => (clone $available)->count() + ($external?->total() ?? 0),
             'total_hiring_companies' => (clone $available)->distinct()->count('company_id'),
             'latest_jobs' => $this->jobs->latestPublic(indexableOnly: $indexableOnly),
             'categories' => $categories,

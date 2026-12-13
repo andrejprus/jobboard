@@ -120,3 +120,10 @@ GATES.md
 
 # Python bytecode created by deployment tests
 __pycache__/
+
+# Signed locally, published via deploy.command only
+/resources/android/*.apk
+/resources/android/*.idsig
+
+# Request-scoped role preview sessions, cache and compiled views
+/storage/framework/jobboard-roles/

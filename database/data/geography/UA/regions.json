@@ -44,7 +44,8 @@
       "lv": "Volīnijas apgabals",
       "es": "Óblast de Volyn",
       "et": "Volõõnia oblast",
-      "pl": "obwód wołyński"
+      "pl": "obwód wołyński",
+      "uk": "Волинська область"
     },
     "alternate_names": [
       "Volyn",
@@ -70,7 +71,8 @@
       "lv": "Luhanskas apgabals",
       "es": "Oblast de Lugansk",
       "et": "Luganski oblast",
-      "pl": "obwód ługański"
+      "pl": "obwód ługański",
+      "uk": "Луганська область"
     },
     "alternate_names": [
       "Luhansk",
@@ -92,7 +94,11 @@
       "pl": "Obwód dniepropetrowski",
       "en": "Dnipropetrovsk Oblast",
       "es": "Dnipropetrovsk",
-      "pt": "Dnipropetrovsk"
+      "pt": "Dnipropetrovsk",
+      "lt": "Dniepropetrovsko sritis",
+      "lv": "Dņepropetrovskas apgabals",
+      "et": "Dnipropetrovski oblast",
+      "it": "Oblast’ di Dnipropetrovs’k"
     }
   },
   {
@@ -114,7 +120,8 @@
       "lv": "Doņeckas apgabals",
       "es": "Óblast de Donetsk",
       "et": "Donetski oblast",
-      "pl": "obwód doniecki"
+      "pl": "obwód doniecki",
+      "uk": "Донецька область"
     },
     "alternate_names": [
       "Donetsk",
@@ -136,7 +143,12 @@
       "en": "Zhytomyr Oblast",
       "pl": "Obwód żytomierski",
       "es": "Zhytomyr",
-      "pt": "Zhytomyr"
+      "pt": "Zhytomyr",
+      "lt": "Žytomyro sritis",
+      "lv": "Žitomiras apgabals",
+      "et": "Žõtomõri oblast",
+      "uk": "Житомирська область",
+      "it": "Oblast’ di Žytomyr"
     }
   },
   {
@@ -158,7 +170,8 @@
       "lt": "Užkarpatės sritis",
       "lv": "Aizkarpatu apgabals",
       "es": "Óblast de Transcarpacia",
-      "et": "Taga-Karpaatia"
+      "et": "Taga-Karpaatia",
+      "uk": "Закарпатська область"
     },
     "alternate_names": [
       "Zakarpattia"
@@ -229,7 +242,13 @@
       "fr": "Municipalité de Kiev",
       "de": "Stadt Kiew",
       "es": "Ciudad de Kyiv",
-      "pt": "Cidade de Kyiv"
+      "pt": "Cidade de Kyiv",
+      "lt": "Kijevas",
+      "pl": "Kijów",
+      "lv": "Kijeva",
+      "et": "Kiiev",
+      "uk": "Київ",
+      "it": "Kiev"
     },
     "alternate_names": [
       "Misto Kyiv"
@@ -253,7 +272,8 @@
       "lt": "Kijevo sritis",
       "ru": "Киевская область",
       "en": "Kyiv Oblast",
-      "pt": "Kiev"
+      "pt": "Kiev",
+      "lv": "Kijevas apgabals"
     }
   },
   {
@@ -295,7 +315,13 @@
       "de": "Stadt Sewastopol",
       "en": "Sevastopol City",
       "es": "Ciudad de Sevastópol",
-      "pt": "Cidade de Sebastópol"
+      "pt": "Cidade de Sebastópol",
+      "lt": "Sevastopolis",
+      "pl": "Sewastopol",
+      "lv": "Sevastopole",
+      "et": "Sevastopol",
+      "uk": "Севастополь",
+      "it": "Sebastopoli"
     },
     "alternate_names": [
       "Sebastopol City"
@@ -320,7 +346,8 @@
       "lt": "Krymo autonominė respublika",
       "lv": "Krimas Autonomā Republika",
       "es": "República autónoma de Crimea",
-      "et": "Krimmi Autonoomne Vabariik"
+      "et": "Krimmi Autonoomne Vabariik",
+      "uk": "Автономна Республіка Крим"
     },
     "alternate_names": [
       "Crimea"
@@ -345,7 +372,8 @@
       "lt": "Lvovo sritis",
       "lv": "Ļvovas apgabals",
       "es": "Óblast de Leópolis",
-      "et": "Lvivi oblast"
+      "et": "Lvivi oblast",
+      "uk": "Львівська область"
     },
     "alternate_names": [
       "Lviv",
@@ -397,7 +425,8 @@
       "ru": "Одесская область",
       "pt": "Oblast de Odessa",
       "en": "Odesa Oblast",
-      "lv": "Odesas apgabals"
+      "lv": "Odesas apgabals",
+      "uk": "Одеська область"
     },
     "alternate_names": [
       "Odesa",
@@ -444,7 +473,12 @@
       "en": "Rivne Oblast",
       "es": "Óblast de Rivne",
       "pl": "Obwód rówieński",
-      "pt": "Rivne"
+      "pt": "Rivne",
+      "lt": "Rivnės sritis",
+      "lv": "Rivnes apgabals",
+      "et": "Rivne oblast",
+      "uk": "Рівненська область",
+      "it": "Oblast’ di Rivne"
     }
   },
   {
@@ -466,7 +500,8 @@
       "fr": "Oblast de Soumy",
       "en": "Sumy Oblast",
       "pt": "Oblast de Sumi",
-      "lv": "Sumu apgabals"
+      "lv": "Sumu apgabals",
+      "uk": "Сумська область"
     },
     "alternate_names": [
       "Sumy"
@@ -491,7 +526,8 @@
       "lt": "Ternopilio sritis",
       "lv": "Ternopiļas apgabals",
       "es": "Óblast de Ternópil",
-      "et": "Ternopili oblast"
+      "et": "Ternopili oblast",
+      "uk": "Тернопільська область"
     },
     "alternate_names": [
       "Ternopil"
@@ -516,7 +552,8 @@
       "lv": "Harkovas apgabals",
       "es": "Óblast de Járkov",
       "et": "Harkivi oblast",
-      "pl": "obwód charkowski"
+      "pl": "obwód charkowski",
+      "uk": "Харківська область"
     },
     "alternate_names": [
       "Kharkiv"
@@ -540,7 +577,8 @@
       "ru": "Херсонская область",
       "fr": "Oblast de Kherson",
       "en": "Kherson Oblast",
-      "pt": "Kherson"
+      "pt": "Kherson",
+      "lv": "Hersonas apgabals"
     }
   },
   {
@@ -612,7 +650,8 @@
       "lv": "Čerņigovas apgabals",
       "es": "Óblast de Chernígov",
       "et": "Tšernihivi oblast",
-      "pl": "obwód czernihowski"
+      "pl": "obwód czernihowski",
+      "uk": "Чернігівська область"
     }
   },
   {
@@ -631,7 +670,10 @@
       "pl": "Obwód czerniowiecki",
       "pt": "Oblast de Chernivtsi",
       "lv": "Čerņivcu apgabals",
-      "es": "Chernivtsi"
+      "es": "Chernivtsi",
+      "lt": "Černivcių sritis",
+      "et": "Tšernivtsi oblast",
+      "it": "Oblast’ di Černivci"
     }
   }
 ]

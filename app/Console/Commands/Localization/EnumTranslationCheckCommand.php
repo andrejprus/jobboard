@@ -6,7 +6,6 @@ use App\Models\Localization\ManagedLocale;
 use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Console\Command;
-use Illuminate\Support\Arr;
 use Symfony\Component\Console\Input\InputOption;
 
 final class EnumTranslationCheckCommand extends Command
@@ -37,11 +36,10 @@ final class EnumTranslationCheckCommand extends Command
 
         if ($this->option('active')) {
             $codes = ManagedLocale::query()->where('active', true)->orderBy('code')->pluck('code')->all();
-            $keys = array_keys($registry->keys());
+            $keys = $registry->requiredKeys();
             $overrides = $languages->publicOverrides($codes);
             foreach ($codes as $code) {
-                $file = lang_path($code.'/enums.php');
-                $installed = is_file($file) ? Arr::dot(['enums' => require $file]) : [];
+                $installed = $registry->installedCatalog(lang_path($code));
                 $entries = array_replace($installed, EnumTranslationRegistry::canonicalizeLegacyOverrides($overrides->get($code, [])));
                 $missing[$code] = [
                     ...array_values(array_diff($missing[$code] ?? [], $keys)),

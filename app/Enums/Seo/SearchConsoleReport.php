@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Seo\Indexing;
+namespace App\Enums\Seo;
 
 enum SearchConsoleReport: string
 {

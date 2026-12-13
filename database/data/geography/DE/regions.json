@@ -121,7 +121,8 @@
       "pt": "Hesse",
       "lt": "Hesenas",
       "lv": "Hesene",
-      "uk": "Гессен"
+      "uk": "Гессен",
+      "es": "Hasse"
     }
   },
   {
@@ -161,7 +162,8 @@
       "lt": "Meklenburgas-Pomeranija",
       "lv": "Mēklenburga-Priekšpomerānija",
       "uk": "Мекленбург-Передня Померанія",
-      "pl": "Meklemburgia-Pomorze Przednie"
+      "pl": "Meklemburgia-Pomorze Przednie",
+      "es": "Mecklemburgo-Pomerania Occidental"
     }
   },
   {
@@ -224,7 +226,8 @@
       "lt": "Reino kraštas-Pfalcas",
       "pl": "Nadrenia-Palatynat",
       "pt": "Renânia-Palatinado",
-      "ru": "Рейнланд-Пфальц"
+      "ru": "Рейнланд-Пфальц",
+      "es": "Renania-Palatinado"
     }
   },
   {
@@ -281,7 +284,8 @@
       "lv": "Saksija",
       "uk": "Саксонія",
       "et": "Saksimaa",
-      "pl": "Saksonia"
+      "pl": "Saksonia",
+      "es": "Sajonia"
     }
   },
   {
@@ -321,7 +325,11 @@
       "pl": "Thuringia",
       "pt": "Turingia",
       "ru": "Тюрингия",
-      "uk": "Тюрингія"
+      "uk": "Тюрингія",
+      "lt": "Tiuringija",
+      "lv": "Tīringene",
+      "et": "Tüüringi",
+      "es": "Turingia"
     }
   }
 ]

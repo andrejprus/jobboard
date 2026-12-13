@@ -3,25 +3,16 @@
     $linkTo = static fn (string $path): string => $languageQuery === [] ? $path : $path.(str_contains($path, '?') ? '&' : '?').http_build_query($languageQuery);
     $pagination = $content['pagination'] ?? null;
     $paginationQuery = [...$languageQuery, ...($content['pagination_query'] ?? [])];
+    $pageUrl = static function (int $number) use ($content, $paginationQuery): string {
+        $params = $number === 1 ? $paginationQuery : [...$paginationQuery, 'page' => $number];
+        $query = preg_replace('/%5B[0-9]+%5D=/', '%5B%5D=', http_build_query($params, '', '&', PHP_QUERY_RFC3986));
+        return $content['path'].($query === '' ? '' : '?'.$query);
+    };
     $currentPage = $pagination?->currentPage() ?? $content['page'] ?? 1;
     $lastPage = $pagination?->lastPage() ?? $content['lastPage'] ?? 1;
 @endphp
 <main id="public-page-content" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
-    @if (!empty($content['breadcrumbs']))
-        <nav aria-label="{{ __('seo.pages.breadcrumbs') }}">
-            <ol class="flex flex-wrap gap-3">
-                @foreach ($content['breadcrumbs'] as $crumb)
-                    <li>
-                        @if ($loop->last)
-                            <span aria-current="page">{{ $crumb['title'] }}</span>
-                        @else
-                            <x-content-link purpose="breadcrumb" :href="$crumb['url']">{{ $crumb['title'] }}</x-content-link>
-                        @endif
-                    </li>
-                @endforeach
-            </ol>
-        </nav>
-    @endif
+    <x-breadcrumbs :items="$content['breadcrumbs'] ?? []" />
     <header class="ui-section-flow wrap-anywhere">
         <h1 class="text-page-title" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{{ $content['title'] }}</h1>
         @if (!empty($content['company']))
@@ -29,6 +20,15 @@
         @elseif (!empty($content['intro']))
             <p>{{ $content['intro'] }}</p>
         @endif
+        @isset($content['android'])
+            @if (!empty($androidRelease))
+                <x-action icon="download" class="justify-self-start" :href="$androidRelease['url']" :download="$androidRelease['filename']">{{ $content['android']['download'] }}</x-action>
+                <p class="text-sm text-secondary">{{ strtr($content['android']['format'], ['{version}' => $androidRelease['version'], '{size}' => number_format($androidRelease['bytes'] / 1048576, 2)]) }}</p>
+                <p class="text-xs text-secondary wrap-anywhere" dir="ltr">{{ $content['android']['digest'] }} · {{ $androidRelease['sha256'] }}</p>
+            @else
+                <p>{{ $content['android']['pending'] }}</p>
+            @endif
+        @endisset
     </header>
     @if (!empty($content['closed']))
         <p>{{ __('seo.pages.job_closed') }}</p>
@@ -128,6 +128,16 @@
             </ul>
         </section>
     @endforeach
+    @isset($content['about'])
+        <div class="flex flex-wrap gap-3">
+            @guest
+                <x-action icon="briefcase" :href="route('web.workspace', ['cabinet' => 'register', 'path' => 'candidate', ...$languageQuery], false)">{{ $content['about']['home.candidateAction'] }}</x-action>
+                <x-action icon="building" :href="route('web.workspace', ['cabinet' => 'register', 'path' => 'employer', ...$languageQuery], false)">{{ $content['about']['home.employerAction'] }}</x-action>
+            @endguest
+            <x-action icon="lock" data-variant="secondary" :href="route('web.public.policy', ['policy' => 'privacy', ...$languageQuery], false)">{{ $content['about']['navigation.public.privacy'] }}</x-action>
+            <x-action icon="mail" data-variant="secondary" :href="route('web.public.contact', $languageQuery, false)">{{ $content['about']['navigation.public.contact'] }}</x-action>
+        </div>
+    @endisset
     @if (!empty($content['postedAt']) || !empty($content['validThrough']))
         <dl class="flex flex-wrap gap-x-6 gap-y-2">
             @foreach (['postedAt' => 'seo.jobs.posted', 'validThrough' => 'seo.jobs.deadline'] as $field => $label)
@@ -194,6 +204,26 @@
             </ul>
         </section>
     @endif
+    @if (!empty($content['uzt']))
+        <section class="ui-section-flow">
+            <h2 class="text-section-heading">{{ $portalLabels['jobs.uzt.heading'] }}</h2>
+            @foreach ($content['uzt'] as $entry)
+                <article class="ui-section-flow wrap-anywhere">
+                    <h3 lang="lt">{{ $entry['title'] }}</h3>
+                    <p lang="lt">{{ $entry['employer'] }} · {{ $entry['municipality'] }}</p>
+                    <p>{{ $portalLabels['jobs.uzt.'.($entry['pay_basis'] ?? 'unknown')] }} {{ $entry['pay'] }} {{ $entry['currency'] }}</p>
+                    <p lang="lt">{{ $entry['summary'] }}</p>
+                    <p>{{ $portalLabels['jobs.uzt.until'] }} <time datetime="{{ $entry['expires_on'] }}">{{ $entry['expires_on'] }}</time></p>
+                    <x-action icon="external-link" :href="$entry['url']">{{ $portalLabels['jobs.uzt.apply'] }}</x-action>
+                    <p class="text-sm">
+                        <x-content-link purpose="reference" :href="$entry['source_url']">{{ $portalLabels['jobs.uzt.source'] }}</x-content-link>
+                        <x-content-link purpose="reference" :href="$entry['license_url']">{{ $portalLabels['jobs.uzt.license'] }}</x-content-link>
+                        {{ $portalLabels['jobs.uzt.edited'] }}
+                    </p>
+                </article>
+            @endforeach
+        </section>
+    @endif
     @if (!empty($content['companies']) && count($content['companies']) > 0)
         <section class="ui-section-flow">
             <h2 class="text-section-heading">{{ __('seo.pages.companies_title') }}</h2>
@@ -225,10 +255,10 @@
         </section>
     @endif
     @if (!empty($content['nodes']))
-        <ul class="space-y-2">
+        <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($content['nodes'] as $node)
                 <li>
-                    <x-action :icon="\App\Enums\Jobs\JobDiscoveryKind::from($node['kind'])->belongsToGeography() ? 'map-pin' : 'category'"
+                    <x-action class="w-full justify-start whitespace-normal text-start wrap-anywhere" :icon="\App\Enums\Jobs\JobDiscoveryKind::from($node['kind'])->belongsToGeography() ? 'map-pin' : 'category'"
                         data-variant="secondary" :href="$linkTo($node['url'])">{{ $node['name'] }}</x-action>
                     @if (filled($node['description']))
                         <p>{{ \App\Support\PublicPage::plain($node['description']) }}</p>
@@ -240,12 +270,10 @@
     @if ($lastPage > 1)
         <div class="ui-pagination">
             @if ($currentPage > 1)
-                <x-action icon="chevron-left" data-variant="secondary" rel="prev" :href="$currentPage === 2
-                    ? $content['path'].($paginationQuery === [] ? '' : '?'.http_build_query($paginationQuery))
-                    : url()->query($content['path'], [...$paginationQuery, 'page' => $currentPage - 1])">{{ __('seo.pages.previous') }}</x-action>
+                <x-action icon="chevron-left" data-variant="secondary" rel="prev" :href="$pageUrl($currentPage - 1)">{{ __('seo.pages.previous') }}</x-action>
             @endif
             @if ($currentPage < $lastPage)
-                <x-action icon="chevron-right" data-variant="secondary" rel="next" :href="url()->query($content['path'], [...$paginationQuery, 'page' => $currentPage + 1])">{{ __('seo.pages.next') }}</x-action>
+                <x-action icon="chevron-right" data-variant="secondary" rel="next" :href="$pageUrl($currentPage + 1)">{{ __('seo.pages.next') }}</x-action>
             @endif
         </div>
     @endif

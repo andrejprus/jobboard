@@ -29,6 +29,7 @@ EXTRA_DUMPS = {
 }
 GEONAMES = "https://download.geonames.org/export/dump/"
 CLDR = "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/"
+SUBDIVISIONS = "https://raw.githubusercontent.com/unicode-org/cldr/release-48-1/common/subdivisions/"
 LT = "https://www.registrucentras.lt/aduomenys/?byla=adr_"
 LV_DATASET = "https://data.gov.lv/dati/api/3/action/package_show?id=varis-atvertie-dati"
 PL = "https://raw.githubusercontent.com/KGPSP/SGR-ANALIZA/main/materialy_referencyjne/teryt-referencyjny-2026-07-17/csv/"
@@ -39,6 +40,7 @@ URLS = {
         "featureCodes_en.txt", "alternateNamesV2.zip", "hierarchy.zip",
     )},
     **{f"cldr-{lang}.json": CLDR + f"{lang}/territories.json" for lang in sorted(set(LOCALES) | set(NATIVE_LOCALES.values()))},
+    **{f"cldr-subdivisions-{lang}.xml": SUBDIVISIONS + f"{lang}.xml" for lang in LOCALES},
     **{f"lt-{name}.csv": LT + name + ".csv" for name in ("apskritys", "savivaldybes", "gyvenamosios_vietoves")},
     **{f"pl-{kind}.csv": PL + f"{kind}_Urzedowy_2026-07-17.csv" for kind in ("TERC", "SIMC")},
     "ee-places.zip": "https://s3.pilw.io/rp-kemit-kataster/EHAK/asustusyksus_shp.zip",

@@ -21,6 +21,9 @@ const module = ref('');
 const group = ref('');
 
 const moduleLabels: Readonly<Record<string, string>> = {
+    Media: 'company.manager.field.media_gallery',
+    JobCategories: 'jobs.discovery.categories',
+    Seo: 'navigation.admin.seo',
     Users: 'navigation.admin.users',
     Identity: 'navigation.employer.account',
     Jobs: 'navigation.admin.jobs',

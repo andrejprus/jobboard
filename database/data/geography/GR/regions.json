@@ -13,7 +13,13 @@
       "it": "Monte Athos",
       "de": "Athos",
       "es": "Monte Athos",
-      "pt": "Monte Athos"
+      "pt": "Monte Athos",
+      "lt": "Atonas",
+      "ru": "Афон",
+      "pl": "Athos",
+      "lv": "Ajonora",
+      "et": "Áthos",
+      "uk": "Афон"
     },
     "alternate_names": [
       "Mount Athos"
@@ -108,7 +114,13 @@
       "it": "Tessaglia",
       "de": "Thessalien",
       "es": "Tesalia",
-      "pt": "Tessália"
+      "pt": "Tessália",
+      "lt": "Tesalija",
+      "ru": "Фессалия",
+      "pl": "Tesalia",
+      "lv": "Tesālija",
+      "et": "Tessaalia piirkond",
+      "uk": "Фессалія"
     }
   },
   {
@@ -125,7 +137,13 @@
       "it": "Epiro",
       "es": "Epiro",
       "de": "Epirus",
-      "pt": "Épiro"
+      "pt": "Épiro",
+      "lt": "Epyro periferija",
+      "ru": "Эпир",
+      "pl": "Epir",
+      "lv": "Epīras perifērija",
+      "et": "Ípeiros",
+      "uk": "Епір"
     }
   },
   {
@@ -142,7 +160,12 @@
       "it": "Isole Ionie",
       "de": "Ionische Inseln",
       "es": "Islas Jónicas",
-      "pt": "Ilhas Jônicas"
+      "pt": "Ilhas Jônicas",
+      "lt": "Jonijos salų periferija",
+      "ru": "периферия Ионические острова",
+      "pl": "Region Wyspy Jońskie",
+      "et": "Joonia saarte piirkond",
+      "uk": "Іонічні острови"
     }
   },
   {
@@ -159,7 +182,13 @@
       "it": "Grecia Occidentale",
       "de": "Westgriechenland",
       "es": "Grecia Occidental",
-      "pt": "Grécia Ocidental"
+      "pt": "Grécia Ocidental",
+      "lt": "Vakarų Graikijos periferija",
+      "ru": "Западная Греция",
+      "pl": "Region Grecja Zachodnia",
+      "lv": "Rietumgrieķijas perifērija",
+      "et": "Lääne-Kreeka piirkond",
+      "uk": "Західна Греція"
     },
     "alternate_names": [
       "Western Greece"
@@ -179,7 +208,13 @@
       "it": "Grecia Centrale",
       "de": "Mittelgriechenland",
       "es": "Grecia Central",
-      "pt": "Grécia Central"
+      "pt": "Grécia Central",
+      "lt": "Centrinės Graikijos periferija",
+      "ru": "Центральная Греция",
+      "pl": "Region Grecja Środkowa",
+      "lv": "Centrālās Grieķijas perifērija",
+      "et": "Kesk-Kreeka piirkond",
+      "uk": "Центральна Греція"
     }
   },
   {
@@ -196,7 +231,13 @@
       "it": "Peloponneso",
       "de": "Peloponnes",
       "es": "Peloponeso",
-      "pt": "Peloponeso"
+      "pt": "Peloponeso",
+      "lt": "Peloponeso periferija",
+      "ru": "Пелопоннес",
+      "pl": "Region Peloponez",
+      "lv": "Peloponesas perifērija",
+      "et": "Peloponnesose piirkond",
+      "uk": "Пелопоннес"
     }
   },
   {
@@ -212,7 +253,14 @@
       "de": "Attika",
       "en": "Attica",
       "es": "Ática",
-      "pt": "Ática"
+      "pt": "Ática",
+      "lt": "Atikos periferija",
+      "ru": "Аттика",
+      "pl": "Region Attyka",
+      "lv": "Atikas perifērija",
+      "et": "Atika piirkond",
+      "uk": "периферія Аттика",
+      "it": "Attica"
     }
   },
   {
@@ -229,7 +277,13 @@
       "it": "Egeo Settentrionale",
       "de": "Nördliche Ägäis",
       "es": "Egeo Septentrional",
-      "pt": "Egeu Setentrional"
+      "pt": "Egeu Setentrional",
+      "lt": "Šiaurės Egėjo periferija",
+      "ru": "Северные Эгейские острова",
+      "pl": "Region Wyspy Egejskie Północne",
+      "lv": "Ziemeļegejas perifērija",
+      "et": "Põhja-Egeus",
+      "uk": "Північні Егейські острови"
     }
   },
   {
@@ -246,7 +300,13 @@
       "it": "Egeo Meridionale",
       "de": "Südliche Ägäis",
       "es": "Egeo Meridional",
-      "pt": "Egeu Meridional"
+      "pt": "Egeu Meridional",
+      "lt": "Pietų Egėjo periferija",
+      "ru": "Южные Эгейские острова",
+      "pl": "Region Wyspy Egejskie Południowe",
+      "lv": "Dienvidegeja",
+      "et": "Lõuna-Egeus",
+      "uk": "Південні Егейські острови"
     }
   },
   {
@@ -263,7 +323,11 @@
       "it": "Creta",
       "de": "Kreta",
       "es": "Creta",
-      "pt": "Creta"
+      "pt": "Creta",
+      "ru": "Крит",
+      "pl": "Region Kreta",
+      "et": "Kreeta piirkond",
+      "uk": "Крит"
     }
   }
 ]

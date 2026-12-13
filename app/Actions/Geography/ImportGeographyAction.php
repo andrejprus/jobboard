@@ -114,11 +114,44 @@ final class ImportGeographyAction
                 }
 
                 $attributes = ['country_id' => $countryId, ...$identity];
+                $row['labels'] = ImportGeographyAttributes::regionLabels($row, json_decode($old->labels ?? '{}', true, flags: JSON_THROW_ON_ERROR));
                 $attributes += ImportGeographyAttributes::names($row, $old, [$region]);
                 $this->collect($dataset, $code, 'regions', $attributes, $old, $pending);
             }
             $this->write(Region::class, $pending);
         }
+    }
+
+    /** Refresh labels for existing source identities only, without importing cities or changing their parents. */
+    public function regionLabels(ImportGeographyDataset $dataset): void
+    {
+        $countries = $this->countriesByCode($dataset);
+        $existing = Region::query()->whereIn('country_id', $countries->pluck('id'))->orderBy('id')
+            ->lockForUpdate()->get()->groupBy('country_id');
+        $pending = [];
+        foreach ($countries as $code => $country) {
+            $regions = $existing->get($country->id, collect())->keyBy('code');
+            foreach ($dataset->regions($code) as $row) {
+                $this->checkCountry($code, $row);
+                $identity = ImportGeographyAttributes::region($row);
+                $region = $regions->get($identity['code']);
+                if (! $region || $region->source !== $identity['source'] || $region->external_id !== $identity['external_id']) {
+                    continue;
+                }
+                $labels = ImportGeographyAttributes::regionLabels($row, $region->labels ?? []);
+                $changed = $labels != ($region->labels ?? []);
+                if ($changed) {
+                    $region->labels = $labels;
+                    $region->search_aliases = GeographyNames::aliases(array_filter([
+                        $region->native_name, ...array_values($labels), ...($region->alternate_names ?? []),
+                        $region->code, $region->name,
+                    ], is_string(...)));
+                    $pending[] = [...$region->getAttributes(), 'updated_at' => now()];
+                }
+                $dataset->count($code, 'regions', $changed ? 'updated' : 'unchanged', $region->getAttributes(), false);
+            }
+        }
+        $this->write(Region::class, $pending, ['labels', 'search_aliases', 'updated_at']);
     }
 
     public function cities(ImportGeographyDataset $dataset): void
@@ -279,14 +312,14 @@ final class ImportGeographyAction
     }
 
     /** @param class-string<Country|Region|City> $model */
-    private function write(string $model, array $rows): void
+    private function write(string $model, array $rows, ?array $update = null): void
     {
         if ($rows === []) {
             return;
         }
 
         $columns = array_keys($rows[0]);
-        $update = array_values(array_diff($columns, ['id', 'created_at']));
+        $update ??= array_values(array_diff($columns, ['id', 'created_at']));
         // Keep batches compatible with SQLite configurations capped at 999 bind parameters.
         foreach (array_chunk($rows, intdiv(900, count($columns))) as $batch) {
             $model::query()->upsert($batch, ['id'], $update);

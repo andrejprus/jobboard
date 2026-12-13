@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Seo\SeoSection;
 use App\Http\Controllers\Seo\Admin\SeoDashboardController;
 use App\Http\Controllers\Seo\Admin\SeoIndexingController;
 use App\Http\Controllers\Seo\Admin\SeoManagerController;
@@ -7,7 +8,7 @@ use App\Http\Routing\RouteId;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('seo')->name('seo.')->middleware('can:admin.seo')->group(function () {
-    $sections = ['settings', 'templates', 'metadata', 'landings', 'redirects'];
+    $sections = SeoSection::values();
 
     Route::get('/dashboard', SeoDashboardController::class)->name('dashboard');
     Route::get('/indexing', [SeoIndexingController::class, 'index'])->name('indexing.index');

@@ -18,8 +18,9 @@ const props = defineProps({
     trail: { type: Array, default: () => [] },
     query: { type: String, default: '' },
     revision: { type: Number, default: 0 },
+    selectedKey: String,
 });
-const emit = defineEmits(['inspect', 'edit', 'add']);
+const emit = defineEmits(['inspect', 'edit', 'add', 'results']);
 const { locale, text } = useGeographyLabels();
 const id = useId();
 const opened = reactive(new Set());
@@ -41,6 +42,28 @@ function trailFor(row) {
     if (props.kind === 'search') return [row.country, row.region, row].filter(Boolean);
     return [...props.trail, row];
 }
+
+function keyOf(row) {
+    return `${kindOf(row)}-${row.id}`;
+}
+
+const visibleRows = computed(() => props.selectedKey
+    ? records.value.filter((row) => keyOf(row) === props.selectedKey)
+    : records.value);
+
+// The combobox and the editable list share the current administrative page, including inactive records.
+watch([records, loading, error], ([rows, pending, failed]) => {
+    if (props.trail.length) return;
+    const options = rows.map((row) => {
+        const trail = trailFor(row);
+        const description = [
+            text(kindOf(row)), ...trail.slice(0, -1).reverse().map(geographicName),
+            row.code, !row.is_active && text('inactive'),
+        ].filter(Boolean).join(' · ');
+        return { value: keyOf(row), label: geographicName(row), code: trail[0]?.code, description, trail };
+    });
+    emit('results', { options, pending, failed });
+}, { immediate: true });
 
 function hasBranches(row) {
     return props.kind !== 'search' && (kindOf(row) === 'country' || kindOf(row) === 'region') && row.has_children;
@@ -77,7 +100,7 @@ watch(() => props.query, () => opened.clear());
         <UiErrorState v-else-if="error" :title="text('fetchError')" :action-label="text('retry')" @retry="reload" />
         <UiEmptyState v-else-if="records.length === 0" :title="text('empty')" />
         <ul v-else class="divide-y divide-subtle">
-            <li v-for="row in records" :key="`${kindOf(row)}-${row.id}`" class="py-2">
+            <li v-for="row in visibleRows" :key="keyOf(row)" class="py-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <UiButton variant="ghost" size="sm" class="min-w-0 justify-start text-start whitespace-normal"
                         :aria-expanded="hasBranches(row) ? opened.has(row.id) : undefined"
@@ -121,7 +144,7 @@ watch(() => props.query, () => opened.clear());
                 </div>
             </li>
         </ul>
-        <UiPagination :page="page" :last-page="lastPage" :loading="loading" :label="text('pagination')"
+        <UiPagination v-if="!selectedKey" :page="page" :last-page="lastPage" :loading="loading" :label="text('pagination')"
             :previous-label="text('previous')" :next-label="text('next')"
             :page-label="(number) => text('page', { page: number })" @update:page="showPage" />
     </div>

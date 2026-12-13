@@ -10,6 +10,8 @@ const messages = (locale) => JSON.parse(readFileSync(new URL(`${locale}.json`, c
 async function expectPublicLinksInFooter(page) {
     const footer = page.getByRole('contentinfo');
     for (const path of ['/privacy', '/terms', '/contact']) {
+        const toggle = footer.getByTestId('footer-group').nth(path === '/contact' ? 1 : 2);
+        if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
         await expect(page.locator(`a[href="${path}"]`)).toHaveCount(1);
         await expect(footer.locator(`a[href="${path}"]`)).toBeVisible();
     }
@@ -59,9 +61,11 @@ test('registration guide uses every installed interface language', async ({ page
     await page.goto('/register');
     const main = page.getByRole('main');
     const switcher = page.getByTestId('interface-language');
+    const appName = await page.locator('meta[name="application-name"]').getAttribute('content');
+    expect(appName).toBe('Portal Fixture');
     for (const locale of locales) {
         const copy = messages(locale);
-        const t = (key) => copy[`auth.registration.${key}`];
+        const t = (key) => copy[`auth.registration.${key}`].replaceAll('{appName}', () => appName);
         expect(t('intro')).toBeTruthy();
         await selectInterfaceLanguage(switcher, locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);

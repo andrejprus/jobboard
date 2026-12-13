@@ -56,7 +56,11 @@ test('public pages expose their real content and links without JavaScript', asyn
         await expect(socialTab.locator('img')).toHaveJSProperty('naturalWidth', 1200);
         await expect(socialTab.locator('img')).toHaveJSProperty('naturalHeight', 630);
         await socialTab.close();
-        expect(breadcrumbs.itemListElement.map(({ name }) => name)).toEqual(['Open vacancies', job.title]);
+        const path = await serverContent.locator('.ui-breadcrumbs li').allTextContents();
+        expect(breadcrumbs.itemListElement.map(({ name }) => name)).toEqual(path.map((name) => name.trim()));
+        expect(path[0].trim()).toBe('Home');
+        expect(path.at(-1).trim()).toBe(job.title);
+        expect(path.join(' ')).not.toMatch(/Open vacancies|Back to jobs|Grįžti į darbo skelbimus/u);
         await expect(serverContent.getByRole('navigation', { name: 'Breadcrumbs' })).toBeVisible();
         await expect(serverContent.getByText(/Vilnius, (Lithuania|LT)/u)).toBeVisible();
         await expect(serverContent.getByRole('link', { name: 'Apply on the employer’s website' })).toHaveAttribute('href', 'https://example.test/engineering/apply');

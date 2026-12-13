@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Seo;
 
+use App\Enums\Seo\SeoSection;
 use App\Http\Requests\Support\PageRequest;
 use App\Models\Seo\SeoAuditResult;
 use App\Rules\Fields;
@@ -15,7 +16,7 @@ final class SeoListRequest extends PageRequest
             ...parent::rules(),
             'q' => Fields::text(120)->nullable(),
             'locale' => Fields::text(42)->nullable()->rule('regex:'.Fields::LOCALE_PATTERN),
-            'section' => Fields::text(32)->sometimes()->rule(Rule::in(['settings', 'templates', 'metadata', 'landings', 'redirects'])),
+            'section' => Fields::text(32)->sometimes()->rule(Rule::in(SeoSection::values())),
             'check' => Fields::text(32)->sometimes()->rule(Rule::in(SeoAuditResult::CHECKS)),
         ];
     }

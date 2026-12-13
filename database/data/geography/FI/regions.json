@@ -33,7 +33,14 @@
       "fr": "Carélie du Sud",
       "de": "Südkarelien",
       "es": "Carelia del Sur",
-      "pt": "Carélia do Sul"
+      "pt": "Carélia do Sul",
+      "lt": "Pietų Karelija",
+      "ru": "Южная Карелия",
+      "pl": "Karelia Południowa",
+      "lv": "Dienvidkarēlija",
+      "et": "Lõuna-Karjala",
+      "uk": "Південна Карелія",
+      "it": "Carelia meridionale"
     },
     "alternate_names": [
       "South Karelia Region"
@@ -116,7 +123,8 @@
       "lt": "Vidurio Hemė",
       "lv": "Kantaheme",
       "uk": "Канта-Гяме",
-      "es": "Tavastia Propia"
+      "es": "Tavastia Propia",
+      "en": "Tavastia Proper"
     },
     "alternate_names": [
       "Kanta-Haeme"
@@ -160,7 +168,12 @@
       "ru": "Центральная Финляндия",
       "de": "Mittelfinnland",
       "es": "Finlandia Central",
-      "pt": "Finlândia Central"
+      "pt": "Finlândia Central",
+      "lt": "Vidurio Suomija",
+      "pl": "Finlandia Środkowa",
+      "lv": "Vidussomija",
+      "et": "Kesk-Soome",
+      "uk": "Центральна Фінляндія"
     },
     "alternate_names": [
       "Central Finland"
@@ -325,7 +338,12 @@
     "external_id": "831040",
     "labels": {
       "en": "Paijat-Hame",
-      "ru": "Пяйят-Хяме"
+      "ru": "Пяйят-Хяме",
+      "lt": "Peijenės Hemė",
+      "lv": "Peijetheme",
+      "uk": "Пяйят-Гяме",
+      "es": "Päijänne Tavastia",
+      "pt": "Päijänne Tavastia"
     },
     "alternate_names": [
       "Paijat-Hame Region"

@@ -74,3 +74,23 @@ test('the selected language remains visible when the header opens on a short scr
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
 });
+
+test('header language button has a visible label and preserves region filters', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/jobs?country_code=LT&region_id=39&lang=lt');
+    const trigger = page.getByTestId('interface-language');
+    await expect(trigger.locator('.uppercase')).toHaveText('lt');
+    await expect(trigger.locator('.uppercase')).toBeVisible();
+    await expect(trigger.locator('svg')).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 820 });
+    await expect(trigger.locator('[lang=lt]')).toBeVisible();
+    const menu = await openInterfaceLanguages(trigger);
+    await menu.locator('[data-locale=ru]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await expect(page).toHaveURL(/lang=ru/);
+    const query = new URL(page.url()).searchParams;
+    expect(query.get('country_code')).toBe('LT');
+    expect(query.get('region_id')).toBe('39');
+    await page.reload();
+    await expect(trigger).toHaveAttribute('data-locale', 'ru');
+});

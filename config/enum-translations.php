@@ -2,10 +2,9 @@
 
 use App\Enums\Analytics\DashboardPeriod;
 use App\Enums\Applications\ApplicationStatus;
+use App\Enums\Applications\ApplicationSubmissionFailure;
 use App\Enums\Applications\CandidateApplicationGroup;
 use App\Enums\Applications\CandidateApplicationStatus;
-use App\Enums\Media\DocumentPurpose;
-use App\Enums\Media\DocumentSubject;
 use App\Enums\BusinessModule;
 use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
@@ -83,6 +82,8 @@ use App\Enums\Jobs\ScreeningQuestionType;
 use App\Enums\Localization\LocaleDirection;
 use App\Enums\Localization\PublicEnumGroup;
 use App\Enums\Localization\TranslationPermission;
+use App\Enums\Media\DocumentPurpose;
+use App\Enums\Media\DocumentSubject;
 use App\Enums\Moderation\ModerationStatus;
 use App\Enums\Moderation\ReportPriority;
 use App\Enums\Moderation\ReportReason;
@@ -103,6 +104,10 @@ use App\Enums\SavedSearches\SavedSearchKind;
 use App\Enums\Security\SecurityEventType;
 use App\Enums\Seo\IndexingStatus;
 use App\Enums\Seo\IndexingType;
+use App\Enums\Seo\SearchConsoleReport;
+use App\Enums\Seo\SeoRedirectStatus;
+use App\Enums\Seo\SeoSection;
+use App\Enums\Seo\SeoTemplateType;
 use App\Enums\Settings\ProfileAudience;
 use App\Enums\System\SortDirection;
 use App\Enums\Tasks\TaskPriority;
@@ -203,6 +208,11 @@ return [
         'report_reason' => ReportReason::class,
         'report_status' => ReportStatus::class,
         'report_target' => ReportTarget::class,
+        'application_submission_failure' => ApplicationSubmissionFailure::class,
+        'search_console_report' => SearchConsoleReport::class,
+        'seo_section' => SeoSection::class,
+        'seo_template_type' => SeoTemplateType::class,
+        'seo_redirect_status' => SeoRedirectStatus::class,
         'resume_format' => ResumeFormat::class,
         'resume_template' => ResumeTemplate::class,
         'resume_visibility' => ResumeVisibility::class,

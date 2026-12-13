@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Seo;
 
-use App\Services\Seo\Indexing\SearchConsoleReport;
+use App\Enums\Seo\SearchConsoleReport;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;

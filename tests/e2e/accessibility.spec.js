@@ -107,7 +107,11 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
     await expect(details).toBeFocused();
     await page.keyboard.press('Enter');
     await expectWrapped(page.getByRole('heading', { name: title, exact: true }));
-    await expect(page.getByRole('link', { name: 'Back to jobs', exact: true }).locator('svg.lucide-arrow-left')).toBeVisible();
+    const trail = page.locator('.ui-breadcrumbs');
+    await expect(trail.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
+    await expect(trail.locator('a[href="/jobs"]')).toHaveCount(0);
+    await expect(trail).not.toContainText(/Back to jobs|Grįžti į darbo skelbimus/u);
+    await expect(trail.locator('[aria-current="page"]')).toHaveText(title);
     await expectWrapped(page.locator('.ui-breadcrumbs [aria-current="page"]'));
     await expectWrapped(page.locator('[data-test="job-salary"]').filter({ hasText: salary }));
     await expectWrapped(page.getByRole('link', { name: website, exact: true }));

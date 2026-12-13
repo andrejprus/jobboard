@@ -4,19 +4,21 @@ namespace App\Http\Requests\Jobs;
 
 use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\JobDateFilter;
+use App\Enums\Jobs\JobScheduleType;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\Geography\LocationFilters;
+use App\Filters\Jobs\JobSearchFilters;
 use App\Models\Geography\City;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\JobCategories\ReferenceEntry;
-use App\Rules\Jobs\JobTaxonomyFilters;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\Fields;
 use App\Rules\JobCategories\OccupationPath;
 use App\Rules\Jobs\JobFormValidation;
+use App\Rules\Jobs\JobTaxonomyFilters;
 use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
 use App\Support\MinorUnits;
@@ -33,7 +35,7 @@ class JobDiscoveryRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(OccupationPath::resolve($this->only(['category_id','category_key','subcategory_id','subcategory_code','profession_id','profession_code']),infer:false));
+        $this->merge(OccupationPath::resolve($this->only(['category_id', 'category_key', 'subcategory_id', 'subcategory_code', 'profession_id', 'profession_code']), infer: false));
     }
 
     public function rules(): array
@@ -58,6 +60,8 @@ class JobDiscoveryRequest extends FormRequest
             'type' => Fields::id()->nullable(),
             'employment_type' => Fields::id()->nullable()->rule(NativeReferences::exists(JobType::class)),
             'work_mode' => FluentRule::enum(JobWorkMode::class)->nullable(),
+            'schedule_type' => FluentRule::enum(JobScheduleType::class)->nullable(),
+            'contract_type' => Fields::text(80)->nullable()->rule($entry('contract_types')),
             'country' => Fields::text(100)->nullable(),
             'city' => Fields::text(100)->nullable(),
             'location' => Fields::text(150)->nullable(),
@@ -66,12 +70,14 @@ class JobDiscoveryRequest extends FormRequest
             'salary_currency' => Fields::text(3)->bail()->nullable()->rule(new ValidCurrencyCode)->rule(fn ($attribute, $value, $fail) => (
                 MinorUnits::scale($value) === null || ! JobFormValidation::referenceCode('currencies', mb_strtolower($value))
             ) ? $fail('validation.exists')->translate() : null),
-            'salary_period' => FluentRule::enum(SalaryPeriod::class)->nullable(),
+            'salary_period' => FluentRule::string()->nullable()->in([...SalaryPeriod::values(), JobSearchFilters::AS_REPORTED]),
             'salary_min' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('salary_currency')),
             'salary_max' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('salary_currency')),
             'experience_level' => Fields::text(80)->nullable()->rule($entry('experience_levels')),
             'education_level' => Fields::text(80)->nullable()->rule($entry('education_levels')),
             'skills' => FluentRule::list()->nullable()->max(20)
+                ->each(Fields::id()->required()->distinct()),
+            'certifications' => FluentRule::list()->nullable()->max(20)
                 ->each(Fields::id()->required()->distinct()),
             'languages' => FluentRule::list()->nullable()->max(12)
                 ->each(Fields::text(20)->required()->distinct()),
@@ -84,6 +90,7 @@ class JobDiscoveryRequest extends FormRequest
             'internship' => FluentRule::boolean()->nullable(),
             'relocation' => FluentRule::boolean()->nullable(),
             'visa_sponsorship' => FluentRule::boolean()->nullable(),
+            'business_travel_required' => FluentRule::boolean()->nullable(),
             'only_new' => FluentRule::boolean()->nullable(),
             'sort' => FluentRule::enum(JobSearchSort::class)->nullable(),
         ];
@@ -100,6 +107,11 @@ class JobDiscoveryRequest extends FormRequest
         $invalid = JobTaxonomyFilters::invalid([$filters])[0] ?? null;
         if ($invalid !== null) {
             $validator->addFailure($invalid, 'Exists');
+        }
+        $certifications = $filters['certifications'] ?? [];
+        if ($certifications && ReferenceEntry::query()->where('kind', 'certifications')->where('active', true)
+            ->withoutInactiveAncestors()->whereKey($certifications)->count() !== count($certifications)) {
+            $validator->addFailure('certifications', 'Exists');
         }
         foreach (['languages', 'benefits'] as $kind) {
             if (! empty($filters[$kind]) && ReferenceEntry::query()->where(['kind' => $kind, 'active' => true])

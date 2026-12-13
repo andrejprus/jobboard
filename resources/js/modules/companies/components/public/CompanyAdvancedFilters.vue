@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { fieldIcon } from '@/components/forms/fieldIcons';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -8,9 +9,13 @@ import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
 import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import FormSelect from '@/components/forms/FormSelect.vue';
+import InputActionButton from '@/components/forms/InputActionButton.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { CompanySize, CompanyType, JobScheduleType, JobWorkMode, SalaryPeriod, SalaryTaxType, SalaryTransparency } from '@/generated/enums';
+import { geographyPath } from '@/modules/geography/api';
+import { useGeographyPage } from '@/modules/geography/composables/useGeographyPage';
+import { localizedPlace, type Place } from '@/modules/geography/searchPlaces';
 import { useLanguageStore } from '@/stores/language';
 import CompanyReferenceMultiFilter from './CompanyReferenceMultiFilter.vue';
 import { references } from './directoryCriteria';
@@ -30,8 +35,62 @@ const occupations = computed(() => [
     ...(draft.value.profession_id ? [{ field: 'specialization_id' as const, kind: 'positions', parent: draft.value.profession_id }] : []),
 ]);
 const languages = referenceOptions('languages', 'code');
-const cities = useReferenceOptions(() => draft.value.region_id ? 'cities' : null,
-    { locale: () => language.current, parentId: () => draft.value.region_id ?? null, maxPages: 12 }).options;
+const cityQuery = ref('');
+const cityPath = computed<string | null>(() => geographyPath('cities', { region: draft.value.region_id, country: draft.value.country_code }));
+const citySource = useGeographyPage({
+    path: cityPath, scope: () => 'public', locale: () => language.current, query: cityQuery,
+});
+const chosenCities = ref(new Map<number, Place>());
+const regionCountry = ref<string>();
+const detailError = ref(false);
+const detailRevision = ref(0);
+const cityResults = computed<Place[]>(() => citySource.records.value);
+const cities = computed(() => {
+    const options = new Map(chosenCities.value);
+    for (const city of cityResults.value) options.set(city.id, city);
+    return [...options.values()].map((city) => ({ value: city.id, label: city.name, country: city.country?.code ?? draft.value.country_code ?? regionCountry.value }));
+});
+
+watch([cityPath, () => language.current], () => {
+    cityQuery.value = '';
+    regionCountry.value = undefined;
+    chosenCities.value.clear();
+}, { flush: 'sync' });
+
+// Keep selected names while the next search replaces the page, including selections restored from the URL.
+watch([() => draft.value.city_ids, cityPath, () => language.current, detailRevision], async ([ids, path, locale], previous, onCleanup) => {
+    const request = new AbortController();
+    onCleanup(() => request.abort());
+    detailError.value = false;
+    const selected = new Set<number>(ids?.slice(0, 20) ?? []);
+    const choices = chosenCities.value;
+    for (const id of choices.keys()) if (!selected.has(id)) choices.delete(id);
+    if (!path) return;
+    if (previous[1] === path && previous[2] === locale) {
+        for (const city of cityResults.value) if (selected.has(city.id)) choices.set(city.id, city);
+    }
+    try {
+        if (draft.value.region_id && !draft.value.country_code && !regionCountry.value) {
+            const region = await localizedPlace({ id: draft.value.region_id, name: '', kind: 'region' }, locale, request.signal);
+            if (request.signal.aborted) return;
+            regionCountry.value = region?.country?.code;
+        }
+        for (const id of selected) {
+            if (choices.has(id)) continue;
+            const city = await localizedPlace({ id, name: '', kind: 'city' }, locale, request.signal);
+            if (request.signal.aborted) return;
+            if (city) choices.set(id, city);
+        }
+    } catch {
+        if (!request.signal.aborted) detailError.value = true;
+    }
+}, { immediate: true, flush: 'sync' });
+
+function retryCities() {
+    if (citySource.error.value) citySource.reload();
+    if (detailError.value) detailRevision.value++;
+}
+
 const jobTypes = referenceOptions('employment_types');
 const contractTypes = referenceOptions('contract_types', 'code');
 const currencies = referenceOptions('currencies', 'code');
@@ -113,9 +172,17 @@ function intUpdated(field: typeof integerFields[number], value: string | number 
             </div>
         </fieldset>
         <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <FormField v-if="draft.region_id" id="company-filter-cities" name="city_ids" :label="t('geography.cities')" :error="errors.city_ids">
-                <FormMultiSelect v-model="draft.city_ids" :options="cities">
-                    <template #option="{ option }">{{ option.label }}</template>
+            <FormField v-if="cityPath" id="company-filter-cities" name="city_ids" :label="t('geography.cities')"
+                :error="errors.city_ids ?? (citySource.error.value || detailError ? t('geography.fetchError') : undefined)">
+                <FormMultiSelect v-model="draft.city_ids" icon="location" :options="cities" :filter="false" aria-autocomplete="list"
+                    :options-loading="citySource.loading.value" :empty-message="t(citySource.loading.value ? 'geography.loading' : 'geography.empty')"
+                    @search="cityQuery = $event">
+                    <template v-if="citySource.error.value || detailError" #actions>
+                        <InputActionButton action="refresh" :label="t('common.retry')" @click="retryCities" />
+                    </template>
+                    <template #option="{ option }">
+                        <span class="flex items-center gap-2"><UiCountryFlag :code="option.country ?? draft.country_code" />{{ option.label }}</span>
+                    </template>
                 </FormMultiSelect>
             </FormField>
             <FormField id="company-filter-language-codes"  name="language_codes" :label="label('language_codes')" :error="errors.language_codes">

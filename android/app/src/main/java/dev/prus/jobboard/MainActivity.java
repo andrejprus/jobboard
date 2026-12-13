@@ -73,6 +73,13 @@ public final class MainActivity extends Activity {
             }
         });
 
+        webView.setDownloadListener((url, agent, disposition, mime, size) -> {
+            Uri download = Uri.parse(url);
+            if (isAppUrl(download) && "/mobile-app/download".equals(download.getPath())) {
+                openExternal(download);
+            }
+        });
+
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {

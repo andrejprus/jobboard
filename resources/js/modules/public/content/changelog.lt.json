@@ -4,6 +4,126 @@
         "sections": {
             "website": [
                 {
+                    "id": "salary-results",
+                    "icon": "lucide:banknote",
+                    "text": "Įveskite mažiausią ar didžiausią sumą arba pasirinkite rikiavimą pagal atlyginimą. Jei laikotarpio nepasirinkote, lyginamos skelbimuose nurodytos sumos. Prie antraštės matysite rastų pasiūlymų skaičių."
+                },
+                {
+                    "id": "language-menu-label",
+                    "icon": "lucide:languages",
+                    "text": "Kalbą galite pakeisti puslapio viršuje arba apačioje. Telefone šalia vėliavos matysite kalbos kodą. Pakeitus kalbą, pasirinkti paieškos filtrai išliks."
+                },
+                {
+                    "id": "search-field-alignment",
+                    "icon": "lucide:search",
+                    "text": "Darbo paieškoje suvienodinome laukų ir mygtukų aukštį. Pasirinktus filtrus dabar lengviau perskaityti ir siaurame telefono ekrane."
+                },
+                {
+                    "id": "all-region-names",
+                    "icon": "lucide:map",
+                    "text": "Patikrinome visų šalių regionų pavadinimus. Jei vertimo į jūsų pasirinktą kalbą nėra, matysite vietinį pavadinimą."
+                },
+                {
+                    "id": "region-vacancies",
+                    "icon": "lucide:briefcase-business",
+                    "text": "Regiono puslapio apačioje rasite galiojančius Užimtumo tarnybos skelbimus. Atverkite visą sąrašą ir tęskite paiešką pasirinktame regione."
+                },
+                {
+                    "id": "county-names",
+                    "icon": "lucide:map-pin",
+                    "text": "Pasirinkę lietuvių kalbą Lietuvos regionų sąraše matysite lietuviškus apskričių pavadinimus. Pagal juos galite ieškoti ir paieškos laukelyje."
+                },
+                {
+                    "id": "lpk-k6",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Pasirinkę profesiją iš Lietuvos profesijų klasifikatoriaus, matysite šešiaženklį kodą ir keturis pirmuosius skaitmenis, reikalingus „Sodros“ 1-SD pranešimo K6 laukeliui."
+                },
+                {
+                    "id": "uzt-vacancies",
+                    "icon": "lucide:external-link",
+                    "text": "Darbo paieškoje rasite galiojančius Užimtumo tarnybos pasiūlymus CE vairuotojams, logistikos ir gamybos darbuotojams. Pasirinkę skelbimo mygtuką, kandidatuosite Užimtumo tarnybos svetainėje."
+                },
+                {
+                    "id": "occupation-checkboxes",
+                    "icon": "lucide:list-checks",
+                    "text": "Darbo paieškoje atverkite kategorijų langą, išskleiskite sritį ir pažymėkite norimas kategorijas bei pakategores. Profesijų pavadinimai pateikiami jūsų kalba. Administratoriai gali keisti vertimus ir sričių piktogramas."
+                },
+                {
+                    "id": "shared-location-lookup",
+                    "icon": "lucide:search",
+                    "text": "Vietovių, šalių ir regionų puslapiuose paieškos lauką rasite toje pačioje vietoje virš sąrašo."
+                },
+                {
+                    "id": "footer-type-and-contrast",
+                    "icon": "lucide:type",
+                    "text": "Puslapio apačioje paryškinome antraštes ir padidinome tarpus tarp nuorodų. Telefone palieskite antraštę, kad išskleistumėte sąrašą."
+                },
+                {
+                    "id": "about-the-portal",
+                    "icon": "lucide:info",
+                    "text": "Skiltyje „Apie mus“ pasirinkite, ar ieškote darbo, ar darbuotojų. Ten pat rasite informacijos apie rekomendacijas ir pagalbą."
+                },
+                {
+                    "id": "full-width-footer",
+                    "icon": "lucide:columns-3",
+                    "text": "Puslapio apačioje nuorodoms skyrėme visą turinio plotį. Norimą puslapį rasite pagal temą."
+                },
+                {
+                    "id": "android-release-page",
+                    "icon": "lucide:smartphone",
+                    "text": "Atnaujintame programėlės puslapyje rasite diegimo reikalavimus, programėlės galimybes ir atsisiuntimo nuorodą."
+                },
+                {
+                    "id": "region-city-lookup",
+                    "icon": "lucide:map-pinned",
+                    "text": "Regiono puslapio viršuje galite ieškoti miestų. Pasirinkite miestą iš pasiūlymų ir atverkite jo puslapį."
+                },
+                {
+                    "id": "translated-choice-labels",
+                    "icon": "lucide:languages",
+                    "text": "Būsenų ir pasirinkimų pavadinimus papildėme visomis svetainės kalbomis. Pasirinkite kalbą pagrindiniame meniu."
+                },
+                {
+                    "id": "location-flag-suggestions",
+                    "icon": "lucide:map-pin",
+                    "text": "Įveskite šalies ar miesto pavadinimo pradžią. Pasiūlymuose matysite šalies vėliavą, kuri padės atskirti panašiai pavadintas vietoves."
+                },
+                {
+                    "id": "job-trail-without-return",
+                    "icon": "lucide:chevrons-right",
+                    "text": "Skelbimo naršymo kelyje nebeliko atskiros grįžimo į sąrašą nuorodos. Pasirinkite kategoriją, jei norite peržiūrėti panašius darbus."
+                },
+                {
+                    "id": "clear-navigation-path",
+                    "icon": "lucide:route",
+                    "text": "Naršymo kelias rodo, kur esate. Ankstesnius lygius galite atverti klaviatūra. Ilgi pavadinimai telpa ir siaurame ekrane."
+                },
+                {
+                    "id": "location-directory-alignment",
+                    "icon": "lucide:map-pin",
+                    "text": "Vietovių sąraše sulygiavome šalių ženklus, pavadinimus ir skelbimų skaičius. Pasirinkę vietovę matysite jos sritis ir miestus."
+                },
+                {
+                    "id": "work-terms-search",
+                    "icon": "lucide:list-filter",
+                    "text": "Darbo paieškoje galite pasirinkti grafiką, sutarties rūšį, pažymėjimus ir komandiruotes. Nukopijuokite puslapio nuorodą, kad išsaugotumėte pasirinktus filtrus."
+                },
+                {
+                    "id": "mobile-footer-topics",
+                    "icon": "lucide:panels-top-left",
+                    "text": "Telefono ekrane puslapio apačios nuorodos sugrupuotos pagal temą. Palieskite grupės pavadinimą, kad pamatytumėte nuorodas."
+                },
+                {
+                    "id": "responsive-main-menu",
+                    "icon": "lucide:menu",
+                    "text": "Telefone pagrindinis meniu rodomas vienu stulpeliu. Planšetėje matysite visas naršymo parinktis."
+                },
+                {
+                    "id": "android-public-download",
+                    "icon": "lucide:smartphone",
+                    "text": "Mobiliosios programėlės puslapyje pasirinkite atsisiuntimo mygtuką. Prieš diegdami „Android“ programėlę galite patikrinti jos versiją, dydį ir kontrolinę sumą."
+                },
+                {
                     "id": "shared-action-symbols",
                     "icon": "lucide:shapes",
                     "text": "Paruošti vienodi naršymo, failų ir veiksmų ženklai. Paieškos, valymo ir išsaugojimo mygtukus skirtinguose puslapiuose bus lengviau atpažinti."
@@ -16,12 +136,62 @@
             ],
             "account": [
                 {
+                    "id": "role-login-parity",
+                    "icon": "lucide:log-in",
+                    "text": "Patikrinome, kad prisijungimo puslapyje veiktų visos trys bandomosios paskyros. Pasirinkę paskyrą paspauskite „Prisijungti“."
+                },
+                {
+                    "id": "right-side-role-cards",
+                    "icon": "lucide:users-round",
+                    "text": "Kompiuteryje bandomąsias paskyras rasite prisijungimo formos dešinėje. Telefone jos rodomos po forma."
+                },
+                {
+                    "id": "isolated-role-login",
+                    "icon": "lucide:log-in",
+                    "text": "Prisijungimo puslapyje pasirinkite kandidato, darbdavio arba administratoriaus paskyrą. Prisijungimo laukai užsipildys automatiškai. Bandomojoje paskyroje pakeitimai neišsaugomi."
+                },
+                {
+                    "id": "standard-login-form",
+                    "icon": "login",
+                    "text": "Prisijungimo puslapyje įveskite savo el. pašto adresą ir slaptažodį. Jei slaptažodį pamiršote, pasirinkite atkūrimo nuorodą."
+                },
+                {
                     "id": "preview-roles-on-sign-in",
                     "icon": "login",
                     "text": "Prisijungimo puslapyje pasirinkite kandidato, darbdavio arba administratoriaus paskyrą ir paspauskite prisijungimo mygtuką. Galėsite saugiai apžiūrėti atskirą demonstracinę aplinką. Joje pakeitimai neišsaugomi."
                 }
             ],
             "maintenance": [
+                {
+                    "id": "release-updated-site",
+                    "icon": "lucide:history",
+                    "text": "Atnaujinome svetainę ir pakeitimų žurnalą. Naujausius įrašus rasite puslapio apačioje pasirinkę „Pakeitimų žurnalas“."
+                },
+                {
+                    "id": "portal-release-check",
+                    "icon": "lucide:circle-check",
+                    "text": "Patikrinome skelbimų galiojimą ir nuorodas į šaltinius. Galutinę informaciją apie darbo vietą pasitikrinkite atvėrę originalų skelbimą."
+                },
+                {
+                    "id": "demo-cleanup",
+                    "icon": "lucide:list-checks",
+                    "text": "Pašalinome bandomuosius skelbimus ir paskyras. Norėdami matyti naujausius pasiūlymus, atverkite darbo paiešką."
+                },
+                {
+                    "id": "published-portal-updates",
+                    "icon": "lucide:history",
+                    "text": "Pakeitimų istorijoje pateikiamos naujausios paieškos ir naršymo naujienos. Jas rasite pasirinkę datą arba temą."
+                },
+                {
+                    "id": "first-page-response",
+                    "icon": "lucide:server",
+                    "text": "Puslapių antraštės, nuorodos ir paieškos rezultatai pateikiami dar prieš įsijungiant interaktyvioms funkcijoms."
+                },
+                {
+                    "id": "fresh-portal-release",
+                    "icon": "lucide:refresh-cw",
+                    "text": "Atnaujinta svetainė. Paskyros, įkelti dokumentai ir nuostatos išlieka. Jei matote seną vaizdą, atnaujinkite puslapį."
+                },
                 {
                     "id": "shared-site-data-private-review",
                     "icon": "lucide:shield-check",

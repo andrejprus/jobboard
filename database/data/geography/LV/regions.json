@@ -15,7 +15,10 @@
       "es": "Riga",
       "fr": "Riga",
       "de": "Riga",
-      "pt": "Riga"
+      "pt": "Riga",
+      "pl": "Ryga",
+      "uk": "Рига",
+      "it": "Riga"
     }
   },
   {
@@ -46,7 +49,9 @@
     "labels": {
       "uk": "Єлгава",
       "pl": "Jełgawa",
-      "ru": "Елгава"
+      "ru": "Елгава",
+      "fr": "Jelgava²",
+      "it": "Jelgava²"
     }
   },
   {
@@ -59,7 +64,13 @@
     "external_id": "100003036",
     "alternate_names": [
       "Jurmala"
-    ]
+    ],
+    "labels": {
+      "ru": "Юрмала",
+      "pl": "Jurmała",
+      "uk": "Юрмала",
+      "fr": "Jurmala"
+    }
   },
   {
     "country_code": "LV",
@@ -91,7 +102,16 @@
     "external_id": "100003052",
     "alternate_names": [
       "Rezekne"
-    ]
+    ],
+    "labels": {
+      "lt": "Rėzeknė",
+      "ru": "Резекне",
+      "pl": "Rzeżyca",
+      "uk": "Резекне",
+      "fr": "Rēzekne²",
+      "it": "Rēzekne²",
+      "pt": "Rezekne"
+    }
   },
   {
     "country_code": "LV",
@@ -105,7 +125,9 @@
       "lt": "Ventspilis",
       "pl": "Windawa",
       "ru": "Вентспилс",
-      "uk": "Вентспілс"
+      "uk": "Вентспілс",
+      "fr": "Ventspils²",
+      "it": "Ventspils²"
     }
   },
   {
@@ -118,9 +140,21 @@
     "external_id": "100016630",
     "labels": {
       "en": "Aizkraukle Municipality",
-      "es": "Aizkraukle Municipality",
-      "fr": "Aizkraukle Municipality",
+      "es": "Municipio de Aizkraukle",
+      "fr": "Aizkraukles novads",
+      "de": "Bezirk Aizkraukle",
+      "pt": "Município de Aizkraukle",
+      "lt": "Aizkrauklės savivaldybė",
+      "ru": "Айзкраукльский край",
+      "pl": "Gmina Aizkraukle",
+      "et": "Aizkraukle piirkond",
+      "uk": "Айзкраукльський край",
+      "it": "Comune di Aizkraukle"
+    },
+    "replaced_labels": {
       "de": "Aizkraukle Municipality",
+      "fr": "Aizkraukle Municipality",
+      "es": "Aizkraukle Municipality",
       "pt": "Aizkraukle Municipality"
     }
   },
@@ -166,7 +200,9 @@
       "es": "municipio de Augšdaugava",
       "et": "Augšdaugava piirkond",
       "uk": "Аугшдаугавський край",
-      "pt": "Município de Augsdaugava"
+      "pt": "Município de Augsdaugava",
+      "pl": "Górna Dźwina",
+      "it": "Municipalità di Augšdaugava"
     },
     "alternate_names": [
       "Augsdaugava Municipality"
@@ -186,7 +222,13 @@
       "es": "Adazi",
       "fr": "Adazi",
       "de": "Adazi",
-      "pt": "Adazi"
+      "pt": "Adazi",
+      "lt": "Adažų savivaldybė",
+      "ru": "Адажский край",
+      "pl": "Gmina Ādaži",
+      "et": "Ādaži piirkond",
+      "uk": "Адажський край",
+      "it": "Comune di Ādaži"
     }
   },
   {
@@ -199,9 +241,21 @@
     "external_id": "100016438",
     "labels": {
       "en": "Balvi Municipality",
-      "es": "Balvi Municipality",
-      "fr": "Balvi Municipality",
+      "es": "Municipalidad de Balvi",
+      "fr": "Balvi",
+      "de": "Bezirk Balvi",
+      "pt": "Município de Balvi",
+      "lt": "Balvų savivaldybė",
+      "ru": "Балвский край",
+      "pl": "Gmina Balvi",
+      "et": "Balvi piirkond",
+      "uk": "Балвський край",
+      "it": "Balvi"
+    },
+    "replaced_labels": {
       "de": "Balvi Municipality",
+      "fr": "Balvi Municipality",
+      "es": "Balvi Municipality",
       "pt": "Balvi Municipality"
     }
   },
@@ -215,9 +269,21 @@
     "external_id": "100016575",
     "labels": {
       "en": "Bauska Municipality",
-      "es": "Bauska Municipality",
-      "fr": "Bauska Municipality",
+      "es": "Municipalidad de Bauska",
+      "fr": "Bauska",
+      "de": "Bezirk Bauska",
+      "pt": "Município de Bauska",
+      "lt": "Bauskės savivaldybė",
+      "ru": "Бауский край",
+      "pl": "Gmina Bauska",
+      "et": "Bauska piirkond",
+      "uk": "Бауський край",
+      "it": "Comune di Bauska"
+    },
+    "replaced_labels": {
       "de": "Bauska Municipality",
+      "fr": "Bauska Municipality",
+      "es": "Bauska Municipality",
       "pt": "Bauska Municipality"
     }
   },
@@ -239,6 +305,10 @@
       "es": "Municipio de Cēsis",
       "et": "Cēsise piirkond",
       "pl": "Gmina Kieś",
+      "pt": "Município de Cesis",
+      "it": "Comune di Cēsis"
+    },
+    "replaced_labels": {
       "pt": "Cesis Municipality"
     }
   },
@@ -260,7 +330,8 @@
       "es": "municipio de Curlandia del Sur",
       "et": "Lõuna-Kuramaa piirkond",
       "uk": "Південнокурземський край",
-      "pt": "Município de Kurzeme do Sul"
+      "pt": "Município de Kurzeme do Sul",
+      "pl": "Kurlandia Południowa"
     }
   },
   {
@@ -273,9 +344,21 @@
     "external_id": "100016622",
     "labels": {
       "en": "Dobele Municipality",
-      "es": "Dobele Municipality",
-      "fr": "Dobele Municipality",
+      "es": "Municipalidad de Dobele",
+      "fr": "Dobele",
+      "de": "Bezirk Dobele",
+      "pt": "Município de Dobele",
+      "lt": "Duobelės savivaldybė",
+      "ru": "Добельский край",
+      "pl": "Gmina Dobele",
+      "et": "Dobele piirkond",
+      "uk": "Добельський край",
+      "it": "Comune di Dobele"
+    },
+    "replaced_labels": {
       "de": "Dobele Municipality",
+      "fr": "Dobele Municipality",
+      "es": "Dobele Municipality",
       "pt": "Dobele Municipality"
     }
   },
@@ -311,9 +394,21 @@
     "external_id": "100016534",
     "labels": {
       "en": "Jelgava Municipality",
-      "es": "Jelgava Municipality",
-      "fr": "Jelgava Municipality",
+      "es": "Municipalidad de Jelgava",
+      "fr": "Jelgava",
+      "de": "Bezirk Jelgava",
+      "pt": "Município de Jelgava",
+      "lt": "Jelgavos savivaldybė",
+      "ru": "Елгавский край",
+      "pl": "Gmina Jełgawa",
+      "et": "Jelgava piirkond",
+      "uk": "Єлгавський край",
+      "it": "Jelgava"
+    },
+    "replaced_labels": {
       "de": "Jelgava Municipality",
+      "fr": "Jelgava Municipality",
+      "es": "Jelgava Municipality",
       "pt": "Jelgava Municipality"
     }
   },
@@ -335,6 +430,10 @@
       "uk": "Єкабпілський край",
       "ru": "Екабпилсский край",
       "pl": "Gmina Jēkabpils",
+      "fr": "Jēkabpils",
+      "pt": "Município de Jekabpils"
+    },
+    "replaced_labels": {
       "fr": "Jekabpils Municipality",
       "pt": "Jekabpils Municipality"
     }
@@ -349,9 +448,21 @@
     "external_id": "100016743",
     "labels": {
       "en": "Krāslava Municipality",
-      "es": "Kraslava Municipality",
-      "fr": "Kraslava Municipality",
+      "es": "Municipalidad de Krāslava",
+      "fr": "Krāslava",
+      "de": "Bezirk Krāslava",
+      "pt": "Município de Kraslava",
+      "lt": "Kraslavos savivaldybė",
+      "ru": "Краславский край",
+      "pl": "Gmina Krasław",
+      "et": "Krāslava piirkond",
+      "uk": "Краславський край",
+      "it": "Comune di Krāslava"
+    },
+    "replaced_labels": {
       "de": "Kraslava Municipality",
+      "fr": "Kraslava Municipality",
+      "es": "Kraslava Municipality",
       "pt": "Kraslava Municipality"
     }
   },
@@ -365,9 +476,21 @@
     "external_id": "100016696",
     "labels": {
       "en": "Kuldīga Municipality",
-      "es": "Kuldiga Municipality",
-      "fr": "Kuldiga Municipality",
+      "es": "Municipalidad de Kuldīga",
+      "fr": "Kuldīga",
+      "de": "Bezirk Kuldīga",
+      "pt": "Kuldiga",
+      "lt": "Kuldygos savivaldybė",
+      "ru": "Кулдигский край",
+      "pl": "Gmina Kuldīga",
+      "et": "Kuldīga piirkond",
+      "uk": "Кулдізький край",
+      "it": "Comune di Kuldīga"
+    },
+    "replaced_labels": {
       "de": "Kuldiga Municipality",
+      "fr": "Kuldiga Municipality",
+      "es": "Kuldiga Municipality",
       "pt": "Kuldiga Municipality"
     }
   },
@@ -404,9 +527,21 @@
     "external_id": "100016606",
     "labels": {
       "en": "Limbaži Municipality",
-      "es": "Limbazi Municipality",
-      "fr": "Limbazi Municipality",
+      "es": "Municipalidad de Limbaži",
+      "fr": "Limbaži",
+      "de": "Limbaži",
+      "pt": "Município de Limbazi",
+      "lt": "Limbažių savivaldybė",
+      "ru": "Лимбажский край",
+      "pl": "Gmina Limbaži",
+      "et": "Limbaži piirkond",
+      "uk": "Лімбазький край",
+      "it": "Limbaži"
+    },
+    "replaced_labels": {
       "de": "Limbazi Municipality",
+      "fr": "Limbazi Municipality",
+      "es": "Limbazi Municipality",
       "pt": "Limbazi Municipality"
     }
   },
@@ -443,9 +578,21 @@
     "external_id": "100016751",
     "labels": {
       "en": "Ludza Municipality",
-      "es": "Ludza Municipality",
-      "fr": "Ludza Municipality",
+      "es": "Municipalidad de Ludza",
+      "fr": "Ludza",
+      "de": "Bezirk Ludza",
+      "pt": "Ludza",
+      "lt": "Ludzos savivaldybė",
+      "ru": "Лудзенский край",
+      "pl": "Gmina Lucyn",
+      "et": "Ludza piirkond",
+      "uk": "Лудзенський край",
+      "it": "Ludza"
+    },
+    "replaced_labels": {
       "de": "Ludza Municipality",
+      "fr": "Ludza Municipality",
+      "es": "Ludza Municipality",
       "pt": "Ludza Municipality"
     }
   },
@@ -456,7 +603,20 @@
     "native_name": "Madonas novads",
     "type": "municipality",
     "source": "lv_address_register",
-    "external_id": "100016671"
+    "external_id": "100016671",
+    "labels": {
+      "en": "Madona",
+      "lt": "Maduonos savivaldybė",
+      "ru": "Мадонский край",
+      "pl": "Gmina Madona",
+      "et": "Madona piirkond",
+      "uk": "Мадонський край",
+      "de": "Bezirk Madona",
+      "fr": "Madona",
+      "es": "Municipalidad de Madona",
+      "it": "Madona",
+      "pt": "Município de Madona"
+    }
   },
   {
     "country_code": "LV",
@@ -472,7 +632,13 @@
       "es": "Marupe",
       "fr": "Marupe",
       "de": "Marupe",
-      "pt": "Marupe"
+      "pt": "Marupe",
+      "lt": "Marupės savivaldybė",
+      "ru": "Марупский край",
+      "pl": "Gmina Mārupe",
+      "et": "Mārupe piirkond",
+      "uk": "Марупський край",
+      "it": "Mārupe"
     }
   },
   {
@@ -493,7 +659,8 @@
       "es": "Municipio de Ogre",
       "et": "Ogre piirkond",
       "pl": "Gmina Ogre",
-      "pt": "Ogre"
+      "pt": "Ogre",
+      "it": "Comune di Ogre"
     }
   },
   {
@@ -528,7 +695,17 @@
     "source": "lv_address_register",
     "external_id": "100016727",
     "labels": {
-      "ru": "Прейльский край"
+      "ru": "Прейльский край",
+      "en": "Preiļi",
+      "lt": "Preilių savivaldybė",
+      "pl": "Gmina Preiļi",
+      "et": "Preiļi piirkond",
+      "uk": "Прейльський край",
+      "de": "Bezirk Preiļi",
+      "fr": "Preiļi",
+      "es": "Municipalidad de Preiļi",
+      "it": "Preiļi",
+      "pt": "Município de Preili"
     },
     "alternate_names": [
       "Preilu novads"
@@ -544,9 +721,21 @@
     "external_id": "100016542",
     "labels": {
       "en": "Rēzekne Municipality",
-      "es": "Rezekne Municipality",
-      "fr": "Rezekne Municipality",
+      "es": "Municipalidad de Rēzekne",
+      "fr": "Rēzekne",
+      "de": "Bezirk Rēzekne",
+      "pt": "Município de Rezekne",
+      "lt": "Rėzeknės savivaldybė",
+      "ru": "Резекненский край",
+      "pl": "Gmina Rzeżyca",
+      "et": "Rēzekne piirkond",
+      "uk": "Резекненський край",
+      "it": "Rēzekne"
+    },
+    "replaced_labels": {
       "de": "Rezekne Municipality",
+      "fr": "Rezekne Municipality",
+      "es": "Rezekne Municipality",
       "pt": "Rezekne Municipality"
     }
   },
@@ -607,7 +796,20 @@
     "external_id": "100016663",
     "alternate_names": [
       "Saldus Rajons"
-    ]
+    ],
+    "labels": {
+      "en": "Saldus",
+      "lt": "Saldaus savivaldybė",
+      "ru": "Салдусский край",
+      "pl": "Gmina Saldus",
+      "et": "Salduse piirkond",
+      "uk": "Салдуський край",
+      "de": "Bezirk Saldus",
+      "fr": "Saldus",
+      "es": "Municipalidad de Saldus",
+      "it": "Saldus",
+      "pt": "Município de Saldus"
+    }
   },
   {
     "country_code": "LV",
@@ -622,7 +824,13 @@
       "es": "Municipio de Saulkrasti",
       "fr": "Municipalité de Saulkrasti",
       "de": "Saulkrasti Gemeinde",
-      "pt": "Município de Saulkrasti"
+      "pt": "Município de Saulkrasti",
+      "lt": "Saulkrastų savivaldybė",
+      "ru": "Саулкрастский край",
+      "pl": "Gmina Saulkrasti",
+      "et": "Saulkrasti piirkond",
+      "uk": "Саулкрастський край",
+      "it": "Saulkrasti"
     }
   },
   {
@@ -638,7 +846,13 @@
       "es": "Municipio de Sigulda",
       "fr": "Municipalité de Sigulda",
       "de": "Sigulda Gemeinde",
-      "pt": "Município de Sigulda"
+      "pt": "Município de Sigulda",
+      "lt": "Siguldos savivaldybė",
+      "ru": "Сигулдский край",
+      "pl": "Gmina Sigulda",
+      "et": "Sigulda piirkond",
+      "uk": "Сігулдський край",
+      "it": "Sigulda"
     }
   },
   {
@@ -654,7 +868,13 @@
       "es": "Municipio de Smiltene",
       "fr": "Municipalité de Smiltene",
       "de": "Smiltene Gemeinde",
-      "pt": "Município de Smiltene"
+      "pt": "Município de Smiltene",
+      "lt": "Smiltenės savivaldybė",
+      "ru": "Смилтенский край",
+      "pl": "Gmina Smiltene",
+      "et": "Smiltene piirkond",
+      "uk": "Смілтенський край",
+      "it": "Smiltene"
     }
   },
   {
@@ -664,7 +884,20 @@
     "native_name": "Talsu novads",
     "type": "municipality",
     "source": "lv_address_register",
-    "external_id": "100016390"
+    "external_id": "100016390",
+    "labels": {
+      "en": "Talsi",
+      "lt": "Talsų savivaldybė",
+      "ru": "Талсинский край",
+      "pl": "Gmina Talsi",
+      "et": "Talsi piirkond",
+      "uk": "Талсінський край",
+      "de": "Bezirk Talsi",
+      "fr": "Municipalité de Talsi",
+      "es": "Municipalidad de Talsi",
+      "it": "Talsi",
+      "pt": "Município de Talsi"
+    }
   },
   {
     "country_code": "LV",
@@ -685,6 +918,9 @@
       "es": "municipalidad de Tukums",
       "et": "Tukumsi piirkond",
       "pl": "Gmina Tukums",
+      "pt": "Tukums"
+    },
+    "replaced_labels": {
       "pt": "Tukums Municipality"
     }
   },
@@ -724,7 +960,13 @@
       "es": "Valmiera",
       "fr": "Valmiera",
       "de": "Valmiera",
-      "pt": "Valmiera"
+      "pt": "Valmiera",
+      "lt": "Valmieros savivaldybė",
+      "ru": "Валмиерский край",
+      "pl": "Valmiera (novads)",
+      "et": "Valmiera piirkond",
+      "uk": "Валміерський край",
+      "it": "Municipalità di Valmiera"
     }
   },
   {

@@ -15,5 +15,10 @@ class GeographySeeder extends Seeder
             $this->callWith(RegionsSeeder::class, ['dataset' => $dataset]);
             $this->callWith(CitiesSeeder::class, ['dataset' => $dataset]);
         }, missingOnly: $missingOnly);
+
+        // A full region import merges labels itself. The system seed skips existing rows.
+        if ($missingOnly) {
+            $this->call(RegionLabelsSeeder::class);
+        }
     }
 }

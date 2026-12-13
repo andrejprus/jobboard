@@ -15,21 +15,26 @@ final class InformationPageController
     {
         $type = $request->routeIs('web.public.about') ? 'about' : 'contact';
         $locale = app()->getLocale();
-        $messages = $languages->publishedPageEntries($locale, ['navigation', 'public']);
+        $messages = $languages->publishedPageEntries($locale, ['navigation', 'public', 'home']);
         $title = $messages["navigation.public.$type"];
         $description = $messages[$type === 'about' ? 'public.about.intro' : 'public.contact.description'];
         $body = $type === 'about' ? $messages['public.about.body'] : null;
+        $sections = $type === 'about' ? [
+            ['label' => $messages['home.candidateTitle'], 'items' => [$messages['public.about.candidate']]],
+            ['label' => $messages['home.employerTitle'], 'items' => [$messages['public.about.employer']]],
+            ['label' => $messages['public.about.decisionsTitle'], 'items' => [$messages['public.about.decisions']]],
+            ['label' => $messages['public.about.supportTitle'], 'items' => []],
+        ] : [];
 
         return PublicPage::render([
             ...$seo->metadata(route('web.public.'.$type, absolute: false), $title, $description, type: $type),
             'publicEntry' => $type === 'about'
                 ? 'resources/js/modules/public/pages/AboutView.vue'
                 : 'resources/js/modules/public/pages/ContactView.vue',
-            'publicContent' => ['title' => $title, 'intro' => $description, 'body' => $body],
+            'publicContent' => ['title' => $title, 'intro' => $description, 'body' => $body, 'sections' => $sections, 'about' => $type === 'about' ? $messages : null],
         ]);
     }
 
-    /** Indexing stays off until a signed Android package is published. */
     public function mobileApp(ManagedLanguage $languages, PublicPage $seo): Response
     {
         $messages = $languages->publishedPageEntries(app()->getLocale(), ['public']);
@@ -47,7 +52,8 @@ final class InformationPageController
             'publicContent' => [
                 'title' => $title,
                 'intro' => $description,
-                'body' => implode("\n", [$messages['public.app.liveUpdates'], $messages['public.app.comingSoon'], $messages['public.app.androidVersion']]),
+                'body' => implode("\n", [$messages['public.app.liveUpdates'], $messages['public.app.androidVersion']]),
+                'android' => ['format' => $messages['public.app.releaseFormat'], 'digest' => $messages['public.app.digest'], 'download' => $messages['public.app.download'], 'pending' => $messages['public.app.comingSoon']],
                 'sections' => $sections,
             ],
         ]);

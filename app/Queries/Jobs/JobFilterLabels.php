@@ -29,6 +29,7 @@ final class JobFilterLabels
     ];
 
     private const FIELDS = [
+        'certifications' => 'certifications', 'contract_type' => 'contract_types',
         'category_id' => 'categories', 'category_ids' => 'categories',
         'subcategory_id' => 'subcategories', 'subcategory_ids' => 'subcategories',
         'profession_id' => 'professions', 'profession_ids' => 'professions',

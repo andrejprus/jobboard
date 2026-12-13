@@ -42,6 +42,13 @@ export const ApplicationStatus = {
 } as const;
 export type ApplicationStatus = (typeof ApplicationStatus)[keyof typeof ApplicationStatus];
 
+export const ApplicationSubmissionFailure = {
+    Closed: "closed",
+    External: "external",
+    Duplicate: "duplicate",
+} as const;
+export type ApplicationSubmissionFailure = (typeof ApplicationSubmissionFailure)[keyof typeof ApplicationSubmissionFailure];
+
 export const AuthenticationAttempt = {
     SignIn: "login",
     Register: "register",
@@ -912,6 +919,8 @@ export const ReportTarget = {
     Job: "job",
     Company: "company",
     User: "user",
+    Candidate: "candidate",
+    Message: "message",
 } as const;
 export type ReportTarget = (typeof ReportTarget)[keyof typeof ReportTarget];
 
@@ -1006,6 +1015,15 @@ export const ScreeningQuestionType = {
 } as const;
 export type ScreeningQuestionType = (typeof ScreeningQuestionType)[keyof typeof ScreeningQuestionType];
 
+export const SearchConsoleReport = {
+    Query: "query",
+    Page: "page",
+    Country: "country",
+    Device: "device",
+    Sitemaps: "sitemaps",
+} as const;
+export type SearchConsoleReport = (typeof SearchConsoleReport)[keyof typeof SearchConsoleReport];
+
 export const SecurityEventType = {
     LoginSucceeded: "login_succeeded",
     LoginFailed: "login_failed",
@@ -1020,6 +1038,38 @@ export const SecurityEventType = {
     TwoFactorRecoveryChanged: "two_factor_recovery_changed",
 } as const;
 export type SecurityEventType = (typeof SecurityEventType)[keyof typeof SecurityEventType];
+
+export const SeoRedirectStatus = {
+    MovedPermanently: 301,
+    Found: 302,
+    TemporaryRedirect: 307,
+    PermanentRedirect: 308,
+} as const;
+export type SeoRedirectStatus = (typeof SeoRedirectStatus)[keyof typeof SeoRedirectStatus];
+
+export const SeoSection = {
+    Settings: "settings",
+    Templates: "templates",
+    Metadata: "metadata",
+    Landings: "landings",
+    Redirects: "redirects",
+} as const;
+export type SeoSection = (typeof SeoSection)[keyof typeof SeoSection];
+
+export const SeoTemplateType = {
+    Home: "home",
+    Jobs: "jobs",
+    Job: "job",
+    Companies: "companies",
+    Company: "company",
+    Categories: "categories",
+    Category: "category",
+    Locations: "locations",
+    Location: "location",
+    Landing: "landing",
+    Page: "page",
+} as const;
+export type SeoTemplateType = (typeof SeoTemplateType)[keyof typeof SeoTemplateType];
 
 export const SkillProficiency = {
     Beginner: "beginner",

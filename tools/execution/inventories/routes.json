@@ -96,7 +96,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/AboutView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public",
+      "group": "common, components, navigation, errors, editor, jobs, offers, public, home",
       "redirect": false
     },
     {
@@ -105,7 +105,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/AppDownloadView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public",
+      "group": "common, components, navigation, errors, editor, jobs, offers, public, home",
       "redirect": false
     },
     {
@@ -8197,6 +8197,15 @@
         "web",
         "App\\Http\\Middleware\\Localization\\UseManagedLanguage",
         "App\\Http\\Middleware\\Seo\\ApplySeoRedirect"
+      ]
+    },
+    {
+      "uri": "mobile-app/download",
+      "method": "GET|HEAD",
+      "name": "web.android.download",
+      "action": "App\\Http\\Controllers\\ContentManagement\\PublicSite\\AndroidDownloadController",
+      "middleware": [
+        "web"
       ]
     },
     {

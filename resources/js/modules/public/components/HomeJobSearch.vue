@@ -71,7 +71,7 @@ function search() {
 </script>
 
 <template>
-    <UiForm validation-route="legacy.jobs.index" :validation-values="query" class="rounded-lg border border-subtle bg-surface p-4 sm:p-6" :aria-label="t('home.search.form')" @submit="search">
+    <UiForm validation-route="legacy.jobs.index" :validation-values="query" class="location-search-panel" :aria-label="t('home.search.form')" @submit="search">
         <FormSearchActions class="home-search-actions">
             <div class="home-search-fields">
                 <FormField icon="search" name="q" :label="t('home.search.keyword')">

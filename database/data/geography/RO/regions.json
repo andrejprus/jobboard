@@ -246,7 +246,14 @@
       "en": "Bucharest",
       "es": "Bucarest",
       "de": "Bukarest",
-      "pt": "Bucareste"
+      "pt": "Bucareste",
+      "lt": "Bukareštas",
+      "ru": "Бухарест",
+      "pl": "Bukareszt",
+      "lv": "Bukareste",
+      "et": "Bukarest",
+      "uk": "Бухарест",
+      "it": "Bucarest"
     },
     "alternate_names": [
       "Bucuresti"
@@ -397,7 +404,9 @@
       "it": "distretto di Dâmbovița",
       "et": "Dâmbovița maakond",
       "ru": "Дымбовица",
-      "pl": "Okręg Dymbowica"
+      "pl": "Okręg Dymbowica",
+      "fr": "Județ de Dâmbovița",
+      "pt": "Dâmboviţa"
     },
     "alternate_names": [
       "Dambovita",
@@ -492,7 +501,14 @@
       "es": "Condado de Harghita",
       "fr": "Comté de Harghita",
       "de": "Kreis Harghita",
-      "pt": "Condado de Harghita"
+      "pt": "Condado de Harghita",
+      "lt": "Hargitos apskritis",
+      "ru": "Харгита",
+      "pl": "Okręg Harghita",
+      "lv": "Hargitas žudecs",
+      "et": "Harghita maakond",
+      "uk": "Харгіта",
+      "it": "distretto di Harghita"
     },
     "alternate_names": [
       "Harghita"
@@ -916,7 +932,14 @@
       "es": "Condado de Vaslui",
       "fr": "Comté de Vaslui",
       "de": "Kreis Vaslui",
-      "pt": "Condado de Vaslui"
+      "pt": "Condado de Vaslui",
+      "lt": "Vaslujaus apskritis",
+      "ru": "Васлуй",
+      "pl": "Okręg Vaslui",
+      "lv": "Vaslujas žudecs",
+      "et": "Vaslui maakond",
+      "uk": "Васлуй",
+      "it": "distretto di Vaslui"
     },
     "alternate_names": [
       "Vaslui"
@@ -1039,7 +1062,8 @@
       "lt": "Ilfovo apskritis",
       "pl": "Okręg Ilfov",
       "ru": "Илфов",
-      "lv": "Ilfovas žudecs"
+      "lv": "Ilfovas žudecs",
+      "fr": "Județ d’Ilfov"
     }
   }
 ]

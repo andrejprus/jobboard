@@ -589,6 +589,7 @@ export type CandidateInterviewResponse = {
 };
 
 export type CandidateJobSearchPage = {
+    "uzt"?: UztResults;
     "data": Array<CandidateJobSearchResult>;
     "filter_labels"?: Array<JobFilterLabel>;
     "links": PageLinks;
@@ -2095,6 +2096,7 @@ export type JobDiscoveryResponse = {
         "children": Array<JobDiscoveryNode>;
         "page": number;
         "last_page": number;
+        "uzt"?: UztResults;
         "jobs_count": number | null;
         "latest_jobs": Array<PublicHomeJob>;
         "cities": Array<JobDiscoveryNode>;
@@ -2914,6 +2916,7 @@ export type PublicHomeJob = {
 
 export type PublicHomeResponse = {
     "data": {
+        "uzt"?: UztResults;
         "total_jobs": number;
         "total_hiring_companies": number;
         "latest_jobs": Array<PublicHomeJob>;
@@ -3038,6 +3041,7 @@ export type PublicJobLocation = {
 };
 
 export type PublicJobPage = {
+    "uzt"?: UztResults;
     "data": Array<PublicJob>;
     "filter_labels"?: Array<JobFilterLabel>;
     "links": PageLinks;
@@ -3090,6 +3094,7 @@ export type PublicReferenceEntry = {
     "subcategory_id"?: number;
     "subcategory_code"?: string;
     "lpk"?: boolean;
+    "sodra_k6"?: string;
     "parent_id": number | null;
     "parent_kind": string | null;
     "sort_order": number;
@@ -3482,6 +3487,29 @@ export type TwoFactorResponse = {
 
 export type UpdateInterviewInput = InterviewScheduleInput & {
     "status"?: string;
+};
+
+export type UztResults = {
+    "total": number;
+    "last_page": number;
+    "data": Array<UztVacancy>;
+};
+
+export type UztVacancy = {
+    "number": string;
+    "title": string;
+    "employer": string;
+    "municipality": string;
+    "summary": string;
+    "pay": string | null;
+    "pay_basis": string | null;
+    "currency": string | null;
+    "lpk": string | null;
+    "sodra_k6": string | null;
+    "expires_on": string;
+    "url": string;
+    "source_url": string;
+    "license_url": string;
 };
 
 export type WorkAchievementItems = Array<string>;

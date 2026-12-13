@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'uzt' => ['description' => 'Check and import public UŽT vacancies'],
+    'demo_review' => ['description' => 'Review verified demo data before deletion', 'confirm' => 'Run --dry-run before --apply --confirm=<digest>.'],
     'digests' => [
         'description' => 'Find new matches for saved searches',
         'preview' => 'Preview deliveries without writing or sending. Omit --send.',

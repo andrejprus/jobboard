@@ -14,7 +14,12 @@
       "fr": "Brest",
       "es": "Brest",
       "de": "Brest",
-      "pt": "Brest"
+      "pt": "Brest",
+      "pl": "Obwód brzeski",
+      "lv": "Brestas apgabals",
+      "et": "Bresti oblast",
+      "uk": "Берестейська область",
+      "it": "Regione di Brėst"
     }
   },
   {
@@ -33,7 +38,11 @@
       "es": "Provincia de Homyel",
       "uk": "Гомєльська область",
       "de": "Gomel Oblast",
-      "pt": "Região de Gomel"
+      "pt": "Região de Gomel",
+      "pl": "obwód homelski",
+      "lv": "Gomeļas apgabals",
+      "et": "Homieli oblast",
+      "it": "Regione di Homel’"
     },
     "alternate_names": [
       "Homyel' Voblasc'"
@@ -54,7 +63,12 @@
       "fr": "Hrodna",
       "es": "Grodno",
       "de": "Grodno",
-      "pt": "Grodno"
+      "pt": "Grodno",
+      "pl": "Obwód grodzieński",
+      "lv": "Grodņas apgabals",
+      "et": "Hrodna oblast",
+      "uk": "Гродненська область",
+      "it": "Regione di Hrodna"
     },
     "alternate_names": [
       "Grodno Oblast"
@@ -127,7 +141,12 @@
       "fr": "Mahiliow",
       "es": "Moguilev",
       "de": "Mogiljow",
-      "pt": "Moguilev"
+      "pt": "Moguilev",
+      "pl": "Obwód mohylewski",
+      "lv": "Mogiļevas apgabals",
+      "et": "Mahiloŭ oblast",
+      "uk": "Могильовська область",
+      "it": "Regione di Mahilëŭ"
     },
     "alternate_names": [
       "Mogilev",

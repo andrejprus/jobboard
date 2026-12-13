@@ -64,6 +64,10 @@ const ProfessionSuggestions = defineAsyncComponent(() => import('../components/P
 const occupational = computed(() => ['categories', 'subcategories', 'professions', 'positions', 'skills', 'skill_groups', 'isco_groups', 'industries', 'certifications'].includes(kind.value));
 const record = ref(null);
 const descriptionPanel = ref(null);
+const lpkCodes = computed(() => {
+    const entry = record.value;
+    return entry?.lpk && entry.sodra_k6 ? `LPK 2023 · ${entry.code} / 1-SD K6 · ${entry.sodra_k6}` : null;
+});
 
 const translations = computed(() => occupational.value && record.value !== null);
 const editor = ref(null);
@@ -354,11 +358,14 @@ async function save() {
       class="ui-surface grid min-w-0 gap-4 p-5 text-sm sm:grid-cols-2" @submit="save">
       <FormErrorSummary :errors="fieldErrors" focus-on-error class="sm:col-span-2" />
       <UiHeading as="h2" id="reference-title" class="text-section-heading sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</UiHeading>
+      <p v-if="lpkCodes" class="flex items-start gap-2 font-semibold tabular-nums sm:col-span-2">
+        <UiIcon name="verification" /><bdi dir="ltr">{{ lpkCodes }}</bdi>
+      </p>
       <p v-if="record.lpk" class="flex items-start gap-2 text-secondary sm:col-span-2">
         <UiIcon name="password" class="shrink-0" />{{ t('admin.references.lpkImmutable') }}
       </p>
       <FormField icon="edit" :label="t('common.recordName')" :required="!record.lpk" :readonly="record.lpk" name="name" :error="fieldErrors.name" :loading="busy">
-        <FormTextarea v-if="record.lpk" :model-value="form.name" :lang="kind === 'categories' ? 'en' : 'lt'" dir="auto"
+        <FormTextarea v-if="record.lpk" :model-value="form.name" lang="en" dir="auto"
           class="field-sizing-content wrap-anywhere" :rows="Math.max(1, Math.ceil(form.name.length / 18))" />
         <FormInput v-else v-model="form.name" maxlength="150" dir="auto" />
       </FormField>

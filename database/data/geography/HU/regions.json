@@ -40,7 +40,13 @@
       "de": "Branau",
       "es": "Baranya",
       "fr": "Baranya",
-      "pt": "Baranya"
+      "pt": "Baranya",
+      "lt": "Barania",
+      "ru": "Баранья",
+      "pl": "Komitat Baranya",
+      "lv": "Baraņas meģe",
+      "et": "Baranya komitaat",
+      "uk": "Бараня"
     },
     "alternate_names": [
       "Baranya county"
@@ -57,9 +63,21 @@
     "labels": {
       "it": "Provincia di Békés",
       "en": "Bekes County",
-      "es": "Bekes County",
-      "fr": "Bekes County",
+      "es": "Békés",
+      "fr": "Békés",
+      "de": "Komitat Békés",
+      "pt": "Békés",
+      "lt": "Bėkėšas",
+      "ru": "Бекеш",
+      "pl": "Komitat Békés",
+      "lv": "Bēkēšas meģe",
+      "et": "Békési komitaat",
+      "uk": "Бекеш"
+    },
+    "replaced_labels": {
       "de": "Bekes County",
+      "fr": "Bekes County",
+      "es": "Bekes County",
       "pt": "Bekes County"
     }
   },
@@ -79,7 +97,11 @@
       "it": "Provincia di Borsod-Abaúj-Zemplén",
       "pt": "Borsod-Abaúj-Zemplén",
       "ru": "Боршод-Абауй-Земплен",
-      "es": "Borsod-Abauj-Zemplen"
+      "es": "Borsod-Abauj-Zemplen",
+      "lt": "Boršodas-Abaujus-Zemplėnas",
+      "lv": "Boršodas-Abaūjas-Zemplēna meģe",
+      "et": "Borsod-Abaúj-Zempléni komitaat",
+      "uk": "Боршод-Абауй-Земплен"
     }
   },
   {
@@ -89,7 +111,15 @@
     "native_name": "Budapest",
     "type": "capital_city",
     "source": "geonames",
-    "external_id": "3054638"
+    "external_id": "3054638",
+    "labels": {
+      "lt": "Budapeštas",
+      "ru": "Будапешт",
+      "pl": "Budapeszt",
+      "lv": "Budapešta",
+      "uk": "Будапешт",
+      "pt": "Budapeste"
+    }
   },
   {
     "country_code": "HU",
@@ -103,7 +133,21 @@
       "Csongrad",
       "Csongrad megye",
       "Csongrád"
-    ]
+    ],
+    "labels": {
+      "en": "Csongrád",
+      "lt": "Čongradas",
+      "ru": "Чонград",
+      "pl": "Komitat Csongrád",
+      "lv": "Čongrādas meģe",
+      "et": "Csongrádi komitaat",
+      "uk": "Чонград",
+      "de": "Komitat Csongrád",
+      "fr": "Csongrád",
+      "es": "Csongrád",
+      "it": "Provincia di Csongrád",
+      "pt": "Csongrád"
+    }
   },
   {
     "country_code": "HU",
@@ -121,7 +165,11 @@
       "it": "Provincia di Fejér",
       "pt": "Fejér",
       "ru": "Фейер",
-      "es": "Fejer"
+      "es": "Fejer",
+      "lt": "Fejėras",
+      "lv": "Fejēras meģe",
+      "et": "Fejéri komitaat",
+      "uk": "Феєр"
     },
     "alternate_names": [
       "Fejer megye"
@@ -143,7 +191,11 @@
       "pt": "Győr-Moson-Sopron",
       "ru": "Дьёр-Мошон-Шопрон",
       "es": "Gyor-Moson-Sopron",
-      "fr": "Gyor-Moson-Sopron"
+      "fr": "Gyor-Moson-Sopron",
+      "lt": "Dėras-Mošonas-Šopronas",
+      "lv": "Ģēras-Mošonas-Šopronas meģe",
+      "et": "Győr-Moson-Soproni komitaat",
+      "uk": "Дьйор-Мошон-Шопрон"
     },
     "alternate_names": [
       "Gyor-Moson-Sopron megye"
@@ -236,7 +288,21 @@
       "Nograd",
       "Nograd megye",
       "Nógrád"
-    ]
+    ],
+    "labels": {
+      "en": "Nógrád",
+      "lt": "Nogradas",
+      "ru": "Ноград",
+      "pl": "Komitat Nógrád",
+      "lv": "Nogrādas meģe",
+      "et": "Nógrádi komitaat",
+      "uk": "Ноґрад",
+      "de": "Komitat Nógrád",
+      "fr": "Nógrád",
+      "es": "Nógrád",
+      "it": "Provincia di Nógrád",
+      "pt": "Nógrád"
+    }
   },
   {
     "country_code": "HU",
@@ -400,7 +466,21 @@
       "Veszprem",
       "Veszprem megye",
       "Veszprém"
-    ]
+    ],
+    "labels": {
+      "en": "Veszprém County",
+      "lt": "Vesprėmas",
+      "ru": "Веспрем",
+      "pl": "Komitat Veszprém",
+      "lv": "Vesprēmas meģe",
+      "et": "Veszprémi komitaat",
+      "uk": "Веспрем",
+      "de": "Komitat Veszprém",
+      "fr": "Veszprém",
+      "es": "Veszprém",
+      "it": "Provincia di Veszprém",
+      "pt": "Veszprém"
+    }
   },
   {
     "country_code": "HU",

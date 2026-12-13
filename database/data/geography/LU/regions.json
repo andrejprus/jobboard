@@ -12,7 +12,12 @@
       "en": "Capellen",
       "es": "Capellen",
       "fr": "Capellen",
-      "pt": "Capellen"
+      "pt": "Capellen",
+      "lt": "Kapeleno kantonas",
+      "ru": "Капеллен",
+      "pl": "Kanton Capellen",
+      "uk": "Капеллен",
+      "it": "Cantone di Capellen"
     }
   },
   {
@@ -28,7 +33,12 @@
       "fr": "Clervaux",
       "en": "Clervaux",
       "es": "Clervaux",
-      "pt": "Clervaux"
+      "pt": "Clervaux",
+      "lt": "Klervo kantonas",
+      "ru": "Клерво",
+      "pl": "Kanton Clervaux",
+      "uk": "Клерво",
+      "it": "Cantone di Clervaux"
     }
   },
   {
@@ -44,7 +54,12 @@
       "en": "Diekirch",
       "es": "Diekirch",
       "fr": "Diekirch",
-      "pt": "Diekirch"
+      "pt": "Diekirch",
+      "lt": "Dykircho kantonas",
+      "ru": "Дикирх",
+      "pl": "Kanton Diekirch",
+      "uk": "Дікірх",
+      "it": "Cantone di Diekirch"
     }
   },
   {
@@ -60,7 +75,12 @@
       "de": "Kanton Echternach",
       "en": "Echternach",
       "es": "Echternach",
-      "pt": "Echternach"
+      "pt": "Echternach",
+      "lt": "Echternacho kantonas",
+      "ru": "Эхтернах",
+      "pl": "Kanton Echternach",
+      "uk": "Ехтернах",
+      "it": "Cantone di Echternach"
     }
   },
   {
@@ -72,7 +92,14 @@
     "source": "geonames",
     "external_id": "2960599",
     "labels": {
-      "fr": "Canton d'Esch-sur-Alzette"
+      "fr": "Canton d'Esch-sur-Alzette",
+      "lt": "Ešo kantonas",
+      "ru": "Эш-сюр-Альзетт",
+      "pl": "Kanton Esch-sur-Alzette",
+      "uk": "Еш-сюр-Альзетт",
+      "de": "Esch an der Alzette",
+      "es": "Cantón de Esch-sur-Alzette",
+      "it": "Cantone di Esch-sur-Alzette"
     }
   },
   {
@@ -88,7 +115,12 @@
       "en": "Grevenmacher",
       "es": "Grevenmacher",
       "fr": "Grevenmacher",
-      "pt": "Grevenmacher"
+      "pt": "Grevenmacher",
+      "lt": "Grėvenmacherio kantonas",
+      "ru": "Гревенмахер",
+      "pl": "Kanton Grevenmacher",
+      "uk": "Гревенмахер",
+      "it": "Cantone di Grevenmacher"
     }
   },
   {
@@ -104,7 +136,13 @@
       "fr": "Luxembourg Campagne",
       "en": "Luxembourg",
       "es": "Luxemburgo",
-      "pt": "Luxemburgo"
+      "pt": "Luxemburgo",
+      "lt": "Liuksemburgo kantonas",
+      "ru": "Люксембург",
+      "pl": "Kanton Luksemburg",
+      "lv": "Luksemburgas kantons",
+      "uk": "Люксембург (кантон)",
+      "it": "Cantone di Lussemburgo"
     }
   },
   {
@@ -120,7 +158,12 @@
       "en": "Mersch",
       "es": "Mersch",
       "fr": "Mersch",
-      "pt": "Mersch"
+      "pt": "Mersch",
+      "lt": "Meršo kantonas",
+      "ru": "Мерш",
+      "pl": "Kanton Mersch",
+      "uk": "Люксембург",
+      "it": "Cantone di Mersch"
     }
   },
   {
@@ -136,7 +179,11 @@
       "en": "Redange",
       "es": "Redange",
       "fr": "Redange",
-      "pt": "Redange"
+      "pt": "Redange",
+      "lt": "Redanžo kantonas",
+      "ru": "Реданж",
+      "uk": "Реданж",
+      "it": "Cantone di Redange"
     }
   },
   {
@@ -152,7 +199,12 @@
       "en": "Remich",
       "es": "Remich",
       "fr": "Remich",
-      "pt": "Remich"
+      "pt": "Remich",
+      "lt": "Rėmicho kantonas",
+      "ru": "Ремих",
+      "pl": "Kanton Remich",
+      "uk": "Реміх",
+      "it": "Cantone di Remich"
     }
   },
   {
@@ -168,7 +220,12 @@
       "en": "Vianden",
       "es": "Vianden",
       "fr": "Vianden",
-      "pt": "Vianden"
+      "pt": "Vianden",
+      "lt": "Viandeno kantonas",
+      "ru": "Вианден",
+      "pl": "Kanton Vianden",
+      "uk": "Віанден",
+      "it": "Cantone di Vianden"
     }
   },
   {
@@ -184,7 +241,12 @@
       "en": "Wiltz",
       "es": "Wiltz",
       "fr": "Wiltz",
-      "pt": "Wiltz"
+      "pt": "Wiltz",
+      "lt": "Vilco kantonas",
+      "ru": "Вильц",
+      "pl": "Kanton Wiltz",
+      "uk": "Вільц",
+      "it": "Cantone di Wiltz"
     }
   }
 ]

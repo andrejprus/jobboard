@@ -12,7 +12,13 @@
       "es": "Arachinovo",
       "fr": "Arachinovo",
       "de": "Arachinovo",
-      "pt": "Arachinovo"
+      "pt": "Arachinovo",
+      "lt": "Aračinovo savivaldybė",
+      "ru": "Арачиново",
+      "pl": "Gmina Araczinowo",
+      "lv": "Aračinovo pašvaldība",
+      "uk": "Арачиново (община)",
+      "it": "Aračinovo"
     },
     "alternate_names": [
       "Opstina Aracinovo",
@@ -32,7 +38,13 @@
       "es": "Berovo",
       "fr": "Berovo",
       "de": "Berovo",
-      "pt": "Berovo"
+      "pt": "Berovo",
+      "lt": "Berovo savivaldybė",
+      "ru": "Берово",
+      "pl": "Gmina Berowo",
+      "lv": "Berovo pašvaldība",
+      "uk": "Берово",
+      "it": "Berovo"
     }
   },
   {
@@ -48,7 +60,13 @@
       "es": "Bitola",
       "fr": "Bitola",
       "de": "Bitola",
-      "pt": "Bitola"
+      "pt": "Bitola",
+      "lt": "Bitolos savivaldybė",
+      "ru": "Битола",
+      "pl": "Gmina Bitola",
+      "lv": "Bitolas pašvaldība",
+      "uk": "Бітола",
+      "it": "Bitola"
     }
   },
   {
@@ -111,7 +129,10 @@
       "pl": "Gmina Brwenica",
       "ru": "Брвеница",
       "de": "Brvenica",
-      "pt": "Brvenica"
+      "pt": "Brvenica",
+      "lt": "Brvenicos savivaldybė",
+      "lv": "Brvenicas pašvaldība",
+      "it": "Brvenica"
     }
   },
   {
@@ -127,7 +148,13 @@
       "es": "Centar Zhupa",
       "fr": "Centar Zhupa",
       "de": "Centar Zhupa",
-      "pt": "Centar Zhupa"
+      "pt": "Centar Zhupa",
+      "lt": "Centrinės Župos savivaldybė",
+      "ru": "Центар Жупа",
+      "pl": "Gmina Centar Żupa",
+      "lv": "Centaras Župas pašvaldība",
+      "uk": "Центр-Жупа",
+      "it": "Centar Župa"
     },
     "alternate_names": [
       "Opstina Centar Zupa",
@@ -150,7 +177,10 @@
       "uk": "Чешиново-Облешево",
       "pl": "Gmina Czeszinowo-Obleszewo",
       "de": "Cesinovo-Oblesevo",
-      "pt": "Cesinovo-Oblesevo"
+      "pt": "Cesinovo-Oblesevo",
+      "lt": "Češinovo-Oblešovo savivaldybė",
+      "ru": "Чешиново-Облешево",
+      "lv": "Češinovo-Obleševo pašvaldība"
     }
   },
   {
@@ -166,7 +196,13 @@
       "es": "Chucher Sandevo",
       "fr": "Chucher Sandevo",
       "de": "Chucher Sandevo",
-      "pt": "Chucher Sandevo"
+      "pt": "Chucher Sandevo",
+      "lt": "Čučer-Sandevo savivaldybė",
+      "ru": "Чучер-Сандево",
+      "pl": "Gmina Czuczer-Sandewo",
+      "lv": "Čučer-Sandevo pašvaldība",
+      "uk": "Чучер-Сандево (община)",
+      "it": "Čučer-Sandevo"
     },
     "alternate_names": [
       "Opstina Cucer-Sandevo",
@@ -186,7 +222,13 @@
       "es": "Delchevo",
       "fr": "Delchevo",
       "de": "Delchevo",
-      "pt": "Delchevo"
+      "pt": "Delchevo",
+      "lt": "Delčevo savivaldybė",
+      "ru": "Делчево",
+      "pl": "Gmina Dełczewo",
+      "lv": "Delčevo pašvaldība",
+      "uk": "Делчево",
+      "it": "Delčevo"
     },
     "alternate_names": [
       "Opstina Delcevo",
@@ -206,7 +248,11 @@
       "es": "Demir Kapija",
       "fr": "Demir Kapija",
       "de": "Demir Kapija",
-      "pt": "Demir Kapija"
+      "pt": "Demir Kapija",
+      "ru": "Демир-Капия",
+      "pl": "Gmina Demir Kapija",
+      "uk": "Демир-Капія",
+      "it": "Demir Kapija"
     }
   },
   {
@@ -244,7 +290,11 @@
       "es": "Gevgelija",
       "fr": "Gevgelija",
       "de": "Gevgelija",
-      "pt": "Gevgelija"
+      "pt": "Gevgelija",
+      "ru": "Гевгелия",
+      "pl": "Gmina Gewgelija",
+      "uk": "Гевгелія",
+      "it": "Gevgelija"
     }
   },
   {
@@ -324,7 +374,13 @@
       "es": "Kichevo",
       "fr": "Kichevo",
       "de": "Kichevo",
-      "pt": "Kichevo"
+      "pt": "Kichevo",
+      "lt": "Kičevo savivaldybė",
+      "ru": "Кичево",
+      "pl": "Gmina Kičevo",
+      "lv": "Kičevo pasvaldība",
+      "uk": "Кичево",
+      "it": "Kičevo"
     },
     "alternate_names": [
       "Opstina Kicevo",
@@ -344,7 +400,13 @@
       "es": "Kochani",
       "fr": "Kochani",
       "de": "Kochani",
-      "pt": "Kochani"
+      "pt": "Kochani",
+      "lt": "Kočanio savivaldybė",
+      "ru": "Кочани",
+      "pl": "Gmina Koczani",
+      "lv": "Kočanu pašvaldība",
+      "uk": "Кочани (община)",
+      "it": "Comune di Kočani"
     },
     "alternate_names": [
       "Opstina Kocani",
@@ -364,7 +426,13 @@
       "es": "Konche",
       "fr": "Konche",
       "de": "Konche",
-      "pt": "Konche"
+      "pt": "Konche",
+      "lt": "Končės savivaldybė",
+      "ru": "Конче",
+      "pl": "Gmina Konče",
+      "lv": "Končes pašvaldība",
+      "uk": "Конче",
+      "it": "Konče"
     },
     "alternate_names": [
       "Opstina Konce",
@@ -384,7 +452,13 @@
       "es": "Kratovo",
       "fr": "Kratovo",
       "de": "Kratovo",
-      "pt": "Kratovo"
+      "pt": "Kratovo",
+      "lt": "Kratovo savivaldybė",
+      "ru": "Кратово",
+      "pl": "Gmina Kratowo",
+      "lv": "Kratovo pašvaldība",
+      "uk": "Кратово",
+      "it": "Kratovo"
     }
   },
   {
@@ -400,7 +474,13 @@
       "es": "Kriva Palanka",
       "fr": "Kriva Palanka",
       "de": "Kriva Palanka",
-      "pt": "Kriva Palanka"
+      "pt": "Kriva Palanka",
+      "lt": "Kriva Palankos savivaldybė",
+      "ru": "Крива-Паланка",
+      "pl": "Gmina Kriwa Pałanka",
+      "lv": "Kriva Palankas pašvaldība",
+      "uk": "Крива Паланка",
+      "it": "Comune di Kriva Palanka"
     }
   },
   {
@@ -416,7 +496,13 @@
       "es": "Krivogashtani",
       "fr": "Krivogashtani",
       "de": "Krivogashtani",
-      "pt": "Krivogashtani"
+      "pt": "Krivogashtani",
+      "lt": "Krivogaštanio savivaldybė",
+      "ru": "Кривогаштани",
+      "pl": "Gmina Kriwogasztani",
+      "lv": "Krivogaštanu pašvaldība",
+      "uk": "Кривогаштани",
+      "it": "Krivogaštani"
     },
     "alternate_names": [
       "Opstina Krivogastani",
@@ -436,7 +522,13 @@
       "es": "Krushevo",
       "fr": "Krushevo",
       "de": "Krushevo",
-      "pt": "Krushevo"
+      "pt": "Krushevo",
+      "lt": "Kruševo savivaldybė",
+      "ru": "Крушево",
+      "pl": "Gmina Kruševo",
+      "lv": "Kruševo pašvaldība",
+      "uk": "Крушево",
+      "it": "Kruševo"
     },
     "alternate_names": [
       "Opstina Krusevo",
@@ -456,7 +548,13 @@
       "es": "Lipkovo",
       "fr": "Lipkovo",
       "de": "Lipkovo",
-      "pt": "Lipkovo"
+      "pt": "Lipkovo",
+      "lt": "Lipkovo savivaldybė",
+      "ru": "Липково",
+      "pl": "Gmina Lipkovo",
+      "lv": "Lipkovo pašvaldība",
+      "uk": "Липково",
+      "it": "Lipkovo"
     },
     "alternate_names": [
       "Opština Lipkovo"
@@ -519,7 +617,13 @@
       "es": "Negotino",
       "fr": "Negotino",
       "de": "Negotino",
-      "pt": "Negotino"
+      "pt": "Negotino",
+      "lt": "Negotino savivaldybė",
+      "ru": "Неготино",
+      "pl": "Gmina Negotino",
+      "lv": "Negotino pašvaldība",
+      "uk": "Неготино",
+      "it": "Comune di Negotino"
     }
   },
   {
@@ -535,7 +639,13 @@
       "es": "Novo Selo",
       "fr": "Novo Selo",
       "de": "Novo Selo",
-      "pt": "Novo Selo"
+      "pt": "Novo Selo",
+      "lt": "Novo Selo savivaldybė",
+      "ru": "Ново-Село",
+      "pl": "Gmina Novo Selo",
+      "lv": "Novo Selo pašvaldība",
+      "uk": "Ново-Село",
+      "it": "Novo Selo"
     }
   },
   {
@@ -551,7 +661,13 @@
       "es": "Pehchevo",
       "fr": "Pehchevo",
       "de": "Pehchevo",
-      "pt": "Pehchevo"
+      "pt": "Pehchevo",
+      "lt": "Pechčevo savivaldybė",
+      "ru": "Пехчево",
+      "pl": "Gmina Pehčevo",
+      "lv": "Pehčevo pašvaldība",
+      "uk": "Община Пехчево",
+      "it": "Pehčevo"
     },
     "alternate_names": [
       "Opstina Pehcevo",
@@ -571,7 +687,11 @@
       "es": "Petrovec",
       "fr": "Petrovec",
       "de": "Petrovec",
-      "pt": "Petrovec"
+      "pt": "Petrovec",
+      "ru": "Петровец",
+      "pl": "Gmina Petrowec",
+      "uk": "Петровець",
+      "it": "Petrovec"
     }
   },
   {
@@ -609,7 +729,13 @@
       "es": "Probishtip",
       "fr": "Probishtip",
       "de": "Probishtip",
-      "pt": "Probishtip"
+      "pt": "Probishtip",
+      "lt": "Probištipo savivaldybė",
+      "ru": "Пробиштип",
+      "pl": "Gmina Probištip",
+      "lv": "Probištipas pašvaldība",
+      "uk": "Пробиштип",
+      "it": "Probištip"
     },
     "alternate_names": [
       "Opstina Probistip",
@@ -629,7 +755,13 @@
       "es": "Radovish",
       "fr": "Radovish",
       "de": "Radovish",
-      "pt": "Radovish"
+      "pt": "Radovish",
+      "lt": "Radovišo savivaldybė",
+      "ru": "Радовиш",
+      "pl": "Gmina Radoviš",
+      "lv": "Radovišas pašvaldība",
+      "uk": "Радовиш",
+      "it": "Comune di Radoviš"
     },
     "alternate_names": [
       "Opstina Radovis",
@@ -649,7 +781,13 @@
       "es": "Rankovce",
       "fr": "Rankovce",
       "de": "Rankovce",
-      "pt": "Rankovce"
+      "pt": "Rankovce",
+      "lt": "Rankovcės savivaldybė",
+      "ru": "Ранковце",
+      "pl": "Gmina Rankovce",
+      "lv": "Rankovces pašvaldība",
+      "uk": "Ранковце",
+      "it": "Rankovce"
     },
     "alternate_names": [
       "Opština Rankovce"
@@ -710,7 +848,20 @@
       "Opština Sopište",
       "Sopiste",
       "Sopište"
-    ]
+    ],
+    "labels": {
+      "en": "Sopište",
+      "lt": "Sopištės savivaldybė",
+      "ru": "Сопиште",
+      "pl": "Gmina Sopište",
+      "lv": "Sopištes pašvaldība",
+      "uk": "Сопиште",
+      "de": "Opština Sopište",
+      "fr": "Sopište",
+      "es": "Municipalidad de Sopište",
+      "it": "Sopište",
+      "pt": "Município de Sopiste"
+    }
   },
   {
     "country_code": "MK",
@@ -725,7 +876,11 @@
       "es": "Staro Nagorichane",
       "fr": "Staro Nagorichane",
       "de": "Staro Nagorichane",
-      "pt": "Staro Nagorichane"
+      "pt": "Staro Nagorichane",
+      "ru": "Старо-Нагоричане",
+      "pl": "Gmina Staro Nagoriczane",
+      "uk": "Старо-Нагоричане (община)",
+      "it": "Staro Nagoričane"
     },
     "alternate_names": [
       "Opstina Staro Nagoricane",
@@ -745,7 +900,13 @@
       "es": "Shtip",
       "fr": "Shtip",
       "de": "Shtip",
-      "pt": "Shtip"
+      "pt": "Shtip",
+      "lt": "Štipo savivaldybė",
+      "ru": "Штип",
+      "pl": "Gmina Štip",
+      "lv": "Štipas pašvaldība",
+      "uk": "Штип",
+      "it": "Štip"
     },
     "alternate_names": [
       "Opstina Stip",
@@ -765,7 +926,13 @@
       "es": "Studenichani",
       "fr": "Studenichani",
       "de": "Studenichani",
-      "pt": "Studenichani"
+      "pt": "Studenichani",
+      "lt": "Studeničanio savivaldybė",
+      "ru": "Студеничани",
+      "pl": "Gmina Studeničani",
+      "lv": "Studeničanu pašvaldība",
+      "uk": "Студеничани",
+      "it": "Studeničani"
     },
     "alternate_names": [
       "Opstina Studenicani",
@@ -829,7 +996,13 @@
       "es": "Vasilevo",
       "fr": "Vasilevo",
       "de": "Vasilevo",
-      "pt": "Vasilevo"
+      "pt": "Vasilevo",
+      "lt": "Vasilevo savivaldybė",
+      "ru": "Василево",
+      "pl": "Gmina Vasilevo",
+      "lv": "Vasilevo pašvaldība",
+      "uk": "Василево",
+      "it": "Vasilevo"
     }
   },
   {
@@ -845,7 +1018,11 @@
       "es": "Vevchani",
       "fr": "Vevchani",
       "de": "Vevchani",
-      "pt": "Vevchani"
+      "pt": "Vevchani",
+      "ru": "Вевчани",
+      "pl": "Gmina Wewczani",
+      "uk": "Вевчани (община)",
+      "it": "Vevčani"
     },
     "alternate_names": [
       "Opstina Vevcani",
@@ -865,7 +1042,13 @@
       "es": "Vinica",
       "fr": "Vinica",
       "de": "Vinica",
-      "pt": "Vinica"
+      "pt": "Vinica",
+      "lt": "Vinicos savivaldybė, Makedonija",
+      "ru": "Виница",
+      "pl": "Gmina Winica",
+      "lv": "Vinicas pašvaldība",
+      "uk": "Виниця",
+      "it": "Comune di Vinica"
     }
   },
   {
@@ -881,7 +1064,11 @@
       "es": "Vrapchishte",
       "fr": "Vrapchishte",
       "de": "Vrapchishte",
-      "pt": "Vrapchishte"
+      "pt": "Vrapchishte",
+      "ru": "Врапчиште",
+      "pl": "Gmina Wrapcziszte",
+      "uk": "Врапчиште",
+      "it": "Vrapčište"
     },
     "alternate_names": [
       "Opstina Vrapciste",
@@ -901,7 +1088,13 @@
       "es": "Zelenikovo",
       "fr": "Zelenikovo",
       "de": "Zelenikovo",
-      "pt": "Zelenikovo"
+      "pt": "Zelenikovo",
+      "lt": "Zelenikovo savivaldybė",
+      "ru": "Зелениково",
+      "pl": "Gmina Zelenikovo",
+      "lv": "Zelenikovo pašvaldība",
+      "uk": "Зелениково",
+      "it": "Zelenikovo"
     }
   },
   {
@@ -917,7 +1110,13 @@
       "es": "Zhelino",
       "fr": "Zhelino",
       "de": "Zhelino",
-      "pt": "Zhelino"
+      "pt": "Zhelino",
+      "lt": "Želino savivaldybė",
+      "ru": "Желино",
+      "pl": "Gmina Želino",
+      "lv": "Želino pašvaldība",
+      "uk": "Желино",
+      "it": "Želino"
     },
     "alternate_names": [
       "Opstina Zelino",
@@ -961,7 +1160,11 @@
       "en": "Bogovinje",
       "es": "Bogovinje",
       "de": "Bogovinje",
-      "pt": "Bogovinje"
+      "pt": "Bogovinje",
+      "lt": "Bogovinjės savivaldybė",
+      "lv": "Bogovinjes pašvaldība",
+      "uk": "Боговинє (община)",
+      "it": "Bogovinje"
     }
   },
   {
@@ -1003,7 +1206,13 @@
       "es": "Debar",
       "fr": "Debar",
       "de": "Debar",
-      "pt": "Debar"
+      "pt": "Debar",
+      "lt": "Debaro savivaldybė",
+      "ru": "Дебар",
+      "pl": "Gmina Debar",
+      "lv": "Debaras pašvaldība",
+      "uk": "Дебар",
+      "it": "Debar"
     }
   },
   {
@@ -1019,7 +1228,11 @@
       "es": "Demir Hisar",
       "fr": "Demir Hisar",
       "de": "Demir Hisar",
-      "pt": "Demir Hisar"
+      "pt": "Demir Hisar",
+      "ru": "Демир-Хисар",
+      "pl": "Gmina Demir Hisar",
+      "uk": "Демир-Хисар",
+      "it": "Demir Hisar"
     }
   },
   {
@@ -1038,7 +1251,9 @@
       "es": "Gostivar",
       "fr": "Gostivar",
       "de": "Gostivar",
-      "pt": "Gostivar"
+      "pt": "Gostivar",
+      "uk": "Гостивар (община)",
+      "it": "Gostivar"
     }
   },
   {
@@ -1056,7 +1271,11 @@
       "uk": "Єгуновце",
       "ru": "Егуновце",
       "de": "Jegunovce",
-      "pt": "Jegunovce"
+      "pt": "Jegunovce",
+      "lt": "Jegunovcės savivaldybė",
+      "pl": "Gmina Jegunovce",
+      "lv": "Jegunovces municipalitāte",
+      "it": "Jegunovce"
     }
   },
   {
@@ -1072,7 +1291,12 @@
       "es": "Kavadarci",
       "fr": "Kavadarci",
       "de": "Kavadarci",
-      "pt": "Kavadarci"
+      "pt": "Kavadarci",
+      "lt": "Kavadarčio savivaldybė",
+      "pl": "Gmina Kavadarci",
+      "lv": "Kavadarci pašvaldība",
+      "uk": "Кавадарці",
+      "it": "Kavadarci"
     }
   },
   {
@@ -1088,7 +1312,13 @@
       "es": "Kumanovo",
       "fr": "Kumanovo",
       "de": "Kumanovo",
-      "pt": "Kumanovo"
+      "pt": "Kumanovo",
+      "lt": "Kumanovo savivaldybė",
+      "ru": "Куманово",
+      "pl": "Gmina Kumanowo",
+      "lv": "Kumanovo pašvaldība",
+      "uk": "Куманово",
+      "it": "Comune di Kumanovo"
     }
   },
   {
@@ -1104,7 +1334,13 @@
       "es": "Makedonski Brod",
       "fr": "Makedonski Brod",
       "de": "Makedonski Brod",
-      "pt": "Makedonski Brod"
+      "pt": "Makedonski Brod",
+      "lt": "Makedonijos Brodo savivaldybė",
+      "ru": "Македонски-Брод",
+      "pl": "Dystrykt Makedonski Brod",
+      "lv": "Makedonskij-Brodas pašvaldība",
+      "uk": "Македонський Брод (община)",
+      "it": "Makedonski Brod"
     }
   },
   {
@@ -1120,7 +1356,11 @@
       "es": "Mogila",
       "fr": "Mogila",
       "de": "Mogila",
-      "pt": "Mogila"
+      "pt": "Mogila",
+      "ru": "Могила",
+      "pl": "Gmina Mogiła (Macedonia Północna)",
+      "uk": "Могила (община)",
+      "it": "Mogila"
     }
   },
   {
@@ -1136,7 +1376,11 @@
       "es": "Novaci",
       "fr": "Novaci",
       "de": "Novaci",
-      "pt": "Novaci"
+      "pt": "Novaci",
+      "ru": "Новаци",
+      "pl": "Gmina Nowaci",
+      "uk": "Новаці",
+      "it": "Novaci"
     }
   },
   {
@@ -1152,7 +1396,13 @@
       "es": "Ohrid",
       "fr": "Ohrid",
       "de": "Ohrid",
-      "pt": "Ohrid"
+      "pt": "Ohrid",
+      "lt": "Ochrido savivaldybė",
+      "ru": "Охрид",
+      "pl": "Gmina Ochryda",
+      "lv": "Ohridas pašvaldība",
+      "uk": "Охрид (община)",
+      "it": "Comune di Ocrida"
     }
   },
   {
@@ -1168,7 +1418,13 @@
       "es": "Prilep",
       "fr": "Prilep",
       "de": "Prilep",
-      "pt": "Prilep"
+      "pt": "Prilep",
+      "lt": "Prilepo savivaldybė",
+      "ru": "Прилеп",
+      "pl": "Gmina Prilep",
+      "lv": "Prilepas pašvaldība",
+      "uk": "Прилеп (община)",
+      "it": "Comune di Prilep"
     }
   },
   {
@@ -1212,7 +1468,11 @@
       "es": "Dojran",
       "fr": "Dojran",
       "de": "Dojran",
-      "pt": "Dojran"
+      "pt": "Dojran",
+      "ru": "Дойран",
+      "pl": "Gmina Dojran",
+      "uk": "Дойран",
+      "it": "Dojran"
     },
     "alternate_names": [
       "Opstina Dojran",
@@ -1232,7 +1492,13 @@
       "es": "Struga",
       "fr": "Struga",
       "de": "Struga",
-      "pt": "Struga"
+      "pt": "Struga",
+      "lt": "Strugos savivaldybė",
+      "ru": "Струга",
+      "pl": "Gmina Struga",
+      "lv": "Strugas pašvaldība",
+      "uk": "Струга",
+      "it": "Struga"
     }
   },
   {
@@ -1248,7 +1514,13 @@
       "es": "Strumica",
       "fr": "Strumica",
       "de": "Strumica",
-      "pt": "Strumica"
+      "pt": "Strumica",
+      "lt": "Strumicos savivaldybė",
+      "ru": "Струмица",
+      "pl": "Gmina Strumica",
+      "lv": "Strumicas pašvaldība",
+      "uk": "Струмиця",
+      "it": "Strumica"
     }
   },
   {
@@ -1264,7 +1536,13 @@
       "es": "Tetovo",
       "fr": "Tetovo",
       "de": "Tetovo",
-      "pt": "Tetovo"
+      "pt": "Tetovo",
+      "lt": "Tetovo savivaldybė",
+      "ru": "Тетово",
+      "pl": "Gmina Tetowo",
+      "lv": "Tetovo pašvaldība",
+      "uk": "Тетово (община)",
+      "it": "Municipio di Tetovo"
     }
   },
   {
@@ -1300,7 +1578,11 @@
       "es": "Veles",
       "fr": "Veles",
       "de": "Veles",
-      "pt": "Veles"
+      "pt": "Veles",
+      "ru": "Велес",
+      "pl": "Gmina Wełes",
+      "uk": "Велес",
+      "it": "Veles"
     }
   },
   {
@@ -1332,6 +1614,20 @@
     "native_name": "Grad Skopje",
     "type": "municipality",
     "source": "geonames",
-    "external_id": "11398357"
+    "external_id": "11398357",
+    "labels": {
+      "en": "Skopje",
+      "lt": "Skopjė",
+      "ru": "Скопье",
+      "pl": "Wielkie Skopje",
+      "lv": "Skopje",
+      "et": "Skopje",
+      "uk": "Скопʼє",
+      "de": "Skopje (Verwaltungseinheit)",
+      "fr": "Skopje",
+      "es": "Skopie",
+      "it": "Grande Skopje",
+      "pt": "Skopje"
+    }
   }
 ]

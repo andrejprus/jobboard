@@ -29,6 +29,10 @@ mkdir -p "$web" "$application/bootstrap/cache" "$application/database" \
     "$application/storage/logs"
 
 cp -R app config lang resources routes "$application/"
+# The binary is owned by the operator. Its signed build digest belongs to the revision.
+apk="${JOBBOARD_PUBLISHER_PROJECT:-$project}/resources/android/jobboard.apk"
+test -f "$apk" && test ! -L "$apk" || { echo 'Отсутствует подписанный APK JobBoard' >&2; exit 1; }
+cp "$apk" "$application/resources/android/jobboard.apk"
 cp artisan composer.json composer.lock .env.example "$application/"
 cp bootstrap/app.php bootstrap/providers.php "$application/bootstrap/"
 python3 tools/deployment/release_catalog.py "$application/database/data"

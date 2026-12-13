@@ -34,8 +34,8 @@
       "components": 6,
       "apiOperations": 14,
       "factories": 1,
-      "translatedEnums": 2,
-      "enumCases": 21
+      "translatedEnums": 3,
+      "enumCases": 24
     },
     {
       "module": "ats-pipeline",
@@ -220,7 +220,7 @@
     {
       "module": "jobs",
       "pages": 16,
-      "components": 39,
+      "components": 43,
       "apiOperations": 27,
       "factories": 2,
       "translatedEnums": 19,
@@ -269,7 +269,7 @@
       "apiOperations": 6,
       "factories": 1,
       "translatedEnums": 5,
-      "enumCases": 21
+      "enumCases": 23
     },
     {
       "module": "notifications",
@@ -358,8 +358,8 @@
       "components": 0,
       "apiOperations": 13,
       "factories": 0,
-      "translatedEnums": 2,
-      "enumCases": 7
+      "translatedEnums": 6,
+      "enumCases": 32
     },
     {
       "module": "settings",
@@ -496,74 +496,74 @@
   "enumLocales": [
     {
       "locale": "de",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "en",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "es",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "et",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "fr",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "it",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "lt",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "lv",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "pl",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "pt",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "ru",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     },
     {
       "locale": "uk",
-      "expected": 593,
-      "found": 593,
+      "expected": 623,
+      "found": 623,
       "missing": []
     }
   ],
@@ -601,6 +601,7 @@
     "ProfessionalTaxonomySeeder.php",
     "PublicPoliciesSeeder.php",
     "RecruitmentDocumentsSeeder.php",
+    "RegionLabelsSeeder.php",
     "RegionsSeeder.php",
     "RegistrationTermsSeeder.php",
     "SeoSettingsSeeder.php",

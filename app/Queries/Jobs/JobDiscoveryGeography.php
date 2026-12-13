@@ -11,6 +11,8 @@ use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Queries\Geography\SearchLocationsQuery;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class JobDiscoveryGeography
 {
@@ -60,12 +62,47 @@ final readonly class JobDiscoveryGeography
     }
 
     /**
+     * The external list is bounded by the municipality map. Prefix these matches to
+     * the directory without loading thousands of settlements or repeating an entry.
+     *
+     * @param  array{country: ?Country, region: ?Region, city: ?City}  $location
+     * @param  array<int,int>  $totals
+     * @return LengthAwarePaginator<int,Country|Region|City>
+     */
+    public function withMunicipalities(JobDiscoveryKind $kind, array $location, Builder $native, array $totals, int $page, int $size): LengthAwarePaginator
+    {
+        $directory = $this->directory($kind, $location);
+        $ids = array_keys($totals);
+        $offset = ($page - 1) * $size;
+        $matches = (clone $directory)->whereKey($ids)->get()->sortByDesc(
+            static fn ($entry): int => $totals[$entry->id]
+        )->values();
+        /** @var \Illuminate\Support\Collection<int,Country|Region|City> $items */
+        $items = $matches->slice($offset, $size)->values();
+        $remaining = $directory->whereKeyNot($ids);
+        $total = $matches->count() + $remaining->count();
+        if ($items->count() < $size && $offset < $total) {
+            $more = $remaining->offset(max(0, $offset - $matches->count()))->limit($size - $items->count())->get();
+            $items = $items->concat($more);
+        }
+        if ($items->isNotEmpty()) {
+            $counts = $native->whereKey($items->pluck('id')->all())->get()->pluck('jobs_count', 'id');
+            foreach ($items as $item) {
+                $count = ($totals[$item->id] ?? 0) + ($counts[$item->id] ?? 0);
+                $item->setAttribute('jobs_count', $count ?: null);
+            }
+        }
+
+        return new LengthAwarePaginator($items, $total, $size, $page);
+    }
+
+    /**
      * Limit the correlated counts to addresses used by the current search.
      *
-     * @param  \Closure(Builder<JobListing>): Builder<JobListing> $filter
-     * @return \Illuminate\Database\Eloquent\Collection<int, City>
+     * @param  \Closure(Builder<JobListing>): Builder<JobListing>  $filter
+     * @return Collection<int, City>
      */
-    public function popularCities(\Closure $filter): \Illuminate\Database\Eloquent\Collection
+    public function popularCities(\Closure $filter): Collection
     {
         $structured = JobFormDetails::query()->whereNotNull('data->location->city_id')
             ->whereHas('job', $filter)->select('data->location->city_id');

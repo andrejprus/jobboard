@@ -9,7 +9,20 @@
     "external_id": "3413831",
     "alternate_names": [
       "Reykjavikurborg"
-    ]
+    ],
+    "labels": {
+      "lt": "Reikjavikas",
+      "ru": "Рейкьявик",
+      "pl": "Reykjavík",
+      "lv": "Reikjavīka",
+      "et": "Reykjavík",
+      "uk": "Рейкʼявік",
+      "de": "Reykjavík",
+      "fr": "Reykjavik",
+      "es": "Reikiavik",
+      "it": "Reykjavík",
+      "pt": "Reykjavík"
+    }
   },
   {
     "country_code": "IS",
@@ -22,7 +35,16 @@
     "alternate_names": [
       "Kopavogsbaer",
       "Kópavogsbær"
-    ]
+    ],
+    "labels": {
+      "en": "Kópavogsbær",
+      "lt": "Koupavoguras",
+      "ru": "Коупавогюр",
+      "lv": "Koubavogira",
+      "uk": "Коупавоґур",
+      "de": "Kópavogsbær",
+      "es": "Kópavogsbær"
+    }
   },
   {
     "country_code": "IS",
@@ -34,7 +56,20 @@
     "external_id": "3413544",
     "alternate_names": [
       "Seltjarnarneskaupstadur"
-    ]
+    ],
+    "labels": {
+      "en": "Seltjarnarnesbær",
+      "lt": "Seltjarnarnesas",
+      "ru": "Селтьярнарнес",
+      "pl": "Seltjarnarnes",
+      "et": "Seltjarnarnes",
+      "uk": "Селтьярнарнес",
+      "de": "Seltjarnarnes",
+      "fr": "Seltjarnarnes",
+      "es": "Seltjarnarnes",
+      "it": "Seltjarnarnes",
+      "pt": "Seltjarnarnes"
+    }
   },
   {
     "country_code": "IS",
@@ -63,7 +98,20 @@
     "external_id": "3416708",
     "alternate_names": [
       "Hafnarfjardarkaupstadur"
-    ]
+    ],
+    "labels": {
+      "lt": "Habnarfjorduras",
+      "ru": "Хабнарфьордюр",
+      "pl": "Hafnarfjörður",
+      "lv": "Habnarfjerdira",
+      "et": "Hafnarfjörður",
+      "uk": "Гапнарфʼєрдюр",
+      "de": "Hafnarfjörður",
+      "fr": "Hafnarfjörður",
+      "es": "Hafnarfjörður",
+      "it": "Hafnarfjörður",
+      "pt": "Hafnarfjörður"
+    }
   },
   {
     "country_code": "IS",
@@ -111,7 +159,10 @@
     "external_id": "9192633",
     "alternate_names": [
       "Grindavikurbaer"
-    ]
+    ],
+    "labels": {
+      "ru": "Гриндавикюрбайр"
+    }
   },
   {
     "country_code": "IS",
@@ -123,7 +174,14 @@
     "external_id": "9192632",
     "alternate_names": [
       "Sveitarfelagid Vogar"
-    ]
+    ],
+    "labels": {
+      "ru": "Вогар (община)",
+      "pl": "Vogar (gmina)",
+      "uk": "Воґар",
+      "de": "Vogar",
+      "fr": "Vogar"
+    }
   },
   {
     "country_code": "IS",
@@ -135,7 +193,10 @@
     "external_id": "12200082",
     "alternate_names": [
       "Sudurnesjabaer"
-    ]
+    ],
+    "labels": {
+      "ru": "Сюдюрнесьябайр"
+    }
   },
   {
     "country_code": "IS",
@@ -147,7 +208,18 @@
     "external_id": "3418655",
     "alternate_names": [
       "Akraneskaupstadur"
-    ]
+    ],
+    "labels": {
+      "lt": "Akranesas",
+      "ru": "Акранескёйпстадюр",
+      "et": "Akranes",
+      "uk": "Акранес",
+      "de": "Akranes",
+      "fr": "Akranes",
+      "es": "Akranes",
+      "it": "Akranes",
+      "pt": "Akranes"
+    }
   },
   {
     "country_code": "IS",
@@ -180,7 +252,12 @@
     "external_id": "3418080",
     "alternate_names": [
       "Borgarbyggd"
-    ]
+    ],
+    "labels": {
+      "lt": "Borgaras",
+      "ru": "Боргарбигд",
+      "uk": "Боргарбігд"
+    }
   },
   {
     "country_code": "IS",
@@ -192,7 +269,17 @@
     "external_id": "3426207",
     "alternate_names": [
       "Grundarfjardarbaer"
-    ]
+    ],
+    "labels": {
+      "ru": "Грюндарфьярдарбай",
+      "pl": "Grundarfjörður",
+      "et": "Grundarfjörður",
+      "de": "Grundarfjörður",
+      "fr": "Grundarfjörður",
+      "es": "Grundarfjörður",
+      "it": "Grundarfjörður",
+      "pt": "Grundarfjörður"
+    }
   },
   {
     "country_code": "IS",
@@ -201,7 +288,12 @@
     "native_name": "Eyja- og Miklaholtshreppur",
     "type": "municipality",
     "source": "geonames",
-    "external_id": "3417538"
+    "external_id": "3417538",
+    "labels": {
+      "ru": "Эйя-ог-Миклахольтсхреппюр",
+      "de": "Eyjar og Miklaholt",
+      "it": "Eyjar og Miklaholt"
+    }
   },
   {
     "country_code": "IS",
@@ -237,7 +329,10 @@
     "external_id": "3426206",
     "alternate_names": [
       "Dalabyggd"
-    ]
+    ],
+    "labels": {
+      "ru": "Далабиггд"
+    }
   },
   {
     "country_code": "IS",
@@ -249,7 +344,15 @@
     "external_id": "3426188",
     "alternate_names": [
       "Bolungarvikurkaupstadur"
-    ]
+    ],
+    "labels": {
+      "lt": "Bolungarvikas",
+      "de": "Bolungarvík",
+      "fr": "Bolungarvík",
+      "es": "Bolungarvík",
+      "it": "Bolungarvík",
+      "pt": "Bolungarvík"
+    }
   },
   {
     "country_code": "IS",
@@ -309,7 +412,10 @@
     "external_id": "3412885",
     "alternate_names": [
       "Sudavikurhreppur"
-    ]
+    ],
+    "labels": {
+      "ru": "Судавикюрхреппюр"
+    }
   },
   {
     "country_code": "IS",
@@ -321,7 +427,12 @@
     "external_id": "3418510",
     "alternate_names": [
       "Arneshreppur"
-    ]
+    ],
+    "labels": {
+      "ru": "Аурнесхреппюр",
+      "de": "Árnes",
+      "it": "Árnes"
+    }
   },
   {
     "country_code": "IS",
@@ -342,7 +453,10 @@
     "external_id": "9192470",
     "alternate_names": [
       "Strandabyggd"
-    ]
+    ],
+    "labels": {
+      "ru": "Страндабиггд"
+    }
   },
   {
     "country_code": "IS",
@@ -366,7 +480,17 @@
     "external_id": "3426210",
     "alternate_names": [
       "Hunathing Vestra"
-    ]
+    ],
+    "labels": {
+      "en": "Húnaþing vestra",
+      "ru": "Хунатинг-Вестра",
+      "pl": "Húnaþing vestra",
+      "de": "Húnaþing vestra",
+      "fr": "Húnaþing vestra",
+      "es": "Húnaþing vestra",
+      "it": "Húnaþing vestra",
+      "pt": "Húnaþing vestra"
+    }
   },
   {
     "country_code": "IS",
@@ -378,7 +502,10 @@
     "external_id": "9192469",
     "alternate_names": [
       "Sveitarfelagid Skagastroend"
-    ]
+    ],
+    "labels": {
+      "ru": "Община Скагастрёнд"
+    }
   },
   {
     "country_code": "IS",
@@ -402,7 +529,10 @@
     "external_id": "12504066",
     "alternate_names": [
       "Hunabyggd"
-    ]
+    ],
+    "labels": {
+      "ru": "Хунабиггд"
+    }
   },
   {
     "country_code": "IS",
@@ -414,7 +544,21 @@
     "external_id": "2633275",
     "alternate_names": [
       "Akureyrarkaupstadur"
-    ]
+    ],
+    "labels": {
+      "en": "Akureyrarbær",
+      "lt": "Akureiris",
+      "ru": "Акюрейри",
+      "pl": "Akureyri",
+      "lv": "Agireiri",
+      "et": "Akureyri",
+      "uk": "Акурейрі",
+      "de": "Akureyri",
+      "fr": "Akureyri",
+      "es": "Akureyri",
+      "it": "Akureyri",
+      "pt": "Akureyri"
+    }
   },
   {
     "country_code": "IS",
@@ -438,7 +582,11 @@
     "external_id": "9192468",
     "alternate_names": [
       "Fjallabyggd"
-    ]
+    ],
+    "labels": {
+      "ru": "Фьядлабиггд",
+      "uk": "Фʼядлабіґґд"
+    }
   },
   {
     "country_code": "IS",
@@ -450,7 +598,10 @@
     "external_id": "2632286",
     "alternate_names": [
       "Dalvikurbyggd"
-    ]
+    ],
+    "labels": {
+      "ru": "Дальвикюрбиггд"
+    }
   },
   {
     "country_code": "IS",
@@ -462,7 +613,10 @@
     "external_id": "3345264",
     "alternate_names": [
       "Eyjafjardarsveit"
-    ]
+    ],
+    "labels": {
+      "ru": "Эйяфьярдарсвейт"
+    }
   },
   {
     "country_code": "IS",
@@ -510,7 +664,11 @@
     "external_id": "2625781",
     "alternate_names": [
       "Tjoerneshreppur"
-    ]
+    ],
+    "labels": {
+      "de": "Tjörnes",
+      "it": "Tjörnes"
+    }
   },
   {
     "country_code": "IS",
@@ -546,7 +704,12 @@
     "external_id": "3345270",
     "alternate_names": [
       "Fjardabyggd"
-    ]
+    ],
+    "labels": {
+      "lt": "Fjardabigdas",
+      "ru": "Фьярдабиггд",
+      "uk": "Фьярдабіггд"
+    }
   },
   {
     "country_code": "IS",
@@ -558,7 +721,10 @@
     "external_id": "12504084",
     "alternate_names": [
       "Mulathing"
-    ]
+    ],
+    "labels": {
+      "ru": "Мулатинг"
+    }
   },
   {
     "country_code": "IS",
@@ -582,7 +748,12 @@
     "external_id": "2631712",
     "alternate_names": [
       "Fljotsdalshreppur"
-    ]
+    ],
+    "labels": {
+      "ru": "Фльоутсдальсхреппюр",
+      "de": "Fljótsdalur",
+      "it": "Fljótsdalur"
+    }
   },
   {
     "country_code": "IS",
@@ -605,7 +776,12 @@
     "source": "geonames",
     "external_id": "3412095",
     "labels": {
-      "fr": "Îles Vestmann"
+      "fr": "Îles Vestmann",
+      "en": "Vestmannaeyjabær",
+      "lt": "Vestmanaejaras",
+      "ru": "Вестманнаэйяр",
+      "uk": "Вестманнові острови",
+      "es": "Islas Vestman"
     },
     "alternate_names": [
       "Vestmannaeyjabaer",
@@ -622,7 +798,17 @@
     "external_id": "3426218",
     "alternate_names": [
       "Sveitarfelagid Arborg"
-    ]
+    ],
+    "labels": {
+      "ru": "Аурборг",
+      "pl": "Árborg",
+      "uk": "Аурборг",
+      "de": "Árborg",
+      "fr": "Árborg",
+      "es": "Árborg",
+      "it": "Árborg",
+      "pt": "Árborg"
+    }
   },
   {
     "country_code": "IS",
@@ -658,7 +844,10 @@
     "external_id": "3418486",
     "alternate_names": [
       "Asahreppur"
-    ]
+    ],
+    "labels": {
+      "ru": "Аусахреппюр"
+    }
   },
   {
     "country_code": "IS",
@@ -670,7 +859,16 @@
     "external_id": "3345274",
     "alternate_names": [
       "Rangarthing Eystra"
-    ]
+    ],
+    "labels": {
+      "en": "Rangárþing eystra",
+      "pl": "Rangárþing eystra",
+      "de": "Rangárþing eystra",
+      "fr": "Rangárþing eystra",
+      "es": "Rangárþing eystra",
+      "it": "Rangárþing eystra",
+      "pt": "Rangárþing eystra"
+    }
   },
   {
     "country_code": "IS",
@@ -682,7 +880,16 @@
     "external_id": "3345275",
     "alternate_names": [
       "Rangarthing Ytra"
-    ]
+    ],
+    "labels": {
+      "en": "Rangárþing ytra",
+      "pl": "Rangárþing ytra",
+      "de": "Rangárþing ytra",
+      "fr": "Rangárþing ytra",
+      "es": "Rangárþing ytra",
+      "it": "Rangárþing ytra",
+      "pt": "Rangárþing ytra"
+    }
   },
   {
     "country_code": "IS",
@@ -703,7 +910,16 @@
     "external_id": "3415760",
     "alternate_names": [
       "Hveragerdisbaer"
-    ]
+    ],
+    "labels": {
+      "lt": "Kveragerdis",
+      "ru": "Кверагерди",
+      "pl": "Hveragerði",
+      "uk": "Квераґерді",
+      "fr": "Hveragerði",
+      "it": "Hveragerði",
+      "pt": "Hveragerði"
+    }
   },
   {
     "country_code": "IS",
@@ -715,7 +931,15 @@
     "external_id": "3414073",
     "alternate_names": [
       "Sveitarfelagid OElfus"
-    ]
+    ],
+    "labels": {
+      "ru": "Эльфюс",
+      "pl": "Ölfus",
+      "de": "Ölfus",
+      "fr": "Ölfus",
+      "it": "Ölfus",
+      "pt": "Ölfus"
+    }
   },
   {
     "country_code": "IS",
@@ -751,7 +975,12 @@
     "external_id": "3426216",
     "alternate_names": [
       "Blaskogabyggd"
-    ]
+    ],
+    "labels": {
+      "lt": "Blaskogabigas",
+      "ru": "Блаускоугабиггд",
+      "uk": "Блаускоугабіггд"
+    }
   },
   {
     "country_code": "IS",
@@ -763,6 +992,9 @@
     "external_id": "9192636",
     "alternate_names": [
       "Floahreppur"
-    ]
+    ],
+    "labels": {
+      "it": "Flói"
+    }
   }
 ]

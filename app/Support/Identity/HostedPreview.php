@@ -2,6 +2,7 @@
 
 namespace App\Support\Identity;
 
+use App\Actions\Identity\PrepareRolePreview;
 use App\Enums\Localization\TranslationPermission;
 use App\Models\Users\User;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,7 @@ final readonly class HostedPreview
         private string $root,
         private string $generation,
         private array $accounts,
+        private bool $transient = false,
     ) {}
 
     // LoadConfiguration runs after the HTTP request is bound and before any providers boot.
@@ -66,13 +68,20 @@ final readonly class HostedPreview
     private static function load(Application $app, Request $request): ?self
     {
         $config = $app['config'];
-        if (! $app->isProduction() || ! $request->isSecure() || $request->getHost() !== self::HOST
-            || rtrim((string) $config->get('app.url'), '/') !== 'https://'.self::HOST || ! $config->get('app.key')) {
+        $host = $request->getHost();
+        if (! $app->isProduction() || ! $request->isSecure() || ! in_array($host, [self::HOST, 'jobboard.test'], true)
+            || rtrim((string) $config->get('app.url'), '/') !== 'https://'.$host || ! $config->get('app.key')) {
             return null;
         }
 
         $storage = realpath($app->storagePath());
         if ($storage === false) {
+            return null;
+        }
+        if (in_array($config->get('database.default'), ['mysql', 'mariadb'], true)) {
+            return self::transient($storage, $host, (string) $config->get('app.key'));
+        }
+        if ($host !== self::HOST) {
             return null;
         }
         $root = $storage.'/framework/jobboard-preview';
@@ -117,6 +126,28 @@ final readonly class HostedPreview
             ? new self($root, $data['generation'], $accounts) : null;
     }
 
+    private static function transient(string $storage, string $host, string $key): ?self
+    {
+        $root = $storage.'/framework/jobboard-roles';
+        foreach (['', '/storage', '/storage/app', '/storage/app/private', '/storage/app/public', '/storage/framework',
+            '/storage/framework/cache', '/storage/framework/cache/data', '/storage/framework/sessions', '/storage/framework/views', '/storage/logs'] as $directory) {
+            $path = $root.$directory;
+            if ((! is_dir($path) && ! @mkdir($path, 0700) && ! is_dir($path)) || realpath($path) !== $path || ! is_writable($path)) {
+                return null;
+            }
+        }
+        $generation = substr(hash_hmac('sha256', 'jobboard-roles:'.$host, $key), 0, 32);
+        $accounts = [];
+        foreach (self::ROLES as $role) {
+            $accounts[$role] = [
+                'email' => $role.'@preview.invalid',
+                'password' => substr(hash_hmac('sha256', 'jobboard-demo-login:'.$host.':'.$role, $key), 0, 20),
+            ];
+        }
+
+        return new self($root, $generation, $accounts, true);
+    }
+
     public function accepts(mixed $email): bool
     {
         return in_array($email, array_column($this->accounts, 'email'), true);
@@ -129,9 +160,14 @@ final readonly class HostedPreview
         }
 
         $selected = app()->bound(self::class);
+        if ($this->transient && ! $selected) {
+            return true;
+        }
         $connection = $selected ? 'sqlite' : 'jobboard_preview';
         try {
-            if (! $selected) {
+            if ($this->transient) {
+                app(PrepareRolePreview::class)->execute($this->accounts);
+            } elseif (! $selected) {
                 DB::build(['name' => $connection] + $this->database());
             }
             if (User::on($connection)->count() !== count(self::ROLES)) {
@@ -155,7 +191,7 @@ final readonly class HostedPreview
     private function database(): array
     {
         return [
-            'driver' => 'sqlite', 'database' => $this->accounts ? $this->root.'/database.sqlite' : ':memory:',
+            'driver' => 'sqlite', 'database' => $this->accounts && ! $this->transient ? $this->root.'/database.sqlite' : ':memory:',
             'prefix' => '', 'foreign_key_constraints' => true, 'busy_timeout' => 5000, 'transaction_mode' => 'IMMEDIATE',
         ];
     }
@@ -185,7 +221,7 @@ final readonly class HostedPreview
             'session.cookie' => 'jobboard_preview_session', 'session.path' => '/', 'session.domain' => null,
             'session.connection' => null, 'session.store' => null, 'session.encrypt' => true,
             'session.secure' => true, 'session.http_only' => true, 'session.same_site' => 'lax',
-            'sanctum.stateful' => [self::HOST],
+            'sanctum.stateful' => [parse_url($config->get('app.url'), PHP_URL_HOST)],
             'cache.default' => 'file', 'cache.prefix' => 'preview_'.$this->generation,
             'cache.stores' => [
                 'file' => ['driver' => 'file', 'path' => $cache, 'lock_path' => $cache],

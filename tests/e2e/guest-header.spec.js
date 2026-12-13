@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, openInterfaceLanguages, selectInterfaceLanguage } from './helpers';
 
-test('guest controls and navigation occupy separate rows without clipping in every language', async ({ page }, testInfo) => {
+test('guest header shows all tablet actions and a single phone menu column in every language', async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -11,19 +11,41 @@ test('guest controls and navigation occupy separate rows without clipping in eve
     const menu = await openInterfaceLanguages(flag);
     const locales = await menu.getByRole('menuitemradio').evaluateAll((items) => items.map((item) => item.dataset.locale));
     await page.keyboard.press('Escape');
-    expect(locales.length).toBeGreaterThan(1);
+    expect(locales.length).toBeGreaterThanOrEqual(12);
+    const trigger = header.locator('[aria-haspopup="dialog"]');
+    const drawer = page.getByRole('dialog');
     for (const locale of locales) {
         await selectInterfaceLanguage(flag, locale);
         await expect(flag).toHaveAttribute('data-locale', locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
-        for (const width of [1440, 1024, 768, 640, 520, 390, 320]) {
+        for (const width of [1440, 1024, 820, 768, 640, 639, 520, 430, 390, 375, 320]) {
             await page.setViewportSize({ width, height: 900 });
-            await expect(header.locator('.public-navigation-bar a[href="/login"]')).toBeVisible();
-            await expect(header.locator('.public-navigation-bar a[href="/register"]')).toBeVisible();
-            await expect(header.locator('[aria-haspopup="dialog"]')).toHaveCount(width < 1024 ? 1 : 0);
+            const mobile = width < 640;
+            await expect(trigger).toHaveCount(mobile ? 1 : 0);
+            await expect(header.locator('.public-navigation-link')).toHaveCount(mobile ? 0 : 6);
+            const container = mobile ? drawer : header;
+            if (mobile) {
+                await expect(header.locator('a[href="/jobs"]')).toBeVisible();
+                await trigger.press('Enter');
+                await expect(drawer).toBeVisible();
+                await expect(drawer.getByRole('link')).toHaveCount(8);
+                await expect.poll(() => drawer.getByRole('link').evaluateAll((links) => {
+                    const boxes = links.map((link) => link.getBoundingClientRect());
+                    return boxes.every((box, i) => box.height >= 44 && box.width === boxes[0].width
+                        && box.left === boxes[0].left && (!i || box.top >= boxes[i - 1].bottom - 1)
+                        && !!links[i].querySelector('svg') && links[i].scrollWidth <= links[i].clientWidth + 1);
+                }), { message: locale + ' drawer at ' + width }).toBe(true);
+            }
+            await expect(container.locator('a[href="/login"]')).toBeVisible();
+            await expect(container.locator('a[href="/register"]')).toBeVisible();
+            await expect(container.locator('a[href="/about"]')).toHaveAttribute('aria-current', 'page');
+            if (mobile) {
+                await page.keyboard.press('Escape');
+                await expect(trigger).toBeFocused();
+            }
             await expect.poll(() => header.evaluate((element) => {
                 const bar = element.querySelector('.public-navigation-bar');
-                const top = [...bar.querySelectorAll('a, [data-test="interface-language"]')].map((item) => item.getBoundingClientRect());
+                const top = [...bar.querySelectorAll('a, button')].map((item) => item.getBoundingClientRect());
                 const links = [...element.querySelectorAll('.public-navigation-link')].filter((item) => item.offsetWidth);
                 const labels = [...element.querySelectorAll('a span')].filter((item) => item.offsetWidth > 1);
                 return {
@@ -32,7 +54,7 @@ test('guest controls and navigation occupy separate rows without clipping in eve
                         && (!i || box.left >= top[i - 1].right)),
                     edges: Math.abs(top[0].left - bar.getBoundingClientRect().left) <= 1
                         && Math.abs(top.at(-1).right - bar.getBoundingClientRect().right) <= 1,
-                    menu: links.length > 0 && links.every((link) => link.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom - 1),
+                    menu: links.every((link) => link.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom - 1),
                     clipped: labels.filter((item) => item.scrollWidth > item.clientWidth + 1).map((item) => item.innerText),
                 };
             }), { message: locale + ' at ' + width }).toEqual({ aligned: true, edges: true, menu: true, clipped: [] });
@@ -42,13 +64,6 @@ test('guest controls and navigation occupy separate rows without clipping in eve
             }
         }
     }
-    const trigger = header.locator('[aria-haspopup="dialog"]');
-    await trigger.press('Enter');
-    const drawer = page.getByRole('dialog');
-    await expect(drawer).toBeVisible();
-    await expect(drawer.locator('a[href="/jobs"]')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(trigger).toBeFocused();
     expect(errors).toEqual([]);
 });
 
@@ -63,6 +78,9 @@ test('resizing transfers focus from a removed guest link to the menu', async ({ 
     await page.setViewportSize({ width: 390, height: 844 });
     const trigger = header.locator('[aria-haspopup="dialog"]');
     await expect(trigger).toBeFocused();
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await trigger.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(header.locator('.public-navigation-link').first()).toBeFocused();
 });

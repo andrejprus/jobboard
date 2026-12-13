@@ -458,7 +458,7 @@
     "PublicReferenceEntry": {
       "paths?": ["@OccupationPath"], "related_category_ids?": ["integer"],
       "id": "integer", "registry_id": "integer|null", "code": "string", "name": "string", "description": "string|null", "icon": "string|null",
-      "category_id?": "integer", "category_key?": "string", "subcategory_id?": "integer", "subcategory_code?": "string", "lpk?": "boolean",
+      "category_id?": "integer", "category_key?": "string", "subcategory_id?": "integer", "subcategory_code?": "string", "lpk?": "boolean", "sodra_k6?": "string",
       "parent_id": "integer|null", "parent_kind": "string|null", "sort_order": "integer", "is_active": "boolean", "active": "boolean",
       "created_at": "string|null", "updated_at": "string|null"
     },
@@ -622,12 +622,14 @@
       "development_document?": "object|null", "hiring_process_document?": "object|null"
     },
     "JobFilterLabel": {"field": "string", "value": "string", "label": "string"},
-    "CandidateJobSearchPage": {"data": ["@CandidateJobSearchResult", 12], "filter_labels?": ["@JobFilterLabel", 160], "links": "@PageLinks", "meta": "@PageMeta"},
+    "CandidateJobSearchPage": {"uzt?":"@UztResults", "data": ["@CandidateJobSearchResult", 12], "filter_labels?": ["@JobFilterLabel", 160], "links": "@PageLinks", "meta": "@PageMeta"},
     "CandidateJobSearchResult": {"$extends": "PublicJob", "is_favorite": "boolean"},
     "SavedJobSearch": {"id": "integer", "filter_labels?": ["@JobFilterLabel", 160], "title": "string", "filters": "object", "created_at": "string|null"},
     "SavedJobSearchResponse": {"data": "@SavedJobSearch"},
     "SavedJobSearchPage": {"data": ["@SavedJobSearch", 20], "links": "@PageLinks", "meta": "@PageMeta"},
-    "PublicJobPage": {"data": ["@PublicJob", 10], "filter_labels?": ["@JobFilterLabel", 160], "links": "@PageLinks", "meta": "@PageMeta"},
+    "UztVacancy": {"number":"string","title":"string","employer":"string","municipality":"string","summary":"string","pay":"string|null","pay_basis":"string|null","currency":"string|null","lpk":"string|null","sodra_k6":"string|null","expires_on":"string","url":"string","source_url":"string","license_url":"string"},
+    "UztResults": {"total":"integer","last_page":"integer","data":["@UztVacancy", 12]},
+    "PublicJobPage": {"uzt?":"@UztResults", "data": ["@PublicJob", 10], "filter_labels?": ["@JobFilterLabel", 160], "links": "@PageLinks", "meta": "@PageMeta"},
     "PublicMediaImage": {"url": "string", "width": "integer", "height": "integer", "alt": "string", "synthetic": "boolean", "credit?": {"name": "string", "source_url": "string", "license": "string", "license_url": "string"}},
     "AdminMediaImage": {"id": "integer", "name": "string", "size_bytes": "integer", "source": "string", "license": "string", "usage": "integer", "can_delete": "boolean", "alt_text": "object", "image": "@PublicMediaImage"},
     "AdminMediaImagePage": {"data": ["@AdminMediaImage", 50], "links": "object", "meta": "object"},
@@ -642,7 +644,7 @@
       "filters": {"category_id?": "integer", "subcategory_id?": "integer", "profession_id?": "integer",
         "country_code?": "string", "region_id?": "integer", "city_id?": "integer"},
       "children_kind": "string|null", "children": ["@JobDiscoveryNode", 24], "page": "integer", "last_page": "integer",
-      "jobs_count": "integer|null", "latest_jobs": ["@PublicHomeJob", 6], "cities": ["@JobDiscoveryNode", 8],
+      "uzt?": "@UztResults", "jobs_count": "integer|null", "latest_jobs": ["@PublicHomeJob", 6], "cities": ["@JobDiscoveryNode", 8],
       "popular_professions": [{"id": "integer", "name": "string", "jobs_count": "integer"}, 8],
       "categories": ["@JobDiscoveryNode", 8],
       "companies": [{"id": "integer", "name": "string", "slug": "string", "logo": "string|null", "verified": "boolean", "jobs_count": "integer"}, 8],
@@ -654,7 +656,7 @@
     }},
     "OnboardingUpdate": {"operation": "string", "step?": "string", "version": "integer"},
     "PublicHomeResponse": {"data": {
-      "total_jobs": "integer", "total_hiring_companies": "integer", "latest_jobs": ["@PublicHomeJob", 6],
+      "uzt?": "@UztResults", "total_jobs": "integer", "total_hiring_companies": "integer", "latest_jobs": ["@PublicHomeJob", 6],
       "categories": [{"id": "integer", "name": "string", "icon": "string|null", "jobs_count": "integer"}, 6],
       "companies": [{"id": "integer", "name": "string", "slug": "string", "logo": "string|null", "description": "string|null", "website": "string|null", "verified": "boolean", "jobs_count": "integer"}, 4],
       "cities": [{"name": "string", "country": "string", "jobs_count": "integer"}, 8]

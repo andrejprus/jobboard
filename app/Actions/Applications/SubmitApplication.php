@@ -3,8 +3,8 @@
 namespace App\Actions\Applications;
 
 use App\Data\Applications\ApplicationSubmission;
-use App\Data\Applications\ApplicationSubmissionFailure;
 use App\Enums\Applications\ApplicationStatus;
+use App\Enums\Applications\ApplicationSubmissionFailure;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
 use App\Models\Resumes\ResumeVersion;

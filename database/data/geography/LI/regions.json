@@ -9,7 +9,19 @@
     "external_id": "3042074",
     "alternate_names": [
       "Balzers"
-    ]
+    ],
+    "labels": {
+      "en": "Balzers",
+      "lt": "Balcersas",
+      "ru": "Бальцерс",
+      "pl": "Balzers",
+      "uk": "Бальцерс",
+      "de": "Balzers",
+      "fr": "Balzers",
+      "es": "Balzers",
+      "it": "Balzers",
+      "pt": "Balzers"
+    }
   },
   {
     "country_code": "LI",
@@ -60,7 +72,12 @@
     "native_name": "Planken",
     "type": "municipality",
     "source": "geonames",
-    "external_id": "3042050"
+    "external_id": "3042050",
+    "labels": {
+      "lt": "Plankenas",
+      "ru": "Планкен",
+      "uk": "Планкен"
+    }
   },
   {
     "country_code": "LI",
@@ -97,7 +114,12 @@
     "native_name": "Schellenberg",
     "type": "municipality",
     "source": "geonames",
-    "external_id": "3042038"
+    "external_id": "3042038",
+    "labels": {
+      "lt": "Šelenbergas",
+      "ru": "Шелленберг",
+      "uk": "Шелленберг"
+    }
   },
   {
     "country_code": "LI",
@@ -134,6 +156,12 @@
     "native_name": "Vaduz",
     "type": "municipality",
     "source": "geonames",
-    "external_id": "3042031"
+    "external_id": "3042031",
+    "labels": {
+      "lt": "Vaducas",
+      "ru": "Вадуц",
+      "lv": "Vaduca",
+      "uk": "Вадуц"
+    }
   }
 ]

@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\JobCategories;
 
+use App\Actions\JobCategories\ImportLpkCatalog;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillSynonym;
+use App\Services\JobCategories\LpkDataset;
 use Database\Seeders\SystemReferencesSeeder;
 use Database\Seeders\SystemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,6 +22,31 @@ final class ReferenceCatalogTest extends TestCase
 {
     use RefreshDatabase;
     use UsesGeographySeedFixture;
+
+    public function test_only_lpk_professions_expose_four_digit_sodra_codes_without_losing_leading_zeroes(): void
+    {
+        app(ImportLpkCatalog::class)->run(LpkDataset::read(LpkDataset::locales()));
+        $public = '/api/v1/public/references/';
+        $admin = '/api/v1/admin/references/';
+        $this->getJson($public.'professions?locale=lt&include_paths=1&q=833204')
+            ->assertOk()->assertJsonPath('data.0.code', '833204')
+            ->assertJsonPath('data.0.name', 'Sunkiasvorio sunkvežimio vairuotojas')
+            ->assertJsonPath('data.0.sodra_k6', '8332');
+        $this->getJson($public.'professions?codes[]=011001')
+            ->assertOk()->assertJsonPath('data.0.sodra_k6', '0110');
+        $this->getJson($public.'subcategories?codes[]=8332')
+            ->assertOk()->assertJsonPath('data.0.lpk', true)->assertJsonMissingPath('data.0.sodra_k6');
+
+        Sanctum::actingAs($this->admin());
+        $this->getJson($admin.'professions?codes[]=833204')
+            ->assertOk()->assertJsonPath('data.0.sodra_k6', '8332');
+        $branch = ReferenceEntry::query()->fromLpk()->where('code', '8332')->sole();
+        $custom = $this->postJson($admin.'professions', [
+            'code' => '888888', 'name' => 'Local transport role', 'parent_id' => $branch->id,
+        ])->assertCreated()->assertJsonMissingPath('data.sodra_k6')->json('data.id');
+        $this->getJson($public.'professions?ids[]='.$custom)
+            ->assertOk()->assertJsonPath('data.0.code', '888888')->assertJsonMissingPath('data.0.sodra_k6');
+    }
 
     public function test_taxonomy_icons_inherit_and_reset_without_seeding_overrides(): void
     {

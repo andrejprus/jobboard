@@ -31,7 +31,8 @@ test('admin geography discloses individual branches and supports keyboard naviga
     await expect(page.getByRole('navigation', { name: 'Location path' })).toContainText('Vilnius County');
     await expect.poll(() => requested.filter((path) => path.endsWith('/cities')).length).toBe(1);
 
-    await page.getByRole('searchbox', { name: 'Search geography' }).fill('Siauliai');
+    await page.getByRole('combobox', { name: 'Search geography' }).fill('Siauliai');
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: /Šiauliai/ }).first()).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
 
@@ -42,7 +43,7 @@ test('admin geography discloses individual branches and supports keyboard naviga
     await selectInterfaceLanguage(language, 'pl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
     await expect(page.getByRole('heading', { name: 'Geografia', exact: true })).toBeVisible();
-    await expect(page.getByRole('searchbox', { name: /szukaj|wyszukaj/i })).toHaveValue('Siauliai');
+    await expect(page.getByRole('combobox', { name: /szukaj|wyszukaj/i })).toHaveValue('Siauliai');
     await selectInterfaceLanguage(language, 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });

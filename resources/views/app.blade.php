@@ -7,6 +7,9 @@
     <link rel="manifest" href="{{ route('web.pwa.manifest', absolute: false) }}" />
     <link rel="apple-touch-icon" sizes="180x180" href="/pwa/apple-touch-icon.png" />
     <meta name="pwa-connection-url" content="{{ route('web.pwa.offline', absolute: false) }}" />
+    @if (!empty($androidRelease))
+    <meta name="android-release" content="{{ $androidRelease['url'] }}" data-version="{{ $androidRelease['version'] }}" data-bytes="{{ $androidRelease['bytes'] }}" data-sha256="{{ $androidRelease['sha256'] }}">
+    @endif
     <meta name="theme-color" content="#2563eb" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     {{-- Client navigation tracks the page-specific metadata between the title and site identity. --}}
@@ -78,11 +81,48 @@
         @include('errors.recovery-panel', $recovery)
       </main>
       @endif
+      @isset($portalLabels)
+      <header class="ui-container flex flex-wrap items-center gap-3 py-4" data-size="page" data-padded="true">
+        <x-action icon="home" :href="route('web.public.home', $portalLang, false)">{{ config('app.name') }}</x-action>
+        <x-action icon="briefcase" data-variant="secondary" :href="route('web.public.jobs', $portalLang, false)">{{ $portalLabels['navigation.public.jobs'] }}</x-action>
+        @guest
+            <x-action icon="login" data-variant="secondary" :href="route('web.workspace', ['cabinet' => 'login', ...$portalLang], false)">{{ $portalLabels['navigation.login'] }}</x-action>
+        @endguest
+        @if (count($publicLanguages['languages'] ?? []) > 1 && request()->routeIs('web.discovery.*', 'web.public.*', 'web.jobs.*', 'web.info'))
+        <noscript>
+          <details>
+            <summary class="ui-button" data-variant="secondary">
+              <x-lucide-icon name="languages" />{{ $portalLabels['navigation.language.label'] }} · {{ strtoupper($pageLocale) }}
+            </summary>
+            <div class="mt-2 flex flex-wrap gap-2">
+              @foreach ($publicLanguages['languages'] as $option)
+                <x-action icon="languages" :lang="$option['code']" data-variant="secondary"
+                    :href="url()->query(route(request()->route()->getName(), request()->route()->parameters(), false), [...($publicContent['pagination_query'] ?? []), ...request()->only('page'), 'lang' => $option['code']])">{{ $option['native_name'] ?? $option['name'] }}</x-action>
+              @endforeach
+            </div>
+          </details>
+        </noscript>
+        @endif
+      </header>
+      @endisset
+      @isset($portalPage)
+      @include('seo.portal')
+      @endisset
+      @isset($workspacePage)
+      @include('seo.workspace')
+      @endisset
       @isset($publicContent)
       @include('seo.public-content', ['content' => $publicContent])
       @endisset
+      @isset($portalLabels)
+      <footer class="ui-container flex flex-wrap gap-2 py-4 text-sm" data-size="page" data-padded="true">
+        <x-action icon="help-circle" data-variant="secondary" :href="route('web.info', ['info' => 'help', ...$portalLang], false)">{{ $portalLabels['navigation.footer.helpCenter'] }}</x-action>
+        <x-action icon="download" data-variant="secondary" :href="route('web.public.mobile-app', $portalLang, false)">{{ $portalLabels['navigation.footer.mobile'] }}</x-action>
+        <x-action icon="history" lang="lt" data-variant="secondary" :href="route('web.info', ['info' => 'changelog', ...$portalLang], false)">{{ $historyLabels['title'] }}</x-action>
+      </footer>
+      @endisset
       <div class="ui-container" data-size="page" data-padded="true">
-        @unless(isset($publicContent) || isset($recovery))
+        @unless(isset($publicContent) || isset($portalPage) || isset($workspacePage) || isset($recovery))
         <div id="app-startup-loading" class="space-y-4" data-test="startup-skeleton">
           <p class="text-sm text-secondary" role="status">{{ __('runtime.startup.loading') }}</p>
           <div class="space-y-4" aria-hidden="true">

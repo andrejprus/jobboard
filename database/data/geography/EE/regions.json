@@ -61,7 +61,8 @@
       "uk": "Іда-Вірумаа",
       "pl": "Virumaa Wschodnia",
       "ru": "Ида-Вирумаа",
-      "pt": "Ida-Virumaa"
+      "pt": "Ida-Virumaa",
+      "it": "Ida-Virumaa"
     }
   },
   {
@@ -81,7 +82,9 @@
       "lv": "Jegevas apriņķis",
       "uk": "Йигевамаа",
       "ru": "Йыгевамаа",
-      "pt": "Jogevamaa"
+      "pt": "Jogevamaa",
+      "pl": "Jõgevamaa",
+      "it": "Jõgevamaa"
     },
     "alternate_names": [
       "Jõgevamaa"
@@ -104,7 +107,9 @@
       "lv": "Jervas apriņķis",
       "uk": "Ярвамаа",
       "ru": "Ярвамаа",
-      "pt": "Jaervamaa"
+      "pt": "Jaervamaa",
+      "pl": "Järvamaa",
+      "it": "Järvamaa"
     },
     "alternate_names": [
       "Järvamaa"
@@ -127,7 +132,9 @@
       "lv": "Lēnes apriņķis",
       "uk": "Ляянемаа",
       "ru": "Ляэнемаа",
-      "pt": "Ocidental"
+      "pt": "Ocidental",
+      "pl": "Läänemaa",
+      "it": "Läänemaa"
     },
     "alternate_names": [
       "Laeaene"
@@ -151,7 +158,8 @@
       "uk": "Ляяне-Вірумаа",
       "pl": "Virumaa Zachodnia",
       "ru": "Ляэне-Вирумаа",
-      "pt": "Viru Ocidental"
+      "pt": "Viru Ocidental",
+      "it": "Lääne-Virumaa"
     },
     "alternate_names": [
       "Laeaene-Virumaa",
@@ -175,7 +183,9 @@
       "lv": "Pelvas apriņķis",
       "uk": "Пилвамаа",
       "ru": "Пылвамаа",
-      "pt": "Polvamaa"
+      "pt": "Polvamaa",
+      "pl": "Põlvamaa",
+      "it": "Põlvamaa"
     },
     "alternate_names": [
       "Põlvamaa"
@@ -199,7 +209,8 @@
       "uk": "Пярнумаа",
       "pl": "Parnawa",
       "ru": "Пярнумаа",
-      "pt": "Paernumaa"
+      "pt": "Paernumaa",
+      "it": "Pärnumaa"
     },
     "alternate_names": [
       "Pärnumaa"
@@ -222,7 +233,9 @@
       "lv": "Raplas apriņķis",
       "uk": "Рапламаа",
       "ru": "Рапламаа",
-      "pt": "Raplamaa"
+      "pt": "Raplamaa",
+      "pl": "Raplamaa",
+      "it": "Raplamaa"
     }
   },
   {
@@ -265,7 +278,8 @@
       "uk": "Тартумаа",
       "pl": "Tartu",
       "ru": "Тартумаа",
-      "pt": "Tartu"
+      "pt": "Tartu",
+      "it": "Tartumaa"
     }
   },
   {
@@ -285,7 +299,9 @@
       "lv": "Valgas apriņķis",
       "uk": "Валгамаа",
       "ru": "Валгамаа",
-      "pt": "Valgamaa"
+      "pt": "Valgamaa",
+      "pl": "Valgamaa",
+      "it": "Valgamaa"
     }
   },
   {
@@ -327,7 +343,9 @@
       "lv": "Veru apriņķis",
       "uk": "Вирумаа",
       "ru": "Вырумаа",
-      "pt": "Vorumaa"
+      "pt": "Vorumaa",
+      "pl": "Võrumaa",
+      "it": "Võrumaa"
     },
     "alternate_names": [
       "Võrumaa"

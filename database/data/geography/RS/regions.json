@@ -6,7 +6,20 @@
     "native_name": "Belgrade",
     "type": "district",
     "source": "geonames",
-    "external_id": "8199669"
+    "external_id": "8199669",
+    "labels": {
+      "en": "Beograd",
+      "lt": "Belgradas",
+      "ru": "Белград",
+      "pl": "Belgrad",
+      "lv": "Belgrada",
+      "et": "Belgrad",
+      "uk": "Белград",
+      "de": "Belgrad",
+      "es": "Belgrado",
+      "it": "Belgrado",
+      "pt": "Belgrado"
+    }
   },
   {
     "country_code": "RS",
@@ -17,7 +30,18 @@
     "source": "geonames",
     "external_id": "7581808",
     "labels": {
-      "en": "North Bačka District"
+      "en": "North Bačka District",
+      "lt": "Šiaurinis Bačkos regionas",
+      "ru": "Северно-Бачский округ",
+      "pl": "Okręg północnobacki",
+      "lv": "Ziemeļbačkas apgabals",
+      "et": "Põhja-Bačka",
+      "uk": "Північно-Бацький округ",
+      "de": "Okrug Severna Bačka",
+      "fr": "Bačka septentrionale",
+      "es": "Distrito de Bačka del Norte",
+      "it": "Distretto della Bačka Settentrionale",
+      "pt": "Distrito Norte de Backa"
     },
     "alternate_names": [
       "North Backa",
@@ -33,7 +57,18 @@
     "source": "geonames",
     "external_id": "7581906",
     "labels": {
-      "en": "Central Banat District"
+      "en": "Central Banat District",
+      "lt": "Centrinio Banato apskritis",
+      "ru": "Средне-Банатский округ",
+      "pl": "Okręg środkowobanacki",
+      "lv": "Centrālbanatas apgabals",
+      "et": "Kesk-Banat",
+      "uk": "Середньо-Банатський округ",
+      "de": "Okrug Srednji Banat",
+      "fr": "Banat central",
+      "es": "Distrito de Banato Central",
+      "it": "Distretto del Banato Centrale",
+      "pt": "Distrito Central de Banat"
     },
     "alternate_names": [
       "Central Banat"
@@ -48,7 +83,18 @@
     "source": "geonames",
     "external_id": "7581905",
     "labels": {
-      "en": "North Banat District"
+      "en": "North Banat District",
+      "lt": "Šiaurės Banato apskritis",
+      "ru": "Северно-Банатский округ",
+      "pl": "Okręg północnobanacki",
+      "lv": "Ziemeļbanatas apgabals",
+      "et": "Põhja-Banat",
+      "uk": "Північно-Банатський округ",
+      "de": "Okrug Severni Banat",
+      "fr": "Banat septentrional",
+      "es": "Distrito de Banato del Norte",
+      "it": "Distretto del Banato Settentrionale",
+      "pt": "Distrito Norte de Banat"
     },
     "alternate_names": [
       "North Banat"
@@ -64,7 +110,21 @@
     "external_id": "7581797",
     "alternate_names": [
       "South Banat"
-    ]
+    ],
+    "labels": {
+      "en": "South Banat",
+      "lt": "Pietų Banato apskritis",
+      "ru": "Южно-Банатский округ",
+      "pl": "Okręg południowobanacki",
+      "lv": "Dienvidbanatas apgabals",
+      "et": "Lõuna-Banat",
+      "uk": "Південно-Банатський округ",
+      "de": "Okrug Južni Banat",
+      "fr": "Banat méridional",
+      "es": "Distrito de Banato del Sur",
+      "it": "Distretto del Banato Meridionale",
+      "pt": "Distrito Sul de Banat"
+    }
   },
   {
     "country_code": "RS",
@@ -76,7 +136,17 @@
     "external_id": "7581911",
     "labels": {
       "de": "Westliche Batschka",
-      "en": "West Bačka District"
+      "en": "West Bačka District",
+      "lt": "Vakarų Bačkos apskritis",
+      "ru": "Западно-Бачский округ",
+      "pl": "Okręg zachodniobacki",
+      "lv": "Rietumbačkas apgabals",
+      "et": "Lääne-Bačka",
+      "uk": "Західно-Бацький округ",
+      "fr": "Bačka occidentale",
+      "es": "Distrito de Bačka del Oeste",
+      "it": "Distretto della Bačka Occidentale",
+      "pt": "Distrito de Backa Oeste"
     },
     "alternate_names": [
       "West Backa",
@@ -94,7 +164,21 @@
     "alternate_names": [
       "South Backa",
       "South Bačka"
-    ]
+    ],
+    "labels": {
+      "en": "South Bačka",
+      "lt": "Pietų Bačkos apskritis",
+      "ru": "Южно-Бачский округ",
+      "pl": "Okręg południowobacki",
+      "lv": "Dienvidbačkas apgabals",
+      "et": "Lõuna-Bačka",
+      "uk": "Південно-Бацький округ",
+      "de": "Okrug Južna Bačka",
+      "fr": "Bačka méridionale",
+      "es": "Distrito de Bačka del Sur",
+      "it": "Distretto della Bačka Meridionale",
+      "pt": "Distrito Sul de Backa"
+    }
   },
   {
     "country_code": "RS",
@@ -106,7 +190,21 @@
     "external_id": "7581907",
     "alternate_names": [
       "Srem"
-    ]
+    ],
+    "labels": {
+      "en": "Srem",
+      "lt": "Sremo apskritis",
+      "ru": "Сремский округ",
+      "pl": "Okręg sremski",
+      "lv": "Sremas apgabals",
+      "et": "Sremi ringkond",
+      "uk": "Сремський округ",
+      "de": "Okrug Srem",
+      "fr": "Syrmie",
+      "es": "Distrito de Sirmia",
+      "it": "Distretto della Sirmia",
+      "pt": "Distrito de Srem"
+    }
   },
   {
     "country_code": "RS",
@@ -119,7 +217,20 @@
     "alternate_names": [
       "Macva",
       "Mačva"
-    ]
+    ],
+    "labels": {
+      "en": "Mačva",
+      "lt": "Mačvos apskritis",
+      "ru": "Мачванский округ",
+      "pl": "Okręg maczwański",
+      "lv": "Mačvas apgabals",
+      "uk": "Район Мачва",
+      "de": "Okrug Mačva",
+      "fr": "Mačva",
+      "es": "Distrito de Mačva",
+      "it": "Distretto di Mačva",
+      "pt": "Distrito de Mačva"
+    }
   },
   {
     "country_code": "RS",
@@ -131,7 +242,20 @@
     "external_id": "7581798",
     "alternate_names": [
       "Kolubara"
-    ]
+    ],
+    "labels": {
+      "en": "Kolubara",
+      "lt": "Kolubaros apskritis",
+      "ru": "Колубарский округ",
+      "pl": "Okręg kolubarski",
+      "lv": "Kolubaras apgabals",
+      "uk": "Район Колубара",
+      "de": "Okrug Kolubara",
+      "fr": "Kolubara",
+      "es": "Distrito de Kolubara",
+      "it": "Distretto di Kolubara",
+      "pt": "Distrito de Kolubara"
+    }
   },
   {
     "country_code": "RS",
@@ -142,7 +266,17 @@
     "source": "geonames",
     "external_id": "7581804",
     "labels": {
-      "en": "Podunavlje District"
+      "en": "Podunavlje District",
+      "lt": "Podunavlės apskritis",
+      "ru": "Подунайский округ",
+      "pl": "Okręg podunajski",
+      "lv": "Podunavļes apgabals",
+      "uk": "Подунайський Район",
+      "de": "Okrug Podunavlje",
+      "fr": "Podunavlje",
+      "es": "Distrito de Podunavlje",
+      "it": "Distretto di Podunavlje",
+      "pt": "Distrito de Podunavlje"
     }
   },
   {
@@ -154,7 +288,17 @@
     "source": "geonames",
     "external_id": "7581794",
     "labels": {
-      "en": "Branicevo District"
+      "en": "Branicevo District",
+      "lt": "Braničevo apskritis",
+      "ru": "Браничевский округ",
+      "pl": "Okręg braniczewski",
+      "lv": "Braničevas apgabals",
+      "uk": "Бранічевський район",
+      "de": "Okrug Braničevo",
+      "fr": "Braničevo",
+      "es": "Distrito de Braničevo",
+      "it": "Distretto di Braničevo",
+      "pt": "Braničevo"
     },
     "alternate_names": [
       "Branicevo"
@@ -170,7 +314,18 @@
     "external_id": "7581908",
     "alternate_names": [
       "Sumadija"
-    ]
+    ],
+    "labels": {
+      "lt": "Šumadijos apskritis",
+      "ru": "Шумадийский округ",
+      "pl": "Okręg szumadijski",
+      "lv": "Šumadijas apgabals",
+      "uk": "Район Шумадія",
+      "de": "Okrug Šumadija",
+      "es": "Distrito de Šumadija",
+      "it": "Distretto di Šumadija",
+      "pt": "Distrito de Sumadija"
+    }
   },
   {
     "country_code": "RS",
@@ -182,7 +337,20 @@
     "external_id": "7581805",
     "alternate_names": [
       "Pomoravlje"
-    ]
+    ],
+    "labels": {
+      "en": "Pomoravlje",
+      "lt": "Pomoravlės apskritis",
+      "ru": "Поморавский округ",
+      "pl": "Okręg pomorawski",
+      "lv": "Pomoravļes apgabals",
+      "uk": "Поморавський Район",
+      "de": "Okrug Pomoravlje",
+      "fr": "Pomoravlje",
+      "es": "Distrito de Pomoravlje",
+      "it": "Distretto di Pomoravlje",
+      "pt": "Pomoravlje"
+    }
   },
   {
     "country_code": "RS",
@@ -193,7 +361,17 @@
     "source": "geonames",
     "external_id": "7581582",
     "labels": {
-      "en": "Bor District"
+      "en": "Bor District",
+      "lt": "Boro apskritis",
+      "ru": "Борский округ",
+      "pl": "Okręg borski",
+      "lv": "Boras apgabals",
+      "uk": "Район Бор",
+      "de": "Okrug Bor",
+      "fr": "Bor",
+      "es": "Distrito de Bor",
+      "it": "Distretto di Bor",
+      "pt": "Bor"
     },
     "alternate_names": [
       "Bor"
@@ -210,7 +388,20 @@
     "alternate_names": [
       "Zajecar",
       "Zaječar"
-    ]
+    ],
+    "labels": {
+      "en": "Zaječar",
+      "lt": "Zaječaro apskritis",
+      "ru": "Заечарский округ",
+      "pl": "Okręg zajeczarski",
+      "lv": "Zaječaras apgabals",
+      "uk": "Заєчарський район",
+      "de": "Okrug Zaječar",
+      "fr": "Zaječar",
+      "es": "Distrito de Zaječar",
+      "it": "Distretto di Zaječar",
+      "pt": "Distrito de Zajecar"
+    }
   },
   {
     "country_code": "RS",
@@ -222,7 +413,20 @@
     "external_id": "7581912",
     "alternate_names": [
       "Zlatibor"
-    ]
+    ],
+    "labels": {
+      "en": "Zlatibor",
+      "lt": "Zlatiboro apskritis",
+      "ru": "Златиборский округ",
+      "pl": "Okręg zlatiborski",
+      "lv": "Zlatiboras apgabals",
+      "uk": "Район Златибор",
+      "de": "Okrug Zlatibor",
+      "fr": "Zlatibor",
+      "es": "Distrito de Zlatibor",
+      "it": "Distretto di Zlatibor",
+      "pt": "Distrito de Zlatibor"
+    }
   },
   {
     "country_code": "RS",
@@ -234,7 +438,20 @@
     "external_id": "7581800",
     "alternate_names": [
       "Morava"
-    ]
+    ],
+    "labels": {
+      "en": "Moravica",
+      "lt": "Moravicos apskritis",
+      "ru": "Моравичский округ",
+      "pl": "Okręg morawicki",
+      "lv": "Moravicas apgabals",
+      "uk": "Моравичський район",
+      "de": "Okrug Moravica",
+      "fr": "Moravica",
+      "es": "Distrito de Moravica",
+      "it": "Distretto di Moravica",
+      "pt": "Distrito de Moravica"
+    }
   },
   {
     "country_code": "RS",
@@ -247,7 +464,20 @@
     "alternate_names": [
       "Raska",
       "Raška"
-    ]
+    ],
+    "labels": {
+      "en": "Raška",
+      "lt": "Raškos apskritis",
+      "ru": "Рашский округ",
+      "pl": "Okręg raski",
+      "lv": "Raškas apgabals",
+      "uk": "Район Рашка",
+      "de": "Okrug Raška",
+      "fr": "Raška",
+      "es": "Distrito de Raška",
+      "it": "distretto di Raška",
+      "pt": "Ráscia"
+    }
   },
   {
     "country_code": "RS",
@@ -259,7 +489,20 @@
     "external_id": "7581806",
     "alternate_names": [
       "Rasina"
-    ]
+    ],
+    "labels": {
+      "en": "Rasina",
+      "lt": "Rasinos apskritis",
+      "ru": "Расинский округ",
+      "pl": "Okręg rasiński",
+      "lv": "Rasinas apgabals",
+      "uk": "Район Расина",
+      "de": "Okrug Rasina",
+      "fr": "Rasina",
+      "es": "Distrito de Rasina",
+      "it": "Distretto di Rasina",
+      "pt": "Distrito de Rasina"
+    }
   },
   {
     "country_code": "RS",
@@ -272,7 +515,20 @@
     "alternate_names": [
       "Nisava",
       "Nišava"
-    ]
+    ],
+    "labels": {
+      "en": "Nišava",
+      "lt": "Nišavos apskritis",
+      "ru": "Нишавский округ",
+      "pl": "Okręg niszawski",
+      "lv": "Nišavas apgabals",
+      "uk": "Нишавський район",
+      "de": "Nišavski okrug",
+      "fr": "Nišava",
+      "es": "Distrito de Nišava",
+      "it": "Distretto di Nišava",
+      "pt": "Distrito de Nisava"
+    }
   },
   {
     "country_code": "RS",
@@ -284,7 +540,20 @@
     "external_id": "7581909",
     "alternate_names": [
       "Toplica"
-    ]
+    ],
+    "labels": {
+      "en": "Toplica",
+      "lt": "Toplicos apskritis",
+      "ru": "Топличский округ",
+      "pl": "Okręg toplicki",
+      "lv": "Toplicas apgabals",
+      "uk": "Район Топліка",
+      "de": "Okrug Toplica",
+      "fr": "Toplica",
+      "es": "Distrito de Toplica",
+      "it": "Distretto di Toplica",
+      "pt": "Distrito de Toplica"
+    }
   },
   {
     "country_code": "RS",
@@ -296,7 +565,20 @@
     "external_id": "7581803",
     "alternate_names": [
       "Pirot"
-    ]
+    ],
+    "labels": {
+      "en": "Pirot",
+      "lt": "Piroto apskritis",
+      "ru": "Пиротский округ",
+      "pl": "Okręg pirocki",
+      "lv": "Pirotas apgabals",
+      "uk": "Район Пірот",
+      "de": "Okrug Pirot",
+      "fr": "Pirot",
+      "es": "Distrito de Pirot",
+      "it": "Distretto di Pirot",
+      "pt": "Distrito de Pirot"
+    }
   },
   {
     "country_code": "RS",
@@ -308,7 +590,20 @@
     "external_id": "7581795",
     "alternate_names": [
       "Jablanica"
-    ]
+    ],
+    "labels": {
+      "en": "Jablanica",
+      "lt": "Jablanikos apskritis",
+      "ru": "Ябланичский округ",
+      "pl": "Okręg jablanicki",
+      "lv": "Jablanikas distrikts",
+      "uk": "Район Ябланіка",
+      "de": "Okrug Jablanica",
+      "fr": "Jablanica",
+      "es": "Distrito de Jablanica",
+      "it": "Distretto di Jablanica",
+      "pt": "Distrito de Jablanica"
+    }
   },
   {
     "country_code": "RS",
@@ -321,6 +616,19 @@
     "alternate_names": [
       "Pcinja",
       "Pčinja"
-    ]
+    ],
+    "labels": {
+      "en": "Pčinja",
+      "lt": "Pčinjos apskritis",
+      "ru": "Пчиньский округ",
+      "pl": "Okręg pczyński",
+      "lv": "Pčiņas apgabals",
+      "uk": "Район Пчінья",
+      "de": "Okrug Pčinja",
+      "fr": "Pčinja",
+      "es": "Distrito de Pčinja",
+      "it": "Distretto di Pčinja",
+      "pt": "Distrito de Pcinja"
+    }
   }
 ]

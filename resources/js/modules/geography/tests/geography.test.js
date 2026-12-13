@@ -252,7 +252,7 @@ describe('Admin geography', () => {
         const wrapper = mount(AdminGeographyView, { global: { plugins: [createPinia()], stubs: { teleport: true } } });
         await flushPromises();
 
-        await wrapper.get('input[type="search"]').setValue('Vilnius');
+        await wrapper.get('input[role="combobox"]').setValue('Vilnius');
         await flushPromises();
         await wrapper.get('button[aria-label="Edit Vilnius"]').trigger('click');
         await flushPromises();

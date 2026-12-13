@@ -67,13 +67,13 @@ const facts = computed(() => [
     { key: 'deadline', label: t('jobForm.ui.application-deadline'), value: deadline.value },
     { key: 'posted', label: t('jobs.ui.posted'), value: postedAt.value ? relativeJobDate(postedAt.value, language.current) : '' },
 ].filter(({ value }) => value));
+const breadcrumbLocale = computed(() => typeof route.query.lang === 'string' ? language.current : undefined);
 const breadcrumbs = computed(() => [
-    { id: 'home', label: t('navigation.public.home'), to: { name: 'home' } },
-    { id: 'jobs', label: t('jobs.ui.back-to-jobs'), to: { name: 'jobs' } },
+    { id: 'home', icon: 'home', label: t('navigation.public.home'), to: { name: 'home', query: { lang: breadcrumbLocale.value } } },
     ...(job.value?.taxonomy ? job.value.taxonomy.map((node) => ({
-        id: node.kind, label: node.name, to: discoveryLink('categories', undefined, node),
+        id: node.kind + '-' + node.id, label: node.name, to: discoveryLink('categories', breadcrumbLocale.value, node),
     })) : job.value?.category && job.value?.category_id ? [{
-        id: 'category', label: job.value.category, to: { name: 'jobs', query: { category_id: job.value.category_id } },
+        id: 'category', label: job.value.category, to: { name: 'jobs', query: { category_id: job.value.category_id, lang: breadcrumbLocale.value } },
     }] : []),
     ...(job.value ? [{ id: 'detail', label: job.value.title }] : []),
 ]);
@@ -305,9 +305,7 @@ function goToApplication() {
 <template>
   <div class="bg-canvas min-h-screen py-8">
     <div>
-      <UiBreadcrumbs :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')">
-        <template #item="{ item }"><UiIcon v-if="item.id === 'jobs'" name="back" /> {{ item.label }}</template>
-      </UiBreadcrumbs>
+      <UiBreadcrumbs v-if="job" :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
 
       <div v-if="loadingDetails" class="mt-6" data-test="loading">
         <StateBlock state="loading" layout="detail" :title="t('jobs.ui.loading-job')" />

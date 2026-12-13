@@ -5,6 +5,7 @@ namespace App\Services\Localization;
 use App\Enums\Localization\PublicEnumGroup;
 use BackedEnum;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use LogicException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -23,7 +24,7 @@ final class EnumTranslationRegistry
     /** @var array<class-string<BackedEnum>, string> */
     private readonly array $groupsByClass;
 
-    /** @var array<class-string, string> */
+    /** @var array<class-string<BackedEnum>, string> */
     private readonly array $technical;
 
     /** @var array<class-string<BackedEnum>, list<string|int>> */
@@ -35,7 +36,7 @@ final class EnumTranslationRegistry
     /**
      * @param array{
      *     groups: array<string, class-string<BackedEnum>>,
-     *     technical: array<class-string, string>,
+     *     technical: array<class-string<BackedEnum>, string>,
      *     descriptions: array<class-string<BackedEnum>, list<string|int>>,
      *     presentation: array<class-string<BackedEnum>, array<string|int, array{string, string}>>
      * }|null $definition
@@ -53,7 +54,7 @@ final class EnumTranslationRegistry
         }
     }
 
-    /** @return array<class-string, string> Class names mapped to technical translation identifiers. */
+    /** @return array<class-string<BackedEnum>, string> Class names mapped to technical translation identifiers. */
     public function technical(): array
     {
         return $this->technical;
@@ -78,6 +79,10 @@ final class EnumTranslationRegistry
 
     public function translationKey(BackedEnum $case): string
     {
+        if (isset($this->technical[$case::class])) {
+            return 'enum_registry.cases.'.Str::snake(class_basename($case)).'.'.$case->name;
+        }
+
         $segment = strtr(strtolower((string) $case->value), ['.' => '_', '-' => '_', ':' => '_']);
 
         return 'enums.'.$this->groupFor($case).'.'.$segment.'.label';
@@ -154,7 +159,7 @@ final class EnumTranslationRegistry
     public function unclassified(?string $directory = null): array
     {
         $known = array_fill_keys([...array_values($this->groups), ...array_keys($this->technical())], true);
-        $directory ??= app_path('Enums');
+        $directory ??= app_path();
         $classes = [];
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory)) as $file) {
             if ($file->getExtension() !== 'php') {
@@ -162,8 +167,9 @@ final class EnumTranslationRegistry
             }
 
             $relative = substr($file->getPathname(), strlen($directory) + 1, -4);
-            $class = 'App\\Enums\\'.str_replace(DIRECTORY_SEPARATOR, '\\', $relative);
-            if (! isset($known[$class]) && enum_exists($class)) {
+            $class = (basename($directory) === 'Enums' ? 'App\\Enums\\' : 'App\\').str_replace(DIRECTORY_SEPARATOR, '\\', $relative);
+            // Do not autoload every controller and console command during discovery.
+            if (! isset($known[$class]) && str_contains(file_get_contents($file->getPathname()), 'enum ') && enum_exists($class)) {
                 $classes[] = $class;
             }
         }
@@ -172,23 +178,27 @@ final class EnumTranslationRegistry
         return $classes;
     }
 
+    /** @return list<string> */
+    public function requiredKeys(): array
+    {
+        $keys = array_keys($this->keys());
+        foreach ($this->technical() as $class => $note) {
+            $keys[] = 'enum_registry.technical.'.$note;
+            foreach ($class::cases() as $case) {
+                $keys[] = $this->translationKey($case);
+            }
+        }
+
+        return array_values(array_unique($keys));
+    }
+
     /** @return array<string, list<string>> */
     public function missingInstalledLabels(?string $directory = null): array
     {
-        $keys = [
-            ...array_keys($this->keys()),
-            ...array_map(static fn (string $key): string => 'enum_registry.technical.'.$key, array_values($this->technical)),
-        ];
+        $keys = $this->requiredKeys();
         $missing = [];
         foreach (glob(($directory ?? lang_path()).'/*', GLOB_ONLYDIR) as $localeDirectory) {
-            $catalogs = [];
-            foreach (['enums', 'enum_registry'] as $group) {
-                $file = $localeDirectory.'/'.$group.'.php';
-                if (is_file($file)) {
-                    $catalogs[$group] = require $file;
-                }
-            }
-            $entries = Arr::dot($catalogs);
+            $entries = $this->installedCatalog($localeDirectory);
             foreach ($keys as $key) {
                 if (! $this->hasLabel($entries[$key] ?? null)) {
                     $missing[basename($localeDirectory)][] = $key;
@@ -202,14 +212,14 @@ final class EnumTranslationRegistry
     /** @return array<string, list<string>> */
     public function staleInstalledLabels(): array
     {
-        $known = $this->keys();
+        $known = array_fill_keys($this->requiredKeys(), true);
         $stale = [];
         foreach (glob(lang_path('*'), GLOB_ONLYDIR) as $directory) {
-            $file = $directory.'/enums.php';
-            if (! is_file($file)) {
-                continue;
-            }
-            foreach (array_keys(Arr::dot(['enums' => require $file])) as $key) {
+            $files = $this->installedCatalog($directory);
+            foreach (array_keys($files) as $key) {
+                if (str_starts_with($key, 'enum_registry.') && ! str_starts_with($key, 'enum_registry.cases.')) {
+                    continue;
+                }
                 if (! isset($known[$key])) {
                     $stale[basename($directory)][] = $key;
                 }
@@ -217,6 +227,20 @@ final class EnumTranslationRegistry
         }
 
         return $stale;
+    }
+
+    /** @return array<string, string> */
+    public function installedCatalog(string $directory): array
+    {
+        $catalogs = [];
+        foreach (['enums', 'enum_registry'] as $group) {
+            $file = $directory.'/'.$group.'.php';
+            if (is_file($file)) {
+                $catalogs[$group] = require $file;
+            }
+        }
+
+        return Arr::dot($catalogs);
     }
 
     public function hasLabel(mixed $label): bool

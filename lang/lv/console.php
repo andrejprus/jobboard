@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'uzt' => ['description' => 'Pārbaudīt un importēt publiskās UŽT vakances'],
+    'demo_review' => ['description' => 'Pārbaudīt demonstrācijas datus pirms dzēšanas', 'confirm' => 'Pirms --apply --confirm=<digest> palaidiet --dry-run.'],
     'digests' => [
         'description' => 'Atrast jaunus saglabāto meklējumu rezultātus',
         'preview' => 'Priekšskatīt bez saglabāšanas un nosūtīšanas. Nelietojiet --send.',

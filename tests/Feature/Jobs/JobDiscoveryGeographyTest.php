@@ -4,6 +4,7 @@ namespace Tests\Feature\Jobs;
 
 use App\Models\Geography\Country;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\UztVacancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,6 +13,46 @@ final class JobDiscoveryGeographyTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/public/job-discovery/';
+
+    public function test_geographic_pages_show_only_current_matching_open_data_alongside_local_jobs(): void
+    {
+        $this->withoutVite();
+        $county = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis');
+        $city = $this->geographicCity($county, 'Vilnius');
+        for ($i = 0; $i < 25; $i++) {
+            $this->geographicCity($county, 'A'.$i);
+        }
+        $today = now(UztVacancy::ZONE);
+        foreach (['Vilniaus miesto', 'Trakų rajono', 'Kauno miesto', 'Vilniaus miesto', 'Vilniaus miesto'] as $i => $name) {
+            UztVacancy::query()->create([
+                'number' => 'DV-99900'.$i, 'title' => 'Discovery offer '.$i, 'employer' => 'Fixture',
+                'municipality' => $name.' sav.', 'summary' => 'Skelbimas', 'listed' => $i !== 3,
+                'published_on' => $today->copy()->subWeek()->toDateString(),
+                'expires_on' => $today->copy()->subDays($i === 4 ? 1 : 0)->toDateString(),
+            ]);
+        }
+        $this->getJson(self::API.'regions/'.$county->id)->assertOk()
+            ->assertJsonPath('data.jobs_count', 2)->assertJsonCount(0, 'data.latest_jobs')
+            ->assertJsonCount(2, 'data.uzt.data')->assertJsonPath('data.uzt.total', 2)
+            ->assertJsonCount(24, 'data.children')->assertJsonPath('data.children.0.id', $city->id);
+        $second = $this->getJson(self::API.'regions/'.$county->id.'?page=2')->assertOk()
+            ->assertJsonCount(2, 'data.children')->json('data.children');
+        self::assertNotContains($city->id, array_column($second, 'id'));
+        $this->get('/job-locations/regions/'.$county->id.'?lang=lt')->assertOk()
+            ->assertSee('Discovery offer 0')->assertSee('Discovery offer 1')->assertSee('itemNr=DV-999000')
+            ->assertDontSee('Discovery offer 2')->assertDontSee('Discovery offer 3')->assertDontSee('Discovery offer 4');
+        $this->getJson(self::API.'cities/'.$city->id)->assertOk()
+            ->assertJsonPath('data.jobs_count', 1)->assertJsonPath('data.uzt.data.0.number', 'DV-999000');
+        $local = JobListing::factory()->published()->create(['country' => 'LT']);
+        $local->jobFormDetails()->create(['data' => ['location' => [
+            'country' => 'LT', 'region_id' => $county->id, 'city_id' => $city->id,
+        ]]]);
+        $this->getJson(self::API.'regions/'.$county->id)->assertOk()
+            ->assertJsonPath('data.jobs_count', 3)->assertJsonPath('data.latest_jobs.0.id', $local->id);
+        $country = $this->getJson(self::API.'countries/'.$county->country_id)->assertOk()
+            ->assertJsonPath('data.jobs_count', 4)->json('data');
+        self::assertSame(3, collect($country['children'])->firstWhere('id', $county->id)['jobs_count']);
+    }
 
     public function test_country_counts_respect_structured_precedence_and_legacy_names(): void
     {

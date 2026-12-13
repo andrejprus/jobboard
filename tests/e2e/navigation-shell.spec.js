@@ -156,8 +156,8 @@ test('public footer links reach help and published legal documents on a phone', 
     const languageBox = await language.boundingBox();
     const menuBox = await menu.boundingBox();
     expect(languageBox.height).toBeGreaterThanOrEqual(44);
-    expect(menuBox.y).toBeGreaterThanOrEqual(languageBox.y + languageBox.height);
-    expect(menuBox.x + menuBox.width).toBeCloseTo(languageBox.x + languageBox.width, 0);
+    expect(menuBox.y + menuBox.height / 2).toBeCloseTo(languageBox.y + languageBox.height / 2, 0);
+    expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(languageBox.x);
     await expect(page.getByTestId('skip-link')).toBeAttached();
     await page.keyboard.press('Tab');
     await expect(page.getByTestId('skip-link')).toBeFocused();
@@ -173,10 +173,12 @@ test('public footer links reach help and published legal documents on a phone', 
     await selectInterfaceLanguage(footerLanguage, 'en');
     await expect(page.getByTestId('interface-language')).toHaveAttribute('data-locale', 'en');
     await expect(footerLanguage).not.toHaveAttribute('aria-busy', 'true');
+    await footer.getByTestId('footer-group').nth(2).click();
     await footer.getByRole('link', { name: 'Privacy policy' }).click();
     await expect(page.getByRole('main').getByRole('heading', { name: 'Published privacy fixture' })).toBeVisible();
     await expect(page.getByRole('main')).toContainText('The current published privacy document.');
     await expect(footer.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
+    await footer.getByTestId('footer-group').nth(1).click();
     await footer.getByRole('link', { name: 'Frequently asked questions' }).click();
     await expect(page).toHaveURL(/\/faq$/);
     await expect(page.locator('#faq-title')).toBeInViewport();

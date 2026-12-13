@@ -12,7 +12,7 @@ final readonly class PublicPageLanguages
     public function compose(View $view): void
     {
         $route = $view->getData()['publicRoute'] ?? null;
-        if ($route === null || auth()->check()) {
+        if (isset($view->getData()['recovery']) || ! request()->routeIs('web.*', 'password.reset')) {
             return;
         }
 
@@ -23,10 +23,17 @@ final readonly class PublicPageLanguages
         }
         $available = $available->sortBy([['is_default', 'desc'], ['sort_order', 'asc'], ['code', 'asc']])->values();
 
+        $records = PublicLanguageResource::collection($available)->resolve();
+        if ($route === null || auth()->check()) {
+            $view->with('publicLanguages', ['languages' => $records]);
+
+            return;
+        }
+
         $groups = json_decode(file_get_contents(resource_path('js/localization/publicRouteGroups.json')), true, flags: JSON_THROW_ON_ERROR);
         $translations = $this->languages->publishedVersion($locale, [...$groups['common'], ...$groups[$route]]);
         $view->with('publicLanguages', [
-            'languages' => PublicLanguageResource::collection($available)->resolve(),
+            'languages' => $records,
             'translations' => (new PublicTranslationsResource($translations))->resolve(),
         ]);
     }

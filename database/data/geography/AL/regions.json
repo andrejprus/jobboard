@@ -13,7 +13,13 @@
       "es": "Condado de Berat",
       "fr": "Comté de Bérat",
       "de": "Bezirk Berat",
-      "pt": "Condado de Berat"
+      "pt": "Condado de Berat",
+      "lt": "Beračio apskritis",
+      "pl": "obwód Berat",
+      "lv": "Berati apgabals",
+      "et": "Berati maakond",
+      "uk": "Берат",
+      "it": "prefettura di Berat"
     }
   },
   {
@@ -30,7 +36,13 @@
       "es": "Condado de Díber",
       "fr": "Comté de Dibër",
       "de": "Bezirk Dibër",
-      "pt": "Condado de Diber"
+      "pt": "Condado de Diber",
+      "lt": "Diberio apskritis",
+      "pl": "obwód Dibra",
+      "lv": "Dibras apgabals",
+      "et": "Dibëri maakond",
+      "uk": "Дібер",
+      "it": "prefettura di Dibër"
     },
     "alternate_names": [
       "Diber County",
@@ -51,7 +63,13 @@
       "es": "Condado de Durrës",
       "fr": "Comté de Durrës",
       "de": "Bezirk Durrës",
-      "pt": "Condado de Durrës"
+      "pt": "Condado de Durrës",
+      "lt": "Duresio apskritis",
+      "pl": "obwód Durrës",
+      "lv": "Duresi apgabals",
+      "et": "Durrësi maakond",
+      "uk": "Дуррес",
+      "it": "prefettura di Durazzo"
     },
     "alternate_names": [
       "Durres County",
@@ -72,7 +90,13 @@
       "es": "Condado de Elbasan",
       "fr": "Comté d'Elbasan",
       "de": "Bezirk Elbasan",
-      "pt": "Condado de Elbasan"
+      "pt": "Condado de Elbasan",
+      "lt": "Elbasanio apskritis",
+      "pl": "obwód Elbasan",
+      "lv": "Eļbasani ķarka",
+      "et": "Elbasani maakond",
+      "uk": "Ельбасан",
+      "it": "prefettura di Elbasan"
     }
   },
   {
@@ -89,7 +113,13 @@
       "es": "Condado de Fier",
       "fr": "Comté de Fier",
       "de": "Bezirk Fier",
-      "pt": "Condado de Fier"
+      "pt": "Condado de Fier",
+      "lt": "Fierio apskritis",
+      "pl": "Obwód Fier",
+      "lv": "Fieri ķarka",
+      "et": "Fieri maakond",
+      "uk": "Фієр",
+      "it": "prefettura di Fier"
     }
   },
   {
@@ -106,7 +136,13 @@
       "es": "Condado de Gjirokastër",
       "fr": "Comté de Gjirokastër",
       "de": "Bezirk Gjirokastër",
-      "pt": "Condado de Gjirokastër"
+      "pt": "Condado de Gjirokastër",
+      "lt": "Girokasterio apskritis",
+      "pl": "Obwód Gjirokastra",
+      "lv": "Ģirokastras apgabals",
+      "et": "Gjirokastëri maakond",
+      "uk": "Ґʼїрокастер",
+      "it": "prefettura di Argirocastro"
     },
     "alternate_names": [
       "Gjirokaster County",
@@ -127,7 +163,13 @@
       "es": "Condado de Korçë",
       "fr": "Comté de Korçë",
       "de": "Bezirk Korçë",
-      "pt": "Condado de Korçë"
+      "pt": "Condado de Korçë",
+      "lt": "Korčės apskritis",
+      "pl": "Obwód Korcza",
+      "lv": "Korčas apgabals",
+      "et": "Korçë maakond",
+      "uk": "Корча",
+      "it": "prefettura di Coriza"
     },
     "alternate_names": [
       "Korce County",
@@ -148,7 +190,13 @@
       "es": "Condado de Kukes",
       "fr": "Comté de Kukës",
       "de": "Bezirk Kukës",
-      "pt": "Condado de Kukës"
+      "pt": "Condado de Kukës",
+      "lt": "Kukesio apskritis",
+      "pl": "Obwód Kukës",
+      "lv": "Kukesi ķarka",
+      "et": "Kukësi maakond",
+      "uk": "Кукес",
+      "it": "prefettura di Kukës"
     },
     "alternate_names": [
       "Kukes County",
@@ -169,7 +217,13 @@
       "es": "Condado de Lezhë",
       "fr": "Comté de Lezhë",
       "de": "Bezirk Lezhë",
-      "pt": "Condado de Lezhë"
+      "pt": "Condado de Lezhë",
+      "lt": "Ležės apskritis",
+      "pl": "Obwód Lezha",
+      "lv": "Ļežas ķarka",
+      "et": "Lezhë maakond",
+      "uk": "Лежа",
+      "it": "prefettura di Alessio"
     },
     "alternate_names": [
       "Lezhe County",
@@ -190,7 +244,13 @@
       "es": "Condado de Shkodër",
       "fr": "Comté de Shkodër",
       "de": "Bezirk Shkodër",
-      "pt": "Condado de Shkodër"
+      "pt": "Condado de Shkodër",
+      "lt": "Škoderio apskritis",
+      "pl": "Obwód Szkodra",
+      "lv": "Škodras ķarka",
+      "et": "Shkodëri maakond",
+      "uk": "Шкодер",
+      "it": "prefettura di Scutari"
     },
     "alternate_names": [
       "Qarku i Shkodres",
@@ -206,7 +266,17 @@
     "source": "geonames",
     "external_id": "3344951",
     "labels": {
-      "ru": "область Тирана"
+      "ru": "область Тирана",
+      "en": "Tirana County",
+      "lt": "Tiranos apskritis",
+      "pl": "Obwód Tirana",
+      "lv": "Tirānas ķarka",
+      "et": "Tirana maakond",
+      "uk": "Тирана",
+      "de": "Qark Tirana",
+      "fr": "préfecture de Tirana",
+      "es": "Condado de Tirana",
+      "it": "prefettura di Tirana"
     }
   },
   {
@@ -223,7 +293,13 @@
       "es": "Condado de Vlorë",
       "fr": "Comté de Vlorë",
       "de": "Bezirk Vlorë",
-      "pt": "Condado de Vlorë"
+      "pt": "Condado de Vlorë",
+      "lt": "Vliorės apskritis",
+      "pl": "Obwód Wlora",
+      "lv": "Vļoras apgabals",
+      "et": "Vlorë maakond",
+      "uk": "Вльора",
+      "it": "prefettura di Valona"
     },
     "alternate_names": [
       "Qarku i Vlores",

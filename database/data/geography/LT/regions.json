@@ -102,7 +102,7 @@
     "source": "lt_address_register",
     "external_id": "5",
     "labels": {
-      "lt": "Panevėžio Apskritis",
+      "lt": "Panevėžio apskritis",
       "en": "Panevėžys County",
       "de": "Bezirk Panevėžys",
       "pt": "Panevėžys",
@@ -117,7 +117,10 @@
     },
     "alternate_names": [
       "Panevezys"
-    ]
+    ],
+    "replaced_labels": {
+      "lt": "Panevėžio Apskritis"
+    }
   },
   {
     "country_code": "LT",

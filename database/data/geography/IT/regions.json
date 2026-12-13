@@ -32,7 +32,10 @@
       "en": "Aosta Valley",
       "es": "Valle de Aosta",
       "de": "Aostatal",
-      "pt": "Vale de Aosta"
+      "pt": "Vale de Aosta",
+      "lt": "Aostos slėnis",
+      "pl": "Dolina Aosty",
+      "uk": "Валле-дʼАоста"
     },
     "alternate_names": [
       "Regione Autonoma Valle d'Aosta"
@@ -52,7 +55,9 @@
       "en": "Lombardy",
       "es": "Región de Lombardía",
       "ru": "Ломбардия",
-      "uk": "Ломбардія"
+      "uk": "Ломбардія",
+      "lt": "Lombardija",
+      "lv": "Lombardija"
     }
   },
   {
@@ -69,7 +74,11 @@
       "pt": "Tirol Meridional",
       "ru": "Больцано",
       "fr": "Trentin-Haut-Adige",
-      "de": "Trentino-Südtirol"
+      "de": "Trentino-Südtirol",
+      "en": "Trentino-South Tyrol",
+      "lt": "Trentinas-Alto Adidžė",
+      "lv": "Trentīno-Alto Adidže",
+      "uk": "Трентіно-Альто-Адідже"
     }
   },
   {
@@ -105,7 +114,13 @@
       "es": "Región de Friuli-Venecia Julia",
       "ru": "Фриули-Венеция-Джулия",
       "uk": "Фріулі-Венеція-Джулія",
-      "pt": "Friul-Veneza Júlia"
+      "pt": "Friul-Veneza Júlia",
+      "en": "Friuli–Venezia Giulia",
+      "lt": "Friulis-Venecija Džulija",
+      "pl": "Friuli-Wenecja Julijska",
+      "lv": "Friuli-Venēcija Džūlija",
+      "et": "Friuli-Venezia Giulia",
+      "it": "Friuli-Venezia Giulia"
     }
   },
   {
@@ -141,7 +156,14 @@
       "fr": "Émilie-Romagne",
       "en": "Emilia-Romagna",
       "pt": "Emília-Romanha",
-      "de": "Emilia-Romagna"
+      "de": "Emilia-Romagna",
+      "lt": "Emilija-Romanija",
+      "ru": "Эмилия-Романья",
+      "pl": "Emilia-Romania",
+      "lv": "Emīlija-Romanja",
+      "et": "Emilia Romagna",
+      "uk": "Емілія-Романья",
+      "it": "Emilia-Romagna"
     }
   },
   {
@@ -297,7 +319,8 @@
       "et": "Apuulia",
       "uk": "Апулія",
       "pt": "Apúlia",
-      "ru": "Апулия"
+      "ru": "Апулия",
+      "pl": "Apulia"
     }
   },
   {
@@ -357,7 +380,8 @@
       "pt": "Sicília",
       "ru": "Сицилия",
       "uk": "Сицилія",
-      "lv": "Sicīlija"
+      "lv": "Sicīlija",
+      "it": "Regione Siciliana"
     }
   },
   {
@@ -373,7 +397,13 @@
       "en": "Sardinia",
       "de": "Sardinien",
       "es": "Región de Cerdeña",
-      "pt": "Sardenha"
+      "pt": "Sardenha",
+      "lt": "Sardinija",
+      "ru": "Сардиния",
+      "pl": "Sardynia",
+      "lv": "Sardīnija",
+      "et": "Sardiinia",
+      "uk": "Сардинія"
     }
   }
 ]

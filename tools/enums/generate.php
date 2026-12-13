@@ -77,7 +77,7 @@ foreach (TranslationTransition::cases() as $transition) {
 $output .= "} as const;\n";
 
 $registry = new EnumTranslationRegistry(require $root.'/config/enum-translations.php');
-$unclassified = $registry->unclassified($root.'/app/Enums');
+$unclassified = $registry->unclassified($root.'/app');
 $missing = $registry->missingInstalledLabels($root.'/lang');
 foreach ($unclassified as $class) {
     fwrite(STDERR, $translator->get('console.enums.unclassified', ['class' => $class]).PHP_EOL);

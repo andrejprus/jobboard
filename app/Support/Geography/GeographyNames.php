@@ -9,6 +9,30 @@ final class GeographyNames
 {
     public const CACHE_REVISION = 'geography:revision';
 
+    /** A missing regional translation means the stored endonym, never a UI fallback language. */
+    public static function regionLabel(object $region, string $locale): string
+    {
+        $labels = $region->labels ?? [];
+        if (is_string($labels)) {
+            $labels = json_decode($labels, true, flags: JSON_THROW_ON_ERROR);
+        }
+        $labels = array_change_key_case($labels ?? []);
+        $locale = strtolower(str_replace('_', '-', $locale));
+        do {
+            $value = $labels[$locale] ?? null;
+            if (is_string($value) && trim($value) !== '') {
+                return $value;
+            }
+            $parent = strrpos($locale, '-');
+            if ($parent === false) {
+                break;
+            }
+            $locale = substr($locale, 0, $parent);
+        } while ($locale !== '');
+
+        return $region->name;
+    }
+
     public static function normalize(string $name): string
     {
         $ascii = Str::transliterate($name, '');

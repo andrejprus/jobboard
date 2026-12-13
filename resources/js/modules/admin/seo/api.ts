@@ -2,7 +2,9 @@ import * as apiRoutes from '@/generated/apiRoutes';
 import client from '@/api/client';
 import type { RequestOptions } from '@/api/client';
 
-export type EditableSeoSection = 'settings' | 'templates' | 'metadata' | 'landings' | 'redirects';
+import type { SeoSection as EditableSeoSection } from '@/generated/enums';
+
+export type { EditableSeoSection };
 export type SeoSection = EditableSeoSection | 'revisions' | 'audit' | 'indexing';
 type Value = string | number | boolean | null;
 type Payload = Record<string, Value | Record<string, Value>>;

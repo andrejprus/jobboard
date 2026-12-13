@@ -12,7 +12,14 @@
       "en": "Capital Region",
       "de": "Hauptstadtregion",
       "es": "Región Capital",
-      "pt": "Região da Capital"
+      "pt": "Região da Capital",
+      "lt": "Sostinės regionas",
+      "ru": "Ховедстаден",
+      "pl": "Region Stołeczny",
+      "lv": "Galvaspilsētas reģions",
+      "et": "Pealinna piirkond",
+      "uk": "Столичний регіон",
+      "it": "Hovedstaden"
     }
   },
   {
@@ -83,7 +90,8 @@
       "pl": "Zelandia",
       "pt": "Zelândia",
       "ru": "Зеландия",
-      "de": "Region Seeland"
+      "de": "Region Seeland",
+      "lv": "Kategorija:Zēlandes reģions"
     },
     "alternate_names": [
       "Region Sjaelland",

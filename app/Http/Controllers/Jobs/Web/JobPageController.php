@@ -13,12 +13,13 @@ final class JobPageController
     public function __invoke(string $slug, Request $request, JobQuery $jobs): Response
     {
         $job = $jobs->pageMetadata($slug);
-        $metadata = new JobPageMetadata($job);
+        $taxonomy = $job === null ? [] : $jobs->taxonomyLinks($job, app()->getLocale());
+        $metadata = new JobPageMetadata($job, $taxonomy);
 
         $page = $metadata->resolve($request);
         if ($job !== null) {
             $page['publicContent']['relatedJobs'] = $jobs->relatedSeoJobs($job);
-            $page['publicContent']['links'] = $jobs->relatedSeoDirectories($job, app()->getLocale());
+            $page['publicContent']['links'] = [...$taxonomy, ...$jobs->locationLinks($job, app()->getLocale())];
         }
 
         return PublicPage::render($page, $job === null ? 404 : 200);

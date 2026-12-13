@@ -17970,6 +17970,43 @@
                         }
                     },
                     {
+                        "name": "specialization_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "schedule_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "fixed",
+                                "flexible",
+                                "shift",
+                                "rotating",
+                                "night_shift",
+                                "weekend",
+                                "compressed_workweek",
+                                "individual_schedule",
+                                "on_call"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "contract_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 80
+                        }
+                    },
+                    {
                         "name": "country_code",
                         "in": "query",
                         "required": false,
@@ -18162,8 +18199,10 @@
                                 "daily",
                                 "weekly",
                                 "monthly",
-                                "yearly"
-                            ]
+                                "yearly",
+                                "reported"
+                            ],
+                            "description": "reported сравнивает опубликованные суммы без пересчёта времени. Для конкретного периода требуется подтверждённая единица оплаты."
                         }
                     },
                     {
@@ -18295,6 +18334,74 @@
                                 0,
                                 1
                             ]
+                        }
+                    },
+                    {
+                        "name": "business_travel_required",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "category_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        }
+                    },
+                    {
+                        "name": "subcategory_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        }
+                    },
+                    {
+                        "name": "profession_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        }
+                    },
+                    {
+                        "name": "certifications[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
                         }
                     },
                     {
@@ -23930,6 +24037,36 @@
                                         "type": "string",
                                         "maxLength": 100
                                     },
+                                    "specialization_id": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "schedule_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "flexible",
+                                            "shift",
+                                            "rotating",
+                                            "night_shift",
+                                            "weekend",
+                                            "compressed_workweek",
+                                            "individual_schedule",
+                                            "on_call"
+                                        ]
+                                    },
+                                    "contract_type": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
                                     "country_code": {
                                         "type": "string",
                                         "pattern": "^[A-Za-z]{2}$"
@@ -24096,8 +24233,10 @@
                                             "daily",
                                             "weekly",
                                             "monthly",
-                                            "yearly"
-                                        ]
+                                            "yearly",
+                                            "reported"
+                                        ],
+                                        "description": "reported сравнивает опубликованные суммы без пересчёта времени. Для конкретного периода требуется подтверждённая единица оплаты."
                                     },
                                     "experience_level": {
                                         "type": "string",
@@ -24280,6 +24419,95 @@
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "business_travel_required": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "category_ids": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "pattern": "^[1-9][0-9]*$"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "subcategory_ids": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "pattern": "^[1-9][0-9]*$"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "profession_ids": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "pattern": "^[1-9][0-9]*$"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "certifications": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "pattern": "^[1-9][0-9]*$"
+                                                }
+                                            ]
+                                        }
                                     },
                                     "skills": {
                                         "type": "array",
@@ -24431,6 +24659,36 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "specialization_id": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "schedule_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "flexible",
+                                            "shift",
+                                            "rotating",
+                                            "night_shift",
+                                            "weekend",
+                                            "compressed_workweek",
+                                            "individual_schedule",
+                                            "on_call"
+                                        ]
+                                    },
+                                    "contract_type": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
                                     "country_code": {
                                         "type": "string",
                                         "pattern": "^[A-Za-z]{2}$"
@@ -24597,8 +24855,10 @@
                                             "daily",
                                             "weekly",
                                             "monthly",
-                                            "yearly"
-                                        ]
+                                            "yearly",
+                                            "reported"
+                                        ],
+                                        "description": "reported сравнивает опубликованные суммы без пересчёта времени. Для конкретного периода требуется подтверждённая единица оплаты."
                                     },
                                     "experience_level": {
                                         "type": "string",
@@ -24781,6 +25041,95 @@
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "business_travel_required": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "category_ids": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "pattern": "^[1-9][0-9]*$"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "subcategory_ids": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "pattern": "^[1-9][0-9]*$"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "profession_ids": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "pattern": "^[1-9][0-9]*$"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "certifications": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "pattern": "^[1-9][0-9]*$"
+                                                }
+                                            ]
+                                        }
                                     },
                                     "skills": {
                                         "type": "array",
@@ -41873,6 +42222,43 @@
                         }
                     },
                     {
+                        "name": "specialization_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "schedule_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "fixed",
+                                "flexible",
+                                "shift",
+                                "rotating",
+                                "night_shift",
+                                "weekend",
+                                "compressed_workweek",
+                                "individual_schedule",
+                                "on_call"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "contract_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 80
+                        }
+                    },
+                    {
                         "name": "country_code",
                         "in": "query",
                         "required": false,
@@ -42065,8 +42451,10 @@
                                 "daily",
                                 "weekly",
                                 "monthly",
-                                "yearly"
-                            ]
+                                "yearly",
+                                "reported"
+                            ],
+                            "description": "reported сравнивает опубликованные суммы без пересчёта времени. Для конкретного периода требуется подтверждённая единица оплаты."
                         }
                     },
                     {
@@ -42198,6 +42586,74 @@
                                 0,
                                 1
                             ]
+                        }
+                    },
+                    {
+                        "name": "business_travel_required",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "category_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        }
+                    },
+                    {
+                        "name": "subcategory_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        }
+                    },
+                    {
+                        "name": "profession_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        }
+                    },
+                    {
+                        "name": "certifications[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
                         }
                     },
                     {
@@ -50935,6 +51391,9 @@
                     "lpk": {
                         "type": "boolean"
                     },
+                    "sodra_k6": {
+                        "type": "string"
+                    },
                     "parent_id": {
                         "anyOf": [
                             {
@@ -55625,6 +56084,9 @@
             "CandidateJobSearchPage": {
                 "type": "object",
                 "properties": {
+                    "uzt": {
+                        "$ref": "#/components/schemas/UztResults"
+                    },
                     "data": {
                         "type": "array",
                         "items": {
@@ -55741,9 +56203,133 @@
                     "meta"
                 ]
             },
+            "UztVacancy": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "employer": {
+                        "type": "string"
+                    },
+                    "municipality": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "pay": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "pay_basis": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "currency": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "lpk": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "sodra_k6": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "expires_on": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "source_url": {
+                        "type": "string"
+                    },
+                    "license_url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "number",
+                    "title",
+                    "employer",
+                    "municipality",
+                    "summary",
+                    "pay",
+                    "pay_basis",
+                    "currency",
+                    "lpk",
+                    "sodra_k6",
+                    "expires_on",
+                    "url",
+                    "source_url",
+                    "license_url"
+                ]
+            },
+            "UztResults": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UztVacancy"
+                        },
+                        "maxItems": 12
+                    }
+                },
+                "required": [
+                    "total",
+                    "last_page",
+                    "data"
+                ]
+            },
             "PublicJobPage": {
                 "type": "object",
                 "properties": {
+                    "uzt": {
+                        "$ref": "#/components/schemas/UztResults"
+                    },
                     "data": {
                         "type": "array",
                         "items": {
@@ -56101,6 +56687,9 @@
                             "last_page": {
                                 "type": "integer"
                             },
+                            "uzt": {
+                                "$ref": "#/components/schemas/UztResults"
+                            },
                             "jobs_count": {
                                 "anyOf": [
                                     {
@@ -56418,6 +57007,9 @@
                     "data": {
                         "type": "object",
                         "properties": {
+                            "uzt": {
+                                "$ref": "#/components/schemas/UztResults"
+                            },
                             "total_jobs": {
                                 "type": "integer"
                             },

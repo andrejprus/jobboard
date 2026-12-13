@@ -12,8 +12,7 @@ const { text: t } = useLanguageStore();
 const chips = computed(() => [
     ...scalarFilters.filter((key) => props.filters[key]).map((key) => {
         const raw = props.filters[key] ?? '';
-        const value = props.labels[`${key}:${raw}`] || (key === 'published_within' || key === 'salary_period'
-            ? t('jobs.search.' + key + '.' + raw, raw) : raw);
+        const value = props.labels[`${key}:${raw}`] || scalarLabel(key, raw);
         return { key, label: key === 'q' ? value : t(fieldLabels[key]) + ' · ' + value, value: undefined };
     }),
     ...listFilters.flatMap((key) => (props.filters[key] ?? []).map((value) => ({
@@ -21,10 +20,16 @@ const chips = computed(() => [
     }))),
     ...flagFilters.filter((key) => props.filters[key]).map((key) => ({ key, label: t(fieldLabels[key]), value: undefined })),
 ]);
+
+function scalarLabel(key: FilterKey, raw: string) {
+    if (key === 'schedule_type') return t('enums.job_schedule_type.' + raw + '.label', raw);
+    if (key === 'published_within' || key === 'salary_period') return t('jobs.search.' + key + '.' + raw, raw);
+    return raw;
+}
 </script>
 
 <template>
-    <div v-if="chips.length" class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+    <div v-if="chips.length" class="job-filter-chips flex min-w-0 flex-wrap items-center justify-between gap-2">
         <ul class="flex min-w-0 flex-1 flex-wrap gap-2" :aria-label="t('home.search.filters')">
             <li v-for="chip in chips" :key="chip.key + (chip.value ?? '')" class="min-w-0 max-w-full">
                 <UiButton variant="secondary" size="sm" :aria-label="t('common.actions.removeNamed', undefined, { name: chip.label })" @click="emit('remove', chip.key, chip.value)">

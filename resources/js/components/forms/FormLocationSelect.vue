@@ -239,7 +239,7 @@ function pending(field) {
                     :required-message="text('choose')" :clear-label="language.text('components.selection.clearNamed', undefined, { name: fieldLabel(field) })"
                     :empty-message="text(sources[field].loading.value ? 'loading' : 'empty')"
                     @search="query[field] = $event" @open="query[field] = ''" @update:model-value="choose(field, $event)">
-                    <template v-if="field === 'country'" #prefix><UiCountryFlag :code="values.country" /></template>
+                    <template #prefix><UiCountryFlag :code="values.country" /></template>
                     <template v-if="failed(field) && !pending(field)" #actions>
                         <InputActionButton action="refresh" :disabled="unavailable"
                             :label="language.text('components.selection.retryNamed', undefined, { name: fieldLabel(field) })"
@@ -247,7 +247,7 @@ function pending(field) {
                     </template>
                     <template #option="{ option }">
                         <span class="flex items-center gap-2">
-                            <UiCountryFlag v-if="field === 'country'" :code="option.code" />
+                            <UiCountryFlag :code="field === 'country' ? option.code : values.country" />
                             <span>{{ option.label }}<span v-if="option.secondary" class="ms-2 text-muted">{{ ' ' + option.secondary }}</span></span>
                         </span>
                     </template>

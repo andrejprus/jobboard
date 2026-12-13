@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware\Seo;
 
+use App\Enums\Seo\SeoRedirectStatus;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Seo\PublicSeoPaths;
 use App\Services\Seo\SeoConfiguration;
@@ -26,7 +27,7 @@ final readonly class ApplySeoRedirect
         }
         $rule = $this->configuration->redirect($path);
         if ($rule === null || $rule->target_path === $path || ! PublicSeoPaths::supports($rule->target_path)
-            || ! in_array($rule->status, [301, 302, 307, 308], true)
+            || ! in_array($rule->status, SeoRedirectStatus::values(), true)
             || ! $this->paths->targetExists($rule->target_path)
             || $this->configuration->redirect($rule->target_path) !== null) {
             return $next($request);

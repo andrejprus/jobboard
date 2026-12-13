@@ -32,6 +32,8 @@ final class HostedPreviewTest extends TestCase
 
     private array $manifest;
 
+    private bool $transient = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -160,6 +162,28 @@ final class HostedPreviewTest extends TestCase
         self::assertNull($missing['email']);
     }
 
+    public function test_preview_for_shared_database_never_uses_the_site_connection_or_a_database_file(): void
+    {
+        $this->transient = true;
+        $marker = ['jobboard_demo' => '1'];
+        $response = $this->request('/login', cookies: $marker);
+        self::assertSame(200, $response['status']);
+        self::assertTrue($response['isolated']);
+        self::assertFalse($response['leaked']);
+        self::assertSame(['admin', 'candidate', 'employer'], array_keys($response['preview']));
+        foreach ($response['preview'] as $role => $account) {
+            $cookies = $this->signIn($account, $marker);
+            $user = $this->request('/api/user', cookies: $cookies);
+            self::assertSame($role, $user['cabinet']);
+            self::assertTrue($user['isolated']);
+            self::assertTrue($user['clean']);
+            self::assertSame(403, $this->request('/api/v1/auth/tokens', 'POST', $cookies, $account)['status']);
+            self::assertSame(200, $this->request('/api/v1/auth/logout', 'POST', $cookies)['status']);
+        }
+        self::assertSame(503, $this->request('/api/user', cookies: $marker, origin: 'https://other.invalid')['status']);
+        self::assertFileDoesNotExist($this->site.'/storage/framework/jobboard-roles/database.sqlite');
+    }
+
     private function publish(): void
     {
         file_put_contents($this->preview.'/ready.json', json_encode($this->manifest, JSON_THROW_ON_ERROR));
@@ -191,7 +215,8 @@ final class HostedPreviewTest extends TestCase
             'APP_CONFIG_CACHE' => $root.'/config.php', 'APP_ROUTES_CACHE' => $root.'/routes.php', 'APP_SERVICES_CACHE' => $root.'/services.php',
             'APP_PACKAGES_CACHE' => $root.'/packages.php', 'APP_EVENTS_CACHE' => $root.'/events.php',
             'LARAVEL_STORAGE_PATH' => $root.'/storage', 'VIEW_COMPILED_PATH' => $root.'/storage/framework/views',
-            'DB_CONNECTION' => 'sqlite', 'DB_URL' => '', 'DB_DATABASE' => $root.'/database.sqlite',
+            'DB_CONNECTION' => $this->transient ? 'mariadb' : 'sqlite', 'DB_HOST' => '127.0.0.1', 'DB_PORT' => '1',
+            'DB_USERNAME' => 'fixture', 'DB_PASSWORD' => '', 'DB_URL' => '', 'DB_DATABASE' => $root.'/database.sqlite',
             'SANCTUM_STATEFUL_DOMAINS' => 'jobboard.prus.dev', 'SESSION_DRIVER' => 'file', 'SESSION_COOKIE' => 'fixture_site',
             'BCRYPT_ROUNDS' => '4', 'CACHE_STORE' => 'array', 'MAIL_MAILER' => 'array', 'LOG_CHANNEL' => 'null',
         ]);
@@ -246,8 +271,10 @@ final class HostedPreviewTest extends TestCase
             $cookies[$cookie->getName()] = $cookie->getValue();
         }
         preg_match('/<script id="preview-sign-in" type="application\/json">(.*?)<\/script>/', $content, $matches);
-        $preview = dirname(getenv('DB_DATABASE')).'/storage/framework/jobboard-preview';
-        $isolated = config('database.connections.sqlite.database') === $preview.'/database.sqlite';
+        $transient = getenv('DB_CONNECTION') === 'mariadb';
+        $preview = dirname(getenv('DB_DATABASE')).'/storage/framework/'.($transient ? 'jobboard-roles' : 'jobboard-preview');
+        $isolated = config('database.connections.sqlite.database') === ($transient ? ':memory:' : $preview.'/database.sqlite')
+            && config('database.default') === 'sqlite' && storage_path() === $preview.'/storage';
         echo json_encode([
             'status' => $response->getStatusCode(), 'cookies' => $cookies, 'token' => isset($user['token']),
             'email' => $user['email'] ?? null, 'cabinet' => $user['cabinet'] ?? null,

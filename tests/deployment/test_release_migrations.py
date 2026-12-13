@@ -204,7 +204,7 @@ class MigrationReleaseTest(unittest.TestCase):
                 remote.write_state.assert_not_called()
 
                 order = []
-                publish.side_effect = lambda *unused: order.append('publish')
+                publish.side_effect = lambda *unused, clean=False: self.assertFalse(clean) or order.append('publish')
                 migrate.side_effect = lambda *unused: order.append('migrate')
                 seed.side_effect = lambda *unused: order.append('seed')
                 remote.write_state.side_effect = lambda *unused: order.append('state')

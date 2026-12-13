@@ -15,7 +15,7 @@ describe('AboutView', () => {
         const { wrapper } = await mountPage(AboutView, { path: '/about' });
         expect(wrapper.find('h1').text()).toBe('About Us');
         expect(wrapper.get('h1').classes()).toContain('ui-heading');
-        expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual(['/jobs', '/contact']);
+        expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual(['/jobs', '/companies', '/register/candidate', '/register/employer', '/privacy', '/contact']);
     });
 });
 

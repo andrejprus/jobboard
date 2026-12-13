@@ -108,7 +108,8 @@
       "uk": "Зальцбург",
       "en": "State of Salzburg",
       "es": "Estado de Salzburgo",
-      "et": "Salzburgi liidumaa"
+      "et": "Salzburgi liidumaa",
+      "de": "Salzburg"
     }
   },
   {
@@ -183,12 +184,18 @@
       "fr": "État de Vienne",
       "pl": "Wiedeń",
       "it": "Stato di Vienna",
-      "pt": "Viana",
+      "pt": "Viena",
       "ru": "Вена",
-      "uk": "Відень"
+      "uk": "Відень",
+      "lt": "Viena",
+      "lv": "Vīne",
+      "et": "Viin"
     },
     "alternate_names": [
       "Vienna"
-    ]
+    ],
+    "replaced_labels": {
+      "pt": "Viana"
+    }
   }
 ]

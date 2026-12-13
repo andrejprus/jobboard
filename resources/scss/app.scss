@@ -7,6 +7,10 @@
 @use 'tokens';
 @use 'theme';
 @use 'layouts/public';
+@use 'layouts/footer';
+@use 'layouts/job-search';
+@use 'layouts/about';
+@use 'layouts/android';
 @use 'base/typography';
 @use 'base/accessibility';
 @use 'base/animations';

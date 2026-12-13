@@ -22,10 +22,12 @@ class WebRoutesTest extends TestCase
 
     private function assertServesSpa(string $uri): void
     {
-        $this->get($uri)
+        $site = e(config('app.name'));
+        $title = $uri === '/register' ? "Create your $site account" : "Sign in to $site";
+        $this->get($uri, ['Accept-Language' => 'en'])
             ->assertOk()
             ->assertSee(self::SPA_MOUNT, false)
-            ->assertSee('<title>'.e(config('app.name')).'</title>', false);
+            ->assertSee("<title>$title</title>", false);
     }
 
     public function test_routes_have_unique_names_and_keep_legacy_links_and_canonical_queries(): void
@@ -87,7 +89,7 @@ class WebRoutesTest extends TestCase
         foreach (['/employer/dashboard', '/candidate/profile', '/admin'] as $uri) {
             $this->get($uri)->assertOk()
                 ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
-                ->assertSee("<title>$site</title>", false);
+                ->assertSee("<title>Sign in to $site</title>", false);
         }
     }
 

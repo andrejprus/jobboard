@@ -22,6 +22,8 @@ final readonly class PublicJobDiscovery
         private JobDiscoveryGeography $geography,
         private JobDiscoveryTaxonomy $taxonomy,
         private JobQuery $jobs,
+        private UztSearch $external,
+        private UztGeography $municipalities,
     ) {}
 
     /**
@@ -63,17 +65,21 @@ final readonly class PublicJobDiscovery
         if ($branches !== null && ! $kind->belongsToGeography()) {
             JobDiscoveryTaxonomy::localizedOrder($branches, app()->getLocale());
         }
-        $children = $branches
-            ?->orderByDesc('jobs_count')
-            ->orderBy('discovery_sort_order')
-            ->orderBy($branches->getModel()->getQualifiedKeyName())
-            ->paginate(self::PAGE_SIZE, page: $page);
         $filterJobs = fn (Builder $jobs): Builder => $this->available($jobs, $filters, $location, $indexableOnly, $exactProfessions);
         $detail = $hierarchy !== [];
         $geographic = $kind->belongsToGeography();
         $country = $kind === JobDiscoveryKind::Countries && $detail;
         $rootKind = $geographic ? JobDiscoveryKind::Countries : JobDiscoveryKind::Categories;
         $childrenKind = $detail ? $this->childKind($kind, $location, $hierarchy) : $kind;
+        $lithuania = $geographic && ($filters['country_code'] ?? 'LT') === 'LT';
+        $external = $lithuania && $detail ? $this->external->page($filters, 1, 6) : null;
+        $totals = $lithuania && $childrenKind ? ($this->municipalities->counts()[$childrenKind->value] ?? []) : [];
+        $children = $totals && $branches
+            ? $this->geography->withMunicipalities($childrenKind, $location, $branches, $totals, $page, self::PAGE_SIZE)
+            : $branches?->orderByDesc('jobs_count')
+                ->orderBy('discovery_sort_order')
+                ->orderBy($branches->getModel()->getQualifiedKeyName())
+                ->paginate(self::PAGE_SIZE, page: $page);
         $directoryOnly = $geographic && $childrenKind !== null && $children?->total() === 0;
         if ($directoryOnly) {
             $children = $this->geography->directory($childrenKind, $location)->paginate(self::PAGE_SIZE, page: $page);
@@ -89,7 +95,8 @@ final readonly class PublicJobDiscovery
             'children' => $children?->items() ?? [],
             'page' => $page,
             'last_page' => $children?->lastPage() ?? 1,
-            'jobs_count' => $detail ? $filterJobs(JobListing::query())->count() : null,
+            'jobs_count' => $detail ? $filterJobs(JobListing::query())->count() + ($external?->total() ?? 0) : null,
+            'uzt' => $external,
             'latest_jobs' => $detail ? $this->jobs->latestPublic($filters, $location, $indexableOnly, $exactProfessions) : [],
             'cities' => $country && $childrenKind === JobDiscoveryKind::Regions ? $this->geography->branches(JobDiscoveryKind::Cities, $location, allCities: true, indexableOnly: $indexableOnly)
                 ->orderByDesc('jobs_count')->orderBy('id')->limit(8)->get()

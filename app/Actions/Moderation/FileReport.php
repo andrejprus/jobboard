@@ -2,6 +2,7 @@
 
 namespace App\Actions\Moderation;
 
+use App\Enums\Moderation\ReportTarget;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Message;
@@ -15,12 +16,12 @@ final class FileReport
 {
     public function run(User $actor, array $data): Report
     {
-        $target = match ($data['target_type']) {
-            'job' => JobListing::query()->publiclyVisible()->findOrFail($data['target_id']),
-            'company' => Company::query()->findOrFail($data['target_id']),
-            'candidate' => CandidateVisibility::query($this->reportingCompany($actor, $data))
+        $target = match (ReportTarget::from($data['target_type'])) {
+            ReportTarget::Job => JobListing::query()->publiclyVisible()->findOrFail($data['target_id']),
+            ReportTarget::Company => Company::query()->findOrFail($data['target_id']),
+            ReportTarget::Candidate => CandidateVisibility::query($this->reportingCompany($actor, $data))
                 ->findOrFail($data['target_id']),
-            'message' => $this->participantMessage($actor, $data['target_id']),
+            ReportTarget::Message => $this->participantMessage($actor, $data['target_id']),
             default => throw new \InvalidArgumentException('Unsupported report target.'),
         };
         $report = Report::create([

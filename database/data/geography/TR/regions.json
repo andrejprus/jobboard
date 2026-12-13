@@ -97,7 +97,8 @@
       "et": "Antalya provints",
       "lt": "Antalijos provincija",
       "uk": "Анталья",
-      "ru": "Анталья"
+      "ru": "Анталья",
+      "it": "provincia di Adalia"
     }
   },
   {
@@ -321,7 +322,10 @@
       "lv": "Čorumas ils",
       "uk": "Чорум",
       "ru": "Чорум",
-      "et": "Çorumi provints"
+      "et": "Çorumi provints",
+      "pl": "Çorum (prowincja)",
+      "fr": "Çorum (province)",
+      "pt": "Çorum (província)"
     },
     "alternate_names": [
       "Corum"
@@ -486,7 +490,8 @@
       "uk": "Ґіресун",
       "ru": "Гиресун",
       "et": "Giresuni provints",
-      "lt": "Giresuno provincija"
+      "lt": "Giresuno provincija",
+      "pt": "Giresun (província)"
     }
   },
   {
@@ -792,7 +797,8 @@
       "lv": "Muglas ils",
       "uk": "Мугла",
       "ru": "Мугла",
-      "et": "Muğla provints"
+      "et": "Muğla provints",
+      "lt": "Muglos provincija"
     },
     "alternate_names": [
       "Mugla"
@@ -1057,7 +1063,9 @@
       "uk": "Шанлиурфа",
       "it": "provincia di Şanlıurfa",
       "et": "Şanlıurfa provints",
-      "ru": "Шанлыурфа"
+      "ru": "Шанлыурфа",
+      "pl": "Şanlıurfa (prowincja)",
+      "pt": "Şanlıurfa (província)"
     },
     "alternate_names": [
       "Sanliurfa"
@@ -1202,7 +1210,8 @@
       "uk": "Конья",
       "ru": "Конья",
       "et": "Konya provints",
-      "lt": "Konjos provincija"
+      "lt": "Konjos provincija",
+      "pt": "Konya (província)"
     }
   },
   {
@@ -1240,7 +1249,9 @@
       "it": "provincia di Niğde",
       "es": "Provincia de Niğde",
       "et": "Niğde provints",
-      "ru": "Нигде"
+      "ru": "Нигде",
+      "pl": "Niğde (prowincja)",
+      "pt": "Niğde (província)"
     },
     "alternate_names": [
       "Nigde",
@@ -1339,7 +1350,8 @@
       "uk": "Караман",
       "ru": "Караман",
       "et": "Karamani provints",
-      "lt": "Karamano provincija"
+      "lt": "Karamano provincija",
+      "pt": "Karaman (província)"
     }
   },
   {
@@ -1401,7 +1413,8 @@
       "lv": "Adanas ils",
       "uk": "Адана",
       "ru": "Адана",
-      "et": "Adana provints"
+      "et": "Adana provints",
+      "lt": "Adanos provincija"
     }
   },
   {
@@ -1420,7 +1433,11 @@
       "uk": "Чанкири",
       "ru": "Чанкыры",
       "et": "Çankırı provints",
-      "lt": "Čankirio provincija"
+      "lt": "Čankirio provincija",
+      "pl": "Çankırı (prowincja)",
+      "de": "Çankırı (Provinz)",
+      "fr": "Çankırı (province)",
+      "pt": "Çankırı (província)"
     },
     "alternate_names": [
       "Cankiri"
@@ -1480,7 +1497,10 @@
       "it": "provincia di Zonguldak",
       "es": "Provincia de Zonguldak",
       "et": "Zonguldaki provints",
-      "ru": "Зонгулдак"
+      "ru": "Зонгулдак",
+      "pl": "Zonguldak (prowincja)",
+      "fr": "Zonguldak (province)",
+      "pt": "Zonguldak (província)"
     }
   },
   {
@@ -1635,6 +1655,15 @@
     "alternate_names": [
       "Duezce",
       "Duzce"
-    ]
+    ],
+    "labels": {
+      "lt": "Diuzdžės apskritis",
+      "ru": "Дюздже",
+      "lv": "Dizdžes ils",
+      "et": "Düzce provints",
+      "uk": "Дюздже",
+      "es": "Provincia de Düzce",
+      "it": "provincia di Düzce"
+    }
   }
 ]

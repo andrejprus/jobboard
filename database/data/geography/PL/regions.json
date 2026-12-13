@@ -43,7 +43,9 @@
       "it": "Voivodato di Cuiavia-Pomerania",
       "lt": "Kujavijos Pamario vaivadija",
       "pt": "Cujávia-Pomerânia",
-      "ru": "Куявско-Поморское воеводство"
+      "ru": "Куявско-Поморское воеводство",
+      "lv": "Kujāvijas-Pomožes vojevodiste",
+      "uk": "Куявсько-Поморське воєводство"
     }
   },
   {
@@ -168,7 +170,9 @@
       "it": "Voivodato della Masovia",
       "lt": "Mazovijos vaivadija",
       "pt": "Voivodia da Mazóvia",
-      "ru": "Мазовецкое воеводство"
+      "ru": "Мазовецкое воеводство",
+      "lv": "Mazovijas vojevodiste",
+      "uk": "Мазовецьке воєводство"
     },
     "alternate_names": [
       "Mazovia"
@@ -192,7 +196,9 @@
       "it": "Voivodato di Opole",
       "lt": "Opolės vaivadija",
       "pt": "Província de Opole",
-      "ru": "Опольское воеводство"
+      "ru": "Опольское воеводство",
+      "lv": "Opoles vojevodiste",
+      "uk": "Опольське воєводство"
     }
   },
   {
@@ -239,7 +245,9 @@
       "it": "Voivodato di Podlachia",
       "lt": "Palenkės vaivadija",
       "pt": "Podláquia",
-      "ru": "Подляское воеводство"
+      "ru": "Подляское воеводство",
+      "lv": "Podlases vojevodiste",
+      "uk": "Підляське воєводство"
     },
     "alternate_names": [
       "Podlasie"
@@ -262,7 +270,10 @@
       "en": "Pomeranian Voivodeship",
       "es": "Pomerania",
       "lt": "Pamario vaivadija",
-      "pt": "Pomerânia"
+      "pt": "Pomerânia",
+      "lv": "Pomožes vojevodiste",
+      "uk": "Поморське воєводство",
+      "it": "voivodato della Pomerania"
     }
   },
   {
@@ -283,7 +294,9 @@
       "ru": "Силезское воеводство",
       "en": "Silesian Voivodeship",
       "es": "Silesia",
-      "pt": "Silésia"
+      "pt": "Silésia",
+      "lv": "Silēzijas vojevodiste",
+      "uk": "Сілезьке воєводство"
     }
   },
   {
@@ -304,7 +317,9 @@
       "it": "Voivodato di Santacroce",
       "lt": "Švento Kryžiaus vaivadija",
       "pt": "Província de Santa Cruz",
-      "ru": "Свентокшишское воеводство"
+      "ru": "Свентокшишское воеводство",
+      "lv": "Sventokšiskas vojevodiste",
+      "uk": "Свентокшиське воєводство"
     },
     "alternate_names": [
       "Swietokrzyskie"

@@ -35,6 +35,7 @@ const tabletNavigation = ref(tabletQuery?.matches ?? true);
 const header = ref(null);
 const menuTrigger = ref(null);
 const guest = computed(() => !props.workspace && !auth.isAuthenticated);
+const inlineNavigation = computed(() => guest.value ? tabletNavigation.value : desktopNavigation.value);
 const showAccount = computed(() => !props.workspace && auth.isAuthenticated);
 const cabinetIcon = computed(() => ({ admin: 'admin', candidate: 'candidate', employer: 'companies' }[auth.cabinet] ?? 'profile'));
 const platform = usePlatformUi();
@@ -64,6 +65,7 @@ const navigation = computed(() => {
         ? [...items, { ...search, id: 'candidate-search', to: companyTarget(search.to) }]
         : items;
 });
+const phoneShortcut = computed(() => navigation.value.find(item => item.id === 'jobs'));
 const publish = computed(() => {
     if (!auth.isEmployer) return null;
     const company = activeCompany.value?.can_create_jobs === true ? activeCompany.value :
@@ -94,24 +96,22 @@ function selectCompany(id) {
     if (companies.value.some((company) => company.id === id)) auth.navigationCompanyId = id;
 }
 
-async function onTabletBreakpoint(event) {
-    const current = document.activeElement;
-    const linkFocused = guest.value && header.value?.contains(current) && current?.closest('.public-navigation-link');
-    tabletNavigation.value = event.matches;
-    await nextTick();
-    if (linkFocused && !current?.isConnected) menuTrigger.value?.focus();
+function onNavigationBreakpoint() {
+    tabletNavigation.value = tabletQuery?.matches ?? true;
+    desktopNavigation.value = desktopQuery?.matches ?? true;
 }
 
-async function onNavigationBreakpoint(event) {
+watch(inlineNavigation, async (inline) => {
     const previousFocus = document.activeElement;
     const focusInHeader = header.value?.contains(previousFocus);
     const leavingDrawer = mobileMenuOpen.value || previousFocus === menuTrigger.value;
-    desktopNavigation.value = event.matches;
-    if (event.matches) mobileMenuOpen.value = false;
+    if (inline) mobileMenuOpen.value = false;
     await nextTick();
-    if (event.matches && leavingDrawer) header.value?.querySelector('.public-navigation-link')?.focus();
-    if (!event.matches && focusInHeader && !previousFocus?.isConnected) menuTrigger.value?.focus();
-}
+    if (inline && (leavingDrawer || (focusInHeader && !previousFocus?.isConnected))) {
+        header.value?.querySelector('.public-navigation-link')?.focus();
+    }
+    if (!inline && focusInHeader && !previousFocus?.isConnected) menuTrigger.value?.focus();
+});
 
 async function followMobile() {
     mobileMenuOpen.value = false;
@@ -129,11 +129,11 @@ async function logout() {
 watch(() => route.fullPath, () => { mobileMenuOpen.value = false; });
 onMounted(() => {
     desktopQuery?.addEventListener('change', onNavigationBreakpoint);
-    tabletQuery?.addEventListener('change', onTabletBreakpoint);
+    tabletQuery?.addEventListener('change', onNavigationBreakpoint);
 });
 onUnmounted(() => {
     desktopQuery?.removeEventListener('change', onNavigationBreakpoint);
-    tabletQuery?.removeEventListener('change', onTabletBreakpoint);
+    tabletQuery?.removeEventListener('change', onNavigationBreakpoint);
 });
 </script>
 
@@ -141,11 +141,11 @@ onUnmounted(() => {
   <header ref="header" data-test="site-header" class="border-b border-subtle bg-surface">
     <PublicHeaderAccountData v-if="audience" :key="auth.user?.id" :audience="audience" :company="activeCompany" @update="accountData = $event" />
     <SkipLink />
-    <UiContainer as="nav" size="page" class="public-navigation whitespace-nowrap" :aria-label="t('navigation.ui.global')">
-      <div class="public-navigation-bar flex min-w-0 items-center gap-2 py-1 sm:gap-3">
-        <SiteBrandLink :wrap="guest" />
+    <UiContainer as="nav" size="page" class="public-navigation" :aria-label="t('navigation.ui.global')">
+      <div class="public-navigation-bar flex min-w-0 items-center gap-2 sm:gap-4" :class="workspace ? 'py-1' : 'py-2 sm:py-3'">
+        <SiteBrandLink :wrap="!workspace" />
         <PublicNavigationLinks v-if="desktopNavigation && workspace" :links="navigation" />
-        <div class="ms-auto flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
+        <div class="ms-auto flex min-w-0 items-center gap-1 sm:gap-2" :class="{ 'shrink-0': !guest || !inlineNavigation }">
           <template v-if="showAccount">
             <template v-if="desktopNavigation">
               <div v-if="companies.length > 1" class="w-32 xl:w-36">
@@ -164,34 +164,31 @@ onUnmounted(() => {
             </template>
             <PublicAccountMenu :user="auth.user" :links="accountLinks" :publish="desktopNavigation ? null : publish" @logout="logout" />
           </template>
-          <template v-else-if="guest">
+          <template v-else-if="guest && inlineNavigation">
             <UiButton v-for="(item, action) in guestLinks" :key="action" :to="item.to" :icon="item.icon"
               :title="t(item.labelKey)" :variant="action === 'login' ? 'ghost' : 'primary'"
-              class="guest-header-action sm:max-w-56 min-h-11 min-w-11 whitespace-normal">
-              <span class="max-sm:sr-only">{{ t(item.labelKey) }}</span>
+              class="guest-header-action max-w-56 min-h-11 min-w-11 whitespace-normal">
+              <span class="min-w-0 wrap-anywhere">{{ t(item.labelKey) }}</span>
             </UiButton>
           </template>
-          <UiButton v-if="!guest" unstyled :ref="setMenuTrigger" type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary lg:hidden"
-            :aria-label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true">
-            <UiIcon name="menu" size="primary" />
-          </UiButton>
-          <LanguageSelect icon-only />
+          <UiIconButton v-else-if="guest && phoneShortcut" variant="ghost" :to="phoneShortcut.to"
+            :label="t(phoneShortcut.labelKey)" :icon="phoneShortcut.icon" class="min-h-11 min-w-11" />
+          <UiIconButton v-if="!inlineNavigation" :ref="setMenuTrigger" variant="secondary" icon="menu" class="min-h-11 min-w-11"
+            :label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true" />
+          <LanguageSelect :compact="!guest" class="shrink-0" />
         </div>
       </div>
-      <div v-if="guest" class="flex min-w-0 items-center justify-between gap-2 whitespace-normal border-t border-subtle py-1">
-        <PublicNavigationLinks :links="desktopNavigation ? navigation : navigation.slice(0, tabletNavigation ? 4 : 2)" guest />
-        <UiIconButton v-if="!desktopNavigation" :ref="setMenuTrigger" variant="ghost" icon="menu" class="min-h-11 min-w-11 shrink-0"
-          :label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true" />
-      </div>
-      <PublicNavigationLinks v-else-if="desktopNavigation && showAccount" :links="navigation" class="border-t border-subtle py-1" />
+      <PublicNavigationLinks v-if="!workspace && inlineNavigation" :links="navigation" bar />
     </UiContainer>
     <UiDrawer v-if="mobileMenuOpen" v-model:open="mobileMenuOpen" size="sm" :title="t('navigation.menu.title')" :close-label="t('navigation.menu.close')">
-      <nav class="grid gap-1 font-semibold text-strong" :aria-label="t('navigation.ui.mobile')">
+      <nav class="grid min-w-0 grid-cols-1 gap-1 font-semibold text-strong wrap-anywhere" :aria-label="t('navigation.ui.mobile')">
         <PublicNavigationLinks :links="navigation" drawer @follow="followMobile" />
-        <div v-if="!workspace" class="mt-3 grid gap-1 border-t border-subtle pt-3">
+        <div v-if="!workspace" class="mt-3 grid min-w-0 grid-cols-1 gap-2 border-t border-subtle pt-3">
           <template v-if="!auth.isAuthenticated">
-            <NavigationLink v-for="item in guestLinks" :key="item.to" :to="item.to" class="vertical-menu-item rounded-md px-3 py-3 hover:bg-canvas" @click="followMobile">
-              <UiIcon :name="item.icon" size="navigation" />{{ t(item.labelKey) }}</NavigationLink>
+            <UiButton v-for="(item, action) in guestLinks" :key="action" :to="item.to" :icon="item.icon"
+              :variant="action === 'login' ? 'secondary' : 'primary'" class="min-h-11 w-full min-w-0 whitespace-normal" @click="followMobile">
+              <span class="min-w-0 wrap-anywhere">{{ t(item.labelKey) }}</span>
+            </UiButton>
           </template>
           <template v-else>
             <p class="flex items-center gap-2 wrap-anywhere px-3 py-2 text-secondary">

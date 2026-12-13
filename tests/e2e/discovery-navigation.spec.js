@@ -1,0 +1,84 @@
+import { test, expect } from '@playwright/test';
+import { horizontalOverflow } from './helpers';
+
+test('location directory aligns controls, flags, counts and arrows at narrow and wide widths', async ({ page }) => {
+    await page.route('**/api/v1/public/job-discovery/countries?*', async (route) => {
+        const response = await route.fetch();
+        const json = await response.json();
+        Object.assign(json.data.children[0], { jobs_count: 12345, name: 'W'.repeat(60) });
+        await route.fulfill({ response, json });
+    });
+    await page.goto('/job-locations?lang=en');
+    const main = page.locator('main#main');
+    const countries = main.locator('.discovery-branch[href^="/job-locations/countries/"]');
+    await expect(countries.first()).toBeVisible();
+    await expect(countries.first().locator('.ui-country-flag')).toBeVisible();
+    await expect(countries.first().locator('.discovery-branch-count')).toBeVisible();
+
+    for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect.poll(() => main.evaluate((element) => {
+            const boxes = ['.ui-breadcrumbs', '.location-search-panel', '.discovery-branch']
+                .map((selector) => element.querySelector(selector).getBoundingClientRect());
+            const title = element.querySelector('h1').getBoundingClientRect();
+            const searchForm = element.querySelector('.discovery-location-search').getBoundingClientRect();
+            const field = element.querySelector('.discovery-location-search .form-search-actions');
+            const [search, action] = [...field.children].map(node => node.getBoundingClientRect());
+            const centered = [...element.querySelectorAll('.discovery-branch-row')].every((row) => {
+                const midpoints = [...row.children].map((child) => {
+                    const box = child.getBoundingClientRect();
+                    return box.top + box.height / 2;
+                });
+                return midpoints.length === 3 && Math.max(...midpoints) - Math.min(...midpoints) <= 1
+                    && row.scrollWidth <= row.clientWidth + 1;
+            });
+            return {
+                aligned: Math.abs(title.left - searchForm.left) <= 1 && boxes.every((box) => Math.abs(box.left - boxes[0].left) <= 1),
+                controls: innerWidth < 640
+                    ? action.top >= search.bottom && Math.abs(search.width - action.width) <= 1
+                    : Math.abs(action.top - search.top) <= 1,
+                centered,
+            };
+        })).toEqual({ aligned: true, controls: true, centered: true });
+        expect(await horizontalOverflow(page)).toBe(0);
+    }
+});
+
+test('a keyboard visitor can follow a localized breadcrumb back through the location directory', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 850 });
+    await page.goto('/job-locations?lang=en');
+    const main = page.locator('main#main');
+    const countries = main.locator('.discovery-branch[href^="/job-locations/countries/"]');
+    const name = await countries.first().locator('.font-semibold').innerText();
+    await countries.first().press('Enter');
+    const trail = main.locator('.ui-breadcrumbs');
+    const current = trail.locator('[aria-current="page"]');
+    await expect(current).toHaveText(name);
+    await expect(current.locator('.ui-country-flag')).toBeVisible();
+    await expect(trail.locator('a[aria-current]')).toHaveCount(0);
+    await expect(trail.locator('.ui-breadcrumb-separator[aria-hidden="true"]')).toHaveCount(2);
+    expect(await horizontalOverflow(page)).toBe(0);
+    await trail.locator('a[href="/job-locations?lang=en"]').press('Enter');
+    await expect(countries.first()).toBeVisible();
+    await expect(current).toHaveText('Jobs by location');
+});
+
+test('country and region share city suggestions with a flag and keep the chosen language', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/job-locations?lang=en');
+    const main = page.locator('main#main');
+    const field = main.locator('.discovery-location-search').getByRole('combobox');
+    for (const branch of [/^Lithuania Vacancies/u, /^Vilnius County Vacancies/u]) {
+        await main.getByRole('link', { name: branch }).click();
+        await expect(main.locator('.discovery-heading .ui-country-flag')).toBeVisible();
+        await expect(field).toHaveValue('');
+        await field.fill('Vilni');
+        const city = page.getByRole('option', { name: /^Vilnius\b/u }).first();
+        await expect(city.locator('.ui-country-flag')).toBeVisible();
+        await city.click();
+        expect(await horizontalOverflow(page)).toBe(0);
+    }
+    await main.getByRole('button', { name: 'Open', exact: true }).click();
+    await expect(page).toHaveURL(/\/job-locations\/cities\/\d+\?lang=en/u);
+    await expect(main.getByRole('heading', { name: 'Vilnius', level: 1 })).toBeVisible();
+});

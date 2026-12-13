@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Jobs\ImportUztVacancies;
 use App\Models\TalentPools\RecruitmentTalentEntry;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
@@ -23,3 +24,8 @@ require base_path('routes/console/avatars.php');
 require __DIR__.'/console/seo.php';
 
 require __DIR__.'/console/media.php';
+
+Schedule::call(static fn () => app(ImportUztVacancies::class)->refreshIfDue())
+    ->name('import-public-uzt-vacancies')->dailyAt('06:20')->timezone('Europe/Vilnius')
+    ->when(static fn () => config('app.url') === 'https://jobboard.prus.dev')
+    ->environments('production')->withoutOverlapping(45);

@@ -4,17 +4,18 @@ namespace App\Services\JobCategories;
 
 use App\Enums\JobCategories\ReferenceKind;
 use App\Exceptions\ApiProblem;
-use App\Models\JobCategories\OccupationMerge;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\Geography\Region;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\OccupationMerge;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillSynonym;
 use App\Queries\Geography\GeographicReferences;
 use App\Services\Localization\ManagedLanguage;
+use App\Support\Geography\GeographyNames;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -102,7 +103,7 @@ final class ReferenceCatalog
         }
 
         return ReferenceEntry::query()->with('parent.parent.parent')
-            ->when(in_array($kind,['subcategories','professions'],true),fn (Builder $records) => $records
+            ->when(in_array($kind, ['subcategories', 'professions'], true), fn (Builder $records) => $records
                 ->withExists(['sourceRecords as lpk' => static fn (Builder $source) => $source->where('source', LpkDataset::SOURCE)]))
             ->when($kind === 'industries', fn (Builder $industries) => $industries
                 ->withExists(['sourceRecords as follows_economic_classification' => fn (Builder $source) => $source->where('source', 'nace-2-1')])
@@ -148,6 +149,7 @@ final class ReferenceCatalog
             'subcategory_id' => $subcategory?->id,
             'subcategory_code' => $subcategory?->code,
             'lpk' => (bool) ($reference->lpk ?? false),
+            'sodra_k6' => $kind === 'professions' && ($reference->lpk ?? false) ? LpkCode::k6($reference->code) : null,
             'parent_kind' => $occupationParent === null ? $parent?->kind : 'professions',
             'parent_name' => $parent ? self::label($parent, $locale ?? app()->getLocale()) : null,
             'icon_code' => $reference?->icon_code,
@@ -210,6 +212,9 @@ final class ReferenceCatalog
 
     public static function label(object $entry, ?string $locale, ?string $fallbackLocale = null, ?string $kind = null, ?string $fallbackName = null): string
     {
+        if ($entry instanceof Region || $kind === 'regions') {
+            return GeographyNames::regionLabel($entry, $locale ?? app()->getLocale());
+        }
         $translation = self::localized($entry->labels ?? null, $locale, $fallbackLocale);
         if ($translation !== null) {
             return $translation;
@@ -280,20 +285,20 @@ final class ReferenceCatalog
         $this->validateParent($kind, $parent, $record?->registry_id);
 
         if ($record?->lpk && $name !== $record->name) {
-            throw ValidationException::withMessages(['name'=>__('jobboard_validation.lpk.original')]);
+            throw ValidationException::withMessages(['name' => __('jobboard_validation.lpk.original')]);
         }
         if ($record?->lpk && isset($data['code']) && $data['code'] !== $record->code) {
-            throw ValidationException::withMessages(['code'=>__('jobboard_validation.reference_code')]);
+            throw ValidationException::withMessages(['code' => __('jobboard_validation.reference_code')]);
         }
         if ($record?->lpk && $parent !== $record->parent_id) {
-            throw ValidationException::withMessages(['parent_id'=>__('jobboard_validation.reference_parent')]);
+            throw ValidationException::withMessages(['parent_id' => __('jobboard_validation.reference_parent')]);
         }
         if (in_array($kind, OccupationIndex::INDEXED, true) && isset($data['labels'])) {
-            $saved = json_decode($record->labels ?? '{}',true,flags:JSON_THROW_ON_ERROR);
+            $saved = json_decode($record->labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
             if ($record?->lpk && isset($data['labels']['lt']) && ($saved['lt'] ?? null) !== $data['labels']['lt']) {
-                throw ValidationException::withMessages(['labels.lt'=>__('jobboard_validation.lpk.original')]);
+                throw ValidationException::withMessages(['labels.lt' => __('jobboard_validation.lpk.original')]);
             }
-            $data['labels'] = array_replace($saved,$data['labels']);
+            $data['labels'] = array_replace($saved, $data['labels']);
         }
 
         $editedDescriptions = [];
@@ -405,7 +410,7 @@ final class ReferenceCatalog
     private function validateParent(string $kind, ?int $parent, ?int $entry): void
     {
         if ($parent === null) {
-            if (in_array($kind, ['subcategories','technologies', 'technology_specializations'], true)) {
+            if (in_array($kind, ['subcategories', 'technologies', 'technology_specializations'], true)) {
                 throw ValidationException::withMessages(['parent_id' => [__('jobboard_validation.reference_parent')]]);
             }
 
@@ -427,7 +432,7 @@ final class ReferenceCatalog
         if (! ReferenceEntry::query()->whereKey($parent)->whereIn('kind', $allowedParents)->exists()) {
             throw ValidationException::withMessages(['parent_id' => [__('jobboard_validation.reference_parent')]]);
         }
-        if (in_array($kind, ['industries', 'skill_groups','isco_groups'], true)) {
+        if (in_array($kind, ['industries', 'skill_groups', 'isco_groups'], true)) {
             $seen = $entry === null ? [] : [$entry => true];
             while ($parent !== null) {
                 if (isset($seen[$parent])) {

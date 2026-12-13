@@ -81,9 +81,14 @@ final class JobQuery
         return JobSearchFilters::order($this->publicSummaries(), [])->limit(6)->get();
     }
 
-    public function publicSummaryPage(int $page): LengthAwarePaginator
+    public function publicSummaryPage(int $page, array $filters = [], ?array $location = null): LengthAwarePaginator
     {
-        return JobSearchFilters::order($this->publicSummaries(indexableOnly: true), [])->paginate(10, page: $page);
+        $jobs = $this->publicSummaries(indexableOnly: true);
+        if ($location !== null) {
+            JobSearchFilters::apply($jobs, $filters, $location);
+        }
+
+        return JobSearchFilters::order($jobs, $filters)->paginate(10, page: $page);
     }
 
     /** @return Builder<JobListing> */
@@ -251,7 +256,7 @@ final class JobQuery
     }
 
     /** @return list<array{title: string, path: string}> */
-    public function relatedSeoDirectories(JobListing $job, string $locale): array
+    public function taxonomyLinks(JobListing $job, string $locale): array
     {
         if (! $this->seo->indexable($job)) {
             return [];
@@ -263,7 +268,8 @@ final class JobQuery
             (int) $job->category_id,
             is_numeric($subcategory) ? (int) $subcategory : null,
         );
-        $links = array_map(static function (array $node) use ($locale): array {
+
+        return array_map(static function (array $node) use ($locale): array {
             $entry = $node['entry'];
             $label = $entry instanceof Category && $entry->referenceEntry !== null ? $entry->referenceEntry : $entry;
 
@@ -272,6 +278,17 @@ final class JobQuery
                 'path' => route('web.discovery.taxonomy', ['kind' => $node['kind']->value, 'entry' => $entry->id], absolute: false),
             ];
         }, $taxonomy);
+    }
+
+    /** @return list<array{title:string, path:string}> */
+    public function locationLinks(JobListing $job, string $locale): array
+    {
+        if (! $this->seo->indexable($job)) {
+            return [];
+        }
+
+        $links = [];
+        $form = $job->jobFormDetails->data ?? [];
         $coordinates = [
             'country_code' => $form['location']['country'] ?? $job->country,
             'region_id' => $form['location']['region_id'] ?? null,

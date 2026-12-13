@@ -11,7 +11,14 @@
       "en": "Aveiro District",
       "es": "Aveiro",
       "de": "Aveiro",
-      "fr": "Aveiro"
+      "fr": "Aveiro",
+      "lt": "Aveiro apskritis",
+      "ru": "Авейру",
+      "pl": "Dystrykt Aveiro",
+      "et": "Aveiro ringkond",
+      "uk": "Авейру",
+      "it": "distretto di Aveiro",
+      "pt": "Aveiro"
     }
   },
   {
@@ -32,7 +39,8 @@
       "it": "Beja",
       "ru": "Бежа",
       "fr": "Beja",
-      "pl": "Beja"
+      "pl": "Beja",
+      "et": "Beja ringkond"
     }
   },
   {
@@ -53,7 +61,8 @@
       "it": "Braga",
       "ru": "Брага",
       "fr": "Braga",
-      "pl": "Braga"
+      "pl": "Braga",
+      "et": "Braga ringkond"
     }
   },
   {
@@ -72,7 +81,10 @@
       "it": "Bragança",
       "uk": "Браганса",
       "ru": "Браганса",
-      "pl": "Bragança"
+      "pl": "Bragança",
+      "lt": "Bragansos apskritis",
+      "et": "Bragança ringkond",
+      "pt": "Bragança"
     },
     "alternate_names": [
       "Braganca",
@@ -164,7 +176,8 @@
       "it": "Faro",
       "ru": "Фару",
       "fr": "Faro",
-      "pl": "Faro"
+      "pl": "Faro",
+      "et": "Faro ringkond"
     }
   },
   {
@@ -183,7 +196,8 @@
       "uk": "Гуарда",
       "it": "Guarda",
       "fr": "Guarda",
-      "pl": "Guarda"
+      "pl": "Guarda",
+      "lt": "Gvardos apskritis"
     }
   },
   {
@@ -224,7 +238,8 @@
       "en": "Lisbon District",
       "uk": "Лісабонський округ",
       "pl": "Dystrykt Lizbona",
-      "ru": "Лиссабон"
+      "ru": "Лиссабон",
+      "lt": "Lisabonos apskritis"
     },
     "alternate_names": [
       "Lisbon"
@@ -246,7 +261,8 @@
       "fr": "Portalegre",
       "uk": "Порталегре",
       "it": "Portalegre",
-      "pl": "Portalegre"
+      "pl": "Portalegre",
+      "lt": "Portalegrės apskritis"
     }
   },
   {
@@ -264,7 +280,9 @@
       "de": "Porto",
       "uk": "Порту",
       "ru": "Порту",
-      "fr": "Porto"
+      "fr": "Porto",
+      "lt": "Porto apskritis",
+      "pt": "Porto"
     }
   },
   {
@@ -309,7 +327,8 @@
       "it": "Setúbal",
       "ru": "Сетубал",
       "fr": "Setúbal",
-      "pl": "Setúbal"
+      "pl": "Setúbal",
+      "es": "Setúbal"
     },
     "alternate_names": [
       "Distrito de Setubal",
@@ -353,7 +372,9 @@
       "it": "Vila Real",
       "ru": "Вила-Реал",
       "fr": "Vila Real",
-      "pl": "Vila Real"
+      "pl": "Vila Real",
+      "lt": "Vila Realo apskritis",
+      "pt": "Vila Real"
     }
   },
   {
@@ -374,7 +395,8 @@
       "it": "Viseu",
       "ru": "Визеу",
       "fr": "Viseu",
-      "pl": "Viseu"
+      "pl": "Viseu",
+      "pt": "Viseu"
     }
   },
   {
@@ -391,7 +413,12 @@
       "en": "Azores",
       "it": "Azzorre",
       "de": "Azoren",
-      "pl": "Azory"
+      "pl": "Azory",
+      "lt": "Azorai",
+      "ru": "Азорские острова",
+      "lv": "Azoru salas",
+      "et": "Assoorid",
+      "uk": "Азорські острови"
     }
   },
   {
@@ -408,7 +435,8 @@
       "it": "Madera",
       "ru": "Мадейра",
       "uk": "Мадейра",
-      "pl": "Madera"
+      "pl": "Madera",
+      "de": "Autonome Region Madeira"
     }
   }
 ]

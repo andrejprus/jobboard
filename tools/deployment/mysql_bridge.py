@@ -92,8 +92,11 @@ def reconcile(remote, origin):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('origin')
-    parser.add_argument('operation', choices=['verify', 'reconcile'])
+    parser.add_argument('operation', choices=['verify', 'reconcile', 'uzt-probe', 'uzt-status', 'uzt-sync', 'demo-plan', 'demo-remove'])
+    parser.add_argument('--confirmation')
     args = parser.parse_args()
+    if args.operation == 'demo-remove' and not re.fullmatch('[a-f0-9]{64}', args.confirmation or ''):
+        parser.error('Требуется подтверждённая сумма плана удаления.')
     host, user, mode, port, directory, password = connection_settings()
     if mode != 'ftps':
         raise ValueError('Требуется FTPS.')
@@ -106,7 +109,7 @@ def main():
         with remote.lock():
             if args.operation == 'reconcile':
                 return reconcile(remote, args.origin)
-            result = request(remote, args.origin, {'action': 'verify'})
+            result = request(remote, args.origin, {'action': args.operation, 'confirmation': args.confirmation})
             if result.get('complete') is not True:
                 raise ValueError('Нет полного подтверждения проверки.')
             print(json.dumps(result, ensure_ascii=False))

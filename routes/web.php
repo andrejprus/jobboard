@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Companies\Web\CompanyPageController;
+use App\Http\Controllers\ContentManagement\PublicSite\AndroidDownloadController;
 use App\Http\Controllers\ContentManagement\PublicSite\EditorialPageController;
 use App\Http\Controllers\ContentManagement\PublicSite\InformationPageController;
 use App\Http\Controllers\ContentManagement\PublicSite\PublicPolicyPageController;
@@ -31,6 +32,10 @@ Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'
     ->where(RouteId::constraints('id'))->where('hash', '[a-f0-9]{40}')
     ->middleware(['signed:relative', 'throttle:10,1'])->name('verification.verify');
 
+Route::get('/mobile-app/download', AndroidDownloadController::class)->withoutMiddleware([
+    StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class,
+])->name('web.android.download');
+
 Route::get('/robots.txt', [JobSitemapController::class, 'robots'])->name('web.robots');
 Route::get('/sitemap.xml', [JobSitemapController::class, 'index'])->name('web.sitemap.index');
 Route::get('/seo/social/{fingerprint}.png', SeoSocialCardController::class)
@@ -55,7 +60,7 @@ Route::get('/sitemap-jobs-{firstId}.xml', [JobSitemapController::class, 'jobs'])
 
 Route::middleware([UseManagedLanguage::class, ApplySeoRedirect::class])->group(function () {
     $private = ['noIndex' => true, 'robotsDirective' => 'noindex, nofollow'];
-    $privateHeaders = ['X-Robots-Tag' => $private['robotsDirective']];
+    $privateHeaders = ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => $private['robotsDirective']];
 
     Route::prefix('pwa')->withoutMiddleware([
         StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class,

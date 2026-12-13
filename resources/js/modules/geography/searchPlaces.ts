@@ -1,16 +1,28 @@
+import type { LocationKind } from '@/generated/enums';
 import * as apiRoutes from '@/generated/apiRoutes';
 import { fetchGeography, geographyDetail } from '@/modules/geography/api';
 
 export type Place = {
     id: number;
-    kind: 'country' | 'region' | 'city';
+    kind: LocationKind;
     name: string;
     code?: string;
     country?: { code: string; name: string };
     region?: { id: number; name: string } | null;
 };
 
-export function searchPlaces(q: string, locale: string, signal: AbortSignal): Promise<{ data: Place[] }> {
+export type CityScope = { country: { code: string; name: string }; region?: { id: number; name: string } };
+
+export async function searchPlaces(q: string, locale: string, signal: AbortSignal, scope?: CityScope): Promise<{ data: Place[] }> {
+    if (scope) {
+        const path = scope.region
+            ? apiRoutes.geographyRegionCities(scope.region.id)
+            : apiRoutes.geographyCountryCities(scope.country.code);
+        const { data } = await fetchGeography<{ data: Array<Pick<Place, 'id' | 'name'> & { label?: string }> }>(
+            path, { params: { q, locale, per_page: 10 }, signal },
+        );
+        return { data: data.map(({ id, name, label }) => ({ id, kind: 'city', name: label || name, ...scope })) };
+    }
     return fetchGeography<{ data: Place[] }>(apiRoutes.geographySearch(), { params: { q, locale, per_page: 8 }, signal });
 }
 

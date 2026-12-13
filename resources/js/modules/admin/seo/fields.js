@@ -1,3 +1,5 @@
+import { SeoTemplateType, SeoRedirectStatus } from '@/generated/enums';
+
 const meta = [
     { key: 'title', max: 180 }, { key: 'description', max: 400, kind: 'textarea' },
     { key: 'robots', options: ['noindex,follow', 'noindex,nofollow'] },
@@ -11,9 +13,7 @@ export const fields = {
     settings: [locale, { key: 'site_name', max: 100 }, { key: 'title_suffix', max: 100 },
         { key: 'description', max: 400, kind: 'textarea' }, { key: 'og_image_path', max: 500 },
         flag('indexing_enabled'), flag('sitemap_enabled'), flag('structured_data_enabled')],
-    templates: [locale, { key: 'type', required: true, options: [
-        'home', 'jobs', 'job', 'companies', 'company', 'categories', 'category', 'locations', 'location', 'landing', 'page',
-    ] }, ...meta],
+    templates: [locale, { key: 'type', required: true, options: Object.values(SeoTemplateType) }, ...meta],
     metadata: [locale, { key: 'path', max: 500, required: true }, { key: 'canonical_path', max: 500 }, ...meta,
         { key: 'twitter_title', max: 180 }, { key: 'twitter_description', max: 400, kind: 'textarea' },
         { key: 'twitter_image', max: 500 }, flag('sitemap_enabled')],
@@ -21,7 +21,7 @@ export const fields = {
         { key: 'summary', max: 300, kind: 'textarea', required: true }, { key: 'body', max: 12000, kind: 'textarea', required: true },
         { key: 'search_path', max: 500, required: true }, flag('indexable', false)],
     redirects: [{ key: 'source_path', max: 500, required: true }, { key: 'target_path', max: 500, required: true },
-        { key: 'status', required: true, options: [301, 302, 307, 308], initial: 301 }, flag('enabled', false)],
+        { key: 'status', required: true, options: Object.values(SeoRedirectStatus), initial: SeoRedirectStatus.MovedPermanently }, flag('enabled', false)],
 };
 
 export const tableFields = {

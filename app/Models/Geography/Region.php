@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * @property string $name
+ * @property array<string, string>|null $labels
  * @property string|null $native_name
  * @property string|null $external_id
  * @property string|null $source

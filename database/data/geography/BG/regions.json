@@ -12,7 +12,14 @@
       "es": "Blagoevgrad",
       "fr": "Blagoevgrad",
       "de": "Blagoevgrad",
-      "pt": "Blagoevgrad"
+      "pt": "Blagoevgrad",
+      "lt": "Blagojevgrado sritis",
+      "ru": "Благоевградская область",
+      "pl": "Obwód Błagojewgrad",
+      "lv": "Blagojevgrandas apgabals",
+      "et": "Blagoevgradi piirkond",
+      "uk": "Благоєвградська область",
+      "it": "Blagoevgrad"
     }
   },
   {
@@ -28,7 +35,14 @@
       "es": "Burgas",
       "fr": "Burgas",
       "de": "Burgas",
-      "pt": "Burgas"
+      "pt": "Burgas",
+      "lt": "Burgaso sritis",
+      "ru": "Бургасская область",
+      "pl": "Obwód Burgas",
+      "lv": "Burgasas apgabals",
+      "et": "Burgasi piirkond",
+      "uk": "Бургаська область",
+      "it": "Burgas"
     }
   },
   {
@@ -44,7 +58,14 @@
       "es": "Dobrich",
       "fr": "Dobrich",
       "de": "Dobrich",
-      "pt": "Dobrich"
+      "pt": "Dobrich",
+      "lt": "Dobričo sritis",
+      "ru": "Добричская область",
+      "pl": "Obwód Dobricz",
+      "lv": "Dobričas apgabals",
+      "et": "Dobriči piirkond",
+      "uk": "Добрицька область",
+      "it": "Dobrič"
     },
     "alternate_names": [
       "Oblast Dobrich"
@@ -69,7 +90,8 @@
       "ru": "Габровская область",
       "lt": "Gabrovo sritis",
       "fr": "Gabrovo",
-      "pt": "Gabrovo"
+      "pt": "Gabrovo",
+      "lv": "Gabrovas apgabals"
     }
   },
   {
@@ -82,14 +104,27 @@
     "external_id": "731061",
     "labels": {
       "en": "Sofia-Capital",
-      "es": "Sofia-Capital",
-      "fr": "Sofia-Capital",
-      "de": "Sofia-Capital",
-      "pt": "Sofia-Capital"
+      "es": "Sofía-Ciudad",
+      "fr": "Sofia-ville",
+      "de": "Sofia-Stadt",
+      "pt": "Sófia (cidade)",
+      "ru": "София",
+      "pl": "Obwód miejski Sofia",
+      "lv": "Sofijas pilsētas apgabals",
+      "et": "Sofija-grad",
+      "uk": "Міська область Софія",
+      "it": "Sofia-grad",
+      "lt": "Sofijos miesto sritis"
     },
     "alternate_names": [
       "Sofia-Grad"
-    ]
+    ],
+    "replaced_labels": {
+      "de": "Sofia-Capital",
+      "fr": "Sofia-Capital",
+      "es": "Sofia-Capital",
+      "pt": "Sofia-Capital"
+    }
   },
   {
     "country_code": "BG",
@@ -104,7 +139,14 @@
       "es": "Haskovo",
       "fr": "Haskovo",
       "de": "Haskovo",
-      "pt": "Haskovo"
+      "pt": "Haskovo",
+      "lt": "Chaskovo sritis",
+      "ru": "Хасковская область",
+      "pl": "Obwód Chaskowo",
+      "lv": "Haskovas apgabals",
+      "et": "Haskovo piirkond",
+      "uk": "Хасковська область",
+      "it": "Haskovo"
     }
   },
   {
@@ -120,7 +162,14 @@
       "es": "Kardzhali",
       "fr": "Kardzhali",
       "de": "Kardzhali",
-      "pt": "Kardzhali"
+      "pt": "Kardzhali",
+      "lt": "Kirdžalų sritis",
+      "ru": "Кырджалийская область",
+      "pl": "Obwód Kyrdżali",
+      "lv": "Kardžali apgabals",
+      "et": "Kǎrdžali piirkond",
+      "uk": "Кирджалійська область",
+      "it": "Kărdžali"
     },
     "alternate_names": [
       "Oblast Kardzhali"
@@ -139,7 +188,14 @@
       "es": "Kyustendil",
       "fr": "Kyustendil",
       "de": "Kyustendil",
-      "pt": "Kyustendil"
+      "pt": "Kyustendil",
+      "lt": "Kiustendilo sritis",
+      "ru": "Кюстендилская область",
+      "pl": "Obwód Kiustendił",
+      "lv": "Kujstendilas province",
+      "et": "Kjustendili piirkond",
+      "uk": "Кюстендильська область",
+      "it": "Kjustendil"
     },
     "alternate_names": [
       "Oblast Kyustendil"
@@ -158,7 +214,14 @@
       "es": "Lovech",
       "fr": "Lovech",
       "de": "Lovech",
-      "pt": "Lovech"
+      "pt": "Lovech",
+      "lt": "Lovečo sritis",
+      "ru": "Ловечская область",
+      "pl": "Obwód Łowecz",
+      "lv": "Lovečas apgabals",
+      "et": "Loveči piirkond",
+      "uk": "Ловецька область",
+      "it": "Loveč"
     }
   },
   {
@@ -174,7 +237,14 @@
       "es": "Montana",
       "fr": "Montana",
       "de": "Montana",
-      "pt": "Montana"
+      "pt": "Montana",
+      "lt": "Montanos sritis",
+      "ru": "Монтанская область",
+      "pl": "Obwód Montana",
+      "lv": "Montanas apgabals",
+      "et": "Montana piirkond",
+      "uk": "Монтанська область",
+      "it": "Montana"
     },
     "alternate_names": [
       "Oblast Montana"
@@ -193,7 +263,14 @@
       "es": "Pazardzhik",
       "fr": "Pazardzhik",
       "de": "Pazardzhik",
-      "pt": "Pazardzhik"
+      "pt": "Pazardzhik",
+      "lt": "Pazardžiko sritis",
+      "ru": "Пазарджикская область",
+      "pl": "Obwód Pazardżik",
+      "lv": "Pazardžikas apgabals",
+      "et": "Pazardžiki piirkond",
+      "uk": "Пазарджицька область",
+      "it": "Pazardžik"
     }
   },
   {
@@ -209,7 +286,14 @@
       "es": "Pernik",
       "fr": "Pernik",
       "de": "Pernik",
-      "pt": "Pernik"
+      "pt": "Pernik",
+      "lt": "Perniko sritis",
+      "ru": "Перникская область",
+      "pl": "Obwód Pernik",
+      "lv": "Pernikas apgabals",
+      "et": "Perniki piirkond",
+      "uk": "Перницька область",
+      "it": "Pernik"
     }
   },
   {
@@ -225,7 +309,14 @@
       "es": "Pleven",
       "fr": "Pleven",
       "de": "Pleven",
-      "pt": "Pleven"
+      "pt": "Pleven",
+      "lt": "Pleveno sritis",
+      "ru": "Плевенская область",
+      "pl": "Obwód Plewen",
+      "lv": "Plevenas apgabals",
+      "et": "Pleveni piirkond",
+      "uk": "Плевенська область",
+      "it": "Pleven"
     },
     "alternate_names": [
       "Oblast Pleven"
@@ -244,7 +335,14 @@
       "es": "Plovdiv",
       "fr": "Plovdiv",
       "de": "Plovdiv",
-      "pt": "Plovdiv"
+      "pt": "Plovdiv",
+      "lt": "Plovdivo sritis",
+      "ru": "Пловдивская область",
+      "pl": "Obwód Płowdiw",
+      "lv": "Plovdivas apgabals",
+      "et": "Plovdivi piirkond",
+      "uk": "Пловдивська область",
+      "it": "Plovdiv"
     }
   },
   {
@@ -260,7 +358,14 @@
       "es": "Razgrad",
       "fr": "Razgrad",
       "de": "Razgrad",
-      "pt": "Razgrad"
+      "pt": "Razgrad",
+      "lt": "Razgrado sritis",
+      "ru": "Разградская область",
+      "pl": "Obwód Razgrad",
+      "lv": "Razgradas apgabals",
+      "et": "Razgradi piirkond",
+      "uk": "Разградська область",
+      "it": "Razgrad"
     },
     "alternate_names": [
       "Oblast Razgrad"
@@ -279,7 +384,14 @@
       "es": "Ruse",
       "fr": "Ruse",
       "de": "Ruse",
-      "pt": "Ruse"
+      "pt": "Ruse",
+      "lt": "Rusės sritis",
+      "ru": "Русенская область",
+      "pl": "Obwód Ruse",
+      "lv": "Ruses apgabals",
+      "et": "Ruse piirkond",
+      "uk": "Русенська область",
+      "it": "Ruse"
     },
     "alternate_names": [
       "Oblast Ruse"
@@ -298,7 +410,14 @@
       "es": "Shumen",
       "fr": "Shumen",
       "de": "Shumen",
-      "pt": "Shumen"
+      "pt": "Shumen",
+      "lt": "Šumeno sritis",
+      "ru": "Шуменская область",
+      "pl": "Obwód Szumen",
+      "lv": "Šumenas apgabals",
+      "et": "Šumeni piirkond",
+      "uk": "Шуменська область",
+      "it": "Šumen"
     },
     "alternate_names": [
       "Oblast Shumen"
@@ -317,7 +436,14 @@
       "es": "Silistra",
       "fr": "Silistra",
       "de": "Silistra",
-      "pt": "Silistra"
+      "pt": "Silistra",
+      "lt": "Silistros sritis",
+      "ru": "Силистренская область",
+      "pl": "Obwód Silistra",
+      "lv": "Silistras apgabals",
+      "et": "Silistra piirkond",
+      "uk": "Силістринська область",
+      "it": "Silistra"
     },
     "alternate_names": [
       "Oblast Silistra"
@@ -336,7 +462,14 @@
       "es": "Sliven",
       "fr": "Sliven",
       "de": "Sliven",
-      "pt": "Sliven"
+      "pt": "Sliven",
+      "lt": "Sliveno sritis",
+      "ru": "Сливенская область",
+      "pl": "Obwód Sliwen",
+      "lv": "Slivenas apgabals",
+      "et": "Sliveni piirkond",
+      "uk": "Слівенська область",
+      "it": "Sliven"
     },
     "alternate_names": [
       "Oblast Sliven"
@@ -355,7 +488,14 @@
       "es": "Smolyan",
       "fr": "Smolyan",
       "de": "Smolyan",
-      "pt": "Smolyan"
+      "pt": "Smolyan",
+      "lt": "Smoliano sritis",
+      "ru": "Смолянская область",
+      "pl": "Obwód Smolan",
+      "lv": "Smoljanas province",
+      "et": "Smoljani piirkond",
+      "uk": "Смолянська область",
+      "it": "regione di Smoljan"
     },
     "alternate_names": [
       "Oblast Smolyan"
@@ -380,7 +520,8 @@
       "pl": "Obwód sofijski",
       "pt": "Sófia",
       "ru": "Софийская область",
-      "fr": "Sofia"
+      "fr": "Sofia",
+      "lv": "Sofijas apgabals"
     }
   },
   {
@@ -396,7 +537,14 @@
       "es": "Stara Zagora",
       "fr": "Stara Zagora",
       "de": "Stara Zagora",
-      "pt": "Stara Zagora"
+      "pt": "Stara Zagora",
+      "lt": "Stara Zagoros sritis",
+      "ru": "Старозагорская область",
+      "pl": "Obwód Stara Zagora",
+      "lv": "Stara Zagoras apgabals",
+      "et": "Stara Zagora piirkond",
+      "uk": "Старозагорська область",
+      "it": "Stara Zagora"
     },
     "alternate_names": [
       "Oblast Stara Zagora"
@@ -415,7 +563,14 @@
       "es": "Targovishte",
       "fr": "Targovishte",
       "de": "Targovishte",
-      "pt": "Targovishte"
+      "pt": "Targovishte",
+      "lt": "Tergovištės sritis",
+      "ru": "Тырговиштская область",
+      "pl": "Obwód Tyrgowiszte",
+      "lv": "Targovištes apgabals",
+      "et": "Tǎrgovište piirkond",
+      "uk": "Тирговиштська область",
+      "it": "Tărgovište"
     },
     "alternate_names": [
       "Oblast Targovishte"
@@ -434,7 +589,14 @@
       "es": "Varna",
       "fr": "Varna",
       "de": "Varna",
-      "pt": "Varna"
+      "pt": "Varna",
+      "lt": "Varnos sritis",
+      "ru": "Варненская область",
+      "pl": "Obwód Warna",
+      "lv": "Varnas apgabals",
+      "et": "Varna piirkond",
+      "uk": "Варненська область",
+      "it": "Varna"
     }
   },
   {
@@ -450,7 +612,14 @@
       "es": "Veliko Tarnovo",
       "fr": "Veliko Tarnovo",
       "de": "Veliko Tarnovo",
-      "pt": "Veliko Tarnovo"
+      "pt": "Veliko Tarnovo",
+      "lt": "Veliko Tirnovo sritis",
+      "ru": "Великотырновская область",
+      "pl": "Obwód Wielkie Tyrnowo",
+      "lv": "Veliko Tarnovas apgabals",
+      "et": "Veliko Tărnovo piirkond",
+      "uk": "Великотирновська область",
+      "it": "Veliko Tărnovo"
     },
     "alternate_names": [
       "Oblast Veliko Tarnovo"
@@ -469,7 +638,14 @@
       "es": "Vidin",
       "fr": "Vidin",
       "de": "Vidin",
-      "pt": "Vidin"
+      "pt": "Vidin",
+      "lt": "Vidino sritis",
+      "ru": "Видинская область",
+      "pl": "Obwód Widin",
+      "lv": "Vidinas apgabals",
+      "et": "Vidini piirkond",
+      "uk": "Видинська область",
+      "it": "Vidin"
     },
     "alternate_names": [
       "Oblast Vidin"
@@ -488,7 +664,14 @@
       "es": "Vratsa",
       "fr": "Vratsa",
       "de": "Vratsa",
-      "pt": "Vratsa"
+      "pt": "Vratsa",
+      "lt": "Vracos sritis",
+      "ru": "Врачанская область",
+      "pl": "Obwód Wraca",
+      "lv": "Vracas apgabals",
+      "et": "Vraca piirkond",
+      "uk": "Врачанська область",
+      "it": "Vraca"
     },
     "alternate_names": [
       "Oblast Vratsa"
@@ -507,7 +690,14 @@
       "es": "Yambol",
       "fr": "Yambol",
       "de": "Yambol",
-      "pt": "Yambol"
+      "pt": "Yambol",
+      "lt": "Jambolo sritis",
+      "ru": "Ямболская область",
+      "pl": "Obwód Jamboł",
+      "lv": "Jambolas apgabals",
+      "et": "Jamboli piirkond",
+      "uk": "Ямбольська область",
+      "it": "Jambol"
     },
     "alternate_names": [
       "Oblast Yambol"

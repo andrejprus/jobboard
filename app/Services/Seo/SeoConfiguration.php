@@ -12,13 +12,12 @@ use App\Models\Seo\SeoTemplate;
 use App\Support\PublicPage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 final class SeoConfiguration
 {
-    public const TEMPLATE_TYPES = ['home', 'jobs', 'job', 'companies', 'company', 'categories', 'category', 'locations', 'location', 'landing', 'page'];
-
     public const TOKENS = [
         'title', 'site_name', 'location', 'company', 'category', 'count', 'description', 'query',
         'job_title', 'company_name', 'city', 'region', 'country', 'category_name', 'vacancy_count', 'jobs_count', 'locale',
@@ -163,7 +162,7 @@ final class SeoConfiguration
         return $landing->forceFill([...$data, 'indexable' => $landing->published_indexable, 'approved' => true]);
     }
 
-    /** @param class-string<\Illuminate\Database\Eloquent\Model> $model */
+    /** @param class-string<Model> $model */
     private function available(string $model): bool
     {
         return once(fn () => Schema::hasTable((new $model)->getTable()));

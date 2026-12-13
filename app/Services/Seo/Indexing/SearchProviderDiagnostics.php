@@ -2,6 +2,7 @@
 
 namespace App\Services\Seo\Indexing;
 
+use App\Enums\Seo\SearchConsoleReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;

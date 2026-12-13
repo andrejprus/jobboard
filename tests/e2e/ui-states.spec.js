@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { publishFixtureVacancy } from './employer-helpers';
 import { signIn } from './helpers';
 
-test('the startup shell stays visible until Vue can render the page', async ({ page }) => {
+test('server navigation stays available until Vue can render sign-in', async ({ page }) => {
     const startup = Promise.withResolvers();
     await page.route(/\/build\/assets\/app-[^/]+\.js$/, async (route) => {
         await startup.promise;
@@ -10,8 +10,9 @@ test('the startup shell stays visible until Vue can render the page', async ({ p
     });
     await page.goto('/login', { waitUntil: 'commit' });
     try {
-        await expect(page.getByTestId('startup-skeleton')).toBeVisible();
-        await expect(page.getByTestId('startup-skeleton').getByRole('status')).toContainText('Loading');
+        const content = page.locator('#portal-page-content');
+        await expect(content.getByRole('heading', { level: 1 })).toContainText('Sign in');
+        await expect(content.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/forgot-password');
     } finally {
         startup.resolve();
     }

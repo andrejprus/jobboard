@@ -11,7 +11,14 @@
       "fr": "Ferizaj/Uroševac",
       "es": "Ferizaj",
       "de": "Ferizaj",
-      "pt": "Ferizaj"
+      "pt": "Ferizaj",
+      "lt": "Ferizaj",
+      "ru": "Ferizaj",
+      "pl": "Ferizaj",
+      "lv": "Ferizaj",
+      "et": "Ferizaj",
+      "uk": "Ferizaj",
+      "it": "Ferizaj"
     }
   },
   {
@@ -26,7 +33,14 @@
       "fr": "Gjakovë/Đakovica",
       "es": "Gjakova",
       "de": "Gjakova",
-      "pt": "Gjakova"
+      "pt": "Gjakova",
+      "lt": "Gjakovë",
+      "ru": "Gjakovë",
+      "pl": "Gjakovë",
+      "lv": "Gjakovë",
+      "et": "Gjakovë",
+      "uk": "Gjakovë",
+      "it": "Gjakovë"
     }
   },
   {
@@ -41,7 +55,14 @@
       "fr": "Gjilan/Gnjilane",
       "es": "Gjilan",
       "de": "Gjilan",
-      "pt": "Gjilan"
+      "pt": "Gjilan",
+      "lt": "Gjilan",
+      "ru": "Gjilan",
+      "pl": "Gjilan",
+      "lv": "Gjilan",
+      "et": "Gjilan",
+      "uk": "Gjilan",
+      "it": "Gjilan"
     }
   },
   {
@@ -56,7 +77,14 @@
       "fr": "Mitrovicë/Kosovska Mitrovica",
       "es": "Mitrovica",
       "de": "Mitrovica",
-      "pt": "Mitrovica"
+      "pt": "Mitrovica",
+      "lt": "Mitrovicë",
+      "ru": "Mitrovicë",
+      "pl": "Mitrovicë",
+      "lv": "Mitrovicë",
+      "et": "Mitrovicë",
+      "uk": "Mitrovicë",
+      "it": "Mitrovicë"
     }
   },
   {
@@ -72,7 +100,14 @@
       "fr": "Pejë/Peć",
       "de": "Bezirk Peja",
       "es": "Peć",
-      "pt": "Peć"
+      "pt": "Peć",
+      "lt": "Pejë",
+      "ru": "Pejë",
+      "pl": "Pejë",
+      "lv": "Pejë",
+      "et": "Pejë",
+      "uk": "Pejë",
+      "it": "Pejë"
     }
   },
   {
@@ -84,11 +119,21 @@
     "source": "geonames",
     "external_id": "10097360",
     "labels": {
-      "en": "Pristina Districte",
+      "en": "Pristina District",
       "fr": "Pristina",
       "es": "Pristina",
       "de": "Pristina",
-      "pt": "Pristina"
+      "pt": "Pristina",
+      "lt": "Prishtinë",
+      "ru": "Prishtinë",
+      "pl": "Prishtinë",
+      "lv": "Prishtinë",
+      "et": "Prishtinë",
+      "uk": "Prishtinë",
+      "it": "Prishtinë"
+    },
+    "replaced_labels": {
+      "en": "Pristina Districte"
     }
   },
   {
@@ -103,7 +148,14 @@
       "fr": "Prizren",
       "es": "Prizren",
       "de": "Prizren",
-      "pt": "Prizren"
+      "pt": "Prizren",
+      "lt": "Prizren",
+      "ru": "Prizren",
+      "pl": "Prizren",
+      "lv": "Prizren",
+      "et": "Prizren",
+      "uk": "Prizren",
+      "it": "Prizren"
     }
   }
 ]

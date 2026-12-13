@@ -32,6 +32,26 @@ final class EnumRegistryTest extends TestCase
         $this->assertSame([], $registry->missingInstalledLabels());
     }
 
+    public function test_every_internal_case_has_a_direct_label_without_exposing_technical_groups(): void
+    {
+        $registry = app(EnumTranslationRegistry::class);
+        $catalogs = glob(lang_path('*'), GLOB_ONLYDIR);
+        $this->assertNotEmpty($catalogs);
+        foreach ($catalogs as $directory) {
+            $entries = $registry->installedCatalog($directory);
+            foreach ($registry->technical() as $class => $note) {
+                $this->assertNotContains($class, $registry->groups());
+                foreach ($class::cases() as $case) {
+                    $key = $registry->translationKey($case);
+                    $this->assertNotEmpty(trim($entries[$key] ?? ''), $directory.' '.$key);
+                }
+            }
+        }
+        $this->assertSame([], $registry->staleInstalledLabels());
+        $this->assertContains('enums.report_target.message.label', $registry->requiredKeys());
+        $this->assertContains('enums.report_target.candidate.label', $registry->requiredKeys());
+    }
+
     public function test_discovery_translates_technical_explanations_for_the_application_locale(): void
     {
         app()->setLocale('lt');

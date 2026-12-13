@@ -12,7 +12,13 @@
       "de": "Korsika",
       "it": "Corsica",
       "es": "Córcega",
-      "pt": "Córsega"
+      "pt": "Córsega",
+      "lt": "Korsika",
+      "ru": "Корсика",
+      "pl": "Korsyka",
+      "lv": "Korsika",
+      "et": "Korsika",
+      "uk": "Корсика"
     }
   },
   {
@@ -152,7 +158,8 @@
       "lv": "Burgundija—Franškontē",
       "uk": "Бургундія-Франш-Конте",
       "es": "Borgoña-Franco Condado",
-      "pl": "Burgundia-Franche-Comté"
+      "pl": "Burgundia-Franche-Comté",
+      "en": "Burgundy-Franche-Comté"
     },
     "alternate_names": [
       "Bourgogne-Franche-Comte"
@@ -217,7 +224,8 @@
       "lv": "Grandesta",
       "uk": "Гранд-Ест",
       "es": "Gran Este",
-      "it": "Gran Este"
+      "it": "Gran Este",
+      "en": "Grand-Est"
     }
   },
   {
@@ -257,7 +265,8 @@
       "lv": "Ildefransa",
       "uk": "Іль-де-Франс",
       "et": "Île-de-France",
-      "pl": "Île-de-France"
+      "pl": "Île-de-France",
+      "fr": "Île-de-France"
     },
     "alternate_names": [
       "Ile-de-France"
@@ -276,7 +285,12 @@
       "en": "New Aquitaine",
       "es": "Nueva Aquitania",
       "de": "Neuguitanien",
-      "pt": "Nova Aquitânia"
+      "pt": "Nova Aquitânia",
+      "lt": "Naujoji Akvitanija",
+      "ru": "Новая Аквитания",
+      "pl": "Nowa Akwitania",
+      "lv": "Jaunakvitānija",
+      "uk": "Нова Аквітанія"
     }
   },
   {
@@ -294,7 +308,9 @@
       "pt": "Normandia",
       "uk": "Нормандія",
       "ru": "Нормандия",
-      "pl": "Normandia"
+      "pl": "Normandia",
+      "lv": "Normandija",
+      "et": "Normandia"
     }
   },
   {
@@ -310,7 +326,14 @@
       "it": "Occitania",
       "de": "Okzitanien",
       "es": "Occitania",
-      "pt": "Occitânia"
+      "pt": "Occitânia",
+      "lt": "Oksitanija (regionas)",
+      "ru": "Окситания",
+      "pl": "Oksytania",
+      "lv": "Oksitānija",
+      "et": "Oksitaania (haldusüksus)",
+      "uk": "Окситанія",
+      "fr": "Occitanie"
     }
   },
   {
@@ -332,7 +355,8 @@
       "ru": "Прованс — Альпы — Лазурный Берег",
       "en": "Provence-Alpes-Côte d'Azur Region",
       "lv": "Provansa-Alpi-Azūra Krasts",
-      "uk": "Прованс-Альпи-Лазурний берег"
+      "uk": "Прованс-Альпи-Лазурний берег",
+      "fr": "Provence-Alpes-Côte d’Azur"
     },
     "alternate_names": [
       "Provence-Alpes-Cote d'Azur"
@@ -357,7 +381,8 @@
       "uk": "Пеї-де-ла-Луар",
       "pl": "Kraj Loary",
       "ru": "Пеи-де-ла-Луар",
-      "et": "Pays de la Loire"
+      "et": "Pays de la Loire",
+      "fr": "Pays de la Loire"
     }
   }
 ]

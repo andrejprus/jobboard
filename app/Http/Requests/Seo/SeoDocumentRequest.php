@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Seo;
 
+use App\Enums\Seo\SeoRedirectStatus;
+use App\Enums\Seo\SeoTemplateType;
 use App\Models\Localization\ManagedLocale;
 use App\Queries\Seo\PublishedLandingJobs;
 use App\Rules\Fields;
@@ -49,7 +51,7 @@ final class SeoDocumentRequest extends FormRequest
             ],
             'templates' => [
                 'locale' => $locale,
-                'type' => Fields::text(32)->required()->rule(Rule::in(SeoConfiguration::TEMPLATE_TYPES)),
+                'type' => Fields::text(32)->required()->rule(Rule::in(SeoTemplateType::values())),
                 ...$meta,
             ],
             'metadata' => [
@@ -74,7 +76,7 @@ final class SeoDocumentRequest extends FormRequest
             'redirects' => [
                 'source_path' => Fields::text(500)->required()->rule(self::publicPath(...)),
                 'target_path' => Fields::text(500)->required()->rule(self::publicPath(...)),
-                'status' => FluentRule::integer()->required()->rule(Rule::in([301, 302, 307, 308])),
+                'status' => FluentRule::integer()->required()->rule(Rule::in(SeoRedirectStatus::values())),
                 'enabled' => ['required', 'boolean:strict'],
             ],
             default => [],

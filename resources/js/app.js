@@ -28,12 +28,10 @@ window.addEventListener('storage', (event) => {
     }
 });
 const publicGuest = document.getElementById('app')?.hasAttribute('data-public-guest');
-if (publicGuest) {
-    auth.loaded = true;
-    try {
-        language.prime(JSON.parse(document.getElementById('public-languages')?.textContent ?? 'null'));
-    } catch { /* The localization API supplies the fallback on a missing or invalid document payload. */ }
-}
+if (publicGuest) auth.loaded = true;
+try {
+    language.prime(JSON.parse(document.getElementById('public-languages')?.textContent ?? 'null'));
+} catch { /* The localization API supplies the fallback on a missing or invalid document payload. */ }
 language.install(app)
 const prepareLanguage = (route) => language.prepare(routeLanguageGroups(route), auth.user, route.meta.localized ? route.query.lang : undefined);
 let initialLanguage;

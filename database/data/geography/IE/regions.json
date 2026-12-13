@@ -8,7 +8,16 @@
     "source": "geonames",
     "external_id": "2965479",
     "labels": {
-      "en": "County Clare"
+      "en": "County Clare",
+      "lt": "Klero grafystė",
+      "ru": "Клэр",
+      "pl": "Clare (hrabstwo)",
+      "lv": "Klēras grāfiste",
+      "et": "Clare’i krahvkond",
+      "uk": "Клер",
+      "fr": "Comté de Clare",
+      "es": "Condado de Clare",
+      "pt": "Condado de Clare"
     }
   },
   {
@@ -20,7 +29,18 @@
     "source": "geonames",
     "external_id": "2965534",
     "labels": {
-      "en": "County Cavan"
+      "en": "County Cavan",
+      "lt": "Kavano grafystė",
+      "ru": "Каван",
+      "pl": "Cavan",
+      "lv": "Kevanas grāfiste",
+      "et": "Cavani krahvkond",
+      "uk": "Каван",
+      "de": "Cavan",
+      "fr": "comté de Cavan",
+      "es": "Condado de Cavan",
+      "it": "Cavan",
+      "pt": "Condado de Cavan"
     },
     "alternate_names": [
       "An Cabhan"
@@ -35,7 +55,18 @@
     "source": "geonames",
     "external_id": "2965139",
     "labels": {
-      "en": "County Cork"
+      "en": "County Cork",
+      "lt": "Korko grafystė",
+      "ru": "Корк",
+      "pl": "Cork (hrabstwo)",
+      "lv": "Korkas grāfiste",
+      "et": "Corki krahvkond",
+      "uk": "Корк",
+      "de": "Cork",
+      "fr": "comté de Cork",
+      "es": "Condado de Cork",
+      "it": "Cork",
+      "pt": "Condado de Cork"
     }
   },
   {
@@ -47,7 +78,18 @@
     "source": "geonames",
     "external_id": "2965767",
     "labels": {
-      "en": "County Carlow"
+      "en": "County Carlow",
+      "lt": "Karlou grafystė",
+      "ru": "Карлоу",
+      "pl": "Carlow (hrabstwo)",
+      "lv": "Kārlovas grāfiste",
+      "et": "Carlow’ krahvkond",
+      "uk": "Карлоу",
+      "de": "Carlow",
+      "fr": "Comté de Carlow",
+      "es": "Condado de Carlow",
+      "it": "Carlow",
+      "pt": "Condado de Carlow"
     }
   },
   {
@@ -60,7 +102,21 @@
     "external_id": "7778677",
     "alternate_names": [
       "Dublin City"
-    ]
+    ],
+    "labels": {
+      "en": "Dublin",
+      "lt": "Dublino grafystė",
+      "ru": "Дублин",
+      "pl": "Dublin (hrabstwo)",
+      "lv": "Dublinas grāfiste",
+      "et": "Dublini krahvkond",
+      "uk": "Дублін",
+      "de": "Dublin",
+      "fr": "Comté de Dublin",
+      "es": "Condado de Dublín",
+      "it": "Dublino",
+      "pt": "Condado de Dublin"
+    }
   },
   {
     "country_code": "IE",
@@ -71,7 +127,18 @@
     "source": "geonames",
     "external_id": "2964751",
     "labels": {
-      "en": "County Donegal"
+      "en": "County Donegal",
+      "lt": "Donegolo grafystė",
+      "ru": "Донегол",
+      "pl": "Donegal (hrabstwo)",
+      "lv": "Donegolas grāfiste",
+      "et": "Donegali krahvkond",
+      "uk": "Донегол",
+      "de": "Donegal",
+      "fr": "Comté de Donegal",
+      "es": "Condado de Donegal",
+      "it": "Donegal",
+      "pt": "Condado de Donegal"
     }
   },
   {
@@ -83,7 +150,18 @@
     "source": "geonames",
     "external_id": "2964179",
     "labels": {
-      "en": "County Galway"
+      "en": "County Galway",
+      "lt": "Golvėjaus grafystė",
+      "ru": "Голуэй",
+      "pl": "Galway",
+      "lv": "Golvejas grāfiste",
+      "et": "Galway krahvkond",
+      "uk": "Голвей",
+      "de": "Galway",
+      "fr": "Comté de Galway",
+      "es": "Condado de Galway",
+      "it": "Contea di Galway",
+      "pt": "Condado de Galway"
     }
   },
   {
@@ -95,7 +173,18 @@
     "source": "geonames",
     "external_id": "2963435",
     "labels": {
-      "en": "County Kildare"
+      "en": "County Kildare",
+      "lt": "Kildero grafystė",
+      "ru": "Килдэр",
+      "pl": "Kildare (hrabstwo)",
+      "lv": "Kildēras grāfiste",
+      "et": "Kildare’i krahvkond",
+      "uk": "Кілдер",
+      "de": "Kildare",
+      "fr": "Comté de Kildare",
+      "es": "Condado de Kildare",
+      "it": "Kildare",
+      "pt": "Condado de Kildare"
     },
     "alternate_names": [
       "Kildare"
@@ -113,7 +202,15 @@
       "en": "County Kilkenny",
       "lt": "Kilkenis",
       "ru": "Килкенни",
-      "uk": "Кілкенні"
+      "uk": "Кілкенні",
+      "pl": "Kilkenny (hrabstwo)",
+      "lv": "Kilkeni grāfiste",
+      "et": "Kilkenny krahvkond",
+      "de": "Kilkenny",
+      "fr": "comté de Kilkenny",
+      "es": "Condado de Kilkenny",
+      "it": "Kilkenny",
+      "pt": "Condado de Kilkenny"
     },
     "alternate_names": [
       "Kilkenny"
@@ -128,7 +225,15 @@
     "source": "geonames",
     "external_id": "2963517",
     "labels": {
-      "en": "County Kerry"
+      "en": "County Kerry",
+      "lt": "Kerio grafystė",
+      "ru": "Керри",
+      "lv": "Kerri grāfiste",
+      "et": "Kerry krahvkond",
+      "uk": "Керрі",
+      "fr": "comté de Kerry",
+      "es": "Condado de Kerry",
+      "pt": "Condado de Kerry"
     }
   },
   {
@@ -140,7 +245,17 @@
     "source": "geonames",
     "external_id": "2962839",
     "labels": {
-      "en": "County Longford"
+      "en": "County Longford",
+      "lt": "Longfordo grafystė",
+      "ru": "Лонгфорд",
+      "pl": "Longford (hrabstwo)",
+      "lv": "Longfordas grāfiste",
+      "uk": "Лонгфорд",
+      "de": "Longford",
+      "fr": "Comté de Longford",
+      "es": "Condado de Longford",
+      "it": "Longford",
+      "pt": "Condado de Longford"
     }
   },
   {
@@ -152,7 +267,16 @@
     "source": "geonames",
     "external_id": "2962793",
     "labels": {
-      "en": "County Louth"
+      "en": "County Louth",
+      "lt": "Lauto grafystė",
+      "ru": "Лаут",
+      "pl": "Louth (hrabstwo)",
+      "lv": "Lautas grāfiste",
+      "et": "Louthi krahvkond",
+      "uk": "Лаут",
+      "fr": "comté de Louth",
+      "es": "Condado de Louth",
+      "pt": "Condado de Louth"
     }
   },
   {
@@ -164,7 +288,18 @@
     "source": "geonames",
     "external_id": "11611445",
     "labels": {
-      "en": "Limerick"
+      "en": "Limerick",
+      "lt": "Limeriko grafystė",
+      "ru": "Лимерик",
+      "pl": "Limerick (hrabstwo)",
+      "lv": "Limerikas grāfiste",
+      "et": "Limericki krahvkond",
+      "uk": "Лімерик",
+      "de": "Limerick",
+      "fr": "comté de Limerick",
+      "es": "Condado de Limerick",
+      "it": "Limerick",
+      "pt": "Condado de Limerick"
     }
   },
   {
@@ -182,7 +317,12 @@
       "lt": "Leitrimo grafystė",
       "uk": "Літрім",
       "pt": "Condado de Leitrim",
-      "ru": "Литрим"
+      "ru": "Литрим",
+      "en": "Leitrim",
+      "pl": "Leitrim (hrabstwo)",
+      "lv": "Litrimas grāfiste",
+      "et": "Leitrimi krahvkond",
+      "de": "Leitrim"
     },
     "alternate_names": [
       "County Leitrim"
@@ -197,7 +337,17 @@
     "source": "geonames",
     "external_id": "2963031",
     "labels": {
-      "en": "County Laois"
+      "en": "County Laois",
+      "lt": "Lišo grafystė",
+      "ru": "Лиишь",
+      "pl": "Laois (hrabstwo)",
+      "lv": "Lišas grāfiste",
+      "uk": "Ліїш",
+      "de": "Laois",
+      "fr": "comté de Laois",
+      "es": "Condado de Laois",
+      "it": "Laois",
+      "pt": "Condado de Laois"
     },
     "alternate_names": [
       "Laois"
@@ -212,7 +362,15 @@
     "source": "geonames",
     "external_id": "2962661",
     "labels": {
-      "en": "County Meath"
+      "en": "County Meath",
+      "lt": "Mido grafystė",
+      "ru": "Мит",
+      "pl": "Meath (hrabstwo)",
+      "lv": "Mītas grāfiste",
+      "uk": "Міт",
+      "fr": "comté de Meath",
+      "es": "Condado de Meath",
+      "pt": "Condado de Meath"
     }
   },
   {
@@ -225,7 +383,21 @@
     "external_id": "2962567",
     "alternate_names": [
       "County Monaghan"
-    ]
+    ],
+    "labels": {
+      "en": "Monaghan",
+      "lt": "Monachano grafystė",
+      "ru": "Монахан",
+      "pl": "Monaghan (hrabstwo)",
+      "lv": "Monahanas grāfiste",
+      "et": "Monaghani krahvkond",
+      "uk": "Монахан",
+      "de": "Monaghan",
+      "fr": "Comté de Monaghan",
+      "es": "Condado de Monaghan",
+      "it": "Monaghan",
+      "pt": "Condado de Monaghan"
+    }
   },
   {
     "country_code": "IE",
@@ -236,7 +408,18 @@
     "source": "geonames",
     "external_id": "2962666",
     "labels": {
-      "en": "County Mayo"
+      "en": "County Mayo",
+      "lt": "Mėjo grafystė",
+      "ru": "Мейо",
+      "pl": "Mayo (hrabstwo)",
+      "lv": "Mejo grāfiste",
+      "et": "Mayo krahvkond",
+      "uk": "Мейо",
+      "de": "Mayo",
+      "fr": "Comté de Mayo",
+      "es": "Condado de Mayo",
+      "it": "Mayo",
+      "pt": "Condado de Mayo"
     },
     "alternate_names": [
       "Mayo County"
@@ -251,7 +434,17 @@
     "source": "geonames",
     "external_id": "2962187",
     "labels": {
-      "en": "County Offaly"
+      "en": "County Offaly",
+      "lt": "Ofalio grafystė",
+      "ru": "Оффали",
+      "pl": "Offaly",
+      "lv": "Ofali grāfiste",
+      "uk": "Оффалі",
+      "de": "Offaly",
+      "fr": "Comté d’Offaly",
+      "es": "Condado de Offaly",
+      "it": "Offaly",
+      "pt": "Condado de Offaly"
     },
     "alternate_names": [
       "Uibh Fhaili"
@@ -266,7 +459,18 @@
     "source": "geonames",
     "external_id": "2961731",
     "labels": {
-      "en": "County Roscommon"
+      "en": "County Roscommon",
+      "lt": "Roskomono grafystė",
+      "ru": "Роскоммон",
+      "pl": "Roscommon (hrabstwo)",
+      "lv": "Roskomono grāfiste",
+      "et": "Roscommoni krahvkond",
+      "uk": "Роскоммон",
+      "de": "Roscommon",
+      "fr": "Comté de Roscommon",
+      "es": "Condado de Roscommon",
+      "it": "Roscommon",
+      "pt": "Condado de Roscommon"
     },
     "alternate_names": [
       "Roscommon"
@@ -281,7 +485,18 @@
     "source": "geonames",
     "external_id": "2961422",
     "labels": {
-      "en": "County Sligo"
+      "en": "County Sligo",
+      "lt": "Slaigo grafystė",
+      "ru": "Слайго",
+      "pl": "Sligo (hrabstwo)",
+      "lv": "Slaigo grāfiste",
+      "et": "Sligo krahvkond",
+      "uk": "Слайго",
+      "de": "Sligo",
+      "fr": "Comté de Sligo",
+      "es": "Condado de Sligo",
+      "it": "Sligo",
+      "pt": "Condado de Sligo"
     },
     "alternate_names": [
       "Sligo"
@@ -296,7 +511,18 @@
     "source": "geonames",
     "external_id": "2961191",
     "labels": {
-      "en": "County Tipperary"
+      "en": "County Tipperary",
+      "lt": "Tipererio grafystė",
+      "ru": "Типперэри",
+      "pl": "Tipperary (hrabstwo)",
+      "lv": "Tiperēri grāfiste",
+      "et": "Tipperary krahvkond",
+      "uk": "Тіпперері",
+      "de": "Tipperary",
+      "fr": "comté de Tipperary",
+      "es": "Condado de Tipperary",
+      "it": "Tipperary",
+      "pt": "Condado de Tipperary"
     }
   },
   {
@@ -308,7 +534,18 @@
     "source": "geonames",
     "external_id": "11611446",
     "labels": {
-      "en": "Waterford"
+      "en": "Waterford",
+      "lt": "Voterfordo grafystė",
+      "ru": "Уотерфорд",
+      "pl": "Waterford (hrabstwo)",
+      "lv": "Voterfordas grāfiste",
+      "et": "Waterfordi krahvkond",
+      "uk": "Вотерфорд",
+      "de": "Waterford",
+      "fr": "comté de Waterford",
+      "es": "Waterford",
+      "it": "Waterford",
+      "pt": "Condado de Waterford"
     }
   },
   {
@@ -320,7 +557,17 @@
     "source": "geonames",
     "external_id": "2960972",
     "labels": {
-      "en": "County Westmeath"
+      "en": "County Westmeath",
+      "lt": "Vestmido grafystė",
+      "ru": "Уэстмит",
+      "pl": "Westmeath",
+      "lv": "Vestmītas grāfiste",
+      "uk": "Західний Міт",
+      "de": "Westmeath",
+      "fr": "Comté de Westmeath",
+      "es": "Condado de Westmeath",
+      "it": "Westmeath",
+      "pt": "Condado de Westmeath"
     },
     "alternate_names": [
       "Westmeath"
@@ -335,7 +582,17 @@
     "source": "geonames",
     "external_id": "2960935",
     "labels": {
-      "en": "County Wicklow"
+      "en": "County Wicklow",
+      "lt": "Viklou grafystė",
+      "ru": "Уиклоу",
+      "pl": "Wicklow (hrabstwo)",
+      "lv": "Viklovas grāfiste",
+      "uk": "Віклоу",
+      "de": "Wicklow",
+      "fr": "Comté de Wicklow",
+      "es": "Condado de Wicklow",
+      "it": "Wicklow",
+      "pt": "Condado de Wicklow"
     },
     "alternate_names": [
       "Wicklow"
@@ -350,7 +607,16 @@
     "source": "geonames",
     "external_id": "2960963",
     "labels": {
-      "en": "County Wexford"
+      "en": "County Wexford",
+      "lt": "Veksfordo grafystė",
+      "ru": "Уэксфорд",
+      "pl": "Wexford (hrabstwo)",
+      "lv": "Veksfordas grāfiste",
+      "et": "Wexfordi krahvkond",
+      "uk": "Вексфорд",
+      "fr": "Comté de Wexford",
+      "es": "Condado de Wexford",
+      "pt": "Condado de Wexford"
     }
   }
 ]

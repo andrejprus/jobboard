@@ -23,6 +23,33 @@ function mysqlBridgeDispatch(array $input, string &$phase): array
     $phase = $input['action'];
     $db = app('db')->connection();
     bridgeRequire($db->getDriverName() === 'mariadb', 'unexpected driver');
+    if ($phase === 'uzt-status' || $phase === 'uzt-sync') {
+        $summary = $phase === 'uzt-sync' ? app(App\Actions\Jobs\ImportUztVacancies::class)->handle() : [];
+        return [
+            'complete' => true,
+            'active' => App\Models\Jobs\UztVacancy::query()->available()->count(),
+            'linked' => App\Models\Jobs\UztVacancy::query()->available()->whereNotNull('profession_id')->count(),
+            'last_success' => Illuminate\Support\Facades\Cache::get('uzt:successful-day'),
+            'import' => $summary,
+        ];
+    }
+    if ($phase === 'uzt-probe') {
+        $response = Illuminate\Support\Facades\Http::acceptJson()->withoutRedirecting()->timeout(30)
+            ->get('https://get.data.gov.lt/datasets/gov/uzt/ldv/Vieta?ar_aktuali_siandien=%221%22&select(darbo_vietos_id,profesijos_pareigybes_pav,darbdavys,darbo_vietos_sav_pav,galioja_iki)&limit(10)');
+        $rows = $response->json('_data');
+        bridgeRequire($response->ok() && is_array($rows) && $rows !== [] && count($rows) <= 10, 'UŽT probe rejected');
+        foreach ($rows as $item) {
+            bridgeRequire(is_array($item) && isset($item['darbo_vietos_id'], $item['galioja_iki'])
+                && array_key_exists('darbdavys', $item) && array_key_exists('profesijos_pareigybes_pav', $item)
+                && array_key_exists('darbo_vietos_sav_pav', $item), 'UŽT schema mismatch');
+        }
+        return ['complete' => true, 'status' => $response->status(), 'rows' => count($rows)];
+    }
+    if ($phase === 'demo-plan' || $phase === 'demo-remove') {
+        $key = $phase === 'demo-remove' ? ($input['confirmation'] ?? '') : null;
+        bridgeRequire($key === null || preg_match('/^[a-f0-9]{64}$/D', $key) === 1, 'invalid confirmation');
+        return ['complete' => true, 'summary' => app(App\Actions\Users\RemoveDemoRecords::class)->handle($key)];
+    }
     if ($phase === 'review') {
         return reviewReceive($db, $input);
     }

@@ -136,7 +136,8 @@
       "pl": "Kachetia",
       "ru": "Кахетия",
       "pt": "Cachétia",
-      "en": "Kakheti"
+      "en": "Kakheti",
+      "lv": "Kahetija"
     }
   },
   {
@@ -200,7 +201,12 @@
       "en": "Racha-Lechkhumi and Kvemo Svaneti",
       "es": "Racha-Lechkhumi y Kvemo Svaneti",
       "fr": "Racha-Lechkhumi et Kvemo Svaneti",
-      "pt": "Racha-Lechkhumi e Kvemo Svaneti"
+      "pt": "Racha-Lechkhumi e Kvemo Svaneti",
+      "lt": "Rača-Lečchumis ir Kvemo Svanetija",
+      "pl": "Racza-Leczchumi i Dolna Swanetia",
+      "lv": "Rača-Lečhumi un Lejassventija",
+      "et": "Ratša-Letšhumi ja Khvemo Svanethi",
+      "uk": "Рача-Лечхумі та Квемо Сванеті"
     }
   },
   {
@@ -247,7 +253,9 @@
       "pl": "Samcche-Dżawachetia",
       "ru": "Самцхе-Джавахети",
       "en": "Samtskhe-Javakheti",
-      "pt": "Samtskhe-Javakheti"
+      "pt": "Samtskhe-Javakheti",
+      "lv": "Samche-Džavahetija",
+      "it": "Samtskhe-Javakheti"
     }
   },
   {

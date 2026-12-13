@@ -8,7 +8,17 @@
     "source": "geonames",
     "external_id": "587245",
     "labels": {
-      "ru": "Апшеронский район"
+      "ru": "Апшеронский район",
+      "en": "Absheron",
+      "lt": "Abšerono apskritis",
+      "pl": "Rejon Abşeron",
+      "lv": "Abšeronas rajons",
+      "uk": "Апшеронський район",
+      "de": "Abşeron",
+      "fr": "Abşeron",
+      "es": "Abşeron",
+      "it": "distretto di Abşeron",
+      "pt": "Absheron"
     },
     "alternate_names": [
       "Abseron",
@@ -25,7 +35,20 @@
     "external_id": "148615",
     "alternate_names": [
       "Ağcabǝdi"
-    ]
+    ],
+    "labels": {
+      "en": "Aghjabadi",
+      "lt": "Agdžabadžio apskritis",
+      "ru": "Агджабединский район",
+      "pl": "Rejon Ağcabədi",
+      "lv": "Agdžabedi rajons",
+      "uk": "Агджабединський район",
+      "de": "Ağcabədi",
+      "fr": "Ağcabədi",
+      "es": "Ağcabədi",
+      "it": "distretto di Ağcabədi",
+      "pt": "Aghjabadi"
+    }
   },
   {
     "country_code": "AZ",
@@ -39,7 +62,21 @@
       "Agdam",
       "Aghdam Rayon",
       "Ağdam"
-    ]
+    ],
+    "labels": {
+      "en": "Agdam",
+      "lt": "Agdamo provincija",
+      "ru": "Агдамский район",
+      "pl": "Rejon Ağdam",
+      "lv": "Agdamas rajons",
+      "et": "Ağdam",
+      "uk": "Агдамський район",
+      "de": "Ağdam",
+      "fr": "Agdam",
+      "es": "Ağdam",
+      "it": "distretto di Ağdam",
+      "pt": "Agdam"
+    }
   },
   {
     "country_code": "AZ",
@@ -52,7 +89,20 @@
     "alternate_names": [
       "Agdas",
       "Ağdaş"
-    ]
+    ],
+    "labels": {
+      "en": "Agdash",
+      "lt": "Agdašo apskritis",
+      "ru": "Агдашский район",
+      "pl": "Rejon Ağdaş",
+      "lv": "Agdašas rajons",
+      "uk": "Агдаський район",
+      "de": "Ağdaş",
+      "fr": "Ağdaş",
+      "es": "Ağdaş",
+      "it": "distretto di Ağdaş",
+      "pt": "Agdash"
+    }
   },
   {
     "country_code": "AZ",
@@ -65,7 +115,20 @@
     "alternate_names": [
       "Agstafa",
       "Ağstafa"
-    ]
+    ],
+    "labels": {
+      "en": "Agstafa",
+      "lt": "Akstafos apskritis",
+      "ru": "Акстафинский район",
+      "pl": "Rejon Ağstafa",
+      "lv": "Agstafas rajons",
+      "uk": "Агстафінський район",
+      "de": "Ağstafa",
+      "fr": "Aghstafa",
+      "es": "Ağstafa",
+      "it": "distretto di Ağstafa",
+      "pt": "Agstafa"
+    }
   },
   {
     "country_code": "AZ",
@@ -105,7 +168,12 @@
       "es": "Shirván",
       "fr": "Chirvan",
       "de": "Schirwan",
-      "pt": "Xirvan"
+      "pt": "Xirvan",
+      "lt": "Širvanas",
+      "ru": "Ширван",
+      "pl": "Szyrwan",
+      "lv": "Širvana",
+      "uk": "Ширван"
     }
   },
   {
@@ -139,7 +207,18 @@
     "source": "geonames",
     "external_id": "587081",
     "labels": {
-      "ru": "Баку"
+      "ru": "Баку",
+      "en": "Baku",
+      "lt": "Baku",
+      "pl": "Baku",
+      "lv": "Baku",
+      "et": "Bakuu",
+      "uk": "Баку",
+      "de": "Baku",
+      "fr": "Bakou",
+      "es": "Bakú",
+      "it": "Baku",
+      "pt": "Baku"
     },
     "alternate_names": [
       "Baki"
@@ -206,7 +285,20 @@
     "alternate_names": [
       "Beylaqan",
       "Beyləqan"
-    ]
+    ],
+    "labels": {
+      "en": "Beylagan",
+      "lt": "Bejlagano apskritis",
+      "ru": "Бейлаганский район",
+      "pl": "Rejon Beyləqan",
+      "lv": "Bejleganas rajons",
+      "uk": "Бейлаганський район",
+      "de": "Beyləqan",
+      "fr": "Beyləqan",
+      "es": "Beyləqan",
+      "it": "distretto di Beyləqan",
+      "pt": "Beylagan"
+    }
   },
   {
     "country_code": "AZ",
@@ -285,7 +377,20 @@
     "external_id": "586771",
     "alternate_names": [
       "Daşkǝsǝn"
-    ]
+    ],
+    "labels": {
+      "en": "Dashkasan",
+      "lt": "Daškesano apskritis",
+      "ru": "Дашкесанский район",
+      "pl": "Rejon Daşkəsən",
+      "lv": "Daškesenas rajons",
+      "uk": "Дашкесанський район",
+      "de": "Daşkəsən",
+      "fr": "Daşkəsən",
+      "es": "Daşkəsən",
+      "it": "distretto di Daşkəsən",
+      "pt": "Dashkasan"
+    }
   },
   {
     "country_code": "AZ",
@@ -371,7 +476,18 @@
     "source": "geonames",
     "external_id": "828298",
     "labels": {
-      "ru": "Гянджа"
+      "ru": "Гянджа",
+      "en": "Ganja",
+      "lt": "Gendžė",
+      "pl": "Gandża",
+      "lv": "Gendže",
+      "et": "Gəncə",
+      "uk": "Гянджа",
+      "de": "Gəncə",
+      "fr": "Gəncə",
+      "es": "Ganja",
+      "it": "Gäncä",
+      "pt": "Ganja"
     },
     "alternate_names": [
       "Gǝncǝ"
@@ -413,7 +529,20 @@
     "alternate_names": [
       "Goeycay",
       "Göyçay"
-    ]
+    ],
+    "labels": {
+      "en": "Goychay",
+      "lt": "Geochajaus apskritis",
+      "ru": "Гёйчайский район",
+      "pl": "Rejon Göyçay",
+      "lv": "Gejčalas rajons",
+      "uk": "Гейчайський район",
+      "de": "Göyçay",
+      "fr": "Göyçay",
+      "es": "Göyçay",
+      "it": "distretto di Göyçay",
+      "pt": "Goychay"
+    }
   },
   {
     "country_code": "AZ",
@@ -426,7 +555,20 @@
     "alternate_names": [
       "Haciqabul",
       "Hacıqabul"
-    ]
+    ],
+    "labels": {
+      "en": "Hajigabul",
+      "lt": "Hadžigabulo apskritis",
+      "ru": "Аджикабулский район",
+      "pl": "Rejon Hacıqabul",
+      "lv": "Hadžigabulas rajons",
+      "uk": "Район Гаджигабул",
+      "de": "Hacıqabul",
+      "fr": "Hacıqabul",
+      "es": "Hacıqabul",
+      "it": "distretto di Hacıqabul",
+      "pt": "Hajigabul"
+    }
   },
   {
     "country_code": "AZ",
@@ -439,7 +581,21 @@
     "alternate_names": [
       "Imisli",
       "İmişli"
-    ]
+    ],
+    "labels": {
+      "en": "Imishli",
+      "lt": "Išmišlio apskritis",
+      "ru": "Имишлинский район",
+      "pl": "Rejon İmişli",
+      "lv": "Imišli rajons",
+      "et": "İmişli rajoon",
+      "uk": "Імішлінський район",
+      "de": "İmişli (Rayon)",
+      "fr": "İmişli (raion)",
+      "es": "İmişli (raión)",
+      "it": "distretto di İmişli",
+      "pt": "Imishli"
+    }
   },
   {
     "country_code": "AZ",
@@ -520,7 +676,15 @@
     "source": "geonames",
     "external_id": "147626",
     "labels": {
-      "en": "Lachin Rayon"
+      "en": "Lachin Rayon",
+      "ru": "Лачинский район",
+      "pl": "Rejon Laçın",
+      "uk": "Лачинський район",
+      "de": "Laçın",
+      "fr": "Latchin",
+      "es": "Laçın",
+      "it": "distretto di Laçın",
+      "pt": "Lachin"
     }
   },
   {
@@ -534,7 +698,21 @@
     "alternate_names": [
       "Lankaran",
       "Lənkəran"
-    ]
+    ],
+    "labels": {
+      "en": "Lankaran District",
+      "lt": "Lenkoranė",
+      "ru": "Ленкорань",
+      "pl": "Lenkoran",
+      "lv": "Lenkorāna",
+      "et": "Lənkəran",
+      "uk": "Ленкорань",
+      "de": "Lənkəran²",
+      "fr": "Lankaran",
+      "es": "Lankaran",
+      "it": "Lənkəran",
+      "pt": "Lankaran²"
+    }
   },
   {
     "country_code": "AZ",
@@ -546,7 +724,18 @@
     "external_id": "409418",
     "alternate_names": [
       "Lankaran Sahari"
-    ]
+    ],
+    "labels": {
+      "en": "Lankaran",
+      "lt": "Lankarano apskritis",
+      "ru": "Ленкоранский район",
+      "pl": "Rejon Lenkoran",
+      "lv": "Lenkeranas rajons",
+      "et": "Lənkəran²",
+      "uk": "Ленкоранський район",
+      "it": "distretto di Lənkəran",
+      "pt": "Lankaran"
+    }
   },
   {
     "country_code": "AZ",
@@ -611,7 +800,14 @@
       "es": "Ciudad de Mingacevir",
       "fr": "Ville de Mingacevir",
       "de": "Stadt Mingacevir",
-      "pt": "Cidade de Mingacevir"
+      "pt": "Cidade de Mingacevir",
+      "lt": "Mingečevyras",
+      "ru": "Мингечаур",
+      "pl": "Mingeczaur",
+      "lv": "Mingačevira",
+      "et": "Mingəçevir",
+      "uk": "Мінгечаур",
+      "it": "Mingəçevir"
     }
   },
   {
@@ -625,7 +821,11 @@
     "alternate_names": [
       "Naftalan",
       "Naftalan City"
-    ]
+    ],
+    "labels": {
+      "en": "Naftalan",
+      "de": "Naftalan"
+    }
   },
   {
     "country_code": "AZ",
@@ -645,7 +845,9 @@
       "it": "Repubblica Autonoma di Nakhchivan",
       "pt": "Nakichevan",
       "ru": "Нахичеванская Автономная Республика",
-      "uk": "Нахічеванська Автономна Республіка"
+      "uk": "Нахічеванська Автономна Республіка",
+      "lt": "Nachičevanės autonominė respublika",
+      "lv": "Nahčivanas Autonomā Republika"
     },
     "alternate_names": [
       "Nakhchivan"
@@ -662,7 +864,20 @@
     "alternate_names": [
       "Neftcala",
       "Neftçala"
-    ]
+    ],
+    "labels": {
+      "en": "Neftchala",
+      "lt": "Neftchalos apskritis",
+      "ru": "Нефтечалинский район",
+      "pl": "Rejon Neftçala",
+      "lv": "Neftčalas rajons",
+      "uk": "Район Нефтечала",
+      "de": "Neftçala",
+      "fr": "Neftçala",
+      "es": "Neftçala",
+      "it": "distretto di Neftçala",
+      "pt": "Neftchala"
+    }
   },
   {
     "country_code": "AZ",
@@ -675,7 +890,20 @@
     "alternate_names": [
       "Oguz",
       "Oğuz"
-    ]
+    ],
+    "labels": {
+      "en": "Oghuz",
+      "lt": "Oguzo apskritis",
+      "ru": "Огузский район",
+      "pl": "Rejon Oğuz",
+      "lv": "Oghužas rajons",
+      "uk": "Огузький район",
+      "de": "Oğuz",
+      "fr": "Oğuz",
+      "es": "Oğuz",
+      "it": "distretto di Oğuz",
+      "pt": "Oğuz"
+    }
   },
   {
     "country_code": "AZ",
@@ -712,7 +940,20 @@
     "external_id": "586290",
     "alternate_names": [
       "Qax"
-    ]
+    ],
+    "labels": {
+      "en": "Qakh",
+      "lt": "Kako apskritis",
+      "ru": "Кахский район",
+      "pl": "Rejon Qax",
+      "lv": "Gahas rajons",
+      "uk": "Гахський район",
+      "de": "Qax",
+      "fr": "Qax",
+      "es": "Qax",
+      "it": "distretto di Qax",
+      "pt": "Qakh"
+    }
   },
   {
     "country_code": "AZ",
@@ -724,7 +965,20 @@
     "external_id": "586087",
     "alternate_names": [
       "Qazax"
-    ]
+    ],
+    "labels": {
+      "en": "Qazakh",
+      "lt": "Kazacho apskritis",
+      "ru": "Казахский район",
+      "pl": "Rejon Qazax",
+      "lv": "Gazahas rajons",
+      "uk": "Газахський район",
+      "de": "Qazax",
+      "fr": "Qazax",
+      "es": "Qazax",
+      "it": "distretto di Qazax",
+      "pt": "Qazakh"
+    }
   },
   {
     "country_code": "AZ",
@@ -736,7 +990,20 @@
     "external_id": "828301",
     "alternate_names": [
       "Qobustan"
-    ]
+    ],
+    "labels": {
+      "en": "Gobustan",
+      "lt": "Gobustano apskritis",
+      "ru": "Гобустанский район",
+      "pl": "Rejon Qobustan",
+      "lv": "Gobustanas rajons",
+      "uk": "Гобустанський район",
+      "de": "Qobustan",
+      "fr": "Qobustan",
+      "es": "Qobustan",
+      "it": "distretto di Qobustan",
+      "pt": "Gobustão"
+    }
   },
   {
     "country_code": "AZ",
@@ -748,7 +1015,20 @@
     "external_id": "585786",
     "alternate_names": [
       "Quba"
-    ]
+    ],
+    "labels": {
+      "en": "Quba",
+      "lt": "Kubos apskritis",
+      "ru": "Кубинский район",
+      "pl": "Rejon Quba",
+      "lv": "Gubas rajons",
+      "uk": "Куба",
+      "de": "Quba",
+      "fr": "Quba",
+      "es": "Quba",
+      "it": "distretto di Quba",
+      "pt": "Quba"
+    }
   },
   {
     "country_code": "AZ",
@@ -761,7 +1041,20 @@
     "alternate_names": [
       "Qubadli",
       "Qubadlı"
-    ]
+    ],
+    "labels": {
+      "en": "Qubadli",
+      "lt": "Kubadlio apskritis",
+      "ru": "Кубатлинский район",
+      "pl": "Rejon Qubadlı",
+      "lv": "Gubadli rajons",
+      "uk": "Кубатлинський район",
+      "de": "Qubadlı",
+      "fr": "Qubadli",
+      "es": "Qubadlı",
+      "it": "distretto di Qubadlı",
+      "pt": "Qubadli"
+    }
   },
   {
     "country_code": "AZ",
@@ -799,7 +1092,20 @@
     "alternate_names": [
       "Saatli",
       "Saatlı"
-    ]
+    ],
+    "labels": {
+      "en": "Saatly",
+      "lt": "Saatlio apskritis",
+      "ru": "Саатлинский район",
+      "pl": "Rejon Saatlı",
+      "lv": "Saatli rajons",
+      "uk": "Район Саатлі",
+      "de": "Saatlı",
+      "fr": "Saatlı",
+      "es": "Saatlı",
+      "it": "distretto di Saatlı",
+      "pt": "Saatly"
+    }
   },
   {
     "country_code": "AZ",
@@ -840,7 +1146,13 @@
       "es": "Shakí",
       "fr": "Chaki",
       "de": "Schaki",
-      "pt": "Chaki"
+      "pt": "Chaki",
+      "lt": "Šakio apskritis",
+      "ru": "Шекинский район",
+      "pl": "Rejon Şəki",
+      "lv": "Šeki rajons",
+      "uk": "Шекинський район",
+      "it": "distretto di Şəki"
     },
     "alternate_names": [
       "Shaki Rayon"
@@ -859,7 +1171,11 @@
       "es": "Ciudad de Shaki",
       "fr": "Ville de Shaki",
       "de": "Stadt Shaki",
-      "pt": "Cidade de Shaki"
+      "pt": "Cidade de Shaki",
+      "lt": "Šekis",
+      "ru": "Шеки",
+      "lv": "Šeki",
+      "uk": "Шекі"
     },
     "alternate_names": [
       "Shaki city"
@@ -901,7 +1217,18 @@
     "alternate_names": [
       "Samaxi",
       "Şamaxı"
-    ]
+    ],
+    "labels": {
+      "en": "Shamakhi",
+      "ru": "Шемахинский район",
+      "pl": "Rejon Şamaxı",
+      "uk": "Шамахинський район",
+      "de": "Şamaxı",
+      "fr": "Şamaxı",
+      "es": "Şamaxı",
+      "it": "distretto di Şamaxı",
+      "pt": "Shamakhi"
+    }
   },
   {
     "country_code": "AZ",
@@ -913,7 +1240,20 @@
     "external_id": "585059",
     "alternate_names": [
       "Şǝmkir"
-    ]
+    ],
+    "labels": {
+      "en": "Shamkir",
+      "lt": "Šamkiro apskritis",
+      "ru": "Шамкирский район",
+      "pl": "Rejon Şəmkir",
+      "lv": "Šemkiras rajons",
+      "uk": "Шамкірський район",
+      "de": "Şəmkir",
+      "fr": "Şəmkir",
+      "es": "Şəmkir",
+      "it": "distretto di Şəmkir",
+      "pt": "Shamkir"
+    }
   },
   {
     "country_code": "AZ",
@@ -925,7 +1265,20 @@
     "external_id": "828302",
     "alternate_names": [
       "Samux"
-    ]
+    ],
+    "labels": {
+      "en": "Samukh",
+      "lt": "Samuko apskritis",
+      "ru": "Самухский район",
+      "pl": "Rejon Samux",
+      "lv": "Samuhas rajons",
+      "uk": "Самухський район",
+      "de": "Samux",
+      "fr": "Samux",
+      "es": "Samux",
+      "it": "distretto di Samux",
+      "pt": "Samukh"
+    }
   },
   {
     "country_code": "AZ",
@@ -937,7 +1290,20 @@
     "external_id": "828304",
     "alternate_names": [
       "Siyǝzǝn"
-    ]
+    ],
+    "labels": {
+      "en": "Siazan",
+      "lt": "Siazano apskritis",
+      "ru": "Сиазаньский район",
+      "pl": "Rejon Siyəzən",
+      "lv": "Sijezenas rajons",
+      "uk": "Район Сіазань",
+      "de": "Siyəzən",
+      "fr": "Siyəzən",
+      "es": "Siyəzən",
+      "it": "distretto di Siyəzən",
+      "pt": "Siazan"
+    }
   },
   {
     "country_code": "AZ",
@@ -948,7 +1314,18 @@
     "source": "geonames",
     "external_id": "828305",
     "labels": {
-      "ru": "Сумгаит"
+      "ru": "Сумгаит",
+      "en": "Sumqayit",
+      "lt": "Sumgajitas",
+      "pl": "Sumgait",
+      "lv": "Sumgajita",
+      "et": "Sumqayıt",
+      "uk": "Сумгаїт",
+      "de": "Sumqayıt",
+      "fr": "Sumqayıt",
+      "es": "Sumqayit",
+      "it": "Sumqayıt",
+      "pt": "Sumqayit"
     },
     "alternate_names": [
       "Sumqayit"
@@ -967,7 +1344,13 @@
       "es": "Shushá",
       "fr": "Choucha",
       "de": "Schuscha",
-      "pt": "Xucha"
+      "pt": "Xucha",
+      "lt": "Šušos apskritis",
+      "ru": "Шушинский район",
+      "pl": "Rejon Şuşa",
+      "lv": "Šušas rajons",
+      "uk": "Шушинський район",
+      "it": "distretto di Şuşa"
     },
     "alternate_names": [
       "Shusha"
@@ -1052,7 +1435,20 @@
     "external_id": "584783",
     "alternate_names": [
       "Ucar"
-    ]
+    ],
+    "labels": {
+      "en": "Ujar",
+      "lt": "Udžaro apskritis",
+      "ru": "Уджарский район",
+      "pl": "Rejon Ucar",
+      "lv": "Udžaras rajons",
+      "uk": "Уджарський район",
+      "de": "Ucar",
+      "fr": "Ucar",
+      "es": "Ucar",
+      "it": "distretto di Ucar",
+      "pt": "Ujar"
+    }
   },
   {
     "country_code": "AZ",
@@ -1065,7 +1461,20 @@
     "alternate_names": [
       "Xacmaz",
       "Xaçmaz"
-    ]
+    ],
+    "labels": {
+      "en": "Khachmaz",
+      "lt": "Chačmazo apskritis",
+      "ru": "Хачмасский район",
+      "pl": "Rejon Xaçmaz",
+      "lv": "Hačmazas rajons",
+      "uk": "Хачмазький район",
+      "de": "Xaçmaz",
+      "fr": "Xaçmaz",
+      "es": "Xaçmaz",
+      "it": "distretto di Xaçmaz",
+      "pt": "Khachmaz"
+    }
   },
   {
     "country_code": "AZ",
@@ -1090,7 +1499,18 @@
     "external_id": "585967",
     "alternate_names": [
       "Goygol Rayon"
-    ]
+    ],
+    "labels": {
+      "en": "Goygol",
+      "ru": "Гёйгёльский район",
+      "pl": "Rejon Göygöl",
+      "uk": "Гейгельський район",
+      "de": "Göygöl",
+      "fr": "Göygöl",
+      "es": "Göygöl",
+      "it": "distretto di Göygöl",
+      "pt": "Goygol"
+    }
   },
   {
     "country_code": "AZ",
@@ -1103,7 +1523,17 @@
     "alternate_names": [
       "Xizi",
       "Xızı"
-    ]
+    ],
+    "labels": {
+      "en": "Khizi",
+      "ru": "Хызинский район",
+      "pl": "Rejon Xızı",
+      "de": "Xızı",
+      "fr": "Xızı",
+      "es": "Xızı",
+      "it": "distretto di Xızı",
+      "pt": "Khizi"
+    }
   },
   {
     "country_code": "AZ",
@@ -1114,7 +1544,17 @@
     "source": "geonames",
     "external_id": "148449",
     "labels": {
-      "en": "Khojaly"
+      "en": "Khojaly",
+      "lt": "Kojalio apskritis",
+      "ru": "Ходжалинский район",
+      "pl": "Rejon Xocalı",
+      "lv": "Hodžalinas rajons",
+      "uk": "Ходжалинський район",
+      "de": "Xocalı",
+      "fr": "Khodjaly",
+      "es": "Xocalı",
+      "it": "distretto di Xocalı",
+      "pt": "Khojali"
     }
   },
   {
@@ -1172,7 +1612,20 @@
     "external_id": "584650",
     "alternate_names": [
       "Yevlax"
-    ]
+    ],
+    "labels": {
+      "en": "Yevlakh District",
+      "lt": "Jevlako apskritis",
+      "ru": "Евлахский район",
+      "pl": "Rejon Yevlax",
+      "lv": "Jevlahas rajons",
+      "uk": "Євлахський район",
+      "de": "Yevlax²",
+      "fr": "Yevlax",
+      "es": "Yevlax²",
+      "it": "distretto di Yevlax",
+      "pt": "Yevlakh"
+    }
   },
   {
     "country_code": "AZ",
@@ -1188,7 +1641,12 @@
       "fr": "Ville de Yevlax",
       "de": "Stadt Yevlax",
       "pt": "Cidade de Yevlax",
-      "ru": "Евлах"
+      "ru": "Евлах",
+      "lt": "Jevlachas",
+      "pl": "Yevlax",
+      "lv": "Jevlaha",
+      "uk": "Євлах",
+      "it": "Yevlax"
     },
     "alternate_names": [
       "Yevlakh City"
@@ -1258,7 +1716,12 @@
       "es": "Zardab",
       "fr": "Zardab",
       "de": "Zardab",
-      "pt": "Zardab"
+      "pt": "Zardab",
+      "lt": "Zardabo sritis",
+      "pl": "Rejon Zərdab",
+      "lv": "Zerdabas rajons",
+      "uk": "Зердабський район",
+      "it": "distretto di Zərdab"
     },
     "alternate_names": [
       "Zardab Rayon"

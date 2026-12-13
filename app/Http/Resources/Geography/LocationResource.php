@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources\Geography;
 
+use App\Models\Geography\Region;
+use App\Support\Geography\GeographyNames;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -36,7 +38,9 @@ abstract class LocationResource extends JsonResource
         $labels = $this->labels ?? [];
         $descriptions = $this->description_labels ?? [];
         $language = explode('-', $this->locale)[0];
-        $name = $labels[$this->locale] ?? $labels[$language] ?? $this->name;
+        $name = $this->resource instanceof Region
+            ? GeographyNames::regionLabel($this->resource, $this->locale)
+            : ($labels[$this->locale] ?? $labels[$language] ?? $this->name);
 
         return [
             'id' => $this->id,

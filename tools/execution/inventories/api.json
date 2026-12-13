@@ -292,8 +292,10 @@
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\JobListResource",
+      "App\\Http\\Resources\\Jobs\\UztVacancyResource",
       "App\\Queries\\Jobs\\JobFilterLabels",
-      "App\\Queries\\Jobs\\JobQuery"
+      "App\\Queries\\Jobs\\JobQuery",
+      "App\\Queries\\Jobs\\UztSearch"
     ],
     "schema": null
   },
@@ -3938,8 +3940,10 @@
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\Candidate\\DiscoveryJobResource",
+      "App\\Http\\Resources\\Jobs\\UztVacancyResource",
       "App\\Queries\\Candidates\\CandidateDiscovery",
-      "App\\Queries\\Jobs\\JobFilterLabels"
+      "App\\Queries\\Jobs\\JobFilterLabels",
+      "App\\Queries\\Jobs\\UztSearch"
     ],
     "schema": "CandidateJobSearchPage"
   },
@@ -7883,8 +7887,10 @@
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\JobListResource",
+      "App\\Http\\Resources\\Jobs\\UztVacancyResource",
       "App\\Queries\\Jobs\\JobFilterLabels",
-      "App\\Queries\\Jobs\\JobQuery"
+      "App\\Queries\\Jobs\\JobQuery",
+      "App\\Queries\\Jobs\\UztSearch"
     ],
     "schema": "PublicJobPage"
   },
