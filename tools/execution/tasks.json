@@ -1,5 +1,16 @@
 [
   {
+    "id": "DOCS-006",
+    "title": "Обновить журнал изменений и опубликовать на jobboard.prus.dev",
+    "priority": "P1",
+    "status": "verifying",
+    "dependencies": [],
+    "acceptance": "Описать фильтр вакансий и управление клавиатурой на литовском, сверить название ссылки из подвала. Проверить открытие журнала, поиск и публикацию с JavaScript и без него.",
+    "completed_at": null,
+    "files": "resources/js/modules/public/content/changelog.lt.json, README.md, tools/execution/tasks.json, tools/perf/baselines/api-endpoints.json, .githooks/pre-commit",
+    "evidence": "Локально проверены HTML, Vue, фильтры, ссылка из подвала, значки и обязательная проверка перед коммитом. Подготовлено к публикации."
+  },
+  {
     "id": "JOB-060",
     "title": "Убрать ограничения на объём HTML и другие искусственные пределы интерфейса",
     "priority": "P1",

@@ -4,9 +4,19 @@
         "sections": {
             "website": [
                 {
+                    "id": "region-places-with-vacancies",
+                    "icon": "lucide:list-filter",
+                    "text": "Regiono puslapyje pažymėkite „Tik vietovės su darbo pasiūlymais“. Sąraše liks tik tos gyvenvietės, kuriose yra laisvų darbo vietų."
+                },
+                {
+                    "id": "region-search-keyboard",
+                    "icon": "lucide:keyboard",
+                    "text": "Gyvenviečių paieškos laukelyje paspauskite „Enter“, kad pereitumėte prie pirmo rezultato. Paspaudę „Esc“ išvalysite paiešką ir vėl matysite visas gyvenvietes."
+                },
+                {
                     "id": "region-town-full",
                     "icon": "lucide:list",
-                    "text": "Visas regiono gyvenvietes rasite tame pačiame puslapyje. Nuorodos ir vėliavos išlieka ir ilguose sąrašuose."
+                    "text": "Visos regiono gyvenvietės pateikiamos viename puslapyje. Abėcėlėje pasirinkę raidę iškart pereisite prie ja prasidedančių pavadinimų."
                 },
                 {
                     "id": "region-town-review",
@@ -16,7 +26,7 @@
                 {
                     "id": "region-town-finder",
                     "icon": "lucide:search",
-                    "text": "Gyvenvietę rasite įrašę dalį pavadinimo net be lietuviškų raidžių. Pasirinkę raidę iškart pereisite prie jos sąrašo."
+                    "text": "Gyvenvietę rasite įrašę pavadinimo dalį net ir be lietuviškų raidžių. Pavyzdžiui, įrašę „svencion“ rasite Švenčionis ir Švenčionėlius."
                 },
                 {
                     "id": "region-town-flags",
@@ -280,7 +290,7 @@
                 {
                     "id": "release-updated-site",
                     "icon": "lucide:history",
-                    "text": "Atnaujinome svetainę ir pakeitimų žurnalą. Naujausius įrašus rasite puslapio apačioje pasirinkę „Pakeitimų žurnalas“."
+                    "text": "Naujausius svetainės pakeitimus rasite puslapio apačioje pasirinkę nuorodą „Pakeitimų istorija“."
                 },
                 {
                     "id": "portal-release-check",
