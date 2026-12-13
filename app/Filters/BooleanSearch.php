@@ -4,6 +4,7 @@ namespace App\Filters;
 
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\MySqlConnection;
 
 /**
  * Parses keyword queries such as `PHP AND Laravel`, `Vue OR React`, `PHP NOT WordPress`
@@ -126,6 +127,13 @@ class BooleanSearch
      */
     private static function whereLiteralLike(Builder $query, string $column, string $term, string $boolean, bool $leading, bool $trailing): Builder
     {
+        if ($query->getModel()->getConnection() instanceof MySqlConnection) {
+            // MySQL and MariaDB interpret a backslash in a bound LIKE pattern as an escape.
+            $literal = strtr($term, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']);
+
+            return $query->whereLike($column, ($leading ? '%' : '').$literal.($trailing ? '%' : ''), boolean: $boolean);
+        }
+
         if (! str_contains($term, '%') && ! str_contains($term, '_')) {
             return $query->whereLike($column, ($leading ? '%' : '').$term.($trailing ? '%' : ''), boolean: $boolean);
         }

@@ -6,6 +6,7 @@ use App\Data\Companies\PublicCompanyFilters;
 use App\Enums\Companies\CompanySize;
 use App\Enums\Jobs\JobWorkMode;
 use App\Filters\BooleanSearch;
+use App\Filters\JsonFlag;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
 use App\Models\JobCategories\ReferenceEntry;
@@ -266,7 +267,7 @@ final class CompanyCatalog
                 $jobs->inJobCategory((int) $criteria['category_id']);
             }
             if (isset($criteria['job_type_id'])) {
-                $jobs->where('job_type_id',$criteria['job_type_id']);
+                $jobs->where('job_type_id', $criteria['job_type_id']);
             }
             $details = array_filter([
                 'subcategory_id' => $criteria['subcategory_id'] ?? null,
@@ -301,7 +302,7 @@ final class CompanyCatalog
 
     private function filterSalary(Builder $form, array $criteria): void
     {
-        $form->whereIn('data->salary->visible', [1, '1'])
+        JsonFlag::enabled($form, 'data->salary->visible')
             ->where(fn (Builder $available) => $available->whereNotNull('salary_min_minor')->orWhereNotNull('salary_max_minor'));
         $minimum = MinorUnits::of($criteria['salary_min'] ?? null, $criteria['salary_currency'] ?? null);
         $maximum = MinorUnits::of($criteria['salary_max'] ?? null, $criteria['salary_currency'] ?? null);
@@ -462,7 +463,7 @@ final class CompanyCatalog
         $jobs->getCollection()->each(fn (JobListing $job) => $job->setRelation('company', $company));
         $company->setRelation('jobs', $jobs->getCollection())->setAttribute('jobs_count', $jobs->total());
 
-        $company->setRelation('jobDirections', $jobs->total() ? app(CompanyJobDirections::class)->forCompany($company,app()->getLocale()) : []);
+        $company->setRelation('jobDirections', $jobs->total() ? app(CompanyJobDirections::class)->forCompany($company, app()->getLocale()) : []);
 
         return [$company, $jobs];
     }

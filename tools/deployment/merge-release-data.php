@@ -48,6 +48,59 @@ function deploymentDataQuery(Connection $database, string $table): Builder
     })->setConnection($database->getName())->setTable($table)->newQuery();
 }
 
+/**
+ * Validate the active InnoDB schema, including rows loaded before constraints were attached.
+ * The server returns aggregate checks only. Nullable references follow MATCH SIMPLE.
+ *
+ * @return array{tables: int, foreign_keys: int}
+ */
+function deploymentMysqlIntegrity(Connection $database): array
+{
+    $schema = $database->getSchemaBuilder();
+    $name = $database->getDatabaseName();
+    if (! in_array($database->getDriverName(), ['mysql', 'mariadb'], true) || ! $name || $database->getTablePrefix() !== '') {
+        throw new RuntimeException('Unexpected deployment environment');
+    }
+    $tables = $schema->getTables($name);
+    $checked = 0;
+    foreach ($tables as $table) {
+        $child = $table['name'];
+        if ($table['engine'] !== 'InnoDB' || ! collect($schema->getIndexes($child))->contains('primary', true)) {
+            throw new RuntimeException('MySQL schema check failed');
+        }
+        foreach ($schema->getForeignKeys($child) as $key) {
+            $columns = $key['columns'];
+            $target = $key['foreign_columns'];
+            if ($key['foreign_schema'] !== $name || ! $columns || count($columns) !== count($target)) {
+                throw new RuntimeException('Foreign key check failed');
+            }
+            $rows = deploymentDataQuery($database, $child)->useWritePdo()->whereNotNull($columns);
+            $parents = deploymentDataQuery($database, $key['foreign_table'])->select($target);
+            if (count($columns) === 1) {
+                // This also handles a reference back to the same table without an alias.
+                $rows->whereNotIn($columns[0], $parents->whereNotNull($target[0]));
+            } else {
+                if ($key['foreign_table'] === $child) {
+                    throw new RuntimeException('Unsupported composite self reference');
+                }
+                foreach ($columns as $i => $column) {
+                    $parents->whereColumn($parents->qualifyColumn($target[$i]), $rows->qualifyColumn($column));
+                }
+                $rows->whereNotExists($parents);
+            }
+            if ($rows->exists()) {
+                throw new RuntimeException('Foreign key check failed');
+            }
+            $checked++;
+        }
+    }
+    if ($checked === 0) {
+        throw new RuntimeException('Foreign key check failed');
+    }
+
+    return ['tables' => count($tables), 'foreign_keys' => $checked];
+}
+
 function deploymentDataSelect(Connection $database, string $table, array $key): ?array
 {
     return deploymentDataQuery($database, $table)->where($key)->first()?->getAttributes();
@@ -464,7 +517,13 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
             $ids[$table][(string) $record['id']] = $record['id'];
         }
     }
-    if (! $database->getConfig('foreign_key_constraints')) {
+    // MySQL enforces references at each write. The finish request also verifies existing rows.
+    $constraints = match ($database->getDriverName()) {
+        'sqlite' => $database->getConfig('foreign_key_constraints'),
+        'mysql', 'mariadb' => $database->getSchemaBuilder()->enableForeignKeyConstraints(),
+        default => false,
+    };
+    if (! $constraints) {
         throw new RuntimeException('Foreign key check failed');
     }
     // Unchanged catalog records are found by their natural key and are never written.
@@ -683,7 +742,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                         }
                     });
             }
-            if (SqliteForeignKeyViolation::on($database->getName())->exists()) {
+            if ($database->getDriverName() === 'sqlite' && SqliteForeignKeyViolation::on($database->getName())->exists()) {
                 throw new RuntimeException('Foreign key check failed');
             }
         });

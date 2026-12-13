@@ -10,7 +10,7 @@ import time
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 
-from tools.deployment.deployment_data import migrate_release, release_migrations, seed_release, send_data
+from tools.deployment.deployment_data import migrate_release, release_migrations, seed_release, send_data, verify_integrity
 
 PROJECT = Path(__file__).resolve().parents[2]
 MIGRATIONS = PROJECT / 'database/migrations'
@@ -115,8 +115,9 @@ class MigrationReleaseTest(unittest.TestCase):
                     receipt = seed_release(remote, url, inventory)
                     self.assertIs(receipt['integrity_valid'], True)
                     self.assertIs(receipt['foreign_keys_valid'], True)
+                    self.assertEqual(receipt['driver'], 'sqlite')
                     self.assertEqual(set(receipt), {
-                        'complete', 'applied_release_migrations', 'migration_digest',
+                        'complete', 'driver', 'applied_release_migrations', 'migration_digest',
                         'system_seeded', 'integrity_valid', 'foreign_keys_valid', 'system_counts', 'lpk',
                     })
                     self.assertEqual(receipt['lpk']['coverage']['lt'], {'categories': 44, 'subcategories': 436, 'professions': 2608})
@@ -277,6 +278,81 @@ class MigrationReleaseTest(unittest.TestCase):
         digest = sha256(b'migrations').hexdigest()
         with patch('tools.deployment.deployment_data.send_data', return_value={
             'complete': True, 'applied_release_migrations': 1, 'migration_digest': digest,
-            'system_seeded': True, 'foreign_keys_valid': True, 'integrity_valid': False,
+            'driver': 'sqlite', 'system_seeded': True, 'foreign_keys_valid': True, 'integrity_valid': False,
         }), self.assertRaisesRegex(ValueError, 'целостность SQLite'):
             seed_release(Mock(), 'https://test.invalid', (1, digest))
+
+    def test_mysql_receipt_requires_verified_constraints_and_schema(self):
+        receipt = {'driver': 'mysql', 'foreign_keys_valid': True, 'integrity_valid': True,
+                   'checked': {'tables': 2, 'foreign_keys': 1}}
+        self.assertEqual(verify_integrity(receipt), 'MySQL')
+        self.assertEqual(verify_integrity({**receipt, 'driver': 'mariadb'}), 'MariaDB')
+        digest = sha256(b'migrations').hexdigest()
+        migrated = {'complete': True, 'applied_release_migrations': 1, 'migration_digest': digest}
+        with patch('tools.deployment.deployment_data.send_data', return_value={**migrated, **receipt}):
+            migrate_release(Mock(), 'https://test.invalid', (1, digest))
+        for invalid in [{'driver': None}, {'driver': 'invalid'}, {'integrity_valid': False},
+                        {'foreign_keys_valid': False}, {'checked': None},
+                        {'checked': {'tables': 1, 'foreign_keys': 0}},
+                        {'checked': {'tables': True, 'foreign_keys': 1}}]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                verify_integrity({**receipt, **invalid})
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError), patch(
+                'tools.deployment.deployment_data.send_data', return_value={**migrated, **receipt, **invalid}
+            ):
+                migrate_release(Mock(), 'https://test.invalid', (1, digest))
+
+    @unittest.skipUnless(os.getenv('JOBBOARD_TEST_MYSQL') == '1', 'Requires an isolated local MariaDB test schema')
+    def test_mysql_integrity_rejects_orphaned_composite_and_self_references(self):
+        code = r"""
+        use Illuminate\Database\Capsule\Manager;
+        use Illuminate\Database\Schema\Blueprint;
+        require 'vendor/autoload.php';
+        require 'tools/deployment/merge-release-data.php';
+        $capsule = new Manager;
+        $config = ['driver'=>'mysql', 'host'=>'127.0.0.1', 'port'=>3306, 'username'=>'root',
+                   'password'=>'', 'database'=>'', 'charset'=>'utf8mb4', 'collation'=>'utf8mb4_bin'];
+        $capsule->addConnection($config, 'control');
+        $capsule->bootEloquent();
+        $control = $capsule->getConnection('control')->getSchemaBuilder();
+        $name = 'jobboard_test_'.bin2hex(random_bytes(12));
+        $control->createDatabase($name);
+        try {
+            $config['database'] = $name;
+            $capsule->addConnection($config);
+            $db = $capsule->getConnection();
+            $schema = $db->getSchemaBuilder();
+            $schema->create('regions', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('country');
+                $table->foreignId('parent_id')->nullable()->constrained('regions');
+                $table->unique(['id', 'country']);
+            });
+            $schema->create('cities', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('country');
+                $table->unsignedBigInteger('region_id')->nullable();
+                $table->foreign(['region_id', 'country'])->references(['id', 'country'])->on('regions');
+            });
+            deploymentDataQuery($db, 'regions')->insert(['id'=>1, 'country'=>1]);
+            deploymentDataQuery($db, 'cities')->insert([['id'=>1,'region_id'=>1,'country'=>1],
+                                                        ['id'=>2,'region_id'=>null,'country'=>2]]);
+            $results = [deploymentMysqlIntegrity($db)];
+            foreach ([['cities', 'country'], ['regions', 'parent_id']] as [$table, $column]) {
+                $schema->withoutForeignKeyConstraints(fn () => deploymentDataQuery($db, $table)->whereKey(1)->update([$column=>2]));
+                try {
+                    $results[] = deploymentMysqlIntegrity($db);
+                } catch (RuntimeException $error) {
+                    $results[] = $error->getMessage();
+                }
+                deploymentDataQuery($db, $table)->whereKey(1)->update([$column=>$table === 'cities' ? 1 : null]);
+            }
+            $results[] = deploymentMysqlIntegrity($db);
+            echo json_encode($results);
+        } finally {
+            $control->dropDatabaseIfExists($name);
+        }
+        """
+        output = subprocess.check_output(['php', '-d', 'memory_limit=256M', '-r', code], cwd=PROJECT, text=True)
+        expected = {'tables': 2, 'foreign_keys': 2}
+        self.assertEqual(json.loads(output), [expected, 'Foreign key check failed', 'Foreign key check failed', expected])

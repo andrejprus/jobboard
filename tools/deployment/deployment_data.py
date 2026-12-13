@@ -198,7 +198,13 @@ def render_release_handler(body, token, migrate_only=False, *, seed_system=False
     if migrate_only and seed_system:
         raise ValueError('Миграции и системное заполнение выполняются отдельными операциями.')
     operation = 'seed-system' if seed_system else 'migrate' if migrate_only else 'merge'
-    engine = '' if operation != 'merge' else (TOOLS / 'merge-release-data.php').read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
+    engine = (TOOLS / 'merge-release-data.php').read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
+    if operation != 'merge':
+        # Migration and seeding can inspect relationships but must not import user records.
+        engine = (r"""use Illuminate\Database\Connection;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+""" + engine[engine.index('function deploymentDataQuery('):engine.index('function deploymentDataSelect(')])
     handler = (TOOLS / 'run-release-data.php').read_text(encoding='utf-8')
     replacements = {
         '__KEY_HASH__': sha256(token.encode()).hexdigest(), '__BODY_HASH__': sha256(body).hexdigest(),
@@ -222,6 +228,8 @@ def send_data(remote, url, body, *, migrate_only=False, seed_system=False):
         request = Request(f'{url}/{name}', method='POST', data=body,
                           headers={'X-JobBoard-Release-Key': token, 'Content-Type': 'application/json'})
         with build_opener(NoRedirect()).open(request, timeout=180) as response:
+            if response.status != 200 or response.geturl() != request.full_url:
+                raise ValueError('Некорректный адрес или статус ответа PHP.')
             result = json.load(response)
     finally:
         try:
@@ -239,15 +247,39 @@ def release_migrations(release):
     return len(names), sha256('\n'.join(names).encode()).hexdigest()
 
 
+def release_driver(receipt):
+    drivers = {'mysql': 'MySQL', 'mariadb': 'MariaDB', 'sqlite': 'SQLite'}
+    driver = receipt.get('driver')
+    if not isinstance(driver, str) or driver not in drivers:
+        raise ValueError('Сервер не подтвердил поддерживаемый драйвер базы данных.')
+    return drivers[driver]
+
+
+def verify_integrity(receipt):
+    driver = release_driver(receipt)
+    if receipt.get('foreign_keys_valid') is not True or receipt.get('integrity_valid') is not True:
+        raise ValueError(f'Сервер не подтвердил целостность {driver} и внешние ключи.')
+    if driver != 'SQLite':
+        checked = receipt.get('checked')
+        if not isinstance(checked, dict) or any(type(checked.get(key)) is not int or checked[key] <= 0
+                                               for key in ('tables', 'foreign_keys')):
+            raise ValueError('Сервер не подтвердил проверку таблиц и внешних ключей.')
+        print(f"Проверено таблиц {checked['tables']}, внешних ключей {checked['foreign_keys']}.")
+    return driver
+
+
 def migrate_release(remote, url, inventory):
     count, digest = inventory
     body = json.dumps({'migration_digest': digest}).encode()
     result = send_data(remote, url, body, migrate_only=True)
-    if not result.get('complete'):
+    if result.get('complete') is not True:
         raise ValueError('Сервер остановил миграции. Этап {}, код {}.'.format(result.get('phase'), result.get('issue')))
     if result.get('migration_digest') != digest or result.get('applied_release_migrations') != count:
         raise ValueError('Журнал применённых миграций не соответствует выпуску.')
-    print('Журнал применённых миграций сверен с выпуском.')
+    driver = release_driver(result)
+    if driver != 'SQLite':
+        verify_integrity(result)
+    print(f'Журнал применённых миграций сверен с выпуском ({driver}).')
 
 
 def verify_system_release(application):
@@ -297,15 +329,16 @@ def seed_release(remote, url, inventory, data_directory=None):
         raise ValueError('Сервер остановил системное заполнение. Этап {}, код {}.'.format(result.get('phase'), result.get('issue')))
     if result.get('migration_digest') != digest or result.get('applied_release_migrations') != count:
         raise ValueError('Журнал применённых миграций не соответствует выпуску.')
-    if any(result.get(key) is not True for key in ('system_seeded', 'integrity_valid', 'foreign_keys_valid')):
-        raise ValueError('Сервер не подтвердил системное заполнение и целостность SQLite.')
+    if result.get('system_seeded') is not True:
+        raise ValueError('Сервер не подтвердил системное заполнение.')
+    driver = verify_integrity(result)
     counts = result.get('system_counts')
     labels = {'active_languages': 'активных языков', 'references': 'справочных записей',
               'professions': 'профессий', 'published_policies': 'опубликованных документов'}
     if not isinstance(counts, dict) or set(counts) != labels.keys() or any(type(value) is not int or value < 0 for value in counts.values()):
         raise ValueError('Сервер вернул неполные показатели системного заполнения.')
     verify_occupations(result.get('lpk'), data_directory or TOOLS.parents[1] / 'database/data')
-    print('Системное заполнение завершено. Целостность SQLite и внешние ключи проверены.')
+    print(f'Системное заполнение завершено. Целостность {driver} и внешние ключи проверены.')
     print('На сервере: ' + ', '.join(f'{label} — {counts[key]}' for key, label in labels.items()) + '.')
     return result
 
@@ -431,9 +464,8 @@ def sync_data(remote, project, url, data, code=None):
             save()
         finished = timed(encode({'stage': 'finish', 'source': payload['source'],
                                  'tables': [table for table, rows in payload['tables'].items() if rows]}))
-        if finished.get('foreign_keys_valid') is not True or finished.get('integrity_valid') is not True:
-            raise ValueError('Внешние ключи или целостность рабочей SQLite не прошли сверку.')
-        summary.update({key: finished.get(key) for key in ('foreign_keys_valid', 'integrity_valid', 'available_roles',
+        verify_integrity(finished)
+        summary.update({key: finished.get(key) for key in ('driver', 'checked', 'foreign_keys_valid', 'integrity_valid', 'available_roles',
                                                            'theme_published', 'linked_records')})
         summary['complete'] = True
     finally:

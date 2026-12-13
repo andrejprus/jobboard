@@ -3,6 +3,7 @@
 namespace App\Filters\CandidateMatching;
 
 use App\Filters\BooleanSearch;
+use App\Filters\JsonFlag;
 use App\Models\Companies\CompanyProfile;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
@@ -216,7 +217,7 @@ final class PreferenceRanking
             };
         }
         if ($preferences['willing_to_relocate'] === true) {
-            $matches['relocation'] = static fn (Builder $query) => $query->whereExists(self::form($job)->where('data->location->relocation', true));
+            $matches['relocation'] = static fn (Builder $query) => $query->whereExists(JsonFlag::enabled(self::form($job), 'data->location->relocation'));
         }
 
         [$radius, $radiusConflict] = $this->radius($jobs, $preferences);
@@ -274,7 +275,7 @@ final class PreferenceRanking
                 ->orWhereIn('data->location->city_id', $knownCities->select('id'))))
             ->whereNot($inRange)
             ->when($preferences['willing_to_relocate'] === true, static fn (Builder $supported) => $supported
-                ->whereNotExists(self::form($job)->where('data->location->relocation', true)));
+                ->whereNotExists(JsonFlag::enabled(self::form($job), 'data->location->relocation')));
 
         return [$inRange, $outside];
     }
@@ -358,14 +359,14 @@ final class PreferenceRanking
         }
 
         $hasTravel = static fn (Builder $query) => $query->whereExists(self::form($job)
-            ->where(static fn (Builder $form) => $form->where('data->conditions->business_travel_required', true)
+            ->where(static fn (Builder $form) => JsonFlag::enabled($form, 'data->conditions->business_travel_required', true)
                 ->orWhere(static fn (Builder $legacy) => $legacy->whereNull('data->conditions->business_travel_required')
                     ->whereIn('data->conditions->travel_percent', self::jsonIdentifiers(range(1, 100))))));
         if ($preferences['willing_to_travel'] === true) {
             $matches['travel'] = $hasTravel;
         } elseif ($preferences['willing_to_travel'] === false) {
             $matches['no_travel'] = static fn (Builder $query) => $query->whereExists(self::form($job)
-                ->where(static fn (Builder $form) => $form->where('data->conditions->business_travel_required', false)
+                ->where(static fn (Builder $form) => JsonFlag::enabled($form, 'data->conditions->business_travel_required', false)
                     ->orWhere(static fn (Builder $legacy) => $legacy->whereNull('data->conditions->business_travel_required')
                         ->whereIn('data->conditions->travel_percent', [0, '0']))));
             $conflicts['travel_conflict'] = $hasTravel;
@@ -398,7 +399,7 @@ final class PreferenceRanking
         }
 
         $basis = $preferences['expected_salary_tax_type'];
-        $salary = static fn (): Builder => self::form($job)->where('data->salary->visible', true)
+        $salary = static fn (): Builder => JsonFlag::enabled(self::form($job), 'data->salary->visible')
             ->whereLike('data->salary->currency', strtoupper($currency))
             ->whereLike('data->salary->period', $period)
             ->when($basis !== null, static fn (Builder $form) => $form->whereLike('data->salary->basis', $basis));

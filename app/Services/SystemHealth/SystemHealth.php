@@ -7,6 +7,7 @@ use App\Models\SystemHealth\ApiRequestMetric;
 use App\Models\SystemHealth\FailedJob;
 use FilesystemIterator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RecursiveDirectoryIterator;
@@ -62,17 +63,30 @@ final class SystemHealth
 
     private function database(): array
     {
+        $driver = config('database.connections.'.DB::getDefaultConnection().'.driver', 'unknown');
         try {
             $connection = DB::connection();
             $database = $connection->getDatabaseName();
+            $driver = $connection->getDriverName();
+            $metricTable = (new ApiRequestMetric)->getTable();
+            if ($connection instanceof MySqlConnection) {
+                $tables = $connection->getSchemaBuilder()->getTables($database);
+                $sizes = array_column($tables, 'size');
+
+                return [
+                    'driver' => $driver,
+                    'status' => in_array($connection->getTablePrefix().$metricTable, array_column($tables, 'name'), true) ? 'ok' : 'error',
+                    'size_bytes' => $sizes === [] || in_array(null, $sizes, true) ? null : array_sum($sizes),
+                ];
+            }
 
             return [
-                'driver' => $connection->getDriverName(),
-                'status' => Schema::hasTable((new ApiRequestMetric)->getTable()) ? 'ok' : 'error',
-                'size_bytes' => is_file($database) ? @filesize($database) : null,
+                'driver' => $driver,
+                'status' => Schema::hasTable($metricTable) ? 'ok' : 'error',
+                'size_bytes' => $driver === 'sqlite' && is_file($database) ? @filesize($database) : null,
             ];
         } catch (Throwable) {
-            return ['driver' => 'sqlite', 'status' => 'unavailable', 'size_bytes' => null];
+            return ['driver' => $driver, 'status' => 'unavailable', 'size_bytes' => null];
         }
     }
 

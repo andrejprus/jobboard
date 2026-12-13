@@ -31,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (in_array(config('database.default'), ['mysql', 'mariadb'], true) && ! $this->app->environment('testing')) {
+            DB::prohibitDestructiveCommands();
+        }
         Model::preventLazyLoading($this->app->environment('local', 'testing'));
         Relation::morphMap(config('model-types'));
         Cabinets::registerGates();

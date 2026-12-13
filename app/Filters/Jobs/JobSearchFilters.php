@@ -9,6 +9,7 @@ use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\BooleanSearch;
 use App\Filters\Geography\LocationFilters;
+use App\Filters\JsonFlag;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\ReferenceEntry;
@@ -125,7 +126,9 @@ final class JobSearchFilters
             $query->whereHas('jobFormDetails', function (Builder $form) use ($details, $salary, $filters): void {
                 foreach ($details as $path => $value) {
                     $column = 'data->'.$path;
-                    if (is_int($value) || is_bool($value)) {
+                    if (is_bool($value)) {
+                        JsonFlag::enabled($form, $column, $value);
+                    } elseif (is_int($value)) {
                         $form->whereIn($column, [(int) $value, (string) (int) $value]);
                     } else {
                         $form->where($column, $value);
@@ -192,8 +195,8 @@ final class JobSearchFilters
         $currency = $filters['salary_currency'] ?? null;
         $period = $filters['salary_period'] ?? null;
         $period = is_string($period) ? (SalaryPeriod::tryFrom($period) ?? $period) : null;
-        $query->whereIn('data->salary->visible', [1, '1'])
-            ->where(fn (Builder $available) => $available->whereNotNull('salary_min_minor')->orWhereNotNull('salary_max_minor'))
+        JsonFlag::enabled($query, 'data->salary->visible');
+        $query->where(fn (Builder $available) => $available->whereNotNull('salary_min_minor')->orWhereNotNull('salary_max_minor'))
             ->when($currency !== null, fn (Builder $salary) => $salary->where('data->salary->currency', $currency))
             ->when($period !== null, fn (Builder $salary) => $salary->where('data->salary->period', $period));
 

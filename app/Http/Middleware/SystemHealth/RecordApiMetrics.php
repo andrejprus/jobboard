@@ -56,9 +56,12 @@ final class RecordApiMetrics
                 $bucket = ['hour' => now()->startOfHour(), 'route' => $request->method().' '.$route, 'status' => $status];
                 $increments = ['requests' => 1, 'duration_ms' => $duration, ...$stats];
                 DB::transaction(static function () use ($bucket, $increments): void {
-                    // A write starts the SQLite transaction before checking for a missing bucket.
+                    // A concurrent request can win the first insert on a row-locking database.
                     if (ApiRequestMetric::query()->where($bucket)->incrementEach($increments) === 0) {
-                        ApiRequestMetric::query()->create($bucket + $increments);
+                        $metric = ApiRequestMetric::query()->createOrFirst($bucket, $increments);
+                        if (! $metric->wasRecentlyCreated) {
+                            ApiRequestMetric::query()->whereKey($metric->getKey())->incrementEach($increments);
+                        }
                     }
                 }, 3);
             } catch (Throwable $error) {

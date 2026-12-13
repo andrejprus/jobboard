@@ -32,6 +32,23 @@ ini_set('display_errors', '0');
 
 /* __MERGE_ENGINE__ */
 
+function releaseIntegrity(\Illuminate\Database\Connection $database): array
+{
+    $driver = $database->getDriverName();
+    if ($driver === 'sqlite') {
+        if (! SqliteIntegrityCheck::passes($database->getName())) {
+            throw new RuntimeException('SQLite integrity check failed');
+        }
+        if (ReleaseForeignKeyViolation::on($database->getName())->exists()) {
+            throw new RuntimeException('Foreign key check failed');
+        }
+
+        return ['driver' => $driver];
+    }
+
+    return ['driver' => $driver, 'checked' => deploymentMysqlIntegrity($database)];
+}
+
 $phase = 'payload';
 $startedAt = hrtime(true);
 try {
@@ -41,7 +58,7 @@ try {
     }
     $payload = json_decode($body, true, flags: JSON_THROW_ON_ERROR);
     unset($body);
-    if ($operation === 'seed-system' && ! @unlink(__FILE__)) {
+    if (! @unlink(__FILE__)) {
         throw new RuntimeException('Unable to consume the release action');
     }
     $phase = 'bootstrap';
@@ -49,8 +66,16 @@ try {
     $app = require __DIR__.'/bootstrap/app.php';
     $kernel = $app->make(Kernel::class);
     $kernel->bootstrap();
-    if (! $app->isProduction() || config('database.default') !== 'sqlite') {
+    if (! $app->isProduction() || ! in_array(config('database.default'), ['sqlite', 'mysql', 'mariadb'], true)) {
         throw new RuntimeException('Unexpected deployment environment');
+    }
+    $database = $app->make('db')->connection();
+    $driver = $database->getDriverName();
+    if (! in_array($driver, ['sqlite', 'mysql', 'mariadb'], true)) {
+        throw new RuntimeException('Unexpected deployment environment');
+    }
+    if ($driver !== 'sqlite' && ! $database->getSchemaBuilder()->enableForeignKeyConstraints()) {
+        throw new RuntimeException('Foreign key check failed');
     }
     $phase = 'migration';
     $migrator = $app->make('migrator');
@@ -81,7 +106,7 @@ try {
         if (! hash_equals($payload['migration_digest'], $digest)) {
             throw new RuntimeException('Unexpected migration inventory');
         }
-        $receipt = ['complete' => true, 'applied_release_migrations' => count($applied), 'migration_digest' => $digest];
+        $receipt = ['complete' => true, 'driver' => $driver, 'applied_release_migrations' => count($applied), 'migration_digest' => $digest];
         if ($operation === 'seed-system') {
             $phase = 'seed';
             if ($kernel->call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]) !== 0) {
@@ -97,15 +122,8 @@ try {
                 'sha256' => hash_file('sha256', database_path('data/occupations/lpk/catalog.json')),
                 'coverage' => $coverage['coverage'],
             ];
-            $phase = 'integrity';
-            if (! SqliteIntegrityCheck::passes()) {
-                throw new RuntimeException('SQLite integrity check failed');
-            }
-            if (ReleaseForeignKeyViolation::query()->exists()) {
-                throw new RuntimeException('Foreign key check failed');
-            }
             $receipt += [
-                'system_seeded' => true, 'integrity_valid' => true, 'foreign_keys_valid' => true,
+                'system_seeded' => true,
                 'system_counts' => [
                     'active_languages' => ManagedLocale::query()->where('active', true)->count(),
                     'references' => ReferenceEntry::query()->count(),
@@ -114,6 +132,11 @@ try {
                         ->whereNotNull('published_at')->count(),
                 ],
             ];
+        }
+        if ($operation === 'seed-system' || $driver !== 'sqlite') {
+            $phase = 'integrity';
+            $receipt += releaseIntegrity($database);
+            $receipt += ['integrity_valid' => true, 'foreign_keys_valid' => true];
         }
         echo json_encode($receipt, JSON_THROW_ON_ERROR);
 
@@ -146,12 +169,7 @@ try {
         return;
     }
     $phase = 'integrity';
-    if (! SqliteIntegrityCheck::passes()) {
-        throw new RuntimeException('SQLite integrity check failed');
-    }
-    if (ReleaseForeignKeyViolation::query()->exists()) {
-        throw new RuntimeException('Foreign key check failed');
-    }
+    $integrity = releaseIntegrity($database);
     $linked = [];
     foreach ($payload['tables'] as $table) {
         $linked[$table] = DeploymentDataLink::query()->where(['source' => $payload['source'], 'table_name' => $table])->count();
@@ -166,12 +184,13 @@ try {
         throw new RuntimeException('Default theme missing');
     }
     echo json_encode(['complete' => true, 'foreign_keys_valid' => true, 'integrity_valid' => true, 'available_roles' => $roles,
-        'theme_published' => true, 'linked_records' => (object) $linked] + $measures(), JSON_THROW_ON_ERROR);
+        'theme_published' => true, 'linked_records' => (object) $linked] + $integrity + $measures(), JSON_THROW_ON_ERROR);
 } catch (Throwable $error) {
     $issue = match ($error->getMessage()) {
         'Geography references require a versioned update' => 'geography-version',
         'Foreign key check failed' => 'foreign-keys',
         'SQLite integrity check failed' => 'sqlite-integrity',
+        'MySQL schema check failed' => 'mysql-schema',
         'Migration failed' => 'migration-failed',
         'Unexpected migration inventory' => 'migration-inventory',
         'System seeding failed' => 'seed-failed',

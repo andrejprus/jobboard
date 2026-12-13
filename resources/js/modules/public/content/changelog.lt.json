@@ -23,6 +23,41 @@
             ],
             "maintenance": [
                 {
+                    "id": "shared-site-data-private-review",
+                    "icon": "lucide:shield-check",
+                    "text": "Abi svetainės aplinkos naudoja tuos pačius duomenis. Vietiniai skirtumai saugomi atskirai, kol bus peržiūrėti. Jie automatiškai neskelbiami ir nesuteikia papildomų teisių."
+                },
+                {
+                    "id": "verified-database-connections",
+                    "icon": "lucide:database",
+                    "text": "Patikrinome ryšį su naująja duomenų baze ir galimybę ją atnaujinti iš serverio. Naudotojams ryšio nustatymų keisti nereikia."
+                },
+                {
+                    "id": "server-update-bridge",
+                    "icon": "upload",
+                    "text": "Svetainės atnaujinimus dabar pritaiko pats serveris. Kiekvieną užklausą jis patikrina atskirai, o baigęs darbą pašalina laikinąją priemonę."
+                },
+                {
+                    "id": "separate-development-data",
+                    "icon": "lucide:shield-check",
+                    "text": "Bandomosios paskyros ir vietiniai skelbimai liko atskirti nuo svetainės duomenų. Galite ir toliau jungtis su savo įprasta paskyra."
+                },
+                {
+                    "id": "site-database-migration",
+                    "icon": "lucide:database",
+                    "text": "Perkėlėme svetainės duomenis į „MySQL“ ir patikrinome įrašus bei jų ryšius. Skelbimų ir gyvenimo aprašymų iš naujo įvesti nereikia."
+                },
+                {
+                    "id": "published-profession-search-and-journal",
+                    "icon": "lucide:list-tree",
+                    "text": "Svetainėje jau veikia atnaujinta profesijų paieška. Įveskite pareigų pavadinimą, pasirinkite tinkamą profesijos sritį ir pažymėkite būtinus bei pageidaujamus įgūdžius. Visas naujienas rasite pakeitimų žurnale."
+                },
+                {
+                    "id": "android-webview-site-release",
+                    "icon": "lucide:smartphone",
+                    "text": "Iš naujo paruošėme bandomąją „Android“ programėlę. Jei ją jau turite, naujausius svetainės pakeitimus pamatysite vėl atvėrę programėlę. Jos iš naujo diegti nereikia."
+                },
+                {
                     "id": "professional-taxonomy-occupation-paths-and-skills",
                     "icon": "lucide:list-tree",
                     "text": "Atnaujinome profesijų katalogą. Rengdami skelbimą galite ieškoti visame kataloge, keisti tos pačios profesijos kelią ir pasirinkti, kurie įgūdžiai būtini, o kurie pageidaujami. Prie susijusių profesijų rodomi penki papildomi skaitmeniniai įgūdžiai. Profesijų puslapiuose rasite atvirų darbo vietų. Rekomendacijose atsižvelgiame į giminingas profesijas ir įmonės veiklos sritį. Katalogo tvarkytojai gali matyti vertimų šaltinius ir trūkstamus aprašus."
