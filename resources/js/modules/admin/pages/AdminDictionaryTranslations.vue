@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import TranslationExcerpt from '../components/TranslationExcerpt.vue';
+import TranslationSearchField from '../components/TranslationSearchField.vue';
 import UiForm from '@/components/forms/UiForm.vue';
-import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { TranslationStatus } from '@/generated/enums';
@@ -8,7 +11,6 @@ import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
 import FormField from '@/components/forms/FormField.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -95,7 +97,7 @@ function open(row: unknown, field: DictionaryField) {
 </script>
 
 <template>
-  <section class="min-w-0 space-y-5">
+  <UiRegion as="section" class="min-w-0 space-y-5">
     <PageHeader :title="t('admin.translations.dictionaries.title')" :description="t('admin.translations.dictionaries.description')" />
     <StateBlock v-if="metadata.isPending.value" state="loading" />
     <StateBlock v-else-if="metadata.error.value" state="error" :message="errorMessage(metadata.error.value)"
@@ -105,25 +107,16 @@ function open(row: unknown, field: DictionaryField) {
     <template v-else>
       <UiCard as="section" :aria-label="t('admin.ui.catalog-filters')">
         <UiForm validation-route="audience.admin.translation-workspace.dictionaries.index" class="space-y-3" @submit="find">
-          <div class="grid gap-3 sm:grid-cols-2">
+          <UiRegion class="grid gap-3 sm:grid-cols-2">
             <FormField icon="category" id="dictionary-translation-kind" :label="t('admin.translations.dictionaries.kind')">
               <FormSelect v-model="kind" :options="kindOptions" />
             </FormField>
             <FormField name="locale" icon="languages" id="dictionary-translation-locale" :label="t('candidate.settings.language')">
               <FormSelect v-model="locale" flag-kind="language" :options="localeOptions" />
             </FormField>
-          </div>
-          <div class="flex flex-wrap items-end gap-3">
-            <FormField name="q" icon="search" id="dictionary-translation-search" class="min-w-0 flex-1" :label="t('admin.translations.dictionaries.search')">
-              <FormSearchActions>
-                <FormSearchInput v-model="search" maxlength="100" />
-                <template #actions>
-                  <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
-                  <UiButton icon="restore" v-if="search || query" variant="ghost" @click="clear"><span class="sr-only sm:not-sr-only">{{ t('admin.translations.clearFilters') }}</span></UiButton>
-                </template>
-              </FormSearchActions>
-            </FormField>
-          </div>
+          </UiRegion>
+          <TranslationSearchField id="dictionary-translation-search" v-model="search" :label="t('admin.translations.dictionaries.search')"
+            :maxlength="100" :clearable="Boolean(search || query)" @clear="clear" />
         </UiForm>
       </UiCard>
       <UiDataTable table-key="admin.dictionary-translations" v-model:page="page" :columns="columns" :rows="entries.data.value?.data ?? []" row-key="id"
@@ -133,32 +126,29 @@ function open(row: unknown, field: DictionaryField) {
         :error="entries.error.value ? errorMessage(entries.error.value) : ''" :empty-title="t('admin.translations.empty')"
         :empty-message="t('admin.translations.emptyHelp')" @retry="entries.refetch()">
         <template #cell-source="{ row }">
-          <div class="min-w-0 space-y-1">
-            <div class="flex items-center gap-2">
+          <UiRegion class="min-w-0 space-y-1">
+            <UiRegion class="flex items-center gap-2">
               <UiCountryFlag v-if="kind === 'countries'" :code="entry(row).code" />
-              <bdi class="wrap-anywhere font-semibold">{{ entry(row).name }}</bdi>
-            </div>
-            <bdi class="block break-all text-sm text-secondary">{{ entry(row).code }}</bdi>
-            <p v-if="entry(row).parent_id !== null && entry(row).parent_kind" class="wrap-anywhere text-sm text-secondary">
+              <UiText as="bdi" inherit class="wrap-anywhere font-semibold">{{ entry(row).name }}</UiText>
+            </UiRegion>
+            <UiText as="bdi" inherit class="block break-all text-sm text-secondary">{{ entry(row).code }}</UiText>
+            <UiText inherit v-if="entry(row).parent_id !== null && entry(row).parent_kind" class="wrap-anywhere text-sm text-secondary">
               {{ t('admin.translations.dictionaries.parent') }}
-              <bdi>{{ kindLabel(entry(row).parent_kind!) }} #{{ entry(row).parent_id }}</bdi>
-            </p>
-          </div>
+              <UiText as="bdi" inherit>{{ kindLabel(entry(row).parent_kind!) }} #{{ entry(row).parent_id }}</UiText>
+            </UiText>
+          </UiRegion>
         </template>
         <template v-for="field in fields" :key="field" #[`cell-${field}`]="{ row }">
-          <div v-if="fieldEntry(row, field)" class="min-w-0 space-y-2">
+          <UiRegion v-if="fieldEntry(row, field)" class="min-w-0 space-y-2">
             <UiBadge :variant="statusTone(fieldStatus(row, field))">{{ statusLabel(fieldStatus(row, field)) }}</UiBadge>
-            <p v-if="fieldEntry(row, field)?.text" :lang="locale" dir="auto" class="line-clamp-3 whitespace-pre-wrap wrap-anywhere">
-              {{ fieldEntry(row, field)?.text }}
-            </p>
-            <p v-else class="text-sm text-secondary">{{ t('admin.translations.noValue') }}</p>
+            <TranslationExcerpt :text="fieldEntry(row, field)?.text" :locale="locale" />
             <UiButton icon="view" variant="secondary" size="sm"
               :aria-label="[t('common.ui.open'), t('admin.translations.dictionaries.editField', undefined, { field: fieldLabel(field), name: entry(row).name })].join(' · ')"
               @click="open(row, field)">{{ t('common.ui.open') }}</UiButton>
-          </div>
+          </UiRegion>
         </template>
       </UiDataTable>
     </template>
     <DictionaryTranslationEditor v-if="selected" :target="selected.target" :row="selected.row" @close="selected = null" @updated="entries.refetch()" />
-  </section>
+  </UiRegion>
 </template>

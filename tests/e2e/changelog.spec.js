@@ -175,6 +175,8 @@ test('all journal sections separate headings, illustrated entries and neighborin
     const history = page.getByRole('region', { name: 'Pakeitimų istorija' });
     await expect(history.getByRole('heading', { name: 'Svetainė ir paieška' }).first()).toBeVisible();
 
+    // The local Lucide catalogue loads on demand after the headings are visible.
+    await expect(history.locator('h3:not(:has(svg)), h3 + ul > li:not(:has(svg))')).toHaveCount(0);
     for (const width of [320, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         const layout = await history.locator('h3').evaluateAll((headings) => {
@@ -184,6 +186,11 @@ test('all journal sections separate headings, illustrated entries and neighborin
                 const previous = heading.parentElement.previousElementSibling;
                 return {
                     illustrated: [heading, ...entries].every((item) => item.querySelector('svg[aria-hidden="true"]')),
+                    offsets: entries.map((entry) => {
+                        const glyph = entry.querySelector('svg').getBoundingClientRect();
+                        const label = entry.lastElementChild.getBoundingClientRect();
+                        return Math.abs(glyph.top + glyph.height / 2 - label.top - label.height / 2);
+                    }),
                     headingGap: gap(heading, entries[0]),
                     entryGaps: entries.slice(1).map((entry, i) => gap(entries[i], entry)),
                     groupGap: previous ? gap(previous, heading) : null,
@@ -193,6 +200,7 @@ test('all journal sections separate headings, illustrated entries and neighborin
         expect(layout.length).toBeGreaterThan(0);
         for (const group of layout) {
             expect(group.illustrated).toBe(true);
+            expect(Math.max(...group.offsets)).toBeLessThan(1);
             expect(group.headingGap).toBeGreaterThanOrEqual(12);
             for (const distance of group.entryGaps) expect(distance).toBeGreaterThanOrEqual(12);
             if (group.groupGap !== null) expect(group.groupGap).toBeGreaterThanOrEqual(24);

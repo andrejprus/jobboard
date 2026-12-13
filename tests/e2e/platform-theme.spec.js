@@ -52,6 +52,8 @@ test('theme copy action writes only the selected valid draft color to the clipbo
     await input.fill('#invalid');
     await expect(copy).toBeDisabled();
     await input.fill('#1E40AF');
+    await expect(input).toHaveValue('#1E40AF');
+    await expect(copy).toBeEnabled();
     await copy.press('Space');
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('#1E40AF');
     await expect(input).toHaveValue('#1E40AF');

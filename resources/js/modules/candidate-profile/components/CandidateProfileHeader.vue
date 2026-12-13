@@ -44,7 +44,7 @@ const status = computed(() => {
           <div class="min-w-0">
             <UiHeading id="candidate-profile-name" as="h2" size="lg" class="wrap-anywhere">{{ name }}</UiHeading>
             <p v-if="data.profile.headline" class="mt-1 wrap-anywhere text-secondary">{{ data.profile.headline }}</p>
-            <p class="mt-2 flex min-w-0 items-start gap-2 text-sm text-secondary">
+            <p class="mt-2 flex min-w-0 items-center gap-2 text-sm text-secondary">
               <UiCountryFlag :code="data.profile.country_code"><UiIcon name="location" /></UiCountryFlag>
               <span class="wrap-anywhere">{{ location || t('jobs.location.unspecified') }}</span>
             </p>

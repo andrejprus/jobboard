@@ -1,4 +1,5 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
@@ -35,10 +36,10 @@ const columns = [
       <UiLink :to="scoped(pagePath('employer.applications.show', { id: row.application_id }), { panel: 'offers' })" purpose="record" class="font-semibold">{{ row.title }}</UiLink>
     </template>
     <template #cell-candidate="{ row }">
-      <span v-if="row.candidate" class="inline-flex items-center gap-2">
+      <UiText as="span" inherit v-if="row.candidate" class="inline-flex items-center gap-2">
         <UiAvatar :name="row.candidate" :src="row.candidate_avatar_url" :size="32" decorative />
-        <span class="min-w-0 wrap-anywhere">{{ row.candidate }}</span>
-      </span>
+        <UiText as="span" inherit class="min-w-0 wrap-anywhere">{{ row.candidate }}</UiText>
+      </UiText>
     </template>
     <template #cell-status="{ row }">
       <UiStatusBadge :status="row.status" :label="t('offers.status.' + row.status)" />

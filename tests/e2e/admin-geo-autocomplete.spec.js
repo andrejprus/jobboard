@@ -19,6 +19,7 @@ test('admin suggestions reuse the editable geography results and show the countr
 
     await input.fill('Lithuania');
     const country = list.getByRole('option', { name: /Lithuania/ });
+    await expect(country).not.toContainText(/\bLT\b/u);
     await expect(country.locator('img')).toHaveAttribute('src', flagAssetPattern('lt'));
     await input.press('Enter');
     await expect(input).toHaveValue('Lithuania');
@@ -41,7 +42,7 @@ test('admin suggestions reuse the editable geography results and show the countr
     await clear.click();
     await expect(input).toHaveValue('');
     await expect(affix).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Lithuania LT', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Lithuania', exact: true })).toBeVisible();
     expect(queries).toEqual([
         ['/api/v1/admin/geography/locations/search', 'Lithuania'],
         ['/api/v1/admin/geography/locations/search', 'Viln'],

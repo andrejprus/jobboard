@@ -43,6 +43,8 @@ export function validationValues(root, model, include = () => true) {
         if (input.type === 'radio') return related.find((item) => item.checked)?.value;
         if (input.type === 'checkbox') return type === 'array' ? related.filter((item) => item.checked).map((item) => item.value) : input.checked;
         if (input.multiple && input.selectedOptions) return [...input.selectedOptions].map((option) => option.value);
+        // With a null Vue option value, browsers expose the placeholder text as the native value.
+        if (input.tagName === 'SELECT' && input.selectedOptions[0]?.hasAttribute('data-empty-option')) return '';
         if (input.hasAttribute('contenteditable')) return input.textContent;
         const hidden = related.filter((item) => item.type === 'hidden');
         if (type === 'array') return hidden.map((item) => item.value);

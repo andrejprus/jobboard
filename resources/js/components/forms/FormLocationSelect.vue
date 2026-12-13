@@ -71,26 +71,13 @@ const sources = Object.fromEntries(fields.map((field) => {
         if (!path.value || values.value[field] === null) return null;
         return field === 'country' ? geographyDetail(names[field], values.value.country, scope.value) : path.value;
     });
-    const options = computed(() => {
-        const rows = page.records.value;
-        const matchingNames = new Map();
-        for (const row of rows) {
-            const key = geographicName(row) + '|' + row.type;
-            matchingNames.set(key, (matchingNames.get(key) ?? 0) + 1);
-        }
-
-        return rows.map((row) => {
-            const label = geographicName(row);
-            const sameNameAndType = matchingNames.get(label + '|' + row.type) > 1;
-            const secondary = [
-                row.code,
-                field === 'city' && row.type ? (text('locationType.' + row.type) ?? row.type) : null,
-                sameNameAndType ? (row.external_id ?? row.id) : null,
-            ].filter(Boolean).join(' · ');
-            return { ...row, value: keyOf(field, row), label, secondary };
-        });
-    });
-    const selectedLabel = computed(() => matches(field, selected[field]) ? geographicName(selected[field]) : undefined);
+    const options = computed(() => page.records.value.map((row) => ({
+        ...row,
+        value: keyOf(field, row),
+        label: geographicName(row),
+        secondary: field === 'city' && row.type ? text('locationType.' + row.type) : null,
+    })));
+    const selectedLabel = computed(() => matches(field, selected[field]) ? geographicName(selected[field]) : '');
 
     watch(path, () => { query[field] = ''; }, { flush: 'sync' });
     watch([detailsPath, () => values.value[field], locale, scope, () => revisions[field]], async ([url, key, language], _, onCleanup) => {

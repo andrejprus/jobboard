@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import UiHeading from '@/components/ui/UiHeading.vue';
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import JobSearchFailure from '../components/JobSearchFailure.vue';
+import JobSearchLayout, { type PreviewMode } from '../components/JobSearchLayout.vue';
 import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { JobSearchSort } from '@/generated/enums';
-import StateBlock from '@/components/feedback/StateBlock.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { validationErrors } from '@/components/forms/validationErrors';
@@ -23,7 +24,7 @@ import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
 import JobSearchEmptyState from '@/components/jobs/JobSearchEmptyState.vue';
 import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchHero from '../components/JobSearchHero.vue';
-import { activeFilterLabels, defaultSalarySearch, flagFilters, isSalarySort, hasFilters, jobSearchFiltersId, listFilters, savedSearchLocation, scalarFilters, searchPage, searchQuery, searchSelection, taxonomyFields, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
+import { activeFilterLabels, defaultSalarySearch, flagFilters, isSalarySort, hasFilters, listFilters, savedSearchLocation, scalarFilters, searchPage, searchQuery, searchSelection, taxonomyFields, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
 
 const UztVacancies = defineAsyncComponent(() => import('../components/UztVacancies.vue'));
 const PartnerVacancies = defineAsyncComponent(() => import('../components/PartnerVacancies.vue'));
@@ -33,7 +34,6 @@ const external = shallowRef<UztVacancy[]>([]);
 const OccupationProfile = defineAsyncComponent(() => import('../components/OccupationProfile.vue'));
 
 type Listing = PublicJob & { is_favorite?: boolean };
-type PreviewMode = 'none' | 'drawer' | 'inline';
 
 const JobFilterDrawer = defineAsyncComponent(() => import('../components/JobFilterDrawer.vue'));
 const JobFilterChips = defineAsyncComponent(() => import('../components/JobFilterChips.vue'));
@@ -53,10 +53,7 @@ const language = useLanguageStore();
 const platform = usePlatformUi();
 const { text: t } = language;
 const drawer = ref(false);
-const filterTrigger = ref<HTMLElement>();
-const filterPanel = ref<HTMLElement>();
-const columns = ref<HTMLElement>();
-const desktopFilters = ref(false);
+const layout = ref<InstanceType<typeof JobSearchLayout>>();
 const previewMode = ref<PreviewMode>('none');
 const saveOpen = ref(false);
 const notice = ref(false);
@@ -100,31 +97,6 @@ const visiblePreview = computed(() => canPreview.value && !loading.value && !err
     ? preview.value : undefined);
 const canSave = computed(() => props.candidate || auth.isSeeker || !auth.isAuthenticated);
 
-watch(columns, (element, _, onCleanup) => {
-    if (!element) return;
-    const measure = () => {
-        const mode = getComputedStyle(element).getPropertyValue('--job-preview-mode').trim();
-        previewMode.value = mode === 'drawer' || mode === 'inline' ? mode : 'none';
-        desktopFilters.value = Boolean(filterPanel.value?.getClientRects().length);
-        if (drawer.value && desktopFilters.value) {
-            drawer.value = false;
-            void nextTick(() => filterPanel.value?.focus());
-        }
-    };
-
-    measure();
-    let frame = 0;
-    const observer = new ResizeObserver(() => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(measure);
-    });
-    observer.observe(element);
-    onCleanup(() => {
-        cancelAnimationFrame(frame);
-        observer.disconnect();
-    });
-}, { flush: 'post' });
-
 watch([visiblePreview, () => route.path], ([selected, path], [previous, previousPath]) => {
     if (!selected && previous && path === previousPath && !loading.value && !error.value) restorePreviewFocus(previous);
 }, { flush: 'post' });
@@ -141,22 +113,8 @@ function restoreResultsScroll() {
     scrollToRestore = undefined;
 }
 
-watch([loading, columns], ([pending, element]) => {
+watch([loading, layout], ([pending, element]) => {
     if (!pending && element && !visiblePreview.value) restoreResultsScroll();
-}, { flush: 'post' });
-
-watch([advanced, filterTrigger, filterPanel], ([open, trigger, panel], [wasOpen]) => {
-    if (!open) {
-        if (wasOpen && drawer.value) closeDrawer();
-        return;
-    }
-    if (!trigger || !panel) return;
-    if (trigger.getClientRects().length) {
-        drawer.value = true;
-    } else {
-        panel.focus({ preventScroll: true });
-        panel.scrollIntoView({ block: 'start' });
-    }
 }, { flush: 'post' });
 
 watch(() => JSON.stringify(searchSelection(route.query)), (serialized) => {
@@ -295,22 +253,13 @@ function focusResults() {
 
 function restorePreviewFocus(slug: string) {
     const href = router.resolve({ name: 'job-details', params: { slug } }).href;
-    const titles = columns.value?.querySelectorAll<HTMLAnchorElement>('[data-test="job-card"] header a');
-    const title = Array.from(titles ?? []).find((link) => link.getAttribute('href') === href);
-    const trigger = canPreview.value ? title?.closest('article')?.querySelector<HTMLButtonElement>('.job-preview-trigger button') : undefined;
-    const target = trigger ?? title ?? document.getElementById('job-search-results');
-    target?.focus({ preventScroll: true });
-}
-
-function openDrawer() {
-    filterTrigger.value?.querySelector('button')?.focus({ preventScroll: true });
-    drawer.value = true;
+    layout.value?.restorePreviewFocus(href, canPreview.value);
 }
 
 function closeDrawer() {
     filterDraft.value = undefined;
     drawer.value = false;
-    void nextTick(() => filterTrigger.value?.querySelector('button')?.focus({ preventScroll: true }));
+    void nextTick(() => layout.value?.focusTrigger());
 }
 
 function changeDrawer(open: boolean) {
@@ -346,89 +295,57 @@ async function goToPage(next: number) {
 </script>
 
 <template>
-    <div class="job-search-center py-4 sm:py-6">
+    <UiRegion class="job-search-center py-4 sm:py-6">
         <JobSearchHero :validation-route="searchValidationRoute" :filters="filters" :errors="fieldErrors.q" :pending="loading"
-            :saved-title="savedSearch?.title" @draft="keywordDraft = $event" @search="apply({ ...filters, q: $event || undefined })" @toggle="toggleQuickFilter">
-            <template #action>
-                <UiButton v-if="lookupFailed" class="job-search-save" variant="secondary" icon="refresh" :aria-label="t('jobs.search.retry')" @click="retryLookup">
-                    <span class="job-search-save-label">{{ t('jobs.search.retry') }}</span>
-                </UiButton>
-                <UiButton v-else-if="canSave && (changed || !savedSearch)" class="job-search-save" :variant="changed ? 'primary' : 'secondary'"
-                    :disabled="findingSearch" :loading="savingChanges" :icon="changed ? 'save' : 'favorites'" :aria-label="t(changed ? 'jobs.ui.save-changes' : 'candidate.ui.save-search')" @click="startSaving">
-                    <span class="job-search-save-label">{{ t(changed ? 'jobs.ui.save-changes' : 'candidate.ui.save-search') }}</span>
-                </UiButton>
+            :saved-title="savedSearch?.title" :saved="Boolean(savedSearch)" :can-save="canSave" :changed="changed"
+            :finding-search="findingSearch" :lookup-failed="lookupFailed" :saving-changes="savingChanges" :save-error="saveError" :notice="notice"
+            @draft="keywordDraft = $event" @search="apply({ ...filters, q: $event || undefined })"
+            @toggle="toggleQuickFilter" @retry="retryLookup" @save="startSaving" />
+
+        <JobSearchLayout ref="layout" v-model:drawer="drawer" v-model:preview-mode="previewMode"
+            :active-filter-count="activeFilterCount" :filtered="hasFilters(filters)" :advanced="advanced"
+            :inline-preview="Boolean(visiblePreview && previewMode === 'inline')" @close="closeDrawer">
+            <template #chips>
+                <JobFilterChips v-if="hasFilters(filters)" :filters="filters" :labels="labels" @remove="remove" @reset="reset" />
             </template>
-            <template v-if="lookupFailed || saveError || (notice && !changed)" #feedback>
-                <p v-if="lookupFailed" role="alert" class="text-sm text-danger">{{ t('errors.sectionLoadFailed') }}</p>
-                <p v-if="saveError" role="alert" class="text-sm text-danger">{{ saveError }}</p>
-                <p v-if="notice && !changed" role="status" class="flex flex-wrap items-center gap-2 text-sm text-success">
-                    <UiIcon name="success" />{{ t('jobs.search.saved') }}
-                    <UiButton icon="favorites" variant="secondary" size="sm" :to="{ name: 'candidate.saved-searches' }">{{ t('navigation.candidate.saved-searches') }}</UiButton>
-                </p>
+            <template #profile>
+                <OccupationProfile v-if="!error && Number(filters.profession_id) > 0 && !filters.profession_ids?.length"
+                    :profession="Number(filters.profession_id)" :specialization="Number(filters.specialization_id) || undefined" />
             </template>
-        </JobSearchHero>
-
-        <div class="job-search-refinements" :data-filtered="hasFilters(filters)">
-            <div ref="filterTrigger" class="job-filter-trigger">
-                <UiButton variant="secondary" icon="filters" aria-haspopup="dialog" :aria-expanded="drawer" @click="openDrawer">
-                    {{ t('home.search.filters') }}
-                    <span v-if="activeFilterCount" class="job-search-filter-count" aria-hidden="true">{{ activeFilterCount }}</span>
-                </UiButton>
-            </div>
-            <JobFilterChips v-if="hasFilters(filters)" :filters="filters" :labels="labels" @remove="remove" @reset="reset" />
-        </div>
-
-        <OccupationProfile v-if="!error && Number(filters.profession_id) > 0 && !filters.profession_ids?.length"
-            :profession="Number(filters.profession_id)" :specialization="Number(filters.specialization_id) || undefined" />
-
-        <div ref="columns" class="job-search-columns" :data-preview="Boolean(visiblePreview && previewMode === 'inline')">
-            <aside :id="jobSearchFiltersId" ref="filterPanel" tabindex="-1" class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
-                <div class="job-search-sidebar-header">
-                    <UiHeading as="h2" size="sm" class="flex items-center gap-2">
-                        <UiIcon name="filters" size="navigation" class="text-primary" />{{ t('home.search.filters') }}
-                    </UiHeading>
-                    <span v-if="activeFilterCount" class="job-search-filter-count" aria-hidden="true">{{ activeFilterCount }}</span>
-                </div>
-                <JobFilters :validation-route="searchValidationRoute" v-if="desktopFilters && !drawer" :filters="filters" :errors="fieldErrors" @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
-            </aside>
-
-            <section class="job-search-results" aria-labelledby="job-search-results" :aria-busy="loading || undefined">
+            <template #filters>
+                <JobFilters :validation-route="searchValidationRoute" :filters="filters" :errors="fieldErrors" @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
+            </template>
+            <UiRegion as="section" class="job-search-results" aria-labelledby="job-search-results" :aria-busy="loading || undefined">
                 <JobResultsHeader v-model="sort" :total="loading || error ? null : meta.total ?? 0"
                     :salary-comparable="Boolean(filters.salary_currency && filters.salary_period)" :salary-controls="platform.settings.ui_search_salary" />
-                <div class="flex flex-wrap items-center gap-2 text-sm text-secondary">
+                <UiRegion class="flex flex-wrap items-center gap-2 text-sm text-secondary">
                     {{ t('jobs.partners.heading') }}
                     <UiButton v-for="code in partnerCountries" :key="code" size="sm" icon="location"
                         :variant="filters.country_code === code ? 'primary' : 'secondary'"
                         :to="{ name: route.name, query: { ...localeQuery, country_code: code } }">
                         {{ t(code === 'LV' ? 'jobs.partners.lv' : 'jobs.partners.se') }}
                     </UiButton>
-                </div>
+                </UiRegion>
                 <JobListSkeleton v-if="loading" :label="t('jobs.search.loading')" />
-                <StateBlock v-else-if="error" :state="errorState" :message="error"
-                    :action-label="fieldMessages.length || ['forbidden', 'not-found'].includes(errorState) ? '' : t('jobs.search.retry')" @action="retry += 1">
-                    <p>{{ error }}</p>
-                    <ul v-if="fieldMessages.length" class="mt-2 space-y-1">
-                        <li v-for="message in fieldMessages" :key="message">{{ message }}</li>
-                    </ul>
-                    <template v-if="fieldMessages.length" #action>
-                        <UiButton icon="restore" variant="secondary" @click="reset">{{ t('jobs.search.reset') }}</UiButton>
-                    </template>
-                </StateBlock>
+                <JobSearchFailure v-else-if="error" :error="error" :error-state="errorState" :field-messages="fieldMessages"
+                    @retry="retry++" @reset="reset" />
                 <JobSearchEmptyState v-else-if="!jobs.length && !external.length && !partners.length" :filtered="hasFilters(filters)" @reset="reset" />
                 <JobList v-else-if="jobs.length" :jobs="jobs" variant="search" :preview="visiblePreview" :quick-preview="canPreview" load-logos-when-visible @preview="changePreview" />
 
                 <PartnerVacancies v-if="!loading && !error && partners.length" :items="partners" />
                 <UztVacancies v-if="!loading && !error && external.length" :items="external" />
-                <div v-if="!loading && !error && (meta.last_page ?? 1) > 1" class="space-y-2">
-                    <p class="text-center text-sm text-secondary">{{ t('jobs.search.page', undefined, { page, total: meta.last_page }) }}</p>
+                <UiRegion v-if="!loading && !error && (meta.last_page ?? 1) > 1" class="space-y-2">
+                    <UiText inherit class="text-center text-sm text-secondary">{{ t('jobs.search.page', undefined, { page, total: meta.last_page }) }}</UiText>
                     <UiPagination :page="page" :last-page="meta.last_page" :label="t('common.ui.pagination')" :previous-label="t('jobs.search.previous')"
                         :next-label="t('jobs.search.next')" :page-label="(current: number) => t('jobs.search.page', undefined, { page: current, total: meta.last_page })"
                         @change="goToPage" />
-                </div>
-            </section>
+                </UiRegion>
+            </UiRegion>
 
-            <JobQuickPreview v-if="visiblePreview" :slug="visiblePreview" :drawer="previewMode === 'drawer'" @close="changePreview()" @ready="restoreResultsScroll" />
-        </div>
+            <template #preview>
+                <JobQuickPreview v-if="visiblePreview" :slug="visiblePreview" :drawer="previewMode === 'drawer'" @close="changePreview()" @ready="restoreResultsScroll" />
+            </template>
+        </JobSearchLayout>
         <JobFilterDrawer v-if="drawer" :open="drawer" :filtered="hasFilters(filters)" @update:open="changeDrawer" @reset="reset">
             <template #save>
                 <UiButton v-if="changed && !lookupFailed" icon="save" :disabled="findingSearch" :loading="savingChanges" @click="startSaving">{{ t('jobs.ui.save-changes') }}</UiButton>
@@ -437,5 +354,5 @@ async function goToPage(next: number) {
         </JobFilterDrawer>
         <SavedSearchDialog v-if="saveOpen" v-model:open="saveOpen" :filters="filters" :candidate="Boolean(candidate || auth.isSeeker)" :redirect="route.fullPath"
             @saved="created" />
-    </div>
+    </UiRegion>
 </template>

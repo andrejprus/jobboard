@@ -1,4 +1,7 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import LpkRecordNotice from '../components/LpkRecordNotice.vue';
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import TaxonomyContext from '../components/TaxonomyContext.vue';
 import UiAccordion from '@/components/ui/UiAccordion.vue';
@@ -66,11 +69,6 @@ const ProfessionSuggestions = defineAsyncComponent(() => import('../components/P
 const occupational = computed(() => ['categories', 'subcategories', 'professions', 'positions', 'skills', 'skill_groups', 'isco_groups', 'industries', 'certifications'].includes(kind.value));
 const record = ref(null);
 const descriptionPanel = ref(null);
-const lpkCodes = computed(() => {
-    const entry = record.value;
-    return entry?.lpk && entry.sodra_k6 ? `LPK 2023 · ${entry.code} / 1-SD K6 · ${entry.sodra_k6}` : null;
-});
-
 const translations = computed(() => occupational.value && record.value !== null);
 const editor = ref(null);
 const saved = ref(false);
@@ -306,26 +304,22 @@ async function save() {
 </script>
 
 <template>
-  <section class="space-y-4">
+  <UiRegion as="section" class="space-y-4">
     <PageHeader :title="copy.pages.references.title" :description="copy.pages.references.description">
       <template #actions>
         <UiButton icon="map" :to="{ name: 'admin.geography' }" variant="secondary">{{ text('title') }}</UiButton>
         <UiButton icon="add" v-if="listing && canEdit" id="reference-add" type="button" :disabled="locked" @click="edit()">{{ t('admin.ui.add-entry') }}</UiButton>
       </template>
     </PageHeader>
-    <p v-if="saved" role="status" class="inline-flex items-center gap-2"><UiIcon name="success" /> {{ t('admin.record.feedback.saved') }}</p>
-    <p v-if="selectionError" role="alert">{{ selectionError }}</p>
+    <UiText inherit v-if="saved" role="status" class="inline-flex items-center gap-2"><UiIcon name="success" /> {{ t('admin.record.feedback.saved') }}</UiText>
+    <UiText inherit v-if="selectionError" role="alert">{{ selectionError }}</UiText>
     <UiTabs v-model="view" :items="views" :label="copy.pages.references.title" :disabled="locked || editing">
       <template #table>
-        <div v-if="listing" class="space-y-4">
+        <UiRegion v-if="listing" class="space-y-4">
           <UiForm validation-route="audience.admin.references.index" :validation-route-params="{ kind }" :validation-values="{ q: search }"
             class="grid gap-3 sm:grid-cols-2" @submit="apply">
             <FormField name="kind" icon="category" :label="t('admin.ui.reference-list')" :disabled="locked">
-              <FormSelect v-model="kind" :clearable="false">
-                <template #options>
-                  <option v-for="item in groups" :key="item" :value="item">{{ catalogLabel(item) }}</option>
-                </template>
-              </FormSelect>
+              <FormSelect v-model="kind" :clearable="false" :options="groups.map(value => ({ value, label: catalogLabel(value) }))" />
             </FormField>
             <FormField name="q" id="reference-search" icon="search" :label="t('common.fields.search')"
               :description="occupational ? t('admin.references.searchByCodeOrTranslation') : undefined" :disabled="busy">
@@ -344,20 +338,20 @@ async function save() {
             :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null"
             @retry="refresh" @update:page="page = $event">
             <template #cell-name="{ row }">
-              <span class="inline-flex min-w-0 items-center gap-2 wrap-anywhere">
+              <UiText as="span" inherit class="inline-flex min-w-0 items-center gap-2 wrap-anywhere">
                 <UiIcon v-if="row.icon" :name="row.icon" class="shrink-0 text-primary" />
                 <UiFlagLabel v-if="kind === 'languages'" :locale="row.code" :label="localizedName(row)" />
-                <span v-else dir="auto">{{ localizedName(row) }}</span>
-              </span>
+                <UiText as="span" inherit v-else dir="auto">{{ localizedName(row) }}</UiText>
+              </UiText>
             </template>
             <template #cell-missing_locales="{ value }">
-              <span v-if="value?.length" class="inline-flex items-start gap-2 wrap-anywhere">
+              <UiText as="span" inherit v-if="value?.length" class="inline-flex items-center gap-2 wrap-anywhere">
                 <UiIcon name="languages" class="shrink-0" />
                 {{ t('admin.translations.missingLanguages', undefined, { languages: value.join(', ').toUpperCase() }) }}
-              </span>
-              <span v-else-if="Array.isArray(value)" class="inline-flex items-center gap-2">
+              </UiText>
+              <UiText as="span" inherit v-else-if="Array.isArray(value)" class="inline-flex items-center gap-2">
                 <UiIcon name="success" class="shrink-0" />{{ t('admin.translations.metric.translated') }}
-              </span>
+              </UiText>
             </template>
             <template #cell-active="{ value }">{{ t(value ? 'admin.references.active' : 'admin.references.inactive') }}</template>
             <template v-if="canEdit" #cell-edit="{ row, disabled }">
@@ -365,7 +359,7 @@ async function save() {
                 :title="rowLabel(row)" @click="edit(row)">{{ t('common.ui.edit') }}</UiButton>
             </template>
           </UiDataTable>
-        </div>
+        </UiRegion>
       </template>
       <template #panel="{ item }">
         <TaxonomyBrowser v-if="authorized && item.id === view" v-show="!editing" :key="viewer" :quality="view === 'quality'"
@@ -379,12 +373,7 @@ async function save() {
       class="ui-surface grid min-w-0 gap-4 p-5 text-sm sm:grid-cols-2" @submit="save">
       <FormErrorSummary :errors="fieldErrors" focus-on-error class="sm:col-span-2" />
       <UiHeading as="h2" id="reference-title" class="text-section-heading sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</UiHeading>
-      <p v-if="lpkCodes" class="flex items-start gap-2 font-semibold tabular-nums sm:col-span-2">
-        <UiIcon name="verification" /><bdi dir="ltr">{{ lpkCodes }}</bdi>
-      </p>
-      <p v-if="record.lpk" class="flex items-start gap-2 text-secondary sm:col-span-2">
-        <UiIcon name="password" class="shrink-0" />{{ t('admin.references.lpkImmutable') }}
-      </p>
+      <LpkRecordNotice v-if="record.lpk" :code="record.code" :sodra-code="record.sodra_k6" />
       <FormField icon="edit" :label="t('common.recordName')" :required="!record.lpk" :readonly="record.lpk" name="name" :error="fieldErrors.name" :loading="busy">
         <FormTextarea v-if="record.lpk" :model-value="form.name" lang="en" dir="auto"
           class="field-sizing-content wrap-anywhere" :rows="Math.max(1, Math.ceil(form.name.length / 18))" />
@@ -401,7 +390,7 @@ async function save() {
         <FormTextarea :model-value="parentLabel" :aria-busy="loadingParents || undefined" dir="auto"
           class="field-sizing-content wrap-anywhere" :rows="Math.max(1, Math.ceil(parentLabel.length / 18))" />
         <UiLoadingState v-if="loadingParents" layout="inline" />
-        <p v-else-if="parentUnavailable" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
+        <UiText inherit v-else-if="parentUnavailable" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</UiText>
       </FormField>
       <FormField v-else-if="allowedParents.length" :icon="countryParent ? 'location' : 'category'" id="reference-parent" :name="parentField"
         :label="t(countryParent ? 'company.management.registrationCountry' : 'admin.references.parentEntry')"
@@ -416,11 +405,11 @@ async function save() {
           @search="parentSearch = $event" @select="selectParent" @clear="selectParent(null)">
           <template #option="{ option }">
             <UiFlagLabel v-if="countryParent" :code="option.code" :label="option.label" />
-            <span v-else class="wrap-anywhere">{{ option.label }}</span>
+            <UiText as="span" inherit v-else class="wrap-anywhere">{{ option.label }}</UiText>
           </template>
           <template v-if="loadingParents" #empty>{{ t('components.loading') }}</template>
         </FormCombobox>
-        <p v-if="parentUnavailable" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
+        <UiText inherit v-if="parentUnavailable" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</UiText>
       </FormField>
       <FormField v-if="allowedParents.includes('professions')" icon="jobs" id="reference-parent-profession" name="parent_id"
         :label="t('candidate.search.profession')" :error="fieldErrors.parent_id" :disabled="busy">
@@ -431,10 +420,10 @@ async function save() {
           @select="chooseProfession" @clear="chooseProfession(null)" />
       </FormField>
       <FormField icon="category" v-if="hasTaxonomyIcon" id="reference-icon" name="icon_code" :label="t('icons.reference')" :error="fieldErrors.icon_code" :disabled="busy">
-        <div class="flex min-w-0 items-center gap-2">
+        <UiRegion class="flex min-w-0 items-center gap-2">
           <UiIcon v-if="inheritedIcon" :name="inheritedIcon" class="shrink-0 text-primary" />
           <IconPicker v-model="form.icon_code" :label="t('icons.picker.open')" :disabled="busy" />
-        </div>
+        </UiRegion>
       </FormField>
       <FormField icon="document" id="reference-description" name="description_document" :label="t('editor.referenceDescription')" class="sm:col-span-2"
         :error="fieldErrors.description_document ?? fieldErrors.description" :disabled="busy">
@@ -463,11 +452,11 @@ async function save() {
       <FormField name="active" :error="fieldErrors.active" :loading="busy">
         <FormCheckbox icon="verification" v-model="form.active" :label="t('common.ui.active')" />
       </FormField>
-      <div class="flex flex-wrap justify-end gap-2">
+      <UiRegion class="flex flex-wrap justify-end gap-2">
         <UiButton icon="close" type="button" variant="secondary" :disabled="locked" @click="closeEditor">{{ t('editor.cancel') }}</UiButton>
         <UiButton icon="save" :disabled="locked" :loading="busy" type="submit">{{ t('admin.ui.save-entry') }}</UiButton>
-      </div>
-      <p v-if="error" role="alert" class="text-danger sm:col-span-2">{{ error }}</p>
+      </UiRegion>
+      <UiText inherit v-if="error" role="alert" class="text-danger sm:col-span-2">{{ error }}</UiText>
     </UiForm>
     <TaxonomyContext v-if="record?.registry_id && occupational" :entry="record.registry_id"
       :disabled="busy || linksBusy || aliasesBusy || modified" @locked="mergeBusy = $event" @merged="merged" />
@@ -475,5 +464,5 @@ async function save() {
       :entry="record.registry_id" :disabled="busy || linksBusy || mergeBusy" @locked="aliasesBusy = $event" />
     <OccupationLinksEditor v-if="kind === 'professions' && record?.registry_id" :key="record.registry_id"
       :profession="record.registry_id" :lpk="record.lpk" :parent-id="record.parent_id" :disabled="busy || aliasesBusy || mergeBusy" @locked="linksBusy = $event" />
-  </section>
+  </UiRegion>
 </template>

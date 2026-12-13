@@ -181,7 +181,7 @@ function intUpdated(field: typeof integerFields[number], value: string | number 
         <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <FormField v-if="cityPath" id="company-filter-cities" name="city_ids" :label="t('geography.cities')"
                 :error="errors.city_ids ?? (citySource.error.value || detailError ? t('geography.fetchError') : undefined)">
-                <FormMultiSelect v-model="draft.city_ids" icon="location" :options="cities" :filter="false" aria-autocomplete="list"
+                <FormMultiSelect v-model="draft.city_ids" icon="location" :missing-label="t('geography.city')" :options="cities" :filter="false" aria-autocomplete="list"
                     :options-loading="citySource.loading.value" :empty-message="t(citySource.loading.value ? 'geography.loading' : 'geography.empty')"
                     @search="cityQuery = $event">
                     <template v-if="citySource.error.value || detailError" #actions>

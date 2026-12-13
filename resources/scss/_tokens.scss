@@ -1,4 +1,4 @@
-:where(:root, [data-theme]) {
+:where(:root, [data-theme], [data-theme-preview]) {
   --ui-color-focus: var(--ui-color-primary);
   --ui-color-overlay: color-mix(in srgb, var(--ui-color-text) 45%, transparent);
   --ui-color-hover: var(--ui-color-surface-muted);
@@ -10,6 +10,8 @@
 
 :root,
 [data-theme] {
+  --ui-auth-width: 34rem;
+  --ui-auth-wide-width: 70rem;
   --ui-opacity-disabled: 0.65;
   --ui-safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --ui-safe-top: env(safe-area-inset-top, 0px);
@@ -97,6 +99,8 @@
   --ui-radius-md: 0.5rem;
   --ui-radius-lg: 0.75rem;
   --ui-radius-xl: 1rem;
+  --ui-field-radius: calc((var(--ui-radius-md) + var(--ui-radius-lg)) / 2);
+  --ui-field-focus-shadow: 0 0 0 var(--ui-space-1) color-mix(in srgb, var(--ui-color-focus) 14%, transparent);
   --ui-card-surface-radius: var(--ui-radius-md);
   --ui-radius-pill: 9999px;
   --ui-shadow-card: 0 1px 2px 0 color-mix(in srgb, var(--ui-color-text) 4%, transparent);

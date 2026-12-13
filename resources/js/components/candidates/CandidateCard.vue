@@ -70,7 +70,7 @@ function showPreview(event: MouseEvent) {
         <p v-if="occupation && occupation !== profileText('headline')" class="mt-1 text-sm text-secondary">
           {{ occupation }}
         </p>
-        <p v-if="place" class="mt-1 flex items-start gap-1 text-sm text-secondary">
+        <p v-if="place" class="mt-1 flex items-center gap-1 text-sm text-secondary">
           <UiCountryFlag :code="candidate.country_code || profileText('country')"><UiIcon name="location" size="inline" class="shrink-0" /></UiCountryFlag>{{ place }}
         </p>
       </div>

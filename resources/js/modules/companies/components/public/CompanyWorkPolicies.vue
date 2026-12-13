@@ -34,7 +34,7 @@ const rows = computed(() => [
             </div>
         </dl>
         <ul v-if="career.length" class="grid gap-3 sm:grid-cols-2">
-            <li v-for="field in career" :key="field" class="flex items-start gap-2">
+            <li v-for="field in career" :key="field" class="flex items-center gap-2">
                 <UiIcon name="confirm" class="text-success" />{{ label(field) }}
             </li>
         </ul>

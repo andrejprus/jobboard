@@ -44,12 +44,12 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <AuthPanel :title="t('auth.newPasswordTitle')" icon="password">
+  <AuthPanel standalone :title="t('auth.newPasswordTitle')" icon="password">
     <UiAlert v-if="success" variant="success" :message="success" announce />
     <UiAlert v-else-if="!validToken" variant="danger" :message="t('auth.incompleteReset')" announce>
       <template #actions><UiButton icon="password" variant="secondary" size="sm" :to="{ name: 'forgot-password' }">{{ t('auth.newResetLink') }}</UiButton></template>
     </UiAlert>
-    <UiForm validation-route="auth.password.update" :validation-values="{ ...form, token }" v-else class="space-y-4" :aria-busy="submitting || undefined" @submit="reset">
+    <UiForm validation-route="auth.password.update" :validation-values="{ ...form, token }" v-else class="sign-in-form" :aria-busy="submitting || undefined" @submit="reset">
       <AuthFeedback />
       <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
         <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
@@ -57,7 +57,7 @@ const { text: t } = useLanguageStore();
       <PasswordSetupFields v-model:password="form.password" v-model:confirmation="form.password_confirmation"
         :label="t('auth.newPassword')" :confirmation-label="t('auth.confirmNewPassword')"
         :error="auth.errors.password" :confirmation-error="auth.errors.password_confirmation" />
-      <UiButton icon="save" class="w-full" type="submit" :loading="submitting">{{ submitting ? t('common.saving') : t('auth.saveNewPassword') }}</UiButton>
+      <UiButton icon="save" size="lg" class="w-full" type="submit" :loading="submitting">{{ submitting ? t('common.saving') : t('auth.saveNewPassword') }}</UiButton>
     </UiForm>
     <template #footer><UiButton icon="back" variant="ghost" size="sm" :to="{ name: 'login' }">{{ t('auth.backToSignIn') }}</UiButton></template>
   </AuthPanel>

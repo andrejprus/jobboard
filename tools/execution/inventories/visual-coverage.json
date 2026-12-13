@@ -317,7 +317,7 @@
         "гость"
       ],
       "redirect": false,
-      "scenario": null,
+      "scenario": "login",
       "fixture": "static"
     },
     {
@@ -341,7 +341,7 @@
         "гость"
       ],
       "redirect": false,
-      "scenario": null,
+      "scenario": "register-candidate",
       "fixture": "static"
     },
     {
@@ -353,7 +353,7 @@
         "гость"
       ],
       "redirect": false,
-      "scenario": null,
+      "scenario": "register-employer",
       "fixture": "static"
     },
     {
@@ -365,7 +365,7 @@
         "гость"
       ],
       "redirect": false,
-      "scenario": null,
+      "scenario": "forgot-password",
       "fixture": "static"
     },
     {
@@ -724,7 +724,7 @@
       "name": "admin.seo",
       "path": "/admin/seo",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/admin/seo/AdminSeoView.vue",
+      "component": "resources/js/modules/admin/pages/AdminSeoView.vue",
       "access": [
         "admin",
         "admin.seo"

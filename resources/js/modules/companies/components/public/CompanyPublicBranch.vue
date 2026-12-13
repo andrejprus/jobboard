@@ -9,7 +9,7 @@ const { text: t } = useLanguageStore();
 
 <template>
     <li class="ui-section-flow">
-        <UiHeading as="h3" size="sm" class="flex items-start gap-2 wrap-anywhere">
+        <UiHeading as="h3" size="sm" class="flex items-center gap-2 wrap-anywhere">
             <UiIcon :name="node.icon || icon" class="text-primary" /> {{ node.name }}
         </UiHeading>
         <p v-if="node.description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ node.description }}</p>

@@ -356,6 +356,7 @@
         "offers",
         "home",
         "public",
+        "auth",
         "faq"
       ],
       "fixture": "static"
@@ -487,7 +488,8 @@
         "jobs",
         "offers",
         "auth",
-        "geography"
+        "geography",
+        "public"
       ],
       "fixture": "static"
     },
@@ -506,7 +508,8 @@
         "jobs",
         "offers",
         "auth",
-        "geography"
+        "geography",
+        "public"
       ],
       "fixture": "static"
     },
@@ -1055,7 +1058,8 @@
         "geography",
         "settings",
         "translations",
-        "enums"
+        "enums",
+        "public"
       ],
       "fixture": "static"
     },
@@ -1216,7 +1220,7 @@
       "name": "admin.seo",
       "path": "/admin/seo",
       "account": "admin",
-      "component": "resources/js/modules/admin/seo/AdminSeoView.vue",
+      "component": "resources/js/modules/admin/pages/AdminSeoView.vue",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
       "translationGroups": [
         "common",

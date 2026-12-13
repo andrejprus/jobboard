@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, useId } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -12,8 +12,6 @@ defineProps({ footer: Boolean, compact: Boolean });
 const language = useLanguageStore();
 const router = useRouter();
 const failure = ref(false);
-const labelId = useId();
-const nameId = useId();
 const choices = computed(() => language.languages.map(describe));
 const selected = computed(() => choices.value.find(({ code }) => code === (language.pending ?? language.current)));
 
@@ -56,13 +54,13 @@ async function change(locale, close) {
     <UiDropdown :placement="footer ? 'top-start' : 'bottom-end'" :focus-checked="!footer" fit-viewport>
       <template #trigger="{ attrs }">
         <UiButton v-bind="attrs" variant="secondary" :size="footer ? 'sm' : 'md'"
-          :aria-labelledby="`${labelId} ${nameId}`" :aria-busy="language.pending !== null"
+          :aria-busy="language.pending !== null"
           :data-test="footer ? 'footer-language' : 'interface-language'" :data-locale="selected.code"
           :class="footer ? 'max-w-36 gap-2 px-2 text-xs' : 'min-h-11 min-w-11 max-w-44 gap-1 px-2 text-sm sm:gap-2'">
-          <span :id="labelId" class="sr-only">{{ footer ? language.text('navigation.footer.language') : language.text('navigation.language.label') }}</span>
+          <span class="sr-only">{{ footer ? language.text('navigation.footer.language') : language.text('navigation.language.label') }}</span>
           <UiCountryFlag :locale="selected.code"><UiIcon name="languages" size="navigation" /></UiCountryFlag>
-          <span :id="nameId" :lang="selected.code" :dir="selected.direction ?? 'auto'" :class="footer ? 'min-w-0 truncate' : compact ? 'sr-only' : 'sr-only sm:not-sr-only sm:truncate'">{{ selected.label }}</span>
-          <span v-if="!footer" aria-hidden="true" class="text-xs font-semibold uppercase" :class="{ 'sm:hidden': !compact }">{{ selected.code.split('-')[0] }}</span>
+          <span :lang="selected.code" :dir="selected.direction ?? 'auto'" :class="footer ? 'min-w-0 truncate' : compact ? 'sr-only' : 'sr-only sm:not-sr-only sm:truncate'">{{ selected.label }}</span>
+          <span v-if="!footer" class="text-xs font-semibold uppercase" :class="{ 'sm:hidden': !compact }">{{ selected.code.split('-')[0] }}</span>
           <UiIcon name="expand" size="inline" />
         </UiButton>
       </template>

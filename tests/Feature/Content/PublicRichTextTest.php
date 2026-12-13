@@ -35,6 +35,28 @@ final class PublicRichTextTest extends TestCase
             ->assertJsonPath('data.body', 'Legacy terms')->assertJsonPath('data.body_document', null);
     }
 
+    public function test_faq_drafts_require_a_named_category_and_an_answer_for_each_grouped_question(): void
+    {
+        $this->withoutVite();
+        Sanctum::actingAs($this->admin());
+        $document = ['type' => 'doc', 'content' => [
+            ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [['type' => 'text', 'text' => 'Access']]],
+            ['type' => 'heading', 'attrs' => ['level' => 3], 'content' => [['type' => 'text', 'text' => 'Where?']]],
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Here & there.']]],
+        ]];
+        $route = '/api/v1/admin/content/faq/en';
+        foreach (array_keys($document['content']) as $field) {
+            $invalid = $document;
+            unset($invalid['content'][$field]['content']);
+            $this->putJson($route.'/draft', ['title' => 'FAQ', 'body_document' => $invalid, 'expected_revision' => 0])
+                ->assertUnprocessable()->assertJsonValidationErrors('body_document');
+        }
+        $this->putJson($route, ['title' => 'FAQ', 'body_document' => $document, 'published' => true])->assertOk();
+        $this->getJson('/api/v1/public/content/faq?locale=en')->assertOk()->assertJsonPath('data.body_document', $document);
+        $this->get('/faq?lang=en')->assertOk()->assertSeeInOrder(['Access', 'Where?', 'Here & there.']);
+        $this->get('/faq?lang=lt')->assertOk()->assertDontSee('Here & there.');
+    }
+
     public function test_platform_content_rejects_empty_oversized_and_unsupported_documents(): void
     {
         Sanctum::actingAs($this->admin());

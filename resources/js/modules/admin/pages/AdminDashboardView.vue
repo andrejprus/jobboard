@@ -1,4 +1,7 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import DashboardHealth from '../components/DashboardHealth.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -103,15 +106,10 @@ watch(() => language.current, () => {
 });
 
 const uiText = t;
-const healthLabels = {
-    ok: 'admin.health.ok', error: 'admin.health.error',
-    unavailable: 'admin.health.unavailable', read_only: 'admin.health.readOnly',
-};
-const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[status]) : status;
 </script>
 
 <template>
-  <section class="space-y-5">
+  <UiRegion as="section" class="space-y-5">
     <PageHeader
       :title="props.page === 'dashboard' ? t('dashboard.admin.title') : t('navigation.admin.analytics', copy.pages[props.page].title)"
       :description="props.page === 'dashboard' ? t('dashboard.admin.description') : copy.pages[props.page].description" />
@@ -139,53 +137,48 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
         <UiAlert v-if="filtersError" variant="danger" :message="filtersError" class="sm:col-span-3 2xl:col-span-7" announce>
           <template #actions><UiButton icon="refresh" variant="secondary" size="sm" @click="loadFilters">{{ uiText('common.retry') }}</UiButton></template>
         </UiAlert>
-        <div class="sm:col-span-3 2xl:col-span-7">
+        <UiRegion class="sm:col-span-3 2xl:col-span-7">
           <FormLocationSelect v-model="location" :label="text('location')" />
-        </div>
+        </UiRegion>
       </UiForm>
 
       <StateBlock v-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="load" />
       <StateBlock v-else-if="loading && !data" state="loading" layout="dashboard" />
       <template v-else-if="data">
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" :aria-busy="loading">
-          <div v-for="item in headline" :key="item.key" class="relative">
+        <UiRegion class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" :aria-busy="loading">
+          <UiRegion v-for="item in headline" :key="item.key" class="relative">
             <UiStatCard :label="item.label" :value="data.metrics[item.key] ?? data.technical?.[item.key]" />
             <UiLink v-if="auth.can(item.ability)" :to="item.to" purpose="record" variant="plain" class="absolute inset-0 rounded-lg" :aria-label="item.label" />
-          </div>
-        </div>
+          </UiRegion>
+        </UiRegion>
 
-        <div class="grid gap-4 xl:layout-admin-dashboard">
+        <UiRegion class="grid gap-4 xl:layout-admin-dashboard">
           <UiChart :title="uiText('admin.ui.registrations-by-month')" :data="registrationTrend" bar-class="fill-info" />
-          <div class="space-y-4">
+          <UiRegion class="space-y-4">
             <MetricBreakdown :title="uiText('admin.ui.new-registrations')" :rows="[
               { label: t('admin.ui.today'), value: data.registrations.today }, { label: t('admin.ui.this-week'), value: data.registrations.week },
               { label: t('admin.ui.this-month'), value: data.registrations.month }, { label: t('admin.ui.this-year'), value: data.registrations.year },
             ]" />
             <UiCard variant="surface" class="p-4">
               <UiHeading as="h2" class="text-card-title text-strong">{{ uiText('admin.ui.verification-queue') }}</UiHeading>
-              <p class="mt-1 text-2xl font-semibold tabular-nums text-strong">{{ formatNumber(data.metrics.companies_pending, undefined, language.current) }}</p>
+              <UiText inherit class="mt-1 text-2xl font-semibold tabular-nums text-strong">{{ formatNumber(data.metrics.companies_pending, undefined, language.current) }}</UiText>
               <UiButton v-if="auth.can('admin.companies')" :to="{ name: 'admin.verification' }" icon="verification" variant="secondary" size="sm" class="mt-2">{{ uiText('admin.ui.review-companies') }}</UiButton>
             </UiCard>
-          </div>
-        </div>
+          </UiRegion>
+        </UiRegion>
 
-        <div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
+        <UiRegion class="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
           <MetricBreakdown v-for="group in groups" :key="group.title" :title="group.title" :rows="group.rows">
             <template v-if="group.countries" #label="{ row }">
-              <span class="flex items-center gap-2">
+              <UiText as="span" inherit class="flex items-center gap-2">
                 <UiCountryFlag :code="row.label" />{{ displayName(language.current, 'region', row.label) }}
-              </span>
+              </UiText>
             </template>
           </MetricBreakdown>
-        </div>
+        </UiRegion>
 
-        <UiCard variant="surface" v-if="data.technical" class="flex flex-wrap gap-6 p-4 text-sm">
-          <UiHeading as="h2" class="font-semibold text-strong">{{ uiText('admin.ui.system-health') }}</UiHeading>
-          <p>{{ uiText('admin.ui.database') }} <strong class="ms-1">{{ health(data.technical.database.status) }}</strong></p>
-          <p>{{ uiText('admin.ui.storage') }} <strong class="ms-1">{{ health(data.technical.storage.status) }}</strong></p>
-          <p>{{ uiText('admin.ui.api-requests') }} <strong class="ms-1 tabular-nums">{{ formatNumber(data.technical.api_requests, undefined, language.current) }}</strong></p>
-        </UiCard>
+        <DashboardHealth v-if="data.technical" :technical="data.technical" />
       </template>
     </template>
-  </section>
+  </UiRegion>
 </template>

@@ -89,7 +89,7 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
             </UiCard>
             <UiCard variant="surface" v-if="hasOffice" class="ui-section-flow overflow-hidden p-4 sm:p-6" aria-labelledby="company-visit-heading">
                 <UiHeading as="h2" size="md" id="company-visit-heading">{{ t('company.public.visitOffice') }}</UiHeading>
-                <address v-if="address" class="flex items-start gap-2 text-secondary not-italic">
+                <address v-if="address" class="flex items-center gap-2 text-secondary not-italic">
                     <UiIcon name="location" size="navigation" class="shrink-0 text-primary" /><span class="wrap-anywhere">{{ address }}</span>
                 </address>
                 <div v-if="hasMap" data-test="company-office-map" class="min-w-0">
@@ -97,7 +97,7 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
                 </div>
                 <dl v-if="visitDetails.length" class="divide-y divide-subtle border-t border-subtle">
                     <div v-for="item in visitDetails" :key="item.key" class="grid gap-2 py-4 last:pb-0">
-                        <dt class="flex items-start gap-2 font-semibold text-strong">
+                        <dt class="flex items-center gap-2 font-semibold text-strong">
                             <UiIcon :name="item.icon" size="navigation" class="shrink-0 text-primary" />{{ t(item.key) }}
                         </dt>
                         <dd class="whitespace-pre-line wrap-anywhere text-secondary">{{ item.value }}</dd>

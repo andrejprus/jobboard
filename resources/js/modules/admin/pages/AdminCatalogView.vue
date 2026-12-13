@@ -1,4 +1,7 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import CatalogIdentity from '../components/CatalogIdentity.vue';
 import TaxonomyContext from '../components/TaxonomyContext.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -7,7 +10,6 @@ import CompanyQualityPanel from '../components/CompanyQualityPanel.vue';
 import { CompanyStatus } from '@/generated/enums';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { FormField, FormInput, FormSelect } from '@/components/forms';
-import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import { formatNumber } from '@/localization/format';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -197,7 +199,7 @@ watch([() => props.page, referenceId], () => {
 </script>
 
 <template>
-  <section class="space-y-4">
+  <UiRegion as="section" class="space-y-4">
     <PageHeader :title="copy.pages[page].title" :description="copy.pages[page].description">
       <template v-if="canExport || page === 'companies'" #actions>
         <UiButton v-if="canExport" icon="export" variant="secondary" :loading="countingExport" @click="confirmCatalogExport">{{ uiText('admin.ui.export-csv') }}</UiButton>
@@ -216,14 +218,14 @@ watch([() => props.page, referenceId], () => {
         <FormField name="justification" icon="document" :label="uiText('admin.ui.export-justification')" required>
           <FormInput v-model.trim="justification" minlength="10" maxlength="500" :disabled="exporting" />
         </FormField>
-        <p v-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</p>
-        <div class="flex flex-wrap justify-end gap-2">
+        <UiText inherit v-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</UiText>
+        <UiRegion class="flex flex-wrap justify-end gap-2">
           <UiButton icon="close" variant="secondary" data-autofocus :disabled="exporting" @click="cancelExport">{{ uiText('editor.cancel') }}</UiButton>
           <UiButton icon="download" type="submit" :loading="exporting" :disabled="justification.length < 10 || !exportSelection.count">{{ uiText('admin.ui.download-catalog') }}</UiButton>
-        </div>
+        </UiRegion>
       </UiForm>
     </UiModal>
-    <p v-else-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</p>
+    <UiText inherit v-else-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</UiText>
 
     <UiDataTable v-model:selected-ids="selectedIds" :table-key="`admin.catalog.${page}`" layout="auto"
       :columns="columns" :rows="data ?? []" :caption="copy.pages[page].title" :loading="loading" :error="error" :error-state="errorState"
@@ -262,17 +264,10 @@ watch([() => props.page, referenceId], () => {
         </UiButton>
       </template>
       <template v-for="column in definition.columns" :key="column.key" #[`cell-${column.key}`]="{ row, value }">
-        <span v-if="page === 'users' && column.key === 'name'" class="flex items-center gap-2">
-          <UiAvatar :name="row.name" :src="row.avatar_url" :size="32" decorative />
-          <span class="min-w-0 wrap-anywhere">{{ displayValue(column.key, value) }}</span>
-        </span>
-        <span v-else-if="page === 'audit-log' && column.key === 'actor_id' && row.actor?.name" class="flex items-center gap-2">
-          <UiAvatar :name="row.actor.name" :src="row.actor.avatar_url" :size="32" decorative />
-          <span class="min-w-0 wrap-anywhere">
-            {{ row.actor.name }}
-            <span class="block text-xs text-secondary">{{ displayValue(column.key, value) }}</span>
-          </span>
-        </span>
+        <CatalogIdentity v-if="page === 'users' && column.key === 'name'" :name="row.name"
+          :avatar="row.avatar_url" :label="displayValue(column.key, value)" />
+        <CatalogIdentity v-else-if="page === 'audit-log' && column.key === 'actor_id' && row.actor?.name"
+          :name="row.actor.name" :avatar="row.actor.avatar_url" :detail="displayValue(column.key, value)" />
         <template v-else>{{ displayValue(column.key, value) }}</template>
       </template>
       <template #cell-detail="{ row, disabled }">
@@ -281,5 +276,5 @@ watch([() => props.page, referenceId], () => {
     </UiDataTable>
 
     <AdminRecordDetail v-if="selected" :key="`${page}-${selected.id}`" :path="definition.detail" :row="selected" @close="selected = null" @updated="load" />
-  </section>
+  </UiRegion>
 </template>

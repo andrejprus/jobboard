@@ -35,7 +35,7 @@ final class SavePlatformContentRequest extends FormRequest
         if ($data['body_document'] !== null) {
             $document = RichTextDocument::document($data['body_document'], 'body_document', self::BODY_LIMIT);
             $body = trim(RichTextDocument::plain($document));
-            if ($body === '') {
+            if ($body === '' || ($this->route('slug') === 'faq' && $this->hasEmptyFaqEntry($document))) {
                 $attributes = __('validation.attributes');
                 throw ValidationException::withMessages([
                     'body_document' => __('validation.required', ['attribute' => $attributes['body'] ?? 'body']),
@@ -47,5 +47,23 @@ final class SavePlatformContentRequest extends FormRequest
         }
 
         return $data;
+    }
+
+    private function hasEmptyFaqEntry(array $document): bool
+    {
+        $awaitingAnswer = false;
+        foreach ($document['content'] ?? [] as $block) {
+            $text = trim(RichTextDocument::plain($block));
+            if ($block['type'] === 'heading') {
+                if ($text === '' || $awaitingAnswer) {
+                    return true;
+                }
+                $awaitingAnswer = $block['attrs']['level'] === 3;
+            } elseif ($text !== '') {
+                $awaitingAnswer = false;
+            }
+        }
+
+        return $awaitingAnswer;
     }
 }

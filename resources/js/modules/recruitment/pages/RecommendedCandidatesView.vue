@@ -1,4 +1,5 @@
 <script setup>
+import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 import { pagePath } from '../../../router/pagePath.ts';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -26,12 +27,11 @@ const { text: t } = useLanguageStore();
   <PageHeader :title="t('navigation.employer.recommended-candidates')" :description="t('employer.workspace.recommendationIntro')" />
   <StateBlock v-if="!canRecommend" :title="t('errors.workspaceUnavailable')" />
   <WorkspaceStatus v-else :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <ul v-if="data?.length" :class="panel" class="divide-y divide-subtle">
-      <li v-for="job in data" :key="job.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
-        <UiHeading as="h2" class="min-w-0 wrap-anywhere font-semibold text-strong">{{ job.title }}</UiHeading>
-        <UiButton icon="candidate-search" variant="secondary" :to="scoped(pagePath('employer.jobs.matches', { id: job.id }))" :class="secondaryButton">{{ t('employer.ui.candidate-matches') }}</UiButton>
-      </li>
-    </ul>
+    <UiRecordList v-if="data?.length" :class="panel" class="divide-y divide-subtle" :items="data"
+      item-class="flex flex-wrap items-center justify-between gap-3 py-3" v-slot="{ item: job }">
+      <UiHeading as="h2" class="min-w-0 wrap-anywhere font-semibold text-strong">{{ job.title }}</UiHeading>
+      <UiButton icon="candidate-search" variant="secondary" :to="scoped(pagePath('employer.jobs.matches', { id: job.id }))" :class="secondaryButton">{{ t('employer.ui.candidate-matches') }}</UiButton>
+    </UiRecordList>
     <StateBlock v-else :title="t('employer.workspace.noActiveJobs')" />
     <UiPagination class="mt-4" :page="page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>

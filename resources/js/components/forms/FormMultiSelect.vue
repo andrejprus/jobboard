@@ -8,7 +8,7 @@ import InputSelections from './InputSelections.vue';
 import { fieldProps, optionList, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
-const props = defineProps({ ...fieldProps, options: { type: Array, default: () => [] }, size: { type: Number, default: 5 }, clearable: { type: Boolean, default: true } });
+const props = defineProps({ ...fieldProps, missingLabel: String, options: { type: Array, default: () => [] }, size: { type: Number, default: 5 }, clearable: { type: Boolean, default: true } });
 const model = defineModel({ type: Array, default: () => [] });
 const control = useFormControl(props);
 const { locked, readonly, unavailable, required, name } = control;
@@ -18,7 +18,7 @@ const field = ref(null);
 const combobox = ref(null);
 const remaining = computed(() => items.value.filter(({ value }) => !model.value?.includes(value)));
 const selected = computed(() => (model.value ?? []).map((value) => items.value.find((option) => Object.is(option.value, value))
-    ?? { value, label: String(value) }));
+    ?? { value, label: props.missingLabel ?? String(value) }));
 const canClear = computed(() => props.clearable && selected.value.length > 0 && !required.value && !locked.value);
 
 function select({ value }) {

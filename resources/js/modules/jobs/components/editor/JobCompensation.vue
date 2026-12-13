@@ -73,7 +73,7 @@ const { text: uiText } = useLanguageStore();
       <JobAdditionalLocations v-model="form.additional_locations" :errors="errors" />
       <JobField name="location.remote_countries" :label="uiText('jobForm.location.remoteCountries')"
         :description="uiText('jobForm.location.remoteCountriesHint')" :errors="errors">
-        <FormMultiSelect icon="location" v-model="form.location.remote_countries" :options="optionRows(data.countries, 'code')">
+        <FormMultiSelect icon="location" :missing-label="uiText('geography.country')" v-model="form.location.remote_countries" :options="optionRows(data.countries, 'code')">
           <template #option="{ option }">
             <span class="flex items-center gap-2"><UiCountryFlag :code="option.value" />{{ option.label }}</span>
           </template>

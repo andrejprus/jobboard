@@ -159,7 +159,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/FaqView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, home, public, faq",
+      "group": "common, components, navigation, errors, editor, jobs, offers, home, public, auth, faq",
       "redirect": false
     },
     {
@@ -288,7 +288,7 @@
       "access": [
         "гость"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography, public",
       "redirect": false
     },
     {
@@ -299,7 +299,7 @@
       "access": [
         "гость"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography, public",
       "redirect": false
     },
     {
@@ -562,7 +562,7 @@
         "admin",
         "admin.moderation"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums, public",
       "redirect": false
     },
     {
@@ -641,7 +641,7 @@
       "path": "/admin/seo",
       "name": "admin.seo",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/admin/seo/AdminSeoView.vue",
+      "component": "resources/js/modules/admin/pages/AdminSeoView.vue",
       "access": [
         "admin",
         "admin.seo"

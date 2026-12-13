@@ -4,6 +4,36 @@
         "sections": {
             "website": [
                 {
+                    "id": "faq-topic-navigation",
+                    "icon": "category",
+                    "text": "Klausimų puslapyje pasirinkite temą kairėje, o telefone – po paieška. Prie temų matysite, kiek klausimų atitinka jūsų paiešką. Spustelėję klausimą išskleisite atsakymą."
+                },
+                {
+                    "id": "locations-without-identifiers",
+                    "icon": "location",
+                    "text": "Rinkdamiesi šalį, regioną ar miestą matysite pavadinimą ir vėliavą. Vietovių kodai šalia pavadinimų neberodomi."
+                },
+                {
+                    "id": "questions-by-category",
+                    "icon": "help",
+                    "text": "Dažniausiai užduodamus klausimus suskirstėme pagal temas ir papildėme atsakymus visomis svetainės kalbomis. Po trumpais klausimų sąrašais rasite nuorodą į visus atsakymus. Administratoriai gali keisti kategorijas ir skelbti kiekvienos kalbos vertimą atskirai."
+                },
+                {
+                    "id": "field-focus-and-feedback",
+                    "icon": "lucide:clipboard-list",
+                    "text": "Svetainės formose aiškiau matyti, kurį lauką pildote ir ką reikia pataisyti. Klaidos pranešimą rasite šalia atitinkamo lauko."
+                },
+                {
+                    "id": "password-recovery-form",
+                    "icon": "key",
+                    "text": "Slaptažodžio atkūrimo puslapyje įveskite savo el. pašto adresą ir paprašykite nuorodos. Grįžus į prisijungimo puslapį išliks jūsų pasirinktas kelias."
+                },
+                {
+                    "id": "sign-in-account-layout",
+                    "icon": "lucide:panels-top-left",
+                    "text": "Prisijungimo puslapyje atskyrėme įprastą prisijungimą nuo bandomųjų paskyrų. Pasirinkę bandomąją paskyrą spauskite „Užpildyti“, tada „Prisijungti“."
+                },
+                {
                     "id": "region-places-with-vacancies",
                     "icon": "lucide:list-filter",
                     "text": "Regiono puslapyje pažymėkite „Tik vietovės su darbo pasiūlymais“. Sąraše liks tik tos gyvenvietės, kuriose yra laisvų darbo vietų."
@@ -201,6 +231,11 @@
             ],
             "account": [
                 {
+                    "id": "registration-by-role",
+                    "icon": "register",
+                    "text": "Atnaujinome kandidato ir darbdavio registracijos formas. Darbdaviai įmonės duomenis pildo atskirame skyriuje. Prieš kurdami paskyrą perskaitykite naudojimo taisykles."
+                },
+                {
                     "id": "first-click-submit",
                     "icon": "lucide:log-in",
                     "text": "Prisijungimo ir registracijos mygtukai nebepasislenka paspaudimo metu. Užpildę laukus spauskite vieną kartą."
@@ -232,6 +267,21 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "unified-interface-spacing",
+                    "icon": "lucide:layout-grid",
+                    "text": "Suvienodinome antraščių ir veiksmų mygtukų išdėstymą telefone ir kompiuteryje. Jūsų paskyros nustatymai išlieka tie patys."
+                },
+                {
+                    "id": "icon-label-alignment",
+                    "icon": "lucide:align-vertical-justify-center",
+                    "text": "Piktogramos dabar lygiuojamos su šalia esančio teksto viduriu, net kai pavadinimas užima kelias eilutes. Jums nieko keisti nereikia."
+                },
+                {
+                    "id": "shared-page-sections",
+                    "icon": "lucide:blocks",
+                    "text": "Suvienodinome darbo skelbimų, įmonių ir asmeninių paskyrų puslapių dalis. Jei svetainėje laikinai nėra įjungtų kalbų, įmonės puslapis vis tiek atsidaro. Jums nieko keisti nereikia."
+                },
                 {
                     "id": "changelog-share-verified",
                     "icon": "lucide:link",

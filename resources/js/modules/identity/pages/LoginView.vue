@@ -1,4 +1,5 @@
 <script setup>
+import SignInLayout from '../components/SignInLayout.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { useLanguageStore } from '@/stores/language';
 import { nextTick, reactive, ref, watch } from 'vue';
@@ -67,22 +68,22 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <div :class="demoAccounts ? 'grid w-full min-w-0 items-start gap-5 lg:grid-cols-2' : undefined">
+  <SignInLayout>
     <AuthPanel :title="t('auth.signInTitle')" :description="t('auth.signInDescription')" icon="login">
-      <UiForm validation-route="auth.login" :validation-values="{ ...form, two_factor_code: code }" class="space-y-4" :aria-busy="submitting || undefined" @submit="signIn">
+      <UiForm validation-route="auth.login" :validation-values="{ ...form, two_factor_code: code }" class="sign-in-form" :aria-busy="submitting || undefined" @submit="signIn">
         <AuthFeedback />
         <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" hide-error-text required>
           <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
         </FormField>
-        <FormField id="password" name="password" :label="t('common.password')" :error="auth.errors.password" hide-error-text required>
+        <FormField class="sign-in-password" id="password" name="password" :label="t('common.password')" :error="auth.errors.password" hide-error-text required>
           <FormPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
+          <UiButton class="sign-in-recovery" icon="key" variant="ghost" size="sm" :to="{ name: 'forgot-password', query: { redirect: safeRedirect(route.query.redirect, '') || undefined } }">{{ t('auth.forgotPassword') }}</UiButton>
         </FormField>
         <FormField icon="password" v-if="secondFactorRequired" id="two_factor_code" name="two_factor_code" :label="t('auth.factor.code')"
           :description="t('auth.factor.loginHint')" :error="auth.errors.two_factor_code" hide-error-text required>
           <FormInput v-model.trim="code" autocomplete="one-time-code" autocapitalize="none" :spellcheck="false" maxlength="40" />
         </FormField>
-        <UiButton icon="password" variant="ghost" size="sm" :to="{ name: 'forgot-password' }">{{ t('auth.forgotPassword') }}</UiButton>
-        <UiButton icon="login" class="w-full" type="submit" data-test="login-submit" :loading="submitting">{{ submitting ? t('auth.signingIn') : t('auth.signIn') }}</UiButton>
+        <UiButton icon="login" size="lg" class="w-full" type="submit" data-test="login-submit" :loading="submitting">{{ submitting ? t('auth.signingIn') : t('auth.signIn') }}</UiButton>
       </UiForm>
 
       <template #footer>
@@ -90,6 +91,9 @@ const { text: t } = useLanguageStore();
         <UiLink purpose="text" :to="{ name: 'register', query: route.query }" class="font-semibold">{{ t('auth.createAnAccount') }}</UiLink>
       </template>
     </AuthPanel>
-    <DemoSignInPanel v-if="demoAccounts" :accounts="demoAccounts" :preview="!!preview" :disabled="submitting" @select="useDemoAccount" />
-  </div>
+    <template v-if="demoAccounts" #accounts>
+      <DemoSignInPanel :accounts="demoAccounts" :preview="!!preview" :disabled="submitting"
+        :selected-email="form.email" @select="useDemoAccount" />
+    </template>
+  </SignInLayout>
 </template>

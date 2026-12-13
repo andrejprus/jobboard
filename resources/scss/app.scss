@@ -18,6 +18,8 @@
 @use 'components/forms';
 @use 'components/rich-text';
 @use 'utilities/layout';
+@use 'layouts/faq';
+@use 'layouts/identity';
 
 @layer components {
   @include meta.load-css('../pwa/offline');

@@ -1,4 +1,6 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -13,15 +15,15 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <div class="py-8">
+  <UiRegion class="py-8">
     <UiCard as="section" class="space-y-4" aria-labelledby="not-found-title">
-      <p v-if="!forbidden" class="font-semibold text-primary">404</p>
+      <UiText inherit v-if="!forbidden" class="font-semibold text-primary">404</UiText>
       <UiHeading as="h1" id="not-found-title">{{ forbidden ? '403' : t('errors.notFound.title') }}</UiHeading>
-      <p class="text-secondary">{{ forbidden ? t('errors.workspaceUnavailable') : t('errors.notFound.description') }}</p>
-      <div class="flex flex-wrap gap-3">
+      <UiText inherit class="text-secondary">{{ forbidden ? t('errors.workspaceUnavailable') : t('errors.notFound.description') }}</UiText>
+      <UiRegion class="flex flex-wrap gap-3">
         <UiButton icon="jobs" :to="{ name: 'jobs' }">{{ t('navigation.browseJobs') }}</UiButton>
         <UiButton icon="help" :to="{ name: 'help' }" variant="secondary">{{ t('navigation.footer.helpCenter') }}</UiButton>
-      </div>
+      </UiRegion>
     </UiCard>
-  </div>
+  </UiRegion>
 </template>

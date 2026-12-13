@@ -1,4 +1,7 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import FieldActionSettings from '../components/FieldActionSettings.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
@@ -28,7 +31,6 @@ import { DATE_FORMAT_OPTIONS, DATE_FORMAT_PREVIEW } from '@/localization/format'
 const copy = useCopy();
 const platform = usePlatformUi();
 const IconPicker = defineAsyncComponent(() => import('@/components/icon-picker/IconPicker.vue'));
-const FieldActionsEditor = defineAsyncComponent(() => import('../components/FieldActionsEditor.vue'));
 const actionDefaults = { hide_clear: [], enable_copy: [], copy_first: false, overrides: [],
     variant: actionAppearance.variants[0], clear_icon: actionAppearance.clear_icons[0] };
 const values = reactive({
@@ -65,7 +67,6 @@ const saved = ref(false);
 const conflict = ref(false);
 const errors = ref({});
 const busy = ref(false);
-const jobActionsOpen = ref(false);
 
 function applySettings({ candidate_headline_bounds, ...settings }) {
     headlineBounds.value = candidate_headline_bounds;
@@ -113,14 +114,14 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section class="space-y-5">
+  <UiRegion as="section" class="space-y-5">
     <PageHeader :title="copy.pages.settings.title" :description="copy.pages.settings.description" />
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error && !loaded" state="error" :message="error" :action-label="uiText('admin.ui.reload-settings')" @action="load" />
     <UiForm validation-route="audience.admin.settings.update" v-else class="space-y-5" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
       <SettingsSection :title="uiText('admin.ui.platform-settings')">
-        <div class="grid gap-4 md:grid-cols-2">
+        <UiRegion class="grid gap-4 md:grid-cols-2">
           <FormField name="registration_enabled" :error="errors.registration_enabled">
             <FormCheckbox icon="register" v-model="values.registration_enabled" :label="uiText('admin.ui.allow-new-registrations')" />
           </FormField>
@@ -144,53 +145,50 @@ const { text: uiText } = useLanguageStore();
           <FormField icon="document" class="md:col-span-2" :label="uiText('admin.ui.maintenance-banner')" name="maintenance_banner" :error="errors.maintenance_banner">
             <FormTextarea v-model="values.maintenance_banner" maxlength="500" rows="3" />
           </FormField>
-        </div>
+        </UiRegion>
       </SettingsSection>
-      <FieldActionsEditor v-model="values.candidate_field_actions" :headline-clearable="values.candidate_headline_clearable"
-        :headline-label="values.candidate_headline_label" :busy="busy" :error="errors.candidate_field_actions" />
-      <details class="ui-surface p-4" @toggle="jobActionsOpen = $event.currentTarget.open">
-        <summary class="cursor-pointer font-semibold">{{ uiText('admin.settings.jobFieldActions') }}</summary>
-        <FieldActionsEditor v-if="jobActionsOpen" v-model="values.job_field_actions" job :busy="busy" :error="errors.job_field_actions" />
-      </details>
+      <FieldActionSettings v-model:candidate="values.candidate_field_actions" v-model:job="values.job_field_actions"
+        :headline-clearable="values.candidate_headline_clearable" :headline-label="values.candidate_headline_label"
+        :busy="busy" :candidate-error="errors.candidate_field_actions" :job-error="errors.job_field_actions" />
       <SettingsSection :title="uiText('admin.appearance.title')">
-        <div class="grid gap-4 md:grid-cols-2">
+        <UiRegion class="grid gap-4 md:grid-cols-2">
           <FormField v-for="(options, key) in platformUiChoices" :key="key" :label="uiText(choiceLabels[key][0])" :name="key" :error="errors[key]" required>
             <FormSelect v-model="values[key]" :options="options.map((value, index) => ({ value, label: uiText(choiceLabels[key][index + 1]) }))" />
           </FormField>
           <FormField :label="uiText('admin.appearance.icon')" name="ui_brand_icon" :error="errors.ui_brand_icon" :loading="busy" required>
             <IconPicker v-model="values.ui_brand_icon" :default-code="platformUiDefaults.ui_brand_icon" />
           </FormField>
-        </div>
-        <div class="grid gap-x-4 border-t border-subtle pt-2 md:grid-cols-2">
+        </UiRegion>
+        <UiRegion class="grid gap-x-4 border-t border-subtle pt-2 md:grid-cols-2">
           <FormField v-for="key in platformUiSwitches" :key="key" :name="key" :error="errors[key]">
             <FormCheckbox :icon="fieldIcon(key)" v-model="values[key]" :label="uiText(switchLabels[key])" />
           </FormField>
-        </div>
+        </UiRegion>
       </SettingsSection>
       <SettingsSection :title="uiText('admin.settings.dateFormats')">
-        <p class="mb-4 text-sm text-secondary">{{ uiText('admin.settings.dateFormatsDescription') }}</p>
-        <div class="grid gap-4 md:grid-cols-2">
+        <UiText inherit class="mb-4 text-sm text-secondary">{{ uiText('admin.settings.dateFormatsDescription') }}</UiText>
+        <UiRegion class="grid gap-4 md:grid-cols-2">
           <FormField v-for="locale in Object.keys(values.date_formats)" :key="locale" icon="calendar"
             :label="String(locale).toUpperCase()" :name="`date_formats.${locale}`" :error="errors.date_formats">
             <FormSelect v-model="values.date_formats[locale]" :options="DATE_FORMAT_OPTIONS.map((value) => ({
               value, label: `${uiText(`admin.settings.dateFormat.${value}`)} · ${DATE_FORMAT_PREVIEW[value]}`,
             }))" />
           </FormField>
-        </div>
+        </UiRegion>
       </SettingsSection>
       <SettingsSection :title="uiText('navigation.order.title')">
         <PublicHeaderOrderEditor v-model="values.public_header_order" v-model:icons="values.public_header_icons"
           v-model:hidden="values.public_header_hidden" :disabled="busy" />
       </SettingsSection>
-      <div class="form-save-bar flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
-          <p v-if="saved" role="status" class="text-sm text-success">{{ uiText('admin.ui.settings-saved') }}</p>
-        </div>
+      <UiRegion class="form-save-bar flex flex-wrap items-center justify-between gap-2">
+        <UiRegion>
+          <UiText inherit v-if="error" role="alert" class="text-sm text-danger">{{ error }}</UiText>
+          <UiText inherit v-if="saved" role="status" class="text-sm text-success">{{ uiText('admin.ui.settings-saved') }}</UiText>
+        </UiRegion>
         <UiButton icon="refresh" v-if="conflict" variant="secondary" @click="load">{{ uiText('admin.ui.reload-settings') }}</UiButton>
         <UiButton icon="save" v-else :loading="busy" type="submit">{{ uiText('common.ui.save-settings') }}</UiButton>
-      </div>
+      </UiRegion>
     </UiForm>
     <SystemDatasetStatusPanel v-if="loaded" />
-  </section>
+  </UiRegion>
 </template>

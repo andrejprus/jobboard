@@ -1,4 +1,6 @@
 <script setup>
+import UiDescriptionList from '@/components/data-display/UiDescriptionList.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { loadBackupStatus } from '@/modules/admin/api';
 import { useLanguageStore } from '@/stores/language';
@@ -17,19 +19,19 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section class="space-y-4">
+  <UiRegion as="section" class="space-y-4">
     <PageHeader :title="copy.pages.backup.title" :description="copy.pages.backup.description" />
     <StateBlock v-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="load" />
     <StateBlock v-else-if="loading" state="loading" />
     <SettingsSection v-else-if="data" :title="uiText('admin.ui.backup-policy')">
-      <dl class="space-y-2 text-sm">
+      <UiDescriptionList class="space-y-2 text-sm">
         <UiDescriptionItem class="flex justify-between gap-4" icon="backup" :label="uiText('admin.ui.scheduled-backup-jobs')" value-class="font-semibold">
             {{ data.scheduled ? uiText('admin.ui.enabled') : uiText('admin.ui.disabled') }}
         </UiDescriptionItem>
         <UiDescriptionItem class="flex justify-between gap-4" icon="backup" :label="uiText('admin.ui.managed-restore-points')" value-class="font-semibold">
             {{ data.managed_restore_points }}
         </UiDescriptionItem>
-      </dl>
+      </UiDescriptionList>
     </SettingsSection>
-  </section>
+  </UiRegion>
 </template>

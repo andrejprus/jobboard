@@ -22,7 +22,7 @@ function formatAmount(item) {
         <ul v-if="entries.length" class="grid gap-3 sm:grid-cols-2 sm:max-lg:[&>:last-child:nth-child(odd)]:col-span-full lg:grid-cols-6">
             <UiCard variant="surface" as="li" v-for="item in entries" :key="item.id"
                 class="ui-section-flow content-start p-4 lg:col-span-2 lg:[&:last-child:nth-child(3n+1)]:col-span-6 lg:[&:last-child:nth-child(3n+2)]:col-span-3 lg:[&:nth-last-child(2):nth-child(3n+1)]:col-span-3">
-                <UiHeading as="h3" size="sm" class="flex items-start gap-2 wrap-anywhere">
+                <UiHeading as="h3" size="sm" class="flex items-center gap-2 wrap-anywhere">
                     <UiIcon :name="item.icon || icon" size="navigation" class="shrink-0 text-primary" />
                     {{ item.label }}
                 </UiHeading>

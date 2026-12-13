@@ -54,7 +54,7 @@ final class EditorialPageController
             'headline' => $article->title, 'datePublished' => $article->published_at->toAtomString(),
             'mainEntityOfPage' => $seo->localizedUrl($articlePath, $locale), 'inLanguage' => $locale,
         ];
-        $body = $article->body_document === null ? '<p>'.nl2br(e($article->body), false).'</p>' : RichTextDocument::html($article->body_document);
+        $body = RichTextDocument::articleHtml($article->body_document, $article->body);
 
         return PublicPage::render([
             ...$seo->metadata($articlePath, $article->title, $article->body, ! $request->isSearchVariant(), type: 'article',

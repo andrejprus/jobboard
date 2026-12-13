@@ -30,8 +30,8 @@ const roles = [
   <div class="space-y-8 lg:space-y-10">
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div class="ui-section-flow w-full sm:w-auto sm:flex-1">
-        <div class="flex min-w-0 items-start gap-3">
-          <UiIcon name="register" size="primary" class="mt-1 text-primary" />
+        <div class="flex min-w-0 items-center gap-3">
+          <UiIcon name="register" size="primary" class="text-primary" />
           <UiHeading as="h1" size="xl" class="min-w-0 text-balance wrap-anywhere">{{ t('auth.registerTitle') }}</UiHeading>
         </div>
         <p class="text-secondary">{{ t('auth.registration.intro') }}</p>
@@ -45,12 +45,12 @@ const roles = [
     <ul class="grid gap-4 md:grid-cols-2" role="list">
       <li v-for="role in roles" :key="role.id" class="min-w-0">
         <UiCard variant="surface" as="article" class="flex h-full min-w-0 flex-col gap-5 p-4 sm:p-6">
-          <div class="flex items-start gap-3">
-            <UiIcon :name="role.icon" size="navigation" class="mt-1 text-primary" />
-            <div class="min-w-0 space-y-1 wrap-anywhere">
-              <UiHeading as="h2" class="font-semibold">{{ t(role.title) }}</UiHeading>
-              <p class="text-sm text-secondary">{{ t(role.detail) }}</p>
-            </div>
+          <div class="min-w-0 space-y-1 wrap-anywhere">
+            <UiHeading as="h2" class="flex items-center gap-3 font-semibold">
+              <UiIcon :name="role.icon" size="navigation" class="text-primary" />
+              {{ t(role.title) }}
+            </UiHeading>
+            <p class="text-sm text-secondary">{{ t(role.detail) }}</p>
           </div>
 
           <ul class="list-disc space-y-2 ps-5 text-sm text-secondary">

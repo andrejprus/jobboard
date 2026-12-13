@@ -43,7 +43,7 @@ async function fillRegistration(page, audience, testInfo) {
     await chooseCountry(page, 'Your country', 'Lithuania');
     if (audience === 'candidate') {
         await page.getByRole('combobox', { name: 'Region', exact: true }).fill('Vilnius County');
-        await page.getByRole('listbox', { name: 'Region', exact: true }).getByRole('option', { name: 'Vilnius County LT-VL' }).click();
+        await page.getByRole('listbox', { name: 'Region', exact: true }).getByRole('option', { name: 'Vilnius County' }).click();
         await page.getByRole('combobox', { name: 'City', exact: true }).fill('Vilnius');
         await page.getByRole('listbox', { name: 'City', exact: true }).getByRole('option', { name: 'Vilnius City', exact: true }).click();
     }
@@ -194,7 +194,16 @@ test('own session controls invalidate another browser session', async ({ browser
 });
 
 test('password recovery accepts the request and a candidate is denied platform administration', async ({ page }) => {
-    await page.goto('/forgot-password');
+    await page.goto('/login?redirect=/admin');
+    await page.locator('.sign-in-recovery').click();
+    await expect(page).toHaveURL(/forgot-password\?redirect=\/admin/);
+    await page.locator('.auth-panel footer a').click();
+    await expect(page).toHaveURL(/login\?redirect=\/admin/);
+    await page.locator('.sign-in-recovery').click();
+    const email = page.locator('#email');
+    await email.fill('invalid');
+    await email.press('Enter');
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
     await page.getByLabel('Email address').fill('seeker@example.com');
     const recovery = page.waitForResponse((response) => response.url().endsWith('/api/v1/auth/forgot-password'));
     await page.locator('form button[type=submit]').click();

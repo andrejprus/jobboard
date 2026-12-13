@@ -28,9 +28,9 @@ async function choose(page, field, term, choice, multi = false) {
 
 test('country, region and city autocomplete render flags in results and selections', async ({ page }) => {
     await page.goto('/register/candidate?lang=en');
-    await choose(page, 'Your country', 'Lith', /^Lithuania/u);
-    await choose(page, 'Region', 'Vilni', /^Vilnius County/u);
-    await choose(page, 'City', 'Vilni', /^Vilnius City/u);
+    await choose(page, 'Your country', 'Lith', /^Lithuania$/u);
+    await choose(page, 'Region', 'Vilni', /^Vilnius County$/u);
+    await choose(page, 'City', 'Vilni', /^Vilnius City$/u);
     await page.getByRole('button', { name: 'Clear Your country', exact: true }).click();
     await expect(page.getByRole('combobox', { name: 'City', exact: true })).toBeDisabled();
     const locations = page.locator('.form-input-layout').filter({ has: page.getByRole('combobox', { name: /^(Your country|Region|City)$/u }) });
@@ -41,8 +41,8 @@ test('country, region and city autocomplete render flags in results and selectio
 
 test('company city multiselect queries its region and keeps flags on selected chips during new searches', async ({ page }) => {
     await page.goto('/companies?lang=en');
-    await choose(page, 'Country', 'Lith', /^Lithuania/u);
-    await choose(page, 'Region', 'Vilni', /^Vilnius County/u);
+    await choose(page, 'Country', 'Lith', /^Lithuania$/u);
+    await choose(page, 'Region', 'Vilni', /^Vilnius County$/u);
     await page.getByRole('button', { name: 'More filters', exact: true }).click();
     const result = page.waitForResponse((response) => {
         const url = new URL(response.url());

@@ -1,4 +1,6 @@
-<script setup>
+<script setup lang="ts" generic="T extends boolean | number | string | (string | number | boolean)[]">
+import type { IconName } from '../icons/registry';
+import type { PropType } from 'vue';
 import { computed } from 'vue';
 import UiIcon from '../icons/UiIcon.vue';
 import { fieldIcon } from './fieldIcons';
@@ -7,28 +9,30 @@ import { fieldProps, useFormControl } from './formContext';
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
     ...fieldProps,
+    icon: String as PropType<IconName>,
     label: String,
-    value: { default: undefined },
+    value: { type: [String, Number, Boolean], default: undefined },
     trueValue: { default: true },
     falseValue: { default: false },
     indeterminate: Boolean,
     switch: Boolean,
 });
-const model = defineModel({ default: false });
+const model = defineModel<T>({ default: () => false as T });
 const control = useFormControl(props);
 const { readonly, locked } = control;
 const option = computed(() => props.value ?? props.trueValue);
 const checked = computed(() => Array.isArray(model.value) ? model.value.includes(option.value) : Object.is(model.value, props.trueValue));
 
-function change(event) {
+function change(event: Event) {
+    const input = event.target as HTMLInputElement;
     if (locked.value) {
-        event.target.checked = checked.value;
+        input.checked = checked.value;
         return;
     }
-    const selected = event.target.checked;
-    model.value = Array.isArray(model.value)
+    const selected = input.checked;
+    model.value = (Array.isArray(model.value)
         ? (selected ? [...new Set([...model.value, option.value])] : model.value.filter((value) => !Object.is(value, option.value)))
-        : (selected ? props.trueValue : props.falseValue);
+        : (selected ? props.trueValue : props.falseValue)) as T;
 }
 </script>
 

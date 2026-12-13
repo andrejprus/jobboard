@@ -16,7 +16,7 @@ test('employer saves and reloads company branding, location, translation and pri
     await office.locator('select[name$=".location_type"]').selectOption('branch');
     const country = office.getByRole('combobox', { name: 'Country', exact: true });
     await country.fill('Lithuania');
-    await office.getByRole('option', { name: /^Lithuania(?: LT)?$/ }).click();
+    await office.getByRole('option', { name: /^Lithuania$/ }).click();
     await office.locator('input[name$=".street"]').fill('Parko g.');
     await office.locator('input[name$=".is_public"]').check();
 

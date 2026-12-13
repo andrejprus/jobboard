@@ -111,8 +111,8 @@ function metadataIcon(value: string) {
 
         <div class="flex min-w-0 flex-wrap gap-x-4 gap-y-2"
             :class="searchResult ? 'items-center' : compact ? 'flex-col items-start' : 'items-baseline justify-between'">
-            <div v-if="searchSalary" class="inline-flex min-w-0 max-w-full items-start gap-2 text-xl font-semibold text-success tabular-nums">
-                <UiIcon name="salary" size="navigation" class="mt-1 shrink-0" />
+            <div v-if="searchSalary" class="inline-flex min-w-0 max-w-full items-center gap-2 text-xl font-semibold text-success tabular-nums">
+                <UiIcon name="salary" size="navigation" class="shrink-0" />
                 <span class="wrap-anywhere" data-test="job-salary">{{ searchSalary }}</span>
             </div>
             <JobSalary v-else-if="!searchResult" :source="job.card?.salary" :legacy="job.salary_range" :currency="job.currency"

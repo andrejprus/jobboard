@@ -1,0 +1,13 @@
+@use 'tokens' as paper;
+
+body {
+  font-family: system-ui;
+  font-size: paper.$preview-size;
+  line-height: 1.6;
+  max-width: paper.$preview-width;
+  margin: paper.$preview-margin auto;
+  padding: paper.$inset;
+  overflow-wrap: anywhere;
+}
+
+p { white-space: pre-wrap; }

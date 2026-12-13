@@ -1,4 +1,7 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
+import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -45,18 +48,17 @@ function remove() {
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
   <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <ul v-if="data?.length" :class="panel" class="divide-y divide-subtle">
-      <li v-for="search in data" :key="search.id" class="flex flex-wrap items-start justify-between gap-3 py-3">
-        <div class="min-w-0 wrap-anywhere">
-          <UiLink :to="scoped(pagePath('employer.candidate-search'), { search_id: String(search.id) })" purpose="record" class="font-semibold">{{ search.name }}</UiLink>
-          <p v-if="search.filters?.search" class="text-sm text-secondary">{{ search.filters.search }}</p>
-          <p v-if="search.filter_labels?.length" class="text-sm text-secondary">{{ search.filter_labels.map(({ label }) => label).join(' · ') }}</p>
-          <time :datetime="search.created_at" class="text-xs text-muted">{{ formatDate(search.created_at) }}</time>
-        </div>
-        <UiButton icon="delete" variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: search.name })"
-          @click="deleting = search">{{ t('common.ui.remove') }}</UiButton>
-      </li>
-    </ul>
+    <UiRecordList v-if="data?.length" :class="panel" class="divide-y divide-subtle" :items="data"
+      item-class="flex flex-wrap items-start justify-between gap-3 py-3" v-slot="{ item: search }">
+      <UiRegion class="min-w-0 wrap-anywhere">
+        <UiLink :to="scoped(pagePath('employer.candidate-search'), { search_id: String(search.id) })" purpose="record" class="font-semibold">{{ search.name }}</UiLink>
+        <UiText inherit v-if="search.filters?.search" class="text-sm text-secondary">{{ search.filters.search }}</UiText>
+        <UiText inherit v-if="search.filter_labels?.length" class="text-sm text-secondary">{{ search.filter_labels.map(({ label }) => label).join(' · ') }}</UiText>
+        <UiText as="time" inherit :datetime="search.created_at" class="text-xs text-muted">{{ formatDate(search.created_at) }}</UiText>
+      </UiRegion>
+      <UiButton icon="delete" variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: search.name })"
+        @click="deleting = search">{{ t('common.ui.remove') }}</UiButton>
+    </UiRecordList>
     <StateBlock v-else :title="t('employer.workspace.noSearches')" />
     <UiPagination class="mt-4" :page="page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>

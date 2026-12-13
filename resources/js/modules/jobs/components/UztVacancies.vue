@@ -31,11 +31,11 @@ function payLabel(item: UztVacancy) {
             <div lang="lt">
                 <UiHeading as="h3" size="lg">{{ item.title }}</UiHeading>
                 <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-secondary">
-                    <span><UiIcon name="companies" size="inline" /> {{ item.employer }}</span>
-                    <span><UiIcon name="location" size="inline" /> {{ item.municipality }}</span>
+                    <span class="inline-flex items-center gap-1"><UiIcon name="companies" size="inline" /> {{ item.employer }}</span>
+                    <span class="inline-flex items-center gap-1"><UiIcon name="location" size="inline" /> {{ item.municipality }}</span>
                 </div>
             </div>
-            <p class="font-semibold"><UiIcon name="lucide:banknote" size="inline" /> {{ payLabel(item) }}</p>
+            <p class="flex items-center gap-1 font-semibold"><UiIcon name="lucide:banknote" size="inline" /> {{ payLabel(item) }}</p>
             <p v-if="item.summary" lang="lt">{{ item.summary }}</p>
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <span class="text-sm text-secondary">{{ classification(item) }}</span>

@@ -1,62 +1,110 @@
 <script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { computed, nextTick } from 'vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
+import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
-import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import { readFaq, writeFaq, type FaqQuestion } from '@/modules/public/content/faq';
+import FaqTranslationReference from './FaqTranslationReference.vue';
 
-defineProps<{ disabled: boolean }>();
+defineProps<{ disabled: boolean; locale: string }>();
 const model = defineModel<Record<string, unknown>>({ required: true });
 const { text: t } = useLanguageStore();
 const questions = computed(() => readFaq(model.value) ?? []);
+const categories = computed(() => [...new Set(questions.value.map((row) => row.category?.trim()).filter(Boolean))]);
+const index = ref(0);
+const current = computed(() => questions.value[index.value]);
+const incomplete = computed(() => !current.value?.question.trim() || !current.value.answer.trim());
+const replacement = ref('');
+const options = computed(() => questions.value.map(({ question, category }, value) => ({
+    value: String(value), label: [category, question].filter(Boolean).join(' · ') || t('admin.faq.item', undefined, { number: value + 1 }),
+})));
 
-function update(index: number, field: keyof FaqQuestion, value: string) {
-    model.value = writeFaq(questions.value.map((row, position) => position === index ? { ...row, [field]: value } : row));
+watch([index, () => current.value?.category], () => { replacement.value = ''; });
+watch(questions, (items) => { if (!items[index.value]) index.value = 0; });
+
+function update(field: keyof FaqQuestion, value: string) {
+    model.value = writeFaq(questions.value.map((row, position) => position === index.value ? { ...row, [field]: value } : row));
 }
 
-async function add() {
-    const index = questions.value.length;
-    model.value = writeFaq([...questions.value, { question: '', answer: '' }]);
-    await nextTick();
-    document.getElementById(`faq-question-${index}`)?.focus();
+function rename() {
+    const category = replacement.value.trim();
+    const previous = current.value?.category?.trim();
+    if (!category || !previous) return;
+    model.value = writeFaq(questions.value.map((row) => row.category?.trim() === previous ? { ...row, category } : row));
+    replacement.value = '';
 }
 
-async function remove(index: number) {
-    const remaining = questions.value.filter((_, position) => position !== index);
-    model.value = writeFaq(remaining);
-    await nextTick();
-    document.getElementById(`faq-question-${Math.min(index, remaining.length - 1)}`)?.focus();
-}
-
-async function move(index: number, offset: number) {
-    const target = index + offset;
-    const rows = [...questions.value];
-    const [item] = rows.splice(index, 1);
-    rows.splice(target, 0, item);
+async function commit(rows: FaqQuestion[], target: number) {
     model.value = writeFaq(rows);
+    index.value = target;
     await nextTick();
-    document.getElementById(`faq-question-${target}`)?.focus();
+    document.getElementById('faq-question')?.focus();
+}
+
+function add() {
+    const rows = [...questions.value];
+    const next = index.value + 1;
+    rows.splice(next, 0, { category: current.value.category, question: '', answer: '' });
+    return commit(rows, next);
+}
+
+function remove() {
+    const rows = questions.value.filter((_, position) => position !== index.value);
+    return commit(rows, Math.min(index.value, rows.length - 1));
+}
+
+function move(offset: number) {
+    const target = index.value + offset;
+    const rows = [...questions.value];
+    const [item] = rows.splice(index.value, 1);
+    rows.splice(target, 0, item);
+    return commit(rows, target);
 }
 </script>
 
 <template>
-  <div class="grid gap-4">
-    <UiButton icon="add" variant="secondary" class="justify-self-start" :disabled="disabled" @click="add">{{ t('jobs.ui.add-question') }}</UiButton>
-    <fieldset v-for="(row, index) in questions" :key="index" class="grid min-w-0 gap-4 rounded-lg border border-subtle p-4" :disabled="disabled">
+  <div v-if="current" class="grid min-w-0 gap-4">
+    <FaqTranslationReference :locale="locale" />
+    <FormField icon="search" id="faq-jump" :label="t('public.faq.search')" :disabled="disabled || incomplete">
+      <FormCombobox :model-value="String(index)" :options="options" :clearable="false" @update:model-value="index = Number($event)" />
+    </FormField>
+    <div class="flex flex-wrap items-center gap-2">
+      <UiButton icon="back" variant="secondary" size="sm" :disabled="disabled || incomplete || index === 0" @click="index--">{{ t('jobs.search.previous') }}</UiButton>
+      <span class="text-sm tabular-nums">{{ index + 1 }} / {{ questions.length }}</span>
+      <UiButton icon="lucide:arrow-right" variant="secondary" size="sm" :disabled="disabled || incomplete || index + 1 === questions.length" @click="index++">{{ t('jobs.search.next') }}</UiButton>
+      <UiButton icon="add" variant="secondary" size="sm" :disabled="disabled || incomplete" @click="add">{{ t('jobs.ui.add-question') }}</UiButton>
+    </div>
+    <fieldset class="grid min-w-0 gap-4 rounded-lg border border-subtle p-4" :disabled="disabled">
       <legend class="px-2 text-sm font-semibold text-strong"><UiIcon name="help" class="me-1" decorative /> {{ t('admin.faq.item', undefined, { number: index + 1 }) }}</legend>
-      <FormField icon="help" :id="`faq-question-${index}`" :label="t('admin.faq.question')" :disabled="disabled" required>
-        <FormInput :model-value="row.question" @update:model-value="update(index, 'question', $event)" />
+      <FormField icon="category" id="faq-current-category" :label="t('admin.faq.category')" :description="t('admin.faq.categoryHint')" :disabled="disabled">
+        <FormInput :model-value="current.category ?? ''" :lang="locale" list="faq-categories" autocomplete="off" @update:model-value="update('category', $event)" />
       </FormField>
-      <FormField icon="document" :id="`faq-answer-${index}`" :label="t('admin.faq.answer')" :disabled="disabled" required>
-        <FormTextarea :model-value="row.answer" rows="3" @update:model-value="update(index, 'answer', $event)" />
+      <datalist id="faq-categories">
+        <option v-for="name in categories" :key="name" :value="name" />
+      </datalist>
+      <UiDisclosure v-if="current.category?.trim()" :summary="t('admin.faq.rename')" class="text-sm">
+        <div class="mt-2 grid gap-2">
+          <FormField icon="edit" id="faq-new-name" :label="t('admin.faq.newName')" :disabled="disabled">
+            <FormInput v-model="replacement" :lang="locale" />
+          </FormField>
+          <UiButton icon="edit" variant="secondary" size="sm" class="justify-self-start" :disabled="disabled || !replacement.trim()" @click="rename">{{ t('admin.faq.applyName') }}</UiButton>
+        </div>
+      </UiDisclosure>
+      <FormField icon="help" id="faq-question" :label="t('admin.faq.question')" :disabled="disabled" required>
+        <FormInput :model-value="current.question" :lang="locale" @update:model-value="update('question', $event)" />
+      </FormField>
+      <FormField icon="document" id="faq-answer" :label="t('admin.faq.answer')" :disabled="disabled" required>
+        <FormTextarea :model-value="current.answer" :lang="locale" rows="4" @update:model-value="update('answer', $event)" />
       </FormField>
       <div class="flex flex-wrap gap-2">
-        <UiButton icon="trend-up" variant="ghost" size="sm" :disabled="disabled || index === 0" @click="move(index, -1)">{{ t('candidate.ui.move-up') }}</UiButton>
-        <UiButton icon="trend-down" variant="ghost" size="sm" :disabled="disabled || index === questions.length - 1" @click="move(index, 1)">{{ t('candidate.ui.move-down') }}</UiButton>
-        <UiButton icon="delete" variant="ghost" size="sm" :disabled="disabled || questions.length < 2" @click="remove(index)">{{ t('common.ui.remove') }}</UiButton>
+        <UiButton icon="trend-up" variant="ghost" size="sm" :disabled="disabled || index === 0" @click="move(-1)">{{ t('candidate.ui.move-up') }}</UiButton>
+        <UiButton icon="trend-down" variant="ghost" size="sm" :disabled="disabled || index === questions.length - 1" @click="move(1)">{{ t('candidate.ui.move-down') }}</UiButton>
+        <UiButton icon="delete" variant="ghost" size="sm" :disabled="disabled || questions.length < 2" @click="remove">{{ t('common.ui.remove') }}</UiButton>
       </div>
     </fieldset>
   </div>

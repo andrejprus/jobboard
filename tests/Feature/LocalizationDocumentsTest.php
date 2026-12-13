@@ -126,6 +126,41 @@ final class LocalizationDocumentsTest extends TestCase
         self::assertStringContainsString('Frontend engineering experience', $html);
     }
 
+    public function test_document_styles_are_self_contained_and_user_text_cannot_change_them(): void
+    {
+        $this->withoutVite();
+        Storage::fake('local');
+        $text = 'A&B </style><test> "';
+        $locale = 'ar_SA';
+        $document = ResumeDocument::persist(ResumeDocumentData::fromValidated([
+            'template' => 'compact',
+            'content' => ['name' => $text, 'summary' => $text],
+        ]), $locale);
+        $resume = Storage::disk('local')->get($document['path']);
+        $data = ['locale' => $locale, 'title' => $text];
+        $docx = view('components.documents.docx-preview', $data + ['paragraphs' => [$text]])->render();
+        $report = view('components.documents.report', $data + ['rows' => [[$text, 0]]])->render();
+
+        foreach ([$resume, $docx, $report] as $html) {
+            self::assertStringContainsString('lang="ar-SA" dir="rtl"', $html);
+            self::assertStringContainsString(e($text), $html);
+            self::assertStringNotContainsString('<test>', $html);
+            self::assertSame(1, substr_count($html, '</style>'));
+            self::assertDoesNotMatchRegularExpression('/<link|@import|url\(/i', $html);
+            self::assertMatchesRegularExpression('/direction:\s*rtl/', $html);
+        }
+
+        self::assertStringContainsString('@media print', $resume);
+        self::assertStringContainsString('@page', $resume);
+        self::assertStringContainsString('class="compact"', $resume);
+        self::assertMatchesRegularExpression('/max-width:\s*620px/', $resume);
+        self::assertMatchesRegularExpression('/font-size:\s*1rem/', $docx);
+        self::assertMatchesRegularExpression('/line-height:\s*1\.6\b/', $docx);
+        self::assertMatchesRegularExpression('/white-space:\s*pre-wrap/', $docx);
+        self::assertMatchesRegularExpression('/table-layout:\s*fixed/', $report);
+        self::assertStringContainsString('<td>0</td>', $report);
+    }
+
     public function test_document_catalogs_keep_matching_keys_and_placeholders(): void
     {
         $placeholders = static function (string $message): array {

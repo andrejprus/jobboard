@@ -8,6 +8,8 @@ export default {
     // Точки входа вне графа Vue вызываются из Artisan, HTML, скриптов контроля и автономного клиента.
     entry: [
         'playwright.route-audit.config.js',
+        'resources/scss/documents/{base,report,resume,docx-preview}.scss',
+        'tools/deployment/prepare-preview.mjs',
         'public/pwa/offline.js', 'public/service-worker.js',
         'tests/visual/fixture/mount.js', 'tests/visual/screenshot.scss', 'tests/visual-routes/*.spec.js',
         'tools/execution/{check-docs,navigation,protocol,tasks}.mjs', 'tools/execution/*.test.mjs',

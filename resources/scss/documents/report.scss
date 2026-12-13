@@ -1,0 +1,15 @@
+@use 'tokens' as paper;
+
+body { font-family: DejaVu Sans, sans-serif; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+td {
+  border: paper.$table-rule solid paper.$rule;
+  padding: paper.$cell-padding;
+  overflow-wrap: break-word;
+}

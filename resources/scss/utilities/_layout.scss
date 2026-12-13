@@ -27,5 +27,10 @@
 }
 
 @layer components {
+  :where(dt:has(> .ui-icon:first-child)) {
+    display: flex;
+    align-items: center;
+  }
+
   .workspace-menu-action:hover { background: var(--ui-color-hover); }
 }

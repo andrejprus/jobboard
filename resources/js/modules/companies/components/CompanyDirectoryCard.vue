@@ -65,13 +65,13 @@ const companySize = computed(() => {
                     {{ companySize }}
                 </UiDescriptionItem>
             </dl>
-            <p v-if="variant !== 'compact' && company.branding?.work_modes?.length" class="flex items-start gap-2">
+            <p v-if="variant !== 'compact' && company.branding?.work_modes?.length" class="flex items-center gap-2">
                 <UiIcon name="jobs" />{{ company.branding.work_modes.map((mode) => enumLabel(PublicEnumGroup.JobWorkMode, mode, t)).join(' · ') }}
             </p>
-            <p v-if="variant === 'detailed' && company.branding?.benefits?.length" class="flex items-start gap-2">
+            <p v-if="variant === 'detailed' && company.branding?.benefits?.length" class="flex items-center gap-2">
                 <UiIcon name="favorites" />{{ company.branding.benefits.join(' · ') }}
             </p>
-            <p v-if="variant === 'detailed' && company.branding?.technologies?.length" class="flex items-start gap-2">
+            <p v-if="variant === 'detailed' && company.branding?.technologies?.length" class="flex items-center gap-2">
                 <UiIcon name="skills" />{{ company.branding.technologies.join(' · ') }}
             </p>
             <p>{{ t('company.ui.value1-open-vacancies', undefined, { value1: formatNumber(company.jobs_count, {}, language.current) }) }}</p>

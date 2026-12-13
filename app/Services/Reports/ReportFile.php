@@ -2,7 +2,6 @@
 
 namespace App\Services\Reports;
 
-use App\Services\Localization\ManagedLanguage;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use RuntimeException;
@@ -122,13 +121,6 @@ final class ReportFile
 
     private static function unicodePdf(string $title, array $rows): string
     {
-        $direction = ManagedLanguage::direction(app()->getLocale());
-        $content = '';
-        foreach ($rows as $row) {
-            $cells = array_map(static fn ($value): string => '<td>'.e((string) $value).'</td>', $row);
-            $content .= '<tr>'.implode('', $cells).'</tr>';
-        }
-
         $renderer = new Dompdf(new Options([
             'defaultFont' => 'DejaVu Sans',
             'isRemoteEnabled' => false,
@@ -136,10 +128,11 @@ final class ReportFile
             'isJavascriptEnabled' => false,
         ]));
         $renderer->setPaper('A4');
-        $renderer->loadHtml('<!doctype html><html dir="'.$direction.'"><meta charset="utf-8"><title>'.e($title)
-            .'</title><style>body{font-family:DejaVu Sans,sans-serif;direction:'.$direction.'}table{width:100%;border-collapse:collapse;'
-            .'table-layout:fixed}td{border:1px solid #cbd5e1;padding:5px;overflow-wrap:break-word}</style><h1>'.e($title)
-            .'</h1><table>'.$content.'</table></html>', 'UTF-8');
+        $renderer->loadHtml(view('components.documents.report', [
+            'locale' => app()->getLocale(),
+            'title' => $title,
+            'rows' => $rows,
+        ])->render(), 'UTF-8');
         $renderer->render();
 
         return $renderer->output();

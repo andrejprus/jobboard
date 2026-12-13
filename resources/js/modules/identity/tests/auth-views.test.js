@@ -484,6 +484,8 @@ describe('account recovery and sessions', () => {
         await flushPromises();
         expect(api.post).toHaveBeenCalledWith('/v1/auth/forgot-password', { email: 'example@example.com' });
         expect(wrapper.find('[role="status"]').text()).toBe(message);
+        await wrapper.get('#email').setValue('other@example.com');
+        expect(wrapper.find('[role="status"]').exists()).toBe(false);
     });
 
     it('passes the reset token and matching passwords without putting them into session state', async () => {

@@ -72,7 +72,7 @@
     box-sizing: border-box;
     display: inline-flex;
     min-block-size: 2.75rem;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
     border: 1px solid var(--ui-color-border, ButtonBorder);
@@ -86,7 +86,6 @@
 }
 
 .recovery-icon { flex: 0 0 auto; inline-size: 1.25rem; block-size: 1.25rem; }
-.recovery-action .recovery-icon { margin-block-start: 0.125em; }
 .recovery-action[hidden] { display: none; }
 .recovery-action:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .recovery-primary {

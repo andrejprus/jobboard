@@ -3,7 +3,7 @@ export default {
     rules: { 'color-no-hex': true, 'color-named': 'never' },
     overrides: [
         {
-            files: ['resources/scss/themes/*.scss'],
+            files: ['resources/scss/themes/*.scss', 'resources/scss/documents/_tokens.scss'],
             rules: { 'color-no-hex': null },
         },
         {

@@ -13,7 +13,7 @@ test('admin geography discloses individual branches and supports keyboard naviga
 
     await signIn(page, 'admin', '/admin/geography');
     await expect(page.getByRole('heading', { name: 'Geography' })).toBeVisible();
-    const country = page.getByRole('button', { name: 'Lithuania LT', exact: true });
+    const country = page.getByRole('button', { name: 'Lithuania', exact: true });
     await expect(country).toHaveAttribute('aria-expanded', 'false');
     const collapsed = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(collapsed.violations).toEqual([]);
@@ -21,7 +21,7 @@ test('admin geography discloses individual branches and supports keyboard naviga
 
     await country.focus();
     await page.keyboard.press('Enter');
-    const county = page.getByRole('button', { name: 'Vilnius County LT-VL', exact: true });
+    const county = page.getByRole('button', { name: 'Vilnius County', exact: true });
     await expect(county).toBeVisible();
     expect(requested.filter((path) => path.endsWith('/regions'))).toEqual(['/api/v1/admin/geography/countries/LT/regions']);
     expect(requested.some((path) => path.endsWith('/cities'))).toBe(false);
@@ -64,7 +64,7 @@ test('the geography editor allows edits and hides creation inside an inactive br
     }));
 
     await page.reload();
-    const expand = page.getByRole('button', { name: 'New Zealand NZ', exact: true });
+    const expand = page.getByRole('button', { name: 'New Zealand', exact: true });
     const branch = page.getByRole('listitem').filter({ has: expand });
     await expect(branch.getByRole('button', { name: 'Edit New Zealand', exact: true })).toBeVisible();
     await expect(branch.getByRole('button', { name: 'Add Region', exact: true })).toHaveCount(0);

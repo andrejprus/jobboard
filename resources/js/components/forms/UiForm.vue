@@ -5,6 +5,7 @@ import { loadRouteFieldRules } from '@/generated/validation/loadRouteFieldRules'
 import { useLanguageStore } from '@/stores/language';
 import { liveFormKey, useLiveValidation } from './liveValidation';
 import { fieldPath } from './liveRules';
+import UiIcon from '../icons/UiIcon.vue';
 import FormErrorSummary from './FormErrorSummary.vue';
 
 defineOptions({ inheritAttrs: false });
@@ -126,6 +127,7 @@ defineExpose({ validate });
         <slot />
         <Teleport v-for="entry in bare" :key="entry.id" :to="entry.anchor">
             <span :id="entry.id" class="form-error form-live-hint" aria-live="polite">
+                <UiIcon name="error" decorative />
                 {{ entry.issue.message ?? language.text(entry.issue.key, undefined, entry.issue.values) }}
             </span>
         </Teleport>

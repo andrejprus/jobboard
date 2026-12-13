@@ -1,4 +1,5 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import { Cabinet } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
@@ -51,15 +52,15 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <AuthPanel :title="confirmed ? t('auth.emailVerified') : t('auth.verifyEmail')" :icon="confirmed ? 'success' : 'email'">
-    <p v-if="confirmed" class="text-sm text-muted" role="status">{{ t('auth.verificationComplete') }}</p>
+  <AuthPanel standalone :title="confirmed ? t('auth.emailVerified') : t('auth.verifyEmail')" :icon="confirmed ? 'success' : 'email'">
+    <UiText inherit v-if="confirmed" class="text-sm text-muted" role="status">{{ t('auth.verificationComplete') }}</UiText>
     <template v-else-if="auth.isAuthenticated">
-      <p class="text-sm text-muted">{{ t('auth.checkEmail', undefined, { email: auth.user?.email ?? '' }) }}</p>
+      <UiText inherit class="text-sm text-muted">{{ t('auth.checkEmail', undefined, { email: auth.user?.email ?? '' }) }}</UiText>
       <AuthFeedback />
       <UiAlert v-if="message" variant="success" :message="message" announce />
       <UiButton icon="refresh" type="button" :loading="sending" @click="resend">{{ sending ? t('common.sending') : t('auth.resend') }}</UiButton>
     </template>
-    <p v-else class="text-sm text-muted">{{ t('auth.signInDescription') }}</p>
+    <UiText inherit v-else class="text-sm text-muted">{{ t('auth.signInDescription') }}</UiText>
     <FormField icon="email" v-if="auth.user?.email_verified_at && auth.user?.email" :label="t('common.email')" readonly>
       <FormEmailInput :model-value="auth.user.email" verified />
     </FormField>

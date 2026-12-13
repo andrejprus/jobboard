@@ -1,4 +1,5 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -80,7 +81,7 @@ const { text: uiText } = useLanguageStore();
     <template #cell-candidate="{ row }">
       <UiLink :to="scoped(pagePath('employer.applications.show', { id: row.id }))" purpose="record" class="inline-flex items-center gap-2 font-semibold">
         <UiAvatar :name="row.candidate.name" :src="row.candidate.avatar_url" :size="32" decorative />
-        <span class="min-w-0 wrap-anywhere">{{ row.candidate.name }}</span>
+        <UiText as="span" inherit class="min-w-0 wrap-anywhere">{{ row.candidate.name }}</UiText>
       </UiLink>
     </template>
     <template #cell-job="{ row }">{{ row.job.title }}</template>

@@ -1,4 +1,5 @@
 <script setup>
+import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -38,13 +39,12 @@ function remove(candidate) {
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
   <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <ul v-if="data?.length" class="divide-y divide-subtle rounded-lg border border-subtle bg-surface">
-      <li v-for="candidate in data" :key="candidate.id" class="flex flex-wrap items-start justify-between gap-2">
-        <CandidateSummary :candidate="candidate" />
-        <UiButton icon="delete" class="m-3" variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: candidate.name })"
-          @click="remove(candidate.id)">{{ t('common.ui.remove') }}</UiButton>
-      </li>
-    </ul>
+    <UiRecordList v-if="data?.length" class="divide-y divide-subtle rounded-lg border border-subtle bg-surface" :items="data"
+      item-class="flex flex-wrap items-start justify-between gap-2" v-slot="{ item: candidate }">
+      <CandidateSummary :candidate="candidate" />
+      <UiButton icon="delete" class="m-3" variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: candidate.name })"
+        @click="remove(candidate.id)">{{ t('common.ui.remove') }}</UiButton>
+    </UiRecordList>
     <StateBlock v-else :title="t('employer.workspace.noFavorites')" />
     <UiPagination class="mt-4" :page="page" :last-page="response?.last_page ?? 1" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>

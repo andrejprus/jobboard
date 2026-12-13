@@ -8,10 +8,10 @@ use App\Enums\Resumes\ResumeTemplate;
 use App\Queries\Resumes\ResumeOccupationLabels;
 use App\Rules\Resumes\ValidResumeFile;
 use App\Services\ContentManagement\RichTextDocument;
-use App\Services\Localization\ManagedLanguage;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -86,12 +86,12 @@ final class ResumeDocument
         }
 
         $locale = $documentLanguage ?? app()->getLocale();
-        $language = e(str_replace('_', '-', $locale));
-        $direction = ManagedLanguage::direction($locale);
 
-        return '<!doctype html><html lang="'.$language.'" dir="'.$direction.'"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            .'<title>'.e(__('resumes.document.preview_title', [], self::labelLocale($locale))).'</title><style>body{font:1rem/1.6 system-ui;max-width:48rem;margin:2rem auto;padding:1rem;overflow-wrap:anywhere}p{white-space:pre-wrap}</style>'
-            .'<main>'.implode('', array_map(fn (string $text) => '<p>'.e($text).'</p>', $paragraphs)).'</main></html>';
+        return view('components.documents.docx-preview', [
+            'locale' => $locale,
+            'title' => __('resumes.document.preview_title', [], self::labelLocale($locale)),
+            'paragraphs' => $paragraphs,
+        ])->render();
     }
 
     private static function withPlainNarrative(array $content): array
@@ -109,18 +109,18 @@ final class ResumeDocument
         return $content;
     }
 
-    private static function renderSectionContent(array $content, string $field): string
+    private static function formattedSection(array $content, string $field): ?HtmlString
     {
         $document = $content['formatted'][$field] ?? null;
         if (isset(self::NARRATIVE_LIMITS[$field]) && is_array($document)) {
             try {
-                return RichTextDocument::html($document);
+                return new HtmlString(RichTextDocument::html($document));
             } catch (ValidationException) {
                 // Render the saved plain value if formatting from storage cannot be read.
             }
         }
 
-        return '<p>'.e($content[$field]).'</p>';
+        return null;
     }
 
     private static function labelLocale(string $locale): string
@@ -133,17 +133,8 @@ final class ResumeDocument
     private static function render(array $content, ResumeTemplate $template, ?string $documentLanguage, bool $pdf = false): string
     {
         $locale = $documentLanguage ?? app()->getLocale();
-        $language = e(str_replace('_', '-', $locale));
-        $direction = ManagedLanguage::direction($locale);
         $labelLocale = self::labelLocale($locale);
-        $title = e(__('resumes.document.title', ['name' => $content['name']], $labelLocale));
-        $name = e($content['name']);
-        $headline = e($content['headline'] ?? '');
-        $occupation = '';
-        foreach (ResumeOccupationLabels::documentLines($content, $labelLocale) as $line) {
-            $occupation .= '<p>'.e($line).'</p>';
-        }
-        $sections = '';
+        $sections = [];
 
         foreach ([
             'contacts' => 'resumes.sections.contacts',
@@ -155,37 +146,23 @@ final class ResumeDocument
             'certifications' => 'resumes.sections.certifications',
         ] as $key => $translationKey) {
             if (filled($content[$key] ?? null)) {
-                $label = e(__($translationKey, [], $labelLocale));
-                $sections .= "<section><h2>{$label}</h2>".self::renderSectionContent($content, $key).'</section>';
+                $sections[] = [
+                    'label' => __($translationKey, [], $labelLocale),
+                    'text' => $content[$key],
+                    'formatted' => self::formattedSection($content, $key),
+                ];
             }
         }
 
-        $accent = $template === ResumeTemplate::Modern ? '#164e63' : '#1f2937';
-        $serif = $template === ResumeTemplate::Classic;
-        $font = $pdf ? ($serif ? 'DejaVu Serif, serif' : 'DejaVu Sans, sans-serif') : ($serif ? 'Georgia, serif' : 'system-ui, sans-serif');
-        $width = $template === ResumeTemplate::Compact ? '620px' : '760px';
-        $lineHeight = $template === ResumeTemplate::Compact ? '1.35' : '1.5';
-
-        return <<<HTML
-<!doctype html>
-<html lang="{$language}" dir="{$direction}">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{$title}</title>
-<style>
-@page { margin: 18mm; }
-body { margin: 3rem auto; padding: 0 1rem; max-width: {$width}; font-family: {$font}; font-size: 16px; line-height: {$lineHeight}; color: #17212b; direction: {$direction}; }
-header { border-bottom: 2px solid {$accent}; padding-bottom: 0.6rem; }
-h1, h2 { color: {$accent}; margin-bottom: 0; overflow-wrap: anywhere; }
-h2 { font-size: 1.15rem; }
-p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.4rem 0 1rem; }
-h2 { break-after: avoid; }
-@media print { body { margin: 0; padding: 0; max-width: none; font-size: 11pt; } }
-</style>
-</head>
-<body><main><header><h1>{$name}</h1><p>{$headline}</p>{$occupation}</header>{$sections}</main></body>
-</html>
-HTML;
+        return view('components.documents.resume', [
+            'locale' => $locale,
+            'title' => __('resumes.document.title', ['name' => $content['name']], $labelLocale),
+            'name' => $content['name'],
+            'headline' => $content['headline'] ?? '',
+            'occupations' => ResumeOccupationLabels::documentLines($content, $labelLocale),
+            'sections' => $sections,
+            'template' => $template,
+            'pdf' => $pdf,
+        ])->render();
     }
 }

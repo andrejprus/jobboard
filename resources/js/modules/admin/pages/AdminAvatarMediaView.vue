@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiTabs from '@/components/navigation/UiTabs.vue';
@@ -19,7 +20,7 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <section class="space-y-4">
+  <UiRegion as="section" class="space-y-4">
     <PageHeader :title="t('admin.avatar-media.title')" :description="t('admin.avatar-media.description')" />
     <UiTabs v-model="panel" :items="tabs" :label="t('admin.avatar-media.title')">
       <template #catalog><AvatarCatalogPanel v-if="panel === 'catalog'" /></template>
@@ -27,5 +28,5 @@ const tabs = computed(() => [
       <template #public-images><PublicImageLibraryPanel v-if="panel === 'public-images'" /></template>
       <template #maintenance><AvatarMaintenancePanel v-if="panel === 'maintenance'" /></template>
     </UiTabs>
-  </section>
+  </UiRegion>
 </template>

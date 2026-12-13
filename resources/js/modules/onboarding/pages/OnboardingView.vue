@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -81,13 +83,13 @@ async function act(operation: 'skip' | 'review' | 'finish') {
         <template #action><UiButton icon="add" :to="{ name: 'employer.company', query: { setup: '1' } }">{{ t('employer.ui.create-company') }}</UiButton></template>
     </StateBlock>
     <UiCard v-else-if="completed">
-        <div class="ui-section-flow">
+        <UiRegion layout="flow">
             <UiHeading as="h2">{{ t('onboarding.finished') }}</UiHeading>
-            <p class="text-secondary">{{ t('onboarding.finishedDescription') }}</p>
+            <UiText inherit class="text-secondary">{{ t('onboarding.finishedDescription') }}</UiText>
             <UiButton icon="dashboard" :to="dashboard" class="justify-self-start">{{ t('onboarding.dashboard') }}</UiButton>
-        </div>
+        </UiRegion>
     </UiCard>
-    <div v-else class="min-w-0 space-y-5">
+    <UiRegion v-else class="min-w-0 space-y-5">
         <UiCard variant="surface" as="div" class="p-4">
             <UiProgress :value="resolved" :max="available.length" :label="t('onboarding.progress')" show-value />
         </UiCard>
@@ -99,13 +101,13 @@ async function act(operation: 'skip' | 'review' | 'finish') {
             </template>
             <template #default="{ step }">
                 <UiCard variant="surface" as="div" v-if="selected" class="min-w-0 space-y-3 p-4 sm:p-5">
-                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <UiRegion layout="actions" class="items-baseline justify-between">
                         <UiHeading as="h2" class="wrap-anywhere">{{ step.label }}</UiHeading>
-                        <span class="text-sm text-secondary">{{ selected.required ? t('onboarding.required') : t('onboarding.optional') }}</span>
-                    </div>
-                    <p v-if="selected.id === 'privacy'" class="text-sm text-secondary">{{ t('onboarding.privacyHelp') }}</p>
-                    <p v-if="selected.id === 'verification'" class="text-sm text-secondary">{{ t('onboarding.verificationHelp') }}</p>
-                    <div class="flex flex-wrap items-center gap-2">
+                        <UiText as="span" inherit class="text-sm text-secondary">{{ selected.required ? t('onboarding.required') : t('onboarding.optional') }}</UiText>
+                    </UiRegion>
+                    <UiText inherit v-if="selected.id === 'privacy'" class="text-sm text-secondary">{{ t('onboarding.privacyHelp') }}</UiText>
+                    <UiText inherit v-if="selected.id === 'verification'" class="text-sm text-secondary">{{ t('onboarding.verificationHelp') }}</UiText>
+                    <UiRegion layout="actions" class="items-center">
                         <UiButton icon="forward" :to="destination(selected.id, data?.company_id, selected.status === 'done')"
                             :variant="selected.status === 'done' ? 'secondary' : 'primary'" :disabled="saving || loading">
                             {{ actionLabel }}
@@ -114,7 +116,7 @@ async function act(operation: 'skip' | 'review' | 'finish') {
                             :disabled="saving || loading" @click="act('review')">{{ t('onboarding.reviewed') }}</UiButton>
                         <UiButton icon="forward" v-if="!selected.required && selected.status === 'pending'" variant="ghost"
                             :disabled="saving || loading" @click="act('skip')">{{ t('onboarding.skip') }}</UiButton>
-                    </div>
+                    </UiRegion>
                 </UiCard>
             </template>
             <template #actions="{ previous, next, change, disabled }">
@@ -124,5 +126,5 @@ async function act(operation: 'skip' | 'review' | 'finish') {
             </template>
         </FormStepper>
         <UiAlert v-if="feedback" variant="danger" announce>{{ feedback }}</UiAlert>
-    </div>
+    </UiRegion>
 </template>

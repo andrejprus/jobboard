@@ -1,30 +1,26 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import JobDiscoveryDirectory from '../components/JobDiscoveryDirectory.vue';
+import JobDiscoveryOpenings from '../components/JobDiscoveryOpenings.vue';
+import JobDiscoveryTags from '../components/JobDiscoveryTags.vue';
+import HiringCompanies from '../components/HiringCompanies.vue';
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import type { OccupationSelection } from '@/components/forms/occupationSelection';
 import MediaGallery from '@/components/data-display/MediaGallery.vue';
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ApiError } from '@/api/errors';
-import UiAvatar from '@/components/data-display/UiAvatar.vue';
-import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import JobList from '@/components/jobs/JobList.vue';
 import JobDiscoveryHeading from '../components/JobDiscoveryHeading.vue';
 import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
-import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import UiLink from '@/components/ui/UiLink.vue';
-import UiHeading from '@/components/ui/UiHeading.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import type { JobDiscoveryResponse } from '@/types/openapi.generated';
 import { loadJobDiscovery } from '../api/discovery';
-import LocationDirectory from '../components/LocationDirectory.vue';
 import JobDiscoveryBranches from '../components/JobDiscoveryBranches.vue';
 import { discoveryGroup, discoveryKind, discoveryLink, discoveryRoots, type DiscoveryRoot } from '../utils/discoveryRoutes';
 
-const UztVacancies = defineAsyncComponent(() => import('../components/UztVacancies.vue'));
 const OccupationProfile = defineAsyncComponent(() => import('../components/OccupationProfile.vue'));
 const props = defineProps<{ root: DiscoveryRoot }>();
 const route = useRoute();
@@ -51,28 +47,13 @@ const activeNode = computed(() => data.value?.hierarchy.at(-1));
 const title = computed(() => notFound.value ? t('errors.notFound.title') : activeNode.value?.name ?? rootTitle.value);
 const jobCount = (value: number) => t('jobs.search.total', undefined, { count: value });
 
-const branchTitle = computed(() => {
-    switch (data.value?.children_kind) {
-        case 'subcategories': return t('jobs.discovery.subcategories');
-        case 'professions': return t('jobs.discovery.professions');
-        case 'regions': return t('geography.regions');
-        case 'cities': return t('geography.cities');
-        case 'countries': return t('geography.countries');
-        default: return rootTitle.value;
-    }
-});
-
-const branchNodes = computed(() => {
-    const current = data.value;
-    if (!current) return [];
-    if (current.kind === 'categories') return current.children.filter((child) => child.kind !== 'professions');
-    const country = current.filters.country_code;
-    return country ? current.children.map((child) => ({ ...child, country_code: child.country_code ?? country })) : current.children;
-});
-const directoryOnly = computed(() => geography.value && branchNodes.value.length > 0
-    && branchNodes.value.every((node) => node.jobs_count === null));
-const directProfessions = computed(() => data.value?.kind === 'categories'
-    ? data.value.children.filter((child) => child.kind === 'professions') : []);
+const professionLinks = computed(() => (data.value?.popular_professions ?? []).map(({ id, name, jobs_count }) => ({
+    id, label: name + ' · ' + jobCount(jobs_count),
+    to: discoveryLink('categories', localizedUrl.value, { kind: 'professions', id }),
+})));
+const skillLinks = computed(() => (data.value?.skills ?? []).map(({ id, name }) => ({
+    id, label: name, to: { name: 'jobs', query: { ...jobSearch.value, skills: String(id) } },
+})));
 
 const breadcrumbs = computed(() => [
     { id: 'home', icon: 'home' as const, label: t('navigation.public.home'), to: { name: 'home', query: { lang: localizedUrl.value } } },
@@ -154,7 +135,7 @@ function changePage(next: number) {
 </script>
 
 <template>
-    <div class="min-w-0 space-y-6 py-5 sm:py-6">
+    <UiRegion class="min-w-0 space-y-6 py-5 sm:py-6">
         <UiBreadcrumbs :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
         <JobDiscoveryHeading :title="title" :node="activeNode" :hierarchy="data?.hierarchy ?? []" :geography="geography"
                 :locale="localizedUrl" :show-jobs="Boolean(data && (data.jobs_count || geography))" :job-search="jobSearch" />
@@ -174,86 +155,23 @@ function changePage(next: number) {
             <StateBlock v-else-if="!entry && !data.children.length" :title="t('jobs.discovery.emptyDirectory')">
                 <template v-if="!geography" #action><UiButton icon="jobs" :to="{ name: 'jobs', query: jobSearch }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
             </StateBlock>
-            <div v-else class="space-y-8" :aria-busy="loading || undefined">
-                <p v-if="directoryOnly && !entry" class="flex min-w-0 items-center gap-2 text-sm text-secondary wrap-anywhere">
-                    <UiIcon name="info" decorative /> {{ t('jobs.discovery.emptyDirectory') }}
-                </p>
-                <section v-if="branchNodes.length || directProfessions.length" class="space-y-4" :class="{ 'location-directory': geography }">
-                    <LocationDirectory v-if="data.kind === 'regions'" :key="entry ?? undefined" :nodes="branchNodes" :localized-url="localizedUrl" />
-                    <JobDiscoveryBranches v-else :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry) || geography" />
-                    <JobDiscoveryBranches :title="t('jobs.discovery.professions')" :nodes="directProfessions" :localized-url="localizedUrl" heading />
-                    <div v-if="!continuous && data.last_page > 1" class="space-y-2 text-center">
-                        <p class="text-sm text-secondary tabular-nums">{{ t('jobs.search.page', undefined, { page: data.page, total: data.last_page }) }}</p>
-                        <UiPagination :label="`${branchTitle} · ${t('common.ui.pagination')}`" :page="data.page" :last-page="data.last_page"
-                            :loading="loading" size="md" compact @update:page="changePage" />
-                    </div>
-                </section>
+            <UiRegion v-else class="space-y-8" :aria-busy="loading || undefined">
+                <JobDiscoveryDirectory :data="data" :entry="entry" :localized-url="localizedUrl"
+                    :continuous="continuous" :loading="loading" :root-title="rootTitle" @page="changePage" />
 
                 <OccupationProfile v-if="data.kind === 'professions' && data.filters.profession_id" :profession="data.filters.profession_id" expanded />
-                <section v-if="data.popular_professions?.length" aria-labelledby="job-discovery-roles" class="ui-section-flow">
-                    <UiHeading id="job-discovery-roles" as="h2">{{ t('jobs.discovery.popularProfessions') }}</UiHeading>
-                    <ul class="flex flex-wrap gap-2" role="list">
-                        <li v-for="role in data.popular_professions" :key="role.id" class="min-w-0">
-                            <UiButton icon="jobs" variant="secondary" size="sm"
-                                :to="discoveryLink('categories', localizedUrl, { kind: 'professions', id: role.id })">
-                                {{ role.name }} · {{ jobCount(role.jobs_count) }}
-                            </UiButton>
-                        </li>
-                    </ul>
-                </section>
+                <JobDiscoveryTags heading-id="job-discovery-roles" kind="professions"
+                    :title="t('jobs.discovery.popularProfessions')" :links="professionLinks" />
                 <JobDiscoveryBranches :title="t('home.cities')" :nodes="data.cities" :localized-url="localizedUrl"
                     :search-filters="root === 'categories' ? data.filters : undefined" heading />
 
-                <section v-if="data.latest_jobs.length" aria-labelledby="job-discovery-openings" class="ui-section-flow">
-                    <div class="flex flex-wrap items-baseline justify-between gap-2">
-                        <UiHeading id="job-discovery-openings" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
-                        <p v-if="data.jobs_count !== null" class="text-sm text-secondary">{{ jobCount(data.jobs_count) }}</p>
-                    </div>
-                    <JobList :jobs="data.latest_jobs" :columns="3" />
-                </section>
-                <section v-else-if="entry && !data.uzt?.total" class="ui-section-flow" aria-labelledby="job-discovery-openings">
-                    <UiHeading id="job-discovery-openings" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
-                    <StateBlock :title="t('jobs.discovery.emptyNode')">
-                        <template v-if="!geography" #action><UiButton icon="jobs" :to="{ name: 'jobs', query: jobSearch }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
-                    </StateBlock>
-                </section>
-
-                <div v-if="data.uzt?.data.length" class="ui-section-flow">
-                    <UztVacancies :items="data.uzt.data" />
-                    <UiButton icon="jobs" :to="{ name: 'jobs', query: jobSearch }" variant="secondary">
-                        {{ t('navigation.browseJobs') }} · {{ jobCount(data.jobs_count ?? data.uzt.total) }}
-                    </UiButton>
-                </div>
+                <JobDiscoveryOpenings :data="data" :entry="entry" :geography="geography" :job-search="jobSearch" />
 
                 <JobDiscoveryBranches :title="t('jobs.discovery.categories')" :nodes="data.categories" :localized-url="localizedUrl" :search-filters="data.filters" heading />
 
-                <section v-if="data.skills.length" aria-labelledby="job-discovery-skills" class="ui-section-flow">
-                    <UiHeading id="job-discovery-skills" as="h2">{{ t('common.ui.skills') }}</UiHeading>
-                    <ul class="flex flex-wrap gap-2" role="list">
-                        <li v-for="skill in data.skills" :key="skill.id">
-                            <UiButton icon="skills" variant="secondary" size="sm"
-                                :to="{ name: 'jobs', query: { ...jobSearch, skills: String(skill.id) } }">{{ skill.name }}</UiButton>
-                        </li>
-                    </ul>
-                </section>
-
-                <section v-if="data.companies.length" aria-labelledby="job-discovery-companies" class="ui-section-flow">
-                    <UiHeading id="job-discovery-companies" as="h2">{{ t('home.companies') }}</UiHeading>
-                    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
-                        <li v-for="company in data.companies" :key="company.id" class="min-w-0">
-                            <UiLink purpose="record" variant="plain" :to="{ name: 'company-details', params: { slug: company.slug } }"
-                                class="ui-surface flex h-full items-center gap-3 rounded-lg p-4 hover:border-control">
-                                <UiAvatar :name="company.name" :src="company.logo ?? ''" decorative />
-                                <span class="min-w-0 space-y-1 wrap-anywhere">
-                                    <span class="block font-semibold text-strong">{{ company.name }}</span>
-                                    <span class="block text-caption text-secondary">{{ jobCount(company.jobs_count) }}</span>
-                                    <UiStatusBadge v-if="company.verified" status="verified" :label="t('common.status.verified')" :dot="false" />
-                                </span>
-                            </UiLink>
-                        </li>
-                    </ul>
-                </section>
-            </div>
+                <JobDiscoveryTags heading-id="job-discovery-skills" kind="skills" :title="t('common.ui.skills')" :links="skillLinks" />
+                <HiringCompanies :companies="data.companies" />
+            </UiRegion>
         </template>
-    </div>
+    </UiRegion>
 </template>

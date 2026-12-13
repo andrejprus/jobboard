@@ -1,4 +1,4 @@
-@props(['copyright'])
+@props(['copyright', 'signOff'])
 
 <x-mail::layout>
 <x-slot:header>
@@ -8,6 +8,9 @@
 </x-slot:header>
 
 {{ $slot }}
+
+{{ $signOff }}<br>
+{{ config('app.name') }}
 
 @isset($subcopy)
 <x-slot:subcopy>

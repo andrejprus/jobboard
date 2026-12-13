@@ -1,0 +1,6 @@
+{
+  "base": "html[dir=ltr] body{direction:ltr}html[dir=rtl] body{direction:rtl}",
+  "docx-preview": "body{font-family:system-ui;font-size:1rem;line-height:1.6;max-width:48rem;margin:2rem auto;padding:1rem;overflow-wrap:anywhere}p{white-space:pre-wrap}",
+  "report": "body{font-family:DejaVu Sans,sans-serif}table{width:100%;border-collapse:collapse;table-layout:fixed}td{border:1px solid #cbd5e1;padding:5px;overflow-wrap:break-word}",
+  "resume": "@page{margin:18mm}body{margin:3rem auto;padding:0 1rem;max-width:760px;font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#17212b}body.classic{font-family:Georgia,serif}body.pdf{font-family:DejaVu Sans,sans-serif}body.classic.pdf{font-family:DejaVu Serif,serif}body.compact{max-width:620px;line-height:1.35}header{border-bottom:2px solid #1f2937;padding-bottom:.6rem}h1,h2{color:#1f2937;margin-bottom:0;overflow-wrap:anywhere}body.modern header{border-color:#164e63}body.modern h1,body.modern h2{color:#164e63}h2{font-size:1.15rem;break-after:avoid}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0 1rem}@media print{body,body.compact{margin:0;padding:0;max-width:none;font-size:11pt}}"
+}

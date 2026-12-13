@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import UiAccordion from '@/components/ui/UiAccordion.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -22,13 +23,13 @@ type Question = (typeof questions.value)[number];
 </script>
 
 <template>
-  <div class="grid min-w-0 items-start gap-4">
-    <UiCard :aria-labelledby="`${id}-next`">
+  <div class="registration-details grid min-w-0 items-start gap-4">
+    <UiCard class="registration-next" :aria-labelledby="`${id}-next`">
       <div class="space-y-4">
         <UiHeading as="h2" :id="`${id}-next`">{{ t('auth.registration.next') }}</UiHeading>
         <ol class="space-y-4" role="list">
-          <li v-for="step in steps" :key="step.title" class="flex items-start gap-3">
-            <UiIcon :name="step.icon" size="navigation" class="text-primary" />
+          <li v-for="step in steps" :key="step.title" class="flex items-center gap-3">
+            <span class="registration-step-icon"><UiIcon :name="step.icon" size="navigation" /></span>
             <div class="min-w-0 space-y-1 wrap-anywhere">
               <UiHeading as="h3" size="sm">{{ t(step.title) }}</UiHeading>
               <p class="text-sm text-secondary">{{ t(step.detail) }}</p>
@@ -44,9 +45,9 @@ type Question = (typeof questions.value)[number];
         <UiAccordion v-model="open" :items="questions" multiple class="faq-accordion text-sm text-secondary">
           <template #title="{ item }">
             <span class="faq-accordion__title wrap-anywhere">{{ (item as Question).label }}</span>
-            <UiIcon name="expand" :class="{ 'rotate-180': open.includes((item as Question).id) }" />
           </template>
         </UiAccordion>
+        <UiButton icon="help" :to="{ name: 'faq' }" variant="secondary" size="sm">{{ t('public.faq.all') }}</UiButton>
       </div>
     </UiCard>
   </div>

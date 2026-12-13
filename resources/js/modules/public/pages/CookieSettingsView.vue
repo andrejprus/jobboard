@@ -1,4 +1,5 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { ref } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -22,7 +23,7 @@ function save() {
     <UiForm class="w-full min-w-0 space-y-4 border-t border-subtle pt-5" @submit="save">
       <FormCheckbox icon="languages" v-model="remember" :label="t('public.support.rememberLanguage')" aria-describedby="language-memory-description"
         @update:model-value="saved = null" />
-      <p id="language-memory-description" class="text-sm text-secondary">{{ t('public.support.rememberDescription') }}</p>
+      <UiText inherit id="language-memory-description" class="text-sm text-secondary">{{ t('public.support.rememberDescription') }}</UiText>
       <UiButton icon="save" type="submit">{{ t('public.support.savePreferences') }}</UiButton>
       <UiAlert v-if="saved !== null" :variant="saved ? 'success' : 'warning'"
         :message="t(saved ? 'public.support.preferencesSaved' : 'public.support.preferencesFailed')" announce />

@@ -102,6 +102,10 @@ function check(file, text, rules) {
     }
 }
 
+for (const file of files(join(root, 'resources'))) {
+    if (/\.(?:css|sass)$/i.test(file)) problems.push(relative(root, file) + ': use SCSS for style sources');
+}
+
 for (const directory of ['resources/js', 'resources/views']) {
     for (const file of files(join(root, directory))) {
         if (!/\.(?:vue|[jt]s|blade\.php)$/.test(file) || /[/\\](?:tests|localization)[/\\]/.test(file)) continue;
@@ -119,7 +123,7 @@ for (const directory of ['resources/js', 'resources/views']) {
         if (file.endsWith('.vue')) {
             const { script, scriptSetup, styles, template } = parse(contents).descriptor;
             check(file, template?.content ?? '', [['non-semantic heading size', headingSize]]);
-            if (styles.length) problems.push(`${relative(root, file)}: place component styles in the shared CSS or Sass entry`);
+            if (styles.length) problems.push(`${relative(root, file)}: place component styles in the shared SCSS modules`);
             if (template?.ast) {
                 for (const node of elements(template.ast)) {
                     if (file.startsWith(join(root, 'resources/js/modules') + sep) && isApplicationField(node)) {
@@ -140,6 +144,7 @@ for (const directory of ['resources/js', 'resources/views']) {
     }
 }
 
+const printTokens = join(root, 'resources/scss/documents/_tokens.scss');
 const paletteDirectory = join(root, 'resources/scss/themes');
 const paletteFiles = readdirSync(paletteDirectory).filter((file) => file.endsWith('.scss'));
 assert(paletteFiles.includes('_light.scss'));
@@ -149,11 +154,12 @@ const tailwindSources = new Set(['_tailwind.scss', '_theme.scss', 'layouts/_publ
 for (const file of files(join(root, 'resources/scss'))) {
     assert(file.endsWith('.scss'), `Expected a SCSS source: ${file}`);
     const contents = source(file);
-    if (!paletteFiles.some((palette) => file === join(paletteDirectory, palette))) {
+    if (file === printTokens && /[{}]/.test(contents)) problems.push('Use only Sass variables for document tokens');
+    if (file !== printTokens && !paletteFiles.some((palette) => file === join(paletteDirectory, palette))) {
         check(file, contents, [['raw color', rawColor], ['numeric layer', numericLayer], ['decorative effect', decorativeStyle]]);
     }
     if (!tailwindSources.has(file)) check(file, contents, [['Tailwind directive outside its integration modules', tailwindDirective]]);
-    if (file !== tokenFile && file !== join(root, 'resources/scss/_theme.scss')) {
+    if (file !== printTokens && file !== tokenFile && file !== join(root, 'resources/scss/_theme.scss')) {
         check(file, contents, [['length outside the token files', literalLength]]);
     }
 }
@@ -213,7 +219,7 @@ const pairs = [
     ...on(tones, ['surface-muted'], 3),
 ];
 
-const defaults = colorTokens(source(tokenFile), 'tokens.css');
+const defaults = colorTokens(source(tokenFile), 'tokens.scss');
 const light = source(join(paletteDirectory, '_light.scss'));
 const required = colorTokens(light, '_light.scss');
 assert.match(light, /:where\(:root\)\s*,\s*\[data-theme=['"]light['"]\]/);

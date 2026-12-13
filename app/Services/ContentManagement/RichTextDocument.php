@@ -169,6 +169,13 @@ final class RichTextDocument
         return $safe;
     }
 
+    public static function articleHtml(?array $document, ?string $text): string
+    {
+        return $document === null
+            ? trim(view('components.public.paragraph', ['text' => $text])->render())
+            : self::html($document);
+    }
+
     public static function html(array $document): string
     {
         return self::htmlNode(self::document($document, 'content'));

@@ -1,6 +1,8 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
+import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
-
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -28,6 +30,7 @@ import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import TeamMemberSummary from '../components/TeamMemberSummary.vue';
 
 const page = ref(1);
 const { data, meta, response, loading, error, errorState, load, params } = useWorkspaceData(apiRoutes.audienceEmployerTeamIndex(), { filters: () => ({ page: page.value }) });
@@ -63,6 +66,12 @@ const roleLabel = (value) => uiText(`enums.team_member_role.${value}.label`, hum
 const membershipOptions = computed(() => Object.values(CompanyMembershipStatus)
     .filter((value) => value !== CompanyMembershipStatus.Invited).map((value) => ({ value, label: statusLabel(value) })));
 const editingMember = computed(() => data.value?.find((member) => member.id === editing.value));
+const assignedJobOptions = computed(() => {
+    const available = jobs.value ?? [];
+    const ids = new Set(available.map(({ id }) => id));
+    const retained = (editingMember.value?.jobs ?? []).filter(({ id }) => !ids.has(id));
+    return [...available, ...retained].map(({ id, title }) => ({ value: id, label: title }));
+});
 const roleOptions = computed(() => Object.values(TeamMemberRole)
     .filter((value) => response.value?.roles?.includes(value))
     .map((value) => ({ value, label: roleLabel(value) })));
@@ -156,37 +165,28 @@ function transfer() {
 <template>
   <PageHeader :title="uiText('employer.ui.hiring-team')" :description="uiText('employer.team.intro')" />
   <WorkspaceStatus layout="list" :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <div v-if="data" class="grid items-start gap-5 xl:layout-main-side">
-      <section :class="panel" aria-labelledby="team-members">
+    <UiRegion layout="sidebar" v-if="data">
+      <UiRegion as="section" :class="panel" aria-labelledby="team-members">
         <UiHeading as="h2" id="team-members" class="mb-3 font-semibold">{{ uiText('employer.ui.members') }}</UiHeading>
-        <p v-if="response.owner" class="mb-2 flex items-center gap-3 rounded-lg bg-canvas px-3 py-2 text-sm">
+        <UiText inherit v-if="response.owner" class="mb-2 flex items-center gap-3 rounded-lg bg-canvas px-3 py-2 text-sm">
           <UiAvatar :name="response.owner.user.name" :src="response.owner.user.avatar_url" :size="40" decorative />
-          <span class="min-w-0 wrap-anywhere"><strong>{{ response.owner.user.name }}</strong> {{ uiText('employer.ui.company-owner') }}</span>
-        </p>
-        <ul class="divide-y divide-subtle">
-          <li v-for="member in data" :key="member.id" class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-            <div class="flex min-w-0 items-center gap-3">
-              <UiAvatar :name="member.user.name" :src="member.user.avatar_url" :size="40" decorative />
-              <div class="min-w-0 wrap-anywhere">
-                <p class="font-semibold">{{ member.user.name }} <span v-if="!member.active" class="ml-1 font-normal text-secondary">({{ statusLabel(member.membership_status ?? CompanyMembershipStatus.Inactive) }})</span></p>
-                <p class="text-secondary">{{ roleLabel(member.role) }}{{ member.position ? ` · ${member.position}` : '' }}</p>
-                <p v-if="member.department_name" class="text-secondary">{{ member.department_name }}</p>
-                <p v-if="member.jobs.length" class="text-muted">{{ member.jobs.map((job) => job.title).join(', ') }}</p>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <UiButton icon="team" v-if="member.assigned_candidates_count" variant="secondary" @click="openAssignments(member)">
-                {{ uiText('employer.team.assignments') }} ({{ member.assigned_candidates_count }})
-              </UiButton>
-              <UiButton variant="secondary" v-if="member.user_id !== auth.user?.id && (response.can_transfer || member.role !== TeamMemberRole.CompanyAdministrator)"
-                type="button" :class="secondaryButton" @click="edit(member)"><UiIcon name="security" size="inline" /> {{ uiText('employer.ui.edit-access') }}</UiButton>
-              <UiButton icon="team" v-if="response.can_transfer && member.active && member.role === TeamMemberRole.CompanyAdministrator" variant="secondary"
-                @click="selectedTransfer = member">{{ uiText('employer.team.transfer') }}</UiButton>
-            </div>
-          </li>
-        </ul>
+          <UiText as="span" inherit class="min-w-0 wrap-anywhere"><UiText as="strong" inherit>{{ response.owner.user.name }}</UiText> {{ uiText('employer.ui.company-owner') }}</UiText>
+        </UiText>
+        <UiRecordList class="divide-y divide-subtle" :items="data"
+          item-class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm" v-slot="{ item: member }">
+          <TeamMemberSummary :member="member" :role-label="roleLabel" :status-label="statusLabel" />
+          <UiRegion layout="actions">
+            <UiButton icon="team" v-if="member.assigned_candidates_count" variant="secondary" @click="openAssignments(member)">
+              {{ uiText('employer.team.assignments') }} ({{ member.assigned_candidates_count }})
+            </UiButton>
+            <UiButton variant="secondary" v-if="member.user_id !== auth.user?.id && (response.can_transfer || member.role !== TeamMemberRole.CompanyAdministrator)"
+              type="button" :class="secondaryButton" @click="edit(member)"><UiIcon name="security" size="inline" /> {{ uiText('employer.ui.edit-access') }}</UiButton>
+            <UiButton icon="team" v-if="response.can_transfer && member.active && member.role === TeamMemberRole.CompanyAdministrator" variant="secondary"
+              @click="selectedTransfer = member">{{ uiText('employer.team.transfer') }}</UiButton>
+          </UiRegion>
+        </UiRecordList>
         <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
-      </section>
+      </UiRegion>
 
       <UiForm :validation-route="editing ? 'audience.employer.team.update' : 'audience.employer.team.store'" :validation-values="form" :class="panel" class="space-y-4" @submit="save">
         <FormErrorSummary :errors="errors" focus-on-error />
@@ -201,22 +201,14 @@ function transfer() {
           <FormInput v-model="form.position" type="text" maxlength="150" />
         </FormField>
         <FormField :label="uiText('employer.team.department')" name="department_id" :error="validation.messages('department_id')" :loading="saving">
-          <FormSelect v-model="form.department_id">
-            <template #options>
-              <option :value="null">{{ uiText('employer.team.noDepartment') }}</option>
-              <option v-for="department in availableDepartments" :key="department.id" :value="department.id">{{ department.name }}</option>
-            </template>
-          </FormSelect>
+          <FormSelect v-model="form.department_id" :placeholder="uiText('employer.team.noDepartment')" :empty-value="null"
+            :options="availableDepartments" />
         </FormField>
         <UiButton icon="refresh" v-if="!departments.length || nextDepartmentPage" variant="secondary" :disabled="loadingDepartments"
           @click="loadDepartments">{{ uiText('employer.team.loadDepartments') }}</UiButton>
         <FormField :label="uiText('employer.ui.assigned-vacancies')" name="job_ids" :error="validation.messages('job_ids')" :loading="saving">
-          <FormMultiSelect v-model="form.job_ids" :size="4">
-            <template #options>
-              <option v-for="job in jobs ?? []" :key="job.id" :value="job.id">{{ job.title }}</option>
-              <option v-for="job in (data.find((item) => item.id === editing)?.jobs ?? []).filter((item) => !jobs?.some((job) => job.id === item.id))" :key="job.id" :value="job.id">{{ job.title }}</option>
-            </template>
-          </FormMultiSelect>
+          <FormMultiSelect v-model="form.job_ids" :size="4"
+            :options="assignedJobOptions" />
         </FormField>
         <UiButton icon="forward" v-if="moreJobs" variant="secondary" @click="loadJobs">{{ uiText('employer.team.moreJobs') }}</UiButton>
         <FormField name="permissions" :label="uiText('employer.ui.additional-permissions')" :error="validation.messages('permissions')" :loading="saving">
@@ -234,14 +226,14 @@ function transfer() {
           <FormCheckbox icon="security" v-model="form.revoke_contact_consent" :label="uiText('company.manager.revokeContactConsent')" />
         </FormField>
         <OperationNotice :notice="notice" :problem="problem" />
-        <div class="flex gap-2">
+        <UiRegion class="flex gap-2">
           <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createInvitation') }}</UiButton>
           <UiButton variant="secondary" v-if="editing" type="button" :class="secondaryButton" @click="edit(null)"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
-        </div>
+        </UiRegion>
       </UiForm>
-    </div>
-    <section v-if="invitationCode" :class="panel" class="mt-5 space-y-3">
-      <p class="text-sm text-secondary">{{ uiText('employer.team.invitationShareHint') }}</p>
+    </UiRegion>
+    <UiRegion as="section" v-if="invitationCode" :class="panel" class="mt-5 space-y-3">
+      <UiText inherit class="text-sm text-secondary">{{ uiText('employer.team.invitationShareHint') }}</UiText>
       <FormField icon="link" :label="uiText('employer.team.invitationLink')" readonly>
         <FormInput :model-value="invitationLink" type="url" />
       </FormField>
@@ -249,20 +241,18 @@ function transfer() {
         <FormInput :model-value="invitationCode" :spellcheck="false" />
       </FormField>
       <UiButton icon="copy" v-if="clipboardAvailable" variant="secondary" @click="copyInvitation">{{ uiText('employer.team.copyInvitation') }}</UiButton>
-    </section>
+    </UiRegion>
     <TeamActivityPanels v-if="data" :key="String(route.query.company_id ?? '')" class="mt-5" :revision="revision" />
   </WorkspaceStatus>
   <UiModal :open="Boolean(selectedAssignment)" :title="uiText('employer.team.assignments')" @close="selectedAssignment = null">
     <WorkspaceStatus :loading="assignment.loading.value" :error="assignment.error.value" :error-state="assignment.errorState.value" @retry="assignment.load">
-      <p v-if="!assignment.data.value?.length" class="text-secondary">{{ uiText('candidate.ui.no-candidates-found') }}</p>
-      <ul v-else class="space-y-3">
-        <li v-for="item in assignment.data.value ?? []" :key="item.application_id">
-          <UiLink purpose="record" class="inline-flex items-center gap-2 text-info underline" :to="{ name: 'employer.applications.show', params: { id: item.application_id }, query: params }">
-            <UiAvatar :name="item.candidate_name" :src="item.candidate_avatar_url" :size="24" decorative />
-            <span class="min-w-0 wrap-anywhere">{{ item.candidate_name }} · {{ item.job_title }}</span>
-          </UiLink>
-        </li>
-      </ul>
+      <UiText inherit v-if="!assignment.data.value?.length" class="text-secondary">{{ uiText('candidate.ui.no-candidates-found') }}</UiText>
+      <UiRecordList v-else class="space-y-3" :item-key="row => row.application_id" :items="assignment.data.value ?? []" v-slot="{ item }">
+        <UiLink purpose="record" class="inline-flex items-center gap-2 text-info underline" :to="{ name: 'employer.applications.show', params: { id: item.application_id }, query: params }">
+          <UiAvatar :name="item.candidate_name" :src="item.candidate_avatar_url" :size="24" decorative />
+          <UiText as="span" inherit class="min-w-0 wrap-anywhere">{{ item.candidate_name }} · {{ item.job_title }}</UiText>
+        </UiLink>
+      </UiRecordList>
       <UiPagination class="mt-4" :page="assignment.meta.value.current_page ?? assignmentPage" :last-page="assignment.meta.value.last_page" size="md" compact @update:page="assignmentPage = $event" />
     </WorkspaceStatus>
   </UiModal>

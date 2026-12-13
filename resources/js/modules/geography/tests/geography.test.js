@@ -79,10 +79,28 @@ describe('FormLocationSelect', () => {
 
         await input.trigger('focus');
         const germany = wrapper.findAll('[role="option"]').find((option) => option.text().includes('Germany'));
+        expect(germany?.text()).toBe('Germany');
         expect(germany?.get('img').attributes('src')).toContain('/de.svg');
         await choose(wrapper, 'Country', 'Germany');
         expect(input.element.parentElement.querySelector('img')?.getAttribute('src')).toContain('/de.svg');
         expect(wrapper.props('modelValue').country).toBe('DE');
+    });
+
+    it('never substitutes technical identifiers for pending labels or duplicate place names', async () => {
+        api.get.mockImplementation(async (url, params) => url === '/v1/regions/101/cities'
+            ? page([201, 202].map((id) => ({ ...vilnius, id, code: 'LT-VNO', external_id: 'external-' + id })))
+            : respond(url, params));
+        const wrapper = selected({ country: 'LT', region: 101, city: 201 });
+        for (const field of wrapper.findAll('[role="combobox"]')) expect(field.element.value).toBe('');
+        await flushPromises();
+        await wrapper.get('#my-location-region').trigger('focus');
+        expect(wrapper.findAll('#my-location-region-listbox [role="option"]').map((row) => row.text())).toEqual(['Vilniaus apskritis', 'Kauno apskritis']);
+        await wrapper.get('#my-location-region').trigger('blur');
+        await wrapper.get('#my-location-city').trigger('focus');
+        const cities = wrapper.findAll('#my-location-city-listbox [role="option"]');
+        expect(cities.map((row) => row.text())).toEqual(['Vilnius City', 'Vilnius City']);
+        await cities[1].trigger('click');
+        expect(wrapper.props('modelValue')).toEqual({ country: 'LT', region: 101, city: 202 });
     });
 
     it('labels the location group and disables it only while unavailable', async () => {
@@ -295,10 +313,10 @@ describe('Admin geography', () => {
         expect(api.get.mock.calls.map(([url]) => url)).toEqual(['/v1/admin/geography/countries']);
 
         const branch = (name) => wrapper.findAll('button[aria-expanded]').find((button) => button.text() === name);
-        await branch('Lithuania LT').trigger('click');
+        await branch('Lithuania').trigger('click');
         await flushPromises();
         expect(api.get.mock.calls.map(([url]) => url)).toEqual(['/v1/admin/geography/countries', '/v1/admin/geography/countries/LT/regions']);
-        await branch('Vilniaus apskritis LT-VL').trigger('click');
+        await branch('Vilniaus apskritis').trigger('click');
         await flushPromises();
         expect(wrapper.text()).toContain('Vilnius');
         expect(api.get.mock.calls.map(([url]) => url)).not.toContain('/v1/admin/geography/regions/102/cities');
@@ -306,8 +324,8 @@ describe('Admin geography', () => {
         await wrapper.get('button[aria-label="Page 2"]').trigger('click');
         await flushPromises();
         expect(api.get).toHaveBeenLastCalledWith('/v1/admin/geography/regions/101/cities', expect.objectContaining({ params: expect.objectContaining({ page: 2 }) }));
-        expect(branch('Vilniaus apskritis LT-VL').attributes('aria-expanded')).toBe('true');
-        await branch('Vilniaus apskritis LT-VL').trigger('click');
+        expect(branch('Vilniaus apskritis').attributes('aria-expanded')).toBe('true');
+        await branch('Vilniaus apskritis').trigger('click');
         expect(wrapper.text()).not.toContain('Vilnius');
     });
 });

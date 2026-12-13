@@ -58,7 +58,7 @@ const openings = computed(() => formatNumber(props.company.jobs_count, {}, langu
                 <p v-if="profile?.short_description || company.description" class="line-clamp-3 text-body text-secondary wrap-anywhere">
                     {{ profile?.short_description || company.description }}
                 </p>
-                <p v-if="location" class="flex min-w-0 items-start gap-2 text-sm text-secondary wrap-anywhere">
+                <p v-if="location" class="flex min-w-0 items-center gap-2 text-sm text-secondary wrap-anywhere">
                     <UiCountryFlag :code="headquarters?.country_code ?? profile?.country_code"><UiIcon name="location" class="shrink-0" /></UiCountryFlag>
                     <span>{{ location }}</span>
                 </p>

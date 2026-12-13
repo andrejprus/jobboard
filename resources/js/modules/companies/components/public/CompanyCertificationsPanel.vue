@@ -18,7 +18,7 @@ const { text: t } = useLanguageStore();
         <UiHeading as="h2" size="md">{{ t('company.directory.field.certification_ids') }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
             <UiCard variant="surface" as="li" v-for="certificate in certifications" :key="certificate.id" class="ui-section-flow content-start p-4">
-                <UiHeading as="h3" size="sm" class="flex items-start gap-2 wrap-anywhere">
+                <UiHeading as="h3" size="sm" class="flex items-center gap-2 wrap-anywhere">
                     <UiIcon name="certificate" size="navigation" class="text-primary" />
                     {{ certificate.title }}
                 </UiHeading>

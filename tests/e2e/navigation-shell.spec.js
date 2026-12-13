@@ -12,13 +12,13 @@ async function expectIconBesideText(control, labelSelector) {
         while (text && !text.textContent.trim()) text = walker.nextNode();
         const range = document.createRange();
         range.selectNodeContents(text);
-        const firstLine = range.getClientRects()[0];
+        const bounds = range.getBoundingClientRect();
         return {
-            beside: firstLine.left >= icon.right - 1 || firstLine.right <= icon.left + 1,
-            sameRow: firstLine.top < icon.bottom && firstLine.bottom > icon.top,
+            beside: bounds.left >= icon.right - 1 || bounds.right <= icon.left + 1,
+            centered: Math.abs(bounds.top + bounds.height / 2 - icon.top - icon.height / 2) <= 2,
         };
     }, labelSelector);
-    expect(positions).toEqual({ beside: true, sameRow: true });
+    expect(positions).toEqual({ beside: true, centered: true });
 }
 
 async function expectRightmostFlag(header, code) {
@@ -27,17 +27,23 @@ async function expectRightmostFlag(header, code) {
     await expect(trigger).toBeVisible();
     await expect(flag).toHaveAttribute('src', flagAssetPattern(code));
     await expect.poll(() => flag.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
-    await expect(trigger.locator('svg')).toHaveCount(0);
-    await expect(trigger.locator('[lang]')).toHaveClass('sr-only');
+    const indicator = trigger.locator('svg');
+    await expect(indicator).toHaveCount(1);
+    await expect(indicator).toBeVisible();
+    await expect(trigger.locator('[lang]')).toHaveClass(/\bsr-only\b/);
     const toolbar = await header.locator('.public-navigation-bar').boundingBox();
     const button = await trigger.boundingBox();
+    for (const part of [flag, indicator]) {
+        const rect = await part.boundingBox();
+        expect(Math.abs(button.y + button.height / 2 - rect.y - rect.height / 2)).toBeLessThan(1);
+    }
     expect(button.width).toBeGreaterThanOrEqual(44);
     expect(button.height).toBeGreaterThanOrEqual(44);
     expect(button.x + button.width).toBeCloseTo(toolbar.x + toolbar.width, 0);
     return trigger;
 }
 
-test('icons stay beside the first line of labels in registration and the mobile cabinet', async ({ page }) => {
+test('icons stay centered beside labels in registration and the mobile cabinet', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/register');
     const main = page.getByRole('main');

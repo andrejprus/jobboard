@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
 import { computed, inject, nextTick, ref, watch, type Ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -19,7 +21,7 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const { text: t } = useLanguageStore();
-const filters = ref<HTMLElement | null>(null);
+const filters = ref<InstanceType<typeof UiRegion> | null>(null);
 const confirmedAll = ref(false);
 const selectedCompany = inject<Ref<{ id: number } | undefined>>('selectedEmployerCompany', ref(undefined));
 const company = computed(() => {
@@ -88,7 +90,7 @@ async function mark(id?: string | number) {
         </template>
     </PageHeader>
 
-    <nav ref="filters" :aria-label="t('navigation.notifications')" class="mb-4 flex flex-wrap items-center gap-2" tabindex="-1">
+    <UiRegion as="nav" layout="actions" ref="filters" :aria-label="t('navigation.notifications')" class="mb-4 items-center" tabindex="-1">
         <UiButton icon="notifications" :to="destination(false, category)" :variant="onlyUnread ? 'secondary' : 'primary'"
             :aria-current-value="onlyUnread ? 'false' : 'page'">{{ t('candidate.dashboard.allNotifications') }}</UiButton>
         <UiButton icon="notifications" :to="destination(true, category)" :variant="onlyUnread ? 'primary' : 'secondary'"
@@ -96,11 +98,11 @@ async function mark(id?: string | number) {
         <FormField icon="notifications" :label="t('notifications.category.label')">
             <FormSelect :model-value="category ?? ''" :options="choices" @update:model-value="selectCategory" />
         </FormField>
-    </nav>
+    </UiRegion>
 
-    <p class="sr-only" role="status">{{ data ? readableCount : '' }}</p>
-    <p v-if="saveError" role="alert" class="mb-3 text-sm text-danger">{{ errorMessage(saveError, t('errors.saveFailed')) }}</p>
-    <p v-if="confirmedAll" role="status" class="mb-3 text-sm text-success">{{ t('notifications.inbox.allMarkedRead') }}</p>
+    <UiText inherit class="sr-only" role="status">{{ data ? readableCount : '' }}</UiText>
+    <UiText inherit v-if="saveError" role="alert" class="mb-3 text-sm text-danger">{{ errorMessage(saveError, t('errors.saveFailed')) }}</UiText>
+    <UiText inherit v-if="confirmedAll" role="status" class="mb-3 text-sm text-success">{{ t('notifications.inbox.allMarkedRead') }}</UiText>
     <NotificationList :entries="data?.data" :audience="audience" :company-id="company" :loading="isFetching" :busy="saving"
         :error="error ? errorMessage(error, t('errors.sectionLoadFailed')) : undefined"
         :empty-title="onlyUnread ? t('notifications.inbox.noUnread') : undefined"

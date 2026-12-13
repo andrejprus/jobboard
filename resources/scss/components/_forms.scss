@@ -43,10 +43,30 @@
         }
     }
 
+    .form-group {
+        min-inline-size: 0;
+
+        > legend {
+            line-height: var(--ui-line-heading);
+            overflow-wrap: anywhere;
+        }
+
+        > legend > .ui-icon { color: var(--ui-color-info); }
+    }
+
     .form-label, .form-legend {
+        font-size: var(--ui-font-secondary);
+        line-height: var(--ui-line-form);
         color: var(--ui-color-text);
         font-weight: var(--ui-weight-semibold);
         overflow-wrap: anywhere;
+    }
+
+    :where(.form-label, .form-affix, legend):has(> .ui-icon:first-child) {
+        display: inline-flex;
+        align-items: center;
+        min-inline-size: 0;
+        max-inline-size: 100%;
     }
 
     .form-description, .form-error, .form-hint, .form-affix {
@@ -65,15 +85,23 @@
         color: var(--ui-color-danger);
     }
 
+    .form-field:has(> .form-error) > .form-label {
+        color: var(--ui-color-danger);
+    }
+
+    .form-error:not(.sr-only) {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-2);
+        font-weight: var(--ui-weight-medium);
+    }
+
     .form-control, .form-editor {
         box-sizing: border-box;
         inline-size: 100%;
         min-inline-size: 0;
         min-block-size: var(--ui-input-height);
         padding: var(--ui-space-2) var(--ui-space-3);
-        border: var(--ui-border-width) solid var(--ui-color-input-border);
-        border-radius: var(--ui-radius-md);
-        background-color: var(--ui-color-surface);
         color: var(--ui-color-text);
         font: inherit;
         line-height: var(--ui-line-form);
@@ -85,29 +113,43 @@
         }
     }
 
-    .form-control::placeholder {
-        color: var(--ui-color-text-muted);
-        opacity: 1;
-    }
+    // Standalone fields and compound inputs share one surface and a single focus ring.
+    .form-control,
+    .form-editor,
+    .form-input-layout:has(> select[multiple]),
+    .form-input-layout:has(> .form-control):has(> .form-affix, > .form-input-actions > *) {
+        border: var(--ui-border-width) solid var(--ui-color-input-border);
+        border-radius: var(--ui-field-radius);
+        background-color: var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-card);
+        transition: border-color var(--ui-motion-fast), box-shadow var(--ui-motion-fast);
 
-    .form-control:focus, .form-editor:focus {
-        border-color: var(--ui-color-focus);
-        @include ui.focus-ring(var(--ui-focus-offset-compact));
-        box-shadow: none;
+        @media (hover: hover) {
+            &:hover:not(:disabled, [readonly], [aria-readonly='true'], :has(> .form-control:is(:disabled, [readonly]))) {
+                border-color: var(--ui-color-text-secondary);
+            }
+        }
+
+        &:is(:focus, :has(> .form-control:focus)) {
+            border-color: var(--ui-color-focus);
+            box-shadow: var(--ui-field-focus-shadow);
+            @include ui.focus-ring(var(--ui-focus-offset-compact));
+        }
+
+        &:is([data-invalid], [aria-invalid='true'], :has(> .form-control[aria-invalid='true'])) {
+            border-color: var(--ui-color-danger);
+            background-color: color-mix(in srgb, var(--ui-color-danger-bg) 22%, var(--ui-color-surface));
+        }
+
+        &:is(:disabled, [readonly], [aria-readonly='true'], :has(> .form-control:is(:disabled, [readonly]))) {
+            background-color: var(--ui-color-surface-muted);
+            color: var(--ui-color-text-secondary);
+            box-shadow: none;
+        }
     }
 
     .form-action:focus-visible, .form-choice-input:focus-visible, .form-summary button:focus-visible {
         @include ui.focus-ring(var(--ui-focus-offset-compact));
-    }
-
-    .form-control:is([aria-invalid='true']), .form-editor:is([aria-invalid='true']) {
-        border-color: var(--ui-color-danger);
-    }
-
-    .form-control:is(:disabled, [readonly]), .form-editor[aria-readonly='true'] {
-        background-color: var(--ui-color-surface-muted);
-        color: var(--ui-color-text-secondary);
-        opacity: 1;
     }
 
     .form-control:disabled, .form-action:disabled {
@@ -138,17 +180,9 @@
     .form-input-layout:has(> .form-control):has(> .form-affix, > .form-input-actions > *) {
         flex-wrap: nowrap;
         gap: 0;
-        border: var(--ui-border-width) solid var(--ui-color-input-border);
-        border-radius: var(--ui-radius-md);
-        background-color: var(--ui-color-surface);
 
-        &:has(> .form-control:focus) {
-            border-color: var(--ui-color-focus);
-            @include ui.focus-ring(var(--ui-focus-offset-compact));
-        }
-
-        &[data-invalid], &:has(> .form-control[aria-invalid='true']) { border-color: var(--ui-color-danger); }
-        &:has(> .form-control:is(:disabled, [readonly])) { background-color: var(--ui-color-surface-muted); }
+        &:has(> .form-control:focus) > .form-affix { color: var(--ui-color-focus); }
+        &:has(> .form-control[aria-invalid='true']) > .form-affix { color: var(--ui-color-danger); }
 
         > .form-control {
             min-block-size: calc(var(--ui-input-height) - 2 * var(--ui-border-width));
@@ -156,7 +190,13 @@
             border-radius: inherit;
             background-color: transparent;
             outline: 0;
-            &:focus { outline: 0; box-shadow: none; }
+            box-shadow: none;
+            transition: none;
+            &:is(:focus, :hover, :disabled, [readonly], [aria-invalid='true']) {
+                outline: 0;
+                box-shadow: none;
+                background-color: transparent;
+            }
         }
 
         > select.form-control[multiple] {
@@ -179,11 +219,6 @@
         padding-inline: var(--ui-space-1);
 
         &:not(:has(> *)) { display: none; }
-    }
-
-    .form-textarea-layout > .form-input-actions {
-        align-self: flex-start;
-        padding-block-start: var(--ui-space-1);
     }
 
     .form-input-spinner { margin-inline: var(--ui-space-2); }
@@ -332,6 +367,9 @@
     }
 
     .form-summary-list button {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ui-space-1);
         min-block-size: var(--ui-hit-area-min, var(--ui-space-6));
     }
 
@@ -342,17 +380,23 @@
         text-underline-offset: var(--ui-border-emphasis-width);
     }
 
-    .form-choice, .form-choice-list {
+    .form-choice-list {
         min-inline-size: 0;
     }
 
     .form-choice {
+        font-weight: var(--ui-weight-medium);
         display: flex;
         align-items: center;
         gap: var(--ui-space-2);
         min-inline-size: var(--ui-hit-area-min, 0px);
         min-block-size: var(--ui-input-height);
         overflow-wrap: anywhere;
+
+        > .ui-icon { color: var(--ui-color-text-secondary); }
+        &:has(> :checked) > .ui-icon { color: var(--ui-color-primary); }
+        &:has(> :enabled) { cursor: pointer; }
+        &:has(> :disabled) { color: var(--ui-color-disabled); cursor: not-allowed; }
     }
 
     .form-choice-input {
@@ -470,14 +514,15 @@
     }
 
     .form-file-drop {
-        padding: var(--ui-space-4);
+        padding: var(--ui-space-5);
+        background: var(--ui-color-canvas);
         border: var(--ui-border-width) dashed var(--ui-color-input-border);
         border-radius: var(--ui-radius-md);
     }
 
-    .form-file-drop[data-dragging] {
+    .form-file-drop:is([data-dragging], :focus-within) {
         border-color: var(--ui-color-primary);
-        background-color: var(--ui-color-surface-muted);
+        background-color: var(--ui-color-info-bg);
     }
 
     .resume-preview-frame {

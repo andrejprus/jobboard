@@ -141,7 +141,7 @@ async function submit() {
       <ul v-else class="min-w-0 divide-y divide-control">
         <li v-for="row in rows" :key="row.id" class="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3">
           <div class="min-w-0 flex-1 basis-52 space-y-1">
-            <div class="flex items-start gap-2 text-sm font-semibold text-strong">
+            <div class="flex items-center gap-2 text-sm font-semibold text-strong">
               <FileIcon :mime="row.mime" size="button" />
               <span class="min-w-0 wrap-anywhere">{{ row.name }}</span>
             </div>

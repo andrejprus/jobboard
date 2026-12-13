@@ -38,6 +38,9 @@ test('role cards open next to the login form from the menu and stack below it on
             await page.reload();
             await expect(panel).toBeVisible();
         }
+        const icon = await form.locator('.auth-panel-icon svg').boundingBox();
+        const label = await form.locator('h1').boundingBox();
+        expect(Math.abs(icon.y + icon.height / 2 - label.y - label.height / 2)).toBeLessThan(1);
         const left = await form.boundingBox();
         const right = await panel.boundingBox();
         if (width >= 1024) {
@@ -55,6 +58,8 @@ test('role cards open next to the login form from the menu and stack below it on
         const button = card.getByRole('button');
         await expect(button.locator('svg')).toBeVisible();
         await button.press('Enter');
+        await expect(card).toHaveAttribute('data-selected', 'true');
+        await expect(panel.locator('[data-selected]')).toHaveCount(1);
         await expect(page.locator('#email')).toBeFocused();
         await expect(page.locator('#email')).toHaveValue(accounts[role].email);
         await expect(page.locator('#password')).toHaveValue(accounts[role].password);

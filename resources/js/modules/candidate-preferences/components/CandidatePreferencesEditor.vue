@@ -213,7 +213,7 @@ function removeLocation(kind, value) {
 function locationItems(kind) {
     return form[`preferred_${kind}`].map((value) => {
         const record = locations[kind][value];
-        const label = record?.labels?.[locale.value] ?? record?.name ?? String(value);
+        const label = record?.labels?.[locale.value] ?? record?.name ?? geoText(kind);
 
         return { value, label, removeLabel: geoText('removePreference', { name: label }) };
     });

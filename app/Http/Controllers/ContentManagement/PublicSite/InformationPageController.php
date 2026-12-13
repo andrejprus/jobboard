@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers\ContentManagement\PublicSite;
 
-use App\Queries\ContentManagement\PlatformContent;
-use App\Services\ContentManagement\RichTextDocument;
+use App\Services\ContentManagement\FaqPage;
 use App\Services\Localization\ManagedLanguage;
 use App\Support\PublicPage;
 use Illuminate\Http\Request;
@@ -59,35 +58,14 @@ final class InformationPageController
         ]);
     }
 
-    public function faq(ManagedLanguage $languages, PlatformContent $platformContent, PublicPage $seo): Response
+    public function faq(FaqPage $faq, PublicPage $seo): Response
     {
-        $locale = app()->getLocale();
-        $messages = $languages->publishedPageEntries($locale, ['faq', 'home', 'navigation', 'public']);
-        $entry = $platformContent->findPublished('faq', $locale);
-        $description = $messages['public.faq.description'];
-        $title = $messages['navigation.footer.help'];
-        $body = '';
-        $document = $entry === null ? null : json_decode($entry->body_document ?? 'null', true);
-        $questions = [];
-        if ($entry !== null && $entry->locale === $locale) {
-            $title = $entry->title;
-            $body = is_array($document) ? RichTextDocument::html($document) : '<p>'.nl2br(e($entry->body), false).'</p>';
-        } else {
-            $topics = json_decode(file_get_contents(resource_path('js/modules/public/content/faq-topics.json')), true, flags: JSON_THROW_ON_ERROR);
-            foreach ($topics as $topic) {
-                $fromHome = str_starts_with($topic, 'home.faq.');
-                $questionKey = $fromHome ? $topic.'Title' : 'faq.entries.'.$topic.'.question';
-                $answerKey = $fromHome ? $topic.'Text' : 'faq.entries.'.$topic.'.answer';
-                if (isset($messages[$questionKey], $messages[$answerKey])) {
-                    $questions[] = ['label' => $messages[$questionKey], 'items' => [$messages[$answerKey]]];
-                }
-            }
-        }
+        $content = $faq->content(app()->getLocale());
 
         return PublicPage::render([
-            ...$seo->metadata(route('web.public.faq', absolute: false), $title, $description, $body !== '' || $questions !== []),
+            ...$seo->metadata(route('web.public.faq', absolute: false), $content['title'], $content['intro'], $content['bodyHtml'] !== '' || $content['faqGroups'] !== []),
             'publicEntry' => 'resources/js/modules/public/pages/FaqView.vue',
-            'publicContent' => ['title' => $title, 'intro' => $description, 'bodyHtml' => $body, 'sections' => $questions],
+            'publicContent' => $content,
         ]);
     }
 }

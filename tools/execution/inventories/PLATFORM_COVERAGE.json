@@ -4,7 +4,7 @@
     {
       "module": "admin",
       "pages": 23,
-      "components": 45,
+      "components": 61,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -31,7 +31,7 @@
     {
       "module": "applications",
       "pages": 3,
-      "components": 6,
+      "components": 7,
       "apiOperations": 14,
       "factories": 1,
       "translatedEnums": 3,
@@ -67,7 +67,7 @@
     {
       "module": "candidate",
       "pages": 2,
-      "components": 2,
+      "components": 4,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -94,7 +94,7 @@
     {
       "module": "candidate-profile",
       "pages": 3,
-      "components": 15,
+      "components": 21,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -121,7 +121,7 @@
     {
       "module": "companies",
       "pages": 5,
-      "components": 26,
+      "components": 30,
       "apiOperations": 24,
       "factories": 9,
       "translatedEnums": 18,
@@ -148,7 +148,7 @@
     {
       "module": "employer",
       "pages": 1,
-      "components": 1,
+      "components": 6,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -175,7 +175,7 @@
     {
       "module": "identity",
       "pages": 10,
-      "components": 12,
+      "components": 15,
       "apiOperations": 38,
       "factories": 0,
       "translatedEnums": 3,
@@ -193,7 +193,7 @@
     {
       "module": "interviews",
       "pages": 3,
-      "components": 4,
+      "components": 7,
       "apiOperations": 7,
       "factories": 1,
       "translatedEnums": 4,
@@ -220,7 +220,7 @@
     {
       "module": "jobs",
       "pages": 16,
-      "components": 44,
+      "components": 64,
       "apiOperations": 28,
       "factories": 2,
       "translatedEnums": 19,
@@ -301,7 +301,7 @@
     {
       "module": "public",
       "pages": 13,
-      "components": 13,
+      "components": 29,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -310,7 +310,7 @@
     {
       "module": "recruitment",
       "pages": 9,
-      "components": 16,
+      "components": 19,
       "apiOperations": 8,
       "factories": 0,
       "translatedEnums": 1,
@@ -364,7 +364,7 @@
     {
       "module": "settings",
       "pages": 7,
-      "components": 13,
+      "components": 20,
       "apiOperations": 22,
       "factories": 2,
       "translatedEnums": 1,
@@ -373,7 +373,7 @@
     {
       "module": "shared",
       "pages": 0,
-      "components": 170,
+      "components": 177,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,

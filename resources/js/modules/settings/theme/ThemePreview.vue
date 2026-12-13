@@ -18,6 +18,7 @@ const searchUrl = computed(() => router.resolve({ name: 'jobs', query: { q: keyw
 
 <template>
   <div class="min-w-0 space-y-3 rounded-lg border border-subtle bg-canvas p-3 text-strong sm:p-4"
+    :data-theme-preview="props.published ? undefined : true"
     :data-test="props.published ? 'theme-preview-published' : 'theme-preview'">
     <p class="text-meta font-semibold text-secondary">{{ props.published ? t('platform_theme.current') : t('platform_theme.draft') }}</p>
     <div class="mx-auto w-full min-w-0" :data-preview-size="props.size"

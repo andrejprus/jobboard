@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import GlossaryTermFields from '../components/GlossaryTermFields.vue';
+import GlossaryTranslation from '../components/GlossaryTranslation.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
@@ -6,7 +10,6 @@ import { apiValidationErrors } from '@/api/errors';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
-import FormInput from '@/components/forms/FormInput.vue';
 import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
@@ -21,7 +24,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { formatNumber } from '@/localization/format';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { terminologyApi, type Locale, type MemoryRow, type MemorySearch, type Term, type TermPage } from '../api/terminology';
 import { useAdminQuery } from '../composables/useAdminQuery';
 
@@ -61,7 +64,7 @@ const busy = ref(false);
 const notice = ref('');
 const actionError = ref('');
 const fieldErrors = ref<Record<string, string[]>>({});
-const form = reactive({
+const form = ref({
     source_locale: '', target_locale: '', source_term: '', preferred_translation: '',
     context: '', notes: '', alternatives: '', forbidden: '', is_required: false,
 });
@@ -113,7 +116,7 @@ function editTerm(term?: Term) {
     actionError.value = '';
     fieldErrors.value = {};
     editor.value = { id: term?.id ?? null };
-    Object.assign(form, {
+    Object.assign(form.value, {
         source_locale: term?.source_locale ?? sourceOptions.value.find(({ value }) => value !== target.value)?.value ?? '',
         target_locale: term?.target_locale ?? target.value,
         source_term: term?.source_term ?? '',
@@ -127,9 +130,7 @@ function editTerm(term?: Term) {
 }
 
 const lines = (value: string) => [...new Set(value.split(/\r?\n/).map(line => line.trim()).filter(Boolean))];
-const termPayload = computed(() => ({ ...form, alternatives: lines(form.alternatives), forbidden: lines(form.forbidden) }));
-const listErrors = (list: string) => Object.entries(fieldErrors.value)
-    .filter(([name]) => name === list || name.startsWith(`${list}.`)).flatMap(([, errors]) => errors);
+const termPayload = computed(() => ({ ...form.value, alternatives: lines(form.value.alternatives), forbidden: lines(form.value.forbidden) }));
 
 async function save() {
     if (editor.value === null || busy.value) return;
@@ -139,8 +140,8 @@ async function save() {
     try {
         await terminologyApi.save(termPayload.value, editor.value.id);
         editor.value = null;
-        if (target.value !== form.target_locale) memoryInput.value = null;
-        target.value = form.target_locale;
+        if (target.value !== form.value.target_locale) memoryInput.value = null;
+        target.value = form.value.target_locale;
         notice.value = label('saved');
         await glossaryPage();
     } catch (error) {
@@ -166,7 +167,7 @@ onMounted(loadLanguages);
 </script>
 
 <template>
-  <section class="space-y-4">
+  <UiRegion as="section" class="space-y-4">
     <PageHeader :title="label('title')" :description="label('description')" />
     <StateBlock v-if="languages.loading.value" state="loading" />
     <StateBlock v-else-if="languages.error.value" state="error" :message="languages.error.value" :action-label="t('common.retry')" @action="loadLanguages" />
@@ -175,10 +176,10 @@ onMounted(loadLanguages);
       <FormField name="target_locale" icon="languages" :label="label('target_locale')" class="max-w-sm">
         <FormSelect v-model="target" flag-kind="language" :options="targetOptions" @change="changeTarget" />
       </FormField>
-      <p v-if="notice" role="status" class="text-sm text-success">{{ notice }}</p>
+      <UiText inherit v-if="notice" role="status" class="text-sm text-success">{{ notice }}</UiText>
       <UiTabs :items="tabs" :label="label('title')">
         <template #glossary>
-          <div class="space-y-4">
+          <UiRegion class="space-y-4">
             <UiForm validation-route="audience.admin.translation-terminology.glossary" class="flex flex-wrap items-start gap-3" @submit="searchGlossary">
               <FormField name="q" icon="search" :label="label('search')">
                 <FormSearchActions>
@@ -195,27 +196,20 @@ onMounted(loadLanguages);
               :loading="results.loading.value" :error="results.error.value" :error-state="results.errorState.value" :empty-title="label('empty_glossary')"
               @retry="glossaryPage(page)" @update:page="glossaryPage">
               <template #cell-source_term="{ row }">
-                <span class="wrap-anywhere" :lang="term(row).source_locale" dir="auto">{{ term(row).source_term }}</span>
+                <UiText as="span" inherit class="wrap-anywhere" :lang="term(row).source_locale" dir="auto">{{ term(row).source_term }}</UiText>
                 <UiFlagLabel class="ms-2 text-sm text-secondary" :locale="term(row).source_locale" :label="term(row).source_locale" />
               </template>
               <template #cell-preferred_translation="{ row }">
-                <UiFlagLabel :locale="term(row).target_locale"><bdi :lang="term(row).target_locale">{{ term(row).preferred_translation }}</bdi></UiFlagLabel>
-                <span v-if="term(row).is_required" class="ms-2 text-sm font-medium">{{ label('required_term') }}</span>
-                <details v-if="term(row).alternatives.length || term(row).forbidden.length || term(row).notes">
-                  <summary class="cursor-pointer text-sm text-secondary">{{ label('details') }}</summary>
-                  <p v-if="term(row).alternatives.length" class="wrap-anywhere" dir="auto">{{ label('alternatives_display') }} · {{ term(row).alternatives.join(', ') }}</p>
-                  <p v-if="term(row).forbidden.length" class="wrap-anywhere" dir="auto">{{ label('forbidden_display') }} · {{ term(row).forbidden.join(', ') }}</p>
-                  <p v-if="term(row).notes" class="wrap-anywhere" dir="auto">{{ term(row).notes }}</p>
-                </details>
+                <GlossaryTranslation :term="term(row)" />
               </template>
               <template #cell-actions="{ row }">
-                <div class="flex flex-wrap gap-2">
+                <UiRegion layout="actions">
                   <UiButton icon="edit" type="button" size="sm" variant="secondary" @click="editTerm(term(row))">{{ t('common.ui.edit') }}</UiButton>
                   <UiButton icon="delete" type="button" size="sm" variant="danger" @click="actionError = ''; deleting = term(row)">{{ label('delete') }}</UiButton>
-                </div>
+                </UiRegion>
               </template>
             </UiDataTable>
-          </div>
+          </UiRegion>
         </template>
         <template #memory>
           <UiForm validation-route="audience.admin.translation-terminology.memory" class="space-y-4" @submit="searchMemory">
@@ -227,20 +221,20 @@ onMounted(loadLanguages);
                 </template>
               </FormSearchActions>
             </FormField>
-            <div class="flex flex-wrap items-end gap-3">
+            <UiRegion class="flex flex-wrap items-end gap-3">
               <FormField name="domain" icon="link" :label="label('domain')">
                 <FormSelect v-model="domain" :options="domainOptions" :placeholder="label('all_domains')" />
               </FormField>
               <FormCheckbox icon="confirm" v-model="includeSimilar" :label="label('include_similar')" />
-            </div>
+            </UiRegion>
             <UiDataTable table-key="admin.translation-memory" v-if="memoryInput" :columns="memoryColumns"
               :rows="memoryRows" row-key="key" :caption="label('memory')" :loading="memory.loading.value" :error="memory.error.value" :error-state="memory.errorState.value"
               :empty-title="label('empty_memory')" @retry="searchMemory">
               <template #cell-source_text="{ row }">
-                <span class="wrap-anywhere" lang="en" dir="auto">{{ reviewed(row).source_text }}</span>
-                <bdi class="block break-all text-sm text-secondary">{{ reviewed(row).key }}</bdi>
+                <UiText as="span" inherit class="wrap-anywhere" lang="en" dir="auto">{{ reviewed(row).source_text }}</UiText>
+                <UiText as="bdi" inherit class="block break-all text-sm text-secondary">{{ reviewed(row).key }}</UiText>
               </template>
-              <template #cell-target_text="{ row }"><span class="wrap-anywhere" :lang="target" dir="auto">{{ reviewed(row).target_text }}</span></template>
+              <template #cell-target_text="{ row }"><UiText as="span" inherit class="wrap-anywhere" :lang="target" dir="auto">{{ reviewed(row).target_text }}</UiText></template>
               <template #cell-domain="{ row }">{{ domainLabel(reviewed(row).domain) }}</template>
               <template #cell-match="{ row }">{{ memoryMatchLabel(reviewed(row)) }}</template>
             </UiDataTable>
@@ -251,27 +245,18 @@ onMounted(loadLanguages);
 
     <UiModal :open="editor !== null" :busy="busy" :title="label(editor?.id ? 'edit' : 'create')" size="lg" @close="editor = null">
       <UiForm :validation-route="editor?.id ? 'audience.admin.translation-terminology.update' : 'audience.admin.translation-terminology.store'" :validation-values="termPayload" class="space-y-4" @submit="save">
-        <fieldset :disabled="busy" class="grid gap-3 sm:grid-cols-2">
-          <FormField name="source_locale" icon="languages" :label="label('source_locale')" :error="fieldErrors.source_locale" required><FormSelect v-model="form.source_locale" flag-kind="language" :options="sourceOptions" /></FormField>
-          <FormField name="target_locale" icon="languages" :label="label('target_locale')" :error="fieldErrors.target_locale" required><FormSelect v-model="form.target_locale" flag-kind="language" :options="targetOptions" /></FormField>
-          <FormField name="source_term" icon="languages" :label="label('source_term')" :error="fieldErrors.source_term" required><FormInput v-model.trim="form.source_term" maxlength="200" dir="auto" data-autofocus /></FormField>
-          <FormField name="preferred_translation" icon="languages" :label="label('preferred_translation')" :error="fieldErrors.preferred_translation" required><FormInput v-model.trim="form.preferred_translation" maxlength="200" dir="auto" /></FormField>
-          <FormField name="alternatives" icon="document" :label="label('alternatives')" :error="listErrors('alternatives')"><FormTextarea v-model="form.alternatives" rows="3" dir="auto" /></FormField>
-          <FormField name="forbidden" icon="document" :label="label('forbidden')" :error="listErrors('forbidden')"><FormTextarea v-model="form.forbidden" rows="3" dir="auto" /></FormField>
-          <FormField name="context" icon="document" :label="label('context')" :error="fieldErrors.context"><FormInput v-model.trim="form.context" maxlength="160" dir="auto" /></FormField>
-          <FormField name="notes" icon="document" :label="label('notes')" :error="fieldErrors.notes"><FormTextarea v-model.trim="form.notes" rows="2" maxlength="1000" dir="auto" /></FormField>
-          <FormCheckbox icon="confirm" v-model="form.is_required" :label="label('required')" />
-        </fieldset>
-        <p v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</p>
-        <div class="flex flex-wrap gap-3">
+        <GlossaryTermFields v-model="form" :busy="busy" :source-options="sourceOptions" :target-options="targetOptions"
+          :field-errors="fieldErrors" />
+        <UiText inherit v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</UiText>
+        <UiRegion class="flex flex-wrap gap-3">
           <UiButton icon="save" type="submit" :loading="busy">{{ label('save') }}</UiButton>
           <UiButton icon="close" type="button" variant="secondary" :disabled="busy" @click="editor = null">{{ t('editor.cancel') }}</UiButton>
-        </div>
+        </UiRegion>
       </UiForm>
     </UiModal>
     <UiConfirmDialog :open="deleting !== null" :title="label('delete_title')" :description="label('delete_description')"
       :confirm-label="label('delete')" :close-on-confirm="false" :loading="busy" @confirm="remove" @cancel="deleting = null">
-      <p v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</p>
+      <UiText inherit v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</UiText>
     </UiConfirmDialog>
-  </section>
+  </UiRegion>
 </template>

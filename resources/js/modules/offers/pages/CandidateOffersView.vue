@@ -1,4 +1,7 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
+import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
@@ -36,27 +39,25 @@ function updateOffer(updated) {
     <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" state="empty" :message="t('candidate.offers.empty')" />
     <template v-else>
-        <ul class="grid gap-4">
-            <li v-for="offer in data" :key="offer.id" :class="card">
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                    <div class="min-w-0 space-y-1 wrap-anywhere">
-                        <UiHeading as="h2" class="text-card-title">
-                            <UiLink v-if="filter === undefined" :to="{ name: 'candidate.offers', query: { offer_id: offer.id } }" purpose="record" :class="link">
-                                {{ offer.title }}
-                            </UiLink>
-                            <template v-else>{{ offer.title }}</template>
-                        </UiHeading>
-                        <p class="text-sm text-secondary">{{ offer.job }} · {{ offer.company }}</p>
-                    </div>
-                    <div class="text-sm text-secondary">
-                        <p>{{ t('offers.status.' + offer.status) }}</p>
-                        <time :datetime="offer.sent_at">{{ day(offer.sent_at) }}</time>
-                    </div>
-                </div>
-                <CandidateOfferPanel v-if="filter !== undefined" :key="offer.id" :application-id="offer.application_id"
-                    :offer-id="offer.id" @responded="updateOffer" />
-            </li>
-        </ul>
+        <UiRecordList class="grid gap-4" :items="data" :item-class="card" v-slot="{ item: offer }">
+            <UiRegion layout="actions" class="items-start justify-between">
+                <UiRegion class="min-w-0 space-y-1 wrap-anywhere">
+                    <UiHeading as="h2" class="text-card-title">
+                        <UiLink v-if="filter === undefined" :to="{ name: 'candidate.offers', query: { offer_id: offer.id } }" purpose="record" :class="link">
+                            {{ offer.title }}
+                        </UiLink>
+                        <template v-else>{{ offer.title }}</template>
+                    </UiHeading>
+                    <UiText inherit class="text-sm text-secondary">{{ offer.job }} · {{ offer.company }}</UiText>
+                </UiRegion>
+                <UiRegion class="text-sm text-secondary">
+                    <UiText inherit>{{ t('offers.status.' + offer.status) }}</UiText>
+                    <UiText as="time" inherit :datetime="offer.sent_at">{{ day(offer.sent_at) }}</UiText>
+                </UiRegion>
+            </UiRegion>
+            <CandidateOfferPanel v-if="filter !== undefined" :key="offer.id" :application-id="offer.application_id"
+                :offer-id="offer.id" @responded="updateOffer" />
+        </UiRecordList>
         <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />
     </template>
 </template>

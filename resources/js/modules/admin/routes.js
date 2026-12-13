@@ -32,7 +32,7 @@ export const adminRoutes = [
             { path: 'audit-log', name: 'admin.audit-log', component: loadCatalog, props: { page: 'audit-log' }, meta: { ability: 'admin.audit' } },
             { path: 'backup', name: 'admin.backup', component: () => import('./pages/AdminBackupView.vue'), props: { page: 'backup' }, meta: { ability: 'admin.technical' } },
             { path: 'avatar-media', name: 'admin.avatar-media', component: () => import('./pages/AdminAvatarMediaView.vue'), meta: { ability: 'admin.avatar-media' } },
-            { path: 'seo', name: 'admin.seo', component: () => import('./seo/AdminSeoView.vue'), meta: { ability: 'admin.seo' } },
+            { path: 'seo', name: 'admin.seo', component: () => import('./pages/AdminSeoView.vue'), meta: { ability: 'admin.seo' } },
             { path: 'settings', name: 'admin.settings', component: () => import('../settings/pages/AdminSettingsView.vue'), props: { page: 'settings' }, meta: { ability: 'admin.settings' } },
             { path: 'themes', name: 'admin.themes', component: () => import('../settings/pages/AdminThemeView.vue'), meta: { ability: 'admin.settings' } },
             { path: 'page-sections', name: 'admin.page-sections', component: () => import('../settings/pages/AdminJobDetailSectionsView.vue'), meta: { ability: 'admin.settings' } },

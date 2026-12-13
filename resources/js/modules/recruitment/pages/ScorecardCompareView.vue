@@ -1,10 +1,9 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
-
 import UiButton from '@/components/ui/UiButton.vue';
-import UiLink from '@/components/ui/UiLink.vue';
-import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -12,6 +11,8 @@ import { FormField, FormSelect } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { panel, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
+import UiMatrix from '@/components/tables/UiMatrix.vue';
+import ScorecardEvaluator from '../components/ScorecardEvaluator.vue';
 
 const route = useRoute();
 const template = ref('');
@@ -35,28 +36,15 @@ const { text: uiText } = useLanguageStore();
     <FormSelect v-model="template" :options="templates ?? []" :placeholder="uiText('employer.ui.choose-a-template')" />
   </FormField>
   <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <div :class="panel" class="overflow-x-auto">
-      <table v-if="scores?.length" class="w-full divide-y divide-subtle text-left text-sm">
-        <caption class="sr-only">{{ uiText('employer.scorecards.evaluatorGrouping') }}</caption>
-        <thead><tr><th scope="col" class="p-2">{{ uiText('employer.ui.criterion') }}</th>
-          <th v-for="score in scores" :key="score.id" scope="col" class="p-2">
-            <UiLink :to="scoped(pagePath('employer.applications.show', { id: score.application_id }))" purpose="record" class="inline-flex items-center gap-2">
-              <UiAvatar v-if="score.candidate?.name" :name="score.candidate.name" :src="score.candidate.avatar_url" :size="32" decorative />
-              <span class="min-w-0 wrap-anywhere">{{ score.candidate?.name ?? uiText('employer.ui.application-value1', undefined, { value1: (score.application_id) }) }}</span>
-            </UiLink>
-            <span class="mt-1 flex items-center gap-2 font-normal text-secondary">
-              <UiAvatar v-if="score.author" :name="score.author" :src="score.author_avatar_url" :size="24" decorative />
-              <span class="min-w-0 wrap-anywhere">{{ score.author ?? uiText('employer.ui.deleted-account') }}</span>
-            </span>
-          </th>
-        </tr></thead>
-        <tbody class="divide-y divide-subtle">
-          <tr v-for="criterion in criteria" :key="criterion"><th scope="row" class="p-2 font-medium">{{ criterion }}</th>
-            <td v-for="score in scores" :key="score.id" class="p-2">{{ score.ratings.find((rating) => rating.criterion === criterion)?.score ?? '—' }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-else class="text-sm text-secondary">{{ template ? uiText('employer.scorecards.assessmentsEmpty') : uiText('employer.scorecards.selectionRequired') }}</p>
-    </div>
+    <UiRegion :class="panel" class="overflow-x-auto">
+      <UiMatrix v-if="scores?.length" :columns="scores" :rows="criteria"
+          :caption="uiText('employer.scorecards.evaluatorGrouping')" :row-heading="uiText('employer.ui.criterion')">
+        <template #heading="{ column: score }"><ScorecardEvaluator :score="score" :scoped="scoped" /></template>
+        <template #default="{ row: criterion, column: score }">
+          {{ score.ratings.find((rating) => rating.criterion === criterion)?.score ?? '—' }}
+        </template>
+      </UiMatrix>
+      <UiText inherit v-else class="text-sm text-secondary">{{ template ? uiText('employer.scorecards.assessmentsEmpty') : uiText('employer.scorecards.selectionRequired') }}</UiText>
+    </UiRegion>
   </WorkspaceStatus>
 </template>

@@ -37,12 +37,10 @@ const { text: uiText } = useLanguageStore();
       <FormErrorSummary :errors="errors" focus-on-error />
       <FormField :label="uiText('employer.ui.default-vacancy-visibility')" name="default_job_visibility" :loading="saving"
         :error="validation.messages('default_job_visibility')" class="sm:max-w-sm">
-        <FormSelect v-model="form.default_job_visibility">
-          <template #options>
-            <option :value="JobStatus.Active">{{ uiText('common.ui.active') }}</option>
-            <option :value="JobStatus.Closed">{{ uiText('common.ui.closed') }}</option>
-          </template>
-        </FormSelect>
+        <FormSelect v-model="form.default_job_visibility" :options="[
+          { value: JobStatus.Active, label: uiText('common.ui.active') },
+          { value: JobStatus.Closed, label: uiText('common.ui.closed') },
+        ]" />
       </FormField>
       <OperationNotice :notice="notice" :problem="problem" />
       <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText('common.ui.save-settings') }}</UiButton>

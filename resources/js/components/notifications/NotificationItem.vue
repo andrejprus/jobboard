@@ -57,13 +57,13 @@ const target = computed<RouteLocationRaw | undefined>(() => {
 
 <template>
     <UiCard as="li" :padding="compact ? 'sm' : 'md'" class="min-w-0" data-test="notification-item">
-        <div class="grid layout-icon-content items-start gap-3">
-            <UiIcon :name="presentation.icon" class="mt-1 text-info" />
-            <div class="min-w-0 space-y-2">
-                <UiHeading :as="compact ? 'h3' : 'h2'" size="sm" class="wrap-anywhere">
-                    <UiLink v-if="target" purpose="record" :to="target" class="text-info underline" @click="$emit('navigate')">{{ title }}</UiLink>
-                    <template v-else>{{ title }}</template>
-                </UiHeading>
+        <div class="grid layout-icon-content items-center gap-x-3 gap-y-2">
+            <UiIcon :name="presentation.icon" class="text-info" />
+            <UiHeading :as="compact ? 'h3' : 'h2'" size="sm" class="wrap-anywhere">
+                <UiLink v-if="target" purpose="record" :to="target" class="text-info underline" @click="$emit('navigate')">{{ title }}</UiLink>
+                <template v-else>{{ title }}</template>
+            </UiHeading>
+            <div class="col-start-2 min-w-0 space-y-2">
                 <div class="flex flex-wrap items-center gap-2 text-sm text-secondary">
                     <span>{{ t(presentation.label) }}</span>
                     <time v-if="created" :datetime="entry.created_at ?? undefined">{{ created }}</time>

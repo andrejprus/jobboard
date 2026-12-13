@@ -16,8 +16,18 @@ defineProps<{
     errors?: string[];
     pending: boolean;
     savedTitle?: string;
+    canSave: boolean;
+    changed: boolean;
+    findingSearch: boolean;
+    lookupFailed: boolean;
+    savingChanges: boolean;
+    saveError: string;
+    notice: boolean;
+    saved: boolean;
 }>();
 defineEmits<{
+    save: [];
+    retry: [];
     draft: [keyword: string];
     search: [keyword: string];
     toggle: [flag: FlagFilter];
@@ -46,7 +56,13 @@ const visibleShortcuts = computed(() => shortcuts.filter(({ field }) => field !=
                 </p>
             </div>
         </div>
-        <slot name="action" />
+        <UiButton v-if="lookupFailed" class="job-search-save" variant="secondary" icon="refresh" :aria-label="t('jobs.search.retry')" @click="$emit('retry')">
+            <span class="job-search-save-label">{{ t('jobs.search.retry') }}</span>
+        </UiButton>
+        <UiButton v-else-if="canSave && (changed || !saved)" class="job-search-save" :variant="changed ? 'primary' : 'secondary'"
+            :disabled="findingSearch" :loading="savingChanges" :icon="changed ? 'save' : 'favorites'" :aria-label="t(changed ? 'jobs.ui.save-changes' : 'candidate.ui.save-search')" @click="$emit('save')">
+            <span class="job-search-save-label">{{ t(changed ? 'jobs.ui.save-changes' : 'candidate.ui.save-search') }}</span>
+        </UiButton>
         <JobSearchBar :validation-route="validationRoute" :keyword="filters.q ?? ''" :errors="errors" :pending="pending"
             @draft="$emit('draft', $event)" @search="$emit('search', $event)" />
         <div role="group" :aria-label="t('home.search.filters')" class="job-search-quick">
@@ -55,6 +71,13 @@ const visibleShortcuts = computed(() => shortcuts.filter(({ field }) => field !=
                 {{ t(fieldLabels[field]) }}
             </UiButton>
         </div>
-        <div v-if="$slots.feedback" class="job-search-feedback space-y-2"><slot name="feedback" /></div>
+        <div v-if="lookupFailed || saveError || (notice && !changed)" class="job-search-feedback space-y-2">
+            <p v-if="lookupFailed" role="alert" class="text-sm text-danger">{{ t('errors.sectionLoadFailed') }}</p>
+            <p v-if="saveError" role="alert" class="text-sm text-danger">{{ saveError }}</p>
+            <p v-if="notice && !changed" role="status" class="flex flex-wrap items-center gap-2 text-sm text-success">
+                <UiIcon name="success" />{{ t('jobs.search.saved') }}
+                <UiButton icon="favorites" variant="secondary" size="sm" :to="{ name: 'candidate.saved-searches' }">{{ t('navigation.candidate.saved-searches') }}</UiButton>
+            </p>
+        </div>
     </header>
 </template>

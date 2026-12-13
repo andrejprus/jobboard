@@ -1,4 +1,6 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -93,45 +95,43 @@ function removeMember(candidate) {
     </template>
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
-  <div class="grid min-w-0 items-start gap-4" :class="{ 'lg:grid-cols-3': selectedList }">
-    <section :class="panel" class="min-w-0">
+  <UiRegion class="grid min-w-0 items-start gap-4" :class="{ 'lg:grid-cols-3': selectedList }">
+    <UiRegion as="section" :class="panel" class="min-w-0">
       <UiForm validation-route="audience.employer.candidate-lists.store" class="grid gap-3 border-b border-subtle pb-4" @submit="create">
         <FormField name="name" icon="profile" id="candidate-list-name" :label="t('candidate.search.listName')" :error="errors.name">
           <FormInput v-model.trim="name" maxlength="150" required />
         </FormField>
         <UiButton icon="add" type="submit" class="justify-self-start" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('candidate.search.createList') }}</UiButton>
       </UiForm>
-      <div class="mt-4">
+      <UiRegion class="mt-4">
         <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
-          <ul v-if="lists?.length" class="grid gap-2">
-            <li v-for="list in lists" :key="list.id" class="flex flex-wrap items-center gap-1">
-              <UiButton icon="list-details" class="min-w-0 flex-1 justify-start wrap-anywhere text-start"
-                :aria-pressed="selectedList?.id === list.id" :variant="selectedList?.id === list.id ? 'secondary' : 'ghost'"
-                @click="selectList(list)">{{ list.name }}</UiButton>
-              <UiButton icon="delete" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: list.name })"
-                @click="deleting = list">{{ t('common.ui.remove') }}</UiButton>
-            </li>
-          </ul>
+          <UiRecordList v-if="lists?.length" class="grid gap-2" :items="lists"
+            item-class="flex flex-wrap items-center gap-1" v-slot="{ item: list }">
+            <UiButton icon="list-details" class="min-w-0 flex-1 justify-start wrap-anywhere text-start"
+              :aria-pressed="selectedList?.id === list.id" :variant="selectedList?.id === list.id ? 'secondary' : 'ghost'"
+              @click="selectList(list)">{{ list.name }}</UiButton>
+            <UiButton icon="delete" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: list.name })"
+              @click="deleting = list">{{ t('common.ui.remove') }}</UiButton>
+          </UiRecordList>
           <StateBlock v-else :title="t('candidate.search.noLists')" />
           <UiPagination class="mt-4" :page="listPage" :last-page="meta.last_page ?? 1" size="md" compact @update:page="listPage = $event" />
         </WorkspaceStatus>
-      </div>
-    </section>
-    <section v-if="selectedList" :class="panel" class="ui-section-flow lg:col-span-2" :aria-label="selectedList.name">
+      </UiRegion>
+    </UiRegion>
+    <UiRegion as="section" layout="flow" v-if="selectedList" :class="panel" class="lg:col-span-2" :aria-label="selectedList.name">
       <UiHeading class="wrap-anywhere">{{ selectedList.name }}</UiHeading>
       <WorkspaceStatus :loading="members.loading.value" :error="members.error.value" :error-state="members.errorState.value" @retry="members.load">
-        <ul v-if="members.data.value?.length" class="divide-y divide-subtle">
-          <li v-for="candidate in members.data.value" :key="candidate.id" class="flex min-w-0 flex-wrap items-start gap-2">
-            <CandidateSummary :candidate="candidate" class="min-w-0 flex-1 wrap-anywhere" />
-            <UiButton icon="delete" class="m-2" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: candidate.name })"
-              :disabled="saving" @click="removeMember(candidate)">{{ t('common.ui.remove') }}</UiButton>
-          </li>
-        </ul>
+        <UiRecordList v-if="members.data.value?.length" class="divide-y divide-subtle" :items="members.data.value"
+          item-class="flex min-w-0 flex-wrap items-start gap-2" v-slot="{ item: candidate }">
+          <CandidateSummary :candidate="candidate" class="min-w-0 flex-1 wrap-anywhere" />
+          <UiButton icon="delete" class="m-2" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: candidate.name })"
+            :disabled="saving" @click="removeMember(candidate)">{{ t('common.ui.remove') }}</UiButton>
+        </UiRecordList>
         <StateBlock v-else :title="t('candidate.search.emptyList')" />
         <UiPagination :page="memberPage" :last-page="members.response.value?.last_page ?? 1" size="md" compact @update:page="memberPage = $event" />
       </WorkspaceStatus>
-    </section>
-  </div>
+    </UiRegion>
+  </UiRegion>
   <UiConfirmDialog :open="deleting !== null" :title="t('common.actions.removeNamed', undefined, { name: deleting?.name })"
     :confirm-label="t('common.ui.remove')" :cancel-label="t('editor.cancel')" :close-on-confirm="false"
     :loading="saving" @update:open="!$event && (deleting = null)" @confirm="removeList" />

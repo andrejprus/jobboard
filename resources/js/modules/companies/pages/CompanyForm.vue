@@ -1,10 +1,12 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
+import FormGroup from '@/components/forms/FormGroup.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { CompanyMediaType, CompanyVerificationStatus, PublicEnumGroup } from '@/generated/enums';
 import { createCompany, saveCompany } from '@/modules/companies/api';
@@ -272,15 +274,14 @@ const numericLimits = {
     </template>
   </PageHeader>
   <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <div v-if="data?.verification" :class="panel" class="mb-5">
-      <p class="text-sm font-semibold">{{ t('navigation.admin.verification') }} <span class="ml-2 rounded-sm bg-surface-muted px-2 py-1 text-xs">{{ verificationLabel(data.verification.status) }}</span></p>
-      <p v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</p>
-      <p v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">{{ t('employer.ui.vacancy-publication-is-restricted') }}</p>
-    </div>
+    <UiRegion v-if="data?.verification" :class="panel" class="mb-5">
+      <UiText inherit class="text-sm font-semibold">{{ t('navigation.admin.verification') }} <UiText as="span" inherit class="ml-2 rounded-sm bg-surface-muted px-2 py-1 text-xs">{{ verificationLabel(data.verification.status) }}</UiText></UiText>
+      <UiText inherit v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</UiText>
+      <UiText inherit v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">{{ t('employer.ui.vacancy-publication-is-restricted') }}</UiText>
+    </UiRegion>
     <UiForm :validation-route="creating ? 'legacy.companies.store' : 'audience.employer.company.update'" :validation-values="{ ...form, ...listValues }" id="company-form" class="min-w-0 space-y-5" @submit="save">
-      <fieldset v-for="section in sections" :id="section.id" :key="section.id" :class="panel" class="scroll-mt-20" tabindex="-1" :disabled="!editable || saving">
-        <legend class="px-2 font-semibold text-strong"><UiIcon :name="section.icon" class="me-1" decorative /> {{ section.label }}</legend>
-        <div v-if="section.id === 'company-public-profile'" class="grid gap-4">
+      <FormGroup v-for="section in sections" :id="section.id" :key="section.id" :class="panel" class="scroll-mt-20" tabindex="-1" :disabled="!editable || saving" :icon="section.icon" :legend="section.label" legend-class="px-2 font-semibold text-strong">
+        <UiRegion v-if="section.id === 'company-public-profile'" class="grid gap-4">
           <FormField id="company-description" name="description" :label="t(narratives.description)" :error="fieldError('description')" :disabled="saving || !editable">
             <FormRichTextEditor v-model="form.description" format="json" />
           </FormField>
@@ -294,21 +295,21 @@ const numericLimits = {
             :name="key" :label="t(label)" :error="fieldError(key)" :disabled="saving || !editable">
             <FormRichTextEditor v-model="form[key]" format="json" />
           </FormField>
-        </div>
-        <div v-else-if="section.id === 'company-media-links'" class="grid gap-4 sm:grid-cols-2">
+        </UiRegion>
+        <UiRegion layout="columns" v-else-if="section.id === 'company-media-links'">
           <FormField v-for="(label, key) in lists" :id="`company-${key}`" :key="key" :name="key"
             :label="t('company.editor.onePerLine', undefined, { label: t(label) })" :error="fieldError(key)">
             <FormTextarea v-model="form[key]" :rows="3" />
           </FormField>
-        </div>
+        </UiRegion>
         <template v-else>
-          <div v-if="section.id === 'company-legal-details'" class="mb-4 space-y-2">
+          <UiRegion v-if="section.id === 'company-legal-details'" class="mb-4 space-y-2">
             <FormLocationSelect id="company_location" :label="geoText('registeredCountry')" :model-value="companyLocation" @update:model-value="selectLocation" />
-            <p v-for="key in locationKeys.filter((name) => fieldError(name))" :key="key" role="alert" class="text-sm text-danger">{{ fieldError(key)[0] }}</p>
-            <p v-if="!form.country_code && data?.profile?.country" class="text-sm text-secondary">{{ data.profile.country }}</p>
-          </div>
-          <p v-if="section.id === 'company-contact'" class="mb-4 text-sm text-secondary">{{ t('company.editor.publicContactHelp') }}</p>
-          <div class="grid gap-4 sm:grid-cols-2">
+            <UiText inherit v-for="key in locationKeys.filter((name) => fieldError(name))" :key="key" role="alert" class="text-sm text-danger">{{ fieldError(key)[0] }}</UiText>
+            <UiText inherit v-if="!form.country_code && data?.profile?.country" class="text-sm text-secondary">{{ data.profile.country }}</UiText>
+          </UiRegion>
+          <UiText inherit v-if="section.id === 'company-contact'" class="mb-4 text-sm text-secondary">{{ t('company.editor.publicContactHelp') }}</UiText>
+          <UiRegion layout="columns">
             <FormField v-for="([label, type, limit], key) in section.fields" :id="`company-${key}`" :key="key" :name="key" :label="t(label)"
               :description="key === 'slug' ? t('company.editor.slugHelp') : undefined" :required="key === 'name'" :error="fieldError(key)">
               <FormIdentifierInput v-if="key === 'slug'" v-model="form.slug" :source="form.name" :maxlength="Number(limit)"
@@ -331,27 +332,27 @@ const numericLimits = {
                   <template #option="{ option }"><UiFlagLabel :locale="option.value" :label="option.label" /></template>
                 </FormMultiSelect>
               </FormField>
-              <p v-if="industries.error.value || languages.error.value" role="alert" class="text-sm text-danger">{{ t('errors.actionFailed') }}</p>
+              <UiText inherit v-if="industries.error.value || languages.error.value" role="alert" class="text-sm text-danger">{{ t('errors.actionFailed') }}</UiText>
             </template>
-          </div>
+          </UiRegion>
         </template>
-      </fieldset>
-      <fieldset v-if="management && editable" :disabled="saving">
+      </FormGroup>
+      <FormGroup v-if="management && editable" :disabled="saving">
         <CompanyProfileManager v-model="management" :company="data" :errors="errors" :creating="creating" />
-      </fieldset>
-      <div class="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-subtle bg-surface p-3">
+      </FormGroup>
+      <UiRegion layout="toolbar" class="sticky bottom-0 border-t border-subtle bg-surface p-3">
         <OperationNotice :notice="notice" :problem="problem" />
         <UiButton :icon="creating ? 'add' : 'save'" v-if="editable" type="submit" :disabled="saving" :loading="saving" :loading-label="t('common.ui.loading')">
           {{ creating ? t('employer.ui.create-company') : t('employer.ui.save-company-profile') }}
         </UiButton>
-      </div>
+      </UiRegion>
     </UiForm>
-    <section v-if="editable" id="company-media-uploads" :class="panel" class="ui-section-flow mt-5" tabindex="-1">
+    <UiRegion as="section" layout="flow" v-if="editable" id="company-media-uploads" :class="panel" class="mt-5" tabindex="-1">
       <UiHeading as="h2" class="text-section-heading text-strong">{{ t('company.editor.images') }}</UiHeading>
-      <p v-if="creating" class="text-sm text-secondary">{{ t('company.editor.saveForImages') }}</p>
+      <UiText inherit v-if="creating" class="text-sm text-secondary">{{ t('company.editor.saveForImages') }}</UiText>
       <CompanyMediaEditor v-else :key="data.id" :items="media" :company-id="data.id" :offices="data.offices ?? []" :departments="data.departments ?? []" :disabled="saving" @add="setMedia"
         @remove="setMedia($event, true)" />
-    </section>
+    </UiRegion>
     <CompanyTeamProfile v-if="data?.my_team_profile" :key="data.id" :company-id="data.id" :profile="data.my_team_profile" />
     <CompanyDocuments v-if="data?.can_manage" :key="data.id" :company-id="data.id" />
     <VerificationDocuments v-if="data?.can_manage" id="company-verification-documents" class="mt-5" tabindex="-1" :company-id="data.id" />

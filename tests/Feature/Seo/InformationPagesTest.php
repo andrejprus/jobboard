@@ -21,6 +21,23 @@ final class InformationPagesTest extends TestCase
         $this->get('/terms?lang=en')->assertOk()->assertSee('Use Fixture Portal to search for work')->assertDontSee('{appName}', false);
     }
 
+    public function test_faq_categories_and_registration_links_are_present_before_javascript(): void
+    {
+        $this->withoutVite();
+        $topics = json_decode(file_get_contents(resource_path('js/modules/public/content/faq-topics.json')), true, flags: JSON_THROW_ON_ERROR);
+        $messages = json_decode(file_get_contents(resource_path('js/localization/locales/en.json')), true, flags: JSON_THROW_ON_ERROR);
+
+        $page = $this->get('/faq?lang=en')->assertOk();
+        foreach (array_keys($topics) as $key) {
+            $page->assertSee($messages['faq.categories.'.$key]);
+        }
+        $page->assertSee($messages['auth.registration.marketingQuestion'])->assertSee($messages['faq.entries.faqSearch.answer']);
+        foreach (['candidate', 'employer'] as $role) {
+            $this->get('/register/'.$role.'?lang=en')->assertOk()
+                ->assertSee('href="/faq?lang=en"', false)->assertSee($messages['public.faq.all']);
+        }
+    }
+
     public function test_mobile_app_page_has_server_content_without_offering_a_download(): void
     {
         $this->withoutVite();
@@ -92,6 +109,9 @@ final class InformationPagesTest extends TestCase
                 ->assertDontSee('id="workspace-page-content"', false)->assertDontSee('startup-skeleton')
                 ->assertSee('noindex, nofollow');
         }
+        $this->get('/forgot-password?lang=lt')->assertOk()
+            ->assertSee('href="/login?lang=lt"', false)
+            ->assertDontSee('href="/forgot-password?lang=lt"', false);
         $this->get('/changelog')->assertSee('Pakeitimų istorija');
     }
 }

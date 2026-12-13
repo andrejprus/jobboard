@@ -1,4 +1,5 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -89,7 +90,7 @@ async function accept() {
   <UiCard class="w-full min-w-0 space-y-4">
     <UiHeading as="h1" class="text-page-title text-strong">{{ t('employer.team.invitationTitle') }}</UiHeading>
     <template v-if="!auth.isAuthenticated || auth.cabinet !== Cabinet.Employer">
-      <p class="text-secondary">{{ t('employer.team.invitationSignIn') }}</p>
+      <UiText inherit class="text-secondary">{{ t('employer.team.invitationSignIn') }}</UiText>
       <UiButton icon="login" v-if="!auth.isAuthenticated" :to="{ name: 'login', query: { redirect: pagePath('company-invitation') } }">{{ t('auth.signIn') }}</UiButton>
     </template>
     <template v-else>
@@ -105,7 +106,7 @@ async function accept() {
       <UiAlert v-if="error" variant="danger" announce>{{ error }}</UiAlert>
       <template v-if="invitation">
         <UiHeading as="h2" class="wrap-anywhere text-section-heading text-strong">{{ invitation.company.name }}</UiHeading>
-        <p class="text-secondary">{{ humanize(invitation.role) }} · {{ formatDate(invitation.expires_at) }}</p>
+        <UiText inherit class="text-secondary">{{ humanize(invitation.role) }} · {{ formatDate(invitation.expires_at) }}</UiText>
         <UiButton icon="confirm" :loading="saving" :loading-label="t('common.ui.loading')" @click="accept">{{ t('employer.team.acceptInvitation') }}</UiButton>
       </template>
     </template>

@@ -1,4 +1,7 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
+import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import { computed, inject, onScopeDispose, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { readFailure } from '@/api/errors';
@@ -136,7 +139,7 @@ onScopeDispose(() => fetchController?.abort());
 </script>
 
 <template>
-    <div class="min-w-0 space-y-4">
+    <UiRegion class="min-w-0 space-y-4">
         <PageHeader :title="t('common.ui.resume-alerts')">
             <template #actions>
                 <UiButton v-if="canTransfer" icon="search" variant="secondary"
@@ -145,7 +148,7 @@ onScopeDispose(() => fetchController?.abort());
         </PageHeader>
         <UiCard padding="md" class="min-w-0">
             <UiHeading as="h2" size="md" class="mb-4">{{ t('employer.ui.create-new-alert') }}</UiHeading>
-            <p v-if="formError && !Object.keys(formErrors).length" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</p>
+            <UiText inherit v-if="formError && !Object.keys(formErrors).length" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</UiText>
             <UiForm validation-route="legacy.alerts.store" :validation-values="values" @submit="createAlert" class="grid min-w-0 gap-4 sm:grid-cols-2">
                 <FormErrorSummary class="sm:col-span-2" :errors="formErrors" focus-on-error data-test="form-error" />
                 <FormField icon="notifications" id="alert-name" name="name" :label="t('employer.ui.alert-name')" :error="formErrors.name" :loading="creating" required>
@@ -167,33 +170,32 @@ onScopeDispose(() => fetchController?.abort());
                     :loading="creating" :error="formErrors['search_criteria.skills']">
                     <FormReferenceLookup v-model="criteria.skills" kind="skills" multiple />
                 </FormField>
-                <div class="sm:col-span-2">
+                <UiRegion class="sm:col-span-2">
                     <UiButton icon="add" type="submit" :loading="creating">
                         {{ t(creating ? 'common.saving' : 'employer.ui.create-alert') }}
                     </UiButton>
-                </div>
+                </UiRegion>
             </UiForm>
         </UiCard>
         <StateBlock v-if="loading" state="loading" layout="list" />
         <StateBlock v-else-if="loadError" :state="loadErrorState" :message="loadError" :action-label="t('common.retry')" data-test="list-error" @action="fetchAlerts" />
         <StateBlock v-else-if="alerts.length === 0" state="empty" :title="t('employer.ui.no-alerts-configured')" />
         <UiCard v-else padding="md">
-            <ul class="divide-y divide-subtle">
-                <li v-for="item in alerts" :key="item.id" class="grid min-w-0 items-center gap-3 py-3 lg:layout-content-action" data-test="alert">
-                    <div class="min-w-0 space-y-1 wrap-anywhere">
-                        <UiHeading as="h3" size="md">{{ item.name }}</UiHeading>
-                        <p v-if="item.filter_labels?.length" class="text-sm text-secondary">{{ item.filter_labels.map(({ label }) => label).join(' · ') }}</p>
-                        <p v-if="item.keywords" class="text-sm text-secondary">{{ t('employer.ui.keywords-value1', undefined, { value1: item.keywords }) }}</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <UiButton v-if="canTransfer && (item.keywords || item.filter_labels?.length)"
-                            icon="link" variant="secondary"
-                            @click="confirm(item, true)">{{ t('resumes.alerts.move') }} <span class="sr-only">{{ item.name }}</span></UiButton>
-                        <UiButton variant="secondary" icon="delete"
-                            @click="confirm(item)">{{ t('employer.ui.delete') }} <span class="sr-only">{{ item.name }}</span></UiButton>
-                    </div>
-                </li>
-            </ul>
+            <UiRecordList class="divide-y divide-subtle" :items="alerts"
+                item-class="grid min-w-0 items-center gap-3 py-3 lg:layout-content-action" item-test="alert" v-slot="{ item }">
+                <UiRegion class="min-w-0 space-y-1 wrap-anywhere">
+                    <UiHeading as="h3" size="md">{{ item.name }}</UiHeading>
+                    <UiText inherit v-if="item.filter_labels?.length" class="text-sm text-secondary">{{ item.filter_labels.map(({ label }) => label).join(' · ') }}</UiText>
+                    <UiText inherit v-if="item.keywords" class="text-sm text-secondary">{{ t('employer.ui.keywords-value1', undefined, { value1: item.keywords }) }}</UiText>
+                </UiRegion>
+                <UiRegion layout="actions">
+                    <UiButton v-if="canTransfer && (item.keywords || item.filter_labels?.length)"
+                        icon="link" variant="secondary"
+                        @click="confirm(item, true)">{{ t('resumes.alerts.move') }} <UiText as="span" inherit class="sr-only">{{ item.name }}</UiText></UiButton>
+                    <UiButton variant="secondary" icon="delete"
+                        @click="confirm(item)">{{ t('employer.ui.delete') }} <UiText as="span" inherit class="sr-only">{{ item.name }}</UiText></UiButton>
+                </UiRegion>
+            </UiRecordList>
         </UiCard>
         <CursorControls :previous="page > 0" :next="Boolean(next)" :busy="loading || Boolean(loadError)" @previous="paginate(-1)" @next="paginate(1)" />
         <UiConfirmDialog :open="operation !== null" :variant="operation?.transfer ? 'primary' : 'danger'"
@@ -201,7 +203,7 @@ onScopeDispose(() => fetchController?.abort());
             :description="operation?.transfer ? t('resumes.alerts.moveHint', undefined, { name: operation.item.name, company: company?.name }) : operation?.item.name"
             :confirm-label="operation?.transfer ? t('resumes.alerts.move') : t('employer.ui.delete')" :loading="saving" :close-on-confirm="false"
             @update:open="!$event && (operation = null)" @confirm="apply">
-            <p v-if="actionError" role="alert" class="text-danger">{{ actionError }}</p>
+            <UiText inherit v-if="actionError" role="alert" class="text-danger">{{ actionError }}</UiText>
         </UiConfirmDialog>
-    </div>
+    </UiRegion>
 </template>

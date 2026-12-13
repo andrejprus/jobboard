@@ -1,4 +1,6 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed, ref, shallowRef } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
@@ -82,7 +84,7 @@ async function exportRows() {
 </script>
 
 <template>
-    <section>
+    <UiRegion as="section">
         <PageHeader class="[&_[data-test=page-actions]]:max-w-full" :title="text('title')" :description="text('description')">
             <template #actions>
                 <UiButton size="sm" variant="secondary" @click="refresh">
@@ -97,7 +99,7 @@ async function exportRows() {
             </template>
         </PageHeader>
         <UiAlert v-if="exportError" variant="danger" announce :title="text('exportError')" />
-        <div class="mb-4 space-y-3">
+        <UiRegion class="mb-4 space-y-3">
             <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
             <FormField icon="search" id="admin-geography-search" name="q" :label="text('search')" class="location-search-panel">
                 <FormCombobox :model-value="picked?.value" :selected-label="picked?.label ?? query" :clearable-selection="Boolean(query)"
@@ -106,18 +108,18 @@ async function exportRows() {
                     <template #prefix><UiCountryFlag :code="picked?.code" /></template>
                     <template #option="{ option }">
                         <UiFlagLabel :code="option.code">
-                            <span class="block">{{ option.label }}</span>
-                            <span class="block text-xs text-muted">{{ option.description }}</span>
+                            <UiText as="span" inherit class="block">{{ option.label }}</UiText>
+                            <UiText as="span" inherit class="block text-xs text-muted">{{ option.description }}</UiText>
                         </UiFlagLabel>
                     </template>
                     <template #empty>{{ text(matches.pending ? 'loading' : matches.failed ? 'fetchError' : 'empty') }}</template>
                 </FormCombobox>
             </FormField>
-        </div>
+        </UiRegion>
         <UiCard>
             <GeographyBranch :kind="term ? 'search' : 'countries'" :query="term" :revision="revision"
                 :selected-key="picked?.value" @results="updateMatches" @inspect="selected = $event" @edit="edit" @add="add" />
         </UiCard>
         <GeographyEditor v-if="editor" v-bind="editor" @close="editor = null" @saved="saved" />
-    </section>
+    </UiRegion>
 </template>

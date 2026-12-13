@@ -104,6 +104,9 @@ artifact('components.json', componentRows);
 
 const componentPaths = new Set(files);
 const vuePages = frontend.filter((route) => !route.redirect);
+for (const { component, path } of vuePages) {
+    if (!component?.includes('/pages/')) throw new Error('Вынесите страницу маршрута ' + path + ' в каталог pages модуля.');
+}
 const layoutPaths = [...new Set(vuePages.map(({ layout }) => layout).filter(Boolean))].sort(sort);
 const vueModule = (path) => path?.match(/^resources\/js\/modules\/([^/]+)/u)?.[1] ?? 'shared';
 const visualScenarios = new Map(visualPages.map((page) => [page.route, page]));

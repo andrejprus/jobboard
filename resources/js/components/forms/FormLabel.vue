@@ -13,6 +13,7 @@ function focusEditor(event) {
 
 <template>
     <label :id="$props.id || field?.labelId.value" :for="$props.for || field?.id.value" class="form-label" @click="focusEditor">
-        <UiIcon v-if="!field?.inlineIcons?.value" :name="icon ?? field?.icon.value ?? 'edit'" class="me-1" decorative /><slot /><span v-if="required || field?.required.value" class="form-required" aria-hidden="true"> *</span>
+        <UiIcon v-if="!field?.inlineIcons?.value" :name="icon ?? field?.icon.value ?? 'edit'" class="me-1" decorative />
+        <span><slot /><span v-if="required || field?.required.value" class="form-required" aria-hidden="true"> *</span></span>
     </label>
 </template>

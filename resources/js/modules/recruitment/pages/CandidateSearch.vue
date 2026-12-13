@@ -1,4 +1,7 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
+import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import UiForm from '@/components/forms/UiForm.vue';
 import '@/../scss/layouts/_candidate-search.scss';
@@ -221,7 +224,7 @@ async function toggleFavorite(candidate) {
     }
 }
 
-watch(columns, (element, _, onCleanup) => {
+watch(() => columns.value?.element, (element, _, onCleanup) => {
     if (!element) return;
     const measure = () => {
         inlinePreview.value = getComputedStyle(element).getPropertyValue('--candidate-preview-inline').trim() === '1';
@@ -306,7 +309,7 @@ onScopeDispose(() => lookup?.abort());
 </script>
 
 <template>
-  <div class="candidate-search w-full min-w-0 max-w-none">
+  <UiRegion class="candidate-search w-full min-w-0 max-w-none">
   <PageHeader :title="t('common.ui.candidate-search')" :description="t('candidate.search.intro')">
     <template #actions>
       <UiButton icon="candidate-search" v-if="canRecommend" :to="scoped(pagePath('employer.recommended-candidates'))" variant="secondary">{{ t('navigation.employer.recommended-candidates') }}</UiButton>
@@ -327,8 +330,8 @@ onScopeDispose(() => lookup?.abort());
     </CandidateBooleanSearch>
   </UiForm>
 
-  <div ref="columns" class="candidate-search-columns mt-4 w-full min-w-0 max-w-none" :data-preview="Boolean(previewCandidate && inlinePreview)">
-    <aside :class="panel" class="min-w-0 space-y-4" aria-labelledby="candidate-filters-heading">
+  <UiRegion ref="columns" class="candidate-search-columns mt-4 w-full min-w-0 max-w-none" :data-preview="Boolean(previewCandidate && inlinePreview)">
+    <UiRegion as="aside" :class="panel" class="min-w-0 space-y-4" aria-labelledby="candidate-filters-heading">
       <UiHeading id="candidate-filters-heading">{{ t('candidate.search.filters') }}</UiHeading>
       <UiForm class="min-w-0 space-y-3" validation-route="audience.employer.candidate-search" @submit="search()">
         <FormErrorSummary v-if="Object.keys(fieldErrors).some((field) => !['search', 'search_mode'].includes(field))"
@@ -349,26 +352,25 @@ onScopeDispose(() => lookup?.abort());
         <UiButton icon="save" type="submit" variant="secondary" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('employer.workspace.saveSearch') }}</UiButton>
       </UiForm>
       <OperationNotice :notice="notice" :problem="problem" />
-    </aside>
+    </UiRegion>
 
-    <section class="min-w-0" aria-labelledby="candidate-results-heading">
-      <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+    <UiRegion as="section" class="min-w-0" aria-labelledby="candidate-results-heading">
+      <UiRegion layout="actions" class="mb-3 items-baseline justify-between">
         <UiHeading id="candidate-results-heading">{{ t('candidate.search.results') }}</UiHeading>
-        <p v-if="!loading && !error" class="text-sm text-secondary" role="status">{{ t('candidate.search.pagination', undefined, { value1: page, value2: lastPage, value3: total }) }}</p>
-      </div>
-      <div v-if="candidates.length && !loading" class="mb-3">
+        <UiText inherit v-if="!loading && !error" class="text-sm text-secondary" role="status">{{ t('candidate.search.pagination', undefined, { value1: page, value2: lastPage, value3: total }) }}</UiText>
+      </UiRegion>
+      <UiRegion v-if="candidates.length && !loading" class="mb-3">
         <CandidateSearchSelection ref="selection" :ids="selected" />
-      </div>
+      </UiRegion>
       <OperationNotice :problem="favoriteError" />
       <WorkspaceStatus :loading="loading" :error="Object.keys(fieldErrors).length ? '' : error" @retry="retrySearch">
         <template v-if="candidates.length">
-          <ul class="grid min-w-0 gap-3">
-            <li v-for="candidate in candidates" :key="candidate.id" class="min-w-0" data-test="candidate">
-              <CandidateCard :candidate="candidate" :to="scoped(pagePath('employer.candidate-detail', { id: candidate.id }))" :selected="selected.includes(candidate.id)"
-                :previewing="previewCandidate?.id === candidate.id" :selection-full="selected.length >= 4" :saving="favoritePending.has(candidate.id)"
-                @select="select(candidate.id)" @favorite="toggleFavorite(candidate)" @preview="showPreview(candidate, $event)" />
-            </li>
-          </ul>
+          <UiRecordList class="grid min-w-0 gap-3" :items="candidates"
+            item-class="min-w-0" item-test="candidate" v-slot="{ item: candidate }">
+            <CandidateCard :candidate="candidate" :to="scoped(pagePath('employer.candidate-detail', { id: candidate.id }))" :selected="selected.includes(candidate.id)"
+              :previewing="previewCandidate?.id === candidate.id" :selection-full="selected.length >= 4" :saving="favoritePending.has(candidate.id)"
+              @select="select(candidate.id)" @favorite="toggleFavorite(candidate)" @preview="showPreview(candidate, $event)" />
+          </UiRecordList>
           <UiPagination class="mt-4" :page="page" :last-page="lastPage" size="md" compact @update:page="search($event, appliedFilters, true)" />
         </template>
         <StateBlock v-else-if="!Object.keys(fieldErrors).length" :title="t('candidate.ui.no-candidates-found')">
@@ -377,9 +379,9 @@ onScopeDispose(() => lookup?.abort());
           </template>
         </StateBlock>
       </WorkspaceStatus>
-    </section>
+    </UiRegion>
     <CandidateQuickPreview v-if="previewCandidate" :key="previewCandidate.id" :candidate="previewCandidate" :company-id="activeCompanyId" :inline="inlinePreview"
       @close="closePreview()" @add-to-list="addPreviewToList" />
-  </div>
-  </div>
+  </UiRegion>
+  </UiRegion>
 </template>

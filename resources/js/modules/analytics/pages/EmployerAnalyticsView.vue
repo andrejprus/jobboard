@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -67,23 +68,23 @@ const { text: uiText } = useLanguageStore();
     </FormField>
   </UiForm>
   <WorkspaceStatus layout="dashboard" :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <div v-if="data" class="space-y-5">
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">
+    <UiRegion v-if="data" class="space-y-5">
+      <UiRegion class="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">
         <UiStatCard v-for="(label, name) in data.labels" :key="name" :label="label" :value="data.metrics[name]" />
-      </div>
-      <div v-if="data.company_structure" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      </UiRegion>
+      <UiRegion v-if="data.company_structure" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <UiStatCard :label="uiText('company.public.locations')" :value="data.company_structure.locations_count" />
         <UiStatCard :label="uiText('company.public.departmentStructure')" :value="data.company_structure.departments_count" />
         <UiStatCard :label="uiText('company.management.activeRecruiters')" :value="data.company_structure.active_recruiters_count" />
-      </div>
-      <div class="grid gap-5 xl:grid-cols-2">
+      </UiRegion>
+      <UiRegion class="grid gap-5 xl:grid-cols-2">
         <UiChart :title="uiText('employer.ui.applications-by-month')" :data="trend"
           :value-label="uiText('employer.dashboard.applications')" :label-label="uiText('employer.ui.month')" show-table-control />
         <UiChart :title="uiText('employer.ui.application-sources')" :data="sources"
           :value-label="uiText('employer.dashboard.applications')" :label-label="uiText('employer.ui.application-sources')" show-table-control />
-      </div>
+      </UiRegion>
       <UiDataTable table-key="employer.analytics-jobs" :columns="columns" :rows="data.jobs" row-key="label" :caption="uiText('employer.ui.vacancy-results')" :empty-title="uiText('employer.analytics.emptyApplications')" />
       <UiDataTable table-key="employer.analytics-recruiters" :columns="recruiterColumns" :rows="data.recruiter_activity" row-key="label" :caption="uiText('employer.ui.recruiter-activity')" :empty-title="uiText('employer.analytics.emptyStageChanges')" />
-    </div>
+    </UiRegion>
   </WorkspaceStatus>
 </template>

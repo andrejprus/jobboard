@@ -12,9 +12,9 @@ test('candidate dashboard links real saved searches and private cabinet pages on
     const activeMetrics = main.getByTestId('candidate-active-metrics');
     await expect(activeMetrics.getByRole('link', { name: /unread messages/i })).toHaveAttribute('href', '/candidate/messages');
     await expect(activeMetrics.getByRole('link', { name: /open offers/i })).toHaveCount(0);
-    const headline = main.getByRole('link', { name: 'Add a professional headline' });
-    await expect(headline).toHaveAttribute('href', '/candidate/profile?section=professional');
-    await headline.click();
+    const introduction = main.getByRole('link', { name: 'Write a short introduction' });
+    await expect(introduction).toHaveAttribute('href', '/candidate/profile?section=professional');
+    await introduction.click();
     await expect(main.getByLabel('Professional headline')).toBeVisible();
     await page.goto('/candidate');
     await expect(searches.getByRole('link', { name: 'Infrastructure watch' })).toHaveAttribute('href', /\/candidate\/jobs\?q=Infrastructure\+Specialist\+E2E&saved_search_id=\d+$/);

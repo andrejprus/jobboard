@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
 import { pwaStyles } from './tools/assets/pwa-styles.mjs';
+import { documentStyles } from './tools/assets/document-styles.mjs';
 import { lucideCatalogPlugin } from './tools/icons/vite-plugin.mjs';
 import { countryFlagAssets } from './tools/assets/country-flags.mjs';
 
@@ -24,6 +25,7 @@ export default defineConfig(async ({ mode }) => ({
             },
         }),
         pwaStyles(),
+        documentStyles(),
         ...(mode === 'analyze' ? [
             (await import('rollup-plugin-visualizer')).visualizer({
                 filename: 'build-analysis/stats.html',

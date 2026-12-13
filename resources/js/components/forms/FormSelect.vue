@@ -55,7 +55,7 @@ function clear(nodes) {
 <template>
     <InputGroup class="form-select-layout" :icon="flagKind ? undefined : icon ?? 'category'">
         <select ref="field" v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :disabled="locked" class="form-control" :data-flag-kind="flagKind">
-            <option v-if="placeholder" :value="emptyValue" :disabled="required">{{ placeholder }}</option>
+            <option v-if="placeholder" data-empty-option :value="emptyValue" :disabled="required">{{ placeholder }}</option>
             <slot name="options">
                 <option v-for="(option, index) in items" :key="index" :value="option.value" :disabled="option.disabled" :lang="option.lang" :dir="option.dir"><UiCountryFlag
                     v-if="flagKind" v-bind="flag(option)" loading="lazy" />{{ option.label }}</option>

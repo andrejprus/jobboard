@@ -1,9 +1,9 @@
-<x-mail-message :copyright="$mailStrings['copyright']">
+<x-mail-message :copyright="$mailStrings['copyright']" :sign-off="$mailStrings['signOff']">
 # {{ $mailStrings['title'] }}
 
 {{ $mailStrings['greeting'] }}
 
-<p>{!! str_replace(':position', '<strong>'.e($application->job->title).'</strong>', e($mailStrings['position'])) !!}</p>
+<x-mail.position :message="$mailStrings['position']" :title="$application->job->title" />
 
 **{{ $mailStrings['details'] }}**
 
@@ -21,7 +21,4 @@
 <x-mail::button :url="$dashboardUrl">
 {{ $mailStrings['action'] }}
 </x-mail::button>
-
-{{ $mailStrings['signOff'] }}<br>
-{{ config('app.name') }}
 </x-mail-message>

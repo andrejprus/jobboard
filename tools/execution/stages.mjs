@@ -21,6 +21,17 @@ export const stages = {
     database: stage(gates.database.slice(0, 2), gates.database.slice(2)),
     'salary-search': stage([feature('Jobs/JobSearchCenterTest.php', 'Jobs/UztImportTest.php')], [browser('jobs-layout-refactor')]),
     'regional-jobs': stage([feature('Jobs/JobDiscoveryGeographyTest.php', 'Jobs/UztGeographyTest.php', 'Jobs/UztImportTest.php')], [browser('geography')]),
+    'place-labels': stage([npm('test', '--', 'resources/js/modules/geography/tests')], [browser('location-actions', 'location-flags', 'admin-geo-autocomplete', 'geography')]),
+    'faq-library': stage([npm('test', '--', 'resources/js/modules/public/tests'), npm('check:localization')], [feature('Seo/InformationPagesTest.php'), browser('faq-page')]),
+    'page-composition': stage([...gates.architecture, npm('check:visual-coverage')], [npm('check:types'), ...gates.design]),
+    'account-layout': stage([npm('check:styles'), npm('test', '--', 'resources/js/modules/identity/tests')], [
+        feature('Account/WorkspacePageTest.php', 'Account/DevelopmentSignInTest.php', 'Seo/InformationPagesTest.php'),
+        browser('account', 'login-roles', 'first-click'),
+    ]),
+    'icon-alignment': stage([npm('check:input-actions'), npm('check:navigation-actions')], [browser('vertical-navigation', 'navigation-shell')]),
+    'shared-styles': stage([npm('check:styles'), [process.execPath, 'tools/assets/document-styles.mjs', '--check']], [
+        feature('LocalizationDocumentsTest.php'), browser('premium-visual-audit', 'platform-theme', 'changelog'),
+    ]),
     'role-preview': stage([feature('Account/HostedPreviewTest.php')], [browser('account', 'login-roles')]),
     'search-layout': stage([npm('check:styles'), npm('check:types')], [browser('jobs-layout-refactor')]),
     geography: stage([feature('GeographyApiTest.php', 'GeographyImportTest.php', 'RegionLabelsTest.php')], [
@@ -138,6 +149,9 @@ const taskOverrides = {
     'REL-002': 'deployment', 'REL-005': 'deployment', 'REL-006': 'release-journal', 'REL-007': 'deployment', 'REL-008': 'deployment',
     'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',
     'JOB-009': 'occupation-tree', 'JOB-010': 'occupation-tree',
+    'UI-049': 'place-labels', 'UI-050': 'faq-library', 'UI-051': 'faq-library',
+    'UI-042': 'page-composition', 'UI-043': 'account-layout', 'UI-044': 'icon-alignment',
+    'UI-045': 'account-layout', 'UI-046': 'shared-styles', 'UI-047': 'account-layout', 'UI-048': 'page-composition',
     'UI-029': 'icons', 'UI-030': 'premium-visual', 'MED-001': 'avatars', 'MED-002': 'media',
     'ATS-002': 'interviews', 'DB-002': 'isolation', 'DB-004': 'seeders', 'DB-005': 'seeders', 'SEC-003': 'reports',
     'UI-005': 'platform-theme', 'UI-007': 'platform-pages', 'UI-009': 'menus', 'UI-010': 'public-header-order', 'UI-013': 'input-actions', 'VAL-002': 'candidate-headline-limit',

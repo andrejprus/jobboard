@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { trackRequest } from '@/api/pendingAction';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import { FormErrorSummary, FormField, FormInput, FormMultiSelect } from '@/components/forms';
+import { FormErrorSummary, FormField, FormInput, FormMultiSelect, FormSelect } from '@/components/forms';
 import { fieldIssue, validationValues } from '@/components/forms/liveRules';
 import { useLanguageStore } from '@/stores/language';
 import english from '@/localization/locales/en.json';
@@ -240,6 +240,21 @@ describe('inline form guidance', () => {
         await wrapper.get('#email').setValue('correct@example.test');
         await flushPromises();
         expect(wrapper.find('.form-summary').exists()).toBe(false);
+    });
+
+    it('does not validate the visible placeholder of an optional reference as an integer', async () => {
+        const { wrapper } = render(() => h(FormSelect, {
+            name: 'legal_form_id', emptyValue: null, modelValue: null, placeholder: 'Choose an option',
+            options: [{ value: 7, label: 'Partnership' }],
+        }));
+        const select = wrapper.get('select');
+        const { get } = validationValues(wrapper.element);
+        const rules = { legal_form_id: { type: 'integer' } };
+        expect(get('legal_form_id')).toBe('');
+        expect(fieldIssue(select.element, rules, get, true)).toBeNull();
+        await select.setValue('7');
+        expect(get('legal_form_id')).toBe('7');
+        wrapper.unmount();
     });
 
     it('keeps choice controls quiet and validates the actual selection on submit', async () => {

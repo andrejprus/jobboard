@@ -114,6 +114,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/dashboard/CandidateDashboardFeed.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/dashboard/CandidateRecentApplications.vue",
     "kind": "Общий",
     "typed": true,
@@ -207,6 +213,12 @@
     "path": "resources/js/components/data-display/UiKanbanBoard.vue",
     "kind": "Общий",
     "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiRecordList.vue",
+    "kind": "Общий",
+    "typed": true,
     "routes": []
   },
   {
@@ -326,7 +338,7 @@
   {
     "path": "resources/js/components/forms/FormCheckbox.vue",
     "kind": "Общий",
-    "typed": false,
+    "typed": true,
     "routes": []
   },
   {
@@ -405,6 +417,12 @@
     "path": "resources/js/components/forms/FormFileUpload.vue",
     "kind": "Общий",
     "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormGroup.vue",
+    "kind": "Общий",
+    "typed": true,
     "routes": []
   },
   {
@@ -678,6 +696,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/jobs/LpkCodes.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/layouts/AdminLayout.vue",
     "kind": "Макет",
     "typed": false,
@@ -711,6 +735,12 @@
     "path": "resources/js/components/layouts/SettingsSection.vue",
     "kind": "Макет",
     "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/layouts/UiRegion.vue",
+    "kind": "Макет",
+    "typed": true,
     "routes": []
   },
   {
@@ -954,6 +984,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/tables/UiMatrix.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/ui/UiAccordion.vue",
     "kind": "Общий",
     "typed": false,
@@ -975,6 +1011,12 @@
     "path": "resources/js/components/ui/UiContainer.vue",
     "kind": "Общий",
     "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiDisclosure.vue",
+    "kind": "Общий",
+    "typed": true,
     "routes": []
   },
   {
@@ -1044,13 +1086,79 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/admin/components/CatalogIdentity.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/admin/components/CompanyQualityPanel.vue",
     "kind": "Модульный",
     "typed": false,
     "routes": []
   },
   {
+    "path": "resources/js/modules/admin/components/ContactMessageList.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/ContentRevisionHistory.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/DashboardHealth.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/FaqLanguagePanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/admin/components/FaqQuestionsEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/FaqTranslationReference.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/GlossaryTermFields.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/GlossaryTranslation.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/LanguageImportForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/LocalizedLanguageNames.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/LpkRecordNotice.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1117,6 +1225,30 @@
   },
   {
     "path": "resources/js/modules/admin/components/TaxonomyPathNode.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/TranslationCoverage.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/TranslationExcerpt.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/TranslationSearchField.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/TranslatorAccessForm.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1219,6 +1351,14 @@
     ]
   },
   {
+    "path": "resources/js/modules/admin/pages/AdminSeoView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.seo"
+    ]
+  },
+  {
     "path": "resources/js/modules/admin/pages/AdminTranslationTerminology.vue",
     "kind": "Страница",
     "typed": true,
@@ -1235,14 +1375,6 @@
     ]
   },
   {
-    "path": "resources/js/modules/admin/seo/AdminSeoView.vue",
-    "kind": "Модульный",
-    "typed": false,
-    "routes": [
-      "admin.seo"
-    ]
-  },
-  {
     "path": "resources/js/modules/admin/seo/SeoDashboardPanel.vue",
     "kind": "Модульный",
     "typed": false,
@@ -1256,6 +1388,12 @@
   },
   {
     "path": "resources/js/modules/admin/seo/SeoIndexingPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/seo/SeoRecordDetails.vue",
     "kind": "Модульный",
     "typed": false,
     "routes": []
@@ -1353,6 +1491,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/applications/components/CandidateApplicationSummary.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/applications/pages/ApplicationView.vue",
     "kind": "Страница",
     "typed": false,
@@ -1403,9 +1547,33 @@
     ]
   },
   {
+    "path": "resources/js/modules/candidate-profile/components/CandidateHistorySections.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/candidate-profile/components/CandidateInvitationForm.vue",
     "kind": "Модульный",
     "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/CandidatePortfolio.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/CandidatePreferenceSummary.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/CandidateProfessionalContacts.vue",
+    "kind": "Модульный",
+    "typed": false,
     "routes": []
   },
   {
@@ -1418,6 +1586,18 @@
     "path": "resources/js/modules/candidate-profile/components/CandidateProfileHeader.vue",
     "kind": "Модульный",
     "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/CandidatePublicHeader.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/CandidateSharedResumes.vue",
+    "kind": "Модульный",
+    "typed": false,
     "routes": []
   },
   {
@@ -1498,6 +1678,18 @@
     ]
   },
   {
+    "path": "resources/js/modules/candidate/components/CandidateCompletionCard.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate/components/CandidateResumeGuidance.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/candidate/pages/CandidateDashboard.vue",
     "kind": "Страница",
     "typed": false,
@@ -1512,6 +1704,12 @@
     "routes": [
       "candidate.statistics"
     ]
+  },
+  {
+    "path": "resources/js/modules/companies/components/CompanyAboutPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
   },
   {
     "path": "resources/js/modules/companies/components/CompanyBrandHeader.vue",
@@ -1538,7 +1736,25 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/companies/components/CompanyGalleryPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/CompanyOverviewPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/companies/components/TeamActivityPanels.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/TeamMemberSummary.vue",
     "kind": "Модульный",
     "typed": false,
     "routes": []
@@ -1680,6 +1896,36 @@
     ]
   },
   {
+    "path": "resources/js/modules/employer/components/EmployerHiringInsights.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/employer/components/EmployerHiringOverview.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/employer/components/EmployerLatestApplications.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/employer/components/EmployerOperationLinks.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/employer/components/EmployerTeamActivity.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/employer/pages/EmployerDashboard.vue",
     "kind": "Страница",
     "typed": false,
@@ -1706,6 +1952,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/identity/components/BrowserSessionList.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/identity/components/DemoSignInPanel.vue",
     "kind": "Модульный",
     "typed": true,
@@ -1713,6 +1965,12 @@
   },
   {
     "path": "resources/js/modules/identity/components/PasswordSetupFields.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/components/RecoveryCodeList.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1727,6 +1985,12 @@
     "path": "resources/js/modules/identity/components/RegistrationOverview.vue",
     "kind": "Модульный",
     "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/components/SignInLayout.vue",
+    "kind": "Модульный",
+    "typed": false,
     "routes": []
   },
   {
@@ -1789,6 +2053,18 @@
     ]
   },
   {
+    "path": "resources/js/modules/interviews/components/CandidateInterviewSummary.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/interviews/components/InterviewDateFilters.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/interviews/components/InterviewForm.vue",
     "kind": "Модульный",
     "typed": true,
@@ -1798,6 +2074,12 @@
     "path": "resources/js/modules/interviews/components/InterviewHistory.vue",
     "kind": "Модульный",
     "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/interviews/components/InterviewSummary.vue",
+    "kind": "Модульный",
+    "typed": false,
     "routes": []
   },
   {
@@ -1818,7 +2100,31 @@
     ]
   },
   {
+    "path": "resources/js/modules/jobs/components/HiringCompanies.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobApplicationPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobChangeHistory.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/JobDetailActions.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobDetailLayout.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1830,7 +2136,25 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/JobDiscoveryDirectory.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/JobDiscoveryHeading.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobDiscoveryOpenings.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobDiscoveryTags.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1866,9 +2190,27 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/JobLifecycleForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobManagementCard.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/JobManagementDialog.vue",
     "kind": "Модульный",
     "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobManagementFilters.vue",
+    "kind": "Модульный",
+    "typed": true,
     "routes": []
   },
   {
@@ -1878,7 +2220,49 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/JobManagementPreview.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobManagementTitle.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobManagementToolbar.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobOverview.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/JobQuickPreview.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobRecommendations.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobRecruitmentForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobRecruitmentStats.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1896,7 +2280,19 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/JobSearchFailure.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/JobSearchHero.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobSearchLayout.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1945,6 +2341,12 @@
   },
   {
     "path": "resources/js/modules/jobs/components/SavedSearchDialog.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/SavedSearchList.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -2175,7 +2577,73 @@
     ]
   },
   {
+    "path": "resources/js/modules/public/components/AboutGuideSection.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/AboutIntroduction.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/AndroidFeatures.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/AndroidRelease.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/ChangelogFilters.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/ChangelogTimeline.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/public/components/ContactHelp.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/ContactMessageForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/FaqQuestions.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/HomeDirectories.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/HomeGuides.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/HomeHero.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -2187,9 +2655,39 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/public/components/HomeLatestJobs.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/HomeWorkspaceLinks.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/LegalDocumentBody.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/SupportHeader.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/SupportTopics.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/public/pages/AboutView.vue",
     "kind": "Страница",
-    "typed": false,
+    "typed": true,
     "routes": [
       "about"
     ]
@@ -2246,7 +2744,7 @@
   {
     "path": "resources/js/modules/public/pages/HelpCenterView.vue",
     "kind": "Страница",
-    "typed": false,
+    "typed": true,
     "routes": [
       "help"
     ]
@@ -2283,6 +2781,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/recruitment/components/CandidateMatchEvidence.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/recruitment/components/CandidateQuickPreview.vue",
     "kind": "Модульный",
     "typed": true,
@@ -2307,9 +2811,21 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/recruitment/components/PipelineStageFields.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/recruitment/components/PipelineStageSelect.vue",
     "kind": "Модульный",
     "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/recruitment/components/ScorecardEvaluator.vue",
+    "kind": "Модульный",
+    "typed": false,
     "routes": []
   },
   {
@@ -2439,9 +2955,21 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/settings/components/FieldActionSettings.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/settings/components/FieldActionsEditor.vue",
     "kind": "Модульный",
     "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/components/JobSectionOrderEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
     "routes": []
   },
   {
@@ -2451,7 +2979,37 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/settings/components/QualityDatasetsPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/components/QualityReportPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/settings/components/SystemDatasetStatusPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/components/ThemeDraftFields.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/components/ThemePreviewPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/components/ThemePublicationHistory.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []

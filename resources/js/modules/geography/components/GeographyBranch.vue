@@ -58,7 +58,7 @@ watch([records, loading, error], ([rows, pending, failed]) => {
         const trail = trailFor(row);
         const description = [
             text(kindOf(row)), ...trail.slice(0, -1).reverse().map(geographicName),
-            row.code, !row.is_active && text('inactive'),
+            !row.is_active && text('inactive'),
         ].filter(Boolean).join(' · ');
         return { value: keyOf(row), label: geographicName(row), code: trail[0]?.code, description, trail };
     });
@@ -111,8 +111,8 @@ watch(() => props.query, () => opened.clear());
                             <UiCountryFlag v-if="kindOf(row) === 'country'" :code="row.code" />
                             <UiIcon v-else :name="icons[kindOf(row)]" :size="16" />
                         </template>
-                        <span class="wrap-anywhere">{{ geographicName(row) }}<span v-if="row.code" class="text-muted">{{ ' ' + row.code }}</span><span
-                            v-else-if="row.type" class="text-muted">{{ ' ' + (text('locationType.' + row.type) ?? row.type) }}</span></span>
+                        <span class="wrap-anywhere">{{ geographicName(row) }}<span
+                            v-if="kindOf(row) === 'city' && row.type" class="text-muted">{{ ' ' + (text('locationType.' + row.type) ?? row.type) }}</span></span>
                     </UiButton>
                     <div class="flex flex-wrap items-center gap-2 ps-2">
                         <span v-if="kindOf(row) === 'country'" class="text-xs text-muted">{{ text('regionsCount', { count: row.regions_count }) }}</span>

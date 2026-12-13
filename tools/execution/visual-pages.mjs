@@ -18,6 +18,10 @@ export function routeAuditManifest(pages) {
 
 export const visualPages = [
     { key: 'home', route: 'home', path: '/', ready: 'form' },
+    { key: 'login', route: 'login', path: '/login?redirect=/admin', ready: '#password' },
+    { key: 'register-candidate', route: 'register-candidate', path: '/register/candidate', ready: '#first_name' },
+    { key: 'register-employer', route: 'register-employer', path: '/register/employer', ready: '#company_name' },
+    { key: 'forgot-password', route: 'forgot-password', path: '/forgot-password', ready: '#email' },
     { key: 'jobs', route: 'jobs', path: '/jobs?q=Platform%20Engineer%20E2E', ready: '[data-test="job-card"]' },
     { key: 'job-details', route: 'job-details', path: '/jobs/:slug' },
     { key: 'candidate', route: 'candidate.dashboard', path: '/candidate', account: 'seeker' },

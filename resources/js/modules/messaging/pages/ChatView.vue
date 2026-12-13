@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import '../../../../scss/layouts/_chat.scss';
@@ -87,14 +88,14 @@ const { text: uiText } = useLanguageStore();
                 :legacy="client.legacy" :blocked-by-me="context.blocked_by_me"
                 @body="drafts.body" @files="drafts.choose" @replace-image="drafts.replaceImage" @remove="drafts.remove" @send="drafts.send" @cancel="drafts.cancel()" />
         </ChatThreadPane>
-        <div v-else-if="desktop" class="grid min-h-0 place-items-center bg-canvas p-4">
+        <UiRegion v-else-if="desktop" class="grid min-h-0 place-items-center bg-canvas p-4">
             <StateBlock :state="threadError ? 'error' : 'empty'" :title="threadError || uiText('messages.selectConversation')" />
-        </div>
+        </UiRegion>
 
-        <aside v-if="desktop" class="min-h-0 min-w-0 overflow-y-auto" aria-labelledby="chat-context-heading" data-test="chat-context">
+        <UiRegion as="aside" v-if="desktop" class="min-h-0 min-w-0 overflow-y-auto" aria-labelledby="chat-context-heading" data-test="chat-context">
             <UiHeading as="h2" id="chat-context-heading" class="border-b border-subtle px-4 py-4 text-section-heading text-strong">{{ uiText('messages.ui.conversation-details') }}</UiHeading>
             <ChatContext v-if="selected && (context || thread)" v-bind="contextProps" @block="block" />
-        </aside>
+        </UiRegion>
 
         <UiModal v-if="!desktop" v-model:open="contextOpen" :title="uiText('messages.ui.conversation-details')" size="sm">
             <ChatContext v-bind="contextProps" @block="block" />

@@ -4,19 +4,19 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import type { IconName } from '@/components/icons/registry';
 
-defineProps<{ title: string; description?: string; icon: IconName }>();
+defineProps<{ title: string; description?: string; icon: IconName; standalone?: boolean }>();
 </script>
 
 <template>
-  <UiCard class="w-full min-w-0" padding="lg" aria-labelledby="auth-title">
-    <div class="grid gap-5">
-      <header class="grid gap-2">
+  <UiCard class="w-full min-w-0 auth-panel" :class="{ 'auth-panel-standalone': standalone }" padding="lg" aria-labelledby="auth-title">
+    <div class="auth-panel-content grid">
+      <header class="auth-panel-heading grid min-w-0">
         <slot name="before-title" />
-        <div class="flex min-w-0 items-start gap-2">
-          <UiIcon :name="icon" size="navigation" class="mt-1 text-primary" />
+        <div class="auth-panel-title flex min-w-0 items-center gap-3">
+          <span class="auth-panel-icon"><UiIcon :name="icon" size="primary" /></span>
           <UiHeading id="auth-title" as="h1" size="lg" class="min-w-0 wrap-anywhere">{{ title }}</UiHeading>
         </div>
-        <p v-if="description" class="text-sm text-muted">{{ description }}</p>
+        <p v-if="description" class="text-muted">{{ description }}</p>
       </header>
       <slot />
     </div>

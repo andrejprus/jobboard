@@ -1,4 +1,5 @@
 export { default as FormField } from './FormField.vue';
+export { default as FormGroup } from './FormGroup.vue';
 export { default as InputGroup } from './InputGroup.vue';
 export { default as InputActionButton } from './InputActionButton.vue';
 export { default as FormSearchInput } from './FormSearchInput.vue';

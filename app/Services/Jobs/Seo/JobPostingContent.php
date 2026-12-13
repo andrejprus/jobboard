@@ -6,6 +6,7 @@ use App\Models\Jobs\JobListing;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Support\PublicPage;
 use App\Support\SalaryAmounts;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use Locale;
 
@@ -20,7 +21,6 @@ final readonly class JobPostingContent
         $company = $job->company;
         $salary = $form['salary'] ?? null;
         $summary = is_string($form['summary'] ?? null) ? trim($form['summary']) : '';
-        $intro = $summary !== '' && $summary !== $body ? '<p>'.nl2br(e($summary), false).'</p>' : '';
         $salaryLabel = $salary !== null ? SalaryAmounts::jobLabel($salary) : ($job->jobFormDetails === null ? $job->salary_range : null);
         $salaryBasis = $salary['basis'] ?? null;
         if ($salaryLabel !== null && in_array($salaryBasis, ['gross', 'net'], true)) {
@@ -38,7 +38,11 @@ final readonly class JobPostingContent
             'intro' => $company?->name,
             'company' => $company?->slug ? ['name' => $company->name, 'url' => route('web.public.company', ['slug' => $company->slug], absolute: false)] : null,
             'body' => $body,
-            'bodyHtml' => $intro.self::bodyHtml($form, $body),
+            'bodyHtml' => trim(view('components.public.job-body', [
+                'summary' => $summary !== $body ? $summary : '',
+                'body' => $body,
+                'formatted' => self::formattedBody($form, $body),
+            ])->render()),
             'salary' => $salaryLabel,
             'locations' => $locations,
             'remote' => $this->eligibility->remote($form),
@@ -53,17 +57,12 @@ final readonly class JobPostingContent
     /** @param array{bodyHtml: string, sections: array, remote: bool, locations: list<string>} $content */
     public function schemaDescription(array $content): string
     {
-        $html = $content['bodyHtml'];
-        foreach ($content['sections'] as $section) {
-            $html .= '<p><strong>'.e($section['label']).'</strong></p><ul>';
-            $html .= implode('', array_map(static fn (string $item): string => '<li>'.e($item).'</li>', $section['items']));
-            $html .= '</ul>';
-        }
-        if ($content['remote'] && $content['locations'] !== []) {
-            $html .= '<p>'.e(__('seo.jobs.remote_countries')).': '.e(implode(', ', $content['locations'])).'</p>';
-        }
-
-        return $html;
+        return trim(view('components.public.job-schema-description', [
+            'body' => new HtmlString($content['bodyHtml']),
+            'sections' => $content['sections'],
+            'remote' => $content['remote'],
+            'locations' => $content['locations'],
+        ])->render());
     }
 
     /** @param list<array{key: string, label: string, items: list<string>}> $sections */
@@ -89,20 +88,20 @@ final readonly class JobPostingContent
         return $fields;
     }
 
-    private static function bodyHtml(array $form, string $body): string
+    private static function formattedBody(array $form, string $body): ?HtmlString
     {
         if (is_array($form['description'] ?? null)) {
             try {
                 $document = RichTextDocument::document($form['description'], 'content');
                 if (trim(RichTextDocument::plain($document)) === $body) {
-                    return RichTextDocument::html($document);
+                    return new HtmlString(RichTextDocument::html($document));
                 }
             } catch (ValidationException) {
                 // Older saved documents may require a plain-text presentation.
             }
         }
 
-        return $body === '' ? '' : '<p class="whitespace-pre-line">'.e($body).'</p>';
+        return null;
     }
 
     private function sections(JobListing $job, array $form): array

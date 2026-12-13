@@ -40,8 +40,8 @@ const defaults = useComponentCopy();
 
 <template>
   <div role="group" :aria-labelledby="labelId" :aria-busy="loading || undefined" class="ui-stat-card rounded-lg bg-surface p-4 shadow-sm ring-1 ring-subtle" data-test="stat-card">
-    <p :id="labelId" class="flex items-start gap-2 text-sm font-medium text-secondary">
-      <UiIcon v-if="icon" :name="icon" size="inline" class="mt-1 shrink-0" />
+    <p :id="labelId" class="flex items-center gap-2 text-sm font-medium text-secondary">
+      <UiIcon v-if="icon" :name="icon" size="inline" class="shrink-0" />
       <span class="min-w-0 wrap-anywhere"><slot name="label">{{ label }}</slot></span>
     </p>
     <slot v-if="loading" name="loading">
@@ -50,13 +50,15 @@ const defaults = useComponentCopy();
       </div>
     </slot>
     <p v-else class="mt-1 wrap-anywhere text-3xl font-semibold tracking-tight text-strong" data-test="stat-value"><slot name="value" :value="value" :formatted="shown">{{ shown }}</slot></p>
-    <p v-if="!loading && trend" class="mt-1 text-sm font-medium" :class="trendClass" data-test="stat-trend">
+    <p v-if="!loading && trend" class="mt-1 flex items-center gap-1 text-sm font-medium" :class="trendClass" data-test="stat-trend">
       <UiIcon v-if="trendIcon" :name="trendIcon" />
       <span class="sr-only">{{ (trendWords ?? defaults.trend)[trend.direction] ?? '' }}</span>
-      <slot name="trend" :trend="trend">
-        {{ trend.value }}
-        <span v-if="trend.label" class="font-normal text-muted">{{ trend.label }}</span>
-      </slot>
+      <span class="min-w-0 wrap-anywhere">
+        <slot name="trend" :trend="trend">
+          {{ trend.value }}
+          <span v-if="trend.label" class="font-normal text-muted">{{ trend.label }}</span>
+        </slot>
+      </span>
     </p>
     <p v-if="hint || $slots.hint" class="mt-1 text-xs text-muted" data-test="stat-hint"><slot name="hint">{{ hint }}</slot></p>
   </div>

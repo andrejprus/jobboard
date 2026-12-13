@@ -1,7 +1,9 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
+import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
-
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -11,7 +13,7 @@ import { ApiError } from '@/api/errors';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { FormField, FormInput, FormSelect } from '@/components/forms';
+import { FormField, FormSelect } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -26,6 +28,7 @@ import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { endpoint, formatDate, panel, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import PipelineStageFields from '../components/PipelineStageFields.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -118,7 +121,6 @@ function move(application, stage) {
     }, uiText('employer.ui.applicant-moved'));
 }
 
-
 const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ value, label: uiText(`enums.application_status.${value}.label`) })));
 </script>
 
@@ -136,36 +138,19 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
     <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
     <UiForm validation-route="audience.employer.pipeline.stages.update" v-if="editing" id="pipeline-stage-editor" :class="panel" class="mb-5 space-y-4" @submit="saveStages">
       <UiHeading as="h2" :ref="el => { editorHeading = el && '$el' in el ? el.$el : null }" tabindex="-1" class="text-section-title font-semibold">{{ uiText('employer.ui.company-stages') }}</UiHeading>
-      <ul class="space-y-3">
-        <li v-for="(stage, index) in stageDraft" :key="index" class="grid gap-2 rounded-lg border border-subtle p-3 lg:layout-stage-fields">
-          <FormField :name="`stages.${index}.key`" icon="category" :label="uiText('employer.ui.stage-key')" required>
-            <FormInput v-model="stage.key" pattern="[a-z][a-z0-9-]*" maxlength="40" :clearable="false" />
-          </FormField>
-          <FormField :name="`stages.${index}.name`" icon="edit" :label="uiText('employer.ui.display-name')" required>
-            <FormInput v-model="stage.name" maxlength="60" :clearable="false" />
-          </FormField>
-          <FormField :name="`stages.${index}.public_status`" icon="profile" :label="uiText('employer.ui.candidate-status')">
-            <FormSelect v-model="stage.public_status" :options="statusOptions" :placeholder="uiText('employer.ui.keep-previous-status')" :empty-value="null" />
-          </FormField>
-          <div class="self-end flex flex-wrap gap-1">
-            <UiButton icon="trend-up" variant="secondary" size="sm" :disabled="index === 0" @click="reorder(index, -1)">{{ uiText('employer.ui.up') }}</UiButton>
-            <UiButton icon="trend-down" variant="secondary" size="sm" :disabled="index === stageDraft.length - 1" @click="reorder(index, 1)">{{ uiText('employer.ui.down') }}</UiButton>
-            <UiButton icon="delete" variant="secondary" size="sm" :disabled="stageDraft.length <= 2" @click="removeStage(index)">{{ uiText('common.ui.remove') }}</UiButton>
-          </div>
-        </li>
-      </ul>
-      <div class="flex flex-wrap gap-2">
+      <PipelineStageFields :stage-draft="stageDraft" :status-options="statusOptions" @move="reorder" @remove="removeStage" />
+      <UiRegion layout="actions">
         <UiButton icon="add" variant="secondary" :disabled="stageDraft.length >= 20" @click="addStage">{{ uiText('employer.ui.add-stage') }}</UiButton>
         <UiButton icon="save" type="submit" :loading="saving" :disabled="loading || stale">{{ uiText('employer.ui.save-stages') }}</UiButton>
-      </div>
+      </UiRegion>
     </UiForm>
 
-    <div :class="panel" class="mb-4">
+    <UiRegion :class="panel" class="mb-4">
       <FormField icon="jobs" id="pipeline-vacancy" class="max-w-sm" :label="uiText('common.ui.vacancy')">
         <FormSelect v-model="job" :options="(jobs ?? []).map(({ id, title }) => ({ value: String(id), label: title }))"
           :placeholder="uiText('employer.ui.all-vacancies')" />
       </FormField>
-    </div>
+    </UiRegion>
 
     <PipelineResults v-if="data" v-model="view" :columns="data" :allow-moves="meta.can_move_cards === true"
       :disabled="saving || loading || stale" @inspect="selectedApplication = $event" @move="move" />
@@ -174,25 +159,23 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
   <UiDrawer v-if="selectedApplication" open :title="selectedApplication.candidate.name" :description="selectedApplication.job.title"
     @update:open="!$event && (selectedApplication = null)">
     <WorkspaceStatus layout="detail" :loading="preview.loading.value" :error="preview.error.value" :error-state="preview.errorState.value" @retry="preview.load">
-      <div v-if="preview.data.value" class="space-y-3">
+      <UiRegion v-if="preview.data.value" class="space-y-3">
         <ApplicationStageBadge :name="preview.data.value.current_stage.name" :status-key="preview.data.value.current_stage.status_key" />
         <ApplicationReviewEvidence :application="preview.data.value" :resume-url="endpoint(apiRoutes.audienceEmployerApplicationResume(selectedApplication.id), params)"
           :calendar="scoped(pagePath('employer.calendar'), { application_id: selectedApplication.id })" />
         <ApplicationReviewHistory :application="preview.data.value" />
-        <section v-if="preview.data.value.notes.length" :class="panel" class="min-w-0 wrap-anywhere">
+        <UiRegion as="section" v-if="preview.data.value.notes.length" :class="panel" class="min-w-0 wrap-anywhere">
           <UiHeading as="h3" class="font-semibold">{{ uiText('employer.ui.internal-notes') }}</UiHeading>
-          <ul class="mt-2 divide-y divide-subtle">
-            <li v-for="entry in preview.data.value.notes" :key="entry.id" class="py-2 text-sm">
-              <div v-if="entry.author" class="mb-1 flex items-center gap-2">
-                  <UiAvatar :src="entry.author.avatar_url" :name="entry.author.name" :size="24" decorative />
-                  <span>{{ entry.author.name }}</span>
-                </div>
-                <RichTextContent :value="entry.body_document ?? entry.body" />
-              <p class="text-xs text-muted">{{ formatDate(entry.created_at) }}</p>
-            </li>
-          </ul>
-        </section>
-      </div>
+          <UiRecordList class="mt-2 divide-y divide-subtle" :items="preview.data.value.notes" item-class="py-2 text-sm" v-slot="{ item: entry }">
+            <UiRegion v-if="entry.author" class="mb-1 flex items-center gap-2">
+                <UiAvatar :src="entry.author.avatar_url" :name="entry.author.name" :size="24" decorative />
+                <UiText as="span" inherit>{{ entry.author.name }}</UiText>
+              </UiRegion>
+              <RichTextContent :value="entry.body_document ?? entry.body" />
+            <UiText inherit class="text-xs text-muted">{{ formatDate(entry.created_at) }}</UiText>
+          </UiRecordList>
+        </UiRegion>
+      </UiRegion>
     </WorkspaceStatus>
     <template #footer>
       <UiButton icon="resume" :to="scoped(pagePath('employer.applications.show', { id: selectedApplication.id }))">{{ uiText('common.ui.application-details') }}</UiButton>

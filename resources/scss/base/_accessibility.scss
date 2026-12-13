@@ -7,7 +7,7 @@
 @media (any-pointer: coarse) {
   :root, [data-theme] { --ui-hit-area-min: var(--ui-control-height); }
 
-  .workspace-navigation a, .workspace-action, .workspace-menu-action, .workspace-cta {
+  .workspace-navigation a, .workspace-action, .workspace-menu-action {
     min-inline-size: var(--ui-hit-area-min);
     min-block-size: var(--ui-hit-area-min);
   }

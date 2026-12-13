@@ -56,7 +56,7 @@ function updateGeography(location) {
             :label="type === 'checkbox' ? undefined : t(labelKey ?? common[field] ?? `company.manager.field.${field}`)"
             :name="prefix + field" :error="inputError(errors, prefix, field)" :class="{ 'sm:col-span-2': ['geography', 'textarea'].includes(type) }">
             <FormCheckbox :icon="fieldIcon(field)" v-if="type === 'checkbox'" :model-value="model[field]" @update:model-value="update(field, $event)" :label="t(labelKey ?? common[field] ?? `company.manager.field.${field}`)" />
-            <FormCombobox v-else-if="type === 'country'" icon="location" :model-value="model[field]" :options="options[field] ?? []"
+            <FormCombobox v-else-if="type === 'country'" icon="location" selected-label="" :model-value="model[field]" :options="options[field] ?? []"
                 :placeholder="t('company.manager.select')" @update:model-value="update(field, $event)">
                 <template #prefix><UiCountryFlag :code="options[field]?.find((country) => country.value === model[field])?.code" /></template>
                 <template #option="{ option }">
@@ -66,6 +66,7 @@ function updateGeography(location) {
             <FormSelect v-else-if="type === 'select'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []"
                 :empty-value="null" :placeholder="t('company.manager.select')" />
             <FormMultiSelect v-else-if="field === 'remote_work_countries' || field === 'remote_work_regions'" icon="location"
+                :missing-label="field === 'remote_work_regions' ? t('geography.region') : t('geography.country')"
                 :model-value="model[field]" :options="options[field] ?? []" @update:model-value="update(field, $event)">
                 <template #option="{ option }">
                     <span class="flex items-center gap-2"><UiCountryFlag :code="option.country_code ?? option.code" />{{ option.label }}</span>

@@ -1,8 +1,8 @@
 <script setup>
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
-import { fieldIcon } from '@/components/forms/fieldIcons';
+import UiText from '@/components/ui/UiText.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, nextTick, ref } from 'vue';
@@ -11,18 +11,18 @@ import UiAlert from '@/components/feedback/UiAlert.vue';
 import { FormField, FormSearchInput, FormSelect } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiTabs from '@/components/navigation/UiTabs.vue';
-import UiModal from '@/components/overlays/UiModal.vue';
+import SeoRecordDetails from '../seo/SeoRecordDetails.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { formatDate } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import { useAdminQuery } from '@/modules/admin/composables/useAdminQuery';
-import { listSeo, retryIndexing } from './api';
-import { fields, tableFields, translatedSections } from './fields';
-import SeoDashboardPanel from './SeoDashboardPanel.vue';
-import SeoDocumentEditor from './SeoDocumentEditor.vue';
-import SeoIndexingPanel from './SeoIndexingPanel.vue';
+import { listSeo, retryIndexing } from '../seo/api';
+import { fields, tableFields, translatedSections } from '../seo/fields';
+import SeoDashboardPanel from '../seo/SeoDashboardPanel.vue';
+import SeoDocumentEditor from '../seo/SeoDocumentEditor.vue';
+import SeoIndexingPanel from '../seo/SeoIndexingPanel.vue';
 
 const language = useLanguageStore();
 const { text: t } = language;
@@ -159,18 +159,18 @@ async function retry(row) {
 </script>
 
 <template>
-  <section class="space-y-4">
+  <UiRegion as="section" class="space-y-4">
     <PageHeader :title="t('seo_admin.title')" :description="t('seo_admin.description')" />
     <UiTabs v-model="section" :items="tabs" :label="t('seo_admin.title')" @change="changeSection()">
       <template #panel="{ item }">
         <SeoDashboardPanel v-if="item.id === 'dashboard' && section === 'dashboard'" @open="openDashboardSection" />
-        <div v-else-if="item.id === section" class="space-y-4">
+        <UiRegion v-else-if="item.id === section" class="space-y-4">
           <UiHeading as="h2" :ref="el => { target = el && '$el' in el ? el.$el : null }" tabindex="-1" class="sr-only">{{ sectionLabel(section) }}</UiHeading>
           <UiButton v-if="issue || queueStatus" variant="secondary" size="sm" icon="close" @click="clearDashboardFilter">
             {{ t(issue ? `seo_admin.checks.${issue}` : `seo_admin.indexing_status.${queueStatus}`) }}
-            <span class="sr-only">{{ t('seo_admin.dashboard.clear_filter') }}</span>
+            <UiText as="span" inherit class="sr-only">{{ t('seo_admin.dashboard.clear_filter') }}</UiText>
           </UiButton>
-          <div class="flex flex-wrap items-end justify-between gap-3">
+          <UiRegion class="flex flex-wrap items-end justify-between gap-3">
             <UiForm validation-route="audience.admin.seo.index" v-if="section !== 'indexing'" class="flex min-w-0 flex-wrap items-start gap-3" @submit="applyFilters">
               <FormField name="q" icon="search" class="min-w-0 flex-1 basis-52" :label="t('common.fields.search')">
                 <FormSearchActions>
@@ -185,7 +185,7 @@ async function retry(row) {
               </FormField>
             </UiForm>
             <UiButton icon="add" v-if="editing" @click="selected = {}">{{ t('admin.ui.add-entry') }}</UiButton>
-          </div>
+          </UiRegion>
           <UiAlert v-if="error" variant="danger" :message="error" announce />
           <UiAlert v-if="feedback" :message="feedback" announce />
           <SeoIndexingPanel v-if="section === 'indexing' && summary" :summary="summary" @processed="list.load" />
@@ -198,29 +198,21 @@ async function retry(row) {
                 {{ t(row.approved ? 'seo_admin.landing_published' : row.published_at ? 'seo_admin.landing_pending' : 'seo_admin.landing_draft') }}
               </UiBadge>
               <UiFlagLabel v-else-if="key === 'locale'" :locale="value" :label="valueLabel(key, value)" />
-              <span v-else class="wrap-anywhere">{{ valueLabel(key, value) }}</span>
+              <UiText as="span" inherit v-else class="wrap-anywhere">{{ valueLabel(key, value) }}</UiText>
             </template>
             <template #cell-actions="{ row }">
               <UiButton icon="edit" v-if="editing" variant="secondary" size="sm" @click="selected = row">{{ t('common.ui.edit') }}</UiButton>
               <UiButton icon="refresh" v-else-if="section === 'indexing' && row.status === 'failed'" variant="secondary" size="sm" :loading="retrying === row.id"
                 :disabled="retrying !== null" @click="retry(row)">{{ t('common.retry') }}</UiButton>
               <UiButton icon="view" v-else-if="section !== 'indexing'" variant="secondary" size="sm" @click="detail = row">{{ t('common.ui.open') }}</UiButton>
-              <span v-else aria-hidden="true">—</span>
+              <UiText as="span" inherit v-else aria-hidden="true">—</UiText>
             </template>
           </UiDataTable>
-        </div>
+        </UiRegion>
       </template>
     </UiTabs>
     <SeoDocumentEditor v-if="selected" :section="section" :document="selected" @changed="reload" @close="selected = null" />
-    <UiModal :open="!!detail" :title="sectionLabel(section)" size="lg" @close="detail = null">
-      <dl v-if="detail" class="grid gap-3 sm:grid-cols-2">
-        <div v-for="key in tableKeys" :key="key" class="min-w-0">
-          <dt class="text-sm text-secondary"><UiIcon :name="fieldIcon(key)" class="me-1" decorative /> {{ fieldLabel(key) }}</dt>
-          <dd class="wrap-anywhere"><UiFlagLabel v-if="key === 'locale'" :locale="detail[key]" :label="valueLabel(key, detail[key])" /><template v-else>{{ valueLabel(key, detail[key]) }}</template></dd>
-        </div>
-      </dl>
-      <pre v-if="detail?.changes || detail?.context"
-        class="mt-4 whitespace-pre-wrap wrap-anywhere rounded-lg border border-subtle bg-surface-muted p-3 text-sm">{{ JSON.stringify(detail.changes ?? detail.context, null, 2) }}</pre>
-    </UiModal>
-  </section>
+    <SeoRecordDetails :detail="detail" :title="sectionLabel(section)" :fields="tableKeys"
+      :field-label="fieldLabel" :value-label="valueLabel" @close="detail = null" />
+  </UiRegion>
 </template>

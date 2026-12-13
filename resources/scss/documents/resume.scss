@@ -1,0 +1,61 @@
+@use 'tokens' as paper;
+
+@page { margin: paper.$page-margin; }
+
+body {
+  margin: paper.$resume-margin auto;
+  padding: 0 paper.$inset;
+  max-width: paper.$resume-width;
+  font-family: system-ui, sans-serif;
+  font-size: paper.$body-size;
+  line-height: 1.5;
+  color: paper.$ink;
+}
+
+body.classic { font-family: Georgia, serif; }
+body.pdf { font-family: DejaVu Sans, sans-serif; }
+body.classic.pdf { font-family: DejaVu Serif, serif; }
+
+body.compact {
+  max-width: paper.$compact-width;
+  line-height: 1.35;
+}
+
+header {
+  border-bottom: paper.$heading-rule solid paper.$heading;
+  padding-bottom: paper.$heading-padding;
+}
+
+h1,
+h2 {
+  color: paper.$heading;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+body.modern {
+  header { border-color: paper.$modern-heading; }
+  h1,
+  h2 { color: paper.$modern-heading; }
+}
+
+h2 {
+  font-size: paper.$heading-size;
+  break-after: avoid;
+}
+
+p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: paper.$paragraph-margin 0 paper.$inset;
+}
+
+@media print {
+  body,
+  body.compact {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    font-size: paper.$print-size;
+  }
+}

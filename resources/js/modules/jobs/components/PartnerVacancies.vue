@@ -22,8 +22,11 @@ function salary(item: PartnerVacancy) {
         <UiHeading as="h2" size="md" id="partner-jobs">{{ t(items[0].country === 'LV' ? 'jobs.partners.lv' : 'jobs.partners.se') }}</UiHeading>
         <article v-for="item in items" :key="item.number" class="uzt-vacancy" data-test="partner-vacancy">
             <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-secondary">
-                <span><UiIcon name="lucide:calendar" size="inline" /> {{ t('jobs.uzt.until') }}
-                    <time :datetime="item.expires_on">{{ new Date(item.expires_on).toLocaleDateString(language.current, { timeZone: 'UTC' }) }}</time>
+                <span class="inline-flex items-center gap-1">
+                    <UiIcon name="lucide:calendar" size="inline" />
+                    <span>{{ t('jobs.uzt.until') }}
+                        <time :datetime="item.expires_on">{{ new Date(item.expires_on).toLocaleDateString(language.current, { timeZone: 'UTC' }) }}</time>
+                    </span>
                 </span>
                 <span>{{ item.number }}</span>
             </div>
@@ -31,7 +34,7 @@ function salary(item: PartnerVacancy) {
                 <UiHeading as="h3" size="lg">{{ item.title }}</UiHeading>
                 <p class="mt-2 text-secondary">{{ [item.employer, item.location, item.category].filter(Boolean).join(' · ') }}</p>
             </div>
-            <p v-if="item.pay_min || item.pay_max" class="font-semibold"><UiIcon name="lucide:banknote" size="inline" /> {{ salary(item) }}</p>
+            <p v-if="item.pay_min || item.pay_max" class="flex items-center gap-1 font-semibold"><UiIcon name="lucide:banknote" size="inline" /> {{ salary(item) }}</p>
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <span class="text-sm text-secondary">
                     <UiLink purpose="reference" :href="item.source_url" external>{{ item.country === 'LV' ? providers.LV : providers.SE }}</UiLink>

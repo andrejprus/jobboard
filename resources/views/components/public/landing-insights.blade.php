@@ -1,3 +1,5 @@
+@props(['insights', 'linkTo', 'lang'])
+
 <p>{{ trans_choice('seo.landings.active_count', $insights->activeCount) }}</p>
 @foreach ([
     'companies' => __('seo.landings.related_companies'),
@@ -7,12 +9,11 @@
 ] as $group => $heading)
     @php($links = $insights->related[$group] ?? [])
     @if ($links !== [])
-        <section class="ui-section-flow">
-            <h2 class="text-section-heading">{{ $heading }}</h2>
+        <x-section :title="$heading">
             <ul class="flex flex-wrap gap-x-4 gap-y-2">
                 @foreach ($links as $link)
                     <li>
-                        @php($href = str_contains($link['path'], '?') ? url()->query($link['path'], $languageQuery) : $linkTo($link['path']))
+                        @php($href = str_contains($link['path'], '?') ? url()->query($link['path'], $lang) : $linkTo($link['path']))
                         @if ($group === 'companies')
                             <x-content-link purpose="record" :href="$href">{{ $link['title'] }}</x-content-link>
                         @else
@@ -21,7 +22,7 @@
                     </li>
                 @endforeach
             </ul>
-        </section>
+        </x-section>
     @endif
 @endforeach
 @if ($insights->salaries !== [])

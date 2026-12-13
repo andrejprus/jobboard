@@ -158,6 +158,10 @@ final class ManagedLanguage
      */
     public function publishedPageEntries(string $locale, array $groups): array
     {
+        if ($this->activeLanguages()->isEmpty()) {
+            return array_replace([], ...array_map($this->pageLabels(...), $groups));
+        }
+
         return $this->withApplicationName((array) $this->publishedVersion($locale, $groups)['entries']);
     }
 

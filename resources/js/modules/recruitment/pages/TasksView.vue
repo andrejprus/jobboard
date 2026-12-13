@@ -1,4 +1,6 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiText from '@/components/ui/UiText.vue';
 import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
@@ -86,8 +88,8 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
 <template>
   <PageHeader :title="uiText('employer.ui.recruitment-tasks')" :description="uiText('employer.tasks.intro')" />
   <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
-  <div class="grid items-start gap-5 xl:layout-main-side">
-    <div>
+  <UiRegion layout="sidebar">
+    <UiRegion>
       <FormField icon="verification" class="mb-4 max-w-xs" :label="uiText('common.ui.status')">
         <FormSelect v-model="filter" :options="statusOptions" :placeholder="uiText('employer.ui.all-tasks')" @update:model-value="page = 1" />
       </FormField>
@@ -96,10 +98,10 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
         <template #cell-title="{ row }">
           <UiButton unstyled type="button" class="font-semibold text-info hover:underline" @click="edit(row)"><UiIcon name="edit" size="inline" /> {{ row.title }}</UiButton>
           <RichTextContent v-if="row.description" :value="row.description_document ?? row.description" class="mt-1 text-xs text-secondary" />
-          <p v-if="row.assignee?.name" class="mt-2 flex items-center gap-2 text-sm text-secondary">
+          <UiText inherit v-if="row.assignee?.name" class="mt-2 flex items-center gap-2 text-sm text-secondary">
             <UiAvatar :name="row.assignee.name" :src="row.assignee.avatar_url" :size="24" decorative />
-            <span class="min-w-0 wrap-anywhere">{{ uiText('employer.ui.assignee') }} · {{ row.assignee.name }}</span>
-          </p>
+            <UiText as="span" inherit class="min-w-0 wrap-anywhere">{{ uiText('employer.ui.assignee') }} · {{ row.assignee.name }}</UiText>
+          </UiText>
           <RecruitmentDocuments subject="task" :owner="row.id" :company-id="params.company_id" class="mt-2" />
         </template>
         <template #cell-status="{ row }">{{ taskStatusLabel(row.status) }}</template>
@@ -110,7 +112,7 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
           <UiButton unstyled v-if="row.status !== TaskStatus.Done" type="button" class="text-xs font-semibold text-info" :disabled="saving" @click="complete(row.id)"><UiIcon name="confirm" size="inline" /> {{ uiText('employer.ui.complete') }}</UiButton>
         </template>
       </UiDataTable>
-    </div>
+    </UiRegion>
 
     <UiForm :validation-route="editing ? 'audience.employer.tasks.update' : 'audience.employer.tasks.store'" :validation-values="form" v-if="!error" :class="panel" class="space-y-3" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
@@ -131,37 +133,25 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
         <FormSelect v-model="form.status" :options="statusOptions" />
       </FormField>
       <FormField :label="uiText('employer.ui.associated-vacancy')" name="job_id" :error="validation.messages('job_id')" :loading="saving">
-        <FormSelect v-model="form.job_id" @change="form.application_id = null; form.assigned_to = null">
-          <template #options>
-            <option :value="null">{{ uiText('employer.ui.no-vacancy') }}</option>
-            <option v-for="job in jobs ?? []" :key="job.id" :value="job.id">{{ job.title }}</option>
-          </template>
-        </FormSelect>
+        <FormSelect v-model="form.job_id" @change="form.application_id = null; form.assigned_to = null" :placeholder="uiText('employer.ui.no-vacancy')" :empty-value="null"
+          :options="(jobs ?? []).map(({ id, title }) => ({ value: id, label: title }))" />
       </FormField>
       <FormField :label="uiText('employer.ui.associated-application')" v-if="form.job_id" name="application_id" :error="validation.messages('application_id')" :loading="saving">
-        <FormSelect v-model="form.application_id">
-          <template #options>
-            <option :value="null">{{ uiText('employer.ui.no-application') }}</option>
-            <option v-for="item in applications ?? []" :key="item.id" :value="item.id">{{ item.candidate.name }}</option>
-          </template>
-        </FormSelect>
+        <FormSelect v-model="form.application_id" :placeholder="uiText('employer.ui.no-application')" :empty-value="null"
+          :options="(applications ?? []).map(({ id, candidate }) => ({ value: id, label: candidate.name }))" />
       </FormField>
       <FormField icon="candidates" :label="uiText('employer.ui.assignee')" v-if="form.job_id" name="assigned_to" :error="validation.messages('assigned_to')" :loading="saving">
-        <FormSelect v-model="form.assigned_to">
-          <template #options>
-            <option :value="null">{{ uiText('employer.ui.unassigned') }}</option>
-            <option v-for="recruiter in recruiters ?? []" :key="recruiter.id" :value="recruiter.id">{{ recruiter.name }}</option>
-          </template>
-        </FormSelect>
+        <FormSelect v-model="form.assigned_to" :placeholder="uiText('employer.ui.unassigned')" :empty-value="null"
+          :options="recruiters ?? []" />
       </FormField>
       <UiButton variant="secondary" v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">
         <UiIcon name="forward" size="inline" /> {{ language.text('jobs.search.next') }}
       </UiButton>
-      <p v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</p>
-      <div class="flex gap-2">
+      <UiText inherit v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</UiText>
+      <UiRegion class="flex gap-2">
         <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText('employer.ui.save-task') }}</UiButton>
         <UiButton variant="secondary" v-if="editing" type="button" :class="secondaryButton" @click="edit(null)"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
-      </div>
+      </UiRegion>
     </UiForm>
-  </div>
+  </UiRegion>
 </template>
