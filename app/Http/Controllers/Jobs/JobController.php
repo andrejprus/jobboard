@@ -24,12 +24,14 @@ use App\Http\Resources\Jobs\JobEmployerResource;
 use App\Http\Resources\Jobs\JobListResource;
 use App\Http\Resources\Jobs\JobManagementResource;
 use App\Http\Resources\Jobs\JobPublicResource;
+use App\Http\Resources\Jobs\PartnerVacancyResource;
 use App\Http\Resources\Jobs\UztVacancyResource;
 use App\Http\Resources\Support\MessageResource;
 use App\Models\Jobs\JobListing;
 use App\Queries\Jobs\JobFilterLabels;
 use App\Queries\Jobs\JobManagementQuery;
 use App\Queries\Jobs\JobQuery;
+use App\Queries\Jobs\PartnerSearch;
 use App\Queries\Jobs\UztSearch;
 use App\Services\CompanyTeams\CompanyAccess;
 use Illuminate\Http\JsonResponse;
@@ -39,12 +41,13 @@ use Illuminate\Support\Facades\Gate;
 
 class JobController extends Controller
 {
-    public function index(JobSearchRequest $request, JobQuery $query, JobFilterLabels $labels, UztSearch $uzt): AnonymousResourceCollection
+    public function index(JobSearchRequest $request, JobQuery $query, JobFilterLabels $labels, PartnerSearch $partners, UztSearch $uzt): AnonymousResourceCollection
     {
         $filters = $request->validated();
 
         return JobListResource::collection($query->search($filters, $request->location())->appends($filters))
             ->additional($labels->forResults($filters, $request->location())
+                + PartnerVacancyResource::section($partners->page($filters, (int) ($filters['page'] ?? 1)))
                 + UztVacancyResource::section($uzt->page($filters, (int) ($filters['page'] ?? 1))));
     }
 

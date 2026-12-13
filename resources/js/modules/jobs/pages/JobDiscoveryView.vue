@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
+import type { OccupationSelection } from '@/components/forms/occupationSelection';
 import MediaGallery from '@/components/data-display/MediaGallery.vue';
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -35,7 +37,8 @@ const notFound = ref(false);
 const retry = ref(0);
 const previousTitle = document.title;
 
-const page = computed(() => typeof route.query.page === 'string' && /^\d{1,7}$/u.test(route.query.page)
+const continuous = computed(() => props.root === 'countries' && (!route.params.entry || route.params.kind === 'regions'));
+const page = computed(() => !continuous.value && typeof route.query.page === 'string' && /^\d{1,7}$/u.test(route.query.page)
     ? Math.max(1, Math.min(1_000_000, Number(route.query.page))) : 1);
 const entry = computed(() => typeof route.params.entry === 'string' ? route.params.entry : null);
 const kind = computed(() => entry.value === null ? props.root : route.params.kind);
@@ -98,10 +101,37 @@ watch([kind, entry, page, () => language.current, retry], async ([group, id, sel
         loading.value = false;
         return;
     }
+    const initial = document.getElementById('public-directory');
+    if (initial) {
+        initial.remove();
+        if (continuous.value && !attempt && initial.dataset.path === route.path && initial.dataset.locale === language.current) {
+            try {
+                const payload: JobDiscoveryResponse['data'] = JSON.parse(initial.textContent ?? '');
+                if (payload?.kind === group && payload.page === 1 && payload.last_page === 1 && Array.isArray(payload.children)) {
+                    data.value = payload;
+                    loading.value = false;
+                    return;
+                }
+            } catch { /* Fall back to the API for an incomplete first document. */ }
+        }
+    }
     loading.value = true;
     try {
         const response = await loadJobDiscovery(group, id, selectedPage, { signal: controller.signal, fresh: attempt > 0 });
-        if (!controller.signal.aborted) data.value = response.data.data;
+        if (controller.signal.aborted) return;
+        const result = response.data.data;
+        if (continuous.value && result.last_page > 1) {
+            const nodes = [...result.children];
+            for (let next = 2; next <= result.last_page; next++) {
+                const batch = await loadJobDiscovery(group, id, next, { signal: controller.signal, fresh: attempt > 0 });
+                if (controller.signal.aborted) return;
+                const part = batch.data.data;
+                if (part.page !== next || part.last_page !== result.last_page || !part.children.length) throw new Error();
+                nodes.push(...part.children);
+            }
+            if (new Set(nodes.map(node => node.id)).size !== nodes.length) throw new Error();
+            data.value = { ...result, children: nodes, last_page: 1 };
+        } else data.value = result;
     } catch (reason) {
         if (!controller.signal.aborted) {
             notFound.value = reason instanceof ApiError && reason.status === 404;
@@ -111,6 +141,11 @@ watch([kind, entry, page, () => language.current, retry], async ([group, id, sel
         if (!controller.signal.aborted) loading.value = false;
     }
 }, { immediate: true });
+
+function browseOccupations({ categories, subcategories }: OccupationSelection) {
+    const location = geography.value ? data.value?.filters : {};
+    void router.push({ name: 'jobs', query: { ...location, lang: localizedUrl.value, 'category_ids[]': categories, 'subcategory_ids[]': subcategories } });
+}
 
 function changePage(next: number) {
     void router.push({ query: { ...route.query, page: next > 1 ? String(next) : undefined } });
@@ -123,6 +158,8 @@ function changePage(next: number) {
         <JobDiscoveryHeading :title="title" :node="activeNode" :hierarchy="data?.hierarchy ?? []" :geography="geography"
                 :locale="localizedUrl" :show-jobs="Boolean(data && (data.jobs_count || geography))" :job-search="jobSearch" />
 
+        <OccupationPicker v-if="data && (!geography || entry)" class="sm:max-w-md" multiple filter
+            :category="data.filters.category_id" :subcategory="data.filters.subcategory_id" @apply="browseOccupations" />
         <MediaGallery v-if="geography && activeNode?.image" :images="[activeNode.image]" :title="activeNode.name"
             :synthetic="activeNode.image.synthetic" featured />
 
@@ -143,7 +180,7 @@ function changePage(next: number) {
                 <section v-if="branchNodes.length || directProfessions.length" class="space-y-4" :class="{ 'location-directory': geography }">
                     <JobDiscoveryBranches :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry) || geography" />
                     <JobDiscoveryBranches :title="t('jobs.discovery.professions')" :nodes="directProfessions" :localized-url="localizedUrl" heading />
-                    <div v-if="data.last_page > 1" class="space-y-2 text-center">
+                    <div v-if="!continuous && data.last_page > 1" class="space-y-2 text-center">
                         <p class="text-sm text-secondary tabular-nums">{{ t('jobs.search.page', undefined, { page: data.page, total: data.last_page }) }}</p>
                         <UiPagination :label="`${branchTitle} · ${t('common.ui.pagination')}`" :page="data.page" :last-page="data.last_page"
                             :loading="loading" size="md" compact @update:page="changePage" />

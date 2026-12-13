@@ -11,6 +11,7 @@ import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormCurrencyInput from '@/components/forms/FormCurrencyInput.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
@@ -121,6 +122,11 @@ const salaryIssues = computed(() => {
 function matches(field) {
     return Object.entries(errors.value).flatMap(([path, messages]) =>
         path === field || path.startsWith(`${field}.`) ? messages : []);
+}
+
+function selectBranches({ categories, subcategories }) {
+    form.desired_categories = categories.map(Number);
+    form.desired_subcategory_codes = subcategories;
 }
 
 function apply(data, places = {}) {
@@ -268,14 +274,14 @@ onUnmounted(() => catalogRequest?.abort());
       <template #actions><UiButton :to="{ name: 'candidate.recommendations' }" icon="jobs" variant="secondary">{{ uiText('candidate.ui.view-recommendations') }}</UiButton></template>
     </PageHeader>
 
-    <StateBlock v-if="loading" state="loading" :title="uiText('candidate.ui.loading-work-preferences')" />
+    <StateBlock v-if="loading" state="loading" layout="form" :title="uiText('candidate.ui.loading-work-preferences')" />
     <StateBlock v-else-if="loadError" state="error" :message="loadError" :action-label="uiText('common.retry')" @action="loadPreferences" />
     <UiForm validation-route="audience.candidate.preferences.update" :validation-values="{ ...form, search_origin: originState }" :validation-issues="salaryIssues" v-else class="space-y-5" :aria-busy="saving" @submit="save">
       <p v-if="recommendationsEnabled === false" class="rounded-lg bg-info-surface p-3 text-sm text-info">
         {{ uiText('candidate.ui.recommendations-are-disabled-in') }}
         <UiLink :to="embedded ? { name: 'candidate.profile', query: { section: 'privacy' } } : pagePath('candidate.privacy')" purpose="text" class="font-semibold">{{ uiText('navigation.candidate.privacy') }}</UiLink>.
       </p>
-      <p v-if="catalogsLoading" class="text-sm text-muted" role="status">{{ uiText('candidate.ui.loading-choice-lists') }}</p>
+      <StateBlock v-if="catalogsLoading" state="loading" layout="inline" :title="uiText('candidate.ui.loading-choice-lists')" />
       <div v-if="catalogError" class="flex flex-wrap items-center gap-2 rounded-lg bg-warning-surface p-3 text-sm text-warning" role="status">
         {{ uiText('common.reference.unavailable') }} <UiButton unstyled type="button" class="font-semibold underline" @click="loadCatalogs"><UiIcon name="refresh" size="inline" /> {{ uiText('candidate.ui.retry-choice-lists') }}</UiButton>
       </div>
@@ -287,14 +293,16 @@ onUnmounted(() => catalogRequest?.abort());
             <FormField id="desired_job_title" name="desired_job_title" :label="uiText('candidate.ui.desired-job-title')" :error="matches('desired_job_title')" class="sm:col-span-2">
               <FormInput v-model.trim="form.desired_job_title" maxlength="150" />
             </FormField>
+            <FormField icon="category" id="desired_categories" name="desired_categories" :label="uiText('candidate.ui.job-categories')" :error="matches('desired_categories')">
+              <OccupationPicker multiple display="category" :category="form.desired_categories" :subcategory="form.desired_subcategory_codes"
+                subcategory-key="code" @apply="selectBranches" />
+            </FormField>
             <FormField icon="category" id="desired_subcategory_codes" name="desired_subcategory_codes" :label="uiText('candidate.preferences.desiredSubcategories')" :error="matches('desired_subcategory_codes')">
-              <FormReferenceLookup v-model="form.desired_subcategory_codes" kind="subcategories" value-key="code" multiple preserve-legacy />
+              <OccupationPicker multiple display="subcategory" :category="form.desired_categories" :subcategory="form.desired_subcategory_codes"
+                subcategory-key="code" @apply="selectBranches" />
             </FormField>
             <FormField icon="jobs" id="desired_profession_codes" name="desired_profession_codes" :label="uiText('candidate.preferences.desiredProfessions')" :error="matches('desired_profession_codes')">
               <FormReferenceLookup v-model="form.desired_profession_codes" kind="professions" value-key="code" multiple preserve-legacy />
-            </FormField>
-            <FormField icon="jobs" id="desired_categories" name="desired_categories" :label="uiText('candidate.ui.job-categories')" :error="matches('desired_categories')">
-              <FormMultiSelect v-model="form.desired_categories" :options="catalogOptions('desired_categories')" :size="4" :loading="catalogsLoading" />
             </FormField>
             <FormField id="preferred_industries" name="preferred_industries" :label="uiText('candidate.ui.industries')" :error="matches('preferred_industries')">
               <FormMultiSelect v-model="form.preferred_industries" :options="catalogOptions('preferred_industries')" :size="4" :loading="catalogsLoading" />

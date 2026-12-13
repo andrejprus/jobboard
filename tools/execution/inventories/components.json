@@ -582,6 +582,18 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/OccupationFilterDialog.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/OccupationPicker.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/forms/UiForm.vue",
     "kind": "Общий",
     "typed": false,
@@ -1902,13 +1914,13 @@
     "routes": []
   },
   {
-    "path": "resources/js/modules/jobs/components/OccupationFilterDialog.vue",
+    "path": "resources/js/modules/jobs/components/OccupationProfile.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
   },
   {
-    "path": "resources/js/modules/jobs/components/OccupationProfile.vue",
+    "path": "resources/js/modules/jobs/components/PartnerVacancies.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []

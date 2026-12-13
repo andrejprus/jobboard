@@ -10,12 +10,24 @@ vi.mock('@/api/client', async (importOriginal) => ({
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
 
+const page = (jobs, meta = {}) => ({ data: jobs, meta: { current_page: 1, last_page: 1, total: jobs.length, ...meta } });
 const options = {
-    '/v1/public/references/categories': { data: [{ id: 1, name: 'Engineering' }] },
+    '/v1/public/references/categories': page([{ id: 1, name: 'Engineering' }]),
     '/v1/public/references/employment_types': { data: [{ id: 2, name: 'Full-time' }] },
     '/v1/public/references/work_formats': { data: [{ id: 4, name: 'Hybrid', code: 'hybrid' }] },
 };
-const page = (jobs, meta = {}) => ({ data: jobs, meta: { current_page: 1, last_page: 1, total: jobs.length, ...meta } });
+
+async function selectCategories(scope, ...ids) {
+    await scope.get('#category').trigger('click');
+    await vi.dynamicImportSettled();
+    for (const id of ids) {
+        const selector = `[data-occupation-id="${id}"]`;
+        await vi.waitFor(() => expect(scope.find(selector).exists()).toBe(true));
+        await scope.get(selector).setValue(true);
+    }
+    await scope.get('[data-test="occupation-filter-apply"]').trigger('click');
+    await flushPromises();
+}
 
 describe('JobIndex', () => {
     const lastSearch = () => api.get.mock.calls.filter(([url]) => url === '/jobs').at(-1)?.[1]?.params;
@@ -83,20 +95,18 @@ describe('JobIndex', () => {
     it('sends stable category IDs and refreshes the label while a filter is active', async () => {
         respondByUrl(api.get, {
             ...options,
-            '/v1/public/references/categories': ({ params }) => ({ data: [{ id: 1, name: params.locale === 'lt' ? 'Inžinerija' : 'Engineering' }] }),
+            '/v1/public/references/categories': ({ params }) => page([{ id: 1, name: params.locale === 'lt' ? 'Inžinerija' : 'Engineering' }]),
             '/jobs': page([]),
         });
         const { wrapper, pinia } = await mountSearch();
         const form = await openFilters(wrapper);
-        await form.get('#category').setValue('1');
-        await form.trigger('submit');
-        await flushPromises();
-        expect(lastSearch()).toEqual({ page: 1, category_id: '1' });
+        await selectCategories(form, 1);
+        expect(lastSearch()).toEqual({ page: 1, category_ids: ['1'] });
 
         useLanguageStore(pinia).current = 'lt';
         await flushPromises();
         const category = (await openFilters(wrapper)).get('#category');
-        expect(category.get('option:checked').text()).toBe('Inžinerija');
+        expect(category.text()).toBe('Inžinerija');
         expect(category.element.value).toBe('1');
     });
 
@@ -160,7 +170,7 @@ describe('HomeView', () => {
         respondByUrl(api.get, { ...options, '/v1/public/home': { data: { total_jobs: 0, latest_jobs: [], categories: [], companies: [], cities: [] } },
             '/v1/locations/search': { data: [{ id: 4, kind: 'city', name: 'Vilnius', country: { code: 'LT', name: 'Lithuania' }, region: { id: 3, name: 'Vilnius County' } }] },
         });
-        const { wrapper, router } = await mountPage(HomeView, { path: '/' });
+        const { wrapper, router } = await mountPage(HomeView, { path: '/', stubs: { teleport: true } });
         await vi.dynamicImportSettled();
         await flushPromises();
         expect(wrapper.text()).toContain('No vacancies are open right now.');
@@ -180,7 +190,7 @@ describe('HomeView', () => {
         await vi.dynamicImportSettled();
         await flushPromises();
         expect(revealFilters.attributes('aria-expanded')).toBe('true');
-        await wrapper.get('#category').setValue('1');
+        await selectCategories(wrapper, 1);
         await wrapper.get('#type').setValue('2');
         await wrapper.get('#work-mode').setValue('hybrid');
         await revealFilters.trigger('click');
@@ -194,5 +204,24 @@ describe('HomeView', () => {
             q: 'API developer', category_id: '1', employment_type: '2', work_mode: 'hybrid',
             country_code: 'LT', region_id: '3', city_id: '4',
         });
+    });
+
+    it('sends multiple categories from the home search as an array', async () => {
+        respondByUrl(api.get, {
+            ...options,
+            '/v1/public/home': { data: { total_jobs: 0, latest_jobs: [], categories: [], companies: [], cities: [] } },
+            '/v1/public/references/categories': page([{ id: 1, name: 'Engineering' }, { id: 3, name: 'Education' }]),
+        });
+        const { wrapper, router } = await mountPage(HomeView, { path: '/', stubs: { teleport: true } });
+        await wrapper.get('button[aria-controls="home-job-filters"]').trigger('click');
+        await vi.dynamicImportSettled();
+        await selectCategories(wrapper, 1, 3);
+        expect(wrapper.get('#category').element.value).toBe('1,3');
+        await wrapper.get('form').trigger('submit');
+        await vi.dynamicImportSettled();
+        await flushPromises();
+        expect(wrapper.findAll('.form-error').map(field => field.text())).toEqual([]);
+        expect(router.currentRoute.value.query['category_ids[]']).toEqual(['1', '3']);
+        expect(router.currentRoute.value.query.category_id).toBeUndefined();
     });
 });

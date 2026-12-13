@@ -14,6 +14,7 @@ import FormPhoneInput from '@/components/forms/FormPhoneInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
+import UiSpinner from '@/components/feedback/UiSpinner.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
@@ -135,7 +136,9 @@ async function register() {
       <template #before-title>
         <UiButton icon="back" variant="ghost" size="sm" :to="{ path: pagePath('register'), query: route.query }" class="justify-self-start">{{ t('auth.changeAccountType') }}</UiButton>
       </template>
-      <p v-if="loading" class="text-sm text-muted" role="status">{{ t('auth.loadingOptions') }}</p>
+      <p v-if="loading" class="flex items-center gap-2 text-sm text-muted" role="status">
+        <UiSpinner size="sm" label="" /> {{ t('auth.loadingOptions') }}
+      </p>
       <div v-if="lookupError" class="space-y-2 rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">
         <p>{{ lookupError }}</p>
         <UiButton unstyled type="button" class="font-semibold underline" @click="lookup"><UiIcon name="refresh" size="inline" /> {{ t('common.retry') }}</UiButton>
@@ -195,7 +198,9 @@ async function register() {
               <summary class="cursor-pointer font-semibold text-strong">{{ terms.title }}</summary>
               <RichTextContent :value="terms.body_document ?? terms.body" class="mt-2" />
             </details>
-            <p v-else-if="termsLoading" class="text-sm text-secondary" role="status">{{ t('components.loading') }}</p>
+            <p v-else-if="termsLoading" class="flex items-center gap-2 text-sm text-secondary" role="status">
+              <UiSpinner size="sm" label="" /> {{ t('components.loading') }}
+            </p>
             <UiAlert v-else-if="termsUnavailable" variant="warning" :title="t('auth.termsUnavailable')" announce>
               <UiButton icon="refresh" size="sm" variant="secondary" @click="termsRetry++">{{ t('common.retry') }}</UiButton>
             </UiAlert>

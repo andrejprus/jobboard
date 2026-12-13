@@ -7,9 +7,14 @@ use App\Models\Geography\Country;
 use App\Models\Geography\Region;
 use App\Models\Jobs\UztVacancy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class UztGeography
 {
+    private const TOTALS = 'uzt:municipalities:totals:v1';
+
     /**
      * UŽT publishes a municipality, not an address. Match its Lithuanian genitive to the
      * county code and city in the address register. A separate district never belongs
@@ -87,31 +92,97 @@ final class UztGeography
     }
 
     /**
-     * The same active scope and municipality keys as the search, with one streamed
-     * projection for the entire tree. Memory is bounded by the location dictionary.
+     * Only the external totals are shared. Always resolve active geography live,
+     * including direct edits that did not publish a geography revision.
+     *
+     * @phpstan-impure
      *
      * @return array{countries: array<int,int>, regions: array<int,int>, cities: array<int,int>}
      */
     public function counts(): array
     {
         $counts = ['countries' => [], 'regions' => [], 'cities' => []];
+        $totals = $this->totals();
+        if (! $totals['total']) {
+            return $counts;
+        }
         $country = $this->lithuania();
         if (! $country) {
             return $counts;
         }
+        $counts['countries'][$country->id] = $totals['total'];
+        if (! $totals['places']) {
+            return $counts;
+        }
         $locations = $this->locations($country);
-        foreach (UztVacancy::query()->available()->select('municipality')->cursor() as $vacancy) {
-            $counts['countries'][$country->id] = ($counts['countries'][$country->id] ?? 0) + 1;
-            [$region, $city] = $locations[$vacancy->municipality] ?? [null, null];
+        foreach ($totals['places'] as $name => $count) {
+            [$region, $city] = $locations[$name] ?? [null, null];
             if ($region !== null) {
-                $counts['regions'][$region] = ($counts['regions'][$region] ?? 0) + 1;
+                $counts['regions'][$region] = ($counts['regions'][$region] ?? 0) + $count;
             }
             if ($city !== null) {
-                $counts['cities'][$city] = ($counts['cities'][$city] ?? 0) + 1;
+                $counts['cities'][$city] = ($counts['cities'][$city] ?? 0) + $count;
             }
         }
 
         return $counts;
+    }
+
+    /** @return array{total:int,places:array<string,int>} */
+    private function totals(): array
+    {
+        // Never publish uncommitted changes or hide changes within the transaction.
+        if (DB::transactionLevel() > 0) {
+            return $this->scan();
+        }
+
+        $day = now(UztVacancy::ZONE)->toDateString();
+        $cache = Cache::many([UztVacancy::GEOGRAPHY_REVISION, self::TOTALS]);
+        $revision = $cache[UztVacancy::GEOGRAPHY_REVISION]
+            ?? Cache::rememberForever(UztVacancy::GEOGRAPHY_REVISION, static fn () => (string) Str::uuid());
+        $saved = $cache[self::TOTALS];
+        if ($saved && $saved['revision'] === $revision && $saved['day'] === $day) {
+            return $saved['counts'];
+        }
+
+        // Keep one bounded slot even on file stores. A concurrent import changes
+        // the revision, making a late write from the previous generation harmless.
+        $counts = $this->scan();
+        Cache::put(self::TOTALS, compact('revision', 'day', 'counts'), now()->addMinutes(10));
+
+        return $counts;
+    }
+
+    /** @return array{total:int,places:array<string,int>} */
+    private function scan(): array
+    {
+        $known = [];
+        foreach (self::MUNICIPALITIES as $municipalities) {
+            foreach (array_keys($municipalities) as $name) {
+                foreach ($this->aliases($name) as $alias) {
+                    $known[$alias] = true;
+                }
+            }
+        }
+        $total = 0;
+        $places = [];
+        foreach (UztVacancy::query()->available()->select('municipality')->cursor() as $vacancy) {
+            $total++;
+            $name = $vacancy->municipality;
+            if (isset($known[$name])) {
+                $places[$name] = ($places[$name] ?? 0) + 1;
+            }
+        }
+
+        return ['total' => $total, 'places' => $places];
+    }
+
+    /** @return list<string> */
+    private function aliases(string $name): array
+    {
+        $short = strtr($name, [' miesto' => ' m.', ' rajono' => ' r.']);
+
+        return [$name.' sav.', $name.' savivaldybė', $short.' sav.'];
     }
 
     private function lithuania(): ?Country
@@ -127,7 +198,16 @@ final class UztGeography
             ->when($regionId !== null, fn (Builder $query) => $query->whereKey($regionId))->pluck('code', 'id');
         $cities = [];
         if ($includeCities && $regions->isNotEmpty()) {
+            $names = [];
+            foreach ($regions as $code) {
+                foreach (self::MUNICIPALITIES[strtoupper($code)] ?? [] as $city) {
+                    if ($city !== null) {
+                        $names[] = $city;
+                    }
+                }
+            }
             $records = City::query()->whereBelongsTo($country)->whereIn('region_id', $regions->keys())
+                ->where(fn (Builder $query) => $query->whereIn('native_name', $names)->orWhereIn('name', $names))
                 ->where('is_active', true)->where('type', 'city')->select(['id', 'region_id', 'native_name', 'name']);
             foreach ($records->cursor() as $record) {
                 $name = $record->native_name ?: $record->name;
@@ -139,9 +219,9 @@ final class UztGeography
         foreach ($regions as $id => $code) {
             foreach (self::MUNICIPALITIES[strtoupper($code)] ?? [] as $name => $city) {
                 $target = [$id, $city === null ? null : ($cities[$id][$city] ?? null)];
-                $names[$name.' sav.'] = $names[$name.' savivaldybė'] = $target;
-                $short = strtr($name, [' miesto' => ' m.', ' rajono' => ' r.']);
-                $names[$short.' sav.'] = $target;
+                foreach ($this->aliases($name) as $alias) {
+                    $names[$alias] = $target;
+                }
             }
         }
 

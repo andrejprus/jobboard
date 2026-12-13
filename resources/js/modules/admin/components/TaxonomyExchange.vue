@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -24,7 +25,7 @@ const kinds = { isco: 'isco_groups', nace: 'industries', skills: 'skills', profe
                 {{ t('admin.taxonomy.export') }}
             </UiButton>
         </div>
-        <p v-if="busy" role="status">{{ t('common.ui.loading') }}</p>
+        <UiLoadingState v-if="busy" layout="inline" :label="t('common.ui.loading')" />
         <p v-else-if="error" role="alert">{{ errorMessage(error) }}</p>
         <template v-else-if="release">
             <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">

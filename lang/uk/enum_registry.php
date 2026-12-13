@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Показати групи перекладів переліків і технічні винятки',
     'technical' => [
+        'partner_feed' => 'Внутрішні ідентифікатори джерел вакансій партнерів.',
         'saved_search_kind' => 'Внутрішні ідентифікатори наборів збережених пошуків.',
         'occupation_link_kind' => 'Внутрішні зв’язки професій, класифікацій і записів довідника.',
         'recruitment_notification_source' => 'Внутрішні ідентифікатори для об’єднання джерел сповіщень про найм.',
@@ -18,6 +19,10 @@ return [
         'translation_task_item_status' => 'Внутрішні стани рядків пакета перекладу.',
     ],
     'cases' => [
+        'partner_feed' => [
+            'Nva' => 'NVA (Латвія)',
+            'JobStream' => 'Arbetsförmedlingen (Швеція)',
+        ],
         'saved_search_kind' => [
             'Jobs' => 'Вакансії',
             'Companies' => 'Компанії',

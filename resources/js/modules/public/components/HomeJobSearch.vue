@@ -2,6 +2,8 @@
 import UiForm from '@/components/forms/UiForm.vue';
 import { computed, defineAsyncComponent, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
+import type { OccupationSelection } from '@/components/forms/occupationSelection';
 import LocationSearchField from '@/components/geography/LocationSearchField.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
@@ -20,26 +22,19 @@ const router = useRouter();
 const language = useLanguageStore();
 const { text: t } = language;
 const q = ref('');
-const category = ref<string | number>('');
+const categories = ref<string[]>([]);
+const branches = ref<string[]>([]);
 const parent = ref<number | null>(null);
 const profession = ref('');
-const branch = ref('');
-function selectCategory(id: string | number) {
-    if (String(id) !== String(category.value)) {
-        branch.value = '';
-        profession.value = '';
-    }
-    category.value = id;
-}
-function selectBranch(entry?: PublicReferenceEntry) {
-    if (entry?.category_id) category.value = entry.category_id;
-    if (String(entry?.id ?? '') !== branch.value) profession.value = '';
-    branch.value = String(entry?.id ?? '');
+function selectBranch(selection: OccupationSelection) {
+    if (categories.value.join() !== selection.categories.join() || branches.value.join() !== selection.subcategories.join()) profession.value = '';
+    categories.value = selection.categories;
+    branches.value = selection.subcategories;
 }
 function selectProfession(entry?: PublicReferenceEntry) {
     if (entry?.category_id) {
-        category.value = entry.category_id;
-        branch.value = String(entry.subcategory_id ?? '');
+        categories.value = [String(entry.category_id)];
+        branches.value = entry.subcategory_id ? [String(entry.subcategory_id)] : [];
     }
     profession.value = String(entry?.id ?? '');
 }
@@ -47,14 +42,16 @@ const employment = ref<string | number>('');
 const mode = ref('');
 const place = shallowRef<Place | null>(null);
 const filtersOpen = ref(false);
-const selectedFilters = computed(() => [category.value, branch.value, profession.value, employment.value, mode.value].filter(Boolean).length);
+const selectedFilters = computed(() => [...categories.value, ...branches.value, profession.value, employment.value, mode.value].filter(Boolean).length);
 
+const multiple = computed(() => categories.value.length > 1 || branches.value.length > 1);
 const query = computed(() => {
     const selected = place.value;
     return {
         q: q.value.trim() || undefined,
-        category_id: category.value || undefined,
-        subcategory_id: branch.value || undefined,
+        ...(multiple.value
+            ? { 'category_ids[]': categories.value, 'subcategory_ids[]': branches.value }
+            : { category_id: categories.value[0], subcategory_id: branches.value[0] }),
         profession_id: profession.value || undefined,
         employment_type: employment.value || undefined,
         work_mode: mode.value || undefined,
@@ -71,7 +68,7 @@ function search() {
 </script>
 
 <template>
-    <UiForm validation-route="legacy.jobs.index" :validation-values="query" class="location-search-panel" :aria-label="t('home.search.form')" @submit="search">
+    <UiForm validation-route="legacy.jobs.index" :validation-values="multiple ? { ...query, category_ids: categories, subcategory_ids: branches } : query" class="location-search-panel" :aria-label="t('home.search.form')" @submit="search">
         <FormSearchActions class="home-search-actions">
             <div class="home-search-fields">
                 <FormField icon="search" name="q" :label="t('home.search.keyword')">
@@ -96,14 +93,14 @@ function search() {
             </UiButton>
         </div>
         <div v-show="filtersOpen" id="home-job-filters" class="mt-3 grid gap-3 border-t border-subtle pt-4 sm:grid-cols-3">
-            <JobSearchCatalog v-if="filtersOpen" :category="category" v-model:employment="employment" v-model:mode="mode"
-                @update:category="selectCategory" @selection="parent = $event.parentId">
-                <template #after-category>
-                    <JobFilterLookup id="home-subcategory" name="subcategory_id" kind="subcategories" :model-value="branch"
-                        :label="t('common.ui.subcategory')" :parent-id="parent" @selection="selectBranch" />
-                    <JobFilterLookup id="home-profession" name="profession_id" kind="professions" :model-value="profession"
-                        :label="t('candidate.search.profession')" :parent-id="Number(branch) || parent" @selection="selectProfession" />
-                </template>
+            <JobSearchCatalog v-if="filtersOpen" v-model:employment="employment" v-model:mode="mode">
+                <FormField id="category" :name="multiple ? 'category_ids' : 'category_id'" icon="category" :label="t('common.ui.category')">
+                    <OccupationPicker multiple filter :category="categories" :subcategory="branches"
+                        @apply="selectBranch" @resolved="parent = $event.categories.length === 1 ? $event.category?.registry_id ?? null : null" />
+                </FormField>
+                <JobFilterLookup id="home-profession" name="profession_id" kind="professions" :model-value="profession"
+                    :label="t('candidate.search.profession')" :parent-id="branches.length === 1 ? Number(branches[0]) : branches.length ? null : parent"
+                    @selection="selectProfession" />
             </JobSearchCatalog>
         </div>
     </UiForm>

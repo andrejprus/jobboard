@@ -1,3 +1,4 @@
+import { trackRequest } from './pendingAction';
 import * as apiRoutes from '@/generated/apiRoutes';
 import axios, { AxiosHeaders } from 'axios';
 import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse } from 'axios';
@@ -216,11 +217,11 @@ async function mutate<T>(method: 'post' | 'put' | 'patch' | 'delete', url: strin
 const api = {
     defaults: http.defaults,
     getUri: http.getUri.bind(http),
-    get,
-    post: <T = unknown>(url: string, data?: unknown, config?: RequestOptions) => mutate<T>('post', url, data, config),
-    put: <T = unknown>(url: string, data?: unknown, config?: RequestOptions) => mutate<T>('put', url, data, config),
-    patch: <T = unknown>(url: string, data?: unknown, config?: RequestOptions) => mutate<T>('patch', url, data, config),
-    delete: <T = unknown>(url: string, config?: RequestOptions) => mutate<T>('delete', url, config?.data, config),
+    get: <T = unknown>(url: string, options?: RequestOptions) => trackRequest(get<T>(url, options)),
+    post: <T = unknown>(url: string, data?: unknown, config?: RequestOptions) => trackRequest(mutate<T>('post', url, data, config)),
+    put: <T = unknown>(url: string, data?: unknown, config?: RequestOptions) => trackRequest(mutate<T>('put', url, data, config)),
+    patch: <T = unknown>(url: string, data?: unknown, config?: RequestOptions) => trackRequest(mutate<T>('patch', url, data, config)),
+    delete: <T = unknown>(url: string, config?: RequestOptions) => trackRequest(mutate<T>('delete', url, config?.data, config)),
 };
 
 export default api;

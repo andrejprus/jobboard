@@ -85,7 +85,7 @@ async function addDepartment() {
     <JobField v-model="form.title" name="title" :label="t('jobForm.ui.job-title')" :errors="errors" :minlength="3" :maxlength="150" required />
     <JobCategorySelector :form="form" :categories="choices.categories" :errors="errors" @change="chooseTaxonomy" />
     <ProfessionSuggestionForm v-if="options.company?.id" :key="options.company.id" :company-id="options.company.id"
-        :categories="choices.categories" :category-id="form.category_id" :subcategory-id="form.subcategory_id" />
+        :category-id="form.category_id" :subcategory-id="form.subcategory_id" />
     <div class="grid gap-4 sm:grid-cols-2">
       <JobField v-model="form.job_type_id" name="job_type_id" :label="t('jobForm.ui.employment-type')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.employment_types)" required />

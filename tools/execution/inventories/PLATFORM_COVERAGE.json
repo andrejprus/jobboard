@@ -221,7 +221,7 @@
       "module": "jobs",
       "pages": 16,
       "components": 43,
-      "apiOperations": 27,
+      "apiOperations": 28,
       "factories": 2,
       "translatedEnums": 19,
       "enumCases": 80
@@ -373,7 +373,7 @@
     {
       "module": "shared",
       "pages": 0,
-      "components": 168,
+      "components": 170,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -482,88 +482,88 @@
       "key": "api-schemas",
       "label": "Схема ответа в core.json",
       "unit": "Зарегистрированные операции API",
-      "numerator": 247,
-      "denominator": 487
+      "numerator": 248,
+      "denominator": 488
     },
     {
       "key": "api-resource-references",
       "label": "Явная ссылка на Resource в методе",
       "unit": "Зарегистрированные операции API",
-      "numerator": 400,
-      "denominator": 487
+      "numerator": 401,
+      "denominator": 488
     }
   ],
   "enumLocales": [
     {
       "locale": "de",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "en",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "es",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "et",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "fr",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "it",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "lt",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "lv",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "pl",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "pt",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "ru",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     },
     {
       "locale": "uk",
-      "expected": 623,
-      "found": 623,
+      "expected": 624,
+      "found": 624,
       "missing": []
     }
   ],

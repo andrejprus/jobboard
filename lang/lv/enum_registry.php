@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Uzskaitīt tulkojumu grupas un tehniskos izņēmumus',
     'technical' => [
+        'partner_feed' => 'Partneru vakanču datu plūsmu iekšējie identifikatori.',
         'saved_search_kind' => 'Saglabāto meklējumu kopu iekšējie identifikatori.',
         'occupation_link_kind' => 'Iekšējās saites starp profesijām, klasifikācijām un uzziņu ierakstiem.',
         'recruitment_notification_source' => 'Iekšējie identifikatori atlases paziņojumu avotu apvienošanai.',
@@ -18,6 +19,10 @@ return [
         'translation_task_item_status' => 'Tulkošanas pakotnes ierakstu iekšējie stāvokļi.',
     ],
     'cases' => [
+        'partner_feed' => [
+            'Nva' => 'NVA (Latvija)',
+            'JobStream' => 'Arbetsförmedlingen (Zviedrija)',
+        ],
         'saved_search_kind' => [
             'Jobs' => 'Vakances',
             'Companies' => 'Uzņēmumi',
@@ -166,7 +171,7 @@ return [
             'CompanySize' => 'Uzņēmuma lielums',
             'JobSearchStatus' => 'Darba meklēšanas statuss',
             'JobSearchSort' => 'Vakanču kārtošana',
-            'JobWorkMode' => 'Darba veids',
+            'JobWorkMode' => 'Darba formāts',
             'LanguageProficiency' => 'Valodas prasme',
             'ResumeTemplate' => 'CV veidne',
             'ResumeVisibility' => 'CV redzamība',

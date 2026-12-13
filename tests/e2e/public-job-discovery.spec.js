@@ -209,7 +209,8 @@ test('signed-in candidates can browse locations from both versions of the site h
 
 test('a failed directory request can be retried and an absent record returns 404', async ({ page }) => {
     await page.route('**/api/v1/public/job-discovery/countries?*', (route) => route.abort(), { times: 1 });
-    await page.goto('/job-locations');
+    await page.goto('/');
+    await page.getByRole('main').getByRole('link', { name: 'Jobs by location', exact: true }).click();
     await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('link', { name: /^Lithuania Vacancies/ })).toBeVisible();

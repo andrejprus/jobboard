@@ -589,6 +589,7 @@ export type CandidateInterviewResponse = {
 };
 
 export type CandidateJobSearchPage = {
+    "partners"?: PartnerResults;
     "uzt"?: UztResults;
     "data": Array<CandidateJobSearchResult>;
     "filter_labels"?: Array<JobFilterLabel>;
@@ -2473,6 +2474,26 @@ export type PageMeta = {
     "total": number;
 };
 
+export type PartnerResults = {
+    "total": number;
+    "last_page": number;
+    "data": Array<PartnerVacancy>;
+};
+
+export type PartnerVacancy = {
+    "number": string;
+    "country": string;
+    "title": string;
+    "employer": string | null;
+    "location": string | null;
+    "category": string | null;
+    "pay_min": string | null;
+    "pay_max": string | null;
+    "expires_on": string;
+    "url": string;
+    "source_url": string;
+};
+
 export type PlatformContentDraftInput = {
     "title": string;
     "body"?: string | null;
@@ -3041,6 +3062,7 @@ export type PublicJobLocation = {
 };
 
 export type PublicJobPage = {
+    "partners"?: PartnerResults;
     "uzt"?: UztResults;
     "data": Array<PublicJob>;
     "filter_labels"?: Array<JobFilterLabel>;

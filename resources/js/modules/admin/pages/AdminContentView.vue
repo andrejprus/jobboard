@@ -1,4 +1,5 @@
 <script setup>
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
@@ -208,7 +209,7 @@ const { text: uiText } = useLanguageStore();
       <FormField icon="languages" id="faq-language" :label="uiText('candidate.settings.language')" :disabled="busy" class="max-w-xs" required>
         <FormSelect v-model="faqLocale" flag-kind="language" :options="faqLocales" />
       </FormField>
-      <p v-if="loading" role="status" class="text-secondary">{{ uiText('common.ui.loading') }}</p>
+      <UiLoadingState v-if="loading" :label="uiText('common.ui.loading')" />
       <template v-else-if="resultError">
         <UiAlert variant="danger" :message="resultError" announce />
         <UiButton icon="refresh" variant="secondary" class="justify-self-start" @click="load">{{ uiText('jobs.search.retry') }}</UiButton>

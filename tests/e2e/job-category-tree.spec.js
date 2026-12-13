@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, sessionHeaders, signIn } from './helpers';
+import { applyJobPicker, openJobPicker, pickJobCategory } from './job-picker';
 
 test('employer can look up a certificate outside the suggested list and review qualification requirements', async ({ browserName, page }, testInfo) => {
     const sizes = {
@@ -11,8 +12,7 @@ test('employer can look up a certificate outside the suggested list and review q
     await page.setViewportSize(sizes[browserName]);
     await signIn(page, 'employer', '/employer/jobs/new');
     await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Senior building architect');
-    await page.getByRole('combobox', { name: 'Professional category', exact: true }).selectOption({ label: 'Architecture and planning' });
-    await page.getByLabel('Subcategory', { exact: true }).selectOption({ label: 'Building architecture' });
+    await pickJobCategory(page, 'Architecture and planning', 'Building architecture');
     await page.getByRole('combobox', { name: 'Profession', exact: true }).fill('Architect');
     await page.getByRole('option', { name: /^architect$/i }).click();
     await page.getByRole('button', { name: 'Qualifications', exact: true }).click();
@@ -115,7 +115,7 @@ test('taxonomy tree loads branches, opens the exact editor and drills into quali
 
 test('administrator edits an additional occupation branch and sees it after reload', async ({ page }) => {
     await signIn(page, 'admin', '/admin/references');
-    const branch = 'Open source development · Software development';
+    const branch = 'Open source development';
     const locateEditor = async () => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.getByRole('combobox', { name: 'Reference list' }).selectOption('professions');
@@ -128,16 +128,24 @@ test('administrator edits an additional occupation branch and sees it after relo
     };
 
     await locateEditor();
-    const search = page.getByRole('combobox', { name: 'Find linked entries', exact: true });
+    const links = page.locator('#occupation-link-targets');
+    const chooseLink = async (selected) => {
+        const picker = await openJobPicker(page, links);
+        await picker.getByRole('searchbox').fill(branch);
+        const choice = picker.getByRole('checkbox', { name: /Open source development/ });
+        await expect(choice).toBeChecked({ checked: !selected });
+        await choice.setChecked(selected);
+        await applyJobPicker(picker);
+    };
     const save = page.getByRole('button', { name: 'Save links', exact: true });
     await expect(save).toBeDisabled();
-    await search.fill('Open source development');
-    await page.getByRole('option', { name: branch, exact: true }).click();
+    await chooseLink(true);
     await save.click();
     await expect(page.getByText('Links saved', { exact: true })).toBeVisible();
     await page.reload();
     await locateEditor();
-    await page.getByRole('button', { name: `Remove ${branch}`, exact: true }).click();
+    await expect(links).toContainText(branch);
+    await chooseLink(false);
     await save.click();
     await expect(page.getByText('Links saved', { exact: true })).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
@@ -147,26 +155,33 @@ test('occupation tree clears dependent selections and keeps independently select
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, 'employer', '/employer/jobs/new');
     await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Senior server engineer');
-    const category = page.getByRole('combobox', { name: 'Professional category', exact: true });
-    const branch = page.getByLabel('Subcategory', { exact: true });
+    const category = page.locator('#job-form-category_id');
+    const branch = page.locator('#job-form-subcategory_id');
     const occupation = page.getByRole('combobox', { name: 'Profession', exact: true });
     const specialization = page.getByRole('combobox', { name: 'Specialization', exact: true });
     await expect(occupation).toBeEnabled();
     await expect(occupation).toHaveValue('');
-    await category.selectOption({ label: 'Software development' });
-    await branch.selectOption({ label: 'Backend development' });
+    await pickJobCategory(page, 'Software development', 'Backend development');
     await occupation.fill('Backend');
     await page.getByRole('option', { name: 'Backend developer', exact: true }).click();
     await specialization.fill('Laravel');
     await page.getByRole('option', { name: 'Laravel developer', exact: true }).click();
     await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
-    // The local Firefox runner crashes while evaluating axe. Keep its interaction checks in the same fixture.
-    if (browserName !== 'firefox') {
-        const audit = await new AxeBuilder({ page }).include('main')
-            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-        expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+    for (const control of [category, branch, occupation, specialization]) {
+        await expect(control).toBeInViewport({ ratio: 1 });
+        await control.click({ trial: true });
     }
     await page.screenshot({ path: testInfo.outputPath('occupation-tree-mobile.png') });
+    // The local Firefox runner crashes while evaluating axe. Keep its interaction checks in the same fixture.
+    if (browserName !== 'firefox') {
+        // Audit every target at the same mobile width, without partial clipping by the two sticky bars.
+        const viewport = page.viewportSize();
+        await page.setViewportSize({ width: viewport.width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+        const audit = await new AxeBuilder({ page }).include('main')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        await page.setViewportSize(viewport);
+        expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+    }
     await page.reload();
     await expect(occupation).toHaveValue('Backend developer');
     await expect(specialization).toHaveValue('Laravel developer');
@@ -185,14 +200,24 @@ test('occupation tree clears dependent selections and keeps independently select
     await page.getByRole('option', { name: 'Certified Kubernetes Application Developer', exact: true }).click();
 
     await page.getByRole('button', { name: 'Vacancy details', exact: true }).click();
-    await branch.selectOption({ label: 'Frontend development' });
+    const picker = await openJobPicker(page, branch);
+    await picker.getByRole('searchbox').fill('Frontend development');
+    await picker.getByRole('checkbox', { name: 'Frontend development', exact: true }).check();
+    await picker.getByTestId('occupation-filter-cancel').click();
+    await expect(branch).toBeFocused();
+    await expect(branch).toContainText('Backend development');
+    await expect(occupation).toHaveValue('Backend developer');
+    await expect(specialization).toHaveValue('Laravel developer');
+    await pickJobCategory(page, 'Software development', 'Frontend development');
     await expect(occupation).toHaveValue('');
     await expect(specialization).toHaveCount(0);
     await occupation.fill('Frontend');
     await page.getByRole('option', { name: 'Frontend developer', exact: true }).click();
     await page.locator('.form-field').filter({ has: category }).locator('button[data-input-action=clear]').press('Enter');
     await expect(category).toBeFocused();
-    await expect(branch).toBeDisabled();
+    await expect(category).toHaveAttribute('value', '');
+    await expect(branch).toHaveAttribute('value', '');
+    await expect(branch).toBeEnabled();
     await expect(occupation).toBeEnabled();
     await expect(occupation).toHaveValue('');
     await expect(specialization).toHaveCount(0);
@@ -206,8 +231,7 @@ test('occupation tree clears dependent selections and keeps independently select
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole('button', { name: 'Vacancy details', exact: true }).click();
-    await category.selectOption({ label: 'Software development' });
-    await branch.selectOption({ label: 'Frontend development' });
+    await pickJobCategory(page, 'Software development', 'Frontend development');
     await occupation.fill('Frontend');
     await page.getByRole('option', { name: 'Frontend developer', exact: true }).click();
     expect(await horizontalOverflow(page)).toBe(0);
@@ -219,24 +243,23 @@ test('global profession lookup selects a secondary path and restores that branch
     await signIn(page, 'employer', '/employer/jobs/new');
     await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Senior API engineer');
     const profession = page.getByRole('combobox', { name: 'Profession', exact: true });
-    const category = page.getByRole('combobox', { name: 'Professional category', exact: true });
-    const branch = page.getByLabel('Subcategory', { exact: true });
-    await category.selectOption({ label: 'Software development' });
-    await branch.selectOption({ label: 'Frontend development' });
+    const category = page.locator('#job-form-category_id');
+    const branch = page.locator('#job-form-subcategory_id');
+    await pickJobCategory(page, 'Software development', 'Frontend development');
     await page.getByRole('button', { name: 'Search all professions', exact: true }).press('Enter');
     await expect(profession).toBeFocused();
-    await expect(branch.locator('option:checked')).toHaveText('Frontend development');
+    await expect(branch).toContainText('Frontend development');
     await profession.fill('backend-developer');
     const api = page.getByRole('option', { name: 'Software development / API development / Backend developer', exact: true });
     await expect(api).toBeVisible();
     await expect(page.getByRole('option', { name: 'Software development / Backend development / Backend developer', exact: true })).toBeVisible();
     await api.click();
-    await expect(category.locator('option:checked')).toHaveText('Software development');
-    await expect(branch.locator('option:checked')).toHaveText('API development');
+    await expect(category).toContainText('Software development');
+    await expect(branch).toContainText('API development');
     await expect(profession).toHaveValue('Backend developer');
     await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
     await page.reload();
-    await expect(branch.locator('option:checked')).toHaveText('API development');
+    await expect(branch).toContainText('API development');
     await expect(profession).toHaveValue('Backend developer');
     const specialization = page.getByRole('combobox', { name: 'Specialization', exact: true });
     await specialization.fill('Laravel');
@@ -244,7 +267,7 @@ test('global profession lookup selects a secondary path and restores that branch
     await page.getByRole('button', { name: 'Search all professions', exact: true }).press('Enter');
     await profession.fill('backend-developer');
     await page.getByRole('option', { name: 'Software development / Backend development / Backend developer', exact: true }).click();
-    await expect(branch.locator('option:checked')).toHaveText('Backend development');
+    await expect(branch).toContainText('Backend development');
     await expect(specialization).toHaveValue('Laravel developer');
     expect(await horizontalOverflow(page)).toBe(0);
 });
@@ -258,21 +281,24 @@ test('the editor only offers active related categories and reloads a saved secon
     await page.getByRole('option', { name: /Restaurants and catering \/ Pastry chefs \/ pastry chef$/i }).click();
     const details = page.locator('details').filter({ has: page.getByText('Additional categories', { exact: true }) });
     await details.locator('summary').click();
-    await details.getByRole('combobox').click();
-    const options = page.getByRole('listbox', { name: 'Additional categories' });
-    await expect(options.getByRole('option', { name: 'Food production', exact: true })).toBeVisible();
-    await expect(options.getByRole('option', { name: 'Software development', exact: true })).toHaveCount(0);
-    await options.getByRole('option', { name: 'Food production', exact: true }).click();
-    await expect(details.getByRole('button', { name: 'Remove Food production' })).toBeVisible();
+    const additional = details.locator('#job-form-additional_category_ids');
+    const options = await openJobPicker(page, additional);
+    await expect(options.getByRole('checkbox', { name: 'Food production', exact: true })).toBeVisible();
+    await expect(options.getByRole('checkbox', { name: 'Software development', exact: true })).toHaveCount(0);
+    await options.getByRole('checkbox', { name: 'Food production', exact: true }).check();
+    await applyJobPicker(options);
+    await expect(additional).toContainText('Food production');
     await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
     await page.reload();
     await expect(profession).toHaveValue(/^pastry chef$/i);
     await details.locator('summary').click();
-    await expect(details.getByRole('button', { name: 'Remove Food production' })).toBeVisible();
-    await expect(details).toContainText('Food production');
-    await page.getByRole('combobox', { name: 'Professional category', exact: true }).selectOption({ label: 'Software development' });
+    await expect(additional).toContainText('Food production');
+    const restored = await openJobPicker(page, additional);
+    await expect(restored.getByRole('checkbox', { name: 'Food production', exact: true })).toBeChecked();
+    await restored.getByTestId('occupation-filter-cancel').click();
+    await pickJobCategory(page, 'Software development');
     await expect(profession).toHaveValue('');
-    await expect(details.getByRole('button', { name: 'Remove Food production' })).toHaveCount(0);
+    await expect(details.getByText('Food production', { exact: true })).toHaveCount(0);
     await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
     expect(await horizontalOverflow(page)).toBe(0);
 });

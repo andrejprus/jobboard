@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { chooseCountry, signIn, horizontalOverflow } from './helpers';
 import { audienceGet, jobFormPath, jsonFrom, responseFor } from './employer-helpers';
+import { pickJobCategory } from './job-picker';
 
 test.use({ timezoneId: 'Europe/Vilnius' });
 
@@ -23,7 +24,8 @@ test('job editor keeps location and working conditions through preview, publicat
     await expect(page.getByLabel('Your company')).toHaveValue(String(options.company.id));
     await expect(page.locator('[data-editor-mode]')).toHaveAttribute('data-editor-mode', 'creation');
     await page.locator('#job-form-title').fill('Structured Vacancy Browser');
-    await page.getByLabel('Professional category').selectOption(String(options.references.categories[0].id));
+    await pickJobCategory(page, options.references.categories[0].name);
+    await expect(page.locator('#job-form-category_id')).toHaveAttribute('value', String(options.references.categories[0].id));
     await page.getByLabel('Employment type').selectOption(String(options.references.employment_types[0].id));
     await page.getByLabel('Work format').selectOption('remote');
     await page.getByLabel('Career level').selectOption('senior');

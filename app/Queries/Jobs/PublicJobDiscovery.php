@@ -58,7 +58,7 @@ final readonly class PublicJobDiscovery
         return [$hierarchy, $filters, $location, $exactProfessions];
     }
 
-    public function page(JobDiscoveryKind $kind, array $context, int $page, bool $indexableOnly = false): array
+    public function page(JobDiscoveryKind $kind, array $context, int $page, bool $indexableOnly = false, bool $directory = false): array
     {
         [$hierarchy, $filters, $location, $exactProfessions] = $context;
         $branches = $this->branches($kind, $hierarchy, $filters, $location, $indexableOnly);
@@ -74,15 +74,20 @@ final readonly class PublicJobDiscovery
         $lithuania = $geographic && ($filters['country_code'] ?? 'LT') === 'LT';
         $external = $lithuania && $detail ? $this->external->page($filters, 1, 6) : null;
         $totals = $lithuania && $childrenKind ? ($this->municipalities->counts()[$childrenKind->value] ?? []) : [];
+        $size = self::PAGE_SIZE;
+        if ($directory && ($kind === JobDiscoveryKind::Regions || ($kind === JobDiscoveryKind::Countries && ! $detail)) && $childrenKind) {
+            // The first HTML contains the entire directory. API clients read bounded batches.
+            $size = $indexableOnly ? max(1, $this->geography->directory($childrenKind, $location)->count()) : 1024;
+        }
         $children = $totals && $branches
-            ? $this->geography->withMunicipalities($childrenKind, $location, $branches, $totals, $page, self::PAGE_SIZE)
+            ? $this->geography->withMunicipalities($childrenKind, $location, $branches, $totals, $page, $size)
             : $branches?->orderByDesc('jobs_count')
                 ->orderBy('discovery_sort_order')
                 ->orderBy($branches->getModel()->getQualifiedKeyName())
-                ->paginate(self::PAGE_SIZE, page: $page);
+                ->paginate($size, page: $page);
         $directoryOnly = $geographic && $childrenKind !== null && $children?->total() === 0;
         if ($directoryOnly) {
-            $children = $this->geography->directory($childrenKind, $location)->paginate(self::PAGE_SIZE, page: $page);
+            $children = $this->geography->directory($childrenKind, $location)->paginate($size, page: $page);
         }
 
         return [

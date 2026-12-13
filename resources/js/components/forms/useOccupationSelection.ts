@@ -1,5 +1,6 @@
 import { ref, type Ref } from 'vue';
 import type { PublicReferenceEntry } from '@/types/openapi.generated';
+import type { OccupationSelection } from './occupationSelection';
 
 export const occupationFields = {
     category_key: { label: 'common.ui.professional-category', lookup: 'categories' },
@@ -7,6 +8,10 @@ export const occupationFields = {
     profession_code: { label: 'candidate.profile.professionCatalogLabel', lookup: 'professions' },
     specialization_id: { label: 'candidate.profile.catalogSpecialization', lookup: 'positions' },
 } as const;
+
+function storedCode(value: unknown) {
+    return typeof value === 'string' && value !== '' ? value : null;
+}
 
 export function useOccupationSelection(model: Ref<Record<string, unknown>>) {
     const category = ref<number>();
@@ -23,6 +28,41 @@ export function useOccupationSelection(model: Ref<Record<string, unknown>>) {
         if (name === 'subcategory_code') return category.value;
         if (name === 'profession_code') return branch.value ?? category.value;
         if (name === 'specialization_id') return profession.value;
+    }
+
+    function resolveBranch(selection: OccupationSelection) {
+        resolved('category_key', selection.category);
+        resolved('subcategory_code', selection.subcategory);
+    }
+
+    function applyBranch(selection: OccupationSelection) {
+        const previous = model.value;
+        const categoryKey = selection.categories[0] ?? null;
+        const subcategoryCode = selection.subcategories[0] ?? null;
+        resolveBranch(selection);
+        if (storedCode(previous.category_key) === categoryKey && storedCode(previous.subcategory_code) === subcategoryCode) return;
+
+        // Commit the pair in one model update. The parent can be a controlled v-model.
+        profession.value = undefined;
+        model.value = {
+            ...previous,
+            category_key: categoryKey,
+            subcategory_code: subcategoryCode,
+            profession_code: null,
+            ...(previous.specialization_id != null ? { specialization_id: null } : {}),
+        };
+    }
+
+    function picker(name: string) {
+        return {
+            category: storedCode(model.value.category_key),
+            subcategory: storedCode(model.value.subcategory_code),
+            categoryKey: 'code',
+            subcategoryKey: 'code',
+            display: name === 'category_key' ? 'category' : 'subcategory',
+            onResolved: resolveBranch,
+            onApply: applyBranch,
+        } as const;
     }
 
     function select(name: string, entry?: PublicReferenceEntry) {
@@ -56,5 +96,5 @@ export function useOccupationSelection(model: Ref<Record<string, unknown>>) {
         model.value = next;
     }
 
-    return { select, parent, resolved };
+    return { select, parent, resolved, picker };
 }

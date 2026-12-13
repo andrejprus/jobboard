@@ -75,6 +75,7 @@ use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\JobStatus;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\MatchingSalaryPeriod;
+use App\Enums\Jobs\PartnerFeed;
 use App\Enums\Jobs\ProbationPeriodUnit;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Enums\Jobs\SalaryTaxType;
@@ -244,6 +245,7 @@ return [
         'work_mode' => JobWorkMode::class,
     ],
     'technical' => [
+        PartnerFeed::class => 'partner_feed',
         SavedSearchKind::class => 'saved_search_kind',
         CandidateApplicationGroup::class => 'candidate_application_group',
         OnboardingOperation::class => 'onboarding_protocol',

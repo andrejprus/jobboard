@@ -16,7 +16,7 @@ import { useLanguageStore } from '@/stores/language';
 import { usePlatformUi } from '@/composables/usePlatformUi';
 import type { PageMeta } from '@/types/api';
 import { useSavedJobSearch } from '../composables/useSavedJobSearch';
-import type { PublicJob, SavedJobSearch, UztVacancy } from '@/types/openapi.generated';
+import type { PartnerVacancy, PublicJob, SavedJobSearch, UztVacancy } from '@/types/openapi.generated';
 import { publicJobs } from '../api/publicJobs';
 import JobList from '@/components/jobs/JobList.vue';
 import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
@@ -26,6 +26,9 @@ import JobSearchHero from '../components/JobSearchHero.vue';
 import { activeFilterLabels, defaultSalarySearch, flagFilters, isSalarySort, hasFilters, jobSearchFiltersId, listFilters, savedSearchLocation, scalarFilters, searchPage, searchQuery, searchSelection, taxonomyFields, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
 
 const UztVacancies = defineAsyncComponent(() => import('../components/UztVacancies.vue'));
+const PartnerVacancies = defineAsyncComponent(() => import('../components/PartnerVacancies.vue'));
+const partners = shallowRef<PartnerVacancy[]>([]);
+const partnerCountries = ['LV', 'SE'] as const;
 const external = shallowRef<UztVacancy[]>([]);
 const OccupationProfile = defineAsyncComponent(() => import('../components/OccupationProfile.vue'));
 
@@ -205,11 +208,12 @@ watch([filters, page, retry, () => props.candidate, () => language.current], asy
             updateLabels(Object.fromEntries(response.filter_labels.map(({ field, value, label }) => [`${field}:${value}`, label])));
         }
         jobs.value = response.data;
+        partners.value = response.partners?.data ?? [];
         external.value = response.uzt?.data ?? [];
         meta.value = {
             ...response.meta,
-            total: (response.meta?.total ?? 0) + (response.uzt?.total ?? 0),
-            last_page: Math.max(response.meta?.last_page ?? 1, response.uzt?.last_page ?? 1),
+            total: (response.meta?.total ?? 0) + (response.uzt?.total ?? 0) + (response.partners?.total ?? 0),
+            last_page: Math.max(response.meta?.last_page ?? 1, response.uzt?.last_page ?? 1, response.partners?.last_page ?? 1),
         };
         if (page.value > (meta.value.last_page ?? 1)) {
             void router.replace({ name: route.name, query: resultQuery(filters.value, meta.value.last_page) });
@@ -391,6 +395,14 @@ async function goToPage(next: number) {
             <section class="job-search-results" aria-labelledby="job-search-results" :aria-busy="loading || undefined">
                 <JobResultsHeader v-model="sort" :total="loading || error ? null : meta.total ?? 0"
                     :salary-comparable="Boolean(filters.salary_currency && filters.salary_period)" :salary-controls="platform.settings.ui_search_salary" />
+                <div class="flex flex-wrap items-center gap-2 text-sm text-secondary">
+                    {{ t('jobs.partners.heading') }}
+                    <UiButton v-for="code in partnerCountries" :key="code" size="sm" icon="location"
+                        :variant="filters.country_code === code ? 'primary' : 'secondary'"
+                        :to="{ name: route.name, query: { ...localeQuery, country_code: code } }">
+                        {{ t(code === 'LV' ? 'jobs.partners.lv' : 'jobs.partners.se') }}
+                    </UiButton>
+                </div>
                 <JobListSkeleton v-if="loading" :label="t('jobs.search.loading')" />
                 <StateBlock v-else-if="error" :state="errorState" :message="error"
                     :action-label="fieldMessages.length || ['forbidden', 'not-found'].includes(errorState) ? '' : t('jobs.search.retry')" @action="retry += 1">
@@ -402,9 +414,10 @@ async function goToPage(next: number) {
                         <UiButton icon="restore" variant="secondary" @click="reset">{{ t('jobs.search.reset') }}</UiButton>
                     </template>
                 </StateBlock>
-                <JobSearchEmptyState v-else-if="!jobs.length && !external.length" :filtered="hasFilters(filters)" @reset="reset" />
+                <JobSearchEmptyState v-else-if="!jobs.length && !external.length && !partners.length" :filtered="hasFilters(filters)" @reset="reset" />
                 <JobList v-else-if="jobs.length" :jobs="jobs" variant="search" :preview="visiblePreview" :quick-preview="canPreview" load-logos-when-visible @preview="changePreview" />
 
+                <PartnerVacancies v-if="!loading && !error && partners.length" :items="partners" />
                 <UztVacancies v-if="!loading && !error && external.length" :items="external" />
                 <div v-if="!loading && !error && (meta.last_page ?? 1) > 1" class="space-y-2">
                     <p class="text-center text-sm text-secondary">{{ t('jobs.search.page', undefined, { page, total: meta.last_page }) }}</p>

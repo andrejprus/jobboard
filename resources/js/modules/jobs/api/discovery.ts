@@ -3,9 +3,10 @@ import api, { type RequestOptions } from '@/api/client';
 import type { JobDiscoveryResponse, TaxonomyEntryResponse, PublicReferencePage } from '@/types/openapi.generated';
 
 export function loadJobDiscovery(kind: JobDiscoveryResponse['data']['kind'], entry: string | null, page: number, options: RequestOptions) {
+    const directory = kind === 'regions' || (kind === 'countries' && entry === null);
     return api.get<JobDiscoveryResponse>(entry === null ? apiRoutes.audiencePublicJobDiscoveryIndex(kind) : apiRoutes.audiencePublicJobDiscoveryShow(kind, entry), {
         ...options,
-        params: { page },
+        params: directory ? { page, directory: 1 } : { page },
     });
 }
 

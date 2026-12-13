@@ -292,9 +292,11 @@
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\JobListResource",
+      "App\\Http\\Resources\\Jobs\\PartnerVacancyResource",
       "App\\Http\\Resources\\Jobs\\UztVacancyResource",
       "App\\Queries\\Jobs\\JobFilterLabels",
       "App\\Queries\\Jobs\\JobQuery",
+      "App\\Queries\\Jobs\\PartnerSearch",
       "App\\Queries\\Jobs\\UztSearch"
     ],
     "schema": null
@@ -3940,9 +3942,11 @@
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\Candidate\\DiscoveryJobResource",
+      "App\\Http\\Resources\\Jobs\\PartnerVacancyResource",
       "App\\Http\\Resources\\Jobs\\UztVacancyResource",
       "App\\Queries\\Candidates\\CandidateDiscovery",
       "App\\Queries\\Jobs\\JobFilterLabels",
+      "App\\Queries\\Jobs\\PartnerSearch",
       "App\\Queries\\Jobs\\UztSearch"
     ],
     "schema": "CandidateJobSearchPage"
@@ -7830,7 +7834,7 @@
     "module": "jobs",
     "handler": "App\\Http\\Controllers\\Jobs\\JobDiscoveryController",
     "requests": [
-      "App\\Http\\Requests\\Support\\PageRequest"
+      "App\\Http\\Requests\\Jobs\\DiscoveryDirectoryRequest"
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\JobDiscoveryResource",
@@ -7848,7 +7852,7 @@
     "module": "jobs",
     "handler": "App\\Http\\Controllers\\Jobs\\JobDiscoveryController",
     "requests": [
-      "App\\Http\\Requests\\Support\\PageRequest"
+      "App\\Http\\Requests\\Jobs\\DiscoveryDirectoryRequest"
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\JobDiscoveryResource",
@@ -7887,9 +7891,11 @@
     ],
     "contracts": [
       "App\\Http\\Resources\\Jobs\\JobListResource",
+      "App\\Http\\Resources\\Jobs\\PartnerVacancyResource",
       "App\\Http\\Resources\\Jobs\\UztVacancyResource",
       "App\\Queries\\Jobs\\JobFilterLabels",
       "App\\Queries\\Jobs\\JobQuery",
+      "App\\Queries\\Jobs\\PartnerSearch",
       "App\\Queries\\Jobs\\UztSearch"
     ],
     "schema": "PublicJobPage"
@@ -8140,6 +8146,21 @@
       "App\\Http\\Resources\\Localization\\PublicTranslationsResource"
     ],
     "schema": "PublicTranslationsResponse"
+  },
+  {
+    "uri": "/api/v1/public/vacancy-sources/refresh",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.public.vacancy-sources.refresh",
+    "module": "jobs",
+    "handler": "App\\Http\\Controllers\\Jobs\\RefreshVacancySourcesController",
+    "requests": [],
+    "contracts": [
+      "App\\Actions\\Jobs\\RefreshVacancySources",
+      "App\\Http\\Resources\\Jobs\\VacancyRefreshResource"
+    ],
+    "schema": "VacancyRefreshResponse"
   },
   {
     "uri": "/api/v1/regions/{region}",

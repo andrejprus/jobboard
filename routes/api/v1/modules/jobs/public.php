@@ -3,10 +3,12 @@
 use App\Http\Controllers\Jobs\JobController;
 use App\Http\Controllers\Jobs\JobDiscoveryController;
 use App\Http\Controllers\Jobs\PublicHomeController;
+use App\Http\Controllers\Jobs\RefreshVacancySourcesController;
 use App\Http\Routing\RouteId;
 use Illuminate\Support\Facades\Route;
 
 Route::get('jobs', [JobController::class, 'index'])->name('jobs.index');
+Route::post('vacancy-sources/refresh', RefreshVacancySourcesController::class)->name('vacancy-sources.refresh');
 Route::get('home', PublicHomeController::class)->name('home.show');
 
 Route::get('jobs/{slug}/similar', [JobController::class, 'similar'])->name('jobs.similar');

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import api from '@/api/client';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import PreferencesView from '@/modules/candidate-preferences/pages/PreferencesView.vue';
 import { useLanguageStore } from '@/stores/language';
 import { flushPromises, httpError, mountPage, seeker } from '../../../../../tests/js/helpers';
@@ -11,9 +12,10 @@ vi.mock('@/api/client', async (importOriginal) => ({
 
 const root = '/v1/candidate';
 const reference = '/v1/public/references/';
-const defaults = { desired_job_title: 'Backend developer', preferred_countries: [], willing_to_relocate: false };
+const defaults = { desired_job_title: 'Backend developer', preferred_countries: [], willing_to_relocate: false, desired_categories: [8] };
 const dictionaries = {
     categories: [{ id: 8, name: 'Engineering' }],
+    subcategories: [{ id: 102, code: '0110', name: 'Systems design', category_id: 8 }],
     industries: [{ id: 18, name: 'Technology' }],
     employment_types: [{ id: 30, name: 'Full time' }],
     work_formats: [{ id: 40, code: 'remote', name: 'Remote' }],
@@ -68,11 +70,41 @@ describe('work preferences', () => {
         expect(wrapper.find('h1').text()).toBe('Work preferences');
         expect(wrapper.find('#desired_job_title').element.value).toBe('Backend developer');
         expect(wrapper.find('#preferred_industries').text()).toContain('Technology');
-        expect(wrapper.find('#desired_categories').text()).toContain('Engineering');
+        expect(wrapper.get('#desired_categories').attributes('aria-haspopup')).toBe('dialog');
+        expect(wrapper.get('[data-form-field="desired_categories"]').text()).toContain('Engineering');
         expect(wrapper.find('#willing_to_relocate').find('option:checked').text()).toBe('No');
         expect(wrapper.find('#willing_to_travel').find('option:checked').text()).toBe('No preference');
         expect(wrapper.find('a[href="/candidate/recommendations"]').exists()).toBe(true);
         expect(api.patch).not.toHaveBeenCalled();
+        wrapper.unmount();
+    });
+
+    it('saves numeric category IDs together with the original subcategory codes from either trigger', async () => {
+        const { wrapper } = await view();
+        const [category, subcategory] = wrapper.findAllComponents(OccupationPicker);
+        expect(category.props('category')).toEqual([8]);
+        expect(subcategory.props('multiple')).toBe(true);
+        expect(subcategory.props('subcategoryKey')).toBe('code');
+        subcategory.vm.$emit('apply', { categories: ['8', '9'], subcategories: ['0110'] });
+        await flushPromises();
+        expect(category.props('category')).toEqual([8, 9]);
+        expect(category.props('subcategory')).toEqual(['0110']);
+        expect(wrapper.get('[data-form-field="desired_subcategory_codes"]').text()).toContain('Systems design');
+        expect(api.patch).not.toHaveBeenCalled();
+        const patch = { desired_categories: [8, 9], desired_subcategory_codes: ['0110'] };
+        api.patch.mockResolvedValue({ data: { data: { ...defaults, ...patch } } });
+        await wrapper.get('form').trigger('submit');
+        await flushPromises();
+        expect(api.patch).toHaveBeenCalledWith(root + '/preferences', patch, undefined);
+        await wrapper.get('[data-form-field="desired_categories"] [data-input-action="clear"]').trigger('click');
+        await flushPromises();
+        expect(subcategory.props('category')).toEqual([]);
+        expect(subcategory.props('subcategory')).toEqual([]);
+        const cleared = { desired_categories: [], desired_subcategory_codes: [] };
+        api.patch.mockResolvedValue({ data: { data: { ...defaults, ...cleared } } });
+        await wrapper.get('form').trigger('submit');
+        await flushPromises();
+        expect(api.patch).toHaveBeenLastCalledWith(root + '/preferences', cleared, undefined);
         wrapper.unmount();
     });
 

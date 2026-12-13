@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Išvardyti vertimų grupes ir technines išimtis',
     'technical' => [
+        'partner_feed' => 'Vidiniai partnerių darbo skelbimų srautų identifikatoriai.',
         'saved_search_kind' => 'Vidiniai išsaugotų paieškų rinkinių identifikatoriai.',
         'occupation_link_kind' => 'Vidinės profesijų, klasifikacijų ir žinynų įrašų sąsajos.',
         'recruitment_notification_source' => 'Vidiniai įdarbinimo pranešimų šaltinių jungimo identifikatoriai.',
@@ -18,6 +19,10 @@ return [
         'translation_task_item_status' => 'Vidinės vertimo paketo įrašų būsenos.',
     ],
     'cases' => [
+        'partner_feed' => [
+            'Nva' => 'NVA (Latvija)',
+            'JobStream' => 'Arbetsförmedlingen (Švedija)',
+        ],
         'saved_search_kind' => [
             'Jobs' => 'Laisvos darbo vietos',
             'Companies' => 'Įmonės',

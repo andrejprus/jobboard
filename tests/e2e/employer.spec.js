@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { currentAccount, signIn } from './helpers';
 import { anonymousJob, audienceGet, jobFormPath, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
+import { pickJobCategory } from './job-picker';
 
 test('employer saves and reloads a private vacancy draft, resolves publication errors, then edits, pauses and closes the listing', async ({ page, request }) => {
     const title = 'Employer Lifecycle Browser Vacancy';
@@ -20,7 +21,7 @@ test('employer saves and reloads a private vacancy draft, resolves publication e
     await titleField.fill(title);
     const category = options.references.categories[0];
     const employment = options.references.employment_types[0];
-    await page.getByLabel('Professional category').selectOption({ label: category.name });
+    await pickJobCategory(page, category.name);
     await page.getByLabel('Employment type').selectOption({ label: employment.name });
     await page.getByLabel('Work format').selectOption('remote');
     await page.getByLabel('Career level').selectOption('senior');
@@ -35,7 +36,8 @@ test('employer saves and reloads a private vacancy draft, resolves publication e
 
     await page.reload();
     await expect(titleField).toHaveValue(title);
-    await expect(page.getByLabel('Professional category')).toHaveValue(String(category.id));
+    await expect(page.locator('#job-form-category_id')).toHaveAttribute('value', String(category.id));
+    await expect(page.locator('#job-form-category_id')).toContainText(category.name);
     await expect(page.getByLabel('Employment type')).toHaveValue(String(employment.id));
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     const editor = page.getByRole('textbox', { name: /Detailed description/ });
@@ -262,11 +264,19 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await member.getByRole('button', { name: 'Sign in', exact: true }).click();
         await expect(member).toHaveURL(/\/company-invitation$/);
         const invitationCode = await code.inputValue();
-        await member.getByRole('button', { name: 'Review invitation', exact: true }).click();
-        await expect(member.getByText('Enter a valid 64-character invitation code.')).toBeVisible();
-        await expect(member.getByLabel('Invitation code')).toBeFocused();
-        await member.getByLabel('Invitation code').fill(invitationCode);
-        await member.getByRole('button', { name: 'Review invitation', exact: true }).click();
+        const review = member.getByRole('button', { name: 'Review invitation', exact: true });
+        const input = member.getByLabel('Invitation code');
+        const message = member.locator('#invitation-code-error');
+        await review.click();
+        await expect(message).toHaveText('Fill in this field to continue.');
+        await expect(input).toBeFocused();
+        await input.fill('invalid');
+        await review.click();
+        await expect(message).toHaveText('Enter a valid 64-character invitation code.');
+        await expect(input).toBeFocused();
+        await input.fill(invitationCode);
+        await expect(message).toHaveCount(0);
+        await review.click();
         await expect(member.getByRole('heading', { name: 'Tech Corp', exact: true })).toBeVisible();
         await member.goto(`/company-invitation#${invitationCode}`);
         await expect(member).toHaveURL(/\/company-invitation$/);

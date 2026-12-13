@@ -41867,6 +41867,19 @@
                         "$ref": "#/components/parameters/Language"
                     },
                     {
+                        "name": "directory",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ],
+                            "description": "Порции до 1024 записей для непрерывного списка стран или городов региона."
+                        }
+                    },
+                    {
                         "name": "kind",
                         "in": "path",
                         "required": true,
@@ -41890,7 +41903,7 @@
                         }
                     }
                 ],
-                "description": "Возвращает до 24 категорий или стран с открытыми вакансиями.",
+                "description": "Возвращает до 24 категорий или стран, в режиме directory=1 до 1024 стран.",
                 "responses": {
                     "200": {
                         "description": "Операция выполнена.",
@@ -41960,6 +41973,19 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "directory",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ],
+                            "description": "Порции до 1024 записей для непрерывного списка стран или городов региона."
+                        }
                     },
                     {
                         "name": "kind",
@@ -44571,6 +44597,89 @@
                 }
             }
         },
+        "/api/v1/public/vacancy-sources/refresh": {
+            "post": {
+                "operationId": "audience_public_vacancy-sources_refresh",
+                "summary": "audience.public.vacancy-sources.refresh",
+                "tags": [
+                    "public"
+                ],
+                "x-jobboard-module": "jobs",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "description": "Запускает синхронизацию на основном сервере с отдельным ключом. Успешные источники повторно не читаются в пределах часа UTC.",
+                "security": [
+                    {
+                        "RefreshKey": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VacancyRefreshResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "503": {
+                        "description": "Сбой источника. Возвращаются статусы и машинные коды ошибок по странам."
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
         "/api/v1/regions/{region}": {
             "get": {
                 "operationId": "geography_region",
@@ -44838,6 +44947,11 @@
                 "in": "cookie",
                 "name": "job-board-session",
                 "description": "Cookie сессии из ответа Sanctum. Имя на сервере задаётся SESSION_COOKIE."
+            },
+            "RefreshKey": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "Ключ синхронизации вакансий на основном сервере."
             },
             "DeviceToken": {
                 "type": "http",
@@ -56084,6 +56198,9 @@
             "CandidateJobSearchPage": {
                 "type": "object",
                 "properties": {
+                    "partners": {
+                        "$ref": "#/components/schemas/PartnerResults"
+                    },
                     "uzt": {
                         "$ref": "#/components/schemas/UztResults"
                     },
@@ -56201,6 +56318,169 @@
                     "data",
                     "links",
                     "meta"
+                ]
+            },
+            "PartnerVacancy": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string"
+                    },
+                    "country": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "employer": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "location": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "category": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "pay_min": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "pay_max": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "expires_on": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "source_url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "number",
+                    "country",
+                    "title",
+                    "employer",
+                    "location",
+                    "category",
+                    "pay_min",
+                    "pay_max",
+                    "expires_on",
+                    "url",
+                    "source_url"
+                ]
+            },
+            "PartnerResults": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PartnerVacancy"
+                        },
+                        "maxItems": 12
+                    }
+                },
+                "required": [
+                    "total",
+                    "last_page",
+                    "data"
+                ]
+            },
+            "VacancyRefreshResult": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    },
+                    "read": {
+                        "type": "integer"
+                    },
+                    "selected": {
+                        "type": "integer"
+                    },
+                    "hidden": {
+                        "type": "integer"
+                    },
+                    "completed_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status",
+                    "read",
+                    "selected",
+                    "hidden",
+                    "completed_at"
+                ]
+            },
+            "VacancyRefreshResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "LT": {
+                                "$ref": "#/components/schemas/VacancyRefreshResult"
+                            },
+                            "LV": {
+                                "$ref": "#/components/schemas/VacancyRefreshResult"
+                            },
+                            "SE": {
+                                "$ref": "#/components/schemas/VacancyRefreshResult"
+                            }
+                        },
+                        "required": [
+                            "LT",
+                            "LV",
+                            "SE"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "UztVacancy": {
@@ -56327,6 +56607,9 @@
             "PublicJobPage": {
                 "type": "object",
                 "properties": {
+                    "partners": {
+                        "$ref": "#/components/schemas/PartnerResults"
+                    },
                     "uzt": {
                         "$ref": "#/components/schemas/UztResults"
                     },
@@ -56679,7 +56962,7 @@
                                 "items": {
                                     "$ref": "#/components/schemas/JobDiscoveryNode"
                                 },
-                                "maxItems": 24
+                                "maxItems": 1024
                             },
                             "page": {
                                 "type": "integer"

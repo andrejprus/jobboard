@@ -1,4 +1,5 @@
 <script setup>
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import TaxonomyContext from '../components/TaxonomyContext.vue';
 import UiAccordion from '@/components/ui/UiAccordion.vue';
 import UiTabs from '@/components/navigation/UiTabs.vue';
@@ -17,6 +18,7 @@ import FormIdentifierInput from '@/components/forms/FormIdentifierInput.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -90,8 +92,27 @@ watch(record, () => { mergeBusy.value = false; });
 const {
     country: countryParent, field: parentField, required: requiresParent, sources: allowedParents, open: parentOpen,
     search: parentSearch, select: selectParent, close: closeParents, label: parentLabel, choices: parentChoices,
-    unavailable: parentUnavailable, loading: loadingParents,
+    unavailable: parentUnavailable, loading: loadingParents, source: parentSource,
 } = useReferenceParents(kind, record, rows, searching);
+const hasBranchParent = computed(() => allowedParents.value.includes('categories'));
+const parentLabels = computed(() => form.parent_id && parentLabel.value ? { [form.parent_id]: parentLabel.value } : {});
+
+function chooseBranch(selection) {
+    const id = Number(selection.subcategories[0] ?? selection.categories[0]) || null;
+    if (form.parent_id === id || (!id && parentSource.value === 'professions')) return;
+    const entry = selection.subcategory ?? selection.category;
+    if (id && !entry) return;
+    form.parent_id = id;
+    selectParent(entry ? {
+        id: entry.id, source: selection.subcategory ? 'subcategories' : 'categories', label: entry.name,
+    } : null);
+}
+
+function chooseProfession(option) {
+    if (!option && parentSource.value !== 'professions') return;
+    form.parent_id = option?.value ?? null;
+    selectParent(option);
+}
 const editing = computed(() => record.value !== null);
 const canEdit = computed(() => authorized.value && errorState.value !== 'forbidden' && !readOnlyKinds.includes(kind.value));
 const hasTaxonomyIcon = computed(() => occupational.value || companyKinds.includes(kind.value));
@@ -379,12 +400,17 @@ async function save() {
         :label="t('admin.references.parentEntry')" :error="fieldErrors.parent_id">
         <FormTextarea :model-value="parentLabel" :aria-busy="loadingParents || undefined" dir="auto"
           class="field-sizing-content wrap-anywhere" :rows="Math.max(1, Math.ceil(parentLabel.length / 18))" />
-        <p v-if="parentUnavailable" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
+        <UiLoadingState v-if="loadingParents" layout="inline" />
+        <p v-else-if="parentUnavailable" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
       </FormField>
       <FormField v-else-if="allowedParents.length" :icon="countryParent ? 'location' : 'category'" id="reference-parent" :name="parentField"
         :label="t(countryParent ? 'company.management.registrationCountry' : 'admin.references.parentEntry')"
         :required="requiresParent" :error="fieldErrors[parentField]" :disabled="busy">
-        <FormCombobox v-model="form[parentField]" :options="parentChoices" :selected-label="parentLabel" :filter="false"
+        <OccupationPicker v-if="hasBranchParent" registry :category-only="kind === 'subcategories'" :labels="parentLabels"
+          :category="parentSource === 'categories' ? form.parent_id : null"
+          :subcategory="parentSource === 'subcategories' ? form.parent_id : null"
+          :exclude-registry-id="record.registry_id" @apply="chooseBranch" />
+        <FormCombobox v-else v-model="form[parentField]" :options="parentChoices" :selected-label="parentLabel" :filter="false"
           :options-loading="loadingParents" aria-autocomplete="list" maxlength="100"
           @open="parentOpen = true" @close="closeParents"
           @search="parentSearch = $event" @select="selectParent" @clear="selectParent(null)">
@@ -395,6 +421,14 @@ async function save() {
           <template v-if="loadingParents" #empty>{{ t('components.loading') }}</template>
         </FormCombobox>
         <p v-if="parentUnavailable" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
+      </FormField>
+      <FormField v-if="allowedParents.includes('professions')" icon="jobs" id="reference-parent-profession" name="parent_id"
+        :label="t('candidate.search.profession')" :error="fieldErrors.parent_id" :disabled="busy">
+        <FormCombobox :model-value="parentSource === 'professions' ? form.parent_id : null"
+          :selected-label="parentSource === 'professions' ? parentLabel : ''"
+          :options="parentChoices" :filter="false" :options-loading="loadingParents" aria-autocomplete="list" maxlength="100"
+          @open="parentOpen = true" @close="closeParents" @search="parentSearch = $event"
+          @select="chooseProfession" @clear="chooseProfession(null)" />
       </FormField>
       <FormField icon="category" v-if="hasTaxonomyIcon" id="reference-icon" name="icon_code" :label="t('icons.reference')" :error="fieldErrors.icon_code" :disabled="busy">
         <div class="flex min-w-0 items-center gap-2">

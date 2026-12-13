@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { sessionHeaders, signIn, selectInterfaceLanguage } from './helpers';
 import { anonymousJob, audienceGet, jobFormPath, jsonFrom } from './employer-helpers';
+import { openJobPicker, pickJobCategory } from './job-picker';
 
 test('a catalog change reaches vacancy filters, an open editor and the published detail', async ({ page, browser, baseURL, request }) => {
     const adminContext = await browser.newContext({ baseURL });
@@ -28,8 +29,14 @@ test('a catalog change reaches vacancy filters, an open editor and the published
     }
 
     await page.goto('/jobs');
-    const filter = page.getByLabel('Category', { exact: true });
-    await expect(filter.locator('option', { hasText: categoryLabel })).toHaveAttribute('value', String(category.id));
+    const trigger = page.getByTestId('occupation-filter-open').first();
+    const drawer = page.locator('.job-filter-trigger button:visible');
+    await expect(trigger.or(drawer).first()).toBeVisible();
+    if (!await trigger.isVisible()) await drawer.click();
+    const filter = await openJobPicker(page, trigger);
+    await filter.getByRole('searchbox').fill(categoryLabel);
+    await expect(filter.getByRole('checkbox', { name: categoryLabel, exact: true })).toHaveAttribute('data-occupation-id', String(category.id));
+    await filter.getByTestId('occupation-filter-cancel').click();
 
     await signIn(page, 'employer', '/employer/jobs/new');
     const { data: options } = await jsonFrom(await audienceGet(page, jobFormPath + '/options'));
@@ -37,7 +44,7 @@ test('a catalog change reaches vacancy filters, an open editor and the published
     const career = page.locator('#job-form-career_level');
     const language = page.getByTestId('interface-language');
     await page.locator('#job-form-title').fill(title);
-    await page.getByLabel('Professional category').selectOption({ label: categoryLabel });
+    await pickJobCategory(page, categoryLabel);
     await page.getByLabel('Employment type').selectOption(String(options.references.employment_types[0].id));
     await page.getByLabel('Work format').selectOption('remote');
     await career.selectOption({ label: careerLabel });

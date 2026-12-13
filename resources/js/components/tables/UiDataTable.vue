@@ -1,4 +1,5 @@
 <script setup>
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
@@ -430,7 +431,8 @@ watchPostEffect((cleanup) => {
 <template>
   <div class="ui-table rounded-lg bg-surface ring-1 ring-subtle" :data-density="density" :aria-busy="loading || refreshing || undefined"
     data-test="data-table">
-    <span v-if="(loading && !$slots.loading) || refreshing" class="sr-only" role="status">{{ loadingText ?? defaults.loading }}</span>
+    <UiLoadingState v-if="refreshing && !loading" layout="inline" class="p-3" :label="loadingText ?? defaults.loading" />
+    <span v-else-if="loading && !$slots.loading" class="sr-only" role="status">{{ loadingText ?? defaults.loading }}</span>
     <StateBlock v-if="!loading && (retained || (partial && !error))" class="m-2" :state="retained ? 'stale' : 'partial'"
       :message="error" :action-label="locked ? undefined : retryLabel ?? defaults.retry" @action="retry" />
     <UiForm v-if="query" class="flex flex-wrap items-start gap-3 border-b border-subtle p-4" :aria-label="t('components.table.filterRecords')" @submit="applyQuery">

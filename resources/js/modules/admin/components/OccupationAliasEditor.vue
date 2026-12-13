@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { FormCheckbox, FormField, FormInput, FormSelect } from '@/components/forms';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -109,7 +110,7 @@ async function save() {
             </UiForm>
             <p v-if="message" role="alert" class="text-danger">{{ message }}</p>
             <p v-if="saved && !loading && !readError" role="status">{{ t('admin.taxonomy.aliasSaved') }}</p>
-            <p v-if="loading" role="status">{{ t('components.loading') }}</p>
+            <UiLoadingState v-if="loading" layout="list" :count="2" />
             <div v-else-if="readError" role="alert">
                 {{ errorMessage(readError) }}
                 <UiButton icon="refresh" variant="secondary" @click="refresh()">{{ t('common.retry') }}</UiButton>

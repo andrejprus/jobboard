@@ -204,6 +204,29 @@
             </ul>
         </section>
     @endif
+    @if (!empty($content['partnerLinks']))
+        <section class="ui-section-flow">
+            <h2 class="text-section-heading">{{ $portalLabels['jobs.partners.heading'] }}</h2>
+            <div class="flex flex-wrap gap-2">
+                @foreach (['LV', 'SE'] as $country)
+                    <x-action icon="map-pin" data-variant="secondary" :href="$linkTo(route('web.public.jobs', ['country_code' => $country], false))">{{ $portalLabels['jobs.partners.'.strtolower($country)] }}</x-action>
+                @endforeach
+            </div>
+            @foreach ($content['partners'] as $item)
+                <article class="uzt-vacancy">
+                    <h3 lang="{{ $item['country'] === 'LV' ? 'lv' : 'sv' }}">{{ $item['title'] }}</h3>
+                    <p>{{ implode(' · ', array_filter([$item['employer'], $item['location'], $item['category']])) }}</p>
+                    @if ($item['pay_min'] !== null || $item['pay_max'] !== null)
+                        <p>{{ implode(' – ', array_unique(array_filter([$item['pay_min'], $item['pay_max']], 'is_numeric'))) }} EUR</p>
+                    @endif
+                    <p>{{ $portalLabels['jobs.uzt.until'] }} <time datetime="{{ $item['expires_on'] }}">{{ $item['expires_on'] }}</time></p>
+                    <x-action icon="external-link" :href="$item['url']">{{ $portalLabels['jobs.partners.open'] }}</x-action>
+                    <x-content-link purpose="reference" :href="$item['source_url']">{{ $item['country'] === 'LV' ? 'NVA' : 'Arbetsförmedlingen · JobStream' }}</x-content-link>
+                    <x-content-link purpose="reference" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</x-content-link>
+                </article>
+            @endforeach
+        </section>
+    @endif
     @if (!empty($content['uzt']))
         <section class="ui-section-flow">
             <h2 class="text-section-heading">{{ $portalLabels['jobs.uzt.heading'] }}</h2>
@@ -254,7 +277,13 @@
             </ul>
         </section>
     @endif
-    @if (!empty($content['nodes']))
+    @if (!empty($content['nodes']) && count($content['nodes']) > 100 && $content['nodes'][0]['kind'] === 'cities')
+        <ul class="location-index grid sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($content['nodes'] as $node)
+                <li><x-content-link purpose="record" :href="$linkTo($node['url'])">{{ $node['name'] }}</x-content-link>@if($node['jobs_count']) ({{ $node['jobs_count'] }})@endif @if(filled($node['description']))<p>{{ \App\Support\PublicPage::plain($node['description']) }}</p>@endif</li>
+            @endforeach
+        </ul>
+    @elseif (!empty($content['nodes']))
         <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($content['nodes'] as $node)
                 <li>

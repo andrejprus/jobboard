@@ -84,14 +84,14 @@ function updateLocation(input: string) {
     <FormField name="location" :label="scope ? t('geography.city') : t('geography.location')" icon="location" :error="failed ? t('common.reference.unavailable') : undefined">
         <FormSearchActions>
             <FormCombobox :model-value="activePlace" :selected-label="label" :options="options" :filter="false" aria-autocomplete="list"
-                :placeholder="prompt" :options-loading="loading" :aria-busy="loading || undefined" maxlength="120" clearable
+                :placeholder="prompt" :minimum-search="2" :options-loading="loading" :aria-busy="loading || undefined" maxlength="120" clearable
                 @search="updateLocation" @select="choose" @clear="clear">
                 <template #prefix><UiCountryFlag :code="countryCode(place)" /></template>
                 <template #option="{ option }">
                     <span class="flex min-w-0 items-center gap-2"><UiCountryFlag :code="countryCode(option.place)" /><span class="min-w-0 wrap-anywhere">{{ option.label }}</span></span>
                 </template>
                 <template #empty>
-                    {{ loading ? t('jobs.search.loading') : !failed && term.length >= 2 ? t('home.search.noLocations') : prompt }}
+                    {{ loading ? t('jobs.search.loading') : t('home.search.noLocations') }}
                 </template>
             </FormCombobox>
             <template v-if="$slots.actions" #actions><slot name="actions" /></template>

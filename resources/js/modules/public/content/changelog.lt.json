@@ -4,6 +4,41 @@
         "sections": {
             "website": [
                 {
+                    "id": "quiet-search-prompt",
+                    "icon": "lucide:search",
+                    "text": "Paieškos laukelyje nebekartojamas tas pats paaiškinimas. Įrašykite bent dvi vietovės pavadinimo raides, kad pamatytumėte pasiūlymus."
+                },
+                {
+                    "id": "single-submit-progress",
+                    "icon": "lucide:shield-check",
+                    "text": "Kol vykdomas veiksmas, mygtukas rodo eigą ir saugo nuo pakartotinio pateikimo. Jei įvyko klaida, pataisykite duomenis ir bandykite dar kartą."
+                },
+                {
+                    "id": "loading-feedback",
+                    "icon": "lucide:loader-circle",
+                    "text": "Kol kraunasi turinys, matysite būsimų laukų ir kortelių kontūrus. Trumpus veiksmus žymi eigos indikatorius. Atsižvelgiama į įrenginio judesio mažinimo nuostatą."
+                },
+                {
+                    "id": "locations-without-pages",
+                    "icon": "lucide:map-pin",
+                    "text": "Šalių ir pasirinkto regiono gyvenviečių sąrašus galite peržiūrėti viename puslapyje. Vietovę taip pat rasite naršyklės paieška."
+                },
+                {
+                    "id": "nordic-baltic-vacancies",
+                    "icon": "lucide:briefcase-business",
+                    "text": "Darbo paieškoje pasirinkite Latviją arba Švediją. Skelbimo kortelėje rasite nuorodą į pirminį pasiūlymą ir galėsite perskaityti visas sąlygas."
+                },
+                {
+                    "id": "quieter-choice-fields",
+                    "icon": "lucide:list-checks",
+                    "text": "Atvėrus sąrašą neberodomas priminimas, kad lauką galima palikti tuščią. Jei būtinos informacijos trūksta, pateikiant formą matysite, ką įrašyti."
+                },
+                {
+                    "id": "one-occupation-picker",
+                    "icon": "lucide:list-tree",
+                    "text": "Profesijų kategorijas ir subkategorijas rinkitės viename lange. Paieškos laukelyje įrašykite pavadinimą, išskleiskite reikiamą šaką ir patvirtinkite pasirinkimą. Įmonių paieškoje vėl rodomos pasirinktos kategorijos subkategorijos."
+                },
+                {
                     "id": "salary-results",
                     "icon": "lucide:banknote",
                     "text": "Įveskite mažiausią ar didžiausią sumą arba pasirinkite rikiavimą pagal atlyginimą. Jei laikotarpio nepasirinkote, lyginamos skelbimuose nurodytos sumos. Prie antraštės matysite rastų pasiūlymų skaičių."
@@ -136,6 +171,11 @@
             ],
             "account": [
                 {
+                    "id": "first-click-submit",
+                    "icon": "lucide:log-in",
+                    "text": "Prisijungimo ir registracijos mygtukai nebepasislenka paspaudimo metu. Užpildę laukus spauskite vieną kartą."
+                },
+                {
                     "id": "role-login-parity",
                     "icon": "lucide:log-in",
                     "text": "Patikrinome, kad prisijungimo puslapyje veiktų visos trys bandomosios paskyros. Pasirinkę paskyrą paspauskite „Prisijungti“."
@@ -162,6 +202,51 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "first-click-review",
+                    "icon": "lucide:mouse-pointer-click",
+                    "text": "Patikrinome, kas nutinka pereinant iš įvesties lauko prie mygtuko. Radome atvejų, kai dingstantis paaiškinimas pastumdavo mygtuką."
+                },
+                {
+                    "id": "municipality-counts",
+                    "icon": "lucide:map",
+                    "text": "Paspartinome galiojančių skelbimų skaičiavimą pagal savivaldybes. Gavus naujus duomenis arba pasikeitus dienai, skaičiai atnaujinami."
+                },
+                {
+                    "id": "initial-directory-links",
+                    "icon": "lucide:list-tree",
+                    "text": "Vietovių nuorodos veikia vos atvėrus puslapį. Tą patį sąrašą naršyklė gali parodyti be papildomo atsisiuntimo."
+                },
+                {
+                    "id": "hourly-refresh-retry",
+                    "icon": "lucide:refresh-cw",
+                    "text": "Svetainės serveryje kartojant atnaujinimą tą pačią valandą iš naujo tikrinami tik tie šaltiniai, iš kurių nepavyko gauti duomenų."
+                },
+                {
+                    "id": "scheduled-refresh-access",
+                    "icon": "lucide:clock",
+                    "text": "Parengėme saugų skelbimų atnaujinimą pagal tvarkaraštį. Prieigą turi tik įgaliotas svetainės prižiūrėtojas."
+                },
+                {
+                    "id": "source-access-review",
+                    "icon": "lucide:globe",
+                    "text": "Patikrinome, iš kurių šalių tarnybų galima gauti skelbimus. Šaltinius, kuriems reikia atskiros sutarties ar prieigos, įjungsime ją gavę."
+                },
+                {
+                    "id": "complete-vacancy-feeds",
+                    "icon": "lucide:list-checks",
+                    "text": "Atnaujinant skelbimus tikrinami visi duomenų puslapiai. Jei perdavimas nutrūksta, lieka matomi anksčiau gauti dar galiojantys pasiūlymai."
+                },
+                {
+                    "id": "profession-register-review",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Profesijų pavadinimus ir kodus sutikrinome su galiojančiu Lietuvos profesijų klasifikatoriumi. Profesijos ieškokite pagal kodą arba pavadinimą."
+                },
+                {
+                    "id": "recruitment-terminology",
+                    "icon": "lucide:languages",
+                    "text": "Patikrinome visų kalbų vertimų rinkinius. Patikslinome atrankos, kandidatavimo ir darbo sutarčių pavadinimus, kad būtų aiškiau, kokį veiksmą renkatės."
+                },
                 {
                     "id": "occupation-filter-locations",
                     "icon": "lucide:list-tree",
@@ -291,6 +376,11 @@
                 }
             ],
             "jobSeekers": [
+                {
+                    "id": "uzt-application-destination",
+                    "icon": "lucide:external-link",
+                    "text": "Patikrinome Užimtumo tarnybos skelbimų galiojimą ir nuorodas. Norėdami kandidatuoti, atverkite originalų skelbimą kortelėje nurodytu mygtuku."
+                },
                 {
                     "id": "candidate-cover-and-documents",
                     "icon": "lucide:image",

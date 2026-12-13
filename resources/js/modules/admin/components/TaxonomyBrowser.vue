@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { computed, nextTick, ref } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -55,7 +56,7 @@ async function selectIssue(key: TaxonomyIssue) {
                 </UiButton>
             </div>
             <p v-if="health.error.value" role="alert">{{ errorMessage(health.error.value) }}</p>
-            <p v-if="health.isFetching.value" role="status">{{ t('common.ui.loading') }}</p>
+            <UiLoadingState v-if="health.isFetching.value && !data" layout="dashboard" :label="t('common.ui.loading')" />
             <template v-if="data">
                 <p v-if="data.dataset" class="flex flex-wrap items-center gap-2 text-sm text-muted">
                     <UiIcon name="history" /> {{ t('admin.translations.publicationVersion') }} {{ data.dataset.version }}

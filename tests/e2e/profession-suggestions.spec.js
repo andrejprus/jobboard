@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, selectInterfaceLanguage, sessionHeaders, signIn } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
+import { applyJobPicker, openJobPicker } from './job-picker';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -73,8 +74,11 @@ test('the editor keeps a vacancy draft while an employer suggests a profession a
     await title.fill('Open vacancy draft');
     const { data: choices } = await jsonFrom(await page.request.get(catalog + '?q=251203&locale=en'));
     const { category_id, subcategory_id } = choices[0];
-    await page.locator('#job-form-category_id').selectOption(String(category_id));
-    await page.locator('#job-form-subcategory_id').selectOption(String(subcategory_id));
+    const picker = await openJobPicker(page);
+    await picker.getByRole('searchbox').fill('Software developers');
+    await picker.locator(`[data-occupation-kind="subcategories"] [data-occupation-id="${subcategory_id}"]`).check();
+    await applyJobPicker(picker);
+    await expect(page.locator('#job-form-category_id')).toHaveAttribute('value', String(category_id));
     const open = page.getByRole('button', { name: 'Suggest a new profession', exact: true });
     await expect(open.locator('svg')).toHaveCount(1);
     await open.press('Enter');
@@ -83,8 +87,8 @@ test('the editor keeps a vacancy draft while an employer suggests a profession a
     await expect(field).toBeFocused();
     await expect(form.locator('#suggestion-description')).toHaveAccessibleName(/Description/);
     await expect(form.locator('#suggestion-locale')).toHaveAccessibleName(/Language of the suggestion/);
-    await expect(form.locator('#suggestion-category')).toHaveValue(String(category_id));
-    await expect(form.locator('#suggestion-subcategory')).toHaveValue(String(subcategory_id));
+    await expect(form.locator('#suggestion-category')).toHaveAttribute('value', String(category_id));
+    await expect(form.locator('#suggestion-subcategory')).toHaveAttribute('value', String(subcategory_id));
     const send = form.getByRole('button', { name: 'Send for review', exact: true });
     await expect(send).toBeEnabled();
     await expect(page.locator('form form')).toHaveCount(0);
@@ -108,8 +112,8 @@ test('the editor keeps a vacancy draft while an employer suggests a profession a
     await form.locator('#suggestion-justification').fill(reason);
     await language(page, 'lt');
     await expect(form.locator('#suggestion-locale')).toHaveValue('en');
-    await expect(form.locator('#suggestion-subcategory')).toHaveValue(String(subcategory_id));
-    await expect(form.locator('#suggestion-category option:checked')).toHaveText('IT, programavimas ir duomenys');
+    await expect(form.locator('#suggestion-subcategory')).toHaveAttribute('value', String(subcategory_id));
+    await expect(form.locator('#suggestion-category')).toContainText('IT, programavimas ir duomenys');
     await expect(form.locator('#suggestion-description')).toHaveAccessibleName(/Aprašymas/);
     await expect(form.locator('#suggestion-skills-error')).toContainText('Didžiausias ženklų skaičius – 150.');
     await skills.fill('Optics\nRay tracing');
@@ -130,7 +134,7 @@ test('the editor keeps a vacancy draft while an employer suggests a profession a
     await expect(page.getByText('Your suggestion was sent for review.', { exact: true })).toBeVisible();
     await expect(open).toBeFocused();
     await expect(title).toHaveValue('Open vacancy draft');
-    await expect(page.locator('#job-form-subcategory_id')).toHaveValue(String(subcategory_id));
+    await expect(page.locator('#job-form-subcategory_id')).toHaveAttribute('value', String(subcategory_id));
     await expect(page.locator('#job-form-profession_id')).toHaveValue('');
     expect((await jsonFrom(await page.request.get(catalog, { params: { q: alias } }))).data).toEqual([]);
 
@@ -247,18 +251,27 @@ test('employer can select a branch independently of the vacancy and cancel the a
     const open = page.getByRole('button', { name: 'Suggest a new profession', exact: true });
     const form = page.getByTestId('profession-suggestion');
     const category = page.locator('#job-form-category_id');
-    const selected = await category.inputValue();
+    const selected = await category.getAttribute('value');
     await open.press('Enter');
+    await form.getByRole('button', { name: 'Send for review', exact: true }).click();
+    await expect(form.locator('#suggestion-category')).toHaveAttribute('aria-invalid', 'true');
+    await expect(form.locator('#suggestion-subcategory')).toHaveAttribute('aria-invalid', 'true');
     const { data: choices } = await jsonFrom(await page.request.get(catalog + '?q=251203&locale=en'));
-    await form.locator('#suggestion-category').selectOption(String(choices[0].category_id));
-    await form.locator('#suggestion-subcategory').selectOption(String(choices[0].subcategory_id));
+    const picker = await openJobPicker(page, form.locator('#suggestion-subcategory'));
+    await picker.getByRole('searchbox').fill('Software developers');
+    await picker.locator(`[data-occupation-kind="subcategories"] [data-occupation-id="${choices[0].subcategory_id}"]`).check();
+    await applyJobPicker(picker);
+    await expect(form.locator('#suggestion-category')).toHaveAttribute('value', String(choices[0].category_id));
+    await expect(form.locator('#suggestion-subcategory')).toHaveAttribute('value', String(choices[0].subcategory_id));
+    await expect(form.locator('#suggestion-category')).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(form.locator('#suggestion-subcategory')).not.toHaveAttribute('aria-invalid', 'true');
     await expect(form.locator('#suggestion-justification')).toHaveAccessibleName(/Why is this profession needed/);
     await expect(form.locator('#suggestion-skills')).toHaveAccessibleName(/Suggested skills/);
     await expect(form.locator('#suggestion-aliases')).toHaveAccessibleName(/Alternative names/);
     await audit(page, '[data-test="profession-suggestion"]');
     await form.getByRole('button', { name: 'Cancel', exact: true }).press('Enter');
     await expect(open).toBeFocused();
-    await expect(category).toHaveValue(selected);
+    expect(await category.getAttribute('value')).toBe(selected);
     await expect(form).toHaveCount(0);
     expect(errors).toEqual([]);
 });

@@ -13,6 +13,7 @@ import FormFileUpload from '@/components/forms/FormFileUpload.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLanguageSelect from '@/components/forms/FormLanguageSelect.vue';
 import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import { useOccupationSelection } from '@/components/forms/useOccupationSelection';
 import EnumSelect from '@/components/forms/EnumSelect.vue';
 import { PublicEnumGroup, ResumeTemplate, ResumeVisibility } from '@/generated/enums';
@@ -79,9 +80,13 @@ function focusError(path: string) {
     else if (field === 'template') step.value = 'preview';
 }
 
+function clearOccupationErrors() {
+    for (const item of resumeOccupationFields) delete errors.value[item.field];
+}
+
 function selectOccupation(field: keyof ResumeOccupation, entry?: PublicReferenceEntry) {
     selection.select(field, entry);
-    for (const item of resumeOccupationFields) delete errors.value[item.field];
+    clearOccupationErrors();
 }
 
 async function save() {
@@ -165,7 +170,8 @@ async function save() {
                     <FormField v-for="item in resumeOccupationFields" :key="item.field" :id="`candidate-resume-${item.field}`"
                         :class="{ 'sm:col-span-2': item.field === 'profession_code' }" class="min-w-0"
                         :name="item.field" :icon="item.icon" :label="t(item.label)" :error="errors[item.field]" :disabled="pending">
-                        <FormReferenceLookup :kind="item.kind" value-key="code" preserve-legacy
+                        <OccupationPicker v-if="item.field !== 'profession_code'" v-bind="selection.picker(item.field)" @apply="clearOccupationErrors" />
+                        <FormReferenceLookup v-else :kind="item.kind" value-key="code" preserve-legacy
                             :model-value="occupation[item.field]" :parent-id="selection.parent(item.field)"
                             @resolved="selection.resolved(item.field, $event)" @selection="selectOccupation(item.field, $event)" />
                     </FormField>

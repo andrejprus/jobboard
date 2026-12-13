@@ -1,3 +1,4 @@
+import { openJobPicker, applyJobPicker } from './job-picker.js';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { sessionHeaders, signIn, selectInterfaceLanguage, openInterfaceLanguages, flagAssetPattern } from './helpers';
@@ -113,27 +114,26 @@ test('registration and error pages share the global switcher on mobile', async (
 test('translates vacancy filter options and preserves the selected category', async ({ page }) => {
     await page.goto('/jobs');
     await chooseLanguage(page, 'en');
-    const category = page.getByLabel('Category', { exact: true });
-    const details = page.getByRole('button', { name: 'Vacancy details', exact: true });
-    await expect(details).toBeVisible();
-    if (await details.getAttribute('aria-expanded') === 'false') await details.click();
-    const chosen = await category.selectOption({ label: 'Engineering, design and automation' });
+    const dialog = await openJobPicker(page, page.locator('#category'));
+    await dialog.getByRole('searchbox').fill('Engineering, design and automation');
+    const category = dialog.getByRole('checkbox', { name: 'Engineering, design and automation', exact: true });
+    const chosen = await category.getAttribute('data-occupation-id');
+    await category.check();
+    await applyJobPicker(dialog);
+    await expect.poll(() => new URL(page.url()).searchParams.getAll('category_ids[]')).toEqual([chosen]);
     await chooseLanguage(page, 'lt');
 
     const filters = page.getByRole('form', { name: 'Paieškos filtrai' });
-    const localizedCategory = filters.getByLabel('Kategorija', { exact: true });
-    await expect(localizedCategory).toHaveValue(chosen[0]);
-    await expect(localizedCategory.locator('option:checked')).toHaveText('Inžinerija, projektavimas ir automatizavimas');
-    await expect(localizedCategory.locator('option').first()).toHaveText('Visos kategorijos');
+    const localizedCategory = filters.locator('#category');
+    await expect(localizedCategory).toHaveAttribute('value', chosen);
+    await expect(localizedCategory).toContainText('Inžinerija, projektavimas ir automatizavimas');
     await expect(filters.getByLabel('Darbo rūšis', { exact: true }).locator('option').first()).toHaveText('Visi tipai');
     await expect(filters.getByLabel('Darbo rūšis', { exact: true }).locator('option').filter({ hasText: /^Visas etatas$/ })).toHaveCount(1);
     await expect(filters.getByLabel('Darbo formatas', { exact: true }).locator('option').first()).toHaveText('Visi darbo formatai');
     await expect(filters.getByLabel('Darbo formatas', { exact: true }).locator('option[value="remote"]')).toHaveText('Nuotolinis darbas');
-    await expect(filters.getByRole('combobox', { name: 'Subkategorija' })).toHaveAttribute('placeholder', 'Paieška');
-
     await filters.getByRole('button', { name: 'Išvalyti lauką', exact: true }).click();
-    await expect(localizedCategory).toHaveValue('');
-    await expect(localizedCategory).toBeFocused();
+    await expect(localizedCategory).toHaveAttribute('value', '');
+    await expect.poll(() => new URL(page.url()).searchParams.getAll('category_ids[]')).toEqual([]);
 });
 
 test('shows a local country flag and clears the location by keyboard on mobile', async ({ page }) => {

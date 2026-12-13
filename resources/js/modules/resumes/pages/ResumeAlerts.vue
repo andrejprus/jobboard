@@ -7,6 +7,7 @@ import StateBlock from '@/components/feedback/StateBlock.vue';
 import { FormErrorSummary, FormField, FormInput } from '@/components/forms';
 import UiForm from '@/components/forms/UiForm.vue';
 import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import { occupationFields, useOccupationSelection } from '@/components/forms/useOccupationSelection';
 import { validationErrors } from '@/components/forms/validationErrors';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -157,7 +158,8 @@ onScopeDispose(() => fetchController?.abort());
                     <FormField v-if="name !== 'specialization_id' || (criteria.profession_code && occupation.parent(name))"
                         :id="'alert-' + name" :name="'search_criteria.' + name" :label="t(field.label)"
                         :error="formErrors['search_criteria.' + name]" :loading="creating">
-                        <FormReferenceLookup :model-value="criteria[name]" :kind="field.lookup" :value-key="name.endsWith('_id') ? 'id' : 'code'"
+                        <OccupationPicker v-if="name === 'category_key' || name === 'subcategory_code'" v-bind="occupation.picker(name)" />
+                        <FormReferenceLookup v-else :model-value="criteria[name]" :kind="field.lookup" :value-key="name.endsWith('_id') ? 'id' : 'code'"
                             :parent-id="occupation.parent(name)" @resolved="occupation.resolved(name, $event)" @selection="occupation.select(name, $event)" />
                     </FormField>
                 </template>

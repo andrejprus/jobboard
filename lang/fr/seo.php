@@ -13,7 +13,7 @@ return [
         'conditions' => 'Conditions de travail',
         'work_format' => 'Mode de travail',
         'remote_countries' => 'Pays autorisés pour le télétravail',
-        'employment_type' => 'Type de contrat',
+        'employment_type' => 'Type d’emploi',
         'schedule' => 'Horaires',
         'weekly_hours' => 'Heures par semaine',
         'apply' => 'Postuler à cette offre',

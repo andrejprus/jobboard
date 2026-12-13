@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref, useId, watch } from 'vue';
+import { computed, onBeforeUnmount, provide, reactive, ref, useId, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
+import UiSkeleton from '@/components/feedback/UiSkeleton.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import InputSelections from '@/components/forms/InputSelections.vue';
@@ -11,46 +12,47 @@ import UiIconButton from '@/components/ui/UiIconButton.vue';
 import { searchDebounceMs } from '@/composables/searchDebounce';
 import { useLanguageStore } from '@/stores/language';
 import type { PublicReferenceEntry as Entry } from '@/types/openapi.generated';
-import type { SearchSelection } from '../utils/searchFilters';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import { formFieldKey } from './formContext';
+import { liveFormKey } from './liveValidation';
+import { entryKey, levels, useOccupationLabels, type Level as Kind, type OccupationKeys, type OccupationProps, type OccupationSelection } from './occupationSelection';
 
-type Selection = { category_ids: string[]; subcategory_ids: string[] };
-type Kind = 'categories' | 'subcategories';
-const props = defineProps<{ filters: SearchSelection }>();
-const emit = defineEmits<{ apply: [selection: Selection]; close: [] }>();
+const props = defineProps<{ initial: OccupationKeys; config: OccupationProps; filter?: boolean }>();
+const emit = defineEmits<{ apply: [selection: OccupationSelection]; close: [] }>();
+// Teleport preserves Vue's injection chain. The search and checkboxes have their own IDs.
+provide(formFieldKey, null);
+provide(liveFormKey, null);
+const config = props.config;
 const language = useLanguageStore();
 const { text: t } = language;
 const id = useId();
-const limit = 20;
-const kinds = ['categories', 'subcategories'] as const;
+const limit = config.multiple ? config.limit ?? 20 : 1;
+const kinds = config.categoryOnly ? ['categories'] as const : levels;
 const headings = { categories: 'jobs.discovery.categories', subcategories: 'jobs.discovery.subcategories' };
 const selected = reactive({
-    categories: new Set([...(props.filters.category_ids ?? []), ...(props.filters.category_id ? [props.filters.category_id] : [])]),
-    subcategories: new Set([...(props.filters.subcategory_ids ?? []), ...(props.filters.subcategory_id ? [props.filters.subcategory_id] : [])]),
+    categories: new Set(props.initial.categories),
+    subcategories: new Set(props.initial.subcategories),
 });
-const known = reactive({ categories: new Map<string, Entry>(), subcategories: new Map<string, Entry>() });
+const values = () => ({ categories: [...selected.categories], subcategories: [...selected.subcategories] });
+const { known, remember, result, label, retry, resolving, failed } = useOccupationLabels(config, values);
+type Row = { id: string | number; key: string; name: string; registry_id?: number | null; icon?: string | null };
+const row = (kind: Kind, entry: Entry): Row => ({ ...entry, key: entryKey(config, kind, entry) });
 const query = ref('');
 const term = computed(() => query.value.trim());
-const retry = ref(0);
-const resolving = ref(false);
-const failed = ref(false);
 const selectedItems = computed(() => kinds.flatMap(kind => [...selected[kind]].map(key => ({
-    kind, key, value: kind + key, label: known[kind].get(key)?.name ?? key,
+    kind, key, value: kind + key, label: label(kind, key),
 }))));
 
 // A category is submitted by its native ID. Its children are queried by registry ID.
-function page(kind: Kind, parent?: Entry) {
-    return reactive({ kind, parent, rows: [] as Entry[], next: 1, total: 0, pending: false, error: false });
+function page(kind: Kind, parent?: Row) {
+    return reactive({ kind, parent, rows: [] as Row[], next: 1, total: 0, pending: false, error: false });
 }
 type Page = ReturnType<typeof page>;
 const roots = ref(page('categories'));
 const matches = ref(page('subcategories'));
-const expanded = reactive(new Map<number, Page>());
+const expanded = reactive(new Map<Row['id'], Page>());
 let requests = new AbortController();
 onBeforeUnmount(() => requests.abort());
-
-function remember(kind: Kind, entries: Entry[]) {
-    for (const entry of entries) known[kind].set(String(entry.id), entry);
-}
 
 async function more(list: Page) {
     if (list.pending || !list.next) return;
@@ -58,18 +60,25 @@ async function more(list: Page) {
     list.error = false;
     const { signal } = requests;
     try {
+        if (config.options) {
+            const search = term.value.toLocaleLowerCase(language.current);
+            list.rows = config.options.filter(item => item.label.toLocaleLowerCase(language.current).includes(search))
+                .map(item => ({ name: item.label, id: item.value, key: String(item.value) }));
+            list.next = 0;
+            return;
+        }
         const { data } = await loadReferencePage(list.kind, {
             params: {
                 locale: language.current, page: list.next, per_page: 20,
                 parent_id: list.parent?.registry_id, q: list.parent ? undefined : term.value || undefined,
-                catalog: !list.parent && !term.value ? 1 : undefined,
+                catalog: !config.registry && !list.parent && !term.value ? 1 : undefined,
             }, signal,
         });
         if (signal.aborted) return;
         remember(list.kind, data.data);
-        list.rows.push(...data.data);
-        list.total = data.meta.total;
-        list.next = data.meta.current_page < data.meta.last_page ? data.meta.current_page + 1 : 0;
+        list.rows.push(...data.data.filter(entry => !config.registry || entry.registry_id).map(entry => row(list.kind, entry)));
+        list.total = data.meta?.total ?? list.rows.length;
+        list.next = data.meta && data.meta.current_page < data.meta.last_page ? data.meta.current_page + 1 : 0;
     } catch {
         if (!signal.aborted) list.error = true;
     } finally {
@@ -77,7 +86,7 @@ async function more(list: Page) {
     }
 }
 
-watch([term, () => language.current], ([q], _, cleanup) => {
+watch([term, () => language.current, () => config.options], ([q], _, cleanup) => {
     requests.abort();
     requests = new AbortController();
     expanded.clear();
@@ -85,74 +94,59 @@ watch([term, () => language.current], ([q], _, cleanup) => {
     matches.value = page('subcategories');
     const timer = setTimeout(() => {
         void more(roots.value);
-        if (q) void more(matches.value);
+        if (q && !config.categoryOnly) void more(matches.value);
     }, q ? searchDebounceMs : 0);
     cleanup(() => clearTimeout(timer));
 }, { immediate: true });
 
-watch(() => language.current, () => {
-    for (const kind of kinds) known[kind].clear();
-});
-
-watch([() => language.current, retry, () => [...selected.categories], () => [...selected.subcategories]], async ([locale], _, cleanup) => {
-    const controller = new AbortController();
-    cleanup(() => controller.abort());
-    resolving.value = false;
-    failed.value = false;
-    await Promise.all(kinds.map(async kind => {
-        const ids = [...selected[kind]].filter(key => !known[kind].has(key));
-        if (!ids.length) return;
-        resolving.value = true;
-        try {
-            const { data } = await loadReferencePage(kind, {
-                params: { ids, per_page: limit, locale }, signal: controller.signal,
-            });
-            if (!controller.signal.aborted) remember(kind, data.data);
-        } catch {
-            if (!controller.signal.aborted) failed.value = true;
-        }
-    }));
-    if (!controller.signal.aborted) resolving.value = false;
-}, { immediate: true });
-
-function toggleBranch(root: Entry) {
+function toggleBranch(root: Row) {
     if (expanded.delete(root.id)) return;
     const children = page('subcategories', root);
     expanded.set(root.id, children);
     void more(children);
 }
 
-const lists = computed(() => (term.value ? [roots.value, matches.value] : [roots.value]).map(list => ({
+const lists = computed(() => (term.value && !config.categoryOnly ? [roots.value, matches.value] : [roots.value]).map(list => ({
     list, rows: list.rows.map(entry => ({ entry, children: list.kind === 'categories' ? expanded.get(entry.id) : undefined })),
 })));
-const checked = (kind: Kind, entry: Entry) => selected[kind].has(String(entry.id));
-const parentOf = (key: string) => known.subcategories.get(key)?.category_id;
-const parents = computed(() => new Set([...selected.subcategories].map(parentOf).filter(Boolean).map(String)));
+const checked = (kind: Kind, entry: Row) => selected[kind].has(entry.key);
+function parentOf(key: string) {
+    const child = known.subcategories.get(key);
+    const parent = config.categoryKey === 'code' ? child?.category_key : child?.category_id;
+    return parent == null ? undefined : String(parent);
+}
+const parents = computed(() => new Set([...selected.subcategories].map(parentOf).filter((key): key is string => key !== undefined)));
+const total = computed(() => selected.categories.size + selected.subcategories.size);
 
-function disabled(kind: Kind, entry: Entry) {
+function disabled(kind: Kind, entry: Row) {
     if (resolving.value || failed.value) return true;
     if (checked(kind, entry)) return false;
+    if (config.registry && entry.registry_id === config.excludeRegistryId) return true;
+    if (!config.multiple) return false;
+    if (config.registry) return total.value >= limit;
     if (selected[kind].size >= limit) return true;
-    if (kind === 'categories') return !selected.categories.size && parents.value.size >= limit && !parents.value.has(String(entry.id));
-    return selected.categories.size >= limit && !selected.categories.has(String(entry.category_id));
+    if (kind === 'categories') return !selected.categories.size && parents.value.size >= limit && !parents.value.has(entry.key);
+    return selected.categories.size >= limit && !selected.categories.has(parentOf(entry.key) ?? '');
 }
 
 function remove(kind: Kind, key: string) {
     selected[kind].delete(key);
-    if (kind === 'categories') {
+    if (!config.registry && kind === 'categories') {
         for (const child of selected.subcategories) {
-            if (String(parentOf(child)) === key) selected.subcategories.delete(child);
+            if (parentOf(child) === key) selected.subcategories.delete(child);
         }
     }
 }
 
-function toggle(kind: Kind, entry: Entry) {
+function toggle(kind: Kind, entry: Row) {
     if (disabled(kind, entry)) return;
-    const key = String(entry.id);
-    if (selected[kind].has(key)) return remove(kind, key);
-    selected[kind].add(key);
-    // Standalone subcategory filters are valid. In a mixed selection every child needs a selected parent.
-    if (selected.categories.size) for (const parent of parents.value) selected.categories.add(parent);
+    if (checked(kind, entry)) return remove(kind, entry.key);
+    if (!config.multiple) clear();
+    selected[kind].add(entry.key);
+    // A single record has one path. Filters may select a subcategory on its own.
+    if (!config.registry && (!config.multiple || selected.categories.size)) {
+        for (const parent of parents.value) selected.categories.add(parent);
+    }
 }
 
 function clear() {
@@ -160,11 +154,13 @@ function clear() {
     failed.value = false;
 }
 
+const invalid = computed(() => failed.value || resolving.value || (config.registry
+    ? total.value > limit : kinds.some(kind => selected[kind].size > limit)));
 function apply() {
-    emit('apply', { category_ids: [...selected.categories], subcategory_ids: [...selected.subcategories] });
+    if (!invalid.value) emit('apply', result(values()));
 }
 
-const icon = (entry: Entry, parent?: Entry) => (entry.icon || parent?.icon || 'category') as IconName;
+const icon = (entry: Row, parent?: Row) => (entry.icon || parent?.icon || 'category') as IconName;
 const moreLabel = (list: Page) => t('components.selection.more', undefined, { count: Math.min(20, list.total - list.rows.length) });
 </script>
 
@@ -176,10 +172,11 @@ const moreLabel = (list: Page) => t('components.selection.more', undefined, { co
             <div class="flex items-center gap-2 text-sm text-secondary">
                 <div class="flex min-w-0 flex-wrap gap-x-4 gap-y-1" role="status">
                     <span v-for="kind in kinds" :key="kind" class="min-w-0 wrap-anywhere">
-                        {{ t(headings[kind]) }} <strong class="tabular-nums">{{ selected[kind].size }}/{{ limit }}</strong>
+                        {{ t(headings[kind]) }} <strong class="tabular-nums">{{ selected[kind].size }}<template v-if="!config.registry || !config.multiple">/{{ limit }}</template></strong>
                     </span>
+                    <strong v-if="config.registry && config.multiple" class="tabular-nums">{{ total }}/{{ limit }}</strong>
                 </div>
-                <UiIconButton :label="t('components.selection.clearAll')" variant="ghost" size="sm" class="ms-auto" icon="reset"
+                <UiIconButton :label="t('components.selection.clearAll')" variant="ghost" size="sm" class="ms-auto" icon="reset" data-test="occupation-filter-clear"
                     :disabled="!selectedItems.length" @click="clear" />
             </div>
             <div class="occupation-filter-results">
@@ -192,7 +189,7 @@ const moreLabel = (list: Page) => t('components.selection.more', undefined, { co
                             <div class="occupation-choice" :data-selected="checked(list.kind, entry)" :data-occupation-kind="list.kind">
                                 <FormCheckbox :model-value="checked(list.kind, entry)" :data-occupation-id="entry.id" :disabled="disabled(list.kind, entry)"
                                     :icon="icon(entry)" :label="entry.name" @update:model-value="toggle(list.kind, entry)" />
-                                <UiIconButton v-if="list.kind === 'categories' && entry.registry_id" variant="ghost"
+                                <UiIconButton v-if="!config.categoryOnly && list.kind === 'categories' && entry.registry_id" variant="ghost"
                                     :label="t('jobs.discovery.subcategories') + ' · ' + entry.name" :aria-expanded="Boolean(children)"
                                     :aria-controls="children ? id + '-' + entry.id : undefined"
                                     :icon="children ? 'collapse' : 'expand'" @click="toggleBranch(entry)" />
@@ -207,16 +204,24 @@ const moreLabel = (list: Page) => t('components.selection.more', undefined, { co
                                             @update:model-value="toggle('subcategories', child)" />
                                     </li>
                                 </ul>
-                                <p v-if="children.pending || !children.rows.length && !children.error" role="status" class="text-sm text-secondary">
-                                    {{ t(children.pending ? 'common.ui.loading' : 'components.ui.no-matching-options') }}
+                                <div v-if="children.pending" role="status" class="grid gap-3 p-3">
+                                    <span class="sr-only">{{ t('common.ui.loading') }}</span>
+                                    <UiSkeleton width="70%" /><UiSkeleton width="45%" />
+                                </div>
+                                <p v-else-if="!children.rows.length && !children.error" role="status" class="text-sm text-secondary">
+                                    {{ t('components.ui.no-matching-options') }}
                                 </p>
                                 <UiButton v-else-if="children.next" :icon="children.error ? 'refresh' : 'expand'" variant="ghost"
                                     @click="more(children)">{{ children.error ? t('common.retry') : moreLabel(children) }}</UiButton>
                             </div>
                         </li>
                     </ul>
-                    <p v-if="list.pending || !list.rows.length && !list.error" role="status" class="text-sm text-secondary">
-                        {{ t(list.next ? 'common.ui.loading' : 'components.ui.no-matching-options') }}
+                    <div v-if="list.pending" role="status" class="grid gap-3 p-3">
+                        <span class="sr-only">{{ t('common.ui.loading') }}</span>
+                        <UiSkeleton width="70%" /><UiSkeleton width="45%" />
+                    </div>
+                    <p v-else-if="!list.rows.length && !list.error" role="status" class="text-sm text-secondary">
+                        {{ t('components.ui.no-matching-options') }}
                     </p>
                     <UiButton v-else-if="list.next" :icon="list.error ? 'refresh' : 'expand'" variant="secondary"
                         @click="more(list)">{{ list.error ? t('common.retry') : moreLabel(list) }}</UiButton>
@@ -228,8 +233,8 @@ const moreLabel = (list: Page) => t('components.selection.more', undefined, { co
                 <UiButton icon="close" variant="secondary" data-test="occupation-filter-cancel" @click="emit('close')">
                     <span class="sr-only sm:not-sr-only">{{ t('editor.cancel') }}</span>
                 </UiButton>
-                <UiButton icon="confirm" data-test="occupation-filter-apply" :disabled="failed || resolving || kinds.some(kind => selected[kind].size > limit)"
-                    @click="apply">{{ t('common.ui.apply-filters') }}</UiButton>
+                <UiButton icon="confirm" data-test="occupation-filter-apply" :disabled="invalid"
+                    @click="apply">{{ filter ? t('common.ui.apply-filters') : t('candidate.search.select') }}</UiButton>
             </div>
         </template>
     </UiModal>

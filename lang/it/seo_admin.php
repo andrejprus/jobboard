@@ -37,7 +37,7 @@ return [
         'summary' => 'Riepilogo introduttivo',
         'body' => 'Contenuto della pagina',
         'search_path' => 'URL delle offerte filtrate',
-        'indexable' => 'Consenti l’indicizzazione',
+        'indexable' => 'Consenti l’indicizzazione della pagina di destinazione',
         'source_path' => 'Vecchio percorso',
         'target_path' => 'Percorso di destinazione',
         'enabled' => 'Attiva il reindirizzamento',

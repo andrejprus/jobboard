@@ -1,4 +1,5 @@
 <script setup>
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -93,11 +94,12 @@ onScopeDispose(() => lookup?.abort());
             {{ uiText('candidate.ui.listed-skills-value1', undefined, { value1: (criteria.listed_skills.map((skill) => skill.name).join(', ')) }) }}
         </p>
 
-        <div v-if="loading && !job" class="text-center" role="status">{{ uiText('candidate.ui.loading-matches') }}</div>
+        <UiLoadingState v-if="loading && !job" layout="list" :label="uiText('candidate.ui.loading-matches')" />
 
         <UiErrorState v-else-if="error" :message="error" :action-label="language.text('jobs.search.retry')" @retry="fetchMatches(currentPage)" />
 
         <div v-else class="bg-surface shadow overflow-hidden sm:rounded-md" :aria-busy="loading || undefined">
+            <UiLoadingState v-if="loading" layout="inline" class="px-4 py-2" :label="uiText('candidate.ui.loading-matches')" />
             <p v-if="lastPage === 1 && total > candidates.length" class="px-4 py-3 text-sm text-muted border-b border-subtle">{{ uiText('candidate.matching.resultLimit', undefined, { value1: (candidates.length), value2: (total) }) }}</p>
             <ul role="list" class="divide-y divide-subtle">
                 <li v-for="candidate in candidates" :key="candidate.id" data-test="candidate">

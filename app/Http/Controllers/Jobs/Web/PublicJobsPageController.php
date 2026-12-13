@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Jobs\Web;
 
 use App\Http\Requests\Jobs\JobSearchRequest;
 use App\Http\Requests\Support\PublicPageRequest;
+use App\Http\Resources\Jobs\PartnerVacancyResource;
 use App\Http\Resources\Jobs\UztVacancyResource;
 use App\Queries\Jobs\JobQuery;
+use App\Queries\Jobs\PartnerSearch;
 use App\Queries\Jobs\PublicHomeQuery;
 use App\Queries\Jobs\UztSearch;
 use App\Support\PublicPage;
@@ -32,22 +34,23 @@ final class PublicJobsPageController
         ]);
     }
 
-    public function index(PublicPageRequest $request, UztSearch $uzt, JobQuery $jobs, PublicPage $seo): Response
+    public function index(PublicPageRequest $request, PartnerSearch $partners, UztSearch $uzt, JobQuery $jobs, PublicPage $seo): Response
     {
         $variant = $request->isSearchVariant();
-        $external = null;
+        $external = $foreign = null;
         $filters = [];
         try {
             $search = $variant ? app(JobSearchRequest::class) : null;
             $filters = $search?->safe()->except('page') ?? [];
+            $foreign = $partners->page($filters, $request->pageNumber());
             $external = $uzt->page($filters, $request->pageNumber());
             $page = $jobs->publicSummaryPage($request->pageNumber(), $filters, $search?->location());
         } catch (ValidationException) {
             // Let the interactive form explain invalid search parameters without redirecting.
-            $external = null;
+            $external = $foreign = null;
             $page = null;
         }
-        $last = max($page?->lastPage() ?? $request->pageNumber(), $external?->lastPage() ?? 1);
+        $last = max($page?->lastPage() ?? $request->pageNumber(), $external?->lastPage() ?? 1, $foreign?->lastPage() ?? 1);
         if (! $request->isValidPage($last)) {
             return PublicPage::render(['noIndex' => true], 404);
         }
@@ -56,10 +59,11 @@ final class PublicJobsPageController
 
         return PublicPage::render([
             ...$seo->metadata(route('web.public.jobs', absolute: false), $title, $description, ! $variant, page: $request->pageNumber(), type: 'jobs',
-                variables: ['jobs_count' => ($page?->total() ?? 0) + ($external?->total() ?? 0)]),
+                variables: ['jobs_count' => ($page?->total() ?? 0) + ($external?->total() ?? 0) + ($foreign?->total() ?? 0)]),
             'publicEntry' => 'resources/js/modules/jobs/pages/JobIndex.vue',
             'publicRoute' => 'jobs',
             'publicContent' => ['title' => $title, 'intro' => $description, 'jobs' => $page?->items() ?? [],
+                'partnerLinks' => true, 'partners' => PartnerVacancyResource::collection($foreign?->getCollection() ?? collect())->resolve($request),
                 'uzt' => UztVacancyResource::collection($external?->getCollection() ?? collect())->resolve($request),
                 'page' => $request->pageNumber(), 'lastPage' => $last, 'pagination_query' => $filters, 'path' => route('web.public.jobs', absolute: false)],
         ]);

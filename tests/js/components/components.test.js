@@ -88,47 +88,80 @@ describe('JobCard', () => {
 describe('JobFilters', () => {
     const categories = '/v1/public/references/categories';
     const employment = '/v1/public/references/employment_types';
-    const options = { [categories]: { data: [{ id: 1, name: 'Engineering' }] }, [employment]: { data: [{ id: 2, name: 'Contract' }] } };
+    const options = {
+        [categories]: { data: [{ id: 1, name: 'Engineering' }], meta: { current_page: 1, last_page: 1, total: 1 } },
+        [employment]: { data: [{ id: 2, name: 'Contract' }] },
+        '/v1/public/references/work_formats': { data: [] },
+    };
+    const mountFilters = (filters = {}) => mountPage(JobFilters, { props: { filters }, stubs: { teleport: true } });
+    const open = async (wrapper) => {
+        await wrapper.get('#category').trigger('click');
+        await vi.dynamicImportSettled();
+        await vi.waitFor(() => expect(wrapper.find('[data-occupation-id="1"]').exists()).toBe(true));
+        await flushPromises();
+    };
 
-    it('loads localized categories and job types into the selects', async () => {
+    it('loads localized categories on opening the dialog and job types in the select', async () => {
         respondByUrl(api.get, options);
-        const { wrapper } = await mountPage(JobFilters, { props: { filters: {} } });
+        const { wrapper } = await mountFilters();
         const request = expect.objectContaining({ params: expect.objectContaining({ locale: 'en', page: 1, per_page: 50 }) });
-        expect(api.get).toHaveBeenCalledWith(categories, request);
         expect(api.get).toHaveBeenCalledWith(employment, request);
-        expect(wrapper.find('#category').text()).toContain('Engineering');
         expect(wrapper.find('#type').text()).toContain('Contract');
+        expect(api.get).not.toHaveBeenCalledWith(categories, expect.anything());
+        await open(wrapper);
+        expect(api.get).toHaveBeenCalledWith(categories, expect.objectContaining({
+            params: expect.objectContaining({ locale: 'en', page: 1, per_page: 20 }),
+        }));
+        expect(wrapper.get('dialog').text()).toContain('Engineering');
+        wrapper.unmount();
     });
 
-    it('shows an accessible error and keeps empty options when they cannot be loaded', async () => {
+    it('keeps the selection empty after a failed request and allows retrying in the dialog', async () => {
         api.get.mockRejectedValue(httpError(500));
-        const { wrapper } = await mountPage(JobFilters, { props: { filters: {} } });
+        const { wrapper } = await mountFilters();
         expect(wrapper.find('[role="alert"]').text()).toContain('Could not load catalog options.');
-        expect(wrapper.findAll('#category option')).toHaveLength(1);
+        await wrapper.get('#category').trigger('click');
+        await vi.dynamicImportSettled();
+        await vi.waitFor(() => expect(wrapper.find('dialog section button').exists()).toBe(true));
+        expect(wrapper.findAll('dialog input[type=checkbox]')).toHaveLength(0);
+        respondByUrl(api.get, options);
+        await wrapper.get('dialog section button').trigger('click');
+        await flushPromises();
+        expect(wrapper.get('[data-occupation-id="1"]').element.checked).toBe(false);
+        expect(wrapper.get('#category').element.value).toBe('');
+        wrapper.unmount();
     });
 
     it('applies the selected filters as one update', async () => {
         respondByUrl(api.get, options);
-        const { wrapper } = await mountPage(JobFilters, { props: { filters: { q: 'php' } } });
+        const { wrapper } = await mountFilters({ q: 'php' });
 
-        await wrapper.get('#category').setValue('1');
         await wrapper.get('#type').setValue('2');
-        expect(wrapper.emitted('apply')).toBeUndefined();
-        await wrapper.get('form').trigger('submit');
-        await vi.dynamicImportSettled();
+        await open(wrapper);
+        await wrapper.get('[data-occupation-id="1"]').setValue(true);
         await flushPromises();
-        expect(wrapper.emitted('apply')).toEqual([[{ q: 'php', category_id: '1', employment_type: '2' }]]);
+        expect(wrapper.emitted('apply')).toBeUndefined();
+        await wrapper.get('[data-test="occupation-filter-apply"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.emitted('apply')).toEqual([[{ q: 'php', category_ids: ['1'], employment_type: '2' }]]);
+        wrapper.unmount();
     });
 
     it('restores applied filters from navigation and discards unapplied changes on closing', async () => {
         respondByUrl(api.get, options);
-        const { wrapper } = await mountPage(JobFilters, { props: { filters: { category_id: '1' } } });
+        const { wrapper } = await mountFilters({ category_id: '1' });
         expect(wrapper.get('#category').element.value).toBe('1');
-        await wrapper.get('#category').setValue('');
-        await wrapper.setProps({ filters: { category_id: '1', employment_type: '2' } });
+        await open(wrapper);
+        expect(wrapper.get('[data-occupation-id="1"]').element.checked).toBe(true);
+        await wrapper.get('[data-test="occupation-filter-clear"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.get('[data-occupation-id="1"]').element.checked).toBe(false);
+        await wrapper.get('[data-test="occupation-filter-cancel"]').trigger('click');
+        expect(wrapper.get('#category').element.value).toBe('1');
+        await wrapper.setProps({ filters: { category_ids: ['1'], employment_type: '2' } });
         expect(wrapper.get('#category').element.value).toBe('1');
         expect(wrapper.get('#type').element.value).toBe('2');
-        await wrapper.get('#category').setValue('');
+        await wrapper.get('#type').setValue('');
         const emitted = wrapper.emitted();
         wrapper.unmount();
         expect(emitted.apply).toBeUndefined();

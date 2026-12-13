@@ -5,7 +5,8 @@ import UiForm from '@/components/forms/UiForm.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
-import { useReferenceOptions, type ReferenceEntry } from '@/components/forms/formCatalog';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
+import type { OccupationSelection } from '@/components/forms/occupationSelection';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import { searchDebounceMs } from '@/composables/searchDebounce';
 import { errorMessage } from '@/localization/apiErrors';
@@ -15,7 +16,6 @@ import { lookupSuggestedProfession, submitProfessionSuggestion } from '../api/pr
 
 const props = defineProps<{
     companyId: number;
-    categories: ReferenceEntry[];
     categoryId?: number | null;
     subcategoryId?: number | null;
 }>();
@@ -44,12 +44,6 @@ function initial() {
     };
 }
 const form = reactive(initial());
-const categories = computed(() => props.categories.map(({ id, name }) => ({ value: id, label: name })));
-const parent = computed(() => props.categories.find(({ id }) => id === form.category_id)?.registry_id ?? null);
-const children = useReferenceOptions(() => open.value && parent.value ? 'subcategories' : null, {
-    locale: () => language.current, parentId: parent,
-});
-const subcategories = computed(() => children.options.value.map(({ id, label }) => ({ value: id, label })));
 const languages = computed(() => language.languages.map(({ code, name, native_name }) => ({ value: code, label: native_name || name })));
 const lines = (text: string) => text.split(/\r?\n/u).map((value) => value.trim().replace(/\s+/gu, ' ')).filter(Boolean);
 const input = computed(() => ({
@@ -108,10 +102,13 @@ async function close() {
     toggle.value?.$el.focus();
 }
 
-function selectCategory(id: number | '') {
-    if (id === form.category_id) return;
-    form.category_id = id;
-    form.subcategory_id = '';
+function chooseBranch({ categories, subcategories }: OccupationSelection) {
+    const category = categories.length ? Number(categories[0]) : '';
+    const subcategory = subcategories.length ? Number(subcategories[0]) : '';
+    if (form.category_id !== category) delete errors.value.category_id;
+    if (form.subcategory_id !== subcategory) delete errors.value.subcategory_id;
+    form.category_id = category;
+    form.subcategory_id = subcategory;
 }
 
 async function save() {
@@ -168,17 +165,15 @@ async function save() {
                 </div>
                 <FormField id="suggestion-category" name="category_id" icon="category" :label="t('common.ui.professional-category')"
                     :error="validation.messages('category_id')" :disabled="saving" required>
-                    <FormSelect :model-value="form.category_id" :options="categories" :placeholder="t('candidate.ui.choose')"
-                        @update:model-value="selectCategory" />
+                    <OccupationPicker display="category" :category="form.category_id" :subcategory="form.subcategory_id" @apply="chooseBranch" />
                 </FormField>
                 <FormField id="suggestion-subcategory" name="subcategory_id" icon="category" :label="t('common.ui.subcategory')"
-                    :error="validation.messages('subcategory_id')" :disabled="saving || !parent" required>
-                    <FormSelect v-model="form.subcategory_id" :options="subcategories" :placeholder="t('candidate.ui.choose')"
-                        :loading="children.loading.value" />
+                    :error="validation.messages('subcategory_id')" :disabled="saving" required>
+                    <OccupationPicker display="subcategory" :category="form.category_id" :subcategory="form.subcategory_id" @apply="chooseBranch" />
                 </FormField>
-                <div v-if="children.error.value || lookupFailed" class="flex flex-wrap items-center gap-2 sm:col-span-2" role="alert">
+                <div v-if="lookupFailed" class="flex flex-wrap items-center gap-2 sm:col-span-2" role="alert">
                     <p class="text-sm text-danger">{{ t('common.reference.unavailable') }}</p>
-                    <UiButton type="button" variant="secondary" icon="refresh" @click="children.reload(); retry++">{{ t('common.retry') }}</UiButton>
+                    <UiButton type="button" variant="secondary" icon="refresh" @click="retry++">{{ t('common.retry') }}</UiButton>
                 </div>
                 <FormField id="suggestion-description" name="description" icon="document" class="sm:col-span-2"
                     :label="t('candidate.profile.description')" :error="validation.messages('description')" :disabled="saving" required>
@@ -198,7 +193,7 @@ async function save() {
                 </FormField>
                 <p v-if="failure" role="alert" class="text-sm text-danger sm:col-span-2">{{ errorMessage(failure) }}</p>
                 <div class="flex flex-wrap gap-3 sm:col-span-2">
-                    <UiButton icon="send" type="submit" :loading="saving" :disabled="children.loading.value || !!children.error.value">
+                    <UiButton icon="send" type="submit" :loading="saving">
                         {{ t('jobForm.professionSuggestion.send') }}
                     </UiButton>
                     <UiButton icon="close" type="button" variant="secondary" :disabled="saving" @click="close">{{ t('editor.cancel') }}</UiButton>

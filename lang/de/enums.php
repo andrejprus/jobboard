@@ -448,7 +448,7 @@ return [
     'location_kind' => [
         'country' => ['label' => 'Land'],
         'region' => ['label' => 'Region'],
-        'city' => ['label' => 'Ort'],
+        'city' => ['label' => 'Stadt'],
     ],
     'locale_direction' => [
         'ltr' => ['label' => 'Von links nach rechts'],
@@ -539,7 +539,7 @@ return [
         'interviews' => ['label' => 'Anstehende Vorstellungsgespräche'],
         'offers' => ['label' => 'Unterbreitete Angebote'],
         'accepted_offers' => ['label' => 'Angenommene Angebote'],
-        'hires' => ['label' => 'Einstellungen'],
+        'hires' => ['label' => 'Neueinstellungen'],
         'rejections' => ['label' => 'Absagen'],
         'time_to_hire_days' => ['label' => 'Dauer bis zur Einstellung (Tage)'],
         'time_to_fill_days' => ['label' => 'Dauer bis zur Stellenbesetzung (Tage)'],

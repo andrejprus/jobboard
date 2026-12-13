@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'List designated enum translation groups and technical exclusions',
     'technical' => [
+        'partner_feed' => 'Internal identifiers for partner vacancy feeds.',
         'saved_search_kind' => 'Internal identifiers for different saved search collections.',
         'occupation_link_kind' => 'Internal links between occupations, classifications and reference records.',
         'recruitment_notification_source' => 'Internal identifiers for combining recruitment notification sources.',
@@ -18,6 +19,10 @@ return [
         'translation_task_item_status' => 'Internal states of translation batch items.',
     ],
     'cases' => [
+        'partner_feed' => [
+            'Nva' => 'NVA (Latvia)',
+            'JobStream' => 'Arbetsförmedlingen (Sweden)',
+        ],
         'saved_search_kind' => [
             'Jobs' => 'Jobs',
             'Companies' => 'Companies',

@@ -140,5 +140,8 @@
         </div>
       </div>
     </div>
+    @isset($directoryBootstrap)
+    <script type="application/json" id="public-directory" data-path="{{ request()->getPathInfo() }}" data-locale="{{ app()->getLocale() }}">@json($directoryBootstrap)</script>
+    @endisset
   </body>
 </html>

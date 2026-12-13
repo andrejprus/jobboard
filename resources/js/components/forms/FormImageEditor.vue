@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiSkeleton from '@/components/feedback/UiSkeleton.vue';
 import { onScopeDispose, provide, ref, useId } from 'vue';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
@@ -119,6 +120,7 @@ async function apply() {
         <div class="form-stack">
             <div class="relative h-64 min-w-0 overflow-hidden rounded-lg bg-canvas sm:h-80"
                 role="group" tabindex="0" :aria-describedby="hintId" :aria-label="t('components.inputActions.editImage')" @keydown="adjust">
+                <div v-if="!ready && !error" class="absolute inset-0 pointer-events-none"><UiSkeleton shape="card" height="100%" /></div>
                 <img :src="source" :alt="t('components.files.selectedImage', undefined, { name: file.name })"
                     class="block max-h-full max-w-full" @load="initialize" @error="error = t('errors.actionFailed')">
             </div>

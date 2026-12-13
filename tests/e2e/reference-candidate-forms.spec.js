@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { pdfDocument, sessionHeaders, signIn, selectInterfaceLanguage } from './helpers';
+import { applyJobPicker, openJobPicker } from './job-picker';
 
 async function createProfession(browser, baseURL) {
     const context = await browser.newContext({ baseURL });
@@ -21,11 +22,13 @@ async function createProfession(browser, baseURL) {
         await admin.getByRole('button', { name: 'Descriptions by language' }).click();
         await admin.locator('textarea[name="description_labels.lt"]').fill('Naršyklių sistemų analizė');
         const parentField = admin.locator('#reference-parent');
-        await parentField.fill('Browser systems taxonomy');
-        const options = admin.getByRole('listbox', { name: 'Parent category or profession' }).getByRole('option');
-        await expect(options).toHaveText(['Browser systems taxonomy']);
-        await expect(parentField).toHaveAttribute('aria-activedescendant', await options.first().getAttribute('id'));
-        await parentField.press('Enter');
+        const picker = await openJobPicker(admin, parentField);
+        await picker.getByRole('searchbox').fill('Browser systems taxonomy');
+        const categoryChoice = picker.getByRole('checkbox', { name: 'Browser systems taxonomy', exact: true });
+        await categoryChoice.press('Space');
+        await expect(categoryChoice).toBeChecked();
+        await applyJobPicker(picker);
+        await expect(parentField).toContainText('Browser systems taxonomy');
         const saved = admin.waitForResponse((response) => response.request().method() === 'POST'
             && new URL(response.url()).pathname === '/api/v1/admin/references/professions');
         await admin.getByRole('button', { name: 'Save entry', exact: true }).click();
@@ -53,7 +56,7 @@ test('a candidate keeps the authored profession and the stable catalog value acr
     const category = page.locator('#candidate-profile-profession_code');
     await title.fill('Systems analyst for distributed teams');
     const root = page.locator('#candidate-profile-category_key');
-    await expect(root).toHaveValue('IT, programming and data');
+    await expect(root).toContainText('IT, programming and data');
     await page.locator('.form-field').filter({ has: root }).locator('button[data-input-action=clear]').click();
     await expect(category).toHaveValue('');
     await category.fill('Browser systems analyst');

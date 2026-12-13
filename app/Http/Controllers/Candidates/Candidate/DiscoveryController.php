@@ -13,12 +13,14 @@ use App\Http\Resources\Candidates\Candidate\CompanyOptionResource;
 use App\Http\Resources\Candidates\Candidate\FavoriteStatusResource;
 use App\Http\Resources\Jobs\Candidate\DiscoveryJobResource;
 use App\Http\Resources\Jobs\Candidate\JobCardStateResource;
+use App\Http\Resources\Jobs\PartnerVacancyResource;
 use App\Http\Resources\Jobs\UztVacancyResource;
 use App\Http\Resources\SavedSearches\Candidate\SavedSearchResource;
 use App\Queries\Candidates\CandidateDiscovery;
 use App\Queries\Companies\CompanyCatalog;
 use App\Queries\Jobs\JobDiscovery;
 use App\Queries\Jobs\JobFilterLabels;
+use App\Queries\Jobs\PartnerSearch;
 use App\Queries\Jobs\UztSearch;
 use App\Services\Favorites\FavoriteJobs;
 use App\Services\SavedSearches\SavedJobSearches;
@@ -29,13 +31,14 @@ use Illuminate\Http\Response;
 
 class DiscoveryController
 {
-    public function jobs(CandidateJobsPageRequest $request, CandidateDiscovery $discovery, JobFilterLabels $labels, UztSearch $uzt): AnonymousResourceCollection
+    public function jobs(CandidateJobsPageRequest $request, CandidateDiscovery $discovery, JobFilterLabels $labels, PartnerSearch $partners, UztSearch $uzt): AnonymousResourceCollection
     {
         $filters = $request->safe()->except('page');
         $jobs = $discovery->jobs($request->user(), $filters, $request->location(), $request->pageNumber());
 
         return DiscoveryJobResource::collection($jobs->withQueryString())
             ->additional($labels->forResults($filters, $request->location())
+                + PartnerVacancyResource::section($partners->page($filters, $request->pageNumber(), 12))
                 + UztVacancyResource::section($uzt->page($filters, $request->pageNumber(), 12)));
     }
 

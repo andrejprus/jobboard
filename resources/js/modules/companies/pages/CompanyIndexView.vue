@@ -26,9 +26,9 @@ const canRetry = computed(() => Object.keys(fieldErrors.value).length === 0);
         <section class="space-y-4" :aria-label="t('navigation.public.companies')" :aria-busy="loading || undefined">
             <StateBlock v-if="error" state="error" :message="error" :action-label="canRetry ? t('common.retry') : t('jobs.search.reset')"
                 @action="canRetry ? retry() : clear()" />
-            <StateBlock v-else-if="loading && !result" state="loading" />
+            <StateBlock v-else-if="loading && !result" layout="cards" state="loading" />
             <template v-else>
-                <p v-if="loading" class="text-sm text-secondary" role="status">{{ t('common.ui.loading') }}</p>
+                <StateBlock v-if="loading" layout="inline" state="loading" :title="t('common.ui.loading')" />
                 <p v-else class="text-sm text-secondary" role="status">
                     {{ t('company.directory.total', undefined, { count: result?.meta.total ?? 0 }) }}
                 </p>

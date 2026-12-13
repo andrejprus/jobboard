@@ -75,6 +75,63 @@ afterEach(() => {
 });
 
 describe('structured vacancy editor', () => {
+    it('saves one atomic numeric branch and keeps downstream selections until the branch changes', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        const previous = {
+            ...defaults(), title: 'Engineer', category_id: 11, subcategory_id: 27,
+            profession_id: 45, specialization_id: 52, additional_category_ids: [14],
+        };
+        const record = { id: 32, company_id: 2, job_id: 42, status: 'draft', revision: 1, form: previous };
+        const categories = [
+            { id: 11, registry_id: 101, name: 'Engineering' },
+            { id: 12, registry_id: 102, name: 'Architecture' },
+            { id: 14, registry_id: 104, name: 'Planning' },
+        ];
+        const branches = [
+            { id: 27, category_id: 11, parent_id: 101, name: 'Electrical' },
+            { id: 28, category_id: 12, parent_id: 102, name: 'Building' },
+        ];
+        const options = { ...selectedOptions, references: { ...selectedOptions.references, categories } };
+        const page = (data) => ({ data: { data, meta: { current_page: 1, last_page: 1, total: data.length } } });
+        api.get.mockImplementation(async (path, { params } = {}) => {
+            if (path === apiUrl + '/options') return { data: { data: options } };
+            if (path.endsWith('/jobs/42')) return { data: { data: record } };
+            if (path.endsWith('/references/categories')) return page(categories);
+            if (path.endsWith('/references/subcategories')) return page(branches.filter(row => !params.parent_id || row.parent_id === params.parent_id));
+            if (path.startsWith('/v1/public/references/')) return { data: { data: [] } };
+            throw new Error('Unexpected request ' + path);
+        });
+        api.patch.mockImplementation(async (_path, payload) => ({ data: { data: { ...record, form: payload.form, revision: 2 } } }));
+        await render('/employer/jobs/42/edit?company_id=2');
+        const open = async (field) => {
+            await wrapper.get('#job-form-' + field).trigger('click');
+            await vi.dynamicImportSettled();
+            await vi.advanceTimersByTimeAsync(1);
+            return document.querySelector('[data-test="occupation-filter-dialog"]').closest('dialog');
+        };
+        expect(wrapper.get('#job-form-category_id').text()).toBe('Engineering');
+        expect(wrapper.get('#job-form-subcategory_id').text()).toBe('Electrical');
+        expect(wrapper.get('#job-form-additional_category_ids').text()).toBe('Planning');
+        const unchanged = await open('category_id');
+        expect(unchanged.querySelector('[data-occupation-id="11"]').checked).toBe(true);
+        unchanged.querySelector('[data-test="occupation-filter-apply"]').click();
+        await vi.advanceTimersByTimeAsync(900);
+        expect(api.patch).not.toHaveBeenCalled();
+        const dialog = await open('subcategory_id');
+        dialog.querySelector('[data-occupation-id="12"]').closest('[data-occupation-kind]').querySelector('button').click();
+        await flushPromises();
+        dialog.querySelector('[data-occupation-id="28"]').click();
+        await flushPromises();
+        expect(dialog.querySelector('[data-occupation-id="12"]').checked).toBe(true);
+        dialog.querySelector('[data-test="occupation-filter-apply"]').click();
+        await vi.advanceTimersByTimeAsync(900);
+        expect(api.patch).toHaveBeenCalledTimes(1);
+        expect(api.patch.mock.calls[0][1].form).toMatchObject({
+            category_id: 12, subcategory_id: 28, profession_id: null,
+            specialization_id: null, additional_category_ids: [],
+        });
+    });
+
     it('offers only companies where the employer can create a vacancy and reloads the company scope', async () => {
         const second = { id: 8, name: 'Research company' };
         api.get.mockImplementation(async (path, { params } = {}) => {

@@ -22,7 +22,7 @@ const { text: uiText } = useLanguageStore();
   <UiLoadingState v-if="loading && !refreshing" :layout="layout" />
   <UiErrorState v-else-if="error && (!stale || ['forbidden', 'not-found'].includes(errorState))" :state="errorState" :message="error" @retry="$emit('retry')" />
   <template v-else>
-    <p v-if="refreshing" role="status" class="mb-3 text-sm text-secondary">{{ uiText('components.loading') }}</p>
+    <UiLoadingState v-if="refreshing" layout="inline" class="mb-3" />
     <StateBlock v-else-if="stale || partial" class="mb-3" :state="stale ? 'stale' : 'partial'"
       :message="error" :action-label="uiText('jobs.search.retry')" @action="$emit('retry')" />
     <slot />

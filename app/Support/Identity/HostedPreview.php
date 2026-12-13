@@ -166,7 +166,8 @@ final readonly class HostedPreview
         $connection = $selected ? 'sqlite' : 'jobboard_preview';
         try {
             if ($this->transient) {
-                app(PrepareRolePreview::class)->execute($this->accounts);
+                app(PrepareRolePreview::class)->execute($this->accounts,
+                    request()->is('api/v1/public/references/*', 'api/v1/public/categories', 'api/v1/admin/references*'));
             } elseif (! $selected) {
                 DB::build(['name' => $connection] + $this->database());
             }

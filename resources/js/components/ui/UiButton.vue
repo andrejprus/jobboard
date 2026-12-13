@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, inject, ref } from 'vue';
+import { trackAction } from '@/api/pendingAction';
 import { RouterLink } from 'vue-router';
 import UiIcon from '../icons/lazyUiIcon';
 import UiSpinner from '../feedback/UiSpinner.vue';
@@ -11,14 +12,32 @@ const props = defineProps({
     disabled: Boolean,
     readonly: Boolean,
     loading: Boolean,
+    onClick: [Function, Array],
     loadingLabel: String,
     icon: String,
     unstyled: Boolean,
     to: { type: [String, Object], default: undefined },
     href: { type: String, default: undefined },
 });
-const emit = defineEmits(['click']);
-const inactive = computed(() => props.disabled || props.readonly || props.loading);
+const pending = ref(false);
+const formBusy = inject('jobboard:submitting', null);
+const busy = computed(() => props.loading || pending.value || (props.type === 'submit' && formBusy?.value));
+const inactive = computed(() => props.disabled || props.readonly || busy.value);
+function activate(event) {
+    if (inactive.value) {
+        event.preventDefault();
+        return;
+    }
+    if (!props.onClick) return;
+    if (props.href || props.to) {
+        if (Array.isArray(props.onClick)) return Promise.all(props.onClick.map(callback => callback(event)));
+        return props.onClick(event);
+    }
+    return trackAction(() => {
+        if (Array.isArray(props.onClick)) return Promise.all(props.onClick.map(callback => callback(event)));
+        return props.onClick(event);
+    }, value => { pending.value = value; });
+}
 const element = computed(() => inactive.value ? 'button' : props.to ? RouterLink : props.href ? 'a' : 'button');
 const attributes = computed(() => {
     if (element.value === RouterLink) return { to: props.to };
@@ -29,10 +48,10 @@ const attributes = computed(() => {
 
 <template>
   <component :is="element" v-bind="attributes" :class="unstyled ? undefined : 'ui-button'" :data-variant="unstyled ? undefined : variant" :data-size="unstyled ? undefined : size"
-    :aria-busy="loading || undefined" @click="!inactive && emit('click', $event)">
-    <UiSpinner v-if="loading" size="sm" :label="loadingLabel" />
+    :aria-busy="busy || undefined" @click="activate">
+    <UiSpinner v-if="busy" size="sm" :label="loadingLabel" />
     <slot v-else name="leading"><UiIcon v-if="icon" :name="icon" :size="size === 'sm' ? 'inline' : 'button'" /></slot>
     <slot />
-    <slot v-if="!loading" name="trailing" />
+    <slot v-if="!busy" name="trailing" />
   </component>
 </template>

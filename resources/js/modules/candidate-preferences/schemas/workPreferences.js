@@ -29,7 +29,6 @@ export const fieldDefaults = {
 };
 
 export const references = {
-    desired_categories: { kind: 'categories' },
     preferred_industries: { kind: 'industries' },
     preferred_employment_types: { kind: 'employment_types' },
     preferred_work_modes: { kind: 'work_formats', valueKey: 'code' },

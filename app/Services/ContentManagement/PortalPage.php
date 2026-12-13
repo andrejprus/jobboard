@@ -18,7 +18,7 @@ final readonly class PortalPage
 
         $standalone = ! isset($data['publicContent']) && ! isset($data['workspacePage']);
         $groups = $standalone ? ['navigation', 'auth', 'public', 'employer'] : ['navigation'];
-        if (! empty($data['publicContent']['uzt'])) {
+        if (! empty($data['publicContent']['uzt']) || ! empty($data['publicContent']['partnerLinks'])) {
             $groups[] = 'jobs';
         }
         $labels = $data['publicLanguages']['translations']['entries'] ?? $this->languages->publishedPageEntries(app()->getLocale(), $groups);

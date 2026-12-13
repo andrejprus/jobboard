@@ -39,7 +39,14 @@ function branchIcon(node: JobDiscoveryNode): IconName {
 <template>
     <section v-if="nodes.length" class="ui-section-flow" :aria-labelledby="heading ? titleId : undefined" :aria-label="heading ? undefined : title">
         <UiHeading v-if="heading" :id="titleId" as="h2">{{ title }}</UiHeading>
-        <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
+        <ul v-if="nodes.length > 100 && nodes[0].kind === 'cities'" class="location-index grid sm:grid-cols-2 lg:grid-cols-3" role="list">
+            <li v-for="node in nodes" :key="node.id">
+                <UiLink purpose="record" class="discovery-branch" :to="branchLink(node)">{{ node.name }}</UiLink>
+                <span v-if="node.jobs_count" class="ms-2 text-sm text-secondary">{{ t('jobs.search.total', undefined, { count: node.jobs_count }) }}</span>
+                <p v-if="node.description" class="text-sm text-secondary">{{ node.description }}</p>
+            </li>
+        </ul>
+        <ul v-else class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
             <li v-for="node in nodes" :key="node.kind + '-' + node.id" class="min-w-0">
                 <UiLink purpose="record" variant="plain" :to="branchLink(node)"
                     class="discovery-branch ui-surface flex h-full flex-col justify-center gap-3 rounded-lg p-4 hover:border-control">

@@ -112,6 +112,9 @@ export function useReferenceParents(
     const field = computed(() => country.value ? 'country_id' : 'parent_id');
     const required = computed(() => ['subcategories', 'technologies', 'technology_specializations', 'legal_forms'].includes(kind.value));
     const sources = computed(() => record.value && !record.value.lpk ? parentKinds[kind.value] ?? [] : []);
+    const source = computed(() => target.value?.owner ? record.value?.parent_kind : target.value?.source);
+    // Positions can have a profession as parent instead of a node in the category picker.
+    const lookupSources = computed(() => sources.value.filter(group => group !== 'categories' && group !== 'subcategories'));
 
     function select(option: Parent | null) {
         target.value = option ? { ...option, locale: language.current } : null;
@@ -128,8 +131,8 @@ export function useReferenceParents(
 
     const options = useQuery({
         ...queryDefaults,
-        queryKey: computed(() => [...scope.value, 'choices', open.value ? sources.value : [], pending.value ? null : applied.value] as const),
-        enabled: computed(() => authorized.value && open.value && !!sources.value.length && !pending.value),
+        queryKey: computed(() => [...scope.value, 'choices', open.value ? lookupSources.value : [], pending.value ? null : applied.value] as const),
+        enabled: computed(() => authorized.value && open.value && !!lookupSources.value.length && !pending.value),
         queryFn: async ({ signal, queryKey: [, , locale, , , catalogs, term] }) => {
             const groups = await Promise.all(catalogs.map(async (source) => {
                 const rows = await fetchReferenceOptions(source, {
@@ -170,7 +173,7 @@ export function useReferenceParents(
         .filter(({ value }) => value != null && (country.value || value !== record.value?.registry_id)));
     const unavailable = computed(() => options.isError.value || selected.isError.value || (!!resolve.value && selected.data.value === null));
     const loading = computed(() => (open.value && pending.value) || options.isFetching.value || selected.isFetching.value);
-    return { country, field, required, sources, open, search, select, close, label, choices, unavailable, loading };
+    return { country, field, required, sources, source, open, search, select, close, label, choices, unavailable, loading };
 }
 
 type Relation = { value: OccupationLinkKind; catalogs: readonly string[] };
@@ -191,7 +194,7 @@ export function useOccupationLinks(profession: () => number, relation: Ref<Relat
     const suggestions = useQuery({
         ...queryDefaults,
         queryKey: computed(() => [...scope.value, 'link-options', active.value, relation.value.catalogs, pending.value ? null : applied.value] as const),
-        enabled: computed(() => active.value !== null && !pending.value),
+        enabled: computed(() => active.value !== null && relation.value.value !== 'category' && !pending.value),
         queryFn: async ({ signal, queryKey: [, , locale, , , , catalogs, term] }) => {
             const pages = await Promise.all(catalogs.map((catalog) => listReferenceEntries(catalog, {
                 params: { q: term || undefined, per_page: 15, locale }, signal, cache: false,
@@ -204,7 +207,7 @@ export function useOccupationLinks(profession: () => number, relation: Ref<Relat
         retry: false,
     });
     const searching = computed(() => pending.value || suggestions.isFetching.value);
-    const reload = () => Promise.all([links.refetch(), suggestions.refetch()]);
+    const reload = () => relation.value.value === 'category' ? links.refetch() : Promise.all([links.refetch(), suggestions.refetch()]);
     return {
         response: links.data, loading: links.isFetching, readError: links.error, search, searching, results: suggestions.data,
         lookupFailed: suggestions.isError, saving: write.isPending, saveLinks: write.mutateAsync, reload,

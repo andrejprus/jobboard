@@ -75,7 +75,7 @@ async function remove({ value: id }: Choice) {
 <template>
     <div class="form-stack">
         <FormCombobox icon="portfolio" ref="selector" :id="id" :options="available" maxlength="150" :disabled="busy || limit" :filter="false" aria-autocomplete="list"
-            :aria-busy="pending || undefined" :aria-describedby="error ? `${id}-lookup-error` : undefined"
+            :options-loading="pending" :aria-describedby="error ? `${id}-lookup-error` : undefined"
             :placeholder="t('candidate.records.fields.searchEvidence')" reset-on-select
             @open="focused = true" @search="term = $event" @select="choose">
             <template #empty>

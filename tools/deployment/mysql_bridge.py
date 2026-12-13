@@ -92,7 +92,7 @@ def reconcile(remote, origin):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('origin')
-    parser.add_argument('operation', choices=['verify', 'reconcile', 'uzt-probe', 'uzt-status', 'uzt-sync', 'demo-plan', 'demo-remove'])
+    parser.add_argument('operation', choices=['verify', 'reconcile', 'feeds-probe', 'refresh-config', 'uzt-probe', 'uzt-status', 'uzt-sync', 'demo-plan', 'demo-remove'])
     parser.add_argument('--confirmation')
     args = parser.parse_args()
     if args.operation == 'demo-remove' and not re.fullmatch('[a-f0-9]{64}', args.confirmation or ''):
@@ -112,6 +112,19 @@ def main():
             result = request(remote, args.origin, {'action': args.operation, 'confirmation': args.confirmation})
             if result.get('complete') is not True:
                 raise ValueError('Нет полного подтверждения проверки.')
+            if args.operation == 'refresh-config':
+                if args.origin != 'https://jobboard.prus.dev' or not re.fullmatch('[a-f0-9]{64}', result.get('token', '')):
+                    raise ValueError('Не удалось получить ключ обновления.')
+                target = Path.home() / '.config' / 'jobboard' / 'refresh.curl'
+                target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                with target.with_suffix('.tmp').open('x') as out:
+                    os.fchmod(out.fileno(), 0o600)
+                    out.write('header = "Authorization: Bearer ' + result['token'] + '"\n')
+                    out.write('header = "Accept: application/json"\nrequest = "POST"\n')
+                    out.write('fail-with-body\nsilent\nshow-error\nmax-time = 900\n')
+                target.with_suffix('.tmp').replace(target)
+                print(target)
+                return
             print(json.dumps(result, ensure_ascii=False))
 
 

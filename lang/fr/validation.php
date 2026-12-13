@@ -260,7 +260,7 @@ return [
         'form.description' => 'description du poste',
         'form.category_id' => 'catégorie',
         'form.subcategory_id' => 'sous-catégorie',
-        'form.job_type_id' => 'type de contrat',
+        'form.job_type_id' => 'type d’emploi',
         'form.language' => 'langue',
         'form.work_format' => 'mode de travail',
         'form.career_level' => 'niveau de carrière',

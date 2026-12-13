@@ -79,3 +79,30 @@ test('phone drawer keeps focus and filters when a nested category search closes'
     await expect(first.getByRole('checkbox')).not.toBeChecked();
     expect(new URL(page.url()).searchParams.has('category_ids[]')).toBe(false);
 });
+
+test('location search remains quiet until a query and company categories expand with the registry key', async ({ page }) => {
+    await page.goto('/?lang=en');
+    const location = page.locator('.location-search-panel input[role="combobox"]').first();
+    await location.focus();
+    await expect(location).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.form-option-panel:visible, [data-live-guidance]:visible')).toHaveCount(0);
+    await location.fill('V');
+    await expect(location).toHaveAttribute('aria-expanded', 'false');
+    await location.fill('Viln');
+    await expect(page.getByRole('option').first()).toBeVisible();
+    await page.goto('/companies?lang=en');
+    await page.locator('[aria-controls="company-directory-advanced"]').click();
+    await page.locator('#company-filter-category_id').click();
+    const modal = page.getByTestId('occupation-filter-dialog');
+    const row = modal.locator('[data-occupation-kind="categories"]').first();
+    await row.getByRole('checkbox').check();
+    await row.getByRole('button', { expanded: false }).click();
+    const branch = modal.locator('.occupation-children input').first();
+    await branch.check();
+    const id = await branch.getAttribute('data-occupation-id');
+    await page.getByTestId('occupation-filter-apply').click();
+    await expect(page.locator('#company-filter-subcategory_id')).toHaveAttribute('value', id);
+    await page.locator('#company-filter-subcategory_id').click();
+    await modal.locator('[data-occupation-kind="categories"]').first().getByRole('button', { expanded: false }).click();
+    await expect(branch).toBeChecked();
+});

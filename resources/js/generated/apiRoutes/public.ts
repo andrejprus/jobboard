@@ -39,3 +39,4 @@ export const audiencePublicReferencesProfessionsRecommendations = (profession: R
 export const audiencePublicSettings = () => '/v1/public/settings' as const;
 export const audiencePublicTranslationsManifest = (locale: RouteKey) => `/v1/public/translations-manifest/${segment(locale)}` as const;
 export const audiencePublicTranslationsShow = (locale: RouteKey) => `/v1/public/translations/${segment(locale)}` as const;
+export const audiencePublicVacancySourcesRefresh = () => '/v1/public/vacancy-sources/refresh' as const;

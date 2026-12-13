@@ -57,16 +57,22 @@ final class JobDiscoveryPageController
         )));
         $root = $kind->pagePath();
         $path = $kind->pagePath($entry);
-        $page = $discovery->page($kind, $context, $request->pageNumber(), indexableOnly: true);
+        $continuous = $geographic && ($entry === null || $kind === JobDiscoveryKind::Regions);
+        if ($continuous && $request->pageNumber() > 1) {
+            return response('', 301, ['Location' => $seo->localizedUrl($path, $locale)]);
+        }
+        $page = $discovery->page($kind, $context, $request->pageNumber(), indexableOnly: true, directory: $continuous);
         if (! $request->isValidPage($page['last_page'])) {
             return PublicPage::render(['noIndex' => true], 404);
         }
         $hasIndexableContent = $entry === null ? $page['children'] !== [] && ! $page['directory_only'] : $page['jobs_count'] > 0;
         $indexable = ! $request->isSearchVariant() && $hasIndexableContent && ($page['page'] === 1 || ! $page['directory_only']);
+        $initial = $continuous && ! $request->user() ? (new JobDiscoveryResource($page))->resolve($request) : null;
         $nodes = [];
-        foreach ($page['children'] as $child) {
+        foreach ($page['children'] as $index => $child) {
             $childKind = isset($child->kind) ? JobDiscoveryKind::from($child->kind) : $page['children_kind'];
-            $nodes[] = [...JobDiscoveryResource::node($childKind, $child, $locale), 'url' => $childKind->pagePath($child->id)];
+            $item = $initial['children'][$index] ?? JobDiscoveryResource::node($childKind, $child, $locale);
+            $nodes[] = [...$item, 'url' => $childKind->pagePath($child->id)];
         }
         foreach ($page['cities'] as $city) {
             $nodes[] = [...JobDiscoveryResource::node(JobDiscoveryKind::Cities, $city, $locale), 'url' => JobDiscoveryKind::Cities->pagePath($city->id)];
@@ -102,6 +108,7 @@ final class JobDiscoveryPageController
             ...$seo->metadata($path, $contextTitle, $description, $indexable, page: $request->pageNumber(), type: 'discovery',
                 variables: $variables,
                 breadcrumbs: $breadcrumbs),
+            'directoryBootstrap' => $initial,
             'publicEntry' => 'resources/js/modules/jobs/pages/JobDiscoveryView.vue',
             'publicContent' => ['title' => $title, 'intro' => $description, 'nodes' => $nodes,
                 'uzt' => UztVacancyResource::collection($page['uzt']?->getCollection() ?? collect())->resolve($request),

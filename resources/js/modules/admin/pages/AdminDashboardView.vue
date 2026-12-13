@@ -10,6 +10,7 @@ import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -43,6 +44,7 @@ const locationFilters = computed(() => ({
 }));
 const { data: filterData, loading: filtersLoading, error: filtersError, load: loadFilters } =
     useAdminQuery((signal) => loadDashboardFilters({ signal }));
+const categories = computed(() => (filterData.value?.categories ?? []).map(({ id, name }) => ({ value: id, label: name })));
 const periods = { all: 'all-time', today: 'today', week: 'this-week', month: 'this-month', year: 'this-year' };
 const periodOptions = computed(() => Object.entries(periods).map(([value, key]) => ({ value, label: t('admin.ui.' + key) })));
 const { data, loading, error, load } = useAdminQuery((signal) => loadAdminDashboard({
@@ -128,7 +130,8 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
           <FormInput v-model.trim="filter.locale" maxlength="12" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="filter.locale" /></template></FormInput>
         </FormField>
         <FormField name="category" icon="category" :label="uiText('common.ui.category')" :loading="filtersLoading" :disabled="!!filtersError">
-          <FormSelect v-model="filter.category" :placeholder="uiText('admin.ui.all-categories-2')" :options="filterData?.categories ?? []" />
+          <OccupationPicker category-only :category="filter.category" :options="categories"
+            :placeholder="uiText('admin.ui.all-categories-2')" @apply="filter.category = Number($event.categories[0]) || ''" />
         </FormField>
         <FormField name="company" icon="companies" :label="uiText('navigation.employer.section.company')" :loading="filtersLoading" :disabled="!!filtersError">
           <FormSelect v-model="filter.company" :placeholder="uiText('admin.ui.all-companies')" :options="filterData?.companies ?? []" />

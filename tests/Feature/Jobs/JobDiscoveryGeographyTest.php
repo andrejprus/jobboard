@@ -38,8 +38,11 @@ final class JobDiscoveryGeographyTest extends TestCase
         $second = $this->getJson(self::API.'regions/'.$county->id.'?page=2')->assertOk()
             ->assertJsonCount(2, 'data.children')->json('data.children');
         self::assertNotContains($city->id, array_column($second, 'id'));
+        $this->getJson(self::API.'regions/'.$county->id.'?directory=1')->assertOk()
+            ->assertJsonCount(26, 'data.children')->assertJsonPath('data.last_page', 1);
+        $this->get('/job-locations/regions/'.$county->id.'?page=2')->assertStatus(301);
         $this->get('/job-locations/regions/'.$county->id.'?lang=lt')->assertOk()
-            ->assertSee('Discovery offer 0')->assertSee('Discovery offer 1')->assertSee('itemNr=DV-999000')
+            ->assertDontSee('rel="next"', false)->assertSee('/job-locations/cities/'.$second[1]['id'])->assertSee('Discovery offer 0')->assertSee('Discovery offer 1')->assertSee('itemNr=DV-999000')
             ->assertDontSee('Discovery offer 2')->assertDontSee('Discovery offer 3')->assertDontSee('Discovery offer 4');
         $this->getJson(self::API.'cities/'.$city->id)->assertOk()
             ->assertJsonPath('data.jobs_count', 1)->assertJsonPath('data.uzt.data.0.number', 'DV-999000');
@@ -100,7 +103,7 @@ final class JobDiscoveryGeographyTest extends TestCase
         $related = $region->cities()->with('regionalDiscoveryJobs')->get()->keyBy('id');
         $this->assertSame([$structured->id], $related[$first->id]->regionalDiscoveryJobs->modelKeys());
         $this->assertSame([$legacy->id], $related[$second->id]->regionalDiscoveryJobs->modelKeys());
-        $this->assertSame([$structured->id, $legacy->id], $region->country->discoveryJobs()->orderBy('id')->get()->modelKeys());
-        $this->assertSame([$structured->id], $region->discoveryJobs()->get()->modelKeys());
+        $this->assertSame([$structured->id, $legacy->id], $region->country->discoveryJobs()->get()->sortBy('id')->values()->modelKeys());
+        $this->assertSame([$structured->id], $region->discoveryJobs()->pluck('id')->all());
     }
 }

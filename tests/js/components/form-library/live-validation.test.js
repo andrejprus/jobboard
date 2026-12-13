@@ -2,7 +2,9 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { h, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
+import { trackRequest } from '@/api/pendingAction';
 import UiForm from '@/components/forms/UiForm.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import { FormErrorSummary, FormField, FormInput, FormMultiSelect } from '@/components/forms';
 import { fieldIssue, validationValues } from '@/components/forms/liveRules';
 import { useLanguageStore } from '@/stores/language';
@@ -13,15 +15,77 @@ const text = (key) => english['components.validation.' + key];
 
 function render(slots, props = {}) {
     const pinia = createPinia();
-    const wrapper = mount(UiForm, { props, slots: { default: slots }, attachTo: document.body, global: { plugins: [pinia] } });
-    return { wrapper, language: useLanguageStore(pinia) };
+    const onSubmit = props.onSubmit ?? vi.fn();
+    const wrapper = mount(UiForm, { props: { ...props, onSubmit }, slots: { default: slots }, attachTo: document.body, global: { plugins: [pinia] } });
+    return { wrapper, onSubmit, language: useLanguageStore(pinia) };
 }
 
 const input = (name, attrs = {}) => h(FormField, { id: name, name, label: name, hideErrorText: true }, () => h(FormInput, attrs));
 
 describe('inline form guidance', () => {
+    it('uses the latest submit handler when the parent replaces its action', async () => {
+        const previous = vi.fn();
+        const next = vi.fn();
+        const version = ref(false);
+        const wrapper = mount({ render: () => h(UiForm, { onSubmit: version.value ? next : previous }) }, {
+            global: { plugins: [createPinia()] },
+        });
+        version.value = true;
+        await flushPromises();
+        await wrapper.get('form').trigger('submit');
+        expect(next).toHaveBeenCalledTimes(1);
+        expect(previous).not.toHaveBeenCalled();
+        wrapper.unmount();
+    });
+
+    it('blocks duplicate submits through the whole async handler and keeps ordinary buttons available', async () => {
+        const request = Promise.withResolvers();
+        const onSubmit = vi.fn(async () => {
+            await Promise.resolve();
+            return request.promise;
+        });
+        const { wrapper } = render(() => [
+            h(UiButton, { type: 'submit', icon: 'save', id: 'save' }, () => 'Save'),
+            h(UiButton, { type: 'button', icon: 'close', id: 'cancel' }, () => 'Cancel'),
+        ], { onSubmit });
+        const form = wrapper.element;
+        form.requestSubmit();
+        form.requestSubmit();
+        await flushPromises();
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+        expect(wrapper.attributes('aria-busy')).toBe('true');
+        expect(wrapper.get('#save').element.disabled).toBe(true);
+        expect(wrapper.get('#save .ui-spinner').exists()).toBe(true);
+        expect(wrapper.get('#cancel').element.disabled).toBe(false);
+        request.resolve();
+        await flushPromises();
+        expect(wrapper.get('#save').element.disabled).toBe(false);
+        expect(wrapper.attributes('aria-busy')).toBeUndefined();
+        form.requestSubmit();
+        expect(onSubmit).toHaveBeenCalledTimes(2);
+        wrapper.unmount();
+    });
+
+    it('allows a retry after a failed request even if the submit handler did not return it', async () => {
+        const request = Promise.withResolvers();
+        const onSubmit = vi.fn(() => { trackRequest(request.promise); });
+        const { wrapper } = render(() => h('button', { type: 'submit' }, 'Save'), { onSubmit });
+        wrapper.element.requestSubmit();
+        await wrapper.trigger('submit');
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+        request.reject(new Error('Fixture failure'));
+        await flushPromises();
+        expect(wrapper.attributes('aria-busy')).toBeUndefined();
+        const updated = vi.fn();
+        await wrapper.setProps({ onSubmit: updated });
+        await wrapper.trigger('submit');
+        expect(updated).toHaveBeenCalledTimes(1);
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+    });
+
     it('starts quiet, guides typing, changes language in place, and clears immediately after correction', async () => {
-        const { wrapper, language } = render(() => input('email', { type: 'email', required: true }));
+        const { wrapper, onSubmit, language } = render(() => input('email', { type: 'email', required: true }));
         const field = wrapper.get('input');
         expect(wrapper.find('.form-error').exists()).toBe(false);
         await field.setValue('incomplete');
@@ -37,11 +101,11 @@ describe('inline form guidance', () => {
         await flushPromises();
         expect(wrapper.find('#email-error').exists()).toBe(false);
         expect(field.attributes('aria-invalid')).toBeUndefined();
-        expect(wrapper.emitted('submit')).toBeUndefined();
+        expect(onSubmit).not.toHaveBeenCalled();
     });
 
     it('associates native inputs with their hints, skips disabled controls and focuses the first problem on submit', async () => {
-        const { wrapper } = render(() => [
+        const { wrapper, onSubmit } = render(() => [
             h('input', { name: 'unused', required: true, disabled: true }),
             h('label', [h('input', { name: 'name', required: true, 'aria-invalid': 'false', 'aria-describedby': 'details' })]),
             h('input', { name: 'amount', type: 'number', step: '2', min: '2' }),
@@ -58,7 +122,7 @@ describe('inline form guidance', () => {
         await wrapper.trigger('submit');
         await flushPromises();
         expect(document.activeElement).toBe(name.element);
-        expect(wrapper.emitted('submit')).toBeUndefined();
+        expect(onSubmit).not.toHaveBeenCalled();
         await name.setValue('Alice');
         await flushPromises();
         expect(name.attributes('aria-invalid')).toBe('false');
@@ -67,11 +131,11 @@ describe('inline form guidance', () => {
         expect(name.attributes('aria-describedby')).toBe('details');
         await amount.setValue('4');
         await wrapper.trigger('submit');
-        expect(wrapper.emitted('submit')).toHaveLength(1);
+        expect(onSubmit).toHaveBeenCalledTimes(1);
     });
 
     it('uses the active registration rules and rechecks password confirmation when its source changes', async () => {
-        const { wrapper } = render(() => [input('password'), input('password_confirmation'), input('terms_accepted', { type: 'checkbox' })],
+        const { wrapper, onSubmit } = render(() => [input('password'), input('password_confirmation'), input('terms_accepted', { type: 'checkbox' })],
             { validationRoute: 'auth.register.candidate' });
         const password = wrapper.get('#password');
         const confirm = wrapper.get('#password_confirmation');
@@ -91,7 +155,7 @@ describe('inline form guidance', () => {
         expect(wrapper.get('#terms_accepted-error').text()).toBe(text('checkRequired'));
         await terms.setValue(true);
         await wrapper.trigger('submit');
-        expect(wrapper.emitted('submit')).toHaveLength(1);
+        expect(onSubmit).toHaveBeenCalledTimes(1);
     });
 
     it('replaces an email format hint with a required hint when an invalid entry is erased before blur', async () => {
@@ -133,18 +197,18 @@ describe('inline form guidance', () => {
     });
 
     it('applies custom reactive advice only after interaction and clears it when a related model changes', async () => {
-        const { wrapper } = render(() => input('points'), { validationIssues: { points: 'Use the remaining balance.' } });
+        const { wrapper, onSubmit } = render(() => input('points'), { validationIssues: { points: 'Use the remaining balance.' } });
         expect(wrapper.find('.form-error').exists()).toBe(false);
         await wrapper.get('#points').setValue('50');
         await flushPromises();
         expect(wrapper.get('#points-error').text()).toBe('Use the remaining balance.');
         await wrapper.trigger('submit');
-        expect(wrapper.emitted('submit')).toBeUndefined();
+        expect(onSubmit).not.toHaveBeenCalled();
         await wrapper.setProps({ validationIssues: {} });
         await flushPromises();
         expect(wrapper.find('.form-error').exists()).toBe(false);
         await wrapper.trigger('submit');
-        expect(wrapper.emitted('submit')).toHaveLength(1);
+        expect(onSubmit).toHaveBeenCalledTimes(1);
     });
 
     it('offers neutral focus guidance for native and shared controls, preserving existing descriptions and error navigation', async () => {
@@ -164,9 +228,8 @@ describe('inline form guidance', () => {
         const plain = wrapper.get('#plain');
         plain.element.focus();
         await flushPromises();
-        const hint = wrapper.get('[data-live-guidance]');
-        expect(hint.text()).toBe(text('optional'));
-        expect(plain.attributes('aria-describedby')).toBe(hint.attributes('id'));
+        expect(wrapper.find('[data-live-guidance]').exists()).toBe(false);
+        expect(plain.attributes('aria-describedby')).toBeUndefined();
         expect(plain.attributes('aria-invalid')).toBeUndefined();
         await wrapper.get('#email').setValue('wrong');
         await wrapper.trigger('submit');
@@ -179,8 +242,56 @@ describe('inline form guidance', () => {
         expect(wrapper.find('.form-summary').exists()).toBe(false);
     });
 
+    it('keeps choice controls quiet and validates the actual selection on submit', async () => {
+        const { wrapper, onSubmit } = render(() => [
+            h('select', { name: 'job', required: true }, [h('option', { value: '' }), h('option', { value: '1' }, 'One')]),
+            h('select', { name: 'roles', multiple: true }),
+            h('input', { role: 'combobox', name: 'lookup', maxlength: 100 }),
+            h('input', { type: 'search', name: 'filter', maxlength: 150 }),
+            h('button', { type: 'button', name: 'picker', 'data-picker-control': '' }),
+        ]);
+        for (const control of wrapper.findAll('select, input, button')) {
+            control.element.focus();
+            await control.trigger('click');
+            await flushPromises();
+            expect(wrapper.find('[data-live-guidance]').exists()).toBe(false);
+        }
+        await wrapper.trigger('submit');
+        await flushPromises();
+        expect(onSubmit).not.toHaveBeenCalled();
+        expect(wrapper.get('[name=job]').attributes('aria-invalid')).toBe('true');
+        await wrapper.get('[name=job]').setValue('1');
+        await flushPromises();
+        await wrapper.trigger('submit');
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+
+    it('avoids repeating the localized placeholder but retains different advice and validation errors', async () => {
+        const { wrapper, language } = render(() => [
+            input('email', { type: 'email', placeholder: text('email').toUpperCase().replace(/\.$/u, '…') }),
+            h('input', { name: 'other', type: 'email', placeholder: lithuanian['components.validation.email'] }),
+        ]);
+        const email = wrapper.get('#email');
+        email.element.focus();
+        await flushPromises();
+        expect(wrapper.find('[data-live-guidance]').exists()).toBe(false);
+        await email.setValue('incomplete');
+        await flushPromises();
+        expect(wrapper.get('#email-error').text()).toBe(text('email'));
+        await email.setValue('name@example.test');
+        const other = wrapper.get('[name=other]');
+        other.element.focus();
+        await flushPromises();
+        expect(wrapper.get('[data-live-guidance]').text()).toBe(text('email'));
+        language.prime({ languages: [{ code: 'lt' }], translations: { locale: 'lt', groups: ['components'], entries: lithuanian } });
+        await flushPromises();
+        expect(wrapper.find('[data-live-guidance]').exists()).toBe(false);
+        expect(other.attributes('aria-describedby')).toBeUndefined();
+        wrapper.unmount();
+    });
+
     it('keeps focus hints stationary between pressing a pointer and its click on the next control', async () => {
-        const { wrapper } = render(() => [input('email', { type: 'email' }), input('notes')]);
+        const { wrapper } = render(() => [input('email', { type: 'email' }), input('notes', { maxlength: 150 })]);
         wrapper.get('#email').element.focus();
         await flushPromises();
         const next = wrapper.get('#notes');
@@ -194,7 +305,58 @@ describe('inline form guidance', () => {
         await next.trigger('click');
         await flushPromises();
         expect(wrapper.find('#email-hint').exists()).toBe(false);
-        expect(wrapper.get('#notes-hint').text()).toBe(text('optional'));
+        expect(wrapper.get('#notes-hint').text()).toContain('150');
+    });
+
+    it('holds the form still after pointerup until the delayed submit click, including a stopped click', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        const { wrapper, onSubmit } = render(() => [
+            input('email', { type: 'email', required: true }),
+            h('button', { type: 'submit', onClick: event => event.stopPropagation() }, 'Save'),
+        ]);
+        try {
+            const email = wrapper.get('#email');
+            const submit = wrapper.get('button[type=submit]');
+            await email.setValue('candidate@example.test');
+            email.element.focus();
+            await flushPromises();
+            expect(wrapper.find('#email-hint').exists()).toBe(true);
+            submit.element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, pointerId: 7 }));
+            submit.element.focus();
+            submit.element.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, isPrimary: true, pointerId: 7 }));
+            await vi.advanceTimersByTimeAsync(350);
+            expect(wrapper.find('#email-hint').exists()).toBe(true);
+            expect(onSubmit).not.toHaveBeenCalled();
+            submit.element.click();
+            await flushPromises();
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+            expect(wrapper.find('#email-hint').exists()).toBe(false);
+        } finally {
+            wrapper.unmount();
+            vi.useRealTimers();
+        }
+    });
+
+    it('resumes validation if a pointer was cancelled or released without a click', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        const { wrapper } = render(() => [input('email', { type: 'email' }), input('notes', { maxlength: 150 })]);
+        try {
+            for (const event of ['pointercancel', 'pointerup']) {
+                wrapper.get('#email').element.focus();
+                await flushPromises();
+                const next = wrapper.get('#notes');
+                next.element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, pointerId: 6 }));
+                next.element.focus();
+                next.element.dispatchEvent(new PointerEvent(event, { bubbles: true, isPrimary: true, pointerId: 6 }));
+                if (event === 'pointerup') await vi.advanceTimersByTimeAsync(1000);
+                await flushPromises();
+                expect(wrapper.find('#email-hint').exists()).toBe(false);
+                expect(wrapper.get('#notes-hint').text()).toContain('150');
+            }
+        } finally {
+            wrapper.unmount();
+            vi.useRealTimers();
+        }
     });
 
     it('reads canonical array values, nested conditional rules, files, ranges, and Unicode text length', () => {

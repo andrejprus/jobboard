@@ -11,7 +11,7 @@ return [
         'experience' => 'Pieredze',
         'skills' => 'Prasmes',
         'conditions' => 'Darba apstākļi',
-        'work_format' => 'Darba veids',
+        'work_format' => 'Darba formāts',
         'remote_countries' => 'Valstis, kurās iespējams strādāt attālināti',
         'employment_type' => 'Nodarbinātības veids',
         'schedule' => 'Darba grafiks',

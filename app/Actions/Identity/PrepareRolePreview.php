@@ -8,6 +8,7 @@ use App\Enums\Identity\UserRole;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
 use App\Support\Identity\HostedPreview;
+use Database\Seeders\JobCategoryTreeSeeder;
 use Database\Seeders\SystemLanguagesSeeder;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\Cache;
@@ -18,7 +19,7 @@ use LogicException;
 final class PrepareRolePreview
 {
     /** @param array<string,array{email:string,password:string}> $accounts */
-    public function execute(array $accounts): void
+    public function execute(array $accounts, bool $includeTree = false): void
     {
         if (! app()->bound(HostedPreview::class) || config('database.default') !== 'sqlite'
             || array_keys(config('database.connections')) !== ['sqlite']
@@ -31,6 +32,9 @@ final class PrepareRolePreview
         $migrator->getRepository()->createRepository();
         $migrator->run(database_path('migrations'));
         app(SystemLanguagesSeeder::class)->run();
+        if ($includeTree) {
+            app()->call([app(JobCategoryTreeSeeder::class), 'run']);
+        }
 
         foreach ($accounts as $role => $account) {
             $user = User::query()->forceCreate([

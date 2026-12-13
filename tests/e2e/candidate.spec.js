@@ -1,3 +1,4 @@
+import { openJobPicker, applyJobPicker } from './job-picker.js';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { pdfDocument, signIn, horizontalOverflow } from './helpers';
@@ -16,9 +17,11 @@ test('job search applies a category and shows actual matching vacancies', async 
     const [job] = (await list.json()).data;
     await page.getByRole('searchbox', { name: 'Profession or skill' }).fill('Platform Engineer E2E');
     await page.getByRole('search').getByRole('button', { name: 'Search', exact: true }).click();
-    await page.getByRole('button', { name: 'Vacancy details', exact: true }).click();
-    await page.getByLabel('Category', { exact: true }).selectOption({ label: job.category });
-    await page.getByRole('button', { name: 'Apply filters' }).click();
+    const dialog = await openJobPicker(page, page.locator('#category'));
+    await dialog.getByRole('searchbox').fill(job.category);
+    await dialog.getByRole('checkbox', { name: job.category, exact: true }).check();
+    await applyJobPicker(dialog);
+    await expect.poll(() => new URL(page.url()).searchParams.getAll('category_ids[]')).toEqual([String(job.category_id)]);
     await expect(page.getByRole('heading', { name: job.title })).toBeVisible();
     await expect(page.getByRole('link', { name: /view details/i })).toHaveCount(1);
 });

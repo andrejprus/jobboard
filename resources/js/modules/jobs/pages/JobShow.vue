@@ -28,7 +28,6 @@ import JobSalary from '@/components/jobs/JobSalary.vue';
 import UiDescriptionList from '@/components/data-display/UiDescriptionList.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 
 const JobApplicationDialog = defineAsyncComponent(() => import('@/components/applications/JobApplicationDialog.vue'));
 const JobList = defineAsyncComponent(() => import('@/components/jobs/JobList.vue'));

@@ -97,8 +97,12 @@ final class ImportUztVacancies
                 UztVacancy::query()->upsert($chunk, ['number']);
             }
 
-            return UztVacancy::query()->where('listed', true)
+            $hidden = UztVacancy::query()->where('listed', true)
                 ->whereNotIn('number', array_column($items, 'number'))->update(['listed' => false]);
+            // Bulk writes do not fire individual model events.
+            UztVacancy::invalidateGeography();
+
+            return $hidden;
         });
         Cache::put('uzt:successful-day', $today, now()->addDays(2));
 

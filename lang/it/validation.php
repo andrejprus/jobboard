@@ -42,7 +42,7 @@ return [
     'doesnt_contain' => 'Il campo :attribute non può contenere alcuno dei seguenti valori: :values.',
     'doesnt_end_with' => ':Attribute non può terminare con uno dei seguenti valori: :values.',
     'doesnt_start_with' => ':Attribute non può iniziare con uno dei seguenti valori: :values.',
-    'email' => ':Attribute non è valido.',
+    'email' => 'Il campo :attribute deve contenere un indirizzo email valido.',
     'encoding' => 'Il campo :attribute deve usare la codifica :encoding.',
     'ends_with' => ':Attribute deve finire con uno dei seguenti valori: :values',
     'enum' => 'Il campo :attribute non è valido.',

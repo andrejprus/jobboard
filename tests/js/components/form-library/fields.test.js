@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
@@ -218,8 +218,10 @@ describe('shared form controls', () => {
         ], beforeChange: guard });
         const next = () => wrapper.findAll('button').find((button) => button.text() === 'Next');
         await next().trigger('click');
+        await flushPromises();
         expect(value.value).toBe('profile');
         await next().trigger('click');
+        await flushPromises();
         expect(value.value).toBe('review');
         expect(wrapper.get('[aria-current=step]').text()).toContain('Review');
     });

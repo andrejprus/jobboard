@@ -1,13 +1,17 @@
 <script setup>
 import { computed, onUpdated, provide, ref, shallowRef, watch } from 'vue';
+import { trackAction } from '@/api/pendingAction';
 import { loadRouteFieldRules } from '@/generated/validation/loadRouteFieldRules';
 import { useLanguageStore } from '@/stores/language';
 import { liveFormKey, useLiveValidation } from './liveValidation';
 import { fieldPath } from './liveRules';
 import FormErrorSummary from './FormErrorSummary.vue';
 
-const props = defineProps({ validationRoute: String, validationRouteParams: Object, validationValues: Object, validationIssues: Object });
-const emit = defineEmits(['submit']);
+defineOptions({ inheritAttrs: false });
+const props = defineProps({
+    validationRoute: String, validationRouteParams: Object, validationValues: Object, validationIssues: Object,
+    onSubmit: [Function, Array],
+});
 const language = useLanguageStore();
 const form = ref(null);
 const rules = shallowRef({});
@@ -26,12 +30,15 @@ const messages = computed(() => {
     return [...fields.values()];
 });
 provide(liveFormKey, validation);
+const validating = ref(false);
+const pendingAction = ref(false);
+const busy = computed(() => validating.value || pendingAction.value);
+provide('jobboard:submitting', busy);
 
 let loading;
 let generation = 0;
 let ready = false;
 let unavailable = false;
-let submission = 0;
 
 function loadRules(retry = false) {
     const name = props.validationRoute;
@@ -52,12 +59,11 @@ function loadRules(retry = false) {
 }
 
 function prepareRules(event) {
-    if (event.target.matches?.('input, textarea, select, [contenteditable="true"]')) loadRules();
+    if (event.target.matches?.('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) loadRules();
 }
 
 watch([() => props.validationRoute, () => JSON.stringify(props.validationRouteParams)], () => {
     ++generation;
-    ++submission;
     rules.value = {};
     loading = undefined;
     ready = false;
@@ -85,21 +91,36 @@ function focusField(path) {
     validation.focus(messages.value.find(({ field }) => field === path)?.element);
 }
 
+function dispatch(event) {
+    // Vue emit() discards the handler's return value. Preserve it for handlers
+    // that await a prerequisite before starting their request.
+    if (Array.isArray(props.onSubmit)) return Promise.all(props.onSubmit.map(handler => handler(event)));
+    return props.onSubmit?.(event);
+}
+
 async function submit(event) {
-    const request = ++submission;
-    if (event.submitter?.formNoValidate) { emit('submit', event); return; }
-    const pending = loadRules(true);
-    if (pending) await pending;
-    if (!form.value || request !== submission || !validate()) return;
-    validation.beginSubmission();
-    emit('submit', event);
+    if (busy.value) return;
+    validating.value = true;
+    const version = generation;
+    try {
+        if (!event.submitter?.formNoValidate) {
+            const pending = loadRules(true);
+            if (pending) await pending;
+            if (!form.value || version !== generation || !validate()) return;
+            validation.beginSubmission();
+        }
+        return trackAction(() => dispatch(event), value => { pendingAction.value = value; });
+    } finally {
+        validating.value = false;
+    }
 }
 
 defineExpose({ validate });
 </script>
 
 <template>
-    <form ref="form" novalidate v-on="validation.events" @focusin.capture="prepareRules" @focusout.capture="prepareRules"
+    <form ref="form" v-bind="$attrs" :aria-busy="busy || $attrs['aria-busy'] || undefined"
+        novalidate v-on="validation.events" @focusin.capture="prepareRules" @focusout.capture="prepareRules"
         @input.capture="prepareRules" @change.capture="prepareRules" @reset="reset" @submit.prevent="submit">
         <FormErrorSummary v-if="messages.length" :errors="messages" :on-field-focus="focusField" />
         <slot />

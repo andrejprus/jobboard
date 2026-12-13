@@ -547,6 +547,13 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
                 default => [['BrowserSession' => []], ['DeviceToken' => []]],
             };
         }
+        if ($name === 'audience.public.vacancy-sources.refresh') {
+            $operation['security'] = [['RefreshKey' => []]];
+        }
+        if (str_starts_with($name, 'audience.public.job-discovery.')) {
+            $operation['parameters'][] = requestParameter('query', 'directory', ['type' => 'integer', 'enum' => [0, 1],
+                'description' => 'Порции до 1024 записей для непрерывного списка стран или городов региона.']);
+        }
         if ($unsafe && $browserOnly) {
             $operation['parameters'][] = reference('parameters', 'Csrf');
         }
@@ -898,6 +905,11 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             ]]);
         }
         $operation['responses'] = [$status => $successful];
+        if ($name === 'audience.public.vacancy-sources.refresh') {
+            $operation['responses']['403'] = reference('responses', 'Response403');
+            $operation['responses']['409'] = ['description' => 'Синхронизация уже выполняется.'];
+            $operation['responses']['503'] = ['description' => 'Сбой источника. Возвращаются статусы и машинные коды ошибок по странам.'];
+        }
         if ($name === 'audience.employer.team.store') {
             $operation['description'] = 'Создаёт ожидающее приглашение. Возвращает одноразовый токен, а членство появляется после принятия.';
         }
@@ -943,6 +955,7 @@ $document = [
         'securitySchemes' => [
             'BrowserSession' => ['type' => 'apiKey', 'in' => 'cookie', 'name' => 'job-board-session',
                 'description' => 'Cookie сессии из ответа Sanctum. Имя на сервере задаётся SESSION_COOKIE.'],
+            'RefreshKey' => ['type' => 'http', 'scheme' => 'bearer', 'description' => 'Ключ синхронизации вакансий на основном сервере.'],
             'DeviceToken' => ['type' => 'http', 'scheme' => 'bearer', 'description' => 'Отдельный токен устройства с ограниченными правами.'],
         ],
         'parameters' => [

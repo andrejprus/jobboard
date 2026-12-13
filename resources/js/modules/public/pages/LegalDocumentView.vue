@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiSkeleton from '@/components/feedback/UiSkeleton.vue';
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { computed, ref, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { loadLegalDocument, type PublicPolicy } from '@/modules/public/api';
@@ -41,7 +43,14 @@ watch([() => props.slug, () => language.current, retry], async ([slug, locale], 
   <article class="ui-section-flow py-8 sm:py-12" aria-labelledby="legal-document-title" :aria-busy="loading || undefined">
     <UiHeading as="h1" id="legal-document-title" :lang="entry?.locale">{{ entry?.title ?? t(labelKey) }}</UiHeading>
     <RichTextContent v-if="entry" :value="entry.body_document ?? entry.body" :lang="entry.locale" class="wrap-anywhere" />
-    <p v-else-if="loading" role="status" class="text-secondary">{{ t('common.ui.loading') }}</p>
+    <UiLoadingState v-else-if="loading" :label="t('common.ui.loading')">
+      <template #skeleton>
+        <div class="space-y-3">
+          <UiSkeleton width="45%" shape="heading" />
+          <UiSkeleton v-for="line in 4" :key="line" :width="line === 4 ? '70%' : '100%'" />
+        </div>
+      </template>
+    </UiLoadingState>
     <div v-else-if="unpublished" class="space-y-4 wrap-anywhere">
       <UiAlert v-if="slug === 'privacy' || slug === 'terms'" variant="info" :message="t('public.support.editorialNotice')" />
       <p>{{ t(`public.support.${fallbacks[slug]}`) }}</p>

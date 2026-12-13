@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Kuva loendite tõlkerühmad ja tehnilised erandid',
     'technical' => [
+        'partner_feed' => 'Partnerite tööpakkumiste andmevoogude sisemised tunnused.',
         'saved_search_kind' => 'Salvestatud otsingute kogude sisemised tunnused.',
         'occupation_link_kind' => 'Ametite, klassifikaatorite ja registrikirjete sisemised seosed.',
         'recruitment_notification_source' => 'Värbamisteadete allikate ühendamise sisemised tunnused.',
@@ -18,6 +19,10 @@ return [
         'translation_task_item_status' => 'Tõlkepaketi kirjete sisemised olekud.',
     ],
     'cases' => [
+        'partner_feed' => [
+            'Nva' => 'NVA (Läti)',
+            'JobStream' => 'Arbetsförmedlingen (Rootsi)',
+        ],
         'saved_search_kind' => [
             'Jobs' => 'Töökohad',
             'Companies' => 'Ettevõtted',

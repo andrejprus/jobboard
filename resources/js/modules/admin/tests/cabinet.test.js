@@ -38,9 +38,16 @@ describe('admin screens', () => {
             'Users9', 'Companies2', 'Active jobs3', 'Applications11', 'Open complaints3',
         ]);
         expect(wrapper.find('.admin-main').text()).toContain('Engineering');
-        const selects = wrapper.find('form[aria-label="Statistics filters"]').findAll('select');
-        await selects[0].setValue('year');
-        await selects[1].setValue('8');
+        const filters = wrapper.get('form[aria-label="Statistics filters"]');
+        await filters.get('select[name="period"]').setValue('year');
+        await filters.get('[data-test="occupation-filter-open"]').trigger('click');
+        await vi.dynamicImportSettled();
+        const dialog = new DOMWrapper(document.body).get('[role="dialog"]');
+        await vi.waitFor(() => expect(dialog.find('[data-occupation-id="8"]').exists()).toBe(true));
+        expect(dialog.find('[data-occupation-kind="subcategories"]').exists()).toBe(false);
+        await dialog.get('[data-occupation-id="8"]').setValue(true);
+        await dialog.get('[data-test="occupation-filter-apply"]').trigger('click');
+        expect(filters.get('[data-test="occupation-filter-open"]').text()).toContain('Engineering');
         await wrapper.find('form[aria-label="Statistics filters"]').trigger('submit');
         await flushPromises();
 

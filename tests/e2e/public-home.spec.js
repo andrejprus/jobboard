@@ -1,3 +1,4 @@
+import { openJobPicker, applyJobPicker } from './job-picker.js';
 import { expect, test } from '@playwright/test';
 import { checkPublicLocales, horizontalOverflow } from './helpers';
 
@@ -85,7 +86,11 @@ test('the public home searches by all selected filters and provides real shortcu
     await form.getByRole('option', { name: /^Vilnius,/ }).click();
     await expect(form.getByLabel('Category', { exact: true })).toBeHidden();
     await form.getByRole('button', { name: 'Search filters' }).click();
-    await form.getByLabel('Category', { exact: true }).selectOption(String(job.category_id));
+    const dialog = await openJobPicker(page, form.locator('#category'));
+    await dialog.getByRole('searchbox').fill(job.category);
+    await dialog.getByRole('checkbox', { name: job.category, exact: true }).check();
+    await applyJobPicker(dialog);
+    await expect(form.locator('#category')).toContainText(job.category);
     await form.getByLabel('Job Type').selectOption(String(job.job_type_id));
     await form.getByLabel('Work format').selectOption('hybrid');
     await form.getByRole('button', { name: 'Browse jobs' }).click();
@@ -127,6 +132,7 @@ test('advanced search retains the current filters and opens the controls for the
         await expect(revealFilters).toHaveAttribute('aria-expanded', 'true');
         await workMode.selectOption('hybrid');
         expect(filterRequests).toContain('/api/v1/public/references/work_formats');
+        expect(filterRequests).not.toContain('/api/v1/public/references/categories');
         await expect(revealFilters).toHaveAccessibleName('Search filters (1)');
         await revealFilters.click();
         await expect(workMode).toBeHidden();

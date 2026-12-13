@@ -18,6 +18,7 @@ import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
 import FormTagInput from '@/components/forms/FormTagInput.vue';
 import FormTextList from '@/components/forms/FormTextList.vue';
 import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import { useOccupationSelection } from '@/components/forms/useOccupationSelection';
 import { fetchReferenceOptions } from '@/components/forms/formCatalog';
 import { richTextPlain } from '@/components/forms/richTextContent';
@@ -168,6 +169,7 @@ function issue(field) {
             <FormCheckbox :icon="fieldIcon(field.key)" v-else-if="field.type === 'checkbox'" :model-value="Boolean(model[field.key])"
                 :label="field.labelKey ? languageStore.text(field.labelKey) : field.label"
                 @update:model-value="set(field.key, $event)" />
+            <OccupationPicker v-else-if="field.catalog === 'categories' || field.catalog === 'subcategories'" v-bind="occupation.picker(field.key)" />
             <FormReferenceLookup v-else-if="remote(field) && field.type === 'reference-multi'" :kind="field.catalog" multiple
                 :value-key="field.valueKey" :preserve-legacy="field.allowLegacy" :model-value="model[field.key] ?? []"
                 :exclude="model.profession_code ? [model.profession_code] : []" @update:model-value="set(field.key, $event)" />

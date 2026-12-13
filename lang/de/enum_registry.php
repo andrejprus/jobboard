@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Übersetzungsgruppen und technische Ausnahmen von Enums auflisten',
     'technical' => [
+        'partner_feed' => 'Interne Kennungen für die Stellenanzeigenquellen der Partner.',
         'saved_search_kind' => 'Interne Kennungen für Sammlungen gespeicherter Suchen.',
         'occupation_link_kind' => 'Interne Verknüpfungen von Berufen, Klassifikationen und Verzeichniseinträgen.',
         'recruitment_notification_source' => 'Interne Kennungen für die Zusammenführung von Benachrichtigungsquellen im Recruiting.',
@@ -18,6 +19,10 @@ return [
         'translation_task_item_status' => 'Interne Status der Einträge eines Übersetzungspakets.',
     ],
     'cases' => [
+        'partner_feed' => [
+            'Nva' => 'NVA (Lettland)',
+            'JobStream' => 'Arbetsförmedlingen (Schweden)',
+        ],
         'saved_search_kind' => [
             'Jobs' => 'Stellen',
             'Companies' => 'Unternehmen',

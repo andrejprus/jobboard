@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Elenca i gruppi di traduzione e le eccezioni tecniche delle enumerazioni',
     'technical' => [
+        'partner_feed' => 'Identificativi interni dei flussi di offerte di lavoro dei partner.',
         'saved_search_kind' => 'Identificatori interni delle raccolte di ricerche salvate.',
         'occupation_link_kind' => 'Collegamenti interni tra professioni, classificazioni e voci di riferimento.',
         'recruitment_notification_source' => 'Identificatori interni per unire le fonti delle notifiche di selezione.',
@@ -18,6 +19,10 @@ return [
         'translation_task_item_status' => 'Stati interni degli elementi di un gruppo di traduzione.',
     ],
     'cases' => [
+        'partner_feed' => [
+            'Nva' => 'NVA (Lettonia)',
+            'JobStream' => 'Arbetsförmedlingen (Svezia)',
+        ],
         'saved_search_kind' => [
             'Jobs' => 'Annunci di lavoro',
             'Companies' => 'Aziende',
@@ -134,7 +139,7 @@ return [
         'recruitment_notification_source' => [
             'Activity' => 'Attività',
             'Application' => 'Candidatura',
-            'Task' => 'Attività',
+            'Task' => 'Compito',
             'Notice' => 'Notifica',
         ],
         'authentication_attempt' => [

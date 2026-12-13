@@ -7983,6 +7983,16 @@
       ]
     },
     {
+      "uri": "api/v1/public/vacancy-sources/refresh",
+      "method": "POST",
+      "name": "audience.public.vacancy-sources.refresh",
+      "action": "App\\Http\\Controllers\\Jobs\\RefreshVacancySourcesController",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
       "uri": "api/v1/regions/{region}",
       "method": "GET|HEAD",
       "name": "geography.region",

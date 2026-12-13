@@ -3,10 +3,11 @@ import UiCard from '@/components/ui/UiCard.vue';
 import { computed } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import UiSkeleton from './UiSkeleton.vue';
+import UiSpinner from './UiSpinner.vue';
 
 const props = withDefaults(defineProps<{
     label?: string;
-    layout?: 'panel' | 'list' | 'cards' | 'detail' | 'form' | 'dashboard';
+    layout?: 'panel' | 'list' | 'cards' | 'detail' | 'form' | 'dashboard' | 'inline';
     count?: number;
 }>(), { layout: 'panel' });
 const { text: t } = useLanguageStore();
@@ -20,8 +21,11 @@ const rows = computed(() => {
 
 <template>
     <div class="space-y-3">
-        <p role="status" class="text-sm text-secondary" data-test="state-title"><slot>{{ label || t('components.loading') }}</slot></p>
-        <div aria-hidden="true">
+        <p role="status" class="flex items-center gap-2 text-sm text-secondary" data-test="state-title">
+            <UiSpinner v-if="layout === 'inline'" size="sm" label="" />
+            <slot>{{ label || t('components.loading') }}</slot>
+        </p>
+        <div v-if="layout !== 'inline'" aria-hidden="true">
             <slot name="skeleton">
                 <UiCard variant="surface" as="div" v-if="layout === 'form'" class="grid gap-4 p-5 sm:grid-cols-2">
                     <div v-for="row in rows" :key="row" class="space-y-2">

@@ -27,7 +27,7 @@ return [
         'interviews' => 'Anstehende Vorstellungsgespräche',
         'offers' => 'Unterbreitete Angebote',
         'accepted_offers' => 'Angenommene Angebote',
-        'hires' => 'Einstellungen',
+        'hires' => 'Neueinstellungen',
         'rejections' => 'Absagen',
         'time_to_hire_days' => 'Dauer bis zur Einstellung (Tage)',
         'time_to_fill_days' => 'Dauer bis zur Stellenbesetzung (Tage)',

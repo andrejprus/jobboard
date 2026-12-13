@@ -1,6 +1,6 @@
 import { availableControl, normalizeFieldPath } from './validationErrors';
 
-const controlSelector = 'input:not([type="hidden"]):not([type="submit"]):not([type="reset"]):not([type="button"]):not([type="image"]), select, textarea, [contenteditable="true"][role="textbox"]';
+const controlSelector = 'input:not([type="hidden"]):not([type="submit"]):not([type="reset"]):not([type="button"]):not([type="image"]), select, textarea, [contenteditable="true"][role="textbox"], button[data-picker-control]';
 
 export function fieldPath(element) {
     const name = element.dataset.validationField || element.name || element.closest('[data-form-field]')?.dataset.formField || element.id;
@@ -9,16 +9,16 @@ export function fieldPath(element) {
 
 const empty = (value) => value == null || (typeof value === 'string' && !value.trim()) || (Array.isArray(value) && !value.length);
 const rule = (key, values) => ({ key: 'components.validation.' + key, values });
-const choice = (element) => element.tagName === 'SELECT' || element.type === 'radio' || element.getAttribute('role') === 'combobox';
+const choice = (element) => element.hasAttribute('data-picker-control') || element.tagName === 'SELECT' || element.type === 'radio' || element.getAttribute('role') === 'combobox';
 const requiredRule = (element) => rule(element.type === 'checkbox' ? 'checkRequired' : choice(element) ? 'selectRequired' : 'required');
 const dateControl = (element) => ['date', 'month', 'week', 'datetime-local', 'time'].includes(element.type);
 
 export function validationValues(root, model, include = () => true) {
-    const fields = root?.querySelectorAll('input, select, textarea, [contenteditable="true"]') ?? [];
+    const fields = root?.querySelectorAll('input, select, textarea, [contenteditable="true"], button[data-picker-control]') ?? [];
     const named = new Map();
     for (const element of fields) {
         const path = fieldPath(element);
-        if (!path || element.matches(':disabled, [type="submit"], [type="button"]')) continue;
+        if (!path || element.matches(':disabled, [type="submit"], [type="button"]:not([data-picker-control])')) continue;
         if (!named.has(path)) named.set(path, []);
         named.get(path).push(element);
     }
@@ -71,6 +71,9 @@ function conditionalRequired(rules, get) {
 }
 
 function nativeIssue(element, showEmpty) {
+    if (element.hasAttribute('data-picker-control')) {
+        return showEmpty && element.hasAttribute('required') && !element.value ? requiredRule(element) : null;
+    }
     const validity = element.validity;
     if (!validity) {
         if (showEmpty && element.getAttribute('aria-required') === 'true' && empty(element.textContent)) return requiredRule(element);
@@ -182,6 +185,9 @@ function modelIssue(element, schema, get, showEmpty, path, rules, value) {
 }
 
 export function fieldGuidance(element, schema, get) {
+    // A lookup query filters choices. Its length and the stored ID do not describe the user's input.
+    if (choice(element) || ['checkbox', 'search', 'range', 'color'].includes(element.type)
+        || element.hasAttribute('list') || element.hasAttribute('data-tag-input')) return null;
     const rules = schemaFor(schema, fieldPath(element), get) ?? {};
     const type = element.type;
     if (type === 'email' || type === 'url') return rule(type);
@@ -201,10 +207,5 @@ export function fieldGuidance(element, schema, get) {
     if (rules.type === 'integer') return rule('integer');
     if (type === 'number' || rules.type === 'numeric') return rule('number');
     if (element.pattern) return rule('pattern');
-    const value = get(path, element, rules.type);
-    if (element.required || conditionalRequired(rules, get) || rules.accepted || element.getAttribute('aria-required') === 'true') {
-        return empty(value) || (element.type === 'checkbox' && !element.checked) ? requiredRule(element) : null;
-    }
-    if (element.getAttribute('role') === 'combobox' && !element.dataset.validationField) return null;
-    return rule('optional');
+    return null;
 }

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import { occupationFields, useOccupationSelection } from '@/components/forms/useOccupationSelection';
 import { FormField, FormInput, FormSelect } from '@/components/forms';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
@@ -106,7 +107,8 @@ function reloadCatalogs() {
           <template v-for="(filter, name) in group.fields" :key="name">
           <FormField v-if="name !== 'specialization_id' || (filters.profession_code && occupation.parent(name))" :id="String(name)" :name="name" :label="t(filter.label)"
             :error="errors[name]" :description="name === 'salary_period' ? t('candidate.search.payPeriodHint') : undefined">
-            <FormReferenceLookup v-if="filter.lookup" :model-value="filters[name]" :kind="filter.lookup" :value-key="name.endsWith('_id') ? 'id' : 'code'"
+            <OccupationPicker v-if="name === 'category_key' || name === 'subcategory_code'" v-bind="occupation.picker(name)" />
+            <FormReferenceLookup v-else-if="filter.lookup" :model-value="filters[name]" :kind="filter.lookup" :value-key="name.endsWith('_id') ? 'id' : 'code'"
               :parent-id="occupation.parent(name)" @resolved="occupation.resolved(name, $event)" @selection="occupation.select(name, $event)" />
             <FormSelect v-else-if="filter.kind || filter.choices || filter.boolean" v-model="filters[name]" :options="options(filter)"
               :placeholder="t('candidate.search.any')" :loading="catalogOptions[filter.kind]?.loading.value" />

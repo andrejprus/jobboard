@@ -20,6 +20,7 @@ const props = defineProps({
     resetOnSelect: Boolean,
     satisfied: Boolean,
     emptyMessage: String,
+    minimumSearch: { type: Number, default: 0 },
     requiredMessage: String,
     clearLabel: String,
     clearSelectionLabel: String,
@@ -43,9 +44,11 @@ const visibleChoices = computed(() => {
     const term = props.filter && filtered.value ? text.value.trim().toLocaleLowerCase() : '';
     return term ? options.value.filter((option) => option.label.toLocaleLowerCase().includes(term)) : options.value;
 });
+const panelVisible = computed(() => opened.value && (visibleChoices.value.length > 0
+    || props.optionsLoading || (filtered.value && text.value.trim().length >= Math.max(1, props.minimumSearch))));
 const listId = computed(() => `${id.value}-listbox`);
 const itemId = (index) => `${listId.value}-${index}`;
-const activeId = computed(() => opened.value && active.value >= 0 ? itemId(active.value) : undefined);
+const activeId = computed(() => panelVisible.value && active.value >= 0 ? itemId(active.value) : undefined);
 const hasDraft = computed(() => filtered.value && (Boolean(text.value) || text.value !== displayedValue.value));
 const hasSelection = computed(() => model.value != null && model.value !== '');
 const canClear = computed(() => props.clearable && !locked.value
@@ -171,7 +174,7 @@ function keyboard(event) {
     } else if (opened.value && ['Home', 'End'].includes(event.key) && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
         move(event.key === 'Home' ? 1 : -1, true);
-    } else if (event.key === 'Enter' && (opened.value || props.resetOnSelect)) {
+    } else if (event.key === 'Enter' && (panelVisible.value || props.resetOnSelect)) {
         event.preventDefault();
         if (opened.value) choose(visibleChoices.value[active.value]);
     } else if (opened.value && event.key === 'Escape') {
@@ -192,7 +195,7 @@ function keyboard(event) {
             <input ref="searchInput" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :name="undefined"
                 :data-validation-field="$attrs['data-validation-field'] || name"
                 :required="required && !satisfied && !readonly" autocomplete="off" type="text" role="combobox"
-                :aria-expanded="opened" :aria-controls="listId" :aria-activedescendant="activeId"
+                :aria-expanded="panelVisible" :aria-controls="listId" :aria-activedescendant="activeId"
                 :aria-autocomplete="$attrs['aria-autocomplete'] || (filter ? 'list' : 'none')"
                 :aria-busy="optionsLoading || control.loading.value || $attrs['aria-busy'] || undefined"
                 class="form-control" :value="text"
@@ -203,11 +206,11 @@ function keyboard(event) {
                 <slot name="actions" :locked="locked" />
                 <FormClearButton v-if="canClear"
                     :label="!hasDraft && clearableSelection && clearSelectionLabel ? clearSelectionLabel : clearLabel ?? t('components.combobox.clear')" @click="clear" />
-                <InputActionButton :action="opened ? 'collapse' : 'expand'" :disabled="locked" :aria-expanded="opened"
+                <InputActionButton :action="panelVisible ? 'collapse' : 'expand'" :disabled="locked" :aria-expanded="panelVisible"
                     :aria-controls="listId" keep-focus @click="toggleList" />
             </template>
         </InputGroup>
-        <div v-show="opened" class="form-option-panel" @scroll.passive="onScroll">
+        <div v-show="panelVisible" class="form-option-panel" @scroll.passive="onScroll">
             <ul :id="listId" role="listbox" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">
                 <li v-for="(item, index) in visibleChoices" :id="itemId(index)" :key="index" role="option"
                     class="form-option" :aria-label="item.ariaLabel" :aria-description="item.description" :aria-selected="Object.is(model, item.value)" :aria-disabled="item.disabled || undefined"

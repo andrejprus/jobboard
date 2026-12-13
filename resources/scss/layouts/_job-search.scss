@@ -267,3 +267,20 @@
     text-align: start;
   }
 }
+
+.location-index {
+  gap: var(--ui-space-2) var(--ui-space-4);
+
+  > li {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--ui-space-10);
+  }
+
+  .ui-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--ui-space-10);
+  }
+}

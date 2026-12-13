@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { currentAccount, horizontalOverflow, registerCandidate, selectInterfaceLanguage, sessionHeaders, signIn } from './helpers';
 import { jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
+import { applyJobPicker, openJobPicker } from './job-picker';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -31,6 +32,19 @@ async function chooseDeveloper(page, field) {
     await expect(field).toHaveAttribute('aria-activedescendant', await option.getAttribute('id'));
     await field.press('Enter');
     await expect(field).toHaveValue(english);
+}
+
+async function chooseDeveloperBranch(page, prefix) {
+    const category = page.locator('#' + prefix + 'category_key');
+    const branch = page.locator('#' + prefix + 'subcategory_code');
+    const picker = await openJobPicker(page, category);
+    await picker.getByRole('searchbox').fill(developer.subcategory_code);
+    await picker.getByRole('checkbox', { name: 'Software developers', exact: true }).check();
+    await applyJobPicker(picker);
+    await expect(category).toHaveJSProperty('value', developer.category_key);
+    await expect(branch).toHaveJSProperty('value', developer.subcategory_code);
+    await expect(category).toContainText('IT, programming and data');
+    await expect(branch).toContainText('Software developers');
 }
 
 function collectErrors(page, { guest = false } = {}) {
@@ -66,8 +80,17 @@ test('candidate keeps the authored title and LPK work history while switching th
     await title.fill('Systems team lead');
     const profession = page.locator('#candidate-profile-profession_code');
     await chooseDeveloper(page, profession);
-    await expect(page.locator('#candidate-profile-category_key')).toHaveValue('IT, programming and data');
-    await expect(page.locator('#candidate-profile-subcategory_code')).toHaveValue('Software developers');
+    const category = page.locator('#candidate-profile-category_key');
+    const branch = page.locator('#candidate-profile-subcategory_code');
+    await expect(category).toContainText('IT, programming and data');
+    await expect(branch).toContainText('Software developers');
+    const picker = await openJobPicker(page, branch);
+    await picker.getByTestId('occupation-filter-clear').click();
+    await page.keyboard.press('Escape');
+    await expect(branch).toBeFocused();
+    await expect(profession).toHaveValue(english);
+    await applyJobPicker(await openJobPicker(page, category));
+    await expect(profession).toHaveValue(english);
     await changeLanguage(page, 'lt');
     await expect(profession).toHaveValue(lithuanian);
     await expect(title).toHaveValue('Systems team lead');
@@ -84,6 +107,7 @@ test('candidate keeps the authored title and LPK work history while switching th
     await main.getByLabel(/^Start date/).fill('2025-03-15');
     await main.getByRole('checkbox', { name: 'I currently work here', exact: true }).check();
     const field = page.locator('#candidate-entry-profession_code');
+    await chooseDeveloperBranch(page, 'candidate-entry-');
     await chooseDeveloper(page, field);
     await changeLanguage(page, 'lt');
     await expect(field).toHaveValue(lithuanian);
@@ -147,6 +171,7 @@ test('employer can update a saved text filter and switch languages in results, d
         const legacy = main.locator('#profession');
         await expect(legacy).toHaveValue('Obsolete title');
         await legacy.clear();
+        await chooseDeveloperBranch(page, '');
         await chooseDeveloper(page, main.locator('#profession_code'));
         const certification = main.locator('#certification_id');
         await certification.fill('PMP');
@@ -290,9 +315,10 @@ test('personal resume alert keeps its path on a language change and links to the
     await expect(page).toHaveURL(/\/employer\/alerts/);
     await page.locator('#alert-name').fill('Server engineers');
     const profession = page.locator('#alert-profession_code');
+    await chooseDeveloperBranch(page, 'alert-');
     await chooseDeveloper(page, profession);
-    await expect(page.locator('#alert-category_key')).not.toHaveValue('');
-    await expect(page.locator('#alert-subcategory_code')).not.toHaveValue('');
+    await expect(page.locator('#alert-category_key')).toHaveJSProperty('value', developer.category_key);
+    await expect(page.locator('#alert-subcategory_code')).toHaveJSProperty('value', developer.subcategory_code);
     await changeLanguage(page, 'lt');
     await expect(profession).toHaveValue(lithuanian);
     await expect(page.locator('#alert-name')).toHaveValue('Server engineers');

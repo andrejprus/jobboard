@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue';
 import { FormField, FormRadioGroup, FormSelect, FormTextarea } from '@/components/forms';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -132,7 +133,7 @@ async function submit() {
             </UiForm>
             <p v-if="saved" role="status" class="text-sm text-success">{{ t('admin.references.professionSuggestions.saved') }}</p>
             <p v-if="readError" role="alert" class="text-sm text-danger">{{ errorMessage(readError) }}</p>
-            <p v-else-if="loading && !result" role="status">{{ t('common.ui.loading') }}</p>
+            <UiLoadingState v-else-if="loading && !result" layout="list" :label="t('common.ui.loading')" />
             <p v-else-if="!result?.data.length" role="status" class="text-sm text-muted">{{ t('admin.references.professionSuggestions.empty') }}</p>
             <article v-for="row in result?.data" :key="row.id" class="grid min-w-0 gap-3 wrap-anywhere border-t border-subtle pt-4">
                 <div>

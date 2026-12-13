@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import OccupationPicker from '@/components/forms/OccupationPicker.vue';
+import type { OccupationSelection } from '@/components/forms/occupationSelection';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import { computed, ref, watch } from 'vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
@@ -28,10 +30,11 @@ const { text: t } = language;
 const referenceOptions = (kind: string, valueKey: 'code' | 'id' = 'id') =>
     useReferenceOptions(kind, { locale: () => language.current, valueKey, maxPages: 12 }).options;
 const ownership = referenceOptions('ownership_types');
+const registry = ref<number | null>(null);
 const occupations = computed(() => [
     { field: 'category_id' as const, kind: 'categories', parent: null },
-    { field: 'subcategory_id' as const, kind: 'subcategories', parent: draft.value.category_id },
-    { field: 'profession_id' as const, kind: 'professions', parent: draft.value.subcategory_id ?? draft.value.category_id },
+    { field: 'subcategory_id' as const, kind: 'subcategories', parent: registry.value },
+    { field: 'profession_id' as const, kind: 'professions', parent: draft.value.subcategory_id ?? registry.value },
     ...(draft.value.profession_id ? [{ field: 'specialization_id' as const, kind: 'positions', parent: draft.value.profession_id }] : []),
 ]);
 const languages = referenceOptions('languages', 'code');
@@ -116,16 +119,17 @@ const flags = ['headquarters_only', 'has_branches', 'international_offices', 'pu
     'international_transfer_available'] as const;
 const label = (name: string) => t('company.directory.field.' + name);
 
+function applyBranch({ categories, subcategories }: OccupationSelection) {
+    const category_id = Number(categories[0]) || undefined;
+    const subcategory_id = Number(subcategories[0]) || undefined;
+    if (draft.value.category_id === category_id && draft.value.subcategory_id === subcategory_id) return;
+    draft.value = { ...draft.value, category_id, subcategory_id, profession_id: undefined, specialization_id: undefined };
+}
+
 function selectOccupation(field: typeof occupations.value[number]['field'], entry?: PublicReferenceEntry) {
     const next = { ...draft.value };
     if (next[field] === entry?.id) return;
-    if (field === 'category_id') {
-        next.subcategory_id = undefined;
-        next.profession_id = undefined;
-    } else if (field === 'subcategory_id') {
-        next.profession_id = undefined;
-        if (entry?.category_id) next.category_id = entry.category_id;
-    } else if (field === 'profession_id' && entry?.category_id) {
+    if (field === 'profession_id' && entry?.category_id) {
         next.category_id = entry.category_id;
         next.subcategory_id = entry.subcategory_id;
     }
@@ -149,7 +153,10 @@ function intUpdated(field: typeof integerFields[number], value: string | number 
         <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <FormField v-for="{ field, kind, parent } in occupations" :key="field" :id="'company-filter-' + field"
                 :label="label(field)" :name="field" :error="errors[field]">
-                <FormReferenceLookup :kind="kind" :parent-id="parent" :model-value="String(draft[field] ?? '')"
+                <OccupationPicker v-if="kind === 'categories' || kind === 'subcategories'" filter
+                    :display="kind === 'categories' ? 'category' : 'subcategory'" :category="draft.category_id" :subcategory="draft.subcategory_id"
+                    @apply="applyBranch" @resolved="registry = $event.category?.registry_id ?? null" />
+                <FormReferenceLookup v-else :kind="kind" :parent-id="parent" :model-value="String(draft[field] ?? '')"
                     @selection="selectOccupation(field, $event)" />
             </FormField>
             <FormField v-for="{ field, options } in selectFields" :key="field" :id="'company-filter-' + field"

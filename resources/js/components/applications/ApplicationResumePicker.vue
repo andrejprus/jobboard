@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiSkeleton from '@/components/feedback/UiSkeleton.vue';
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { watch } from 'vue';
 import { FormField, FormFileUpload, FormSelect } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -43,7 +45,9 @@ watch(version, (selected) => {
                 </template>
             </FormSelect>
         </FormField>
-        <p v-if="loading" role="status" class="text-sm text-secondary">{{ t('common.ui.loading') }}</p>
+        <UiLoadingState v-if="loading" :layout="resumes.length ? 'inline' : 'panel'" :label="t('common.ui.loading')">
+            <template #skeleton><UiSkeleton shape="control" /></template>
+        </UiLoadingState>
         <div v-if="lookupError" class="flex flex-wrap items-center gap-2">
             <p role="alert" class="text-sm text-danger">{{ lookupError }}</p>
             <UiButton icon="refresh" variant="secondary" :disabled="disabled" @click="emit('load')">{{ t('common.retry') }}</UiButton>

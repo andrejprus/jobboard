@@ -6,6 +6,9 @@ use App\Models\JobCategories\ReferenceEntry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * @property string $number
@@ -28,8 +31,26 @@ final class UztVacancy extends Model
 
     public const LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
 
+    public const GEOGRAPHY_REVISION = 'uzt:municipalities:revision';
+
     protected $fillable = ['number', 'profession_id', 'lpk', 'title', 'employer', 'municipality', 'summary',
         'pay', 'pay_basis', 'currency', 'published_on', 'expires_on', 'listed'];
+
+    protected static function booted(): void
+    {
+        self::created(static fn () => self::invalidateGeography());
+        self::updated(static function (self $vacancy): void {
+            if ($vacancy->wasChanged(['published_on', 'expires_on', 'municipality', 'listed'])) {
+                self::invalidateGeography();
+            }
+        });
+        self::deleted(static fn () => self::invalidateGeography());
+    }
+
+    public static function invalidateGeography(): void
+    {
+        DB::afterCommit(static fn () => Cache::forever(self::GEOGRAPHY_REVISION, (string) Str::uuid()));
+    }
 
     /** @return BelongsTo<ReferenceEntry, $this> */
     public function profession(): BelongsTo

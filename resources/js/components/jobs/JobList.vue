@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -30,7 +31,7 @@ async function changeFavorite(id: number) {
 <template>
     <div class="min-w-0 space-y-3">
         <template v-if="!hideStateFeedback">
-            <p v-if="pending" class="sr-only" role="status">{{ t('jobs.card.loadingState') }}</p>
+            <UiLoadingState v-if="pending" layout="inline" :label="t('jobs.card.loadingState')" />
             <div v-if="stateError" class="flex flex-wrap items-center gap-2">
                 <p class="text-sm text-danger" role="alert">{{ stateError }}</p>
                 <UiButton icon="refresh" variant="secondary" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>

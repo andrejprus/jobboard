@@ -142,9 +142,8 @@ watch(() => props.outboundRevision, async () => {
             <div ref="feed" class="chat-feed min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3 sm:p-4"
                 role="region" :aria-label="uiText('messages.ui.message-history')" tabindex="0" data-test="chat-feed" @scroll.passive="scrolled">
                 <div v-if="older != null" class="text-center">
-                    <UiButton type="button" variant="secondary"
-                        :aria-disabled="earlierLoading || undefined" data-test="older-messages" @click="earlier">
-                        <UiIcon name="refresh" size="button" />
+                    <UiButton type="button" variant="secondary" icon="refresh" :loading="earlierLoading"
+                        :loading-label="uiText('messages.ui.loading-earlier-messages')" data-test="older-messages" @click="earlier">
                         {{ earlierLoading ? uiText('messages.ui.loading-earlier-messages') : uiText('messages.ui.load-earlier-messages') }}
                     </UiButton>
                     <p v-if="earlierError" class="mt-1 text-sm text-danger" role="alert">{{ earlierError }}</p>

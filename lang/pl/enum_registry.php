@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Wyświetl grupy tłumaczeń i wyjątki techniczne typów wyliczeniowych',
     'technical' => [
+        'partner_feed' => 'Wewnętrzne identyfikatory źródeł ofert pracy od partnerów.',
         'saved_search_kind' => 'Wewnętrzne identyfikatory zbiorów zapisanych wyszukiwań.',
         'occupation_link_kind' => 'Wewnętrzne powiązania zawodów, klasyfikacji i wpisów słownikowych.',
         'recruitment_notification_source' => 'Wewnętrzne identyfikatory do łączenia źródeł powiadomień rekrutacyjnych.',
@@ -18,6 +19,10 @@ return [
         'translation_task_item_status' => 'Wewnętrzne stany pozycji w pakiecie tłumaczeń.',
     ],
     'cases' => [
+        'partner_feed' => [
+            'Nva' => 'NVA (Łotwa)',
+            'JobStream' => 'Arbetsförmedlingen (Szwecja)',
+        ],
         'saved_search_kind' => [
             'Jobs' => 'Oferty pracy',
             'Companies' => 'Firmy',
@@ -90,7 +95,7 @@ return [
             'CandidateMatching' => 'Dopasowanie kandydatów',
             'TalentPools' => 'Baza kandydatów',
             'Interviews' => 'Rozmowy rekrutacyjne',
-            'JobOffers' => 'Oferty pracy',
+            'JobOffers' => 'Oferty zatrudnienia',
             'Tasks' => 'Zadania',
             'Messaging' => 'Wiadomości',
             'Notifications' => 'Powiadomienia',

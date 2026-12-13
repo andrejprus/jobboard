@@ -448,7 +448,7 @@ return [
     'location_kind' => [
         'country' => ['label' => 'Pays'],
         'region' => ['label' => 'Région'],
-        'city' => ['label' => 'Commune'],
+        'city' => ['label' => 'Ville'],
     ],
     'locale_direction' => [
         'ltr' => ['label' => 'De gauche à droite'],

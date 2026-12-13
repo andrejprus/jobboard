@@ -8,6 +8,11 @@ test('location directory aligns controls, flags, counts and arrows at narrow and
         Object.assign(json.data.children[0], { jobs_count: 12345, name: 'W'.repeat(60) });
         await route.fulfill({ response, json });
     });
+    // Force the API fallback so the long localized label is tested independently of the first HTML.
+    await page.route('**/job-locations?lang=en', async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: (await response.text()).replace('id="public-directory"', 'id="unused-directory"') });
+    });
     await page.goto('/job-locations?lang=en');
     const main = page.locator('main#main');
     const countries = main.locator('.discovery-branch[href^="/job-locations/countries/"]');
@@ -81,4 +86,17 @@ test('country and region share city suggestions with a flag and keep the chosen 
     await main.getByRole('button', { name: 'Open', exact: true }).click();
     await expect(page).toHaveURL(/\/job-locations\/cities\/\d+\?lang=en/u);
     await expect(main.getByRole('heading', { name: 'Vilnius', level: 1 })).toBeVisible();
+});
+
+test('uses the first directory without a second network request or page controls', async ({ page }) => {
+    const calls = [];
+    page.on('request', request => { if (request.url().includes('/job-discovery/')) calls.push(request.url()); });
+    const response = await page.goto('/job-locations?lang=en');
+    const html = await response.text();
+    expect(html).toContain('id="public-directory"');
+    const links = html.match(/href="[^"]*job-locations\/countries\//gu) ?? [];
+    expect(links.length).toBeGreaterThan(0);
+    await expect(page.locator('main#main .discovery-branch')).toHaveCount(links.length);
+    await expect(page.locator('main#main .ui-pagination')).toHaveCount(0);
+    expect(calls).toEqual([]);
 });

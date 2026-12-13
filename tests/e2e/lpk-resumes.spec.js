@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, pdfDocument, registerCandidate, selectInterfaceLanguage } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
+import { applyJobPicker, openJobPicker } from './job-picker';
 
 // Route interceptions must reach the browser in WebKit, including after a page reload.
 test.use({ serviceWorkers: 'block' });
@@ -11,6 +12,19 @@ const developer = { category_key: 'technology', subcategory_code: '2512', profes
 
 async function choose(dialog, field, code, name) {
     const input = dialog.locator('#candidate-resume-' + field);
+    if (field === 'subcategory_code') {
+        const picker = await openJobPicker(input.page(), input);
+        await expect(input.page().locator('dialog[open]')).toHaveCount(2);
+        await picker.getByRole('searchbox').fill(code);
+        const option = picker.getByRole('checkbox', { name, exact: true });
+        await option.press('Space');
+        await expect(option).toBeChecked();
+        await applyJobPicker(picker);
+        await expect(input).toBeFocused();
+        await expect(input).toContainText(name);
+        await expect(input).toHaveJSProperty('value', code);
+        return;
+    }
     await input.fill(code);
     const option = dialog.getByRole('listbox').getByRole('option').first();
     await expect(option).toContainText(code);
@@ -22,7 +36,8 @@ async function choose(dialog, field, code, name) {
 
 async function expectCodes(dialog, selection) {
     for (const [field, value] of Object.entries(selection)) {
-        await expect(dialog.locator('input[type=hidden][name=' + field + ']')).toHaveValue(value);
+        if (field === 'profession_code') await expect(dialog.locator('input[type=hidden][name=profession_code]')).toHaveValue(value);
+        else await expect(dialog.locator('#candidate-resume-' + field)).toHaveJSProperty('value', value);
     }
 }
 
@@ -42,8 +57,8 @@ test('resume versions preserve occupation codes and authored text across languag
     await dialog.locator('#candidate-resume-title').fill(title);
     await dialog.locator('#candidate-resume-language').selectOption('lt');
     await choose(dialog, 'profession_code', '251203', 'Software developer');
-    await expect(dialog.getByRole('combobox', { name: 'Professional category' })).toHaveValue('IT, programming and data');
-    await expect(dialog.getByRole('combobox', { name: 'Subcategory' })).toHaveValue('Software developers');
+    await expect(dialog.getByRole('button', { name: /^Professional category /u })).toContainText('IT, programming and data');
+    await expect(dialog.getByRole('button', { name: /^Subcategory /u })).toContainText('Software developers');
     await expectCodes(dialog, developer);
     await dialog.getByRole('button', { name: 'Build a resume', exact: true }).click();
     await dialog.locator('#candidate-resume-name').fill('Aistė Petrauskė');
@@ -81,8 +96,8 @@ test('resume versions preserve occupation codes and authored text across languag
         await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
         await card.getByRole('button', { name: 'New version', exact: true }).click();
         await expectCodes(dialog, developer);
-        await expect(dialog.getByRole('combobox', { name: 'Professional category' })).toHaveValue('IT, programming and data');
-        await expect(dialog.getByRole('combobox', { name: 'Subcategory' })).toHaveValue('Software developers');
+        await expect(dialog.getByRole('button', { name: /^Professional category /u })).toContainText('IT, programming and data');
+        await expect(dialog.getByRole('button', { name: /^Subcategory /u })).toContainText('Software developers');
         await expect(dialog.getByRole('combobox', { name: 'Standard profession' })).toHaveValue('Software developer');
         await expect(headline).toHaveValue('My original title');
         await headline.fill('An unsaved title');
@@ -93,11 +108,11 @@ test('resume versions preserve occupation codes and authored text across languag
     await expect(headline).toHaveValue('An unsaved title');
     await expectCodes(dialog, developer);
     await expect(dialog.getByRole('combobox', { name: 'Standartinė profesija' })).toHaveValue('Programinės įrangos kūrėjas');
-    await expect(dialog.getByRole('combobox', { name: 'Subkategorija' })).toHaveValue('Programinės įrangos kūrėjai');
-    await expect(dialog.getByRole('combobox', { name: 'Profesinė kategorija' })).toHaveValue('IT, programavimas ir duomenys');
+    await expect(dialog.getByRole('button', { name: /^Subkategorija /u })).toContainText('Programinės įrangos kūrėjai');
+    await expect(dialog.getByRole('button', { name: /^Profesinė kategorija /u })).toContainText('IT, programavimas ir duomenys');
     expect(await horizontalOverflow(page)).toBe(0);
     await dialog.locator('[data-form-field=category_key] .form-clear-button').click();
-    for (const field of Object.keys(developer)) await expect(dialog.locator('#candidate-resume-' + field)).toHaveValue('');
+    for (const field of Object.keys(developer)) await expect(dialog.locator('#candidate-resume-' + field)).toHaveJSProperty('value', '');
     await choose(dialog, 'subcategory_code', '2240', 'Paramedikai');
     const group = { category_key: 'medical', subcategory_code: '2240' };
     await expectCodes(dialog, group);
@@ -114,8 +129,8 @@ test('resume versions preserve occupation codes and authored text across languag
     await page.setViewportSize({ width: 1440, height: 900 });
     await card.getByRole('button', { name: 'Nauja versija', exact: true }).click();
     await expectCodes(dialog, group);
-    await expect(dialog.getByRole('combobox', { name: 'Subkategorija' })).toHaveValue('Paramedikai');
-    await expect(dialog.getByRole('combobox', { name: 'Profesinė kategorija' })).toHaveValue('Medicina, odontologija ir farmacija');
+    await expect(dialog.getByRole('button', { name: /^Subkategorija /u })).toContainText('Paramedikai');
+    await expect(dialog.getByRole('button', { name: /^Profesinė kategorija /u })).toContainText('Medicina, odontologija ir farmacija');
     await expect(dialog.locator('#candidate-resume-profession_code')).toHaveValue('');
     await expect(dialog.locator('input[type=file]')).toBeAttached();
     expect(await horizontalOverflow(page)).toBe(0);

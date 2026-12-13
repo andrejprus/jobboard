@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { computed, defineAsyncComponent, toRef } from 'vue';
 import UiAccordion from '@/components/ui/UiAccordion.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -25,7 +26,7 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
 
 <template>
     <div data-taxonomy-context class="min-w-0 space-y-3 border-t border-border pt-3">
-        <p v-if="isFetching && !data" role="status">{{ t('common.ui.loading') }}</p>
+        <UiLoadingState v-if="isFetching && !data" :label="t('common.ui.loading')" />
         <div v-else-if="error" class="flex flex-wrap gap-2">
             <p role="alert">{{ errorMessage(error) }}</p>
             <UiButton icon="refresh" size="sm" variant="secondary" @click="refetch()">{{ t('components.states.refresh') }}</UiButton>

@@ -1,11 +1,15 @@
 import { nextTick, onBeforeUnmount, shallowRef, useId } from 'vue';
+import { useLanguageStore } from '@/stores/language';
 import { descriptionIds } from './formContext';
 import { fieldGuidance, fieldIssue, fieldPath, validationValues } from './liveRules';
 
 export const liveFormKey = Symbol('live form validation');
+const missingClickTimeout = 1000;
+const hintText = text => text.normalize().trim().replace(/\s+/gu, ' ').replace(/[.…]+$/u, '').toLowerCase();
 
 export function useLiveValidation(root, schema = () => ({}), model = () => undefined, localIssues = () => ({})) {
     const prefix = useId();
+    const language = useLanguageStore();
     const issues = shallowRef([]);
     const guidance = shallowRef(null);
     const revision = shallowRef(0);
@@ -80,7 +84,10 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
                 return note?.textContent.trim() && !note.matches('[data-live-guidance], .form-error, .form-affix');
             });
             const issue = described ? null : fieldGuidance(active, schema(), get);
-            if (issue) advice = { element: active, group, issue, ...(!group ? anchorFor(active, false) : {}) };
+            const placeholder = active.getAttribute('placeholder');
+            if (issue && (!placeholder || hintText(placeholder) !== hintText(language.text(issue.key, undefined, issue.values)))) {
+                advice = { element: active, group, issue, ...(!group ? anchorFor(active, false) : {}) };
+            }
         }
         if (guidance.value?.element !== advice?.element || JSON.stringify(guidance.value?.issue) !== JSON.stringify(advice?.issue)) guidance.value = advice;
         const anchored = new Set(next.filter((entry) => entry.anchor).map((entry) => entry.element));
@@ -101,7 +108,7 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
 
     function edit(event) {
         const element = event.target;
-        if (event.isComposing || element.composing || !element.matches?.('input, textarea, select, [contenteditable="true"]')) return;
+        if (event.isComposing || element.composing || !element.matches?.('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) return;
         const path = fieldPath(element);
         const groupPath = element.closest('[data-form-field]')?.dataset.formField;
         for (const name of new Set([path, groupPath].filter(Boolean))) changes.set(name, ++revision.value);
@@ -110,10 +117,10 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
     }
 
     function blur(event) {
-        if (!event.target.matches?.('input, textarea, select, [contenteditable="true"]')) return;
+        if (!event.target.matches?.('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) return;
         if (active === event.target) active = undefined;
         root.value?.ownerDocument.removeEventListener('pointerdown', externalPointer, true);
-        touched.set(event.target, true);
+        if (!event.target.hasAttribute('data-picker-control')) touched.set(event.target, true);
         schedule();
     }
 
@@ -124,8 +131,8 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
         const target = keyboard ? event.target : event.target.closest?.('button, [role="option"]');
         if (!target || target.type === 'submit') return;
         const group = target.closest('[data-form-field]') ?? target.closest('.form-combobox, .form-stack, .form-input-layout');
-        const input = keyboard ? target : group?.querySelector('input:not([type="hidden"]), select, textarea, [contenteditable="true"]');
-        if (!input?.matches('input, textarea, select, [contenteditable="true"]')) return;
+        const input = keyboard ? target : group?.querySelector('input:not([type="hidden"]), select, textarea, [contenteditable="true"], button[data-picker-control]');
+        if (!input?.matches('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) return;
         const path = fieldPath(input);
         const type = schema()[path]?.type;
         const before = validationValues(root.value, model()).get(path, input, type);
@@ -149,22 +156,33 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
     }
 
     function enter(event) {
-        if (!event.target.matches?.('input, textarea, select, [contenteditable="true"]')) return;
+        if (!event.target.matches?.('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) return;
         active = event.target;
         root.value.ownerDocument.addEventListener('pointerdown', externalPointer, true);
         schedule();
     }
 
     function startPointer(event) {
-        if (event.isPrimary === false) return;
+        if (event.isPrimary === false || event.button > 0) return;
         pointer?.abort();
         const controller = new AbortController();
         pointer = controller;
         const host = root.value.ownerDocument;
-        // The browser chooses the click target after focus has moved. Keep the form stationary until that click.
-        host.addEventListener('pointerup', () => setTimeout(() => { if (pointer === controller) finishPointer(); }, 0), { once: true, signal: controller.signal });
-        host.addEventListener('pointercancel', finishPointer, { once: true, signal: controller.signal });
-        host.addEventListener('click', finishPointer, { once: true, signal: controller.signal });
+        const options = { capture: true, signal: controller.signal };
+        // A touch release and its click may be separate tasks. Keep the layout fixed until
+        // the browser has chosen a click target, even when that target stops propagation.
+        host.addEventListener('click', finishPointer, options);
+        host.addEventListener('keydown', finishPointer, options);
+        host.defaultView?.addEventListener('blur', finishPointer, { signal: controller.signal });
+        host.addEventListener('pointercancel', end => {
+            if (end.pointerId === event.pointerId) finishPointer();
+        }, options);
+        host.addEventListener('pointerup', end => {
+            if (end.pointerId !== event.pointerId) return;
+            // Dragging away or releasing on a disabled control can suppress click altogether.
+            const timeout = setTimeout(finishPointer, missingClickTimeout);
+            controller.signal.addEventListener('abort', () => clearTimeout(timeout), { once: true });
+        }, options);
     }
 
     const events = { input: edit, change: edit, compositionend: edit, focusout: blur, clickCapture: action, keydownCapture: action,
@@ -172,7 +190,7 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
             const file = event.target.closest?.('.form-file-drop')?.querySelector('input[type="file"]:not(:disabled)');
             if (file && event.dataTransfer?.files?.length) edit({ target: file, type: 'change' });
         },
-        pointerdownCapture: startPointer, click: finishPointer, focusin: enter };
+        pointerdownCapture: startPointer, focusin: enter };
 
     function beginSubmission() {
         submitted = new Map(changes);
@@ -187,6 +205,8 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
     }
 
     function reset() {
+        pointer?.abort();
+        pointer = undefined;
         root.value?.ownerDocument.removeEventListener('pointerdown', externalPointer, true);
         touched.clear();
         changes.clear();
@@ -202,7 +222,7 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
         element?.focus();
     }
 
-    onBeforeUnmount(() => { disposed = true; pointer?.abort(); reset(); });
+    onBeforeUnmount(() => { disposed = true; reset(); });
     const editedSinceSubmission = () => submitted !== undefined && revision.value !== submittedRevision;
     return { issues, guidance, events, refresh, schedule, beginSubmission, editedSinceSubmission, stale, reset, focus };
 }
