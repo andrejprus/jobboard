@@ -6,6 +6,7 @@ use App\Enums\Jobs\PartnerFeed;
 use App\Models\Geography\Country;
 use App\Models\Jobs\PartnerVacancy;
 use App\Services\Jobs\RefreshKey;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -124,6 +125,19 @@ final class VacancyRefreshTest extends TestCase
             ->assertJsonPath('partners.total', 251)->assertJsonPath('partners.data.0.url', 'https://cvvp.nva.gov.lv/#/pub/vakances/251');
         $this->getJson('/api/v1/public/jobs?country_code=SE')->assertOk()->assertJsonPath('partners.data.0.title', 'Tekniker')
             ->assertJsonPath('partners.data.0.expires_on', '2026-12-14')->assertDontSee('private@example.test')->assertDontSee('unsafe');
+        $html = $this->get('/jobs?lang=en')->assertOk()->getContent();
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+        $search = $document->querySelector('main[data-job-search]');
+        $this->assertNotNull($search);
+        $this->assertStringNotContainsString('Jobs abroad', $search->textContent);
+        foreach ($search->querySelectorAll('a[href]') as $link) {
+            $href = $link->getAttribute('href');
+            if (in_array(parse_url($href, PHP_URL_PATH), [null, '/jobs', '/candidate/jobs'], true)) {
+                parse_str((string) parse_url($href, PHP_URL_QUERY), $query);
+                $this->assertArrayNotHasKey('country_code', $query, $href);
+                $this->assertArrayNotHasKey('country', $query, $href);
+            }
+        }
         $this->get('/jobs?country_code=SE')->assertOk()->assertSee('Tekniker')->assertSee('https://arbetsformedlingen.se/platsbanken/annonser/3008');
         $this->get('/jobs?country_code=LV&page=26')->assertOk()->assertSee('Rīga 1 v1');
         $this->getJson('/api/v1/public/jobs?country_code=LT')->assertOk()->assertJsonMissingPath('partners');

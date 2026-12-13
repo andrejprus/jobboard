@@ -63,7 +63,7 @@ final class PublicJobsPageController
             'publicEntry' => 'resources/js/modules/jobs/pages/JobIndex.vue',
             'publicRoute' => 'jobs',
             'publicContent' => ['title' => $title, 'intro' => $description, 'jobs' => $page?->items() ?? [],
-                'partnerLinks' => true, 'partners' => PartnerVacancyResource::collection($foreign?->getCollection() ?? collect())->resolve($request),
+                'partners' => PartnerVacancyResource::collection($foreign?->getCollection() ?? collect())->resolve($request),
                 'uzt' => UztVacancyResource::collection($external?->getCollection() ?? collect())->resolve($request),
                 'page' => $request->pageNumber(), 'lastPage' => $last, 'pagination_query' => $filters, 'path' => route('web.public.jobs', absolute: false)],
         ]);

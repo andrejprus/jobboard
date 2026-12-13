@@ -3,7 +3,7 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
 </script>
 
 <template>
-  <main id="public-page-content" :data-job-search="content.partnerLinks ? 'true' : null" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
+  <main id="public-page-content" :data-job-search="routeIs('web.public.jobs') ? 'true' : null" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
     <PublicHeader :content="content" :lang="lang" :android-release="androidRelease" />
     <PublicBody :content="content" />
 
@@ -42,7 +42,7 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
       :lang="lang"
     />
     <PublicJobs v-if="count(content.jobs ?? [])" :jobs="content.jobs" :lang="lang" />
-    <PublicPartnerJobs v-if="content.partnerLinks" :partners="content.partners" :labels="labels" :lang="lang" />
+    <PublicPartnerJobs v-if="count(content.partners ?? [])" :partners="content.partners" :labels="labels" />
     <PublicUztJobs v-if="count(content.uzt ?? [])" :entries="content.uzt" :labels="labels" />
     <PublicDirectory
       :companies="content.companies ?? []"

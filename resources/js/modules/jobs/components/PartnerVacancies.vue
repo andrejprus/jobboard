@@ -17,7 +17,7 @@ function salary(item: PartnerVacancy) {
 
 <template>
     <section class="external-job-list" aria-labelledby="partner-jobs">
-        <UiHeading as="h2" size="sm" id="partner-jobs">{{ t(items[0].country === 'LV' ? 'jobs.partners.lv' : 'jobs.partners.se') }}</UiHeading>
+        <UiHeading as="h2" size="sm" id="partner-jobs">{{ t(items[0].country === 'LV' ? 'jobs.partners.sourceLv' : 'jobs.partners.sourceSe') }}</UiHeading>
         <ExternalVacancyCard v-for="item in items" :key="item.number" data-test="partner-vacancy"
             :item="item" :pay="salary(item)" :action="t('jobs.partners.open')">
             <UiLink purpose="reference" :href="item.source_url" external>{{ t(item.country === 'LV' ? 'jobs.partners.sourceLv' : 'jobs.partners.sourceSe') }}</UiLink>

@@ -140,14 +140,6 @@
     overflow-wrap: anywhere;
   }
 
-  .job-search-markets {
-    @include ui.centered-row(space-1, null, flex, wrap);
-    @include ui.secondary-text;
-    grid-column: 1 / -1;
-
-    > span { margin-inline-end: var(--ui-space-1); }
-  }
-
   .job-search-save {
     grid-area: 1 / -2;
     justify-self: end;
@@ -185,11 +177,6 @@
   @container job-search (width < 48rem) {
     .job-search-hero { gap: var(--ui-space-3); }
     .job-search-bar .form-option-panel { position: static; }
-    .job-search-markets {
-      grid-row: 4;
-      justify-content: center;
-      > span { @include ui.visually-hidden; }
-    }
     .job-search-quick {
       flex-wrap: nowrap;
       padding: var(--ui-space-1);
@@ -211,9 +198,7 @@
   }
 
   @container job-search (width >= 48rem) {
-    .job-search-hero { grid-template-columns: minmax(0, 1fr) auto fit-content(26%); }
-    .job-search-markets { grid-column: 2; }
-    .job-search-save { grid-column: 3; }
+    .job-search-hero { grid-template-columns: minmax(0, 1fr) fit-content(30%); }
     .job-search-sidebar-header { padding-block: var(--ui-space-3); }
     .job-search-sidebar-header .ui-heading,
     .job-results-summary { min-block-size: var(--ui-control-height); }
@@ -299,11 +284,6 @@
     color: var(--ui-color-text-secondary);
   }
   svg { color: var(--ui-color-info); }
-}
-
-.job-search-markets .ui-button[data-size='sm'] {
-  padding-inline: var(--ui-space-2);
-  gap: var(--ui-space-1);
 }
 
 .job-filter-action .ui-button[data-picker-control] {

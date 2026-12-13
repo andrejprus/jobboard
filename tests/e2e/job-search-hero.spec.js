@@ -63,11 +63,12 @@ test('narrow search and tablet layouts respect disabled salary controls', async 
     }
 });
 
-test('select a city by keyboard, reload and switch markets without losing the job title', async ({ page }) => {
+test('select a city by keyboard, reload and filter by country without losing the job title', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/jobs?lang=en&q=Platform');
     const hero = page.locator('.job-search-hero');
     const location = hero.getByRole('combobox');
+    await expect(page.locator('.job-search-center a[href*="country_code="], .job-search-center a[href*="country="]')).toHaveCount(0);
     await location.fill('Vilnius');
     const city = page.getByRole('option', { name: /^Vilnius,/u });
     await expect(city).toBeVisible();
@@ -83,9 +84,12 @@ test('select a city by keyboard, reload and switch markets without losing the jo
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
     await page.reload();
     await expect(location).toHaveValue(/^Vilnius/u);
-    await hero.getByRole('link', { name: 'Latvia' }).click();
-    await expect(location).toHaveValue('Latvia');
-    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ lang: 'en', country_code: 'LV', q: 'Platform' });
+    await expect(hero.locator('a[href*="country_code="]')).toHaveCount(0);
+    await expect(hero).not.toContainText('Jobs abroad');
+    await location.fill('Lithuania');
+    await page.getByRole('option', { name: 'Lithuania', exact: true }).click();
+    await expect(location).toHaveValue('Lithuania');
+    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ lang: 'en', country_code: 'LT', q: 'Platform' });
     await page.goBack();
     await expect(page).toHaveURL(selected);
     await expect(location).toHaveValue(/^Vilnius/u);

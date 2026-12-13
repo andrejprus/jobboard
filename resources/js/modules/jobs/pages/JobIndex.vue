@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import UiText from '@/components/ui/UiText.vue';
-import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import JobSearchFailure from '../components/JobSearchFailure.vue';
 import JobSearchLayout, { type PreviewMode } from '../components/JobSearchLayout.vue';
@@ -25,16 +24,11 @@ import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchHero from '../components/JobSearchHero.vue';
 import {
     flagFilters, hasFilters, isSalarySort, jobSearchFiltersId, listFilters, sameFilters, sameSidebarFilters, savedSearchLocation, scalarFilters, searchPage,
-    searchQuery, searchSelection, withoutFilter, withLocation, withSalaryUnits, type FlagFilter, type SearchSelection, type SearchSort,
+    searchQuery, searchSelection, withoutFilter, withSalaryUnits, type FlagFilter, type SearchSelection, type SearchSort,
 } from '../utils/searchFilters';
 
 const UztVacancies = defineAsyncComponent(() => import('../components/UztVacancies.vue'));
 const PartnerVacancies = defineAsyncComponent(() => import('../components/PartnerVacancies.vue'));
-const partnerCountries = ['LV', 'SE'] as const;
-function countryLink(code: string) {
-    const next = withLocation(filters.value, { country: filters.value.country_code === code ? null : code, region: null, city: null });
-    return { name: route.name, query: resultQuery(next) };
-}
 const OccupationProfile = defineAsyncComponent(() => import('../components/OccupationProfile.vue'));
 
 const JobFilterDrawer = defineAsyncComponent(() => import('../components/JobFilterDrawer.vue'));
@@ -239,18 +233,7 @@ async function goToPage(next: number) {
             :saved-title="savedSearch?.title" :saved="Boolean(savedSearch)" :can-save="canSave" :changed="changed"
             :finding-search="findingSearch" :lookup-failed="lookupFailed" :saving-changes="savingChanges" :save-error="saveError" :notice="notice"
             @draft="keywordDraft = $event" @search="apply({ ...filters, q: $event || undefined })"
-            @toggle="toggleQuickFilter" @retry="retryLookup" @save="startSaving">
-            <template #countries>
-                <UiRegion class="job-search-markets">
-                    <UiText as="span" inherit>{{ t('jobs.partners.heading') }}</UiText>
-                    <UiButton v-for="code in partnerCountries" :key="code" size="sm" icon="location"
-                        :variant="filters.country_code === code ? 'primary' : 'ghost'" :to="countryLink(code)">
-                        <UiCountryFlag :code="code" />
-                        {{ t(code === 'LV' ? 'jobs.partners.lv' : 'jobs.partners.se') }}
-                    </UiButton>
-                </UiRegion>
-            </template>
-        </JobSearchHero>
+            @toggle="toggleQuickFilter" @retry="retryLookup" @save="startSaving" />
 
         <JobSearchLayout ref="layout" v-model:drawer="drawer" v-model:preview-mode="previewMode"
             :active-filter-count="activeFilterCount" :filtered="hasFilters(filters)" :advanced="advanced"

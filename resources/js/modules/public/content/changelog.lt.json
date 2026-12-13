@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "country-through-location-filter",
+                    "icon": "lucide:map-pin",
+                    "text": "Darbo paieškoje pašalinome atskiras nuorodas į Latvijos ir Švedijos skelbimus. Šalį pasirinkite vietovės laukelyje arba paieškos filtruose. Kitos paieškos sąlygos išliks."
+                },
+                {
                     "id": "new-vacancy-search",
                     "icon": "lucide:search",
                     "text": "Atnaujinome darbo paieškos puslapį. Greta profesijos galite įvesti miestą, regioną ar šalį. Kortelėse lengviau palyginti atlyginimus ir pamatyti, iki kada galima kandidatuoti."

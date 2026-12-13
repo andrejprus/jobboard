@@ -1,20 +1,9 @@
 <script setup>
-defineProps(['partners', 'labels', 'lang']);
+defineProps(['partners', 'labels']);
 </script>
 
 <template>
-  <UiSection :title="labels['jobs.partners.heading']">
-    <div class="flex flex-wrap gap-2">
-      <UiAction
-        v-for="(label, country) in { LV: 'jobs.partners.lv', SE: 'jobs.partners.se' }"
-        :key="country"
-        icon="map-pin"
-        data-variant="secondary"
-        :href="linkTo(route('web.public.jobs', { country_code: country }), lang)"
-      >
-        {{ labels[label] }}
-      </UiAction>
-    </div>
+  <UiSection :title="labels[partners[0].country === 'LV' ? 'jobs.partners.sourceLv' : 'jobs.partners.sourceSe']">
     <PublicExternalJob
       v-for="item in partners"
       :key="item.url"

@@ -69,7 +69,6 @@ const visibleShortcuts = computed(() => shortcuts.filter(({ field }) => field !=
                 </p>
             </div>
         </div>
-        <slot name="countries" />
         <UiButton v-if="lookupFailed" class="job-search-save" variant="secondary" icon="refresh" :aria-label="t('jobs.search.retry')" @click="$emit('retry')">
             <span class="job-search-save-label">{{ t('jobs.search.retry') }}</span>
         </UiButton>

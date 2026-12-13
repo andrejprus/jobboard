@@ -140,6 +140,14 @@ test('a candidate can save and reopen a multi-category search from the phone dra
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, 'seeker', '/candidate/jobs?q=Platform+Engineer+E2E');
     await expect(card(page, platformJob)).toBeVisible();
+    const search = page.locator('.job-search-center');
+    await expect(search.locator('a[href*="country_code="], a[href*="country="]')).toHaveCount(0);
+    await expect(search).not.toContainText('Jobs abroad');
+    const country = page.locator('.job-search-hero').getByRole('combobox');
+    await country.fill('Lithuania');
+    await page.getByRole('option', { name: 'Lithuania', exact: true }).click();
+    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('country_code') === 'LT' && searchParams.get('q') === platformJob);
+    await expect(card(page, platformJob)).toBeVisible();
     const filters = page.getByRole('button', { name: 'Search filters', exact: true });
     await filters.press('Enter');
     const drawer = page.getByRole('dialog', { name: 'Search filters', exact: true });
@@ -172,6 +180,7 @@ test('a candidate can save and reopen a multi-category search from the phone dra
     expect(response.status()).toBe(201);
     const { data } = await response.json();
     try {
+        expect(data.filters.country_code).toBe('LT');
         for (const [key, ids] of Object.entries(selection)) {
             expect(data.filters[key].map(String).sort()).toEqual([...ids].sort());
         }
@@ -180,6 +189,8 @@ test('a candidate can save and reopen a multi-category search from the phone dra
         await link.click();
         await expect(card(page, platformJob)).toBeVisible();
         expectSelection(page.url(), selection);
+        await expect(country).toHaveValue('Lithuania');
+        expect(new URL(page.url()).searchParams.get('country_code')).toBe('LT');
         expect(new URL(page.url()).searchParams.get('saved_search_id')).toBe(String(data.id));
         await filters.click();
         await openPicker(page, drawer);
