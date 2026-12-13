@@ -14,7 +14,7 @@ use RuntimeException;
 
 final readonly class ImportPartnerVacancies
 {
-    public function __construct(private NvaFeed $latvia, private JobStreamFeed $sweden) {}
+    public function __construct(private NvaFeed $latvia, private JobStreamFeed $sweden, private LinkPartnerVacancies $links) {}
 
     /** @return array{read:int,selected:int,hidden:int} */
     public function handle(PartnerFeed $feed): array
@@ -65,6 +65,7 @@ final readonly class ImportPartnerVacancies
             if (! $row['title']) {
                 throw new RuntimeException('partner_missing_title');
             }
+            $row += $this->links->resolve($feed, $row['location'], $row['category'], $row['title']);
             $line = json_encode($row + ['feed' => $feed->value, 'generation' => $generation, 'listed' => true],
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)."\n";
             if (fwrite($stage, $line) !== strlen($line)) {
@@ -107,6 +108,8 @@ final readonly class ImportPartnerVacancies
                 return PartnerVacancy::query()->where('feed', $feed->value)->where('listed', true)
                     ->where('generation', '!=', $generation)->update(['listed' => false]);
             });
+
+            PartnerVacancy::invalidate();
 
             return ['read' => count($seen), 'selected' => $selected, 'hidden' => $hidden];
         } finally {

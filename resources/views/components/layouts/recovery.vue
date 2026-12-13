@@ -16,7 +16,9 @@ defineProps(['locale', 'robots', 'title', 'retry', 'status']);
     </head>
     <body class="recovery-document">
       <main :id="status ? 'http-error' : null" :data-status="status" class="recovery-shell">
-        <UiContentLink purpose="brand" class="recovery-brand" :href="route('web.public.home')">{{ appName() }}</UiContentLink>
+        <UiContentLink purpose="brand" class="recovery-brand" :href="route('web.public.home')">
+          <LucideIcon name="briefcase" :size="24" />{{ appName() }}
+        </UiContentLink>
         <slot />
       </main>
     </body>

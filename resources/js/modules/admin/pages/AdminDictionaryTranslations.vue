@@ -62,7 +62,7 @@ const statusLabel = (status: TranslationStatus) => t(`enums.translation_status.$
 const groups = computed(() => metadata.data.value?.data.kinds ?? []);
 const locales = computed(() => metadata.data.value?.data.locales ?? []);
 const kindOptions = computed(() => groups.value.map(({ id }) => ({ value: id, label: kindLabel(id) })));
-const localeOptions = computed(() => locales.value.map(({ code, name }) => ({ value: code, label: `${name} (${code})` })));
+const localeOptions = computed(() => locales.value.map(({ code, name }) => ({ value: code, label: name })));
 const fields = computed(() => groups.value.find(({ id }) => id === kind.value)?.fields ?? []);
 const columns = computed(() => [
     { key: 'source', labelKey: 'admin.translations.source' },
@@ -131,7 +131,6 @@ function open(row: unknown, field: DictionaryField) {
               <UiCountryFlag v-if="kind === 'countries'" :code="entry(row).code" />
               <UiText as="bdi" inherit class="wrap-anywhere font-semibold">{{ entry(row).name }}</UiText>
             </UiRegion>
-            <UiText as="bdi" inherit class="block break-all text-sm text-secondary">{{ entry(row).code }}</UiText>
             <UiText inherit v-if="entry(row).parent_id !== null && entry(row).parent_kind" class="wrap-anywhere text-sm text-secondary">
               {{ t('admin.translations.dictionaries.parent') }}
               <UiText as="bdi" inherit>{{ kindLabel(entry(row).parent_kind!) }} #{{ entry(row).parent_id }}</UiText>

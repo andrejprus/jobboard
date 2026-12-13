@@ -161,7 +161,7 @@ const viewIcons = {
     languages: 'Languages', home: 'House', history: 'History', lock: 'LockKeyhole', refresh: 'RefreshCw', login: 'LogIn', briefcase: 'BriefcaseBusiness', 'help-circle': 'CircleQuestionMark',
     send: 'Send', search: 'Search', calendar: 'Calendar', building: 'Building2', category: 'LayoutGrid',
     'map-pin': 'MapPin', download: 'Download', 'external-link': 'ExternalLink', mail: 'Mail',
-    'chevron-left': 'ChevronLeft', 'chevron-right': 'ChevronRight',
+    'chevron-left': 'ChevronLeft', 'chevron-right': 'ChevronRight', 'chevron-up': 'ChevronUp',
 };
 const cases = Object.entries(viewIcons).map(([name, icon]) => {
     const { node } = native.get(codeFor(icon).slice(7));

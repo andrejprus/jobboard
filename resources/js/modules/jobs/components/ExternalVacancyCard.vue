@@ -17,11 +17,6 @@ const language = useLanguageStore();
 const title = useId();
 const place = computed(() => 'municipality' in props.item ? props.item.municipality : props.item.location);
 const locale = computed(() => 'country' in props.item ? (props.item.country === 'LV' ? 'lv' : 'sv') : 'lt');
-const classification = computed(() => {
-    const item = props.item;
-    if (!('lpk' in item && item.lpk)) return '';
-    return ['LPK ' + item.lpk, item.sodra_k6 && '1-SD K6 ' + item.sodra_k6].filter(Boolean).join(' · ');
-});
 const deadline = computed(() => new Date(props.item.expires_on).toLocaleDateString(language.current, { timeZone: 'UTC' }));
 </script>
 
@@ -49,7 +44,6 @@ const deadline = computed(() => new Date(props.item.expires_on).toLocaleDateStri
             <div class="external-job-details">
                 <span><UiIcon name="lucide:calendar" size="inline" />{{ language.text('jobs.uzt.until') }} <time :datetime="item.expires_on">{{ deadline }}</time></span>
                 <span>{{ item.number }}</span>
-                <span v-if="classification">{{ classification }}</span>
             </div>
             <UiButton icon="external" :href="item.url" rel="noopener noreferrer">{{ action }}</UiButton>
         </footer>

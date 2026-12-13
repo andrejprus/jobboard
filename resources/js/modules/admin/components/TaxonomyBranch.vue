@@ -6,6 +6,7 @@ import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { formatNumber } from '@/localization/format';
 import { errorMessage } from '@/localization/apiErrors';
+import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import { useLanguageStore } from '@/stores/language';
 import type { AdminTaxonomyPath } from '@/types/openapi.generated';
 import { useTaxonomyBranch, type TaxonomyIssue } from '../api/taxonomy';
@@ -70,7 +71,6 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
                         </div>
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                             <span>{{ kindLabel(node.kind) }}</span>
-                            <span class="wrap-anywhere" dir="ltr">{{ node.code }}</span>
                             <span class="inline-flex items-center gap-1">
                                 <UiIcon :name="node.active ? 'success' : 'close'" :color="node.active ? 'success' : 'currentColor'" />
                                 {{ t(node.active ? 'admin.references.active' : 'admin.references.inactive') }}
@@ -95,7 +95,7 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
                             <dd class="font-semibold">
                                 {{ percent(node.coverage) }}
                                 <span v-if="node.missing_locales.length" class="font-normal text-danger">
-                                    {{ t('admin.translations.missingLanguages', undefined, { languages: node.missing_locales.join(', ').toUpperCase() }) }}
+                                    {{ t('admin.translations.missingLanguages', undefined, { languages: node.missing_locales.map(code => displayName(language.current, 'language', code)).join(', ') }) }}
                                 </span>
                             </dd>
                         </div>
@@ -104,7 +104,7 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
                             <dd class="font-semibold">
                                 {{ percent(node.description_coverage) }}
                                 <span v-if="node.missing_description_locales.length" class="font-normal text-danger">
-                                    {{ t('admin.translations.missingLanguages', undefined, { languages: node.missing_description_locales.join(', ').toUpperCase() }) }}
+                                    {{ t('admin.translations.missingLanguages', undefined, { languages: node.missing_description_locales.map(code => displayName(language.current, 'language', code)).join(', ') }) }}
                                 </span>
                             </dd>
                         </div>

@@ -1,5 +1,143 @@
 [
   {
+    "id": "REL-014",
+    "title": "Выложить изменения на сервер и обновить журнал изменений.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-063",
+      "REL-015",
+      "UI-064",
+      "UI-065",
+      "JOB-061",
+      "UI-066",
+      "UI-067",
+      "UI-068",
+      "UI-069"
+    ],
+    "acceptance": "Опубликовать на jobboard.prus.dev запись о выпуске на литовском за 14 декабря. Проверить журнал в первом HTML и Vue, фильтры вакансий и соответствие файлов сборки серверу.",
+    "completed_at": null,
+    "files": "resources/js/modules/public/content/changelog.lt.json, README.md, tools/execution/tasks.json",
+    "evidence": "Предыдущая публикация UI-062 подтверждена. Готовится отдельная запись о выпуске."
+  },
+  {
+    "id": "UI-069",
+    "title": "Убрать SHA-256 из всего веб-интерфейса и закрепить запрет на будущее.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-062"
+    ],
+    "acceptance": "В публичных и административных страницах нет SHA-256, в HTML отсутствует хеш APK, сохранены проверки целостности и есть автоматическая проверка правила.",
+    "completed_at": null,
+    "files": "app, database, resources, tests, tools, README.md, GATES.md",
+    "evidence": "Включено в общий выпуск REL-014."
+  },
+  {
+    "id": "UI-068",
+    "title": "Полностью переработать дизайн страницы региона /job-locations/regions/39 без сокращения выдачи.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-062"
+    ],
+    "acceptance": "Весь список городов и ссылки в первом HTML и Vue без пагинации, сохранены флаги, поиск, удобная навигация, счётчики и адаптивность.",
+    "completed_at": null,
+    "files": "app, database, resources, tests, tools, README.md, GATES.md",
+    "evidence": "Включено в общий выпуск REL-014."
+  },
+  {
+    "id": "UI-067",
+    "title": "Полностью переработать дизайн и логику всех страниц ошибок, включая 500.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-062"
+    ],
+    "acceptance": "Общие компоненты, локализованные тексты и действия при ошибках, адаптивность и доступность с клавиатуры. Сохранить коды HTTP, корректное поведение при сбоях, отсутствие диагностики, совместимость API и автономного режима.",
+    "completed_at": null,
+    "files": "app, database, resources, tests, tools, README.md, GATES.md",
+    "evidence": "Включено в общий выпуск REL-014."
+  },
+  {
+    "id": "UI-066",
+    "title": "Убрать коды рядом с профессиями и другими значениями во всех списках и подписях.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-062"
+    ],
+    "acceptance": "Варианты и выбранные подписи содержат названия. Проверить поиск по коду и названию, отправку ключа, чтение и отсутствие LPK и K6 в карточках.",
+    "completed_at": null,
+    "files": "app, database, resources, tests, tools, README.md, GATES.md",
+    "evidence": "Включено в общий выпуск REL-014."
+  },
+  {
+    "id": "JOB-061",
+    "title": "Разобраться, почему счётчики есть только в Литве. Привязать импорт к географии, профессиям и общим фильтрам портала.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-062"
+    ],
+    "acceptance": "Активные подключённые источники видны вместе в общей выдаче и счётчиках. Страна, регион, город и таксономия согласованы с платформой. Существующие и вновь поступающие объявления получают достоверные связи. Не назначать отсутствующие признаки.",
+    "completed_at": null,
+    "files": "app, database, resources, tests, tools, README.md, GATES.md",
+    "evidence": "Включено в общий выпуск REL-014."
+  },
+  {
+    "id": "UI-065",
+    "title": "Добавить три состояния выбора категорий и подкатегорий в модальном окне.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-062"
+    ],
+    "acceptance": "Выбор родителя отмечает всех детей. Для части отображается минус. Снятие и восстановление галочек отражается в адресе и выдаче.",
+    "completed_at": null,
+    "files": "app, database, resources, tests, tools, README.md, GATES.md",
+    "evidence": "Включено в общий выпуск REL-014."
+  },
+  {
+    "id": "UI-064",
+    "title": "Полностью переработать дизайн и информацию о приложении, включая раздел «Ką galite daryti». Обновить журнал и опубликовать на сервере.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-063"
+    ],
+    "acceptance": "Вместо общего списка возможностей дать конкретные действия при поиске и подборе сотрудников. Проверить доступность, установку, данные выпуска, переводы, экран телефона, первый HTML и Vue.",
+    "completed_at": null,
+    "files": "resources, app/Http/Controllers/ContentManagement, tests, README.md",
+    "evidence": "Сверены исходная страница и тесты."
+  },
+  {
+    "id": "REL-015",
+    "title": "Обновить приложение для доступа к новому разделу работы в Европе.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-063"
+    ],
+    "acceptance": "Выпустить Android 1.3, проверить подпись и открытие новой страницы, сверить файл на сервере.",
+    "completed_at": null,
+    "files": "android, resources/android, README.md",
+    "evidence": "Включено в общий выпуск REL-014."
+  },
+  {
+    "id": "UI-063",
+    "title": "Создать отдельную страницу «Работа в Европе» для всех предоставленных зарубежных и литовских источников.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-062"
+    ],
+    "acceptance": "Отдельный путь со штатной навигацией, флагами, переводами, первым HTML и мобильным интерфейсом. Для Литвы, Латвии и Швеции работает поиск по стране, для Германии, Финляндии и EURES доступны официальные сайты. Сохранить /jobs без списка стран.",
+    "completed_at": null,
+    "files": "app, resources, routes, tests, README.md, AGENTS.md",
+    "evidence": "Включено в общий выпуск REL-014."
+  },
+  {
     "id": "UI-062",
     "title": "Убрать блок «Вакансии за рубежом» с Латвией и Швецией. Страны выбирать только через фильтры вакансий.",
     "priority": "P1",

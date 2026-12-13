@@ -84,7 +84,7 @@ final readonly class SitemapService
         $entries = match ($section) {
             'pages' => $this->localizedPaths(array_map(
                 static fn (string $name): string => route($name, absolute: false),
-                ['web.public.home', 'web.public.jobs', 'web.public.companies', 'web.public.about', 'web.public.contact', 'web.public.faq'],
+                ['web.public.home', 'web.public.jobs', 'web.public.jobs-in-europe', 'web.public.companies', 'web.public.about', 'web.public.contact', 'web.public.faq'],
             ), $this->platformContent->policySitemapPaths()),
             'categories', 'subcategories', 'professions', 'countries', 'regions', 'cities' => $this->localizedPaths($this->branchPaths(JobDiscoveryKind::from($section))),
             'landing-pages' => $this->landingEntries(),

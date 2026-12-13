@@ -1,7 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, shallowRef } from 'vue';
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
-import LpkCodes from '@/components/jobs/LpkCodes.vue';
 import JobField from '@/components/jobs/JobField.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -75,8 +74,6 @@ function chooseProfession(entry) {
             <JobFilterLookup :id="fieldId('profession_id')" name="profession_id" kind="professions"
                 :label="t('candidate.search.profession')" :error="errors?.profession_id" :parent-id="searchAll ? undefined : professionParent"
                 :model-value="String(form.profession_id ?? '')" @selection="chooseProfession" @resolved="resolveProfession" />
-            <LpkCodes v-if="currentProfession?.lpk && currentProfession.sodra_k6" role="status" class="text-sm text-secondary"
-                :code="currentProfession.code" :sodra-code="currentProfession.sodra_k6" />
             <UiButton v-if="professionParent" icon="search" size="sm" variant="ghost" :aria-controls="fieldId('profession_id')"
                 @click="changeSearchScope">
                 {{ t(searchAll ? 'jobForm.taxonomy.searchSelectedBranch' : 'jobForm.taxonomy.searchAllProfessions') }}

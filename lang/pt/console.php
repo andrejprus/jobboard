@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'partner_link' => [
+        'invalid' => 'Selecione LV ou SE como fonte.',
+        'busy' => 'Esta fonte já está a ser processada. Tente novamente mais tarde.',
+        'description' => 'Associar as ofertas importadas a localidades e profissões',
+        'feed' => 'Processar apenas uma fonte (LV ou SE)',
+        'preview' => 'Mostrar as alterações sem as guardar',
+    ],
     'uzt' => ['description' => 'Verificar e importar ofertas públicas da UŽT'],
     'demo_review' => ['description' => 'Verificar os dados de demonstração antes da eliminação', 'confirm' => 'Execute --dry-run antes de --apply --confirm=<digest>.'],
     'digests' => [

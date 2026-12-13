@@ -10,6 +10,7 @@ use App\Queries\Jobs\JobQuery;
 use App\Queries\Jobs\PartnerSearch;
 use App\Queries\Jobs\PublicHomeQuery;
 use App\Queries\Jobs\UztSearch;
+use App\Services\Jobs\EuropeanJobsPage;
 use App\Support\PublicPage;
 use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +31,20 @@ final class PublicJobsPageController
             'publicRoute' => 'home',
             'publicContent' => ['title' => $title, 'intro' => $description, 'jobs' => $content['latest_jobs'],
                 'uzt' => UztVacancyResource::collection($content['uzt']?->getCollection() ?? collect())->resolve(request()),
+                'partners' => PartnerVacancyResource::collection($content['partners']?->getCollection() ?? collect())->resolve(request()),
                 'companies' => $content['companies'], 'categories' => $content['categories']],
+        ]);
+    }
+
+    public function europe(EuropeanJobsPage $directory, PublicPage $seo): Response
+    {
+        $content = $directory->content(app()->getLocale());
+
+        return PublicPage::render([
+            ...$seo->metadata(route('web.public.jobs-in-europe', absolute: false), $content['title'], $content['intro'], type: 'discovery'),
+            'publicEntry' => 'resources/js/modules/jobs/pages/EuropeJobsView.vue',
+            'publicRoute' => 'jobs-in-europe',
+            'publicContent' => $content,
         ]);
     }
 

@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final readonly class PublicSeoPaths
 {
-    public const PAGES = ['/', '/jobs', '/companies', '/about', '/contact', '/faq', '/job-categories', '/job-locations'];
+    public const PAGES = ['/', '/jobs', '/jobs-in-europe', '/companies', '/about', '/contact', '/faq', '/job-categories', '/job-locations'];
 
     public function __construct(
         private PublicJobDiscovery $discovery,

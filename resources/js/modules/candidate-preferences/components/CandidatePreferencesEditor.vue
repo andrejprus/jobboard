@@ -180,7 +180,10 @@ function catalogOptions(field) {
     const values = Array.isArray(current) ? current : [current];
     const active = options[field] ?? [];
     const prior = values.filter((value) => value != null && !active.some((option) => String(option.value) === String(value)));
-    return [...active, ...prior.map((value) => ({ value, label: String(value), disabled: !Array.isArray(current) }))];
+    const fallback = uiText(catalogsLoading.value ? 'common.ui.loading' : 'common.reference.unavailable');
+    return [...active, ...prior.map((value) => ({
+        value, label: field === 'expected_salary_currency' ? value : fallback, disabled: !Array.isArray(current),
+    }))];
 }
 
 function localizedOptions(options) {

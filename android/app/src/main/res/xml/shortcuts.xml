@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="jobs_in_europe"
+        android:icon="@drawable/ic_jobs_in_europe"
+        android:shortcutShortLabel="@string/jobs_in_europe">
+        <intent
+            android:action="dev.prus.jobboard.action.JOBS_IN_EUROPE"
+            android:targetPackage="@string/shortcut_target_package"
+            android:targetClass="dev.prus.jobboard.MainActivity" />
+    </shortcut>
+</shortcuts>

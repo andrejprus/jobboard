@@ -110,14 +110,14 @@ onScopeDispose(() => controller.abort());
             <FormSelect v-model="selection" :options="selectionOptions" />
           </FormField>
         </div>
-        <p class="text-sm text-secondary"><UiFlagLabel :locale="locale"><bdi>{{ locale }}</bdi></UiFlagLabel><template v-if="group"> · <bdi>{{ group }}</bdi></template></p>
+        <p class="text-sm text-secondary"><UiFlagLabel :locale="locale" /><template v-if="group"> · <bdi>{{ group }}</bdi></template></p>
         <p v-if="provider?.external" class="text-sm text-secondary">{{ t('admin.translations.machine.externalNotice') }}</p>
         <UiButton icon="integrations" type="submit" :disabled="busy || !provider?.configured">{{ t('admin.translations.machine.prepare') }}</UiButton>
       </UiForm>
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
       <section v-if="task" class="space-y-3 rounded-lg border border-subtle p-4" aria-live="polite">
         <div class="flex flex-wrap items-center gap-2">
-          <UiHeading as="h3" size="sm">{{ providerName(task.provider) }} · <UiFlagLabel :locale="task.locale"><bdi>{{ task.locale }}</bdi></UiFlagLabel></UiHeading>
+          <UiHeading as="h3" size="sm">{{ providerName(task.provider) }} · <UiFlagLabel :locale="task.locale" /></UiHeading>
           <UiBadge>{{ statusName(task.status) }}</UiBadge>
         </div>
         <UiProgress :value="task.total - task.remaining" :max="task.total" :label="t('admin.translations.machine.progress')" show-value />

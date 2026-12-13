@@ -48,6 +48,7 @@ export const routes = [
         children: [
             { path: '', name: 'home', component: () => import('@/modules/public/pages/HomeView.vue'), meta: { localized: true } },
             { path: 'jobs', name: 'jobs', component: () => import('../modules/jobs/pages/JobIndex.vue'), meta: { localized: true } },
+            { path: 'jobs-in-europe', name: 'jobs-in-europe', component: () => import('@/modules/jobs/pages/EuropeJobsView.vue'), meta: { localized: true } },
             { path: 'jobs/:slug', name: 'job-details', component: () => import('../modules/jobs/pages/JobShow.vue'), meta: { localized: true } },
             ...discoveryRoutes,
             { path: 'companies', name: 'companies', component: () => import('../modules/companies/pages/CompanyIndexView.vue'), meta: { localized: true } },

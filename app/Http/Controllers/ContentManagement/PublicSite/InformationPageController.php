@@ -37,13 +37,15 @@ final class InformationPageController
 
     public function mobileApp(ManagedLanguage $languages, PublicPage $seo): Response
     {
-        $messages = $languages->publishedPageEntries(app()->getLocale(), ['public']);
+        $messages = $languages->publishedPageEntries(app()->getLocale(), ['public', 'jobs']);
         $title = $messages['public.app.title'];
         $description = $messages['public.app.subtitle'];
-        $sections = [];
-        foreach (['jobs', 'companies', 'candidate', 'employer', 'language'] as $feature) {
+        $sections = [['label' => $messages['public.app.featuresTitle'], 'items' => [$messages['public.app.featuresIntro']]]];
+        foreach (['jobs', 'companies', 'candidate', 'employer'] as $feature) {
             $sections[] = ['label' => $messages["public.app.features.{$feature}Title"], 'items' => [$messages["public.app.features.{$feature}Text"]]];
         }
+        $sections[] = ['label' => $messages['public.app.installTitle'], 'items' => [$messages['public.app.installText']]];
+        $sections[] = ['label' => $messages['public.app.features.languageTitle'], 'items' => [$messages['public.app.features.languageText']]];
         $sections[] = ['label' => $messages['public.app.refreshTitle'], 'items' => [$messages['public.app.refreshText']]];
 
         return PublicPage::render([
@@ -52,8 +54,8 @@ final class InformationPageController
             'publicContent' => [
                 'title' => $title,
                 'intro' => $description,
-                'body' => implode("\n", [$messages['public.app.liveUpdates'], $messages['public.app.androidVersion']]),
-                'android' => ['format' => $messages['public.app.releaseFormat'], 'digest' => $messages['public.app.digest'], 'download' => $messages['public.app.download'], 'pending' => $messages['public.app.comingSoon']],
+                'body' => implode("\n", [$messages['public.app.androidVersion'], $messages['public.app.features.europeText'], $messages['public.app.liveUpdates']]),
+                'android' => ['europe' => $messages['jobs.europe.title'], 'browse' => $messages['public.app.browseJobs'], 'format' => $messages['public.app.releaseFormat'], 'digest' => $messages['public.app.digest'], 'download' => $messages['public.app.download'], 'pending' => $messages['public.app.comingSoon']],
                 'sections' => $sections,
             ],
         ]);

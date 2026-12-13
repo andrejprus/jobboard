@@ -4,6 +4,7 @@ namespace App\Models\Geography;
 
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\PartnerVacancy;
 use Database\Factories\Geography\RegionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -55,5 +56,11 @@ class Region extends Model
     public function discoveryJobs(): HasManyThrough
     {
         return $this->hasManyThrough(JobListing::class, JobFormDetails::class, 'data->location->region_id', 'id', 'id', 'job_id');
+    }
+
+    /** @return HasMany<PartnerVacancy, $this> */
+    public function partnerVacancies(): HasMany
+    {
+        return $this->hasMany(PartnerVacancy::class, 'region_id');
     }
 }

@@ -190,7 +190,7 @@ watch(() => props.filters, (next, previous) => {
 
 watch([storedSkills, locale], async ([ids, currentLocale], [, previousLocale], onCleanup) => {
     const available = new Map(skills.value.map((skill) => [String(skill.id), skill]));
-    skills.value = ids.map((id) => available.get(id) ?? { id: Number(id), name: id });
+    skills.value = ids.map((id) => available.get(id) ?? { id: Number(id), name: t('common.reference.unavailable') });
     if (!ids.length || (currentLocale === previousLocale && ids.every((id) => available.has(id)))) return;
     const controller = new AbortController();
     onCleanup(() => controller.abort());
@@ -198,7 +198,7 @@ watch([storedSkills, locale], async ([ids, currentLocale], [, previousLocale], o
         const { data } = await loadReferencePage('skills', { params: { ids, per_page: 20, locale: currentLocale }, signal: controller.signal });
         if (controller.signal.aborted) return;
         const names = new Map(data.data.map((skill) => [skill.id, skill.name]));
-        skills.value = skills.value.map((skill) => ({ ...skill, name: names.get(skill.id) ?? skill.name }));
+        skills.value = skills.value.map((skill) => ({ ...skill, name: names.get(skill.id) || t('common.reference.unavailable') }));
     } catch {
         // IDs remain removable even when the reference lookup is unavailable.
     }
@@ -361,9 +361,13 @@ watch(selection, (next) => emit('draft', next));
             </template>
             <template #salary>
                 <div class="job-filter-fields" data-filter-group="salary">
-                    <FormField icon="currency" id="job-search-currency" name="salary_currency" :label="t(fieldLabels.salary_currency)" :required="Boolean(draft.salary_min || draft.salary_max)" :error="fieldError('salary_currency')">
+                    <FormField icon="currency" id="job-search-currency" name="salary_currency" :label="t(fieldLabels.salary_currency)"
+                        :required="Boolean(draft.salary_min || draft.salary_max)" :loading="currencies.loading.value"
+                        :error="currencies.error.value ? [t('common.reference.unavailable'), ...fieldError('salary_currency')] : fieldError('salary_currency')">
                         <FormSelect :model-value="draft.salary_currency ?? ''" :options="currencyOptions" :placeholder="t('jobs.ui.any')"
                             @update:model-value="setSalaryUnit('salary_currency', $event)" />
+                        <UiButton v-if="currencies.error.value" icon="refresh" type="button" size="sm" variant="secondary"
+                            @click="currencies.reload">{{ t('common.retry') }}</UiButton>
                     </FormField>
                     <FormField icon="calendar" id="job-search-period" name="salary_period" :label="t(fieldLabels.salary_period)" :required="Boolean(draft.salary_min || draft.salary_max)" :error="fieldError('salary_period')">
                         <FormSelect :model-value="draft.salary_period ?? ''" :options="periods" :placeholder="t('jobs.ui.any')"
@@ -413,7 +417,7 @@ watch(selection, (next) => emit('draft', next));
             </template>
         </UiAccordion>
 
-        <p v-if="experience.error.value || education.error.value || currencies.error.value || languages.error.value || benefits.error.value || contracts.error.value"
+        <p v-if="experience.error.value || education.error.value || languages.error.value || benefits.error.value || contracts.error.value"
             role="alert" class="px-4 pb-4 text-sm text-danger">{{ t('common.reference.unavailable') }}</p>
         <div v-if="!externalSubmit" class="job-filter-submit sticky bottom-0 layer-sticky border-t border-subtle bg-surface px-4 py-3">
             <UiButton icon="filters" type="submit" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>

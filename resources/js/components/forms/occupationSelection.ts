@@ -53,7 +53,12 @@ export function useOccupationLabels(props: OccupationProps, selection: () => Occ
         for (const entry of entries) known[kind].set(entryKey(props, kind, entry), entry);
     }
     function label(kind: Level, key: string) {
-        return local.value.get(key) ?? props.labels?.[key] ?? known[kind].get(key)?.name ?? key;
+        const entry = known[kind].get(key);
+        for (const candidate of [local.value.get(key), props.labels?.[key], entry?.name]) {
+            const name = candidate?.trim();
+            if (name && name !== key && name !== entry?.code && !/^\d+$/.test(name)) return name;
+        }
+        return language.text(!entry && resolving.value ? 'common.ui.loading' : 'common.reference.unavailable');
     }
     function parentOf(key: string) {
         const child = known.subcategories.get(key);

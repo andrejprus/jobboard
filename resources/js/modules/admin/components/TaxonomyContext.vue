@@ -48,8 +48,7 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                 </dl>
                 <div v-for="source in data.sources" :key="source.uri" class="space-y-1 text-sm text-muted">
                     <p class="flex flex-wrap items-baseline gap-x-2">
-                        <strong>{{ source.source }}</strong> {{ source.version }} {{ source.code }}
-                        <code class="break-all">{{ source.uri }}</code>
+                        <strong>{{ source.source }}</strong> {{ source.version }}
                     </p>
                     <dl class="flex flex-wrap gap-x-4 gap-y-1">
                         <div v-if="source.label_source" class="flex gap-2">
@@ -62,7 +61,7 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                 </div>
                 <div v-for="classification in data.classifications" :key="classification.registry_id" class="flex flex-wrap gap-2 text-sm">
                     <b>{{ t('admin.references.kinds.isco_groups') }}</b>
-                    <span>{{ classification.code }}</span> {{ classification.name }}
+                    {{ classification.name }}
                 </div>
                 <UiAccordion v-if="translationOrigins.length" :items="[{ id: 'translation-origins', label: t('admin.translations.languageCoverage') }]" :disabled="disabled">
                     <template #translation-origins>
@@ -93,7 +92,7 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                 <UiButton v-if="catalog !== 'audit-log' && auth.can('admin.audit')" icon="history" size="sm" variant="secondary"
                     :to="{ name: 'admin.audit-log', query: { reference_id: entry } }">{{ t('navigation.admin.audit-log') }}</UiButton>
             </nav>
-            <OccupationMergeEditor v-if="!catalog && data.merge_eligible" :key="entry" :entry="entry" :code="data.code" :disabled="disabled"
+            <OccupationMergeEditor v-if="!catalog && data.merge_eligible" :key="entry" :entry="entry" :disabled="disabled"
                 @locked="emit('locked', $event)" @merged="emit('merged', $event)" />
         </template>
     </div>

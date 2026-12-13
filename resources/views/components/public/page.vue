@@ -6,6 +6,7 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
   <main id="public-page-content" :data-job-search="routeIs('web.public.jobs') ? 'true' : null" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
     <PublicHeader :content="content" :lang="lang" :android-release="androidRelease" />
     <PublicBody :content="content" />
+    <PublicEurope v-if="content.europe" :groups="content.europe" :labels="labels" :lang="lang" />
 
     <div v-if="content.about" class="flex flex-wrap gap-3">
       <PortalRegistrationActions

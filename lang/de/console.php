@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'partner_link' => [
+        'invalid' => 'Bitte LV oder SE als Quelle angeben.',
+        'busy' => 'Diese Quelle wird bereits verarbeitet. Bitte später erneut versuchen.',
+        'description' => 'Importierte Stellenangebote mit Orten und Berufen verknüpfen',
+        'feed' => 'Nur eine Quelle verarbeiten (LV oder SE)',
+        'preview' => 'Änderungen anzeigen, ohne sie zu speichern',
+    ],
     'uzt' => ['description' => 'Öffentliche UŽT-Stellen prüfen und importieren'],
     'demo_review' => ['description' => 'Demodaten vor dem Löschen prüfen', 'confirm' => 'Vor --apply --confirm=<digest> zuerst --dry-run ausführen.'],
     'digests' => [

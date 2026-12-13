@@ -21,7 +21,7 @@ const remaining = computed(() => {
     return items.value.filter(({ value }) => !chosen.has(value));
 });
 const selected = computed(() => (model.value ?? []).map((value) => items.value.find((option) => Object.is(option.value, value))
-    ?? { value, label: props.missingLabel ?? String(value) }));
+    ?? { value, label: props.missingLabel ?? t('common.reference.unavailable') }));
 const canClear = computed(() => props.clearable && selected.value.length > 0 && !required.value && !locked.value);
 
 function select({ value }) {

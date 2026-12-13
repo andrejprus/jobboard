@@ -9,10 +9,12 @@ use App\Models\Companies\CompanyProfile;
 use App\Models\Geography\Country;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\PartnerVacancy;
+use App\Models\Jobs\UztVacancy;
 use App\Observers\JobCategories\OccupationObserver;
 use App\Services\JobCategories\LpkDataset;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use App\Support\Settings\ReferenceSearchTerms;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -306,5 +308,23 @@ final class ReferenceEntry extends Model
     public function parentSubcategoryJobs(): HasManyThrough
     {
         return $this->hasManyThrough(JobListing::class, JobFormDetails::class, 'subcategory_id', 'id', 'parent_id', 'job_id');
+    }
+
+    /** @return HasMany<PartnerVacancy, $this> */
+    public function partnerProfessions(): HasMany
+    {
+        return $this->hasMany(PartnerVacancy::class, 'profession_id');
+    }
+
+    /** @return HasMany<PartnerVacancy, $this> */
+    public function partnerBranches(): HasMany
+    {
+        return $this->hasMany(PartnerVacancy::class, 'subcategory_id');
+    }
+
+    /** @return HasMany<UztVacancy, $this> */
+    public function uztVacancies(): HasMany
+    {
+        return $this->hasMany(UztVacancy::class, 'profession_id');
     }
 }

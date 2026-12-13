@@ -14,15 +14,15 @@ import JobCertificationSelect from './JobCertificationSelect.vue';
 
 const props = defineProps({ form: Object, options: Object, errors: Object, selectedSkills: Array, reviewSkills: Boolean });
 const emit = defineEmits(['update:selectedSkills']);
-const label = (id) => props.selectedSkills.find((item) => item.id === id) ?? { id, name: String(id) };
+const language = useLanguageStore();
+const { text: uiText } = language;
+const label = (id) => props.selectedSkills.find((item) => item.id === id) ?? { id, name: uiText('common.reference.unavailable') };
 const requiredSkills = group('required_skill_ids');
 const preferredSkills = group('preferred_skill_ids');
 const languageLevels = computed(() => props.options.references.language_levels.map((row) => ({
     value: row.code === 'native' ? 'native' : row.code.toUpperCase(), label: row.name,
 })));
 const remaining = computed(() => 50 - props.form.required_skill_ids.length - props.form.preferred_skill_ids.length);
-const language = useLanguageStore();
-const { text: uiText } = language;
 const recommended = shallowRef(null);
 const savedCertifications = shallowRef([]);
 

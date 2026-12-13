@@ -124,7 +124,7 @@ onScopeDispose(() => cancellation.abort());
   <UiModal open size="lg" :busy="busy" :title="t('admin.translations.import')"
     :description="t(format === jsonFormat ? 'admin.translations.importHelp' : 'admin.translations.importFileHelp')" @close="$emit('close')">
     <div class="space-y-4">
-      <p class="text-sm text-secondary"><UiFlagLabel :locale="locale"><bdi>{{ locale }}</bdi></UiFlagLabel></p>
+      <p class="text-sm text-secondary"><UiFlagLabel :locale="locale" /></p>
       <FormField icon="file" id="translation-import-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
         <FormSelect :model-value="format" :options="formatOptions" @update:model-value="changeFormat" />
       </FormField>

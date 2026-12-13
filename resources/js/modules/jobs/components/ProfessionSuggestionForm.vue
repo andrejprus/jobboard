@@ -160,7 +160,7 @@ async function save() {
                 <div v-if="matches.length" role="status" class="min-w-0 wrap-anywhere rounded-md bg-surface-muted p-3 text-sm sm:col-span-2">
                     <p class="font-semibold">{{ t('jobForm.professionSuggestion.duplicates') }}</p>
                     <ul class="mt-1 grid gap-1">
-                        <li v-for="match in matches" :key="match.id">{{ match.name }} · {{ match.code }}</li>
+                        <li v-for="match in matches" :key="match.id">{{ match.name }}</li>
                     </ul>
                 </div>
                 <FormField id="suggestion-category" name="category_id" icon="category" :label="t('common.ui.professional-category')"

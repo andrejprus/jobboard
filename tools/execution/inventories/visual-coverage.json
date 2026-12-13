@@ -43,6 +43,16 @@
       "fixture": "static"
     },
     {
+      "name": "jobs-in-europe",
+      "path": "/jobs-in-europe",
+      "layout": "resources/js/components/layouts/PublicLayout.vue",
+      "component": "resources/js/modules/jobs/pages/EuropeJobsView.vue",
+      "access": [],
+      "redirect": false,
+      "scenario": null,
+      "fixture": "static"
+    },
+    {
       "name": "job-details",
       "path": "/jobs/:slug",
       "layout": "resources/js/components/layouts/PublicLayout.vue",

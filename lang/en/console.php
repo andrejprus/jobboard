@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'partner_link' => [
+        'invalid' => 'Choose LV or SE as the source.',
+        'busy' => 'This source is already being processed. Try again later.',
+        'description' => 'Link imported vacancies to locations and occupations',
+        'feed' => 'Process one source only (LV or SE)',
+        'preview' => 'Preview changes without saving them',
+    ],
     'uzt' => ['description' => 'Check and import public UŽT vacancies'],
     'demo_review' => ['description' => 'Review verified demo data before deletion', 'confirm' => 'Run --dry-run before --apply --confirm=<digest>.'],
     'digests' => [

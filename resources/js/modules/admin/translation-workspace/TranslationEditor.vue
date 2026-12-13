@@ -77,7 +77,7 @@ const views = computed(() => [
 const statusLabel = (status: TranslationStatus) => t(`enums.translation_status.${status}.label`, status);
 const compareOptions = computed(() => [
     { value: '', label: t('admin.translations.chooseLanguage') },
-    ...(props.languages ?? []).filter(({ code }) => code !== record.value.locale).map(({ code, name }) => ({ value: code, label: `${name} (${code})` })),
+    ...(props.languages ?? []).filter(({ code }) => code !== record.value.locale).map(({ code, name }) => ({ value: code, label: name })),
 ]);
 
 const history = useQuery({

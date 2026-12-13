@@ -8,7 +8,7 @@ test('mobile app page explains live updates and footer links include icons at co
         const main = page.getByRole('main');
         await expect(main.getByRole('heading', { level: 1, name: 'Portal Fixture on Android' })).toBeVisible();
         await expect(main.getByText(/changes to the website appear in the app/u)).toBeVisible();
-        await expect(main.getByRole('heading', { name: 'Find work that fits your life' })).toBeVisible();
+        await expect(main.getByRole('heading', { name: 'Search for jobs' })).toBeVisible();
         const release = page.locator('meta[name="android-release"]');
         if (await release.count()) {
             const link = main.getByRole('link', { name: 'Download APK', exact: true });

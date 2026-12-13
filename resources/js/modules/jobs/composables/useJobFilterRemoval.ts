@@ -27,19 +27,27 @@ export function useJobFilterRemoval(filters: Ref<SearchSelection>, apply: (next:
         cancel();
         const current = filters.value;
         // A shared mobile link may show chips before the picker has ever mounted.
-        // Only fetch missing relationships when removing a parent from that link.
-        if (key === 'category_ids' && value && current.subcategory_ids?.length) {
+        // Removing the final child must remove its parent from the query as well.
+        if ((key === 'category_ids' || key === 'subcategory_ids') && value
+            && current.category_ids?.length && current.subcategory_ids?.length) {
             const missing = current.subcategory_ids.filter((id) => !Object.hasOwn(parents, id));
             if (missing.length) {
                 request = new AbortController();
                 const { signal } = request;
                 try {
-                    const { data } = await loadReferencePage('subcategories', {
-                        signal, params: { ids: missing, per_page: missing.length, locale: language.current },
-                    });
-                    if (signal.aborted) return;
-                    for (const entry of data.data) {
-                        if (entry.category_id) parents[entry.id] = String(entry.category_id);
+                    for (let offset = 0; offset < missing.length; offset += 20) {
+                        const ids = missing.slice(offset, offset + 20);
+                        const { data } = await loadReferencePage('subcategories', {
+                            signal, params: { ids, per_page: ids.length, locale: language.current },
+                        });
+                        if (signal.aborted) return;
+                        for (const entry of data.data) {
+                            if (entry.category_id) parents[entry.id] = String(entry.category_id);
+                        }
+                        if (ids.some(id => !parents[id])) {
+                            failed.value = true;
+                            return;
+                        }
                     }
                 } catch {
                     if (!signal.aborted) failed.value = true;

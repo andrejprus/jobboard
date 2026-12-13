@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'partner_link' => [
+        'invalid' => 'Wybierz źródło LV lub SE.',
+        'busy' => 'Trwa już przetwarzanie danych z tego źródła. Spróbuj ponownie później.',
+        'description' => 'Powiąż zaimportowane oferty pracy z lokalizacjami i zawodami',
+        'feed' => 'Przetwórz dane tylko z jednego źródła (LV lub SE)',
+        'preview' => 'Pokaż zmiany bez ich zapisywania',
+    ],
     'uzt' => ['description' => 'Sprawdź i importuj publiczne oferty UŽT'],
     'demo_review' => ['description' => 'Sprawdź dane demonstracyjne przed usunięciem', 'confirm' => 'Przed --apply --confirm=<digest> uruchom --dry-run.'],
     'digests' => [

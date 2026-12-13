@@ -2,6 +2,7 @@
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { ApplicationMethod, JobContactVisibility } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
+import { useReferenceName } from '@/components/forms/referenceNames';
 import { computed, ref, watch } from 'vue';
 import { UiButton, UiCard, UiHeading } from '@/components/ui';
 import { fetchGeography, geographyDetail } from '@/modules/geography/api';
@@ -15,6 +16,7 @@ import { jobWorkLabels } from '../../utils/jobPresentation';
 const props = defineProps({ form: Object, options: Object, skills: Array });
 const { text: uiText } = useLanguageStore();
 const { locale } = useGeographyLabels();
+const countryName = useReferenceName('region', locale);
 const previewSizes = [
     { value: 'desktop', key: 'jobs.editor.preview.desktop' },
     { value: 'tablet', key: 'jobs.editor.preview.tablet' },
@@ -41,7 +43,8 @@ const location = computed(() => {
     const refs = props.options.references;
     return [
         cityName.value || place.city_name,
-        refs.countries.find((item) => item.code?.toUpperCase() === place.country?.toUpperCase())?.name ?? place.country,
+        refs.countries.find((item) => item.code?.toUpperCase() === place.country?.toUpperCase())?.name
+            ?? (place.country ? countryName(place.country) : undefined),
     ].filter(Boolean).join(', ');
 });
 const selectedSkills = computed(() => new Set([...props.form.required_skill_ids, ...props.form.preferred_skill_ids]));

@@ -63,12 +63,91 @@
   color: var(--ui-color-primary-hover);
 }
 
+.region-heading {
+  @include ui.surface(radius-xl);
+  @include ui.single-column(space-3);
+  position: relative;
+  padding: clamp(var(--ui-space-4), 3vw, var(--ui-space-8));
+  box-shadow: var(--ui-shadow-card);
+
+  > .region-map {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: min(52%, calc(var(--ui-grid-column-wide) * 2));
+    border-radius: inherit;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center right;
+    pointer-events: none;
+  }
+
+  > :not(.region-map) { position: relative; }
+
+  .discovery-heading, &.region-initial > :not(.region-map) { max-inline-size: 58%; }
+
+  h1 {
+    @include ui.centered-row(space-3);
+    font-size: clamp(var(--ui-font-page), 3vw, var(--ui-font-hero-max));
+    letter-spacing: var(--ui-tracking-heading);
+    line-height: var(--ui-line-heading);
+  }
+
+  .ui-country-flag { border-radius: var(--ui-border-width); }
+}
+
+.region-facts {
+  @include ui.centered-row(space-4, $wrap: wrap);
+  row-gap: var(--ui-space-1);
+  max-inline-size: 62%;
+  font-size: var(--ui-font-secondary);
+  font-weight: var(--ui-weight-semibold);
+
+  span { @include ui.centered-row(space-2); }
+  .ui-icon { color: var(--ui-color-info); }
+}
+
+.region-search {
+  @include ui.grid(space-3, minmax(0, 1fr) minmax(0, auto) minmax(0, auto));
+  align-items: end;
+  margin-block-start: var(--ui-space-2);
+
+  > .ui-button, [data-test='occupation-filter-open'] { white-space: normal; }
+}
+
+.location-browser { @include ui.single-column(space-4); }
+
+.location-tools, .location-group {
+  @include ui.surface(radius-xl);
+  box-shadow: var(--ui-shadow-card);
+  min-inline-size: 0;
+  padding: clamp(var(--ui-space-3), 2vw, var(--ui-space-6));
+}
+
+.location-tools {
+  @include ui.single-column(space-4);
+
+  .location-matches {
+    background: var(--ui-color-surface-muted);
+    border-radius: var(--ui-radius-pill);
+    padding: var(--ui-space-1) var(--ui-space-3);
+  }
+}
+
 .location-filters {
-  @include ui.grid(space-3, repeat(auto-fit, minmax(min(100%, 22em), 1fr)));
+  @include ui.grid(space-4, minmax(0, 1fr) auto);
   align-items: end;
 
   .form-choice {
     min-block-size: var(--ui-control-height);
+    padding-inline: var(--ui-space-4);
+    border-radius: var(--ui-radius-lg);
+    background-color: var(--ui-color-surface-muted);
+
+    &:has(:checked) {
+      background-color: var(--ui-color-info-bg);
+      color: var(--ui-color-info);
+    }
   }
 }
 
@@ -82,30 +161,55 @@
 }
 
 .location-letters {
-  @include ui.wrapping-row(space-1);
+  @include ui.grid(space-1, repeat(auto-fit, minmax(calc(var(--ui-space-8) + var(--ui-space-1)), 1fr)));
+  scroll-margin-block-start: var(--ui-space-4);
 
   .ui-link {
     @include ui.centered-grid(inline-grid);
-    min-inline-size: var(--ui-space-10);
     font-weight: var(--ui-weight-semibold);
-    background-color: var(--ui-color-info-bg);
+    background-color: var(--ui-color-surface-muted);
+    color: var(--ui-color-info);
+
+    &:is(:hover, :focus-visible) {
+      color: var(--ui-color-on-primary);
+      background-color: var(--ui-color-primary);
+    }
   }
+}
+
+.location-group {
+  padding-block-start: 0;
+  scroll-margin-block-start: var(--ui-space-3);
 }
 
 .location-letter {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--ui-layer-content);
-  background-color: var(--ui-color-canvas);
+  background-color: var(--ui-color-surface);
   @include ui.centered-row($justify: space-between);
   margin-block-end: var(--ui-space-2);
-  padding-block: var(--ui-space-2);
+  padding-block: var(--ui-space-3);
   border-block-end: var(--ui-border-width) solid var(--ui-color-border);
 
+  h3 {
+    @include ui.centered-row(space-3);
+    scroll-margin-block-start: var(--ui-space-4);
+  }
+
+  strong {
+    @include ui.square(space-10);
+    @include ui.centered-grid;
+    font-size: var(--ui-font-card);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-info-bg);
+    color: var(--ui-color-info);
+  }
+
   span {
-    margin-inline-start: var(--ui-space-2);
-    font-weight: var(--ui-weight-normal);
+    font-variant-numeric: tabular-nums;
     color: var(--ui-color-text-secondary);
+    font-size: var(--ui-font-secondary);
   }
 }
 
@@ -115,21 +219,74 @@
   > li {
     min-inline-size: 0;
     overflow-wrap: anywhere;
+    border-block-end: var(--ui-border-width) solid var(--ui-color-surface-muted);
   }
 
   .ui-link {
-    @include ui.centered-row(space-2);
-    padding-inline: var(--ui-space-2);
-    scroll-margin-block-start: calc(var(--ui-control-height) + var(--ui-space-4));
+    @include ui.centered-row(space-3);
+    min-block-size: var(--ui-space-12);
+    padding: var(--ui-space-2);
+    scroll-margin-block-start: calc(var(--ui-control-height) + var(--ui-space-8));
+    color: var(--ui-color-text);
+
+    &::after {
+      content: '';
+      flex-shrink: 0;
+      inline-size: var(--ui-space-2);
+      aspect-ratio: 1;
+      border-block-start: var(--ui-border-width) solid currentColor;
+      border-inline-end: var(--ui-border-width) solid currentColor;
+      transform: rotate(45deg);
+      color: var(--ui-color-text-secondary);
+    }
+
+    &:is(:hover, :focus-visible) { color: var(--ui-color-primary-hover); }
   }
 
   .ui-country-flag { flex-shrink: 0; }
+  .location-name { flex: 1; }
 
   .location-jobs {
     border-radius: var(--ui-radius-md);
     margin-inline-start: auto;
+    max-inline-size: 50%;
     padding: var(--ui-space-1) var(--ui-space-2);
-    background-color: var(--ui-color-info-bg);
+    background-color: var(--ui-color-success-bg);
+    color: var(--ui-color-success);
     font-size: var(--ui-font-small);
   }
+}
+
+@media (width < 64rem) {
+  .region-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .discovery-location-search { grid-column: 1 / -1; }
+    > * { max-inline-size: none; }
+  }
+
+  .region-heading > .region-map {
+    object-fit: contain;
+    object-position: top right;
+  }
+}
+
+@media (width < 40rem) {
+  .region-search, .location-filters { grid-template-columns: minmax(0, 1fr); }
+
+  .region-heading {
+    > .region-map {
+      inline-size: 46%;
+      block-size: calc(var(--ui-space-12) + var(--ui-space-4));
+      object-fit: cover;
+      object-position: 60% top;
+      opacity: 0.6;
+    }
+
+    .discovery-heading, &.region-initial > :not(.region-map) { max-inline-size: 72%; }
+    .discovery-heading h1 { font-size: var(--ui-font-card); }
+  }
+
+  .region-facts { max-inline-size: 100%; }
+  .location-letter .ui-button { max-inline-size: 70%; }
 }

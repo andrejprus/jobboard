@@ -25,7 +25,7 @@ final class ViewHelpers
             'appLocale' => app()->getLocale(),
             'languageTag' => str_replace('_', '-', $first),
             'direction' => ManagedLanguage::direction($first),
-            'upper' => strtoupper($first),
+            'languageName' => data_get(collect($first)->firstWhere('code', $second), 'native_name') ?: data_get(collect($first)->firstWhere('code', $second), 'name', ''),
             'guest' => auth()->guest(),
             'route' => route($first, $second ?? [], false),
             'routeIs' => request()->routeIs($first),

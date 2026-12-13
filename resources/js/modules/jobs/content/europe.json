@@ -1,0 +1,63 @@
+[
+    {
+        "code": "LT",
+        "label": "jobs.europe.lt",
+        "description": "jobs.europe.ltInfo",
+        "provider": "Užimtumo tarnyba",
+        "sites": []
+    },
+    {
+        "code": "LV",
+        "label": "jobs.europe.lv",
+        "description": "jobs.europe.lvInfo",
+        "provider": "Nodarbinātības valsts aģentūra (NVA)",
+        "sites": []
+    },
+    {
+        "code": "SE",
+        "label": "jobs.europe.se",
+        "description": "jobs.europe.seInfo",
+        "provider": "Arbetsförmedlingen · Platsbanken",
+        "sites": []
+    },
+    {
+        "code": "DE",
+        "label": "jobs.europe.de",
+        "description": "jobs.europe.deInfo",
+        "provider": "",
+        "sites": [
+            {
+                "name": "Bundesagentur für Arbeit",
+                "url": "https://www.arbeitsagentur.de/jobsuche/?suchbereich=jobs"
+            },
+            {
+                "name": "Make it in Germany",
+                "url": "https://www.make-it-in-germany.com/en/working-in-germany/job-listings/job-listings"
+            }
+        ]
+    },
+    {
+        "code": "FI",
+        "label": "jobs.europe.fi",
+        "description": "jobs.europe.fiInfo",
+        "provider": "",
+        "sites": [
+            {
+                "name": "Job Market Finland",
+                "url": "https://tyomarkkinatori.fi/en/personal-customers/vacancies"
+            }
+        ]
+    },
+    {
+        "code": "EU",
+        "label": "jobs.europe.eu",
+        "description": "jobs.europe.euInfo",
+        "provider": "",
+        "sites": [
+            {
+                "name": "EURES",
+                "url": "https://europa.eu/eures/portal/jv-se/home?lang=en"
+            }
+        ]
+    }
+]

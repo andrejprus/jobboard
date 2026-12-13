@@ -41,8 +41,10 @@ const countryName = (country: string) => displayName(language.current, 'region',
         <section v-if="hasCities" class="ui-section-flow" aria-labelledby="home-cities">
             <UiHeading id="home-cities" as="h2">{{ t('home.cities') }}</UiHeading>
             <ul role="list" class="divide-y divide-subtle">
-                <li v-for="city in cities" :key="JSON.stringify([city.country, city.name])" class="py-1">
-                    <UiButton :to="{ name: 'jobs', query: { city: city.name, country: city.country } }"
+                <li v-for="city in cities" :key="JSON.stringify([city.country, city.city_id ?? city.name])" class="py-1">
+                    <UiButton :to="{ name: 'jobs', query: city.city_id
+                        ? { country_code: city.country, region_id: city.region_id ?? undefined, city_id: city.city_id }
+                        : { city: city.name, country: city.country } }"
                         variant="ghost" icon="location" class="w-full text-start">
                         <UiCountryFlag :code="city.country" class="shrink-0" />
                         <span class="min-w-0 flex-1 wrap-anywhere font-semibold text-strong">

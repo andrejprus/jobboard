@@ -47,7 +47,9 @@ final class ResumeOccupationLabels
                 continue;
             }
             $name = $labels[$kind][$code] ?? null;
-            $lines[] = $name === null ? $code : ($field === 'category_key' ? $name : $code.' · '.$name);
+            if ($name !== null) {
+                $lines[] = $name;
+            }
         }
 
         return $lines;
@@ -62,7 +64,10 @@ final class ResumeOccupationLabels
                 ->whereIn('code', $batch)->where('active', true)->withoutInactiveAncestors()
                 ->get(['kind', 'code', 'name', 'labels']);
             foreach ($entries as $entry) {
-                $labels[$entry->kind][$entry->code] = ReferenceCatalog::label($entry, $locale);
+                $name = trim(ReferenceCatalog::label($entry, $locale));
+                if ($name !== '' && $name !== $entry->code) {
+                    $labels[$entry->kind][$entry->code] = $name;
+                }
             }
         }
 

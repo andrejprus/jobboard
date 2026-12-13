@@ -60,7 +60,6 @@ async function change(locale, close) {
           <span class="sr-only">{{ footer ? language.text('navigation.footer.language') : language.text('navigation.language.label') }}</span>
           <UiCountryFlag :locale="selected.code"><UiIcon name="languages" size="navigation" /></UiCountryFlag>
           <span :lang="selected.code" :dir="selected.direction ?? 'auto'" :class="footer ? 'min-w-0 truncate' : compact ? 'sr-only' : 'sr-only sm:not-sr-only sm:truncate'">{{ selected.label }}</span>
-          <span v-if="!footer" class="text-xs font-semibold uppercase" :class="{ 'sm:hidden': !compact }">{{ selected.code.split('-')[0] }}</span>
           <UiIcon name="expand" size="inline" />
         </UiButton>
       </template>

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'partner_link' => [
+        'invalid' => 'Vali allikaks LV või SE.',
+        'busy' => 'Seda allikat juba töödeldakse. Proovi hiljem uuesti.',
+        'description' => 'Seo imporditud tööpakkumised asukohtade ja ametitega',
+        'feed' => 'Töötle ainult ühte allikat (LV või SE)',
+        'preview' => 'Kuva muudatused ilma neid salvestamata',
+    ],
     'uzt' => ['description' => 'Kontrolli ja impordi avalikud UŽT tööpakkumised'],
     'demo_review' => ['description' => 'Kontrolli näidisandmeid enne kustutamist', 'confirm' => 'Käivita --dry-run enne käsku --apply --confirm=<digest>.'],
     'digests' => [

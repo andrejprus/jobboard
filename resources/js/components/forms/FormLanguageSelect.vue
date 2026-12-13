@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { fieldProps, useFormControl } from './formContext';
 import { fetchReferenceOptions } from './formCatalog';
+import { useReferenceName } from './referenceNames';
 import FormSelect from './FormSelect.vue';
 import FormError from './FormError.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -24,6 +25,7 @@ const choices = ref([]);
 const pending = ref(false);
 const error = ref('');
 const locale = computed(() => props.locale || language.current);
+const languageName = useReferenceName('language', locale);
 const optionsWithSelection = computed(() => {
     const options = props.options ?? choices.value;
     const value = model.value;
@@ -32,7 +34,7 @@ const optionsWithSelection = computed(() => {
         return options;
     }
 
-    return [...options, { value, label: String(value), disabled: true }];
+    return [...options, { value, label: languageName(value), disabled: true }];
 });
 
 watch(() => [props.options, locale.value, props.valueKey], async (_, __, onCleanup) => {

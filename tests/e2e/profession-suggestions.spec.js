@@ -96,7 +96,9 @@ test('the editor keeps a vacancy draft while an employer suggests a profession a
     await expect(field).toHaveAttribute('aria-invalid', 'true');
     await field.fill('Software developer');
     await expect(field).not.toHaveAttribute('aria-invalid', 'true');
-    await expect(form.getByRole('status').filter({ hasText: 'Possible matches' })).toContainText('251203');
+    const matches = form.getByRole('status').filter({ hasText: 'Possible matches' });
+    await expect(matches).toContainText('Software developer');
+    await expect(matches).not.toContainText('251203');
     await field.fill(name);
     await form.locator('#suggestion-description').fill(description);
     const aliases = form.locator('#suggestion-aliases');
@@ -217,7 +219,8 @@ test('the review queue links a catalog synonym and requires a reason before reje
     await page.setViewportSize({ width: 320, height: 900 });
     const queue = await openQueue(page, errors);
     const link = await review(page, queue, suggestionName, 'link');
-    await expect(link).toContainText('251203');
+    await expect(link).toContainText('Software developer');
+    await expect(link).not.toContainText('251203');
     await expect(link.getByText('Possible matches in the catalog', { exact: true })).toBeVisible();
     const field = link.locator('#suggestion-existing');
     await expect(field).toHaveAccessibleName(/Profession/);

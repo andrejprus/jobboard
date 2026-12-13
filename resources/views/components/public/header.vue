@@ -4,8 +4,12 @@ defineProps(['content', 'lang', 'androidRelease']);
 
 <template>
   <Breadcrumbs :items="content.breadcrumbs ?? []" />
-  <header class="ui-section-flow wrap-anywhere">
-    <h1 class="text-page-title" :lang="content.language">{{ content.title }}</h1>
+  <header class="ui-section-flow wrap-anywhere" :class="content.directoryFlag ? 'region-heading region-initial' : ''">
+    <img v-if="content.directoryFlag" class="region-map" src="/pwa/region-map.svg" alt="" width="640" height="220" />
+    <h1 class="text-page-title" :lang="content.language">
+      <img v-if="content.directoryFlag" class="ui-country-flag" :src="content.directoryFlag" width="32" height="24" alt="" />
+      {{ content.title }}
+    </h1>
     <UiContentLink v-if="content.company" purpose="record" class="justify-self-start" :href="linkTo(content.company.url, lang)">
       {{ content.company.name }}
     </UiContentLink>
@@ -21,6 +25,8 @@ defineProps(['content', 'lang', 'androidRelease']);
         <p class="text-xs text-secondary wrap-anywhere" dir="ltr">{{ content.android.digest }} · {{ androidRelease.sha256 }}</p>
       </template>
       <p v-else>{{ content.android.pending }}</p>
+      <UiAction icon="briefcase" class="justify-self-start" :href="route('web.public.jobs', lang)">{{ content.android.browse }}</UiAction>
+      <UiAction icon="map-pin" class="justify-self-start" :href="route('web.public.jobs-in-europe', lang)">{{ content.android.europe }}</UiAction>
     </template>
   </header>
 </template>

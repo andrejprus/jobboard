@@ -102,11 +102,11 @@ describe('occupation references', () => {
 
     it('lists missing locales without fallback and submits only the changed names of a source category', async () => {
         await open();
-        expect(wrapper.get('[data-test="data-row"]').text()).toContain('Missing in: PT, FR-CA');
+        expect(wrapper.get('[data-test="data-row"]').text()).toContain('Missing in: Portuguese, Canadian French');
         await edit(category.id);
         expect(form().element).toBe(document.activeElement);
         expect(wrapper.get('textarea[name="name"]').element.readOnly).toBe(true);
-        expect(wrapper.get('input[name="code"]').element.readOnly).toBe(true);
+        expect(wrapper.find('input[name="code"]').exists()).toBe(false);
         expect(wrapper.find('#reference-parent').exists()).toBe(false);
         expect(title('lt').element.readOnly).toBe(true);
         expect(title('pt').element.value).toBe('');
@@ -314,10 +314,10 @@ describe('occupation references', () => {
         await flushPromises();
         expect(parent.text()).toContain(category.name);
         expect(parent.attributes('aria-invalid')).toBeUndefined();
-        api.post.mockResolvedValueOnce({ data: { data: { code: 'new-subcategory' } } });
+        api.post.mockResolvedValueOnce({ data: { data: { code: 'new-subcategory', name: 'New subcategory' } } });
         await submit();
         expect(api.post).toHaveBeenCalledWith(path + '/subcategories', expect.objectContaining({ parent_id: 84 }), undefined);
-        expect(wrapper.get('#reference-search').element.value).toBe('new-subcategory');
+        expect(wrapper.get('#reference-search').element.value).toBe('New subcategory');
     });
 
     it('ignores a late result and preserves leading zeros in a bounded query', async () => {
@@ -340,7 +340,8 @@ describe('occupation references', () => {
         await vi.waitFor(() => expect(wrapper.find('[data-test="data-row"]').exists()).toBe(true));
         late.resolve(await page([profession]));
         await flushPromises();
-        expect(wrapper.get('[data-test="data-row"]').text()).toContain('011001');
+        expect(wrapper.get('[data-test="data-row"]').text()).not.toContain('011001');
+        expect(wrapper.get('[data-test="data-row"]').text()).toContain('Software developer');
         expect(wrapper.get('[data-test="data-row"]').text()).not.toContain('251203');
         expect(api.get).toHaveBeenCalledWith(path + '/professions', expect.objectContaining({
             params: { q: '011001', page: 1, per_page: 20, locale: 'en' },

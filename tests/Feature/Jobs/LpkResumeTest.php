@@ -62,18 +62,20 @@ final class LpkResumeTest extends TestCase
         $html = $this->get($version['preview_url'])->assertOk()->streamedContent();
         self::assertStringContainsString('Personal title &amp; original text', $html);
         self::assertStringContainsString('Programinės įrangos kūrėjas', $html);
-        self::assertStringContainsString('251203', $html);
+        self::assertStringNotContainsString('251203', $html);
+        self::assertStringNotContainsString('2512 · ', $html);
         self::assertStringNotContainsString('Software developer', $html);
-        $this->assertPdfContains($this->get($version['pdf_url'])->assertDownload('resume.pdf')->getContent(), '251203 · Programinės įrangos kūrėjas');
-        $this->assertPdfContains($this->postJson(self::API.'/preview', $draft)->assertOk()->getContent(), '251203');
+        $this->assertOccupationPdf($this->get($version['pdf_url'])->assertDownload('resume.pdf')->getContent(),
+            'Programinės įrangos kūrėjas', ['251203', '2512 · ']);
+        $this->assertOccupationPdf($this->postJson(self::API.'/preview', $draft)->assertOk()->getContent(),
+            'Programinės įrangos kūrėjas', ['251203', '2512 · ']);
 
         $military = $this->postJson($url.'/versions', self::DOCUMENT + ['profession_code' => '011001'])
             ->assertCreated()->assertJsonPath('data.versions.0.category_key', 'military')
             ->assertJsonPath('data.versions.0.subcategory_code', '0110')->assertJsonPath('data.versions.0.profession_code', '011001')
             ->json('data.versions.0');
         $pdf = $this->get($military['pdf_url'])->assertOk()->getContent();
-        $this->assertPdfContains($pdf, '0110 · ');
-        $this->assertPdfContains($pdf, '011001 · ');
+        $this->assertOccupationPdf($pdf, $dataset->rows['professions']['011001']['labels']['en'], ['011001', '0110 · ']);
         self::assertStringContainsString($dataset->rows['professions']['011001']['labels']['en'],
             $this->get($military['preview_url'])->assertOk()->streamedContent());
         Sanctum::actingAs($this->seeker());
@@ -113,6 +115,8 @@ final class LpkResumeTest extends TestCase
         $this->postJson(self::API, $payload + self::DEVELOPER)->assertUnprocessable();
         $this->getJson(self::API)->assertOk()->assertJsonPath('data.0.versions.0.profession_code', '251203');
         $this->getJson(self::API)->assertOk()->assertJsonPath('data.0.versions.0.occupation_label', null);
+        $this->assertOccupationPdf($this->get($resume['versions'][0]['pdf_url'])->assertOk()->getContent(),
+            self::DOCUMENT['content']['name'], ['251203', '2512 · ', 'Programinės įrangos kūrėjas']);
         $this->assertDatabaseCount(ResumeVersion::class, 1);
         self::assertCount(1, Storage::disk('local')->allFiles('resumes'));
     }
@@ -204,11 +208,15 @@ final class LpkResumeTest extends TestCase
         }
     }
 
-    private function assertPdfContains(string $pdf, string $code): void
+    /** @param list<string> $hidden */
+    private function assertOccupationPdf(string $pdf, string $name, array $hidden): void
     {
         self::assertStringStartsWith('%PDF-', $pdf);
         preg_match_all('/\/Filter\s*\/FlateDecode[^>]*>>\s*stream\r?\n(.*?)\r?\nendstream/s', $pdf, $streams);
         $contents = implode('', array_map(static fn (string $stream) => gzuncompress($stream), $streams[1]));
-        self::assertTrue(str_contains($contents, mb_convert_encoding($code, 'UTF-16BE', 'UTF-8')), 'Missing PDF text: '.$code);
+        self::assertStringContainsString(mb_convert_encoding($name, 'UTF-16BE', 'UTF-8'), $contents, 'Missing PDF text: '.$name);
+        foreach ($hidden as $code) {
+            self::assertStringNotContainsString(mb_convert_encoding($code, 'UTF-16BE', 'UTF-8'), $contents, 'Unexpected PDF code: '.$code);
+        }
     }
 }

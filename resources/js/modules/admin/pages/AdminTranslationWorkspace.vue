@@ -85,7 +85,7 @@ const languageNames = computed(() => new Map<string, string>(language.languages.
     code, name || native_name || code,
 ])));
 const options = computed(() => languages.value.map(({ code, name }) => ({
-    value: code, label: `${languageNames.value.get(code) ?? name} (${code})`,
+    value: code, label: languageNames.value.get(code) ?? name,
 })));
 const domainOptions = computed(() => [
     { value: '', label: t('admin.translations.allDomains') },

@@ -26,6 +26,7 @@ import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
+import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import { useLanguageStore } from '@/stores/language';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import { errorMessage } from '@/localization/apiErrors';
@@ -116,10 +117,10 @@ const canEdit = computed(() => authorized.value && errorState.value !== 'forbidd
 const hasTaxonomyIcon = computed(() => occupational.value || companyKinds.includes(kind.value));
 const inheritedIcon = computed(() => !form.icon_code && form.parent_id === (record.value?.parent_id ?? null) ? record.value?.default_icon : null);
 const localizedName = (row) => row.labels?.[language.current] || row.name;
-const rowLabel = (row) => [row.code, localizedName(row), row.missing_locales?.length ? t('admin.translations.missing') : '']
+const rowLabel = (row) => [localizedName(row), row.missing_locales?.length ? t('admin.translations.missing') : '']
     .filter(Boolean).join(' · ');
 const columns = computed(() => [
-    { key: 'id', labelKey: 'admin.ui.id' }, { key: 'code', labelKey: 'admin.ui.stable-code' }, { key: 'name', labelKey: 'common.recordName' },
+    { key: 'name', labelKey: 'common.recordName' },
     ...(occupational.value ? [{ key: 'missing_locales', labelKey: 'admin.references.localizedNames' }] : []),
     { key: 'sort_order', labelKey: 'admin.ui.order' }, { key: 'active', labelKey: 'common.ui.active' }, { key: 'registry_id', labelKey: 'admin.ui.registry-id' },
     ...(canEdit.value ? [{ key: 'edit', labelKey: 'common.ui.edit' }] : []),
@@ -285,7 +286,7 @@ async function save() {
         }
         const { data } = await saveEntry({ kind: kind.value, id: target.id, payload: changes });
         if (target !== record.value || !canEdit.value) return;
-        if (!target.id && occupational.value && data.code) search.value = data.code;
+        if (!target.id && occupational.value && data.name) search.value = data.name;
         saved.value = true;
         if (!listing.value) await queries.invalidateQueries({ queryKey: ['admin', viewer.value, language.current, 'references'] });
         else if (applied.value !== search.value.trim()) apply();
@@ -347,7 +348,7 @@ async function save() {
             <template #cell-missing_locales="{ value }">
               <UiText as="span" inherit v-if="value?.length" class="inline-flex items-center gap-2 wrap-anywhere">
                 <UiIcon name="languages" class="shrink-0" />
-                {{ t('admin.translations.missingLanguages', undefined, { languages: value.join(', ').toUpperCase() }) }}
+                {{ t('admin.translations.missingLanguages', undefined, { languages: value.map(code => displayName(language.current, 'language', code)).join(', ') }) }}
               </UiText>
               <UiText as="span" inherit v-else-if="Array.isArray(value)" class="inline-flex items-center gap-2">
                 <UiIcon name="success" class="shrink-0" />{{ t('admin.translations.metric.translated') }}
@@ -373,14 +374,14 @@ async function save() {
       class="ui-surface grid min-w-0 gap-4 p-5 text-sm sm:grid-cols-2" @submit="save">
       <FormErrorSummary :errors="fieldErrors" focus-on-error class="sm:col-span-2" />
       <UiHeading as="h2" id="reference-title" class="text-section-heading sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</UiHeading>
-      <LpkRecordNotice v-if="record.lpk" :code="record.code" :sodra-code="record.sodra_k6" />
+      <LpkRecordNotice v-if="record.lpk" />
       <FormField icon="edit" :label="t('common.recordName')" :required="!record.lpk" :readonly="record.lpk" name="name" :error="fieldErrors.name" :loading="busy">
         <FormTextarea v-if="record.lpk" :model-value="form.name" lang="en" dir="auto"
           class="field-sizing-content wrap-anywhere" :rows="Math.max(1, Math.ceil(form.name.length / 18))" />
         <FormInput v-else v-model="form.name" maxlength="150" dir="auto" />
       </FormField>
-      <FormField icon="verification" :label="t('admin.ui.stable-code')" name="code" :error="fieldErrors.code" :loading="busy">
-        <FormIdentifierInput v-model="form.code" :source="form.name" :readonly="!!record.id" :maxlength="80" pattern="[a-z0-9][a-z0-9_\-]*" :placeholder="t('admin.ui.generated-from-the-name')" />
+      <FormField v-if="!record.id" icon="verification" :label="t('admin.ui.stable-code')" name="code" :error="fieldErrors.code" :loading="busy">
+        <FormIdentifierInput v-model="form.code" :source="form.name" :maxlength="80" pattern="[a-z0-9][a-z0-9_\-]*" :placeholder="t('admin.ui.generated-from-the-name')" />
       </FormField>
       <FormField icon="sort" :label="t('admin.ui.sort-order')" required name="sort_order" :error="fieldErrors.sort_order" :loading="busy">
         <FormInput v-model.number="form.sort_order" type="number" min="0" max="100000" />

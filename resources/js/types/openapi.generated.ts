@@ -2097,6 +2097,7 @@ export type JobDiscoveryResponse = {
         "children": Array<JobDiscoveryNode>;
         "page": number;
         "last_page": number;
+        "partners"?: PartnerResults;
         "uzt"?: UztResults;
         "jobs_count": number | null;
         "latest_jobs": Array<PublicHomeJob>;
@@ -2482,6 +2483,12 @@ export type PartnerResults = {
 
 export type PartnerVacancy = {
     "number": string;
+    "country_id"?: number | null;
+    "region_id"?: number | null;
+    "city_id"?: number | null;
+    "category_id"?: number | null;
+    "subcategory_id"?: number | null;
+    "profession_id"?: number | null;
     "country": string;
     "title": string;
     "employer": string | null;
@@ -2937,6 +2944,7 @@ export type PublicHomeJob = {
 
 export type PublicHomeResponse = {
     "data": {
+        "partners"?: PartnerResults;
         "uzt"?: UztResults;
         "total_jobs": number;
         "total_hiring_companies": number;
@@ -2960,6 +2968,8 @@ export type PublicHomeResponse = {
         "cities": Array<{
             "name": string;
             "country": string;
+            "city_id"?: number;
+            "region_id"?: number | null;
             "jobs_count": number;
         }>;
     };

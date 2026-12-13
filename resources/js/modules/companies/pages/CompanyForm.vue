@@ -27,6 +27,7 @@ import { useReferenceOptions } from '@/components/forms/formCatalog';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { useLanguageStore } from '@/stores/language';
+import { useReferenceName } from '@/components/forms/referenceNames';
 import VerificationDocuments from '@/components/companies/VerificationDocuments.vue';
 import CompanyMediaEditor from '@/components/companies/CompanyMediaEditor.vue';
 import { basicFields, legalFields, privacyFields } from '../components/manager/companyManagementFields';
@@ -51,6 +52,7 @@ const managedProfileFields = [
 ];
 const managedCollections = ['offices', 'departments', 'contacts', 'company_social_links', 'catalog_selections', 'hiring_stages', 'certifications'];
 const language = useLanguageStore();
+const languageName = useReferenceName('language');
 const { text: t } = language;
 const { text: geoText } = useGeographyLabels();
 const verificationLabels = {
@@ -129,13 +131,14 @@ const industryOptions = computed(() => {
     if (!currentIndustry) return industries.options.value;
     const listed = industries.options.value.some(({ value }) => value === currentIndustry);
     return listed ? industries.options.value : [
-        { value: currentIndustry, label: data.value?.profile?.industry ?? String(currentIndustry) }, ...industries.options.value,
+        { value: currentIndustry, label: data.value?.profile?.industry || t(industries.loading.value ? 'common.ui.loading' : 'common.reference.unavailable') },
+        ...industries.options.value,
     ];
 });
 const languageOptions = computed(() => [
     ...languages.options.value,
     ...(current('company_languages') ?? []).filter((code) => !languages.options.value.some(({ value }) => value === code))
-        .map((code) => ({ value: code, label: code })),
+        .map((code) => ({ value: code, label: languageName(code) })),
 ]);
 
 function selectLocation(location) {

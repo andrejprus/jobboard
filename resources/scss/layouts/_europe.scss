@@ -1,0 +1,62 @@
+@use '../abstracts/mixins' as ui;
+
+@layer components {
+  .europe-page {
+    @include ui.single-column(space-8);
+    padding-block: clamp(var(--ui-space-4), 3vw, var(--ui-space-10));
+    overflow-wrap: anywhere;
+  }
+
+  .europe-heading {
+    @include ui.search-panel(3vw, radius-xl);
+    @include ui.centered-row(space-4, null, flex, wrap);
+    box-shadow: var(--ui-shadow-card);
+
+    > .ui-icon { color: var(--ui-color-info); }
+    > .ui-section-flow { flex: 1 1 var(--ui-grid-column-wide); }
+    .ui-button { white-space: normal; }
+  }
+
+  .europe-section { @include ui.single-column(space-4); }
+  .europe-grid {
+    @include ui.single-column(space-4);
+
+    @media (width >= 55rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .europe-country {
+    @include ui.surface(radius-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    padding: clamp(var(--ui-space-4), 2vw, var(--ui-space-6));
+    box-shadow: var(--ui-shadow-card);
+  }
+
+  .europe-identity {
+    @include ui.centered-row(space-3, null, flex, wrap);
+
+    .ui-country-flag {
+      inline-size: var(--ui-space-8);
+      block-size: var(--ui-space-6);
+      box-shadow: var(--ui-shadow-control);
+    }
+  }
+
+  .europe-count {
+    color: var(--ui-color-info);
+    font-size: var(--ui-font-secondary);
+    font-weight: var(--ui-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: auto;
+  }
+
+  .europe-actions {
+    @include ui.single-column(space-2);
+    margin-block-start: auto;
+    padding-block-start: var(--ui-space-2);
+    .ui-button { white-space: normal; }
+  }
+}

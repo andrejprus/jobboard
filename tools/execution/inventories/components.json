@@ -702,12 +702,6 @@
     "routes": []
   },
   {
-    "path": "resources/js/components/jobs/LpkCodes.vue",
-    "kind": "Общий",
-    "typed": true,
-    "routes": []
-  },
-  {
     "path": "resources/js/components/layouts/AdminLayout.vue",
     "kind": "Макет",
     "typed": false,
@@ -2124,6 +2118,12 @@
     ]
   },
   {
+    "path": "resources/js/modules/jobs/components/EuropeDestinations.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/ExternalVacancyCard.vue",
     "kind": "Модульный",
     "typed": true,
@@ -2470,6 +2470,14 @@
     ]
   },
   {
+    "path": "resources/js/modules/jobs/pages/EuropeJobsView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "jobs-in-europe"
+    ]
+  },
+  {
     "path": "resources/js/modules/jobs/pages/JobDetailView.vue",
     "kind": "Страница",
     "typed": false,
@@ -2625,6 +2633,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/public/components/AndroidGuide.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/public/components/AndroidRelease.vue",
     "kind": "Модульный",
     "typed": true,
@@ -2704,6 +2718,12 @@
   },
   {
     "path": "resources/js/modules/public/components/PolicyDocument.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/RecoveryPanel.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -3272,6 +3292,12 @@
   },
   {
     "path": "resources/views/components/public/directory.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/europe.vue",
     "kind": "Серверный",
     "typed": false,
     "routes": []

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'partner_link' => [
+        'invalid' => 'Pasirinkite šaltinį LV arba SE.',
+        'busy' => 'Šio šaltinio duomenys jau apdorojami. Bandykite dar kartą vėliau.',
+        'description' => 'Susieti importuotus darbo skelbimus su vietovėmis ir profesijomis',
+        'feed' => 'Apdoroti tik vieno šaltinio duomenis (LV arba SE)',
+        'preview' => 'Parodyti pakeitimus jų neišsaugant',
+    ],
     'uzt' => ['description' => 'Tikrinti ir įkelti viešus UŽT skelbimus'],
     'demo_review' => ['description' => 'Peržiūrėti patvirtintus bandomuosius duomenis prieš šalinimą', 'confirm' => 'Prieš --apply --confirm=<digest> paleiskite --dry-run.'],
     'digests' => [

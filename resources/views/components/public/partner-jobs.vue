@@ -3,7 +3,7 @@ defineProps(['partners', 'labels']);
 </script>
 
 <template>
-  <UiSection :title="labels[partners[0].country === 'LV' ? 'jobs.partners.sourceLv' : 'jobs.partners.sourceSe']">
+  <UiSection :title="labels['jobs.search.results']">
     <PublicExternalJob
       v-for="item in partners"
       :key="item.url"

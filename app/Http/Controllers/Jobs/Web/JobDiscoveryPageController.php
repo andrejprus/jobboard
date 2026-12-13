@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Jobs\Web;
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Http\Requests\Support\PublicPageRequest;
 use App\Http\Resources\Jobs\JobDiscoveryResource;
+use App\Http\Resources\Jobs\PartnerVacancyResource;
 use App\Http\Resources\Jobs\UztVacancyResource;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Queries\JobCategories\OccupationRecommendations;
@@ -115,6 +116,7 @@ final class JobDiscoveryPageController
             'publicContent' => ['title' => $title, 'intro' => $description, 'nodes' => $nodes,
                 'letters' => $letters, 'directoryFlag' => $letters ? PublicPage::countryFlag($page['filters']['country_code']) : null,
                 'uzt' => UztVacancyResource::collection($page['uzt']?->getCollection() ?? collect())->resolve($request),
+                'partners' => PartnerVacancyResource::collection($page['partners']?->getCollection() ?? collect())->resolve($request),
                 'jobs' => $page['latest_jobs'], 'companies' => $page['companies'], 'page' => $page['page'], 'lastPage' => $page['last_page'], 'path' => $path,
                 'breadcrumbs' => $breadcrumbs, 'popularProfessions' => $popular, ...$profile,
                 'searchPath' => $geographic || ! empty($page['filters'])

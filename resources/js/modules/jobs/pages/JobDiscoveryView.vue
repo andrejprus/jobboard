@@ -149,10 +149,12 @@ function changePage(next: number) {
     <UiRegion class="min-w-0 space-y-6 py-5 sm:py-6">
         <UiBreadcrumbs :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
         <JobDiscoveryHeading :title="title" :node="activeNode" :hierarchy="data?.hierarchy ?? []" :geography="geography"
-                :locale="localizedUrl" :show-jobs="Boolean(data && (data.jobs_count || geography))" :job-search="jobSearch" />
+                :locale="localizedUrl" :show-jobs="Boolean(data && (data.jobs_count || geography))" :job-search="jobSearch"
+                :jobs-count="data?.jobs_count" :place-count="data?.children.length">
 
-        <OccupationPicker v-if="data && (!geography || entry)" class="sm:max-w-md" multiple filter
-            :category="occupations.categories" :subcategory="occupations.subcategories" @apply="browseOccupations" />
+            <OccupationPicker v-if="data && (!geography || entry)" class="sm:max-w-md" multiple filter
+                :category="occupations.categories" :subcategory="occupations.subcategories" @apply="browseOccupations" />
+        </JobDiscoveryHeading>
         <MediaGallery v-if="geography && activeNode?.image" :images="[activeNode.image]" :title="activeNode.name"
             :synthetic="activeNode.image.synthetic" featured />
 

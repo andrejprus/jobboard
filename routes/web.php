@@ -71,6 +71,7 @@ Route::middleware([UseManagedLanguage::class, ApplySeoRedirect::class])->group(f
 
     Route::get('/', [PublicJobsPageController::class, 'home'])->name('web.public.home');
     Route::get('/jobs', [PublicJobsPageController::class, 'index'])->name('web.public.jobs');
+    Route::get('/jobs-in-europe', [PublicJobsPageController::class, 'europe'])->name('web.public.jobs-in-europe');
     Route::get('/companies', [CompanyPageController::class, 'index'])->name('web.public.companies');
     Route::get('/companies/{slug}', [CompanyPageController::class, 'show'])->name('web.public.company');
     Route::get('/about', InformationPageController::class)->name('web.public.about');

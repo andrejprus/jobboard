@@ -21,7 +21,8 @@ export const publicDiscoveryLinks = Object.values(discoveryRoots).map(({ path, l
 export const changelogLink = { to: pagePath('changelog'), label: changelogCopy.title, lang: 'lt' } as const;
 
 export const footerGroups = [
-    { labelKey: 'navigation.footer.findWork', links: [publicLinks.jobs, publicLinks.companies, ...publicDiscoveryLinks] },
+    { labelKey: 'navigation.footer.findWork', links: [publicLinks.jobs, publicLinks.companies, ...publicDiscoveryLinks,
+        { to: pagePath('jobs-in-europe'), labelKey: 'jobs.europe.title', icon: 'website' as const }] },
     { labelKey: 'navigation.footer.support', links: [...publicHelp, publicLinks.contact] },
     { labelKey: 'navigation.footer.aboutPlatform', links: [publicLinks.about, ...legalDocuments, cookieLink, accessibilityLink] },
 ] as const;

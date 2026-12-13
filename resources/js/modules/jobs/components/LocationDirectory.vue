@@ -89,34 +89,36 @@ function reset() {
 </script>
 
 <template>
-    <section class="ui-section-flow" aria-labelledby="location-title">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <UiHeading as="h2" id="location-title">{{ t('geography.cities') }}</UiHeading>
-            <span class="text-sm text-secondary tabular-nums" role="status" aria-atomic="true">
-                {{ t('geography.matches', undefined, { count: results.count, total: formatNumber(nodes.length, undefined, language.current) }) }}
-            </span>
-        </div>
-        <UiForm role="search" :aria-label="t('geography.cities')" @submit="focusFirstMatch">
-            <FormSearchActions class="location-filters">
-                <FormField id="location-query" name="location" icon="search" :label="t('geography.findCity')">
-                    <FormSearchInput v-model="query" autocomplete="off" @keydown.esc.prevent="reset" />
-                </FormField>
-                <template v-if="hasOpenings" #actions>
-                    <FormCheckbox v-model="openings" icon="jobs" :label="t('geography.withJobs')" />
-                </template>
-            </FormSearchActions>
-        </UiForm>
-        <nav v-if="results.count" id="location-letters" class="location-letters" :aria-label="t('geography.alphabet')">
-            <UiLink v-for="letter in results.groups.keys()" :key="letter" purpose="reference"
-                :href="'#location-' + letter" @click.prevent="jump('location-' + letter)">{{ letter }}</UiLink>
-        </nav>
-        <div v-else class="flex flex-wrap items-center gap-3">
-            <p>{{ t('geography.noMatches') }}</p>
-            <UiButton icon="clear" variant="secondary" @click="reset">{{ t('jobs.search.reset') }}</UiButton>
+    <section class="location-browser" aria-labelledby="location-title">
+        <div class="location-tools">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <UiHeading as="h2" id="location-title">{{ t('geography.cities') }}</UiHeading>
+                <span class="location-matches text-sm text-secondary tabular-nums" role="status" aria-atomic="true">
+                    {{ t('geography.matches', undefined, { count: results.count, total: formatNumber(nodes.length, undefined, language.current) }) }}
+                </span>
+            </div>
+            <UiForm role="search" :aria-label="t('geography.cities')" @submit="focusFirstMatch">
+                <FormSearchActions class="location-filters">
+                    <FormField id="location-query" name="location" icon="search" :label="t('geography.findCity')">
+                        <FormSearchInput v-model="query" autocomplete="off" @keydown.esc.prevent="reset" />
+                    </FormField>
+                    <template v-if="hasOpenings" #actions>
+                        <FormCheckbox v-model="openings" icon="jobs" :label="t('geography.withJobs')" />
+                    </template>
+                </FormSearchActions>
+            </UiForm>
+            <nav v-if="results.count" id="location-letters" class="location-letters" :aria-label="t('geography.alphabet')">
+                <UiLink v-for="letter in results.groups.keys()" :key="letter" purpose="reference"
+                    :href="'#location-' + letter" @click.prevent="jump('location-' + letter)">{{ letter }}</UiLink>
+            </nav>
+            <div v-else class="flex flex-wrap items-center gap-3">
+                <p>{{ t('geography.noMatches') }}</p>
+                <UiButton icon="clear" variant="secondary" @click="reset">{{ t('jobs.search.reset') }}</UiButton>
+            </div>
         </div>
         <section v-for="[letter, items] in results.groups" :key="letter" class="location-group" :aria-labelledby="'location-' + letter">
             <div class="location-letter">
-                <UiHeading as="h3" :id="'location-' + letter" tabindex="-1">{{ letter }} <span>{{ items.length }}</span></UiHeading>
+                <UiHeading as="h3" :id="'location-' + letter" tabindex="-1"><strong>{{ letter }}</strong><span>{{ items.length }}</span></UiHeading>
                 <UiButton icon="lucide:chevron-up" variant="ghost" size="sm" @click="jump('location-query')">
                     {{ t('geography.alphabet') }}
                 </UiButton>
@@ -125,7 +127,7 @@ function reset() {
                 <li v-for="{ node, link } in items" :key="node.id">
                     <UiLink purpose="record" class="discovery-branch" :to="link" :data-location-id="node.id">
                         <UiCountryFlag :code="node.country_code" />
-                        <span>{{ node.name }}</span>
+                        <span class="location-name">{{ node.name }}</span>
                         <span v-if="node.jobs_count" class="location-jobs">
                             {{ t('jobs.search.total', undefined, { count: node.jobs_count }) }}
                         </span>

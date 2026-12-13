@@ -18354,7 +18354,6 @@
                         "required": false,
                         "schema": {
                             "type": "array",
-                            "maxItems": 20,
                             "uniqueItems": true,
                             "items": {
                                 "type": "integer",
@@ -18368,7 +18367,6 @@
                         "required": false,
                         "schema": {
                             "type": "array",
-                            "maxItems": 20,
                             "uniqueItems": true,
                             "items": {
                                 "type": "integer",
@@ -24443,7 +24441,6 @@
                                     },
                                     "category_ids": {
                                         "type": "array",
-                                        "maxItems": 20,
                                         "uniqueItems": true,
                                         "items": {
                                             "anyOf": [
@@ -24460,7 +24457,6 @@
                                     },
                                     "subcategory_ids": {
                                         "type": "array",
-                                        "maxItems": 20,
                                         "uniqueItems": true,
                                         "items": {
                                             "anyOf": [
@@ -25065,7 +25061,6 @@
                                     },
                                     "category_ids": {
                                         "type": "array",
-                                        "maxItems": 20,
                                         "uniqueItems": true,
                                         "items": {
                                             "anyOf": [
@@ -25082,7 +25077,6 @@
                                     },
                                     "subcategory_ids": {
                                         "type": "array",
-                                        "maxItems": 20,
                                         "uniqueItems": true,
                                         "items": {
                                             "anyOf": [
@@ -42632,7 +42626,6 @@
                         "required": false,
                         "schema": {
                             "type": "array",
-                            "maxItems": 20,
                             "uniqueItems": true,
                             "items": {
                                 "type": "integer",
@@ -42646,7 +42639,6 @@
                         "required": false,
                         "schema": {
                             "type": "array",
-                            "maxItems": 20,
                             "uniqueItems": true,
                             "items": {
                                 "type": "integer",
@@ -56326,6 +56318,66 @@
                     "number": {
                         "type": "string"
                     },
+                    "country_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "region_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "city_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "category_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "subcategory_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "profession_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
                     "country": {
                         "type": "string"
                     },
@@ -56969,6 +57021,9 @@
                             "last_page": {
                                 "type": "integer"
                             },
+                            "partners": {
+                                "$ref": "#/components/schemas/PartnerResults"
+                            },
                             "uzt": {
                                 "$ref": "#/components/schemas/UztResults"
                             },
@@ -57289,6 +57344,9 @@
                     "data": {
                         "type": "object",
                         "properties": {
+                            "partners": {
+                                "$ref": "#/components/schemas/PartnerResults"
+                            },
                             "uzt": {
                                 "$ref": "#/components/schemas/UztResults"
                             },
@@ -57413,6 +57471,19 @@
                                         },
                                         "country": {
                                             "type": "string"
+                                        },
+                                        "city_id": {
+                                            "type": "integer"
+                                        },
+                                        "region_id": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
                                         },
                                         "jobs_count": {
                                             "type": "integer"

@@ -26,6 +26,8 @@ import android.window.OnBackInvokedDispatcher;
 public final class MainActivity extends Activity {
     private static final String APP_ORIGIN = "https://jobboard.prus.dev";
     private static final String START_URL = APP_ORIGIN + "/";
+    private static final String EUROPE_ACTION = "dev.prus.jobboard.action.JOBS_IN_EUROPE";
+    private static final String EUROPE_URL = APP_ORIGIN + "/jobs-in-europe";
     private static final int FILE_PICKER_REQUEST = 1401;
 
     private WebView webView;
@@ -125,10 +127,17 @@ public final class MainActivity extends Activity {
         setContentView(root);
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
-            webView.loadUrl(START_URL);
+            webView.loadUrl(EUROPE_ACTION.equals(getIntent().getAction()) ? EUROPE_URL : START_URL);
         } else {
             updateBackHandler(webView);
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // The launcher selects a fixed destination. Ignore any caller-supplied URLs or extras.
+        if (EUROPE_ACTION.equals(intent.getAction())) webView.loadUrl(EUROPE_URL);
     }
 
     private void configureSystemBars() {

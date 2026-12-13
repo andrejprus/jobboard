@@ -20,10 +20,14 @@ const props = defineProps<{
     locale?: string;
     geography: boolean;
     showJobs: boolean;
+    jobsCount?: number | null;
+    placeCount?: number;
     jobSearch: Record<string, number | string | undefined>;
 }>();
 const router = useRouter();
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
+const regional = computed(() => props.node?.kind === 'regions');
 const place = shallowRef<Place | null>(null);
 const kinds = { country: 'countries', region: 'regions', city: 'cities' } as const;
 const country = computed(() => props.hierarchy.find(({ kind }) => kind === 'countries'));
@@ -46,23 +50,35 @@ function openPlace() {
 </script>
 
 <template>
-    <div class="discovery-intro" :class="{ 'location-search-panel': geography }">
+    <div class="discovery-intro" :class="{ 'location-search-panel': geography, 'region-heading': regional }">
+        <img v-if="regional" class="region-map" src="/pwa/region-map.svg" alt="" width="640" height="220" />
         <PageHeader class="discovery-heading" :title="title" :description="node?.description ?? ''"
             :eyebrow="node?.kind === 'regions' || node?.kind === 'cities' ? country?.name : undefined">
             <template v-if="country?.country_code || node?.icon" #leading>
                 <UiCountryFlag v-if="country?.country_code" :code="country.country_code" />
                 <UiIcon v-else-if="node?.icon" :name="node.icon as IconName" size="category" class="text-primary" decorative />
             </template>
-            <template v-if="showJobs" #actions>
+            <template v-if="showJobs && !regional" #actions>
                 <UiButton icon="jobs" :to="{ name: 'jobs', query: jobSearch }">{{ t('navigation.browseJobs') }}</UiButton>
             </template>
         </PageHeader>
-        <UiForm v-if="geography" :key="scopeKey" class="discovery-location-search w-full min-w-0" @submit="openPlace">
-            <LocationSearchField v-model="place" :scope="scope">
-                <template #actions>
-                    <UiButton type="submit" icon="forward" :disabled="!place">{{ t('common.ui.open') }}</UiButton>
-                </template>
-            </LocationSearchField>
-        </UiForm>
+        <div v-if="regional" class="region-facts">
+            <span><UiIcon name="location" size="inline" />{{ t('geography.citiesCount', undefined, { count: placeCount ?? 0 }) }}</span>
+            <span><UiIcon name="jobs" size="inline" />{{ t('jobs.search.total', undefined, { count: jobsCount ?? 0 }) }}</span>
+        </div>
+        <div v-if="geography" :class="{ 'region-search': regional }">
+            <UiForm :key="scopeKey" class="discovery-location-search w-full min-w-0" @submit="openPlace">
+                <LocationSearchField v-model="place" :scope="scope">
+                    <template #actions>
+                        <UiButton type="submit" icon="forward" :disabled="!place">{{ t('common.ui.open') }}</UiButton>
+                    </template>
+                </LocationSearchField>
+            </UiForm>
+            <template v-if="regional">
+                <slot />
+                <UiButton v-if="showJobs" icon="jobs" :to="{ name: 'jobs', query: jobSearch }">{{ t('navigation.browseJobs') }}</UiButton>
+            </template>
+        </div>
     </div>
+    <slot v-if="!regional" />
 </template>

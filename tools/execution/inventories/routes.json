@@ -19,6 +19,15 @@
       "redirect": false
     },
     {
+      "path": "/jobs-in-europe",
+      "name": "jobs-in-europe",
+      "layout": "resources/js/components/layouts/PublicLayout.vue",
+      "component": "resources/js/modules/jobs/pages/EuropeJobsView.vue",
+      "access": [],
+      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "redirect": false
+    },
+    {
       "path": "/jobs/:slug",
       "name": "job-details",
       "layout": "resources/js/components/layouts/PublicLayout.vue",
@@ -8139,6 +8148,17 @@
       "method": "GET|HEAD",
       "name": "web.public.jobs",
       "action": "App\\Http\\Controllers\\Jobs\\Web\\PublicJobsPageController@index",
+      "middleware": [
+        "web",
+        "App\\Http\\Middleware\\Localization\\UseManagedLanguage",
+        "App\\Http\\Middleware\\Seo\\ApplySeoRedirect"
+      ]
+    },
+    {
+      "uri": "jobs-in-europe",
+      "method": "GET|HEAD",
+      "name": "web.public.jobs-in-europe",
+      "action": "App\\Http\\Controllers\\Jobs\\Web\\PublicJobsPageController@europe",
       "middleware": [
         "web",
         "App\\Http\\Middleware\\Localization\\UseManagedLanguage",

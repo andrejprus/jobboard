@@ -73,7 +73,7 @@ PREVIOUS_STATIC_FILES = frozenset((
 ))
 STATIC_FILES = PREVIOUS_STATIC_FILES | {
     'service-worker.js', 'pwa/icon-192.png', 'pwa/icon-maskable-512.png', 'pwa/apple-touch-icon.png',
-    'pwa/offline.css', 'pwa/offline.js',
+    'pwa/offline.css', 'pwa/offline.js', 'pwa/wayfinder.svg', 'pwa/region-map.svg',
 }
 WEB_FILES = STATIC_FILES | {'.htaccess', 'index.php', 'favicon.png', 'robots.txt'}
 PREVIOUS_STATIC_RULES = IMAGE_DIRECT_RULES.replace(

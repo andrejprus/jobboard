@@ -13,12 +13,14 @@ import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
+import { useReferenceName } from '@/components/forms/referenceNames';
 import CompanyCatalogPanel from './public/CompanyCatalogPanel.vue';
 import CompanyCertificationsPanel from './public/CompanyCertificationsPanel.vue';
 import CompanyWorkPolicies from './public/CompanyWorkPolicies.vue';
 
 const props = defineProps({ company: Object });
 const language = useLanguageStore();
+const languageName = useReferenceName('language');
 const label = (key) => language.text(`company.public.${key}`);
 const profile = computed(() => props.company?.profile ?? {});
 const published = computed(() => props.company?.sections ?? {});
@@ -26,15 +28,10 @@ const catalog = computed(() => published.value.catalog ?? {});
 const featuredOpenings = computed(() => (props.company?.jobs ?? []).slice(0, 2));
 const hasIntroduction = computed(() => Boolean(props.company?.description || profile.value.products_services));
 const localizedLanguages = computed(() => {
-    const labels = new Intl.DisplayNames([language.current], { type: 'language' });
     const rows = new Map((published.value.working_languages ?? []).map((row) => [row.code, row]));
     for (const code of profile.value.company_languages ?? []) {
         if (rows.has(code)) continue;
-        try {
-            rows.set(code, { code, label: labels.of(code) ?? code });
-        } catch {
-            rows.set(code, { code, label: code });
-        }
+        rows.set(code, { code, label: languageName(code) });
     }
     return [...rows.values()].sort((first, second) => Number(Boolean(second.is_primary)) - Number(Boolean(first.is_primary)));
 });

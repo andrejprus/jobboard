@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'partner_link' => [
+        'invalid' => 'Izvēlieties avotu LV vai SE.',
+        'busy' => 'Šī avota dati jau tiek apstrādāti. Mēģiniet vēlreiz vēlāk.',
+        'description' => 'Saistīt importētās vakances ar vietām un profesijām',
+        'feed' => 'Apstrādāt tikai viena avota datus (LV vai SE)',
+        'preview' => 'Parādīt izmaiņas, tās nesaglabājot',
+    ],
     'uzt' => ['description' => 'Pārbaudīt un importēt publiskās UŽT vakances'],
     'demo_review' => ['description' => 'Pārbaudīt demonstrācijas datus pirms dzēšanas', 'confirm' => 'Pirms --apply --confirm=<digest> palaidiet --dry-run.'],
     'digests' => [

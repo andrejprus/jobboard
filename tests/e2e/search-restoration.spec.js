@@ -10,6 +10,29 @@ const isResults = (response) => new URL(response.url()).pathname === '/api/jobs'
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
+test('a failed currency lookup can be retried without losing the salary draft', async ({ page }) => {
+    const path = '/api/v1/public/references/currencies';
+    await page.route(url => url.pathname === path, route => route.fulfill({ status: 429, json: {} }), { times: 1 });
+    await page.goto('/jobs?lang=en');
+    const rail = sidebar(page);
+    await rail.getByRole('button', { name: 'Salary', exact: true }).click();
+    const field = rail.locator('[data-form-field="salary_currency"]');
+    await expect(field.getByRole('alert')).toContainText('Could not load catalog options.');
+    await rail.locator('#job-search-salary_min').fill('1400');
+    const retry = field.getByRole('button', { name: 'Retry' });
+    const request = page.waitForResponse(response => new URL(response.url()).pathname === path);
+    await retry.press('Enter');
+    expect((await request).ok()).toBe(true);
+    await expect(field.getByRole('alert')).toHaveCount(0);
+    await expect(field.getByRole('combobox')).toHaveValue('EUR');
+    await expect(rail.locator('#job-search-salary_min')).toHaveValue('1400');
+    const results = page.waitForResponse(isResults);
+    await rail.getByRole('button', { name: 'Apply filters', exact: true }).click();
+    expect((await results).ok()).toBe(true);
+    expect(parameters(page).get('salary_currency')).toBe('EUR');
+    expect(parameters(page).get('salary_min')).toBe('1400');
+});
+
 test('one application preserves the branch, city and pay in history and on reload', async ({ page }) => {
     await page.goto('/jobs?lang=en');
     await search(page).fill(title);

@@ -2,21 +2,20 @@
 
 namespace App\Queries\Jobs;
 
-use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\BooleanSearch;
+use App\Filters\Jobs\ExternalTaxonomy;
 use App\Filters\Jobs\JobSearchFilters;
-use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Geography\Country;
 use App\Models\Jobs\UztVacancy;
-use App\Rules\Jobs\JobTaxonomyFilters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final class UztSearch
 {
     /** Unsupported requirements cannot be inferred from open data. */
-    private const SUPPORTED = ['q', 'search', 'location', 'country_code', 'region_id', 'city_id', 'category_id', 'category_ids', 'category_key',
+    private const SUPPORTED = ['q', 'search', 'location', 'country_code', 'country_id', 'region_id', 'city_id', 'category_id', 'category_ids', 'category_key',
         'subcategory_id', 'subcategory_ids', 'subcategory_code', 'profession_id', 'profession_ids', 'profession_code',
         'salary_currency', 'salary_period', 'salary_min', 'salary_max', 'sort', 'page', 'has_salary', 'only_new', 'published_within'];
 
@@ -26,8 +25,25 @@ final class UztSearch
      * @return LengthAwarePaginator<int,UztVacancy>|null */
     public function page(array $filters, int $page, int $size = 10): ?LengthAwarePaginator
     {
+        $query = $this->query($filters);
+        if (! $query) {
+            return null;
+        }
+        $sort = JobSearchSort::tryFrom($filters['sort'] ?? '') ?? JobSearchSort::Relevance;
+        if ($sort->sortsSalary()) {
+            $query->orderBy('pay', $sort === JobSearchSort::SalaryAsc ? 'asc' : 'desc');
+        }
+
+        return $query->orderBy('published_on', $sort === JobSearchSort::Oldest ? 'asc' : 'desc')
+            ->orderByDesc('id')->paginate($size, page: $page);
+    }
+
+    /** @return Builder<UztVacancy>|null */
+    public function query(array $filters): ?Builder
+    {
         if (array_diff(array_keys(array_filter($filters)), self::SUPPORTED) ||
-            strtoupper($filters['country_code'] ?? 'LT') !== 'LT') {
+            strtoupper($filters['country_code'] ?? 'LT') !== 'LT' ||
+            (isset($filters['country_id']) && ! Country::query()->whereKey($filters['country_id'])->where('code', 'LT')->where('is_active', true)->exists())) {
             return null;
         }
         $query = UztVacancy::query()->available();
@@ -35,21 +51,9 @@ final class UztSearch
             $this->geography->constrain($query, isset($filters['region_id']) ? (int) $filters['region_id'] : null,
                 isset($filters['city_id']) ? (int) $filters['city_id'] : null);
         }
-        $categories = JobTaxonomyFilters::ids($filters, 'category_id');
-        $branches = JobTaxonomyFilters::ids($filters, 'subcategory_id');
-        $roles = JobTaxonomyFilters::ids($filters, 'profession_id');
-        if ($categories || $branches || $roles) {
-            $query->whereHas('profession', static function (Builder $profession) use ($categories, $branches, $roles) {
-                $profession->where('active', true)->withoutInactiveAncestors();
-                if ($roles) {
-                    $profession->whereKey($roles);
-                }
-                if ($categories || $branches) {
-                    self::matchPaths($profession, $categories, $branches);
-                }
-            });
-        }
-        if ($text = trim($filters['q'] ?? $filters['search'] ?? '')) {
+        ExternalTaxonomy::apply($query, $filters);
+        $text = trim($filters['q'] ?? $filters['search'] ?? '');
+        if ($text !== '') {
             BooleanSearch::apply($query, $text, static function (Builder $q, string $term) {
                 if (preg_match('/^C\s*\+?\s*E$/iD', $term)) {
                     $q->whereLike('lpk', '8332%');
@@ -57,11 +61,7 @@ final class UztSearch
                     return;
                 }
                 BooleanSearch::whereContainsAny($q, ['title', 'employer', 'municipality', 'summary', 'lpk', 'number'], [$term]);
-                $q->orWhereHas('profession', static function (Builder $role) use ($term) {
-                    /** @var Builder<ReferenceEntry> $role */
-                    $role->where('active', true)->withoutInactiveAncestors();
-                    BooleanSearch::whereContains($role, 'search_terms', $term);
-                });
+                ExternalTaxonomy::orWhereProfessionContains($q, $term);
             });
         }
         if (! empty($filters['location'])) {
@@ -87,46 +87,12 @@ final class UztSearch
             if (isset($filters['salary_max'])) {
                 $query->where('pay', '<=', $filters['salary_max']);
             }
-            if ($sort->sortsSalary()) {
-                $query->orderBy('pay', $sort === JobSearchSort::SalaryAsc ? 'asc' : 'desc');
-            }
         }
         if (! empty($filters['only_new']) || ! empty($filters['published_within'])) {
             $days = min((int) ($filters['published_within'] ?? 30), ! empty($filters['only_new']) ? 7 : 30);
             $query->where('published_on', '>=', now(UztVacancy::ZONE)->subDays($days)->toDateString());
         }
-        $query->orderBy('published_on', $sort === JobSearchSort::Oldest ? 'asc' : 'desc')->orderByDesc('id');
 
-        return $query->paginate($size, page: $page);
-    }
-
-    /**
-     * The feed has a profession, but no employer-chosen branch. Match any
-     * enabled path, including professions attached directly to a whole category.
-     *
-     * @param  Builder<ReferenceEntry>  $profession
-     * @param  list<int>  $categories
-     * @param  list<int>  $branches
-     */
-    private static function matchPaths(Builder $profession, array $categories, array $branches): void
-    {
-        $whole = $branches === [] ? $categories : [];
-        if ($branches && count($categories) > 1) {
-            $whole = JobSearchFilters::wholeCategories($categories, $branches);
-        }
-        $path = static function (Builder $entries) use ($whole, $branches): void {
-            $entries->where($entries->getModel()->qualifyColumn('active'), true)
-                ->where(static function (Builder $choices) use ($whole, $branches): void {
-                    $choices->whereKey($branches);
-                    if ($whole !== []) {
-                        $root = static fn (Builder $roots) => $roots
-                            ->where($roots->getModel()->qualifyColumn('kind'), ReferenceKind::Categories)
-                            ->where($roots->getModel()->qualifyColumn('active'), true)
-                            ->whereIn($roots->getModel()->qualifyColumn('native_id'), $whole);
-                        $choices->orWhere($root)->orWhereHas('parent', $root);
-                    }
-                });
-        };
-        $profession->where(static fn (Builder $paths) => $paths->whereHas('parent', $path)->orWhereHas('secondaryBranches', $path));
+        return $query;
     }
 }

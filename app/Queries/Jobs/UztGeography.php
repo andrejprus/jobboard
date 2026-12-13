@@ -97,12 +97,13 @@ final class UztGeography
      *
      * @phpstan-impure
      *
+     * @param  Builder<UztVacancy>|null  $matches
      * @return array{countries: array<int,int>, regions: array<int,int>, cities: array<int,int>}
      */
-    public function counts(): array
+    public function counts(?Builder $matches = null): array
     {
         $counts = ['countries' => [], 'regions' => [], 'cities' => []];
-        $totals = $this->totals();
+        $totals = $matches ? $this->scan($matches) : $this->totals();
         if (! $totals['total']) {
             return $counts;
         }
@@ -153,8 +154,9 @@ final class UztGeography
         return $counts;
     }
 
-    /** @return array{total:int,places:array<string,int>} */
-    private function scan(): array
+    /** @param Builder<UztVacancy>|null $matches
+     * @return array{total:int,places:array<string,int>} */
+    private function scan(?Builder $matches = null): array
     {
         $known = [];
         foreach (self::MUNICIPALITIES as $municipalities) {
@@ -166,7 +168,7 @@ final class UztGeography
         }
         $total = 0;
         $places = [];
-        foreach (UztVacancy::query()->available()->select('municipality')->cursor() as $vacancy) {
+        foreach (($matches ?? UztVacancy::query()->available())->select('municipality')->cursor() as $vacancy) {
             $total++;
             $name = $vacancy->municipality;
             if (isset($known[$name])) {

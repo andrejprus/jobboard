@@ -157,7 +157,7 @@ class DeployCommandTest(unittest.TestCase):
         files = ['jobboard/resources/contracts/core.json', 'jobboard/resources/contracts/openapi.json',
                  'jobboard/resources/fonts/seo/MedeoSans-Regular.ttf', 'public_html/service-worker.js', 'public_html/pwa/icon-192.png',
                  'public_html/pwa/icon-maskable-512.png', 'public_html/pwa/apple-touch-icon.png',
-                 'public_html/pwa/medeo.css', 'public_html/pwa/offline.css', 'public_html/pwa/offline.js']
+                 'public_html/pwa/medeo.css', 'public_html/pwa/offline.css', 'public_html/pwa/offline.js', 'public_html/pwa/wayfinder.svg', 'public_html/pwa/region-map.svg']
         for folder in ['pwa/fonts', 'maps']:
             files.extend('public_html/' + path.relative_to(PROJECT / 'public').as_posix()
                          for path in (PROJECT / 'public' / folder).iterdir() if path.is_file() and not path.name.startswith('.'))

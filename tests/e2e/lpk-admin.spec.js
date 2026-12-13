@@ -43,7 +43,7 @@ async function edit(page, entry) {
     if (await collapsed.count()) await collapsed.locator('summary').press('Enter');
     await button.press('Enter');
     await expect(editor(page)).toBeFocused();
-    await expect(editor(page).locator('[name="code"]')).toHaveValue(entry.code);
+    await expect(editor(page).locator('[name="code"]')).toHaveCount(0);
 }
 
 async function submit(page, method, path, status = 200) {
@@ -87,7 +87,7 @@ test('official occupations retain source fields, unsaved edits and leading zeros
     expect(record.missing_locales).toEqual([]);
     await edit(page, record);
     await expect(editor(page).locator('textarea[name^="labels."]')).toHaveCount(12);
-    for (const selector of ['input[name="code"]', 'textarea[name="name"]', '#reference-parent', 'textarea[name="labels.lt"]']) {
+    for (const selector of ['textarea[name="name"]', '#reference-parent', 'textarea[name="labels.lt"]']) {
         await expect(editor(page).locator(selector)).toHaveJSProperty('readOnly', true);
     }
     await expect(title(page, 'lt')).toHaveValue('Programinės įrangos kūrėjas');
@@ -188,9 +188,9 @@ test('only roots can parent new branches and missing languages remain visible af
     const created = await submit(page, 'POST', api + '/subcategories', 201);
     expect(created.request().postDataJSON()).toMatchObject({ parent_id: root.registry_id, labels: { lt: 'Prieinamumo testavimas' } });
     const row = (await created.json()).data;
-    await expect(search(page)).toHaveValue(code);
+    await expect(search(page)).toHaveValue(row.name);
     await edit(page, row);
-    await expect(page.getByText(/Missing in: .*EN/).first()).toBeVisible();
+    await expect(page.getByText(/Missing in: .*English/).first()).toBeVisible();
     await expect(title(page, 'en')).toHaveValue('');
     await expect(title(page, 'lt')).toHaveValue('Prieinamumo testavimas');
     await title(page, 'en').fill('Accessibility test engineering');

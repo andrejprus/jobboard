@@ -46,7 +46,8 @@ const { rows: results, loading: pending, failed: error, loadMore } = useOptionSe
 const ids = computed(() => Array.isArray(model.value) ? model.value : model.value == null ? [] : [model.value]);
 const selections = computed(() => ids.value.map((value) => ({
     value,
-    label: added.value[value] ?? props.selected.find((option) => option.type === props.kind && option.id === value)?.title ?? String(value),
+    label: added.value[value] ?? props.selected.find((option) => option.type === props.kind && option.id === value)?.title
+        ?? language.text('common.reference.unavailable'),
 })));
 const available = computed(() => results.value.filter(({ value }) => !ids.value.includes(value)));
 const limit = computed(() => ids.value.length >= (props.multiple ? 20 : 1));

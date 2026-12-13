@@ -160,7 +160,7 @@ async function submit() {
                     <UiDescriptionItem v-if="row.possible_duplicates.length" icon="comparison" class="sm:col-span-2"
                         :label="t('jobForm.professionSuggestion.duplicates')" term-class="font-semibold">
                         <ul>
-                            <li v-for="match in row.possible_duplicates" :key="match.id">{{ match.name }} · {{ match.code }}</li>
+                            <li v-for="match in row.possible_duplicates" :key="match.id">{{ match.name }}</li>
                         </ul>
                     </UiDescriptionItem>
                     <UiDescriptionItem v-if="row.review_note" icon="document" :label="t('admin.references.professionSuggestions.note')" term-class="font-semibold">

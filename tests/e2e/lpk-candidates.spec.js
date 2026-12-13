@@ -27,8 +27,8 @@ async function changeLanguage(page, code) {
 async function chooseDeveloper(page, field) {
     await field.fill('251203');
     const option = page.getByRole('listbox').getByRole('option').first();
-    await expect(option).toContainText('251203');
     await expect(option).toContainText(english);
+    await expect(option).not.toContainText(developer.profession_code);
     await expect(field).toHaveAttribute('aria-activedescendant', await option.getAttribute('id'));
     await field.press('Enter');
     await expect(field).toHaveValue(english);
@@ -45,6 +45,7 @@ async function chooseDeveloperBranch(page, prefix) {
     await expect(branch).toHaveJSProperty('value', developer.subcategory_code);
     await expect(category).toContainText('IT, programming and data');
     await expect(branch).toContainText('Software developers');
+    await expect(branch).not.toContainText(developer.subcategory_code);
 }
 
 function collectErrors(page, { guest = false } = {}) {

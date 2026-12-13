@@ -7,6 +7,7 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import { useLanguageStore } from '@/stores/language';
 import type { PublicHomeResponse } from '@/types/openapi.generated';
 
+const PartnerVacancies = defineAsyncComponent(() => import('@/modules/jobs/components/PartnerVacancies.vue'));
 const UztVacancies = defineAsyncComponent(() => import('@/modules/jobs/components/UztVacancies.vue'));
 const StateBlock = defineAsyncComponent(() => import('@/components/feedback/StateBlock.vue'));
 
@@ -24,7 +25,8 @@ const { text: t } = useLanguageStore();
         <JobListSkeleton v-if="loading && !overview" :label="t('jobs.search.loading')" :columns="3" compact />
         <StateBlock v-else-if="error && !overview" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="$emit('retry')" />
         <JobList v-else-if="overview?.latest_jobs.length" :jobs="overview.latest_jobs" :columns="3" variant="compact" load-logos-when-visible />
-        <StateBlock v-else-if="!overview?.uzt?.data.length" :title="t('home.noOpenJobs')" />
+        <StateBlock v-else-if="!overview?.uzt?.data.length && !overview?.partners?.data.length" :title="t('home.noOpenJobs')" />
+        <PartnerVacancies v-if="overview?.partners?.data.length" :items="overview.partners.data" />
         <UztVacancies v-if="overview?.uzt?.data.length" :items="overview.uzt.data" />
     </section>
 </template>

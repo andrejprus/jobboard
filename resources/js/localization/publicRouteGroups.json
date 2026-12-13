@@ -2,6 +2,7 @@
     "common": ["common", "components", "navigation", "errors", "editor", "jobs", "offers"],
     "policy": ["public"],
     "faq": ["home", "public", "auth", "faq"],
+    "jobs-in-europe": [],
     "job-locations": ["home", "geography", "media"],
     "job-categories": ["home", "geography"],
     "home": ["home", "geography", "public", "candidate"],

@@ -30,6 +30,7 @@ use App\Enums\System\SortDirection;
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Enums\TranslationManagement\TranslationExchangeFormat;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Filters\Jobs\JobSearchFilters;
 use App\Http\Requests\Applications\SearchAdminApplicationsRequest;
 use App\Http\Requests\Media\ImageVariantRequest;
 
@@ -74,7 +75,9 @@ $jobAmount = ['type' => 'string', 'pattern' => '^(?:0|[1-9][0-9]{0,8})(?:[.][0-9
 $jobFlags = array_fill_keys(['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new', 'business_travel_required'],
     ['type' => 'integer', 'enum' => [0, 1]]);
 $jobLists = [
-    ...array_fill_keys(['category_ids[]', 'subcategory_ids[]', 'profession_ids[]', 'certifications[]'],
+    ...array_fill_keys(['category_ids[]', 'subcategory_ids[]'],
+        ['type' => 'array', 'uniqueItems' => true, 'items' => $id]),
+    ...array_fill_keys(['profession_ids[]', 'certifications[]'],
         ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id]),
     'skills[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
     'languages[]' => ['type' => 'array', 'maxItems' => 12, 'uniqueItems' => true, 'items' => $text(20)],
@@ -90,7 +93,7 @@ $jobSearch = [
     'radius_km' => [...$id, 'maximum' => 500, 'description' => 'Радиус от города с координатами, в пределах выбранной страны.'],
     'salary_min' => $jobAmount, 'salary_max' => $jobAmount,
     'salary_currency' => ['type' => 'string', 'pattern' => '^[A-Z]{3}$'],
-    'salary_period' => ['type' => 'string', 'enum' => [...SalaryPeriod::values(), \App\Filters\Jobs\JobSearchFilters::AS_REPORTED],
+    'salary_period' => ['type' => 'string', 'enum' => [...SalaryPeriod::values(), JobSearchFilters::AS_REPORTED],
         'description' => 'reported сравнивает опубликованные суммы без пересчёта времени. Для конкретного периода требуется подтверждённая единица оплаты.'],
     'experience_level' => $text(80), 'education_level' => $text(80),
     'published_within' => $backed(JobDateFilter::class),

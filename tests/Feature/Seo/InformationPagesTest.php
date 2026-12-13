@@ -126,7 +126,7 @@ final class InformationPagesTest extends TestCase
             ->assertSee('id="public-page-content"', false)
             ->assertSee('Fixture Portal on Android')
             ->assertSee('changes to the website appear in the app')
-            ->assertSee('Find work that fits your life')
+            ->assertSee('Search for jobs')
             ->assertSee('APK is being prepared')
             ->assertSee('href="/jobs?lang=en"', false)
             ->assertDontSee('.apk', false)

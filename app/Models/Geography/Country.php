@@ -2,6 +2,7 @@
 
 namespace App\Models\Geography;
 
+use App\Models\Jobs\PartnerVacancy;
 use Database\Factories\Geography\CountryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -58,5 +59,11 @@ class Country extends Model
     public function discoveryJobs(): DiscoveryJobs
     {
         return new DiscoveryJobs($this);
+    }
+
+    /** @return HasMany<PartnerVacancy, $this> */
+    public function partnerVacancies(): HasMany
+    {
+        return $this->hasMany(PartnerVacancy::class, 'country_id');
     }
 }

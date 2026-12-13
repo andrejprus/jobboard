@@ -103,6 +103,7 @@ export const pageTemplates = {
     "job-locations": "/job-locations",
     "job-locations-detail": "/job-locations/:kind/:entry",
     "jobs": "/jobs",
+    "jobs-in-europe": "/jobs-in-europe",
     "login": "/login",
     "mobile-app": "/mobile-app",
     "privacy": "/privacy",

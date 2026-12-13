@@ -40,7 +40,8 @@ let focusOpensList = true;
 
 const options = computed(() => optionList(props.options));
 const selected = computed(() => options.value.find((option) => Object.is(option.value, model.value)));
-const displayedValue = computed(() => selected.value?.label ?? props.selectedLabel ?? (model.value == null ? '' : String(model.value)));
+const displayedValue = computed(() => selected.value?.label ?? props.selectedLabel ?? (model.value == null || model.value === ''
+    ? '' : props.allowCustomValue ? String(model.value) : t('common.reference.unavailable')));
 const visibleChoices = computed(() => {
     const term = props.filter && filtered.value ? text.value.trim().toLocaleLowerCase() : '';
     return term ? options.value.filter((option) => option.label.toLocaleLowerCase().includes(term)) : options.value;

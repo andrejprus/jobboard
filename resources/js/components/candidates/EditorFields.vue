@@ -23,6 +23,7 @@ import { useOccupationSelection } from '@/components/forms/useOccupationSelectio
 import { fetchReferenceOptions } from '@/components/forms/formCatalog';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { useLanguageStore } from '@/stores/language';
+import { useReferenceName } from '@/components/forms/referenceNames';
 import ProfileEvidenceSelect from './ProfileEvidenceSelect.vue';
 
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
@@ -41,6 +42,7 @@ const model = defineModel({ type: Object, default: () => ({}) });
 const occupation = useOccupationSelection(model);
 const remote = (field) => ['categories', 'subcategories', 'professions', 'positions'].includes(field.catalog);
 const languageStore = useLanguageStore();
+const languageName = useReferenceName('language');
 const lookups = ref({});
 const fetching = ref(new Set());
 const lookupErrors = ref({});
@@ -91,7 +93,11 @@ function choices(field) {
     if (field.allowLegacy || field.type === 'managed-language') {
         const values = Array.isArray(current) ? current : [current];
         const legacy = values.filter((value) => value != null && value !== '' && !options.some((item) => String(item.value) === String(value)));
-        return [...options, ...legacy.map((value) => ({ value, label: String(value), disabled: !Array.isArray(current) }))];
+        const language = field.type === 'managed-language' || field.catalog === 'languages';
+        const fallback = languageStore.text(fetching.value.has(field.catalog) ? 'common.ui.loading' : 'common.reference.unavailable');
+        return [...options, ...legacy.map((value) => ({
+            value, label: language ? languageName(value) : fallback, disabled: !Array.isArray(current),
+        }))];
     }
 
     return options;
@@ -99,7 +105,8 @@ function choices(field) {
 
 function selectedSkills(field) {
     const ids = field.type === 'skill' ? [model.value[field.key]].filter(Boolean) : model.value[field.key] ?? [];
-    return ids.map((id) => skillCache.value[id] ?? props.skills.find((skill) => skill.id === id) ?? { id, name: String(id) });
+    return ids.map((id) => skillCache.value[id] ?? props.skills.find((skill) => skill.id === id)
+        ?? { id, name: languageStore.text('common.reference.unavailable') });
 }
 
 function setSkills(field, value) {

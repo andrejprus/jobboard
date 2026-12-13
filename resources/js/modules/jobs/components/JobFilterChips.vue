@@ -1,30 +1,39 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
+import { useReferenceName } from '@/components/forms/referenceNames';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
-import { fieldLabels, flagFilters, listFilters, scalarFilters, type FilterKey, type FilterLabels, type SearchSelection } from '../utils/searchFilters';
+import { fieldLabels, flagFilters, listFilters, scalarFilters, type FilterKey, type FilterLabels, type ListFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
 
 const props = defineProps<{ filters: SearchSelection; labels: FilterLabels }>();
 const emit = defineEmits<{ remove: [filter: FilterKey, value?: string]; reset: [] }>();
 const { text: t } = useLanguageStore();
+const languageName = useReferenceName('language');
+const countryName = useReferenceName('region');
 const chips = computed(() => [
     ...scalarFilters.filter((key) => props.filters[key]).map((key) => {
         const raw = props.filters[key] ?? '';
-        const value = props.labels[`${key}:${raw}`] || scalarLabel(key, raw);
+        const value = filterLabel(key, raw);
         return { key, label: key === 'q' ? value : t(fieldLabels[key]) + ' · ' + value, value: undefined };
     }),
     ...listFilters.flatMap((key) => (props.filters[key] ?? []).map((value) => ({
-        key, value, label: t(fieldLabels[key]) + ' · ' + (props.labels[`${key}:${value}`] || value),
+        key, value, label: t(fieldLabels[key]) + ' · ' + filterLabel(key, value),
     }))),
     ...flagFilters.filter((key) => props.filters[key]).map((key) => ({ key, label: t(fieldLabels[key]), value: undefined })),
 ]);
 
-function scalarLabel(key: FilterKey, raw: string) {
-    if (key === 'schedule_type') return t('enums.job_schedule_type.' + raw + '.label', raw);
-    if (key === 'published_within' || key === 'salary_period') return t('jobs.search.' + key + '.' + raw, raw);
-    return raw;
+function filterLabel(key: ScalarFilter | ListFilter, raw: string) {
+    const label = props.labels[`${key}:${raw}`];
+    if (label && label !== raw) return label;
+    if (key === 'languages') return languageName(raw);
+    if (key === 'country_code') return countryName(raw);
+    if (['q', 'country', 'city', 'location', 'salary_min', 'salary_max', 'salary_currency', 'radius_km'].includes(key)) return raw;
+    const fallback = t('common.reference.unavailable');
+    if (key === 'schedule_type') return t('enums.job_schedule_type.' + raw + '.label', fallback);
+    if (key === 'published_within' || key === 'salary_period') return t('jobs.search.' + key + '.' + raw, fallback);
+    return fallback;
 }
 </script>
 

@@ -9,6 +9,7 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import { useLanguageStore } from '@/stores/language';
 import type { JobDiscoveryResponse } from '@/types/openapi.generated';
 
+const PartnerVacancies = defineAsyncComponent(() => import('./PartnerVacancies.vue'));
 const UztVacancies = defineAsyncComponent(() => import('./UztVacancies.vue'));
 defineProps<{ data: JobDiscoveryResponse['data']; entry: string | null; geography: boolean; jobSearch: LocationQueryRaw }>();
 
@@ -24,17 +25,18 @@ const jobCount = (value: number) => t('jobs.search.total', undefined, { count: v
         </div>
         <JobList :jobs="data.latest_jobs" :columns="3" />
     </section>
-    <section v-else-if="entry && !data.uzt?.total" class="ui-section-flow" aria-labelledby="job-discovery-openings">
+    <section v-else-if="entry && !data.uzt?.total && !data.partners?.total" class="ui-section-flow" aria-labelledby="job-discovery-openings">
         <UiHeading id="job-discovery-openings" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
         <StateBlock :title="t('jobs.discovery.emptyNode')">
             <template v-if="!geography" #action><UiButton icon="jobs" :to="{ name: 'jobs', query: jobSearch }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
         </StateBlock>
     </section>
 
-    <UiRegion v-if="data.uzt?.data.length" layout="flow">
-        <UztVacancies :items="data.uzt.data" />
+    <UiRegion v-if="data.uzt?.data.length || data.partners?.data.length" layout="flow">
+        <UztVacancies v-if="data.uzt?.data.length" :items="data.uzt.data" />
+        <PartnerVacancies v-if="data.partners?.data.length" :items="data.partners.data" />
         <UiButton icon="jobs" :to="{ name: 'jobs', query: jobSearch }" variant="secondary">
-            {{ t('navigation.browseJobs') }} · {{ jobCount(data.jobs_count ?? data.uzt.total) }}
+            {{ t('navigation.browseJobs') }} · {{ jobCount(data.jobs_count ?? 0) }}
         </UiButton>
     </UiRegion>
 </template>

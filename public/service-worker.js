@@ -1,7 +1,8 @@
-const cacheName = 'jobboard-pwa-v5';
+const cacheName = 'jobboard-pwa-v6';
 const fallbackPage = '/pwa/offline';
 const jobsPage = '/pwa/jobs';
 const offlineAssets = new Map([
+    ['/pwa/wayfinder.svg', 'image/svg+xml'],
     ['/pwa/medeo.css', 'text/css'],
     ['/pwa/fonts/MedeoSans.woff2', 'font/woff2'],
     ['/pwa/fonts/MedeoSans-Italic.woff2', 'font/woff2'],
@@ -46,7 +47,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
         const cache = await caches.open(cacheName);
-        for (const previousCache of ['jobboard-pwa-v4', 'jobboard-pwa-v3']) {
+        for (const previousCache of ['jobboard-pwa-v5', 'jobboard-pwa-v4', 'jobboard-pwa-v3']) {
             if (await cache.match(jobsPage)) break;
             const previous = await caches.match(jobsPage, { cacheName: previousCache });
             if (validJobs(previous)) await cache.put(jobsPage, previous);

@@ -82,7 +82,8 @@ test('taxonomy tree loads branches, opens the exact editor and drills into quali
     await laravel.getByRole('button', { name: 'Edit', exact: true }).click();
     const editor = page.locator('form[aria-labelledby="reference-title"]');
     await expect(editor).toBeVisible();
-    await expect(editor.locator('[name="code"]')).toHaveValue('laravel-developer');
+    await expect(editor.locator('[name="name"]')).toHaveValue('Laravel developer');
+    await expect(editor.locator('[name="code"]')).toHaveCount(0);
     await editor.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(laravel.getByRole('button', { name: 'Edit', exact: true })).toBeFocused();
     await tab('Catalog quality').click();
@@ -100,7 +101,7 @@ test('taxonomy tree loads branches, opens the exact editor and drills into quali
     await page.locator('[data-taxonomy-issue="missing_descriptions"]').click();
     await search.fill('backend-developer');
     await search.press('Enter');
-    await expect(backend).toContainText('FR');
+    await expect(backend).toContainText('French');
     expect(await horizontalOverflow(page)).toBe(0);
     await problems.click();
     await expect(row('2240')).toBeVisible();
@@ -353,7 +354,8 @@ test('registry context links an occupation to scoped admin jobs, profiles and ac
     await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('251203');
     await page.locator('[data-taxonomy-code="251203"]').getByRole('button', { name: 'Edit', exact: true }).click();
     const card = page.locator('[data-taxonomy-context]');
-    await expect(card).toContainText('251203');
+    await expect(card).toContainText('Software developer');
+    await expect(card).not.toContainText('251203');
     await expect(card).toContainText('JobBoard translation');
     await card.scrollIntoViewIfNeeded();
     expect(await horizontalOverflow(page)).toBe(0);
@@ -405,8 +407,10 @@ test('review and merge local duplicates with confirmation, keeping the surviving
     await context.getByRole('button', { name: 'Check for duplicates' }).click();
     const target = context.getByRole('combobox', { name: 'Occupation to keep', exact: true });
     await target.selectOption(String(main.registry_id));
-    await expect(context.getByRole('status')).toContainText(duplicate.code);
-    await expect(context.getByRole('status')).toContainText('Storage engineer · ' + main.code);
+    await expect(target).toHaveValue(String(main.registry_id));
+    await expect(context.getByRole('status')).toContainText('Storage engineer');
+    await expect(context.getByRole('status')).not.toContainText(main.code);
+    await expect(context.getByRole('status')).not.toContainText(duplicate.code);
     const apply = context.getByRole('button', { name: 'Merge occupations' });
     await expect(apply).toBeDisabled();
     const confirm = context.getByRole('checkbox', { name: /^These entries describe/ });

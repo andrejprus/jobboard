@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lucide globe, @lucide/vue, ISC. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path
+        android:fillColor="#1769AA"
+        android:pathData="M16,0a16,16 0,1 0,0 32a16,16 0,1 0,0 -32" />
+    <group android:translateX="4" android:translateY="4">
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2"
+            android:pathData="M12,2a10,10 0,1 0,0 20a10,10 0,1 0,0 -20M12,2a14.5,14.5 0,0 0,0 20a14.5,14.5 0,0 0,0 -20M2,12h20" />
+    </group>
+</vector>

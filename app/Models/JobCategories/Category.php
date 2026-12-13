@@ -4,12 +4,13 @@ namespace App\Models\JobCategories;
 
 use App\Enums\JobCategories\ReferenceKind;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\PartnerVacancy;
 use App\Models\Media\MediaAttachment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -53,7 +54,7 @@ class Category extends Model
     /** @return HasManyThrough<OccupationTerm, ReferenceEntry, $this> */
     public function occupationTerms(): HasManyThrough
     {
-        return $this->hasManyThrough(OccupationTerm::class,ReferenceEntry::class,'native_id','reference_id')
+        return $this->hasManyThrough(OccupationTerm::class, ReferenceEntry::class, 'native_id', 'reference_id')
             ->where((new ReferenceEntry)->qualifyColumn('kind'), ReferenceKind::Categories);
     }
 
@@ -67,5 +68,11 @@ class Category extends Model
     public function coverImage(): MorphOne
     {
         return $this->morphOne(MediaAttachment::class, 'attachable')->where('slot', MediaAttachment::COVER);
+    }
+
+    /** @return HasMany<PartnerVacancy, $this> */
+    public function partnerVacancies(): HasMany
+    {
+        return $this->hasMany(PartnerVacancy::class, 'category_id');
     }
 }

@@ -178,12 +178,12 @@ describe('work preferences', () => {
             return get(path, { ...defaults, preferred_industries: [18, 19] });
         });
         const { wrapper, pinia } = await view();
-        const selected = () => wrapper.findAll('#preferred_industries option:checked').map((option) => option.text());
-        expect(selected()).toEqual(['Technology', '19']);
+        const selected = () => wrapper.findAll('#preferred_industries option:checked').map((option) => [option.element.value, option.text()]);
+        expect(selected()).toEqual([['18', 'Technology'], ['19', 'Could not load catalog options.']]);
 
         useLanguageStore(pinia).current = 'lt';
         await flushPromises();
-        expect(selected()).toEqual(['Technologijos', '19']);
+        expect(selected()).toEqual([['18', 'Technologijos'], ['19', useLanguageStore(pinia).text('common.reference.unavailable')]]);
         expect(api.patch).not.toHaveBeenCalled();
         wrapper.unmount();
     });

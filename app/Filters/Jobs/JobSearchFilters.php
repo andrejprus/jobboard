@@ -400,6 +400,33 @@ final class JobSearchFilters
         return $results;
     }
 
+    /**
+     * @template T of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<T>  $candidateIds
+     * @return list<int>
+     */
+    public static function nearbyCities(City $origin, Builder $candidateIds, int $radius): array
+    {
+        $center = self::coordinates($origin->latitude, $origin->longitude);
+        if ($center === null) {
+            return [];
+        }
+
+        $cities = City::query()->where('country_id', $origin->country_id)->where('is_active', true)
+            ->whereIn('id', $candidateIds)->whereNotNull('latitude')->whereNotNull('longitude')
+            ->select(['id', 'latitude', 'longitude']);
+        $ids = [];
+        foreach ($cities->cursor() as $city) {
+            $point = self::coordinates($city->latitude, $city->longitude);
+            if ($point !== null && self::withinDistance($center, $point, $radius)) {
+                $ids[] = (int) $city->getKey();
+            }
+        }
+
+        return $ids;
+    }
+
     /** @return array{float, float}|null */
     private static function coordinates(mixed $latitude, mixed $longitude): ?array
     {

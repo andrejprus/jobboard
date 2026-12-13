@@ -8,6 +8,7 @@ import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { defineAsyncComponent } from 'vue';
 import FileIcon from '@/components/data-display/FileIcon.vue';
 import { enumLabel } from '@/components/forms/enumOptions';
+import { useReferenceName } from '@/components/forms/referenceNames';
 import { PublicEnumGroup, ResumeVisibility } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { formatNumber } from '@/localization/format';
@@ -21,6 +22,7 @@ const ResumePreview = defineAsyncComponent(() => import('@/components/resumes/Re
 defineProps<{ resume: CandidateResume; saving: boolean }>();
 const emit = defineEmits(['edit', 'version', 'primary', 'copy', 'share', 'remove']);
 const { text: uiText } = useLanguageStore();
+const languageName = useReferenceName('language');
 const allowsSharing = (resume: CandidateResume) => resume.visibility === ResumeVisibility.Discoverable;
 const visibilityLabel = (visibility: CandidateResume['visibility']) => enumLabel(PublicEnumGroup.ResumeVisibility, visibility,
     (key: string) => uiText(key, uiText(resumeVisibilityLabels[visibility])));
@@ -32,7 +34,7 @@ const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 wrap-anywhere">
                 <UiHeading as="h2" class="font-semibold text-strong">{{ resume.title }}</UiHeading>
-                <p class="mt-1 flex items-center gap-2 text-sm text-secondary"><UiCountryFlag :locale="resume.language" />{{ uiText('resumes.ui.value1-value2-updated-value3', undefined, { value1: (resume.language.toUpperCase()), value2: visibilityLabel(resume.visibility), value3: (day(resume.updated_at)) }) }}</p>
+                <p class="mt-1 flex items-center gap-2 text-sm text-secondary"><UiCountryFlag :locale="resume.language" />{{ uiText('resumes.ui.value1-value2-updated-value3', undefined, { value1: languageName(resume.language), value2: visibilityLabel(resume.visibility), value3: day(resume.updated_at) }) }}</p>
             </div>
             <span v-if="resume.is_primary" class="rounded-sm bg-info-surface px-3 py-1 text-xs font-semibold text-info">{{ uiText('resumes.ui.primary-resume') }}</span>
         </div>
@@ -52,15 +54,12 @@ const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit
                 <li v-for="version in resume.versions" :key="version.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
                     <div class="min-w-0">
                         <span class="font-medium">{{ uiText('common.ui.version-value1', undefined, { value1: (version.version) }) }}</span>
-                        <p v-if="version.category_key || version.subcategory_code || version.profession_code" class="wrap-anywhere">
-                            <bdi v-if="version.profession_code || version.subcategory_code" class="me-2 tabular-nums text-secondary">{{ version.profession_code || version.subcategory_code }}</bdi>
-                            <bdi>{{ version.occupation_label || (!version.profession_code && !version.subcategory_code ? version.category_key : '') }}</bdi>
-                        </p>
+                        <p v-if="version.occupation_label" class="wrap-anywhere"><bdi>{{ version.occupation_label }}</bdi></p>
                         <p class="flex min-w-0 items-center gap-2 text-secondary">
                             <FileIcon :extension="version.format" />
                             <span class="min-w-0 wrap-anywhere">
                                 {{ version.format.toUpperCase() }} · {{ size(version.size_bytes) }} · {{ day(version.created_at) }}
-                                <template v-if="version.language && version.language !== resume.language"> · <UiFlagLabel :locale="version.language" :label="version.language.toUpperCase()" /></template>
+                                <template v-if="version.language && version.language !== resume.language"> · <UiFlagLabel :locale="version.language" :label="languageName(version.language)" /></template>
                             </span>
                         </p>
                         <ResumeAccessHistory v-if="version.views || version.downloads" :resume-id="resume.id" :version-id="version.id"

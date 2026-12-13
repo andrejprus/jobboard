@@ -34,6 +34,7 @@ final class JobDiscoveryResource extends JsonResource
             'last_page' => $page['last_page'],
             'jobs_count' => $page['jobs_count'],
             ...UztVacancyResource::section($page['uzt'] ?? null),
+            ...PartnerVacancyResource::section($page['partners'] ?? null),
             'latest_jobs' => HomeJobResource::collection($page['latest_jobs']),
             'cities' => $this->nodes(JobDiscoveryKind::Cities, $page['cities'], $locale),
             'popular_professions' => collect($page['popular_professions'])->map(static fn (ReferenceEntry $profession): array => [

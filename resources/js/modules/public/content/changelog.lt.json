@@ -1,5 +1,69 @@
 [
     {
+        "date": "2026-12-14",
+        "sections": {
+            "website": [
+                {
+                    "id": "european-jobs-directory",
+                    "icon": "lucide:map-pin",
+                    "text": "Puslapyje „Darbas Europoje“ rasite Lietuvos, Latvijos ir Švedijos skelbimus bei nuorodas į Vokietijos, Suomijos ir EURES darbo paieškos svetaines. Pasirinkite šalį, kurioje norite dirbti."
+                },
+                {
+                    "id": "android-europe-shortcut",
+                    "icon": "smartphone",
+                    "text": "Įdiekite programėlės 1.3 versiją. Palaikę pirštą ant jos piktogramos, galėsite iškart atverti puslapį „Darbas Europoje“."
+                },
+                {
+                    "id": "android-feature-actions",
+                    "icon": "lucide:list-checks",
+                    "text": "Programėlės puslapyje galite iškart pradėti darbo paiešką, peržiūrėti įmones arba pereiti į kandidato ar darbdavio paskyrą. Pasirinkite norimą veiksmą."
+                },
+                {
+                    "id": "android-install-guide",
+                    "icon": "smartphone",
+                    "text": "Atnaujintame programėlės puslapyje rasite versiją, failo dydį ir diegimo eigą. Išskleiskite patarimus, jei norite pakeisti kalbą ar sužinoti, kada reikia atnaujinti programėlę."
+                },
+                {
+                    "id": "job-category-selection-states",
+                    "icon": "lucide:list-checks",
+                    "text": "Pažymėję visą profesijų kategoriją pasirinksite visas jos pakategores. Pašalinkite nereikalingas varneles. Brūkšnelis prie kategorijos rodo, kad pasirinkote tik dalį sąrašo."
+                },
+                {
+                    "id": "vacancy-registry-connections",
+                    "icon": "lucide:map-pinned",
+                    "text": "Į bendrą darbo vietų skaičių įtraukėme ir Latvijos bei Švedijos skelbimus. Rinkitės regioną, miestą arba profesiją, kad rastumėte skelbimus su patvirtintais atitinkamais duomenimis."
+                },
+                {
+                    "id": "occupation-names-without-codes",
+                    "icon": "lucide:search",
+                    "text": "Profesijų ir kitų pasirinkimų sąrašuose matysite pavadinimus be papildomų kodų. Jei žinote profesijos kodą, įveskite jį paieškos lauke ir pasirinkite pavadinimą."
+                },
+                {
+                    "id": "error-pages-next-steps",
+                    "icon": "lucide:route",
+                    "text": "Atnaujintuose klaidų puslapiuose paaiškiname, kaip tęsti darbą. Jei puslapio nepavyko atverti, bandykite dar kartą arba pereikite į pagalbos centrą."
+                },
+                {
+                    "id": "region-place-directory",
+                    "icon": "lucide:map-pin",
+                    "text": "Regiono puslapyje visos vietovės pateikiamos viename sąraše. Pasirinkite pirmąją raidę arba įveskite dalį pavadinimo, kad greičiau rastumėte vietovę ir jos skelbimus."
+                },
+                {
+                    "id": "clear-download-and-management",
+                    "icon": "smartphone",
+                    "text": "Programėlės atsisiuntimo ir administravimo puslapiuose pašalinome technines failų patikros reikšmes. Failai ir toliau tikrinami automatiškai. Jums nieko papildomai daryti nereikia."
+                }
+            ],
+            "maintenance": [
+                {
+                    "id": "vacancy-location-release",
+                    "icon": "lucide:map-pinned",
+                    "text": "Paskelbėme atnaujintą darbo paiešką. Patikrinome, kad pasirinkus šalį išlieka įvesti paieškos žodžiai. Nukopijuokite paieškos nuorodą, jei vėliau norėsite grįžti prie tų pačių filtrų."
+                }
+            ]
+        }
+    },
+    {
         "date": "2026-12-13",
         "sections": {
             "website": [

@@ -135,9 +135,9 @@ watch([keys, () => language.current, () => props.kind, positionParent, retry], a
         remember(selected.value);
         remember(rows.value);
     }
-    const unavailable = (value: string) => ({ value, label: props.preserveLegacy ? value : language.text('common.reference.unavailable') });
+    const unavailable = (value: string) => ({ value, label: language.text('common.reference.unavailable') });
     selected.value = values.map((value) => retained.get(value) ?? known.get(value)
-        ?? { value, label: props.preserveLegacy ? value : language.text('common.ui.loading') });
+        ?? { value, label: language.text('common.ui.loading') });
     const missing = values.filter((value) => !known.has(value));
     const controller = new AbortController();
     onCleanup(() => controller.abort());
@@ -181,7 +181,7 @@ const search = computed(() => ({
     <FormCombobox v-else :model-value="single" v-bind="{ ...$attrs, ...search }" :options="choices" :selected-label="selected[0]?.label"
         clearable @select="selectChoice" @clear="clearChoice">
         <template #option="{ option }">
-            <span class="wrap-anywhere"><bdi v-if="option.entry?.lpk" class="me-2 text-secondary tabular-nums">{{ option.entry.code }}</bdi><bdi>{{ option.label }}</bdi>
+            <span class="wrap-anywhere"><bdi>{{ option.label }}</bdi>
                 <bdi v-if="option.description" class="block text-xs text-secondary">{{ option.description }}</bdi>
             </span>
         </template>

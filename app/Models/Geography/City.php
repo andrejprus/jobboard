@@ -2,6 +2,7 @@
 
 namespace App\Models\Geography;
 
+use App\Models\Jobs\PartnerVacancy;
 use App\Models\Media\MediaAttachment;
 use Database\Factories\Geography\CityFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -86,5 +87,11 @@ class City extends Model
     public function coverImage(): MorphOne
     {
         return $this->morphOne(MediaAttachment::class, 'attachable')->where('slot', MediaAttachment::COVER);
+    }
+
+    /** @return HasMany<PartnerVacancy, $this> */
+    public function partnerVacancies(): HasMany
+    {
+        return $this->hasMany(PartnerVacancy::class, 'city_id');
     }
 }

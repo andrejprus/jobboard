@@ -2,6 +2,7 @@ import { ApplicationMethod, JobContactVisibility, JobPriority, JobWorkMode, Sala
 import { onSiteWorkFormatCode } from '../utils/jobPresentation';
 import { isCalendarDate } from '../utils/jobDates';
 import { richTextPlain, safeRichTextUrl } from '@/components/forms/richTextContent';
+import { useLanguageStore } from '@/stores/language';
 
 export const steps = [
     { value: 'basics', icon: 'jobs', labelKey: 'common.ui.vacancy-details' },
@@ -227,7 +228,9 @@ export function optionRows(rows = [], key = 'id', selected = []) {
     const options = rows.map((row) => ({ value: row[key], label: row.name }));
     const values = new Set(options.map(({ value }) => String(value)));
     for (const value of [selected].flat()) {
-        if (value != null && value !== '' && !values.has(String(value))) options.push({ value, label: String(value) });
+        if (value != null && value !== '' && !values.has(String(value))) {
+            options.push({ value, label: useLanguageStore().text('common.reference.unavailable') });
+        }
     }
     return options;
 }

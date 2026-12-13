@@ -61,9 +61,16 @@ final class JobStreamFeed
             throw new RuntimeException('jobstream_invalid_record');
         }
 
+        $address = $ad['workplace_address'] ?? [];
+        $city = trim((string) ($address['city'] ?? ''));
+        $area = trim((string) ($address['municipality'] ?? '')) ?: trim((string) ($address['region'] ?? ''));
+        $location = $city && mb_strtolower($city) !== mb_strtolower($area)
+            ? implode(', ', array_filter([$city, $area]))
+            : $area;
+
         return [
             'number' => $id, 'original_id' => $id, 'title' => $ad['headline'],
-            'location' => $ad['workplace_address']['municipality'] ?? $ad['workplace_address']['region'] ?? null,
+            'location' => $location ?: null,
             'category' => $ad['occupation']['label'] ?? null, 'employer' => $ad['employer']['name'] ?? null,
             'pay_min' => null, 'pay_max' => null,
             'published_on' => $ad['publication_date'], 'expires_on' => $ad['application_deadline'],

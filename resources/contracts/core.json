@@ -628,7 +628,7 @@
     "SavedJobSearch": {"id": "integer", "filter_labels?": ["@JobFilterLabel", 160], "title": "string", "filters": "object", "created_at": "string|null"},
     "SavedJobSearchResponse": {"data": "@SavedJobSearch"},
     "SavedJobSearchPage": {"data": ["@SavedJobSearch", 20], "links": "@PageLinks", "meta": "@PageMeta"},
-    "PartnerVacancy": {"number":"string","country":"string","title":"string","employer":"string|null","location":"string|null","category":"string|null","pay_min":"string|null","pay_max":"string|null","expires_on":"string","url":"string","source_url":"string"},
+    "PartnerVacancy": {"number":"string","country_id?":"integer|null","region_id?":"integer|null","city_id?":"integer|null","category_id?":"integer|null","subcategory_id?":"integer|null","profession_id?":"integer|null","country":"string","title":"string","employer":"string|null","location":"string|null","category":"string|null","pay_min":"string|null","pay_max":"string|null","expires_on":"string","url":"string","source_url":"string"},
     "PartnerResults": {"total":"integer","last_page":"integer","data":["@PartnerVacancy", 12]},
     "VacancyRefreshResult": {"status":"string","read":"integer","selected":"integer","hidden":"integer","completed_at":"string"},
     "VacancyRefreshResponse": {"data":{"LT":"@VacancyRefreshResult","LV":"@VacancyRefreshResult","SE":"@VacancyRefreshResult"}},
@@ -649,7 +649,7 @@
       "filters": {"category_id?": "integer", "subcategory_id?": "integer", "profession_id?": "integer",
         "country_code?": "string", "region_id?": "integer", "city_id?": "integer"},
       "children_kind": "string|null", "children": ["@JobDiscoveryNode"], "page": "integer", "last_page": "integer",
-      "uzt?": "@UztResults", "jobs_count": "integer|null", "latest_jobs": ["@PublicHomeJob", 6], "cities": ["@JobDiscoveryNode", 8],
+      "partners?": "@PartnerResults", "uzt?": "@UztResults", "jobs_count": "integer|null", "latest_jobs": ["@PublicHomeJob", 6], "cities": ["@JobDiscoveryNode", 8],
       "popular_professions": [{"id": "integer", "name": "string", "jobs_count": "integer"}, 8],
       "categories": ["@JobDiscoveryNode", 8],
       "companies": [{"id": "integer", "name": "string", "slug": "string", "logo": "string|null", "verified": "boolean", "jobs_count": "integer"}, 8],
@@ -661,10 +661,10 @@
     }},
     "OnboardingUpdate": {"operation": "string", "step?": "string", "version": "integer"},
     "PublicHomeResponse": {"data": {
-      "uzt?": "@UztResults", "total_jobs": "integer", "total_hiring_companies": "integer", "latest_jobs": ["@PublicHomeJob", 6],
+      "partners?": "@PartnerResults", "uzt?": "@UztResults", "total_jobs": "integer", "total_hiring_companies": "integer", "latest_jobs": ["@PublicHomeJob", 6],
       "categories": [{"id": "integer", "name": "string", "icon": "string|null", "jobs_count": "integer"}, 6],
       "companies": [{"id": "integer", "name": "string", "slug": "string", "logo": "string|null", "description": "string|null", "website": "string|null", "verified": "boolean", "jobs_count": "integer"}, 4],
-      "cities": [{"name": "string", "country": "string", "jobs_count": "integer"}, 8]
+      "cities": [{"name": "string", "country": "string", "city_id?": "integer", "region_id?": "integer|null", "jobs_count": "integer"}, 8]
     }},
     "JobCardFacts": {
       "work_format": "string|null", "experience": "@JobCardExperience|null", "salary": "@JobCardSalary|null", "salary_negotiable?": "boolean",

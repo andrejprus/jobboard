@@ -5,7 +5,7 @@ import HomeJobSearch from '@/modules/public/components/HomeJobSearch.vue';
 import JobDiscoveryView from '../pages/JobDiscoveryView.vue';
 import JobIndex from '../pages/JobIndex.vue';
 import {
-    professionParent, savedSearchLocation, searchQuery, searchSelection, searchSignature, withProfession,
+    professionParent, savedSearchLocation, searchQuery, searchSelection, searchSignature, withProfession, withoutFilter,
 } from '../utils/searchFilters';
 import { deferred, flushPromises, mountPage, respondByUrl, seeker } from '../../../../../tests/js/helpers';
 
@@ -26,6 +26,10 @@ const branches = [
     { id: 8, parent_id: 103, category_id: 3, name: 'Nursing' },
 ];
 const groups = { category_ids: ['1', '2', '3'], subcategory_ids: ['1', '7', '8'] };
+const siblings = [
+    { id: 9, parent_id: 102, category_id: 2, name: 'Electrical installations' },
+    { id: 10, parent_id: 103, category_id: 3, name: 'Pharmacy' },
+];
 const query = searchQuery(groups);
 const saved = { id: 9, title: 'Mixed roles', filters: { category_ids: [1, 2, 3], subcategory_ids: [1, 7, 8] } };
 const labels = (field, rows) => rows.map(({ id, name }) => ({ field, value: String(id), label: name }));
@@ -36,7 +40,7 @@ const results = {
 const sources = {
     '/v1/public/references/categories': { data: categories },
     '/v1/public/references/subcategories': ({ params }) => ({
-        data: branches.filter((branch) => !params.parent_id || branch.parent_id === params.parent_id),
+        data: [...branches, ...siblings].filter((branch) => !params.parent_id || branch.parent_id === params.parent_id),
     }),
     '/v1/public/references/employment_types': { data: [] },
     '/v1/public/references/work_formats': { data: [] },
@@ -74,6 +78,8 @@ describe('mixed occupation searches', () => {
     it('combines legacy and bracketed values while keeping a single old path compatible', () => {
         const historical = { category_id: '2', subcategory_id: '7' };
         expect(searchSelection(historical)).toEqual(historical);
+        expect(withoutFilter({ ...historical, q: 'jobs' }, 'subcategory_id')).toEqual({ q: 'jobs' });
+        expect(withoutFilter({ category_key: 'engineering', subcategory_code: 'welding' }, 'subcategory_code')).toEqual({});
         expect(searchSignature(historical)).toEqual(searchSignature({ category_ids: [2], subcategory_ids: [7] }));
         const parsed = searchSelection(parseQuery('category_id=3&category_ids=1&category_ids[]=2&subcategory_id=1&subcategory_id=7&subcategory_id=8'));
         expect(parsed).toEqual(groups);
@@ -157,6 +163,36 @@ describe('mixed occupation searches', () => {
         await wrapper.get('.job-search-save').trigger('click');
         await settle();
         expect(api.put).toHaveBeenCalledWith('/v1/candidate/saved-searches/9', filters, undefined);
+        wrapper.unmount();
+    });
+
+    it('removes the parent of the final child across reference pages without opening the drawer', async () => {
+        const rows = Array.from({ length: 21 }, (_, i) => ({ id: 40 + i, category_id: i ? 2 : 3, name: 'Branch ' + i }));
+        const parentsPage = vi.fn(({ params }) => ({ data: rows.filter(row => params.ids.includes(String(row.id))) }));
+        respondByUrl(api.get, {
+            ...sources,
+            '/v1/public/references/subcategories': parentsPage,
+            '/jobs': { ...results, filter_labels: [...labels('category_ids', categories), ...labels('subcategory_ids', rows)] },
+        });
+        const filters = { category_ids: ['1', '2', '3'], subcategory_ids: rows.map(row => String(row.id)) };
+        const { wrapper, router } = await mountPage(JobIndex, { path: { name: 'jobs', query: searchQuery(filters) }, stubs });
+        await settle();
+        await chip(wrapper, 'Branch 0').trigger('click');
+        await settle();
+        expect(parentsPage.mock.calls.map(([opt]) => opt.params.ids.length)).toEqual([20, 1]);
+        expect(searchSelection(router.currentRoute.value.query)).toEqual({
+            category_ids: ['1', '2'], subcategory_ids: filters.subcategory_ids.slice(1),
+        });
+        wrapper.unmount();
+    });
+
+    it('leaves the query untouched if a parent could not be resolved', async () => {
+        respondByUrl(api.get, { ...sources, '/v1/public/references/subcategories': { data: [] } });
+        const { wrapper, router } = await mountPage(JobIndex, { path: { name: 'jobs', query }, stubs });
+        await settle();
+        await chip(wrapper, 'Nursing').trigger('click');
+        await settle();
+        expect(router.currentRoute.value.query).toEqual(query);
         wrapper.unmount();
     });
 

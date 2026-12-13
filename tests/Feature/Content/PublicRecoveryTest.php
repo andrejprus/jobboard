@@ -76,6 +76,29 @@ final class PublicRecoveryTest extends TestCase
             ->assertSee('data-status="404"', false)->assertSee('href="/help"', false);
     }
 
+    public function test_recovery_can_render_without_a_database_and_retry_only_a_safe_read(): void
+    {
+        Route::get('/fixture-render-failure', static fn () => abort(500, 'private-debug-content'));
+        $connection = config('database.default');
+        try {
+            config(['database.default' => 'unavailable-for-recovery-test']);
+
+            foreach (['de', 'en', 'es', 'et', 'fr', 'it', 'lt', 'lv', 'pl', 'pt', 'ru', 'uk'] as $locale) {
+                $response = $this->get('/fixture-render-failure?lang='.$locale, ['Accept-Language' => 'en']);
+                $response->assertStatus(500)->assertHeader('Content-Language', $locale)
+                    ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+                    ->assertSee(__('runtime.error_page.titles.500', locale: $locale))
+                    ->assertSee(__('runtime.error_page.descriptions.500', locale: $locale))
+                    ->assertSee('href="" class="recovery-action recovery-primary"', false)
+                    ->assertSee('href="/jobs"', false)->assertSee('href="/help"', false)
+                    ->assertDontSee('private-debug-content')->assertDontSee('unavailable-for-recovery-test');
+            }
+            $this->head('/fixture-render-failure')->assertStatus(500)->assertContent('');
+        } finally {
+            config(['database.default' => $connection]);
+        }
+    }
+
     public function test_debug_json_keeps_the_existing_error_contract_without_a_trace(): void
     {
         config(['app.debug' => true]);

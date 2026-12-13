@@ -56,6 +56,6 @@ describe('NotFoundView', () => {
     it('offers links to public job search and support', async () => {
         const { wrapper } = await mountPage(NotFoundView, { path: '/nope' });
         expect(wrapper.find('h1').text()).toBe('Page not found');
-        expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(['/jobs', '/help']);
+        expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(['/jobs', '/', '/help']);
     });
 });

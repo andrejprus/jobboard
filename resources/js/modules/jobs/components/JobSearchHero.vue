@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import type { Place } from '@/modules/geography/searchPlaces';
 import type { SemanticIconName } from '@/components/icons/registry';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -47,6 +48,7 @@ function changePlace(value: Place | string | null) {
     emit('place', selection);
 }
 
+const route = useRoute();
 const { text: t } = useLanguageStore();
 const platform = usePlatformUi();
 const shortcuts = [
@@ -61,13 +63,16 @@ const visibleShortcuts = computed(() => shortcuts.filter(({ field }) => field !=
 
 <template>
     <header class="job-search-hero">
-        <div class="job-search-heading">
+        <div class="job-search-heading flex flex-wrap items-center gap-x-4 gap-y-1">
             <div class="min-w-0 space-y-1">
                 <UiHeading as="h1" size="lg">{{ t('jobs.search.title') }}</UiHeading>
                 <p v-if="savedTitle" class="text-sm text-secondary wrap-anywhere">
                     <UiLink purpose="text" :to="{ name: 'candidate.saved-searches' }">{{ t('navigation.candidate.saved-searches') }}</UiLink> · {{ savedTitle }}
                 </p>
             </div>
+            <UiButton variant="ghost" size="sm" icon="website" :to="{ name: 'jobs-in-europe', query: { lang: route.query.lang } }">
+                {{ t('jobs.europe.title') }}
+            </UiButton>
         </div>
         <UiButton v-if="lookupFailed" class="job-search-save" variant="secondary" icon="refresh" :aria-label="t('jobs.search.retry')" @click="$emit('retry')">
             <span class="job-search-save-label">{{ t('jobs.search.retry') }}</span>

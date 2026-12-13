@@ -25,7 +25,6 @@ defineProps(['item', 'labels', 'language']);
       <div class="external-job-details">
         <span>{{ labels['jobs.uzt.until'] }} <time :datetime="item.expires_on">{{ item.expires_on }}</time></span>
         <span>{{ item.number }}</span>
-        <span v-if="item.lpk">{{ joinText(' · ', ['LPK ' + item.lpk, item.sodra_k6 ? '1-SD K6 ' + item.sodra_k6 : null]) }}</span>
       </div>
       <UiAction icon="external-link" :href="item.url">{{ labels[language === 'lt' ? 'jobs.uzt.apply' : 'jobs.partners.open'] }}</UiAction>
     </footer>

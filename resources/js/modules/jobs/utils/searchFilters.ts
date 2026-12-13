@@ -194,6 +194,14 @@ export function searchSignature(selection: Record<string, unknown>): string {
 
 export function withoutFilter(selection: SearchSelection, key: FilterKey, value?: string, parents?: Record<string, string>): SearchSelection {
     const next = { ...selection };
+    if (key === 'subcategory_ids' && value && parents?.[value] && next.category_ids) {
+        const parent = parents[value];
+        if (!next.subcategory_ids?.some(id => id !== value && parents[id] === parent)) {
+            const remaining = next.category_ids.filter(id => id !== parent);
+            if (remaining.length) next.category_ids = remaining;
+            else delete next.category_ids;
+        }
+    }
     if (key === 'category_ids' && value && parents && next.subcategory_ids) {
         const branches = next.subcategory_ids.filter((id) => parents[id] !== value);
         if (branches.length) next.subcategory_ids = branches;
@@ -205,7 +213,14 @@ export function withoutFilter(selection: SearchSelection, key: FilterKey, value?
         if (list && remaining?.length) return { ...next, [list]: remaining };
     }
     delete next[key];
-    if (key === 'category_id' || key === 'category_key') delete next.subcategory_id;
+    if (key === 'category_id' || key === 'category_key') {
+        delete next.subcategory_id;
+        delete next.subcategory_code;
+    }
+    if (key === 'subcategory_id' || key === 'subcategory_code') {
+        delete next.category_id;
+        delete next.category_key;
+    }
     if (key === 'profession_id' || key === 'profession_code') delete next.specialization_id;
     if (key === 'country_code') delete next.region_id;
     if (key === 'country_code' || key === 'region_id') delete next.city_id;

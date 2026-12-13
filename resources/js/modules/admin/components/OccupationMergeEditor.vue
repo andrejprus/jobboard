@@ -10,7 +10,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import type { AdminOccupationMergeInput, AdminOccupationMergeResponse } from '@/types/openapi.generated';
 import { useOccupationMerge } from '../api/taxonomy';
 
-const props = defineProps<{ entry: number; code: string; disabled?: boolean }>();
+const props = defineProps<{ entry: number; disabled?: boolean }>();
 const emit = defineEmits<{ locked: [locked: boolean]; merged: [canonicalId: number] }>();
 const language = useLanguageStore();
 const { text: t } = language;
@@ -21,7 +21,7 @@ const confirmed = ref(false);
 const errors = ref<Record<string, string[]>>({});
 const validation = useFieldValidation(errors);
 const message = ref('');
-const options = computed(() => preview.value?.targets.map(({ id, name, code }) => ({ value: id, label: name + ' · ' + code })) ?? []);
+const options = computed(() => preview.value?.targets.map(({ id, name }) => ({ value: id, label: name })) ?? []);
 const selected = computed(() => options.value.find(({ value }) => value === target.value));
 const values = computed(() => ({ target_id: target.value, revision: preview.value?.revision, confirmed: confirmed.value }));
 const locked = computed(() => Boolean(props.disabled || busy.value));
@@ -85,10 +85,6 @@ async function close() {
                         :placeholder="t('admin.taxonomy.merge.target')" />
                 </FormField>
                 <dl v-if="selected" class="grid min-w-0 gap-2 text-sm" role="status">
-                    <div class="grid min-w-0 gap-1">
-                        <dt class="flex items-center gap-1 text-secondary"><UiIcon name="lucide:hash" size="inline" />{{ t('admin.ui.stable-code') }}</dt>
-                        <dd class="wrap-anywhere"><bdi>{{ code }}</bdi></dd>
-                    </div>
                     <div class="grid min-w-0 gap-1">
                         <dt class="flex items-center gap-1 text-secondary"><UiIcon name="lucide:git-merge" size="inline" />{{ t('admin.taxonomy.merge.target') }}</dt>
                         <dd class="wrap-anywhere font-semibold"><bdi>{{ selected.label }}</bdi></dd>

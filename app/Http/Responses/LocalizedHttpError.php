@@ -4,7 +4,6 @@ namespace App\Http\Responses;
 
 use App\Exceptions\ApiProblem;
 use App\Exceptions\Identity\AccountSuspended;
-use Illuminate\Foundation\ViteException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
 use Symfony\Component\HttpFoundation\AcceptHeader;
@@ -29,13 +28,16 @@ final class LocalizedHttpError
 
         $status = $response->getStatusCode();
         $locale = self::locale($request);
-        $message = __('api_errors.'.self::code($response), locale: $locale);
+        $description = 'runtime.error_page.descriptions.'.$status;
+        $message = Lang::has($description, $locale)
+            ? __($description, locale: $locale)
+            : __('api_errors.'.self::code($response), locale: $locale);
         $missingJob = $status === 404 && $request->routeIs('web.jobs.show');
         $publicNotFound = $status === 404 && $request->routeIs('web.jobs.show', 'web.public.company', 'web.discovery.*');
         $robots = $publicNotFound ? 'noindex, follow' : 'noindex, nofollow';
         $titleKey = 'runtime.error_page.'.($missingJob ? 'job_not_found' : 'titles.'.$status);
         $title = Lang::has($titleKey, $locale) ? __($titleKey, locale: $locale) : __('runtime.error_page.generic', locale: $locale);
-        $retry = in_array($status, [419, 429, 500, 503], true) && $request->isMethod('GET');
+        $retry = in_array($status, [408, 419, 429, 500, 502, 503, 504], true) && $request->isMethod('GET');
         $signIn = $status === 401;
         $recovery = compact('status', 'locale', 'robots', 'title', 'message', 'retry', 'signIn');
         $content = '';
@@ -43,8 +45,8 @@ final class LocalizedHttpError
             if ($request->isMethod('GET') && ($status === 403 || ($status === 404 && $request->routeIs('web.public.not-found')))) {
                 try {
                     $content = view('app', ['pageTitle' => $title, 'noIndex' => true, 'robotsDirective' => $robots, 'recovery' => $recovery])->render();
-                } catch (ViteException) {
-                    // The recovery document stays available if the compiled application is unavailable.
+                } catch (Throwable) {
+                    // Keep the static recovery document available when the application shell fails.
                 }
             }
             $content = $content === '' ? view('errors.localized', $recovery)->render() : $content;
@@ -89,8 +91,13 @@ final class LocalizedHttpError
 
     public static function locale(Request $request): string
     {
+        $requested = $request->is('api', 'api/*') || $request->expectsJson() ? null : $request->query('lang');
+        if (is_string($requested) && preg_match('/\A[a-z]{2,3}\z/', $requested)
+            && Lang::hasForLocale('runtime.error_page.generic', $requested)) {
+            return $requested;
+        }
         $locale = $request->attributes->get('api_locale');
-        if (is_string($locale)) {
+        if (is_string($locale) && Lang::hasForLocale('runtime.error_page.generic', $locale)) {
             return $locale;
         }
 

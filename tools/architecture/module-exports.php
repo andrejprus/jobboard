@@ -276,7 +276,7 @@ return [
     ReferenceEntries::class => ['TranslationManagement'],
     WriteReference::class => ['TranslationManagement'],
     WriteGeographyAction::class => ['TranslationManagement'],
-    ManagedLanguage::class => ['Settings', 'Applications', 'Candidates', 'Companies', 'ContentManagement', 'Identity', 'JobCategories', 'JobOffers', 'Messaging', 'Resumes', 'Seo', 'TranslationManagement'],
+    ManagedLanguage::class => ['Settings', 'Applications', 'Candidates', 'Companies', 'ContentManagement', 'Identity', 'JobCategories', 'JobOffers', 'Jobs', 'Messaging', 'Resumes', 'Seo', 'TranslationManagement'],
     PlatformContent::class => ['Identity', 'Seo'],
     JobDiscovery::class => ['Candidates'],
     JobFilterLabels::class => ['Candidates'],

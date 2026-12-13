@@ -120,21 +120,23 @@ final readonly class JobDiscoveryGeography
      * @param  \Closure(Builder<JobListing>): Builder<JobListing>  $filter
      * @return Collection<int, City>
      */
-    public function popularCities(\Closure $filter): Collection
+    public function popularCities(\Closure $filter, array $totals = []): Collection
     {
         $structured = JobFormDetails::query()->whereNotNull('data->location->city_id')
-            ->whereHas('job', $filter)->select('data->location->city_id');
+            ->whereHas('job', $filter)->select('data->location->city_id as match_city')->distinct()->pluck('match_city')->all();
         $legacy = $filter(JobListing::query())->whereNotNull('city')
             ->whereDoesntHave('jobFormDetails', static fn (Builder $form) => $form->whereNotNull('data->location->country'))
-            ->select('city');
-
-        return $this->locations->available('city')
+            ->distinct()->pluck('city')->all();
+        $external = array_keys($totals);
+        $cityIds = array_values(array_unique([...$external, ...$structured]));
+        $query = $this->locations->available('city')
             ->select([...self::BRANCH_FIELDS, 'region_id', 'country_id'])
-            ->where(static fn (Builder $city) => $city->whereIn('id', $structured)->orWhereIn('name', $legacy))
-            ->whereHas('discoveryJobs', $filter)
+            ->where(static fn (Builder $city) => $city->whereIn('id', $cityIds)->orWhereIn('name', $legacy))
+            ->where(static fn (Builder $city) => $city->whereIn('id', $external)->orWhereHas('discoveryJobs', $filter))
             ->withAggregate('country as country_code', 'code')
-            ->withCount(['discoveryJobs as jobs_count' => $filter])
-            ->orderByDesc('jobs_count')->orderBy('id')->limit(8)->get();
+            ->withCount(['discoveryJobs as jobs_count' => $filter]);
+
+        return ExternalVacancyCounts::top($query, $totals);
     }
 
     /** @return Builder<Country> */

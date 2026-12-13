@@ -13,6 +13,7 @@ import { searchDebounceMs } from '@/composables/searchDebounce';
 import { useLanguageStore } from '@/stores/language';
 import type { PublicReferenceEntry as Entry } from '@/types/openapi.generated';
 import UiHeading from '@/components/ui/UiHeading.vue';
+import { useOccupationTree } from './useOccupationTree';
 import { formFieldKey } from './formContext';
 import { liveFormKey } from './liveValidation';
 import { entryKey, levels, useOccupationLabels, type Level as Kind, type OccupationKeys, type OccupationProps, type OccupationSelection } from './occupationSelection';
@@ -34,10 +35,13 @@ const selected = reactive({
     subcategories: new Set(props.initial.subcategories),
 });
 const values = () => ({ categories: [...selected.categories], subcategories: [...selected.subcategories] });
-const jobSearch = props.filter && config.multiple && !config.categoryOnly;
-const { parentOf, remember, result, label, retry, resolving, failed } = useOccupationLabels(config, values);
+const jobSearch = props.filter && config.multiple && !config.categoryOnly && !config.registry;
+const { parentOf, known, remember, result, label, retry, resolving, failed } = useOccupationLabels(config, values);
 type Row = { id: string | number; key: string; name: string; registry_id?: number | null; icon?: string | null };
-const row = (kind: Kind, entry: Entry): Row => ({ ...entry, key: entryKey(config, kind, entry) });
+function row(kind: Kind, entry: Entry): Row {
+    const key = entryKey(config, kind, entry);
+    return { ...entry, key, name: label(kind, key) };
+}
 const query = ref('');
 const term = computed(() => query.value.trim());
 const selectedItems = computed(() => kinds.flatMap(kind => [...selected[kind]].map(key => ({
@@ -45,7 +49,7 @@ const selectedItems = computed(() => kinds.flatMap(kind => [...selected[kind]].m
 }))));
 
 // A category is submitted by its native ID. Its children are queried by registry ID.
-function page(kind: Kind, parent?: Row) {
+function page(kind: Kind, parent?: number) {
     return reactive({ kind, parent, rows: [] as Row[], next: 1, total: 0, pending: false, error: false });
 }
 type Page = ReturnType<typeof page>;
@@ -53,29 +57,94 @@ const roots = ref(page('categories'));
 const matches = ref(page('subcategories'));
 const expanded = reactive(new Map<Row['id'], Page>());
 let requests = new AbortController();
-onBeforeUnmount(() => requests.abort());
+let branches = new AbortController();
+const branchPages = new Map<number, Page>();
+const loading = new WeakMap<Page, Promise<void>>();
 
-async function more(list: Page) {
+function branch(registryId: number) {
+    const list = branchPages.get(registryId) ?? page('subcategories', registryId);
+    branchPages.set(registryId, list);
+    return list;
+}
+
+const tree = useOccupationTree(selected, parentOf, async (child, all) => {
+    const parent = parentOf(child);
+    const registry = known.subcategories.get(child)?.parent_id ?? known.categories.get(parent ?? '')?.registry_id;
+    if (!registry || !parent) throw new Error();
+    const list = branch(registry);
+    const { signal } = branches;
+    while (list.next && (all || !list.rows.length)) {
+        await more(list);
+        if (signal.aborted || list.error) throw new Error();
+    }
+    const keys = list.rows.map(entry => entry.key);
+    if (!list.total || keys.some(id => parentOf(id) !== parent) || new Set(keys).size !== keys.length
+        || (!list.next && (keys.length !== list.total || !keys.includes(child)))) {
+        Object.assign(list, { next: 1, total: 0, rows: [], error: true });
+        throw new Error();
+    }
+    return { keys, total: list.total };
+});
+const { pending: changingBranch, retry: retryBranch } = tree;
+const unresolved = computed(() => jobSearch && [...selected.subcategories].some(id => !parentOf(id)));
+
+function resetBranches() {
+    tree.reset();
+    branches.abort();
+    branchPages.clear();
+}
+
+onBeforeUnmount(() => {
+    requests.abort();
+    resetBranches();
+});
+
+watch(() => language.current, () => {
+    resetBranches();
+    branches = new AbortController();
+});
+
+watch([resolving, failed, unresolved], () => {
+    if (jobSearch && !resolving.value && !failed.value && !unresolved.value && selected.subcategories.size) {
+        void tree.reconcile();
+    }
+}, { immediate: true });
+
+function more(list: Page) {
+    const existing = loading.get(list);
+    if (existing) return existing;
+    const pending = loadPage(list).finally(() => loading.delete(list));
+    loading.set(list, pending);
+    return pending;
+}
+
+async function loadPage(list: Page) {
     if (list.pending || !list.next) return;
     list.pending = true;
     list.error = false;
-    const { signal } = requests;
+    const { signal } = jobSearch && list.parent ? branches : requests;
     try {
         if (config.options) {
             const search = term.value.toLocaleLowerCase(language.current);
             list.rows = config.options.filter(item => item.label.toLocaleLowerCase(language.current).includes(search))
-                .map(item => ({ name: item.label, id: item.value, key: String(item.value) }));
+                .map(item => ({ name: label(list.kind, String(item.value)), id: item.value, key: String(item.value) }));
             list.next = 0;
             return;
         }
         const { data } = await loadReferencePage(list.kind, {
             params: {
                 locale: language.current, page: list.next, per_page: 20,
-                parent_id: list.parent?.registry_id, q: list.parent ? undefined : term.value || undefined,
+                parent_id: list.parent, q: list.parent ? undefined : term.value || undefined,
                 catalog: !config.registry && !list.parent && !term.value ? 1 : undefined,
             }, signal,
         });
         if (signal.aborted) return;
+        if (jobSearch && list.parent && data.meta && (data.meta.current_page !== list.next
+            || (list.next > 1 && data.meta.total !== list.total)
+            || (data.meta.current_page < data.meta.last_page && !data.data.length))) {
+            Object.assign(list, { next: 1, total: 0, rows: [] });
+            throw new Error();
+        }
         remember(list.kind, data.data);
         list.rows.push(...data.data.filter(entry => !config.registry || entry.registry_id).map(entry => row(list.kind, entry)));
         list.total = data.meta?.total ?? list.rows.length;
@@ -104,21 +173,22 @@ watch([term, () => language.current, () => config.options], ([q], _, cleanup) =>
 }, { immediate: true });
 
 function toggleBranch(root: Row) {
-    if (expanded.delete(root.id)) return;
-    const children = page('subcategories', root);
+    if (expanded.delete(root.id) || !root.registry_id) return;
+    const children = jobSearch ? branch(root.registry_id) : page('subcategories', root.registry_id);
     expanded.set(root.id, children);
-    void more(children);
+    if (!children.rows.length) void more(children);
 }
 
 const lists = computed(() => (term.value && !config.categoryOnly ? [roots.value, matches.value] : [roots.value]).map(list => ({
     list, rows: list.rows.map(entry => ({ entry, children: list.kind === 'categories' ? expanded.get(entry.id) : undefined })),
 })));
-const checked = (kind: Kind, entry: Row) => selected[kind].has(entry.key);
+const checked = (kind: Kind, entry: Row) => jobSearch ? tree.checked(kind, entry.key) : selected[kind].has(entry.key);
 const parents = computed(() => new Set([...selected.subcategories].map(parentOf).filter((key): key is string => key !== undefined)));
 const total = computed(() => selected.categories.size + selected.subcategories.size);
 
 function disabled(kind: Kind, entry: Row) {
-    if (resolving.value || failed.value) return true;
+    if (resolving.value || failed.value || changingBranch.value || unresolved.value) return true;
+    if (jobSearch) return kind === 'subcategories' && !parentOf(entry.key);
     if (checked(kind, entry)) return false;
     if (config.registry && entry.registry_id === config.excludeRegistryId) return true;
     if (!config.multiple) return false;
@@ -129,6 +199,7 @@ function disabled(kind: Kind, entry: Row) {
 }
 
 function remove(kind: Kind, key: string) {
+    if (jobSearch) return tree.remove(kind, key);
     selected[kind].delete(key);
     if (!config.registry && kind === 'categories') {
         for (const child of selected.subcategories) {
@@ -139,6 +210,7 @@ function remove(kind: Kind, key: string) {
 
 function toggle(kind: Kind, entry: Row) {
     if (disabled(kind, entry)) return;
+    if (jobSearch) return tree.toggle(kind, entry.key);
     if (checked(kind, entry)) return remove(kind, entry.key);
     if (!config.multiple) clear();
     selected[kind].add(entry.key);
@@ -149,12 +221,13 @@ function toggle(kind: Kind, entry: Row) {
 }
 
 function clear() {
+    tree.reset();
     for (const kind of kinds) selected[kind].clear();
     failed.value = false;
 }
 
-const invalid = computed(() => failed.value || resolving.value || (config.registry
-    ? total.value > limit : kinds.some(kind => selected[kind].size > limit)));
+const invalid = computed(() => failed.value || resolving.value || changingBranch.value || !!retryBranch.value || unresolved.value
+    || (!jobSearch && (config.registry ? total.value > limit : kinds.some(kind => selected[kind].size > limit))));
 function apply() {
     if (!invalid.value) emit('apply', result(values()));
 }
@@ -172,7 +245,7 @@ const moreLabel = (list: Page) => t('components.selection.more', undefined, { co
             <div class="flex items-center gap-2 text-sm text-secondary">
                 <div class="flex min-w-0 flex-wrap gap-x-4 gap-y-1" role="status">
                     <span v-for="kind in kinds" :key="kind" class="min-w-0 wrap-anywhere">
-                        {{ t(headings[kind]) }} <strong class="tabular-nums">{{ selected[kind].size }}<template v-if="!config.registry || !config.multiple">/{{ limit }}</template></strong>
+                        {{ t(headings[kind]) }} <strong class="tabular-nums">{{ selected[kind].size }}<template v-if="!jobSearch && (!config.registry || !config.multiple)">/{{ limit }}</template></strong>
                     </span>
                     <strong v-if="config.registry && config.multiple" class="tabular-nums">{{ total }}/{{ limit }}</strong>
                 </div>
@@ -180,14 +253,17 @@ const moreLabel = (list: Page) => t('components.selection.more', undefined, { co
                     :disabled="!selectedItems.length" @click="clear" />
             </div>
             <div class="occupation-filter-results">
-                <UiButton v-if="failed" icon="refresh" variant="secondary" @click="retry++">{{ t('common.retry') }}</UiButton>
-                <InputSelections v-if="!resolving" :items="selectedItems" @remove="remove($event.kind, $event.key)" />
+                <p v-if="retryBranch || (!resolving && (failed || unresolved))" role="alert">{{ t('common.reference.unavailable') }}</p>
+                <UiButton v-if="retryBranch" icon="refresh" variant="secondary" @click="retryBranch()">{{ t('common.retry') }}</UiButton>
+                <UiButton v-else-if="failed || (!resolving && unresolved)" icon="refresh" variant="secondary" @click="retry++">{{ t('common.retry') }}</UiButton>
+                <InputSelections v-if="!resolving" :items="selectedItems" :locked="changingBranch" @remove="remove($event.kind, $event.key)" />
                 <section v-for="{ list, rows } in lists" :key="list.kind" :aria-label="t(headings[list.kind])" class="grid min-w-0 gap-2">
                     <UiHeading as="h3" size="sm" v-if="term" class="text-sm font-semibold text-secondary">{{ t(headings[list.kind]) }}</UiHeading>
                     <ul v-if="list.rows.length" class="divide-y divide-subtle">
                         <li v-for="{ entry, children } in rows" :key="entry.id">
                             <div class="occupation-choice" :data-selected="checked(list.kind, entry)" :data-occupation-kind="list.kind">
                                 <FormCheckbox :model-value="checked(list.kind, entry)" :data-occupation-id="entry.id" :disabled="disabled(list.kind, entry)"
+                                    :indeterminate="jobSearch && list.kind === 'categories' && tree.mixed(entry.key)"
                                     :icon="icon(entry)" :label="entry.name" @update:model-value="toggle(list.kind, entry)" />
                                 <UiIconButton v-if="!config.categoryOnly && list.kind === 'categories' && entry.registry_id" variant="ghost"
                                     :label="t('jobs.discovery.subcategories') + ' · ' + entry.name" :aria-expanded="Boolean(children)"
@@ -233,7 +309,7 @@ const moreLabel = (list: Page) => t('components.selection.more', undefined, { co
                 <UiButton icon="close" variant="secondary" data-test="occupation-filter-cancel" @click="emit('close')">
                     <span class="sr-only sm:not-sr-only">{{ t('editor.cancel') }}</span>
                 </UiButton>
-                <UiButton icon="confirm" data-test="occupation-filter-apply" :disabled="invalid"
+                <UiButton icon="confirm" data-test="occupation-filter-apply" :disabled="invalid" :loading="changingBranch"
                     @click="apply">{{ filter ? t('common.ui.apply-filters') : t('candidate.search.select') }}</UiButton>
             </div>
         </template>

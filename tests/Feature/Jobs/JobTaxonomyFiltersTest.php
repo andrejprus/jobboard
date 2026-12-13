@@ -379,6 +379,35 @@ final class JobTaxonomyFiltersTest extends TestCase
         $this->getJson(self::INDEX.'?'.http_build_query(['subcategory_ids' => range(1, 21)]))->assertUnprocessable();
     }
 
+    public function test_a_category_can_be_narrowed_across_pages_and_saved_without_dropping_other_categories(): void
+    {
+        $catalog = app(ReferenceCatalog::class);
+        $excluded = $this->path('Distribution');
+        $parent = ReferenceEntry::query()->findOrFail($excluded['subcategory_id'])->parent_id;
+        $filters = ['category_ids' => [$excluded['category_id']], 'subcategory_ids' => []];
+        foreach (range(1, 21) as $index) {
+            $filters['category_ids'][] = $catalog->write('categories', null, ['name' => 'Service area '.$index])->id;
+            $filters['subcategory_ids'][] = $catalog->write('subcategories', null, [
+                'name' => 'Distribution route '.$index, 'parent_id' => $parent,
+            ])->id;
+        }
+        Sanctum::actingAs($this->seeker());
+        $this->postJson(self::SAVED, ['title' => 'Distribution routes', ...$filters])->assertCreated()
+            ->assertJsonPath('data.filters.category_ids', $filters['category_ids'])
+            ->assertJsonPath('data.filters.subcategory_ids', $filters['subcategory_ids']);
+        $this->travel(2)->seconds();
+        $this->listing($excluded);
+        $this->listing(['category_id' => $excluded['category_id'], 'subcategory_id' => $filters['subcategory_ids'][20]]);
+        $this->listing(['category_id' => $filters['category_ids'][21]]);
+        $query = http_build_query($filters);
+        foreach ([self::INDEX.'?'.$query, '/api/v1/candidate/jobs?'.$query, self::MATCHES] as $endpoint) {
+            $this->getJson($endpoint)->assertOk()->assertJsonPath('meta.total', 2);
+        }
+        $filters['subcategory_ids'][20] = $filters['subcategory_ids'][0];
+        $this->postJson(self::SAVED, ['title' => 'Repeated branch', ...$filters])
+            ->assertUnprocessable()->assertJsonValidationErrors('subcategory_ids.20');
+    }
+
     public function test_specialization_preserves_branch_and_hidden_references_never_leak_from_public_form_or_saved_matches(): void
     {
         $a = $this->path('Platform');

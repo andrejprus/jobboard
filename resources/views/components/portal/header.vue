@@ -34,8 +34,8 @@ defineProps(['navigation', 'labels', 'lang', 'locale', 'languages', 'filters']);
             </div>
           </details>
           <details v-if="count(languages) > 1 && languageMenu()" name="portal-navigation">
-            <summary class="ui-button" data-variant="secondary" :aria-label="labels['navigation.language.label'] + ' · ' + upper(locale)">
-              <LucideIcon name="languages" />{{ upper(locale) }}
+            <summary class="ui-button" data-variant="secondary" :aria-label="labels['navigation.language.label'] + ' · ' + languageName(languages, locale)">
+              <LucideIcon name="languages" />{{ languageName(languages, locale) }}
             </summary>
             <div class="absolute inset-x-0 top-full layer-menu flex flex-wrap gap-2 border-y border-subtle bg-surface p-3">
               <UiAction v-for="option in languages" :key="option.code" icon="languages" :lang="option.code" data-variant="secondary"

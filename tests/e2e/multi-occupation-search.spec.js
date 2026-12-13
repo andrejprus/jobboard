@@ -39,6 +39,25 @@ async function select(dialog, names) {
     return ids;
 }
 
+async function partialParent(dialog, name) {
+    const checkbox = await option(dialog, name);
+    await expect(checkbox).toBeChecked({ indeterminate: true });
+    await expect(checkbox).toHaveAttribute('aria-checked', 'mixed');
+    return checkbox.getAttribute('data-occupation-id');
+}
+
+async function mixedSelection(dialog, technologyBranches) {
+    const [technologyId] = await select(dialog, [technology]);
+    await expect(await option(dialog, platform)).toBeChecked();
+    const [clerkId] = await select(dialog, [clerks]);
+    const transportId = await partialParent(dialog, transport);
+    await (await option(dialog, technology)).uncheck();
+    await expect(await option(dialog, platform)).not.toBeChecked();
+    const branches = await select(dialog, technologyBranches);
+    expect(await partialParent(dialog, technology)).toBe(technologyId);
+    return { category_ids: [technologyId, transportId], subcategory_ids: [clerkId, ...branches] };
+}
+
 function expectSelection(url, selection) {
     const query = new URL(url).searchParams;
     for (const [key, ids] of Object.entries(selection)) {
@@ -69,10 +88,7 @@ test('job search narrows one category to two branches without losing a second ca
     const excluded = 'Search Fixture Design Engineer';
     await expect(card(page, excluded)).toBeVisible();
     const modal = await openPicker(page);
-    const selection = {
-        category_ids: await select(modal, [technology, transport]),
-        subcategory_ids: await select(modal, [software, platform, clerks]),
-    };
+    const selection = await mixedSelection(modal, [software, platform]);
     const titles = await applySearch(page, modal.getByTestId('occupation-filter-apply'), selection);
     expect(titles).toContain(matched);
     expect(titles).not.toContain(excluded);
@@ -85,6 +101,9 @@ test('job search narrows one category to two branches without losing a second ca
 
     await openPicker(page);
     const parent = await option(modal, technology);
+    await expect(parent).toBeChecked({ indeterminate: true });
+    await parent.click();
+    await expect(parent).toBeChecked();
     await parent.uncheck();
     await expect(await option(modal, software)).not.toBeChecked();
     await expect(await option(modal, platform)).not.toBeChecked();
@@ -93,7 +112,7 @@ test('job search narrows one category to two branches without losing a second ca
     await expect(trigger(page)).toBeFocused();
     await expect(page).toHaveURL(applied);
     await openPicker(page);
-    await expect(await option(modal, technology)).toBeChecked();
+    await partialParent(modal, technology);
     await expect(await option(modal, platform)).toBeChecked();
     await page.keyboard.press('Escape');
     await expect(trigger(page)).toBeFocused();
@@ -102,7 +121,8 @@ test('job search narrows one category to two branches without losing a second ca
     await expect(chips).toContainText('Job categories · ' + transport);
     await expect(chips).toContainText('Subcategories · ' + clerks);
     await openPicker(page);
-    for (const name of [technology, transport, software, platform, clerks]) {
+    for (const root of [technology, transport]) await partialParent(modal, root);
+    for (const name of [software, platform, clerks]) {
         await expect(await option(modal, name)).toBeChecked();
     }
     await modal.getByTestId('occupation-filter-clear').click();
@@ -123,9 +143,11 @@ test('home search keeps a whole category alongside branches from two other categ
     await form.getByRole('searchbox').fill(platformJob);
     await form.locator('[aria-controls="home-job-filters"]').click();
     const modal = await openPicker(page, form);
+    const [whole] = await select(modal, [technology]);
+    const branches = await select(modal, [clerks, technicians]);
     const selection = {
-        category_ids: await select(modal, [technology, transport, farming]),
-        subcategory_ids: await select(modal, [clerks, technicians]),
+        category_ids: [whole, await partialParent(modal, transport), await partialParent(modal, farming)],
+        subcategory_ids: branches,
     };
     await modal.getByTestId('occupation-filter-apply').click();
     await expect(trigger(form)).toBeFocused();
@@ -152,10 +174,7 @@ test('a candidate can save and reopen a multi-category search from the phone dra
     await filters.press('Enter');
     const drawer = page.getByRole('dialog', { name: 'Search filters', exact: true });
     const modal = await openPicker(page, drawer);
-    const selection = {
-        category_ids: await select(modal, [technology, transport]),
-        subcategory_ids: await select(modal, [platform, clerks]),
-    };
+    const selection = await mixedSelection(modal, [platform]);
     expect(await modal.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
     const apply = modal.getByTestId('occupation-filter-apply');
     for (const [width, height] of [[320, 568], [412, 460], [390, 844]]) {
@@ -194,7 +213,8 @@ test('a candidate can save and reopen a multi-category search from the phone dra
         expect(new URL(page.url()).searchParams.get('saved_search_id')).toBe(String(data.id));
         await filters.click();
         await openPicker(page, drawer);
-        for (const label of [technology, transport, platform, clerks]) {
+        for (const root of [technology, transport]) await partialParent(modal, root);
+        for (const label of [platform, clerks]) {
             await expect(await option(modal, label)).toBeChecked();
         }
         await page.keyboard.press('Escape');

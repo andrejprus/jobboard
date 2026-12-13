@@ -100,14 +100,14 @@ final readonly class JobDiscoveryTaxonomy
     }
 
     /** @return Builder<Category> */
-    public function categories(bool $indexableOnly): Builder
+    public function categories(bool $indexableOnly, array $externalIds = []): Builder
     {
         $available = fn (Builder $jobs) => JobListing::constrainDiscovery($jobs, $indexableOnly);
 
         return Category::query()->visibleForDiscovery()
             ->with(['referenceEntry:id,kind,native_id,labels,description,description_labels,icon_code,default_icon_code', 'coverImage.asset'])
             ->withAggregate(['referenceEntry as discovery_sort_order' => fn (Builder $entry) => $entry->where('sort_order', '>', 0)], 'sort_order')
-            ->whereHas('listedJobs', $available)->withCount(['listedJobs as jobs_count' => $available]);
+            ->where(static fn (Builder $entries) => $entries->whereHas('listedJobs', $available)->orWhereIn('id', $externalIds))->withCount(['listedJobs as jobs_count' => $available]);
     }
 
     /**
@@ -171,7 +171,7 @@ final readonly class JobDiscoveryTaxonomy
     }
 
     /** @return Builder<ReferenceEntry> */
-    public function categoryBranches(int $registryId, array $filters, bool $indexableOnly = false): Builder
+    public function categoryBranches(int $registryId, array $filters, bool $indexableOnly = false, array $externalIds = []): Builder
     {
         $entry = new ReferenceEntry;
         $branches = $this->entries([JobDiscoveryKind::Subcategories, JobDiscoveryKind::Professions], $registryId);
@@ -188,15 +188,15 @@ final readonly class JobDiscoveryTaxonomy
             });
         }, $filters, $indexableOnly);
 
-        return $branches->whereHas('parentCategoryJobs', $matching)
+        return $branches->where(static fn (Builder $entries) => $entries->whereHas('parentCategoryJobs', $matching)->orWhereIn('id', $externalIds))
             ->withCount(['parentCategoryJobs as jobs_count' => $matching]);
     }
 
     /** @return Builder<ReferenceEntry> */
-    public function branches(JobDiscoveryKind $kind, int $parentId, array $filters, bool $indexableOnly = false): Builder
+    public function branches(JobDiscoveryKind $kind, int $parentId, array $filters, bool $indexableOnly = false, array $externalIds = []): Builder
     {
         if ($kind === JobDiscoveryKind::Subcategories) {
-            return $this->categoryBranches($parentId, $filters, $indexableOnly)->where('kind', $kind);
+            return $this->categoryBranches($parentId, $filters, $indexableOnly, $externalIds)->where('kind', $kind);
         }
 
         $branches = $this->entries([$kind], $parentId);
@@ -207,7 +207,7 @@ final readonly class JobDiscoveryTaxonomy
             $indexableOnly,
         );
 
-        return $branches->whereHas('parentSubcategoryJobs', $matching)
+        return $branches->where(static fn (Builder $entries) => $entries->whereHas('parentSubcategoryJobs', $matching)->orWhereIn('id', $externalIds))
             ->withCount(['parentSubcategoryJobs as jobs_count' => $matching]);
     }
 
