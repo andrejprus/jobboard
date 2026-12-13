@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ContentManagement\PublicSite;
 
+use App\Http\Resources\ContentManagement\PublishedPlatformContentResource;
 use App\Services\ContentManagement\FaqPage;
 use App\Services\Localization\ManagedLanguage;
 use App\Support\PublicPage;
@@ -61,10 +62,14 @@ final class InformationPageController
     public function faq(FaqPage $faq, PublicPage $seo): Response
     {
         $content = $faq->content(app()->getLocale());
+        $entry = $content['publication'];
+        unset($content['publication']);
 
         return PublicPage::render([
             ...$seo->metadata(route('web.public.faq', absolute: false), $content['title'], $content['intro'], $content['bodyHtml'] !== '' || $content['faqGroups'] !== []),
             'publicEntry' => 'resources/js/modules/public/pages/FaqView.vue',
+            'publicRoute' => 'faq',
+            'initialPublication' => ['slug' => 'faq', 'entry' => $entry ? (new PublishedPlatformContentResource($entry))->resolve(request()) : null],
             'publicContent' => $content,
         ]);
     }

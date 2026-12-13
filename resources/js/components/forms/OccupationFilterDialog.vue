@@ -34,7 +34,8 @@ const selected = reactive({
     subcategories: new Set(props.initial.subcategories),
 });
 const values = () => ({ categories: [...selected.categories], subcategories: [...selected.subcategories] });
-const { known, remember, result, label, retry, resolving, failed } = useOccupationLabels(config, values);
+const jobSearch = props.filter && config.multiple && !config.categoryOnly;
+const { parentOf, remember, result, label, retry, resolving, failed } = useOccupationLabels(config, values);
 type Row = { id: string | number; key: string; name: string; registry_id?: number | null; icon?: string | null };
 const row = (kind: Kind, entry: Entry): Row => ({ ...entry, key: entryKey(config, kind, entry) });
 const query = ref('');
@@ -92,7 +93,10 @@ watch([term, () => language.current, () => config.options], ([q], _, cleanup) =>
     expanded.clear();
     roots.value = page('categories');
     matches.value = page('subcategories');
+    roots.value.pending = true;
+    matches.value.pending = true;
     const timer = setTimeout(() => {
+        roots.value.pending = matches.value.pending = false;
         void more(roots.value);
         if (q && !config.categoryOnly) void more(matches.value);
     }, q ? searchDebounceMs : 0);
@@ -110,11 +114,6 @@ const lists = computed(() => (term.value && !config.categoryOnly ? [roots.value,
     list, rows: list.rows.map(entry => ({ entry, children: list.kind === 'categories' ? expanded.get(entry.id) : undefined })),
 })));
 const checked = (kind: Kind, entry: Row) => selected[kind].has(entry.key);
-function parentOf(key: string) {
-    const child = known.subcategories.get(key);
-    const parent = config.categoryKey === 'code' ? child?.category_key : child?.category_id;
-    return parent == null ? undefined : String(parent);
-}
 const parents = computed(() => new Set([...selected.subcategories].map(parentOf).filter((key): key is string => key !== undefined)));
 const total = computed(() => selected.categories.size + selected.subcategories.size);
 
@@ -165,9 +164,10 @@ const moreLabel = (list: Page) => t('components.selection.more', undefined, { co
 </script>
 
 <template>
-    <UiModal open size="lg" :title="t('jobs.discovery.categories')" @close="emit('close')">
+    <UiModal open size="lg" :title="jobSearch ? t('jobs.search.categoryPicker') : t('jobs.discovery.categories')" @close="emit('close')">
         <div class="occupation-filter" data-test="occupation-filter-dialog">
-            <FormSearchInput v-model="query" icon="search" maxlength="100" data-autofocus autocomplete="off"
+            <p v-if="jobSearch" :id="id + '-help'" class="text-sm text-secondary wrap-anywhere">{{ t('jobs.search.categoryPickerHint') }}</p>
+            <FormSearchInput v-model="query" :aria-describedby="jobSearch ? id + '-help' : undefined" icon="search" maxlength="100" data-autofocus autocomplete="off"
                 :aria-label="t('common.ui.search')" :placeholder="t('common.ui.search')" />
             <div class="flex items-center gap-2 text-sm text-secondary">
                 <div class="flex min-w-0 flex-wrap gap-x-4 gap-y-1" role="status">

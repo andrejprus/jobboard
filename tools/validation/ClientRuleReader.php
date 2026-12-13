@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\HasValues;
 use App\Models\Settings\UserSetting;
 use App\Rules\SafeUrl;
 use App\Services\Identity\Passwords;
@@ -242,6 +243,9 @@ final class ClientRuleReader
                 if ($item->unpack) {
                     if (is_array($value)) {
                         $result = [...$result, ...$value];
+                    } else {
+                        // A partial list must never become an exclusive client-side allowlist.
+                        $result[] = $unknown;
                     }
                 } elseif ($item->key) {
                     $key = $this->value($item->key, $env);
@@ -358,8 +362,13 @@ final class ClientRuleReader
             if ($class === RuleSet::class && $method === 'from') {
                 return $args[0] ?? $unknown;
             }
-            if (is_subclass_of($class, BackedEnum::class) && $method === 'cases') {
-                return $class::cases();
+            if (is_subclass_of($class, BackedEnum::class)) {
+                if ($method === 'cases') {
+                    return $class::cases();
+                }
+                if ($method === 'values' && ! $args && in_array(HasValues::class, class_uses($class), true)) {
+                    return array_column($class::cases(), 'value');
+                }
             }
             if ($this->ruleSource($class)) {
                 return $this->method($class, $method, $args, $env['this']);

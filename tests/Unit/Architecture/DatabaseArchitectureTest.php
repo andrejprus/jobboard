@@ -17,12 +17,12 @@ final class DatabaseArchitectureTest extends TestCase
             @verbatim
                 {!! DB::raw('template example') !!}
             @endverbatim
-            <x-mail-message :copyright="DB::connection()->select('fixture expression')">
+            <x-mail::message :copyright="DB::connection()->select('fixture expression')">
                 {{ \App\Models\Jobs\JobListing::query()->where('unknown_alias.id', 1)->count() }}
                 @php
                     $table = DB::table('jobs as listing');
                 @endphp
-            </x-mail-message>
+            </x-mail::message>
             BLADE);
 
         self::assertSame(['raw', 'table', 'table'], array_column($findings, 'rule'));

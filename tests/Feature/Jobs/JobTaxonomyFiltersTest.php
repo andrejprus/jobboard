@@ -2,14 +2,20 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Filters\Jobs\JobSearchFilters;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
 use App\Models\JobCategories\OccupationReferenceLink;
 use App\Models\JobCategories\ReferenceEntry;
-use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\UztVacancy;
+use App\Models\SavedSearches\SavedSearch;
 use App\Models\Skills\Skill;
+use App\Queries\Jobs\JobDiscovery;
+use App\Queries\Jobs\PartnerSearch;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -118,6 +124,160 @@ final class JobTaxonomyFiltersTest extends TestCase
         $job->jobFormDetails()->create(['data' => [...$path, 'additional_category_ids' => $extra]]);
 
         return $job;
+    }
+
+    private function sibling(array $path, string $name): array
+    {
+        $catalog = app(ReferenceCatalog::class);
+        $parent = ReferenceEntry::query()->findOrFail($path['subcategory_id'])->parent_id;
+        $branch = $catalog->write('subcategories', null, ['name' => $name.' services', 'parent_id' => $parent]);
+        $role = $catalog->write('professions', null, ['name' => $name.' engineer', 'parent_id' => $branch->id]);
+
+        return ['category_id' => $path['category_id'], 'subcategory_id' => $branch->id, 'profession_id' => $role->id];
+    }
+
+    public function test_mixed_selection_narrows_only_the_parents_of_selected_branches_across_job_searches(): void
+    {
+        $a = $this->path('Software');
+        $a2 = $this->sibling($a, 'Infrastructure');
+        $a3 = $this->sibling($a, 'Security');
+        $b = $this->path('Production');
+        $c = $this->path('Marketing');
+        $filters = [
+            'category_ids' => [$a['category_id'], $b['category_id'], $c['category_id']],
+            'subcategory_ids' => [$a['subcategory_id'], $a3['subcategory_id'], $c['subcategory_id']],
+            'location' => 'Vilnius',
+        ];
+        Sanctum::actingAs($this->seeker());
+        $this->postJson(self::SAVED, ['title' => 'Mixed departments', ...$filters])->assertCreated()
+            ->assertJsonPath('data.filters.category_ids', $filters['category_ids'])
+            ->assertJsonPath('data.filters.subcategory_ids', $filters['subcategory_ids']);
+        $this->travel(2)->seconds();
+        $place = ['location' => 'Vilnius'];
+        $whole = $this->listing($b, $place);
+        $expected = [
+            $whole->id,
+            $this->listing($this->sibling($b, 'Packaging'), $place)->id,
+            $this->listing($a, $place, [$b['category_id']])->id,
+            $this->listing($a3, $place)->id,
+            $this->listing($c, $place)->id,
+            $this->listing($this->path('Support'), $place, [$b['category_id']])->id,
+        ];
+        $this->listing($a2, $place);
+        $this->listing($this->sibling($c, 'Sales'), $place);
+        $this->listing($b, ['location' => 'Kaunas']);
+        $this->listing($b, $place + ['is_draft' => true]);
+        $this->listing($a, $place + ['expires_at' => now()->subMinute()]);
+
+        $query = '?'.http_build_query($filters);
+        foreach ([self::INDEX.$query, '/api/v1/candidate/jobs'.$query, self::MATCHES] as $endpoint) {
+            $rows = $this->getJson($endpoint)->assertOk()->assertJsonPath('meta.total', count($expected))->json('data');
+            $this->assertEqualsCanonicalizing($expected, array_column($rows, 'id'));
+        }
+        $this->getJson(self::INDEX.'?'.http_build_query($filters + ['profession_id' => $b['profession_id']]))
+            ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $whole->id);
+        $this->getJson(self::INDEX.'?'.http_build_query($filters + ['profession_id' => $a2['profession_id']]))
+            ->assertUnprocessable()->assertJsonValidationErrors('profession_id');
+        $mismatch = ['category_ids' => [$b['category_id'], $c['category_id']]] + $filters;
+        $this->getJson(self::INDEX.'?'.http_build_query($mismatch))->assertUnprocessable()->assertJsonValidationErrors('subcategory_ids');
+        $this->postJson(self::SAVED, ['title' => 'Wrong parent', ...$mismatch])->assertUnprocessable()->assertJsonValidationErrors('subcategory_ids');
+        ReferenceEntry::query()->findOrFail($a['subcategory_id'])->forceFill(['active' => false])->save();
+        $this->getJson(self::MATCHES)->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
+    public function test_mixed_selection_respects_the_profession_and_visibility_of_imported_vacancies(): void
+    {
+        $a = $this->path('Engineering');
+        $b = $this->path('Transport');
+        $other = $this->sibling($a, 'Maintenance');
+        $filters = ['category_ids' => [$a['category_id'], $b['category_id']], 'subcategory_ids' => [$a['subcategory_id']]];
+        $today = now(UztVacancy::ZONE)->toDateString();
+        $direct = app(ReferenceCatalog::class)->write('professions', null, [
+            'name' => 'Driver', 'parent_id' => ReferenceEntry::query()->findOrFail($b['subcategory_id'])->parent_id,
+        ]);
+        $linked = $this->path('Warehouse');
+        $link = ReferenceEntry::query()->findOrFail($linked['profession_id'])->outgoingLinks()->save((new OccupationReferenceLink)->forceFill([
+            'reference_id' => $a['subcategory_id'], 'kind' => 'category', 'enabled' => true,
+        ]));
+        $fixtures = ['selected' => $a, 'whole' => $b, 'excluded' => $other, 'hidden' => $b, 'linked' => $linked,
+            'direct' => ['profession_id' => $direct->id]];
+        foreach ($fixtures as $number => $path) {
+            UztVacancy::query()->create([
+                'number' => $number, 'title' => 'Specialistas', 'employer' => 'Bandomoji įmonė',
+                'profession_id' => $path['profession_id'], 'municipality' => 'Vilniaus miesto sav.',
+                'summary' => 'Darbas Vilniuje', 'listed' => $number !== 'hidden',
+                'published_on' => $today, 'expires_on' => $today,
+            ]);
+        }
+        Sanctum::actingAs($this->seeker());
+        foreach ([self::INDEX, '/api/v1/candidate/jobs'] as $endpoint) {
+            $external = $this->getJson($endpoint.'?'.http_build_query($filters))->assertOk()
+                ->assertJsonPath('uzt.total', 4)->json('uzt.data');
+            $this->assertEqualsCanonicalizing(['selected', 'whole', 'linked', 'direct'], array_column($external, 'number'));
+            $this->getJson($endpoint.'?'.http_build_query($filters + ['profession_ids' => [$b['profession_id']]]))
+                ->assertOk()->assertJsonPath('uzt.total', 1)->assertJsonPath('uzt.data.0.number', 'whole');
+        }
+        $link->forceFill(['enabled' => false])->save();
+        $this->getJson(self::INDEX.'?'.http_build_query($filters))->assertOk()->assertJsonPath('uzt.total', 3);
+        foreach (['LV', 'SE'] as $country) {
+            $this->assertNull(app(PartnerSearch::class)->page($filters + ['country_code' => $country], 1));
+        }
+    }
+
+    public function test_adding_branches_does_not_add_database_round_trips_or_change_scalar_links(): void
+    {
+        $a = $this->path('Engineering');
+        $b = $this->path('Transport');
+        $this->listing($a);
+        $this->listing($b);
+        $this->listing($this->sibling($a, 'Maintenance'));
+        $scalar = ['category_id' => $a['category_id'], 'subcategory_id' => $a['subcategory_id']];
+        $this->getJson(self::INDEX.'?'.http_build_query($scalar))->assertOk()->assertJsonPath('meta.total', 1);
+        $combined = [
+            'category_id' => $b['category_id'], 'category_ids' => [$a['category_id']], 'subcategory_id' => $a['subcategory_id'],
+        ];
+        $this->getJson(self::INDEX.'?'.http_build_query($combined))->assertOk()->assertJsonPath('meta.total', 2);
+        $queries = 0;
+        DB::listen(static function () use (&$queries): void {
+            $queries++;
+        });
+        foreach ([
+            [['category_ids' => [$a['category_id'], $b['category_id']]], 3],
+            [$scalar, 1],
+            [['subcategory_ids' => [$a['subcategory_id'], $b['subcategory_id']]], 2],
+            [$scalar + ['category_ids' => [$b['category_id']]], 2],
+        ] as [$filters, $count]) {
+            $queries = 0;
+            $jobs = JobSearchFilters::apply(JobListing::query()->availableForDiscovery(), $filters, [
+                'country' => null, 'region' => null, 'city' => null,
+            ]);
+            $this->assertSame($count, $jobs->count());
+            $this->assertSame(1, $queries);
+        }
+    }
+
+    public function test_saved_mixed_selections_share_validation_queries_and_do_not_duplicate_matches(): void
+    {
+        $candidate = $this->seeker();
+        $a = $this->path('Analytics');
+        $b = $this->path('Logistics');
+        $other = $this->sibling($a, 'Research');
+        $searches = SavedSearch::factory()->count(2)->sequence(
+            ['filters' => ['category_ids' => [$a['category_id'], $b['category_id']], 'subcategory_ids' => [$a['subcategory_id']]]],
+            ['filters' => ['category_ids' => [$a['category_id'], $b['category_id']], 'subcategory_ids' => [$other['subcategory_id']]]],
+        )->make(['user_id' => $candidate->id, 'created_at' => now()->subMinute()]);
+        $this->listing($a);
+        $this->listing($other);
+        $this->listing($b);
+        $queries = 0;
+        DB::listen(static function () use (&$queries): void {
+            $queries++;
+        });
+        $this->assertSame(2, JobDiscovery::savedMatches($candidate, $searches->take(1))->count());
+        $baseline = $queries;
+        $queries = 0;
+        $this->assertSame(3, JobDiscovery::savedMatches($candidate, $searches)->count());
+        $this->assertSame($baseline, $queries);
     }
 
     public function test_primary_and_additional_categories_match_once_and_only_with_active_publication(): void

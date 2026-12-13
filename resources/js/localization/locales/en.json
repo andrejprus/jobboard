@@ -42,6 +42,8 @@
     "jobs.discovery.optionalSkills": "Optional skills",
     "jobs.discovery.specializations": "Specializations",
     "jobs.discovery.qualificationReview": "Check the qualification requirements in the country where the job is based.",
+    "jobs.search.categoryPicker": "Categories and subcategories",
+    "jobs.search.categoryPickerHint": "Select one or more categories. To narrow a category, expand it and select the subcategories you want.",
     "jobs.search.occupationGroups": "More occupations and categories",
     "jobs.search.occupationGroupsHint": "Select one or more options per field. Jobs must match at least one option in each field you use.",
     "admin.taxonomy.without_category": "Occupations without a category",

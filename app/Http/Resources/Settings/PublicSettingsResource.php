@@ -10,13 +10,6 @@ final class PublicSettingsResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return [
-            'maintenance_banner' => $this->resource['maintenance_banner'],
-            'public_header_order' => $this->resource['public_header_order'],
-            'public_header_icons' => $this->resource['public_header_icons'],
-            'public_header_hidden' => $this->resource['public_header_hidden'],
-            'date_formats' => $this->resource['date_formats'],
-            ...PlatformUiSettings::values($this->resource),
-        ];
+        return PlatformUiSettings::publicValues($this->resource);
     }
 }

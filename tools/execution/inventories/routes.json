@@ -15,7 +15,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/jobs/pages/JobIndex.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, company, geography, candidate, home, jobForm",
+      "group": "common, components, navigation, errors, editor, jobs, offers, company, geography, candidate, home, jobForm, enums",
       "redirect": false
     },
     {

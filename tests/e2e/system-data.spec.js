@@ -87,9 +87,15 @@ test('administrator hides an optional header link on desktop and mobile while it
 
     const guest = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
     try {
-        const settings = guest.waitForResponse('**/api/v1/public/settings');
+        const settings = await guest.request.get('/api/v1/public/settings');
+        expect((await settings.json()).data.public_header_hidden).toEqual(['about']);
+        const repeated = [];
+        guest.on('request', request => {
+            if (new URL(request.url()).pathname === '/api/v1/public/settings') repeated.push(request.url());
+        });
         await guest.goto('/');
-        expect((await (await settings).json()).data.public_header_hidden).toEqual(['about']);
+        await expect(guest.getByTestId('site-header')).toBeVisible();
+        expect(repeated).toEqual([]);
         const header = guest.getByRole('navigation', { name: 'Global' });
         await expect(header.getByRole('link', { name: 'About Us', exact: true })).toHaveCount(0);
         await expect(header.getByRole('link', { name: 'Find Jobs', exact: true })).toBeVisible();
@@ -100,7 +106,9 @@ test('administrator hides an optional header link on desktop and mobile while it
         await expect(mobile.getByRole('link', { name: 'About Us', exact: true })).toHaveCount(0);
         await mobile.getByRole('link', { name: 'Find Jobs', exact: true }).press('Escape');
         await expect(mobile).toBeHidden();
-        await guest.getByRole('contentinfo').getByRole('link', { name: 'About Us', exact: true }).click();
+        const group = guest.locator('footer .footer-group:has(a[href="/about"])');
+        await group.getByTestId('footer-group').press('Enter');
+        await group.getByRole('link', { name: 'About Us', exact: true }).click();
         await expect(guest).toHaveURL(/\/about$/);
     } finally {
         await guest.close();

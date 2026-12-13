@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import UiText from '@/components/ui/UiText.vue';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import JobSearchFailure from '../components/JobSearchFailure.vue';
 import JobSearchLayout, { type PreviewMode } from '../components/JobSearchLayout.vue';
@@ -10,30 +11,31 @@ import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { errorMessage } from '@/localization/apiErrors';
-import { loadReferencePage } from '@/api/references';
-import { readFailure } from '@/api/errors';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { usePlatformUi } from '@/composables/usePlatformUi';
-import type { PageMeta } from '@/types/api';
+import { useJobFilterRemoval } from '../composables/useJobFilterRemoval';
+import { useJobSearchResults } from '../composables/useJobSearchResults';
 import { useSavedJobSearch } from '../composables/useSavedJobSearch';
-import type { PartnerVacancy, PublicJob, SavedJobSearch, UztVacancy } from '@/types/openapi.generated';
-import { publicJobs } from '../api/publicJobs';
+import type { SavedJobSearch } from '@/types/openapi.generated';
 import JobList from '@/components/jobs/JobList.vue';
 import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
 import JobSearchEmptyState from '@/components/jobs/JobSearchEmptyState.vue';
 import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchHero from '../components/JobSearchHero.vue';
-import { activeFilterLabels, defaultSalarySearch, flagFilters, isSalarySort, hasFilters, listFilters, savedSearchLocation, scalarFilters, searchPage, searchQuery, searchSelection, taxonomyFields, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
+import {
+    flagFilters, hasFilters, isSalarySort, jobSearchFiltersId, listFilters, sameFilters, sameSidebarFilters, savedSearchLocation, scalarFilters, searchPage,
+    searchQuery, searchSelection, withoutFilter, withLocation, withSalaryUnits, type FlagFilter, type SearchSelection, type SearchSort,
+} from '../utils/searchFilters';
 
 const UztVacancies = defineAsyncComponent(() => import('../components/UztVacancies.vue'));
 const PartnerVacancies = defineAsyncComponent(() => import('../components/PartnerVacancies.vue'));
-const partners = shallowRef<PartnerVacancy[]>([]);
 const partnerCountries = ['LV', 'SE'] as const;
-const external = shallowRef<UztVacancy[]>([]);
+function countryLink(code: string) {
+    const next = withLocation(filters.value, { country: filters.value.country_code === code ? null : code, region: null, city: null });
+    return { name: route.name, query: resultQuery(next) };
+}
 const OccupationProfile = defineAsyncComponent(() => import('../components/OccupationProfile.vue'));
-
-type Listing = PublicJob & { is_favorite?: boolean };
 
 const JobFilterDrawer = defineAsyncComponent(() => import('../components/JobFilterDrawer.vue'));
 const JobFilterChips = defineAsyncComponent(() => import('../components/JobFilterChips.vue'));
@@ -57,8 +59,10 @@ const layout = useTemplateRef<InstanceType<typeof JobSearchLayout>>('layout');
 const previewMode = ref<PreviewMode>('none');
 const saveOpen = ref(false);
 const notice = ref(false);
-const labels = shallowRef<FilterLabels>({});
-const filters = shallowRef<SearchSelection>(searchSelection(route.query));
+const filters = computed<SearchSelection>((previous) => {
+    const current = searchSelection(route.query);
+    return previous && sameFilters(previous, current) ? previous : current;
+});
 const activeFilterCount = computed(() =>
     scalarFilters.filter((key) => key !== 'q' && filters.value[key]).length
     + flagFilters.filter((key) => filters.value[key]).length
@@ -73,23 +77,14 @@ const saveError = ref('');
 const page = computed(() => searchPage(route.query));
 const advanced = computed(() => route.query.advanced === '1');
 const preview = computed(() => typeof route.query.preview === 'string' ? route.query.preview : undefined);
-const jobs = shallowRef<Listing[]>([]);
-const meta = shallowRef<PageMeta>({});
-const loading = ref(true);
-const error = ref('');
-const errorState = ref('error');
-const fieldErrors = shallowRef<ReturnType<typeof validationErrors>>({});
-const fieldMessages = computed(() => [...new Set(Object.values(fieldErrors.value).flat())]);
-const retry = ref(0);
+const { jobs, partners, external, meta, labels, updateLabels, loading, error, errorState, fieldErrors, fieldMessages, retry } =
+    useJobSearchResults(filters, page, () => props.candidate, (lastPage) => resultQuery(filters.value, lastPage));
+const { rememberParents, remove, failed: removalFailed } = useJobFilterRemoval(filters, apply);
 const sort = computed<SearchSort>({
     get: () => filters.value.sort ?? JobSearchSort.Relevance,
     set: (value) => {
         const next = { ...filters.value, sort: value === JobSearchSort.Relevance ? undefined : value };
-        if (isSalarySort(value)) {
-            next.salary_currency ??= defaultSalarySearch.salary_currency;
-            next.salary_period ??= defaultSalarySearch.salary_period;
-        }
-        apply(next);
+        apply(isSalarySort(value) ? withSalaryUnits(next) : next);
     },
 });
 const canPreview = computed(() => platform.settings.ui_job_preview && previewMode.value !== 'none');
@@ -117,75 +112,27 @@ watch([loading, layout], ([pending, element]) => {
     if (!pending && element && !visiblePreview.value) restoreResultsScroll();
 }, { flush: 'post' });
 
-watch(() => JSON.stringify(searchSelection(route.query)), (serialized) => {
-    filterDraft.value = undefined;
-    keywordDraft.value = undefined;
+watch(filters, (next, previous) => {
+    if (!sameSidebarFilters(next, previous)) filterDraft.value = undefined;
+    if (next.q !== previous.q) keywordDraft.value = undefined;
     saveError.value = '';
-    filters.value = JSON.parse(serialized) as SearchSelection;
-    labels.value = activeFilterLabels(filters.value, {}, labels.value);
     notice.value = false;
 });
 
-function updateLabels(resolved: FilterLabels) {
-    const next = activeFilterLabels(filters.value, resolved, labels.value);
-    if (JSON.stringify(next) !== JSON.stringify(labels.value)) labels.value = next;
+// Reopen a rejected mobile submission without forcing a dialog on a shared link.
+let drawerSubmission: string | undefined;
+watch(loading, (pending) => {
+    if (pending || !drawerSubmission) return;
+    const submitted = drawerSubmission;
+    drawerSubmission = undefined;
+    if (route.fullPath !== submitted || !Object.keys(fieldErrors.value).some((field) => field !== 'q' && field !== 'sort')) return;
+    const sidebar = document.getElementById(jobSearchFiltersId);
+    if (sidebar && !sidebar.getClientRects().length) drawer.value = true;
+}, { flush: 'post' });
+
+function applyFilters(selection: SearchSelection) {
+    return apply({ ...selection, q: (keywordDraft.value ?? filters.value.q) || undefined });
 }
-
-watch([filters, page, retry, () => props.candidate, () => language.current], async ([selection, currentPage, revision, candidate], _, onCleanup) => {
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
-    loading.value = true;
-    error.value = '';
-    errorState.value = 'error';
-    fieldErrors.value = {};
-    const params: SearchParams = { ...selection, page: currentPage };
-
-    try {
-        const options = { signal: controller.signal, ...(revision ? { fresh: true } : {}) };
-        const byCode = taxonomyFields.filter(({ alias }) => selection[alias]);
-        if (byCode.length) {
-            const resolved = await Promise.all(byCode.map(async ({ alias, kind, primary }) => {
-                const code = selection[alias];
-                const { data } = await loadReferencePage(kind, { ...options, params: { codes: [code], locale: language.current, per_page: 1 } });
-                const match = data.data.find((entry) => entry.code === code);
-                if (!match || (selection[primary] && selection[primary] !== String(match.id))) return null;
-                return { [alias]: undefined, [primary]: String(match.id) };
-            }));
-            if (controller.signal.aborted) return;
-            // Conflicting or unavailable codes must reach server validation unchanged.
-            if (resolved.every(Boolean)) {
-                await router.replace({ name: route.name, query: Object.assign({ ...route.query }, ...resolved), hash: route.hash });
-                return;
-            }
-        }
-        const response = candidate
-            ? await (await import('../api/candidateJobs')).listDiscoveryJobs('jobs', { params, ...options })
-            : (await publicJobs.list(params, options)).data;
-        if (controller.signal.aborted) return;
-        if (response.filter_labels) {
-            updateLabels(Object.fromEntries(response.filter_labels.map(({ field, value, label }) => [`${field}:${value}`, label])));
-        }
-        jobs.value = response.data;
-        partners.value = response.partners?.data ?? [];
-        external.value = response.uzt?.data ?? [];
-        meta.value = {
-            ...response.meta,
-            total: (response.meta?.total ?? 0) + (response.uzt?.total ?? 0) + (response.partners?.total ?? 0),
-            last_page: Math.max(response.meta?.last_page ?? 1, response.uzt?.last_page ?? 1, response.partners?.last_page ?? 1),
-        };
-        if (page.value > (meta.value.last_page ?? 1)) {
-            void router.replace({ name: route.name, query: resultQuery(filters.value, meta.value.last_page) });
-        }
-    } catch (reason) {
-        if (!controller.signal.aborted) {
-            error.value = errorMessage(reason, t('jobs.store.listFailed'));
-            errorState.value = readFailure(reason).state;
-            fieldErrors.value = validationErrors(reason);
-        }
-    } finally {
-        if (!controller.signal.aborted) loading.value = false;
-    }
-}, { immediate: true });
 
 function resultQuery(selection: SearchSelection, currentPage = 1) {
     const id = props.candidate ? (route.query.saved_search_id ?? savedSearch.value?.id) : undefined;
@@ -233,12 +180,16 @@ async function created(record: SavedJobSearch) {
 function toggleQuickFilter(flag: FlagFilter) {
     const current = filters.value;
     const selection = current[flag] ? withoutFilter(current, flag) : { ...current, [flag]: '1' };
-    return apply({ ...selection, q: (keywordDraft.value ?? current.q) || undefined });
+    return applyFilters(selection);
 }
 
 function apply(selection: SearchSelection) {
-    if (drawer.value) closeDrawer();
-    return router.push({ name: route.name, query: resultQuery(selection) });
+    const target = { name: route.name, query: resultQuery(selection) };
+    if (drawer.value) {
+        drawerSubmission = router.resolve(target).fullPath;
+        closeDrawer();
+    }
+    return router.push(target);
 }
 
 async function reset() {
@@ -271,18 +222,6 @@ function changeDrawer(open: boolean) {
     if (advanced.value) void router.replace({ query: { ...route.query, advanced: undefined } });
 }
 
-function remove(key: FilterKey, value?: string) {
-    if (value !== undefined) {
-        const list = listFilters.find((field) => field === key);
-        if (list) {
-            const remaining = filters.value[list]?.filter((item) => item !== value);
-            apply(remaining?.length ? { ...filters.value, [list]: remaining } : withoutFilter(filters.value, list));
-            return;
-        }
-    }
-    apply(withoutFilter(filters.value, key));
-}
-
 function changePreview(slug?: string) {
     const target = slug === preview.value ? undefined : slug;
     return router.push({ name: route.name, query: { ...route.query, preview: target }, hash: route.hash });
@@ -296,16 +235,28 @@ async function goToPage(next: number) {
 
 <template>
     <UiRegion class="job-search-center py-4 sm:py-6">
-        <JobSearchHero :validation-route="searchValidationRoute" :filters="filters" :errors="fieldErrors.q" :pending="loading"
+        <JobSearchHero :labels="labels" @place="applyFilters" :validation-route="searchValidationRoute" :filters="filters" :errors="fieldErrors.q" :pending="loading"
             :saved-title="savedSearch?.title" :saved="Boolean(savedSearch)" :can-save="canSave" :changed="changed"
             :finding-search="findingSearch" :lookup-failed="lookupFailed" :saving-changes="savingChanges" :save-error="saveError" :notice="notice"
             @draft="keywordDraft = $event" @search="apply({ ...filters, q: $event || undefined })"
-            @toggle="toggleQuickFilter" @retry="retryLookup" @save="startSaving" />
+            @toggle="toggleQuickFilter" @retry="retryLookup" @save="startSaving">
+            <template #countries>
+                <UiRegion class="job-search-markets">
+                    <UiText as="span" inherit>{{ t('jobs.partners.heading') }}</UiText>
+                    <UiButton v-for="code in partnerCountries" :key="code" size="sm" icon="location"
+                        :variant="filters.country_code === code ? 'primary' : 'ghost'" :to="countryLink(code)">
+                        <UiCountryFlag :code="code" />
+                        {{ t(code === 'LV' ? 'jobs.partners.lv' : 'jobs.partners.se') }}
+                    </UiButton>
+                </UiRegion>
+            </template>
+        </JobSearchHero>
 
         <JobSearchLayout ref="layout" v-model:drawer="drawer" v-model:preview-mode="previewMode"
             :active-filter-count="activeFilterCount" :filtered="hasFilters(filters)" :advanced="advanced"
             :inline-preview="Boolean(visiblePreview && previewMode === 'inline')" @close="closeDrawer">
             <template #chips>
+                <UiText v-if="removalFailed" inherit role="alert" class="text-sm text-danger">{{ t('common.reference.unavailable') }}</UiText>
                 <JobFilterChips v-if="hasFilters(filters)" :filters="filters" :labels="labels" @remove="remove" @reset="reset" />
             </template>
             <template #profile>
@@ -313,22 +264,14 @@ async function goToPage(next: number) {
                     :profession="Number(filters.profession_id)" :specialization="Number(filters.specialization_id) || undefined" />
             </template>
             <template #filters>
-                <JobFilters :validation-route="searchValidationRoute" :filters="filters" :errors="fieldErrors" @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
+                <JobFilters :validation-route="searchValidationRoute" :filters="filters" :errors="fieldErrors" @draft="filterDraft = $event" @apply="applyFilters" @labels="updateLabels" @parents="rememberParents" />
             </template>
             <UiRegion as="section" class="job-search-results" aria-labelledby="job-search-results" :aria-busy="loading || undefined">
                 <JobResultsHeader v-model="sort" :total="loading || error ? null : meta.total ?? 0"
                     :salary-comparable="Boolean(filters.salary_currency && filters.salary_period)" :salary-controls="platform.settings.ui_search_salary" />
-                <UiRegion class="flex flex-wrap items-center gap-2 text-sm text-secondary">
-                    {{ t('jobs.partners.heading') }}
-                    <UiButton v-for="code in partnerCountries" :key="code" size="sm" icon="location"
-                        :variant="filters.country_code === code ? 'primary' : 'secondary'"
-                        :to="{ name: route.name, query: { ...localeQuery, country_code: code } }">
-                        {{ t(code === 'LV' ? 'jobs.partners.lv' : 'jobs.partners.se') }}
-                    </UiButton>
-                </UiRegion>
                 <JobListSkeleton v-if="loading" :label="t('jobs.search.loading')" />
                 <JobSearchFailure v-else-if="error" :error="error" :error-state="errorState" :field-messages="fieldMessages"
-                    @retry="retry++" @reset="reset" />
+                    @retry="retry" @reset="reset" />
                 <JobSearchEmptyState v-else-if="!jobs.length && !external.length && !partners.length" :filtered="hasFilters(filters)" @reset="reset" />
                 <JobList v-else-if="jobs.length" :jobs="jobs" variant="search" :preview="visiblePreview" :quick-preview="canPreview" load-logos-when-visible @preview="changePreview" />
 
@@ -350,7 +293,7 @@ async function goToPage(next: number) {
             <template #save>
                 <UiButton v-if="changed && !lookupFailed" icon="save" :disabled="findingSearch" :loading="savingChanges" @click="startSaving">{{ t('jobs.ui.save-changes') }}</UiButton>
             </template>
-            <JobFilters :validation-route="searchValidationRoute" v-if="drawer" :filters="filters" :errors="fieldErrors" external-submit @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
+            <JobFilters :validation-route="searchValidationRoute" :filters="filters" :errors="fieldErrors" external-submit @draft="filterDraft = $event" @apply="applyFilters" @labels="updateLabels" @parents="rememberParents" />
         </JobFilterDrawer>
         <SavedSearchDialog v-if="saveOpen" v-model:open="saveOpen" :filters="filters" :candidate="Boolean(candidate || auth.isSeeker)" :redirect="route.fullPath"
             @saved="created" />

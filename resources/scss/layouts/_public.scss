@@ -2,6 +2,32 @@
 
 /* Tailwind compiles these selectors against the same breakpoints as responsive utilities. */
 @layer components {
+  // До запуска Vue секции с содержимым рендерятся без обёртки UiCard.
+  :where(#public-page-content:not([data-job-search]), #portal-page-content) > section.ui-section-flow,
+  .registration-help > section.ui-section-flow {
+    @include ui.surface(card-surface-radius);
+    padding: var(--ui-space-4);
+    box-shadow: var(--ui-shadow-card);
+  }
+
+  // У вложенных панелей остаётся рамка. Утилита сохраняет кольцо выбора строки.
+  :where(
+    #public-page-content > ul.grid > li > .ui-button.w-full,
+    .ui-card, .ui-surface, .workspace-panel, .ui-table, .ui-calendar, .ui-kanban-card,
+    .job-search-hero, .job-search-panel, .job-detail-panel, .job-detail-narrative,
+    .job-detail-mobile-action, .form-save-bar, .job-editor-stepper .form-stepper-controls,
+    .location-search-panel, .uzt-vacancy, .registration-option, .registration-summary,
+    .faq-intro, .faq-contact, .policy-banner, .policy-contents, .policy-directory,
+    .policy-reader, .support-topic, .support-documents, .about-support, .about-illustration,
+    .border.bg-surface:is(.rounded-md, .rounded-lg, .rounded-xl)
+  ):not(:where(.ui-card, .ui-surface, .workspace-panel, .ui-dialog, .ui-float-panel, .sign-in-layout) *) {
+    @apply shadow-sm;
+  }
+
+  :where(.public-navigation .layer-menu, .workspace-account-menu, .workspace-nav-panel) {
+    box-shadow: var(--ui-shadow-overlay);
+  }
+
   html:has(.workspace-topbar:not(.candidate-topbar)) {
     scroll-padding-block-start: calc(var(--ui-workspace-topbar-height) + var(--ui-safe-top) + var(--ui-space-2));
   }
@@ -130,6 +156,7 @@
 
     @variant md {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      .job-search-bar & { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
     }
   }
 

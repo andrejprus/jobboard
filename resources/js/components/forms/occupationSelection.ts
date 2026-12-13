@@ -28,6 +28,8 @@ export interface OccupationSelection extends OccupationKeys {
     labels: Record<string, string>;
     categoryLabels: Record<string, string>;
     subcategoryLabels: Record<string, string>;
+    subcategoryParents?: Record<string, string>;
+    selectedEntries?: Record<Level, Entry[]>;
 }
 
 export function keys(value?: Keys): string[] {
@@ -53,16 +55,28 @@ export function useOccupationLabels(props: OccupationProps, selection: () => Occ
     function label(kind: Level, key: string) {
         return local.value.get(key) ?? props.labels?.[key] ?? known[kind].get(key)?.name ?? key;
     }
+    function parentOf(key: string) {
+        const child = known.subcategories.get(key);
+        const parent = props.categoryKey === 'code' ? child?.category_key : child?.category_id;
+        return parent == null ? undefined : String(parent);
+    }
     function result(values: OccupationKeys): OccupationSelection {
         const categoryLabels = Object.fromEntries(values.categories.map(key => [key, label('categories', key)]));
         const subcategoryLabels = Object.fromEntries(values.subcategories.map(key => [key, label('subcategories', key)]));
+        const subcategoryParents: Record<string, string> = {};
+        for (const key of values.subcategories) {
+            const parent = parentOf(key);
+            if (parent) subcategoryParents[key] = parent;
+        }
+        const selectedEntries = (kind: Level) => values[kind].map(key => known[kind].get(key)).filter((entry): entry is Entry => !!entry);
         const entries: Record<string, Entry> = {};
         if (props.registry) for (const kind of levels) for (const key of values[kind]) {
             const entry = known[kind].get(key);
             if (entry) entries[key] = entry;
         }
         return {
-            ...(props.registry ? { entries } : {}),
+            ...(props.registry ? { entries } : { subcategoryParents }),
+            selectedEntries: { categories: selectedEntries('categories'), subcategories: selectedEntries('subcategories') },
             ...values, category: known.categories.get(values.categories[0]), subcategory: known.subcategories.get(values.subcategories[0]),
             categoryLabels, subcategoryLabels, labels: { ...categoryLabels, ...subcategoryLabels },
         };
@@ -95,5 +109,5 @@ export function useOccupationLabels(props: OccupationProps, selection: () => Occ
         if (!signal.aborted) resolving.value = false;
     }, { immediate: true });
 
-    return { remember, known, label, result, failed, resolving, retry };
+    return { remember, known, parentOf, label, result, failed, resolving, retry };
 }

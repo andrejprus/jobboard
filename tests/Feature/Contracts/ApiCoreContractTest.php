@@ -96,6 +96,8 @@ final class ApiCoreContractTest extends TestCase
                 if ($name === 'audience.public.contact.store') {
                     $this->assertSame(['POST'], $route->methods(), $name);
                     $this->assertContains('throttle:5,60', $middleware, $name);
+                } elseif ($name === 'audience.public.vacancy-sources.refresh') {
+                    $this->assertSame(['POST'], $route->methods(), $name);
                 } else {
                     $this->assertSame(['GET', 'HEAD'], $route->methods(), $name);
                 }

@@ -12,6 +12,7 @@ use App\Filters\Geography\LocationFilters;
 use App\Filters\JsonFlag;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
+use App\Models\JobCategories\Category;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
@@ -29,6 +30,21 @@ final class JobSearchFilters
 {
     /** Search by the stated amount, without time conversion or inferring the unit. */
     public const AS_REPORTED = 'reported';
+
+    /**
+     * The picker includes the parents of selected branches. Only the remaining
+     * roots are selected in full. Keep this as a subquery, including in saved searches.
+     *
+     * @param  list<int>  $categories
+     * @param  list<int>  $branches
+     * @return Builder<Category>
+     */
+    public static function wholeCategories(array $categories, array $branches): Builder
+    {
+        return Category::query()->whereKey($categories)
+            ->whereDoesntHave('referenceEntry.children', static fn (Builder $children) => $children->whereKey($branches))
+            ->select('id');
+    }
 
     /**
      * @param  Builder<JobListing>  $query
@@ -72,6 +88,9 @@ final class JobSearchFilters
         if ($branches) {
             $query->where(static function (Builder $matches) use ($branches, $roles, $categories): void {
                 $matches->whereHas('jobFormDetails', static fn (Builder $form) => $form->whereIn('subcategory_id', $branches));
+                if (count($categories) > 1) {
+                    $matches->orWhere(static fn (Builder $jobs) => $jobs->inJobCategories(self::wholeCategories($categories, $branches)));
+                }
                 if (count($roles) === 1 && count($categories) === 1 && count($branches) === 1) {
                     // Older advertisements may only have a free title and their original category.
                     $matches->orWhere(static fn (Builder $legacy) => $legacy

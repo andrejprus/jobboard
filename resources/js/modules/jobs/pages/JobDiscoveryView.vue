@@ -20,6 +20,7 @@ import type { JobDiscoveryResponse } from '@/types/openapi.generated';
 import { loadJobDiscovery } from '../api/discovery';
 import JobDiscoveryBranches from '../components/JobDiscoveryBranches.vue';
 import { discoveryGroup, discoveryKind, discoveryLink, discoveryRoots, type DiscoveryRoot } from '../utils/discoveryRoutes';
+import { savedSearchSelection, searchQuery, searchSelection, selectedIds, withOccupations } from '../utils/searchFilters';
 
 const OccupationProfile = defineAsyncComponent(() => import('../components/OccupationProfile.vue'));
 const props = defineProps<{ root: DiscoveryRoot }>();
@@ -42,6 +43,16 @@ const kind = computed(() => entry.value === null ? props.root : route.params.kin
 const localizedUrl = computed(() => typeof route.query.lang === 'string' ? language.current : undefined);
 const jobSearch = computed(() => ({ lang: localizedUrl.value, ...data.value?.filters }));
 const geography = computed(() => props.root === 'countries');
+const searchContext = computed(() => ({
+    ...searchSelection(route.query),
+    ...(geography.value ? savedSearchSelection(data.value?.filters ?? {}) : {}),
+}));
+const occupations = computed(() => {
+    const current = searchContext.value;
+    const selected = current.category_ids || current.subcategory_ids || current.category_id || current.subcategory_id
+        ? current : savedSearchSelection(data.value?.filters ?? {});
+    return { categories: selectedIds(selected, 'category_id'), subcategories: selectedIds(selected, 'subcategory_id') };
+});
 const rootTitle = computed(() => t(discoveryRoots[props.root].label));
 const activeNode = computed(() => data.value?.hierarchy.at(-1));
 const title = computed(() => notFound.value ? t('errors.notFound.title') : activeNode.value?.name ?? rootTitle.value);
@@ -125,8 +136,8 @@ watch([kind, entry, page, () => language.current, retry], async ([group, id, sel
 }, { immediate: true });
 
 function browseOccupations({ categories, subcategories }: OccupationSelection) {
-    const location = geography.value ? data.value?.filters : {};
-    void router.push({ name: 'jobs', query: { ...location, lang: localizedUrl.value, 'category_ids[]': categories, 'subcategory_ids[]': subcategories } });
+    const filters = withOccupations(searchContext.value, categories, subcategories);
+    void router.push({ name: 'jobs', query: { ...searchQuery(filters), lang: localizedUrl.value } });
 }
 
 function changePage(next: number) {
@@ -141,7 +152,7 @@ function changePage(next: number) {
                 :locale="localizedUrl" :show-jobs="Boolean(data && (data.jobs_count || geography))" :job-search="jobSearch" />
 
         <OccupationPicker v-if="data && (!geography || entry)" class="sm:max-w-md" multiple filter
-            :category="data.filters.category_id" :subcategory="data.filters.subcategory_id" @apply="browseOccupations" />
+            :category="occupations.categories" :subcategory="occupations.subcategories" @apply="browseOccupations" />
         <MediaGallery v-if="geography && activeNode?.image" :images="[activeNode.image]" :title="activeNode.name"
             :synthetic="activeNode.image.synthetic" featured />
 

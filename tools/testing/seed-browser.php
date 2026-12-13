@@ -10,6 +10,7 @@ use App\Models\Companies\Company;
 use App\Models\ContentManagement\EditorialPublication;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Localization\ManagedLocale;
 use App\Models\Messaging\Conversation;
@@ -18,7 +19,6 @@ use App\Models\SavedSearches\SavedSearch;
 use App\Models\Settings\PlatformSetting;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
-use App\Models\JobCategories\ReferenceEntry;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Settings\CandidatePrivacy;
 use Database\Seeders\DevelopmentSeeder;
@@ -46,6 +46,14 @@ if (config('database.connections.sqlite.database') !== $fixture.'/database.sqlit
 }
 
 $geography = require __DIR__.'/browser-geography.php';
+if ($app->environment('testing') && getenv('JOBBOARD_E2E_LARGE_REGION') === '1') {
+    for ($index = 1; $index <= 1024; $index++) {
+        $geography['LT/cities.json'][] = [
+            'country_code' => 'LT', 'region_code' => 'LT-VL', 'name' => 'Village '.$index,
+            'type' => 'city', 'source' => 'fixture', 'external_id' => 'large-region-'.$index,
+        ];
+    }
+}
 $dataset = $fixture.'/geography';
 $files = [];
 foreach ($geography as $path => $records) {
@@ -113,7 +121,7 @@ $references = $app->make(ReferenceCatalog::class);
 $category = $references->write('categories', $job->category_id, ['active' => true]);
 $subcategory = $references->write('subcategories', null, ['name' => 'Platform infrastructure', 'parent_id' => $category->registry_id]);
 $references->write('professions', null, ['name' => 'Platform Engineer', 'parent_id' => $subcategory->id]);
-$job->jobFormDetails()->updateOrCreate([],['data' => [
+$job->jobFormDetails()->updateOrCreate([], ['data' => [
     'subcategory_id' => $subcategory->id,
     'work_format' => 'hybrid', 'career_level' => 'senior', 'summary' => 'Build accessible hiring tools.',
     'responsibilities' => ['Design reliable platform services.'],
@@ -135,14 +143,14 @@ $related = $employer->company->jobs()->whereKeyNot($job->id)->firstOrFail();
 $related->forceFill([...$published, 'title' => 'Infrastructure Specialist E2E', 'category_id' => $job->category_id])->save();
 $seoOwner = User::factory()->employer()->create(['email' => 'seo-owner@example.test']);
 $seoCompany = Company::factory()->for($seoOwner)->create(['name' => 'Search Fixture Studio', 'slug' => 'search-fixture-studio']);
-$developer = ReferenceEntry::query()->fromLpk()->where('code','251203')->with('parent.parent')->sole();
+$developer = ReferenceEntry::query()->fromLpk()->where('code', '251203')->with('parent.parent')->sole();
 $seoJob = JobListing::factory()->published()->for($seoCompany)->create([
     'category_id' => $developer->parent->parent->native_id, 'job_type_id' => $job->job_type_id, 'slug' => 'seo-fixture-engineer',
     'title' => 'Search Fixture Engineer', 'description' => 'Build accessible applications for the public sector.',
     'country' => 'LT', 'city' => 'Vilnius', 'location' => 'Vilnius',
 ]);
-$seoJob->jobFormDetails()->updateOrCreate([],['data' => [
-    'profession_id'=>$developer->id,'subcategory_id'=>$developer->parent->id,
+$seoJob->jobFormDetails()->updateOrCreate([], ['data' => [
+    'profession_id' => $developer->id, 'subcategory_id' => $developer->parent->id,
     'work_format' => 'hybrid',
     'responsibilities' => ['Write semantic HTML for public services.'],
     'requirements' => ['Experience delivering accessible web applications.'],

@@ -86,7 +86,7 @@ function metadataIcon(value: string) {
 <template>
     <UiCard variant="surface" as="article" data-test="job-card" class="group flex h-full min-w-0 flex-col gap-3 p-4 focus-within:border-primary hover:border-control"
         :aria-labelledby="titleId" :data-variant="variant ?? 'standard'"
-        :class="[searchResult ? 'sm:px-5' : compact ? '' : 'sm:p-5', selected ? 'border-primary ring-1 ring-primary' : '']">
+        :class="[searchResult ? 'job-result-card sm:px-5' : compact ? '' : 'sm:p-5', selected ? 'border-primary ring-1 ring-primary' : '']">
         <header class="flex min-w-0 gap-3" :class="searchResult ? 'items-start' : 'items-center'">
             <UiAvatar :name="job.company?.name" :src="job.company?.logo ?? ''" :size="compact ? 'sm' : 'md'" :load-when-visible="loadLogosWhenVisible"
                 :class="{ 'shrink-0': searchResult }" decorative>
@@ -109,9 +109,9 @@ function metadataIcon(value: string) {
             </UiIconButton>
         </header>
 
-        <div class="flex min-w-0 flex-wrap gap-x-4 gap-y-2"
+        <div class="job-result-details flex min-w-0 flex-wrap gap-x-4 gap-y-2"
             :class="searchResult ? 'items-center' : compact ? 'flex-col items-start' : 'items-baseline justify-between'">
-            <div v-if="searchSalary" class="inline-flex min-w-0 max-w-full items-center gap-2 text-xl font-semibold text-success tabular-nums">
+            <div v-if="searchSalary" class="job-result-pay inline-flex min-w-0 max-w-full items-center gap-2 text-xl font-semibold text-success tabular-nums">
                 <UiIcon name="salary" size="navigation" class="shrink-0" />
                 <span class="wrap-anywhere" data-test="job-salary">{{ searchSalary }}</span>
             </div>
@@ -144,7 +144,7 @@ function metadataIcon(value: string) {
                     status: application.status === 'offer_accepted' ? t('offers.applicationStatus.offer_accepted') : statusLabel(application.status),
                 })" data-test="job-application-status" />
             </div>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div class="job-result-actions flex flex-wrap items-center gap-x-3 gap-y-2">
                 <UiButton :to="details" icon="forward" variant="ghost">{{ t('jobs.ui.view-details') }}</UiButton>
                 <slot name="actions" />
                 <UiButton icon="resume" v-if="application" :to="applicationLink" variant="secondary" data-test="job-apply">{{ t('jobs.card.viewApplication') }}</UiButton>

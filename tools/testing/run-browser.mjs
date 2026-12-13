@@ -66,6 +66,9 @@ const failed = [];
 try {
     for (const { args, port, missingSettings, occupations } of runs) {
         const env = { ...process.env, ...firefoxData.env, JOBBOARD_E2E_PORT: String(port) };
+        if (args.some(arg => /browser(?:-|\\-|\\x2d)vitals/iu.test(arg))) {
+            env.JOBBOARD_E2E_LARGE_REGION = '1';
+        }
         if (missingSettings) env.JOBBOARD_E2E_DATASET_SYNC = '1';
         if (occupations) env.JOBBOARD_E2E_OCCUPATIONS = '1';
         const child = spawnSync(process.execPath, [cli, 'test', '--config', config, ...(isolate ? [] : defaultProject), ...args], { env, stdio: 'inherit' });

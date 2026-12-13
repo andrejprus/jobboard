@@ -45,7 +45,9 @@ test('reading text and lists have consistent spacing on narrow and wide pages', 
         expect(secondEntry.top - firstEntry.bottom).toBeGreaterThanOrEqual(12);
         expect((await typography(journal.getByRole('status'))).ratio).toBeGreaterThanOrEqual(1.5);
 
-        await page.goto('/privacy');
+        const group = page.locator('footer .footer-group:has(a[href="/privacy"])');
+        if (width === 320) await group.getByTestId('footer-group').click();
+        await group.locator('a[href="/privacy"]').click();
         await expect(page.getByRole('heading', { name: 'Privacy spacing fixture' })).toBeVisible();
         const firstParagraph = await typography(page.getByText(/^The first paragraph/));
         const secondParagraph = await typography(page.getByText(/^The second paragraph/));

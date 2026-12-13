@@ -42,6 +42,8 @@
     "jobs.discovery.optionalSkills": "Papildu prasmes",
     "jobs.discovery.specializations": "Specializācijas",
     "jobs.discovery.qualificationReview": "Pārbaudiet kvalifikācijas prasības valstī, kurā paredzēts strādāt.",
+    "jobs.search.categoryPicker": "Kategorijas un apakškategorijas",
+    "jobs.search.categoryPickerHint": "Izvēlieties vienu vai vairākas kategorijas. Lai sašaurinātu meklēšanu kādā no tām, izvērsiet to un atzīmējiet vajadzīgās apakškategorijas.",
     "jobs.search.occupationGroups": "Vairāk profesiju un kategoriju",
     "jobs.search.occupationGroupsHint": "Katrā laukā varat izvēlēties vairākas vērtības. Vakancei jāatbilst vismaz vienai vērtībai katrā aizpildītajā laukā.",
     "admin.taxonomy.without_category": "Profesijas bez kategorijas",

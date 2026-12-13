@@ -2,6 +2,7 @@
 
 namespace App\Queries\Jobs;
 
+use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\BooleanSearch;
@@ -43,11 +44,8 @@ final class UztSearch
                 if ($roles) {
                     $profession->whereKey($roles);
                 }
-                if ($branches) {
-                    $profession->whereIn('parent_id', $branches);
-                }
-                if ($categories) {
-                    $profession->whereHas('parent.parent', fn (Builder $root) => $root->whereIn('native_id', $categories));
+                if ($categories || $branches) {
+                    self::matchPaths($profession, $categories, $branches);
                 }
             });
         }
@@ -100,5 +98,35 @@ final class UztSearch
         $query->orderBy('published_on', $sort === JobSearchSort::Oldest ? 'asc' : 'desc')->orderByDesc('id');
 
         return $query->paginate($size, page: $page);
+    }
+
+    /**
+     * The feed has a profession, but no employer-chosen branch. Match any
+     * enabled path, including professions attached directly to a whole category.
+     *
+     * @param  Builder<ReferenceEntry>  $profession
+     * @param  list<int>  $categories
+     * @param  list<int>  $branches
+     */
+    private static function matchPaths(Builder $profession, array $categories, array $branches): void
+    {
+        $whole = $branches === [] ? $categories : [];
+        if ($branches && count($categories) > 1) {
+            $whole = JobSearchFilters::wholeCategories($categories, $branches);
+        }
+        $path = static function (Builder $entries) use ($whole, $branches): void {
+            $entries->where($entries->getModel()->qualifyColumn('active'), true)
+                ->where(static function (Builder $choices) use ($whole, $branches): void {
+                    $choices->whereKey($branches);
+                    if ($whole !== []) {
+                        $root = static fn (Builder $roots) => $roots
+                            ->where($roots->getModel()->qualifyColumn('kind'), ReferenceKind::Categories)
+                            ->where($roots->getModel()->qualifyColumn('active'), true)
+                            ->whereIn($roots->getModel()->qualifyColumn('native_id'), $whole);
+                        $choices->orWhere($root)->orWhereHas('parent', $root);
+                    }
+                });
+        };
+        $profession->where(static fn (Builder $paths) => $paths->whereHas('parent', $path)->orWhereHas('secondaryBranches', $path));
     }
 }

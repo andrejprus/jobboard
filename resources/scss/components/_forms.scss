@@ -15,19 +15,16 @@
 
     .form-live-hint { display: block; margin-block-start: var(--ui-space-1); }
 
-    .form-field, .form-stack {
-        display: grid;
-        align-content: start;
-        gap: var(--ui-space-2);
+    .form-field, .form-stack, .form-search-actions {
+        @include ui.grid(space-2);
         min-inline-size: 0;
     }
 
+    .form-field, .form-stack { align-content: start; }
+
     .form-search-actions {
-        display: grid;
         grid-template-columns: minmax(0, 1fr) fit-content(55%);
         align-items: center;
-        gap: var(--ui-space-2);
-        min-inline-size: 0;
     }
 
     .form-search-actions-buttons {
@@ -52,25 +49,21 @@
         > legend > .ui-icon { color: var(--ui-color-info); }
     }
 
-    .form-label, .form-legend {
+    .form-label, .form-legend, .form-description, .form-error, .form-hint, .form-affix {
         font-size: var(--ui-font-secondary);
         line-height: var(--ui-line-form);
+        overflow-wrap: anywhere;
+    }
+
+    .form-label, .form-legend {
         color: var(--ui-color-text);
         font-weight: var(--ui-weight-semibold);
-        overflow-wrap: anywhere;
     }
 
     :where(.form-label, .form-affix, legend):has(> .ui-icon:first-child) {
-        display: inline-flex;
-        align-items: center;
+        @include ui.centered-row($display: inline-flex);
         min-inline-size: 0;
         max-inline-size: 100%;
-    }
-
-    .form-description, .form-error, .form-hint, .form-affix {
-        font-size: var(--ui-font-secondary);
-        line-height: var(--ui-line-form);
-        overflow-wrap: anywhere;
     }
 
     .form-description, .form-hint, .form-affix {
@@ -79,10 +72,7 @@
 
     .form-hint { font-size: var(--ui-font-meta); }
 
-    .form-error, .form-required {
-        color: var(--ui-color-danger);
-    }
-
+    .form-error, .form-required,
     .form-field:has(> .form-error) > .form-label {
         color: var(--ui-color-danger);
     }
@@ -109,17 +99,20 @@
         }
     }
 
-    // Standalone fields and compound inputs share one surface and a single focus ring.
-    .form-control,
-    .form-editor,
-    .form-input-layout:has(> select[multiple]),
-    .form-input-layout:has(> .form-control):has(> .form-affix, > .form-input-actions > *) {
+    // Обычное поле и группа с иконками или действиями получают одну рамку фокуса.
+    $compound-fields:
+        ".form-input-layout:has(> select[multiple])",
+        ".form-input-layout:has(> .form-control):has(> .form-affix, > .form-input-actions > *)";
+    $inactive: ":disabled, [readonly], [aria-readonly='true'], :has(> .form-control:is(:disabled, [readonly]))";
+
+    :is(.form-control, .form-editor),
+    #{$compound-fields} {
         @include ui.surface(field-radius, color-input-border);
-        box-shadow: var(--ui-shadow-card);
+        box-shadow: var(--ui-shadow-control);
         transition: border-color var(--ui-motion-fast), box-shadow var(--ui-motion-fast);
 
         @media (hover: hover) {
-            &:hover:not(:disabled, [readonly], [aria-readonly='true'], :has(> .form-control:is(:disabled, [readonly]))) {
+            &:hover:not(#{$inactive}) {
                 border-color: var(--ui-color-text-secondary);
             }
         }
@@ -135,7 +128,7 @@
             background-color: color-mix(in srgb, var(--ui-color-danger-bg) 22%, var(--ui-color-surface));
         }
 
-        &:is(:disabled, [readonly], [aria-readonly='true'], :has(> .form-control:is(:disabled, [readonly]))) {
+        &:is(#{$inactive}) {
             background-color: var(--ui-color-surface-muted);
             color: var(--ui-color-text-secondary);
             box-shadow: none;
@@ -159,9 +152,7 @@
     }
 
     .form-input-layout, .form-actions, .form-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--ui-space-2);
+        @include ui.wrapping-row(space-2);
         align-items: center;
         min-inline-size: 0;
     }
@@ -170,8 +161,7 @@
         flex: 1 1 var(--ui-grid-column-sm);
     }
 
-    .form-input-layout:has(> select[multiple]),
-    .form-input-layout:has(> .form-control):has(> .form-affix, > .form-input-actions > *) {
+    #{$compound-fields} {
         flex-wrap: nowrap;
         gap: 0;
 
@@ -206,10 +196,8 @@
     }
 
     .form-input-actions {
-        display: flex;
+        @include ui.centered-row(space-1);
         flex: 0 0 auto;
-        align-items: center;
-        gap: var(--ui-space-1);
         padding-inline: var(--ui-space-1);
 
         &:not(:has(> *)) { display: none; }
@@ -222,22 +210,26 @@
     }
 
     .form-input-layout.form-select-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        @include ui.grid($columns: minmax(0, 1fr) auto);
         gap: 0;
 
-        > .form-control {
+        > :is(.form-control, .form-select-indicator, .form-select-flag, .form-affix) {
             grid-area: 1 / 1;
+        }
+
+        > :is(.form-select-indicator, .form-select-flag, .form-affix) {
+            pointer-events: none;
+        }
+
+        > .form-control {
             appearance: none;
             padding-inline-end: var(--ui-control-height-compact);
         }
 
         > .form-select-indicator {
-            grid-area: 1 / 1;
             justify-self: end;
             margin-inline-end: var(--ui-space-3);
             color: var(--ui-color-text-secondary);
-            pointer-events: none;
         }
 
         > .form-affix + .form-control,
@@ -245,11 +237,9 @@
             padding-inline-start: calc(var(--ui-space-3) * 2 + var(--ui-icon-navigation));
         }
 
-        > .form-select-flag, > .form-affix {
-            grid-area: 1 / 1;
+        > :is(.form-select-flag, .form-affix) {
             align-self: center;
             justify-self: start;
-            pointer-events: none;
         }
 
         > .form-select-flag { margin-inline-start: var(--ui-space-3); }
@@ -263,6 +253,7 @@
 
             &::picker(select) {
                 appearance: base-select;
+                box-shadow: var(--ui-shadow-overlay);
                 @include ui.surface(radius-md, color-input-border);
                 color: var(--ui-color-text);
             }
@@ -287,12 +278,9 @@
     }
 
     .form-action {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+        @include ui.centered-row(space-1, center, inline-flex);
         min-block-size: max(var(--ui-control-height-compact), var(--ui-hit-area-min, 0px));
         min-inline-size: max(var(--ui-control-height-compact), var(--ui-hit-area-min, 0px));
-        gap: var(--ui-space-1);
         padding: var(--ui-space-1) var(--ui-space-3);
         @include ui.surface(radius-sm, color-input-border);
         color: var(--ui-color-text);
@@ -336,8 +324,7 @@
     }
 
     .form-summary.ui-alert {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
+        @include ui.grid($columns: auto minmax(0, 1fr));
     }
 
     .form-summary-title {
@@ -437,6 +424,7 @@
         inset-inline: 0;
         margin-block-start: var(--ui-space-1);
         max-block-size: var(--ui-form-options-max-height);
+        box-shadow: var(--ui-shadow-overlay);
         overflow: auto;
         padding: var(--ui-space-1);
         @include ui.surface(radius-md, color-input-border);
@@ -465,9 +453,7 @@
     }
 
     .form-chip-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--ui-space-2);
+        @include ui.wrapping-row(space-2);
         min-inline-size: 0;
     }
 

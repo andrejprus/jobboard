@@ -165,7 +165,7 @@ final class ManagedLanguage
         return $this->withApplicationName((array) $this->publishedVersion($locale, $groups)['entries']);
     }
 
-    private function withApplicationName(array $labels): array
+    public function withApplicationName(array $labels): array
     {
         return str_replace('{appName}', (string) config('app.name'), $labels);
     }

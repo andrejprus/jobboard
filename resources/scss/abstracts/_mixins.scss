@@ -12,6 +12,23 @@
   @include grid($gap, minmax(0, 1fr));
 }
 
+@mixin centered-grid($display: grid) {
+  display: $display;
+  place-items: center;
+}
+
+@mixin wrapping-row($gap) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ui.token($gap);
+}
+
+@mixin search-panel($scale, $radius: radius-lg) {
+  padding: clamp(ui.token(space-3), $scale, ui.token(space-6));
+  @include frame($radius);
+  background-color: color-mix(in srgb, ui.token(color-info-bg) 40%, ui.token(color-surface));
+}
+
 @mixin centered-row($gap: null, $justify: null, $display: flex, $wrap: null) {
   display: $display;
   flex-wrap: $wrap;

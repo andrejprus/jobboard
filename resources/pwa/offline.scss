@@ -1,5 +1,7 @@
 @use '../scss/abstracts/mixins' as layout;
 
+:root { color-scheme: only light; }
+
 .recovery-document {
     --ui-container-page: 80rem;
     --ui-space-3: 0.75rem;

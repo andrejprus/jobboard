@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiForm from '@/components/forms/UiForm.vue';
 import { computed, defineAsyncComponent, ref, shallowRef } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import type { OccupationSelection } from '@/components/forms/occupationSelection';
 import LocationSearchField from '@/components/geography/LocationSearchField.vue';
@@ -14,29 +14,27 @@ import { formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import type { Place } from '@/modules/geography/searchPlaces';
+import { professionParent, searchQuery, selectedIds, withOccupations, withProfession, type SearchSelection } from '@/modules/jobs/utils/searchFilters';
 
 const JobFilterLookup = defineAsyncComponent(() => import('@/modules/jobs/components/JobFilterLookup.vue'));
 const JobSearchCatalog = defineAsyncComponent(() => import('@/components/jobs/JobSearchCatalog.vue'));
 
 const router = useRouter();
+const route = useRoute();
 const language = useLanguageStore();
 const { text: t } = language;
 const q = ref('');
-const categories = ref<string[]>([]);
-const branches = ref<string[]>([]);
+const occupations = shallowRef<SearchSelection>({});
+const categories = computed(() => selectedIds(occupations.value, 'category_id'));
+const branches = computed(() => selectedIds(occupations.value, 'subcategory_id'));
 const parent = ref<number | null>(null);
-const profession = ref('');
+const profession = computed(() => occupations.value.profession_id ?? '');
+const lookupParent = computed(() => professionParent(categories.value, branches.value, parent.value));
 function selectBranch(selection: OccupationSelection) {
-    if (categories.value.join() !== selection.categories.join() || branches.value.join() !== selection.subcategories.join()) profession.value = '';
-    categories.value = selection.categories;
-    branches.value = selection.subcategories;
+    occupations.value = withOccupations(occupations.value, selection.categories, selection.subcategories);
 }
 function selectProfession(entry?: PublicReferenceEntry) {
-    if (entry?.category_id) {
-        categories.value = [String(entry.category_id)];
-        branches.value = entry.subcategory_id ? [String(entry.subcategory_id)] : [];
-    }
-    profession.value = String(entry?.id ?? '');
+    occupations.value = withProfession(occupations.value, entry);
 }
 const employment = ref<string | number>('');
 const mode = ref('');
@@ -44,22 +42,27 @@ const place = shallowRef<Place | null>(null);
 const filtersOpen = ref(false);
 const selectedFilters = computed(() => [...categories.value, ...branches.value, profession.value, employment.value, mode.value].filter(Boolean).length);
 
-const multiple = computed(() => categories.value.length > 1 || branches.value.length > 1);
-const query = computed(() => {
+const multiple = computed(() => categories.value.length + branches.value.length > 1);
+const occupationField = computed(() => categories.value.length || !branches.value.length
+    ? multiple.value ? 'category_ids' : 'category_id'
+    : multiple.value ? 'subcategory_ids' : 'subcategory_id');
+const selection = computed<SearchSelection>(() => {
     const selected = place.value;
+    const region = selected?.kind === 'region' ? selected.id : selected?.region?.id;
     return {
         q: q.value.trim() || undefined,
         ...(multiple.value
-            ? { 'category_ids[]': categories.value, 'subcategory_ids[]': branches.value }
+            ? { category_ids: categories.value, subcategory_ids: branches.value }
             : { category_id: categories.value[0], subcategory_id: branches.value[0] }),
         profession_id: profession.value || undefined,
-        employment_type: employment.value || undefined,
+        employment_type: employment.value ? String(employment.value) : undefined,
         work_mode: mode.value || undefined,
         country_code: selected?.kind === 'country' ? selected.code : selected?.country?.code,
-        region_id: selected?.kind === 'region' ? selected.id : selected?.region?.id,
-        city_id: selected?.kind === 'city' ? selected.id : undefined,
+        region_id: region == null ? undefined : String(region),
+        city_id: selected?.kind === 'city' ? String(selected.id) : undefined,
     };
 });
+const query = computed(() => ({ ...searchQuery(selection.value), lang: typeof route.query.lang === 'string' ? route.query.lang : undefined }));
 
 function search() {
     void router.push({ name: 'jobs', query: query.value });
@@ -68,7 +71,7 @@ function search() {
 </script>
 
 <template>
-    <UiForm validation-route="legacy.jobs.index" :validation-values="multiple ? { ...query, category_ids: categories, subcategory_ids: branches } : query" class="location-search-panel" :aria-label="t('home.search.form')" @submit="search">
+    <UiForm validation-route="legacy.jobs.index" :validation-values="selection" class="location-search-panel" :aria-label="t('home.search.form')" @submit="search">
         <FormSearchActions class="home-search-actions">
             <div class="home-search-fields">
                 <FormField icon="search" name="q" :label="t('home.search.keyword')">
@@ -94,12 +97,12 @@ function search() {
         </div>
         <div v-show="filtersOpen" id="home-job-filters" class="mt-3 grid gap-3 border-t border-subtle pt-4 sm:grid-cols-3">
             <JobSearchCatalog v-if="filtersOpen" v-model:employment="employment" v-model:mode="mode">
-                <FormField id="category" :name="multiple ? 'category_ids' : 'category_id'" icon="category" :label="t('common.ui.category')">
+                <FormField id="category" :name="occupationField" icon="category" :label="t('common.ui.category')">
                     <OccupationPicker multiple filter :category="categories" :subcategory="branches"
                         @apply="selectBranch" @resolved="parent = $event.categories.length === 1 ? $event.category?.registry_id ?? null : null" />
                 </FormField>
                 <JobFilterLookup id="home-profession" name="profession_id" kind="professions" :model-value="profession"
-                    :label="t('candidate.search.profession')" :parent-id="branches.length === 1 ? Number(branches[0]) : branches.length ? null : parent"
+                    :label="t('candidate.search.profession')" :parent-id="lookupParent"
                     @selection="selectProfession" />
             </JobSearchCatalog>
         </div>

@@ -27,7 +27,7 @@ final class JobTaxonomyFilters
      * Validate all saved filters in bounded batches. Never drop a stale criterion and
      * silently turn a subscription into a wider search.
      *
-     * @param array<int,array<string,mixed>> $selections
+     * @param  array<int,array<string,mixed>>  $selections
      * @return array<int,string> First invalid field by original selection index.
      */
     public static function invalid(array $selections): array
@@ -66,9 +66,9 @@ final class JobTaxonomyFilters
     }
 
     /**
-     * @param Collection<int,int> $categories
-     * @param Collection<int,int> $skills
-     * @param Collection<int,ReferenceEntry> $entries
+     * @param  Collection<int,int>  $categories
+     * @param  Collection<int,int>  $skills
+     * @param  Collection<int,ReferenceEntry>  $entries
      */
     private static function check(array $filters, Collection $categories, Collection $skills, Collection $entries): ?string
     {
@@ -81,16 +81,18 @@ final class JobTaxonomyFilters
         if (! $skills->has((array) ($filters['skills'] ?? []))) {
             return 'skills';
         }
+        $wholeRoots = array_fill_keys($roots, true);
         foreach ($branches as $id) {
             $branch = $entries->get($id);
             if ($branch?->kind !== ReferenceKind::Subcategories->value ||
                 ($roots && ! in_array((int) $branch->parent?->native_id, $roots, true))) {
                 return isset($filters['subcategory_ids']) ? 'subcategory_ids' : 'subcategory_id';
             }
+            unset($wholeRoots[(int) $branch->parent?->native_id]);
         }
         foreach ($roles as $id) {
             $role = $entries->get($id);
-            if ($role?->kind !== ReferenceKind::Professions->value || ! self::matchesPath($role, $roots, $branches)) {
+            if ($role?->kind !== ReferenceKind::Professions->value || ! self::matchesPath($role, $wholeRoots, $branches)) {
                 return isset($filters['profession_ids']) ? 'profession_ids' : 'profession_id';
             }
         }
@@ -109,20 +111,22 @@ final class JobTaxonomyFilters
         return null;
     }
 
-    /** @param list<int> $roots
-     * @param list<int> $branches */
-    private static function matchesPath(ReferenceEntry $profession, array $roots, array $branches): bool
+    /**
+     * @param  array<int,true>  $wholeRoots
+     * @param  list<int>  $branches
+     */
+    private static function matchesPath(ReferenceEntry $profession, array $wholeRoots, array $branches): bool
     {
-        if (! $roots && ! $branches) {
+        if (! $wholeRoots && ! $branches) {
             return true;
         }
 
         foreach ([$profession->parent, ...$profession->secondaryBranches] as $entry) {
-            if ($entry === null || ($branches && ! in_array($entry->id, $branches, true))) {
+            if ($entry === null) {
                 continue;
             }
             $root = $entry->kind === ReferenceKind::Categories->value ? $entry : $entry->parent;
-            if (! $roots || in_array((int) $root?->native_id, $roots, true)) {
+            if (in_array($entry->id, $branches, true) || isset($wholeRoots[(int) $root?->native_id])) {
                 return true;
             }
         }

@@ -133,7 +133,7 @@ test('a long notice keeps room for its text and dismissal at 320 pixels', async 
 test('document palette changes reach portaled dialogs and their keyboard focus', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await mount(page, 'modal');
-    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light only');
     const palette = await page.addStyleTag({ content: `
         [data-theme='contrast-fixture'] {
             --ui-color-surface: rgb(255 251 235);

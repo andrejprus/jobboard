@@ -18,6 +18,7 @@ const props = defineProps({
     clearRequired: Boolean,
     optionsLoading: Boolean,
     resetOnSelect: Boolean,
+    allowCustomValue: Boolean,
     satisfied: Boolean,
     emptyMessage: String,
     minimumSearch: { type: Number, default: 0 },
@@ -26,7 +27,7 @@ const props = defineProps({
     clearSelectionLabel: String,
 });
 const model = defineModel({ type: [String, Number, Boolean], default: null });
-const emit = defineEmits(['search', 'select', 'clear', 'clear-selection', 'open', 'close', 'more']);
+const emit = defineEmits(['search', 'select', 'clear', 'clear-selection', 'open', 'close', 'more', 'cancel']);
 const control = useFormControl(props);
 const { text: t } = useLanguageStore();
 const { id, name, unavailable, locked, required, readonly } = control;
@@ -85,18 +86,20 @@ function begin() {
     emit('open');
 }
 
-function close() {
+function close(keepDraft = false) {
     const wasOpen = opened.value;
     opened.value = false;
-    filtered.value = false;
     active.value = -1;
-    text.value = displayedValue.value;
+    if (!keepDraft) {
+        filtered.value = false;
+        text.value = displayedValue.value;
+    }
     if (wasOpen) emit('close');
 }
 
 function dismiss() {
     if (opened.value && props.resetOnSelect) emit('search', '');
-    close();
+    close(props.allowCustomValue && hasDraft.value);
 }
 
 function leave(event) {
@@ -174,13 +177,19 @@ function keyboard(event) {
     } else if (opened.value && ['Home', 'End'].includes(event.key) && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
         move(event.key === 'Home' ? 1 : -1, true);
+    } else if (event.key === 'Enter' && props.allowCustomValue && active.value < 0) {
+        // Keep the text visible and allow the enclosing search form to submit it.
+        dismiss();
     } else if (event.key === 'Enter' && (panelVisible.value || props.resetOnSelect)) {
         event.preventDefault();
         if (opened.value) choose(visibleChoices.value[active.value]);
     } else if (opened.value && event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
-        dismiss();
+        if (props.allowCustomValue) {
+            close();
+            emit('cancel');
+        } else dismiss();
     }
 }
 </script>

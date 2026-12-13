@@ -40,7 +40,8 @@
         "geography",
         "candidate",
         "home",
-        "jobForm"
+        "jobForm",
+        "enums"
       ],
       "fixture": "static"
     },

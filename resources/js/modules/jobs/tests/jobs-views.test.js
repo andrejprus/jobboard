@@ -132,16 +132,70 @@ describe('JobIndex', () => {
         expect(lastSearch()).toEqual({ page: 1 });
     });
 
-    it('shows loading and error states', async () => {
+    it('loads one result set when changing the filters and page together, and ignores a late response', async () => {
+        const pending = deferred();
+        const calls = [];
+        api.get.mockImplementation(async (url, config) => {
+            if (url !== '/jobs') return { data: [] };
+            calls.push(config);
+            if (config.params.q === 'slow') return pending.promise;
+            return { data: page([makeJob({ title: 'Current result' })]) };
+        });
+        const { wrapper, router } = await mountPage(JobIndex, { path: '/jobs?q=slow&page=3' });
+        await router.push({ name: 'jobs', query: { q: 'current', 'languages[]': ['lt', 'en'] } });
+        await flushPromises();
+        expect(calls.map(call => call.params)).toEqual([
+            { q: 'slow', page: 3 },
+            { q: 'current', languages: ['lt', 'en'], page: 1 },
+        ]);
+        expect(calls[0].signal.aborted).toBe(true);
+        pending.resolve({ data: page([makeJob({ title: 'Stale result' })]) });
+        await flushPromises();
+        expect(wrapper.text()).toContain('Current result');
+        expect(wrapper.text()).not.toContain('Stale result');
+        await router.push({ name: 'jobs', query: { ...router.currentRoute.value.query, preview: 'senior-laravel-developer' } });
+        await flushPromises();
+        expect(calls).toHaveLength(2);
+        expect(calls[1].signal.aborted).toBe(false);
+        wrapper.unmount();
+        expect(calls[1].signal.aborted).toBe(true);
+    });
+
+    it('cannot replace the newer address with an obsolete occupation code lookup', async () => {
+        const delayed = deferred();
+        api.get.mockImplementation(async (url) => {
+            if (url.endsWith('references/professions')) return delayed.promise;
+            return { data: page([makeJob()]) };
+        });
+        const { wrapper, router } = await mountPage(JobIndex, { path: '/jobs?profession_code=011002' });
+        expect(lastSearch()).toBeUndefined();
+        await router.push('/jobs?q=another');
+        delayed.resolve({ data: { data: [{ id: 21, code: '011002' }] } });
+        await flushPromises();
+        expect(router.currentRoute.value.query).toEqual({ q: 'another' });
+        expect(lastSearch()).toEqual({ q: 'another', page: 1 });
+        wrapper.unmount();
+    });
+
+    it('shows loading and error states and bypasses the cache only on retry', async () => {
         const pending = deferred();
         api.get.mockImplementation(async (url) => (url === '/jobs' ? pending.promise : { data: [] }));
-        const { wrapper } = await mountPage(JobIndex, { path: '/jobs' });
+        const { wrapper, router } = await mountPage(JobIndex, { path: '/jobs' });
         expect(wrapper.text()).toContain('Loading jobs...');
         vi.spyOn(console, 'error').mockImplementation(() => {});
         pending.reject(httpError(500, { message: 'Server Error' }));
         await flushPromises();
         expect(wrapper.text()).toContain('Server Error');
         expect(wrapper.text()).not.toContain('No jobs found');
+        respondByUrl(api.get, { ...options, '/jobs': page([makeJob()]) });
+        await wrapper.get('[data-test="state-action"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.text()).toContain('Senior Laravel Developer');
+        await router.push('/jobs?q=another');
+        await flushPromises();
+        expect(api.get.mock.calls.filter(([url]) => url === '/jobs').map(([, config]) => config.fresh))
+            .toEqual([undefined, true, undefined]);
+        wrapper.unmount();
     });
 });
 

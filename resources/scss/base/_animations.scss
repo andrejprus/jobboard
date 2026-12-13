@@ -20,3 +20,37 @@
     --ui-animation-skeleton: none;
   }
 }
+
+// Keep the surrounding shell fixed. Only the main content changes opacity.
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @view-transition { navigation: auto; }
+
+  // Alternating names restart consecutive transitions without a forced layout.
+  @each $phase in a, b {
+    @keyframes ui-page-arrival-#{$phase} {
+      from { opacity: 0.95; }
+      to { opacity: 1; }
+    }
+
+    main[data-page-arrival='#{$phase}'] {
+      animation: ui-page-arrival-#{$phase} var(--ui-motion-standard) ease-out;
+    }
+  }
+
+  // Native same-origin document navigation, including links used before Vue starts.
+  @supports (view-transition-name: page) {
+    #app > main,
+    #app main#main { view-transition-name: page; }
+
+    ::view-transition-group(page) { animation: none; }
+    ::view-transition-old(root) { display: none; }
+    ::view-transition-new(root) { animation: none; }
+
+    ::view-transition-old(page),
+    ::view-transition-new(page) {
+      animation-duration: var(--ui-motion-standard);
+      animation-timing-function: var(--ui-motion-ease);
+      mix-blend-mode: normal;
+    }
+  }
+}

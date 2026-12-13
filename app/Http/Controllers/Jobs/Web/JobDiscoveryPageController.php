@@ -111,6 +111,7 @@ final class JobDiscoveryPageController
                 breadcrumbs: $breadcrumbs),
             'directoryBootstrap' => $initial,
             'publicEntry' => 'resources/js/modules/jobs/pages/JobDiscoveryView.vue',
+            'publicRoute' => $geographic ? 'job-locations' : 'job-categories',
             'publicContent' => ['title' => $title, 'intro' => $description, 'nodes' => $nodes,
                 'letters' => $letters, 'directoryFlag' => $letters ? PublicPage::countryFlag($page['filters']['country_code']) : null,
                 'uzt' => UztVacancyResource::collection($page['uzt']?->getCollection() ?? collect())->resolve($request),

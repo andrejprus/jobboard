@@ -4,12 +4,12 @@ defineProps(['jobs', 'lang']);
 
 <template>
   <UiSection :title="t('seo.pages.jobs_title')">
-    <ul class="space-y-2">
-      <li v-for="listing in jobs" :key="listing.slug">
+    <ul class="external-job-list">
+      <li v-for="listing in jobs" :key="listing.slug" class="ui-surface job-result-card p-4 wrap-anywhere">
         <UiContentLink purpose="record" class="font-semibold" :href="linkTo(route('web.jobs.show', { slug: listing.slug }), lang)">
           {{ listing.title }}
         </UiContentLink>
-        <p v-if="listing.company && listing.company.name">{{ listing.company.name }}{{ listing.city ? ' · ' + listing.city : '' }}</p>
+        <p class="external-job-details" v-if="listing.company && listing.company.name">{{ listing.company.name }}{{ listing.city ? ' · ' + listing.city : '' }}</p>
       </li>
     </ul>
   </UiSection>

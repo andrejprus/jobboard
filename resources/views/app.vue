@@ -1,11 +1,13 @@
 <script setup>
-defineProps(['pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'knownImageSize', 'jobPosting', 'alternateLocales', 'robotsDirective', 'noIndex', 'recovery', 'publicEntry', 'publicLanguages', 'emailVerificationComplete', 'hostedPreviewAccounts', 'staticPublicPage', 'directoryBootstrap', 'androidRelease', 'portalLabels', 'portalHeader', 'portalLang', 'publicContent', 'registrationRoles', 'registrationReturn', 'portalPage', 'historyLabels', 'workspacePage']);
+defineProps(['initialPublication', 'publicSettings', 'pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'knownImageSize', 'jobPosting', 'alternateLocales', 'robotsDirective', 'noIndex', 'recovery', 'publicEntry', 'publicLanguages', 'emailVerificationComplete', 'hostedPreviewAccounts', 'staticPublicPage', 'directoryBootstrap', 'androidRelease', 'portalLabels', 'portalHeader', 'portalLang', 'publicContent', 'registrationRoles', 'registrationReturn', 'portalPage', 'historyLabels', 'workspacePage']);
 </script>
 
 <template>
-  <html data-theme="light" :lang="languageTag(recovery?.locale ?? appLocale())" :dir="direction(recovery?.locale ?? appLocale())">
+  <html data-theme="light" :data-ui-density="publicSettings?.ui_density" :data-ui-motion="publicSettings?.ui_motion"
+    :data-ui-card-radius="publicSettings?.ui_card_radius" :lang="languageTag(recovery?.locale ?? appLocale())" :dir="direction(recovery?.locale ?? appLocale())">
     <head>
       <meta charset="UTF-8" />
+      <meta name="color-scheme" content="only light" />
       <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
       <link rel="manifest" :href="route('web.pwa.manifest')" />
       <link rel="apple-touch-icon" sizes="180x180" href="/pwa/apple-touch-icon.png" />
@@ -16,7 +18,7 @@ defineProps(['pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'kno
       <AppMetadata :title="pageTitle ?? appName()" :description="pageDescription" :canonical-url="canonicalUrl"
         :seo-metadata="seoMetadata" :known-image-size="knownImageSize" :job-posting="jobPosting" :alternate-locales="alternateLocales"
         :robots="robotsDirective ?? (noIndex ? 'noindex, follow' : null)" />
-      <AppClientConfig :email-verification-complete="emailVerificationComplete"
+      <AppClientConfig :settings="publicSettings" :publication="initialPublication" :email-verification-complete="emailVerificationComplete"
         :public-languages="publicLanguages" :hosted-preview-accounts="hostedPreviewAccounts" />
       {{ assets(['resources/scss/app.scss', ...(staticPublicPage ? [] : ['resources/js/app.js']),
         ...(publicEntry ? ['resources/js/components/layouts/PublicLayout.vue', publicEntry] : [])]) }}
@@ -36,12 +38,12 @@ defineProps(['pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'kno
         <PortalRegistrationOverview v-if="registrationRoles" :roles="registrationRoles" :labels="portalLabels"
           :lang="portalLang" :target="{...portalLang, ...registrationReturn}" />
         <PortalSupport v-else-if="portalPage?.path === 'help' || portalPage?.path === 'report-content'" :page="portalPage" :lang="portalLang" :labels="portalLabels" />
-      <PortalPage v-else-if="portalPage" :page="portalPage" :labels="portalLabels" :lang="portalLang" :history="historyLabels" />
+        <PortalPage v-else-if="portalPage" :page="portalPage" :labels="portalLabels" :lang="portalLang" :history="historyLabels" />
         <PortalWorkspace v-if="workspacePage" :page="workspacePage" />
         <PublicPolicy v-if="publicContent?.policy" :content="publicContent" :lang="portalLang ?? {}" />
         <PortalSupport v-else-if="publicContent?.contact" :page="publicContent" :labels="publicContent.contact" :lang="portalLang" />
-      <PublicPage v-else-if="publicContent" :content="publicContent" :labels="portalLabels ?? {}"
-          :lang="portalLang ?? {}" :android-release="androidRelease" />
+        <PublicPage v-else-if="publicContent" :content="publicContent" :labels="portalLabels ?? {}"
+            :lang="portalLang ?? {}" :android-release="androidRelease" />
         <PortalFooter v-if="portalLabels" :labels="portalLabels" :lang="portalLang" :history-title="historyLabels.title" />
         <AppStartup :loading="!publicContent && !portalPage && !workspacePage && !recovery" />
       </div>

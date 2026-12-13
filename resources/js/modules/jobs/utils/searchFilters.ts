@@ -1,4 +1,5 @@
 import { JobSearchSort, SalaryPeriod } from '@/generated/enums';
+import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 
 export const jobSearchFiltersId = 'job-search-filters';
@@ -53,8 +54,8 @@ export function hasFilters(selection: SearchSelection): boolean {
 export const fieldLabels: Record<FilterKey, string> = {
     q: 'common.fields.search', profession_id: 'candidate.search.profession', category_id: 'common.ui.category',
     specialization_id: 'jobForm.taxonomy.specialization',
-    category_ids: 'admin.references.kinds.categories', subcategory_ids: 'admin.references.kinds.subcategories',
-    profession_ids: 'admin.references.kinds.professions', category_key: 'common.ui.category',
+    category_ids: 'jobs.discovery.categories', subcategory_ids: 'jobs.discovery.subcategories',
+    profession_ids: 'jobs.discovery.professions', category_key: 'common.ui.category',
     subcategory_code: 'jobForm.ui.subcategory', profession_code: 'candidate.search.profession',
     subcategory_id: 'jobForm.ui.subcategory', company_id: 'jobs.ui.company-name', country_code: 'geography.country',
     region_id: 'geography.region', city_id: 'geography.city', radius_km: 'candidate.ui.search-radius-km',
@@ -70,27 +71,75 @@ export const fieldLabels: Record<FilterKey, string> = {
     relocation: 'jobForm.ui.relocation-assistance', visa_sponsorship: 'jobForm.ui.visa-sponsorship', only_new: 'jobs.search.onlyNew',
 };
 
-function first(query: LocationQuery, key: string) {
+// A draft can explicitly clear a field before Vue Router omits it from the address.
+type SearchInput = Partial<LocationQuery>;
+
+function first(query: SearchInput, key: string) {
     const value = query[key];
     return typeof value === 'string' ? value.trim() : '';
 }
 
-export function searchSelection(query: LocationQuery): SearchSelection {
+function uniqueIds(...raw: (LocationQuery[string] | undefined)[]) {
+    const values = new Set<string>();
+    for (const part of raw) {
+        if (part == null) continue;
+        for (const value of Array.isArray(part) ? part : [part]) {
+            const id = value?.trim();
+            if (id) values.add(id);
+        }
+    }
+    return [...values];
+}
+
+const occupationLevels = ['category_id', 'subcategory_id'] as const;
+type OccupationLevel = typeof occupationLevels[number];
+
+// Keep a legacy scalar path intact. If either level is a list, merge every spelling
+// into the list contract so the API does not also require a separate scalar match.
+function mergeOccupationLists(filters: SearchSelection, query: SearchInput) {
+    if (!occupationLevels.some((field) => filters[`${field}s`] || Array.isArray(query[field]) || query[field + '[]'])) return;
+    for (const field of occupationLevels) {
+        const values = uniqueIds(filters[`${field}s`], query[field], query[field + '[]']);
+        if (values.length) filters[`${field}s`] = values;
+        delete filters[field];
+    }
+}
+
+export function sameFilter(a: SearchFilters[FilterKey], b: SearchFilters[FilterKey]) {
+    return a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((value, i) => value === b[i]));
+}
+
+export function sameSidebarFilters(a: SearchSelection, b: SearchSelection) {
+    return scalarFilters.every((field) => field === 'q' || a[field] === b[field])
+        && flagFilters.every((field) => a[field] === b[field])
+        && listFilters.every((field) => sameFilter(a[field], b[field]));
+}
+
+export function sameFilters(a: SearchSelection, b: SearchSelection) {
+    return a.q === b.q && a.sort === b.sort && sameSidebarFilters(a, b);
+}
+
+export function salaryAmount(value: string) {
+    return value.trim().replace(',', '.');
+}
+
+export function searchSelection(query: SearchInput): SearchSelection {
     const filters: SearchSelection = {};
     for (const field of scalarFilters) {
         const value = first(query, field)
-            || (field === 'q' ? first(query, 'search') : field === 'employment_type' ? first(query, 'type') : '');
-        if (value) filters[field] = field === 'q' && !first(query, 'q') ? value.slice(0, 150) : value;
+            || (field === 'q' ? first(query, 'search').slice(0, 150) : field === 'employment_type' ? first(query, 'type') : '');
+        if (value) filters[field] = field === 'salary_min' || field === 'salary_max' ? salaryAmount(value) : value;
     }
     for (const field of listFilters) {
-        const raw = query[field] ?? query[field + '[]'];
-        const values = [...new Set((Array.isArray(raw) ? raw : [raw]).filter((item): item is string => Boolean(item)))];
+        const values = uniqueIds(query[field], query[field + '[]']);
         if (values.length) filters[field] = values;
     }
+    mergeOccupationLists(filters, query);
     for (const field of flagFilters) {
         if (['1', 'true'].includes(first(query, field))) filters[field] = '1';
     }
-    const sort = sortOptions.find((option) => option === first(query, 'sort'));
+    const requestedSort = first(query, 'sort');
+    const sort = sortOptions.find((option) => option === requestedSort);
     if (sort && sort !== JobSearchSort.Relevance) filters.sort = sort;
     return filters;
 }
@@ -110,9 +159,12 @@ export function searchQuery(filters: SearchSelection, page = 1, preview?: string
     return { ...query, ...(page > 1 ? { page: String(page) } : {}), ...(preview ? { preview } : {}) };
 }
 
+const savedKeys = [...scalarFilters, ...listFilters, ...flagFilters, 'search', 'type', 'sort',
+    ...[...listFilters, ...occupationLevels].map((key) => key + '[]')];
+
 export function savedSearchSelection(filters: Record<string, unknown>): SearchSelection {
     const query: LocationQuery = {};
-    for (const key of [...scalarFilters, ...listFilters, ...flagFilters, 'search', 'type', 'sort']) {
+    for (const key of savedKeys) {
         const value = filters[key];
         if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
             query[key] = String(value);
@@ -130,12 +182,28 @@ export function savedSearchLocation(search: { id: number; filters: Record<string
 
 export function searchSignature(selection: Record<string, unknown>): string {
     const normalized = savedSearchSelection(selection);
+    for (const field of occupationLevels) {
+        const scalar = normalized[field];
+        if (!scalar) continue;
+        normalized[`${field}s`] = [scalar];
+        delete normalized[field];
+    }
     for (const field of listFilters) normalized[field]?.sort();
-    return JSON.stringify(normalized);
+    return JSON.stringify(normalized, savedKeys);
 }
 
-export function withoutFilter(selection: SearchSelection, key: FilterKey): SearchSelection {
+export function withoutFilter(selection: SearchSelection, key: FilterKey, value?: string, parents?: Record<string, string>): SearchSelection {
     const next = { ...selection };
+    if (key === 'category_ids' && value && parents && next.subcategory_ids) {
+        const branches = next.subcategory_ids.filter((id) => parents[id] !== value);
+        if (branches.length) next.subcategory_ids = branches;
+        else delete next.subcategory_ids;
+    }
+    if (value !== undefined) {
+        const list = listFilters.find((field) => field === key);
+        const remaining = list && selection[list]?.filter((item) => item !== value);
+        if (list && remaining?.length) return { ...next, [list]: remaining };
+    }
     delete next[key];
     if (key === 'category_id' || key === 'category_key') delete next.subcategory_id;
     if (key === 'profession_id' || key === 'profession_code') delete next.specialization_id;
@@ -152,4 +220,67 @@ export function withoutFilter(selection: SearchSelection, key: FilterKey): Searc
 
 export function isSalarySort(sort?: SearchSort): boolean {
     return sort === JobSearchSort.SalaryAsc || sort === JobSearchSort.SalaryDesc;
+}
+
+export function withSalaryUnits(selection: SearchSelection): SearchSelection {
+    if (selection.salary_currency && selection.salary_period) return selection;
+    return {
+        ...selection,
+        salary_currency: selection.salary_currency || defaultSalarySearch.salary_currency,
+        salary_period: selection.salary_period || defaultSalarySearch.salary_period,
+    };
+}
+
+export function selectedIds(selection: SearchSelection, key: OccupationLevel): string[] {
+    return uniqueIds(selection[`${key}s`], selection[key]);
+}
+
+export function professionParent(categories: string[], branches: string[], registryId: number | null): number | null {
+    if (categories.length > 1 || branches.length > 1) return null;
+    return branches.length ? Number(branches[0]) : registryId;
+}
+
+export function withProfession(selection: SearchSelection, entry?: Pick<PublicReferenceEntry, 'id' | 'category_id' | 'subcategory_id'>): SearchSelection {
+    const next = { ...selection };
+    // A profession can fill an empty path, but must never replace a deliberate group selection.
+    if (entry?.category_id && !next.category_ids?.length && !next.subcategory_ids?.length) {
+        next.category_id = String(entry.category_id);
+        next.subcategory_id = entry.subcategory_id ? String(entry.subcategory_id) : undefined;
+    }
+    const id = entry ? String(entry.id) : undefined;
+    if (next.profession_id !== id) delete next.specialization_id;
+    next.profession_id = id;
+    return next;
+}
+
+export function withOccupations(selection: SearchSelection, categories: string[], subcategories: string[]): SearchSelection {
+    const groups = { category_ids: uniqueIds(categories), subcategory_ids: uniqueIds(subcategories) };
+    const changed = occupationLevels.some((key) => {
+        const previous = new Set(selectedIds(selection, key));
+        const values = groups[`${key}s`];
+        return previous.size !== values.length || values.some((id) => !previous.has(id));
+    });
+    const next: SearchSelection = { ...selection, ...groups };
+    if (!groups.category_ids.length) delete next.category_ids;
+    if (!groups.subcategory_ids.length) delete next.subcategory_ids;
+    for (const key of ['category_id', 'subcategory_id', 'category_key', 'subcategory_code'] as const) delete next[key];
+    if (changed && (groups.category_ids.length || groups.subcategory_ids.length)) {
+        for (const key of ['profession_id', 'profession_ids', 'profession_code', 'specialization_id'] as const) delete next[key];
+    }
+    return next;
+}
+
+type LocationSelection = { country: string | null; region: number | null; city: number | null };
+export function withLocation(selection: SearchSelection, location: LocationSelection): SearchSelection {
+    const city = location.city == null ? undefined : String(location.city);
+    return {
+        ...selection,
+        country_code: location.country || undefined,
+        region_id: location.region == null ? undefined : String(location.region),
+        city_id: city,
+        radius_km: city && city === selection.city_id ? selection.radius_km : undefined,
+        country: undefined,
+        city: undefined,
+        location: undefined,
+    };
 }

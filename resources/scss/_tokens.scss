@@ -8,6 +8,29 @@
   --ui-color-disabled-bg: var(--ui-color-surface-muted);
 }
 
+// Цвет пересчитывается и внутри предпросмотра темы администратора.
+:root,
+[data-theme],
+[data-theme-preview] {
+  --ui-shadow-control: 0 1px 3px color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+  --ui-shadow-card:
+    0 1px 3px color-mix(in srgb, var(--ui-color-text) 4%, transparent),
+    0 6px 16px -6px color-mix(in srgb, var(--ui-color-text) 12%, transparent);
+  --ui-shadow-overlay:
+    0 2px 6px color-mix(in srgb, var(--ui-color-text) 6%, transparent),
+    0 14px 36px -8px color-mix(in srgb, var(--ui-color-text) 20%, transparent);
+}
+
+@media (forced-colors: active), print {
+  :root,
+  [data-theme],
+  [data-theme-preview] {
+    --ui-shadow-control: none;
+    --ui-shadow-card: none;
+    --ui-shadow-overlay: none;
+  }
+}
+
 :root,
 [data-theme] {
   --ui-auth-width: 34rem;
@@ -103,8 +126,6 @@
   --ui-field-focus-shadow: 0 0 0 var(--ui-space-1) color-mix(in srgb, var(--ui-color-focus) 14%, transparent);
   --ui-card-surface-radius: var(--ui-radius-md);
   --ui-radius-pill: 9999px;
-  --ui-shadow-card: 0 1px 2px 0 color-mix(in srgb, var(--ui-color-text) 4%, transparent);
-  --ui-shadow-overlay: 0 4px 12px color-mix(in srgb, var(--ui-color-text) 9%, transparent);
 
   --ui-motion-fast: 150ms;
   --ui-motion-standard: 200ms;
@@ -139,7 +160,6 @@
   --ui-job-search-filter-max-width: 17rem;
   --ui-occupation-results-min-height: 8rem;
   --ui-occupation-results-max-height: 30rem;
-  --ui-occupation-dialog-clearance: 21rem;
   --ui-illustration-min-height: 15rem;
   --ui-illustration-min-width: 17rem;
   --ui-illustration-tile-min: 4rem;

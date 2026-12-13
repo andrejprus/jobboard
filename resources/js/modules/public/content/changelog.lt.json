@@ -4,6 +4,36 @@
         "sections": {
             "website": [
                 {
+                    "id": "new-vacancy-search",
+                    "icon": "lucide:search",
+                    "text": "Atnaujinome darbo paieškos puslapį. Greta profesijos galite įvesti miestą, regioną ar šalį. Kortelėse lengviau palyginti atlyginimus ir pamatyti, iki kada galima kandidatuoti."
+                },
+                {
+                    "id": "multiple-vacancy-categories",
+                    "icon": "lucide:list-checks",
+                    "text": "Darbo paieškoje galite pažymėti kelias kategorijas ir subkategorijas vienu metu. Išskleiskite kategoriją, jei norite ieškoti tik pasirinktose jos subkategorijose. Kitų pažymėtų kategorijų skelbimai liks sąraše."
+                },
+                {
+                    "id": "consistent-light-interface",
+                    "icon": "lucide:sun",
+                    "text": "Svetainė išlieka šviesi ir tada, kai telefone ar kompiuteryje įjungtas tamsusis režimas. Įrenginio nustatymų keisti nereikia."
+                },
+                {
+                    "id": "softer-block-shadows",
+                    "icon": "lucide:layers",
+                    "text": "Korteles, formas ir išskleidžiamus meniu nuo puslapio fono skiria švelnūs šešėliai. Pasirinkus priverstines sistemos spalvas, lieka aiškūs kontūrai."
+                },
+                {
+                    "id": "public-page-arrival",
+                    "icon": "lucide:route",
+                    "text": "Atvėrus dažniausiai užduodamus klausimus ar privatumo politiką, tekstas lieka matomas, kol įkeliami puslapio įrankiai. Pereinant į kitą puslapį turinys pasirodo švelniai. Jei norite išjungti šį efektą, įrenginio nustatymuose sumažinkite judesį."
+                },
+                {
+                    "id": "search-table-refinement",
+                    "icon": "lucide:sliders-horizontal",
+                    "text": "Grįžę iš darbo skelbimo vėl matysite pasirinktus paieškos filtrus. Atlyginimą galite filtruoti pagal mokėjimo laikotarpį, o lentelių stulpelius patogiau tvarkyti klaviatūra."
+                },
+                {
                     "id": "vue-pages-and-android",
                     "icon": "smartphone",
                     "text": "Atnaujinome svetainės puslapius ir kaip jie įkeliami. Pagrindinį turinį ir nuorodas matysite dar prieš pradedant veikti interaktyviems įrankiams. Telefone galite įdiegti „Android“ programėlės 1.2 versiją."
@@ -302,6 +332,11 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "integrated-portal-verification",
+                    "icon": "lucide:list-checks",
+                    "text": "Patikrinome, kaip įkeliami puslapiai ir kaip veikia darbo paieška telefone. Ištaisėme klaidą, dėl kurios pasirinkus mėnesinį atlyginimą kartais nepavykdavo pritaikyti filtrų."
+                },
                 {
                     "id": "vue-next-steps-plan",
                     "icon": "lucide:clipboard-list",

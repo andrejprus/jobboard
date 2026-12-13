@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Content;
 
+use Database\Seeders\PublicPoliciesSeeder;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -9,6 +10,25 @@ use Tests\TestCase;
 final class VueViewsTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_first_html_shares_the_public_projections_and_keeps_a_light_color_scheme(): void
+    {
+        $this->withoutVite();
+        $this->seed(PublicPoliciesSeeder::class);
+        $settings = $this->getJson('/api/v1/public/settings')->assertOk()->json('data');
+        $privacy = $this->getJson('/api/v1/public/content/privacy?locale=lt')->assertOk()->json('data');
+        foreach (['privacy' => $privacy, 'faq' => null] as $slug => $entry) {
+            $html = $this->get('/'.$slug.'?lang=lt')->assertOk()->getContent();
+            $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+            $this->assertSame('only light', $document->querySelector('meta[name="color-scheme"]')->getAttribute('content'));
+            $this->assertSame('light', $document->documentElement->getAttribute('data-theme'));
+            $this->assertSame($settings, json_decode($document->querySelector('#public-settings')->textContent, true, flags: JSON_THROW_ON_ERROR));
+            $payload = $document->querySelector('#initial-publication');
+            $this->assertSame('/'.$slug, $payload->getAttribute('data-path'));
+            $this->assertSame('lt', $payload->getAttribute('data-locale'));
+            $this->assertSame(['slug' => $slug, 'entry' => $entry], json_decode($payload->textContent, true, flags: JSON_THROW_ON_ERROR));
+        }
+    }
 
     public function test_support_pages_offer_localized_working_links_before_javascript(): void
     {

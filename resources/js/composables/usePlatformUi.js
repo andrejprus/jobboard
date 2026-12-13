@@ -67,6 +67,17 @@ function createPlatformUi() {
     }
 
     function load() {
+        const initial = document.getElementById('public-settings');
+        if (initial) {
+            initial.remove();
+            try {
+                const values = JSON.parse(initial.textContent);
+                if (values && Array.isArray(values.public_header_order) && platformUiChoices.ui_density.includes(values.ui_density)) {
+                    apply(values);
+                    request = Promise.resolve();
+                }
+            } catch { /* Fetch the current public projection if the document was truncated. */ }
+        }
         request ??= loadPublicSettings()
             .then(({ data }) => apply(data?.data))
             .catch(() => { request = undefined; });

@@ -37,6 +37,13 @@ test('quick filters use the search query, keep the selected language and restore
 });
 
 test('narrow search and tablet layouts respect disabled salary controls', async ({ page }) => {
+    // Simulate an older server document and verify the network fallback.
+    await page.route('**/jobs?lang=ru&*', async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+        expect(body).toContain('id="public-settings"');
+        await route.fulfill({ response, body: body.replace('id="public-settings"', 'id="old-settings"') });
+    });
     await page.route('**/api/v1/public/settings*', async (route) => {
         const response = await route.fetch();
         const json = await response.json();
@@ -54,4 +61,66 @@ test('narrow search and tablet layouts respect disabled salary controls', async 
         await expect(hero.getByRole('button', { name: 'Стажировки', exact: true })).toBeVisible();
         expect(await horizontalOverflow(page)).toBe(0);
     }
+});
+
+test('select a city by keyboard, reload and switch markets without losing the job title', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/jobs?lang=en&q=Platform');
+    const hero = page.locator('.job-search-hero');
+    const location = hero.getByRole('combobox');
+    await location.fill('Vilnius');
+    const city = page.getByRole('option', { name: /^Vilnius,/u });
+    await expect(city).toBeVisible();
+    await location.press('ArrowDown');
+    if (await location.getAttribute('aria-activedescendant') !== await city.getAttribute('id')) {
+        await location.press('ArrowDown');
+    }
+    await expect(location).toHaveAttribute('aria-activedescendant', await city.getAttribute('id'));
+    await location.press('Enter');
+    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('country_code') === 'LT'
+        && searchParams.has('region_id') && searchParams.has('city_id') && searchParams.get('q') === 'Platform');
+    const selected = page.url();
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await page.reload();
+    await expect(location).toHaveValue(/^Vilnius/u);
+    await hero.getByRole('link', { name: 'Latvia' }).click();
+    await expect(location).toHaveValue('Latvia');
+    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ lang: 'en', country_code: 'LV', q: 'Platform' });
+    await page.goBack();
+    await expect(page).toHaveURL(selected);
+    await expect(location).toHaveValue(/^Vilnius/u);
+    expect(await horizontalOverflow(page)).toBe(0);
+});
+
+test('Escape discards the location draft and an unmatched location can be submitted by keyboard or button', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/jobs?lang=en&country_code=LT');
+    const hero = page.locator('.job-search-hero');
+    const location = hero.getByRole('combobox');
+    const submit = hero.locator('button[type="submit"]');
+    await expect(location).toHaveValue('Lithuania');
+    await location.fill('Never applied');
+    await location.press('Escape');
+    await expect(location).toHaveValue('Lithuania');
+    await submit.click();
+    await expect(page).toHaveURL(/country_code=LT/u);
+    await location.fill('West valley');
+    await expect(location).toHaveAttribute('aria-expanded', 'true');
+    await expect(location).not.toHaveAttribute('aria-busy', 'true');
+    await location.press('Enter');
+    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('location') === 'West valley' && !searchParams.has('country_code'));
+    await expect(location).toHaveValue('West valley');
+    await location.fill('Vilnius');
+    await expect(page.getByRole('option', { name: /^Vilnius,/u })).toBeVisible();
+    await submit.click();
+    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('location') === 'Vilnius');
+    await location.fill('South valley');
+    await location.press('Tab');
+    await expect(location).toHaveValue('South valley');
+    await submit.click();
+    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('location') === 'South valley');
+    await location.fill('');
+    await location.press('Enter');
+    await expect(page).toHaveURL(({ searchParams }) => !searchParams.has('location'));
+    await expect(location).toHaveValue('');
 });

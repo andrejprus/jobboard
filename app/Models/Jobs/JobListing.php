@@ -2,7 +2,6 @@
 
 namespace App\Models\Jobs;
 
-use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Enums\Jobs\ApplicationMethod;
 use App\Enums\Jobs\JobDateFilter;
 use App\Enums\Jobs\JobLifecycle;
@@ -19,6 +18,7 @@ use App\Models\Interviews\RecruitmentInterview;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobCategoryLink;
 use App\Models\JobCategories\JobType;
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Models\Media\MediaAttachment;
 use App\Models\Moderation\Report;
 use App\Models\Skills\Skill;
@@ -26,6 +26,7 @@ use App\Models\Users\User;
 use App\Observers\Seo\JobIndexingObserver;
 use App\Support\Jobs\ApplicationDeadline;
 use App\Support\SalaryAmounts;
+use Carbon\Carbon;
 use Database\Factories\Jobs\JobListingFactory;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -39,7 +40,6 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
-use Carbon\Carbon;
 
 /**
  * @property Carbon|null $expires_at
@@ -58,6 +58,7 @@ use Carbon\Carbon;
 class JobListing extends Model
 {
     use HasRecruitmentDocuments;
+
     public const NEW_DAYS = JobDateFilter::Week->value;
 
     /** @use HasFactory<JobListingFactory> */
@@ -231,7 +232,8 @@ class JobListing extends Model
 
     /**
      * Jobs the public may see: not hidden by moderation.
-     * @param Builder<self> $query
+     *
+     * @param  Builder<self>  $query
      */
     public function scopeApproved(Builder $query): void
     {
@@ -373,7 +375,7 @@ class JobListing extends Model
     }
 
     /** Approved public jobs plus jobs the legacy owner may preview.
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      */
     public function scopeVisibleTo(Builder $query, ?User $viewer): void
     {
@@ -391,10 +393,10 @@ class JobListing extends Model
     }
 
     /**
-     * @param Builder<self> $query
-     * @param list<int> $ids
+     * @param  Builder<self>  $query
+     * @param  list<int>|Builder<Category>  $ids
      */
-    public function scopeInJobCategories(Builder $query, array $ids): void
+    public function scopeInJobCategories(Builder $query, array|Builder $ids): void
     {
         $query->where(fn (Builder $matches) => $matches->whereIn($this->qualifyColumn('category_id'), $ids)
             ->orWhereIn($this->getQualifiedKeyName(), JobCategoryLink::query()->whereIn('category_id', $ids)->select('job_id')));

@@ -26,9 +26,8 @@
 }
 
 .faq-layout {
-  display: grid;
+  @include ui.grid(space-5);
   align-items: start;
-  gap: var(--ui-space-5);
 }
 
 .faq-topics {
@@ -36,18 +35,15 @@
   gap: var(--ui-space-1);
 
   .ui-button {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    @include ui.grid(space-3, auto minmax(0, 1fr) auto);
     padding: var(--ui-space-2) var(--ui-space-3);
-    gap: var(--ui-space-3);
     font-size: var(--ui-font-secondary);
     line-height: var(--ui-line-form);
   }
 }
 
 .faq-count {
-  display: inline-grid;
-  place-items: center;
+  @include ui.centered-grid(inline-grid);
   min-inline-size: var(--ui-space-8);
   padding-inline: var(--ui-space-2);
   font-size: var(--ui-font-meta);
@@ -63,7 +59,27 @@
   background: var(--ui-color-primary);
 }
 
-.faq-copy { scroll-margin-block-start: var(--ui-space-4); }
+// Общий вид вопросов на странице помощи и в регистрации.
+.faq-accordion {
+  .ui-accordion-trigger {
+    font-size: var(--ui-font-body);
+
+    > svg { order: 1; }
+  }
+
+  .ui-accordion-content { text-align: start; }
+
+  &__title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    text-align: start;
+  }
+}
+
+.faq-copy {
+  text-align: start;
+  scroll-margin-block-start: var(--ui-space-4);
+}
 
 .faq-group-title {
   @include ui.centered-row(space-3);
@@ -93,10 +109,7 @@
   }
 
   .faq-contact {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    @include ui.centered-row($justify: space-between, $wrap: wrap);
   }
 }
 
@@ -105,7 +118,6 @@
   .ui-accordion-trigger {
     gap: var(--ui-space-3);
     padding: var(--ui-space-3) var(--ui-space-4);
-    font-size: var(--ui-font-body);
     line-height: var(--ui-line-form);
 
     &[aria-expanded='true'] { color: var(--ui-color-selected); }

@@ -3,7 +3,7 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
 </script>
 
 <template>
-  <main id="public-page-content" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
+  <main id="public-page-content" :data-job-search="content.partnerLinks ? 'true' : null" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
     <PublicHeader :content="content" :lang="lang" :android-release="androidRelease" />
     <PublicBody :content="content" />
 

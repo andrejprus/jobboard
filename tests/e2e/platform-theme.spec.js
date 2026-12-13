@@ -6,6 +6,43 @@ const publishedPrimary = (page) => page.locator('html').evaluate((element) =>
     getComputedStyle(element).getPropertyValue('--ui-color-primary').trim().toUpperCase());
 const fontSize = (locator) => locator.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
 
+test('surfaces share a light palette, nested panels stay flat and focus survives forced colors', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/login?lang=en');
+    const login = page.locator('main#main .sign-in-layout');
+    await expect(login).toBeVisible();
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light only');
+    await expect(login).not.toHaveCSS('box-shadow', 'none');
+    await expect(login.locator('> .ui-card')).toHaveCSS('box-shadow', 'none');
+    const menu = page.getByRole('button', { name: 'Open main menu' });
+    await menu.press('Enter');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).not.toHaveCSS('box-shadow', 'none');
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+
+    await page.goto('/faq?lang=lt');
+    const intro = page.locator('main#main .faq-intro');
+    const group = page.locator('main#main .faq-group').first();
+    const surface = intro.locator('.form-input-layout:has(> #faq-query)');
+    const input = surface.locator('#faq-query');
+    await expect(group).toBeVisible();
+    for (const element of [intro, group, surface]) await expect(element).not.toHaveCSS('box-shadow', 'none');
+    await input.focus();
+    await expect(surface).toHaveCSS('outline-style', 'solid');
+    await expect(input).toHaveCSS('box-shadow', 'none');
+    await expect(input).toHaveCSS('outline-style', 'none');
+    await expect.poll(() => horizontalOverflow(page)).toBe(0);
+
+    await page.emulateMedia({ forcedColors: 'active' });
+    if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) {
+        await expect(group).toHaveCSS('box-shadow', 'none');
+        await expect(surface).toHaveCSS('outline-style', 'solid');
+        await expect(input).toBeFocused();
+    }
+});
+
 test('theme input actions restore one value locally and keep the published preview unchanged', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await signIn(page, 'admin', '/admin/themes');

@@ -42,6 +42,8 @@
     "jobs.discovery.optionalSkills": "Papildomi įgūdžiai",
     "jobs.discovery.specializations": "Specializacijos",
     "jobs.discovery.qualificationReview": "Patikrinkite darbo vietos šalyje taikomus kvalifikacijos reikalavimus.",
+    "jobs.search.categoryPicker": "Kategorijos ir subkategorijos",
+    "jobs.search.categoryPickerHint": "Pasirinkite vieną ar kelias kategorijas. Norėdami susiaurinti paiešką vienoje iš jų, išskleiskite ją ir pažymėkite norimas subkategorijas.",
     "jobs.search.occupationGroups": "Daugiau profesijų ir kategorijų",
     "jobs.search.occupationGroupsHint": "Galite pasirinkti kelias reikšmes. Darbo skelbimas turi atitikti bent vieną reikšmę kiekviename užpildytame lauke.",
     "admin.taxonomy.without_category": "Profesijos be kategorijos",

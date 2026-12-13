@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ContentManagement\PublicSite;
 
+use App\Http\Resources\ContentManagement\PublishedPlatformContentResource;
 use App\Queries\ContentManagement\PlatformContent;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Localization\ManagedLanguage;
@@ -39,6 +40,9 @@ final class PublicPolicyPageController
 
         return PublicPage::render([
             ...$metadata,
+            'publicEntry' => 'resources/js/modules/public/pages/'.($policy === 'cookies' ? 'CookieSettingsView' : 'LegalDocumentView').'.vue',
+            'publicRoute' => 'policy',
+            'initialPublication' => ['slug' => $policy, 'entry' => $entry ? (new PublishedPlatformContentResource($entry))->resolve(request()) : null],
             'canonicalUrl' => $hasContent && ! $publishedHere ? $seo->localizedUrl($path, $entry->locale) : $metadata['canonicalUrl'],
             'publicContent' => [
                 'title' => $title,

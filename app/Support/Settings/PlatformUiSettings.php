@@ -23,6 +23,19 @@ final class PlatformUiSettings
         'ui_job_preview', 'ui_search_salary', 'ui_company_navigation',
     ];
 
+    /** @return array<string, mixed> */
+    public static function publicValues(array $resolved): array
+    {
+        return [
+            'maintenance_banner' => $resolved['maintenance_banner'],
+            'public_header_order' => $resolved['public_header_order'],
+            'public_header_icons' => $resolved['public_header_icons'],
+            'public_header_hidden' => $resolved['public_header_hidden'],
+            'date_formats' => $resolved['date_formats'],
+            ...self::values($resolved),
+        ];
+    }
+
     /** @return array<string, string|bool> */
     public static function values(array $stored = []): array
     {

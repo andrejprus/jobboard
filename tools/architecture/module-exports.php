@@ -150,6 +150,7 @@ use App\Support\Jobs\ScreeningQuestions;
 use App\Support\Jobs\SearchTerms;
 // Export the actual operation or value type and name all approved consuming modules.
 use App\Support\Settings\EscoDataset;
+use App\Support\Settings\PlatformUiSettings;
 use App\Support\Settings\PublicHeaderNavigation;
 use App\Support\Settings\ReferenceSearchTerms;
 use App\Support\Settings\SystemSeedCatalog;
@@ -164,6 +165,7 @@ return [
     EscoDataset::class => ['JobCategories'],
     ReferenceSearchTerms::class => ['JobCategories'],
     LucideIconCatalog::class => ['Settings', 'Companies', 'Localization', 'ContentManagement'],
+    PlatformUiSettings::class => ['ContentManagement'],
     PublicHeaderNavigation::class => ['ContentManagement'],
     CandidateActivityKind::class => ['Analytics', 'Applications', 'Candidates', 'Resumes'],
     RecruitmentReportGroup::class => ['Analytics'],

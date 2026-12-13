@@ -5,6 +5,7 @@ namespace App\Services\ContentManagement;
 use App\Models\Settings\PlatformSetting;
 use App\Services\Localization\ManagedLanguage;
 use App\Support\Icons\LucideIconCatalog;
+use App\Support\Settings\PlatformUiSettings;
 use App\Support\Settings\PublicHeaderNavigation;
 use Illuminate\View\View;
 
@@ -26,8 +27,10 @@ final readonly class PortalPage
         }
         $labels = $data['publicLanguages']['translations']['entries'] ?? $this->languages->publishedPageEntries(app()->getLocale(), $groups);
         $history = json_decode(file_get_contents(resource_path('js/localization/fixed/changelog.lt.json')), true, flags: JSON_THROW_ON_ERROR);
-        $view->with('portalLabels', (array) $labels)->with('historyLabels', $history)
-            ->with('portalHeader', $this->header())
+        $settings = PlatformUiSettings::publicValues(PlatformSetting::resolved());
+        $view->with('publicSettings', $settings)
+            ->with('portalLabels', (array) $labels)->with('historyLabels', $history)
+            ->with('portalHeader', $this->header($settings))
             ->with('portalLang', request()->query->has('lang') ? ['lang' => app()->getLocale()] : []);
 
         if (! $standalone) {
@@ -66,9 +69,8 @@ final readonly class PortalPage
     }
 
     /** @return array{brand: string, links: array<string, array{route: string, labelKey: string, icon: string}>} */
-    private function header(): array
+    private function header(array $settings): array
     {
-        $settings = PlatformSetting::resolved();
         $registered = PublicHeaderNavigation::links();
         $links = [];
         foreach ($settings['public_header_order'] as $id) {
@@ -79,15 +81,15 @@ final readonly class PortalPage
             $links[$id] = [
                 'route' => $item['route'] === 'job-locations' ? 'web.discovery.geography' : 'web.public.'.$item['route'],
                 'labelKey' => $item['labelKey'],
-                'icon' => $this->bladeIcon($settings['public_header_icons'][$id], $item['icon']),
+                'icon' => $this->serverIcon($settings['public_header_icons'][$id], $item['icon']),
             ];
         }
 
-        return ['brand' => $this->bladeIcon($settings['ui_brand_icon'], 'jobs'), 'links' => $links];
+        return ['brand' => $this->serverIcon($settings['ui_brand_icon'], 'jobs'), 'links' => $links];
     }
 
-    // Blade ships a subset of Lucide. Fall back to the link's own glyph until Vue loads.
-    private function bladeIcon(string $code, string $fallback): string
+    // The first HTML uses a subset of Lucide. Fall back to the link's own glyph until Vue loads.
+    private function serverIcon(string $code, string $fallback): string
     {
         $icons = [
             'lucide:house' => 'home', 'lucide:briefcase-business' => 'briefcase', 'lucide:map-pin' => 'map-pin',

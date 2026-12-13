@@ -1,6 +1,30 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { currentAccount, horizontalOverflow, signIn } from './helpers';
+import { publishFixtureVacancy } from './employer-helpers';
+
+test('employer can select a vacancy by keyboard in a custom mobile card and clear it in the table', async ({ browserName, page }) => {
+    const title = 'Table selection engineer ' + browserName;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, 'employer', '/employer/jobs');
+    await publishFixtureVacancy(page, title);
+    await page.goto('/employer/jobs');
+    const main = page.getByRole('main');
+    await main.getByRole('searchbox', { name: 'Search', exact: true }).fill(title);
+    await main.getByRole('button', { name: 'Apply filters', exact: true }).click();
+    const card = page.getByTestId('job-management-card').filter({ hasText: title });
+    const mobile = card.getByRole('checkbox');
+    await expect(mobile).toBeEnabled();
+    await mobile.press('Space');
+    await expect(mobile).toBeChecked();
+    await expect(main.locator('#job-management-bulk')).toBeVisible();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const desktop = page.getByTestId('data-row').filter({ hasText: title }).getByRole('checkbox');
+    await expect(desktop).toBeChecked();
+    await desktop.press('Space');
+    await expect(desktop).not.toBeChecked();
+    await expect(main.locator('#job-management-bulk')).toHaveCount(0);
+});
 
 test('administrator searches on the server, configures columns and confirms a selected export', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

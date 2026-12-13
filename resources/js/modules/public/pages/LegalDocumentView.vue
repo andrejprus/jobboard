@@ -5,6 +5,7 @@ import { richTextPlain } from '@/components/forms/richTextContent';
 import { onWatcherCleanup, ref, shallowRef, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { loadLegalDocument, type PublicPolicy } from '@/modules/public/api';
+import { takeInitialPublication } from '../content/initialPublication';
 import { readFailure } from '@/api/errors';
 
 type Document = Awaited<ReturnType<typeof loadLegalDocument>>['data']['data'];
@@ -23,10 +24,12 @@ watch([() => props.slug, () => language.current, retry], async ([slug, locale]) 
     unpublished.value = false;
     loading.value = true;
     try {
-        const response = await loadLegalDocument(slug, { params: { locale }, signal: request.signal });
+        const initial = takeInitialPublication(slug, locale);
+        const document = initial === undefined
+            ? (await loadLegalDocument(slug, { params: { locale }, signal: request.signal })).data.data
+            : initial;
         if (request.signal.aborted) return;
-        const document = response.data.data;
-        if (richTextPlain(document?.body_document).trim()) entry.value = document;
+        if (document && richTextPlain(document.body_document).trim()) entry.value = document;
         else if (document?.body?.trim()) entry.value = { ...document, body_document: null };
         else unpublished.value = true;
     } catch (problem) {

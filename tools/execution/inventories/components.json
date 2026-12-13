@@ -996,6 +996,24 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/tables/UiTableContent.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/tables/UiTableFilters.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/tables/UiTableSettings.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/ui/UiAccordion.vue",
     "kind": "Общий",
     "typed": false,
@@ -2104,6 +2122,12 @@
     "routes": [
       "candidate.interviews"
     ]
+  },
+  {
+    "path": "resources/js/modules/jobs/components/ExternalVacancyCard.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
   },
   {
     "path": "resources/js/modules/jobs/components/HiringCompanies.vue",
@@ -3248,6 +3272,12 @@
   },
   {
     "path": "resources/views/components/public/directory.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/external-job.vue",
     "kind": "Серверный",
     "typed": false,
     "routes": []

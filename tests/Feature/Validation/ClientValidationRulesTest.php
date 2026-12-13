@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\Validation;
 
+use App\Enums\Jobs\SalaryPeriod;
+use App\Filters\Jobs\JobSearchFilters;
 use App\Http\Requests\Applications\SubmitApplicationRequest;
 use App\Http\Requests\Geography\StoreGeographyRequest;
 use App\Http\Requests\Geography\UpdateGeographyRequest;
 use App\Http\Requests\Identity\RegistrationRequest;
 use App\Http\Requests\Interviews\ScheduleInterviewRequest;
+use App\Http\Requests\Jobs\JobSearchRequest;
 use App\Http\Requests\Seo\SeoDocumentRequest;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,6 +29,13 @@ final class ClientValidationRulesTest extends TestCase
         $this->assertNotNull($route);
 
         return (new \ClientRuleReader)->fields($request, $parameters + $route->defaults, $route->methods(), $route->parameterNames(), $routeName);
+    }
+
+    public function test_search_hints_include_every_salary_period_and_the_reported_option(): void
+    {
+        $hints = $this->hints('legacy.jobs.index', JobSearchRequest::class);
+
+        $this->assertSame([...SalaryPeriod::values(), JobSearchFilters::AS_REPORTED], $hints['salary_period']['enum']);
     }
 
     public function test_registration_hints_are_independent_of_accounts_and_the_real_request_still_validates(): void

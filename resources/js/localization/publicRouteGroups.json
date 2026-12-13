@@ -1,6 +1,10 @@
 {
     "common": ["common", "components", "navigation", "errors", "editor", "jobs", "offers"],
+    "policy": ["public"],
+    "faq": ["home", "public", "auth", "faq"],
+    "job-locations": ["home", "geography", "media"],
+    "job-categories": ["home", "geography"],
     "home": ["home", "geography", "public", "candidate"],
-    "jobs": ["company", "geography", "candidate", "home", "jobForm"],
+    "jobs": ["company", "geography", "candidate", "home", "jobForm", "enums"],
     "job-details": ["company", "candidate", "geography", "jobForm", "media"]
 }

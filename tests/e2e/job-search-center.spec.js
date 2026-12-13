@@ -241,25 +241,29 @@ test('a narrow screen skips the preview request and can reset an empty search', 
     expect(await horizontalOverflow(page)).toBe(0);
 });
 
-test('radius needs city coordinates and salary sorting needs both units', async ({ page }) => {
+test('radius needs city coordinates and salary sorting supplies missing units', async ({ page }) => {
     const regionResult = await page.request.get('/api/v1/countries/LT/regions');
     expect(regionResult.ok()).toBeTruthy();
     const { data: regions } = await regionResult.json();
     const regionIds = Object.fromEntries(regions.map((region) => [region.code, region.id]));
-    const city = async (regionId) => {
-        const result = await page.request.get('/api/v1/regions/' + regionId + '/cities');
+    const city = async (regionId, name) => {
+        const result = await page.request.get('/api/v1/regions/' + regionId + '/cities', { params: { q: name } });
         expect(result.ok()).toBeTruthy();
-        return (await result.json()).data[0].id;
+        return (await result.json()).data.find((item) => item.name === name).id;
     };
-    const siauliai = await city(regionIds['LT-SA']);
-    const vilnius = await city(regionIds['LT-VL']);
+    const siauliai = await city(regionIds['LT-SA'], 'Šiauliai');
+    const vilnius = await city(regionIds['LT-VL'], 'Vilnius');
     const radius = page.getByLabel('Search radius (km)');
     const sort = page.getByLabel('Sort by');
 
     await page.goto('/jobs?country_code=LT&region_id=' + regionIds['LT-SA'] + '&city_id=' + siauliai);
     await expect(page.getByRole('combobox', { name: 'City', exact: true })).toHaveValue('Šiauliai');
     await expect(radius).toBeDisabled();
-    await expect(sort.locator('option[value="salary_asc"]')).toBeDisabled();
+    await expect(sort.locator('option[value="salary_asc"]')).toBeEnabled();
+    await sort.selectOption('salary_asc');
+    await expect(page).toHaveURL(url => url.searchParams.get('sort') === 'salary_asc'
+        && url.searchParams.get('salary_currency') === 'EUR'
+        && url.searchParams.get('salary_period') === 'reported');
     await page.goto('/jobs?country_code=LT&region_id=' + regionIds['LT-VL'] + '&city_id=' + vilnius
         + '&salary_currency=EUR&salary_period=monthly');
     await expect(radius).toBeEnabled();
@@ -274,7 +278,7 @@ test('radius needs city coordinates and salary sorting needs both units', async 
     await expect(page).not.toHaveURL(/region_id=|city_id=|radius_km=/);
     await page.getByRole('button', { name: /^Remove Pay period/ }).click();
     await expect(page).not.toHaveURL(/salary_period=|sort=salary_asc/);
-    await expect(sort.locator('option[value="salary_asc"]')).toBeDisabled();
+    await expect(sort.locator('option[value="salary_asc"]')).toBeEnabled();
 });
 
 test('invalid search links report their errors and keep the keyword editable', async ({ page }) => {

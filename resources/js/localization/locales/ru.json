@@ -42,6 +42,8 @@
     "jobs.discovery.optionalSkills": "Дополнительные навыки",
     "jobs.discovery.specializations": "Специализации",
     "jobs.discovery.qualificationReview": "Проверьте требования к квалификации в стране, где предстоит работать.",
+    "jobs.search.categoryPicker": "Категории и подкатегории",
+    "jobs.search.categoryPickerHint": "Выберите одну или несколько категорий. Чтобы уточнить поиск в отдельной категории, раскройте её и отметьте нужные подкатегории.",
     "jobs.search.occupationGroups": "Ещё профессии и категории",
     "jobs.search.occupationGroupsHint": "Можно выбрать несколько вариантов. Вакансия должна соответствовать хотя бы одному варианту в каждом заполненном поле.",
     "admin.taxonomy.without_category": "Профессии без категории",

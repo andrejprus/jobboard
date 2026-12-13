@@ -67,7 +67,7 @@ test('cookie preferences persist, document drafts are identified and accessibili
     await checkAccessibility(page);
 
     await page.route('**/api/v1/public/content/privacy?*', (route) => route.fulfill({ status: 404, json: { message: 'Unavailable' } }));
-    await page.goto('/privacy');
+    await page.locator('main#main .policy-directory a[href="/privacy"]').click();
     await expect(page.getByText('The published document is unavailable. This informational summary is a draft and has not been legally reviewed.')).toBeVisible();
     await page.goto('/terms');
     await expect(page.getByRole('heading', { name: 'Portal Fixture terms of use' })).toBeVisible();

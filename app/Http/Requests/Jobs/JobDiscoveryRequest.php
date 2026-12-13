@@ -35,6 +35,18 @@ class JobDiscoveryRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->input('category_ids') || $this->input('subcategory_ids')) {
+            // A legacy ID can be one of several choices. Validate the complete tree
+            // in JobTaxonomyFilters after resolving any legacy aliases individually.
+            foreach (['category_key' => 'category_id', 'subcategory_code' => 'subcategory_id', 'profession_code' => 'profession_id'] as $code => $id) {
+                if ($this->filled($code)) {
+                    $this->merge(OccupationPath::resolve($this->only([$id, $code]), infer: false));
+                }
+            }
+
+            return;
+        }
+
         $this->merge(OccupationPath::resolve($this->only(['category_id', 'category_key', 'subcategory_id', 'subcategory_code', 'profession_id', 'profession_code']), infer: false));
     }
 

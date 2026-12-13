@@ -2,7 +2,7 @@
 import UiForm from '@/components/forms/UiForm.vue';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
 import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import { JobDateFilter, JobScheduleType } from '@/generated/enums';
@@ -17,7 +17,7 @@ import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
-import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
+import { useFieldValidation, validationControl, validationErrors } from '@/components/forms/validationErrors';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiAccordion from '@/components/ui/UiAccordion.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -26,19 +26,29 @@ import { useLanguageStore } from '@/stores/language';
 import { usePlatformUi } from '@/composables/usePlatformUi';
 import JobFilterLookup from './JobFilterLookup.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
-import { defaultSalarySearch, fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilters, payPeriods, scalarFilters, taxonomyFields, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
+import {
+    defaultSalarySearch, fieldLabels, isSalarySort, jobSearchFilterFormId, payPeriods, professionParent, salaryAmount, sameFilter, sameSidebarFilters, scalarFilters,
+    searchSelection, selectedIds, taxonomyFields, withLocation, withOccupations, withoutFilter, withProfession, withSalaryUnits,
+    type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection,
+} from '../utils/searchFilters';
 
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import type { OccupationSelection } from '@/components/forms/occupationSelection';
 const props = defineProps<{ validationRoute?: string; filters: SearchSelection; errors?: ReturnType<typeof validationErrors>; externalSubmit?: boolean }>();
-const emit = defineEmits<{ apply: [filters: SearchSelection]; draft: [filters: SearchSelection]; labels: [labels: FilterLabels] }>();
+const emit = defineEmits<{
+    apply: [filters: SearchSelection];
+    draft: [filters: SearchSelection];
+    labels: [labels: FilterLabels];
+    parents: [parents: Record<string, string>];
+}>();
 const language = useLanguageStore();
 const platform = usePlatformUi();
 const { text: t } = language;
 const locale = () => language.current;
+const filterForm = useTemplateRef<InstanceType<typeof UiForm>>('filterForm');
 const draft = ref<SearchSelection>({ ...props.filters });
 const { messages, id: errorId } = useFieldValidation(() => props.errors);
-const fieldError = (field: FilterKey) => draft.value[field] === props.filters[field] ? messages(field) : [];
+const fieldError = (field: FilterKey) => sameFilter(draft.value[field], props.filters[field]) ? messages(field) : [];
 const parentId = ref<number | null>(null);
 const locationFields = ['country_code', 'region_id', 'city_id', 'country', 'city', 'location'] as const;
 const groupFields = {
@@ -84,6 +94,26 @@ watch(appliedGroups, (groups, previous = []) => revealGroups(groups.filter((grou
 watch([() => props.errors, visibleGroups], () => revealGroups(visibleGroups.value.filter((group) =>
     groupFields[group].some((field) => messages(field).length) || (group === 'salary' && messages('sort').length))), { immediate: true });
 
+const fieldControls: Partial<Record<FilterKey, string>> = {
+    category_id: 'category', category_ids: 'category', category_key: 'category',
+    subcategory_id: 'category', subcategory_ids: 'category', subcategory_code: 'category',
+    country_code: 'job-search-location', region_id: 'job-search-location-region', city_id: 'job-search-location-city',
+    skills: 'job-search-skills',
+};
+// Wait for the accordion and any lazy drawer to be mounted before moving focus.
+watch([filterForm, () => props.errors], ([form, errors], _, onCleanup) => {
+    if (!form || !errors || !Object.keys(errors).length) return;
+    const entries = Object.keys(errors).map((field) => ({
+        field,
+        id: fieldControls[field.split('.')[0] as FilterKey],
+    }));
+    const focus = () => validationControl(form.$el, entries)?.focus();
+    if (!props.externalSubmit) return focus();
+    // The drawer runs showModal() and assigns its initial focus on the next Vue tick.
+    const frame = requestAnimationFrame(focus);
+    onCleanup(() => cancelAnimationFrame(frame));
+}, { flush: 'post' });
+
 let invalidFocusPending = false;
 function focusInvalidField(event: Event) {
     const field = event.target;
@@ -114,9 +144,9 @@ const labels = ref<Partial<Record<ScalarFilter, { value: string; label: string }
 const normalized = (value: string | number | null | undefined) => value == null || value === '' ? undefined : String(value);
 const location = computed(() => ({ country: draft.value.country_code ?? null, region: draft.value.region_id ?? null, city: draft.value.city_id ?? null }));
 
-const categoryIds = computed(() => [...new Set([...(draft.value.category_ids ?? []), ...(draft.value.category_id ? [draft.value.category_id] : [])])]);
-const branchIds = computed(() => [...new Set([...(draft.value.subcategory_ids ?? []), ...(draft.value.subcategory_id ? [draft.value.subcategory_id] : [])])]);
-const branchParent = computed(() => branchIds.value.length === 1 ? Number(branchIds.value[0]) : !branchIds.value.length ? parentId.value : null);
+const categoryIds = computed(() => selectedIds(draft.value, 'category_id'));
+const branchIds = computed(() => selectedIds(draft.value, 'subcategory_id'));
+const branchParent = computed(() => professionParent(categoryIds.value, branchIds.value, parentId.value));
 const employment = computed({ get: () => draft.value.employment_type ?? '', set: (value) => { draft.value.employment_type = normalized(value); } });
 const mode = computed({ get: () => draft.value.work_mode ?? '', set: (value) => { draft.value.work_mode = normalized(value); } });
 const catalog = (enabled: () => boolean, kind: string, valueKey: 'code' | 'id' = 'code') =>
@@ -140,7 +170,10 @@ const schedules = computed(() => Object.values(JobScheduleType).map((value) => (
 const periods = computed(() => payPeriods.map((value) => ({ value, label: t('jobs.search.salary_period.' + value) })));
 const dates = computed(() => Object.values(JobDateFilter).map((value) => ({ value: String(value), label: t('jobs.search.published_within.' + value) })));
 const skills = ref<{ id: number; name: string }[]>([]);
-const storedSkills = computed(() => draft.value.skills?.join(',') ?? '');
+const storedSkills = computed<string[]>((previous) => {
+    const ids = draft.value.skills ?? [];
+    return previous && sameFilter(previous, ids) ? previous : ids;
+});
 const skillsModel = computed({
     get: () => skills.value,
     set: (value) => {
@@ -150,16 +183,12 @@ const skillsModel = computed({
 });
 
 // Keyword and sorting have their own controls. Preserve pending sidebar edits when only those change.
-watch(() => JSON.stringify({ ...props.filters, q: undefined, sort: undefined }), () => {
-    draft.value = { ...props.filters };
-}, { immediate: true });
-
-watch([() => props.filters.q, () => props.filters.sort], ([q, sort]) => {
-    Object.assign(draft.value, { q, sort });
+watch(() => props.filters, (next, previous) => {
+    if (sameSidebarFilters(next, previous)) Object.assign(draft.value, { q: next.q, sort: next.sort });
+    else draft.value = { ...next };
 });
 
-watch([storedSkills, locale], async ([serialized, currentLocale], [, previousLocale], onCleanup) => {
-    const ids = serialized ? serialized.split(',') : [];
+watch([storedSkills, locale], async ([ids, currentLocale], [, previousLocale], onCleanup) => {
     const available = new Map(skills.value.map((skill) => [String(skill.id), skill]));
     skills.value = ids.map((id) => available.get(id) ?? { id: Number(id), name: id });
     if (!ids.length || (currentLocale === previousLocale && ids.every((id) => available.has(id)))) return;
@@ -218,6 +247,7 @@ function setCatalog(selection: { employment?: string; mode?: string }) {
 }
 
 function resolveOccupations(selection: OccupationSelection) {
+    if (selection.subcategoryParents) emit('parents', selection.subcategoryParents);
     parentId.value = selection.categories.length === 1 ? selection.category?.registry_id ?? null : null;
     recordLabel('category_id', draft.value.category_id && selection.categoryLabels[draft.value.category_id]);
     recordLabel('subcategory_id', draft.value.subcategory_id && selection.subcategoryLabels[draft.value.subcategory_id]);
@@ -226,20 +256,11 @@ function resolveOccupations(selection: OccupationSelection) {
 }
 
 function chooseProfession(entry?: PublicReferenceEntry) {
-    if (entry?.category_id) {
-        draft.value.category_id = String(entry.category_id);
-        draft.value.subcategory_id = normalized(entry.subcategory_id);
-    }
-    if (draft.value.profession_id !== normalized(entry?.id)) draft.value.specialization_id = undefined;
-    draft.value.profession_id = normalized(entry?.id);
+    draft.value = withProfession(draft.value, entry);
 }
 
-function updateLocation(selection: { country: string | null; region: number | null; city: number | null }) {
-    if (normalized(selection.city) !== draft.value.city_id) draft.value.radius_km = undefined;
-    Object.assign(draft.value, {
-        country_code: normalized(selection.country), region_id: normalized(selection.region), city_id: normalized(selection.city),
-        country: undefined, city: undefined, location: undefined,
-    });
+function updateLocation(selection: Parameters<typeof withLocation>[1]) {
+    draft.value = withLocation(draft.value, selection);
 }
 
 function resolveLocation(selection: {
@@ -259,11 +280,8 @@ function toggleFlag(field: FlagFilter, enabled: boolean) {
 }
 
 function setAmount(field: 'salary_min' | 'salary_max', value: string) {
-    const amount = value.trim().replace(',', '.');
-    if (amount) {
-        draft.value.salary_currency ||= defaultSalarySearch.salary_currency;
-        draft.value.salary_period ||= defaultSalarySearch.salary_period;
-    }
+    const amount = salaryAmount(value);
+    if (amount) draft.value = withSalaryUnits(draft.value);
     draft.value[field] = amount || undefined;
 }
 
@@ -272,28 +290,11 @@ function setSalaryUnit(field: 'salary_currency' | 'salary_period', value: string
     else draft.value = withoutFilter(draft.value, field);
 }
 
-const selection = computed(() => {
-    const result: SearchSelection = {};
-    for (const field of scalarFilters) if (draft.value[field]?.trim()) result[field] = draft.value[field]?.trim();
-    for (const field of listFilters) if (draft.value[field]?.length) result[field] = draft.value[field];
-    for (const field of flagFilters) if (draft.value[field]) result[field] = '1';
-    if (draft.value.sort) result.sort = draft.value.sort;
-    return result;
-});
+const selection = computed(() => searchSelection(draft.value));
 
-function applyOccupations({ categories, subcategories }: OccupationSelection) {
-    const groups = { category_ids: categories, subcategory_ids: subcategories };
-    const next = { ...draft.value, ...groups };
-    for (const key of ['category_id', 'subcategory_id', 'category_key', 'subcategory_code'] as const) delete next[key];
-    const changed = (['category_id', 'subcategory_id'] as const).some(key => {
-        const previous = new Set([...(draft.value[`${key}s`] ?? []), ...(draft.value[key] ? [draft.value[key]] : [])]);
-        const values = groups[`${key}s`];
-        return previous.size !== values.length || values.some(id => !previous.has(id));
-    });
-    if (changed && (groups.category_ids.length || groups.subcategory_ids.length)) {
-        for (const key of ['profession_id', 'profession_ids', 'profession_code', 'specialization_id'] as const) delete next[key];
-    }
-    draft.value = next;
+function applyOccupations({ categories, subcategories, subcategoryParents }: OccupationSelection) {
+    if (subcategoryParents) emit('parents', subcategoryParents);
+    draft.value = withOccupations(draft.value, categories, subcategories);
     emit('apply', selection.value);
 }
 
@@ -301,11 +302,8 @@ watch(selection, (next) => emit('draft', next));
 </script>
 
 <template>
-    <UiForm :validation-route="validationRoute ?? 'legacy.jobs.index'" :validation-values="draft" :id="jobSearchFilterFormId" class="job-filter-form" :data-drawer="externalSubmit || undefined" :aria-label="t('home.search.filters')"
+    <UiForm ref="filterForm" :validation-route="validationRoute ?? 'legacy.jobs.index'" :validation-values="draft" :id="jobSearchFilterFormId" class="job-filter-form" :data-drawer="externalSubmit || undefined" :aria-label="t('home.search.filters')"
         @submit="emit('apply', selection)" @invalid.capture="focusInvalidField">
-        <div v-if="!externalSubmit" class="sticky top-0 layer-sticky border-b border-subtle bg-surface px-4 py-3">
-            <UiButton icon="filters" type="submit" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
-        </div>
         <div class="job-filter-action py-3">
             <OccupationPicker id="category" multiple filter :category="categoryIds" :subcategory="branchIds"
                 @resolved="resolveOccupations" @apply="applyOccupations" />
@@ -350,7 +348,7 @@ watch(selection, (next) => emit('draft', next));
             </template>
             <template #location>
                 <div class="job-filter-fields" data-filter-group="location">
-                    <FormLocationSelect v-if="locationOpen || draft.country_code || draft.city_id || draft.region_id" :model-value="location"
+                    <FormLocationSelect id="job-search-location" v-if="locationOpen || draft.country_code || draft.city_id || draft.region_id" :model-value="location"
                         :aria-label="t('geography.location')" :aria-invalid="locationErrors.length ? 'true' : undefined"
                         :aria-describedby="locationErrors.length ? errorId('location') : undefined" @update:model-value="updateLocation" @selection-change="resolveLocation" />
                     <FormError :id="errorId('location')" :messages="locationErrors" />
@@ -417,5 +415,8 @@ watch(selection, (next) => emit('draft', next));
 
         <p v-if="experience.error.value || education.error.value || currencies.error.value || languages.error.value || benefits.error.value || contracts.error.value"
             role="alert" class="px-4 pb-4 text-sm text-danger">{{ t('common.reference.unavailable') }}</p>
+        <div v-if="!externalSubmit" class="job-filter-submit sticky bottom-0 layer-sticky border-t border-subtle bg-surface px-4 py-3">
+            <UiButton icon="filters" type="submit" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
+        </div>
     </UiForm>
 </template>

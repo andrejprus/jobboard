@@ -14,6 +14,13 @@ const desktop = { width: 1440, height: 900 };
 const phone = { width: 320, height: 800 };
 const privacyEndpoint = '**/api/v1/public/content/privacy?*';
 
+// A direct document contains its published revision. In-app navigation exercises the API.
+async function openPrivacyFromDirectory(page) {
+    await page.goto('/terms');
+    await page.locator('main#main .policy-directory a[href="/privacy"]').click();
+    await expect(page).toHaveURL('/privacy');
+}
+
 async function checkReadingLayout(page) {
     expect(await horizontalOverflow(page)).toBe(0);
     const audit = await new AxeBuilder({ page }).include('main')
@@ -64,7 +71,7 @@ test('keyboard navigation focuses the chosen heading after resizing between desk
         ] },
     } } }));
     await page.setViewportSize(desktop);
-    await page.goto('/privacy');
+    await openPrivacyFromDirectory(page);
     const main = page.getByRole('main');
     const contents = main.locator('.policy-contents');
     const reader = main.locator('.policy-reader .rich-text');
@@ -118,7 +125,7 @@ test('an unpublished or empty policy explains the fallback and keeps contact ava
         { json: { data: { title: 'Empty', locale: 'en', body_document: { type: 'doc', content: [{ type: 'paragraph' }] } } } },
     ]) {
         await page.route(privacyEndpoint, route => route.fulfill(response));
-        await page.goto('/privacy');
+        await openPrivacyFromDirectory(page);
         await expect(main.getByText(/The published document is unavailable/)).toBeVisible();
         await expect(main.getByText(/The platform uses account and profile information/)).toBeVisible();
         await expect(main.locator('.policy-contents')).toHaveCount(0);
@@ -130,7 +137,7 @@ test('an unpublished or empty policy explains the fallback and keeps contact ava
 test('retry replaces a failed request with the published document and its contents', async ({ page }) => {
     await page.setViewportSize(desktop);
     await page.route(privacyEndpoint, route => route.fulfill({ status: 503, json: { message: 'Unavailable' } }));
-    await page.goto('/privacy');
+    await openPrivacyFromDirectory(page);
     const main = page.getByRole('main');
     const retry = main.getByRole('button', { name: 'Try again' });
     await expect(retry).toBeVisible();

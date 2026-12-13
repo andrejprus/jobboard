@@ -9,6 +9,7 @@ import { readFailure } from '@/api/errors';
 import { hasBundledMessages } from '@/localization/messages';
 import { useLanguageStore } from '@/stores/language';
 import { loadPublicContent } from '../api';
+import { takeInitialPublication } from '../content/initialPublication';
 import { faqSlug } from '../content/faq';
 
 const language = useLanguageStore();
@@ -24,6 +25,11 @@ watch([() => language.current, retry], async ([locale], _, onCleanup) => {
     entry.value = null;
     expanded.value = [];
     failed.value = false;
+    const initial = takeInitialPublication(faqSlug, locale);
+    if (initial !== undefined) {
+        entry.value = initial;
+        return;
+    }
     try {
         const response = await loadPublicContent(faqSlug, { params: { locale }, fresh: true, signal: request.signal });
         const publication = response.data.data;

@@ -3,9 +3,8 @@
 @layer components {
   .auth-panel-icon,
   .sign-in-role-icon {
-    display: inline-grid;
+    @include ui.centered-grid(inline-grid);
     flex: none;
-    place-items: center;
     color: var(--ui-color-info);
   }
 
@@ -91,8 +90,7 @@
   }
 
   .registration-step-icon {
-    display: inline-grid;
-    place-items: center;
+    @include ui.centered-grid(inline-grid);
     flex: none;
     inline-size: var(--ui-control-height-compact);
     aspect-ratio: 1;
@@ -281,7 +279,6 @@
   .registration-details .ui-card { --ui-card-padding: clamp(var(--ui-space-4), 2vw, var(--ui-space-6)); }
   .registration-details .ui-heading { color: inherit; }
   .registration-next p { color: inherit; }
-  .ui-accordion-trigger { font-size: var(--ui-font-body); }
 }
 
 .sign-in-layout {

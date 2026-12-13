@@ -42,6 +42,8 @@
     "jobs.discovery.optionalSkills": "Dodatkowe umiejętności",
     "jobs.discovery.specializations": "Specjalizacje",
     "jobs.discovery.qualificationReview": "Sprawdź wymagania kwalifikacyjne w kraju, w którym będzie wykonywana praca.",
+    "jobs.search.categoryPicker": "Kategorie i podkategorie",
+    "jobs.search.categoryPickerHint": "Wybierz jedną lub więcej kategorii. Aby zawęzić wyszukiwanie w danej kategorii, rozwiń ją i zaznacz odpowiednie podkategorie.",
     "jobs.search.occupationGroups": "Więcej zawodów i kategorii",
     "jobs.search.occupationGroupsHint": "W każdym polu można wybrać kilka opcji. Oferta musi spełniać co najmniej jeden warunek z każdego wypełnionego pola.",
     "admin.taxonomy.without_category": "Zawody bez kategorii",

@@ -42,6 +42,8 @@
     "jobs.discovery.optionalSkills": "Lisaoskused",
     "jobs.discovery.specializations": "Spetsialiseerumised",
     "jobs.discovery.qualificationReview": "Kontrollige nõudeid kvalifikatsioonile riigis, kus töö toimub.",
+    "jobs.search.categoryPicker": "Kategooriad ja alamkategooriad",
+    "jobs.search.categoryPickerHint": "Valige üks või mitu kategooriat. Otsingu täpsustamiseks avage soovitud kategooria ja märkige sobivad alamkategooriad.",
     "jobs.search.occupationGroups": "Veel ameteid ja kategooriaid",
     "jobs.search.occupationGroupsHint": "Igal väljal saab teha mitu valikut. Tööpakkumine peab vastama iga täidetud välja vähemalt ühele valikule.",
     "admin.taxonomy.without_category": "Kategooriata ametid",

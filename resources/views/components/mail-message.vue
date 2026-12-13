@@ -18,7 +18,7 @@ defineProps(['title', 'copyright', 'signOff', 'help', 'actionUrl', 'displayableA
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
-      <meta name="color-scheme" content="light">
+      <meta name="color-scheme" content="only light">
       <title>{{ appName() }}</title>
       <component is="style">{{ documentStyles('mail') }}</component>
     </head>

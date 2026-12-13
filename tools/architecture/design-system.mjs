@@ -102,7 +102,18 @@ function check(file, text, rules) {
     }
 }
 
+const androidStyle = source(join(root, 'android/app/src/main/res/values/styles.xml'));
+assert.match(androidStyle, /name="AppTheme" parent="android:style\/Theme\.Material\.Light\.NoActionBar"/u);
+for (const document of ['app', 'components/layouts/recovery', 'components/documents/layout', 'components/mail-message']) {
+    assert.match(source(join(root, 'resources/views', document + '.vue')), /name="color-scheme" content="only light"/u);
+}
+const alternateScheme = /prefers-color-scheme\s*:\s*dark|(?:data-theme|dataset\.theme)\s*=\s*['"]dark['"]|color-scheme\s*:\s*[^;{}]*\bdark\b|(?:^|[\s"'])dark:[\w-]/iu;
+assert(alternateScheme.test('@media (prefers-color-scheme: dark)'));
+assert(!alternateScheme.test('@media (forced-colors: active)'));
 for (const file of files(join(root, 'resources'))) {
+    if (/\.(?:vue|scss|[jt]s)$/u.test(file) && !file.includes('/tests/') && alternateScheme.test(source(file))) {
+        problems.push(relative(root, file) + ': use the light palette only');
+    }
     if (/\.(?:css|sass)$/i.test(file)) problems.push(relative(root, file) + ': use SCSS for style sources');
 }
 
@@ -235,13 +246,14 @@ for (const role of references) {
 assert.throws(() => assertPaletteRoles('fixture.css', new Map(), required, defaults), /must define --ui-color-/);
 assert.throws(() => colorTokens('--ui-color-text: #ffffff; --ui-color-text: #000000;', 'fixture.css'), /more than once/);
 
+assert.deepEqual(paletteFiles, ['_light.scss'], 'Only the light palette is supported');
 for (const palette of paletteFiles) {
     const theme = palette.slice(1, -5);
     assert(cssEntry.includes(`'themes/${theme}'`), `Palette ${palette} is missing from the SCSS entry`);
     const css = source(join(paletteDirectory, palette));
     assert.match(theme, /^[a-z][a-z0-9-]*$/);
     assert.match(css, new RegExp(`\\[data-theme=['"]${theme}['"]\\]\\s*\\{`));
-    assert.match(css, /\bcolor-scheme:\s*(?:light|dark)\s*;/);
+    assert.match(css, /\bcolor-scheme:\s*only light\s*;/);
     const colors = colorTokens(css, palette);
     assertPaletteRoles(palette, colors, required, defaults);
     const tokens = new Map([...defaults, ...colors]);

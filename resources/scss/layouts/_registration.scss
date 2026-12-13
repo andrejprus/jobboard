@@ -9,10 +9,7 @@
 
 .registration-intro,
 .registration-signin {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ui-space-3);
+  @include ui.centered-row(space-3, $wrap: wrap);
 }
 
 .registration-intro {
@@ -85,8 +82,7 @@
 .registration-art {
   position: relative;
   flex: none;
-  display: grid;
-  place-items: center;
+  @include ui.centered-grid;
   font-size: clamp(var(--ui-font-secondary), 1.24vw, var(--ui-font-card));
   inline-size: 8em;
   block-size: 6.5em;
@@ -130,8 +126,7 @@
   position: absolute;
   inset-inline-end: 0.3em;
   inset-block-end: 0;
-  display: grid;
-  place-items: center;
+  @include ui.centered-grid;
   inline-size: 2.9em;
   aspect-ratio: 1;
   background: var(--role-fill);
@@ -163,9 +158,8 @@
 }
 
 .registration-requirements {
-  display: grid;
+  @include ui.grid(space-1);
   align-content: start;
-  gap: var(--ui-space-1);
   border-block-start: var(--choice-rule);
   padding-block-start: var(--ui-space-4);
 }
@@ -176,14 +170,7 @@
     border-radius: var(--ui-radius-xl);
   }
 
-  .registration-next {
-    border: 0;
-    box-shadow: none;
-    background-color: transparent;
-  }
-
   .registration-step-icon { border-radius: 50%; }
-  .faq-accordion .ui-accordion-trigger { font-size: var(--ui-font-body); }
 }
 
 @media (width >= 48rem) {

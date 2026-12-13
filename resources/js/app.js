@@ -60,12 +60,17 @@ router.afterEach(async (to, from, failure) => {
         if (original || siteTitle) document.title = original ? documentTitle : siteTitle;
     }
 
-    if (!await scrollBehavior(to, from)) return;
+    const restoreFocus = await scrollBehavior(to, from);
     await nextTick();
     if (router.currentRoute.value !== to) return;
 
-    const active = document.activeElement;
     const main = document.getElementById('main');
+    // Keep filters, tabs, dialogs and history state intact. Vue reuses the same layout.
+    if (main && to.path !== from.path && !document.hidden && !document.activeViewTransition) {
+        main.dataset.pageArrival = main.dataset.pageArrival === 'a' ? 'b' : 'a';
+    }
+    if (!restoreFocus) return;
+    const active = document.activeElement;
     if (!active?.closest('dialog[open], [role="dialog"][aria-modal="true"]') && !main?.contains(active)) {
         main?.focus({ preventScroll: true });
     }
@@ -80,7 +85,12 @@ setSessionExpiredHandler(() => {
 
 app.use(router);
 Promise.all([installQuery(app), router.isReady()])
-    .then(() => app.mount('#app'))
+    .then(() => {
+        app.mount('#app');
+        // A redirect during boot must not leave the original document for a later visit.
+        document.getElementById('initial-publication')?.remove();
+        document.getElementById('public-directory')?.remove();
+    })
     .catch(() => {
         const loading = document.getElementById('app-startup-loading');
         const error = document.getElementById('app-startup-error');

@@ -6,7 +6,7 @@ import { useLanguageStore } from '@/stores/language';
 import FormClearButton from './FormClearButton.vue';
 import InputActionButton from './lazyInputActionButton';
 import { formFieldKey, useFormControl } from './formContext';
-import { keys, useOccupationLabels, type OccupationProps, type OccupationSelection } from './occupationSelection';
+import { keys, levels, useOccupationLabels, type OccupationProps, type OccupationSelection } from './occupationSelection';
 
 const OccupationFilterDialog = defineAsyncComponent(() => import('./OccupationFilterDialog.vue'));
 const props = withDefaults(defineProps<OccupationProps & {
@@ -35,6 +35,11 @@ const shown = computed(() => [
 ]);
 const value = computed(() => shown.value.map(item => item.key).join(','));
 const text = computed(() => shown.value.map(item => item.label).join(' · '));
+const placeholderLabel = computed(() => {
+    if (props.placeholder) return props.placeholder;
+    if (props.multiple && props.filter && !props.categoryOnly) return t('jobs.search.categoryPicker');
+    return props.display === 'subcategory' ? t('jobs.discovery.subcategories') : t('jobs.discovery.categories');
+});
 const trigger = () => document.getElementById(control.id.value);
 watch(() => control.locked.value, locked => { if (locked) open.value = false; });
 watch([selected, resolving], ([selection, pending]) => {
@@ -44,8 +49,7 @@ watch([selected, resolving], ([selection, pending]) => {
 function apply(selection: OccupationSelection) {
     open.value = false;
     if (control.locked.value) return;
-    if (selection.category) remember('categories', [selection.category]);
-    if (selection.subcategory) remember('subcategories', [selection.subcategory]);
+    for (const kind of levels) remember(kind, selection.selectedEntries?.[kind] ?? []);
     emit('apply', selection);
     void nextTick(() => trigger()?.dispatchEvent(new Event('change', { bubbles: true })));
 }
@@ -65,7 +69,7 @@ function clear() {
             @click="open = true">
             <template v-if="resolving && value" #leading><UiSpinner size="sm" label="" /></template>
             <span :id="control.id.value + '-value'" class="min-w-0 wrap-anywhere">
-                {{ resolving && value ? t('components.loading') : text || placeholder || (display === 'subcategory' ? t('jobs.discovery.subcategories') : t('jobs.discovery.categories')) }}
+                {{ resolving && value ? t('components.loading') : text || placeholderLabel }}
             </span>
         </UiButton>
         <InputActionButton v-if="failed" action="refresh" :disabled="control.locked.value" @click="retry++" />

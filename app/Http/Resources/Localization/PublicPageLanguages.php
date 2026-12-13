@@ -32,6 +32,7 @@ final readonly class PublicPageLanguages
 
         $groups = json_decode(file_get_contents(resource_path('js/localization/publicRouteGroups.json')), true, flags: JSON_THROW_ON_ERROR);
         $translations = $this->languages->publishedVersion($locale, [...$groups['common'], ...$groups[$route]]);
+        $translations['entries'] = (object) $this->languages->withApplicationName((array) $translations['entries']);
         $view->with('publicLanguages', [
             'languages' => $records,
             'translations' => (new PublicTranslationsResource($translations))->resolve(),

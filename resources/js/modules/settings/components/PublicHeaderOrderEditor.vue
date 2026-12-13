@@ -15,15 +15,14 @@ const props = defineProps({ disabled: Boolean });
 const { text: t } = useLanguageStore();
 const items = computed(() => orderPublicNavigation(order.value));
 
-async function move(index, step, event) {
+function move(index, step, event) {
     const target = index + step;
     if (props.disabled || target < 0 || target >= items.value.length) return;
     const control = event.currentTarget;
     const updated = items.value.map(({ id }) => id);
     [updated[index], updated[target]] = [updated[target], updated[index]];
     order.value = updated;
-    await nextTick();
-    control?.focus({ preventScroll: true });
+    nextTick(() => control?.focus({ preventScroll: true }));
 }
 
 function chooseIcon(id, code) {

@@ -42,6 +42,8 @@
     "jobs.discovery.optionalSkills": "Competenze facoltative",
     "jobs.discovery.specializations": "Specializzazioni",
     "jobs.discovery.qualificationReview": "Verifica i requisiti di qualifica nel paese in cui si svolgerà il lavoro.",
+    "jobs.search.categoryPicker": "Categorie e sottocategorie",
+    "jobs.search.categoryPickerHint": "Seleziona una o più categorie. Per restringere la ricerca in una categoria, espandila e seleziona le sottocategorie che ti interessano.",
     "jobs.search.occupationGroups": "Altre professioni e categorie",
     "jobs.search.occupationGroupsHint": "Puoi scegliere più opzioni per campo. L’offerta deve corrispondere ad almeno un’opzione per ogni campo compilato.",
     "admin.taxonomy.without_category": "Professioni senza categoria",

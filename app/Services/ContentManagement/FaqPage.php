@@ -9,7 +9,7 @@ final readonly class FaqPage
 {
     public function __construct(private ManagedLanguage $languages, private PlatformContent $publications) {}
 
-    /** @return array{title: string, intro: string, bodyHtml: string, faqGroups: list<array{title: string, questions: list<array{question: string, answer: string}>}>} */
+    /** @return array{publication: ?\stdClass, title: string, intro: string, bodyHtml: string, faqGroups: list<array{title: string, questions: list<array{question: string, answer: string}>}>} */
     public function content(string $locale): array
     {
         $messages = $this->languages->publishedPageEntries($locale, ['auth', 'faq', 'home', 'navigation', 'public']);
@@ -19,6 +19,7 @@ final readonly class FaqPage
             $document = json_decode($entry->body_document ?? 'null', true);
 
             return [
+                'publication' => $entry,
                 'title' => $entry->title,
                 'intro' => $intro,
                 'bodyHtml' => RichTextDocument::articleHtml(is_array($document) ? $document : null, $entry->body),
@@ -41,6 +42,6 @@ final readonly class FaqPage
             $groups[] = ['title' => $messages["faq.categories.$category"], 'questions' => $questions];
         }
 
-        return ['title' => $messages['navigation.footer.help'], 'intro' => $intro, 'bodyHtml' => '', 'faqGroups' => $groups];
+        return ['publication' => null, 'title' => $messages['navigation.footer.help'], 'intro' => $intro, 'bodyHtml' => '', 'faqGroups' => $groups];
     }
 }

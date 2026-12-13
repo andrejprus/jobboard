@@ -15,7 +15,7 @@ const language = useLanguageStore();
 </script>
 
 <template>
-    <div class="job-results-header ui-surface grid min-w-0 items-center gap-x-4 gap-y-2 py-3">
+    <div class="job-results-header grid min-w-0 items-center gap-x-4 gap-y-2">
         <div class="job-results-summary flex min-w-0 items-center gap-2">
             <UiHeading as="h2" size="sm" id="job-search-results" tabindex="-1" class="flex min-w-0 items-center gap-2">
                 <UiIcon name="jobs" size="navigation" class="text-primary" />{{ language.text('jobs.search.results') }}

@@ -39,7 +39,10 @@ const network = test.extend({
 network('registers an installable app whose offline cache contains only the public snapshot and fallback', async ({ connection, context, page, browserName }) => {
     const url = (path) => new URL(path, connection.origin).href;
     // A user opened the public snapshot with the previous service worker.
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(url('/pwa/jobs'));
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'only light');
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light only');
     await page.evaluate(async () => {
         const cache = await caches.open('jobboard-pwa-v3');
         await cache.put('/pwa/jobs', await fetch('/pwa/jobs'));
@@ -59,7 +62,7 @@ network('registers an installable app whose offline cache contains only the publ
 
     await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
     expect(await page.evaluate(async () =>
-        (await caches.match('/pwa/jobs', { cacheName: 'jobboard-pwa-v4' }))?.headers.get('X-JobBoard-Pwa'),
+        (await caches.match('/pwa/jobs', { cacheName: 'jobboard-pwa-v5' }))?.headers.get('X-JobBoard-Pwa'),
     )).toBe('jobs-v1');
     if (browserName === 'chromium') {
         const devTools = await context.newCDPSession(page);
