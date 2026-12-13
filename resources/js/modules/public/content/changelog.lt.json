@@ -223,6 +223,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "region-navigation-confirmed",
+                    "icon": "lucide:list-checks",
+                    "text": "Patikrinome vietovių paiešką telefone ir kompiuteryje. Grįžus iš gyvenvietės puslapio išlieka įvesta paieškos frazė ir ankstesnė sąrašo vieta."
+                },
+                {
                     "id": "first-click-review",
                     "icon": "lucide:mouse-pointer-click",
                     "text": "Patikrinome, kas nutinka pereinant iš įvesties lauko prie mygtuko. Radome atvejų, kai dingstantis paaiškinimas pastumdavo mygtuką."
