@@ -176,7 +176,6 @@ onMounted(assets.load);
         <UiAlert v-if="previewFailed" variant="warning" :message="t('errors.genericFailure')" announce />
         <img v-else :src="`${preview.preview_url}?w=256`" :alt="preview.name" class="mx-auto max-h-64 max-w-full rounded-lg object-contain"
           @error="previewFailed = true">
-        <p class="wrap-anywhere text-sm text-secondary">{{ preview.key }}</p>
       </div>
     </UiModal>
 

@@ -14,6 +14,7 @@ import UiLink from '@/components/ui/UiLink.vue';
 import { useLanguageStore } from '@/stores/language';
 import type { JobDiscoveryNode } from '@/types/openapi.generated';
 import { discoveryLink } from '../utils/discoveryRoutes';
+import JobDiscoveryLabel from './JobDiscoveryLabel.vue';
 
 const props = defineProps<{ nodes: JobDiscoveryNode[]; localizedUrl?: string }>();
 const language = useLanguageStore();
@@ -125,12 +126,9 @@ function reset() {
             </div>
             <ul class="location-index grid sm:grid-cols-2 lg:grid-cols-3" role="list">
                 <li v-for="{ node, link } in items" :key="node.id">
-                    <UiLink purpose="record" class="discovery-branch" :to="link" :data-location-id="node.id">
+                    <UiLink purpose="record" class="discovery-branch discovery-branch-row" :to="link" :data-location-id="node.id">
                         <UiCountryFlag :code="node.country_code" />
-                        <span class="location-name">{{ node.name }}</span>
-                        <span v-if="node.jobs_count" class="location-jobs">
-                            {{ t('jobs.search.total', undefined, { count: node.jobs_count }) }}
-                        </span>
+                        <JobDiscoveryLabel :node="node" />
                     </UiLink>
                     <p v-if="node.description" class="text-sm text-secondary">{{ node.description }}</p>
                 </li>

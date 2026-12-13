@@ -2,6 +2,7 @@
 
 namespace App\Services\ContentManagement;
 
+use Illuminate\Support\Arr;
 use Illuminate\View\View;
 
 final readonly class AndroidRelease
@@ -38,6 +39,7 @@ final readonly class AndroidRelease
     public function compose(View $view): void
     {
         // SPA navigation also needs the link when the first request was a different page.
-        $view->with('androidRelease', $this->details(request()->routeIs('web.public.mobile-app')));
+        $details = $this->details(request()->routeIs('web.public.mobile-app'));
+        $view->with('androidRelease', $details === null ? null : Arr::only($details, ['url', 'filename', 'version', 'bytes']));
     }
 }

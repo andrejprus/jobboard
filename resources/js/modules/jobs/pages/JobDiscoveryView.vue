@@ -180,7 +180,7 @@ function changePage(next: number) {
 
                 <JobDiscoveryOpenings :data="data" :entry="entry" :geography="geography" :job-search="jobSearch" />
 
-                <JobDiscoveryBranches :title="t('jobs.discovery.categories')" :nodes="data.categories" :localized-url="localizedUrl" :search-filters="data.filters" heading />
+                <JobDiscoveryBranches class="location-categories" :title="t('jobs.discovery.categories')" :nodes="data.categories" :localized-url="localizedUrl" :search-filters="data.filters" heading />
 
                 <JobDiscoveryTags heading-id="job-discovery-skills" kind="skills" :title="t('common.ui.skills')" :links="skillLinks" />
                 <HiringCompanies :companies="data.companies" />

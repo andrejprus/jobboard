@@ -37,10 +37,14 @@ test('employer can look up a certificate outside the suggested list and review q
     await page.getByRole('button', { name: 'Qualifications', exact: true }).click();
     await expect(tag('Required certifications')).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
+    const required = page.getByRole('combobox', { name: 'Required certifications', exact: true });
+    await required.evaluate(input => input.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(required).toBeInViewport({ ratio: 1 });
+    await required.click({ trial: true });
     if (browserName !== 'firefox') {
         const audit = await new AxeBuilder({ page }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-        expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+        expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })) }))).toEqual([]);
     }
     await page.getByRole('heading', { name: 'Qualifications', exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath('occupation-qualifications.png') });
@@ -95,7 +99,7 @@ test('taxonomy tree loads branches, opens the exact editor and drills into quali
     await expect(page.getByRole('button', { name: 'Import this release' })).toHaveCount(0);
     const exportLink = page.getByRole('link', { name: 'Export catalog (NDJSON)' });
     await expect(exportLink).toHaveAttribute('href', '/api/v1/admin/taxonomy/export');
-    await expect(page.locator('[data-occupation-release] code')).toHaveText(/^[0-9a-f]{64}$/);
+    await expect(page.locator('[data-occupation-release]')).not.toContainText(/sha[- ]?256|[0-9a-f]{64}/iu);
     expect(await horizontalOverflow(page)).toBe(0);
     expect(endpoints.some((url) => url.pathname.endsWith('/import'))).toBe(false);
     await page.locator('[data-taxonomy-issue="missing_descriptions"]').click();
@@ -122,7 +126,7 @@ test('administrator edits an additional occupation branch and sees it after relo
         await page.getByRole('combobox', { name: 'Reference list' }).selectOption('professions');
         await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('backend-developer');
         await page.getByRole('row').filter({
-            has: page.getByRole('cell', { name: 'backend-developer', exact: true }),
+            has: page.getByRole('cell', { name: 'Backend developer', exact: true }),
         }).getByRole('button', { name: 'Edit', exact: true }).click();
         await page.getByRole('button', { name: 'Occupation links', exact: true }).click();
         await page.setViewportSize({ width: 440, height: 900 });
@@ -181,7 +185,7 @@ test('occupation tree clears dependent selections and keeps independently select
         const audit = await new AxeBuilder({ page }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         await page.setViewportSize(viewport);
-        expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+        expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })) }))).toEqual([]);
     }
     await page.reload();
     await expect(occupation).toHaveValue('Backend developer');

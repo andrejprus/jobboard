@@ -107,6 +107,40 @@ final class PartnerDiscoveryTest extends TestCase
         $this->getJson(self::API.'cities/'.$this->lund->id)->assertNotFound();
     }
 
+    public function test_locations_list_every_category_with_active_jobs_and_preserve_geography_in_first_html(): void
+    {
+        $catalog = app(ReferenceCatalog::class);
+        $city = $this->lund;
+        $ids = [];
+        foreach (range(1, 11) as $i) {
+            $id = $catalog->write('categories', null, ['name' => 'Sector '.$i])->id;
+            $this->offer($city, 500 + $i, ['category_id' => $id]);
+            $ids[] = $id;
+        }
+        $this->offer($city, 601, ['category_id' => $ids[10]]);
+        $other = $catalog->write('categories', null, ['name' => 'Elsewhere'])->id;
+        $this->offer($this->riga, 602, ['category_id' => $other]);
+        $this->offer($city, 603, ['category_id' => $other, 'listed' => false]);
+
+        foreach (['countries/'.$city->country_id, 'regions/'.$city->region_id, 'cities/'.$city->id] as $path) {
+            $result = $this->getJson(self::API.$path)->assertOk()->json('data');
+            $this->assertEqualsCanonicalizing($ids, array_column($result['categories'], 'id'));
+            $this->assertSame($ids[10], $result['categories'][0]['id']);
+            $this->assertSame(2, $result['categories'][0]['jobs_count']);
+            $body = $this->get('/job-locations/'.$path.'?lang=lt')->assertOk()->getContent();
+            $links = HTMLDocument::createFromString($body, LIBXML_NOERROR, 'UTF-8')
+                ->querySelectorAll('main .location-categories a');
+            $this->assertCount(count($ids), $links);
+            foreach ($links as $index => $link) {
+                $uri = $link->getAttribute('href');
+                $this->assertSame('/jobs', parse_url($uri, PHP_URL_PATH));
+                parse_str(parse_url($uri, PHP_URL_QUERY), $params);
+                $this->assertEquals([...$result['filters'], 'category_id' => $result['categories'][$index]['id'], 'lang' => 'lt'], $params);
+                $this->assertNotNull($link->querySelector('svg.discovery-branch-icon'));
+            }
+        }
+    }
+
     public function test_taxonomy_counts_partner_only_categories_and_uses_the_same_path_as_search(): void
     {
         $catalog = app(ReferenceCatalog::class);

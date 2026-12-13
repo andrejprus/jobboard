@@ -9,7 +9,6 @@ const release = metadata && {
     href: metadata.content,
     version: metadata.dataset.version,
     bytes: metadata.dataset.bytes,
-    sha256: metadata.dataset.sha256,
 };
 </script>
 
@@ -17,6 +16,6 @@ const release = metadata && {
     <UiRegion as="article" class="android-page" aria-labelledby="mobile-app-title">
         <AndroidRelease :release="release" />
         <AndroidFeatures />
-        <AndroidGuide :digest="release?.sha256" />
+        <AndroidGuide />
     </UiRegion>
 </template>

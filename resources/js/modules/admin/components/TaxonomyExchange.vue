@@ -35,7 +35,6 @@ const kinds = { isco: 'isco_groups', nace: 'industries', skills: 'skills', profe
                     {{ t('admin.references.kinds.' + kinds[key]) }} <b class="tabular-nums">{{ formatNumber(value, {}, language.current) }}</b>
                 </span>
             </div>
-            <div class="text-sm text-muted">{{ t('admin.taxonomy.checksum') }} <code class="break-all">{{ release.checksum }}</code></div>
             <p v-if="release.installed" class="flex items-center gap-2" role="status">
                 <UiIcon name="success" color="success" /> {{ t('admin.taxonomy.installed') }}
             </p>

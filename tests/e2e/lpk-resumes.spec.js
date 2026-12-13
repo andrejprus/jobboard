@@ -27,7 +27,7 @@ async function choose(dialog, field, code, name) {
     }
     await input.fill(code);
     const option = dialog.getByRole('listbox').getByRole('option').first();
-    await expect(option).toContainText(code);
+    await expect(option).not.toContainText(code);
     await expect(option).toContainText(name);
     await expect(input).toHaveAttribute('aria-activedescendant', await option.getAttribute('id'));
     await input.press('Enter');

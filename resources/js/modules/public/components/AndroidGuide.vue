@@ -3,7 +3,6 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 
-defineProps<{ digest?: string }>();
 const { text: t } = useLanguageStore();
 </script>
 
@@ -22,10 +21,6 @@ const { text: t } = useLanguageStore();
             <details>
                 <summary><UiIcon name="refresh" />{{ t('public.app.refreshTitle') }}<UiIcon name="expand" /></summary>
                 <p>{{ t('public.app.refreshText') }}</p>
-            </details>
-            <details v-if="digest">
-                <summary><UiIcon name="lucide:shield-check" />{{ t('public.app.digest') }}<UiIcon name="expand" /></summary>
-                <code dir="ltr">{{ digest }}</code>
             </details>
         </div>
     </section>

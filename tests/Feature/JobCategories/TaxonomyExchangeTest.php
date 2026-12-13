@@ -68,7 +68,9 @@ final class TaxonomyExchangeTest extends TestCase
         $this->assertGreaterThan(0, $expected['editorial']['corrections']);
         $input = ['checksum' => $preview['checksum'], 'editorial_checksum' => $preview['editorial_checksum']];
         $this->postJson($apply, [...$input, 'editorial_checksum' => str_repeat('0', 64)])->assertConflict();
-        $this->postJson($apply, [...$input, 'editorial_checksum' => 'bad'])->assertJsonValidationErrors('editorial_checksum');
+        $this->postJson($apply, [...$input, 'editorial_checksum' => 'bad'])
+            ->assertJsonValidationErrors('editorial_checksum')
+            ->assertJsonPath('errors.editorial_checksum.0', __('translations.errors.import_invalid'));
         $this->postJson($apply, ['checksum' => str_repeat('0', 64)])->assertConflict();
         $this->postJson($apply, [...$input, 'source' => '/tmp'])->assertJsonValidationErrors('source');
         $this->assertSame(0, OccupationImport::query()->count());

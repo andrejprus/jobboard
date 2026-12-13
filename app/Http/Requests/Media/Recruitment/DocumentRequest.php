@@ -8,6 +8,11 @@ use SanderMuller\FluentValidation\FluentRule;
 
 class DocumentRequest extends PageRequest
 {
+    public function messages(): array
+    {
+        return ['sha256.missing' => __('api_errors.bad_request')];
+    }
+
     public function rules(): array
     {
         $rules = [

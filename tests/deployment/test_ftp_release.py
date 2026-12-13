@@ -19,7 +19,7 @@ from pyftpdlib.servers import FTPServer
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / 'tools/deployment'))
-from ftp_release import DIRECT_RULES, PREVIOUS_STATIC_RULES, make_plan, public_router_status, publish
+from ftp_release import DIRECT_RULES, OFFLINE_DIRECT_RULES, PREVIOUS_STATIC_RULES, make_plan, public_router_status, publish
 
 
 def write(root, path, content):
@@ -176,8 +176,13 @@ class DeployCommandTest(unittest.TestCase):
 
         # The direct-layout Apache router must serve every registered public file.
         router = Mock()
-        router.read_file.return_value = PREVIOUS_STATIC_RULES
-        self.assertEqual(public_router_status(router), PREVIOUS_STATIC_RULES)
+        for rules in (PREVIOUS_STATIC_RULES, OFFLINE_DIRECT_RULES, DIRECT_RULES):
+            router.read_file.return_value = rules
+            self.assertEqual(public_router_status(router), rules)
+        self.assertNotEqual(OFFLINE_DIRECT_RULES, DIRECT_RULES)
+        router.read_file.return_value = OFFLINE_DIRECT_RULES + b'# custom rule'
+        with self.assertRaises(ValueError):
+            public_router_status(router)
         pattern = next(line.split()[1] for line in DIRECT_RULES.splitlines() if b'^(' in line and b'favicon' in line)
         for path in files:
             if path.startswith('public_html/'):

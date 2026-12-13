@@ -238,7 +238,7 @@ final readonly class PublicJobDiscovery
             ->where(static fn (Builder $entries) => $entries->whereHas('listedJobs', $filter)->orWhereIn('id', array_keys($totals)))->withCount(['listedJobs as jobs_count' => $filter]);
         JobDiscoveryTaxonomy::localizedOrder($categories, app()->getLocale());
 
-        return ExternalVacancyCounts::top($categories, $totals);
+        return ExternalVacancyCounts::ranked($categories->orderBy('id')->get(), $totals);
     }
 
     /**

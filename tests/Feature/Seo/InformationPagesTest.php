@@ -171,7 +171,10 @@ final class InformationPagesTest extends TestCase
             $this->get('/mobile-app/download')->assertDownload('JobBoard-1.9.apk');
             $publish('2.0');
             $this->get('/mobile-app?lang=en')->assertOk()->assertSee('Download APK')
-                ->assertSee('href="/mobile-app/download"', false)->assertSee(hash('sha256', $bytes));
+                ->assertSee('href="/mobile-app/download"', false)
+                ->assertDontSee(hash('sha256', $bytes))
+                ->assertDontSee('data-sha256')
+                ->assertDontSee('SHA-256');
             $this->get('/mobile-app/download')->assertDownload('JobBoard-2.0.apk')
                 ->assertHeader('Content-Type', 'application/vnd.android.package-archive');
             file_put_contents($release->path(), strrev($bytes));

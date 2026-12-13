@@ -19,17 +19,17 @@ const sectionIcons = {
   <ol role="list" class="grid gap-8">
     <li v-for="day in results" :key="day.date" class="border-t border-subtle pt-6">
       <div role="region" :aria-label="displayDate(day.date)" class="grid gap-5 lg:grid-cols-4">
-        <UiHeading as="h2" :id="`changelog-${day.date}`" class="flex self-start items-center gap-2 text-balance">
+        <UiHeading as="h2" :id="`changelog-${day.date}`" class="changelog-line self-start gap-2 text-balance">
           <UiIcon name="calendar" size="navigation" class="text-primary" />
           <time :datetime="day.date">{{ displayDate(day.date) }}</time>
         </UiHeading>
         <div class="grid min-w-0 gap-8 lg:col-span-3">
           <div v-for="section in day.sections" :key="section.key" class="grid gap-4">
-            <UiHeading as="h3" class="flex items-center gap-2">
-              <UiIcon :name="sectionIcons[section.key]" size="navigation" class="text-primary" />{{ copy.sections[section.key] }}
+            <UiHeading as="h3" class="changelog-line gap-2">
+              <UiIcon :name="sectionIcons[section.key]" size="navigation" class="text-primary" /><span>{{ copy.sections[section.key] }}</span>
             </UiHeading>
             <ul role="list" class="grid gap-4 text-secondary">
-              <li v-for="change in section.entries" :key="change.id" class="flex items-center gap-3">
+              <li v-for="change in section.entries" :key="change.id" class="changelog-line gap-3">
                 <UiIcon :name="change.icon as IconName" />
                 <span class="min-w-0">{{ formatApplicationName(change.text) }}</span>
               </li>

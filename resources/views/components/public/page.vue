@@ -45,7 +45,12 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
     <PublicJobs v-if="count(content.jobs ?? [])" :jobs="content.jobs" :lang="lang" />
     <PublicPartnerJobs v-if="count(content.partners ?? [])" :partners="content.partners" :labels="labels" />
     <PublicUztJobs v-if="count(content.uzt ?? [])" :entries="content.uzt" :labels="labels" />
+    <PublicLocationCategories
+      v-if="count(content.locationCategories ?? [])"
+      :nodes="content.locationCategories" :search-path="content.searchPath" :labels="labels" :lang="lang"
+    />
     <PublicDirectory
+      :labels="labels"
       :companies="content.companies ?? []"
       :categories="content.categories ?? []"
       :professions="content.popularProfessions ?? []"

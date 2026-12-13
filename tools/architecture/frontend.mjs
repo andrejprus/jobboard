@@ -38,6 +38,19 @@ function files(directory) {
     });
 }
 
+// Integrity checks belong in download and import services, outside the interface.
+const interfaceFiles = ['resources/{views,js}/**/*.vue', 'resources/js/localization/locales/*.json', 'resources/js/modules/public/content/*.json'];
+for (const file of globSync(interfaceFiles, { cwd: root })) {
+    const source = read(path.join(root, file));
+    const unsafe = /sha[-_ ]?256|\b(?:public\.app\.digest|admin\.taxonomy\.checksum)\b/iu.test(source)
+        || /(?:\{\{[^}]*|(?:v-text|v-html|:(?:title|label|message|alt|value|aria-[\w-]+|data-[\w-]+))="[^"]*)\b(?:checksum|editorial_checksum|source_hash|report\.revision)\b/iu.test(source)
+        || (file.endsWith('AvatarCatalogPanel.vue') && source.includes('preview.key'))
+        || (file.endsWith('AvatarMaintenancePanel.vue') && source.includes('item.key'));
+    if (unsafe) {
+        invalid.push('Уберите контрольную сумму из интерфейса в ' + file);
+    }
+}
+
 for (const directory of requiredDirectories) {
     const sources = files(path.join(frontend, directory));
     if (!sources.some((file) => !file.split(path.sep).includes('tests'))) invalid.push(`Missing frontend code in ${directory}`);

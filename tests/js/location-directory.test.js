@@ -20,7 +20,10 @@ describe('full location directory', () => {
             const links = wrapper.findAll('.discovery-branch');
             expect(links).toHaveLength(nodes.length);
             expect(wrapper.findAll('.location-index .ui-country-flag')).toHaveLength(nodes.length);
-            expect(links.filter(link => link.text() === 'Žagarė').map(link => link.attributes('href')))
+            expect(wrapper.findAll('.discovery-branch-copy .discovery-branch-count')).toHaveLength(nodes.length);
+            expect(wrapper.get('.discovery-branch-count[data-active="false"]').text()).toContain('0');
+            expect(wrapper.get('.discovery-branch-count[data-active="true"]').text()).toContain('3');
+            expect(links.filter(link => link.get('.location-name').text() === 'Žagarė').map(link => link.attributes('href')))
                 .toEqual(['/job-locations/cities/1?lang=lt', '/job-locations/cities/5?lang=lt']);
             await wrapper.get('a[href="#location-Ž"]').trigger('click');
             expect(document.activeElement.id).toBe('location-Ž');
@@ -36,7 +39,7 @@ describe('full location directory', () => {
         try {
             const field = wrapper.get('input[type="search"]');
             const vacancies = wrapper.get('input[type="checkbox"]');
-            const names = () => wrapper.findAll('.discovery-branch').map(row => row.get('span').text());
+            const names = () => wrapper.findAll('.discovery-branch').map(row => row.get('.location-name').text());
             await field.setValue('  svEnCIoN ');
             expect(names()).toEqual(['Švenčionėliai', 'Švenčionys']);
             await vacancies.setValue(true);

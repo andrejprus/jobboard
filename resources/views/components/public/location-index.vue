@@ -16,10 +16,9 @@ defineProps(['letters', 'flag', 'labels', 'lang']);
     </div>
     <ul class="location-index grid sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="node in items" :key="node.url">
-        <UiContentLink purpose="record" :href="linkTo(node.url, lang)" class="discovery-branch">
+        <UiContentLink purpose="record" :href="linkTo(node.url, lang)" class="discovery-branch discovery-branch-row">
           <img v-if="flag" :src="flag" alt="" width="20" height="15" class="ui-country-flag" />
-          <span class="location-name">{{ node.name }}</span>
-          <span v-if="node.jobs_count" class="location-jobs">{{ interpolate(labels['jobs.search.total'], { '{count}': node.jobs_count }) }}</span>
+          <PublicLocationLabel :node="node" :labels="labels" />
         </UiContentLink>
         <p v-if="filled(node.description)">{{ plain(node.description) }}</p>
       </li>

@@ -7,6 +7,28 @@ test('public page content and the changelog panels line up with the header', asy
 
 test.describe('first HTML', () => {
     test.use({ javaScriptEnabled: false });
+    test('dated entries align local icons with their first line before Vue starts', async ({ page }) => {
+        for (const date of ['2026-12-14', '2026-12-13']) {
+            await page.goto('/changelog?date=' + date);
+            const main = page.getByRole('main');
+            await expect(main.locator('time')).toHaveAttribute('datetime', date);
+            const entries = main.locator('li.changelog-line');
+            await expect(entries.first()).toBeVisible();
+            for (const width of [320, 768, 1440]) {
+                await page.setViewportSize({ width, height: 900 });
+                const aligned = await entries.evaluateAll(rows => rows.every(entry => {
+                    const svg = entry.querySelector('svg');
+                    if (!svg?.firstElementChild) return false;
+                    const icon = svg.getBoundingClientRect();
+                    const label = entry.lastElementChild;
+                    const center = label.getBoundingClientRect().top + parseFloat(getComputedStyle(label).lineHeight) / 2;
+                    return Math.abs(icon.top + icon.height / 2 - center) < 1;
+                }));
+                expect(aligned).toBe(true);
+                expect(await horizontalOverflow(page)).toBe(0);
+            }
+        }
+    });
     test('public pages align with the header before Vue starts', async ({ page }) => {
         await verifyPublicLayout(page, false);
     });
@@ -202,7 +224,8 @@ test('all journal sections separate headings, illustrated entries and neighborin
                     offsets: entries.map((entry) => {
                         const glyph = entry.querySelector('svg').getBoundingClientRect();
                         const label = entry.lastElementChild.getBoundingClientRect();
-                        return Math.abs(glyph.top + glyph.height / 2 - label.top - label.height / 2);
+                        const firstLine = parseFloat(getComputedStyle(entry.lastElementChild).lineHeight);
+                        return Math.abs(glyph.top + glyph.height / 2 - label.top - firstLine / 2);
                     }),
                     headingGap: gap(heading, entries[0]),
                     entryGaps: entries.slice(1).map((entry, i) => gap(entries[i], entry)),

@@ -55,7 +55,7 @@ final class InformationPageController
                 'title' => $title,
                 'intro' => $description,
                 'body' => implode("\n", [$messages['public.app.androidVersion'], $messages['public.app.features.europeText'], $messages['public.app.liveUpdates']]),
-                'android' => ['europe' => $messages['jobs.europe.title'], 'browse' => $messages['public.app.browseJobs'], 'format' => $messages['public.app.releaseFormat'], 'digest' => $messages['public.app.digest'], 'download' => $messages['public.app.download'], 'pending' => $messages['public.app.comingSoon']],
+                'android' => ['europe' => $messages['jobs.europe.title'], 'browse' => $messages['public.app.browseJobs'], 'format' => $messages['public.app.releaseFormat'], 'download' => $messages['public.app.download'], 'pending' => $messages['public.app.comingSoon']],
                 'sections' => $sections,
             ],
         ]);

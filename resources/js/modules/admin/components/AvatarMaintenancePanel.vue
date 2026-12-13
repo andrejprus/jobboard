@@ -88,19 +88,19 @@ async function synchronize(dryRun) {
             <li v-if="audit.missing.length" class="ui-section-flow">
               <UiHeading as="h3" class="font-semibold">{{ t('admin.avatar-media.missing') }}</UiHeading>
               <ul class="list-inside list-disc wrap-anywhere text-sm text-secondary">
-                <li v-for="item in audit.missing" :key="item.id">{{ item.key }}</li>
+                <li v-for="item in audit.missing" :key="item.id">{{ item.id }}</li>
               </ul>
             </li>
             <li v-if="audit.corrupt.length" class="ui-section-flow">
               <UiHeading as="h3" class="font-semibold">{{ t('admin.avatar-media.corrupt') }}</UiHeading>
               <ul class="list-inside list-disc wrap-anywhere text-sm text-secondary">
-                <li v-for="item in audit.corrupt" :key="item.id">{{ item.key }}</li>
+                <li v-for="item in audit.corrupt" :key="item.id">{{ item.id }}</li>
               </ul>
             </li>
             <li v-if="audit.duplicates.length" class="ui-section-flow">
               <UiHeading as="h3" class="font-semibold">{{ t('admin.avatar-media.duplicates') }}</UiHeading>
               <ul class="list-inside list-disc wrap-anywhere text-sm text-secondary">
-                <li v-for="item in audit.duplicates" :key="item.sha256">{{ item.sha256 }} ({{ item.ids.join(', ') }})</li>
+                <li v-for="item in audit.duplicates" :key="item.ids.join('-')">{{ item.ids.join(', ') }}</li>
               </ul>
             </li>
           </ul>

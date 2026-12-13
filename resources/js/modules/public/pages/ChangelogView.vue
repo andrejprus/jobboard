@@ -111,8 +111,8 @@ function clearFilters() {
   <UiRegion lang="lt" dir="ltr" role="region" :aria-label="copy.title" data-changelog
     class="grid min-w-0 gap-8 py-8 sm:py-12">
     <UiRegion as="header" class="ui-section-flow">
-      <UiHeading as="h1" size="xl" id="changelog-title" class="flex items-center gap-3">
-        <UiIcon name="history" size="category" class="text-primary" />{{ copy.title }}
+      <UiHeading as="h1" size="xl" id="changelog-title" class="changelog-line gap-3">
+        <UiIcon name="history" size="category" class="text-primary" /><UiText as="span" inherit>{{ copy.title }}</UiText>
       </UiHeading>
       <UiText inherit class="wrap-anywhere text-secondary">{{ formatApplicationName(copy.intro) }}</UiText>
     </UiRegion>

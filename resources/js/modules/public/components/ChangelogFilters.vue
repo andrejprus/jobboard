@@ -42,8 +42,8 @@ const date = defineModel<string>('date', { required: true });
       </FormField>
     </UiForm>
 
-    <p role="status" aria-atomic="true" :class="matchCount ? 'flex items-center gap-2 text-sm text-secondary' : 'sr-only'">
-      <UiIcon name="document" />{{ resultMessage }}
+    <p role="status" aria-atomic="true" :class="matchCount ? 'changelog-line gap-2 text-sm text-secondary' : 'sr-only'">
+      <UiIcon name="document" /><span>{{ resultMessage }}</span>
     </p>
     <StateBlock v-if="!matchCount" :title="copy.results.none" :message="copy.results.hint" />
   </div>

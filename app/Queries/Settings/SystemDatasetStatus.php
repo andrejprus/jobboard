@@ -13,7 +13,6 @@ use App\Services\Geography\ImportGeographyDataset;
 use App\Support\Icons\LucideIconCatalog;
 use App\Support\Settings\Sections\JobDetailSectionLayout;
 use App\Support\Settings\SystemSeedCatalog;
-use App\Support\Settings\Theme\ThemePalette;
 use Illuminate\Support\Facades\DB;
 
 final class SystemDatasetStatus
@@ -42,9 +41,8 @@ final class SystemDatasetStatus
             $this->dataset('icons', array_column($icons['icons'], 'code'), IconEntry::query()
                 ->where('library', LucideIconCatalog::LIBRARY)->pluck('code')->all(), $icons['version']),
             $this->dataset('themes', [Theme::LIGHT], Theme::query()->where('code', Theme::LIGHT)
-                ->whereHas('publications')->pluck('code')->all(), substr(hash('sha256', json_encode(ThemePalette::resolve()->tokens(), JSON_THROW_ON_ERROR)), 0, 12)),
-            $this->dataset('job-detail-sections', JobDetailSectionLayout::keys(), $this->installedJobDetailSections(),
-                substr(hash('sha256', implode(',', JobDetailSectionLayout::keys())), 0, 12)),
+                ->whereHas('publications')->pluck('code')->all()),
+            $this->dataset('job-detail-sections', JobDetailSectionLayout::keys(), $this->installedJobDetailSections()),
         ]);
 
         return [

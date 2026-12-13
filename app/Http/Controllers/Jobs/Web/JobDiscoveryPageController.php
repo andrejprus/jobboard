@@ -7,6 +7,7 @@ use App\Http\Requests\Support\PublicPageRequest;
 use App\Http\Resources\Jobs\JobDiscoveryResource;
 use App\Http\Resources\Jobs\PartnerVacancyResource;
 use App\Http\Resources\Jobs\UztVacancyResource;
+use App\Models\JobCategories\Category;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Queries\JobCategories\OccupationRecommendations;
 use App\Queries\JobCategories\PublicTaxonomy;
@@ -78,6 +79,13 @@ final class JobDiscoveryPageController
         foreach ($page['cities'] as $city) {
             $nodes[] = [...JobDiscoveryResource::node(JobDiscoveryKind::Cities, $city, $locale), 'url' => JobDiscoveryKind::Cities->pagePath($city->id)];
         }
+        if ($geographic && $kind !== JobDiscoveryKind::Regions) {
+            $flags = [];
+            foreach ($nodes as $index => $location) {
+                $code = $location['country_code'] ?? $page['filters']['country_code'] ?? '';
+                $nodes[$index]['flag'] = $flags[$code] ??= PublicPage::countryFlag($code);
+            }
+        }
         $letters = $kind === JobDiscoveryKind::Regions ? JobDiscoveryResource::letterGroups($nodes, $locale) : [];
         $description = PublicPage::plain($description) ?: __('seo.discovery.description', ['name' => $contextTitle]);
         $profile = $kind === JobDiscoveryKind::Professions && $entry !== null
@@ -114,6 +122,9 @@ final class JobDiscoveryPageController
             'publicEntry' => 'resources/js/modules/jobs/pages/JobDiscoveryView.vue',
             'publicRoute' => $geographic ? 'job-locations' : 'job-categories',
             'publicContent' => ['title' => $title, 'intro' => $description, 'nodes' => $nodes,
+                'locationCategories' => $initial['categories'] ?? collect($page['categories'])
+                    ->map(static fn (Category $category): array => JobDiscoveryResource::node(JobDiscoveryKind::Categories, $category, $locale))
+                    ->values()->all(),
                 'letters' => $letters, 'directoryFlag' => $letters ? PublicPage::countryFlag($page['filters']['country_code']) : null,
                 'uzt' => UztVacancyResource::collection($page['uzt']?->getCollection() ?? collect())->resolve($request),
                 'partners' => PartnerVacancyResource::collection($page['partners']?->getCollection() ?? collect())->resolve($request),

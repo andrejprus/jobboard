@@ -52,6 +52,31 @@
                     "id": "clear-download-and-management",
                     "icon": "smartphone",
                     "text": "Programėlės atsisiuntimo ir administravimo puslapiuose pašalinome technines failų patikros reikšmes. Failai ir toliau tikrinami automatiškai. Jums nieko papildomai daryti nereikia."
+                },
+                {
+                    "id": "places-job-count-below-name",
+                    "icon": "lucide:map-pin",
+                    "text": "Šalies ir regiono puslapiuose darbo pasiūlymų skaičių rasite po vietovės pavadinimu. Šalies vėliava liko kairėje. Pasirinkite vietovę, kad peržiūrėtumėte pasiūlymus."
+                },
+                {
+                    "id": "places-aligned-flags",
+                    "icon": "lucide:flag",
+                    "text": "Miestų sąraše pavadinimas su pasiūlymų skaičiumi ir rodyklė sulygiuoti per eilutės vidurį. Miestą galite pasirinkti spustelėję bet kurią jo eilutės vietą."
+                },
+                {
+                    "id": "places-flags-at-top",
+                    "icon": "lucide:flag",
+                    "text": "Šalies vėliavą rasite kairėje, ties pirmąja vietovės pavadinimo eilute. Darbo pasiūlymų skaičius lieka po pavadinimu."
+                },
+                {
+                    "id": "places-all-hiring-categories",
+                    "icon": "category",
+                    "text": "Po darbo skelbimais rasite visas kategorijas, kuriose yra pasiūlymų pasirinktoje vietovėje. Piktogramos rodomos šalia pirmosios pavadinimo eilutės. Pasirinkite kategoriją, kad matytumėte jos skelbimus toje pačioje vietovėje."
+                },
+                {
+                    "id": "changelog-first-line-icons",
+                    "icon": "history",
+                    "text": "Pakeitimų istorijoje piktogramos rodomos šalia pirmosios teksto eilutės. Pasirinkite datą, kad peržiūrėtumėte tos dienos naujienas."
                 }
             ],
             "maintenance": [

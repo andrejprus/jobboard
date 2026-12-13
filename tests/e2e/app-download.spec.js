@@ -10,7 +10,9 @@ test('mobile app page explains live updates and footer links include icons at co
         await expect(main.getByText(/changes to the website appear in the app/u)).toBeVisible();
         await expect(main.getByRole('heading', { name: 'Search for jobs' })).toBeVisible();
         const release = page.locator('meta[name="android-release"]');
+        await expect(main).not.toContainText(/sha[- ]?256|[0-9a-f]{64}/iu);
         if (await release.count()) {
+            await expect(release).not.toHaveAttribute('data-sha256');
             const link = main.getByRole('link', { name: 'Download APK', exact: true });
             await expect(link).toHaveAttribute('href', '/mobile-app/download');
             await expect(link).toHaveAttribute('download', /^JobBoard-[1-9]\d*\.\d\.apk$/u);
@@ -20,7 +22,9 @@ test('mobile app page explains live updates and footer links include icons at co
                 const { createHash } = await import('node:crypto');
                 const hash = createHash('sha256');
                 for await (const chunk of await file.createReadStream()) hash.update(chunk);
-                expect(hash.digest('hex')).toBe(await release.getAttribute('data-sha256'));
+                const { readFile } = await import('node:fs/promises');
+                const manifest = JSON.parse(await readFile(new URL('../../resources/android/release.json', import.meta.url), 'utf8'));
+                expect(hash.digest('hex')).toBe(manifest.sha256);
             }
         } else {
             await expect(main.getByRole('status')).toContainText('APK is being prepared');

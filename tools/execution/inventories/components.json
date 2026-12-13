@@ -2178,6 +2178,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/JobDiscoveryLabel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/JobDiscoveryOpenings.vue",
     "kind": "Модульный",
     "typed": true,
@@ -3345,7 +3351,19 @@
     "routes": []
   },
   {
+    "path": "resources/views/components/public/location-categories.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/views/components/public/location-index.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/location-label.vue",
     "kind": "Серверный",
     "typed": false,
     "routes": []

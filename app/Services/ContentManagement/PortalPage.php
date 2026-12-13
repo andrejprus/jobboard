@@ -63,9 +63,20 @@ final readonly class PortalPage
 
         $view->with('pageTitle', $title)->with('portalPage', [
             'title' => $title, 'intro' => $intro, 'path' => $path,
-            'day' => $path === 'changelog'
-                ? json_decode(file_get_contents(resource_path('js/modules/public/content/changelog.lt.json')), true, flags: JSON_THROW_ON_ERROR)[0] : null,
+            'day' => $path === 'changelog' ? $this->changelogDay(request()->query('date')) : null,
         ]);
+    }
+
+    private function changelogDay(mixed $date): array
+    {
+        $days = json_decode(file_get_contents(resource_path('js/modules/public/content/changelog.lt.json')), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($days as $day) {
+            if ($day['date'] === $date) {
+                return $day;
+            }
+        }
+
+        return $days[0];
     }
 
     /** @return array{brand: string, links: array<string, array{route: string, labelKey: string, icon: string}>} */

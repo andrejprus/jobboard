@@ -71,19 +71,26 @@ PREVIOUS_STATIC_FILES = frozenset((
     'maps/world.webp', 'maps/vilnius.webp', 'maps/kaunas.webp', 'maps/klaipeda.webp',
     'maps/siauliai.webp', 'maps/panevezys.webp',
 ))
-STATIC_FILES = PREVIOUS_STATIC_FILES | {
+OFFLINE_STATIC_FILES = PREVIOUS_STATIC_FILES | {
     'service-worker.js', 'pwa/icon-192.png', 'pwa/icon-maskable-512.png', 'pwa/apple-touch-icon.png',
-    'pwa/offline.css', 'pwa/offline.js', 'pwa/wayfinder.svg', 'pwa/region-map.svg',
+    'pwa/offline.css', 'pwa/offline.js',
 }
+STATIC_FILES = OFFLINE_STATIC_FILES | {'pwa/wayfinder.svg', 'pwa/region-map.svg'}
 WEB_FILES = STATIC_FILES | {'.htaccess', 'index.php', 'favicon.png', 'robots.txt'}
 PREVIOUS_STATIC_RULES = IMAGE_DIRECT_RULES.replace(
     br'pwa/(?:jobboard-share|icon-512)\.png',
     '|'.join(re.escape(path) for path in sorted(PREVIOUS_STATIC_FILES)).encode(),
 )
-DIRECT_RULES = IMAGE_DIRECT_RULES.replace(
-    br'pwa/(?:jobboard-share|icon-512)\.png',
-    '|'.join(re.escape(path) for path in sorted(STATIC_FILES)).encode(),
-).replace(br'^robots\.txt$ index.php', br'^(?:robots\.txt|manifest\.webmanifest)$ index.php')
+
+def direct_rules(public_files):
+    return IMAGE_DIRECT_RULES.replace(
+        br'pwa/(?:jobboard-share|icon-512)\.png',
+        '|'.join(re.escape(path) for path in sorted(public_files)).encode(),
+    ).replace(br'^robots\.txt$ index.php', br'^(?:robots\.txt|manifest\.webmanifest)$ index.php')
+
+
+OFFLINE_DIRECT_RULES = direct_rules(OFFLINE_STATIC_FILES)
+DIRECT_RULES = direct_rules(STATIC_FILES)
 # Existing remote manifests may still own this retired file. Accept it only for cleanup.
 RETIRED_FILES = frozenset(('jobboard/docs/api-contracts/openapi.json',))
 REQUIRED_FILES = frozenset((
@@ -404,7 +411,7 @@ def make_plan(remote, files, web_root=False, *, force_upload=False):
 
 def public_router_status(remote):
     content = remote.read_file('.htaccess', limit=64 * 1024)
-    if content not in (None, DIRECT_RULES, PREVIOUS_STATIC_RULES, IMAGE_DIRECT_RULES, PREVIOUS_DIRECT_RULES, LEGACY_DIRECT_RULES):
+    if content not in (None, DIRECT_RULES, OFFLINE_DIRECT_RULES, PREVIOUS_STATIC_RULES, IMAGE_DIRECT_RULES, PREVIOUS_DIRECT_RULES, LEGACY_DIRECT_RULES):
         raise ValueError('В веб-корне уже есть собственные правила Apache. Согласуйте их перед публикацией.')
     return content
 

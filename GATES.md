@@ -4,6 +4,13 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 ## Воспроизводимые проверки
 
+### Каталоги, поиск и выпуск от 14 декабря 2026 года
+
+- Для JOB-061 проверьте `PartnerDiscoveryTest`, `PartnerFiltersTest`, `PartnerLocationsTest` и `JobDiscoveryGeographyTest`. Сопоставьте счётчики и результаты через обычный поиск, включая истечение срока без повторного импорта. Проверьте отсутствие повторных изменений через `jobboard:vacancies:link --dry-run`.
+- Для UI-063–UI-074 откройте `jobs-in-europe`, `mobile-app`, страницы ошибки, журнал и справочники с выключенным JavaScript и после запуска Vue. Для страны 51, регионов 39, 696 и 699 и города сравните все географические ссылки и категории под вакансиями. Проверяйте привязку флагов и пиктограмм к первой строке на узких и широких экранах, в том числе при длинных названиях.
+- Выполните `npm run check:components`, `npm run check:navigation-actions`, `npm run check:styles`, `npm run check:types`, `npm run check:architecture`, `npm test` и `npm run build`. Браузерные сценарии `discovery-navigation`, `job-category-tree`, `multi-occupation-search`, `app-download`, `changelog`, `pwa` и `platform-quality` запускайте на отдельных фикстурах через `npm run test:e2e`. Сверяйте выбор части и всех подкатегорий, отсутствие технических кодов, работу фильтров и фактическую загрузку APK.
+- Для REL-014 и REL-015 сопоставьте скачанный файл с манифестом вне веб-интерфейса. Проверьте подпись, установку и открытие ярлыка. Проверьте сценарий обновления правил Apache через `tests/deployment/test_ftp_release.py`. Сохраняйте отказ при неизвестных правилах. Подтвердите результат чтением страниц рабочего домена и повторной сверкой состава выпуска.
+
 ### Выдача вакансий, SSR и общие компоненты от 13 декабря 2026 года
 
 Для UI-059–UI-062 запускайте `npm run check:views`, `npm run check:architecture`, `npm run check:styles`, `npm run check:components`, `npm run check:navigation-actions`, `npm run check:form-controls` и `npm test`. Для серверной части используйте тестовый стенд `node tools/testing/testing.mjs test --compact --no-ansi`. Проверяйте JobTaxonomyFiltersTest, VueViewsTest, ClientValidationRulesTest, InformationPagesTest, ApiCoreContractTest, DatabaseArchitectureTest и профильные тесты SEO, контента и локализации.

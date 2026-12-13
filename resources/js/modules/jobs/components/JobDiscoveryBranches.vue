@@ -6,7 +6,7 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import type { IconName } from '@/components/icons/registry';
-import { useLanguageStore } from '@/stores/language';
+import JobDiscoveryLabel from './JobDiscoveryLabel.vue';
 import type { JobDiscoveryNode, JobDiscoveryResponse } from '@/types/openapi.generated';
 import { discoveryGroup, discoveryLink } from '../utils/discoveryRoutes';
 
@@ -18,7 +18,6 @@ const props = defineProps<{
     searchFilters?: JobDiscoveryResponse['data']['filters'];
 }>();
 
-const { text: t } = useLanguageStore();
 const titleId = useId();
 
 function branchLink(node: JobDiscoveryNode) {
@@ -48,14 +47,9 @@ function branchIcon(node: JobDiscoveryNode): IconName {
                     <span class="discovery-branch-row">
                         <UiCountryFlag :code="node.country_code">
                             <UiIcon :name="branchIcon(node)" :size="discoveryGroup[node.kind] === 'countries' ? 'navigation' : 'category'"
-                                class="text-primary" decorative />
+                                class="discovery-branch-icon text-primary" decorative />
                         </UiCountryFlag>
-                        <span class="discovery-branch-copy">
-                            <span class="font-semibold text-strong">{{ node.name }}</span>
-                            <span v-if="node.jobs_count !== null" class="discovery-branch-count text-caption text-secondary tabular-nums">
-                                {{ t('jobs.search.total', undefined, { count: node.jobs_count }) }}
-                            </span>
-                        </span>
+                        <JobDiscoveryLabel :node="node" />
                         <UiIcon name="forward" class="text-secondary rtl:rotate-180" decorative />
                     </span>
                     <span v-if="node.description" class="block text-sm text-secondary wrap-anywhere">{{ node.description }}</span>

@@ -22,7 +22,6 @@ defineProps(['content', 'lang', 'androidRelease']);
         <p class="text-sm text-secondary">
           {{ interpolate(content.android.format, { '{version}': androidRelease.version, '{size}': formatNumber(androidRelease.bytes / 1048576, 2) }) }}
         </p>
-        <p class="text-xs text-secondary wrap-anywhere" dir="ltr">{{ content.android.digest }} · {{ androidRelease.sha256 }}</p>
       </template>
       <p v-else>{{ content.android.pending }}</p>
       <UiAction icon="briefcase" class="justify-self-start" :href="route('web.public.jobs', lang)">{{ content.android.browse }}</UiAction>

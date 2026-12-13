@@ -9,6 +9,17 @@ use SanderMuller\FluentValidation\FluentRule;
 
 final class TaxonomyExchangeRequest extends AdminPageRequest
 {
+    public function messages(): array
+    {
+        $invalid = __('translations.errors.import_invalid');
+
+        return [
+            'checksum.required' => $invalid,
+            'checksum.regex' => $invalid,
+            'editorial_checksum.regex' => $invalid,
+        ];
+    }
+
     public function rules(): array
     {
         if ($this->isMethod('GET')) {

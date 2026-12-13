@@ -1,6 +1,24 @@
 import { test, expect } from '@playwright/test';
 import { horizontalOverflow } from './helpers';
 
+async function expectLocationLayout(links) {
+    await expect(links.first().locator('.ui-country-flag')).toBeVisible();
+    const misaligned = await links.evaluateAll((items) => items.filter((link) => {
+        const rect = (selector) => link.querySelector(selector).getBoundingClientRect();
+        const middle = (box) => box.y + box.height / 2;
+        const center = middle(link.closest('li').getBoundingClientRect());
+        const name = rect('.location-name');
+        const count = rect('.discovery-branch-count');
+        const line = parseFloat(getComputedStyle(link.querySelector('.location-name')).lineHeight);
+        return count.top < name.bottom || Math.abs(count.left - name.left) > 1
+            || Math.abs(middle(rect('.ui-country-flag')) - name.top - line / 2) > 1
+            || [rect('.discovery-branch-copy'), link.getBoundingClientRect()]
+                .some(box => Math.abs(middle(box) - center) > 1)
+            || link.scrollWidth > link.clientWidth + 1;
+    }).map(link => link.getAttribute('href')));
+    expect(misaligned).toEqual([]);
+}
+
 test('location directory aligns controls, flags, counts and arrows at narrow and wide widths', async ({ page }) => {
     await page.route('**/api/v1/public/job-discovery/countries?*', async (route) => {
         const response = await route.fetch();
@@ -22,6 +40,7 @@ test('location directory aligns controls, flags, counts and arrows at narrow and
 
     for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
+        await expectLocationLayout(countries.first());
         await expect.poll(() => main.evaluate((element) => {
             const boxes = ['.ui-breadcrumbs', '.location-search-panel', '.discovery-branch']
                 .map((selector) => element.querySelector(selector).getBoundingClientRect());
@@ -30,11 +49,11 @@ test('location directory aligns controls, flags, counts and arrows at narrow and
             const field = element.querySelector('.discovery-location-search .form-search-actions');
             const [search, action] = [...field.children].map(node => node.getBoundingClientRect());
             const centered = [...element.querySelectorAll('.discovery-branch-row')].every((row) => {
-                const midpoints = [...row.children].map((child) => {
+                const midpoints = [...row.children].filter(child => !child.matches('.ui-country-flag')).map((child) => {
                     const box = child.getBoundingClientRect();
                     return box.top + box.height / 2;
                 });
-                return midpoints.length === 3 && Math.max(...midpoints) - Math.min(...midpoints) <= 1
+                return row.children.length === 3 && Math.max(...midpoints) - Math.min(...midpoints) <= 1
                     && row.scrollWidth <= row.clientWidth + 1;
             });
             return {
@@ -54,7 +73,7 @@ test('a keyboard visitor can follow a localized breadcrumb back through the loca
     await page.goto('/job-locations?lang=en');
     const main = page.locator('main#main');
     const countries = main.locator('.discovery-branch[href^="/job-locations/countries/"]');
-    const name = await countries.first().locator('.font-semibold').innerText();
+    const name = await countries.first().locator('.location-name').innerText();
     await countries.first().press('Enter');
     const trail = main.locator('.ui-breadcrumbs');
     const current = trail.locator('[aria-current="page"]');
@@ -107,6 +126,7 @@ test('regional directory preserves the complete list, keyboard search and the re
     const main = page.locator('main#main');
     await main.getByRole('link', { name: /^Lithuania Vacancies/u }).click();
     const region = main.getByRole('link', { name: /^Vilnius County Vacancies/u });
+    await expectLocationLayout(region);
     const path = await region.getAttribute('href');
     const response = await page.goto(path);
     const html = await response.text();
@@ -116,6 +136,10 @@ test('regional directory preserves the complete list, keyboard search and the re
     expect(links.length).toBeGreaterThan(0);
     await expect(directory).toHaveCount(links.length);
     await expect(directory.locator('.ui-country-flag')).toHaveCount(links.length);
+    await expectLocationLayout(directory);
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expectLocationLayout(directory);
+    await page.setViewportSize({ width: 360, height: 800 });
     await expect(main.locator('.ui-pagination')).toHaveCount(0);
     await main.locator('.location-letters a[href="#location-V"]').press('Enter');
     await expect(main.locator('#location-V')).toBeFocused();

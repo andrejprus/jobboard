@@ -160,7 +160,7 @@ const taskOverrides = {
     'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',
     'JOB-009': 'occupation-tree', 'JOB-010': 'occupation-tree',
     'REL-012': 'mobile-release', 'REL-013': 'mobile-release', 'REL-014': 'release-journal', 'REL-015': 'mobile-release',
-    'JOB-061': 'public-pages', 'UI-064': 'mobile-release', 'UI-065': 'public-pages', 'UI-066': 'place-labels', 'UI-067': 'public-pages', 'UI-068': 'regional-jobs', 'UI-069': 'mobile-release',
+    'JOB-061': 'public-pages', 'UI-064': 'mobile-release', 'UI-065': 'public-pages', 'UI-066': 'place-labels', 'UI-067': 'public-pages', 'UI-068': 'regional-jobs', 'UI-069': 'mobile-release', 'UI-070': 'regional-jobs', 'UI-071': 'regional-jobs', 'UI-072': 'regional-jobs', 'UI-073': 'regional-jobs', 'UI-074': 'public-pages',
     'UI-058': 'page-composition',
     'UI-056': 'contact-design', 'UI-057': 'vue-views', 'QA-090': 'vue-views',
     'UI-055': 'policy-pages',

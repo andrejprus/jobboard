@@ -5,6 +5,7 @@ namespace Tests\Feature\Jobs;
 use App\Models\Geography\Country;
 use App\Models\Jobs\JobListing;
 use App\Models\Jobs\UztVacancy;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -80,7 +81,10 @@ final class JobDiscoveryGeographyTest extends TestCase
         $html = $this->get('/job-locations/regions/'.$region->id.'?lang=lt')->assertOk()
             ->assertSee('href="#location-Š"', false)->assertSee('id="location-Š"', false)
             ->assertSee('Village 1024')->assertDontSee('Hidden Town')->assertDontSee('rel="next"', false);
-        self::assertSame(1025, substr_count($html->getContent(), 'class="ui-link discovery-branch"'));
+        $document = HTMLDocument::createFromString($html->getContent(), LIBXML_NOERROR, 'UTF-8');
+        self::assertCount(1025, $document->querySelectorAll('main .location-index a.discovery-branch'));
+        self::assertCount(1025, $document->querySelectorAll('main .location-index .discovery-branch-count'));
+        self::assertCount(1024, $document->querySelectorAll('main .location-index .discovery-branch-count[data-active="false"]'));
     }
 
     public function test_country_counts_respect_structured_precedence_and_legacy_names(): void

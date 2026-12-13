@@ -147,10 +147,23 @@ final readonly class ExternalVacancyCounts
         if ($keys) {
             $local = $local->merge($query->whereKey($keys)->get());
         }
-        foreach ($local as $entry) {
+
+        return self::ranked($local, $totals)->take($size)->values();
+    }
+
+    /**
+     * @template T of Model
+     *
+     * @param  Collection<int,T>  $entries
+     * @param  array<int,int>  $totals
+     * @return Collection<int,T>
+     */
+    public static function ranked(Collection $entries, array $totals): Collection
+    {
+        foreach ($entries as $entry) {
             $entry->setAttribute('jobs_count', (int) $entry->getAttribute('jobs_count') + ($totals[$entry->getKey()] ?? 0));
         }
 
-        return $local->sortByDesc('jobs_count')->take($size)->values();
+        return $entries->sortByDesc('jobs_count')->values();
     }
 }

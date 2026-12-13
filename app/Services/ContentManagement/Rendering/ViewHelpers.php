@@ -10,6 +10,7 @@ use Illuminate\Foundation\Vite;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\HtmlString;
 use LogicException;
+use NumberFormatter;
 
 final class ViewHelpers
 {
@@ -42,6 +43,8 @@ final class ViewHelpers
             'pageUrl' => $this->pageUrl(...$args),
             'filled' => filled($first),
             'count' => count($first ?? []),
+            'categoryIcon' => in_array($first, once(static fn () => require database_path('data/icons/reference-categories.php')), true)
+                ? $first : 'category',
             'geographyKind' => JobDiscoveryKind::from($first)->belongsToGeography(),
             'plain' => PublicPage::plain($first),
             'lines' => nl2br(e($first), false),
@@ -51,6 +54,9 @@ final class ViewHelpers
             'choice' => trans_choice(...$args),
             'interpolate' => strtr($first, $second),
             'formatNumber' => number_format(...$args),
+            'localizedCount' => $first < 1000 || ! class_exists(NumberFormatter::class)
+                ? (string) $first
+                : (new NumberFormatter(app()->getLocale(), NumberFormatter::DECIMAL))->format($first),
             'longDate' => CarbonImmutable::parse($first)->locale(app()->getLocale())->isoFormat('LL'),
             'localTime' => $first->locale(app()->getLocale())->isoFormat('LLL'),
             'isoTime' => $first->toIso8601String(),

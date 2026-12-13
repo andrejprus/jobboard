@@ -43,23 +43,60 @@
 .discovery-branch-row {
   @include ui.grid(space-3, max-content minmax(0, 1fr) auto);
   align-items: center;
+  align-content: center;
   inline-size: 100%;
+
+  // The flag tracks the first line of the name even when it wraps.
+  > .ui-country-flag {
+    align-self: start;
+    margin-block-start: max(0px, calc((1lh - var(--ui-icon-navigation) * 0.75) / 2));
+  }
+}
+
+.discovery-branch-row.ui-link {
+  text-decoration: none;
+  color: var(--ui-color-text);
+}
+
+.location-categories .discovery-branch {
+  justify-content: start;
+}
+
+.location-categories .discovery-branch-icon {
+  align-self: start;
+  inline-size: 1lh;
+  block-size: 1lh;
 }
 
 .discovery-branch-copy {
-  @include ui.centered-row($justify: space-between, $wrap: wrap);
-  gap: var(--ui-space-1) var(--ui-space-2);
+  @include ui.single-column(space-1);
+  justify-items: start;
   min-inline-size: 0;
   overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.location-name {
+  font-weight: var(--ui-weight-semibold);
+  color: var(--ui-color-text);
 }
 
 .discovery-branch-count {
+  max-inline-size: 100%;
   padding: var(--ui-space-1) var(--ui-space-2);
   border-radius: var(--ui-radius-md);
   background-color: var(--ui-color-surface-muted);
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-small);
+  font-variant-numeric: tabular-nums;
+
+  &[data-active='true'] {
+    background-color: var(--ui-color-success-bg);
+    color: var(--ui-color-success);
+  }
 }
 
-.discovery-branch:is(:hover, :focus-visible) .font-semibold {
+.discovery-branch:is(:hover, :focus-visible) .location-name {
   color: var(--ui-color-primary-hover);
 }
 
@@ -217,13 +254,16 @@
   gap: var(--ui-space-1) var(--ui-space-4);
 
   > li {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     min-inline-size: 0;
     overflow-wrap: anywhere;
     border-block-end: var(--ui-border-width) solid var(--ui-color-surface-muted);
   }
 
   .ui-link {
-    @include ui.centered-row(space-3);
+    flex: 1;
     min-block-size: var(--ui-space-12);
     padding: var(--ui-space-2);
     scroll-margin-block-start: calc(var(--ui-control-height) + var(--ui-space-8));
@@ -231,7 +271,7 @@
 
     &::after {
       content: '';
-      flex-shrink: 0;
+      align-self: center;
       inline-size: var(--ui-space-2);
       aspect-ratio: 1;
       border-block-start: var(--ui-border-width) solid currentColor;
@@ -241,19 +281,6 @@
     }
 
     &:is(:hover, :focus-visible) { color: var(--ui-color-primary-hover); }
-  }
-
-  .ui-country-flag { flex-shrink: 0; }
-  .location-name { flex: 1; }
-
-  .location-jobs {
-    border-radius: var(--ui-radius-md);
-    margin-inline-start: auto;
-    max-inline-size: 50%;
-    padding: var(--ui-space-1) var(--ui-space-2);
-    background-color: var(--ui-color-success-bg);
-    color: var(--ui-color-success);
-    font-size: var(--ui-font-small);
   }
 }
 

@@ -12,7 +12,7 @@ defineProps(['initialPublication', 'publicSettings', 'pageTitle', 'pageDescripti
       <link rel="manifest" :href="route('web.pwa.manifest')" />
       <link rel="apple-touch-icon" sizes="180x180" href="/pwa/apple-touch-icon.png" />
       <meta name="pwa-connection-url" :content="route('web.pwa.offline')" />
-      <meta v-if="androidRelease" name="android-release" :content="androidRelease.url" :data-version="androidRelease.version" :data-bytes="androidRelease.bytes" :data-sha256="androidRelease.sha256" />
+      <meta v-if="androidRelease" name="android-release" :content="androidRelease.url" :data-version="androidRelease.version" :data-bytes="androidRelease.bytes" />
       <meta name="theme-color" content="#2563eb" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
       <AppMetadata :title="pageTitle ?? appName()" :description="pageDescription" :canonical-url="canonicalUrl"

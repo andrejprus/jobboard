@@ -130,6 +130,8 @@ export const useAuthStore = defineStore('auth', {
             this.updateLogoutPending(true);
             this.clearLocalSession();
             try {
+                // Keep the marker until the user can explicitly finish signing out online.
+                if (!preview && navigator.onLine === false) return;
                 await sessionApi.signOut();
                 this.updateLogoutPending(false);
             } catch (error) {
