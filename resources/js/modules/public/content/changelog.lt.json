@@ -163,6 +163,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "occupation-filter-locations",
+                    "icon": "lucide:list-tree",
+                    "text": "Patikrinome, kur galima pasirinkti darbo kategorijas ir subkategorijas. Pradiniame puslapyje išskleiskite paieškos filtrus. Jei įmonių paieškoje nematote subkategorijų, išvalykite kategorijos lauką ir pirmiausia pasirinkite subkategoriją. Kategorija bus parinkta automatiškai."
+                },
+                {
                     "id": "release-updated-site",
                     "icon": "lucide:history",
                     "text": "Atnaujinome svetainę ir pakeitimų žurnalą. Naujausius įrašus rasite puslapio apačioje pasirinkę „Pakeitimų žurnalas“."
