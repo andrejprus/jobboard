@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -14,7 +15,7 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-    <section class="ui-section-flow">
+    <UiRegion as="section" layout="flow">
         <UiHeading as="h2" size="md">{{ t('company.directory.field.certification_ids') }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
             <UiCard variant="surface" as="li" v-for="certificate in certifications" :key="certificate.id" class="ui-section-flow content-start p-4">
@@ -41,5 +42,5 @@ const { text: t } = useLanguageStore();
                     class="justify-self-start" target="_blank" rel="noopener noreferrer">{{ t('company.public.verifyCertificate') }}</UiButton>
             </UiCard>
         </ul>
-    </section>
+    </UiRegion>
 </template>

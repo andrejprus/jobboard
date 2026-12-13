@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { createJobDepartment, loadJobEditorChoicePage } from '@/modules/jobs/api';
 import { computed, onScopeDispose, ref } from 'vue';
 import { FormInput, FormNumberInput, FormSelect } from '@/components/forms';
@@ -86,7 +87,7 @@ async function addDepartment() {
     <JobCategorySelector :form="form" :categories="choices.categories" :errors="errors" @change="chooseTaxonomy" />
     <ProfessionSuggestionForm v-if="options.company?.id" :key="options.company.id" :company-id="options.company.id"
         :category-id="form.category_id" :subcategory-id="form.subcategory_id" />
-    <div class="grid gap-4 sm:grid-cols-2">
+    <UiRegion layout="columns">
       <JobField v-model="form.job_type_id" name="job_type_id" :label="t('jobForm.ui.employment-type')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.employment_types)" required />
       <JobField v-model="form.language" name="language" :label="t('jobForm.ui.vacancy-language')" :errors="errors"
@@ -103,7 +104,7 @@ async function addDepartment() {
         :control="FormSelect" :options="optionRows(options.departments)" />
       <JobField v-model="form.recruiter_id" name="recruiter_id" :label="t('common.ui.responsible-recruiter')" :errors="errors"
         :control="FormSelect" :options="optionRows(options.recruiters)" />
-    </div>
+    </UiRegion>
 
     <div v-if="options.next_page">
       <UiButton icon="forward" variant="secondary" :loading="loadingOptions" @click="loadOptions">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -57,7 +58,7 @@ async function share() {
 
 <template>
     <div class="space-y-2">
-        <div class="flex flex-wrap gap-2">
+        <UiRegion layout="actions">
             <UiButton v-if="allowFavorite && (viewer || login)" variant="secondary" :to="login"
                 :aria-pressed="viewer ? favorite : undefined" :disabled="favoriteDisabled"
                 data-test="job-detail-favorite" @click="toggleFavorite(job.id)">
@@ -69,7 +70,7 @@ async function share() {
             <UiButton variant="secondary" data-test="job-share" @click="share">
                 <UiIcon name="share" size="button" />{{ t('jobs.detail.share') }}
             </UiButton>
-        </div>
+        </UiRegion>
         <Teleport v-if="mobileTarget && allowFavorite && (viewer || login)" :to="mobileTarget">
             <UiIconButton variant="secondary" :to="login" :label="favoriteLabel" :title="favoriteLabel"
                 :aria-pressed="viewer ? favorite : undefined" :disabled="favoriteDisabled"

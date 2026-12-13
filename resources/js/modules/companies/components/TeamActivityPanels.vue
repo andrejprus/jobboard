@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -46,7 +47,7 @@ function revoke(invitation) {
 </script>
 
 <template>
-  <div class="grid gap-5 lg:grid-cols-2">
+  <UiRegion layout="pair">
     <section :class="panel" class="space-y-3">
       <UiHeading as="h2" class="text-section-heading">{{ t('employer.team.invitations') }}</UiHeading>
       <WorkspaceStatus :loading="invitations.loading.value" :error="invitations.error.value" :error-state="invitations.errorState.value" @retry="invitations.load">
@@ -81,5 +82,5 @@ function revoke(invitation) {
         <UiPagination class="mt-4" :page="history.meta.value.current_page ?? historyPage" :last-page="history.meta.value.last_page" size="md" compact @update:page="historyPage = $event" />
       </WorkspaceStatus>
     </section>
-  </div>
+  </UiRegion>
 </template>

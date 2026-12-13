@@ -5,7 +5,7 @@ import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import { ApplicationStatus } from '@/generated/enums';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { listCandidateApplications, loadCandidateApplication, withdrawApplication } from '@/modules/applications/api';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -42,7 +42,7 @@ const { saving, issue, notice, mutate } = useMutation();
 const confirming = ref(null);
 const openDetails = ref(new Set());
 const openOffers = ref(null);
-const filters = ref(null);
+const filters = useTemplateRef('filters');
 const isFiltered = computed(() => Boolean(group.value || jobId.value || applicationId.value));
 
 watch([group, jobId, applicationId], () => loadPage());

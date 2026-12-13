@@ -200,14 +200,9 @@ const [region, unsafeText] = sample.children;
 const [slot] = region.children;
 assert.deepEqual([region, slot, slot.children[0], unsafeText].map(requiresComponent), [false, false, true, true]);
 
-const nativeMarkup = /<\/?(?!x-)[a-z][\w:-]*(?=[\s/>])|<!doctype\s+html/i;
-assert(!nativeMarkup.test('<x-layouts.app><x-slot:header /></x-layouts.app>'));
-assert(nativeMarkup.test('<x-layouts.app><main /></x-layouts.app>'));
 for (const file of files(path.join(root, 'resources/views'))) {
     const sourcePath = relative(file);
-    if (!sourcePath.endsWith('.blade.php') || sourcePath.includes('/components/')
-        || /^resources\/views\/seo\/sitemap(?:-index)?\.blade\.php$/.test(sourcePath)) continue;
-    if (nativeMarkup.test(read(file))) invalid.push('Move HTML into a Blade component in ' + sourcePath);
+    if (sourcePath.endsWith('.php')) invalid.push('Use a Vue component for ' + sourcePath);
 }
 
 function templateIn(file, rootNode) {

@@ -620,6 +620,8 @@
     "onboarding.finishedDescription": "You can update these details from your workspace at any time.",
     "onboarding.return": "Return to setup",
     "onboarding.firstVacancy": "First vacancy",
+    "jobs.partners.sourceLv": "NVA",
+    "jobs.partners.sourceSe": "Arbetsförmedlingen · JobStream",
     "jobs.partners.heading": "Jobs abroad",
     "jobs.partners.open": "Open on the original website",
     "jobs.partners.lv": "Latvia",

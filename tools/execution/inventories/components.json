@@ -504,6 +504,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/FormRangeFields.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/forms/FormReferenceLookup.vue",
     "kind": "Общий",
     "typed": true,
@@ -3095,5 +3101,317 @@
     "routes": [
       "employer.talent-pool"
     ]
+  },
+  {
+    "path": "resources/views/app.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/app/client-config.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/app/metadata.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/app/startup.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/breadcrumbs.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/documents/docx-preview.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/documents/layout.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/documents/report.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/documents/resume.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/layouts/recovery.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/lucide-icon.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/mail-message.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/mail/action-link.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/mail/position.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/portal/footer.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/portal/guest-actions.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/portal/header.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/portal/page.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/portal/registration-actions.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/portal/registration-overview.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/portal/support.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/portal/workspace.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/body.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/company.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/directory.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/header.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/job-body.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/job-dates.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/job-schema-description.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/jobs.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/landing-insights.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/location-index.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/navigation.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/page.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/pagination.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/paragraph.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/partner-jobs.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/policy.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/related-links.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/uzt-jobs.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/recovery/error.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/recovery/offline.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/ui-action.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/ui-content-link.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/ui-section.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/emails/identity.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/emails/job-applied.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/emails/saved-search.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/errors/localized.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/pwa/offline.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/seo/sitemap-index.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/seo/sitemap.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
   }
 ]

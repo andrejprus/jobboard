@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { onMounted } from 'vue';
@@ -19,10 +20,10 @@ onMounted(load);
 
 <template>
     <UiCard variant="surface" class="space-y-4 p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <UiRegion layout="toolbar">
             <UiHeading as="h2">{{ t('company.management.quality') }}</UiHeading>
             <UiButton icon="refresh" variant="secondary" :loading="loading" @click="load">{{ t('jobs.search.retry') }}</UiButton>
-        </div>
+        </UiRegion>
         <StateBlock v-if="error" state="error" :message="error" />
         <StateBlock v-else-if="loading && !data" state="loading" />
         <template v-if="data">

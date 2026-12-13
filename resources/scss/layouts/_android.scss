@@ -1,3 +1,5 @@
+@use '../abstracts/mixins' as ui;
+
 @layer components {
   .android-page {
     display: grid;
@@ -8,8 +10,7 @@
   }
 
   .android-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    @include ui.single-column;
     border-radius: var(--ui-radius-xl);
     background-color: var(--ui-color-surface);
     box-shadow: var(--ui-shadow-card);
@@ -42,9 +43,7 @@
   .android-notice,
   .android-brand,
   .android-finder {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-2);
+    @include ui.centered-row(space-2);
   }
 
   .android-edition,
@@ -83,8 +82,7 @@
   }
 
   .android-facts, .android-signature, .android-notice {
-    color: var(--ui-color-text-secondary);
-    font-size: var(--ui-font-secondary);
+    @include ui.secondary-text;
   }
 
   .android-signature {
@@ -210,9 +208,7 @@
   }
 
   .android-features li {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-3);
+    @include ui.centered-row(space-3);
     border-block-start: var(--ui-border-width) solid var(--ui-color-border);
     padding-block-start: var(--ui-space-5);
   }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiLink from '@/components/ui/UiLink.vue';
@@ -8,7 +9,6 @@ import type { PartnerVacancy } from '@/types/openapi.generated';
 
 defineProps<{ items: PartnerVacancy[] }>();
 const license = 'CC0';
-const providers = { LV: 'NVA', SE: 'Arbetsförmedlingen · JobStream' };
 const language = useLanguageStore();
 const { text: t } = language;
 function salary(item: PartnerVacancy) {
@@ -35,13 +35,13 @@ function salary(item: PartnerVacancy) {
                 <p class="mt-2 text-secondary">{{ [item.employer, item.location, item.category].filter(Boolean).join(' · ') }}</p>
             </div>
             <p v-if="item.pay_min || item.pay_max" class="flex items-center gap-1 font-semibold"><UiIcon name="lucide:banknote" size="inline" /> {{ salary(item) }}</p>
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <UiRegion layout="toolbar">
                 <span class="text-sm text-secondary">
-                    <UiLink purpose="reference" :href="item.source_url" external>{{ item.country === 'LV' ? providers.LV : providers.SE }}</UiLink>
+                    <UiLink purpose="reference" :href="item.source_url" external>{{ t(item.country === 'LV' ? 'jobs.partners.sourceLv' : 'jobs.partners.sourceSe') }}</UiLink>
                     <UiLink purpose="reference" href="https://creativecommons.org/publicdomain/zero/1.0/" external class="ms-2">{{ license }}</UiLink>
                 </span>
                 <UiButton icon="external" :href="item.url" rel="noopener noreferrer" class="whitespace-normal">{{ t('jobs.partners.open') }}</UiButton>
-            </div>
+            </UiRegion>
         </article>
     </section>
 </template>

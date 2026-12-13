@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -39,10 +40,10 @@ function trend(field) {
 
 <template>
     <section aria-labelledby="hiring-insights" class="space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <UiRegion layout="toolbar">
         <UiHeading as="h2" id="hiring-insights" class="text-section-title font-semibold text-strong">{{ t('navigation.employer.analytics') }}</UiHeading>
         <UiButton :to="scoped(pagePath('employer.analytics'))" icon="analytics" variant="ghost" size="sm">{{ t('employer.ui.view-all') }}</UiButton>
-      </div>
+      </UiRegion>
       <div class="grid min-w-0 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         <UiChart v-for="series in trends" :key="series.key" :data="trend(series.key)" :title="t(series.title)"
           :value-label="t(series.unit)" :label-label="t('employer.ui.month')" show-table-control class="min-w-0" />

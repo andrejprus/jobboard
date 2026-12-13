@@ -5,7 +5,7 @@ import { compileAsync } from 'sass-embedded';
 
 const directory = new URL('../../resources/scss/documents/', import.meta.url);
 const target = fileURLToPath(new URL('../../resources/views/components/documents/styles.generated.json', import.meta.url));
-const sheets = ['base', 'docx-preview', 'report', 'resume'];
+const sheets = ['base', 'docx-preview', 'report', 'resume', 'mail'];
 
 async function generate(check) {
     const dependencies = new Set();
@@ -14,7 +14,7 @@ async function generate(check) {
         const source = fileURLToPath(new URL(`${sheet}.scss`, directory));
         const { css, loadedUrls } = await compileAsync(source, { style: 'compressed' });
         for (const url of loadedUrls) dependencies.add(fileURLToPath(url));
-        // Blade escapes the stylesheet as text. It must remain valid without HTML entities or external files.
+        // The standalone stylesheet is inserted as trusted text. It must remain valid without HTML entities or external files.
         if (!css || /[<>&"']|@import\b|url\s*\(/iu.test(css)) throw new Error(`Invalid standalone document styles in ${source}`);
         result[sheet] = css;
     }

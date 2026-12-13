@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
@@ -180,9 +181,9 @@ function save() {
     <FormField id="interview-instructions" name="instructions_document" :error="fieldError('instructions_document').concat(fieldError('instructions'))" :label="t('editor.preparationInstructions')" :disabled="saving">
       <RichEditor v-model="form.instructions" format="json" />
     </FormField>
-    <div class="flex flex-wrap gap-2">
+    <UiRegion layout="actions">
       <UiButton icon="send" type="submit" :loading="saving" :disabled="!form.application_id">{{ t(interview ? 'employer.ui.send-new-time' : 'common.ui.send-invitation') }}</UiButton>
       <UiButton icon="close" v-if="interview" variant="secondary" :disabled="saving" @click="emit('discard')">{{ t('employer.ui.discard') }}</UiButton>
-    </div>
+    </UiRegion>
   </UiForm>
 </template>

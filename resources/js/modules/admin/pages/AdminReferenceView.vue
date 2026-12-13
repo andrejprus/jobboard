@@ -14,7 +14,7 @@ import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormCheckbox, FormInput, FormSelect } from '@/components/forms';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
-import { computed, defineAsyncComponent, nextTick, onScopeDispose, reactive, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onScopeDispose, reactive, ref, useTemplateRef, watch } from 'vue';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormIdentifierInput from '@/components/forms/FormIdentifierInput.vue';
@@ -70,7 +70,7 @@ const occupational = computed(() => ['categories', 'subcategories', 'professions
 const record = ref(null);
 const descriptionPanel = ref(null);
 const translations = computed(() => occupational.value && record.value !== null);
-const editor = ref(null);
+const editor = useTemplateRef('editor');
 const saved = ref(false);
 const form = reactive({});
 const error = ref('');

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, watch, watchEffect } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch, watchEffect } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { fieldProps, optionList, useFormControl } from './formContext';
 import FormClearButton from './FormClearButton.vue';
@@ -30,7 +30,7 @@ const emit = defineEmits(['search', 'select', 'clear', 'clear-selection', 'open'
 const control = useFormControl(props);
 const { text: t } = useLanguageStore();
 const { id, name, unavailable, locked, required, readonly } = control;
-const searchInput = ref(null);
+const searchInput = useTemplateRef('searchInput');
 const text = ref('');
 const opened = ref(false);
 const filtered = ref(false);

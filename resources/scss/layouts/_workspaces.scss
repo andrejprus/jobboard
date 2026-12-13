@@ -43,9 +43,7 @@
   }
 
   .workspace-topbar {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-3);
+    @include layout.centered-row(space-3);
     min-block-size: var(--ui-workspace-topbar-height);
     @include layout.page-gutters;
     border-block-end: var(--ui-border-width) solid var(--ui-color-border);
@@ -110,14 +108,11 @@
   .workspace-menu-link {
     padding: var(--ui-space-2) var(--ui-space-3);
     border-radius: var(--ui-radius-md);
-    color: var(--ui-color-text-secondary);
-    font-size: var(--ui-font-secondary);
+    @include layout.secondary-text;
   }
 
   .workspace-nav-link[aria-current='page'] {
-    background: var(--ui-color-selected-bg);
-    color: var(--ui-color-selected);
-    font-weight: var(--ui-weight-semibold);
+    @include layout.selected;
     box-shadow: inset var(--ui-selection-indicator-width) 0 var(--ui-color-focus);
   }
 
@@ -138,8 +133,7 @@
 @layer components {
   :is(.workspace-sidebar, .workspace-nav-section) .workspace-nav-link {
     min-block-size: var(--ui-workspace-nav-row);
-    color: var(--ui-color-text-secondary);
-    font-size: var(--ui-font-secondary);
+    @include layout.secondary-text;
   }
 
   :is(.workspace-sidebar, .workspace-nav-section) .workspace-nav-link[aria-current='page'] {

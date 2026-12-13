@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -17,14 +18,14 @@ const kinds = { isco: 'isco_groups', nace: 'industries', skills: 'skills', profe
 
 <template>
     <div class="space-y-3 border-y border-border py-3" data-occupation-release>
-        <div class="flex flex-wrap gap-2">
+        <UiRegion layout="actions">
             <UiButton icon="database" variant="secondary" size="sm" :disabled="disabled || busy" @click="preview">
                 {{ t('admin.taxonomy.verifyRelease') }}
             </UiButton>
             <UiButton icon="export" :href="exportUrl" variant="secondary" size="sm">
                 {{ t('admin.taxonomy.export') }}
             </UiButton>
-        </div>
+        </UiRegion>
         <UiLoadingState v-if="busy" layout="inline" :label="t('common.ui.loading')" />
         <p v-else-if="error" role="alert">{{ errorMessage(error) }}</p>
         <template v-else-if="release">

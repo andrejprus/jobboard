@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue';
+import { defineAsyncComponent, onBeforeUnmount, useTemplateRef, watch } from 'vue';
 import type { SimilarJobsResponse } from '@/types/openapi.generated';
 import { useLanguageStore } from '@/stores/language';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -10,7 +10,7 @@ defineProps<{ jobId: number; similar: SimilarJobsResponse['data']; similarError:
 defineEmits<{ retry: [] }>();
 
 const { text: t } = useLanguageStore();
-const similarAnchor = ref<HTMLElement>();
+const similarAnchor = useTemplateRef<HTMLElement>('similarAnchor');
 const similarReady = defineModel<boolean>('ready', { required: true });
 onBeforeUnmount(() => { similarReady.value = false; });
 const recommendationPreload = '320px';

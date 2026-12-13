@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormError from '@/components/forms/FormError.vue';
 import InputSelections from '@/components/forms/InputSelections.vue';
+import { useOptionSearch } from '@/components/forms/useOptionSearch';
 import { listProfileEntries } from '@/modules/candidate-profile/api';
 import { useLanguageStore } from '@/stores/language';
 import type { CandidateProfileEvidence } from '@/types/openapi.generated';
@@ -17,15 +18,31 @@ const props = defineProps<{
     busy?: boolean;
 }>();
 const model = defineModel<number | number[] | null>();
-const { text: t } = useLanguageStore();
 const language = useLanguageStore();
-const selector = ref<InstanceType<typeof FormCombobox> | null>(null);
+const { text: t } = language;
+const selector = useTemplateRef<InstanceType<typeof FormCombobox>>('selector');
 const focused = ref(false);
 const term = ref('');
-const results = ref<Choice[]>([]);
 const added = ref<Record<number, string>>({});
-const pending = ref(false);
-const error = ref(false);
+const { rows: results, loading: pending, failed: error, loadMore } = useOptionSearch<Choice>(
+    [focused, term, () => language.current, () => props.kind],
+    () => {
+        if (!focused.value) return;
+        const type = props.kind;
+        const q = term.value.trim() || undefined;
+        return {
+            delay: term.value ? 250 : 0,
+            async fetch(signal, page) {
+                const result = await listProfileEntries({ params: { type, q, page }, signal });
+                const items = result.data.flatMap(({ id, details }) => {
+                    const title = type === 'certificate' && 'name' in details ? details.name : 'title' in details ? details.title : undefined;
+                    return typeof title === 'string' ? [{ value: id, label: title }] : [];
+                });
+                return { items, last: result.meta.last_page };
+            },
+        };
+    },
+);
 const ids = computed(() => Array.isArray(model.value) ? model.value : model.value == null ? [] : [model.value]);
 const selections = computed(() => ids.value.map((value) => ({
     value,
@@ -33,32 +50,6 @@ const selections = computed(() => ids.value.map((value) => ({
 })));
 const available = computed(() => results.value.filter(({ value }) => !ids.value.includes(value)));
 const limit = computed(() => ids.value.length >= (props.multiple ? 20 : 1));
-
-watch([focused, term, () => language.current], ([open, q], _, onCleanup) => {
-    if (!open) return;
-    const request = new AbortController();
-    pending.value = true;
-    error.value = false;
-    results.value = [];
-    const delay = setTimeout(async () => {
-        try {
-            const page = await listProfileEntries({ params: { type: props.kind, q: q.trim() || undefined }, signal: request.signal });
-            if (request.signal.aborted) return;
-            results.value = page.data.flatMap(({ id, details }) => {
-                const title = props.kind === 'certificate' && 'name' in details ? details.name : 'title' in details ? details.title : undefined;
-                return typeof title === 'string' ? [{ value: id, label: title }] : [];
-            });
-        } catch {
-            if (!request.signal.aborted) error.value = true;
-        } finally {
-            if (!request.signal.aborted) pending.value = false;
-        }
-    }, q ? 250 : 0);
-    onCleanup(() => {
-        clearTimeout(delay);
-        request.abort();
-    });
-});
 
 function choose(choice: Choice) {
     added.value[choice.value] = choice.label;
@@ -77,7 +68,7 @@ async function remove({ value: id }: Choice) {
         <FormCombobox icon="portfolio" ref="selector" :id="id" :options="available" maxlength="150" :disabled="busy || limit" :filter="false" aria-autocomplete="list"
             :options-loading="pending" :aria-describedby="error ? `${id}-lookup-error` : undefined"
             :placeholder="t('candidate.records.fields.searchEvidence')" reset-on-select
-            @open="focused = true" @search="term = $event" @select="choose">
+            @open="focused = true" @close="focused = false" @search="term = $event" @more="loadMore" @select="choose">
             <template #empty>
                 <span v-if="pending">{{ t('common.ui.loading') }}</span>
                 <span v-else-if="!error">{{ t('components.ui.no-matching-options') }}</span>

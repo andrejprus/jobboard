@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -174,12 +175,12 @@ async function save() {
             <p v-if="lookupFailed || draft.failed.value" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
             <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
             <p v-if="saved" role="status">{{ t('admin.references.occupationLinks.saved') }}</p>
-            <div class="flex flex-wrap gap-2">
+            <UiRegion layout="actions">
                 <UiButton icon="save" v-if="revision" type="submit" :disabled="!dirty || locked" :loading="saving">{{ t('admin.references.occupationLinks.save') }}</UiButton>
                 <UiButton icon="close" v-if="dirty" type="button" variant="secondary" :disabled="locked" @click="choose(original)">{{ t('editor.cancel') }}</UiButton>
                 <UiButton icon="refresh" v-if="failure || lookupFailed || draft.failed.value" type="button" variant="secondary"
                     :disabled="locked || (dirty && !draft.failed.value)" @click="retry">{{ t('common.retry') }}</UiButton>
-            </div>
+            </UiRegion>
         </UiForm>
     </UiCard>
 </template>

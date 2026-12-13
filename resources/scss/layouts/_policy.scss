@@ -1,3 +1,5 @@
+@use '../abstracts/mixins' as ui;
+
 .policy-page {
   --policy-gap: clamp(var(--ui-space-4), 2vw, var(--ui-space-6));
   --policy-inset: clamp(var(--ui-space-4), 3vw, var(--ui-space-10));
@@ -11,9 +13,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  @include ui.centered-row($justify: space-between);
   flex-wrap: wrap;
   gap: var(--ui-space-5);
   padding: var(--policy-inset);
@@ -29,11 +29,7 @@
     inset-block-start: 50%;
     translate: 0 -50%;
     inline-size: 30%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    border: var(--ui-space-10) solid color-mix(in srgb, currentColor 5%, transparent);
-    outline: var(--ui-space-10) solid color-mix(in srgb, currentColor 5%, transparent);
-    outline-offset: var(--ui-space-10);
+    @include ui.decorative-rings;
   }
 
   > * { position: relative; }
@@ -43,9 +39,7 @@
 
 .policy-title,
 .policy-caption {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-3);
+  @include ui.centered-row(space-3);
 }
 
 .policy-title {
@@ -65,8 +59,7 @@
 }
 
 .policy-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  @include ui.single-column;
   gap: var(--policy-gap);
   align-items: start;
 }

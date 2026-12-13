@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UiRegion from '@/components/layouts/UiRegion.vue';
-import { nextTick, onScopeDispose, ref, watch } from 'vue';
+import { nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { apiValidationErrors } from '@/api/errors';
 import { errorMessage } from '@/localization/apiErrors';
@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { sendContactMessage } from '../api';
 import ContactHelp from '../components/ContactHelp.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import { contactCategory } from '../content/support';
 import type { AccountResponse, ContactMessageRequest } from '@/types/openapi.generated';
 import ContactMessageForm, { type ContactForm } from '../components/ContactMessageForm.vue';
@@ -26,7 +27,7 @@ const fields = ref<Record<string, string[]>>({});
 const error = ref('');
 const sent = ref(false);
 const busy = ref(false);
-const contact = ref<InstanceType<typeof ContactMessageForm> | null>(null);
+const contact = useTemplateRef<InstanceType<typeof ContactMessageForm>>('contact');
 const request = new AbortController();
 onScopeDispose(() => request.abort());
 
@@ -69,14 +70,16 @@ async function startAgain() {
 </script>
 
 <template>
-  <UiRegion as="section" class="space-y-6 py-8 sm:space-y-8 sm:py-12" aria-labelledby="contact-title">
-    <SupportHeader heading-id="contact-title" icon="email"
+  <UiRegion as="section" class="policy-page support-page py-8" aria-labelledby="contact-title">
+    <SupportHeader banner heading-id="contact-title" :icon="report ? 'flag' : 'email'"
       :title="t(report ? 'navigation.footer.reportContent' : 'navigation.public.contact')"
-      :description="t(report ? 'public.support.reportDescription' : 'public.contact.description')" />
-    <UiRegion class="grid items-start gap-4 lg:grid-cols-3 lg:gap-6">
+      :description="t(report ? 'public.support.reportDescription' : 'public.contact.description')">
+      <UiButton :to="{ name: 'help' }" icon="lucide:headset" variant="secondary">{{ t('navigation.footer.helpCenter') }}</UiButton>
+    </SupportHeader>
+    <UiRegion class="support-layout">
       <ContactMessageForm ref="contact" v-model="form" :busy="busy" :sent="sent" :error="error" :fields="fields"
         @submit="submit" @reset="startAgain" />
-      <ContactHelp class="min-w-0" />
+      <ContactHelp />
     </UiRegion>
   </UiRegion>
 </template>

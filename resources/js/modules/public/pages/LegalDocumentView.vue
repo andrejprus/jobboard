@@ -2,7 +2,7 @@
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import PolicyDocument from '../components/PolicyDocument.vue';
 import { richTextPlain } from '@/components/forms/richTextContent';
-import { ref, watch } from 'vue';
+import { onWatcherCleanup, ref, shallowRef, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { loadLegalDocument, type PublicPolicy } from '@/modules/public/api';
 import { readFailure } from '@/api/errors';
@@ -11,14 +11,14 @@ type Document = Awaited<ReturnType<typeof loadLegalDocument>>['data']['data'];
 const props = defineProps<{ slug: PublicPolicy; labelKey: string }>();
 const language = useLanguageStore();
 const { text: t } = language;
-const entry = ref<Document | null>(null);
+const entry = shallowRef<Document | null>(null);
 const loading = ref(true);
 const unpublished = ref(false);
 const retry = ref(0);
 
-watch([() => props.slug, () => language.current, retry], async ([slug, locale], _, onCleanup) => {
+watch([() => props.slug, () => language.current, retry], async ([slug, locale]) => {
     const request = new AbortController();
-    onCleanup(() => request.abort());
+    onWatcherCleanup(() => request.abort());
     entry.value = null;
     unpublished.value = false;
     loading.value = true;

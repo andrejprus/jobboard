@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -16,7 +17,7 @@ function formatAmount(item) {
 </script>
 
 <template>
-    <section class="ui-section-flow">
+    <UiRegion as="section" layout="flow">
         <UiHeading as="h2" size="md">{{ heading }}</UiHeading>
         <p v-if="description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ description }}</p>
         <ul v-if="entries.length" class="grid gap-3 sm:grid-cols-2 sm:max-lg:[&>:last-child:nth-child(odd)]:col-span-full lg:grid-cols-6">
@@ -31,5 +32,5 @@ function formatAmount(item) {
                 <p v-if="item.eligibility" class="text-sm text-secondary wrap-anywhere">{{ item.eligibility }}</p>
             </UiCard>
         </ul>
-    </section>
+    </UiRegion>
 </template>

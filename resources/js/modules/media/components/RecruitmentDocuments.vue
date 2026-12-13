@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onScopeDispose, ref, shallowRef, useId, watch } from 'vue';
+import { computed, nextTick, onScopeDispose, ref, useTemplateRef, shallowRef, useId, watch } from 'vue';
 import FileIcon from '@/components/data-display/FileIcon.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -27,7 +27,7 @@ const { text: t } = language;
 const { context, open, rows, page, purposes, change, errorState, lastPage, loading, error, retry } = useRecruitmentDocuments(props);
 const panelId = useId();
 const headingId = useId();
-const heading = ref<HTMLElement>();
+const heading = useTemplateRef<HTMLElement>('heading');
 const working = ref(false);
 const modal = ref(false);
 const name = ref('');

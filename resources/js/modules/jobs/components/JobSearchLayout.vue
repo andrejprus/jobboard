@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue';
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -13,9 +13,9 @@ const drawer = defineModel<boolean>('drawer', { required: true });
 const previewMode = defineModel<PreviewMode>('previewMode', { required: true });
 
 const { text: t } = useLanguageStore();
-const filterTrigger = ref<HTMLElement>();
-const filterPanel = ref<HTMLElement>();
-const columns = ref<HTMLElement>();
+const filterTrigger = useTemplateRef<HTMLElement>('filterTrigger');
+const filterPanel = useTemplateRef<HTMLElement>('filterPanel');
+const columns = useTemplateRef<HTMLElement>('columns');
 const desktopFilters = ref(false);
 
 watch(columns, (element, _, onCleanup) => {

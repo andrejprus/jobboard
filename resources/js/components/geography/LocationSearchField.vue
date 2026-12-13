@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
+import { useOptionSearch } from '@/components/forms/useOptionSearch';
 import { useLanguageStore } from '@/stores/language';
 import type { CityScope, Place } from '@/modules/geography/searchPlaces';
 
@@ -15,9 +16,21 @@ const term = ref('');
 const place = defineModel<Place | null>({ default: null });
 const activePlace = computed(() => place.value ? `${place.value.kind}:${place.value.id}` : undefined);
 const label = computed(() => place.value ? placeLabel(place.value) : '');
-const places = shallowRef<Place[]>([]);
-const loading = ref(false);
-const failed = ref(false);
+const { rows: places, loading, failed } = useOptionSearch<Place>([term, () => language.current, () => props.scope], () => {
+    const query = term.value;
+    if (query.length < 2) return;
+    const locale = language.current;
+    const scope = props.scope;
+    return {
+        delay: 250,
+        async fetch(signal) {
+            const { searchPlaces } = await import('@/modules/geography/searchPlaces');
+            if (signal.aborted) return { items: [] };
+            const result = await searchPlaces(query, locale, signal, scope);
+            return { items: result.data };
+        },
+    };
+});
 const options = computed(() => places.value.map((item) => ({
     value: `${item.kind}:${item.id}`, label: placeLabel(item), place: item,
 })));
@@ -27,27 +40,6 @@ function placeLabel(place: Place) {
 }
 
 const countryCode = (place: Place | null) => place?.kind === 'country' ? place.code : place?.country?.code;
-
-watch([term, () => language.current, () => props.scope], ([query, locale, scope], _, onCleanup) => {
-    places.value = [];
-    failed.value = false;
-    loading.value = query.length >= 2;
-    if (!loading.value) return;
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-        try {
-            const { searchPlaces } = await import('@/modules/geography/searchPlaces');
-            if (controller.signal.aborted) return;
-            const result = await searchPlaces(query, locale, controller.signal, scope);
-            if (!controller.signal.aborted) places.value = result.data;
-        } catch {
-            if (!controller.signal.aborted) failed.value = true;
-        } finally {
-            if (!controller.signal.aborted) loading.value = false;
-        }
-    }, 250);
-    onCleanup(() => { clearTimeout(timer); controller.abort(); });
-});
 
 watch(() => language.current, async (locale, _, onCleanup) => {
     const selected = place.value;

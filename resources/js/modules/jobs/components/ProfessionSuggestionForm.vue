@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onScopeDispose, reactive, ref, useTemplateRef, shallowRef, watch } from 'vue';
 import { FormField, FormInput, FormSelect, FormTextarea } from '@/components/forms';
 import UiForm from '@/components/forms/UiForm.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
@@ -25,8 +25,8 @@ const open = ref(false);
 let started = false;
 const sent = ref('');
 const saving = ref(false);
-const nameField = ref<{ focus: () => void }>();
-const toggle = ref<{ $el: HTMLElement }>();
+const nameField = useTemplateRef<{ focus: () => void }>('nameField');
+const toggle = useTemplateRef<{ $el: HTMLElement }>('toggle');
 const failure = shallowRef<unknown>();
 const errors = ref<Record<string, string[]>>({});
 const validation = useFieldValidation(errors);

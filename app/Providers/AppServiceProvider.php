@@ -7,6 +7,7 @@ use App\Http\Middleware\SystemHealth\RecordApiMetrics;
 use App\Http\Resources\Localization\PublicPageLanguages;
 use App\Services\ContentManagement\AndroidRelease;
 use App\Services\ContentManagement\PortalPage;
+use App\Services\ContentManagement\Rendering\VueEngine;
 use App\Services\Identity\Cabinets;
 use App\Services\Identity\WorkspacePage;
 use App\Services\Localization\ManagedLanguage;
@@ -43,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap(config('model-types'));
         Cabinets::registerGates();
         DB::listen(RecordApiMetrics::recordQuery(...));
+        View::addExtension('vue', 'vue', fn () => $this->app->make(VueEngine::class));
         View::composer('app', PublicPageLanguages::class);
         View::composer('app', AndroidRelease::class);
         View::composer('app', WorkspacePage::class);

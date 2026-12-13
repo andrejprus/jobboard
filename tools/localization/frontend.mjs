@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { parse } from 'vue/compiler-sfc';
@@ -156,13 +156,16 @@ function inspectVue(content, file, inspect, errors) {
     if (descriptor.template?.ast) walk(descriptor.template.ast);
 }
 
-export function scanFrontend(root, directory, english, errors, findings) {
+export function scanFrontend(root, directory, english, errors, findings, serverCatalog) {
     const usedKeys = new Map();
     const activeFindings = [];
-    for (const source of files(directory)) {
+    const views = path.join(root, 'resources/views');
+    const additional = serverCatalog && existsSync(views) ? files(views).filter(file => file.endsWith('.vue')) : [];
+    for (const source of [...files(directory), ...additional]) {
         const file = path.relative(root, source).split(path.sep).join('/');
         const content = readFileSync(source, 'utf8');
-        const inspect = (code, offset, position) => inspectScript(code, file, offset, position, english, usedKeys, errors, activeFindings);
+        const messages = file.startsWith('resources/views/') ? serverCatalog : english;
+        const inspect = (code, offset, position) => inspectScript(code, file, offset, position, messages, usedKeys, errors, activeFindings);
         if (file.endsWith('.vue')) inspectVue(content, file, inspect, errors);
         else inspect(content, 1);
     }

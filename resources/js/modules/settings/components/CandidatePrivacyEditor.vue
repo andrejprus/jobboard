@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -188,10 +189,10 @@ async function request(kind) {
 
     <section :class="card" class="space-y-4">
         <UiHeading as="h2" class="font-semibold text-strong">{{ uiText('settings.ui.personal-data-requests') }}</UiHeading>
-        <div class="flex flex-wrap gap-2">
+        <UiRegion layout="actions">
             <UiButton variant="secondary" type="button" :class="button" :disabled="dataRequest.saving.value" @click="request('export')"><UiIcon name="export" size="inline" /> {{ uiText('settings.ui.request-data-export') }}</UiButton>
             <UiButton variant="secondary" type="button" :class="button" :disabled="dataRequest.saving.value" @click="confirmDeletion = true"><UiIcon name="delete" size="inline" /> {{ uiText('settings.ui.request-account-deletion') }}</UiButton>
-        </div>
+        </UiRegion>
         <div v-if="confirmDeletion" class="space-y-2 rounded-md bg-warning-surface p-3 text-sm text-warning">
             <p>{{ uiText('settings.privacy.deleteConfirmation') }}</p>
             <UiButton type="button" :class="primary" :disabled="dataRequest.saving.value" @click="request('deletion')"><UiIcon name="confirm" size="inline" /> {{ uiText('settings.ui.confirm-request') }}</UiButton>

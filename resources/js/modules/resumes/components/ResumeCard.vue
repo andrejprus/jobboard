@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -65,12 +66,12 @@ const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit
                         <ResumeAccessHistory v-if="version.views || version.downloads" :resume-id="resume.id" :version-id="version.id"
                             :views="version.views" :downloads="version.downloads" />
                     </div>
-                    <div class="flex flex-wrap gap-2">
+                    <UiRegion layout="actions">
                         <ResumePreview v-if="version.preview_url" :url="version.preview_url"
                             :label="version.format === 'docx' ? uiText('resumes.ui.text-preview') : uiText('common.ui.preview')" />
                         <UiButton v-if="version.pdf_url" :href="version.pdf_url" icon="file-pdf" variant="secondary" size="sm">{{ uiText('resumes.ui.export-pdf') }}</UiButton>
                         <UiButton :href="version.download_url" icon="download" variant="secondary" size="sm">{{ uiText('common.ui.download') }}</UiButton>
-                    </div>
+                    </UiRegion>
                 </li>
             </ol>
         </details>

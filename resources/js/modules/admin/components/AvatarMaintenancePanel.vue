@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { ref } from 'vue';
@@ -62,7 +63,7 @@ async function synchronize(dryRun) {
   <div class="grid items-start gap-4 xl:grid-cols-2">
     <UiCard :title="t('admin.avatar-media.audit-title')">
       <div class="space-y-4">
-        <div class="flex flex-wrap gap-2">
+        <UiRegion layout="actions">
           <UiButton icon="audit" :loading="pending === 'audit'" :disabled="!!pending" @click="checkIntegrity">
             {{ t('admin.avatar-media.audit') }}
           </UiButton>
@@ -70,7 +71,7 @@ async function synchronize(dryRun) {
             <template #leading><UiIcon name="download" size="button" /></template>
             {{ t('admin.avatar-media.report') }}
           </UiButton>
-        </div>
+        </UiRegion>
         <UiAlert v-if="auditError" variant="danger" :message="auditError" announce />
         <div v-if="audit" class="space-y-3">
           <UiAlert v-if="!audit.missing.length && !audit.corrupt.length && !audit.duplicates.length"
@@ -110,13 +111,13 @@ async function synchronize(dryRun) {
     <UiCard :title="t('admin.avatar-media.sync-title')">
       <div class="space-y-4">
         <p class="text-sm text-secondary">{{ t('admin.avatar-media.sync-help') }}</p>
-        <div class="flex flex-wrap gap-2">
+        <UiRegion layout="actions">
           <UiButton icon="view" variant="secondary" :loading="pending === 'sync-preview'" :disabled="!!pending" @click="synchronize(true)">
             {{ t('admin.avatar-media.sync-preview') }}
           </UiButton>
           <UiButton icon="confirm" v-if="sync?.dry_run || pending === 'sync-apply'" :loading="pending === 'sync-apply'"
             :disabled="!!pending" @click="synchronize(false)">{{ t('admin.avatar-media.sync-apply') }}</UiButton>
-        </div>
+        </UiRegion>
         <UiAlert v-if="syncError" variant="danger" :message="syncError" announce />
         <div v-if="sync" class="space-y-3">
           <UiAlert :variant="sync.dry_run ? 'info' : 'success'" :message="sync.dry_run

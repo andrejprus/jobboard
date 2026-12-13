@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watchPostEffect } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, shallowRef, watchPostEffect } from 'vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
@@ -19,8 +19,8 @@ const { text: t } = useLanguageStore();
 const documents = { privacy: legalDocuments[0], terms: legalDocuments[1], cookies: cookieLink, accessibility: accessibilityLink };
 const categories = { privacy: 'privacy', terms: 'general', cookies: 'privacy', accessibility: 'accessibility' } as const;
 const contact = computed(() => ({ name: 'contact', query: { category: categories[props.slug] } }));
-const banner = ref<HTMLElement>();
-const reader = ref<HTMLElement>();
+const banner = useTemplateRef<HTMLElement>('banner');
+const reader = useTemplateRef<HTMLElement>('reader');
 const headings = shallowRef<HTMLElement[]>([]);
 const desktop = globalThis.matchMedia?.('(min-width: 64rem)');
 const contentsOpen = ref(desktop?.matches ?? false);

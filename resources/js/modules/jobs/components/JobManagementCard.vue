@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import type { RouteLocationRaw } from 'vue-router';
 import type { EmployerJobManagementRow } from '@/types/openapi.generated';
 import { formatDate, humanize } from '@/composables/employerWorkspace';
@@ -46,13 +47,13 @@ const { text: t } = useLanguageStore();
         </UiDescriptionItem>
       </dl>
       <JobManagementMetrics :job="row" />
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <UiRegion layout="toolbar">
         <FormCheckbox icon="confirm" v-if="selectable" :model-value="checked" :disabled="selectionDisabled"
           :aria-label="selectionLabel" @update:model-value="$emit('toggle', $event)" />
         <UiButton icon="more" variant="secondary" :disabled="disabled" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="$emit('actions')">
           {{ t('common.ui.actions') }}
         </UiButton>
-      </div>
+      </UiRegion>
     </div>
   </UiCard>
 </template>

@@ -2,6 +2,7 @@
 
 namespace App\Data\Seo;
 
+use App\Services\Seo\SeoService;
 use App\Services\Seo\Social\SocialCard;
 
 final readonly class PageMetadata
@@ -40,6 +41,7 @@ final readonly class PageMetadata
             'noIndex' => str_contains($this->robots ?? '', 'noindex'),
             'robotsDirective' => $this->robots,
             'seoMetadata' => $this,
+            'knownImageSize' => $this->socialCard !== null || str_ends_with($this->socialImage, SeoService::SHARE_IMAGE),
         ];
     }
 }

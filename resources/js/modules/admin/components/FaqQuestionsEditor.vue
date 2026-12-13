@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -101,11 +102,11 @@ function move(offset: number) {
       <FormField icon="document" id="faq-answer" :label="t('admin.faq.answer')" :disabled="disabled" required>
         <FormTextarea :model-value="current.answer" :lang="locale" rows="4" @update:model-value="update('answer', $event)" />
       </FormField>
-      <div class="flex flex-wrap gap-2">
+      <UiRegion layout="actions">
         <UiButton icon="trend-up" variant="ghost" size="sm" :disabled="disabled || index === 0" @click="move(-1)">{{ t('candidate.ui.move-up') }}</UiButton>
         <UiButton icon="trend-down" variant="ghost" size="sm" :disabled="disabled || index === questions.length - 1" @click="move(1)">{{ t('candidate.ui.move-down') }}</UiButton>
         <UiButton icon="delete" variant="ghost" size="sm" :disabled="disabled || questions.length < 2" @click="remove">{{ t('common.ui.remove') }}</UiButton>
-      </div>
+      </UiRegion>
     </fieldset>
   </div>
 </template>

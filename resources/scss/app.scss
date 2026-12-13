@@ -22,6 +22,7 @@
 @use 'layouts/identity';
 @use 'layouts/registration';
 @use 'layouts/policy';
+@use 'layouts/support';
 
 @layer components {
   @include meta.load-css('../pwa/offline');

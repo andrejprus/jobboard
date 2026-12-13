@@ -2,14 +2,27 @@ import { expect, test } from '@playwright/test';
 import { signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 test('public page content and the changelog panels line up with the header', async ({ page }) => {
+    await verifyPublicLayout(page, true);
+});
+
+test.describe('first HTML', () => {
+    test.use({ javaScriptEnabled: false });
+    test('public pages align with the header before Vue starts', async ({ page }) => {
+        await verifyPublicLayout(page, false);
+    });
+});
+
+async function verifyPublicLayout(page, interactive) {
     for (const width of [1600, 390]) {
         await page.setViewportSize({ width, height: 900 });
         for (const route of ['/changelog', '/jobs', '/about', '/contact']) {
             await page.goto(route);
+            // The first response already has an accessible heading and menu.
+            if (interactive) await expect(page.getByTestId('site-header')).toBeVisible();
             await expect(page.getByRole('navigation', { name: 'Global' })).toBeVisible();
             await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
 
-            const layout = await page.evaluate(() => {
+            const layout = await page.evaluate((interactive) => {
                 const edges = (element, padded = false) => {
                     const box = element.getBoundingClientRect();
                     const styles = getComputedStyle(element);
@@ -18,24 +31,24 @@ test('public page content and the changelog panels line up with the header', asy
                         : [box.left, box.right];
                 };
                 const header = edges(document.querySelector('.public-navigation'), true);
-                const content = edges(document.querySelector('main > .ui-container'), true);
+                const content = edges(document.querySelector(interactive ? 'main > .ui-container' : 'main.ui-container'), true);
                 const changelog = document.querySelector('[data-changelog][role="region"]');
                 const panels = changelog ? [...changelog.querySelectorAll('form, ol')] : [];
-                const footer = edges(document.querySelector('footer > .ui-container'), true);
+                const footer = edges(document.querySelector(interactive ? 'footer > .ui-container' : 'footer.ui-container'), true);
 
                 return { header, content, footer, panels: panels.map((panel) => edges(panel)),
                     overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
-            });
+            }, interactive);
 
             for (const edges of [layout.content, layout.footer, ...layout.panels]) {
                 expect(edges[0]).toBeCloseTo(layout.header[0], 0);
                 expect(edges[1]).toBeCloseTo(layout.header[1], 0);
             }
-            if (route === '/changelog') expect(layout.panels).toHaveLength(2);
+            if (interactive && route === '/changelog') expect(layout.panels).toHaveLength(2);
             expect(layout.overflow).toBe(false);
         }
     }
-});
+}
 
 test('the public footer opens the Lithuanian change history without switching the site language', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

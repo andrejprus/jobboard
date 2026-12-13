@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { computed } from 'vue';
@@ -62,13 +63,13 @@ const openings = computed(() => formatNumber(props.company.jobs_count, {}, langu
                     <UiCountryFlag :code="headquarters?.country_code ?? profile?.country_code"><UiIcon name="location" class="shrink-0" /></UiCountryFlag>
                     <span>{{ location }}</span>
                 </p>
-                <div v-if="company.jobs_count || website" class="flex flex-wrap gap-2">
+                <UiRegion v-if="company.jobs_count || website" layout="actions">
                     <UiButton v-if="company.jobs_count" icon="jobs" @click="emit('openJobs')">{{ t('company.public.jobs') }}</UiButton>
                     <UiButton v-if="website" :href="website" variant="secondary" target="_blank" rel="noopener noreferrer">
                         {{ t('company.public.website') }}
                         <template #trailing><UiIcon name="external" size="button" /></template>
                     </UiButton>
-                </div>
+                </UiRegion>
             </div>
             <div v-if="cover" class="relative aspect-company-cover overflow-hidden bg-surface-muted lg:col-span-2 lg:aspect-auto">
                 <img class="absolute inset-0 h-full w-full object-cover" width="1024" height="576" alt="" decoding="async"

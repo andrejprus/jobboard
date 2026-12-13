@@ -1,11 +1,11 @@
 @use '../abstracts/variables' as ui;
 @use '../abstracts/functions' as value;
+@use '../abstracts/mixins' as layout;
 
 @layer utilities {
-  .layer-sticky { z-index: var(--ui-layer-sticky); }
-  .layer-menu { z-index: var(--ui-layer-menu); }
-  .layer-drawer { z-index: var(--ui-layer-drawer); }
-  .layer-skip-link { z-index: var(--ui-layer-skip-link); }
+  @each $layer in sticky, menu, drawer, skip-link {
+    .layer-#{$layer} { z-index: value.token(layer-#{$layer}); }
+  }
   .motion-standard { transition-duration: var(--ui-motion-standard); }
 
   .ui-stack[data-gap='0'], .ui-grid[data-gap='0'] { --ui-layout-gap: 0; }
@@ -20,8 +20,7 @@
 
   @each $size in ui.$icon-sizes {
     .ui-icon[data-size='#{$size}'] {
-      inline-size: value.token(icon-#{$size});
-      block-size: value.token(icon-#{$size});
+      @include layout.square(icon-#{$size});
     }
   }
 }

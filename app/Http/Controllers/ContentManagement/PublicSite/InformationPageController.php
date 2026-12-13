@@ -30,7 +30,7 @@ final class InformationPageController
             'publicEntry' => $type === 'about'
                 ? 'resources/js/modules/public/pages/AboutView.vue'
                 : 'resources/js/modules/public/pages/ContactView.vue',
-            'publicContent' => ['title' => $title, 'intro' => $description, 'body' => $body, 'sections' => $sections, 'about' => $type === 'about' ? $messages : null],
+            'publicContent' => ['title' => $title, 'intro' => $description, 'path' => $type, 'body' => $body, 'sections' => $sections, $type => $messages],
         ]);
     }
 

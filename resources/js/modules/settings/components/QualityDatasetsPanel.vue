@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -45,15 +46,15 @@ function date(value: string) {
 
 <template>
   <SettingsSection :title="t('platform_quality.datasets')" :description="t('platform_quality.dataset_scope')">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <UiRegion layout="toolbar">
       <p class="text-sm text-secondary">
         {{ t('platform_quality.observed_at') }} <time :datetime="observedAt">{{ date(observedAt) }}</time>
       </p>
       <UiButton icon="refresh" variant="secondary" :loading="fetching" @click="$emit('refresh')">{{ t('platform_quality.refresh') }}</UiButton>
-    </div>
+    </UiRegion>
     <ul class="divide-y divide-subtle" role="list">
       <li v-for="dataset in observations" :key="dataset.code" class="space-y-2 py-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <UiRegion layout="toolbar">
           <div class="ui-section-flow min-w-0 flex-1">
             <UiHeading as="h3" class="font-semibold text-strong">{{ dataset.label }}</UiHeading>
             <p class="text-sm text-secondary">
@@ -63,7 +64,7 @@ function date(value: string) {
           <UiButton v-if="dataset.route" :to="dataset.route" icon="database" variant="secondary" size="sm">
             {{ t('platform_quality.open_dataset', undefined, { dataset: dataset.label }) }}
           </UiButton>
-        </div>
+        </UiRegion>
         <p v-if="dataset.version" class="break-all text-sm text-secondary">
           {{ t('platform_quality.version') }} <bdi>{{ dataset.version }}</bdi>
         </p>

@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed } from 'vue';
 import { ProbationPeriodUnit } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
@@ -27,7 +28,7 @@ const probationLimit = () => props.options.probation_limits?.[props.form.conditi
 <template>
   <section class="grid gap-4">
     <UiHeading as="h2" size="md">{{ uiText('company.public.field.work_conditions') }}</UiHeading>
-    <div class="grid gap-4 sm:grid-cols-2">
+    <UiRegion layout="columns">
       <JobField v-model="form.conditions.weekly_hours" name="conditions.weekly_hours" :label="uiText('jobForm.ui.hours-per-week')"
         :control="FormNumberInput" :max="168" step="any" :errors="errors" />
       <JobField v-model="form.conditions.schedule" name="conditions.schedule" :label="uiText('jobForm.ui.work-schedule')" :maxlength="150" :errors="errors" />
@@ -49,6 +50,6 @@ const probationLimit = () => props.options.probation_limits?.[props.form.conditi
       <FormCheckbox icon="map" :model-value="Boolean(form.conditions.business_travel_required)" :label="uiText('jobForm.fields.businessTravel')" @update:model-value="updateTravel" />
       <JobField v-if="form.conditions.business_travel_required" v-model="form.conditions.travel_percent" name="conditions.travel_percent" :label="uiText('jobForm.ui.travel-requirement')"
         :control="FormNumberInput" :min="0" :max="100" :step="1" :errors="errors" />
-    </div>
+    </UiRegion>
   </section>
 </template>

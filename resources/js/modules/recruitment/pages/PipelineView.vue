@@ -11,7 +11,7 @@ import { ApplicationStatusPipeline } from '@/generated/enums';
 import { loadRecruitmentPipeline, replacePipelineStages } from '@/modules/recruitment/api';
 import { ApiError } from '@/api/errors';
 import { useLanguageStore } from '@/stores/language';
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { FormField, FormSelect } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -63,7 +63,7 @@ const { saving, notice, problem, submit } = useOperation();
 const stageDraft = reactive([]);
 const editing = ref(false);
 const editorHeading = ref(null);
-const editorButton = ref(null);
+const editorButton = useTemplateRef('editorButton');
 watch(() => params.value.company_id, () => {
     selectedApplication.value = null;
     editing.value = false;

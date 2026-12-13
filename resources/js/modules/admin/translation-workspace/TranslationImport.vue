@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue';
@@ -132,14 +133,14 @@ onScopeDispose(() => cancellation.abort());
       </FormField>
       <template v-if="isCsv">
         <p id="translation-import-csv-help" class="text-sm text-secondary">{{ t('admin.translations.csvColumnHelp') }}</p>
-        <div class="grid gap-4 sm:grid-cols-2">
+        <UiRegion layout="columns">
           <FormField icon="languages" id="translation-import-key-column" :label="t('admin.translations.csvKeyColumn')" :disabled="busy">
             <FormInput v-model="keyColumn" aria-describedby="translation-import-csv-help" />
           </FormField>
           <FormField icon="document" id="translation-import-text-column" :label="t('admin.translations.csvTextColumn')" :disabled="busy">
             <FormInput v-model="textColumn" aria-describedby="translation-import-csv-help" />
           </FormField>
-        </div>
+        </UiRegion>
       </template>
       <FormField icon="languages" v-if="format === jsonFormat" id="translation-import-content" :label="t('admin.ui.translations-json')" :disabled="busy">
         <FormTextarea v-model="content" rows="8" dir="ltr" spellcheck="false" />

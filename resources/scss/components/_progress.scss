@@ -1,7 +1,9 @@
+@use '../abstracts/variables' as tokens;
+
 .ui-progress { --ui-progress-color: var(--ui-color-primary); }
-.ui-progress[data-variant='success'] { --ui-progress-color: var(--ui-color-success); }
-.ui-progress[data-variant='warning'] { --ui-progress-color: var(--ui-color-warning); }
-.ui-progress[data-variant='danger'] { --ui-progress-color: var(--ui-color-danger); }
+@each $tone in tokens.$status-tones {
+  .ui-progress[data-variant='#{$tone}'] { --ui-progress-color: var(--ui-color-#{$tone}); }
+}
 .ui-progress-label { display: flex; justify-content: space-between; gap: var(--ui-space-2); margin-block-end: var(--ui-space-1); font-size: var(--ui-font-secondary); }
 .ui-progress progress { display: block; inline-size: 100%; block-size: var(--ui-space-2); accent-color: var(--ui-progress-color); }
 .ui-progress progress[value] {

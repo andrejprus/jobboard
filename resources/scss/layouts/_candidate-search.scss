@@ -1,3 +1,5 @@
+@use '../abstracts/mixins' as ui;
+
 html:has(.candidate-search) {
   scrollbar-gutter: stable;
 }
@@ -10,9 +12,7 @@ html:has(.candidate-search) {
 .candidate-search-columns {
   --candidate-preview-inline: 0;
 
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ui-space-5);
+  @include ui.single-column(space-5);
   align-items: start;
 }
 

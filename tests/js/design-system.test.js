@@ -9,7 +9,7 @@ const read = (file) => readFileSync(new URL(file, root), 'utf8');
 
 describe('design system source', () => {
     it('serves the shared SCSS entry from Laravel', () => {
-        expect(read('resources/views/app.blade.php')).toContain("'resources/scss/app.scss'");
+        expect(read('resources/views/app.vue')).toContain("'resources/scss/app.scss'");
         expect(read('vite.config.js')).toContain("'resources/scss/app.scss'");
     });
 

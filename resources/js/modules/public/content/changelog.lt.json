@@ -4,6 +4,16 @@
         "sections": {
             "website": [
                 {
+                    "id": "vue-pages-and-android",
+                    "icon": "smartphone",
+                    "text": "Atnaujinome svetainės puslapius ir kaip jie įkeliami. Pagrindinį turinį ir nuorodas matysite dar prieš pradedant veikti interaktyviems įrankiams. Telefone galite įdiegti „Android“ programėlės 1.2 versiją."
+                },
+                {
+                    "id": "support-contact-forms",
+                    "icon": "email",
+                    "text": "Kontaktų ir pranešimų apie turinį puslapiuose lengviau rasti formą ir susijusią pagalbą. Pagalbos centre pasirinkite temą, kad atvertumėte reikiamą puslapį."
+                },
+                {
                     "id": "document-reading-guide",
                     "icon": "document",
                     "text": "Privatumo politikoje, naudojimo taisyklėse, slapukų nustatymuose ir prieinamumo pareiškime reikiamą skyrių rasite turinyje. Telefone palieskite „Šiame puslapyje“, tada pasirinkite skyriaus pavadinimą."
@@ -292,6 +302,16 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "component-system-update",
+                    "icon": "lucide:blocks",
+                    "text": "Suvienodinome pasikartojančius formų ir puslapių elementus. Patikrinome, kaip jie rodomi telefone ir kompiuteryje. Naršyklės nustatymų keisti nereikia."
+                },
+                {
+                    "id": "unified-templates-check",
+                    "icon": "lucide:list-checks",
+                    "text": "Suvienodinome puslapių, laiškų ir dokumentų šablonus. Prieš paskelbdami pakeitimus tikriname, ar nuorodos veikia ir ar tekstas rodomas pasirinkta kalba. Jums nieko keisti nereikia."
+                },
                 {
                     "id": "android-version-sequence",
                     "icon": "lucide:list-checks",

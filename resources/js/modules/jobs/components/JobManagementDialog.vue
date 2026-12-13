@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import { pagePath } from '../../../router/pagePath.ts';
@@ -129,13 +130,13 @@ function apply() {
         <FormDatePicker v-model="expires" :disabled="saving" />
       </FormField>
       <OperationNotice :notice="''" :problem="problem" />
-      <div class="flex flex-wrap gap-2">
+      <UiRegion layout="actions">
         <UiButton icon="close" variant="secondary" :disabled="saving" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
         <UiButton icon="candidate" type="submit" :loading="saving" :loading-label="t('common.ui.loading')"
           :disabled="action === 'assign' && (recruiters.loading.value || Boolean(recruiters.error.value)) || action === JobCommand.Extend && !expires">
           {{ action === 'assign' ? t('employer.ui.assign-recruiter') : t('common.ui.apply-action') }}
         </UiButton>
-      </div>
+      </UiRegion>
     </UiForm>
     <template v-else-if="action === JobCommand.Copy">
       <p v-if="saving" role="status">{{ t('common.ui.loading') }}</p>

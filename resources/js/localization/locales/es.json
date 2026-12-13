@@ -620,6 +620,8 @@
     "onboarding.finishedDescription": "Puedes actualizar estos datos desde tu espacio en cualquier momento.",
     "onboarding.return": "Volver a la configuración",
     "onboarding.firstVacancy": "Primera oferta de empleo",
+    "jobs.partners.sourceLv": "NVA",
+    "jobs.partners.sourceSe": "Arbetsförmedlingen · JobStream",
     "jobs.partners.heading": "Empleos en el extranjero",
     "jobs.partners.open": "Abrir en el sitio web de origen",
     "jobs.partners.lv": "Letonia",

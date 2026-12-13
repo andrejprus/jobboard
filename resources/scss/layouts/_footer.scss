@@ -1,11 +1,12 @@
+@use '../abstracts/mixins' as ui;
+
 @layer components {
   .site-footer {
     container: footer / inline-size;
   }
 
   .footer-navigation {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    @include ui.single-column;
     padding-block: var(--ui-space-2) var(--ui-space-4);
     border-block-end: var(--ui-border-width) solid var(--ui-color-border);
   }
@@ -17,9 +18,7 @@
   .footer-group-toggle,
   .footer-group-link,
   .footer-app-link {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-2);
+    @include ui.centered-row(space-2);
     min-block-size: var(--ui-control-height);
     line-height: var(--ui-line-control);
   }
@@ -76,9 +75,7 @@
 
   .footer-meta,
   .footer-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    @include ui.centered-row($justify: space-between);
     flex-wrap: wrap;
     min-inline-size: 0;
   }
@@ -121,8 +118,7 @@
     }
 
     .footer-app-panel {
-      display: grid;
-      gap: var(--ui-space-3);
+      @include ui.grid(space-3);
       padding: var(--ui-space-3);
       border-radius: var(--ui-radius-xl);
       background-color: color-mix(in srgb, var(--ui-color-primary) 7%, var(--ui-color-surface));

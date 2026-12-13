@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -93,10 +94,10 @@ const hasOverviewDetails = computed(() => Boolean(overviewFacts.value.length || 
           </li>
         </ul>
       </section>
-      <div v-if="featuredOpenings.length" class="ui-section-flow">
+      <UiRegion v-if="featuredOpenings.length" layout="flow">
         <UiHeading as="h2" size="md">{{ label('jobs') }}</UiHeading>
         <JobList :jobs="featuredOpenings" :columns="featuredOpenings.length > 1 ? 2 : undefined" variant="compact" load-logos-when-visible />
-      </div>
+      </UiRegion>
       <StateBlock v-else-if="!company.jobs_count" :title="label('empty')" />
     </section>
 </template>

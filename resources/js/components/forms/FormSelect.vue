@@ -1,8 +1,8 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import UiIcon from '../icons/UiIcon.vue';
 import UiCountryFlag from '../data-display/UiCountryFlag.vue';
-import { fieldProps, optionList, useFormControl } from './formContext';
+import { fieldProps, optionList, slotOptions, useFormControl } from './formContext';
 import FormClearButton from './FormClearButton.vue';
 import InputGroup from './InputGroup.vue';
 
@@ -20,7 +20,7 @@ const model = defineModel();
 const control = useFormControl(props);
 const { locked, readonly, unavailable, required, name } = control;
 const items = computed(() => optionList(props.options));
-const field = ref(null);
+const field = useTemplateRef('field');
 const currentOption = computed(() => items.value.find(({ value }) => Object.is(value, model.value)));
 
 function flag(option) {
@@ -29,17 +29,9 @@ function flag(option) {
     return props.flagKind === 'language' ? { locale: code } : { code };
 }
 
-function slotChoices(nodes, disabled = false) {
-    return nodes.flatMap(({ type, props: attributes, children }) => {
-        const locked = disabled || attributes?.disabled === '' || Boolean(attributes?.disabled);
-        if (type === 'option') return [{ value: attributes?.value, disabled: locked }];
-        return Array.isArray(children) ? slotChoices(children, locked) : [];
-    });
-}
-
 function emptyIndex(nodes) {
     if (props.placeholder) return 0;
-    const choices = nodes ? slotChoices(nodes) : items.value;
+    const choices = nodes ? slotOptions(nodes) : items.value;
     return choices.findIndex(({ value, disabled }) => !disabled && (value === null || Object.is(value, props.emptyValue)));
 }
 

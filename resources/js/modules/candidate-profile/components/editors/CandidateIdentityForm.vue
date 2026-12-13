@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -181,10 +182,10 @@ async function save() {
                     <FormImageUpload v-model="avatar" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880" :preview-label="uiText('candidate.ui.profile-photo')" @ready="upload" />
                 </FormField>
                 <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="uiText('candidate.ui.upload-photo')" show-value />
-                <div class="flex flex-wrap gap-2">
+                <UiRegion layout="actions">
                     <UiButton variant="secondary" v-if="profile.profile.avatar" type="button" :class="button" :disabled="busy"
                         @click="commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true)"><UiIcon name="delete" size="inline" /> {{ uiText('candidate.ui.remove-photo') }}</UiButton>
-                </div>
+                </UiRegion>
             </div>
         </UiForm>
 

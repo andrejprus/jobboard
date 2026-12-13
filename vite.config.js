@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
+import { serverViews } from './tools/views/compile.mjs';
 import { pwaStyles } from './tools/assets/pwa-styles.mjs';
 import { documentStyles } from './tools/assets/document-styles.mjs';
 import { lucideCatalogPlugin } from './tools/icons/vite-plugin.mjs';
@@ -10,6 +11,7 @@ import { countryFlagAssets } from './tools/assets/country-flags.mjs';
 export default defineConfig(async ({ mode }) => ({
     ...(mode === 'capacitor' ? { base: './' } : {}),
     plugins: [
+        serverViews(),
         lucideCatalogPlugin(),
         countryFlagAssets(),
         laravel({

@@ -624,6 +624,8 @@
     "onboarding.finishedDescription": "Эти сведения можно обновить в кабинете в любое время.",
     "onboarding.return": "Вернуться к настройке",
     "onboarding.firstVacancy": "Первая вакансия",
+    "jobs.partners.sourceLv": "NVA",
+    "jobs.partners.sourceSe": "Arbetsförmedlingen · JobStream",
     "jobs.partners.heading": "Вакансии за рубежом",
     "jobs.partners.open": "Открыть на сайте источника",
     "jobs.partners.lv": "Латвия",

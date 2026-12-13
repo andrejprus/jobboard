@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { JobWorkMode } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, shallowRef } from 'vue';
@@ -60,7 +61,7 @@ const { text: uiText } = useLanguageStore();
           :region-id="fieldId('location.region_id')" :city-id="fieldId('location.city_id')"
           @update:model-value="updateLocation" @selection-change="updateSelection" />
       </FormField>
-      <div class="grid gap-4 sm:grid-cols-2">
+      <UiRegion layout="columns">
         <JobField v-if="acceptsLegacyName" v-model="form.location.city_name" name="location.city_name" :label="text('legacyCity')"
           :errors="errors" :maxlength="120" :required="form.work_format !== JobWorkMode.Remote" />
         <JobField v-model="form.location.address" name="location.address" :label="uiText('jobForm.fields.address')" :errors="errors" :maxlength="255" />
@@ -69,7 +70,7 @@ const { text: uiText } = useLanguageStore();
           :errors="errors" :control="FormNumberInput" :min="-90" :max="90" step="any" />
         <JobField v-model="form.location.longitude" name="location.longitude" :label="uiText('jobForm.ui.longitude')"
           :errors="errors" :control="FormNumberInput" :min="-180" :max="180" step="any" />
-      </div>
+      </UiRegion>
       <JobAdditionalLocations v-model="form.additional_locations" :errors="errors" />
       <JobField name="location.remote_countries" :label="uiText('jobForm.location.remoteCountries')"
         :description="uiText('jobForm.location.remoteCountriesHint')" :errors="errors">
@@ -88,7 +89,7 @@ const { text: uiText } = useLanguageStore();
     <section class="grid gap-4">
       <UiHeading as="h2" size="md">{{ uiText('jobForm.ui.salary') }}</UiHeading>
       <p class="text-sm text-secondary">{{ uiText('jobForm.salary.amountHint') }}</p>
-      <div class="grid gap-4 sm:grid-cols-2">
+      <UiRegion layout="columns">
         <JobField v-model="form.salary.min" name="salary.min" :label="uiText('jobForm.ui.minimum-salary')" :errors="errors"
           :control="FormCurrencyInput" :currency="form.salary.currency ?? ''" decimal-text :maxlength="15" />
         <JobField v-model="form.salary.max" name="salary.max" :label="uiText('jobForm.ui.maximum-salary')" :errors="errors"
@@ -99,7 +100,7 @@ const { text: uiText } = useLanguageStore();
           :control="FormSelect" :options="enumRows(options.salary_periods, uiText, 'jobs.search.salary_period.')" />
         <JobField v-model="form.salary.basis" name="salary.basis" :label="uiText('jobForm.ui.gross-or-net')" :errors="errors"
           :control="FormSelect" :options="enumRows(options.salary_bases, uiText)" />
-      </div>
+      </UiRegion>
       <div class="flex flex-wrap gap-4">
         <FormCheckbox icon="salary" v-model="form.salary.negotiable" :label="uiText('jobForm.ui.negotiable-salary')" />
         <FormCheckbox icon="view" v-model="form.salary.visible" :label="uiText('jobForm.salary.publicVisibility')" />

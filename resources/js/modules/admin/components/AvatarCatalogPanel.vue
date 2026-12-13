@@ -1,7 +1,7 @@
 <script setup>
 import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import { nextTick, onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -31,8 +31,8 @@ const deleting = ref(null);
 const removalError = ref('');
 const removing = ref(false);
 const removed = ref(false);
-const uploadTrigger = ref(null);
-const uploadForm = ref(null);
+const uploadTrigger = useTemplateRef('uploadTrigger');
+const uploadForm = useTemplateRef('uploadForm');
 const uploading = ref(false);
 const uploadError = ref('');
 const imageError = ref([]);

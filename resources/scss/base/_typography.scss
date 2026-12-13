@@ -32,20 +32,19 @@
     min-block-size: var(--ui-input-height);
     border-color: var(--ui-color-input-border);
     border-radius: var(--ui-radius-md);
-  }
 
-  input:where(:not([type]), [type='email'], [type='tel'], [type='password'], [type='number'], [type='text'], [type='search'], [type='date'], [type='time'], [type='url']):focus,
-  textarea:focus, select:focus {
-    border-color: var(--ui-color-focus);
-    box-shadow: none;
+    &:focus {
+      border-color: var(--ui-color-focus);
+      box-shadow: none;
+    }
   }
 
   input:where([type='checkbox'], [type='radio']) {
     color: var(--ui-color-primary);
     border-color: var(--ui-color-input-border);
-  }
 
-  input:where([type='checkbox'], [type='radio']):focus { box-shadow: none; }
+    &:focus { box-shadow: none; }
+  }
 
   table { font-size: var(--ui-font-table); }
   th, td { block-size: var(--ui-table-row-height); }

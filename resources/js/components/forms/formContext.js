@@ -56,3 +56,12 @@ export function optionList(options) {
         ? { ...option, value: Object.hasOwn(option, 'value') ? option.value : option.id ?? option.code, label: String(option.label ?? option.name ?? option.value ?? '') }
         : { value: option, label: String(option ?? '') });
 }
+
+// Keep native option order across fragments and optgroups, including disabled entries.
+export function slotOptions(nodes, disabled = false) {
+    return nodes.flatMap(({ type, props: attrs, children }) => {
+        const locked = disabled || attrs?.disabled === '' || Boolean(attrs?.disabled);
+        if (type !== 'option') return Array.isArray(children) ? slotOptions(children, locked) : [];
+        return [{ value: attrs?.value, label: String(attrs?.label ?? children ?? attrs?.value ?? ''), disabled: locked }];
+    });
+}

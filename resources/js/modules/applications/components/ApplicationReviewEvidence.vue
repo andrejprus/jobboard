@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { computed } from 'vue';
@@ -36,18 +37,18 @@ const answers = computed(() => Array.isArray(props.application.answers)
       <UiButton variant="secondary" v-if="application.has_resume" :href="resumeUrl" class="ui-button workspace-button workspace-button-secondary justify-self-start">
         <UiIcon name="download" size="button" />{{ t('employer.ui.download-submitted-cv') }}
       </UiButton>
-      <section v-if="application.cover_letter_document || application.cover_letter" class="ui-section-flow">
+      <UiRegion as="section" v-if="application.cover_letter_document || application.cover_letter" layout="flow">
         <UiHeading as="h4" class="font-medium text-strong">{{ t('employer.ui.cover-letter') }}</UiHeading>
         <RichTextContent :value="application.cover_letter_document ?? application.cover_letter ?? undefined" class="text-sm text-strong" />
-      </section>
-      <section v-if="answers.length" class="ui-section-flow">
+      </UiRegion>
+      <UiRegion as="section" v-if="answers.length" layout="flow">
         <UiHeading as="h4" class="font-medium text-strong">{{ t('common.ui.screening-questions') }}</UiHeading>
         <dl class="space-y-3 text-sm">
           <UiDescriptionItem v-for="answer in answers" :key="answer.index" icon="document" :label="answer.question" term-class="font-semibold" value-class="whitespace-pre-line text-secondary">
               {{ formatScreeningAnswer(answer.value, t) }}
           </UiDescriptionItem>
         </dl>
-      </section>
+      </UiRegion>
     </section>
 
     <section v-if="profile && (profile.work_history.length || profile.skills.length)" :class="panel" class="ui-section-flow wrap-anywhere">

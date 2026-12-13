@@ -1,16 +1,15 @@
+@use '../abstracts/mixins' as ui;
+
 @layer components {
   .about-page {
     container: about / inline-size;
-    display: grid;
-    gap: var(--ui-space-6);
+    @include ui.grid(space-6);
     padding-block: var(--ui-space-6) var(--ui-space-10);
     overflow-wrap: anywhere;
   }
 
   .about-introduction {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ui-space-6);
+    @include ui.single-column(space-6);
     align-items: center;
     padding-block: var(--ui-space-4);
   }
@@ -25,10 +24,7 @@
 
   .about-actions,
   .about-support {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ui-space-3);
+    @include ui.centered-row(space-3, $wrap: wrap);
   }
 
   .about-actions {
@@ -97,9 +93,7 @@
     }
 
     h2 {
-      display: flex;
-      align-items: center;
-      gap: var(--ui-space-2);
+      @include ui.centered-row(space-2);
     }
 
     .ui-icon { color: var(--ui-color-info); }

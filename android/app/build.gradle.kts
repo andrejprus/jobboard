@@ -3,7 +3,7 @@ plugins {
 }
 
 // One increment per release. The last digit is the minor version.
-val releaseCode = 11
+val releaseCode = 12
 fun mobileVersion(code: Int): String = "${code / 10}.${code % 10}"
 
 android {

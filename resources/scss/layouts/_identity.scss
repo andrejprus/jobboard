@@ -1,3 +1,5 @@
+@use '../abstracts/mixins' as ui;
+
 @layer components {
   .auth-panel-icon,
   .sign-in-role-icon {
@@ -44,9 +46,7 @@
   }
 
   .sign-in-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ui-border-width);
+    @include ui.single-column(border-width);
     max-inline-size: var(--ui-auth-width);
     margin-inline: auto;
     border-radius: var(--ui-radius-xl);
@@ -62,8 +62,7 @@
   }
 
   .registration-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    @include ui.single-column;
     align-items: start;
     gap: var(--ui-space-6);
     overflow-wrap: anywhere;
@@ -103,16 +102,12 @@
   }
 
   .registration-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ui-space-6);
+    @include ui.single-column(space-6);
   }
 
   .registration-group {
     min-inline-size: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ui-space-4);
+    @include ui.single-column(space-4);
 
     &:has(+ .registration-group) {
       padding-block-end: var(--ui-space-6);
@@ -150,9 +145,7 @@
   .sign-in-form {
     --ui-input-height: var(--ui-control-height-large);
 
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ui-space-5);
+    @include ui.single-column(space-5);
     min-inline-size: 0;
   }
 
@@ -170,11 +163,7 @@
       inset-inline-end: calc(-1 * var(--ui-space-16));
       inset-block-start: calc(-1 * var(--ui-auth-width) / 2);
       inline-size: calc(var(--ui-auth-width) - 4 * var(--ui-space-10));
-      aspect-ratio: 1;
-      border-radius: 50%;
-      border: var(--ui-space-10) solid color-mix(in srgb, currentColor 5%, transparent);
-      outline: var(--ui-space-10) solid color-mix(in srgb, currentColor 5%, transparent);
-      outline-offset: var(--ui-space-10);
+      @include ui.decorative-rings;
     }
 
     > * { position: relative; }
@@ -182,8 +171,7 @@
 
   .sign-in-accounts {
     container: sign-in-accounts / inline-size;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    @include ui.single-column;
     align-content: center;
     gap: var(--ui-space-5);
     padding: clamp(var(--ui-space-4), 3vw, var(--ui-space-10));
@@ -192,9 +180,7 @@
   .sign-in-accounts-title,
   .sign-in-preview,
   .sign-in-role {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-3);
+    @include ui.centered-row(space-3);
   }
 
   .sign-in-preview {
@@ -203,9 +189,7 @@
   }
 
   .sign-in-roles {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ui-space-3);
+    @include ui.single-column(space-3);
 
     > li {
       display: grid;
@@ -247,8 +231,7 @@
     gap: var(--ui-space-1) var(--ui-space-2);
     grid-column: 1 / -1;
     align-items: center;
-    color: var(--ui-color-text-secondary);
-    font-size: var(--ui-font-secondary);
+    @include ui.secondary-text;
     line-height: var(--ui-line-secondary);
 
     dt { display: grid; }

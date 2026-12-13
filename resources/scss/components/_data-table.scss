@@ -1,3 +1,6 @@
+@use 'sass:list';
+@use '../abstracts/mixins' as ui;
+
 .ui-table {
     --ui-table-cell-padding: var(--ui-space-1);
     --ui-table-card-padding: var(--ui-space-3);
@@ -30,18 +33,18 @@
     --ui-table-pin-spacing: var(--ui-table-column-narrow);
     scroll-padding-inline-start: var(--ui-table-pin-spacing);
 }
-.ui-table-scroll:has(th[data-pinned][data-column-width='standard']) {
-    --ui-table-pin-spacing: var(--ui-table-column-standard);
-}
-.ui-table-scroll:has(th[data-pinned][data-column-width='wide']) {
-    --ui-table-pin-spacing: var(--ui-table-column-wide);
+$wide-columns: standard, wide;
+@each $width in $wide-columns {
+    .ui-table-scroll:has(th[data-pinned][data-column-width='#{$width}']) {
+        --ui-table-pin-spacing: var(--ui-table-column-#{$width});
+    }
 }
 .ui-table-scroll:has(table[data-sticky-selection]) {
     scroll-padding-inline-start: calc(var(--ui-table-pin-spacing) + var(--ui-table-selection-width));
 }
-.ui-table [data-column-width='narrow'] { --ui-table-column-width: var(--ui-table-column-narrow); }
-.ui-table [data-column-width='standard'] { --ui-table-column-width: var(--ui-table-column-standard); }
-.ui-table [data-column-width='wide'] { --ui-table-column-width: var(--ui-table-column-wide); }
+@each $width in list.join(narrow, $wide-columns) {
+    .ui-table [data-column-width='#{$width}'] { --ui-table-column-width: var(--ui-table-column-#{$width}); }
+}
 .ui-table :is(th, td)[data-column-width] {
     inline-size: var(--ui-table-column-width);
     min-inline-size: var(--ui-table-column-width);
@@ -88,9 +91,7 @@
 .ui-table-card { padding: var(--ui-table-card-padding); }
 .ui-table details > summary { display: list-item; padding-block: var(--ui-table-summary-padding); }
 .ui-table-sort {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ui-space-1);
+  @include ui.centered-row(space-1, $display: inline-flex);
   min-block-size: max(var(--ui-control-height-compact), var(--ui-hit-area-min, 0px));
   min-inline-size: var(--ui-hit-area-min, 0px);
   border-radius: var(--ui-radius-sm);

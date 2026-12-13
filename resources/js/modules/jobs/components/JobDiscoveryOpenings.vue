@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { defineAsyncComponent } from 'vue';
 import type { LocationQueryRaw } from 'vue-router';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -30,10 +31,10 @@ const jobCount = (value: number) => t('jobs.search.total', undefined, { count: v
         </StateBlock>
     </section>
 
-    <div v-if="data.uzt?.data.length" class="ui-section-flow">
+    <UiRegion v-if="data.uzt?.data.length" layout="flow">
         <UztVacancies :items="data.uzt.data" />
         <UiButton icon="jobs" :to="{ name: 'jobs', query: jobSearch }" variant="secondary">
             {{ t('navigation.browseJobs') }} · {{ jobCount(data.jobs_count ?? data.uzt.total) }}
         </UiButton>
-    </div>
+    </UiRegion>
 </template>

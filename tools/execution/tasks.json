@@ -1,94 +1,146 @@
 [
   {
+    "id": "UI-058",
+    "title": "Оптимизировать все компоненты, разметку и SCSS и использовать последние стабильные версии Vue и Sass",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [
+      "QA-090"
+    ],
+    "acceptance": "Проверить все компоненты и исходные стили, убрать повторы через общие элементы, проверить сборку, адаптивность, доступность, журнал и публикацию.",
+    "completed_at": "2026-12-13",
+    "files": "resources/js, resources/views, resources/scss, tools, tests, package.json",
+    "evidence": "Проверены реестр компонентов, сборка всех исходников Vue и SCSS, версии Vue 3.5.47 и Sass 1.109.0. Общие макеты и поля переиспользуются, устаревшие запросы прекращаются. Сверены интерфейс, журнал и опубликованные файлы."
+  },
+  {
+    "id": "QA-090",
+    "title": "Повысить качество кода платформы и проверить выпуск",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [
+      "UI-057"
+    ],
+    "acceptance": "Сократить дублирование, автоматизировать контроль компонентов, проверить интерфейс, серверную выдачу, сборку, журнал и публикацию.",
+    "completed_at": "2026-12-13",
+    "files": "app, resources/views, tools, tests, resources/js",
+    "evidence": "Проверки сборки выявляют неизвестные переменные, функции и устаревшие инструкции. Проверены права, макеты до и после запуска Vue и повторная сверка поставки. Сохранены замечания к старым миграциям."
+  },
+  {
+    "id": "UI-057",
+    "title": "Перевести компоненты и представления resources/views на Vue 3, убрать PHP-компоненты и обновить Android",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [
+      "UI-056"
+    ],
+    "acceptance": "Перенести исходные шаблоны сайта, писем и документов в Vue 3. Сохранить первый HTML, SEO, рабочие ссылки, выдачу документов, восстановление и безопасность. Проверить новую подписанную версию Android, журнал и сервер.",
+    "completed_at": "2026-12-13",
+    "files": "resources/views, app, tools, resources/js, android, tests",
+    "evidence": "В resources/views остались шаблоны Vue и сгенерированные стили документов. Проверены первый HTML, XML, экранирование, письма, документы, восстановление и обновление Android до 1.2."
+  },
+  {
+    "id": "UI-056",
+    "title": "Полностью обновить оформление /contact и связанных страниц поддержки",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [
+      "UI-055"
+    ],
+    "acceptance": "Переработать /contact, /report-content и /help. Сохранить доступную форму, отправку, выбор темы, черновик, языки и мобильную раскладку. Обновить журнал и опубликовать на основном сервере.",
+    "completed_at": "2026-12-13",
+    "files": "resources/js/modules/public, resources/scss, tests/e2e",
+    "evidence": "Контакты, жалоба и помощь опубликованы. На синтетических данных проверены черновик, выбор категории, ошибка и успешная отправка. На рабочем домене проверены ссылки и формы."
+  },
+  {
     "id": "UI-055",
     "title": "Обновить дизайн /privacy и всех страниц с таким же шаблоном",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-054"
     ],
     "acceptance": "Обновить документы о конфиденциальности, правилах, cookie и доступности. Сохранить редакции, контакты и настройки языка. Проверить оглавление, навигацию, адаптивность, доступность и публикацию.",
-    "completed_at": null,
+    "completed_at": "2026-12-13",
     "files": "resources/js, resources/scss, resources/views, app/Http/Controllers/ContentManagement, tests, tools/execution",
-    "evidence": "Сверены четыре страницы общего шаблона и их доступные действия."
+    "evidence": "Проверены публичные документы, оглавление, навигация с клавиатуры, язык, тема обращения и предпочтение cookie. Редакционные сведения об операторе и сроках хранения требуют подтверждения владельца."
   },
   {
     "id": "REL-013",
     "title": "После Android 1.9 выпускать 2.0",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "REL-012"
     ],
     "acceptance": "Проверить переход с 1.9 на 2.0 и далее на 2.1, исключить 1.10. Номер Android должен расти.",
-    "completed_at": null,
+    "completed_at": "2026-12-13",
     "files": "android/app/build.gradle.kts, tools/deployment/build-android-release.sh, tests/Feature/Seo/InformationPagesTest.php",
-    "evidence": "Сверены настройки Gradle и условия загрузки APK."
+    "evidence": "Проверка Gradle закрепляет переход от 1.9 к 2.0 и 2.1 с ростом кода версии."
   },
   {
     "id": "REL-012",
     "title": "Использовать в Android и на портале только двухчастные номера версий",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "REL-011"
     ],
     "acceptance": "Показывать один знак после точки в приложении, имени APK, журнале и на странице загрузки. Исключить приём трёхчастных версий.",
-    "completed_at": null,
+    "completed_at": "2026-12-13",
     "files": "android/app/build.gradle.kts, resources/android, app/Services/ContentManagement/AndroidRelease.php, tests, tools/deployment/build-android-release.sh",
-    "evidence": "Сверены настройки Gradle и условия загрузки APK."
+    "evidence": "Проверены двухчастный номер Android в пакете, версия на странице, имя файла при скачивании и формат манифеста."
   },
   {
     "id": "REL-011",
     "title": "Обновить приложение Android и платформу, дополнить журнал и опубликовать выпуск",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-054"
     ],
     "acceptance": "Проверить сборку, подпись, работу на Android, публичные страницы, скачивание APK и совпадение файлов на сервере. Сохранить настройки и пользовательские данные.",
-    "completed_at": null,
+    "completed_at": "2026-12-13",
     "files": "android/, resources/android, resources/js, tools/execution, README.md, GATES.md",
-    "evidence": "Сверены исходное состояние и условия приёмки."
+    "evidence": "На основном сервере опубликовано приложение с обновлённой системной навигацией. Для актуального выпуска 1.2 проверены подпись, установка поверх 1.1, запуск и совпадение скачанного APK с манифестом."
   },
   {
     "id": "UI-054",
     "title": "Использовать шапку /about во всех макетах портала",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-053"
     ],
     "acceptance": "Сохранить настройки навигации и права, проверить первое отображение Laravel, гостевые страницы и кабинеты.",
-    "completed_at": null,
+    "completed_at": "2026-12-13",
     "files": "app, resources/js, resources/views, tools, tests",
-    "evidence": "Сверены исходное состояние и условия приёмки."
+    "evidence": "Используется единая навигация. В кабинетах проверены права, выбор компании, меню и переходы по ролям."
   },
   {
     "id": "UI-053",
     "title": "Устранить различия шапок на страницах регистрации и информации о портале",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-052"
     ],
     "acceptance": "Сверить ссылки, порядок и видимость меню /register и обеих форм с /about. Проверить настольную и мобильную навигацию.",
-    "completed_at": null,
+    "completed_at": "2026-12-13",
     "files": "resources/js/components/navigation, tests/e2e",
-    "evidence": "Сверены исходное состояние и условия приёмки."
+    "evidence": "Первый HTML и интерактивное меню регистрации на основном домене сверены с /about."
   },
   {
     "id": "UI-052",
     "title": "Полностью обновить оформление страницы выбора роли /register",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-051"
     ],
     "acceptance": "Обе роли доступны до подробных условий на телефоне. Сохранены преимущества, требования, FAQ, вход и адрес возврата. Проверить широкий экран, все языки и клавиатуру.",
-    "completed_at": null,
+    "completed_at": "2026-12-13",
     "files": "resources/js/modules/identity, resources/scss, resources/views, tests/e2e",
-    "evidence": "Сверены исходное состояние и условия приёмки."
+    "evidence": "Обе роли доступны с телефона, проверены ссылки, FAQ, адрес возврата и клавиатура в Chromium, WebKit и мобильном Chrome."
   },
   {
     "id": "REL-010",

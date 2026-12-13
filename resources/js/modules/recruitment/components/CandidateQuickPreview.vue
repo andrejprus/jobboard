@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -130,7 +131,7 @@ async function send() {
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-2">
+        <UiRegion layout="actions">
           <UiButton icon="messages" v-if="candidate.search_actions.can_message" variant="secondary" :aria-pressed="tab === 'message'" :disabled="sending" @click="tab = 'message'">
             {{ t('common.ui.send-message') }}
           </UiButton>
@@ -138,7 +139,7 @@ async function send() {
             {{ t('candidate.ui.invite-to-apply') }}
           </UiButton>
           <UiButton icon="add" variant="ghost" :disabled="sending" @click="$emit('addToList')">{{ t('candidate.search.addToList') }}</UiButton>
-        </div>
+        </UiRegion>
 
         <UiForm validation-route="audience.employer.messages.start" v-if="tab === 'message'" class="space-y-3 rounded-lg border border-subtle p-4" @submit="send">
           <FormField name="message" icon="messages" :label="t('messages.ui.write-a-message')" :error="messageError" required>

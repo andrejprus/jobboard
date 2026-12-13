@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiLink from '@/components/ui/UiLink.vue';
@@ -147,10 +148,10 @@ onScopeDispose(() => loadController?.abort());
 
 <template>
     <UiCard variant="surface" class="space-y-4 p-4 sm:p-6" :aria-label="t('company.management.documents')">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <UiRegion layout="toolbar">
             <UiHeading as="h2">{{ t('company.management.documents') }}</UiHeading>
             <UiButton v-if="!readOnly" icon="add" :disabled="busy" @click="open()">{{ t('company.management.addDocument') }}</UiButton>
-        </div>
+        </UiRegion>
         <StateBlock v-if="loading && !rows.length" state="loading" />
         <p v-else-if="!rows.length && !failure" class="text-secondary">{{ t('company.management.noDocuments') }}</p>
         <ul v-else class="divide-y divide-subtle">
@@ -160,10 +161,10 @@ onScopeDispose(() => loadController?.abort());
                     <p class="text-sm text-secondary">{{ t(`enums.company_document_type.${document.type}.label`) }} ·
                         {{ t(`enums.company_document_visibility.${document.visibility}.label`) }}</p>
                 </div>
-                <div v-if="!readOnly" class="flex flex-wrap gap-2">
+                <UiRegion v-if="!readOnly" layout="actions">
                     <UiButton variant="secondary" icon="edit" :disabled="busy" @click="open(document)">{{ t('common.ui.edit') }}</UiButton>
                     <UiButton variant="secondary" icon="delete" :disabled="busy" @click="confirmRemoval(document.id)">{{ t('common.ui.remove') }}</UiButton>
-                </div>
+                </UiRegion>
             </li>
         </ul>
         <UiPagination v-model:page="page" :last-page="lastPage" :loading="loading" size="md" compact
@@ -195,10 +196,10 @@ onScopeDispose(() => loadController?.abort());
         </UiForm>
         <div v-if="confirmation" class="space-y-2 border-t border-subtle pt-4">
             <p>{{ t('company.management.removeDocument') }}</p>
-            <div class="flex flex-wrap gap-2">
+            <UiRegion layout="actions">
                 <UiButton icon="delete" :loading="busy" @click="remove">{{ t('common.ui.remove') }}</UiButton>
                 <UiButton icon="close" variant="secondary" :disabled="busy" @click="confirmation = null">{{ t('editor.cancel') }}</UiButton>
-            </div>
+            </UiRegion>
         </div>
         <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
     </UiCard>

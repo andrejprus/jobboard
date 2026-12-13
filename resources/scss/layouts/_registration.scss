@@ -1,8 +1,9 @@
+@use '../abstracts/mixins' as ui;
+
 .registration-overview {
   --choice-inset: clamp(var(--ui-space-4), 2.2vw, var(--ui-space-8));
   --choice-rule: var(--ui-border-width) solid var(--ui-color-border);
-  display: grid;
-  gap: var(--ui-space-6);
+  @include ui.grid(space-6);
   overflow-wrap: anywhere;
 }
 
@@ -21,15 +22,12 @@
 }
 
 .registration-signin {
-  color: var(--ui-color-text-secondary);
-  font-size: var(--ui-font-secondary);
+  @include ui.secondary-text;
 }
 
 .registration-choices,
 .registration-overview .registration-help {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ui-space-4);
+  @include ui.single-column(space-4);
 }
 
 .registration-choices {
@@ -80,10 +78,7 @@
 }
 
 .registration-pitch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-4);
+  @include ui.centered-row(space-4, space-between);
 }
 
 // Две миниатюры используют местные значки профиля, организации, поиска и команды.
@@ -155,14 +150,11 @@
 
 .registration-summary {
   gap: var(--ui-space-4);
-  color: var(--ui-color-text-secondary);
-  font-size: var(--ui-font-secondary);
+  @include ui.secondary-text;
   line-height: var(--ui-line-form);
 
   li {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-space-3);
+    @include ui.centered-row(space-3);
 
     + li { margin-block-start: var(--ui-space-3); }
 

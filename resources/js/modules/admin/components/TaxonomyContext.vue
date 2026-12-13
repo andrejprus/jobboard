@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { computed, defineAsyncComponent, toRef } from 'vue';
 import UiAccordion from '@/components/ui/UiAccordion.vue';
@@ -27,10 +28,10 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
 <template>
     <div data-taxonomy-context class="min-w-0 space-y-3 border-t border-border pt-3">
         <UiLoadingState v-if="isFetching && !data" :label="t('common.ui.loading')" />
-        <div v-else-if="error" class="flex flex-wrap gap-2">
+        <UiRegion v-else-if="error" layout="actions">
             <p role="alert">{{ errorMessage(error) }}</p>
             <UiButton icon="refresh" size="sm" variant="secondary" @click="refetch()">{{ t('components.states.refresh') }}</UiButton>
-        </div>
+        </UiRegion>
         <template v-else-if="data">
             <div class="flex flex-wrap items-center gap-2">
                 <UiIcon name="category" />
@@ -70,14 +71,14 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                                 <UiFlagLabel class="min-w-32 font-semibold" :locale="translation.locale"
                                     :label="displayName(language.current, 'language', translation.locale)" />
                                 <dl class="flex flex-wrap gap-x-4 gap-y-1">
-                                    <div class="flex flex-wrap gap-2">
+                                    <UiRegion layout="actions">
                                         <dt class="flex items-center gap-1 text-muted"><UiIcon name="lucide:tag" size="inline" />{{ t('common.ui.name') }}</dt>
                                         <dd>{{ translation.label_source ? origin(translation.label_source) : t('admin.translations.noValue') }}</dd>
-                                    </div>
-                                    <div class="flex flex-wrap gap-2">
+                                    </UiRegion>
+                                    <UiRegion layout="actions">
                                         <dt class="flex items-center gap-1 text-muted"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt>
                                         <dd>{{ translation.description_source ? origin(translation.description_source) : t('admin.translations.noValue') }}</dd>
-                                    </div>
+                                    </UiRegion>
                                 </dl>
                             </li>
                         </ul>

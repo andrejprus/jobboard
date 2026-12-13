@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed } from 'vue';
 import { JobManagementSort, SortDirection } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
@@ -31,13 +32,13 @@ const sortChoices = computed(() => [
 
 <template>
   <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-    <div class="flex flex-wrap gap-2">
+    <UiRegion layout="actions">
       <UiButton icon="layout" variant="secondary" :aria-pressed="layout === 'table'" @click="layout = 'table'">{{ t('employer.jobs.table') }}</UiButton>
       <UiButton icon="layout" variant="secondary" :aria-pressed="layout === 'cards'" @click="layout = 'cards'">{{ t('employer.jobs.cards') }}</UiButton>
       <UiButton variant="secondary" :loading="refreshing" :disabled="loading && !refreshing" @click="$emit('refresh')">
         <UiIcon name="refresh" size="button" />{{ t('components.states.refresh') }}
       </UiButton>
-    </div>
+    </UiRegion>
     <div class="flex flex-wrap items-end gap-3">
       <FormField icon="sort" id="job-management-sort" :label="t('employer.jobs.sort')">
         <FormSelect :model-value="sort" :options="sortChoices" @update:model-value="$emit('sort', $event)" />

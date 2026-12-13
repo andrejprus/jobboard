@@ -1,5 +1,68 @@
 @use 'functions' as ui;
 
+// Размеры, отступы и цвета принимают имена токенов, чтобы тема оставалась динамической.
+@mixin grid($gap: null, $columns: null) {
+  display: grid;
+  grid-template-columns: $columns;
+  @if $gap { gap: ui.token($gap); }
+}
+
+// Колонка сжимается до доступной ширины даже при длинных подписях.
+@mixin single-column($gap: null) {
+  @include grid($gap, minmax(0, 1fr));
+}
+
+@mixin centered-row($gap: null, $justify: null, $display: flex, $wrap: null) {
+  display: $display;
+  flex-wrap: $wrap;
+  align-items: center;
+  justify-content: $justify;
+  @if $gap { gap: ui.token($gap); }
+}
+
+@mixin square($size) {
+  inline-size: ui.token($size);
+  block-size: ui.token($size);
+}
+
+@mixin frame($radius: radius-lg, $border: color-border) {
+  border: ui.token(border-width) solid ui.token($border);
+  border-radius: ui.token($radius);
+}
+
+@mixin surface($radius: radius-lg, $border: color-border, $fill: color-surface) {
+  @include frame($radius, $border);
+  background-color: ui.token($fill);
+}
+
+@mixin secondary-text {
+  color: ui.token(color-text-secondary);
+  font-size: ui.token(font-secondary);
+}
+
+@mixin selected {
+  background: ui.token(color-selected-bg);
+  color: ui.token(color-selected);
+  font-weight: ui.token(weight-semibold);
+}
+
+@mixin sticky-panel($inset: ui.token(space-4)) {
+  position: sticky;
+  inset-block-start: $inset;
+  max-block-size: calc(var(--ui-available-block-size) - 2 * $inset);
+  overflow: auto;
+}
+
+@mixin decorative-rings {
+  $width: ui.token(space-10);
+  $ring: $width solid color-mix(in srgb, currentColor 5%, transparent);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: $ring;
+  outline: $ring;
+  outline-offset: $width;
+}
+
 @mixin focus-ring($offset: ui.token(focus-offset)) {
   outline: ui.token(border-emphasis-width) solid ui.token(color-focus);
   outline-offset: $offset;
@@ -7,8 +70,7 @@
 
 @mixin visually-hidden {
   position: absolute;
-  inline-size: ui.token(size-visually-hidden);
-  block-size: ui.token(size-visually-hidden);
+  @include square(size-visually-hidden);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

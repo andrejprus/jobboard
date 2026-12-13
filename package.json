@@ -3,6 +3,8 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "views:generate": "node tools/views/compile.mjs",
+        "check:views": "node tools/views/compile.mjs --check",
         "build": "vite build",
         "analyze:bundle": "vite build --mode analyze --outDir build-analysis/bundle",
         "dev": "vite",
@@ -20,7 +22,7 @@
         "test:e2e": "node tools/testing/run-browser.mjs",
         "test:a11y": "node tools/testing/run-browser.mjs --isolate tests/e2e/accessibility.spec.js tests/e2e/wcag.spec.js tests/e2e/wcag-interactions.spec.js",
         "test:visual": "playwright test --config playwright.visual.config.js",
-        "check:architecture": "node tools/architecture/check.mjs",
+        "check:architecture": "npm run check:views && node tools/architecture/check.mjs",
         "check:components": "node tools/architecture/frontend.mjs",
         "check:navigation-actions": "node tools/architecture/navigation-actions.mjs",
         "check:input-actions": "node tools/architecture/input-actions.mjs && node tools/architecture/field-icons.mjs",

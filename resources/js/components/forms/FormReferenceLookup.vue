@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
 import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import { searchDebounceMs } from '@/composables/searchDebounce';
@@ -8,6 +8,7 @@ import FormCombobox from './FormCombobox.vue';
 import FormMultiSelect from './FormMultiSelect.vue';
 import InputActionButton from './lazyInputActionButton';
 import { fieldIcon } from './fieldIcons';
+import { useOptionSearch } from './useOptionSearch';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps<{
@@ -29,25 +30,48 @@ type Choice = { value: string; label: string; entry?: PublicReferenceEntry; key?
 const language = useLanguageStore();
 const query = ref('');
 const opened = ref(false);
-const loading = ref(false);
-const failed = ref(false);
 const labelFailed = ref(false);
 const retry = ref(0);
-const rows = shallowRef<Choice[]>([]);
+const { rows, loading, failed, loadMore } = useOptionSearch<Choice>(
+    [opened, query, () => language.current, () => props.parentId, () => props.kind, retry],
+    () => {
+        if (!opened.value) return;
+        const term = Array.from(query.value.trim()).slice(0, 100).join('') || undefined;
+        return {
+            delay: query.value ? searchDebounceMs : 0,
+            fetch: (signal, page) => fetchPage(signal, undefined, term, page),
+        };
+    },
+);
 const selected = shallowRef<Choice[]>([]);
 const catalog = computed(() => ['categories', 'subcategories', 'professions'].includes(props.kind));
 const icon = computed(() => fieldIcon(props.kind, 'search'));
-const choices = computed(() => rows.value.filter(({ value }) => !props.exclude?.includes(value)));
-const multipleOptions = computed(() => [...selected.value, ...choices.value.filter((row) => !selected.value.some((item) => item.value === row.value))]);
+const choices = computed(() => {
+    if (!props.exclude?.length) return rows.value;
+    const excluded = new Set(props.exclude);
+    return rows.value.filter(({ value }) => !excluded.has(value));
+});
+const multipleOptions = computed(() => {
+    const chosen = new Set(selected.value.map(({ value }) => value));
+    return [...selected.value, ...choices.value.filter(({ value }) => !chosen.has(value))];
+});
+// The combobox closes before it emits select. Keep its choices until the parent applies v-model.
+let pendingChoices: Choice[] = [];
+function applySelection(value: string | string[], choices: Choice[]) {
+    pendingChoices = choices;
+    model.value = value;
+    nextTick(() => { pendingChoices = []; });
+}
 const many = computed({
     get: () => Array.isArray(model.value) ? model.value : [],
-    set: (value: string[]) => { model.value = value; },
+    set: (value: string[]) => applySelection(value, rows.value),
 });
 const single = computed(() => typeof model.value === 'number' ? String(model.value)
     : typeof model.value === 'string' && model.value ? model.value : undefined);
 
 function selectChoice(choice: Choice) {
-    model.value = choice.key ?? choice.value;
+    const value = choice.key ?? choice.value;
+    applySelection(value, [{ ...choice, value }]);
     emit('selection', choice.entry);
 }
 
@@ -94,65 +118,44 @@ async function fetchPage(signal: AbortSignal, keys?: string[], term?: string, pa
     return { items: result.data.data.flatMap((entry) => options(entry, key)), last: result.data.meta.last_page };
 }
 
-let loadMore: (() => Promise<void>) | undefined;
-
-watch([opened, query, () => language.current, () => props.parentId, () => props.kind, retry], ([active, term], _, onCleanup) => {
-    loadMore = undefined;
-    rows.value = [];
-    loading.value = Boolean(active);
-    failed.value = false;
-    if (!active) return;
-    const controller = new AbortController();
-    const normalized = Array.from(term.trim()).slice(0, 100).join('') || undefined;
-    let page = 1;
-    const fetchNext = async () => {
-        if (controller.signal.aborted) return;
-        loading.value = true;
-        try {
-            const result = await fetchPage(controller.signal, undefined, normalized, page);
-            if (controller.signal.aborted) return;
-            rows.value = [...rows.value, ...result.items];
-            page++;
-            loadMore = page <= result.last ? fetchNext : undefined;
-        } catch {
-            if (!controller.signal.aborted) failed.value = true;
-        } finally {
-            if (!controller.signal.aborted) loading.value = false;
-        }
-    };
-    const timer = setTimeout(fetchNext, term ? searchDebounceMs : 0);
-    onCleanup(() => { clearTimeout(timer); controller.abort(); });
-});
-
 const keys = computed(() => single.value ? [single.value] : many.value);
 const positionParent = computed(() => props.kind === 'positions' ? props.parentId : undefined);
 watch([keys, () => language.current, () => props.kind, positionParent, retry], async ([values, locale, kind], previous, onCleanup) => {
     labelFailed.value = false;
     const sameSet = previous?.[2] === kind && previous?.[3] === positionParent.value;
-    const known = sameSet && previous?.[1] === locale && previous?.[4] === retry.value ? [...selected.value, ...rows.value] : [];
-    const retained = sameSet ? selected.value : [];
-    selected.value = values.map((value) => retained.find((item) => item.value === value)
-        ?? known.find((item) => item.value === value)
+    const retained = new Map((sameSet ? selected.value : []).map((item) => [item.value, item]));
+    const known = new Map<string, Choice>();
+    function remember(items: Choice[]) {
+        for (const item of items) {
+            if (!known.has(item.value)) known.set(item.value, item);
+        }
+    }
+    if (sameSet && previous?.[1] === locale && previous?.[4] === retry.value) {
+        remember(pendingChoices);
+        remember(selected.value);
+        remember(rows.value);
+    }
+    const unavailable = (value: string) => ({ value, label: props.preserveLegacy ? value : language.text('common.reference.unavailable') });
+    selected.value = values.map((value) => retained.get(value) ?? known.get(value)
         ?? { value, label: props.preserveLegacy ? value : language.text('common.ui.loading') });
-    const missing = values.filter((value) => !known.some((row) => row.value === value));
+    const missing = values.filter((value) => !known.has(value));
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     try {
         for (let offset = 0; offset < missing.length; offset += 20) {
-            known.push(...(await fetchPage(controller.signal, missing.slice(offset, offset + 20))).items);
+            const result = await fetchPage(controller.signal, missing.slice(offset, offset + 20));
+            if (controller.signal.aborted) return;
+            remember(result.items);
         }
         if (controller.signal.aborted) return;
-        selected.value = values.map((value) => known.find((row) => row.value === value)
-            ?? { value, label: props.preserveLegacy ? value : language.text('common.reference.unavailable') });
+        selected.value = values.map((value) => known.get(value) ?? unavailable(value));
         emit('label', selected.value[0]?.label);
         if (props.multiple) emit('labels', Object.fromEntries(selected.value.map(({ value, label }) => [value, label])));
         emit('resolved', selected.value[0]?.entry);
     } catch {
         if (controller.signal.aborted) return;
         labelFailed.value = true;
-        selected.value = values.map((value) => retained.find((item) => item.value === value)
-            ?? known.find((item) => item.value === value)
-            ?? { value, label: props.preserveLegacy ? value : language.text('common.reference.unavailable') });
+        selected.value = values.map((value) => retained.get(value) ?? known.get(value) ?? unavailable(value));
     }
 }, { immediate: true });
 
@@ -160,7 +163,7 @@ const search = computed(() => ({
     icon: icon.value, filter: false, optionsLoading: loading.value, maxlength: props.multiple ? 100 : Math.max(100, selected.value[0]?.label.length ?? 0), 'aria-autocomplete': 'list',
     placeholder: language.text('common.fields.search'),
     emptyMessage: language.text(failed.value ? 'common.reference.unavailable' : loading.value ? 'common.ui.loading' : 'components.ui.no-matching-options'),
-    onMore: () => { if (!loading.value && !failed.value) void loadMore?.(); },
+    onMore: loadMore,
     onOpen: () => { opened.value = true; },
     onClose: () => { opened.value = false; query.value = ''; },
     onSearch: (term: string) => { query.value = term; },

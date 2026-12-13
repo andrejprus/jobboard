@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
-import { computed, inject, nextTick, ref, watch, type Ref } from 'vue';
+import { computed, inject, nextTick, ref, useTemplateRef, watch, type Ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -21,7 +21,7 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const { text: t } = useLanguageStore();
-const filters = ref<InstanceType<typeof UiRegion> | null>(null);
+const filters = useTemplateRef<InstanceType<typeof UiRegion>>('filters');
 const confirmedAll = ref(false);
 const selectedCompany = inject<Ref<{ id: number } | undefined>>('selectedEmployerCompany', ref(undefined));
 const company = computed(() => {

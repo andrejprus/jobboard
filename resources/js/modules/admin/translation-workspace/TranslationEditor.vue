@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
-import { computed, defineAsyncComponent, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onMounted, onScopeDispose, ref, useTemplateRef, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
@@ -44,7 +45,7 @@ const record = ref<TranslationRow>(props.row);
 const sourceLocale = computed(() => record.value.source_locale ?? (props.adapter ? undefined : 'en'));
 const value = ref(props.row.text ?? '');
 const comment = ref('');
-const editor = ref<HTMLElement | null>(null);
+const editor = useTemplateRef<HTMLElement>('editor');
 const suggestionsOpen = ref(false);
 const previewOpen = ref(false);
 const busy = ref(false);
@@ -266,14 +267,14 @@ watch(() => props.row, (row) => {
               <FormField v-if="mayComment" id="translation-comment" name="comment" :label="t('editor.scorecardComment')" :error="errors.comment" :disabled="busy">
                 <FormTextarea v-model="comment" rows="2" maxlength="2000" dir="auto" />
               </FormField>
-              <div v-if="mayEdit" class="flex flex-wrap gap-2">
+              <UiRegion v-if="mayEdit" layout="actions">
                 <UiButton icon="save" type="submit" :disabled="!allowSave" data-test="translation-save">
                   {{ t('offers.save') }}
                 </UiButton>
                 <UiButton icon="save" v-if="!adapter" variant="secondary" :disabled="!allowSave" aria-keyshortcuts="Control+Shift+S Meta+Shift+S" @click="save(true)">
                   {{ t('admin.translations.saveNext') }}
                 </UiButton>
-              </div>
+              </UiRegion>
             </UiForm>
             <p v-if="dirty" class="text-sm text-warning" role="status">{{ t('admin.translations.unsaved') }}</p>
             <section v-if="!adapter" v-show="suggestionsOpen" id="translation-suggestions">
@@ -315,14 +316,14 @@ watch(() => props.row, (row) => {
                 </div>
                 <div v-if="revision.previous_text !== null || revision.text !== null" class="grid gap-3"
                   :class="{ 'sm:grid-cols-2': revision.previous_text !== null && revision.text !== null }">
-                  <div v-if="revision.previous_text !== null" class="ui-section-flow">
+                  <UiRegion v-if="revision.previous_text !== null" layout="flow">
                     <p class="text-sm font-medium">{{ t('offers.previous') }}</p>
                     <del :lang="record.locale" dir="auto" class="whitespace-pre-wrap wrap-anywhere">{{ revision.previous_text }}</del>
-                  </div>
-                  <div v-if="revision.text !== null" class="ui-section-flow">
+                  </UiRegion>
+                  <UiRegion v-if="revision.text !== null" layout="flow">
                     <p class="text-sm font-medium">{{ t('admin.translations.target') }}</p>
                     <ins :lang="record.locale" dir="auto" class="whitespace-pre-wrap wrap-anywhere">{{ revision.text }}</ins>
-                  </div>
+                  </UiRegion>
                 </div>
                 <p v-if="revision.comment" class="text-sm text-secondary wrap-anywhere">{{ revision.comment }}</p>
                 <UiButton icon="restore" v-if="canRestore && revision.revision !== record.revision && revision.text"

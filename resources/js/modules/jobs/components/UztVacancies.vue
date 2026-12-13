@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -37,10 +38,10 @@ function payLabel(item: UztVacancy) {
             </div>
             <p class="flex items-center gap-1 font-semibold"><UiIcon name="lucide:banknote" size="inline" /> {{ payLabel(item) }}</p>
             <p v-if="item.summary" lang="lt">{{ item.summary }}</p>
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <UiRegion layout="toolbar">
                 <span class="text-sm text-secondary">{{ classification(item) }}</span>
                 <UiButton icon="external" :href="item.url" rel="noopener noreferrer" class="whitespace-normal">{{ t('jobs.uzt.apply') }}</UiButton>
-            </div>
+            </UiRegion>
             <p class="border-t border-subtle pt-3 text-xs leading-relaxed text-secondary">
                 <UiLink purpose="reference" :href="item.source_url" external>{{ t('jobs.uzt.source') }}</UiLink>
                 <UiLink purpose="reference" :href="item.license_url" external class="mx-1">{{ t('jobs.uzt.license') }}</UiLink>

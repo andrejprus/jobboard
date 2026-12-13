@@ -7,7 +7,6 @@ use App\Exceptions\Identity\AccountSuspended;
 use Illuminate\Foundation\ViteException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
-use Illuminate\View\ViewException;
 use Symfony\Component\HttpFoundation\AcceptHeader;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -44,8 +43,7 @@ final class LocalizedHttpError
             if ($request->isMethod('GET') && ($status === 403 || ($status === 404 && $request->routeIs('web.public.not-found')))) {
                 try {
                     $content = view('app', ['pageTitle' => $title, 'noIndex' => true, 'robotsDirective' => $robots, 'recovery' => $recovery])->render();
-                } catch (ViewException $error) {
-                    throw_unless($error->getPrevious() instanceof ViteException, $error);
+                } catch (ViteException) {
                     // The recovery document stays available if the compiled application is unavailable.
                 }
             }

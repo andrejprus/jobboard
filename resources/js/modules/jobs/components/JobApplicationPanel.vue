@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref } from 'vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import { defineAsyncComponent, useTemplateRef } from 'vue';
 import type { ApplicationSubmissionResponse, PublicJob } from '@/types/openapi.generated';
 import UiLink from '@/components/ui/UiLink.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -27,17 +28,17 @@ defineEmits<{ retry: []; apply: []; submitted: [result: ApplicationSubmissionRes
 const applicationOpen = defineModel<boolean>('open', { required: true });
 const authStore = useAuthStore();
 const { text: t } = useLanguageStore();
-const applicationResult = ref<HTMLElement>();
+const applicationResult = useTemplateRef<HTMLElement>('applicationResult');
 defineExpose({ focusResult: () => applicationResult.value?.focus() });
 </script>
 
 <template>
   <div v-if="ownsJob" class="mt-4 space-y-3 text-sm" data-test="owner-links">
     <p class="text-secondary">{{ t('jobs.ui.you-posted-this-job') }}</p>
-    <div class="flex flex-wrap gap-2">
+    <UiRegion layout="actions">
       <UiButton icon="candidate-search" variant="secondary" :to="{ name: 'candidate-match', params: { id: job.id } }">{{ t('jobs.ui.view-matching-candidates') }}</UiButton>
       <UiButton icon="resume" variant="secondary" :to="{ name: 'employer.candidates', query: { company_id: job.company.id, job_id: job.id } }">{{ t('jobs.ui.view-applications') }}</UiButton>
-    </div>
+    </UiRegion>
   </div>
 
   <p v-else-if="isClosed && !application" class="mt-4 text-sm text-secondary" data-test="closed">{{ t('jobs.detail.applicationsClosed') }}</p>

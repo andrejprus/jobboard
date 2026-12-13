@@ -187,7 +187,7 @@ return [
     UpdatePreferredLocale::class => ['CandidateProfiles'],
     CompanyCatalog::class => ['Jobs', 'Seo'],
     PublicEditorial::class => ['Seo'],
-    JobDiscoveryKind::class => ['Seo'],
+    JobDiscoveryKind::class => ['Seo', 'ContentManagement'],
     ReferenceKind::class => ['Candidates', 'Jobs', 'Seo'],
     JobLifecycle::class => ['Analytics'],
     JobStatus::class => ['Seo'],

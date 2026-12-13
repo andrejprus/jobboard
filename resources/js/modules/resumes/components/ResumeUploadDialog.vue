@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref } from 'vue';
 import { validationErrors } from '@/components/forms/validationErrors';
@@ -146,14 +147,14 @@ async function save() {
         <UiForm :validation-route="type === 'metadata' ? 'audience.candidate.resumes.update' : type === 'version' ? 'audience.candidate.resumes.versions.store' : 'audience.candidate.resumes.store'" class="space-y-4" @submit="save">
             <FormErrorSummary :errors="errors" :field-ids="fieldIds" focus-on-error />
             <template v-if="type !== 'version'">
-                <div class="grid gap-4 sm:grid-cols-2">
+                <UiRegion layout="columns">
                     <FormField id="candidate-resume-title" name="title" :label="t('resumes.library.title')" :error="errors.title" required :disabled="pending">
                         <FormInput v-model.trim="title" maxlength="150" data-autofocus />
                     </FormField>
                     <FormField id="candidate-resume-visibility" name="visibility" :label="t('resumes.library.visibility')" :error="errors.visibility" required :disabled="pending">
                         <EnumSelect v-model="visibility" :group="PublicEnumGroup.ResumeVisibility" :fallback-keys="resumeVisibilityLabels" />
                     </FormField>
-                </div>
+                </UiRegion>
                 <FormField id="candidate-resume-language" name="language" :label="t('resumes.language')" :error="errors.language" required :disabled="pending">
                     <FormLanguageSelect v-model="language" :allow-legacy="type === 'metadata'" />
                 </FormField>
@@ -162,10 +163,10 @@ async function save() {
                 </FormField>
             </template>
             <template v-if="type !== 'metadata'">
-                <div class="flex flex-wrap gap-2">
+                <UiRegion layout="actions">
                     <UiButton icon="upload" type="button" :variant="mode === 'upload' ? 'primary' : 'secondary'" :aria-pressed="mode === 'upload'" :disabled="pending" @click="mode = 'upload'">{{ t('common.ui.upload-a-file') }}</UiButton>
                     <UiButton icon="add" type="button" :variant="mode === 'build' ? 'primary' : 'secondary'" :aria-pressed="mode === 'build'" :disabled="pending" @click="mode = 'build'">{{ t('resumes.ui.build-a-resume') }}</UiButton>
-                </div>
+                </UiRegion>
                 <div v-if="fileUpload || step === 'identity'" class="grid min-w-0 gap-4 sm:grid-cols-2">
                     <FormField v-for="item in resumeOccupationFields" :key="item.field" :id="`candidate-resume-${item.field}`"
                         :class="{ 'sm:col-span-2': item.field === 'profession_code' }" class="min-w-0"
@@ -185,12 +186,12 @@ async function save() {
             <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="t('resumes.library.uploading')" show-value />
             <p v-if="canceled" role="status" class="text-sm text-secondary">{{ t('resumes.library.uploadCanceled') }}</p>
             <p v-if="issue && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ issue }}</p>
-            <div class="flex flex-wrap gap-2">
+            <UiRegion layout="actions">
                 <UiButton icon="save" v-if="saveAvailable" type="submit" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
                     :loading-label="t('common.saving')">{{ t(pending && !fileUpload ? 'common.saving' : 'resumes.ui.save-resume') }}</UiButton>
                 <UiButton icon="close" v-if="pending && fileUpload" type="button" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
                 <UiButton icon="close" v-else type="button" variant="secondary" :disabled="pending" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
-            </div>
+            </UiRegion>
         </UiForm>
     </UiModal>
 </template>

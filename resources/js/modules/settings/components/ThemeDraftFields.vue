@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import FormGroup from '@/components/forms/FormGroup.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -90,7 +91,7 @@ async function copyColor(role: keyof PlatformThemeTokens, id: string) {
     <p class="text-sm text-secondary">
       {{ t('platform_theme.typography.help', undefined, { minimum: minimumTypeSize, maximum: maximumTypeSize }) }}
     </p>
-    <div class="grid gap-4 sm:grid-cols-2">
+    <UiRegion layout="columns">
       <FormField icon="document" v-for="role in typographyRoles" :key="role" v-slot="{ id }" :name="'typography.' + role" :label="t(typographyFields[role].label)"
         :error="errors['typography.' + role]" :disabled="disabled" required>
         <FormInput v-model="typographyDraft[role]" type="number" :min="minimumTypeSize" :max="maximumTypeSize"
@@ -103,7 +104,7 @@ async function copyColor(role: keyof PlatformThemeTokens, id: string) {
           </template>
         </FormInput>
       </FormField>
-    </div>
+    </UiRegion>
     <UiButton type="button" variant="ghost" size="sm" icon="restore" :disabled="disabled" @click="typographyDraft = { ...defaultTypography }">
       {{ t('platform_theme.reset_group', undefined, { group: t('platform_theme.typography.title') }) }}
     </UiButton>

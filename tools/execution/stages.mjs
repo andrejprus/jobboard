@@ -25,6 +25,8 @@ export const stages = {
     'faq-library': stage([npm('test', '--', 'resources/js/modules/public/tests'), npm('check:localization')], [feature('Seo/InformationPagesTest.php'), browser('faq-page')]),
     'page-composition': stage([...gates.architecture, npm('check:visual-coverage')], [npm('check:types'), ...gates.design]),
     'mobile-release': stage([feature('Seo/InformationPagesTest.php')], [browser('app-download')]),
+    'contact-design': stage([npm('check:styles'), npm('check:types')], [browser('contact-page', 'public-help')]),
+    'vue-views': stage([npm('check:views'), npm('check:navigation-actions'), feature('Seo/InformationPagesTest.php')], [feature('LocalizationDocumentsTest.php'), browser('public-policies')]),
     'policy-pages': stage([npm('check:styles'), feature('Seo/InformationPagesTest.php')], [browser('policy-pages', 'text-spacing')]),
     'register-guide': stage([npm('check:styles'), npm('test', '--', 'resources/js/modules/identity/tests')], [
         feature('Seo/InformationPagesTest.php'), browser('registration-guide'),
@@ -158,6 +160,8 @@ const taskOverrides = {
     'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',
     'JOB-009': 'occupation-tree', 'JOB-010': 'occupation-tree',
     'REL-012': 'mobile-release', 'REL-013': 'mobile-release',
+    'UI-058': 'page-composition',
+    'UI-056': 'contact-design', 'UI-057': 'vue-views', 'QA-090': 'vue-views',
     'UI-055': 'policy-pages',
     'UI-052': 'register-guide', 'UI-053': 'common-header', 'UI-054': 'common-header', 'REL-011': 'deployment',
     'UI-049': 'place-labels', 'UI-050': 'faq-library', 'UI-051': 'faq-library',

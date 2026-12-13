@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -11,7 +12,7 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-    <section class="ui-section-flow">
+    <UiRegion as="section" layout="flow">
         <UiHeading as="h2" size="md">{{ t('company.manager.field.public_team_members') }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
             <UiCard variant="surface" as="li" v-for="member in members" :key="member.id" class="ui-section-flow content-start p-4">
@@ -29,5 +30,5 @@ const { text: t } = useLanguageStore();
                 </div>
             </UiCard>
         </ul>
-    </section>
+    </UiRegion>
 </template>

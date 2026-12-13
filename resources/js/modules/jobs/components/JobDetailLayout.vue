@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, useTemplateRef, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -8,10 +8,10 @@ defineProps<{ showApplyShortcut: boolean; applyLabel: string }>();
 defineEmits<{ apply: [] }>();
 
 const { text: t } = useLanguageStore();
-const applyPanel = ref<HTMLElement>();
-const reportPanel = ref<HTMLElement>();
-const mobileAction = ref<HTMLElement>();
-const sidebar = ref<HTMLElement>();
+const applyPanel = useTemplateRef<HTMLElement>('applyPanel');
+const reportPanel = useTemplateRef<HTMLElement>('reportPanel');
+const mobileAction = useTemplateRef<HTMLElement>('mobileAction');
+const sidebar = useTemplateRef<HTMLElement>('sidebar');
 const sidebarFits = ref(false);
 const sidebarClearance = 64;
 watch(sidebar, (element, _, onCleanup) => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import ContactMessageList from '../components/ContactMessageList.vue';
-import { computed, nextTick, onScopeDispose, ref, watch } from 'vue';
+import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
@@ -37,7 +37,7 @@ watch(status, () => { page.value = 1; }, { flush: 'sync' });
 const saving = ref<number | null>(null);
 const result = ref('');
 const failure = ref('');
-const notice = ref<InstanceType<typeof UiRegion> | null>(null);
+const notice = useTemplateRef<InstanceType<typeof UiRegion>>('notice');
 const abort = new AbortController();
 onScopeDispose(() => abort.abort());
 

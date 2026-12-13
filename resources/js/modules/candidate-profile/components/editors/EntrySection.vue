@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
@@ -253,10 +254,10 @@ function fieldId(path) {
                     :model-value="Boolean(draft.remove_asset_ids?.includes(asset.id))" :disabled="pending"
                     :label="t('candidate.ui.remove-value1', undefined, { value1: asset.name })" @update:model-value="assetRemoval(asset)" />
             </fieldset>
-            <div class="flex flex-wrap gap-2">
+            <UiRegion layout="actions">
                 <UiButton type="submit" :class="primary" :disabled="pending"><UiIcon name="save" size="inline" /> {{ t('candidate.ui.save-value1', undefined, { value1: (category.singular) }) }}</UiButton>
                 <UiButton variant="secondary" type="button" :class="button" :disabled="pending" @click="editor = null; problem = ''"><UiIcon name="close" size="inline" /> {{ t('editor.cancel') }}</UiButton>
-            </div>
+            </UiRegion>
         </UiForm>
 
         <StateBlock v-if="busy" state="loading" />

@@ -90,13 +90,14 @@ artifact('api.json', api.map(operation => {
     return { ...operation, schema: contracts[operation.name]?.schema ?? null };
 }));
 
-const files = readdirSync(new URL('resources/js/', root), { recursive: true, withFileTypes: true })
+const files = ['resources/js/', 'resources/views/'].flatMap(source =>
+    readdirSync(new URL(source, root), { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile() && entry.name.endsWith('.vue'))
     .map((entry) => relative(cwd, join(entry.parentPath, entry.name)).split(sep).join('/'))
     .sort(sort);
 const componentRows = files.map((path) => {
     const view = frontend.filter((route) => route.component === path).map(({ name }) => name).filter(Boolean);
-    const kind = path.includes('/pages/') ? 'Страница' : path.includes('/layouts/') ? 'Макет' : path.startsWith('resources/js/components/') ? 'Общий' : 'Модульный';
+    const kind = path.startsWith('resources/views/') ? 'Серверный' : path.includes('/pages/') ? 'Страница' : path.includes('/layouts/') ? 'Макет' : path.startsWith('resources/js/components/') ? 'Общий' : 'Модульный';
     const typed = /<script[^>]+lang=["']ts["']/u.test(readFileSync(new URL(path, root), 'utf8'));
     return { path, kind, typed, routes: view };
 });
@@ -108,7 +109,7 @@ for (const { component, path } of vuePages) {
     if (!component?.includes('/pages/')) throw new Error('Вынесите страницу маршрута ' + path + ' в каталог pages модуля.');
 }
 const layoutPaths = [...new Set(vuePages.map(({ layout }) => layout).filter(Boolean))].sort(sort);
-const vueModule = (path) => path?.match(/^resources\/js\/modules\/([^/]+)/u)?.[1] ?? 'shared';
+const vueModule = (path) => path?.startsWith('resources/views/') ? 'server-views' : path?.match(/^resources\/js\/modules\/([^/]+)/u)?.[1] ?? 'shared';
 const visualScenarios = new Map(visualPages.map((page) => [page.route, page]));
 const routeAudit = routeAuditManifest(vuePages);
 const auditByRoute = new Map(routeAudit.map((entry) => [entry.name, entry]));

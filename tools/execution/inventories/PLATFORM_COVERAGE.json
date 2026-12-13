@@ -362,6 +362,15 @@
       "enumCases": 32
     },
     {
+      "module": "server-views",
+      "pages": 0,
+      "components": 52,
+      "apiOperations": 0,
+      "factories": 0,
+      "translatedEnums": 0,
+      "enumCases": 0
+    },
+    {
       "module": "settings",
       "pages": 7,
       "components": 20,
@@ -373,7 +382,7 @@
     {
       "module": "shared",
       "pages": 0,
-      "components": 177,
+      "components": 178,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,

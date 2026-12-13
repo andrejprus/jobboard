@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, nextTick, onMounted, ref, useId, watch } from 'vue';
@@ -140,7 +141,7 @@ onMounted(accounts.load);
     <UiModal :open="editing !== null" :title="t('admin.avatar-media.choose')" :description="editing?.name" :busy="saving" size="lg" @close="editing = null">
       <div v-if="editing" class="space-y-4">
         <UiAlert v-if="assignmentError" variant="danger" :message="assignmentError" announce />
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <UiRegion layout="toolbar">
           <div class="flex min-w-0 items-center gap-3">
             <UiAvatar :name="editing.name" :src="selection?.preview_url ?? ''" :size="64" decorative />
             <p class="min-w-0 wrap-anywhere text-sm">
@@ -151,7 +152,7 @@ onMounted(accounts.load);
           <UiButton icon="delete" v-if="selection" variant="ghost" :disabled="saving" @click="selection = null">
             {{ t('admin.avatar-media.remove-assignment') }}
           </UiButton>
-        </div>
+        </UiRegion>
         <AvatarPicker validation-route="audience.admin.avatar-media.index" v-model="selection" :items="choices.data.value ?? []" :loading="choices.loading.value"
           :form-id="pickerForm" :user-id="editing.id" :selection-error="selectionError" @save="save"
           :error="choices.error.value" :error-state="choices.errorState.value" :disabled="saving"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed, ref, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { formatNumber } from '@/localization/format';
@@ -116,7 +117,7 @@ watch(() => props.locale, () => selectModule(null));
                 <p v-if="enumCase.missing_languages.length" class="text-sm text-secondary">
                   {{ t('admin.translations.missingLanguages', undefined, { languages: enumCase.missing_languages.join(', ') }) }}
                 </p>
-                <div class="flex flex-wrap gap-2">
+                <UiRegion layout="actions">
                   <UiButton icon="edit" variant="secondary" size="sm" :loading="loadingKey === enumCase.translation_key" :disabled="Boolean(loadingKey)"
                     :aria-label="t('admin.translations.openKey', undefined, { key: enumCase.translation_key })" @click="emit('edit', enumCase.translation_key)">
                     {{ t('admin.translations.editLabel') }}
@@ -124,7 +125,7 @@ watch(() => props.locale, () => selectModule(null));
                   <UiButton icon="edit" v-if="enumCase.description_key" variant="secondary" size="sm" :loading="loadingKey === enumCase.description_key"
                     :disabled="Boolean(loadingKey)" :aria-label="t('admin.translations.openKey', undefined, { key: enumCase.description_key })"
                     @click="emit('edit', enumCase.description_key)">{{ t('admin.translations.editDescription') }}</UiButton>
-                </div>
+                </UiRegion>
               </li>
             </ul>
           </template>

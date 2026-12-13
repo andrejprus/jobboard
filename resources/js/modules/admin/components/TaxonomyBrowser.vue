@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -25,7 +26,7 @@ const language = useLanguageStore();
 const { text: t } = language;
 const { search, applied, pending, apply } = useReferenceSearch();
 const issue = ref<TaxonomyIssue>();
-const problemList = ref<HTMLElement>();
+const problemList = useTemplateRef<HTMLElement>('problemList');
 const health = props.quality ? useTaxonomyQuality() : null;
 const data = computed(() => health?.data.value);
 const numbers = (value: number) => formatNumber(value, {}, language.current);
@@ -49,12 +50,12 @@ async function selectIssue(key: TaxonomyIssue) {
 <template>
     <UiCard variant="surface" class="min-w-0 space-y-4 p-4 sm:p-6">
         <template v-if="health">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <UiRegion layout="toolbar">
                 <UiHeading>{{ t('admin.taxonomy.summary') }}</UiHeading>
                 <UiButton icon="refresh" variant="secondary" size="sm" :loading="health.isFetching.value" @click="health.refetch()">
                     {{ t('components.states.refresh') }}
                 </UiButton>
-            </div>
+            </UiRegion>
             <p v-if="health.error.value" role="alert">{{ errorMessage(health.error.value) }}</p>
             <UiLoadingState v-if="health.isFetching.value && !data" layout="dashboard" :label="t('common.ui.loading')" />
             <template v-if="data">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { FormMultiSelect, FormRichTextEditor, FormTextarea } from '@/components/forms';
 import { UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
@@ -40,12 +41,12 @@ function updateList(field: keyof typeof taskLists | 'benefit_codes', value: unkn
     <JobField v-if="options.references.benefits?.length || form.benefit_codes.length" :model-value="form.benefit_codes" name="benefit_codes"
       :label="t('company.public.field.benefits')" :errors="errors" :control="FormMultiSelect"
       :options="optionRows(options.references.benefits, 'code', form.benefit_codes)" @update:model-value="updateList('benefit_codes', $event)" />
-    <div class="grid gap-4 sm:grid-cols-2">
+    <UiRegion layout="columns">
       <JobField v-for="(labelKey, name) in taskLists" :key="name" :name="name" :label="t(labelKey)"
         :description="t('jobForm.requirements.listHint')" :errors="errors">
         <FormTextList :model-value="form[name]" @update:model-value="updateList(name, $event)" />
       </JobField>
-    </div>
+    </UiRegion>
     <JobField name="hiring_process_document" :label="t('editor.hiringProcess')" :errors="errors">
       <FormRichTextEditor icon="document" format="json" :model-value="form.hiring_process_document ?? form.hiring_process"
         @update:model-value="updateHiringProcess" />

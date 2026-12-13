@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import type { IconName } from '@/components/icons/registry';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -62,7 +62,7 @@ const choices = computed(() => ['', ...categories.value].map((name) => ({
 const visibleGroups = computed(() => [...groups.value]
     .filter(([name]) => !category.value || category.value === name)
     .map(([name, items]) => ({ name, items, icon: categoryIcons.value.get(name) ?? 'help' as const })));
-const results = ref<HTMLElement>();
+const results = useTemplateRef<HTMLElement>('results');
 async function selectCategory(name: string) {
     category.value = name;
     await nextTick();

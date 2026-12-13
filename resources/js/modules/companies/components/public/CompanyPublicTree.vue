@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed } from 'vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import CompanyPublicBranch from './CompanyPublicBranch.vue';
@@ -17,10 +18,10 @@ const roots = computed(() => {
 </script>
 
 <template>
-    <section v-if="roots.length" class="ui-section-flow">
+    <UiRegion as="section" v-if="roots.length" layout="flow">
         <UiHeading as="h2" size="md">{{ heading }}</UiHeading>
         <ol class="space-y-2">
             <CompanyPublicBranch v-for="root in roots" :key="root.id" :node="root" :icon="icon" class="ui-surface p-4" />
         </ol>
-    </section>
+    </UiRegion>
 </template>

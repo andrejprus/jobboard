@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { ApplicationMethod, ScreeningQuestionType } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
@@ -35,13 +36,13 @@ const { text: uiText } = useLanguageStore();
 
     <section class="grid gap-4">
       <UiHeading as="h2" size="md">{{ uiText('jobForm.ui.recruitment-contact') }}</UiHeading>
-      <div class="grid gap-4 sm:grid-cols-2">
+      <UiRegion layout="columns">
         <JobField v-model="form.contact.visibility" name="contact.visibility" :label="uiText('jobForm.ui.contact-visibility')" :errors="errors"
           :control="FormSelect" :options="enumRows(options.contact_visibilities, uiText)" />
         <JobField v-model="form.contact.name" name="contact.name" :label="uiText('jobForm.ui.contact-name')" :errors="errors" :maxlength="150" />
         <JobField v-model="form.contact.email" name="contact.email" :label="uiText('jobForm.ui.contact-email')" :errors="errors" :control="FormEmailInput" />
         <JobField v-model="form.contact.phone" name="contact.phone" :label="uiText('jobForm.ui.contact-phone')" :errors="errors" :control="FormPhoneInput" :maxlength="35" />
-      </div>
+      </UiRegion>
     </section>
 
     <fieldset v-if="form.application.method !== ApplicationMethod.External || form.screening_questions.length" class="grid gap-3">
@@ -57,10 +58,10 @@ const { text: uiText } = useLanguageStore();
           :options="enumRows(options.question_types, uiText)" />
         <JobField v-if="[ScreeningQuestionType.Single, ScreeningQuestionType.Multiple].includes(item.type)" :name="`screening_questions.${index}.choices`" :label="uiText('jobForm.ui.answer-choices')"
           :description="uiText('jobForm.application.choiceRequirements')" :errors="errors"><FormTextList v-model="item.choices" /></JobField>
-        <div v-if="item.type === ScreeningQuestionType.Number" class="grid gap-4 sm:grid-cols-2">
+        <UiRegion v-if="item.type === ScreeningQuestionType.Number" layout="columns">
           <JobField v-model="item.min" :name="`screening_questions.${index}.min`" :label="uiText('jobForm.ui.minimum-answer')" :errors="errors" :control="FormNumberInput" step="any" />
           <JobField v-model="item.max" :name="`screening_questions.${index}.max`" :label="uiText('jobForm.ui.maximum-answer')" :errors="errors" :control="FormNumberInput" step="any" />
-        </div>
+        </UiRegion>
         <JobField v-if="[ScreeningQuestionType.Text, ScreeningQuestionType.Textarea].includes(item.type)" v-model="item.max_length" :name="`screening_questions.${index}.max_length`"
           :label="uiText('jobForm.ui.maximum-answer-length')" :errors="errors" :control="FormNumberInput" :min="1" :max="2000" :step="1" />
         <FormCheckbox icon="document" v-model="item.required" :label="uiText('jobForm.ui.require-an-answer')" />

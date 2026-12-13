@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
@@ -135,10 +136,10 @@ onScopeDispose(() => controller.abort());
         <ul v-if="task.errors.length" class="space-y-1 text-sm text-secondary">
           <li v-for="item in task.errors" :key="item.key" class="wrap-anywhere"><bdi>{{ item.key }}</bdi> · {{ t(`translations.machine.errors.${item.code}`, t('translations.machine.errors.provider_error')) }}</li>
         </ul>
-        <div class="flex flex-wrap gap-2">
+        <UiRegion layout="actions">
           <UiButton icon="settings" v-for="operation in operations" :key="operation" :variant="operation === 'process' ? 'primary' : 'secondary'"
             :disabled="busy" @click="operate(operation)">{{ t(`admin.translations.machine.${operation}`) }}</UiButton>
-        </div>
+        </UiRegion>
       </section>
       <section class="space-y-3">
         <UiHeading as="h3" size="sm">{{ t('admin.translations.machine.jobs') }}</UiHeading>

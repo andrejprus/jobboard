@@ -1,11 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import FormCombobox from './FormCombobox.vue';
 import InputActionButton from './InputActionButton.vue';
 import InputGroup from './InputGroup.vue';
 import InputSelections from './InputSelections.vue';
-import { fieldProps, optionList, useFormControl } from './formContext';
+import { fieldProps, optionList, slotOptions, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({ ...fieldProps, missingLabel: String, options: { type: Array, default: () => [] }, size: { type: Number, default: 5 }, clearable: { type: Boolean, default: true } });
@@ -14,9 +14,12 @@ const control = useFormControl(props);
 const { locked, readonly, unavailable, required, name } = control;
 const { text: t } = useLanguageStore();
 const items = computed(() => optionList(props.options));
-const field = ref(null);
-const combobox = ref(null);
-const remaining = computed(() => items.value.filter(({ value }) => !model.value?.includes(value)));
+const field = useTemplateRef('field');
+const combobox = useTemplateRef('combobox');
+const remaining = computed(() => {
+    const chosen = new Set(model.value);
+    return items.value.filter(({ value }) => !chosen.has(value));
+});
 const selected = computed(() => (model.value ?? []).map((value) => items.value.find((option) => Object.is(option.value, value))
     ?? { value, label: props.missingLabel ?? String(value) }));
 const canClear = computed(() => props.clearable && selected.value.length > 0 && !required.value && !locked.value);
@@ -39,17 +42,9 @@ function clear() {
     field.value?.focus();
 }
 
-function slotChoices(nodes) {
-    return nodes.flatMap(({ type, props: attrs, children }) => {
-        if (type !== 'option') return Array.isArray(children) ? slotChoices(children) : [];
-        const label = String(attrs?.label ?? children ?? attrs?.value ?? '');
-        return [{ value: attrs?.value ?? label, label }];
-    });
-}
-
 function selectedOptions(nodes) {
     if (!nodes) return selected.value;
-    const labels = new Map(slotChoices(nodes).map((item) => [item.value, item.label]));
+    const labels = new Map(slotOptions(nodes).map(({ value, label }) => [value ?? label, label]));
     return selected.value.map((item) => ({ ...item, label: labels.get(item.value) ?? item.label }));
 }
 </script>

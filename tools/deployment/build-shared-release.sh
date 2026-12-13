@@ -17,6 +17,7 @@ case "$release/" in
 esac
 
 cd "$project"
+npm run check:views
 composer check-platform-reqs --lock --no-dev
 mkdir "$release"
 

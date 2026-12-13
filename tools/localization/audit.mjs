@@ -39,7 +39,9 @@ if (values.php || values['write-usage'] || values['check-usage']) {
 
 coverage.vue = compareCatalogs(catalogs, errors, findings);
 const english = catalogs.get('en') ?? new Map();
-const { usage, ...referenceCounts } = scanFrontend(root, frontend, english, errors, findings);
+const serverCatalog = values.php || values['check-usage'] || values['write-usage']
+    ? new Map([...english, ...Object.entries(phpSource)]) : null;
+const { usage, ...referenceCounts } = scanFrontend(root, frontend, english, errors, findings, serverCatalog);
 coverage.references = referenceCounts;
 
 if ((values['write-usage'] || values['check-usage']) && errors.length === 0) {
