@@ -303,6 +303,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "vue-next-steps-plan",
+                    "icon": "lucide:clipboard-list",
+                    "text": "Parengėme planą, kaip paspartinti darbo paiešką ir palengvinti naudojimąsi lentelėmis telefone. Jums nieko keisti nereikia."
+                },
+                {
                     "id": "component-system-update",
                     "icon": "lucide:blocks",
                     "text": "Suvienodinome pasikartojančius formų ir puslapių elementus. Patikrinome, kaip jie rodomi telefone ir kompiuteryje. Naršyklės nustatymų keisti nereikia."
