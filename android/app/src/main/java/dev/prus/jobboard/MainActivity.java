@@ -20,6 +20,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 public final class MainActivity extends Activity {
     private static final String APP_ORIGIN = "https://jobboard.prus.dev";
@@ -28,6 +30,7 @@ public final class MainActivity extends Activity {
 
     private WebView webView;
     private ValueCallback<Uri[]> filePickerCallback;
+    private Runnable removeBackHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +55,16 @@ public final class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                updateBackHandler(view);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                updateBackHandler(view);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri target = request.getUrl();
@@ -102,17 +115,19 @@ public final class MainActivity extends Activity {
         ));
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             if (android.os.Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-                webView.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                android.graphics.Insets safe = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                return WindowInsets.CONSUMED;
             }
             return insets;
         });
         setContentView(root);
 
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(START_URL);
         } else {
-            webView.restoreState(savedInstanceState);
+            updateBackHandler(webView);
         }
     }
 
@@ -141,6 +156,21 @@ public final class MainActivity extends Activity {
         }
     }
 
+    // Vue router changes the WebView history without a full page load.
+    // Let Android handle the root gesture when there is no page to return to.
+    private void updateBackHandler(WebView view) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || isDestroyed()) return;
+        if (!view.canGoBack()) {
+            if (removeBackHandler != null) removeBackHandler.run();
+            removeBackHandler = null;
+        } else if (removeBackHandler == null) {
+            OnBackInvokedDispatcher dispatcher = getOnBackInvokedDispatcher();
+            OnBackInvokedCallback callback = view::goBack;
+            dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+            removeBackHandler = () -> dispatcher.unregisterOnBackInvokedCallback(callback);
+        }
+    }
+
     @Override
     public void onBackPressed() {
         if (webView != null && webView.canGoBack()) webView.goBack();
@@ -166,6 +196,8 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (removeBackHandler != null) removeBackHandler.run();
+        removeBackHandler = null;
         if (filePickerCallback != null) filePickerCallback.onReceiveValue(null);
         if (webView != null) {
             webView.stopLoading();

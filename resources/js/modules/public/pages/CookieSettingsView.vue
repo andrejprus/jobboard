@@ -20,7 +20,7 @@ function save() {
 
 <template>
   <LegalDocumentView slug="cookies" label-key="navigation.footer.cookieSettings">
-    <UiForm class="w-full min-w-0 space-y-4 border-t border-subtle pt-5" @submit="save">
+    <UiForm class="policy-preferences" @submit="save">
       <FormCheckbox icon="languages" v-model="remember" :label="t('public.support.rememberLanguage')" aria-describedby="language-memory-description"
         @update:model-value="saved = null" />
       <UiText inherit id="language-memory-description" class="text-sm text-secondary">{{ t('public.support.rememberDescription') }}</UiText>
@@ -28,6 +28,5 @@ function save() {
       <UiAlert v-if="saved !== null" :variant="saved ? 'success' : 'warning'"
         :message="t(saved ? 'public.support.preferencesSaved' : 'public.support.preferencesFailed')" announce />
     </UiForm>
-    <UiButton icon="privacy" variant="secondary" :to="{ name: 'privacy' }" class="justify-self-start">{{ t('navigation.public.privacy') }}</UiButton>
   </LegalDocumentView>
 </template>

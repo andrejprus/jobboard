@@ -63,13 +63,13 @@ final class PublicHeaderNavigation
             : self::links()[$id]['icon'];
     }
 
-    /** @return array<string, array{icon: string}> */
-    private static function links(): array
+    /** @return array<string, array{route: string, labelKey: string, icon: string}> */
+    public static function links(): array
     {
         return self::dataset()['links'];
     }
 
-    /** @return array{links: array<string, array{icon: string}>, hideable: list<string>} */
+    /** @return array{links: array<string, array{route: string, labelKey: string, icon: string}>, hideable: list<string>} */
     private static function dataset(): array
     {
         return once(static function (): array {

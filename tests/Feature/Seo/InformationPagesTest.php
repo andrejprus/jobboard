@@ -3,12 +3,89 @@
 namespace Tests\Feature\Seo;
 
 use App\Services\ContentManagement\AndroidRelease;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 final class InformationPagesTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_registration_and_public_pages_share_the_first_html_navigation(): void
+    {
+        $this->withoutVite();
+        $links = function (string $path): array {
+            $html = $this->get($path.'?lang=en')->assertOk()->getContent();
+            $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+            $header = $document->querySelector('header .public-navigation');
+            $this->assertNotNull($header);
+            $this->assertNotNull($header->querySelector('a[href="/login?lang=en"]'));
+            $this->assertNotNull($header->querySelector('a[href="/register?lang=en"]'));
+            $menu = [];
+            foreach ($header->querySelectorAll('.public-navigation-tabs a') as $link) {
+                $this->assertNotNull($link->querySelector('svg > *'));
+                $menu[$link->getAttribute('href')] = trim($link->textContent);
+            }
+
+            return $menu;
+        };
+        $about = $links('/about');
+        $this->assertSame(['/?lang=en', '/jobs?lang=en', '/job-locations?lang=en', '/companies?lang=en', '/about?lang=en', '/contact?lang=en'], array_keys($about));
+        foreach (['/register', '/register/candidate', '/register/employer', '/login', '/forgot-password', '/faq'] as $path) {
+            $this->assertSame($about, $links($path));
+        }
+
+        Sanctum::actingAs($this->admin());
+        $this->patchJson('/api/v1/admin/settings', [
+            'public_header_order' => ['jobs', 'locations', 'contact', 'home', 'companies', 'about'],
+            'public_header_hidden' => ['contact'],
+            'ui_company_navigation' => false,
+        ])->assertOk();
+        Auth::forgetGuards();
+        Auth::shouldUse('web');
+
+        $updated = $links('/about');
+        $this->assertSame(['/jobs?lang=en', '/job-locations?lang=en', '/?lang=en', '/about?lang=en'], array_keys($updated));
+        $this->assertSame($updated, $links('/register'));
+    }
+
+    public function test_registration_choices_keep_the_return_address_without_javascript(): void
+    {
+        $this->withoutVite();
+        $response = $this->get('/register?lang=en&redirect=%2Fjobs%2Fexample')->assertOk();
+        $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertSame(2, $page->querySelectorAll('main .registration-option')->length);
+        foreach (['/login', '/register/candidate', '/register/employer'] as $path) {
+            $link = $page->querySelector('main a[href^="'.$path.'?"]');
+            $this->assertNotNull($link);
+            parse_str(parse_url($link->getAttribute('href'), PHP_URL_QUERY), $query);
+            $this->assertSame('en', $query['lang']);
+            $this->assertSame('/jobs/example', $query['redirect']);
+        }
+        $this->assertSame('View all questions and answers', trim($page->querySelector('main a[href="/faq?lang=en"]')->textContent));
+        $this->get('/register?lang=en&redirect=%2F%2Fexample.org')->assertOk()->assertDontSee('redirect=', false);
+    }
+
+    public function test_document_directory_and_contact_topic_are_available_without_javascript(): void
+    {
+        $this->withoutVite();
+        $topics = ['privacy' => 'privacy', 'terms' => 'general', 'cookies' => 'privacy', 'accessibility' => 'accessibility'];
+        foreach ($topics as $slug => $category) {
+            $html = $this->get('/'.$slug.'?lang=en')->assertOk()->getContent();
+            $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+            $this->assertNotNull($document->querySelector('main .policy-banner h1[lang="en"]'));
+            $this->assertNotNull($document->querySelector('.policy-banner a[href="/contact?category='.$category.'&lang=en"] svg > *'));
+            $this->assertNotEmpty(trim($document->querySelector('.policy-reader')->textContent));
+            $this->assertSame(1, $document->querySelectorAll('.policy-directory a[aria-current="page"]')->length);
+            foreach (array_keys($topics) as $page) {
+                $link = $document->querySelector('.policy-directory a[href="/'.$page.'?lang=en"]');
+                $this->assertNotNull($link?->querySelector('svg > *'));
+                $this->assertSame($slug === $page, $link->hasAttribute('aria-current'));
+            }
+        }
+    }
 
     public function test_information_pages_name_the_portal_in_the_first_html(): void
     {
@@ -83,12 +160,19 @@ final class InformationPagesTest extends TestCase
         try {
             file_put_contents($release->path(), $bytes);
             $this->get('/mobile-app/download')->assertNotFound();
-            file_put_contents($folder.'/release.json', json_encode([
-                'version' => '1.2.3', 'bytes' => strlen($bytes), 'sha256' => hash('sha256', $bytes),
+            $publish = static fn (string $version) => file_put_contents($folder.'/release.json', json_encode([
+                'version' => $version, 'bytes' => strlen($bytes), 'sha256' => hash('sha256', $bytes),
             ], JSON_THROW_ON_ERROR));
+            foreach (['1.2.3', '1.10', '1', '01.1'] as $invalid) {
+                $publish($invalid);
+                $this->get('/mobile-app/download')->assertNotFound();
+            }
+            $publish('1.9');
+            $this->get('/mobile-app/download')->assertDownload('JobBoard-1.9.apk');
+            $publish('2.0');
             $this->get('/mobile-app?lang=en')->assertOk()->assertSee('Download APK')
                 ->assertSee('href="/mobile-app/download"', false)->assertSee(hash('sha256', $bytes));
-            $this->get('/mobile-app/download')->assertDownload('JobBoard-1.2.3.apk')
+            $this->get('/mobile-app/download')->assertDownload('JobBoard-2.0.apk')
                 ->assertHeader('Content-Type', 'application/vnd.android.package-archive');
             file_put_contents($release->path(), strrev($bytes));
             $this->get('/mobile-app/download')->assertNotFound();

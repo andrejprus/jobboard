@@ -30,22 +30,27 @@
 
     @isset($portalLabels)
         <x-portal.header
+            :navigation="$portalHeader"
             :labels="$portalLabels" :lang="$portalLang" :locale="$pageLocale"
             :languages="$publicLanguages['languages'] ?? []" :filters="$publicContent['pagination_query'] ?? []"
         />
     @endisset
-    @isset($portalPage)
+    @if (isset($registrationRoles))
+        <x-portal.registration-overview :roles="$registrationRoles" :labels="$portalLabels" :lang="[...$portalLang, ...$registrationReturn]" />
+    @elseif (isset($portalPage))
         <x-portal.page :page="$portalPage" :labels="$portalLabels" :lang="$portalLang" :history="$historyLabels" />
-    @endisset
+    @endif
     @isset($workspacePage)
         <x-portal.workspace :page="$workspacePage" />
     @endisset
-    @isset($publicContent)
+    @if (isset($publicContent['policy']))
+        <x-public.policy :content="$publicContent" :lang="$portalLang ?? []" />
+    @elseif (isset($publicContent))
         <x-public.page
             :content="$publicContent" :labels="$portalLabels ?? []" :lang="$portalLang ?? []"
             :android-release="$androidRelease ?? null"
         />
-    @endisset
+    @endif
     @isset($portalLabels)
         <x-portal.footer :labels="$portalLabels" :lang="$portalLang" :history-title="$historyLabels['title']" />
     @endisset

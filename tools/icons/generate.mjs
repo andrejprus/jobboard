@@ -155,6 +155,8 @@ emit('database/data/icons/reference-categories.php',
 
 // These actions must still work when JavaScript is unavailable. No runtime SVG strings or HTML input.
 const blade = {
+    privacy: 'ShieldLock', document: 'FileText', cookies: 'Settings', accessibility: 'Accessibility',
+    info: 'Info', register: 'UserRoundPlus', menu: 'Menu', 'arrow-right': 'ArrowRight', profile: 'UserRound', confirm: 'Check', candidates: 'UsersRound',
     languages: 'Languages', home: 'House', history: 'History', lock: 'LockKeyhole', refresh: 'RefreshCw', login: 'LogIn', briefcase: 'BriefcaseBusiness', 'help-circle': 'CircleQuestionMark',
     send: 'Send', search: 'Search', calendar: 'Calendar', building: 'Building2', category: 'LayoutGrid',
     'map-pin': 'MapPin', download: 'Download', 'external-link': 'ExternalLink', mail: 'Mail',

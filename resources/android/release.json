@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
-  "code": 1,
+  "version": "1.1",
+  "code": 11,
   "certificate": "a8cce2d8fd44d04a9003bad5e40be917f7eba33202dbce5c93363d019ab14c8b",
   "bytes": 2123125,
-  "sha256": "03150f0b52639281b860f5eeb06ac2ef879b30ce6262bd8082c3f2c426fd3020"
+  "sha256": "bbdb750d32e3469fe470aff983d494e3cf9f1d36ae191e23d8800f920336aba7"
 }

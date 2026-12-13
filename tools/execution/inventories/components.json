@@ -2673,6 +2673,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/public/components/PolicyDocument.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/public/components/SupportHeader.vue",
     "kind": "Модульный",
     "typed": true,

@@ -1,7 +1,7 @@
 <script setup>
 import NavigationLink from '@/components/navigation/NavigationLink.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, inject, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import SkipLink from '@/components/navigation/SkipLink.vue';
@@ -44,12 +44,14 @@ const accountData = shallowRef(emptyAccountData());
 const companies = computed(() => accountData.value.companies);
 const defaultCompanyId = computed(() => accountData.value.defaultCompanyId);
 const explicitCompany = computed(() => companies.value.find(({ id }) => id === auth.navigationCompanyId));
-const activeCompany = computed(() => explicitCompany.value ?? companies.value.find(({ id }) => id === defaultCompanyId.value) ?? companies.value[0]);
+const workspaceCompany = inject('selectedEmployerCompany', null);
+const activeCompany = computed(() => workspaceCompany ? workspaceCompany.value
+    : explicitCompany.value ?? companies.value.find(({ id }) => id === defaultCompanyId.value) ?? companies.value[0]);
 const audience = computed(() => !props.workspace && (auth.isEmployer || auth.isSeeker) ? auth.cabinet : null);
 watch([audience, () => auth.user?.id], () => { accountData.value = emptyAccountData(); }, { flush: 'sync' });
 
 function companyTarget(path, company = activeCompany.value) {
-    return auth.isEmployer && company && company.id !== defaultCompanyId.value
+    return auth.isEmployer && company && (workspaceCompany ? route.query.company_id : company.id !== defaultCompanyId.value)
         ? { path, query: { company_id: company.id } }
         : { path };
 }
@@ -57,9 +59,8 @@ function companyTarget(path, company = activeCompany.value) {
 const cabinetTarget = computed(() => companyTarget(auth.homePath));
 const navigation = computed(() => {
     const search = workspaceLinks.employer.candidateSearch;
-    const registrationPage = ['register', 'register-candidate', 'register-employer'].includes(String(route.name));
     const items = orderPublicNavigation(platform.settings.public_header_order).filter(({ id }) => (id !== 'companies' || platform.settings.ui_company_navigation)
-        && (id !== 'contact' || !registrationPage) && !platform.settings.public_header_hidden.includes(id))
+        && !platform.settings.public_header_hidden.includes(id))
         .map((item) => ({ ...item, icon: platform.settings.public_header_icons?.[item.id] ?? item.icon }));
     return auth.isEmployer && activeCompany.value?.abilities?.includes(search.companyAbility)
         ? [...items, { ...search, id: 'candidate-search', to: companyTarget(search.to) }]
@@ -142,9 +143,8 @@ onUnmounted(() => {
     <PublicHeaderAccountData v-if="audience" :key="auth.user?.id" :audience="audience" :company="activeCompany" @update="accountData = $event" />
     <SkipLink />
     <UiContainer as="nav" size="page" class="public-navigation" :aria-label="t('navigation.ui.global')">
-      <div class="public-navigation-bar flex min-w-0 items-center gap-2 sm:gap-4" :class="workspace ? 'py-1' : 'py-2 sm:py-3'">
-        <SiteBrandLink :wrap="!workspace" />
-        <PublicNavigationLinks v-if="desktopNavigation && workspace" :links="navigation" />
+      <div class="public-navigation-bar flex min-w-0 items-center gap-2 py-2 sm:gap-4 sm:py-3">
+        <SiteBrandLink wrap />
         <div class="ms-auto flex min-w-0 items-center gap-1 sm:gap-2" :class="{ 'shrink-0': !guest || !inlineNavigation }">
           <template v-if="showAccount">
             <template v-if="desktopNavigation">
@@ -178,7 +178,7 @@ onUnmounted(() => {
           <LanguageSelect :compact="!guest" class="shrink-0" />
         </div>
       </div>
-      <PublicNavigationLinks v-if="!workspace && inlineNavigation" :links="navigation" bar />
+      <PublicNavigationLinks v-if="inlineNavigation" :links="navigation" bar />
     </UiContainer>
     <UiDrawer v-if="mobileMenuOpen" v-model:open="mobileMenuOpen" size="sm" :title="t('navigation.menu.title')" :close-label="t('navigation.menu.close')">
       <nav class="grid min-w-0 grid-cols-1 gap-1 font-semibold text-strong wrap-anywhere" :aria-label="t('navigation.ui.mobile')">

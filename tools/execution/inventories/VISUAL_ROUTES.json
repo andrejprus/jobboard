@@ -469,7 +469,7 @@
         "jobs",
         "offers",
         "auth",
-        "geography"
+        "public"
       ],
       "fixture": "static"
     },

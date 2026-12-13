@@ -1,5 +1,96 @@
 [
   {
+    "id": "UI-055",
+    "title": "Обновить дизайн /privacy и всех страниц с таким же шаблоном",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-054"
+    ],
+    "acceptance": "Обновить документы о конфиденциальности, правилах, cookie и доступности. Сохранить редакции, контакты и настройки языка. Проверить оглавление, навигацию, адаптивность, доступность и публикацию.",
+    "completed_at": null,
+    "files": "resources/js, resources/scss, resources/views, app/Http/Controllers/ContentManagement, tests, tools/execution",
+    "evidence": "Сверены четыре страницы общего шаблона и их доступные действия."
+  },
+  {
+    "id": "REL-013",
+    "title": "После Android 1.9 выпускать 2.0",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "REL-012"
+    ],
+    "acceptance": "Проверить переход с 1.9 на 2.0 и далее на 2.1, исключить 1.10. Номер Android должен расти.",
+    "completed_at": null,
+    "files": "android/app/build.gradle.kts, tools/deployment/build-android-release.sh, tests/Feature/Seo/InformationPagesTest.php",
+    "evidence": "Сверены настройки Gradle и условия загрузки APK."
+  },
+  {
+    "id": "REL-012",
+    "title": "Использовать в Android и на портале только двухчастные номера версий",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "REL-011"
+    ],
+    "acceptance": "Показывать один знак после точки в приложении, имени APK, журнале и на странице загрузки. Исключить приём трёхчастных версий.",
+    "completed_at": null,
+    "files": "android/app/build.gradle.kts, resources/android, app/Services/ContentManagement/AndroidRelease.php, tests, tools/deployment/build-android-release.sh",
+    "evidence": "Сверены настройки Gradle и условия загрузки APK."
+  },
+  {
+    "id": "REL-011",
+    "title": "Обновить приложение Android и платформу, дополнить журнал и опубликовать выпуск",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-054"
+    ],
+    "acceptance": "Проверить сборку, подпись, работу на Android, публичные страницы, скачивание APK и совпадение файлов на сервере. Сохранить настройки и пользовательские данные.",
+    "completed_at": null,
+    "files": "android/, resources/android, resources/js, tools/execution, README.md, GATES.md",
+    "evidence": "Сверены исходное состояние и условия приёмки."
+  },
+  {
+    "id": "UI-054",
+    "title": "Использовать шапку /about во всех макетах портала",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-053"
+    ],
+    "acceptance": "Сохранить настройки навигации и права, проверить первое отображение Laravel, гостевые страницы и кабинеты.",
+    "completed_at": null,
+    "files": "app, resources/js, resources/views, tools, tests",
+    "evidence": "Сверены исходное состояние и условия приёмки."
+  },
+  {
+    "id": "UI-053",
+    "title": "Устранить различия шапок на страницах регистрации и информации о портале",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-052"
+    ],
+    "acceptance": "Сверить ссылки, порядок и видимость меню /register и обеих форм с /about. Проверить настольную и мобильную навигацию.",
+    "completed_at": null,
+    "files": "resources/js/components/navigation, tests/e2e",
+    "evidence": "Сверены исходное состояние и условия приёмки."
+  },
+  {
+    "id": "UI-052",
+    "title": "Полностью обновить оформление страницы выбора роли /register",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-051"
+    ],
+    "acceptance": "Обе роли доступны до подробных условий на телефоне. Сохранены преимущества, требования, FAQ, вход и адрес возврата. Проверить широкий экран, все языки и клавиатуру.",
+    "completed_at": null,
+    "files": "resources/js/modules/identity, resources/scss, resources/views, tests/e2e",
+    "evidence": "Сверены исходное состояние и условия приёмки."
+  },
+  {
     "id": "REL-010",
     "title": "Обновить журнал изменений и опубликовать выпуск на сервере",
     "priority": "P0",

@@ -356,6 +356,18 @@
   }
 }
 
+@media (width < 24rem) {
+  .public-navigation-bar {
+    > a:first-child { font-size: var(--ui-font-secondary); }
+
+    [data-test='interface-language'],
+    details > summary:not(.ui-icon-button) {
+      padding-inline: var(--ui-space-2);
+      gap: var(--ui-space-1);
+    }
+  }
+}
+
 .guest-header-action.ui-button {
   min-inline-size: var(--ui-control-height);
   padding-inline: var(--ui-space-4);

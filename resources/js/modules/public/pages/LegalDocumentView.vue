@@ -1,19 +1,16 @@
 <script setup lang="ts">
 import UiRegion from '@/components/layouts/UiRegion.vue';
-import LegalDocumentBody from '../components/LegalDocumentBody.vue';
-import { computed, ref, watch } from 'vue';
+import PolicyDocument from '../components/PolicyDocument.vue';
+import { richTextPlain } from '@/components/forms/richTextContent';
+import { ref, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { loadLegalDocument, type PublicPolicy } from '@/modules/public/api';
-import UiButton from '@/components/ui/UiButton.vue';
-import UiHeading from '@/components/ui/UiHeading.vue';
 import { readFailure } from '@/api/errors';
 
 type Document = Awaited<ReturnType<typeof loadLegalDocument>>['data']['data'];
 const props = defineProps<{ slug: PublicPolicy; labelKey: string }>();
 const language = useLanguageStore();
 const { text: t } = language;
-const categories = { privacy: 'privacy', terms: 'general', cookies: 'privacy', accessibility: 'accessibility' } as const;
-const contact = computed(() => ({ name: 'contact', query: { category: categories[props.slug] } }));
 const entry = ref<Document | null>(null);
 const loading = ref(true);
 const unpublished = ref(false);
@@ -27,7 +24,11 @@ watch([() => props.slug, () => language.current, retry], async ([slug, locale], 
     loading.value = true;
     try {
         const response = await loadLegalDocument(slug, { params: { locale }, signal: request.signal });
-        if (!request.signal.aborted) entry.value = response.data.data;
+        if (request.signal.aborted) return;
+        const document = response.data.data;
+        if (richTextPlain(document?.body_document).trim()) entry.value = document;
+        else if (document?.body?.trim()) entry.value = { ...document, body_document: null };
+        else unpublished.value = true;
     } catch (problem) {
         if (!request.signal.aborted) unpublished.value = readFailure(problem).state === 'not-found';
     } finally {
@@ -37,10 +38,10 @@ watch([() => props.slug, () => language.current, retry], async ([slug, locale], 
 </script>
 
 <template>
-  <UiRegion as="article" class="ui-section-flow py-8 sm:py-12" aria-labelledby="legal-document-title" :aria-busy="loading || undefined">
-    <UiHeading as="h1" id="legal-document-title" :lang="entry?.locale">{{ entry?.title ?? t(labelKey) }}</UiHeading>
-    <LegalDocumentBody :entry="entry" :slug="slug" :loading="loading" :unpublished="unpublished" @retry="retry++" />
-    <slot />
-    <UiButton icon="email" :to="contact" variant="secondary" class="justify-self-start">{{ t('navigation.public.contact') }}</UiButton>
+  <UiRegion as="article" class="policy-page py-8" aria-labelledby="legal-document-title" :aria-busy="loading || undefined">
+    <PolicyDocument :slug="slug" :title="entry?.title ?? t(labelKey)" :entry="entry" :loading="loading"
+      :unpublished="unpublished" @retry="retry++">
+      <slot />
+    </PolicyDocument>
   </UiRegion>
 </template>

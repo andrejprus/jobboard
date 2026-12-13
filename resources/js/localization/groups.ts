@@ -38,6 +38,7 @@ const publicGroups: Readonly<Record<string, readonly string[] | undefined>> = {
     privacy: ['public'],
     terms: ['public'],
     faq: ['home', 'public', 'auth', 'faq'],
+    register: ['auth', 'public'],
     'register-candidate': ['auth', 'geography', 'public'],
     'register-employer': ['auth', 'geography', 'public'],
     about: ['public', 'home'],

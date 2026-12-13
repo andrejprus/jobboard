@@ -10,10 +10,13 @@ const messages = (locale) => JSON.parse(readFileSync(new URL(`${locale}.json`, c
 async function expectPublicLinksInFooter(page) {
     const footer = page.getByRole('contentinfo');
     for (const path of ['/privacy', '/terms', '/contact']) {
-        const toggle = footer.getByTestId('footer-group').nth(path === '/contact' ? 1 : 2);
-        if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
-        await expect(page.locator(`a[href="${path}"]`)).toHaveCount(1);
-        await expect(footer.locator(`a[href="${path}"]`)).toBeVisible();
+        const link = footer.locator(`a[href="${path}"]`);
+        const toggle = footer.locator('.footer-group').filter({ has: page.locator(`a[href="${path}"]`) }).getByTestId('footer-group');
+        await expect(toggle).toBeVisible();
+        if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(link).toHaveCount(1);
+        await expect(link).toBeVisible();
     }
 }
 
@@ -21,8 +24,15 @@ test('registration guide explains both roles and keeps the return address', asyn
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto('/register?redirect=/jobs/example');
     const main = page.getByRole('main');
+    await expect(main.locator('.registration-details')).toBeVisible();
     await expect(main.getByRole('heading', { name: 'What happens after you register?' })).toBeVisible();
     await expect(main.getByText('Save jobs and searches that interest you.')).toBeVisible();
+    const allQuestions = main.getByRole('link', { name: 'View all questions and answers' });
+    await expect(allQuestions).toHaveAttribute('href', '/faq');
+    const lastAction = await main.locator('.registration-start').last().boundingBox();
+    const firstDetails = await main.locator('.registration-summary').first().boundingBox();
+    expect(lastAction.y + lastAction.height).toBeLessThan(firstDetails.y);
+    await expect(main.getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', /^\/login\?redirect=/);
     await expect(main.getByText('Invite colleagues and give them access based on their role.')).toBeVisible();
     await expectPublicLinksInFooter(page);
 
@@ -30,7 +40,7 @@ test('registration guide explains both roles and keeps the return address', asyn
     await privacy.focus();
     await page.keyboard.press('Enter');
     await expect(privacy).toHaveAttribute('aria-expanded', 'true');
-    await expect(main.getByText(/Choose who can see your profile and résumés/)).toBeVisible();
+    await expect(main.getByText(messages('en')['auth.registration.privacyAnswer'], { exact: true })).toBeVisible();
     const results = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations).toEqual([]);
@@ -54,7 +64,7 @@ test('registration guide explains both roles and keeps the return address', asyn
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/about');
-    await expect(page.getByRole('banner').locator('a[href="/contact"]')).toBeVisible();
+    await expect(page.getByTestId('site-header').locator('a[href="/contact"]')).toBeVisible();
 });
 
 test('registration guide uses every installed interface language', async ({ page }) => {
@@ -69,6 +79,7 @@ test('registration guide uses every installed interface language', async ({ page
         expect(t('intro')).toBeTruthy();
         await selectInterfaceLanguage(switcher, locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        await expect(main.getByRole('link', { name: copy['public.faq.all'], exact: true })).toBeVisible();
         for (const key of ['intro', 'candidateNeeds', 'employerNeeds', 'emailStep', 'workspaceStep']) {
             await expect(main.getByText(t(key), { exact: true })).toBeVisible();
         }

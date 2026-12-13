@@ -2,6 +2,61 @@
 @props(['name', 'size' => 20])
 <svg xmlns="http://www.w3.org/2000/svg" width="{{ $size }}" height="{{ $size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" {{ $attributes->class('lucide') }}>
     @switch($name)
+        @case('privacy')
+            <path d="M20 9.807V6a1 1 0 0 0-1-1c-2 0-4.49-1.19-6.24-2.72a1.17 1.17 0 0 0-1.52 0C9.5 3.8 7 5 5 5a1 1 0 0 0-1 1v7c0 3.88 2.107 6.254 5 7.796" />
+            <path d="M19 17v-2a2 2 0 0 0-4 0v2" />
+            <rect x="13" y="17" width="8" height="5" rx="1" />
+            @break
+        @case('document')
+            <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+            <path d="M10 9H8" />
+            <path d="M16 13H8" />
+            <path d="M16 17H8" />
+            @break
+        @case('cookies')
+            <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+            <circle cx="12" cy="12" r="3" />
+            @break
+        @case('accessibility')
+            <path d="M13.76 17.5a5 5 0 0 0-6.88-6" />
+            <path d="M18 19v-5.78a1 1 0 0 0-1.196-.98L13 13" />
+            <path d="M4.24 14.5a5 5 0 0 0 6.88 6" />
+            <path d="m5 8 2.527-2.527a1 1 0 0 1 1.091-.215l4.802 2a.5.5 0 0 1 .215.753L11.14 11.5" />
+            <circle cx="16" cy="4" r="1" fill="currentColor" />
+            @break
+        @case('info')
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+            @break
+        @case('register')
+            <path d="M2 21a8 8 0 0 1 13.292-6" />
+            <circle cx="10" cy="8" r="5" />
+            <path d="M19 16v6" />
+            <path d="M22 19h-6" />
+            @break
+        @case('menu')
+            <path d="M4 5h16" />
+            <path d="M4 12h16" />
+            <path d="M4 19h16" />
+            @break
+        @case('arrow-right')
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+            @break
+        @case('profile')
+            <circle cx="12" cy="8" r="5" />
+            <path d="M20 21a8 8 0 0 0-16 0" />
+            @break
+        @case('confirm')
+            <path d="M20 6 9 17l-5-5" />
+            @break
+        @case('candidates')
+            <path d="M18 21a8 8 0 0 0-16 0" />
+            <circle cx="10" cy="8" r="5" />
+            <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+            @break
         @case('languages')
             <path d="m5 8 6 6" />
             <path d="m4 14 6-6 2-3" />

@@ -23,7 +23,7 @@ final readonly class AndroidRelease
         }
         $release = json_decode(file_get_contents($manifest), true);
         $version = $release['version'] ?? '';
-        if (! preg_match('/^\d+\.\d+\.\d+$/D', $version) || ($release['bytes'] ?? null) !== filesize($path)
+        if (! is_string($version) || ! preg_match('/^[1-9]\d*\.\d$/D', $version) || ($release['bytes'] ?? null) !== filesize($path)
             || ! preg_match('/^[a-f0-9]{64}$/D', $release['sha256'] ?? '')
             || ($verify && ! hash_equals($release['sha256'], (string) hash_file('sha256', $path)))) {
             return null;

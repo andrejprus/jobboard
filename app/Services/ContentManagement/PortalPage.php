@@ -2,7 +2,10 @@
 
 namespace App\Services\ContentManagement;
 
+use App\Models\Settings\PlatformSetting;
 use App\Services\Localization\ManagedLanguage;
+use App\Support\Icons\LucideIconCatalog;
+use App\Support\Settings\PublicHeaderNavigation;
 use Illuminate\View\View;
 
 final readonly class PortalPage
@@ -17,16 +20,14 @@ final readonly class PortalPage
         }
 
         $standalone = ! isset($data['publicContent']) && ! isset($data['workspacePage']);
-        $groups = $standalone ? ['navigation', 'auth', 'public', 'employer'] : ['navigation'];
+        $groups = $standalone ? ['navigation', 'jobs', 'auth', 'public', 'employer'] : ['navigation', 'jobs'];
         if (! empty($data['publicContent']['letters'])) {
             $groups[] = 'geography';
-            $groups[] = 'jobs';
-        } elseif (! empty($data['publicContent']['uzt']) || ! empty($data['publicContent']['partnerLinks'])) {
-            $groups[] = 'jobs';
         }
         $labels = $data['publicLanguages']['translations']['entries'] ?? $this->languages->publishedPageEntries(app()->getLocale(), $groups);
         $history = json_decode(file_get_contents(resource_path('js/localization/fixed/changelog.lt.json')), true, flags: JSON_THROW_ON_ERROR);
         $view->with('portalLabels', (array) $labels)->with('historyLabels', $history)
+            ->with('portalHeader', $this->header())
             ->with('portalLang', request()->query->has('lang') ? ['lang' => app()->getLocale()] : []);
 
         if (! $standalone) {
@@ -34,6 +35,14 @@ final readonly class PortalPage
         }
 
         $path = request()->path();
+        if ($path === 'register') {
+            $roles = json_decode(file_get_contents(resource_path('js/modules/identity/content/registration-roles.json')), true, flags: JSON_THROW_ON_ERROR);
+            $return = request()->query('redirect');
+            $view->with('registrationRoles', $roles)->with('registrationReturn',
+                is_string($return) && str_starts_with($return, '/') && ! str_starts_with($return, '//')
+                    ? ['redirect' => $return] : []
+            );
+        }
         [$title, $intro] = match (true) {
             $path === 'changelog' => [$history['title'], str_replace('{appName}', config('app.name'), $history['intro'])],
             $path === 'help' => [$labels['navigation.footer.helpCenter'], $labels['public.support.description']],
@@ -54,5 +63,39 @@ final readonly class PortalPage
             'day' => $path === 'changelog'
                 ? json_decode(file_get_contents(resource_path('js/modules/public/content/changelog.lt.json')), true, flags: JSON_THROW_ON_ERROR)[0] : null,
         ]);
+    }
+
+    /** @return array{brand: string, links: array<string, array{route: string, labelKey: string, icon: string}>} */
+    private function header(): array
+    {
+        $settings = PlatformSetting::resolved();
+        $registered = PublicHeaderNavigation::links();
+        $links = [];
+        foreach ($settings['public_header_order'] as $id) {
+            if (in_array($id, $settings['public_header_hidden'], true) || ($id === 'companies' && ! $settings['ui_company_navigation'])) {
+                continue;
+            }
+            $item = $registered[$id];
+            $links[$id] = [
+                'route' => $item['route'] === 'job-locations' ? 'web.discovery.geography' : 'web.public.'.$item['route'],
+                'labelKey' => $item['labelKey'],
+                'icon' => $this->bladeIcon($settings['public_header_icons'][$id], $item['icon']),
+            ];
+        }
+
+        return ['brand' => $this->bladeIcon($settings['ui_brand_icon'], 'jobs'), 'links' => $links];
+    }
+
+    // Blade ships a subset of Lucide. Fall back to the link's own glyph until Vue loads.
+    private function bladeIcon(string $code, string $fallback): string
+    {
+        $icons = [
+            'lucide:house' => 'home', 'lucide:briefcase-business' => 'briefcase', 'lucide:map-pin' => 'map-pin',
+            'lucide:building-complex' => 'building', 'lucide:building-2' => 'building', 'lucide:info' => 'info',
+            'lucide:mail' => 'mail', 'lucide:search' => 'search', 'lucide:calendar' => 'calendar',
+            'lucide:layout-grid' => 'category', 'lucide:send' => 'send', 'lucide:circle-question-mark' => 'help-circle',
+        ];
+
+        return $icons[LucideIconCatalog::canonical($code)] ?? $icons[LucideIconCatalog::canonical($fallback)] ?? 'info';
     }
 }

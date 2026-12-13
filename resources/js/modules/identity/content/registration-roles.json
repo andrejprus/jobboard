@@ -1,0 +1,28 @@
+[
+    {
+        "id": "candidate",
+        "route": "register-candidate",
+        "title": "auth.findJob",
+        "detail": "auth.findJobDescription",
+        "action": "auth.candidateTitle",
+        "requirements": "auth.registration.candidateNeeds",
+        "benefits": [
+            "auth.registration.candidateSearch",
+            "auth.registration.candidateResume",
+            "auth.registration.candidateProgress"
+        ]
+    },
+    {
+        "id": "employer",
+        "route": "register-employer",
+        "title": "auth.hire",
+        "detail": "auth.hireDescription",
+        "action": "auth.employerTitle",
+        "requirements": "auth.registration.employerNeeds",
+        "benefits": [
+            "auth.registration.employerJobs",
+            "auth.registration.employerPipeline",
+            "auth.registration.employerTeam"
+        ]
+    }
+]

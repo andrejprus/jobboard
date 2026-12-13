@@ -7,7 +7,7 @@ defineProps<{
 
 <template>
     <details>
-        <summary :class="summaryClass ?? 'cursor-pointer font-semibold text-strong'">{{ summary }}</summary>
+        <summary :class="summaryClass ?? 'cursor-pointer font-semibold text-strong'"><slot name="summary">{{ summary }}</slot></summary>
         <slot />
     </details>
 </template>

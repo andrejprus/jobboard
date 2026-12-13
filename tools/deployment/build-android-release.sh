@@ -4,7 +4,7 @@ cd "$(dirname "$0")/../.."
 sign="$HOME/.android/jobboard-signing"
 tools="${ANDROID_HOME:?}/build-tools/36.0.0"
 test -r "$sign/release.p12" && test -r "$sign/password" || { echo 'Нет ключа подписи JobBoard' >&2; exit 1; }
-android/gradlew -p android :app:assembleRelease
+android/gradlew -p android :app:verifyMobileVersion :app:assembleRelease
 build=android/app/build/outputs/apk/release
 apk="$build/jobboard.apk"
 "$tools/apksigner" sign --ks "$sign/release.p12" --ks-key-alias jobboard --ks-pass "file:$sign/password" \
@@ -20,6 +20,9 @@ package = re.match(r"package: name='dev\.prus\.jobboard' versionCode='(\d+)' ver
 signers = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})',cert)
 if not package or 'application-debuggable' in info or 'Android Debug' in cert or len(signers)!=1 or "sdkVersion:'28'" not in info:
     raise SystemExit('Неверные параметры выпуска')
+major, minor = divmod(int(package[1]), 10)
+if major < 1 or package[2] != f'{major}.{minor}':
+    raise SystemExit('Версия Android не соответствует коду выпуска')
 folder = Path('resources/android')
 folder.mkdir(exist_ok=True)
 manifest = folder/'release.json'

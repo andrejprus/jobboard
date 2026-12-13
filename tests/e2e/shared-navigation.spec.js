@@ -4,6 +4,50 @@ import { signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 test.use({ serviceWorkers: 'block' });
 
+async function mainMenu(page, mobile) {
+    const header = page.getByRole('banner');
+    const trigger = header.getByRole('button', { name: 'Open main menu', exact: true });
+    await expect(header.getByTestId('interface-language')).toBeVisible();
+    mobile ??= await trigger.isVisible();
+    if (mobile) await trigger.click();
+    const menu = mobile ? page.getByRole('dialog', { name: 'Main menu' }) : header.locator('.public-navigation-tabs');
+    await expect(menu.locator('a[href="/contact"]')).toBeVisible();
+    return { header, menu, trigger, mobile };
+}
+
+async function registrationHeader(page, mobile) {
+    const { header, menu, trigger } = await mainMenu(page, mobile);
+    const links = menu.locator('.public-navigation-link');
+    await expect(links).toHaveCount(6);
+    await expect(links.locator('svg')).toHaveCount(6);
+    const items = await links.evaluateAll((elements) => elements.map((link) => [link.pathname, link.innerText]));
+    if (mobile) {
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+    }
+    const positions = await header.evaluate(async (element) => {
+        await document.fonts.ready;
+        return [...element.querySelectorAll('a,button')].map((control) => {
+            const { x, y, width, height } = control.getBoundingClientRect();
+            return [control.getAttribute('href'), x, y, width, height];
+        });
+    });
+    return { items, positions };
+}
+
+test('all registration routes match the About header on phones, tablets and desktops', async ({ page }) => {
+    for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/about');
+        const reference = await registrationHeader(page, width < 640);
+        for (const path of ['/register', '/register/candidate', '/register/employer']) {
+            await page.goto(path);
+            expect(await registrationHeader(page, width < 640), path + ' at ' + width).toEqual(reference);
+            expect(await horizontalOverflow(page)).toBe(0);
+        }
+    }
+});
+
 async function expectSharedNavigation(page) {
     const header = page.getByRole('banner');
     const footer = page.getByRole('contentinfo');
@@ -54,6 +98,9 @@ for (const [user, paths] of [
             await page.goto(path);
             await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
             await expectSharedNavigation(page);
+            const { menu, mobile } = await mainMenu(page);
+            if (user === 'employer') await expect(menu.locator('a[href="/employer/candidate-search"]')).toBeVisible();
+            if (mobile) await page.keyboard.press('Escape');
         }
     });
 }

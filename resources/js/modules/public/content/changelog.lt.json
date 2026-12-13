@@ -4,6 +4,26 @@
         "sections": {
             "website": [
                 {
+                    "id": "document-reading-guide",
+                    "icon": "document",
+                    "text": "Privatumo politikoje, naudojimo taisyklėse, slapukų nustatymuose ir prieinamumo pareiškime reikiamą skyrių rasite turinyje. Telefone palieskite „Šiame puslapyje“, tada pasirinkite skyriaus pavadinimą."
+                },
+                {
+                    "id": "android-register-update",
+                    "icon": "smartphone",
+                    "text": "Paskelbėme „Android“ programėlės 1.1 versiją. Atnaujinę programėlę galėsite grįžti į ankstesnį puslapį telefono grįžimo gestu. Atvėrus klaviatūrą formai paliekama vietos virš jos."
+                },
+                {
+                    "id": "unified-site-navigation",
+                    "icon": "menu",
+                    "text": "Pagrindinio meniu nuorodos visoje svetainėje išdėstytos ta pačia tvarka. Kompiuteryje jas rasite po logotipu, o telefone atverkite meniu šalia kalbos pasirinkimo."
+                },
+                {
+                    "id": "registration-contact-navigation",
+                    "icon": "email",
+                    "text": "Registracijos puslapiuose vėl rasite nuorodą „Susisiekite su mumis“. Telefone jos ieškokite pagrindiniame meniu."
+                },
+                {
                     "id": "faq-topic-navigation",
                     "icon": "category",
                     "text": "Klausimų puslapyje pasirinkite temą kairėje, o telefone – po paieška. Prie temų matysite, kiek klausimų atitinka jūsų paiešką. Spustelėję klausimą išskleisite atsakymą."
@@ -231,6 +251,11 @@
             ],
             "account": [
                 {
+                    "id": "registration-role-choice",
+                    "icon": "register",
+                    "text": "Registruodamiesi pirmiausia pasirinkite, ar ieškote darbo, ar darbuotojų. Po abiem mygtukais rasite paskyrų galimybes ir duomenis, kurių reikės registruojantis."
+                },
+                {
                     "id": "registration-by-role",
                     "icon": "register",
                     "text": "Atnaujinome kandidato ir darbdavio registracijos formas. Darbdaviai įmonės duomenis pildo atskirame skyriuje. Prieš kurdami paskyrą perskaitykite naudojimo taisykles."
@@ -267,6 +292,16 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "android-version-sequence",
+                    "icon": "lucide:list-checks",
+                    "text": "Patikrinome, kaip keisis programėlės versijos numeris. Po 1.9 bus 2.0, paskui 2.1. Tai būsimų versijų numeriai, todėl dabar papildomai nieko diegti nereikia."
+                },
+                {
+                    "id": "android-version-display",
+                    "icon": "lucide:smartphone",
+                    "text": "Programėlės atsisiuntimo puslapyje ir APK failo pavadinime versiją žymime dviem skaičiais. Dabartinę versiją atpažinsite iš failo „JobBoard-1.1.apk“."
+                },
                 {
                     "id": "account-help-pages-release",
                     "icon": "lucide:clipboard-check",

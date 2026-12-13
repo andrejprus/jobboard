@@ -13,7 +13,7 @@ test('mobile app page explains live updates and footer links include icons at co
         if (await release.count()) {
             const link = main.getByRole('link', { name: 'Download APK', exact: true });
             await expect(link).toHaveAttribute('href', '/mobile-app/download');
-            await expect(link).toHaveAttribute('download', /^JobBoard-\d+\.\d+\.\d+\.apk$/u);
+            await expect(link).toHaveAttribute('download', /^JobBoard-[1-9]\d*\.\d\.apk$/u);
             if (width === 390) {
                 const [file] = await Promise.all([page.waitForEvent('download'), link.click()]);
                 expect(await file.failure()).toBeNull();

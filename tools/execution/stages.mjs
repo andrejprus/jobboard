@@ -24,6 +24,14 @@ export const stages = {
     'place-labels': stage([npm('test', '--', 'resources/js/modules/geography/tests')], [browser('location-actions', 'location-flags', 'admin-geo-autocomplete', 'geography')]),
     'faq-library': stage([npm('test', '--', 'resources/js/modules/public/tests'), npm('check:localization')], [feature('Seo/InformationPagesTest.php'), browser('faq-page')]),
     'page-composition': stage([...gates.architecture, npm('check:visual-coverage')], [npm('check:types'), ...gates.design]),
+    'mobile-release': stage([feature('Seo/InformationPagesTest.php')], [browser('app-download')]),
+    'policy-pages': stage([npm('check:styles'), feature('Seo/InformationPagesTest.php')], [browser('policy-pages', 'text-spacing')]),
+    'register-guide': stage([npm('check:styles'), npm('test', '--', 'resources/js/modules/identity/tests')], [
+        feature('Seo/InformationPagesTest.php'), browser('registration-guide'),
+    ]),
+    'common-header': stage([npm('check:navigation-actions'), feature('Settings/PublicHeaderOrderTest.php')], [
+        browser('shared-navigation', 'navigation-shell'),
+    ]),
     'account-layout': stage([npm('check:styles'), npm('test', '--', 'resources/js/modules/identity/tests')], [
         feature('Account/WorkspacePageTest.php', 'Account/DevelopmentSignInTest.php', 'Seo/InformationPagesTest.php'),
         browser('account', 'login-roles', 'first-click'),
@@ -149,6 +157,9 @@ const taskOverrides = {
     'REL-002': 'deployment', 'REL-005': 'deployment', 'REL-006': 'release-journal', 'REL-007': 'deployment', 'REL-008': 'deployment',
     'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',
     'JOB-009': 'occupation-tree', 'JOB-010': 'occupation-tree',
+    'REL-012': 'mobile-release', 'REL-013': 'mobile-release',
+    'UI-055': 'policy-pages',
+    'UI-052': 'register-guide', 'UI-053': 'common-header', 'UI-054': 'common-header', 'REL-011': 'deployment',
     'UI-049': 'place-labels', 'UI-050': 'faq-library', 'UI-051': 'faq-library',
     'UI-042': 'page-composition', 'UI-043': 'account-layout', 'UI-044': 'icon-alignment',
     'UI-045': 'account-layout', 'UI-046': 'shared-styles', 'UI-047': 'account-layout', 'UI-048': 'page-composition',

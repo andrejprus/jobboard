@@ -31,8 +31,6 @@
         <div class="flex flex-wrap gap-3">
             @if ($page['path'] === 'forgot-password')
                 <x-action icon="login" data-variant="secondary" :href="route('web.workspace', ['cabinet' => 'login', ...$lang], false)">{{ $labels['navigation.login'] }}</x-action>
-            @elseif ($page['path'] === 'register')
-                <x-portal.registration-actions :lang="$lang" :candidate="$labels['auth.findJob']" :employer="$labels['auth.hire']" />
             @else
                 <x-action icon="lock" data-variant="secondary" :href="route('web.workspace', ['cabinet' => 'forgot-password', ...$lang], false)">{{ $labels['auth.forgotPassword'] }}</x-action>
                 <x-action icon="briefcase" :href="route('web.workspace', ['cabinet' => 'register', ...$lang], false)">{{ $labels['auth.createAnAccount'] }}</x-action>
