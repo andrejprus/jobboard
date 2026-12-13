@@ -268,6 +268,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "account-help-pages-release",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Paskelbėme prisijungimo, registracijos ir pagalbos puslapių atnaujinimus. Jei registruojantis kyla klausimų, po trumpu klausimų sąrašu pasirinkite „Peržiūrėti visus klausimus ir atsakymus“."
+                },
+                {
                     "id": "unified-interface-spacing",
                     "icon": "lucide:layout-grid",
                     "text": "Suvienodinome antraščių ir veiksmų mygtukų išdėstymą telefone ir kompiuteryje. Jūsų paskyros nustatymai išlieka tie patys."

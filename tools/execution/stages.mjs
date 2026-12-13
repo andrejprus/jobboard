@@ -157,7 +157,7 @@ const taskOverrides = {
     'UI-005': 'platform-theme', 'UI-007': 'platform-pages', 'UI-009': 'menus', 'UI-010': 'public-header-order', 'UI-013': 'input-actions', 'VAL-002': 'candidate-headline-limit',
     'ADMIN-002': 'seeders', 'ADMIN-003': 'settings-revisions', 'ADMIN-004': 'platform-quality',
     'EMPLOYER-004': 'company-management', 'PUBLIC-003': 'company-management', 'DB-006': 'company-management', 'UI-015': 'header-language',
-    'REL-009': 'deployment', 'JOB-039': 'salary-search',
+    'REL-009': 'deployment', 'REL-010': 'release-journal', 'JOB-039': 'salary-search',
     'I18N-039': 'header-selected-language', 'GEO-039': 'regional-jobs', 'AUTH-003': 'role-preview', 'UI-039': 'search-layout',
     'UI-017': 'section-layouts', 'UI-018': 'header-selected-language',
     'UI-027': 'navigation-actions', 'UI-028': 'guest-header', 'REL-001': 'deployment',
