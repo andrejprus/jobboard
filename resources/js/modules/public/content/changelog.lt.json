@@ -233,6 +233,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "changelog-share-verified",
+                    "icon": "lucide:link",
+                    "text": "Patikrinome, kaip veikia nuorodos į pakeitimų istorijos paieškos rezultatus. Pasirinkę datą ir sritį bei įrašę paieškos žodžius, nukopijuokite puslapio adresą. Atvėrę nuorodą matysite tuos pačius filtrus."
+                },
+                {
                     "id": "region-navigation-confirmed",
                     "icon": "lucide:list-checks",
                     "text": "Patikrinome vietovių paiešką telefone ir kompiuteryje. Grįžus iš gyvenvietės puslapio išlieka įvesta paieškos frazė ir ankstesnė sąrašo vieta."

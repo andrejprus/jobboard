@@ -3,12 +3,12 @@
     "id": "DOCS-006",
     "title": "Обновить журнал изменений и опубликовать на jobboard.prus.dev",
     "priority": "P1",
-    "status": "verifying",
+    "status": "completed",
     "dependencies": [],
     "acceptance": "Описать фильтр вакансий и управление клавиатурой на литовском, сверить название ссылки из подвала. Проверить открытие журнала, поиск и публикацию с JavaScript и без него.",
-    "completed_at": null,
+    "completed_at": "2026-12-13",
     "files": "resources/js/modules/public/content/changelog.lt.json, README.md, tools/execution/tasks.json, tools/perf/baselines/api-endpoints.json, .githooks/pre-commit",
-    "evidence": "Локально проверены HTML, Vue, фильтры, ссылка из подвала, значки и обязательная проверка перед коммитом. Подготовлено к публикации."
+    "evidence": "Выпуск 7231f052 опубликован на jobboard.prus.dev. По HTTPS проверены переход из подвала, записи с JavaScript и без него, фильтры, повторное открытие и очистка. Штатный механизм проверки журнала восстановлен и проверен."
   },
   {
     "id": "JOB-060",
@@ -1803,12 +1803,12 @@
     "id": "DOCS-005",
     "title": "Обновить публичный журнал изменений",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [],
     "acceptance": "Описать фактические изменения обычными словами на литовском, проверить календарь, отображение значков, фильтры, ссылку из подвала и доступ в разных языках.",
-    "completed_at": null,
+    "completed_at": "2026-12-13",
     "files": "resources/js/modules/public/content/changelog.lt.json, tests/e2e/changelog.spec.js",
-    "evidence": "Обновлены литовские записи за 12 и 13 декабря. Прошли проверка журнала и Chromium, продолжается повторная проверка Firefox и WebKit."
+    "evidence": "Проверены календарь, пиктограммы, ссылка из подвала, выбор языка, фильтры, возврат к результатам и мобильная раскладка в Chromium, Firefox и WebKit. Повторная проверка в DOCS-006."
   },
   {
     "id": "REL-004",
