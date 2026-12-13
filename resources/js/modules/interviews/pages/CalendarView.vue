@@ -234,7 +234,7 @@ function updateStatus(row, status) {
           <InterviewSummary :row="row" />
           <UiRegion layout="actions">
             <UiButton icon="resume" :to="scoped(pagePath('employer.applications.show', { id: row.application_id }))" variant="secondary">{{ t('common.ui.application') }}</UiButton>
-            <UiButton icon="history" variant="ghost" @click="history = row">{{ t('interviews.history.title') }}</UiButton>
+            <UiButton icon="history" variant="ghost" aria-haspopup="dialog" @click="history = row">{{ t('interviews.history.title') }}</UiButton>
             <template v-if="meta.can_manage && ![InterviewStatus.Cancelled, InterviewStatus.Completed].includes(row.status)">
               <UiButton icon="calendar" variant="secondary" :disabled="saving" @click="edit(row)">{{ row.proposed_at ? t('employer.ui.use-proposed-time') : t('employer.ui.reschedule') }}</UiButton>
               <UiButton icon="confirm" v-if="new Date(row.starts_at) <= new Date()" variant="secondary" :disabled="saving" @click="updateStatus(row, InterviewStatus.Completed)">{{ t('employer.ui.mark-completed') }}</UiButton>

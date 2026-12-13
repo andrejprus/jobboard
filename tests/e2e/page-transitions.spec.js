@@ -67,3 +67,30 @@ test('document changes fade just the main content, preserve the shell and respec
     expect(await arrivals()).toHaveLength(2);
     expect(await header.evaluate(node => node.isConnected)).toBe(true);
 });
+
+test('the first HTML fades in and a search refresh animates just the result area', async ({ browser, page }) => {
+    const first = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'no-preference' });
+    try {
+        await first.goto('/changelog');
+        await expect(first.getByRole('main')).toHaveCSS('animation-name', 'ui-panel-arrival');
+        await first.emulateMedia({ reducedMotion: 'reduce' });
+        await expect(first.getByRole('main')).toHaveCSS('animation-name', 'none');
+    } finally {
+        await first.close();
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/jobs?lang=en');
+    const results = page.locator('.job-search-results');
+    const input = page.locator('.job-search-hero').getByRole('searchbox');
+    await expect(results).toBeVisible();
+    await expect(results).not.toHaveAttribute('aria-busy', 'true');
+    const before = await results.getAttribute('data-content-arrival');
+    await input.fill('Platform Engineer');
+    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('q') === 'Platform Engineer');
+    await expect.poll(() => results.getAttribute('data-content-arrival')).not.toBe(before);
+    await expect(results).toHaveCSS('animation-name', /ui-content-arrival-[ab]/);
+    await expect(input).toBeFocused();
+    await expect(page.getByTestId('site-header')).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(results).toHaveCSS('animation-name', 'none');
+});

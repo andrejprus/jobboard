@@ -254,12 +254,15 @@ test('the tabs keep web updates and Android releases separate through filters, r
     await expect(history.getByText('Puslapyje „Darbas Europoje“', { exact: false })).toBeVisible();
     const update = history.getByText('Atnaujinkite „Android“ programėlę į 1.4', { exact: false });
     await expect(update).toHaveCount(0);
+    await expect(history.locator('.changelog-topic h3').first()).toBeVisible();
     await tabs.first().press('ArrowRight');
     await expect(tabs.last()).toBeFocused();
     await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
     await expect(page).toHaveURL(({ searchParams }) => searchParams.get('tab') === 'mobile' && searchParams.get('lang') === 'de');
     await expect(history.getByText('Puslapyje „Darbas Europoje“', { exact: false })).toHaveCount(0);
     await expect(update).toBeVisible();
+    await expect(history.locator('.changelog-topic h3')).toHaveCount(0);
+    await expect(history.getByText('„Android“ programėlė', { exact: true })).toHaveCount(0);
     await history.getByLabel('Data', { exact: true }).selectOption('2026-12-13');
     await expect(page).toHaveURL(/date=2026-12-13/);
     await page.reload();
@@ -296,4 +299,29 @@ test('category sidebar filters all days and reflects date and search counts', as
     await page.setViewportSize({ width: 390, height: 900 });
     await expect(sidebar).toBeHidden();
     await expect(page.getByLabel('Sritis', { exact: true }).filter({ visible: true })).toHaveValue('');
+});
+
+test('switches tabs and categories with motion preferences and returns to the latest entries', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/changelog');
+    const history = page.locator('[data-changelog]');
+    const tabs = history.getByRole('tab');
+    await tabs.last().click();
+    await expect(history.getByRole('tabpanel')).toHaveCSS('animation-name', 'ui-panel-arrival');
+    await tabs.first().click();
+    const sidebar = history.getByRole('complementary', { name: 'Sritis' });
+    await expect(sidebar).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 1400));
+    await sidebar.getByRole('button', { name: /Svetainės priežiūra/ }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(history.locator('.ui-fade-in')).toHaveCSS('animation-name', 'ui-panel-arrival');
+    await expect(history.locator('time').first()).toHaveAttribute('datetime', '2026-12-14');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await sidebar.getByRole('button', { name: /Visos sritys/ }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(history.locator('.ui-fade-in')).toHaveCSS('animation-name', 'none');
+    await tabs.last().click();
+    await expect(history.getByRole('tabpanel')).toHaveCSS('animation-name', 'none');
 });

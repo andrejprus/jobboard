@@ -106,11 +106,26 @@ describe('AdminLayout', () => {
         expect(wrapper.findAll('a[data-test="skip-link"][href="#main"]')).toHaveLength(1);
         expect(wrapper.findAll('main')).toHaveLength(1);
         expect(wrapper.find('main').attributes('id')).toBe('main');
-        expect(wrapper.findAll('footer.site-footer')).toHaveLength(1);
+        expect(wrapper.find('footer.site-footer').exists()).toBe(false);
         expect(wrapper.findAll('header[data-test="site-header"]')).toHaveLength(1);
         expect(wrapper.find('[data-test="back-to-site"]').attributes('href')).toBe('/');
         expect(wrapper.find('[data-test="flash-notice"]').exists()).toBe(true);
         expect(wrapper.find('main h1').exists()).toBe(true);
+    });
+
+    it('shows the public footer only outside the admin workspace during the same session', async () => {
+        const { wrapper, router } = await open('/admin/users');
+        expect(wrapper.find('.admin-shell').exists()).toBe(true);
+        expect(wrapper.find('footer.site-footer').exists()).toBe(false);
+
+        await router.push({ name: 'changelog' });
+        await flushPromises();
+        expect(wrapper.findAll('footer.site-footer')).toHaveLength(1);
+
+        await router.push({ name: 'admin.dashboard' });
+        await flushPromises();
+        expect(wrapper.find('.admin-shell').exists()).toBe(true);
+        expect(wrapper.find('footer.site-footer').exists()).toBe(false);
     });
 
     it('the skip link moves focus to the main area without changing the URL', async () => {
@@ -459,7 +474,7 @@ describe('shared workspace', () => {
             expect(wrapper.findAll('main#main')).toHaveLength(1);
             expect(wrapper.findAll('a[data-test="skip-link"][href="#main"]')).toHaveLength(1);
             expect(wrapper.findAll('header[data-test="site-header"]')).toHaveLength(1);
-            expect(wrapper.findAll('footer.site-footer')).toHaveLength(1);
+            expect(wrapper.findAll('footer.site-footer')).toHaveLength(audience === 'admin' ? 0 : 1);
         }
     });
 

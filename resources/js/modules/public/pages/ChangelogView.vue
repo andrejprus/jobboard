@@ -5,7 +5,7 @@ import ChangelogHeader from '../components/ChangelogHeader.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import ChangelogFilters from '../components/ChangelogFilters.vue';
 import ChangelogTimeline from '../components/ChangelogTimeline.vue';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { LocationQuery } from 'vue-router';
 import copy from '@/localization/fixed/changelog.lt.json';
@@ -128,6 +128,14 @@ function applyFilters() {
     });
 }
 
+async function selectCategory(section: Filters['section']) {
+    draft.value.section = section;
+    await applyFilters();
+    await nextTick();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+}
+
 function clearFilters() {
     draft.value = { q: '', section: '', date: '' };
     document.getElementById('changelog-query')?.focus();
@@ -146,9 +154,11 @@ function clearFilters() {
             :section-options="sectionOptions" :date-options="dateOptions" :can-clear="canClear" :match-count="matchCount"
             :result-message="resultMessage" @apply="applyFilters" @clear="clearFilters" />
           <UiRegion class="changelog-results">
-            <ChangelogCategories v-if="categories.length > 1" v-model="draft.section" :items="categories" />
-            <ChangelogTimeline v-if="matchCount" :results="results" :display-date="displayDate" />
-            <StateBlock v-else :title="copy.results.none" :message="copy.results.hint" />
+            <ChangelogCategories v-if="categories.length > 1" :model-value="draft.section" :items="categories" @update:model-value="selectCategory" />
+            <UiRegion :key="draft.section + ':' + draft.date" class="ui-fade-in">
+              <ChangelogTimeline v-if="matchCount" :results="results" :display-date="displayDate" />
+              <StateBlock v-else :title="copy.results.none" :message="copy.results.hint" />
+            </UiRegion>
           </UiRegion>
         </UiRegion>
       </template>

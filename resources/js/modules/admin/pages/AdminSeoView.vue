@@ -204,7 +204,7 @@ async function retry(row) {
               <UiButton icon="edit" v-if="editing" variant="secondary" size="sm" @click="selected = row">{{ t('common.ui.edit') }}</UiButton>
               <UiButton icon="refresh" v-else-if="section === 'indexing' && row.status === 'failed'" variant="secondary" size="sm" :loading="retrying === row.id"
                 :disabled="retrying !== null" @click="retry(row)">{{ t('common.retry') }}</UiButton>
-              <UiButton icon="view" v-else-if="section !== 'indexing'" variant="secondary" size="sm" @click="detail = row">{{ t('common.ui.open') }}</UiButton>
+              <UiButton icon="view" v-else-if="section !== 'indexing'" variant="secondary" size="sm" aria-haspopup="dialog" @click="detail = row">{{ t('common.ui.open') }}</UiButton>
               <UiText as="span" inherit v-else aria-hidden="true">—</UiText>
             </template>
           </UiDataTable>

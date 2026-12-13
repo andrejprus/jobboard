@@ -17,6 +17,7 @@ const props = defineProps({
     closeOnEscape: { type: Boolean, default: true },
     closeOnBackdrop: { type: Boolean, default: true },
     showClose: { type: Boolean, default: true },
+    scrollable: Boolean,
     busy: Boolean,
 });
 const emit = defineEmits(['update:open', 'close']);
@@ -38,7 +39,7 @@ async function show() {
 }
 
 function restoreFocus() {
-    if (restore instanceof HTMLElement && restore.isConnected) restore.focus();
+    if (restore instanceof HTMLElement && restore.isConnected) restore.focus({ preventScroll: true });
     restore = null;
 }
 
@@ -89,7 +90,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <dialog v-if="open" ref="dialog" class="ui-dialog" :role="role" :data-size="size" :data-placement="placement"
+    <dialog v-if="open" ref="dialog" class="ui-dialog" :role="role" :data-size="size" :data-placement="placement" :data-scrollable="scrollable || undefined"
       aria-modal="true" :aria-labelledby="title ? id + '-title' : undefined" :aria-label="title ? undefined : label ?? t('components.dialog.label')"
       :aria-describedby="description ? id + '-description' : undefined" :aria-busy="busy || undefined"
       @click="dismissOnBackdrop" @keydown="keydown" @cancel.prevent="closeOnEscape && requestClose('escape')">

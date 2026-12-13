@@ -1,3 +1,4 @@
+import { observeContentArrival } from './composables/contentArrival'
 import { pagePath } from './router/pagePath.ts';
 import { createApp, nextTick } from 'vue'
 import { START_LOCATION } from 'vue-router'
@@ -86,7 +87,11 @@ setSessionExpiredHandler(() => {
 app.use(router);
 Promise.all([installQuery(app), router.isReady()])
     .then(() => {
-        app.mount('#app');
+        const root = document.getElementById('app');
+        const serverContent = root.querySelector('main');
+        app.mount(root);
+        if (!serverContent) document.getElementById('main')?.classList.add('ui-initial-page');
+        app.onUnmount(observeContentArrival(document.body));
         // A redirect during boot must not leave the original document for a later visit.
         document.getElementById('initial-publication')?.remove();
         document.getElementById('public-directory')?.remove();

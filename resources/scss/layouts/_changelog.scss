@@ -170,7 +170,7 @@
 
 .changelog-entries {
   @include ui.single-column(space-4);
-  margin-block-start: var(--ui-space-4);
+  :is(h2, h3) + & { margin-block-start: var(--ui-space-4); }
   color: var(--ui-color-text-secondary);
   line-height: 1.65;
 

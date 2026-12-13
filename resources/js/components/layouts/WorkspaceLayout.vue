@@ -54,7 +54,7 @@ const collapsed = computed(() => collapsedOverride.value ?? platform.settings.ui
           </main>
         </div>
       </div>
-      <Footer :class="{ 'candidate-site-footer': audience === 'candidate' }" />
+      <Footer v-if="audience !== 'admin'" :class="{ 'candidate-site-footer': audience === 'candidate' }" />
     </div>
     <slot name="mobile-navigation" />
   </div>

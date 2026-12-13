@@ -29,7 +29,7 @@ final class WorkspacePageTest extends TestCase
             $this->get($url.'?lang=en')->assertOk()->assertSee("<h1>$title</h1>", false);
         }
         $this->get('/admin/users?lang=en')->assertSeeText('That area is not available for your account')
-            ->assertDontSee('href="/admin/users', false)->assertDontSee('<dd>', false);
+            ->assertDontSee('href="/admin/users', false)->assertDontSee('<dd>', false)->assertSee('<footer', false);
     }
 
     public function test_employer_links_and_statistics_are_restricted_to_selected_company(): void
@@ -55,12 +55,13 @@ final class WorkspacePageTest extends TestCase
     public function test_admin_navigation_and_statistics_follow_admin_level(): void
     {
         $this->actingAs($this->admin(AdminLevel::Translator))->get('/admin?lang=en')
-            ->assertSee('<h1>Translations</h1>', false)->assertDontSee('href="/admin/users', false);
+            ->assertSee('<h1>Translations</h1>', false)->assertDontSee('href="/admin/users', false)->assertDontSee('<footer', false);
         $this->get('/admin/translation-terminology?lang=en')->assertSee('<h1>Translation terminology</h1>', false);
         $this->get('/admin/users?lang=en')->assertSeeText('That area is not available for your account')
             ->assertDontSee('<dd>', false);
         $this->actingAs($this->admin())->get('/admin/users?lang=en')
-            ->assertSee('<h1>Users</h1>', false)->assertSee('<dd>2</dd>', false);
+            ->assertSee('<h1>Users</h1>', false)->assertSee('<dd>2</dd>', false)->assertDontSee('<footer', false);
+        $this->get('/changelog?lang=en')->assertOk()->assertSee('<footer', false);
     }
 
     public function test_anonymous_blocked_and_expired_sessions_receive_no_workspace_data(): void

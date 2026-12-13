@@ -1,5 +1,66 @@
 [
   {
+    "id": "UI-083",
+    "title": "Убрать подвал со страниц вошедшего администратора.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [],
+    "acceptance": "Проверить кабинет администратора с первого ответа и после загрузки Vue. Сохранить подвал публичных страниц, кандидата и работодателя.",
+    "completed_at": null,
+    "files": "resources/js/components/layouts/WorkspaceLayout.vue, tests/js/audiences/layouts.test.js",
+    "evidence": "Сверены точки открытия карточек и общие макеты."
+  },
+  {
+    "id": "UI-082",
+    "title": "Перевести открытие сведений из списков в /admin/users и аналогичных местах проекта на общий модальный компонент.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [],
+    "acceptance": "Окно по центру сохраняет список, фильтры, действия и права. Проверить другие справочники, историю собеседований, просмотр отклика, клавиатуру и узкий экран.",
+    "completed_at": null,
+    "files": "resources/js/modules/admin, resources/js/modules/interviews, resources/js/modules/recruitment, tests/e2e/admin-application-review.spec.js",
+    "evidence": "Сверены точки открытия карточек и общие макеты."
+  },
+  {
+    "id": "UI-081",
+    "title": "Распространить плавное появление на первый HTML, переходы по сайту и обновление содержимого отдельных блоков.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-080"
+    ],
+    "acceptance": "При смене страницы меняется прозрачность основного содержимого. Готовые данные заменяют скелетон плавно, фон, фокус и прокрутка сохраняются. Учитывать настройки движения.",
+    "completed_at": null,
+    "files": "resources/js/app.js, resources/js/composables/contentArrival.ts, resources/scss/base/_animations.scss, tests/e2e/page-transitions.spec.js",
+    "evidence": "Проверены общие компоненты загрузки и переходы по маршрутам."
+  },
+  {
+    "id": "UI-080",
+    "title": "Убрать повторяющийся заголовок «„Android“ programėlė» под датой только в мобильном журнале.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-079"
+    ],
+    "acceptance": "Без JavaScript и после запуска Vue видны даты и записи, на вкладке сайта сохраняются заголовки всех категорий.",
+    "completed_at": null,
+    "files": "resources/js/modules/public, resources/views/components/portal/page.vue, tests/e2e/changelog.spec.js",
+    "evidence": "Сверена разметка обеих версий журнала."
+  },
+  {
+    "id": "UI-079",
+    "title": "Добавить плавное переключение журнала и общих вкладок, при выборе темы слева возвращать страницу вверх.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [
+      "UI-078"
+    ],
+    "acceptance": "Фильтр и вкладки показывают новые записи первыми с мягкой сменой прозрачности. Прокрутка вверх срабатывает при выборе темы, без движения в режиме reduced motion.",
+    "completed_at": null,
+    "files": "resources/js/modules/public, resources/scss/base/_animations.scss, tests/e2e/changelog.spec.js",
+    "evidence": "Проверены существующие переходы маршрутов и общая реализация UiTabs."
+  },
+  {
     "id": "UI-078",
     "title": "Обновить левую панель фильтрации журнала по категориям с помощью компонентов.",
     "priority": "P1",

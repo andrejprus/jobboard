@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
-import UiDrawer from '@/components/overlays/UiDrawer.vue';
+import UiModal from '@/components/overlays/UiModal.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
@@ -40,7 +40,7 @@ function statusLabel(value: string) {
 </script>
 
 <template>
-  <UiDrawer open :title="t('interviews.history.title')" :description="interview.title ?? interview.job?.title" @close="emit('close')">
+  <UiModal scrollable open :title="t('interviews.history.title')" :description="interview.title ?? interview.job?.title" @close="emit('close')">
     <WorkspaceStatus :loading="isFetching" :error="error ? errorMessage(error) : ''" @retry="refetch()">
       <ol v-if="data?.data.length" class="divide-y divide-subtle">
         <li v-for="event in data.data" :key="event.id" class="space-y-1 py-3 wrap-anywhere text-sm">
@@ -62,5 +62,5 @@ function statusLabel(value: string) {
       <p v-else class="text-sm text-secondary">{{ t('employer.ui.no-recorded-changes') }}</p>
       <UiPagination v-if="data" :page="page" :last-page="data.meta.last_page" class="mt-4" @update:page="page = $event" />
     </WorkspaceStatus>
-  </UiDrawer>
+  </UiModal>
 </template>

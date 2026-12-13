@@ -481,6 +481,21 @@ form .ui-button[type='submit']:not(.ui-icon-button) {
 .ui-dialog-panel:focus { outline: none; }
 .ui-dialog::backdrop { background: var(--ui-color-overlay); }
 html:has(.ui-dialog[open]) { overflow: hidden; }
+.ui-dialog[data-scrollable] {
+  overflow: hidden;
+
+  .ui-dialog-panel {
+    max-block-size: calc(var(--ui-dialog-max-height) - 2 * var(--ui-border-width));
+  }
+
+  .ui-dialog-header > div, .ui-dialog-body {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-dialog-header > button { flex: none; }
+}
+
 .ui-dialog:is([data-placement='right'], [data-placement='left']) {
   inset-block: var(--ui-available-block-start) auto;
   block-size: var(--ui-available-block-size);
@@ -488,10 +503,15 @@ html:has(.ui-dialog[open]) { overflow: hidden; }
   border-radius: 0;
 
   .ui-dialog-panel {
-    display: flex;
-    flex-direction: column;
     block-size: 100%;
     padding-block: var(--ui-safe-top) var(--ui-safe-bottom);
+  }
+}
+
+.ui-dialog:is([data-scrollable], [data-placement='right'], [data-placement='left']) {
+  .ui-dialog-panel {
+    display: flex;
+    flex-direction: column;
   }
 
   .ui-dialog-body {

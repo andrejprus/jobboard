@@ -113,6 +113,7 @@ final readonly class WorkspacePage
 
         $view->with('pageTitle', $title.' · '.config('app.name'))->with('workspacePage', [
             'title' => $title,
+            'hideFooter' => $area === 'admin' && $user->cabinet() === 'admin',
             'description' => $allowed ? $this->description($labels, $area, $path, $user) : null,
             'counts' => $allowed ? $this->counts($area, $path, $pages, $labels, $user, $company) : [],
             'menu' => $labels['navigation.menu.title'],

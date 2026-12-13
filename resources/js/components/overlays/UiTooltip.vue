@@ -25,9 +25,11 @@ function reveal() {
 
 function dismiss(event) {
     if (event.key !== 'Escape' || !visible.value) return;
+    escaped.value = true;
+    // A hovered action must not consume the key intended for the expanded field.
+    if (event.target instanceof Element && event.target.matches('[role="combobox"][aria-expanded="true"]')) return;
     event.preventDefault();
     event.stopPropagation();
-    escaped.value = true;
 }
 
 watch(visible, (shown, _, onCleanup) => {

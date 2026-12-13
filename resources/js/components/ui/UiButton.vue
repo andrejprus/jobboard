@@ -29,6 +29,11 @@ function activate(event) {
         return;
     }
     if (!props.onClick) return;
+    // Safari does not focus a button on pointer activation. Give the dialog a return target.
+    const trigger = event.currentTarget;
+    if (trigger?.getAttribute('aria-haspopup') === 'dialog' && document.activeElement !== trigger) {
+        trigger.focus({ preventScroll: true });
+    }
     if (props.href || props.to) {
         if (Array.isArray(props.onClick)) return Promise.all(props.onClick.map(callback => callback(event)));
         return props.onClick(event);

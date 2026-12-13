@@ -22,13 +22,12 @@ defineProps(['page', 'labels', 'lang', 'history']);
       </div>
       <p v-else>{{ history.results.none }}</p>
       <div v-for="(changes, section) in page.day?.sections" :key="section" class="changelog-topic">
-        <UiSection :title="history.sections[section]">
-          <ul class="changelog-entries grid gap-4 text-secondary">
-            <li v-for="change in changes" :key="change.id" class="changelog-line gap-3">
-              <LucideIcon :name="change.icon" size="16" /><span class="min-w-0">{{ interpolate(change.text, { '{appName}': appName() }) }}</span>
-            </li>
-          </ul>
-        </UiSection>
+        <h2 v-if="page.tab === 'website'" class="text-section-heading">{{ history.sections[section] }}</h2>
+        <ul class="changelog-entries grid gap-4 text-secondary">
+          <li v-for="change in changes" :key="change.id" class="changelog-line gap-3">
+            <LucideIcon :name="change.icon" size="16" /><span class="min-w-0">{{ interpolate(change.text, { '{appName}': appName() }) }}</span>
+          </li>
+        </ul>
       </div>
     </template>
     <template v-else>

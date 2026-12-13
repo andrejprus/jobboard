@@ -13,7 +13,7 @@ import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import UiDrawer from '@/components/overlays/UiDrawer.vue';
+import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
 import { readFailure } from '@/api/errors';
@@ -51,10 +51,10 @@ const authorized = computed(() => (!isFetching.value || isPlaceholderData.value)
 const title = computed(() => authorized.value?.name ?? t('jobs.search.preview'));
 const headingId = useId();
 const heading = ref<HTMLElement>();
-const surface = computed(() => props.inline ? 'aside' : UiDrawer);
+const surface = computed(() => props.inline ? 'aside' : UiModal);
 const surfaceAttributes = computed(() => props.inline
     ? { class: 'candidate-search-preview workspace-panel min-w-0 space-y-4', 'aria-labelledby': headingId, onKeydown: handleInlineKey }
-    : { open: true, label: title.value, closeLabel: t('common.ui.close'), busy: sending.value });
+    : { open: true, scrollable: true, size: 'lg', label: title.value, closeLabel: t('common.ui.close'), busy: sending.value });
 const previewError = computed(() => isError.value ? errorMessage(error.value, t('candidate.profile.loadError')) : '');
 const profile = computed(() => {
     const value = authorized.value?.profile;

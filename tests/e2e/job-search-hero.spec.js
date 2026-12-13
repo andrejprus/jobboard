@@ -144,7 +144,10 @@ test('one click opens location choices without typing, supports reopening and ke
         await expect(input).toHaveAttribute('aria-expanded', 'false');
         await open.click();
         await expect(field.getByRole('option').first()).toBeVisible();
+        // Leave the mouse over the toggle so that its tooltip is also visible.
         await input.press('Escape');
+        await expect(input).toHaveAttribute('aria-expanded', 'false');
+        await expect(field.getByRole('tooltip')).toHaveCount(0);
         await input.press('ArrowDown');
         await expect(input).toHaveAttribute('aria-activedescendant', /.+/u);
         await input.press('Enter');

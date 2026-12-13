@@ -18,7 +18,7 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
-import UiDrawer from '@/components/overlays/UiDrawer.vue';
+import UiModal from '@/components/overlays/UiModal.vue';
 import { loadEmployerApplication, moveApplication } from '@/modules/applications/api';
 import ApplicationReviewEvidence from '@/modules/applications/components/ApplicationReviewEvidence.vue';
 import ApplicationReviewHistory from '@/modules/applications/components/ApplicationReviewHistory.vue';
@@ -156,8 +156,8 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
       :disabled="saving || loading || stale" @inspect="selectedApplication = $event" @move="move" />
     <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>
-  <UiDrawer v-if="selectedApplication" open :title="selectedApplication.candidate.name" :description="selectedApplication.job.title"
-    @update:open="!$event && (selectedApplication = null)">
+  <UiModal scrollable size="lg" v-if="selectedApplication" open :title="selectedApplication.candidate.name" :description="selectedApplication.job.title"
+    @close="selectedApplication = null">
     <WorkspaceStatus layout="detail" :loading="preview.loading.value" :error="preview.error.value" :error-state="preview.errorState.value" @retry="preview.load">
       <UiRegion v-if="preview.data.value" class="space-y-3">
         <ApplicationStageBadge :name="preview.data.value.current_stage.name" :status-key="preview.data.value.current_stage.status_key" />
@@ -180,5 +180,5 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
     <template #footer>
       <UiButton icon="resume" :to="scoped(pagePath('employer.applications.show', { id: selectedApplication.id }))">{{ uiText('common.ui.application-details') }}</UiButton>
     </template>
-  </UiDrawer>
+  </UiModal>
 </template>

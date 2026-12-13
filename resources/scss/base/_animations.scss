@@ -25,11 +25,33 @@
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @view-transition { navigation: auto; }
 
+  @keyframes ui-panel-arrival {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+  }
+
+  .ui-tab-panel, .ui-fade-in, .ui-dialog[data-scrollable][open] {
+    animation: ui-panel-arrival var(--ui-motion-standard) var(--ui-motion-ease);
+  }
+
+  #app:not([data-v-app]) > main, main.ui-initial-page:not([data-page-arrival]) {
+    animation: ui-panel-arrival var(--ui-motion-standard) var(--ui-motion-ease);
+  }
+
   // Alternating names restart consecutive transitions without a forced layout.
   @each $phase in a, b {
     @keyframes ui-page-arrival-#{$phase} {
-      from { opacity: 0.95; }
+      from { opacity: 0.4; }
       to { opacity: 1; }
+    }
+
+    @keyframes ui-content-arrival-#{$phase} {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+
+    [data-content-arrival='#{$phase}'] {
+      animation: ui-content-arrival-#{$phase} var(--ui-motion-standard) var(--ui-motion-ease);
     }
 
     main[data-page-arrival='#{$phase}'] {

@@ -271,7 +271,7 @@ watch([() => props.page, referenceId], () => {
         <template v-else>{{ displayValue(column.key, value) }}</template>
       </template>
       <template #cell-detail="{ row, disabled }">
-        <UiButton icon="view" type="button" variant="secondary" size="sm" :disabled="disabled" :aria-expanded="selected?.id === row.id" @click="selected = selected?.id === row.id ? null : row">{{ uiText('common.ui.open') }}</UiButton>
+        <UiButton icon="view" type="button" variant="secondary" size="sm" :disabled="disabled" aria-haspopup="dialog" @click="selected = row">{{ uiText('common.ui.open') }}</UiButton>
       </template>
     </UiDataTable>
 

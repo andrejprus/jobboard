@@ -2,6 +2,8 @@
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
+import UiDescriptionList from '@/components/data-display/UiDescriptionList.vue';
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
@@ -18,7 +20,7 @@ import FormTextarea from '@/components/forms/FormTextarea.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import UiDrawer from '@/components/overlays/UiDrawer.vue';
+import UiModal from '@/components/overlays/UiModal.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
@@ -107,6 +109,9 @@ const statusGroups = {
 const detailFields = computed(() => props.path === '/companies'
     ? { ...recordFields, name: 'auth.companyName' }
     : recordFields);
+const visibleFields = computed(() => Object.entries(detailFields.value)
+    .filter(([field]) => record.value[field] !== undefined)
+    .map(([field, label]) => ({ field, label })));
 
 function displayValue(field, value, group = field === 'status' ? statusGroups[props.path] : undefined) {
     return readableValue(field, value, language, group);
@@ -136,6 +141,7 @@ function payload() {
 }
 
 async function act(write, success) {
+    if (busy.value || loading.value || detailError.value || !data.value) return;
     busy.value = true;
     failure.value = '';
     result.value = '';
@@ -258,20 +264,20 @@ onMounted(load);
 </script>
 
 <template>
-  <UiDrawer open size="lg" :title="title" :close-label="t('common.ui.close')" :busy="busy" @close="emit('close')">
-  <div class="space-y-4">
+  <UiModal scrollable open size="lg" :title="title" :close-label="t('common.ui.close')" :busy="busy" @close="emit('close')">
+  <div class="space-y-4" :aria-busy="loading || undefined">
     <StateBlock v-if="detailError" :state="detailErrorState" :message="detailError" :action-label="t('common.retry')" @action="load" />
-    <StateBlock v-else-if="loading && !data" state="loading" />
+    <StateBlock v-else-if="!data" state="loading" />
     <template v-else>
-      <dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-        <div v-for="(labelKey, field) in detailFields" v-show="record[field] !== undefined" :key="field">
-          <dt class="text-xs font-medium text-muted"><UiIcon :name="fieldIcon(labelKey)" class="me-1" decorative /> {{ t(labelKey) }}</dt>
-          <dd class="mt-1 whitespace-pre-line break-words text-sm text-strong">
-            <RichTextContent v-if="field === 'description' && record.description_document" :value="record.description_document" />
-            <template v-else>{{ displayValue(field, record[field]) }}</template>
-          </dd>
-        </div>
-      </dl>
+      <UiDescriptionList class="grid gap-4 rounded-lg bg-surface-muted p-4 sm:grid-cols-2">
+        <UiDescriptionItem v-for="{ field, label } in visibleFields" :key="field"
+          class="min-w-0" :class="{ 'sm:col-span-2': ['description', 'details', 'resolution_note', 'moderation_note'].includes(field) }"
+          :icon="fieldIcon(label)" :label="t(label)" term-class="text-xs font-medium text-secondary"
+          value-class="mt-1 whitespace-pre-line wrap-anywhere text-sm text-strong">
+          <RichTextContent v-if="field === 'description' && record.description_document" :value="record.description_document" />
+          <template v-else>{{ displayValue(field, record[field]) }}</template>
+        </UiDescriptionItem>
+      </UiDescriptionList>
 
       <section v-if="record.companies || record.team" class="text-sm">
         <UiHeading as="h3" class="font-semibold">{{ record.team ? t('admin.ui.hr-team') : t('admin.ui.linked-companies') }}</UiHeading>
@@ -365,7 +371,7 @@ onMounted(load);
           <p>{{ displayValue('kind', request.kind, 'privacy_request_kind') }} · {{ displayValue('status', request.status, 'privacy_request_status') }} · {{ displayValue('created_at', request.created_at) }}</p>
           <p v-if="request.resolution_note" class="text-secondary">{{ request.resolution_note }}</p>
           <UiForm validation-route="audience.admin.privacy-requests.update" @submit="resolvePrivacy(request.id, $event)" v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2">
-            <FormField :label="t('admin.ui.review-note')" name="note" class="min-w-52 flex-1">
+            <FormField :label="t('admin.ui.review-note')" name="note" class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1">
               <FormInput v-model.trim="form.note" maxlength="1000" />
             </FormField>
             <UiButton icon="confirm" type="submit" value="approved" :disabled="busy || !form.note" variant="secondary">{{ t('admin.ui.approve') }}</UiButton>
@@ -377,9 +383,9 @@ onMounted(load);
       </section>
     </template>
 
-    <UiForm :validation-route="`audience.admin.${path.slice(1)}.update`" :validation-values="payload()" v-if="Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="update">
+    <UiForm :validation-route="`audience.admin.${path.slice(1)}.update`" :validation-values="payload()" v-if="data && !detailError && Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="update">
       <FormErrorSummary :errors="actionErrors" :field-ids="{ message: notificationMessageId }" focus-on-error class="w-full" />
-      <FormField :label="t('common.ui.action')" required name="action" class="min-w-52" :error="actionErrors.action" :loading="busy">
+      <FormField :label="t('common.ui.action')" required name="action" class="w-full min-w-0 sm:w-auto sm:min-w-52" :error="actionErrors.action" :loading="busy">
         <FormSelect v-model="form.action">
           <template #options>
             <option value="">{{ t('admin.ui.select-an-action') }}</option>
@@ -387,7 +393,7 @@ onMounted(load);
           </template>
         </FormSelect>
       </FormField>
-      <FormField :label="t('common.ui.reason')" v-if="needsNote" required :name="noteField" class="min-w-52 flex-1" :error="actionErrors[noteField]" :loading="busy">
+      <FormField :label="t('common.ui.reason')" v-if="needsNote" required :name="noteField" class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1" :error="actionErrors[noteField]" :loading="busy">
         <FormInput v-model.trim="form.note" maxlength="1000" />
       </FormField>
       <FormField :label="t('common.ui.role')" v-if="form.action === 'role'" name="role" :error="actionErrors.role" :loading="busy">
@@ -410,7 +416,7 @@ onMounted(load);
         <FormField icon="notifications" id="admin-notification-category" name="category" :label="t('notifications.category.label')" :error="actionErrors.category" :disabled="busy">
           <FormSelect v-model="form.category" :options="categories.map(value => ({ value, label: t(notificationCategories[value].label) }))" />
         </FormField>
-        <FormField :label="t('common.ui.title')" required name="title" class="min-w-52 flex-1" :error="actionErrors.title" :loading="busy">
+        <FormField :label="t('common.ui.title')" required name="title" class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1" :error="actionErrors.title" :loading="busy">
           <FormInput v-model.trim="form.title" maxlength="120" />
         </FormField>
         <FormField :id="notificationMessageId" name="message_document" :label="t('editor.notificationMessage')" class="w-full"
@@ -433,8 +439,8 @@ onMounted(load);
       <UiButton icon="confirm" :disabled="busy || !form.action" type="submit">{{ t('common.ui.apply-action') }}</UiButton>
     </UiForm>
 
-    <UiForm :validation-route="isApplication ? 'audience.admin.applications.resume' : path === '/moderation' ? 'audience.admin.moderation.message' : 'audience.admin.candidates.contacts'" v-if="canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="readSensitive">
-      <FormField name="justification" icon="security" :label="t('admin.ui.access-justification')" required class="min-w-52 flex-1">
+    <UiForm :validation-route="isApplication ? 'audience.admin.applications.resume' : path === '/moderation' ? 'audience.admin.moderation.message' : 'audience.admin.candidates.contacts'" v-if="data && !detailError && canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="readSensitive">
+      <FormField name="justification" icon="security" :label="t('admin.ui.access-justification')" required class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1">
         <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
       </FormField>
       <UiButton icon="security" :disabled="busy" type="submit" variant="secondary">{{ t(sensitiveActionKey) }}</UiButton>
@@ -453,5 +459,5 @@ onMounted(load);
     <p v-if="failure && deletionId === null" role="alert" class="text-sm text-danger">{{ failure }}</p>
     <p v-if="result" role="status" class="text-sm text-success">{{ result }}</p>
   </div>
-  </UiDrawer>
+  </UiModal>
 </template>

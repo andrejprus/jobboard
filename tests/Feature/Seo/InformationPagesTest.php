@@ -128,6 +128,7 @@ final class InformationPagesTest extends TestCase
                 $links[$title] = $link->getAttribute('href');
             }
             $this->assertSame(['Svetainė' => '/changelog?lang=en', 'Mobilioji programėlė' => '/changelog?tab=mobile&lang=en'], $links);
+            $this->assertCount($active === 'Svetainė' ? count($archive[$date]) : 0, $page->querySelectorAll('main .changelog-topic h2'));
             $rows = $page->querySelectorAll('main .changelog-entries li');
             $entries = array_merge(...array_values($archive[$date]));
             $this->assertNotEmpty($entries);

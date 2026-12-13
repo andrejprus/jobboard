@@ -44,7 +44,7 @@ defineProps(['initialPublication', 'publicSettings', 'pageTitle', 'pageDescripti
         <PortalSupport v-else-if="publicContent?.contact" :page="publicContent" :labels="publicContent.contact" :lang="portalLang" />
         <PublicPage v-else-if="publicContent" :content="publicContent" :labels="portalLabels ?? {}"
             :lang="portalLang ?? {}" :android-release="androidRelease" />
-        <PortalFooter v-if="portalLabels" :labels="portalLabels" :lang="portalLang" :history-title="historyLabels.title" />
+        <PortalFooter v-if="portalLabels && !workspacePage?.hideFooter" :labels="portalLabels" :lang="portalLang" :history-title="historyLabels.title" />
         <AppStartup :loading="!publicContent && !portalPage && !workspacePage && !recovery" />
       </div>
       <component is="script" v-if="directoryBootstrap != null" type="application/json" id="public-directory"

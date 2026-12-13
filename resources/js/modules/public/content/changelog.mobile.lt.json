@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-15",
+                    "icon": "smartphone",
+                    "text": "Atnaujinkite „Android“ programėlę į 1.5 versiją. Darbo paieškoje palietę vietovės laukelio rodyklę iškart matysite pasirinkimus. Nauji paieškos rezultatai pasirodo palaipsniui."
+                },
+                {
                     "id": "android-location-shortcut",
                     "icon": "smartphone",
                     "text": "Atnaujinkite „Android“ programėlę į 1.4 versiją. Palaikykite pirštą ant programėlės piktogramos ir pasirinkite „Darbai pagal vietovę“. Taip pat patobulinome telefono mygtuko „Atgal“ veikimą."

@@ -21,7 +21,7 @@ defineProps<{ results: Result[]; displayDate: (date: string) => string }>();
         </UiHeading>
         <UiRegion class="changelog-groups">
           <UiCard v-for="section in day.sections" :key="section.key" variant="surface" class="changelog-topic">
-            <UiHeading as="h3" class="changelog-line gap-2">
+            <UiHeading v-if="section.key !== 'mobile'" as="h3" class="changelog-line gap-2">
               <UiIcon :name="sectionIcons[section.key]" size="navigation" /><span>{{ copy.sections[section.key] }}</span>
             </UiHeading>
             <ul role="list" class="changelog-entries">

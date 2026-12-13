@@ -10,7 +10,7 @@ defineEmits(['close']);
 </script>
 
 <template>
-    <UiModal :open="!!detail" :title="title" size="lg" @close="$emit('close')">
+    <UiModal scrollable :open="!!detail" :title="title" size="lg" @close="$emit('close')">
         <UiDescriptionList v-if="detail" class="grid gap-3 sm:grid-cols-2">
             <UiDescriptionItem v-for="key in fields" :key="key" class="min-w-0" term-class="text-sm text-secondary"
                 value-class="wrap-anywhere" :icon="fieldIcon(key)" :label="fieldLabel(key)">

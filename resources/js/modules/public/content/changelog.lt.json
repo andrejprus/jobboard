@@ -76,7 +76,7 @@
                 {
                     "id": "search-dropdown-options",
                     "icon": "lucide:map-pin",
-                    "text": "Darbo paieškoje paspauskite vietovės laukelio rodyklę. Iškart matysite šalis, o pasirinktos šalies ar regiono puslapyje – miestus. Įgūdžius taip pat galite rinktis nepradėję rašyti."
+                    "text": "Darbo paieškoje paspauskite vietovės laukelio rodyklę. Iškart matysite šalis, o pasirinktos šalies ar regiono puslapyje – miestus. Įgūdžius taip pat galite rinktis nepradėję rašyti. Sąrašą užversite vieną kartą paspaudę „Esc“."
                 },
                 {
                     "id": "journal-day-navigation",
@@ -92,6 +92,21 @@
                     "id": "journal-category-filter",
                     "icon": "category",
                     "text": "Pakeitimų istorijoje kairėje pasirinkite sritį. Skaičius šalia jos rodo, kiek įrašų atitinka paiešką ir datą. Telefone sritį pasirinkite virš įrašų."
+                },
+                {
+                    "id": "journal-transition",
+                    "icon": "history",
+                    "text": "Perjungus kortelę įrašai pasirodo palaipsniui. Kairėje pasirinkus sritį, puslapis grįžta į pradžią, kad iškart matytumėte naujausius pakeitimus."
+                },
+                {
+                    "id": "mobile-journal-dates",
+                    "icon": "history",
+                    "text": "Programėlės pakeitimų istorijoje po kiekviena data iškart matysite naujienas. Svetainės įrašai ir toliau suskirstyti pagal temas."
+                },
+                {
+                    "id": "page-and-content-motion",
+                    "icon": "history",
+                    "text": "Atveriant puslapį ar atnaujinant paieškos rezultatus, turinys pasirodo palaipsniui. Jei įrenginyje pasirinkote mažiau judesio, pakeitimus matysite iškart."
                 }
             ],
             "maintenance": [
@@ -104,6 +119,18 @@
                     "id": "single-current-android-download",
                     "icon": "history",
                     "text": "Svetainės ir programėlės pakeitimus skelbiame atskirai. Atsisiuntimo puslapyje visada rasite naujausią programėlės versiją."
+                }
+            ],
+            "administrators": [
+                {
+                    "id": "catalog-record-dialogs",
+                    "icon": "view",
+                    "text": "Naudotojų ir kituose sąrašuose pasirinkite „Atverti“. Įrašo duomenis matysite atskirame lange. Užvėrę jį grįšite į tą pačią sąrašo vietą su pasirinktais filtrais."
+                },
+                {
+                    "id": "admin-workspace-footer",
+                    "icon": "admin",
+                    "text": "Administravimo skiltyje pašalinome svetainės poraštę. Jei norite pasiekti jos nuorodas, šoniniame meniu pasirinkite „Grįžti į viešą svetainę“."
                 }
             ]
         }

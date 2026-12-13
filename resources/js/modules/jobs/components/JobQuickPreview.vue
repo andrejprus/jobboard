@@ -7,7 +7,7 @@ import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
-import UiDrawer from '@/components/overlays/UiDrawer.vue';
+import UiModal from '@/components/overlays/UiModal.vue';
 import JobSalary from '@/components/jobs/JobSalary.vue';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { readFailure } from '@/api/errors';
@@ -25,9 +25,9 @@ const heading = ref<HTMLElement>();
 const headingId = useId();
 const title = computed(() => t('jobs.search.preview'));
 const closeLabel = computed(() => t('common.ui.close'));
-const surface = computed(() => props.drawer ? UiDrawer : 'aside');
+const surface = computed(() => props.drawer ? UiModal : 'aside');
 const surfaceAttributes = computed(() => props.drawer
-    ? { open: true, label: title.value, closeLabel: closeLabel.value }
+    ? { open: true, scrollable: true, size: 'lg', label: title.value, closeLabel: closeLabel.value }
     : { class: 'job-quick-preview job-search-panel', 'aria-labelledby': headingId, onKeydown: handleInlineKey });
 watch([() => props.slug, heading], () => {
     if (!props.drawer) heading.value?.focus({ preventScroll: true });
