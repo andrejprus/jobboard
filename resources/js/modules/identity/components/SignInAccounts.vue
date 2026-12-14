@@ -23,8 +23,12 @@ const loading = ref(false);
 const failed = ref(false);
 let request: AbortController | undefined;
 
-async function refresh() {
-    if (request) return;
+let retry: ReturnType<typeof setTimeout> | undefined;
+
+async function refresh(recover = true) {
+    if (request || accounts.value) return;
+    clearTimeout(retry);
+    retry = undefined;
     request = new AbortController();
     const { signal } = request;
     loading.value = true;
@@ -36,13 +40,17 @@ async function refresh() {
         const complete = roles.value.every(({ key }) => cards[key]?.email && cards[key].password);
         accounts.value = complete ? cards : undefined;
         failed.value = !complete && data.data.length > 0;
-    } catch {
-        if (!signal.aborted) {
-            accounts.value = undefined;
-            failed.value = true;
+    } catch (reason) {
+        if (signal.aborted) return;
+        const status = (reason as { status?: number } | null)?.status;
+        // A session change can cancel a lookup while the login view stays mounted.
+        if (recover && (!status || status >= 500) && navigator.onLine) {
+            retry = setTimeout(() => void refresh(false), 600);
+            return;
         }
+        failed.value = true;
     } finally {
-        loading.value = false;
+        loading.value = retry !== undefined;
         request = undefined;
     }
 }
@@ -54,11 +62,14 @@ function resume() {
 onMounted(() => {
     void refresh();
     window.addEventListener('online', resume);
+    window.addEventListener('focus', resume);
     document.addEventListener('visibilitychange', resume);
 });
 onScopeDispose(() => {
+    clearTimeout(retry);
     request?.abort();
     window.removeEventListener('online', resume);
+    window.removeEventListener('focus', resume);
     document.removeEventListener('visibilitychange', resume);
 });
 </script>
@@ -73,8 +84,10 @@ onScopeDispose(() => {
             <li v-for="role in roles" :key="role.key" :data-account-role="role.key" data-test="sign-in-account"
                 :data-selected="accounts && selectedEmail === accounts[role.key].email || undefined">
                 <UiHeading as="h3" size="sm" :id="`${titleId}-${role.key}`" class="sign-in-role">
-                    <span class="sign-in-role-icon"><UiIcon :name="role.icon" size="navigation" /></span>
-                    {{ role.label }}
+                    <label :for="accounts ? titleId + '-fill-' + role.key : undefined">
+                        <span class="sign-in-role-icon"><UiIcon :name="role.icon" size="navigation" /></span>
+                        {{ role.label }}
+                    </label>
                 </UiHeading>
                 <UiSkeleton v-if="loading" class="col-span-full" width="70%" />
                 <dl v-else-if="accounts" class="sign-in-credentials">
@@ -83,8 +96,8 @@ onScopeDispose(() => {
                     <dt><UiIcon name="key" /><span class="sr-only">{{ t('common.password') }}</span></dt>
                     <dd dir="ltr">{{ accounts[role.key].password }}</dd>
                 </dl>
-                <UiButton v-if="accounts" :icon="selectedEmail === accounts[role.key].email ? 'confirm' : 'lucide:corner-up-left'"
-                    variant="secondary" size="sm" :disabled="disabled" :aria-describedby="`${titleId}-${role.key}`"
+                <UiButton v-if="accounts" :id="titleId + '-fill-' + role.key" :icon="selectedEmail === accounts[role.key].email ? 'confirm' : 'lucide:corner-up-left'"
+                    variant="secondary" size="sm" :disabled="disabled" :aria-labelledby="titleId + '-' + role.key + ' ' + titleId + '-fill-' + role.key"
                     @click="emit('select', accounts[role.key])">{{ t('auth.accounts.fill') }}</UiButton>
             </li>
         </ul>
@@ -92,7 +105,7 @@ onScopeDispose(() => {
             <p class="text-sm" role="status" aria-live="polite">
                 {{ loading ? t('common.ui.loading') : failed ? t('auth.accounts.failed') : t('auth.accounts.network') }}
             </p>
-            <UiButton v-if="!loading" icon="refresh" variant="secondary" :disabled="disabled" @click="refresh">
+            <UiButton v-if="failed && !loading" icon="refresh" variant="secondary" :disabled="disabled" @click="refresh()">
                 {{ t('common.retry') }}
             </UiButton>
         </div>

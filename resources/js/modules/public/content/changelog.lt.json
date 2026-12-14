@@ -4,6 +4,21 @@
         "sections": {
             "website": [
                 {
+                    "id": "login-role-fill",
+                    "icon": "login",
+                    "text": "Leidžiamame tinkle prisijungimo duomenis galite įrašyti paspaudę vaidmens pavadinimą arba „Užpildyti“. Trumpam nutrūkus ryšiui, svetainė pati dar kartą pabandys įkelti duomenis."
+                },
+                {
+                    "id": "plain-navigation",
+                    "icon": "link",
+                    "text": "Nuorodos į kitus puslapius vėl rodomos be pilko fono, rėmelio ir šešėlio. Naršydami klaviatūra matysite, kurią nuorodą pasirinkote."
+                },
+                {
+                    "id": "home-initial-overview",
+                    "icon": "search",
+                    "text": "Pradiniame puslapyje iškart matysite naujausius darbo pasiūlymus ir jų skaičių. Populiariausių miestų ir profesijų sąrašai paruošiami greičiau, todėl nebereikia laukti, kol jie bus įkelti antrą kartą."
+                },
+                {
                     "id": "combobox-lookup",
                     "icon": "search",
                     "text": "Ieškodami profesijos, miesto, įmonės ar darbo pasiūlymo, įveskite dalį pavadinimo ir pasirinkite įrašą iš sąrašo. Jei rezultatų daug, galite rodyti daugiau. Uždarius sąrašą be naujo pasirinkimo, ankstesnė reikšmė išlieka."
@@ -435,6 +450,11 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "home-release",
+                    "icon": "website",
+                    "text": "Atnaujinta svetainė ir „Android“ programėlė. Iš naujo atverkite svetainę arba atsisiųskite naujausią programėlę."
+                },
                 {
                     "id": "review-important-action-prompts",
                     "icon": "lucide:shield-check",

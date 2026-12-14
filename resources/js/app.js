@@ -105,6 +105,7 @@ Promise.all([installQuery(app), router.isReady()])
         if (!serverContent) document.getElementById('main')?.classList.add('ui-initial-page');
         app.onUnmount(observeContentArrival(document.body));
         // A redirect during boot must not leave the original document for a later visit.
+        document.getElementById('initial-home')?.remove();
         document.getElementById('initial-publication')?.remove();
         document.getElementById('public-directory')?.remove();
     })

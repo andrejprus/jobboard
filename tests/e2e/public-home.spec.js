@@ -195,6 +195,11 @@ test('location suggestions work for countries and regions as well as cities', as
 
 test('a failed home overview leaves the search available and keeps the counters empty until a successful retry', async ({ page }) => {
     const overview = /\/api\/v1\/public\/home(?:\?|$)/;
+    // Exercise the fallback for an older HTML response without the inline overview.
+    await page.route('/', async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: (await response.text()).replace('id="initial-home"', 'id="old-home"') });
+    });
     await page.route(overview, (route) => route.fulfill({ status: 503, json: { message: 'Overview temporarily unavailable.' } }));
     await page.goto('/');
     await expect(page.getByRole('form', { name: 'Vacancy search' })).toBeVisible();

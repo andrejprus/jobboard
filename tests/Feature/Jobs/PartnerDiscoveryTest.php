@@ -12,6 +12,7 @@ use App\Models\Jobs\PartnerVacancy;
 use App\Models\Jobs\UztVacancy;
 use App\Queries\Jobs\ExternalVacancyCounts;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Support\PageAddress;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -132,7 +133,7 @@ final class PartnerDiscoveryTest extends TestCase
                 ->querySelectorAll('main .location-categories a');
             $this->assertCount(count($ids), $links);
             foreach ($links as $index => $link) {
-                $uri = $link->getAttribute('href');
+                $uri = PageAddress::decode($link->getAttribute('href'));
                 $this->assertSame('/jobs', parse_url($uri, PHP_URL_PATH));
                 parse_str(parse_url($uri, PHP_URL_QUERY), $params);
                 $this->assertEquals([...$result['filters'], 'category_id' => $result['categories'][$index]['id'], 'lang' => 'lt'], $params);

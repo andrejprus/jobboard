@@ -115,28 +115,63 @@ final readonly class JobDiscoveryGeography
     }
 
     /**
-     * Limit the correlated counts to addresses used by the current search.
+     * Only local addresses need the correlated discoveryJobs count. Carry the
+     * local leaders and all external totals forward, including mixed cities
+     * below the local cutoff, then load full details for the combined page.
      *
      * @param  \Closure(Builder<JobListing>): Builder<JobListing>  $filter
+     * @param  array<int,int>  $totals
      * @return Collection<int, City>
      */
     public function popularCities(\Closure $filter, array $totals = [], int $size = 8): Collection
     {
-        $structured = JobFormDetails::query()->whereNotNull('data->location->city_id')
-            ->whereHas('job', $filter)->select('data->location->city_id as match_city')->distinct()->pluck('match_city')->all();
-        $legacy = $filter(JobListing::query())->whereNotNull('city')
-            ->whereDoesntHave('jobFormDetails', static fn (Builder $form) => $form->whereNotNull('data->location->country'))
-            ->distinct()->pluck('city')->all();
-        $external = array_keys($totals);
-        $cityIds = array_values(array_unique([...$external, ...$structured]));
-        $query = $this->locations->available('city')
-            ->select([...self::BRANCH_FIELDS, 'region_id', 'country_id'])
-            ->where(static fn (Builder $city) => $city->whereIn('id', $cityIds)->orWhereIn('name', $legacy))
-            ->where(static fn (Builder $city) => $city->whereIn('id', $external)->orWhereHas('discoveryJobs', $filter))
-            ->withAggregate('country as country_code', 'code')
-            ->withCount(['discoveryJobs as jobs_count' => $filter]);
+        $localIds = JobFormDetails::query()->whereNotNull('data->location->city_id')
+            ->whereHas('job', $filter)->select('data->location->city_id');
+        $legacy = $filter(JobListing::query())->whereNotNull('city')->whereNotNull('country')
+            ->whereDoesntHave('jobFormDetails', static fn (Builder $form) => $form->whereNotNull('data->location->country'));
+        if ($legacy->exists()) {
+            // Narrow text lookups by country before resolving namesakes in discoveryJobs.
+            $countries = (clone $legacy)->select('country');
+            $countryIds = Country::query()->select('id')->whereIn('code', clone $countries)
+                ->orWhereIn('name', clone $countries)->orWhereIn('native_name', $countries);
+            $localIds->unionAll(City::query()->select('id')->where('is_active', true)
+                ->whereIn('country_id', $countryIds)->whereIn('name', $legacy->select('city')));
+        }
+        $available = $this->locations->available('city');
+        $local = (clone $available)->select('id')->whereIn('id', $localIds)
+            ->withCount(['discoveryJobs as jobs_count' => $filter])
+            ->orderByDesc('jobs_count')->orderBy('id')->cursor();
 
-        return ExternalVacancyCounts::top($query, $totals, $size);
+        $ranking = [];
+        foreach ($local as $city) {
+            $count = (int) $city->getAttribute('jobs_count');
+            if ($count === 0 || (! $totals && count($ranking) >= $size)) {
+                break;
+            }
+            if (count($ranking) < $size) {
+                $ranking[$city->id] = $count + ($totals[$city->id] ?? 0);
+                unset($totals[$city->id]);
+            } elseif (isset($totals[$city->id])) {
+                $totals[$city->id] += $count;
+            }
+        }
+
+        // A stable sort preserves the original tie order: local leaders first,
+        // followed by the remaining visible external candidates in ID order.
+        if ($totals) {
+            $visible = (clone $available)->whereKey(array_keys($totals))->orderBy('id')->pluck('id');
+            foreach ($visible as $id) {
+                $ranking[$id] = $totals[$id];
+            }
+        }
+        arsort($ranking, SORT_NUMERIC);
+        $page = array_slice($ranking, 0, $size, true);
+        $positions = array_flip(array_keys($page));
+
+        return $available->whereKey(array_keys($page))->select([...self::BRANCH_FIELDS, 'region_id', 'country_id'])
+            ->withAggregate('country as country_code', 'code')->get()
+            ->each(static fn (City $city) => $city->setAttribute('jobs_count', $page[$city->id]))
+            ->sortBy(static fn (City $city): int => $positions[$city->id])->values();
     }
 
     /** @return Builder<Country> */

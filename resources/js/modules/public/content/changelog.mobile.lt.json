@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-44",
+                    "icon": "smartphone",
+                    "text": "„Android“ programėlės 4.4 versijoje pradinis puslapis greičiau parodo darbo pasiūlymus, o nuorodos rodomos be pilko fono. Leidžiamame tinkle palieskite vaidmens pavadinimą, kad užpildytumėte prisijungimo formą."
+                },
+                {
                     "id": "android-release-43",
                     "icon": "smartphone",
                     "text": "„Android“ programėlės 4.3 versijoje įveskite dalį pavadinimo ir palieskite reikiamą įrašą sąraše. Matysite, kada rezultatai kraunami ir kada nieko nerasta. Nutrūkus ryšiui galėsite bandyti dar kartą. Naują versiją atsisiųskite iš programėlės puslapio."

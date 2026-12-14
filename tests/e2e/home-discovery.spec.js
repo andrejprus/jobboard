@@ -14,10 +14,8 @@ const directoryLinks = (page, name) => section(page, name).getByRole('link');
 const total = results => results.meta.total + (results.partners?.total ?? 0) + (results.uzt?.total ?? 0);
 
 async function openHome(page) {
-    const [response] = await Promise.all([
-        page.waitForResponse(result => new URL(result.url()).pathname === '/api/v1/public/home'),
-        page.goto('/?lang=en'),
-    ]);
+    const response = await page.request.get('/api/v1/public/home', { headers: { 'Accept-Language': 'en' } });
+    await page.goto('/?lang=en');
     expect(response.status()).toBe(200);
     const { data } = await response.json();
     await expect(page.locator('#app[data-v-app] main#main')).toBeVisible();

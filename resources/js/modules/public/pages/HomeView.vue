@@ -4,6 +4,8 @@ import { onMounted, onWatcherCleanup, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiContainer from '@/components/ui/UiContainer.vue';
 import { errorMessage } from '@/localization/apiErrors';
+import { publicHttpUrl } from '@/modules/jobs/utils/jobPresentation';
+import { fromPageUrl } from '@/router/pageAddress';
 import { useLanguageStore } from '@/stores/language';
 import { usePlatformUi } from '@/composables/usePlatformUi';
 import type { PublicHomeResponse } from '@/types/openapi.generated';
@@ -16,12 +18,58 @@ import HomeWorkspaceLinks from '../components/HomeWorkspaceLinks.vue';
 import HomeGuides from '../components/HomeGuides.vue';
 import HiringCompanies from '@/modules/jobs/components/HiringCompanies.vue';
 
+type Overview = PublicHomeResponse['data'];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isOverview(value: unknown): value is Overview {
+    if (!isRecord(value) || !isRecord(value.quick_counts)) return false;
+    const counts = value.quick_counts;
+    const count = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
+    const rows = (items: unknown, valid: (row: Record<string, unknown>) => boolean) =>
+        Array.isArray(items) && items.every(item => isRecord(item) && valid(item));
+    const named = (row: Record<string, unknown>) => typeof row.name === 'string' && count(row.jobs_count);
+    const entry = (row: Record<string, unknown>) => Number.isInteger(row.id) && named(row);
+    const feed = (section: unknown, source: 'uzt' | 'partners') => section === undefined || (isRecord(section)
+        && count(section.total) && count(section.last_page)
+        && rows(section.data, row => typeof row.title === 'string' && typeof row.expires_on === 'string'
+            && (row.employer === null || typeof row.employer === 'string')
+            && publicHttpUrl(row.url) !== null && publicHttpUrl(row.source_url) !== null
+            && (source === 'uzt' ? publicHttpUrl(row.license_url) !== null : typeof row.country === 'string')));
+
+    return count(value.total_jobs) && count(value.total_hiring_companies)
+        && [counts.today, counts.week, counts.salary, counts.remote].every(count)
+        && rows(value.popular_professions, entry)
+        && rows(value.categories, row => entry(row) && (row.icon === null || typeof row.icon === 'string'))
+        && rows(value.companies, row => entry(row) && typeof row.slug === 'string')
+        && rows(value.cities, row => named(row) && typeof row.country === 'string')
+        && rows(value.latest_jobs, row => Number.isInteger(row.id) && typeof row.slug === 'string'
+            && typeof row.title === 'string' && isRecord(row.company) && typeof row.company.name === 'string')
+        && feed(value.uzt, 'uzt') && feed(value.partners, 'partners');
+}
+
+function takeInitialHome(locale: string): Overview | null {
+    const node = document.getElementById('initial-home');
+    if (!node) return null;
+    node.remove();
+    if (!(node instanceof HTMLScriptElement) || node.type !== 'application/json'
+        || node.dataset.path !== fromPageUrl(location.pathname).split('?')[0] || node.dataset.locale !== locale) return null;
+    try {
+        const data: unknown = JSON.parse(node.textContent ?? '');
+        return isOverview(data) ? data : null;
+    } catch {
+        return null;
+    }
+}
+
 const platform = usePlatformUi();
 const route = useRoute();
 const language = useLanguageStore();
 const { text: t } = language;
-const overview = shallowRef<PublicHomeResponse['data'] | null>(null);
-const loading = ref(true);
+const overview = shallowRef(takeInitialHome(language.current));
+const loading = ref(overview.value === null);
 const error = ref('');
 const revision = ref(0);
 
@@ -42,7 +90,7 @@ watch([() => language.current, revision], async ([locale, attempt], [previousLoc
     } finally {
         if (!request.signal.aborted) loading.value = false;
     }
-}, { immediate: true });
+}, { immediate: loading.value });
 
 const sections = { candidate: 'home-candidate', employer: 'home-employer' };
 

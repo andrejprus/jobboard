@@ -42,7 +42,7 @@ final readonly class ExternalVacancyCounts
             JobDiscoveryKind::Cities => [City::query(), 'city_id'],
             default => throw new \LogicException('Expected a geographic directory.'),
         };
-        $counts = self::counts($places->where('is_active', true), $query, $key, 'partnerVacancies');
+        $counts = self::counts($places->where('is_active', true), $query, $key, 'partnerVacancies', $filters !== []);
 
         return $totals + $counts;
     }
@@ -56,16 +56,17 @@ final readonly class ExternalVacancyCounts
     public function occupations(array $filters = []): array
     {
         $categories = $branches = $roles = [];
+        $filtered = $filters !== [];
         $foreign = $this->partners->query($filters);
         if ($foreign && (clone $foreign)->exists()) {
             $partial = (clone $foreign)->whereNull('profession_id');
-            $categories = self::counts(Category::query()->visibleForDiscovery(), (clone $partial)->whereNull('subcategory_id'), 'category_id', 'partnerVacancies');
+            $categories = self::counts(Category::query()->visibleForDiscovery(), (clone $partial)->whereNull('subcategory_id'), 'category_id', 'partnerVacancies', $filtered);
             $branches = self::counts(ReferenceEntry::query()->where('kind', ReferenceKind::Subcategories)->where('active', true)
-                ->withoutInactiveAncestors(), $partial, 'subcategory_id', 'partnerBranches');
-            $roles = self::counts(ReferenceEntry::query(), $foreign, 'profession_id', 'partnerProfessions');
+                ->withoutInactiveAncestors(), $partial, 'subcategory_id', 'partnerBranches', $filtered);
+            $roles = self::counts(ReferenceEntry::query(), $foreign, 'profession_id', 'partnerProfessions', $filtered);
         }
         if ($local = $this->uzt->query($filters)) {
-            foreach (self::counts(ReferenceEntry::query(), $local, 'profession_id', 'uztVacancies') as $id => $count) {
+            foreach (self::counts(ReferenceEntry::query(), $local, 'profession_id', 'uztVacancies', $filtered) as $id => $count) {
                 $roles[$id] = ($roles[$id] ?? 0) + $count;
             }
         }
@@ -111,20 +112,25 @@ final readonly class ExternalVacancyCounts
     }
 
     /**
-     * Aggregate on indexed foreign keys. Only dictionary identifiers and
-     * their totals leave the database, never the full vacancy feed.
+     * The directory can find candidate keys in the (foreign key, listed)
+     * index without checking publication dates twice. Narrow searches use
+     * their own matching keys. Only complete search matches contribute to
+     * the count, so e.g. a city with only expired offers drops out.
      *
+     * @param  Builder<Country>|Builder<Region>|Builder<City>|Builder<Category>|Builder<ReferenceEntry>  $entries
      * @param  Builder<PartnerVacancy>|Builder<UztVacancy>  $matches
      * @return array<int,int>
      */
-    private static function counts(Builder $entries, Builder $matches, string $key, string $relation): array
+    private static function counts(Builder $entries, Builder $matches, string $key, string $relation, bool $filtered): array
     {
-        $ids = (clone $matches)->whereNotNull($key)->select($key)->distinct();
-        $available = static fn (Builder $query) => $query->whereIn($query->getModel()->getQualifiedKeyName(), (clone $matches)->select('id'));
+        $candidates = $filtered ? clone $matches : $matches->getModel()->newQuery()->where('listed', true);
+        $ids = $candidates->whereNotNull($key)->select($key)->distinct();
+        $available = static fn (Builder $query) => $query->whereIn($query->getModel()->getQualifiedKeyName(),
+            (clone $matches)->whereNotNull($key)->select('id'));
 
         return $entries->whereIn($entries->getModel()->getQualifiedKeyName(), $ids)->select('id')
             ->withCount([$relation.' as vacancies_count' => $available])
-            ->pluck('vacancies_count', 'id')->all();
+            ->pluck('vacancies_count', 'id')->filter()->all();
     }
 
     /**
@@ -139,16 +145,21 @@ final readonly class ExternalVacancyCounts
      */
     public static function top(Builder $query, array $totals, int $size = 8): Collection
     {
-        $local = (clone $query)->orderByDesc('jobs_count')->orderBy('id')->limit($size)->get();
-        if (! $totals) {
+        $keys = array_keys($totals);
+        $local = (clone $query)->when($keys, static fn (Builder $rows) => $rows->whereKeyNot($keys))
+            ->orderByDesc('jobs_count')->orderBy('id')->limit($size)->get();
+        if (! $keys) {
             return $local;
         }
-        $keys = array_diff(array_keys($totals), $local->modelKeys());
-        if ($keys) {
-            $local = $local->merge($query->whereKey($keys)->get());
-        }
 
-        return self::ranked($local, $totals)->take($size)->values();
+        // Count each directory entry in just one query. Rebuild the original
+        // local leaders first so they still win ties in the combined ranking.
+        $external = $query->whereKey($keys)->get();
+        $leaders = $local->merge($external)
+            ->sortBy(static fn (Model $row): array => [-(int) $row->getAttribute('jobs_count'), $row->getKey()])
+            ->take($size);
+
+        return self::ranked($leaders->merge($external), $totals)->take($size)->values();
     }
 
     /**

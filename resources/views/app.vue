@@ -1,5 +1,5 @@
 <script setup>
-defineProps(['initialCompanies', 'initialPublication', 'publicSettings', 'pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'knownImageSize', 'jobPosting', 'alternateLocales', 'robotsDirective', 'noIndex', 'recovery', 'publicEntry', 'publicLanguages', 'emailVerificationComplete', 'staticPublicPage', 'directoryBootstrap', 'androidRelease', 'portalLabels', 'portalHeader', 'portalLang', 'publicContent', 'registrationRoles', 'registrationReturn', 'portalPage', 'historyLabels', 'workspacePage']);
+defineProps(['initialHome', 'initialCompanies', 'initialPublication', 'publicSettings', 'pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'knownImageSize', 'jobPosting', 'alternateLocales', 'robotsDirective', 'noIndex', 'recovery', 'publicEntry', 'publicLanguages', 'emailVerificationComplete', 'staticPublicPage', 'directoryBootstrap', 'androidRelease', 'portalLabels', 'portalHeader', 'portalLang', 'publicContent', 'registrationRoles', 'registrationReturn', 'portalPage', 'historyLabels', 'workspacePage']);
 </script>
 
 <template>
@@ -17,7 +17,7 @@ defineProps(['initialCompanies', 'initialPublication', 'publicSettings', 'pageTi
       <AppMetadata :title="pageTitle ?? appName()" :description="pageDescription" :canonical-url="canonicalUrl"
         :seo-metadata="seoMetadata" :known-image-size="knownImageSize" :job-posting="jobPosting" :alternate-locales="alternateLocales"
         :robots="robotsDirective ?? (noIndex ? 'noindex, follow' : null)" />
-      <AppClientConfig :companies="initialCompanies" :settings="publicSettings" :publication="initialPublication" :email-verification-complete="emailVerificationComplete"
+      <AppClientConfig :home="initialHome" :companies="initialCompanies" :settings="publicSettings" :publication="initialPublication" :email-verification-complete="emailVerificationComplete"
         :public-languages="publicLanguages" />
       {{ assets(['resources/scss/app.scss', ...(staticPublicPage ? [] : ['resources/js/app.js']),
         ...(publicEntry ? ['resources/js/components/layouts/PublicLayout.vue', publicEntry] : [])]) }}

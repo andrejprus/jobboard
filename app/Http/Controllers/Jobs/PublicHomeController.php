@@ -9,6 +9,6 @@ final class PublicHomeController
 {
     public function __invoke(PublicHomeQuery $home): PublicHomeResource
     {
-        return new PublicHomeResource($home->read(app()->getLocale()));
+        return new PublicHomeResource($home->read(app()->getLocale(), indexableOnly: true));
     }
 }

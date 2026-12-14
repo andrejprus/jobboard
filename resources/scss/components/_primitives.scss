@@ -11,11 +11,11 @@
 }
 
 // Form actions already define their state colours in the components layer.
-:where(button, .ui-button):not(:where(.workspace-backdrop, .form-action)) {
+:where(button):not(:where(.workspace-backdrop, .form-action)) {
   background-color: var(--ui-action-subtle);
 }
 
-:where(button, .ui-button, .form-action):not(:where(.workspace-backdrop)) {
+:where(button, .form-action):not(:where(.workspace-backdrop)) {
   border-radius: var(--ui-radius-sm);
   box-shadow: var(--ui-shadow-control);
 }
@@ -71,8 +71,19 @@ form .ui-button[type='submit']:not(.ui-icon-button) {
   color: var(--ui-color-text);
   background: var(--ui-action-subtle);
 }
-.ui-button:is([data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], .workspace-button-secondary:not([data-variant])):is(:hover, :active) {
+button.ui-button:is([data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], .workspace-button-secondary:not([data-variant])):is(:hover, :active) {
   background: var(--ui-action-hover);
+}
+
+a.ui-button:is([data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], .workspace-button-secondary:not([data-variant])) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+
+  &:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 .ui-button:is([data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'])[aria-pressed='true']:not(:disabled) {
   border-color: var(--ui-color-selected);

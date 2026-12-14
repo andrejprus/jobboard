@@ -46,7 +46,7 @@ final class UztVacancy extends Model
     {
         self::created(static fn () => self::invalidateGeography());
         self::updated(static function (self $vacancy): void {
-            if ($vacancy->wasChanged(['published_on', 'expires_on', 'municipality', 'listed'])) {
+            if ($vacancy->wasChanged(['published_on', 'expires_on', 'municipality', 'listed', 'profession_id', 'facts', 'pay'])) {
                 self::invalidateGeography();
             }
         });

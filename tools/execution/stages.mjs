@@ -12,6 +12,11 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
     'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    'home-performance': stage([
+        npm('execution:inventory', '--', '--check'), npm('check:navigation-actions'),
+        npm('test', '--', 'tests/js/home-bootstrap.test.js', 'resources/js/modules/identity/tests/sign-in-accounts.test.js'),
+        feature('Jobs/HomeCityRankingTest.php', 'Jobs/HomeExternalCountsTest.php', 'Jobs/HomeBootstrapTest.php', 'Jobs/HomeDiscoveryPageTest.php', 'Jobs/PublicHomeTest.php'),
+    ], [browser('home-performance', 'home-discovery', 'login-roles')]),
     'combobox-lookup': stage([
         npm('execution:inventory', '--', '--check'), npm('check:localization'),
         npm('test', '--', 'tests/js/combobox-1.test.js', 'tests/js/combobox-2.test.js', 'tests/js/combobox-3.test.js',
@@ -205,6 +210,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-137': 'home-performance',
     'UI-136': 'combobox-lookup',
     'UI-135': 'checkbox-groups',
     'UI-134': 'profession-categories',

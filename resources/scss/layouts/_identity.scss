@@ -224,9 +224,11 @@
   }
 
   .sign-in-accounts-title,
-  .sign-in-role {
+  .sign-in-role label {
     @include ui.centered-row(space-3);
   }
+
+  .sign-in-role label[for] { cursor: pointer; }
 
   .sign-in-roles {
     @include ui.single-column(space-3);

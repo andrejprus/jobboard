@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Jobs\Web;
 use App\Http\Requests\Jobs\JobSearchRequest;
 use App\Http\Requests\Support\PublicPageRequest;
 use App\Http\Resources\Jobs\PartnerVacancyResource;
+use App\Http\Resources\Jobs\PublicHomeResource;
 use App\Http\Resources\Jobs\UztVacancyResource;
-use App\Models\Settings\PlatformSetting;
 use App\Queries\Jobs\ExternalVacancyConditions;
 use App\Queries\Jobs\JobQuery;
 use App\Queries\Jobs\PartnerSearch;
@@ -24,11 +24,7 @@ final class PublicJobsPageController
     {
         $locale = app()->getLocale();
         $content = $home->read($locale, indexableOnly: true);
-        $settings = PlatformSetting::resolved();
         $quick = array_filter($content['quick_counts'], static fn (int $count): bool => $count > 0);
-        if (! $settings['ui_search_salary']) {
-            unset($quick['salary']);
-        }
         $title = __('seo.pages.home_title');
         $description = __('seo.pages.home_description');
 
@@ -38,16 +34,17 @@ final class PublicJobsPageController
             ]),
             'publicEntry' => 'resources/js/modules/public/pages/HomeView.vue',
             'publicRoute' => 'home',
+            'initialHome' => (new PublicHomeResource($content))->resolve(request()),
             'publicContent' => [
                 'title' => $title,
                 'intro' => $description,
                 'jobs' => $content['latest_jobs'],
                 'uzt' => UztVacancyResource::collection($content['uzt']?->getCollection() ?? collect())->resolve(request()),
                 'partners' => PartnerVacancyResource::collection($content['partners']?->getCollection() ?? collect())->resolve(request()),
-                'companies' => $settings['ui_home_companies'] ? $content['companies'] : [],
+                'companies' => $content['companies'],
                 'home' => [
                     'quick' => $quick,
-                    'categories' => $settings['ui_home_categories'] ? $content['categories'] : [],
+                    'categories' => $content['categories'],
                     'professions' => $content['popular_professions'],
                     'cities' => $content['cities']->map(static fn ($city) => [
                         'name' => $city['name'].', '.JobPostingContent::countryName($city['country'], $locale),

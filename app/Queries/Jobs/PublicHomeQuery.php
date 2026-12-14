@@ -5,19 +5,29 @@ namespace App\Queries\Jobs;
 use App\Enums\Jobs\JobDateFilter;
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Enums\Jobs\JobWorkMode;
+use App\Enums\Jobs\PartnerFeed;
 use App\Filters\Jobs\JobSearchFilters;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
+use App\Models\Jobs\PartnerVacancy;
+use App\Models\Jobs\UztVacancy;
 use App\Models\Localization\ManagedLocale;
+use App\Models\Settings\PlatformSetting;
 use App\Queries\Companies\CompanyCatalog;
 use App\Services\JobCategories\OccupationIndex;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Support\Geography\GeographyNames;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final readonly class PublicHomeQuery
 {
     private const DIRECTORY_SIZE = 10;
+
+    private const EXTERNAL_TOTALS = 'jobs:home:external:v1';
 
     public function __construct(
         private JobQuery $jobs,
@@ -35,7 +45,10 @@ final readonly class PublicHomeQuery
         $localTotal = (clone $available)->count();
         $fallback = ManagedLocale::query()->where('is_default', true)->value('code');
         $countJobs = fn (Builder $jobs) => JobListing::constrainDiscovery($jobs, $indexableOnly);
-        $occupations = $this->counts->occupations();
+        $partners = $this->partners->page([], 1, 3);
+        $external = $this->external->page([], 1, 3);
+        $summary = $this->externalTotals($partners?->total() ?? 0, $external?->total() ?? 0);
+        $occupations = $summary['occupations'];
         $totals = $occupations['categories'];
         $professions = [];
         if ($localTotal > 0 || $occupations['professions']) {
@@ -76,7 +89,7 @@ final readonly class PublicHomeQuery
                 ->whereColumn($jobs->getModel()->getQualifiedKeyName(), '<', $listing->getQualifiedKeyName()))
             ->orderByDesc('jobs_count')->orderBy('city')->orderBy('country')->limit(self::DIRECTORY_SIZE)->get();
 
-        $places = $this->counts->places(JobDiscoveryKind::Cities);
+        $places = $summary['cities'];
         if ($places) {
             $linked = $this->geography->popularCities($countJobs, $places, self::DIRECTORY_SIZE)
                 ->map(static fn ($city) => ['name' => $city->name, 'country' => $city->getAttribute('country_code'),
@@ -85,19 +98,29 @@ final readonly class PublicHomeQuery
             $cities = $linked->concat($cities->reject(static fn ($city) => $known->has($city->country.'|'.$city->getAttribute('name'))))
                 ->sortByDesc('jobs_count')->take(self::DIRECTORY_SIZE)->values();
         }
-        $partners = $this->partners->page([], 1, 3);
-        $external = $this->external->page([], 1, 3);
+        $settings = PlatformSetting::resolved();
+        $quick = $summary['quick'];
+        if ($localTotal > 0) {
+            $location = ['country' => null, 'region' => null, 'city' => null];
+            foreach ($this->shortcuts() as $key => $filters) {
+                $quick[$key] += JobSearchFilters::apply(clone $available, $filters, $location)->count();
+            }
+        }
+
+        if (! $settings['ui_search_salary']) {
+            $quick['salary'] = 0;
+        }
 
         return [
             'uzt' => $external,
             'partners' => $partners,
             'total_jobs' => $localTotal + ($external?->total() ?? 0) + ($partners?->total() ?? 0),
-            'quick_counts' => $this->quickCounts($localTotal ? $available : null, (bool) $partners?->total(), (bool) $external?->total()),
+            'quick_counts' => $quick,
             'popular_professions' => $professions,
             'total_hiring_companies' => (clone $available)->distinct()->count('company_id'),
             'latest_jobs' => $this->jobs->latestPublic(indexableOnly: $indexableOnly),
-            'categories' => $categories,
-            'companies' => $this->companies->hiring($indexableOnly),
+            'categories' => $settings['ui_home_categories'] ? $categories : collect(),
+            'companies' => $settings['ui_home_companies'] ? $this->companies->hiring($indexableOnly) : collect(),
             'cities' => $cities,
         ];
     }
@@ -130,26 +153,56 @@ final readonly class PublicHomeQuery
     }
 
     /**
-     * Reuse the search predicates and skip sources with no available vacancies.
-     *
-     * @param  Builder<JobListing>|null  $local
-     * @return array{today:int,week:int,salary:int,remote:int}
+     * Cache only numeric aggregates from the date-based feeds. The live pages
+     * and all local publication, deadline and visibility checks run on every read.
      */
-    private function quickCounts(?Builder $local, bool $hasPartners, bool $hasUzt): array
+    private function externalTotals(int $partners, int $uzt): array
     {
-        $location = ['country' => null, 'region' => null, 'city' => null];
-        $counts = [];
-        foreach ([
+        if (DB::transactionLevel() > 0 || ! ($partners || $uzt)) {
+            return $this->countExternal($partners, $uzt);
+        }
+
+        $revision = [
+            $partners, $uzt, now(UztVacancy::ZONE)->toDateString(),
+            ...array_map(static fn (PartnerFeed $feed) => $feed->today(), PartnerFeed::cases()),
+            OccupationIndex::revision(),
+        ];
+        foreach ([PartnerVacancy::REVISION, UztVacancy::GEOGRAPHY_REVISION, GeographyNames::CACHE_REVISION] as $key) {
+            $revision[] = Cache::rememberForever($key, static fn () => (string) Str::uuid());
+        }
+        $saved = Cache::get(self::EXTERNAL_TOTALS);
+        if (($saved['revision'] ?? null) === $revision) {
+            return $saved['counts'];
+        }
+
+        $counts = $this->countExternal($partners, $uzt);
+        Cache::put(self::EXTERNAL_TOTALS, compact('revision', 'counts'), now()->addMinutes(10));
+
+        return $counts;
+    }
+
+    private function countExternal(int $partners, int $uzt): array
+    {
+        $quick = [];
+        foreach ($this->shortcuts() as $key => $filters) {
+            $quick[$key] = ($partners ? $this->partners->query($filters)?->count() ?? 0 : 0)
+                + ($uzt ? $this->external->query($filters)?->count() ?? 0 : 0);
+        }
+
+        return [
+            'quick' => $quick,
+            'occupations' => $this->counts->occupations(),
+            'cities' => $this->counts->places(JobDiscoveryKind::Cities),
+        ];
+    }
+
+    private function shortcuts(): array
+    {
+        return [
             'today' => ['published_within' => JobDateFilter::Day->value],
             'week' => ['published_within' => JobDateFilter::Week->value],
             'salary' => ['has_salary' => true],
             'remote' => ['work_mode' => JobWorkMode::Remote->value],
-        ] as $key => $filters) {
-            $counts[$key] = ($local ? JobSearchFilters::apply(clone $local, $filters, $location)->count() : 0)
-                + ($hasPartners ? $this->partners->query($filters)?->count() ?? 0 : 0)
-                + ($hasUzt ? $this->external->query($filters)?->count() ?? 0 : 0);
-        }
-
-        return $counts;
+        ];
     }
 }
