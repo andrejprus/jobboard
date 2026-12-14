@@ -43,7 +43,13 @@ test('work preferences save from a phone and pause or resume recommendations', {
     await main.getByLabel('Desired job title').fill('Platform Engineer');
     await main.getByLabel('Workplace types', { exact: true }).selectOption('hybrid');
     await main.getByLabel('Minimum', { exact: true }).fill('2500,01');
-    await main.getByLabel('Currency', { exact: true }).selectOption('EUR');
+    const currency = main.getByRole('combobox', { name: 'Currency', exact: true });
+    const euro = await currency.locator('option[value="EUR"]').innerText();
+    await currency.click();
+    const search = main.locator('.form-select-search').getByRole('combobox');
+    await search.fill(euro);
+    await main.locator('.form-select-search').getByRole('option', { name: euro, exact: true }).click();
+    await expect(currency).toHaveValue('EUR');
     await expect(main.getByLabel('Minimum', { exact: true })).toHaveValue('2500,01');
     await expect(main.getByLabel('Minimum', { exact: true })).toHaveAccessibleDescription('EUR');
     await main.getByLabel('Pay period', { exact: true }).selectOption('monthly');

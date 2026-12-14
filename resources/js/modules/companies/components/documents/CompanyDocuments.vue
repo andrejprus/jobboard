@@ -189,7 +189,7 @@ onScopeDispose(() => loadController?.abort());
                 <FormFileUpload v-model="selected" accept=".pdf,.docx" :max-size="15360 * 1024" />
             </FormField>
             <FormField v-if="localeOptions.length" name="translation_locale" :label="t('company.manager.language')">
-                <FormSelect v-model="translationLocale" :options="localeOptions" :placeholder="t('company.manager.select')" />
+                <FormSelect searchable v-model="translationLocale" :options="localeOptions" :placeholder="t('company.manager.select')" />
             </FormField>
             <FormField v-if="translationLocale" :name="`translations.${translationLocale}`" :label="t('common.recordName')"
                 :error="errors[`translations.${translationLocale}`]">

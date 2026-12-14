@@ -65,7 +65,7 @@ const companyKinds = [
     'department_templates', 'hiring_stage_templates', 'company_certification_types',
 ];
 const {
-    viewer, authorized, groups, kind, page, pageSize, search, applied, apply, searching,
+    viewer, authorized, groups, groupsLoading, groupsFailed, kind, page, pageSize, search, applied, apply, searching,
     rows, meta, error: loadError, errorState, refresh, saveEntry,
 } = useReferenceCatalog(listing);
 const ProfessionSuggestions = defineAsyncComponent(() => import('../components/ProfessionSuggestions.vue'));
@@ -94,6 +94,7 @@ const {
     country: countryParent, field: parentField, required: requiresParent, sources: allowedParents, open: parentOpen,
     search: parentSearch, select: selectParent, close: closeParents, label: parentLabel, choices: parentChoices,
     unavailable: parentUnavailable, loading: loadingParents, source: parentSource,
+    hasMore: hasMoreParents, loadMore: loadMoreParents, retry: retryParents, labelFailed: parentLabelFailed,
 } = useReferenceParents(kind, record, rows, searching);
 const hasBranchParent = computed(() => allowedParents.value.includes('categories'));
 const parentLabels = computed(() => form.parent_id && parentLabel.value ? { [form.parent_id]: parentLabel.value } : {});
@@ -336,7 +337,8 @@ async function save() {
           <UiForm validation-route="audience.admin.references.index" :validation-route-params="{ kind }" :validation-values="{ q: search }"
             class="grid gap-3 sm:grid-cols-2" @submit="apply">
             <FormField name="kind" icon="category" :label="t('admin.ui.reference-list')" :disabled="locked">
-              <FormSelect :model-value="kind" @update:model-value="switchKind" :clearable="false" :options="groups.map(value => ({ value, label: catalogLabel(value) }))" />
+              <FormSelect searchable :model-value="kind" :clearable="false" :options="groups.map(value => ({ value, label: catalogLabel(value) }))"
+                :options-loading="groupsLoading" :options-failed="groupsFailed" @retry="refresh" @update:model-value="switchKind" />
             </FormField>
             <FormField name="q" id="reference-search" icon="search" :label="t('common.fields.search')"
               :description="occupational ? t('admin.references.searchByCodeOrTranslation') : undefined" :disabled="busy">
@@ -421,22 +423,23 @@ async function save() {
           :subcategory="parentSource === 'subcategories' ? form.parent_id : null"
           :exclude-registry-id="record.registry_id" @apply="chooseBranch" />
         <FormCombobox v-else v-model="form[parentField]" :options="parentChoices" :selected-label="parentLabel" :filter="false"
-          :options-loading="loadingParents" aria-autocomplete="list" maxlength="100"
-          @open="parentOpen = true" @close="closeParents"
+          :options-loading="loadingParents" :options-failed="parentUnavailable" :has-more="hasMoreParents" aria-autocomplete="list" maxlength="100"
+          @open="parentOpen = true" @close="closeParents" @more="loadMoreParents" @retry="retryParents"
           @search="parentSearch = $event" @select="selectParent" @clear="selectParent(null)">
           <template #option="{ option }">
             <UiFlagLabel v-if="countryParent" :code="option.code" :label="option.label" />
             <UiText as="span" inherit v-else class="wrap-anywhere">{{ option.label }}</UiText>
           </template>
-          <template v-if="loadingParents" #empty>{{ t('components.loading') }}</template>
         </FormCombobox>
-        <UiText inherit v-if="parentUnavailable" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</UiText>
+        <UiText inherit v-if="hasBranchParent && parentLabelFailed && parentSource !== 'professions'" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</UiText>
       </FormField>
       <FormField v-if="allowedParents.includes('professions')" icon="jobs" id="reference-parent-profession" name="parent_id"
         :label="t('candidate.search.profession')" :error="fieldErrors.parent_id" :disabled="busy">
         <FormCombobox :model-value="parentSource === 'professions' ? form.parent_id : null"
           :selected-label="parentSource === 'professions' ? parentLabel : ''"
-          :options="parentChoices" :filter="false" :options-loading="loadingParents" aria-autocomplete="list" maxlength="100"
+          :options="parentChoices" :filter="false" :options-loading="loadingParents && (parentOpen || parentSource === 'professions')"
+          :options-failed="parentUnavailable && (parentOpen || parentSource === 'professions')"
+          :has-more="hasMoreParents" @more="loadMoreParents" @retry="retryParents" aria-autocomplete="list" maxlength="100"
           @open="parentOpen = true" @close="closeParents" @search="parentSearch = $event"
           @select="chooseProfession" @clear="chooseProfession(null)" />
       </FormField>

@@ -35,7 +35,7 @@ const emit = defineEmits<{ change: [key: string, value: FieldValue] }>();
         :disabled="busy || field.disabled" :error="errors[field.key]" class="min-w-0" :class="{ 'ui-editor-wide': field.kind === 'textarea' }">
         <FormCheckbox v-if="field.kind === 'flag'" :model-value="Boolean(values[field.key])" :icon="field.icon ?? fieldIcon(field.key)"
             :label="field.label" @update:model-value="emit('change', field.key, $event)" />
-        <FormSelect v-else-if="field.kind === 'select'" :model-value="values[field.key]" :icon="field.icon ?? fieldIcon(field.key)"
+        <FormSelect searchable v-else-if="field.kind === 'select'" :model-value="values[field.key]" :icon="field.icon ?? fieldIcon(field.key)"
             :options="field.options" :flag-kind="field.flagKind" :placeholder="field.placeholder" :empty-value="field.emptyValue"
             @update:model-value="emit('change', field.key, $event)" />
         <FormTextarea v-else-if="field.kind === 'textarea'" :model-value="String(values[field.key] ?? '')" :maxlength="field.max" :rows="field.rows ?? 3"

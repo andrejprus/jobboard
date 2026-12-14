@@ -8,6 +8,7 @@ import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 import UiForm from '@/components/forms/UiForm.vue';
+import EmployerRecordSelect from '@/components/forms/EmployerRecordSelect.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { ApplicationStatusPipeline } from '@/generated/enums';
@@ -16,7 +17,7 @@ import { ApiError } from '@/api/errors';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { FormField, FormSelect } from '@/components/forms';
+import { FormField } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -57,7 +58,6 @@ const { data, meta, loading, refreshing, stale, error, errorState, load, refresh
     locale: () => language.current,
     filters: () => ({ page: page.value, job_id: job.value || undefined }),
 });
-const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
 const preview = useWorkspaceData(() => selectedApplication.value ? apiRoutes.audienceEmployerApplicationsShow(selectedApplication.value.id) : null, {
     request: (options) => selectedApplication.value ? loadEmployerApplication(selectedApplication.value.id, options) : Promise.resolve({ data: null }),
     locale: () => language.current,
@@ -169,9 +169,8 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
     </UiForm>
 
     <UiRegion :class="panel" class="mb-4">
-      <FormField icon="jobs" id="pipeline-vacancy" class="max-w-sm" :label="uiText('common.ui.vacancy')">
-        <FormSelect v-model="job" :options="(jobs ?? []).map(({ id, title }) => ({ value: String(id), label: title }))"
-          :placeholder="uiText('employer.ui.all-vacancies')" />
+      <FormField icon="jobs" id="pipeline-vacancy" name="job_id" class="max-w-sm" :label="uiText('common.ui.vacancy')">
+        <EmployerRecordSelect v-model="job" kind="job" :placeholder="uiText('employer.ui.all-vacancies')" />
       </FormField>
     </UiRegion>
 

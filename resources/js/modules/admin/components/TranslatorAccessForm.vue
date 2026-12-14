@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AdminCatalogLookup from './AdminCatalogLookup.vue';
+import { useAuthStore } from '@/stores/auth';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import FormGroup from '@/components/forms/FormGroup.vue';
 import { computed } from 'vue';
@@ -14,6 +16,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { useLanguageStore } from '@/stores/language';
 
+const auth = useAuthStore();
 const userId = defineModel<number | null>('userId', { required: true });
 const locales = defineModel<string[]>('locales', { required: true });
 const domains = defineModel<string[]>('domains', { required: true });
@@ -34,8 +37,9 @@ const domainOptions = computed(() => Object.values(TranslationDomain).map((value
   <UiDisclosure class="ui-surface space-y-4 p-5" summary-class="cursor-pointer font-semibold" :summary="uiText('translations.settings.translator_access')">
     <UiForm validation-route="audience.admin.translation-grants.update" class="ui-editor-form" @submit="submit">
       <FormErrorSummary :errors="errors" focus-on-error />
-      <FormField icon="profile" name="user_id" :label="uiText('translations.settings.account_id')" :error="errors.user_id" :loading="busy" required>
-        <FormInput v-model="userId" type="number" min="1" />
+      <FormField icon="profile" name="user_id" :label="uiText(auth.can('admin.users') ? 'candidate.ui.account' : 'translations.settings.account_id')" :error="errors.user_id" :loading="busy" required>
+        <AdminCatalogLookup v-if="auth.can('admin.users')" v-model="userId" source="users" />
+        <FormInput v-else v-model="userId" type="number" min="1" />
       </FormField>
       <p>{{ uiText('translations.settings.any_scope') }}</p>
       <FormGroup class="ui-editor-group" icon="languages" :legend="uiText('translations.settings.locales')">

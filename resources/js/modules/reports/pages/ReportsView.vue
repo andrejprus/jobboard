@@ -7,6 +7,7 @@ import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import * as apiRoutes from '@/generated/apiRoutes';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
+import EmployerRecordSelect from '@/components/forms/EmployerRecordSelect.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { ExportFormat, RecruitmentMetric, RecruitmentReportGroup } from '@/generated/enums';
@@ -27,7 +28,6 @@ const { text: uiText } = language;
 const { data, loading, refreshing, error, errorState, load, params } = useWorkspaceData(apiRoutes.audienceEmployerAnalytics(), {
     locale: () => language.current, preserveOnLocaleChange: true,
 });
-const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
 const { saving, notice, problem, submit } = useOperation();
 const draft = reactive({ from: '', to: '', job_id: '', group: RecruitmentReportGroup.Summary });
 const groupMetrics = [RecruitmentMetric.Applications, RecruitmentMetric.Hires, RecruitmentMetric.Rejections];
@@ -48,7 +48,6 @@ const formats = [
 const groupOptions = computed(() => Object.values(RecruitmentReportGroup).map((value) => ({
     value, label: uiText(`enums.recruitment_report_group.${value}.label`),
 })));
-const jobOptions = computed(() => (jobs.value ?? []).map(({ id, title }) => ({ value: id, label: title })));
 const labels = computed(() => data.value?.labels ?? {});
 const allowed = computed(() => Object.keys(labels.value).filter(key =>
     draft.group === RecruitmentReportGroup.Summary || groupMetrics.includes(key)));
@@ -103,7 +102,7 @@ function preview() {
           <FormField name="to" icon="calendar" :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" :min="draft.from || undefined" /></FormField>
         </UiRegion>
         <FormField name="job_id" icon="jobs" :label="uiText('common.ui.vacancy')">
-          <FormSelect v-model="draft.job_id" :options="jobOptions" :placeholder="uiText('employer.ui.all-vacancies')" />
+          <EmployerRecordSelect v-model="draft.job_id" kind="job" :placeholder="uiText('employer.ui.all-vacancies')" />
         </FormField>
         <FormField name="group" icon="category" :label="uiText('employer.ui.group-by')">
           <FormSelect v-model="draft.group" :options="groupOptions" />

@@ -19,7 +19,7 @@ const opened = ref(false);
 const place = defineModel<Place | null>({ default: null });
 const activePlace = computed(() => place.value ? `${place.value.kind}:${place.value.id}` : props.current?.key);
 const label = computed(() => place.value ? placeLabel(place.value) : props.current?.label ?? '');
-const { rows: places, loading, failed, loadMore } = useOptionSearch<Place>([opened, term, () => language.current, () => props.scope], () => {
+const { rows: places, loading, failed, hasMore, loadMore, retry } = useOptionSearch<Place>([opened, term, () => language.current, () => props.scope], () => {
     if (!opened.value) return;
     const query = term.value;
     const locale = language.current;
@@ -93,7 +93,7 @@ function updateLocation(input: string) {
     <FormField name="location" :label="scope ? t('geography.city') : t('geography.location')" icon="location">
         <FormSearchActions>
             <FormCombobox icon="location" :model-value="activePlace" :selected-label="label" :options="options" :filter="false" aria-autocomplete="list"
-                :placeholder="prompt" :options-loading="loading" :aria-busy="loading || undefined" maxlength="120" clearable
+                :placeholder="prompt" :options-loading="loading" :has-more="hasMore" :options-failed="failed" @retry="retry" :aria-busy="loading || undefined" maxlength="120" clearable
                 :allow-custom-value="allowCustomValue" @open="opened = true" @close="close" @more="loadMore"
                 @cancel="cancel" @search="updateLocation" @select="choose" @clear="clear">
                 <template #prefix>
@@ -102,8 +102,9 @@ function updateLocation(input: string) {
                 <template #option="{ option }">
                     <span class="ui-row min-w-0"><UiCountryFlag :code="countryCode(option.place)" /><span class="min-w-0 wrap-anywhere">{{ option.label }}</span></span>
                 </template>
+                <template #loading>{{ t('jobs.search.loading') }}</template>
                 <template #empty>
-                    {{ t(loading ? 'jobs.search.loading' : failed ? 'common.reference.unavailable' : 'home.search.noLocations') }}
+                    {{ t('home.search.noLocations') }}
                 </template>
             </FormCombobox>
             <template v-if="$slots.actions" #actions><slot name="actions" /></template>

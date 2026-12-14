@@ -60,7 +60,8 @@ test('a catalog change reaches vacancy filters, an open editor and the published
 
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.getByRole('textbox', { name: /Detailed description/ }).fill('Help advance ecological research through professional field studies and reliable data collection.');
-    await page.getByLabel('Benefits', { exact: true }).selectOption({ label: benefitLabel });
+    await page.getByRole('combobox', { name: 'Benefits', exact: true }).fill(benefitLabel);
+    await page.getByRole('option', { name: benefitLabel, exact: true }).click();
     await page.getByRole('button', { name: 'Preview', exact: true }).click();
     await expect(page.getByRole('article').getByText(benefitLabel, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Publish vacancy', exact: true }).click();

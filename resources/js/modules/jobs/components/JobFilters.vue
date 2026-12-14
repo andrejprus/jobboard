@@ -348,10 +348,10 @@ watch(selection, (next) => emit('draft', next));
                     <JobSearchCatalog v-model:employment="employment" v-model:mode="mode"
                         :errors="{ employment: fieldError('employment_type'), mode: fieldError('work_mode') }" @selection="setCatalog" />
                     <FormField icon="calendar" id="job-search-schedule" name="schedule_type" :label="t(fieldLabels.schedule_type)" :error="fieldError('schedule_type')">
-                        <FormSelect v-model="draft.schedule_type" :options="schedules" :placeholder="t('jobs.ui.any')" />
+                        <FormSelect searchable v-model="draft.schedule_type" :options="schedules" :placeholder="t('jobs.ui.any')" />
                     </FormField>
                     <FormField v-if="contractOptions.length || draft.contract_type" icon="document" id="job-search-contract" name="contract_type" :label="t(fieldLabels.contract_type)" :error="fieldError('contract_type')">
-                        <FormSelect v-model="draft.contract_type" :options="contractOptions" :placeholder="t('jobs.ui.any')" />
+                        <FormSelect searchable v-model="draft.contract_type" :options="contractOptions" :placeholder="t('jobs.ui.any')" />
                     </FormField>
                     <FormField v-for="{ field, icon } in workingTime" :key="field" :icon="icon" :id="'job-search-' + field"
                         :name="field" :label="t(fieldLabels[field])" :error="fieldError(field)">
@@ -390,7 +390,7 @@ watch(selection, (next) => emit('draft', next));
                     <FormField icon="currency" id="job-search-currency" name="salary_currency" :label="t(fieldLabels.salary_currency)"
                         :required="Boolean(draft.salary_min || draft.salary_max)" :loading="currencies.loading.value"
                         :error="currencies.error.value ? [t('common.reference.unavailable'), ...fieldError('salary_currency')] : fieldError('salary_currency')">
-                        <FormSelect :model-value="draft.salary_currency ?? ''" :options="currencyOptions" :placeholder="t('jobs.ui.any')"
+                        <FormSelect searchable :model-value="draft.salary_currency ?? ''" :options="currencyOptions" :placeholder="t('jobs.ui.any')"
                             @update:model-value="setSalaryUnit('salary_currency', $event)" />
                         <UiButton v-if="currencies.error.value" icon="refresh" type="button" size="sm" variant="secondary"
                             @click="currencies.reload">{{ t('common.retry') }}</UiButton>
@@ -412,10 +412,10 @@ watch(selection, (next) => emit('draft', next));
                     <FormCheckbox v-for="{ field, icon } in requirements" :key="field" :icon="icon" :model-value="Boolean(draft[field])"
                         :label="t(fieldLabels[field])" @update:model-value="toggleFlag(field, $event)" />
                     <FormField icon="jobs" id="job-search-experience" name="experience_level" :label="t(fieldLabels.experience_level)" :error="fieldError('experience_level')">
-                        <FormSelect v-model="draft.experience_level" :options="experienceOptions" :placeholder="t('jobs.ui.any')" />
+                        <FormSelect searchable v-model="draft.experience_level" :options="experienceOptions" :placeholder="t('jobs.ui.any')" />
                     </FormField>
                     <FormField icon="education" id="job-search-education" name="education_level" :label="t(fieldLabels.education_level)" :error="fieldError('education_level')">
-                        <FormSelect v-model="draft.education_level" :options="educationOptions" :placeholder="t('jobs.ui.any')" />
+                        <FormSelect searchable v-model="draft.education_level" :options="educationOptions" :placeholder="t('jobs.ui.any')" />
                     </FormField>
                     <FormSkillsSelect v-if="qualificationsOpen || draft.skills?.length" v-model="skillsModel" id="job-search-skills" :label="t(fieldLabels.skills)"
                         :aria-invalid="fieldError('skills').length ? 'true' : undefined" :aria-describedby="fieldError('skills').length ? errorId('skills') : undefined" />
@@ -430,7 +430,7 @@ watch(selection, (next) => emit('draft', next));
                         </FormMultiSelect>
                     </FormField>
                     <FormField icon="search" id="job-search-benefits" name="benefits" :label="t(fieldLabels.benefits)" :description="t('jobs.search.multiple')" :error="fieldError('benefits')">
-                        <FormMultiSelect v-model="draft.benefits" :options="benefitOptions" :size="4" />
+                        <FormMultiSelect searchable v-model="draft.benefits" :options="benefitOptions" />
                     </FormField>
                 </div>
             </template>

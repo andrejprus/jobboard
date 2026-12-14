@@ -3,17 +3,17 @@ import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
+import EmployerRecordSelect from '@/components/forms/EmployerRecordSelect.vue';
 import { richTextFromPlain } from '@/components/forms/richTextContent';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import { computed, defineAsyncComponent, reactive, ref, watch, type Ref } from 'vue';
+import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue';
 import { FormErrorSummary, FormField, FormInput, FormMultiSelect, FormSelect, FormTextarea } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useWorkspaceData } from '@/composables/employerWorkspace';
 import { InterviewType } from '@/generated/enums';
-import { listEmployerApplications, loadEmployerApplication } from '@/modules/applications/api';
 import { listEligibleTeam } from '@/modules/companies/api';
 import { useLanguageStore } from '@/stores/language';
-import type { EmployerApplication, EmployerInterview, ScheduleInterviewInput } from '@/types/openapi.generated';
+import type { EmployerInterview, ScheduleInterviewInput } from '@/types/openapi.generated';
 import { browserZone, localInput, nextInterviewMinute } from '../clock';
 import { interviewTypeKey } from '../labels';
 import { schedulePeriod } from '../schemas/schedule';
@@ -56,20 +56,8 @@ const baseline = ref('');
 const dirty = computed(() => values.value !== baseline.value);
 defineExpose({ dirty });
 
-const applicants = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { request: listEmployerApplications, filters: () => ({ per_page: 50 }) });
-const applicationRows = applicants.data as Ref<EmployerApplication[] | null>;
-const extraApplication = computed(() => form.application_id && !applicationRows.value?.some(({ id }) => id === form.application_id)
-    ? form.application_id : null);
-const outsidePage = useWorkspaceData(() => extraApplication.value ? apiRoutes.audienceEmployerApplicationsShow(extraApplication.value) : null, {
-    request: (options: Parameters<typeof loadEmployerApplication>[1]) => extraApplication.value ? loadEmployerApplication(extraApplication.value, options) : Promise.resolve({ data: null }),
-});
-const extraRow = outsidePage.data as Ref<EmployerApplication | null>;
-const choices = computed((): EmployerApplication[] => {
-    const listed = applicationRows.value ?? [];
-    const selected = extraRow.value;
-    return selected && !listed.some(({ id }) => id === selected.id) ? [selected, ...listed] : listed;
-});
-const job = computed(() => choices.value.find(({ id }) => id === form.application_id)?.job?.id ?? props.interview?.job?.id);
+const applicationJob = ref<number>();
+const job = computed(() => applicationJob.value ?? props.interview?.job?.id);
 const team = useWorkspaceData(() => job.value ? apiRoutes.audienceEmployerTeamEligible() : null, {
     request: (options: Parameters<typeof listEligibleTeam>[0]) => job.value ? listEligibleTeam(options) : Promise.resolve({ data: [] }),
     filters: () => ({ job_id: job.value, ability: 'applications.view' }),
@@ -150,13 +138,10 @@ function save() {
     <UiHeading as="h2" class="font-semibold">{{ t(interview ? 'employer.ui.reschedule-interview' : 'employer.ui.invite-to-interview') }}</UiHeading>
     <FormErrorSummary :errors="errors" focus-on-error />
     <FormField id="interview-application" name="application_id" :loading="saving" :label="t('common.ui.application')" :error="fieldError('application_id')" required>
-      <FormSelect :model-value="form.application_id" :options="choices.map(({ id, candidate, job: vacancy }) => ({ value: id, label: candidate.name + ' · ' + vacancy.title }))"
-        :placeholder="t('employer.ui.choose-an-application')" :disabled="saving || Boolean(interview)" @update:model-value="changeApplication($event)" />
+      <EmployerRecordSelect :model-value="form.application_id" kind="application" :empty-value="0"
+        :placeholder="t('employer.ui.choose-an-application')" :disabled="saving || Boolean(interview)"
+        @application-job="applicationJob = $event" @update:model-value="changeApplication(Number($event))" />
     </FormField>
-    <UiButton icon="forward" v-if="applicants.hasNext.value && !interview" variant="ghost" size="sm" :loading="applicants.loading.value" @click="applicants.loadNext()">
-      {{ t('interviews.form.moreApplications') }}
-    </UiButton>
-    <p v-if="applicants.error.value || outsidePage.error.value" class="text-sm text-danger" role="alert">{{ applicants.error.value || outsidePage.error.value }}</p>
 
     <FormField id="interview-title" name="title" :loading="saving" :label="t('interviews.form.title')" :error="fieldError('title')" required>
       <FormInput v-model.trim="form.title" :maxlength="150" />

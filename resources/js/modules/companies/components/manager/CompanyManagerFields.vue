@@ -63,7 +63,7 @@ function updateGeography(location) {
                     <span class="ui-row"><UiCountryFlag :code="option.code" />{{ option.label }}</span>
                 </template>
             </FormCombobox>
-            <FormSelect v-else-if="type === 'select'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []"
+            <FormSelect searchable v-else-if="type === 'select'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []"
                 :empty-value="null" :placeholder="t('company.manager.select')" />
             <FormMultiSelect v-else-if="field === 'remote_work_countries' || field === 'remote_work_regions'" icon="location"
                 :disabled="field === 'remote_work_regions' && !model.remote_work_countries?.length"

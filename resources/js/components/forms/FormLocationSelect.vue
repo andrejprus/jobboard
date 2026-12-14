@@ -68,7 +68,7 @@ const pathOf = (field) => visible.value.includes(field) ? geographyPath(names[fi
 
 const sources = Object.fromEntries(fields.map((field) => {
     const path = computed(() => pathOf(field));
-    const page = useGeographyPage({ path, scope, locale, query: () => query[field] });
+    const page = useGeographyPage({ path, scope, locale, query: () => query[field], append: true });
     const detailsPath = computed(() => {
         if (!path.value || values.value[field] === null) return null;
         return field === 'country' ? geographyDetail(names[field], values.value.country, scope.value) : path.value;
@@ -221,7 +221,8 @@ function pending(field) {
                     :aria-label="fieldLabel(field)"
                     :aria-autocomplete="'list'"
                     :aria-busy="pending(field) || undefined"
-                    :options-loading="Boolean(pending(field))"
+                    :options-loading="Boolean(pending(field))" :has-more="sources[field].hasMore.value" @more="sources[field].loadMore"
+                    :options-failed="sources[field].error.value"
                     :model-value="values[field]" :options="sources[field].options.value" :selected-label="sources[field].selectedLabel.value"
                     :disabled="unavailable || !sources[field].path.value"
                     :readonly="readonly" :required="isRequired(field)"
@@ -230,7 +231,7 @@ function pending(field) {
                     :empty-message="text(sources[field].loading.value ? 'loading' : 'empty')"
                     @search="query[field] = $event" @open="query[field] = ''" @update:model-value="choose(field, $event)">
                     <template #prefix><UiCountryFlag :code="values.country" /></template>
-                    <template v-if="failed(field) && !pending(field)" #actions>
+                    <template v-if="failed(field) && !pending(field)" #retry>
                         <InputActionButton action="refresh" :disabled="unavailable"
                             :label="language.text('components.selection.retryNamed', undefined, { name: fieldLabel(field) })"
                             :aria-describedby="`${id}-${field}-error`" @click="retry(field)" />

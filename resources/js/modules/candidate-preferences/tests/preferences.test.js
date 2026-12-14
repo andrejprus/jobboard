@@ -69,7 +69,8 @@ describe('work preferences', () => {
         expect(router.currentRoute.value.name).toBe('candidate.preferences');
         expect(wrapper.find('h1').text()).toBe('Work preferences');
         expect(wrapper.find('#desired_job_title').element.value).toBe('Backend developer');
-        expect(wrapper.find('#preferred_industries').text()).toContain('Technology');
+        await wrapper.get('#preferred_industries').trigger('focus');
+        expect(wrapper.get('[data-form-field="preferred_industries"]').text()).toContain('Technology');
         expect(wrapper.get('#desired_categories').attributes('aria-haspopup')).toBe('dialog');
         expect(wrapper.get('[data-form-field="desired_categories"]').text()).toContain('Engineering');
         expect(wrapper.find('#willing_to_relocate').find('option:checked').text()).toBe('No');
@@ -178,7 +179,9 @@ describe('work preferences', () => {
             return get(path, { ...defaults, preferred_industries: [18, 19] });
         });
         const { wrapper, pinia } = await view();
-        const selected = () => wrapper.findAll('#preferred_industries option:checked').map((option) => [option.element.value, option.text()]);
+        const field = wrapper.get('[data-form-field="preferred_industries"]');
+        const selected = () => field.findAll('input[type="hidden"][name="preferred_industries"]').map((input, index) =>
+            [input.element.value, field.findAll('.form-chip > span:first-child')[index].text()]);
         expect(selected()).toEqual([['18', 'Technology'], ['19', 'Could not load catalog options.']]);
 
         useLanguageStore(pinia).current = 'lt';

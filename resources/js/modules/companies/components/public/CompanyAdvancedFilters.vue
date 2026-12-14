@@ -11,7 +11,6 @@ import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
 import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import FormSelect from '@/components/forms/FormSelect.vue';
-import InputActionButton from '@/components/forms/InputActionButton.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { CompanySize, CompanyType, JobScheduleType, JobWorkMode, SalaryPeriod, SalaryTaxType, SalaryTransparency } from '@/generated/enums';
@@ -28,7 +27,7 @@ const draft = defineModel<CompanyDirectorySelection>({ required: true });
 const language = useLanguageStore();
 const { text: t } = language;
 const referenceOptions = (kind: string, valueKey: 'code' | 'id' = 'id') =>
-    useReferenceOptions(kind, { locale: () => language.current, valueKey, maxPages: 12 }).options;
+    useReferenceOptions(kind, { locale: () => language.current, valueKey }).options;
 const ownership = referenceOptions('ownership_types');
 const registry = ref<number | null>(null);
 const occupations = computed(() => [
@@ -38,10 +37,11 @@ const occupations = computed(() => [
     ...(draft.value.profession_id ? [{ field: 'specialization_id' as const, kind: 'positions', parent: draft.value.profession_id }] : []),
 ]);
 const languages = referenceOptions('languages', 'code');
+const cityOpen = ref(false);
 const cityQuery = ref('');
 const cityPath = computed<string | null>(() => geographyPath('cities', { region: draft.value.region_id, country: draft.value.country_code }));
 const citySource = useGeographyPage({
-    path: cityPath, scope: () => 'public', locale: () => language.current, query: cityQuery,
+    path: cityPath, scope: () => 'public', locale: () => language.current, query: cityQuery, append: true,
 });
 const chosenCities = ref(new Map<number, Place>());
 const regionCountry = ref<string>();
@@ -161,7 +161,7 @@ function intUpdated(field: typeof integerFields[number], value: string | number 
             </FormField>
             <FormField v-for="{ field, options } in selectFields" :key="field" :id="'company-filter-' + field"
                 :label="label(field)" :name="field" :error="errors[field]">
-                <FormSelect :model-value="draft[field]" :options="options" :placeholder="t('jobs.ui.any')" @update:model-value="updated(field, $event)" />
+                <FormSelect searchable :model-value="draft[field]" :options="options" :placeholder="t('jobs.ui.any')" @update:model-value="updated(field, $event)" />
             </FormField>
             <FormField v-for="field in integerFields" :key="field" :id="'company-filter-' + field"
                 :label="label(field)" :name="field" :error="errors[field]">
@@ -183,10 +183,8 @@ function intUpdated(field: typeof integerFields[number], value: string | number 
                 :error="errors.city_ids ?? (citySource.error.value || detailError ? t('geography.fetchError') : undefined)">
                 <FormMultiSelect v-model="draft.city_ids" icon="location" :missing-label="t('geography.city')" :options="cities" :filter="false" aria-autocomplete="list"
                     :options-loading="citySource.loading.value" :empty-message="t(citySource.loading.value ? 'geography.loading' : 'geography.empty')"
-                    @search="cityQuery = $event">
-                    <template v-if="citySource.error.value || detailError" #actions>
-                        <InputActionButton action="refresh" :label="t('common.retry')" @click="retryCities" />
-                    </template>
+                    :options-failed="citySource.error.value || (!cityOpen && detailError)" :has-more="citySource.hasMore.value"
+                    @open="cityOpen = true" @close="cityOpen = false" @search="cityQuery = $event" @more="citySource.loadMore" @retry="retryCities">
                     <template #option="{ option }">
                         <span class="ui-row"><UiCountryFlag :code="option.country ?? draft.country_code" />{{ option.label }}</span>
                     </template>
@@ -198,7 +196,7 @@ function intUpdated(field: typeof integerFields[number], value: string | number 
                 </FormMultiSelect>
             </FormField>
             <CompanyReferenceMultiFilter v-for="(kind, field) in references" :key="field" v-model="draft[field]"
-                :name="field" :kind="kind" :label="label(field)" :error="errors[field]" :allow-search="kind === 'industries'" />
+                :name="field" :kind="kind" :label="label(field)" :error="errors[field]" />
         </div>
     </div>
 </template>

@@ -1,5 +1,5 @@
 import * as apiRoutes from '@/generated/apiRoutes';
-import type { BulkJobActionRequest, BulkJobActionResponse, JobRecruitmentChanges, JobRecruitmentResponse, EmployerJobResponse } from '@/types/openapi.generated';
+import type { BulkJobActionRequest, BulkJobActionResponse, JobRecruitmentChanges, JobRecruitmentResponse, EmployerJobManagementPage, EmployerJobResponse } from '@/types/openapi.generated';
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
 import type { JobCommand } from '@/generated/enums';
@@ -16,6 +16,9 @@ export const createLegacyEmployerJob = (...request: [input?: unknown, options?: 
 
 export const duplicateJob = (jobId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
     employerApi.post(apiRoutes.audienceEmployerJobFormJobsDuplicate(jobId), ...request);
+
+export const listEmployerJobs = (options?: RequestOptions) =>
+    employerApi.get<EmployerJobManagementPage>(apiRoutes.audienceEmployerJobsIndex(), { ...options, params: { ...options?.params, view: 'management' } });
 
 export const listJobEditorCompanies = (...request: [options?: RequestOptions]) =>
     api.get(apiRoutes.audienceEmployerCompanies(), ...request);

@@ -39,7 +39,7 @@ function updateList(field: keyof typeof taskLists | 'benefit_codes', value: unkn
       <FormRichTextEditor icon="document" :model-value="form.description" format="json" @update:model-value="emit('change', { description: $event })" />
     </JobField>
     <JobField v-if="options.references.benefits?.length || form.benefit_codes.length" :model-value="form.benefit_codes" name="benefit_codes"
-      :label="t('company.public.field.benefits')" :errors="errors" :control="FormMultiSelect"
+      :label="t('company.public.field.benefits')" :errors="errors" searchable :control="FormMultiSelect"
       :options="optionRows(options.references.benefits, 'code', form.benefit_codes)" @update:model-value="updateList('benefit_codes', $event)" />
     <UiRegion class="ui-editor-grid">
       <JobField v-for="(labelKey, name) in taskLists" :key="name" :name="name" :label="t(labelKey)"

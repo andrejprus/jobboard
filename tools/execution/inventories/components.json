@@ -342,6 +342,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/EmployerRecordSelect.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/forms/EnumSelect.vue",
     "kind": "Общий",
     "typed": true,

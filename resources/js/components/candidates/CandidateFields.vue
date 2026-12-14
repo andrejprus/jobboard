@@ -35,7 +35,7 @@ function update(field, value) {
             <FormCheckbox :icon="fieldIcon(field.key)" v-if="field.type === 'checkbox'" :label="field.label" :model-value="Boolean(modelValue[field.key])" @update:model-value="update(field, $event)" />
             <FormTextarea v-else-if="field.type === 'textarea'" :model-value="modelValue[field.key] ?? ''" :maxlength="field.maxlength" :rows="3"
                 @update:model-value="update(field, $event)" />
-            <FormSelect v-else-if="field.type === 'select'" :model-value="modelValue[field.key] ?? ''" :options="field.options"
+            <FormSelect searchable v-else-if="field.type === 'select'" :model-value="modelValue[field.key] ?? ''" :options="field.options"
                 :placeholder="field.required ? t('candidate.ui.choose') : t('candidate.ui.not-specified')" @update:model-value="update(field, $event)" />
             <FormMultiSelect v-else-if="field.type === 'multi'" :model-value="modelValue[field.key] ?? []" :options="field.options"
                 @update:model-value="update(field, $event)" />

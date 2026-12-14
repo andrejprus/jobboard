@@ -24,6 +24,7 @@ const { id, loading } = control;
 const choices = ref([]);
 const pending = ref(false);
 const error = ref('');
+const revision = ref(0);
 const locale = computed(() => props.locale || language.current);
 const languageName = useReferenceName('language', locale);
 const optionsWithSelection = computed(() => {
@@ -37,7 +38,7 @@ const optionsWithSelection = computed(() => {
     return [...options, { value, label: languageName(value), disabled: true }];
 });
 
-watch(() => [props.options, locale.value, props.valueKey], async (_, __, onCleanup) => {
+watch(() => [props.options, locale.value, props.valueKey, revision.value], async (_, __, onCleanup) => {
     error.value = '';
     if (props.options) {
         choices.value = [];
@@ -63,7 +64,7 @@ watch(() => [props.options, locale.value, props.valueKey], async (_, __, onClean
 <template>
     <div class="form-stack">
         <FormSelect v-model="model" flag-kind="language" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-language-error` : undefined }) }"
-            :options="optionsWithSelection" :loading="loading || pending" :placeholder="placeholder ?? language.text('common.selectLanguage')">
+            :options="optionsWithSelection" :loading="loading" :options-loading="pending" :options-failed="Boolean(error)" @retry="revision++" :placeholder="placeholder ?? language.text('common.selectLanguage')">
             <template v-if="$slots.options" #options><slot name="options" /></template>
         </FormSelect>
         <FormError v-if="error" :id="`${id}-language-error`" :messages="error" />

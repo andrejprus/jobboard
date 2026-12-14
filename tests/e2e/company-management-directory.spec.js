@@ -58,7 +58,9 @@ test('published offices, candidate saved criteria and restricted visibility work
             await html.goto(companyUrl);
             await expect(html.getByText('Design studio visitors')).toBeVisible();
             await expect(html.getByText('Restricted staff lab')).toHaveCount(0);
-            await expect(html.locator('link[rel=canonical]')).toHaveCount(0);
+            const canonical = html.locator('link[rel=canonical]');
+            await expect(canonical).toHaveCount(1);
+            await expect(canonical).toHaveAttribute('href', new URL(new URL(companyUrl).pathname, baseURL).href);
         } finally {
             await noJs.close();
         }

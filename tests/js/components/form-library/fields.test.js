@@ -95,7 +95,10 @@ describe('shared form controls', () => {
         ];
         const { wrapper, value } = await modelView(forms.FormSelect, 1, { flagKind: 'language', options });
         expect(wrapper.get('img.form-select-flag').attributes('src')).toMatch(/\/gb\.svg$/u);
-        expect(wrapper.get('option[value="2"] img').attributes('src')).toMatch(/\/us\.svg$/u);
+        await wrapper.get('select').trigger('click');
+        expect(wrapper.findAll('.form-select-search [role="option"]')[1].get('img').attributes('src')).toMatch(/\/us\.svg$/u);
+        await wrapper.get('.form-select-search input').trigger('keydown', { key: 'Escape' });
+        expect(wrapper.find('option img').exists()).toBe(false);
         await wrapper.get('select').setValue('3');
         expect(value.value).toBe(3);
         expect(wrapper.find('img.form-select-flag').exists()).toBe(false);

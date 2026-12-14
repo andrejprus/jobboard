@@ -39,7 +39,7 @@ const { text: t } = useLanguageStore();
         <FormInput v-model.number="form.openings" type="number" min="1" max="65535" />
       </FormField>
       <FormField icon="candidates" :label="t('common.ui.responsible-recruiter')" name="assigned_to" :error="errors.assigned_to" :loading="saving" class="sm:col-span-2">
-        <FormSelect v-model="form.assigned_to">
+        <FormSelect searchable v-model="form.assigned_to">
           <template #options>
             <option :value="null">{{ t('employer.ui.unassigned') }}</option>
             <option v-for="recruiter in recruiters ?? []" :key="recruiter.id" :value="recruiter.id">{{ recruiter.name }}</option>

@@ -12,6 +12,11 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
     'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    'combobox-lookup': stage([
+        npm('execution:inventory', '--', '--check'), npm('check:localization'),
+        npm('test', '--', 'tests/js/combobox-1.test.js', 'tests/js/combobox-2.test.js', 'tests/js/combobox-3.test.js',
+            'tests/js/combobox-search.test.js', 'tests/js/reka-forms.test.js', 'tests/js/components/admin-select.test.js'),
+    ], [browser('combobox-lookup', 'reference-candidate-forms', 'employer-reports', 'admin-geo-autocomplete')]),
     'checkbox-groups': stage([
         npm('execution:inventory', '--', '--check'), npm('check:localization'),
         npm('test', '--', 'tests/js/checkbox-1.test.js', 'tests/js/checkbox-2.test.js', 'tests/js/checkbox-3.test.js', 'tests/js/reka-forms.test.js'),
@@ -200,6 +205,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-136': 'combobox-lookup',
     'UI-135': 'checkbox-groups',
     'UI-134': 'profession-categories',
     'UI-133': 'autocomplete-expansion',

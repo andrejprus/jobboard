@@ -92,21 +92,21 @@ async function addDepartment() {
         :category-id="form.category_id" :subcategory-id="form.subcategory_id" />
     <UiRegion class="ui-editor-grid">
       <JobField v-model="form.job_type_id" name="job_type_id" :label="t('jobForm.ui.employment-type')" :errors="errors"
-        :control="FormSelect" :options="optionRows(choices.employment_types)" required />
+        searchable :control="FormSelect" :options="optionRows(choices.employment_types)" required />
       <JobField v-model="form.language" name="language" :label="t('jobForm.ui.vacancy-language')" :errors="errors"
         :control="FormSelect" flag-kind="language" :options="optionRows(choices.languages, 'code')" required />
       <JobField v-model="mode" name="work_format" :label="t('jobForm.ui.work-format')" :errors="errors"
         :control="FormSelect" :options="workModeRows(choices.work_formats, form.work_format)" required />
       <JobField v-model="form.career_level" name="career_level" :label="t('jobForm.ui.career-level')" :errors="errors"
-        :control="FormSelect" :options="optionRows(choices.experience_levels, 'code', form.career_level)" required />
+        searchable :control="FormSelect" :options="optionRows(choices.experience_levels, 'code', form.career_level)" required />
       <JobField v-model="form.openings" name="openings" :label="t('jobForm.ui.open-positions')" :errors="errors"
         :control="FormNumberInput" :min="1" :max="65535" :step="1" required />
       <JobField v-model="form.priority" name="priority" :label="t('jobForm.ui.recruitment-priority')" :errors="errors"
         :control="FormSelect" :options="enumRows(options.priorities, t, 'common.priority.')" required />
       <JobField v-model="form.department_id" name="department_id" :label="t('jobForm.ui.department')" :errors="errors"
-        :control="FormSelect" :options="optionRows(options.departments)" />
+        searchable :control="FormSelect" :options="optionRows(options.departments)" />
       <JobField v-model="form.recruiter_id" name="recruiter_id" :label="t('common.ui.responsible-recruiter')" :errors="errors"
-        :control="FormSelect" :options="optionRows(options.recruiters)" />
+        searchable :control="FormSelect" :options="optionRows(options.recruiters)" />
     </UiRegion>
 
     <div v-if="options.next_page">

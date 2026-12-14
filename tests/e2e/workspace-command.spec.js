@@ -207,7 +207,8 @@ test('company switching keeps distinct pins and enforces the active organization
         } else {
             await ownerPage.getByLabel('Employer email').fill('team-employer@example.com');
             await ownerPage.getByRole('combobox', { name: 'Role', exact: true }).selectOption('viewer');
-            await ownerPage.getByLabel('Assigned vacancies').selectOption({ label: 'Platform Engineer E2E' });
+            await ownerPage.getByRole('combobox', { name: 'Assigned vacancies', exact: true }).fill('Platform Engineer E2E');
+            await ownerPage.getByRole('option', { name: 'Platform Engineer E2E', exact: true }).click();
             await ownerPage.getByRole('button', { name: 'Create invitation', exact: true }).click();
             const invitationCode = await ownerPage.getByLabel('Invitation code', { exact: true }).inputValue();
 

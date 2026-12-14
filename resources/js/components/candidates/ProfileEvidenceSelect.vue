@@ -24,7 +24,7 @@ const selector = useTemplateRef<InstanceType<typeof FormCombobox>>('selector');
 const focused = ref(false);
 const term = ref('');
 const added = ref<Record<number, string>>({});
-const { rows: results, loading: pending, failed: error, loadMore } = useOptionSearch<Choice>(
+const { rows: results, loading: pending, failed: error, hasMore, loadMore, retry } = useOptionSearch<Choice>(
     [focused, term, () => language.current, () => props.kind],
     () => {
         if (!focused.value) return;
@@ -69,14 +69,9 @@ async function remove({ value: id }: Choice) {
 <template>
     <div class="form-stack">
         <FormCombobox icon="portfolio" ref="selector" :id="id" :options="available" maxlength="150" :disabled="busy || singleSelected" :filter="false" aria-autocomplete="list"
-            :options-loading="pending" :aria-describedby="error ? `${id}-lookup-error` : undefined"
+            :options-loading="pending" :options-failed="error" :has-more="hasMore" @retry="retry" :aria-describedby="error ? `${id}-lookup-error` : undefined"
             :placeholder="t('candidate.records.fields.searchEvidence')" reset-on-select
-            @open="focused = true" @close="focused = false" @search="term = $event" @more="loadMore" @select="choose">
-            <template #empty>
-                <span v-if="pending">{{ t('common.ui.loading') }}</span>
-                <span v-else-if="!error">{{ t('components.ui.no-matching-options') }}</span>
-            </template>
-        </FormCombobox>
+            @open="focused = true" @close="focused = false" @search="term = $event" @more="loadMore" @select="choose" />
         <FormError v-if="error" :id="`${id}-lookup-error`" :messages="t('common.reference.unavailable')" />
         <InputSelections :items="selections" :label="t('candidate.records.supportingEvidence')" :locked="busy" @remove="remove" />
     </div>

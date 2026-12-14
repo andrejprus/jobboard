@@ -42,6 +42,6 @@ async function select(id: unknown) {
 
 <template>
   <JobField v-if="!loading && choices.length" name="company_id" :label="t('navigation.company')" :model-value="selected"
-    :control="FormSelect" :options="choices" :disabled="locked || pending || (choices.length < 2 && Boolean(company))"
+    searchable :control="FormSelect" :options="choices" :disabled="locked || pending || (choices.length < 2 && Boolean(company))"
     :placeholder="t('navigation.company')" :empty-value="null" required @update:model-value="select" />
 </template>

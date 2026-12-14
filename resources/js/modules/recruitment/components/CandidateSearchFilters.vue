@@ -113,7 +113,7 @@ function reloadCatalogs() {
             <OccupationPicker v-if="name === 'category_key' || name === 'subcategory_code'" v-bind="occupation.picker(name)" />
             <FormReferenceLookup v-else-if="filter.lookup" :model-value="filters[name]" :kind="filter.lookup" :value-key="name.endsWith('_id') ? 'id' : 'code'"
               :parent-id="occupation.parent(name)" @resolved="occupation.resolved(name, $event)" @selection="occupation.select(name, $event)" />
-            <FormSelect v-else-if="filter.kind || filter.choices || filter.boolean" v-model="filters[name]" :options="options(filter)"
+            <FormSelect :searchable="!filter.boolean" v-else-if="filter.kind || filter.choices || filter.boolean" v-model="filters[name]" :options="options(filter)"
               :placeholder="t('candidate.search.any')" :loading="catalogOptions[filter.kind]?.loading.value" />
             <FormAutocomplete v-else-if="forField(name)" v-bind="forField(name)" v-model="filters[name]" :maxlength="filter.maxlength" />
             <FormInput v-else v-model="filters[name]" :type="filter.type ?? 'text'" :min="filter.min" :max="filter.max"

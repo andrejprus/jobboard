@@ -4,6 +4,7 @@ import UiIcon from '../icons/UiIcon.vue';
 import UiCountryFlag from '../data-display/UiCountryFlag.vue';
 import { fieldProps, formFieldKey, optionList, selectSearchKey, slotOptions, useFormControl } from './formContext';
 import FormClearButton from './FormClearButton.vue';
+import FormSelectSearch from './FormSelectSearch.vue';
 import InputGroup from './InputGroup.vue';
 
 defineOptions({ inheritAttrs: false });
@@ -15,20 +16,32 @@ const props = defineProps({
     clearable: { type: Boolean, default: true },
     clearRequired: Boolean,
     flagKind: String,
+    searchable: Boolean,
+    remote: Boolean,
+    results: Array,
+    optionsLoading: Boolean,
+    optionsFailed: Boolean,
+    hasMore: Boolean,
 });
 const model = defineModel();
+const emit = defineEmits(['open', 'close', 'search', 'more', 'retry']);
 const control = useFormControl(props);
 const { locked, readonly, unavailable, required, name } = control;
 const items = computed(() => optionList(props.options));
 const field = useTemplateRef('field');
 const currentOption = computed(() => items.value.find(({ value }) => Object.is(value, model.value)));
-const SearchPanel = inject(selectSearchKey, null);
+const inherited = inject(selectSearchKey, null);
+const SearchPanel = computed(() => inherited ?? (props.searchable || props.remote || props.flagKind ? FormSelectSearch : null));
 const context = inject(formFieldKey, null);
 const opening = shallowRef(null);
 const expanded = computed(() => Boolean(opening.value && !locked.value));
 const listId = computed(() => control.id.value + '-options');
 
-watch([model, locked], () => { opening.value = null; });
+watch(expanded, (open) => {
+    if (open) emit('open');
+    else emit('close');
+});
+watch([model, locked, SearchPanel], () => { opening.value = null; });
 
 function openSearch(event) {
     if (locked.value || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey) return;
@@ -36,7 +49,7 @@ function openSearch(event) {
     const typeAhead = key?.length === 1 && key !== ' ' && !event.altKey;
     if (key && !typeAhead && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(key)) return;
     event.preventDefault();
-    opening.value = expanded.value ? null : { query: typeAhead ? key : '', key };
+    opening.value = expanded.value ? null : { query: typeAhead ? key : '', key: event.altKey ? undefined : key };
 }
 
 function closeSearch(restore = false) {
@@ -46,7 +59,7 @@ function closeSearch(restore = false) {
 
 function changeIndex(index) {
     const select = field.value;
-    if (locked.value || !select || index < 0) return;
+    if (locked.value || !select || index < 0 || !select.options[index] || select.options[index].disabled) return;
     closeSearch(true);
     if (select.selectedIndex === index) return;
     // Vue reads the original option value (including numbers, false and null) on change.
@@ -79,13 +92,13 @@ function clear(nodes) {
 <template>
     <InputGroup class="form-select-layout" :icon="flagKind ? undefined : icon ?? 'category'">
         <select ref="field" v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :disabled="locked" class="form-control" :data-flag-kind="flagKind"
+            :aria-busy="optionsLoading || control.loading.value || $attrs['aria-busy'] || undefined"
             :aria-expanded="SearchPanel ? expanded : undefined" :aria-controls="expanded ? listId : undefined"
             @mousedown="SearchPanel && $event.button === 0 && $event.preventDefault()"
             @click="SearchPanel && openSearch($event)" @keydown="SearchPanel && openSearch($event)">
             <option v-if="placeholder" data-empty-option :value="emptyValue" :disabled="required">{{ placeholder }}</option>
             <slot name="options">
-                <option v-for="(option, index) in items" :key="index" :value="option.value" :disabled="option.disabled" :lang="option.lang" :dir="option.dir"><UiCountryFlag
-                    v-if="flagKind" v-bind="flag(option)" loading="lazy" />{{ option.label }}</option>
+                <option v-for="(option, index) in items" :key="remote ? option.value : index" :value="option.value" :disabled="option.disabled" :lang="option.lang" :dir="option.dir">{{ option.label }}</option>
             </slot>
         </select>
         <UiCountryFlag v-if="flagKind" v-bind="flag(currentOption ?? { value: model })" class="form-select-flag">
@@ -100,6 +113,8 @@ function clear(nodes) {
     </InputGroup>
     <component :is="SearchPanel" v-if="expanded && field" :trigger="field" :opening="opening" :list-id="listId"
         :options="$slots.options ? slotOptions($slots.options()) : items" :flag-kind="flagKind" :placeholder="placeholder"
+        :remote="remote" :results="results" :options-loading="optionsLoading" :options-failed="optionsFailed" :has-more="hasMore"
+        @search="emit('search', $event)" @more="emit('more')" @retry="emit('retry')"
         :icon="icon ?? context?.icon.value ?? 'category'" @choose="changeIndex" @close="closeSearch" />
     <input v-if="readonly && !unavailable && name" type="hidden" :name="name" :value="model">
 </template>

@@ -247,7 +247,8 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await page.getByLabel('Employer email').fill(memberEmail);
         await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption('viewer');
         await page.getByLabel('Position', { exact: true }).fill('External hiring reviewer');
-        await page.getByLabel('Assigned vacancies').selectOption(String(assignedVacancy.id));
+        await page.getByRole('combobox', { name: 'Assigned vacancies', exact: true }).fill(assignedTitle);
+        await page.getByRole('option', { name: assignedTitle, exact: true }).click();
         const saved = responseFor(page, 'POST', '/api/v1/employer/team');
         await page.getByRole('button', { name: 'Create invitation', exact: true }).click();
         await jsonFrom(await saved, 201);

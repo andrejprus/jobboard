@@ -11,18 +11,20 @@ import * as apiRoutes from '@/generated/apiRoutes';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import UiForm from '@/components/forms/UiForm.vue';
+import EmployerRecordSelect from '@/components/forms/EmployerRecordSelect.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
-import { FormInput, FormSelect } from '@/components/forms';
+import { FormInput } from '@/components/forms';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { createTalentPool, removeTalentPoolMember, saveTalentPoolMember } from '@/modules/talent-pool/api';
-import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue';
+import { defineAsyncComponent, reactive, ref, watch } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormField from '@/components/forms/FormField.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
+import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
@@ -35,18 +37,19 @@ const page = ref(1);
 const entryPage = ref(1);
 const list = ref(null);
 const language = useLanguageStore();
+const auth = useAuthStore();
 const { data: lists, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerTalentPoolIndex(), { filters: () => ({ page: page.value }) });
 const { data: entries, meta: entryMeta, loading: entriesLoading, error: entriesError, load: loadEntries } = useWorkspaceData(
     () => list.value ? apiRoutes.audienceEmployerTalentPoolEntries(list.value) : null, { filters: () => ({ page: entryPage.value }) },
 );
-const { data: applications } = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { filters: () => ({ per_page: 50 }) });
 const { saving, notice, problem, errors, submit, submitChange, confirmation } = useCompanyChanges();
-watch(() => params.value.company_id, () => {
+watch([() => params.value.company_id ?? auth.user?.company?.id, () => auth.user?.id], () => {
     selectList(null);
     page.value = 1;
     problem.value = '';
     notice.value = '';
-});
+    errors.value = {};
+}, { flush: 'sync' });
 const validation = useFieldValidation(errors);
 const listDraft = reactive({ name: '', category: '' });
 const emptyEntry = { application_id: '', tags: '', note: '', retain_until: '', remind_at: '' };
@@ -121,10 +124,6 @@ function remove(entry) {
 }
 
 const { text: uiText } = useLanguageStore();
-const applicationOptions = computed(() => [
-    { value: '', label: uiText('employer.ui.choose-an-application') },
-    ...(applications.value ?? []).map(({ id, candidate, job }) => ({ value: id, label: `${candidate.name} · ${job.title}` })),
-]);
 </script>
 
 <template>
@@ -183,7 +182,8 @@ const applicationOptions = computed(() => [
           <FormErrorSummary :errors="validation.pick('application_id', 'tags', 'note_document', 'note', 'retain_until', 'remind_at')" focus-on-error />
           <UiHeading as="h2" class="font-semibold">{{ uiText('employer.ui.save-an-applicant') }}</UiHeading>
           <FormField :label="uiText('common.ui.application')" required name="application_id" :error="validation.messages('application_id')">
-            <FormSelect v-model="entryDraft.application_id" :options="applicationOptions" @change="selectApplication" />
+            <EmployerRecordSelect v-model="entryDraft.application_id" kind="application"
+              :placeholder="uiText('employer.ui.choose-an-application')" @change="selectApplication" />
           </FormField>
           <FormField :label="uiText('employer.ui.tags-comma-separated')" name="tags" :error="validation.messages('tags')">
             <FormInput v-model="entryDraft.tags" maxlength="500" />

@@ -389,7 +389,7 @@ const numericLimits = {
                 </FormField>
                 <FormField id="company-industry" name="industry_id" :label="t('company.editor.field.industry')" :error="fieldError('industry_id')"
                   :description="!form.industry_id ? data?.profile?.industry : undefined">
-                  <FormSelect v-model="form.industry_id" :options="industryOptions" :empty-value="null" :placeholder="t('company.editor.selectIndustry')" />
+                  <FormSelect searchable v-model="form.industry_id" :options="industryOptions" :empty-value="null" :placeholder="t('company.editor.selectIndustry')" />
                 </FormField>
                 <FormField id="company-languages" name="company_languages" :label="t('company.editor.companyLanguages')" :error="fieldError('company_languages')">
                   <FormMultiSelect v-model="form.company_languages" :options="languageOptions">

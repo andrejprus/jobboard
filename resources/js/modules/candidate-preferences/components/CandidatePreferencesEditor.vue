@@ -315,7 +315,7 @@ onUnmounted(() => catalogRequest?.abort());
               <FormReferenceLookup v-model="form.desired_profession_codes" kind="professions" value-key="code" multiple preserve-legacy />
             </FormField>
             <FormField icon="companies" id="preferred_industries" name="preferred_industries" :label="uiText('candidate.ui.industries')" :error="matches('preferred_industries')">
-              <FormMultiSelect v-model="form.preferred_industries" :options="catalogOptions('preferred_industries')" :size="4" :loading="catalogsLoading" />
+              <FormMultiSelect searchable v-model="form.preferred_industries" :options="catalogOptions('preferred_industries')" :size="4" :loading="catalogsLoading" />
             </FormField>
           </div>
         </SettingsSection>
@@ -401,7 +401,7 @@ onUnmounted(() => catalogRequest?.abort());
           </div>
           <div class="ui-editor-grid">
             <FormField icon="currency" id="expected_salary_currency" name="expected_salary_currency" :label="uiText('common.ui.currency')" :error="matches('expected_salary_currency')">
-              <FormSelect v-model="form.expected_salary_currency" :empty-value="null" :placeholder="uiText('candidate.ui.select-currency')" :options="catalogOptions('expected_salary_currency')" :loading="catalogsLoading" />
+              <FormSelect searchable v-model="form.expected_salary_currency" :empty-value="null" :placeholder="uiText('candidate.ui.select-currency')" :options="catalogOptions('expected_salary_currency')" :loading="catalogsLoading" />
             </FormField>
             <FormField icon="calendar" id="expected_salary_period" name="expected_salary_period" :label="uiText('common.ui.pay-period')" :error="matches('expected_salary_period')">
               <EnumSelect v-model="form.expected_salary_period" :group="PublicEnumGroup.SalaryPeriod" :fallback-keys="salaryPeriodKeys" :empty-value="null" :placeholder="uiText('candidate.ui.select-period')" />

@@ -1,6 +1,7 @@
 <script setup>
 import CatalogValue from './CatalogValue.vue';
 import AdminCompanyReview from './AdminCompanyReview.vue';
+import AdminCatalogLookup from './AdminCatalogLookup.vue';
 import AdminCatalogEditor from './AdminCatalogEditor.vue';
 import { deleteApprovedAccount, removeCatalogRecord } from '../api/catalogEditor';
 import * as apiRoutes from '@/generated/apiRoutes';
@@ -164,7 +165,7 @@ function payload() {
     if (props.path === '/candidates') return { hidden: form.action === 'hide_profile', note: form.note };
     if (props.path === '/moderation') {
         return form.action === 'assign'
-            ? { assignee_id: form.assignee_id === '' ? null : Number(form.assignee_id), priority: form.priority }
+            ? { assignee_id: form.assignee_id ? Number(form.assignee_id) : null, priority: form.priority }
             : { status: form.action, resolution_note: form.note || null };
     }
     if (props.path !== '/users') return { action: form.action, note: form.note || null };
@@ -517,8 +518,9 @@ onMounted(load);
         </FormField>
       </template>
       <template v-if="form.action === 'assign'">
-        <FormField :label="t('admin.ui.assignee-id')" name="assignee_id" icon="profile" :error="actionErrors.assignee_id" :loading="busy">
-          <FormInput v-model="form.assignee_id" type="number" min="1" />
+        <FormField :label="t(auth.can('admin.users') ? 'employer.ui.assignee' : 'admin.ui.assignee-id')" name="assignee_id" icon="profile" :error="actionErrors.assignee_id" :loading="busy">
+          <AdminCatalogLookup v-if="auth.can('admin.users')" v-model="form.assignee_id" source="users" moderators />
+          <FormInput v-else v-model="form.assignee_id" type="number" min="1" />
         </FormField>
         <FormField :label="t('common.ui.priority')" name="priority" icon="verification" :error="actionErrors.priority" :loading="busy">
           <FormSelect v-model="form.priority">

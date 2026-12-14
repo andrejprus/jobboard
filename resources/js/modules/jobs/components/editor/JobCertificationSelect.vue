@@ -52,9 +52,9 @@ function close() {
 </script>
 
 <template>
-    <FormMultiSelect icon="certificate" :model-value="model" :options="options" :filter="false" :options-loading="searching" :placeholder="t('common.fields.search')"
+    <FormMultiSelect icon="certificate" :model-value="model" :options="options" :filter="false" :options-loading="searching"
+        :options-failed="Boolean(source.error.value)" @retry="source.reload" :placeholder="t('common.fields.search')"
         maxlength="100" aria-autocomplete="list" @open="open = true" @close="close" @search="search = $event.trim()" @update:model-value="update">
         <template #option="{ option }">{{ option.label }}</template>
     </FormMultiSelect>
-    <p v-if="source.error.value && !searching" class="text-sm text-secondary" role="status">{{ t('common.reference.unavailable') }}</p>
 </template>

@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "combobox-lookup",
+                    "icon": "search",
+                    "text": "Ieškodami profesijos, miesto, įmonės ar darbo pasiūlymo, įveskite dalį pavadinimo ir pasirinkite įrašą iš sąrašo. Jei rezultatų daug, galite rodyti daugiau. Uždarius sąrašą be naujo pasirinkimo, ankstesnė reikšmė išlieka."
+                },
+                {
                     "id": "checkbox-groups",
                     "icon": "tasks",
                     "text": "Vienu langeliu galite pažymėti visas rodomas tos pačios kategorijos profesijas, lentelės puslapio įrašus ar ataskaitos rodiklius. Brūkšnelis reiškia, kad pažymėta tik dalis. Dar kartą spustelėję tokį langelį pažymėsite visą grupę."

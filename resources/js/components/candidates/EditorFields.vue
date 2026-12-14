@@ -194,7 +194,7 @@ function issue(field) {
                 :value-key="field.valueKey" :preserve-legacy="field.allowLegacy" :model-value="model[field.key] ?? ''"
                 :parent-id="occupation.parent(field.key)" @resolved="occupation.resolved(field.key, $event)"
                 @selection="occupation.select(field.key, $event)" />
-            <FormSelect v-else-if="['choices', 'reference', 'managed-language'].includes(field.type)"
+            <FormSelect searchable v-else-if="['choices', 'reference', 'managed-language'].includes(field.type)"
                 :model-value="model[field.key] ?? ''" :options="choices(field)" :loading="fetching.has(field.catalog)"
                 :flag-kind="field.type === 'managed-language' || field.catalog === 'languages' ? 'language' : undefined"
                 :clearable="field.clearable ?? true"

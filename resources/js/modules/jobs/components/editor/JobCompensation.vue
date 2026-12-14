@@ -52,7 +52,7 @@ const { text: uiText } = useLanguageStore();
     <section class="ui-editor-form">
       <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="map" decorative />{{ text('workLocation') }}</UiHeading>
       <JobField v-if="options.company_offices?.length" name="company_office_id" :label="uiText('company.management.vacancyOffice')" :errors="errors">
-        <FormSelect icon="companies" v-model="form.company_office_id" :empty-value="null" :placeholder="uiText('candidate.search.select')"
+        <FormSelect searchable icon="companies" v-model="form.company_office_id" :empty-value="null" :placeholder="uiText('candidate.search.select')"
             :options="options.company_offices.map((office) => ({ value: office.id, label: office.name }))"
             @update:model-value="applyOffice" />
       </JobField>
@@ -95,7 +95,7 @@ const { text: uiText } = useLanguageStore();
         <JobField v-model="form.salary.max" name="salary.max" :label="uiText('jobForm.ui.maximum-salary')" :errors="errors"
           :control="FormCurrencyInput" :currency="form.salary.currency ?? ''" decimal-text :maxlength="15" />
         <JobField v-model="form.salary.currency" name="salary.currency" :label="uiText('common.ui.currency')" :errors="errors"
-          :control="FormSelect" :options="optionRows(data.currencies, 'code')" />
+          searchable :control="FormSelect" :options="optionRows(data.currencies, 'code')" />
         <JobField v-model="form.salary.period" name="salary.period" :label="uiText('common.ui.pay-period')" :errors="errors"
           :control="FormSelect" :options="enumRows(options.salary_periods, uiText, 'jobs.search.salary_period.')" />
         <JobField v-model="form.salary.basis" name="salary.basis" :label="uiText('jobForm.ui.gross-or-net')" :errors="errors"

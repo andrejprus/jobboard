@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-43",
+                    "icon": "smartphone",
+                    "text": "„Android“ programėlės 4.3 versijoje įveskite dalį pavadinimo ir palieskite reikiamą įrašą sąraše. Matysite, kada rezultatai kraunami ir kada nieko nerasta. Nutrūkus ryšiui galėsite bandyti dar kartą. Naują versiją atsisiųskite iš programėlės puslapio."
+                },
+                {
                     "id": "android-release-42",
                     "icon": "smartphone",
                     "text": "„Android“ programėlės 4.2 versijoje palieskite bendrą langelį, kad pažymėtumėte rodomas kategorijos profesijas ar pasirinktumėte visus pranešimus programėlėje. Brūkšnelis rodo dalinį pasirinkimą. Atnaujintą programėlę atsisiųskite iš jos puslapio."

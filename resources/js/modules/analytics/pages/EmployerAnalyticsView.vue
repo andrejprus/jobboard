@@ -5,12 +5,14 @@ import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
+import EmployerRecordSelect from '@/components/forms/EmployerRecordSelect.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
+import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { defineAsyncComponent, computed, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { FormDatePicker, FormField, FormSelect } from '@/components/forms';
+import { FormDatePicker, FormField } from '@/components/forms';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
@@ -21,20 +23,16 @@ const UiChart = defineAsyncComponent(() => import('@/components/charts/UiChart.v
 
 const filters = ref({});
 const route = useRoute();
+const auth = useAuthStore();
 const linkedVacancy = computed(() => typeof route.query.job_id === 'string' && /^[1-9]\d{0,14}$/.test(route.query.job_id)
     ? route.query.job_id : '');
 
 const draft = reactive({ from: '', to: '', job_id: '' });
-const { data, loading, error, errorState, load, scoped } = useWorkspaceData(apiRoutes.audienceEmployerAnalytics(), { filters: () => filters.value });
-const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
-const { data: extraJob } = useWorkspaceData(() => linkedVacancy.value && jobs.value
-    && !jobs.value.some(({ id }) => String(id) === linkedVacancy.value) ? apiRoutes.audienceEmployerJobsShow(linkedVacancy.value) : null);
-const vacancyOptions = computed(() => extraJob.value && !jobs.value?.some(({ id }) => id === extraJob.value.id)
-    ? [extraJob.value, ...(jobs.value ?? [])] : jobs.value ?? []);
-watch(linkedVacancy, (id) => {
+watch([linkedVacancy, () => route.query.company_id ?? auth.user?.company?.id, () => auth.user?.id], ([id]) => {
     draft.job_id = id;
     filters.value = { ...filters.value, job_id: id || undefined };
 }, { immediate: true });
+const { data, loading, error, errorState, load, scoped } = useWorkspaceData(apiRoutes.audienceEmployerAnalytics(), { filters: () => filters.value });
 
 const trend = computed(() => [...(data.value?.trend ?? [])].reverse().map((row) => ({ label: row.label, value: row.applications })));
 const sources = computed(() => (data.value?.sources ?? []).map((row) => ({ label: row.label, value: row.applications })));
@@ -60,7 +58,7 @@ const { text: uiText } = useLanguageStore();
     <FormField name="to" icon="calendar" :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" :min="draft.from || undefined" /></FormField>
     <FormField name="job_id" icon="jobs" :label="uiText('common.ui.vacancy')">
       <FormSearchActions>
-        <FormSelect v-model="draft.job_id" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
+        <EmployerRecordSelect v-model="draft.job_id" kind="job" :placeholder="uiText('employer.ui.all-vacancies')" />
         <template #actions>
           <UiButton variant="secondary" type="submit" :class="secondaryButton"><UiIcon name="filters" size="inline" /> {{ uiText('common.ui.apply-filters') }}</UiButton>
         </template>

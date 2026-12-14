@@ -1,4 +1,7 @@
 <script setup>
+import { useOptionSearch } from '@/components/forms/useOptionSearch';
+import { searchDebounceMs } from '@/composables/searchDebounce';
+import { listEmployerJobs } from '@/modules/jobs/api';
 import { useCompanyChanges } from '@/components/companies/useCompanyChanges';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
@@ -35,7 +38,6 @@ import TeamMemberSummary from '../components/TeamMemberSummary.vue';
 
 const page = ref(1);
 const { data, meta, response, loading, error, errorState, load, params } = useWorkspaceData(apiRoutes.audienceEmployerTeamIndex(), { filters: () => ({ page: page.value }) });
-const { data: jobs, hasNext: moreJobs, loadNext: loadJobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
 const company = inject('selectedEmployerCompany', ref(null));
 const { saving, notice, problem, errors, submit, submitChange, confirmation } = useCompanyChanges();
 const validation = useFieldValidation(errors);
@@ -43,7 +45,8 @@ const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 const clipboardAvailable = typeof navigator.clipboard?.writeText === 'function';
-const { text: uiText } = useLanguageStore();
+const language = useLanguageStore();
+const { text: uiText } = language;
 const editing = ref(null);
 const invitationCode = ref('');
 const invitationLink = new URL(router.resolve({ name: 'company-invitation' }).href, window.location.origin).href;
@@ -68,12 +71,38 @@ const roleLabel = (value) => uiText(`enums.team_member_role.${value}.label`, hum
 const membershipOptions = computed(() => Object.values(CompanyMembershipStatus)
     .filter((value) => value !== CompanyMembershipStatus.Invited).map((value) => ({ value, label: statusLabel(value) })));
 const editingMember = computed(() => data.value?.find((member) => member.id === editing.value));
-const assignedJobOptions = computed(() => {
-    const available = jobs.value ?? [];
-    const ids = new Set(available.map(({ id }) => id));
-    const retained = (editingMember.value?.jobs ?? []).filter(({ id }) => !ids.has(id));
-    return [...available, ...retained].map(({ id, title }) => ({ value: id, label: title }));
+const jobTerm = ref('');
+const choosingJobs = ref(false);
+const jobCompany = computed(() => params.value.company_id ?? company.value?.id);
+const jobChoices = useOptionSearch([choosingJobs, jobTerm, jobCompany, () => auth.user?.id, () => language.current], () => {
+    if (!choosingJobs.value) return;
+    const search = jobTerm.value.trim() || undefined;
+    const companyId = jobCompany.value;
+    return {
+        delay: search ? searchDebounceMs : 0,
+        async fetch(signal, page) {
+            const result = await listEmployerJobs({ signal, params: { company_id: companyId, per_page: 50, search, page } });
+            return { items: result.data, last: result.meta.last_page };
+        },
+    };
 });
+const selectedJobs = ref([]);
+watch([editing, jobCompany, () => auth.user?.id], () => {
+    selectedJobs.value = [];
+    jobTerm.value = '';
+    choosingJobs.value = false;
+});
+const assignedJobOptions = computed(() => {
+    const selected = new Set(form.job_ids);
+    const retained = [...(editingMember.value?.jobs ?? []), ...selectedJobs.value].filter(job => selected.has(job.id));
+    const jobs = [...retained, ...jobChoices.rows.value];
+    return [...new Map(jobs.map(({ id, title }) => [id, { value: id, label: title }])).values()];
+});
+function assignJobs(ids) {
+    selectedJobs.value = assignedJobOptions.value.filter(row => ids.includes(row.value))
+        .map(row => ({ id: row.value, title: row.label }));
+    form.job_ids = ids;
+}
 const roleOptions = computed(() => Object.values(TeamMemberRole)
     .filter((value) => response.value?.roles?.includes(value))
     .map((value) => ({ value, label: roleLabel(value) })));
@@ -148,7 +177,8 @@ const accessChanges = computed(() => {
     const status = membershipStatus(member);
     if (status !== form.membership_status) changes.push(statusLabel(status) + ' → ' + statusLabel(form.membership_status));
     if (form.revoke_contact_consent) changes.push(uiText('company.manager.revokeContactConsent'));
-    const titles = new Map(assignedJobOptions.value.map(({ value, label }) => [value, label]));
+    const titles = new Map(member.jobs.map(({ id, title }) => [id, title]));
+    for (const { value, label } of assignedJobOptions.value) titles.set(value, label);
     return [
         ...changes, ...assignmentChanges(member.permissions, form.permissions, permissionLabel),
         ...assignmentChanges(member.jobs.map(job => job.id), form.job_ids, id => titles.get(id) ?? uiText('common.ui.vacancy')),
@@ -243,22 +273,23 @@ function transfer() {
           <FormInput v-model="form.position" type="text" maxlength="150" />
         </FormField>
         <FormField :label="uiText('employer.team.department')" name="department_id" :error="validation.messages('department_id')" :loading="saving">
-          <FormSelect v-model="form.department_id" :placeholder="uiText('employer.team.noDepartment')" :empty-value="null"
+          <FormSelect searchable v-model="form.department_id" :placeholder="uiText('employer.team.noDepartment')" :empty-value="null"
             :options="availableDepartments" />
         </FormField>
         <UiButton icon="refresh" v-if="!departments.length || nextDepartmentPage" variant="secondary" :disabled="loadingDepartments"
           @click="loadDepartments">{{ uiText('employer.team.loadDepartments') }}</UiButton>
         <FormField :label="uiText('employer.ui.assigned-vacancies')" name="job_ids" :error="validation.messages('job_ids')" :loading="saving">
-          <FormMultiSelect v-model="form.job_ids" :size="4"
-            :options="assignedJobOptions" />
+          <FormMultiSelect searchable icon="jobs" :model-value="form.job_ids" :options="assignedJobOptions" :filter="false"
+            :options-loading="jobChoices.loading.value" :options-failed="jobChoices.failed.value" :has-more="jobChoices.hasMore.value"
+            maxlength="150" @search="jobTerm = $event" @open="choosingJobs = true" @close="choosingJobs = false"
+            @more="jobChoices.loadMore" @retry="jobChoices.retry" @update:model-value="assignJobs" />
         </FormField>
-        <UiButton icon="forward" v-if="moreJobs" variant="secondary" @click="loadJobs">{{ uiText('employer.team.moreJobs') }}</UiButton>
         <FormField name="permissions" :label="uiText('employer.ui.additional-permissions')" :error="validation.messages('permissions')" :loading="saving">
           <FormMultiSelect v-model="form.permissions" :options="permissionOptions" :size="4" />
         </FormField>
         <FormField v-if="editing" name="location_id" :label="uiText('company.manager.field.location_id')"
           :error="validation.messages('location_id')" :loading="saving">
-          <FormSelect v-model="form.location_id" :options="response.office_options ?? []" :placeholder="uiText('company.manager.select')" />
+          <FormSelect searchable v-model="form.location_id" :options="response.office_options ?? []" :placeholder="uiText('company.manager.select')" />
         </FormField>
         <FormField v-if="editing" name="membership_status" :label="uiText('company.manager.membershipStatus')"
           :error="validation.messages('membership_status')" :loading="saving">

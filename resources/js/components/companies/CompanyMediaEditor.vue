@@ -222,7 +222,7 @@ async function remove() {
     <UiForm :id="formId" validation-route="audience.employer.company.media.update" :validation-values="edited" class="ui-editor-grid" @submit.stop="saveMetadata">
       <FormErrorSummary :errors="metadataErrors" class="ui-editor-wide" />
       <FormField icon="languages" id="media-metadata-locale" :label="t('company.media.translation_language')" class="ui-editor-wide">
-        <FormSelect v-model="editLocale" :options="locales" :clearable="false" :disabled="Boolean(active)" />
+        <FormSelect searchable v-model="editLocale" :options="locales" :clearable="false" :disabled="Boolean(active)" />
       </FormField>
       <FormField :name="editLocale ? `translations.${editLocale}.${field}` : field" icon="document" v-for="{ field, max } in textFields" :key="field" :id="`media-metadata-${field}`"
         :label="t(`company.media.${field}`)" :error="sourceError(field)" :class="{ 'ui-editor-wide': field === 'description' }">
@@ -244,10 +244,10 @@ async function remove() {
           <FormNumberInput v-model="edited[field]" min="0" max="100" step="0.1" :disabled="Boolean(active)" />
         </FormField>
         <FormField name="location_id" icon="location" v-if="offices.length" id="media-metadata-location" :label="t('company.media.location_id')" :error="metadataErrors.location_id">
-          <FormSelect v-model="edited.location_id" :options="relationOptions(offices)" :placeholder="t('candidate.ui.choose')" :empty-value="null" :disabled="Boolean(active)" />
+          <FormSelect searchable v-model="edited.location_id" :options="relationOptions(offices)" :placeholder="t('candidate.ui.choose')" :empty-value="null" :disabled="Boolean(active)" />
         </FormField>
         <FormField name="department_id" icon="candidates" v-if="departments.length" id="media-metadata-department" :label="t('company.media.department_id')" :error="metadataErrors.department_id">
-          <FormSelect v-model="edited.department_id" :options="relationOptions(departments)" :placeholder="t('candidate.ui.choose')" :empty-value="null" :disabled="Boolean(active)" />
+          <FormSelect searchable v-model="edited.department_id" :options="relationOptions(departments)" :placeholder="t('candidate.ui.choose')" :empty-value="null" :disabled="Boolean(active)" />
         </FormField>
       </template>
       <FormError v-if="metadataError" :messages="metadataError" class="ui-editor-wide" />

@@ -36,7 +36,7 @@ const revision = ref('');
 const original = shallowRef<number[]>([]);
 const selected = ref<number[]>([]);
 const {
-    response, loading, readError, search: query, searching, results, lookupFailed, saving, saveLinks, reload,
+    response, loading, readError, search: query, searching, results, lookupFailed, retryLookup, hasMore, loadMore, saving, saveLinks, reload,
 } = useOccupationLinks(() => props.profession, type, enabled);
 const saved = ref(false);
 const writeError = ref('');
@@ -169,17 +169,18 @@ async function save() {
                 <OccupationPicker v-if="type.value === 'category'" registry multiple :limit="300" :exclude-registry-id="parentId"
                     v-bind="branches" @apply="chooseBranches" />
                 <FormMultiSelect v-else :model-value="selected" :options="choices" :filter="false" :options-loading="searching"
+                    :options-failed="lookupFailed" :has-more="hasMore" @more="loadMore" @retry="retryLookup"
                     maxlength="100" aria-autocomplete="list" @search="query = $event" @update:model-value="choose">
                     <template #option="{ option }"><UiIcon name="link" size="inline" decorative /><span class="wrap-anywhere">{{ option.label }}</span></template>
                 </FormMultiSelect>
             </FormField>
-            <p v-if="lookupFailed || draft.failed.value" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
+            <p v-if="draft.failed.value" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
             <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
             <p v-if="saved" role="status">{{ t('admin.references.occupationLinks.saved') }}</p>
-            <UiRegion v-if="revision || failure || lookupFailed || draft.failed.value" class="ui-editor-actions">
+            <UiRegion v-if="revision || failure || draft.failed.value" class="ui-editor-actions">
                 <UiButton icon="save" v-if="revision" type="submit" :disabled="!dirty || locked" :loading="saving">{{ t('admin.references.occupationLinks.save') }}</UiButton>
                 <UiButton icon="close" v-if="dirty" type="button" variant="secondary" :disabled="locked" @click="choose(original)">{{ t('editor.cancel') }}</UiButton>
-                <UiButton icon="refresh" v-if="failure || lookupFailed || draft.failed.value" type="button" variant="secondary"
+                <UiButton icon="refresh" v-if="failure || draft.failed.value" type="button" variant="secondary"
                     :disabled="locked || (dirty && !draft.failed.value)" @click="retry">{{ t('common.retry') }}</UiButton>
             </UiRegion>
         </UiForm>

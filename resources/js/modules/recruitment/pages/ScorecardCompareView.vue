@@ -33,7 +33,7 @@ const { text: uiText } = useLanguageStore();
     <template #actions><UiButton icon="forward" variant="secondary" :to="scoped(pagePath('employer.candidates'))" :class="secondaryButton">{{ uiText('employer.ui.back-to-applicants') }}</UiButton></template>
   </PageHeader>
   <FormField icon="layout" v-if="ids.length >= 2" class="mb-5 max-w-xs" :label="uiText('employer.ui.template')">
-    <FormSelect v-model="template" :options="templates ?? []" :placeholder="uiText('employer.ui.choose-a-template')" />
+    <FormSelect searchable v-model="template" :options="templates ?? []" :placeholder="uiText('employer.ui.choose-a-template')" />
   </FormField>
   <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <UiRegion :class="panel" class="overflow-x-auto">

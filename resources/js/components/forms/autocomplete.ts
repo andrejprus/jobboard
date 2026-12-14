@@ -22,7 +22,7 @@ export interface SuggestionSource {
     maxlength?: string | number;
 }
 
-function fold(value: string) {
+export function fold(value: string) {
     return value.normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/gu, ' ').toLowerCase();
 }
 

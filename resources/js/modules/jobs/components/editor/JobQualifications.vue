@@ -121,7 +121,7 @@ function group(field) {
     </UiDisclosure>
     <p v-else-if="recommended === false" role="status" class="text-sm text-muted">{{ uiText('common.reference.unavailable') }}</p>
     <JobField v-if="options.references.education_levels.length || form.education_level" v-model="form.education_level" name="education_level"
-      :label="uiText('jobForm.ui.education-level')" :errors="errors" :control="FormSelect" :options="optionRows(options.references.education_levels, 'code')" />
+      :label="uiText('jobForm.ui.education-level')" :errors="errors" searchable :control="FormSelect" :options="optionRows(options.references.education_levels, 'code')" />
     <UiRegion class="ui-editor-grid">
       <JobField v-model="form.experience_min" name="experience_min" :label="uiText('jobForm.ui.minimum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" :step="1" />
       <JobField v-model="form.experience_max" name="experience_max" :label="uiText('jobForm.ui.maximum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" :step="1" />

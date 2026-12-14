@@ -251,26 +251,6 @@
         > .form-input-actions { grid-area: 1 / 2; }
     }
 
-    @supports (appearance: base-select) {
-        .form-input-layout.form-select-layout > .form-control[data-flag-kind] {
-            appearance: base-select;
-
-            &::picker(select) {
-                appearance: base-select;
-                box-shadow: var(--ui-shadow-overlay);
-                @include ui.surface(radius-md, color-input-border);
-                color: var(--ui-color-text);
-            }
-
-            &::picker-icon { display: none; }
-
-            > option {
-                gap: var(--ui-space-2);
-                padding: var(--ui-space-2) var(--ui-space-3);
-            }
-        }
-    }
-
     .form-grid {
         align-items: start;
         gap: var(--ui-space-3);
@@ -459,6 +439,12 @@
         border-radius: var(--ui-radius-sm);
         cursor: pointer;
         overflow-wrap: anywhere;
+    }
+
+    .form-option:has(> .form-option-indicator) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--ui-space-2);
     }
 
     .form-option[data-active='true'], .form-option[aria-selected='true'] {

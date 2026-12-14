@@ -174,7 +174,7 @@ async function revoke(resume, record) {
                 <p v-if="hasSearched && !companies.length" role="status" class="text-sm text-secondary">{{ uiText('settings.ui.no-matching-companies') }}</p>
                 <UiForm validation-route="audience.candidate.resumes.grants.store" v-if="companies.length" class="ui-editor-grid" @submit="grant(resume)">
                     <FormField name="company_id" icon="companies" :label="uiText('navigation.employer.section.company')" required>
-                      <FormSelect v-model="selectedCompany">
+                      <FormSelect searchable v-model="selectedCompany">
                         <template #options>
                           <option :value="null" disabled>{{ uiText('resumes.ui.choose-a-company') }}</option>
                           <option v-for="company in companies" :key="company.id" :value="company.id">{{ company.name }}</option>
@@ -182,7 +182,7 @@ async function revoke(resume, record) {
                       </FormSelect>
                     </FormField>
                     <FormField name="version_id" icon="history" :label="uiText('offers.version')" required>
-                      <FormSelect v-model="selectedVersion">
+                      <FormSelect searchable v-model="selectedVersion">
                         <template #options>
                           <option v-for="version in resume.versions" :key="version.id" :value="version.id">{{ uiText('common.ui.version-value1', undefined, { value1: (version.version) }) }}</option>
                         </template>

@@ -8,7 +8,7 @@ import InputSelections from './InputSelections.vue';
 import { fieldProps, optionList, slotOptions, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
-const props = defineProps({ ...fieldProps, missingLabel: String, options: { type: Array, default: () => [] }, size: { type: Number, default: 5 }, clearable: { type: Boolean, default: true } });
+const props = defineProps({ ...fieldProps, searchable: Boolean, missingLabel: String, options: { type: Array, default: () => [] }, size: { type: Number, default: 5 }, clearable: { type: Boolean, default: true } });
 const model = defineModel({ type: Array, default: () => [] });
 const control = useFormControl(props);
 const { locked, readonly, unavailable, required, name } = control;
@@ -50,15 +50,15 @@ function selectedOptions(nodes) {
 </script>
 
 <template>
-    <div v-if="$slots.option" class="form-stack">
+    <div v-if="searchable || $slots.option" class="form-stack">
         <FormCombobox :icon="icon" ref="combobox" v-bind="{ ...$attrs, ...control.attributes($attrs) }" name="" :data-validation-field="name" reset-on-select
             :clearable="clearable" :clearable-selection="canClear" :clear-selection-label="t('components.selection.clearAll')"
             :options="remaining" :satisfied="selected.length > 0" @select="select" @clear-selection="clear">
             <template v-if="$slots.actions" #actions="actions"><slot name="actions" v-bind="actions" /></template>
-            <template #option="{ option }"><slot name="option" :option="option" /></template>
+            <template #option="{ option }"><slot name="option" :option="option">{{ option.label }}</slot></template>
         </FormCombobox>
         <InputSelections :items="selected" :locked="locked" @remove="remove($event.value)">
-            <template #default="{ item }"><slot name="option" :option="item" /></template>
+            <template #default="{ item }"><slot name="option" :option="item">{{ item.label }}</slot></template>
         </InputSelections>
     </div>
     <div v-else class="form-stack">
@@ -74,7 +74,7 @@ function selectedOptions(nodes) {
         </InputGroup>
         <InputSelections :items="selectedOptions($slots.options?.())" :locked="locked" @remove="remove($event.value)" />
     </div>
-    <template v-if="($slots.option || readonly) && !unavailable && name">
+    <template v-if="(searchable || $slots.option || readonly) && !unavailable && name">
         <input v-for="(value, index) in model" :key="index" type="hidden" :name="name" :value="value">
     </template>
 </template>

@@ -52,7 +52,7 @@ async function invite() {
     <WorkspaceStatus v-else :loading="isFetching" :error="error ? errorMessage(error, t('candidate.invite.jobsError')) : ''" @retry="refetch()">
       <UiForm validation-route="audience.employer.candidates.invite" :validation-values="{ job_id: job }" v-if="data?.data.length" class="ui-editor-form" @submit="invite">
         <FormField icon="jobs" name="job_id" :label="t('candidate.ui.open-vacancy')" required>
-          <FormSelect v-model="job" :placeholder="t('candidate.ui.select-a-vacancy')"
+          <FormSelect searchable v-model="job" :placeholder="t('candidate.ui.select-a-vacancy')"
             :options="data.data.map(({ id, title }) => ({ value: id, label: title }))" :disabled="sending" />
         </FormField>
         <p v-if="issue" class="text-sm text-danger" role="alert">{{ issue }}</p>

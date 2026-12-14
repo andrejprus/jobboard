@@ -38,7 +38,7 @@ async function loadSuggestions(query: string, signal: AbortSignal) {
 
 watch(() => props.filters, (next) => { draft.value = { ...next }; });
 
-const industry = useReferenceOptions('industries', { locale: () => language.current, maxPages: 5 });
+const industry = useReferenceOptions('industries', { locale: () => language.current });
 const primaryIndustry = computed(() => industry.options.value.filter(({ parent_id, value }) =>
     parent_id === null || value === draft.value.industry_id));
 const location = computed({
@@ -101,7 +101,7 @@ function remove(name: keyof CompanyDirectorySelection) {
         <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <FormField id="company-directory-industry" name="industry_id" :label="label('industry_id')"
                 :loading="industry.loading.value" :error="errors.industry_id ?? (industry.error.value ? t('common.reference.unavailable') : undefined)">
-                <FormSelect v-model="draft.industry_id" :options="primaryIndustry" :placeholder="t('company.editor.selectIndustry')" />
+                <FormSelect searchable v-model="draft.industry_id" :options="primaryIndustry" :placeholder="t('company.editor.selectIndustry')" />
                 <UiButton icon="refresh" v-if="industry.error.value" variant="ghost" size="sm" @click="industry.reload">{{ t('common.retry') }}</UiButton>
             </FormField>
             <FormField id="company-directory-size" name="size" :label="label('size')" :error="errors.size">

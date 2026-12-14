@@ -93,7 +93,7 @@ function clearFilters() {
           :min-chars="1" :lang="entry?.locale" @select="revealAnswer" />
       </FormField>
       <FormField v-if="categories.length" class="lg:hidden" icon="category" id="faq-category" :label="t('public.faq.category')">
-        <FormSelect v-model="category" :placeholder="t('public.faq.allCategories')" :options="categories" />
+        <FormSelect searchable v-model="category" :placeholder="t('public.faq.allCategories')" :options="categories" />
       </FormField>
     </div>
     <div class="faq-art" aria-hidden="true">

@@ -6,6 +6,7 @@ import * as apiRoutes from '@/generated/apiRoutes';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import UiForm from '@/components/forms/UiForm.vue';
+import EmployerRecordSelect from '@/components/forms/EmployerRecordSelect.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -14,7 +15,7 @@ import { useAuthStore } from '@/stores/auth';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import { FormCheckbox, FormField, FormSelect } from '@/components/forms';
+import { FormCheckbox, FormField } from '@/components/forms';
 import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import { formatDate, humanize, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
@@ -38,19 +39,14 @@ watch(workspace, () => {
     comparing.value = [];
     filters.value = { job_id: selected.value || undefined };
 });
-const { data, meta, loading, error, errorState, load, scoped } = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { filters: () => ({ ...filters.value, page: page.value }) });
-const applicantNames = computed(() => (data.value ?? [])
-    .filter(row => !selected.value || String(row.job.id) === String(selected.value))
-    .map(row => ({ value: row.candidate.name, icon: 'candidate' })));
-const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
-const { data: extraJob } = useWorkspaceData(() => linkedVacancy.value && jobs.value
-    && !jobs.value.some(({ id }) => String(id) === linkedVacancy.value) ? apiRoutes.audienceEmployerJobsShow(linkedVacancy.value) : null);
-const vacancyOptions = computed(() => extraJob.value && !jobs.value?.some(({ id }) => id === extraJob.value.id)
-    ? [extraJob.value, ...(jobs.value ?? [])] : jobs.value ?? []);
 watch(linkedVacancy, (id) => {
     selected.value = id;
     filters.value = { ...filters.value, job_id: id || undefined };
 }, { immediate: true });
+const { data, meta, loading, error, errorState, load, scoped } = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { filters: () => ({ ...filters.value, page: page.value }) });
+const applicantNames = computed(() => (data.value ?? [])
+    .filter(row => !selected.value || String(row.job.id) === String(selected.value))
+    .map(row => ({ value: row.candidate.name, icon: 'candidate' })));
 
 const columns = [
     { key: 'compare', labelKey: 'employer.ui.compare' }, { key: 'candidate', labelKey: 'common.ui.candidate' }, { key: 'job', labelKey: 'common.ui.vacancy' },
@@ -82,8 +78,8 @@ const { text: uiText } = useLanguageStore();
         </template>
       </FormSearchActions>
     </FormField>
-    <FormField icon="jobs" :label="uiText('common.ui.vacancy')">
-      <FormSelect v-model="selected" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
+    <FormField name="job_id" icon="jobs" :label="uiText('common.ui.vacancy')">
+      <EmployerRecordSelect v-model="selected" kind="job" :placeholder="uiText('employer.ui.all-vacancies')" />
     </FormField>
   </UiForm>
   <UiDataTable table-key="employer.applications" :columns="columns" :rows="data ?? []" :caption="uiText('employer.ui.company-applicants')" :loading="loading" :error="error" :error-state="errorState"

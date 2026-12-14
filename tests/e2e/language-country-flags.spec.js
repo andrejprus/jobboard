@@ -17,14 +17,11 @@ test('admin language rows and the fallback picker use the same local flags', asy
     const picker = page.locator('select[data-flag-kind="language"]').first();
     await expect(picker).toBeEnabled();
 
-    if (await page.evaluate(() => CSS.supports('appearance', 'base-select'))) {
-        await picker.press('Space');
-        const english = picker.locator('option[value="en"] img');
-        await expect(english).toBeVisible();
-        await expectFlag(english, 'gb');
-        await picker.press('Escape');
-    }
-    await picker.selectOption('en');
+    await picker.press('Space');
+    const panel = page.locator('.form-select-search');
+    const english = panel.getByRole('option', { name: 'English', exact: true });
+    await expectFlag(english.locator('img'), 'gb');
+    await english.click();
     await expect(picker).toHaveValue('en');
     await expectFlag(picker.locator('..').locator(':scope > img.form-select-flag'), 'gb');
 

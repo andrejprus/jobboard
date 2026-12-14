@@ -82,11 +82,17 @@ describe('admin panel integration', () => {
     });
 
     it('submits the translator account, chosen locales and domains under the correct permission', async () => {
-        respond(routes.audienceAdminLanguagesIndex(), [{ code: 'lt', name: 'Lithuanian' }, { code: 'en', name: 'English' }]);
+        api.get.mockImplementation(path => {
+            if (path === routes.audienceAdminUsersIndex()) return ok([{ id: 72, name: 'Translator' }], { last_page: 1 });
+            return ok(path === routes.audienceAdminLanguagesIndex() ? [{ code: 'lt', name: 'Lithuanian' }, { code: 'en', name: 'English' }] : []);
+        });
         api.put.mockImplementation(() => ok({}));
         const { wrapper } = await mountApp({ path: '/admin/languages', user: admin });
         const grant = wrapper.get('details form');
-        await grant.get('input[name="user_id"]').setValue('72');
+        await grant.get('input[role="combobox"]').setValue('Trans');
+        await vi.waitFor(() => expect(grant.get('[role="option"]').text()).toBe('Translator'));
+        await grant.get('[role="option"]').trigger('click');
+        expect(new FormData(grant.element).get('user_id')).toBe('72');
         await grant.get('#grant-locales-en').setValue(true);
         await grant.get('#grant-locales-lt').setValue(true);
         await grant.get('#grant-locales-en').setValue(false);

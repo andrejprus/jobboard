@@ -136,7 +136,7 @@ function addTemplate() {
     <UiForm validation-route="audience.employer.scorecards.save" v-if="templates?.length" class="space-y-3" @submit="save">
       <FormErrorSummary :errors="ratingErrors" focus-on-error />
       <FormField name="template_id" :error="ratingErrors.template_id" :loading="saving" :label="t('employer.ui.assessment-template')">
-        <FormSelect :model-value="templateId" :aria-busy="confirming || undefined" @update:model-value="chooseTemplate">
+        <FormSelect searchable :model-value="templateId" :aria-busy="confirming || undefined" @update:model-value="chooseTemplate">
           <template #options>
             <option :value="null">{{ t('employer.ui.choose-a-template') }}</option>
             <option v-for="item in templates" :key="item.id" :value="item.id">{{ item.name }}</option>

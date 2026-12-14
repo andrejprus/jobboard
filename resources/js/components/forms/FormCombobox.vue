@@ -1,12 +1,14 @@
 <script setup>
 import { computed, inject, nextTick, ref, useTemplateRef, watch, watchEffect } from 'vue';
-import { ComboboxInput, ComboboxItem, ComboboxRoot, ComboboxTrigger, ListboxContent } from 'reka-ui';
+import { ComboboxInput, ComboboxItem, ComboboxItemIndicator, ComboboxRoot, ComboboxTrigger, ListboxContent } from 'reka-ui';
 import { useLanguageStore } from '@/stores/language';
 import { fieldProps, formFieldKey, optionList, selectionValueType, selectSearchKey, useFormControl } from './formContext';
 import UiIcon from '../icons/UiIcon.vue';
 import FormClearButton from './FormClearButton.vue';
 import InputGroup from './InputGroup.vue';
 import InputActionButton from './lazyInputActionButton';
+import { fold } from './autocomplete';
+import UiButton from '../ui/UiButton.vue';
 import UiSpinner from '../feedback/UiSpinner.vue';
 
 defineOptions({ inheritAttrs: false });
@@ -19,6 +21,8 @@ const props = defineProps({
     clearableSelection: Boolean,
     clearRequired: Boolean,
     optionsLoading: Boolean,
+    optionsFailed: Boolean,
+    hasMore: Boolean,
     resetOnSelect: Boolean,
     searchPanel: Boolean,
     listboxId: String,
@@ -30,7 +34,7 @@ const props = defineProps({
     clearSelectionLabel: String,
 });
 const model = defineModel({ type: selectionValueType, default: null });
-const emit = defineEmits(['search', 'select', 'clear', 'clear-selection', 'open', 'close', 'more', 'cancel']);
+const emit = defineEmits(['search', 'select', 'clear', 'clear-selection', 'open', 'close', 'more', 'retry', 'cancel']);
 const control = useFormControl(props);
 const context = inject(formFieldKey, null);
 const showOptionIcons = Boolean(inject(selectSearchKey, null));
@@ -50,8 +54,13 @@ const selected = computed(() => options.value.find((option) => Object.is(option.
 const displayedValue = computed(() => props.searchPanel ? '' : selected.value?.label ?? props.selectedLabel ?? (model.value == null || model.value === ''
     ? '' : props.allowCustomValue ? String(model.value) : t('common.reference.unavailable')));
 const visibleChoices = computed(() => {
-    const term = props.filter && filtered.value ? text.value.trim().toLocaleLowerCase() : '';
-    return term ? options.value.filter((option) => option.label.toLocaleLowerCase().includes(term)) : options.value;
+    const term = props.filter && filtered.value ? fold(text.value) : '';
+    if (!term) return options.value;
+    const words = term.split(' ');
+    return options.value.filter((option) => {
+        const label = fold([option.label, option.description, option.sectionTitle].join(' '));
+        return words.every((word) => label.includes(word));
+    });
 });
 const listId = computed(() => props.listboxId ?? `${id.value}-listbox`);
 // Reka reserves the empty string for clearing. Keep false, 0, "" and their text equivalents distinct.
@@ -81,9 +90,23 @@ watch(visibleChoices, (choices, before) => {
         && ((filtered.value && text.value.trim()) || Object.is(option.value, model.value)));
 });
 
+function more() {
+    if (!locked.value && !props.optionsLoading && !props.optionsFailed) emit('more');
+}
+
+function retry() {
+    focus(false);
+    emit('retry');
+}
+
+function requestPage() {
+    focus(false);
+    more();
+}
+
 function onScroll(event) {
     const panel = event.currentTarget;
-    if (panel.scrollHeight - panel.scrollTop <= panel.clientHeight * 1.5) emit('more');
+    if (panel.scrollHeight - panel.scrollTop <= panel.clientHeight * 1.5) more();
 }
 
 watch(locked, (value) => {
@@ -137,8 +160,7 @@ function openSearchPanel({ query, key }) {
     searchInput.value.focus({ preventScroll: true });
     begin();
     if (query) {
-        text.value = query;
-        filtered.value = true;
+        search(query);
     } else if (key === 'ArrowDown' || key === 'ArrowUp') {
         move(key === 'ArrowDown' ? 1 : -1);
     }
@@ -194,7 +216,7 @@ function afterNavigation(event) {
     for (let next = index + 1; next < visibleChoices.value.length; next++) {
         if (!visibleChoices.value[next].disabled && ++remaining === 2) return;
     }
-    emit('more');
+    more();
 }
 
 function move(direction, boundary = false) {
@@ -210,7 +232,7 @@ function move(direction, boundary = false) {
         : Math.max(0, Math.min(available.length - 1, position + direction));
 
     active.value = available[next];
-    if (direction > 0 && next >= available.length - 2) emit('more');
+    if (direction > 0 && next >= available.length - 2) more();
     void nextTick(revealActive);
 }
 
@@ -222,6 +244,13 @@ function keyboard(event) {
     const highlighted = combobox.value?.highlightedElement;
     const aligned = opened.value && active.value >= 0 && highlighted?.id === activeId.value;
     if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        if (event.altKey) {
+            event.stopImmediatePropagation();
+            event.preventDefault();
+            if (event.key === 'ArrowDown') begin();
+            else dismiss();
+            return;
+        }
         // The listbox handles ordinary navigation. Preserve a pending move while a page is loading.
         if (aligned) return;
         event.stopImmediatePropagation();
@@ -236,7 +265,7 @@ function keyboard(event) {
         // Keep the text visible and allow the enclosing search form to submit it.
         if (highlighted) event.stopImmediatePropagation();
         dismiss();
-    } else if (event.key === 'Enter' && (props.resetOnSelect || (opened.value && (active.value >= 0 || filtered.value)))) {
+    } else if (event.key === 'Enter' && (props.searchPanel || props.resetOnSelect || (opened.value && (active.value >= 0 || filtered.value)))) {
         if (aligned && highlighted.isConnected && !event.ctrlKey && !event.metaKey && !event.altKey) return;
         event.stopImmediatePropagation();
         event.preventDefault();
@@ -269,13 +298,17 @@ function keyboard(event) {
                     :data-validation-field="$attrs['data-validation-field'] || name"
                     :required="required && !satisfied && !readonly" type="text"
                     :aria-controls="listId" :aria-activedescendant="activeId"
-                    :aria-autocomplete="$attrs['aria-autocomplete'] || (filter ? 'list' : 'none')"
+                    :aria-autocomplete="$attrs['aria-autocomplete'] || 'list'"
                     :aria-busy="optionsLoading || control.loading.value || $attrs['aria-busy'] || undefined"
                     class="form-control" @focus="focusOpensList && begin()" @click="begin"
                     @keydown.capture="keyboard" @keydown.up.down="afterNavigation">
             </ComboboxInput>
             <template #actions>
-                <UiSpinner v-if="optionsLoading" size="sm" class="form-input-spinner" />
+                <UiSpinner v-if="optionsLoading" :label="opened ? '' : undefined" size="sm" class="form-input-spinner" />
+                <slot name="retry">
+                    <InputActionButton v-if="optionsFailed && !optionsLoading" action="refresh" :disabled="locked"
+                        :label="t('common.retry')" keep-focus @click="retry" />
+                </slot>
                 <slot name="actions" :locked="locked" />
                 <FormClearButton v-if="canClear"
                     :label="!hasDraft && clearableSelection && clearSelectionLabel ? clearSelectionLabel : clearLabel ?? t('components.combobox.clear')" @click="clear" />
@@ -286,7 +319,7 @@ function keyboard(event) {
             </template>
         </InputGroup>
         <div v-show="opened" class="form-option-panel" @scroll.passive="onScroll">
-            <ListboxContent as="ul" :id="listId" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">
+            <ListboxContent as="ul" @scroll.passive="onScroll" :id="listId" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">
                 <template v-for="(item, index) in visibleChoices" :key="choiceKey(item.value)">
                     <li v-if="item.sectionTitle && item.sectionId !== visibleChoices[index - 1]?.sectionId"
                         role="presentation" aria-hidden="true" class="profession-category-title ui-row">
@@ -303,10 +336,21 @@ function keyboard(event) {
                             </span>
                             <template v-else>{{ item.label }}</template>
                         </slot>
+                        <ComboboxItemIndicator class="form-option-indicator">
+                            <UiIcon name="confirm" color="primary" decorative />
+                        </ComboboxItemIndicator>
                     </ComboboxItem>
                 </template>
             </ListboxContent>
-            <p v-if="opened && !visibleChoices.length" class="form-hint px-3 py-2" role="status"><slot name="empty">{{ emptyMessage ?? t(optionsLoading ? 'common.ui.loading' : 'components.ui.no-matching-options') }}</slot></p>
+            <p v-if="opened && (optionsLoading || optionsFailed || !visibleChoices.length)" class="form-hint px-3 py-2" role="status">
+                <slot v-if="optionsLoading" name="loading">{{ t('common.ui.loading') }}</slot>
+                <template v-else-if="optionsFailed">{{ t('common.reference.unavailable') }}</template>
+                <slot v-else name="empty">{{ emptyMessage ?? t('components.ui.no-matching-options') }}</slot>
+            </p>
+            <UiButton v-if="opened && hasMore && !optionsLoading && !optionsFailed" type="button" icon="expand"
+                variant="ghost" size="sm" :aria-controls="listId" @mousedown.prevent @click="requestPage">
+                {{ t('components.combobox.more') }}
+            </UiButton>
         </div>
         <input v-if="name && model != null && !unavailable" type="hidden" :name="name" :value="model">
     </ComboboxRoot>

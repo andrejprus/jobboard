@@ -124,7 +124,7 @@ function apply() {
       <p v-if="isBulk" class="text-secondary">{{ t('employer.jobs.selectionCount', undefined, { count: ids.length }) }}</p>
       <template v-if="action === 'assign'">
         <FormField name="assigned_to" icon="candidates" id="job-manage-recruiter" :label="t('common.ui.responsible-recruiter')" :error="errors.assigned_to">
-          <FormSelect v-model="assignee" :options="recruiterOptions" :empty-value="null" :placeholder="t('employer.ui.unassigned')" :disabled="saving || recruiters.loading.value || Boolean(recruiters.error.value)" />
+          <FormSelect searchable v-model="assignee" :options="recruiterOptions" :empty-value="null" :placeholder="t('employer.ui.unassigned')" :disabled="saving || recruiters.loading.value || Boolean(recruiters.error.value)" />
         </FormField>
         <p v-if="recruiters.error.value" class="text-sm text-danger" role="alert">{{ recruiters.error.value }}</p>
         <UiButton icon="refresh" v-if="recruiters.error.value" variant="secondary" @click="recruiters.load">{{ t('jobs.search.retry') }}</UiButton>

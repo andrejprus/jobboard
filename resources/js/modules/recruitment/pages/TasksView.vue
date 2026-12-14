@@ -10,6 +10,7 @@ import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import { useConfirmation } from '@/composables/useConfirmation';
 import { useDraftGuard } from '@/composables/useDraftGuard';
 import UiForm from '@/components/forms/UiForm.vue';
+import EmployerRecordSelect from '@/components/forms/EmployerRecordSelect.vue';
 import { richTextFromPlain } from '@/components/forms/richTextContent';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -40,8 +41,6 @@ const auth = useAuthStore();
 const language = useLanguageStore();
 const form = reactive({ title: '', description: '', priority: TaskPriority.Normal, status: TaskStatus.Open, job_id: null, application_id: null, assigned_to: null, due_at: '' });
 const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerTasksIndex(), { filters: () => ({ page: page.value, status: filter.value || undefined }) });
-const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
-const { data: applications } = useWorkspaceData(() => form.job_id ? apiRoutes.audienceEmployerApplicationsIndex() : null, { filters: () => ({ job_id: form.job_id, per_page: 50 }) });
 const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData(() => form.job_id ? apiRoutes.audienceEmployerTeamEligible() : null, { filters: () => ({ job_id: form.job_id, ability: 'tasks.manage' }) });
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
@@ -60,7 +59,7 @@ if (inject(matchedRouteKey, null)?.value) {
 watch([() => params.value.company_id, () => auth.user?.id], () => {
     dialog.cancel();
     setTask(null);
-});
+}, { flush: 'sync' });
 
 async function edit(row) {
     if (await canLeave()) setTask(row);
@@ -163,15 +162,15 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
         <FormSelect v-model="form.status" :options="statusOptions" />
       </FormField>
       <FormField :label="uiText('employer.ui.associated-vacancy')" name="job_id" :error="validation.messages('job_id')" :loading="saving">
-        <FormSelect v-model="form.job_id" @change="form.application_id = null; form.assigned_to = null" :placeholder="uiText('employer.ui.no-vacancy')" :empty-value="null"
-          :options="(jobs ?? []).map(({ id, title }) => ({ value: id, label: title }))" />
+        <EmployerRecordSelect v-model="form.job_id" kind="job" :empty-value="null" :placeholder="uiText('employer.ui.no-vacancy')"
+          @change="form.application_id = null; form.assigned_to = null" />
       </FormField>
       <FormField :label="uiText('employer.ui.associated-application')" v-if="form.job_id" name="application_id" :error="validation.messages('application_id')" :loading="saving">
-        <FormSelect v-model="form.application_id" :placeholder="uiText('employer.ui.no-application')" :empty-value="null"
-          :options="(applications ?? []).map(({ id, candidate }) => ({ value: id, label: candidate.name }))" />
+        <EmployerRecordSelect v-model="form.application_id" kind="application" :job-id="form.job_id"
+          :placeholder="uiText('employer.ui.no-application')" :empty-value="null" />
       </FormField>
       <FormField icon="candidates" :label="uiText('employer.ui.assignee')" v-if="form.job_id" name="assigned_to" :error="validation.messages('assigned_to')" :loading="saving">
-        <FormSelect v-model="form.assigned_to" :placeholder="uiText('employer.ui.unassigned')" :empty-value="null"
+        <FormSelect v-model="form.assigned_to" searchable :placeholder="uiText('employer.ui.unassigned')" :empty-value="null"
           :options="recruiters ?? []" />
       </FormField>
       <UiButton variant="secondary" v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">

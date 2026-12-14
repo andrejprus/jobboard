@@ -69,7 +69,7 @@ const contractOptions = useReferenceOptions(() => needsReferences.value ? 'contr
 const currencies = useReferenceOptions(() => needsReferences.value ? 'currencies' : null, { locale: () => language.current, valueKey: 'code' });
 const catalogType = ref('benefits');
 const existingSelections = computed(() => model.value.catalog_selections.filter((row) => row.kind === catalogType.value));
-const selectionOptions = useReferenceOptions(() => needsReferences.value ? catalogType.value : null, { locale: () => language.current, maxPages: 12 });
+const selectionOptions = useReferenceOptions(() => needsReferences.value ? catalogType.value : null, { locale: () => language.current });
 const currentReferences = computed(() => selectionOptions.options.value.map((row) => ({
     ...row, disabled: model.value.catalog_selections.some((selected) => selected.reference_id === row.value),
 })));
@@ -242,7 +242,7 @@ function changeStageTranslation(row, value) {
                 :options="{ ...ruleOptions, ...rows[section].options }" :defaults="rows[section].defaults" :errors="errors">
                 <template v-if="section === 'hiring_stages'" #default="{ row, index }">
                     <FormField icon="languages" :id="`stage-locale-${index}`" :label="t('company.manager.language')">
-                        <FormSelect v-model="stageLocale" :options="localeOptions" :placeholder="t('company.manager.select')" />
+                        <FormSelect searchable v-model="stageLocale" :options="localeOptions" :placeholder="t('company.manager.select')" />
                     </FormField>
                     <CompanyManagerFields v-if="stageLocale" :model-value="row.translations?.[stageLocale] ?? {}" :fields="{ name: ['text', 180], description: ['textarea', 3000] }"
                         :errors="errors" :prefix="`hiring_stages.${index}.translations.${stageLocale}.`" @update:model-value="changeStageTranslation(row, $event)" />
@@ -256,10 +256,11 @@ function changeStageTranslation(row, value) {
             <template v-else-if="section === 'catalog_selections'">
                 <UiRegion class="ui-editor-grid">
                     <FormField icon="category" id="company-catalog-kind" :label="t('company.manager.section.catalog_selections')">
-                        <FormSelect v-model="catalogType" :options="catalogKinds.map((value) => ({ value, label: t(`company.manager.catalog.${value}`) }))" />
+                        <FormSelect searchable v-model="catalogType" :options="catalogKinds.map((value) => ({ value, label: t(`company.manager.catalog.${value}`) }))" />
                     </FormField>
                     <FormField icon="companies" id="company-catalog-reference" :label="t('company.manager.add')">
-                        <FormSelect v-model="selectedReference" :options="currentReferences" :placeholder="t('company.manager.select')"
+                        <FormSelect searchable v-model="selectedReference" :options="currentReferences"
+                            :options-loading="selectionOptions.loading.value" :options-failed="Boolean(selectionOptions.error.value)" @retry="selectionOptions.reload" :placeholder="t('company.manager.select')"
                             @update:model-value="addCatalogSelection" />
                     </FormField>
                 </UiRegion>
@@ -281,7 +282,7 @@ function changeStageTranslation(row, value) {
             </template>
             <template v-else-if="section === 'translations'">
                 <FormField icon="languages" id="company-content-language" :label="t('company.manager.language')">
-                    <FormSelect v-model="contentLocale" :options="localeOptions" :placeholder="t('company.manager.select')" />
+                    <FormSelect searchable v-model="contentLocale" :options="localeOptions" :placeholder="t('company.manager.select')" />
                 </FormField>
                 <CompanyManagerFields :model-value="model.profile.translations[activeLocale] ?? {}" :fields="translationFieldsForForm"
                     :errors="errors" :prefix="`translations.${activeLocale}.`" @update:model-value="changeTranslation" />

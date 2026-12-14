@@ -35,7 +35,7 @@ const probationLimit = () => props.options.probation_limits?.[props.form.conditi
       <JobField v-model="form.conditions.schedule_type" name="conditions.schedule_type" :label="uiText('jobForm.fields.scheduleType')" :control="FormSelect"
         :options="enumRows(options.schedule_types, uiText)" :errors="errors" />
       <JobField v-if="options.references.contract_types.length || form.conditions.contract_type" v-model="form.conditions.contract_type"
-        name="conditions.contract_type" :label="uiText('jobForm.ui.contract-type')" :control="FormSelect"
+        name="conditions.contract_type" :label="uiText('jobForm.ui.contract-type')" searchable :control="FormSelect"
         :options="optionRows(options.references.contract_types, 'code')" :errors="errors" />
       <JobField v-model="form.conditions.starts_on" name="conditions.starts_on" :label="uiText('jobForm.ui.expected-start-date')" :control="FormDatePicker" :errors="errors" />
       <JobField v-model="deadline" name="conditions.application_deadline" :label="uiText('jobForm.ui.application-deadline')"

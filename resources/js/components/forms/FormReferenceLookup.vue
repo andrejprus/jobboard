@@ -6,7 +6,6 @@ import { searchDebounceMs } from '@/composables/searchDebounce';
 import { useLanguageStore } from '@/stores/language';
 import FormCombobox from './FormCombobox.vue';
 import FormMultiSelect from './FormMultiSelect.vue';
-import InputActionButton from './lazyInputActionButton';
 import { fieldIcon } from './fieldIcons';
 import { professionCategories, professionLabel } from './professionCategories';
 import { useOptionSearch } from './useOptionSearch';
@@ -35,24 +34,33 @@ const language = useLanguageStore();
 const query = ref('');
 const opened = ref(false);
 const labelFailed = ref(false);
-const retry = ref(0);
-const { rows, loading, failed, loadMore } = useOptionSearch<Choice>(
-    [opened, query, () => language.current, () => props.parentId, () => props.kind, retry],
+const labelRetry = ref(0);
+const scope = computed(() => ({
+    locale: language.current, kind: props.kind, key: props.valueKey ?? 'id', multiple: props.multiple,
+    // Positions are resolved within their profession. Other stored IDs can be resolved before the parent loads.
+    parent: props.kind === 'positions' ? props.parentId : undefined,
+}));
+const { rows, loading, failed, hasMore, loadMore, retry } = useOptionSearch<Choice>(
+    [opened, query, scope, () => props.parentId],
     () => {
         if (!opened.value) return;
-        const term = Array.from(query.value.trim()).slice(0, 100).join('') || undefined;
+        const term = query.value || undefined;
         return {
             delay: query.value ? searchDebounceMs : 0,
             fetch: (signal, page) => fetchPage(signal, undefined, term, page),
         };
     },
 );
-const selected = shallowRef<Choice[]>([]);
 const catalog = computed(() => ['categories', 'subcategories', 'professions'].includes(props.kind));
 const icon = computed(() => fieldIcon(props.kind, 'search'));
 const choices = computed(() => {
     const excluded = new Set(props.exclude);
-    const available = rows.value.filter(({ value }) => !excluded.has(value));
+    const seen = new Set<string>();
+    const available = rows.value.filter(({ key, value }) => {
+        if (excluded.has(key ?? value) || seen.has(value)) return false;
+        seen.add(value);
+        return true;
+    });
     if (props.kind !== 'professions') return available;
 
     const entries = available.map(option => {
@@ -64,11 +72,7 @@ const choices = computed(() => {
             ...option, label: name, sectionId: group.id, sectionTitle: group.name,
         })));
 });
-const multipleOptions = computed(() => {
-    const chosen = new Set(selected.value.map(({ value }) => value));
-    return [...selected.value, ...choices.value.filter(({ value }) => !chosen.has(value))];
-});
-// The combobox closes before it emits select. Keep its choices until the parent applies v-model.
+// The list closes before the parent applies v-model. Keep the chosen rows for that update only.
 let pendingChoices: Choice[] = [];
 function applySelection(value: string | string[], choices: Choice[]) {
     pendingChoices = choices;
@@ -76,26 +80,28 @@ function applySelection(value: string | string[], choices: Choice[]) {
     nextTick(() => { pendingChoices = []; });
 }
 const many = computed({
-    get: () => Array.isArray(model.value) ? model.value : [],
+    get: () => Array.isArray(model.value) ? [...new Set(model.value.map(String))] : [],
     set: (value: string[]) => applySelection(value, rows.value),
 });
 // Skip pages fully covered by selected or excluded values, even when there is no scrollbar.
 watch([loading, choices, many], () => {
-    if (!opened.value || loading.value || failed.value) return;
-    if (!choices.value.some(({ value }) => !props.multiple || !many.value.includes(value))) loadMore();
+    if (!opened.value || loading.value || failed.value || !hasMore.value) return;
+    const chosen = new Set(many.value);
+    if (!choices.value.some(({ value }) => !chosen.has(value))) loadMore();
 });
 const single = computed(() => typeof model.value === 'number' ? String(model.value)
     : typeof model.value === 'string' && model.value ? model.value : undefined);
 
-function selectChoice(choice: Choice) {
-    const value = choice.key ?? choice.value;
-    applySelection(value, [{ ...choice, value }]);
-    emit('selection', choice.entry);
-}
-
-function clearChoice() {
-    model.value = '';
-    emit('selection', undefined);
+function updateSingle(value: unknown) {
+    if (value == null) {
+        model.value = '';
+        return;
+    }
+    // A branch key identifies an option in the list, but only its canonical ID or code belongs in the form.
+    const choice = choices.value.find(item => item.value === value);
+    if (!choice) return;
+    const key = choice.key ?? choice.value;
+    applySelection(key, [{ ...choice, value: key }]);
 }
 
 type Page = { items: Choice[]; last: number };
@@ -119,10 +125,11 @@ function options(entry: PublicReferenceEntry, key: 'id' | 'code'): Choice[] {
 async function fetchPage(signal: AbortSignal, keys?: string[], term?: string, page = 1): Promise<Page> {
     if (props.kind === 'companies') {
         const { listPublicCompanies } = await import('@/modules/companies/api');
+        if (signal.aborted) return { items: [], last: 1 };
         const result = await listPublicCompanies({ params: { q: term, id: keys?.[0], page }, signal });
         return { items: result.data.data.map((row) => ({ value: String(row.id), label: row.name })), last: result.data.meta.last_page };
     }
-    const key = props.valueKey ?? 'id';
+    const key = scope.value.key;
     const result = await loadReferencePage(props.kind, {
         params: {
             [key === 'code' ? 'codes' : 'ids']: keys, q: term, page,
@@ -137,76 +144,94 @@ async function fetchPage(signal: AbortSignal, keys?: string[], term?: string, pa
     return { items: result.data.data.flatMap((entry) => options(entry, key)), last: result.data.meta.last_page };
 }
 
-const keys = computed(() => single.value ? [single.value] : many.value);
-const positionParent = computed(() => props.kind === 'positions' ? props.parentId : undefined);
-watch([keys, () => language.current, () => props.kind, positionParent, retry], async ([values, locale, kind], previous, onCleanup) => {
-    labelFailed.value = false;
-    const sameSet = previous?.[2] === kind && previous?.[3] === positionParent.value;
-    const retained = new Map((sameSet ? selected.value : []).map((item) => [item.value, item]));
-    const known = new Map<string, Choice>();
-    function remember(items: Choice[]) {
-        for (const item of items) {
-            if (!known.has(item.value)) known.set(item.value, item);
+function stableKeys(previous: string[] | undefined, values: string[]) {
+    return previous?.length === values.length && values.every((key, index) => previous[index] === key) ? previous : values;
+}
+
+const keys = computed<string[]>(previous => stableKeys(previous, single.value ? [single.value] : many.value));
+// A successful lookup may omit a retired ID. Keep that result distinct from a request still to be made.
+const resolved = shallowRef(new Map<string, Choice | undefined>());
+const batch = computed<string[]>(previous => {
+    const limit = scope.value.kind === 'companies' ? 1 : 20;
+    return stableKeys(previous, keys.value.filter(key => !resolved.value.has(key)).slice(0, limit));
+});
+const labelsLoading = computed(() => batch.value.length > 0 && !labelFailed.value);
+const selected = computed(() => keys.value.map(value => resolved.value.get(value) ?? {
+    value, label: language.text(labelsLoading.value && !resolved.value.has(value) ? 'common.ui.loading' : 'common.reference.unavailable'),
+}));
+const multipleOptions = computed(() => {
+    const chosen = new Set(many.value);
+    return [...selected.value, ...choices.value.filter(({ value }) => !chosen.has(value))];
+});
+
+watch([keys, scope, rows], ([values, current, items], previous) => {
+    const wanted = new Set(values);
+    const known = new Map<string, Choice | undefined>();
+    if (previous?.[1] === current) {
+        // A later search page can restore a missing label without another request by ID.
+        if (previous[0] === values && !items.some(item => wanted.has(item.value) && !resolved.value.get(item.value))) return;
+        for (const value of values) {
+            if (resolved.value.has(value)) known.set(value, resolved.value.get(value));
+        }
+        for (const item of [...items, ...pendingChoices]) {
+            if (wanted.has(item.value)) known.set(item.value, item);
         }
     }
-    if (sameSet && previous?.[1] === locale && previous?.[4] === retry.value) {
-        remember(pendingChoices);
-        remember(selected.value);
-        remember(rows.value);
-    }
-    const unavailable = (value: string) => ({ value, label: language.text('common.reference.unavailable') });
-    selected.value = values.map((value) => retained.get(value) ?? known.get(value)
-        ?? { value, label: language.text('common.ui.loading') });
-    const missing = values.filter((value) => !known.has(value));
+    resolved.value = known;
+}, { immediate: true });
+
+// Only a change to the unresolved batch or its context should supersede an in-flight lookup.
+watch([batch, scope, labelRetry], async ([values], _, onCleanup) => {
+    labelFailed.value = false;
+    if (!values.length) return;
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     try {
-        for (let offset = 0; offset < missing.length; offset += 20) {
-            const result = await fetchPage(controller.signal, missing.slice(offset, offset + 20));
-            if (controller.signal.aborted) return;
-            remember(result.items);
-        }
+        const result = await fetchPage(controller.signal, values);
         if (controller.signal.aborted) return;
-        selected.value = values.map((value) => known.get(value) ?? unavailable(value));
-        emit('label', selected.value[0]?.label);
-        if (props.multiple) emit('labels', Object.fromEntries(selected.value.map(({ value, label }) => [value, label])));
-        emit('resolved', selected.value[0]?.entry);
+        const matches = new Map(result.items.map(item => [item.value, item]));
+        const known = new Map(resolved.value);
+        for (const value of values) known.set(value, matches.get(value));
+        resolved.value = known;
     } catch {
-        if (controller.signal.aborted) return;
-        labelFailed.value = true;
-        selected.value = values.map((value) => retained.get(value) ?? known.get(value) ?? unavailable(value));
+        if (!controller.signal.aborted) labelFailed.value = true;
     }
 }, { immediate: true });
 
+watch(selected, items => {
+    if (batch.value.length) return;
+    emit('label', items[0]?.label);
+    if (props.multiple) emit('labels', Object.fromEntries(items.map(({ value, label }) => [value, label])));
+    emit('resolved', resolved.value.get(keys.value[0])?.entry);
+}, { immediate: true });
+
 const search = computed(() => ({
-    icon: icon.value, filter: false, optionsLoading: loading.value, maxlength: props.multiple ? 100 : Math.max(100, selected.value[0]?.label.length ?? 0), 'aria-autocomplete': 'list',
+    icon: icon.value, filter: false, 'aria-autocomplete': 'list',
+    optionsLoading: opened.value ? loading.value : labelsLoading.value,
+    optionsFailed: opened.value ? failed.value : labelFailed.value,
+    hasMore: hasMore.value, onMore: loadMore,
+    maxlength: props.multiple ? 100 : Math.max(100, selected.value[0]?.label.length ?? 0),
     placeholder: language.text('common.fields.search'),
-    emptyMessage: language.text(failed.value ? 'common.reference.unavailable' : loading.value ? 'common.ui.loading' : 'components.ui.no-matching-options'),
-    onMore: loadMore,
+    onRetry: () => {
+        if (opened.value) retry();
+        else if (labelFailed.value) labelRetry.value++;
+    },
     onOpen: () => { opened.value = true; },
     onClose: () => { opened.value = false; query.value = ''; },
-    onSearch: (term: string) => { query.value = term; },
+    onSearch: (term: string) => { query.value = Array.from(term.trim()).slice(0, 100).join(''); },
 }));
 </script>
 
 <template>
     <FormMultiSelect v-if="multiple" v-model="many" v-bind="{ ...$attrs, ...search }" :options="multipleOptions">
         <template #option="{ option }"><bdi class="wrap-anywhere">{{ option.label }}</bdi></template>
-        <template #actions="{ locked }">
-            <InputActionButton v-if="!loading && (labelFailed || (opened && failed))"
-                action="refresh" :disabled="locked" @click="retry++" />
-        </template>
     </FormMultiSelect>
     <FormCombobox v-else :model-value="single" v-bind="{ ...$attrs, ...search }" :options="choices" :selected-label="selected[0]?.label"
-        clearable @select="selectChoice" @clear="clearChoice">
+        clearable @update:model-value="updateSingle" @select="emit('selection', $event.entry)" @clear="emit('selection', undefined)">
         <template #option="{ option }">
             <span class="wrap-anywhere"><bdi>{{ option.label }}</bdi>
                 <bdi v-if="option.description" class="block text-xs text-secondary">{{ option.description }}</bdi>
             </span>
-        </template>
-        <template #actions="{ locked }">
-            <InputActionButton v-if="!loading && (labelFailed || (opened && failed))"
-                action="refresh" :disabled="locked" @click="retry++" />
         </template>
     </FormCombobox>
 </template>

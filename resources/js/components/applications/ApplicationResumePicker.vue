@@ -35,7 +35,7 @@ watch(version, (selected) => {
     <section class="grid gap-3">
         <FormField v-if="resumes.length" :id="pickerId" name="resume_version_id" :label="t('jobs.ui.submitted-resume-version')"
             :error="errors.resume_id ?? errors.resume_version_id ?? errors.resume" :disabled="disabled">
-            <FormSelect v-model="version" :placeholder="t('jobs.application.noSavedResume')">
+            <FormSelect searchable v-model="version" :placeholder="t('jobs.application.noSavedResume')">
                 <template #options>
                     <optgroup v-for="document in resumes" :key="document.id" :label="document.title">
                         <option v-for="entry in document.versions" :key="entry.id" :value="entry.id">

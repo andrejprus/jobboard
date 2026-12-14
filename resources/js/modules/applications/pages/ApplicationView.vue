@@ -182,11 +182,11 @@ function addNote() {
               <FormErrorSummary :errors="validation.pick('stage_key', 'closing_reason', 'closing_reason_code')" focus-on-error />
               <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.hiring-stage') }}</UiHeading>
               <FormField name="stage_key" :label="t('employer.ui.stage')" :error="errors.stage_key" :loading="saving" required>
-                <FormSelect v-model="stage" :options="stageOptions" />
+                <FormSelect searchable v-model="stage" :options="stageOptions" />
               </FormField>
               <template v-if="closingStage">
                 <FormField id="rejection-reason" name="closing_reason_code" :label="t('employer.rejection.catalogLabel')" :error="errors.closing_reason_code" :loading="reasons.loading.value">
-                  <FormSelect v-model="reasonCode" :options="reasonOptions" :placeholder="t('employer.rejection.optional')" :empty-value="null" />
+                  <FormSelect searchable v-model="reasonCode" :options="reasonOptions" :placeholder="t('employer.rejection.optional')" :empty-value="null" />
                 </FormField>
                 <UiText inherit v-if="reasons.error.value" role="alert" class="text-sm text-danger">
                   {{ t('common.reference.unavailable') }}
@@ -202,7 +202,7 @@ function addNote() {
             <UiForm validation-route="audience.employer.applications.assign" class="space-y-2" @submit="assign">
               <FormErrorSummary :errors="validation.pick('assigned_to')" focus-on-error />
               <FormField icon="candidates" name="assigned_to" :label="t('common.ui.responsible-recruiter')" :error="errors.assigned_to" :loading="saving">
-                <FormSelect v-model="assignee" :placeholder="t('employer.ui.unassigned')" :empty-value="null"
+                <FormSelect searchable v-model="assignee" :placeholder="t('employer.ui.unassigned')" :empty-value="null"
                   :options="recruiters ?? []" />
               </FormField>
               <UiButton variant="secondary" v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">

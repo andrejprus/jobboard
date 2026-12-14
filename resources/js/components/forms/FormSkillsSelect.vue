@@ -120,14 +120,14 @@ onBeforeUnmount(() => {
                 :clearable="clearable" :clearable-selection="canClear" :clear-selection-label="uiText('components.selection.clearAll')"
                 :filter="Boolean(options)" :name="undefined" :options="choices" :disabled="unavailable || (singleSelected && !canClear)"
                 :required="required" :satisfied="model.length > 0" :placeholder="placeholder" :aria-busy="pending || undefined"
-                :options-loading="pending"
+                :options-loading="pending" :options-failed="Boolean(error)"
                 :aria-autocomplete="options ? undefined : 'list'" @open="setOpen(true)" @close="setOpen(false)" @search="search" @select="select" @clear-selection="clear">
-                <template v-if="error && !pending" #actions>
+                <template v-if="error && !pending" #retry>
                     <InputActionButton action="refresh" :disabled="locked" :aria-describedby="`${id}-skill-error`" @click="retry" />
                 </template>
+                <template #loading>{{ uiText('components.ui.searching-skills') }}</template>
                 <template #empty>
-                    <template v-if="pending">{{ uiText('components.ui.searching-skills') }}</template>
-                    <template v-else-if="options || !term">{{ uiText('components.ui.no-matching-options') }}</template>
+                    <template v-if="options || !term">{{ uiText('components.ui.no-matching-options') }}</template>
                     <template v-else-if="term && !error">{{ uiText('components.ui.no-skills-match-value1', undefined, { value1: term }) }}</template>
                 </template>
             </FormCombobox>
