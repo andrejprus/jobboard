@@ -3,7 +3,7 @@ import UiRegion from '@/components/layouts/UiRegion.vue';
 import { JobWorkMode } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, shallowRef } from 'vue';
-import { FormCheckbox, FormCurrencyInput, FormField, FormLocationSelect, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
+import { FormCheckbox, FormCurrencyInput, FormLocationSelect, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { UiHeading, UiIcon } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
@@ -20,7 +20,6 @@ const location = computed(() => ({
     region: props.form.location.region_id,
     city: props.form.location.city_id,
 }));
-const locationErrors = computed(() => ['country', 'region_id', 'city_id'].flatMap((key) => props.errors[`location.${key}`] ?? []));
 const acceptsLegacyName = computed(() => {
     const { country, region } = selection.value;
     return !location.value.city && (props.form.location.city_name || region?.cities_count === 0
@@ -56,11 +55,11 @@ const { text: uiText } = useLanguageStore();
             :options="options.company_offices.map((office) => ({ value: office.id, label: office.name }))"
             @update:model-value="applyOffice" />
       </JobField>
-      <FormField :id="fieldId('location.country')" :error="locationErrors" :required="form.work_format !== JobWorkMode.Remote">
-        <FormLocationSelect :model-value="location" :country-label="text('workCountry')" required-level="country"
-          :region-id="fieldId('location.region_id')" :city-id="fieldId('location.city_id')"
-          @update:model-value="updateLocation" @selection-change="updateSelection" />
-      </FormField>
+      <FormLocationSelect :id="fieldId('location.country')" :required="form.work_format !== JobWorkMode.Remote"
+        :model-value="location" :country-label="text('workCountry')" required-level="country" :errors="errors"
+        :field-names="{ country: 'location.country', region: 'location.region_id', city: 'location.city_id' }"
+        :region-id="fieldId('location.region_id')" :city-id="fieldId('location.city_id')"
+        @update:model-value="updateLocation" @selection-change="updateSelection" />
       <UiRegion class="ui-editor-grid">
         <JobField v-if="acceptsLegacyName" v-model="form.location.city_name" name="location.city_name" :label="text('legacyCity')"
           :errors="errors" :maxlength="120" :required="form.work_format !== JobWorkMode.Remote" />

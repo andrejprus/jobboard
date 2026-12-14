@@ -67,7 +67,7 @@ function groupError(section) {
             </FormField>
         </FormGroup>
         <CompanyManagerFields v-model="form" :fields="identity" :errors="errors" />
-        <FormLocationSelect v-model="location" id="admin-company-location" :label="t('geography.registeredCountry')"
+        <FormLocationSelect v-model="location" :errors="errors" id="admin-company-location" :label="t('geography.registeredCountry')"
             :field-names="{ country: 'country_code', region: 'region_id', city: 'city_id' }" />
         <FormGroup icon="document" class="ui-editor-group" :legend="t('company.manager.section.legal')">
             <CompanyManagerFields v-model="form" :fields="registration" :errors="errors" />

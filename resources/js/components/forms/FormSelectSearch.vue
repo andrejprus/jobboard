@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div ref="panel" class="form-select-search" @keydown.esc.capture.stop.prevent="emit('close', true)"
-        @keydown.alt.up.capture.stop.prevent="emit('close', true)" @input.stop @change.stop @compositionend.stop>
+        @keydown.alt.up.capture.stop.prevent="emit('close', true)" @input.stop @change.stop @compositionstart.stop @compositionend.stop>
         <FormCombobox ref="search" search-panel :clearable="false" :options="choices" :filter="!remote"
             :options-loading="optionsLoading" :options-failed="optionsFailed" :has-more="hasMore"
             @search="emit('search', $event)" @more="emit('more')" @retry="emit('retry')"

@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "linked-form-feedback",
+                    "icon": "edit",
+                    "text": "Paspaudę laukelio pavadinimą, galėsite iškart įvesti duomenis. Ekrano skaitytuvas perskaitys ir paaiškinimą, ir klaidą. Jei laukelį pataisysite dar nesulaukę atsakymo, ankstesnė klaida nebebus rodoma."
+                },
+                {
                     "id": "edit-names-in-place",
                     "icon": "edit",
                     "text": "Gyvenimo aprašymo, dokumento ar išsaugotos paieškos pavadinimą galite pakeisti tiesiai sąraše. Spauskite pieštuką, įrašykite pavadinimą ir pasirinkite „Išsaugoti“ arba „Atšaukti“. Jei įrašyti nepavyks, tekstas liks laukelyje ir galėsite bandyti dar kartą. Administratoriai taip pat gali keisti savo įvestus alternatyvius profesijų pavadinimus."

@@ -1,10 +1,10 @@
 <script setup lang="ts" generic="T extends string | number">
-import { computed, provide, shallowReactive } from 'vue';
+import { computed, provide, shallowReactive, useTemplateRef } from 'vue';
 import { CheckboxGroupRoot } from 'reka-ui';
 import type { IconName } from '../icons/registry';
 import { useLanguageStore } from '@/stores/language';
 import FormCheckbox from './FormCheckbox.vue';
-import { checkboxGroupKey, formFieldKey, useFormControl } from './formContext';
+import { checkboxGroupKey, formFieldKey, useCompositeField, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<{
@@ -33,6 +33,9 @@ const values = computed(() => {
 });
 const selection = computed(() => [...new Set(model.value)]);
 const missing = computed(() => control.required.value && !values.value.some(value => selection.value.includes(value)));
+const parent = useTemplateRef<{ input: HTMLInputElement | null }>('parent');
+// Reka reports focus on each checkbox. The group owns the selected values.
+useCompositeField(control, () => parent.value?.input, () => selection.value);
 
 // Each child has its own id and a named native input. The parent only controls the set.
 provide(formFieldKey, null);
@@ -55,10 +58,11 @@ function update(next: T[]) {
 
 <template>
     <CheckboxGroupRoot class="form-checkbox-group" :class="$attrs.class" :role="label || control.labelId?.value ? 'group' : undefined"
+        v-bind="control.feedback($attrs)"
         :aria-label="label" :aria-labelledby="label ? undefined : control.labelId?.value" :model-value="selection"
         :all-values="values" :roving-focus="rovingFocus ?? Boolean($slots.default)" :disabled="unavailable"
         @update:model-value="update">
-        <FormCheckbox :id="parentId" parent data-checkbox-parent v-bind="{ ...$attrs, class: undefined }"
+        <FormCheckbox ref="parent" :id="parentId" parent data-checkbox-parent v-bind="{ ...$attrs, class: undefined }"
             :label="allLabel ?? t('components.selection.all')" :icon="icon ?? 'lucide:list-checks'"
             :disabled="unavailable || !values.length" :required="missing" />
         <slot />

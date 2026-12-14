@@ -184,7 +184,7 @@ function publicationIdentities(Connection $db): array
         $last = 0;
         if ($known->isNotEmpty()) {
             foreach (deploymentDataQuery($db, $name)->select('id')->orderBy('id')->cursor() as $record) {
-                $last = (int) $record->id;
+                $last = (int) $record->getAttribute('id');
                 if (! $known->has(hash('sha256', installationJson(['id' => (string) $last])))) {
                     $occupied[] = $last;
                 }

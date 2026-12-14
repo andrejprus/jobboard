@@ -70,7 +70,7 @@ async function remove({ value: id }: Choice) {
     <div class="form-stack">
         <FormCombobox icon="portfolio" ref="selector" :id="id" :options="available" maxlength="150" :disabled="busy || singleSelected" :filter="false" aria-autocomplete="list"
             :options-loading="pending" :options-failed="error" :has-more="hasMore" @retry="retry" :aria-describedby="error ? `${id}-lookup-error` : undefined"
-            :placeholder="t('candidate.records.fields.searchEvidence')" reset-on-select
+            :placeholder="t('candidate.records.fields.searchEvidence')" reset-on-select :selection-values="ids"
             @open="focused = true" @close="focused = false" @search="term = $event" @more="loadMore" @select="choose" />
         <FormError v-if="error" :id="`${id}-lookup-error`" :messages="t('common.reference.unavailable')" />
         <InputSelections :items="selections" :label="t('candidate.records.supportingEvidence')" :locked="busy" @remove="remove" />

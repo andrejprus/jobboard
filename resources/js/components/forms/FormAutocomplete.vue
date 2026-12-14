@@ -12,7 +12,7 @@ import UiSpinner from '../feedback/UiSpinner.vue';
 import InputGroup from './InputGroup.vue';
 import InputActionButton from './InputActionButton.vue';
 import FormClearButton from './FormClearButton.vue';
-import { useFormControl } from './formContext';
+import { useCompositeField, useFormControl } from './formContext';
 import { useSuggestions, type Suggestion, type SuggestionSource } from './autocomplete';
 
 defineOptions({ inheritAttrs: false });
@@ -37,6 +37,7 @@ const { id: inputId, locked } = control;
 const field = useTemplateRef<HTMLInputElement>('field');
 const target = shallowRef<HTMLElement>();
 const text = computed(() => model.value ?? '');
+const { onFocus, onBlur } = useCompositeField(control, () => field.value, () => text.value);
 const icon = computed(() => (props.icon || (props.type === 'search' ? 'search' : 'edit')) as IconName);
 const { requested, open, groups, eligible, loading, failed } = useSuggestions(props, () => text.value, () => locked.value);
 const busy = computed(() => loading.value || props.pending || control.loading.value);
@@ -156,7 +157,8 @@ watch(items, (rows, previous) => {
                     <input ref="field" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :type="type" :maxlength="maxlength"
                         class="form-control" :enterkeyhint="type === 'search' ? 'search' : undefined"
                         :aria-activedescendant="selected ? optionId(selected) : undefined"
-                        :aria-busy="busy || $attrs['aria-busy'] || undefined" @pointerdown="active = -1" @keydown.capture="keyboard">
+                        :aria-busy="busy || $attrs['aria-busy'] || undefined" @focus="onFocus" @blur="onBlur"
+                        @pointerdown="active = -1" @keydown.capture="keyboard">
                 </AutocompleteInput>
                 <template #actions>
                     <UiSpinner v-if="busy" size="sm" class="form-input-spinner" />

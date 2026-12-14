@@ -1,4 +1,5 @@
-import { computed, inject, useId } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, useId, watch } from 'vue';
+import { injectFieldRootContext } from 'reka-ui';
 
 export const formFieldKey = Symbol('form field');
 /** @type {import('vue').InjectionKey<ReturnType<typeof useFormControl> & { excluded: Map<symbol, unknown>, sync: (value: unknown, checked: boolean) => void }>} */
@@ -36,25 +37,66 @@ export function useFormControl(props) {
     const unavailable = computed(() => disabled.value || loading.value);
     const locked = computed(() => unavailable.value || readonly.value);
 
-    function attributes(attrs = {}, options = {}) {
-        const { describedBy, errorId, labelId } = options;
-        const announcedError = errorId || field?.errorId.value;
+    function feedback(attrs = {}, options = {}) {
+        const { describedBy, errorId } = options;
+        const announcedError = errorId || field?.errorId.value || attrs['aria-errormessage'];
+        return {
+            'aria-busy': loading.value || attrs['aria-busy'] || undefined,
+            'aria-invalid': invalid.value || !!errorId || attrs['aria-invalid'] || undefined,
+            'aria-errormessage': announcedError,
+            'aria-describedby': descriptionIds(field?.descriptionId.value, field?.errorId.value, announcedError, attrs['aria-describedby'], describedBy),
+        };
+    }
 
+    function attributes(attrs = {}, options = {}) {
         return {
             id: id.value,
             name: name.value,
             disabled: unavailable.value,
             readonly: readonly.value,
             required: required.value,
-            'aria-busy': loading.value || attrs['aria-busy'] || undefined,
-            'aria-invalid': invalid.value || !!errorId || attrs['aria-invalid'] || undefined,
-            'aria-errormessage': announcedError || attrs['aria-errormessage'],
-            'aria-describedby': descriptionIds(field?.descriptionId.value, announcedError, attrs['aria-describedby'], describedBy),
-            'aria-labelledby': descriptionIds(labelId, attrs['aria-labelledby']),
+            ...feedback(attrs, options),
+            'aria-labelledby': descriptionIds(options.labelId, attrs['aria-labelledby']),
         };
     }
 
-    return { id, name, disabled, readonly, loading, required, invalid, unavailable, locked, attributes, labelId: field?.labelId };
+    return { id, name, disabled, readonly, loading, required, invalid, unavailable, locked, feedback, attributes, labelId: field?.labelId };
+}
+
+// Only the primary control participates. Search queries and secondary actions
+// must not replace the submitted selection or the element a label focuses.
+export function useCompositeField(control, elementGetter, valueGetter, hasError = () => false) {
+    const field = inject(formFieldKey, null);
+    const context = injectFieldRootContext(null);
+    const primary = () => field && control.id.value === field.id.value;
+    let unregister;
+    if (context && field) {
+        const register = () => {
+            unregister?.();
+            unregister = primary() ? context.registerControl({
+                id: () => control.id.value,
+                element: elementGetter,
+                getValue: valueGetter,
+                required: () => control.required.value,
+            }) : undefined;
+        };
+        watch(() => primary() && hasError(), (invalid, previous) => {
+            if (primary() || previous) field.localInvalid.value = invalid;
+        }, { immediate: true });
+        onMounted(register);
+        onBeforeUnmount(() => {
+            if (unregister) field.localInvalid.value = false;
+            unregister?.();
+        });
+        watch(primary, register, { flush: 'post' });
+        watch(valueGetter, value => {
+            if (unregister) context.handleControlInput({ value });
+        }, { flush: 'post' });
+    }
+    return {
+        onFocus: () => { if (unregister) context.handleControlFocus(); },
+        onBlur: () => { if (unregister) context.handleControlBlur(); },
+    };
 }
 
 export function optionList(options) {

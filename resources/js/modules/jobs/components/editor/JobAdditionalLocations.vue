@@ -7,14 +7,12 @@ import type { JobEditorWorkplace } from '@/types/openapi.generated';
 import { fieldId } from '../../schemas/jobFormFields';
 
 const locations = defineModel<JobEditorWorkplace[]>({ required: true });
-const props = defineProps<{ errors: Record<string, string[]> }>();
+defineProps<{ errors: Record<string, string[]> }>();
 const { text: t } = useLanguageStore();
 const path = (index: number) => `additional_locations.${index}`;
-const fields = ['country', 'region_id', 'city_id', 'city_name'];
-
-function locationErrors(index: number) {
+function locationFields(index: number) {
     const root = path(index);
-    return [...(props.errors[root] ?? []), ...fields.flatMap(field => props.errors[`${root}.${field}`] ?? [])];
+    return { country: `${root}.country`, region: `${root}.region_id`, city: `${root}.city_id` };
 }
 
 async function add() {
@@ -51,8 +49,8 @@ function nameCity(index: number, { city }: { city?: { id: number; native_name?: 
         <UiHeading as="h3" id="job-form-workplaces-heading" size="sm">{{ t('jobForm.location.additional') }}</UiHeading>
         <p v-if="errors.additional_locations?.length" class="text-sm text-danger" role="alert">{{ errors.additional_locations.join(' ') }}</p>
         <div v-for="(place, index) in locations" :key="index" class="grid gap-2">
-            <FormField :id="fieldId(path(index) + '.country')" :error="locationErrors(index)" required>
-                <FormLocationSelect :model-value="{ country: place.country, region: place.region_id, city: place.city_id }"
+            <FormField :id="fieldId(path(index) + '.country')" :name="path(index)" :error="errors[path(index)] ?? errors[path(index) + '.city_name']" required>
+                <FormLocationSelect :field-names="locationFields(index)" :errors="errors" :model-value="{ country: place.country, region: place.region_id, city: place.city_id }"
                     :label="t('jobForm.location.additionalNumber', undefined, { number: index + 1 })"
                     :region-id="fieldId(path(index) + '.region_id')" :city-id="fieldId(path(index) + '.city_id')"
                     @update:model-value="select(index, $event)" @selection-change="nameCity(index, $event)" />

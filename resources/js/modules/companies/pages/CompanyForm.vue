@@ -368,8 +368,9 @@ const numericLimits = {
           </UiRegion>
           <template v-else>
             <UiRegion v-if="section.id === 'company-legal-details'" id="company-location" tabindex="-1" class="mb-4 space-y-2">
-              <FormLocationSelect id="company_location" :label="geoText('registeredCountry')" :model-value="companyLocation" @update:model-value="selectLocation" />
-              <UiText inherit v-for="key in locationKeys.filter((name) => fieldError(name))" :key="key" role="alert" class="text-sm text-danger">{{ fieldError(key)[0] }}</UiText>
+              <FormLocationSelect id="company_location" :label="geoText('registeredCountry')" :model-value="companyLocation"
+                :field-names="{ country: 'country_code', region: 'region_id', city: 'city_id' }" :errors="errors"
+                :disabled="saving || !editable" @update:model-value="selectLocation" />
               <UiText inherit v-if="!form.country_code && data?.profile?.country" class="text-sm text-secondary">{{ data.profile.country }}</UiText>
             </UiRegion>
             <UiText inherit v-if="section.id === 'company-contact'" class="mb-4 text-sm text-secondary">{{ t('company.editor.publicContactHelp') }}</UiText>

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, defineAsyncComponent, ref, useSlots } from 'vue';
 import { descriptionIds, fieldProps, useFormControl } from './formContext';
+import FormFieldControl from './FormFieldControl.vue';
 import InputGroup from './InputGroup.vue';
 import FormClearButton from './FormClearButton.vue';
 import UiSpinner from '../feedback/UiSpinner.vue';
@@ -42,14 +43,19 @@ function clear() {
     emit('clear');
 }
 
+let pendingChange;
 function update(event) {
     if (control.locked.value || event.target.composing) return;
     const value = event.target.value;
-    if (numeric.value) {
-        model.value = value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
-    } else {
-        model.value = modifiers.trim ? value.trim() : value;
-    }
+    // A controlled parent can defer applying the emitted value until after change.
+    const duplicate = event.type === 'change' && pendingChange === value;
+    pendingChange = event.type === 'change' ? undefined : value;
+    if (duplicate) return;
+    const next = numeric.value
+        ? (value !== '' && Number.isFinite(Number(value)) ? Number(value) : null)
+        : (modifiers.trim ? value.trim() : value);
+    // Autofill can emit only change. A later blur must not repeat the same model update.
+    if (!Object.is(next, model.value)) model.value = next;
 }
 
 function finishComposition(event) {
@@ -64,10 +70,12 @@ function finishComposition(event) {
             <span v-if="slots.prefix" :id="`${id}-prefix`" class="form-affix"><slot name="prefix" /></span>
         </template>
         <template v-if="$slots.leading" #leading><slot name="leading" /></template>
-        <input ref="field" v-bind="{ ...$attrs, ...control.attributes($attrs, { describedBy: descriptionIds(slots.prefix && `${id}-prefix`, slots.suffix && `${id}-suffix`) }) }"
-            :aria-busy="pending || control.loading.value || $attrs['aria-busy'] || undefined"
-            :type="type" :value="model ?? ''" class="form-control" @input="update"
-            @compositionstart="$event.target.composing = true" @compositionend="finishComposition">
+        <FormFieldControl :id="control.id.value" :value="model">
+            <input ref="field" v-bind="{ ...$attrs, ...control.attributes($attrs, { describedBy: descriptionIds(slots.prefix && `${id}-prefix`, slots.suffix && `${id}-suffix`) }) }"
+                :aria-busy="pending || control.loading.value || $attrs['aria-busy'] || undefined"
+                :type="type" :value="model ?? ''" class="form-control" @input="update" @change="update" @blur="pendingChange = undefined"
+                @compositionstart="$event.target.composing = true" @compositionend="finishComposition">
+        </FormFieldControl>
         <template v-if="slots.suffix" #suffix><span :id="`${id}-suffix`" class="form-affix"><slot name="suffix" /></span></template>
         <template #actions>
             <UiSpinner v-if="pending" size="sm" class="form-input-spinner" />

@@ -9,6 +9,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import type { IconName } from '../icons/registry';
 import UiButton from '../ui/UiButton.vue';
+import FormFieldControl from './FormFieldControl.vue';
 import FormField from './FormField.vue';
 import InputGroup from './InputGroup.vue';
 import UiForm from './UiForm.vue';
@@ -180,10 +181,12 @@ async function commit() {
                 <component :is="embedded ? 'div' : UiForm" v-else class="grid min-w-0 w-full gap-2" @keydown.esc.capture="keydown"
                     v-bind="embedded ? {} : { validationRoute, validationRouteParams, onSubmit: commit }">
                     <FormField :id="id" v-slot="{ controlProps }" :name="name" :label="label" :required="required"
-                        :icon="icon" :readonly="pending || locked" :error="error">
+                        :icon="icon" :readonly="pending || locked" :local-error="error">
                         <InputGroup :icon="icon" :invalid="!!error">
-                            <EditableInput v-bind="controlProps" class="form-control" data-test="editable-input"
-                                @input="change" @keydown.enter.capture="keydown" />
+                            <FormFieldControl :id="id" :value="draft">
+                                <EditableInput v-bind="controlProps" class="form-control" data-test="editable-input"
+                                    @input="change" @keydown.enter.capture="keydown" />
+                            </FormFieldControl>
                         </InputGroup>
                     </FormField>
                     <div class="flex flex-wrap gap-2">

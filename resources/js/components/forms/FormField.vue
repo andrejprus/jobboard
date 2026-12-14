@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, onUpdated, provide, ref, useId, useSlots, watch } from 'vue';
+import { FieldDescription, FieldError, FieldRoot, FieldValidity } from 'reka-ui';
 import { useLanguageStore } from '@/stores/language';
 import { liveFormKey, useLiveValidation } from './liveValidation';
 import { fieldProps, formFieldKey } from './formContext';
@@ -13,6 +14,7 @@ const props = defineProps({
     label: String,
     description: String,
     error: [String, Array],
+    localError: String,
     hideErrorText: Boolean,
     actionAppearance: Object,
 });
@@ -20,23 +22,29 @@ const props = defineProps({
 const slots = useSlots();
 const generatedId = useId();
 const id = computed(() => props.id || generatedId);
-const labelId = computed(() => props.label || slots.label ? `${id.value}-label` : undefined);
+const parent = inject(formFieldKey, null);
+// A group can point its label at the first control. Its own messages still need distinct ids.
+const messageBase = computed(() => parent?.id.value === id.value ? generatedId : id.value);
+const labelId = computed(() => props.label || slots.label ? `${messageBase.value}-label` : undefined);
 const root = ref(null);
 const inherited = inject(liveFormKey, null);
 const validation = inherited ?? useLiveValidation(root);
+if (!inherited) provide(liveFormKey, validation);
 const language = useLanguageStore();
-const liveErrors = computed(() => validation.issues.value.filter((entry) => entry.group === root.value && !entry.announced)
+const localInvalid = ref(false);
+const issues = computed(() => validation.issues.value.filter(entry => entry.group === root.value));
+const liveErrors = computed(() => issues.value.filter(entry => !entry.announced)
     .map(({ issue }) => issue.message ?? language.text(issue.key, undefined, issue.values)).filter(Boolean));
 const externalErrors = computed(() => validation.stale(props.name || props.id) ? []
     : Array.isArray(props.error) ? props.error.filter(Boolean) : props.error ? [props.error] : []);
 const errors = computed(() => props.hideErrorText && liveErrors.value.length ? liveErrors.value
-    : [...new Set([...externalErrors.value, ...liveErrors.value])]);
+    : [...new Set([props.localError, ...externalErrors.value, ...liveErrors.value].filter(Boolean))]);
 onUpdated(validation.schedule);
 if (!inherited) watch(() => language.current, validation.schedule, { flush: 'post' });
-const errorId = computed(() => errors.value.length || slots.error ? `${id.value}-error` : undefined);
-const invalid = computed(() => props.invalid || Boolean(errorId.value));
+const errorId = computed(() => errors.value.length || slots.error ? `${messageBase.value}-error` : undefined);
+const invalid = computed(() => props.invalid || localInvalid.value || issues.value.length > 0 || Boolean(errorId.value));
 const guidance = computed(() => !invalid.value && validation.guidance.value?.group === root.value ? validation.guidance.value?.issue : undefined);
-const descriptionId = computed(() => props.description || slots.description ? `${id.value}-description` : guidance.value ? `${id.value}-hint` : undefined);
+const descriptionId = computed(() => props.description || slots.description ? `${messageBase.value}-description` : guidance.value ? `${messageBase.value}-hint` : undefined);
 
 let activeIcons = 0;
 const inlineIcons = ref(false);
@@ -47,7 +55,7 @@ function useInlineIcon() {
 }
 
 provide(formFieldKey, {
-    id, labelId, descriptionId, errorId, invalid,
+    id, labelId, descriptionId, errorId, invalid, localInvalid,
     inlineIcons, useInlineIcon,
     icon: computed(() => props.icon ?? fieldIcon(props.name ?? props.id)),
     name: computed(() => props.name),
@@ -72,15 +80,27 @@ const controlProps = computed(() => ({
 </script>
 
 <template>
-    <div ref="root" class="form-field" :data-form-field="name || id" v-on="inherited ? {} : validation.events">
-        <FormLabel v-if="labelId"><slot name="label">{{ label }}</slot></FormLabel>
-        <FormDescription v-if="description || $slots.description"><slot name="description">{{ description }}</slot></FormDescription>
-        <slot :control-props="controlProps" :id="id" />
-        <FormDescription v-if="guidance && !description && !$slots.description" data-live-guidance aria-live="polite">
-            {{ language.text(guidance.key, undefined, guidance.values) }}
-        </FormDescription>
-        <FormError v-if="errorId" :messages="errors" :polite="!!liveErrors.length" :visually-hidden="hideErrorText && !liveErrors.length">
-            <template v-if="$slots.error" #default><slot name="error" :errors="errors" /></template>
-        </FormError>
-    </div>
+    <!-- Controls own their submitted names, including individual options and range bounds.
+         UiForm owns rule timing and translations. Reka reflects the resulting validity. -->
+    <FieldRoot as-child :required="required" :disabled="disabled || loading" :invalid="invalid" validation-mode="onSubmit">
+        <div ref="root" class="form-field" :data-form-field="name || id" v-on="inherited ? {} : validation.events">
+            <FormLabel v-if="labelId" :key="labelId" field-label><slot name="label">{{ label }}</slot></FormLabel>
+            <FieldDescription v-if="description || $slots.description" :id="descriptionId" :key="descriptionId" as-child>
+                <FormDescription><slot name="description">{{ description }}</slot></FormDescription>
+            </FieldDescription>
+            <FieldValidity v-slot="{ validity, initialValue }">
+                <slot :control-props="controlProps" :id="id" :validity="validity" :initial-value="initialValue" :errors="errors" />
+            </FieldValidity>
+            <FieldDescription v-if="guidance && !description && !$slots.description" :id="descriptionId" :key="descriptionId" as-child>
+                <FormDescription data-live-guidance aria-live="polite">
+                    {{ language.text(guidance.key, undefined, guidance.values) }}
+                </FormDescription>
+            </FieldDescription>
+            <FieldError v-if="errorId" :id="errorId" :key="errorId" :match="true" as-child>
+                <FormError :messages="errors" :polite="!!liveErrors.length" :visually-hidden="hideErrorText && !liveErrors.length">
+                    <template v-if="$slots.error" #default><slot name="error" :errors="errors" /></template>
+                </FormError>
+            </FieldError>
+        </div>
+    </FieldRoot>
 </template>

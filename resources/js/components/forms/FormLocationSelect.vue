@@ -1,10 +1,10 @@
 <script setup>
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { computed, provide, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
-import FormError from '@/components/forms/FormError.vue';
-import { fieldProps, formFieldKey, useFormControl } from '@/components/forms/formContext';
+import FormField from '@/components/forms/FormField.vue';
+import { fieldProps, useFormControl } from '@/components/forms/formContext';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import InputActionButton from './InputActionButton.vue';
 import { fetchGeography, geographyDetail, geographyPath } from '@/modules/geography/api';
@@ -20,6 +20,7 @@ const props = defineProps({
     regionId: String,
     cityId: String,
     fieldNames: Object,
+    errors: Object,
     placeholders: Object,
     countryLabel: String,
     regionLabel: String,
@@ -33,7 +34,6 @@ const model = defineModel({ type: Object, default: () => ({ country: null, regio
 const emit = defineEmits(['selection-change']);
 const control = useFormControl(props);
 const { id, name, readonly, unavailable, required, loading } = control;
-provide(formFieldKey, null);
 
 const { locale, text } = useGeographyLabels(() => props.locale);
 const language = useLanguageStore();
@@ -177,6 +177,10 @@ function isRequired(field) {
     return fields.indexOf(field) <= Math.min(fields.indexOf(props.requiredLevel), fields.indexOf(props.maxLevel));
 }
 
+function inputName(field) {
+    return props.fieldNames?.[field] ?? (name.value ? `${name.value}[${field}]` : undefined);
+}
+
 function inputId(field) {
     if (field === 'country') return id.value;
     return props[field + 'Id'] || `${id.value}-${field}`;
@@ -208,15 +212,13 @@ function pending(field) {
         :aria-label="$attrs['aria-label']" :aria-labelledby="$attrs['aria-labelledby'] ?? (label ? undefined : control.labelId?.value)">
         <legend v-if="label" class="form-legend"><UiIcon name="location" class="me-1" decorative /> {{ label }}</legend>
         <div class="form-grid">
-            <div v-for="field in visible" :key="field" class="form-stack">
-                <label class="form-label" :for="inputId(field)">
-                    <UiIcon name="location" class="me-1" decorative /> {{ fieldLabel(field) }}
-                </label>
+            <FormField v-for="field in visible" :key="field" v-slot="{ controlProps }" icon="location"
+                :id="inputId(field)" :name="inputName(field)" :label="fieldLabel(field)" :required="isRequired(field)"
+                :error="errors?.[inputName(field)]" :local-error="failed(field) ? text('fetchError') : undefined"
+                :disabled="unavailable || !sources[field].path.value" :readonly="readonly">
                 <FormCombobox
                     :ref="(element) => { inputs[field] = element; }"
-                    v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: failed(field) ? `${id}-${field}-error` : undefined }) }"
-                    :id="inputId(field)"
-                    :name="fieldNames?.[field] ?? (name ? `${name}[${field}]` : undefined)"
+                    v-bind="{ ...$attrs, ...control.feedback($attrs) }"
                     :placeholder="placeholders?.[field] ?? $attrs.placeholder"
                     :aria-label="fieldLabel(field)"
                     :aria-autocomplete="'list'"
@@ -224,8 +226,6 @@ function pending(field) {
                     :options-loading="Boolean(pending(field))" :has-more="sources[field].hasMore.value" @more="sources[field].loadMore"
                     :options-failed="sources[field].error.value"
                     :model-value="values[field]" :options="sources[field].options.value" :selected-label="sources[field].selectedLabel.value"
-                    :disabled="unavailable || !sources[field].path.value"
-                    :readonly="readonly" :required="isRequired(field)"
                     :filter="false" clear-required
                     :required-message="text('choose')" :clear-label="language.text('components.selection.clearNamed', undefined, { name: fieldLabel(field) })"
                     :empty-message="text(sources[field].loading.value ? 'loading' : 'empty')"
@@ -234,7 +234,7 @@ function pending(field) {
                     <template v-if="failed(field) && !pending(field)" #retry>
                         <InputActionButton action="refresh" :disabled="unavailable"
                             :label="language.text('components.selection.retryNamed', undefined, { name: fieldLabel(field) })"
-                            :aria-describedby="`${id}-${field}-error`" @click="retry(field)" />
+                            :aria-describedby="controlProps['aria-describedby']" @click="retry(field)" />
                     </template>
                     <template #option="{ option }">
                         <span class="ui-row">
@@ -243,8 +243,7 @@ function pending(field) {
                         </span>
                     </template>
                 </FormCombobox>
-                <FormError v-if="failed(field)" :id="`${id}-${field}-error`" :messages="text('fetchError')" />
-            </div>
+            </FormField>
         </div>
     </fieldset>
 </template>

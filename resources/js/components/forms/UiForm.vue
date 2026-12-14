@@ -4,7 +4,7 @@ import { trackAction } from '@/api/pendingAction';
 import { loadRouteFieldRules } from '@/generated/validation/loadRouteFieldRules';
 import { useLanguageStore } from '@/stores/language';
 import { liveFormKey, useLiveValidation } from './liveValidation';
-import { fieldPath } from './liveRules';
+import { fieldPath, isFormControl } from './liveRules';
 import UiIcon from '../icons/UiIcon.vue';
 import FormErrorSummary from './FormErrorSummary.vue';
 
@@ -60,7 +60,7 @@ function loadRules(retry = false) {
 }
 
 function prepareRules(event) {
-    if (event.target.matches?.('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) loadRules();
+    if (isFormControl(event.target)) loadRules();
 }
 
 watch([() => props.validationRoute, () => JSON.stringify(props.validationRouteParams)], () => {
@@ -77,6 +77,7 @@ watch(() => language.current, validation.schedule, { flush: 'post' });
 onUpdated(validation.schedule);
 
 function validate() {
+    if (validation.isComposing()) return false;
     const invalid = validation.refresh(true);
     attempted.value = invalid.length > 0;
     if (invalid.length) validation.focus(invalid[0].element);
@@ -100,7 +101,7 @@ function dispatch(event) {
 }
 
 async function submit(event) {
-    if (busy.value) return;
+    if (busy.value || validation.isComposing()) return;
     validating.value = true;
     const version = generation;
     try {
@@ -108,8 +109,8 @@ async function submit(event) {
             const pending = loadRules(true);
             if (pending) await pending;
             if (!form.value || version !== generation || !validate()) return;
-            validation.beginSubmission();
         }
+        validation.beginSubmission();
         return trackAction(() => dispatch(event), value => { pendingAction.value = value; });
     } finally {
         validating.value = false;

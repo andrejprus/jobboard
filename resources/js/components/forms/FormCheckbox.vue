@@ -1,11 +1,11 @@
 <script setup lang="ts" generic="T extends boolean | number | string | (string | number | boolean)[]">
 import type { IconName } from '../icons/registry';
-import type { PropType } from 'vue';
-import { computed, inject, watchEffect } from 'vue';
-import { CheckboxRoot, Label, SwitchRoot } from 'reka-ui';
+import type { HTMLAttributes, PropType, Ref } from 'vue';
+import { computed, inject, useTemplateRef, watchEffect } from 'vue';
+import { CheckboxRoot, FieldRoot, injectFieldRootContext, Label, SwitchRoot } from 'reka-ui';
 import UiIcon from '../icons/UiIcon.vue';
 import { fieldIcon } from './fieldIcons';
-import { checkboxGroupKey, fieldProps, useFormControl } from './formContext';
+import { checkboxGroupKey, fieldProps, formFieldKey, useCompositeField, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -23,6 +23,10 @@ const model = defineModel<T>({ default: () => false as T });
 const control = useFormControl(props);
 const group = inject(checkboxGroupKey, null);
 const { id, required } = control;
+const field = inject<{ id: Ref<string> } | null>(formFieldKey, null);
+const root = injectFieldRootContext(null);
+// A dialog's auxiliary checkbox must never register as the enclosing field's primary control.
+const isolated = computed(() => root && !group && !props.switch && field?.id.value !== id.value);
 const unavailable = computed(() => control.unavailable.value || !!group?.unavailable.value);
 const readonly = computed(() => control.readonly.value || !!group?.readonly.value);
 const locked = computed(() => unavailable.value || readonly.value);
@@ -35,14 +39,22 @@ if (group && !props.parent) {
     });
 }
 
-const attributes = (attrs: Record<string, unknown>) => ({
+const attributes = (attrs: Record<string, unknown> & Pick<HTMLAttributes, 'aria-label' | 'aria-required'>) => ({
     ...attrs, ...(group ?? control).attributes(attrs), id: id.value,
     name: props.parent ? undefined : control.name.value ?? group?.name.value,
     disabled: unavailable.value, readonly: readonly.value, required: required.value,
+    // Let native labels stay live across translations. Reka otherwise copies the first label's text.
+    'aria-label': attrs['aria-label'],
+    // A group requires one selection, not a check on every item.
+    'aria-required': required.value || attrs['aria-required'] || undefined,
 });
 const option = computed(() => props.value ?? props.trueValue);
 const checked = computed(() => Array.isArray(model.value) ? model.value.includes(option.value) : Object.is(model.value, props.trueValue));
 const mixed = computed(() => props.indeterminate && !props.switch);
+const input = useTemplateRef<HTMLInputElement>('input');
+defineExpose({ input });
+// CheckboxRoot already registers itself with FieldRoot. SwitchRoot does not.
+const switchField = props.switch ? useCompositeField(control, () => input.value, () => checked.value || undefined) : null;
 
 // Block the delegated Reka click too, while keeping read-only fields focusable and submittable.
 let activating = false;
@@ -81,17 +93,18 @@ function enter(event: KeyboardEvent) {
 </script>
 
 <template>
-    <Label class="form-choice form-label" :class="{ 'form-choice-all': parent }">
+    <component :is="isolated ? FieldRoot : Label" as="label" class="form-choice form-label" :class="{ 'form-choice-all': parent }">
         <component :is="$props.switch ? SwitchRoot : CheckboxRoot" as-child v-slot="slot"
             :id="id" v-bind="group ? { parent, value: typeof value === 'boolean' ? undefined : value } : {}"
             :model-value="mixed ? 'indeterminate' : checked" :disabled="unavailable" :required="required">
-            <input v-bind="attributes($attrs)" type="checkbox" class="form-choice-input"
+            <input ref="input" v-bind="attributes($attrs)" type="checkbox" class="form-choice-input"
                 :class="{ 'form-toggle': $props.switch }" :checked="'state' in slot ? slot.state === true : slot.checked"
                 :indeterminate.prop="'state' in slot && slot.state === 'indeterminate'" :aria-readonly="readonly || undefined"
                 :value="value ?? (trueValue === true ? 'on' : trueValue)"
+                @focus="switchField?.onFocus()" @blur="switchField?.onBlur()"
                 @click.capture="protect" @change="change($event, 'state' in slot ? slot.state : slot.checked)" @keydown.enter="enter">
         </component>
         <UiIcon v-if="label || $slots.default || !control.labelId?.value" :name="icon ?? fieldIcon(control.name.value, 'confirm')" decorative />
         <span v-if="label || $slots.default"><slot>{{ label }}</slot></span>
-    </Label>
+    </component>
 </template>

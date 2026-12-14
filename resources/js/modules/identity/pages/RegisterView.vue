@@ -45,6 +45,14 @@ const language = useLanguageStore();
 const t = language.text;
 const accountLocation = ref({ country: null, region: null, city: null });
 const companyLocation = ref({ country: null, region: null, city: null });
+const locationValues = computed(() => ({
+    country_code: accountLocation.value.country,
+    region_id: accountLocation.value.region,
+    city_id: accountLocation.value.city,
+    company_country: companyLocation.value.country,
+    company_region_id: companyLocation.value.region,
+    company_city_id: companyLocation.value.city,
+}));
 const languages = computed(() => language.languages.map(({ code, name, native_name, direction }) => ({
     value: code, label: native_name ?? name, lang: code, dir: direction ?? 'auto',
 })));
@@ -110,8 +118,7 @@ async function register() {
     submitting.value = true;
     try {
         const { company_name, company_registration_number, phone, work_email, ...account } = form;
-        const { country: country_code, region: region_id, city: city_id } = accountLocation.value;
-        const { country: company_country, region: company_region_id, city: company_city_id } = companyLocation.value;
+        const { country_code, region_id, city_id, company_country, company_region_id, company_city_id } = locationValues.value;
         const geography = employer.value ? { country_code } : { country_code, region_id, city_id };
         const business = employer.value ? {
             company_name, company_country, company_region_id, company_city_id, company_registration_number, phone, work_email,
@@ -146,7 +153,7 @@ async function register() {
         <UiButton variant="secondary" icon="refresh" type="button" @click="lookup"> {{ t('common.retry') }}</UiButton>
       </UiRegion>
 
-      <UiForm :validation-route="employer ? 'auth.register.employer' : 'auth.register.candidate'" :validation-values="{ ...form, country_code: accountLocation.country, company_country: companyLocation.country }" class="registration-form" :aria-busy="submitting || undefined" @submit="register">
+      <UiForm :validation-route="employer ? 'auth.register.employer' : 'auth.register.candidate'" :validation-values="{ ...form, ...locationValues }" class="registration-form" :aria-busy="submitting || undefined" @submit="register">
         <AuthFeedback />
         <FormGroup class="registration-group" icon="profile" :legend="t('auth.registration.accountDetails')">
           <UiRegion layout="columns">
@@ -165,19 +172,18 @@ async function register() {
               <FormSelect v-model="form.preferred_locale" flag-kind="language" autocomplete="language" :placeholder="t('common.selectLanguage')" :options="languages" />
             </FormField>
           </UiRegion>
-          <FormField id="country_code" name="country_code" :error="[auth.errors.country_code, auth.errors.region_id, auth.errors.city_id].flat().filter(Boolean)" :required="employer">
-            <FormLocationSelect v-model="accountLocation" :country-label="text('yourCountry')"
-              :max-level="employer ? 'country' : 'city'" region-id="region_id" city-id="city_id" :required-level="employer ? 'country' : undefined" />
-          </FormField>
+          <FormLocationSelect id="country_code" v-model="accountLocation" :country-label="text('yourCountry')"
+            :field-names="{ country: 'country_code', region: 'region_id', city: 'city_id' }" :errors="auth.errors"
+            :max-level="employer ? 'country' : 'city'" region-id="region_id" city-id="city_id" :required="employer" required-level="country" />
         </FormGroup>
         <FormGroup v-if="employer" class="registration-group" icon="companies" :legend="t('auth.companyDetails')">
           <UiText inherit class="text-sm text-secondary">{{ t('auth.registration.companyHint') }}</UiText>
           <FormField id="company_name" name="company_name" :label="t('auth.companyName')" :error="auth.errors.company_name" required>
             <FormInput v-model.trim="form.company_name" autocomplete="organization" maxlength="150" />
           </FormField>
-          <FormField id="company_country" name="company_country" :error="[auth.errors.company_country, auth.errors.company_region_id, auth.errors.company_city_id].flat().filter(Boolean)" required>
-            <FormLocationSelect v-model="companyLocation" :country-label="text('companyCountry')" region-id="company_region_id" city-id="company_city_id" required-level="country" />
-          </FormField>
+          <FormLocationSelect id="company_country" v-model="companyLocation" :country-label="text('companyCountry')"
+            :field-names="{ country: 'company_country', region: 'company_region_id', city: 'company_city_id' }" :errors="auth.errors"
+            region-id="company_region_id" city-id="company_city_id" required required-level="country" />
           <FormField icon="statistics" id="company_registration_number" name="company_registration_number" :label="t('auth.registrationNumber')" :error="auth.errors.company_registration_number">
             <FormInput v-model.trim="form.company_registration_number" maxlength="64" />
           </FormField>

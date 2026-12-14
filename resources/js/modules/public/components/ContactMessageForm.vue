@@ -78,7 +78,7 @@ defineExpose({
       </div>
       <UiAlert v-if="error" variant="danger" :message="error" tabindex="-1" announce />
       <div class="support-consent">
-        <p class="support-privacy">
+        <p id="contact-privacy-note" class="support-privacy">
           <UiIcon name="lucide:shield-lock" size="navigation" />
           <span class="min-w-0 wrap-anywhere">
             {{ t('public.contact.privacyHint') }}
@@ -86,7 +86,7 @@ defineExpose({
           </span>
         </p>
         <FormField id="contact-privacy" name="privacy_accepted" :error="fields.privacy_accepted" :readonly="busy" required>
-          <FormCheckbox icon="security" v-model="form.privacy_accepted" :label="t('public.support.privacyAgreement')" />
+          <FormCheckbox aria-describedby="contact-privacy-note" icon="security" v-model="form.privacy_accepted" :label="t('public.support.privacyAgreement')" />
         </FormField>
         <UiButton type="submit" icon="email" :loading="busy" :loading-label="t('components.loading')" size="lg">
           {{ t('common.ui.send-message') }}

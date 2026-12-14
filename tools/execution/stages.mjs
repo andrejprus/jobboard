@@ -12,6 +12,12 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
     'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    'field-accessibility': stage([
+        npm('execution:inventory', '--', '--check'), npm('check:localization'), npm('check:input-actions'),
+        npm('test', '--', 'tests/js/form-field.test.js', 'tests/js/field-validation.test.js', 'tests/js/field-composite.test.js',
+            'tests/js/field-selection.test.js', 'tests/js/components/form-library', 'tests/js/form-editable.test.js'),
+        feature('Validation', 'HttpValidation'),
+    ], [browser('field-accessibility', 'live-validation', 'form-design', 'api-form-errors', 'contact-page')]),
     'inline-editable': stage([
         npm('execution:inventory', '--', '--check'), npm('check:localization'), npm('check:api-types'),
         npm('test', '--', 'tests/js/form-editable.test.js', 'tests/js/editable-company.test.js',
@@ -217,6 +223,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-139': 'field-accessibility',
     'UI-138': 'inline-editable',
     'UI-137': 'home-performance',
     'UI-136': 'combobox-lookup',

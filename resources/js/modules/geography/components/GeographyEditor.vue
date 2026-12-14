@@ -49,13 +49,11 @@ async function closeEditor() {
             :validation-route-params="{ kind: route }" :validation-values="values" :validation-issues="parentIssues" @submit="submit">
             <UiBreadcrumbs context :items="crumbs" :label="text('breadcrumb')" />
             <FormErrorSummary :errors="errors" :message="failed ? text('saveError') : undefined" :field-ids="parentIds" focus-on-error />
-            <FormField v-if="chooseParents" :id="parentIds.country_id" icon="location" :label="text('location')" :loading="busy"
-                :error="[...validation.messages('country_id'), ...validation.messages('region_id')]" required>
-                <FormLocationSelect v-model="position" :region-id="parentIds.region_id"
-                    :field-names="{ country: 'country_id', region: 'region_id' }"
-                    :max-level="needsRegion ? 'region' : 'country'" required-level="region"
-                    required @selection-change="selection = $event" />
-            </FormField>
+            <FormLocationSelect v-if="chooseParents" v-model="position" :id="parentIds.country_id" :region-id="parentIds.region_id"
+                :label="text('location')" :loading="busy" :field-names="{ country: 'country_id', region: 'region_id' }"
+                :errors="{ country_id: validation.messages('country_id'), region_id: validation.messages('region_id') }"
+                :max-level="needsRegion ? 'region' : 'country'" required-level="region"
+                required @selection-change="selection = $event" />
             <GeographyEditorFields v-model="form" :kind="kind" :editing="editing" :initial="initial" :busy="busy" :errors="errors" />
             <GeographyEditorTranslations v-model="labels" :busy="busy" :errors="errors" />
             <FormField name="alternate_names" icon="search" :label="text('aliases')" :loading="busy" :error="validation.messages('alternate_names')">

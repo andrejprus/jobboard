@@ -2,7 +2,7 @@
 import { computed, inject, shallowRef, useTemplateRef, watch } from 'vue';
 import UiIcon from '../icons/UiIcon.vue';
 import UiCountryFlag from '../data-display/UiCountryFlag.vue';
-import { fieldProps, formFieldKey, optionList, selectSearchKey, slotOptions, useFormControl } from './formContext';
+import { fieldProps, formFieldKey, optionList, selectSearchKey, slotOptions, useCompositeField, useFormControl } from './formContext';
 import FormClearButton from './FormClearButton.vue';
 import FormSelectSearch from './FormSelectSearch.vue';
 import InputGroup from './InputGroup.vue';
@@ -29,6 +29,7 @@ const control = useFormControl(props);
 const { locked, readonly, unavailable, required, name } = control;
 const items = computed(() => optionList(props.options));
 const field = useTemplateRef('field');
+const { onFocus, onBlur } = useCompositeField(control, () => field.value, () => model.value);
 const currentOption = computed(() => items.value.find(({ value }) => Object.is(value, model.value)));
 const inherited = inject(selectSearchKey, null);
 const SearchPanel = computed(() => inherited ?? (props.searchable || props.remote || props.flagKind ? FormSelectSearch : null));
@@ -38,8 +39,19 @@ const expanded = computed(() => Boolean(opening.value && !locked.value));
 const listId = computed(() => control.id.value + '-options');
 
 watch(expanded, (open) => {
-    if (open) emit('open');
-    else emit('close');
+    if (open) {
+        onFocus();
+        emit('open');
+    } else {
+        // While searching, focus belongs to the panel. Validate the select only
+        // when leaving both controls, never on a transfer between them.
+        const select = field.value;
+        if (select && select.ownerDocument.activeElement !== select) {
+            onBlur();
+            select.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        }
+        emit('close');
+    }
 });
 watch([model, locked, SearchPanel], () => { opening.value = null; });
 
@@ -49,7 +61,8 @@ function openSearch(event) {
     const typeAhead = key?.length === 1 && key !== ' ' && !event.altKey;
     if (key && !typeAhead && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(key)) return;
     event.preventDefault();
-    opening.value = expanded.value ? null : { query: typeAhead ? key : '', key: event.altKey ? undefined : key };
+    if (expanded.value) return closeSearch(true);
+    opening.value = { query: typeAhead ? key : '', key: event.altKey ? undefined : key };
 }
 
 function closeSearch(restore = false) {
@@ -94,6 +107,7 @@ function clear(nodes) {
         <select ref="field" v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :disabled="locked" class="form-control" :data-flag-kind="flagKind"
             :aria-busy="optionsLoading || control.loading.value || $attrs['aria-busy'] || undefined"
             :aria-expanded="SearchPanel ? expanded : undefined" :aria-controls="expanded ? listId : undefined"
+            @focus="onFocus" @blur="!expanded && onBlur()"
             @mousedown="SearchPanel && $event.button === 0 && $event.preventDefault()"
             @click="SearchPanel && openSearch($event)" @keydown="SearchPanel && openSearch($event)">
             <option v-if="placeholder" data-empty-option :value="emptyValue" :disabled="required">{{ placeholder }}</option>

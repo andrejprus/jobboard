@@ -2,7 +2,7 @@
 import { useLanguageStore } from '@/stores/language';
 import { formatNumber } from '@/localization/format';
 import { computed, ref, watch, watchEffect } from 'vue';
-import { fieldProps, useFormControl } from './formContext';
+import { fieldProps, useCompositeField, useFormControl } from './formContext';
 import FormError from './FormError.vue';
 import FormClearButton from './FormClearButton.vue';
 import InputActionButton from './lazyInputActionButton';
@@ -35,6 +35,8 @@ const error = computed(() => {
     const { key, values } = rejection.value;
     return uiText(key, undefined, key === 'components.files.tooLarge' ? { ...values, limit: formatNumber(props.maxSize) } : values);
 });
+const { onFocus, onBlur } = useCompositeField(control, () => input.value,
+    () => chosen.value.map((file) => [file.name, file.type, file.size, file.lastModified]), () => Boolean(error.value));
 const canReplaceFiles = typeof DataTransfer === 'function';
 
 function displaySize(bytes) {
@@ -150,7 +152,7 @@ function drop(event) {
             <input ref="input" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-file-error` : undefined, describedBy: dropzone ? `${id}-drop-hint` : undefined }) }"
                 type="file" :class="picker && $slots.trigger ? 'peer sr-only' : 'form-control form-file'" :disabled="locked"
                 :required="!picker && required && !chosen.length && !readonly"
-                :accept="accept" :multiple="multiple" @change="update(Array.from($event.target.files ?? []))">
+                :accept="accept" :multiple="multiple" @focus="onFocus" @blur="onBlur" @change="update(Array.from($event.target.files ?? []))">
             <slot v-if="picker" name="trigger" :id="id" />
             <template #actions>
                 <FormClearButton v-if="clearable && chosen.length && !locked" :label="clearLabel ?? uiText('components.inputActions.clearFile')" @click="clearSelection" />

@@ -84,11 +84,9 @@ async function revealContacts() {
     </FormGroup>
     <FormGroup icon="location" :legend="t('candidate.profile.section.location')" class="ui-editor-group grid gap-4">
         <EditorFields v-model="form" :fields="language" :errors="errors" identity />
-        <FormField icon="location" name="country_code" :label="t('common.ui.location')"
-            :error="errors.country_code ?? profileErrors.region_id ?? profileErrors.city_id">
-            <FormLocationSelect :model-value="location" :max-level="candidate ? 'city' : 'country'" required-level="country"
-                @update:model-value="setLocation" />
-        </FormField>
+        <FormLocationSelect :model-value="location" :max-level="candidate ? 'city' : 'country'" required-level="country"
+            :label="t('common.ui.location')" :errors="errors" :field-names="{ country: 'country_code', region: 'profile.region_id', city: 'profile.city_id' }"
+            @update:model-value="setLocation" />
     </FormGroup>
     <template v-if="candidate">
         <UiDisclosure icon="jobs" :summary="t('candidate.profile.section.professional')" class="space-y-4"

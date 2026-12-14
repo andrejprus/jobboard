@@ -1,6 +1,9 @@
 import { availableControl, normalizeFieldPath } from './validationErrors';
 
+const fieldsSelector = 'input, select, textarea, [contenteditable="true"], button[data-picker-control]';
 const controlSelector = 'input:not([type="hidden"]):not([type="submit"]):not([type="reset"]):not([type="button"]):not([type="image"]), select, textarea, [contenteditable="true"][role="textbox"], button[data-picker-control]';
+
+export const isFormControl = (element) => element.matches?.(fieldsSelector);
 
 export function fieldPath(element) {
     const name = element.dataset.validationField || element.name || element.closest('[data-form-field]')?.dataset.formField || element.id;
@@ -14,11 +17,12 @@ const requiredRule = (element) => rule(element.type === 'checkbox' ? 'checkRequi
 const dateControl = (element) => ['date', 'month', 'week', 'datetime-local', 'time'].includes(element.type);
 
 export function validationValues(root, model, include = () => true) {
-    const fields = root?.querySelectorAll('input, select, textarea, [contenteditable="true"], button[data-picker-control]') ?? [];
+    const fields = root?.querySelectorAll(fieldsSelector) ?? [];
     const named = new Map();
     for (const element of fields) {
         const path = fieldPath(element);
-        if (!path || element.matches(':disabled, [type="submit"], [type="button"]:not([data-picker-control])')) continue;
+        // The select-all checkbox participates in required validation, but has no submitted value.
+        if (!path || element.matches(':disabled, [data-checkbox-parent], [type="submit"], [type="button"]:not([data-picker-control])')) continue;
         if (!named.has(path)) named.set(path, []);
         named.get(path).push(element);
     }

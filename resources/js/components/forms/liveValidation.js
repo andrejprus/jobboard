@@ -1,28 +1,34 @@
-import { nextTick, onBeforeUnmount, shallowRef, useId } from 'vue';
+import { nextTick, onBeforeUnmount, shallowReactive, shallowRef, useId } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { descriptionIds } from './formContext';
-import { fieldGuidance, fieldIssue, fieldPath, validationValues } from './liveRules';
+import { fieldGuidance, fieldIssue, fieldPath, isFormControl, validationValues } from './liveRules';
+import { availableControl, normalizeFieldPath } from './validationErrors';
 
 export const liveFormKey = Symbol('live form validation');
 const missingClickTimeout = 1000;
 const hintText = text => text.normalize().trim().replace(/\s+/gu, ' ').replace(/[.…]+$/u, '').toLowerCase();
+const hasMessage = value => typeof value === 'string' && value.trim().length > 0;
 
 export function useLiveValidation(root, schema = () => ({}), model = () => undefined, localIssues = () => ({})) {
     const prefix = useId();
     const language = useLanguageStore();
     const issues = shallowRef([]);
     const guidance = shallowRef(null);
-    const revision = shallowRef(0);
     const touched = new Map();
-    const changes = new Map();
+    const changes = shallowReactive(new Set());
     const anchors = new Map();
-    let submitted;
-    let submittedRevision;
+    let submitted = false;
+    let composing;
+    let pendingChange;
     let active;
     let sequence = 0;
     let pending = false;
     let disposed = false;
     let pointer;
+
+    function isComposing() {
+        return Boolean(composing && root.value?.contains(composing) && availableControl(composing));
+    }
 
     function detach(element, entry) {
         const removeId = (name) => {
@@ -58,6 +64,8 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
     }
 
     function refresh(all = false) {
+        // A locale change, rule load or component update can also request a refresh mid-composition.
+        if (isComposing()) return issues.value;
         if (!root.value || disposed || (!all && (pointer || (!touched.size && !active && !guidance.value)))) return [];
         const { controls, get } = validationValues(root.value, model(), (element) => all || touched.has(element) || element === active);
         const current = new Set(controls);
@@ -67,8 +75,8 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
             if (all) touched.set(element, true);
             if (!touched.has(element)) continue;
             const custom = localIssues()?.[fieldPath(element)];
-            const issue = (custom ? { message: Array.isArray(custom) ? custom[0] : custom } : null)
-                ?? fieldIssue(element, schema(), get, touched.get(element));
+            const message = Array.isArray(custom) ? custom.find(hasMessage) : custom;
+            const issue = hasMessage(message) ? { message } : fieldIssue(element, schema(), get, touched.get(element));
             if (!issue) continue;
             const group = element.closest('[data-form-field]');
             const ownError = element.ownerDocument.getElementById(element.getAttribute('aria-errormessage'));
@@ -108,19 +116,32 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
 
     function edit(event) {
         const element = event.target;
-        if (event.isComposing || element.composing || !element.matches?.('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) return;
-        const path = fieldPath(element);
-        const groupPath = element.closest('[data-form-field]')?.dataset.formField;
-        for (const name of new Set([path, groupPath].filter(Boolean))) changes.set(name, ++revision.value);
-        touched.set(element, touched.has(element) || submitted !== undefined || event.type === 'change');
+        if (event.isComposing || element.composing || composing === element || !isFormControl(element)) return;
+        const duplicate = event.type === 'change' && pendingChange?.element === element && pendingChange.value === element.value;
+        if (pendingChange?.element === element) pendingChange = undefined;
+        if (submitted && !duplicate) {
+            const path = fieldPath(element);
+            const group = normalizeFieldPath(element.closest('[data-form-field]')?.dataset.formField);
+            if (path) changes.add(path);
+            // A member already invalidates its parent via stale(). Keep sibling errors intact.
+            if (group && group !== path && !path.startsWith(group + '.')) changes.add(group);
+        }
+        const committed = event.type !== 'input' && event.type !== 'compositionend';
+        touched.set(element, touched.has(element) || submitted || committed);
         schedule();
     }
 
     function blur(event) {
-        if (!event.target.matches?.('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) return;
+        if (!isFormControl(event.target)) return;
+        if (composing === event.target) composing = undefined;
+        if (pendingChange?.element === event.target) pendingChange = undefined;
         if (active === event.target) active = undefined;
         root.value?.ownerDocument.removeEventListener('pointerdown', externalPointer, true);
-        if (!event.target.hasAttribute('data-picker-control')) touched.set(event.target, true);
+        // Moving focus to the select's own search box is still editing the same field.
+        const list = event.target.tagName === 'SELECT' && event.target.getAttribute('aria-controls');
+        const searching = list && event.relatedTarget?.closest?.('.form-select-search')
+            && event.relatedTarget.getAttribute('aria-controls') === list;
+        if (!searching && !event.target.hasAttribute('data-picker-control')) touched.set(event.target, true);
         schedule();
     }
 
@@ -132,7 +153,7 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
         if (!target || target.type === 'submit') return;
         const group = target.closest('[data-form-field]') ?? target.closest('.form-combobox, .form-stack, .form-input-layout');
         const input = keyboard ? target : group?.querySelector('input:not([type="hidden"]), select, textarea, [contenteditable="true"], button[data-picker-control]');
-        if (!input?.matches('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) return;
+        if (!input || !isFormControl(input)) return;
         const path = fieldPath(input);
         const type = schema()[path]?.type;
         const before = validationValues(root.value, model()).get(path, input, type);
@@ -140,7 +161,7 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
             if (disposed || !root.value) return;
             const after = validationValues(root.value, model()).get(path, input, type);
             if (!Object.is(before, after) && (!Array.isArray(before) || !Array.isArray(after) || before.length !== after.length
-                || before.some((value, index) => value !== after[index]))) edit({ target: input, type: 'change' });
+                || before.some((value, index) => value !== after[index]))) edit({ target: input, type: 'action' });
             else schedule();
         }));
     }
@@ -156,7 +177,7 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
     }
 
     function enter(event) {
-        if (!event.target.matches?.('input, textarea, select, [contenteditable="true"], button[data-picker-control]')) return;
+        if (!isFormControl(event.target)) return;
         active = event.target;
         root.value.ownerDocument.addEventListener('pointerdown', externalPointer, true);
         schedule();
@@ -185,23 +206,36 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
         }, options);
     }
 
-    const events = { input: edit, change: edit, compositionend: edit, focusout: blur, clickCapture: action, keydownCapture: action,
+    const events = { input: edit, change: edit, focusout: blur, clickCapture: action, keydownCapture: action,
+        compositionstart(event) {
+            if (isFormControl(event.target)) composing = event.target;
+        },
+        compositionend(event) {
+            composing = undefined;
+            edit(event);
+        },
         drop(event) {
             const file = event.target.closest?.('.form-file-drop')?.querySelector('input[type="file"]:not(:disabled)');
-            if (file && event.dataTransfer?.files?.length) edit({ target: file, type: 'change' });
+            if (file && event.dataTransfer?.files?.length) edit({ target: file, type: 'drop' });
         },
         pointerdownCapture: startPointer, focusin: enter };
 
     function beginSubmission() {
-        submitted = new Map(changes);
-        submittedRevision = ++revision.value;
+        submitted = true;
+        changes.clear();
+        // Enter may submit before the browser emits change on blur. Autofill can also
+        // send change alone, so ignore it only when the focused text is still identical.
+        pendingChange = active?.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="file"])')
+            ? { element: active, value: active.value } : undefined;
     }
 
-    function stale(path) {
-        void revision.value;
-        if (!path || !submitted) return false;
-        return [...changes].some(([name, value]) => (name === path || name.startsWith(path + '.') || path.startsWith(name + '.'))
-            && value !== submitted.get(name));
+    function stale(field) {
+        const path = normalizeFieldPath(field);
+        if (!path) return false;
+        for (const name of changes) {
+            if (name === path || name.startsWith(path + '.') || path.startsWith(name + '.')) return true;
+        }
+        return false;
     }
 
     function reset() {
@@ -210,10 +244,11 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
         root.value?.ownerDocument.removeEventListener('pointerdown', externalPointer, true);
         touched.clear();
         changes.clear();
-        submitted = undefined;
+        submitted = false;
+        composing = undefined;
+        pendingChange = undefined;
         active = undefined;
         guidance.value = null;
-        revision.value++;
         for (const [element, entry] of anchors) detach(element, entry);
         issues.value = [];
     }
@@ -223,6 +258,6 @@ export function useLiveValidation(root, schema = () => ({}), model = () => undef
     }
 
     onBeforeUnmount(() => { disposed = true; reset(); });
-    const editedSinceSubmission = () => submitted !== undefined && revision.value !== submittedRevision;
-    return { issues, guidance, events, refresh, schedule, beginSubmission, editedSinceSubmission, stale, reset, focus };
+    const editedSinceSubmission = () => submitted && (changes.size > 0 || isComposing());
+    return { issues, guidance, events, refresh, schedule, isComposing, beginSubmission, editedSinceSubmission, stale, reset, focus };
 }

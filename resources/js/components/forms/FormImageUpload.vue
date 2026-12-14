@@ -62,6 +62,7 @@ onBeforeUnmount(release);
     <div class="form-stack">
         <FormFileUpload ref="upload" :model-value="model" @update:model-value="select" v-bind="$attrs" :accept="accept" :max-size="maxSize"
             :multiple="multiple" :picker="picker">
+            <template v-if="$slots.trigger" #trigger="data"><slot name="trigger" v-bind="data" /></template>
             <template v-if="$slots.file" #file="data"><slot name="file" v-bind="data" /></template>
             <template v-if="$slots.actions" #actions="data"><slot name="actions" v-bind="data" /></template>
         </FormFileUpload>

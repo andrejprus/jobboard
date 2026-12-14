@@ -36,7 +36,8 @@ const { text: uiText } = language;
 let timeout;
 let request;
 
-const selectedIds = computed(() => new Set(model.value.map(({ id }) => id)));
+const selectedValues = computed(() => model.value.map(({ id }) => id));
+const selectedIds = computed(() => new Set(selectedValues.value));
 const singleSelected = computed(() => props.single && model.value.length > 0);
 const choices = computed(() => singleSelected.value ? [] : (props.options ?? matches.value).filter((skill) => !selectedIds.value.has(skill.id))
     .map((skill) => ({ value: skill.id, label: skill.name, skill })));
@@ -116,7 +117,7 @@ onBeforeUnmount(() => {
     <div class="form-stack">
         <FormLabel v-if="label" :for="id" :required="required">{{ label }}</FormLabel>
         <FormSearchActions>
-            <FormCombobox ref="combobox" reset-on-select v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-skill-error` : undefined }) }"
+            <FormCombobox ref="combobox" reset-on-select :selection-values="selectedValues" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-skill-error` : undefined }) }"
                 :clearable="clearable" :clearable-selection="canClear" :clear-selection-label="uiText('components.selection.clearAll')"
                 :filter="Boolean(options)" :name="undefined" :options="choices" :disabled="unavailable || (singleSelected && !canClear)"
                 :required="required" :satisfied="model.length > 0" :placeholder="placeholder" :aria-busy="pending || undefined"

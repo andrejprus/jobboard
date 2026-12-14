@@ -2,7 +2,7 @@
 import { computed, inject, nextTick, ref, useTemplateRef, watch, watchEffect } from 'vue';
 import { ComboboxInput, ComboboxItem, ComboboxItemIndicator, ComboboxRoot, ComboboxTrigger, ListboxContent } from 'reka-ui';
 import { useLanguageStore } from '@/stores/language';
-import { fieldProps, formFieldKey, optionList, selectionValueType, selectSearchKey, useFormControl } from './formContext';
+import { fieldProps, formFieldKey, optionList, selectionValueType, selectSearchKey, useCompositeField, useFormControl } from './formContext';
 import UiIcon from '../icons/UiIcon.vue';
 import FormClearButton from './FormClearButton.vue';
 import InputGroup from './InputGroup.vue';
@@ -24,6 +24,7 @@ const props = defineProps({
     optionsFailed: Boolean,
     hasMore: Boolean,
     resetOnSelect: Boolean,
+    selectionValues: Array,
     searchPanel: Boolean,
     listboxId: String,
     allowCustomValue: Boolean,
@@ -42,6 +43,11 @@ const { text: t } = useLanguageStore();
 const { id, name, unavailable, locked, required, readonly } = control;
 const combobox = useTemplateRef('combobox');
 const searchInput = useTemplateRef('searchInput');
+// Search text is a draft. A reset-on-select picker either supplies its selected ids
+// or registers the selection itself (FormMultiSelect can also use a native select).
+const field = props.resetOnSelect && !props.selectionValues ? null : useCompositeField(
+    control, () => searchInput.value, () => props.resetOnSelect ? props.selectionValues : model.value,
+);
 const text = ref('');
 const opened = ref(false);
 const filtered = ref(false);
@@ -198,7 +204,12 @@ function focus(open = true) {
     focusOpensList = true;
 }
 
-defineExpose({ focus, openSearchPanel });
+function onInputFocus() {
+    field?.onFocus();
+    if (focusOpensList) begin();
+}
+
+defineExpose({ focus, openSearchPanel, input: searchInput });
 
 function revealActive() {
     const item = visibleChoices.value[active.value];
@@ -300,7 +311,7 @@ function keyboard(event) {
                     :aria-controls="listId" :aria-activedescendant="activeId"
                     :aria-autocomplete="$attrs['aria-autocomplete'] || 'list'"
                     :aria-busy="optionsLoading || control.loading.value || $attrs['aria-busy'] || undefined"
-                    class="form-control" @focus="focusOpensList && begin()" @click="begin"
+                    class="form-control" @focus="onInputFocus" @blur="field?.onBlur()" @click="begin"
                     @keydown.capture="keyboard" @keydown.up.down="afterNavigation">
             </ComboboxInput>
             <template #actions>
@@ -319,7 +330,9 @@ function keyboard(event) {
             </template>
         </InputGroup>
         <div v-show="opened" class="form-option-panel" @scroll.passive="onScroll">
-            <ListboxContent as="ul" @scroll.passive="onScroll" :id="listId" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">
+            <ListboxContent as="ul" @scroll.passive="onScroll" :id="listId"
+                :aria-labelledby="$attrs['aria-labelledby'] || control.labelId?.value"
+                :aria-label="$attrs['aria-labelledby'] || control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">
                 <template v-for="(item, index) in visibleChoices" :key="choiceKey(item.value)">
                     <li v-if="item.sectionTitle && item.sectionId !== visibleChoices[index - 1]?.sectionId"
                         role="presentation" aria-hidden="true" class="profession-category-title ui-row">

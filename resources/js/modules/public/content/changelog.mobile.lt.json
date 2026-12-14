@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-46",
+                    "icon": "smartphone",
+                    "text": "„Android“ programėlės 4.6 versijoje palieskite laukelio pavadinimą, kad pradėtumėte rašyti. Jei reikės patikslinti šalį, regioną ar miestą, pranešimą rasite prie atitinkamo laukelio. Kiti įvesti duomenys išliks."
+                },
+                {
                     "id": "android-release-45",
                     "icon": "smartphone",
                     "text": "„Android“ programėlės 4.5 versijoje palieskite pieštuką šalia gyvenimo aprašymo, dokumento ar išsaugotos paieškos pavadinimo. Pakeitimus galite išsaugoti arba atšaukti. Nutrūkus ryšiui, įvestas tekstas liks laukelyje. Ryšiui grįžus, bandykite dar kartą."

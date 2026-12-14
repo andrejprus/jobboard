@@ -462,6 +462,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/FormFieldControl.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/forms/FormFileUpload.vue",
     "kind": "Общий",
     "typed": false,

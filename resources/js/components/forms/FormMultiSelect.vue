@@ -5,7 +5,7 @@ import FormCombobox from './FormCombobox.vue';
 import InputActionButton from './InputActionButton.vue';
 import InputGroup from './InputGroup.vue';
 import InputSelections from './InputSelections.vue';
-import { fieldProps, optionList, slotOptions, useFormControl } from './formContext';
+import { fieldProps, optionList, slotOptions, useCompositeField, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({ ...fieldProps, searchable: Boolean, missingLabel: String, options: { type: Array, default: () => [] }, size: { type: Number, default: 5 }, clearable: { type: Boolean, default: true } });
@@ -16,6 +16,7 @@ const { text: t } = useLanguageStore();
 const items = computed(() => optionList(props.options));
 const field = useTemplateRef('field');
 const combobox = useTemplateRef('combobox');
+const { onFocus, onBlur } = useCompositeField(control, () => field.value ?? combobox.value?.input, () => model.value);
 const remaining = computed(() => {
     const chosen = new Set(model.value);
     return items.value.filter(({ value }) => !chosen.has(value));
@@ -52,6 +53,7 @@ function selectedOptions(nodes) {
 <template>
     <div v-if="searchable || $slots.option" class="form-stack">
         <FormCombobox :icon="icon" ref="combobox" v-bind="{ ...$attrs, ...control.attributes($attrs) }" name="" :data-validation-field="name" reset-on-select
+            @focus="onFocus" @blur="onBlur"
             :clearable="clearable" :clearable-selection="canClear" :clear-selection-label="t('components.selection.clearAll')"
             :options="remaining" :satisfied="selected.length > 0" @select="select" @clear-selection="clear">
             <template v-if="$slots.actions" #actions="actions"><slot name="actions" v-bind="actions" /></template>
@@ -63,7 +65,8 @@ function selectedOptions(nodes) {
     </div>
     <div v-else class="form-stack">
         <InputGroup :icon="icon ?? 'category'">
-            <select ref="field" v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :disabled="locked" :size="size" multiple class="form-control">
+            <select ref="field" v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :disabled="locked" :size="size" multiple class="form-control"
+                @focus="onFocus" @blur="onBlur">
                 <slot name="options">
                     <option v-for="(option, index) in items" :key="index" :value="option.value" :disabled="option.disabled">{{ option.label }}</option>
                 </slot>

@@ -1,8 +1,8 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { Label, RadioGroupItem, RadioGroupRoot } from 'reka-ui';
 import UiIcon from '../icons/UiIcon.vue';
-import { fieldProps, optionList, useFormControl } from './formContext';
+import { fieldProps, optionList, useCompositeField, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({ ...fieldProps, options: { type: Array, default: () => [] }, label: String });
@@ -11,9 +11,14 @@ const control = useFormControl(props);
 const { id, name, locked, readonly, unavailable, required } = control;
 const options = computed(() => optionList(props.options));
 const selectedIndex = computed(() => options.value.findIndex(({ value }) => Object.is(value, model.value)));
+const firstAvailable = computed(() => Math.max(0, options.value.findIndex(option => !option.disabled)));
+const group = useTemplateRef('group');
+const { onFocus, onBlur } = useCompositeField(control,
+    () => group.value?.querySelector('input:checked:not(:disabled)') ?? group.value?.querySelector('input:not(:disabled)'),
+    () => model.value);
 
 function optionId(index) {
-    return index === 0 ? id.value : `${id.value}-option-${index}`;
+    return index === firstAvailable.value ? id.value : `${id.value}-option-${index}`;
 }
 
 function ids() {
@@ -23,12 +28,14 @@ function ids() {
 
 <template>
     <RadioGroupRoot as-child :model-value="selectedIndex" :disabled="locked" :required="required">
-        <fieldset v-bind="{ ...$attrs, ...control.attributes($attrs, { labelId: ids() }) }" :id="`${id}-group`"
+        <fieldset ref="group" v-bind="{ ...$attrs, ...control.attributes($attrs, { labelId: ids() }) }" :id="`${id}-group`"
+            @focusin="onFocus" @focusout="onBlur"
             :disabled="locked" class="form-choice-list form-stack">
             <legend v-if="label" :id="ids()" class="form-legend"><UiIcon :name="icon ?? 'category'" class="me-1" decorative /> {{ label }}</legend>
             <Label v-for="(option, index) in options" :key="index" class="form-choice" :for="optionId(index)">
                 <RadioGroupItem v-slot="{ checked, disabled }" as-child :value="index" :disabled="option.disabled">
                     <input :id="optionId(index)" type="radio" class="form-choice-input" :name="name || id"
+                        v-bind="control.feedback($attrs)"
                         :value="option.value" :disabled="disabled" :required="required" :checked="checked"
                         @change="!disabled && $event.target.checked && (model = option.value)">
                 </RadioGroupItem>
