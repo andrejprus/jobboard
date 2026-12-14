@@ -10,7 +10,7 @@ import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
-import { catalogs } from '../workbench';
+import { catalogIcons, catalogs } from '../workbench';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import { loadAdminRecord } from '../api';
 import { fetchJobTypes, saveCatalogRecord } from '../api/catalogEditor';
@@ -28,7 +28,6 @@ const errors = ref({});
 const failure = ref('');
 const fields = ref({});
 const formId = useId();
-const icons = { users: 'profile', candidates: 'resume', companies: 'companies', jobs: 'jobs', moderation: 'security' };
 const discard = ref(false);
 let initialPayload;
 const creating = !props.record;
@@ -97,16 +96,16 @@ onScopeDispose(() => controller.abort());
 </script>
 
 <template>
-  <UiModal open scrollable :editor-icon="icons[kind]" :size="kind === 'moderation' ? 'lg' : 'xl'" :title="title" :busy="saving" :close-on-backdrop="false"
+  <UiModal open scrollable :editor-icon="catalogIcons[kind]" :size="kind === 'moderation' ? 'lg' : 'xl'" :title="title" :busy="saving" :close-on-backdrop="false"
     :close-label="t('common.ui.close')" @close="closeEditor">
     <StateBlock v-if="error" :state="errorState" :message="error" :action-label="t('common.retry')" @action="load" />
     <StateBlock v-else-if="!data" state="loading" />
-    <UiForm v-else :id="formId" :validation-route="routeName" :validation-values="fields" class="space-y-4" @submit="save">
+    <UiForm v-else :id="formId" :validation-route="routeName" :validation-values="fields" class="ui-editor-form" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
       <UiAlert v-if="creating && account" :message="t('admin.catalog.activation')" />
       <UiAlert v-if="creating && !account && kind !== 'moderation'" :message="t('admin.catalog.draft')" />
-      <fieldset :disabled="saving" class="grid min-w-0 gap-4">
+      <fieldset :disabled="saving" class="ui-editor-form">
         <AdminCatalogFields v-model="fields" :types="data.types" :record="original" :kind="kind" :creating="creating" :errors="errors" />
       </fieldset>
     </UiForm>

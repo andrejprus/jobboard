@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, currentAccount, fixturePng, pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { chooseCountry, currentAccount, fixturePng, pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage, expectPageReadyForContrast } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 async function enterBold(page, label, value) {
@@ -54,6 +54,7 @@ test('the mobile profile connects its summary, work preferences, resumes and pri
     await expect(summary.getByText('Open to offers', { exact: true })).toBeVisible();
     await expect(sections.getByRole('link', { name: 'Privacy', exact: true })).toHaveAttribute('aria-current', 'page');
     expect(await horizontalOverflow(page)).toBe(0);
+    await expectPageReadyForContrast(page);
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);
@@ -130,6 +131,7 @@ test('candidate narrative format survives reload and appears in a public profile
         await visitor.goto(`/candidates/${account.id}`);
         await expect(visitor.getByText('Profile unavailable', { exact: true })).toBeVisible();
 
+        await expectPageReadyForContrast(page);
         const audit = await new AxeBuilder({ page }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(audit.violations).toEqual([]);
@@ -225,14 +227,18 @@ test('candidate edits personal, contact and regional settings from a mobile prof
     await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
     await expect(main.getByRole('heading', { name: 'Vieta ir kalba', exact: true })).toBeVisible();
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
-    await expect(main.getByRole('heading', { name: 'Vieta ir kalba', exact: true })).toBeVisible();
-    const audit = await new AxeBuilder({ page }).include('main')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-    expect(audit.violations).toEqual([]);
-    expect(await horizontalOverflow(page)).toBe(0);
-    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'en');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    try {
+        await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+        await expect(main.getByRole('heading', { name: 'Vieta ir kalba', exact: true })).toBeVisible();
+        await expectPageReadyForContrast(page);
+        const audit = await new AxeBuilder({ page }).include('main')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(audit.violations).toEqual([]);
+        expect(await horizontalOverflow(page)).toBe(0);
+    } finally {
+        await selectInterfaceLanguage(page.getByTestId('interface-language'), 'en');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    }
 });
 
 test('a portfolio upload carries its formatted description with the attachment', async ({ page }) => {

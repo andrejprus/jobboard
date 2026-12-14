@@ -1,9 +1,11 @@
 <script setup>
+import CatalogValue from './CatalogValue.vue';
 import AdminCompanyReview from './AdminCompanyReview.vue';
 import AdminCatalogEditor from './AdminCatalogEditor.vue';
 import { deleteApprovedAccount, removeCatalogRecord } from '../api/catalogEditor';
 import * as apiRoutes from '@/generated/apiRoutes';
 
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiDescriptionList from '@/components/data-display/UiDescriptionList.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
@@ -28,7 +30,7 @@ import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
-import { catalogs, recordFields, readableValue } from '../workbench';
+import { catalogIcons, catalogs, recordFields, readableValue, statusGroups } from '../workbench';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import { download } from '../download';
 
@@ -139,13 +141,6 @@ const sensitiveActionKey = computed(() => ({
     '/candidates': 'admin.record.actions.reviewPrivateContacts',
 }[props.path]));
 
-const statusGroups = {
-    '/users': 'account_status',
-    '/candidates': 'candidate_admin_status',
-    '/jobs': 'job_lifecycle',
-    '/applications': 'application_status',
-    '/moderation': 'report_status',
-};
 const detailFields = computed(() => props.path === '/companies'
     ? { ...recordFields, name: 'auth.companyName' }
     : recordFields);
@@ -153,7 +148,7 @@ const visibleFields = computed(() => Object.entries(detailFields.value)
     .filter(([field]) => record.value[field] !== undefined)
     .map(([field, label]) => ({ field, label })));
 
-function displayValue(field, value, group = field === 'status' ? statusGroups[props.path] : undefined) {
+function displayValue(field, value, group = field === 'status' ? statusGroups[kind] : undefined) {
     return readableValue(field, value, language, group);
 }
 
@@ -304,33 +299,28 @@ onMounted(load);
 </script>
 
 <template>
-  <UiModal scrollable open size="lg" :title="title" :close-label="t('common.ui.close')" :busy="busy" @close="emit('close')">
-  <div class="space-y-4" :aria-busy="loading || undefined">
+  <UiModal scrollable open size="lg" :editor-icon="catalogIcons[kind]" :title="title" :close-label="t('common.ui.close')" :busy="busy" @close="emit('close')">
+  <div class="admin-record-content ui-editor-form" :aria-busy="loading || undefined">
     <StateBlock v-if="detailError" :state="detailErrorState" :message="detailError" :action-label="t('common.retry')" @action="load" />
     <StateBlock v-else-if="!data" state="loading" />
     <template v-else>
-      <div v-if="canEdit" class="flex flex-wrap gap-2">
-        <UiButton icon="edit" aria-haspopup="dialog" :disabled="busy || loading" @click="editing = true">{{ t('common.ui.edit') }}</UiButton>
-        <UiButton v-if="canRemove" icon="delete" variant="danger" aria-haspopup="dialog" :disabled="busy || loading"
-          @click="removalError = ''; removing = true">{{ t('common.ui.remove') }}</UiButton>
-      </div>
       <AdminCatalogEditor v-if="editing && canEdit" :kind="kind" :record="record" @saved="saved" @close="editing = false" />
       <UiConfirmDialog v-if="canRemove" v-model:open="removing" :title="t('common.ui.confirm-removal')" :description="title"
         :confirm-label="t('common.ui.remove')" :loading="busy" :close-on-confirm="false" @confirm="remove">
         <p v-if="removalError" class="text-sm text-danger" role="alert">{{ removalError }}</p>
       </UiConfirmDialog>
-      <UiDescriptionList class="grid gap-4 rounded-lg bg-surface-muted p-4 sm:grid-cols-2">
+      <UiDescriptionList class="ui-editor-grid admin-record-fields">
         <UiDescriptionItem v-for="{ field, label } in visibleFields" :key="field"
-          class="min-w-0" :class="{ 'sm:col-span-2': ['description', 'details', 'resolution_note', 'moderation_note'].includes(field) }"
-          :icon="fieldIcon(label)" :label="t(label)" term-class="text-xs font-medium text-secondary"
+          class="min-w-0" :class="{ 'ui-editor-wide': ['description', 'details', 'resolution_note', 'moderation_note', 'verification_note', 'legal_address'].includes(field) }"
+          :icon="fieldIcon(label)" :label="t(label)" term-class="flex items-start text-xs font-medium text-secondary"
           value-class="mt-1 whitespace-pre-line wrap-anywhere text-sm text-strong">
           <RichTextContent v-if="field === 'description' && record.description_document" :value="record.description_document" />
-          <template v-else>{{ displayValue(field, record[field]) }}</template>
+          <CatalogValue v-else :kind="kind" :field="field" :value="record[field]" />
         </UiDescriptionItem>
       </UiDescriptionList>
 
       <section v-if="record.companies || record.team" class="text-sm">
-        <UiHeading as="h3" class="font-semibold">{{ record.team ? t('admin.ui.hr-team') : t('admin.ui.linked-companies') }}</UiHeading>
+        <UiHeading as="h3" class="ui-editor-heading"><UiIcon name="companies" decorative />{{ record.team ? t('admin.ui.hr-team') : t('admin.ui.linked-companies') }}</UiHeading>
         <ul v-if="(record.team ?? record.companies).length" class="mt-2 flex flex-wrap gap-2">
           <li v-for="member in record.team ?? record.companies" :key="member.id" class="rounded-md bg-surface-muted px-2 py-1">{{ member.name }}{{ member.role ? ` · ${displayValue('role', member.role, record.team ? 'team_member_role' : 'cabinet')}` : '' }}</li>
         </ul>
@@ -338,18 +328,20 @@ onMounted(load);
       </section>
 
       <AdminCompanyReview v-if="record.company_status" :record="record" @saved="saved" />
-      <UiForm validation-route="audience.admin.companies.update" v-if="record.company_status" class="grid gap-3 border-t border-subtle pt-4 sm:grid-cols-2" @submit="changeCompanyStatus">
+      <UiForm validation-route="audience.admin.companies.update" v-if="record.company_status" class="ui-editor-grid" @submit="changeCompanyStatus">
         <FormField icon="companies" name="company_status" :label="t('company.management.companyStatus')" required>
           <FormSelect v-model="newCompanyStatus" :options="companyStatusChoices" :placeholder="t('candidate.search.select')" />
         </FormField>
         <FormField icon="document" name="note" :label="t('common.ui.reason')" required>
           <FormInput v-model.trim="companyStatusReason" maxlength="1000" />
         </FormField>
-        <UiButton type="submit" icon="save" :disabled="busy || !newCompanyStatus || !companyStatusReason">{{ t('admin.ui.save-entry') }}</UiButton>
+        <UiRegion class="ui-editor-actions ui-editor-wide">
+          <UiButton type="submit" icon="save" :disabled="busy || !newCompanyStatus || !companyStatusReason">{{ t('admin.ui.save-entry') }}</UiButton>
+        </UiRegion>
       </UiForm>
       <section v-if="record.company_documents?.length" class="space-y-2 text-sm">
-        <UiHeading as="h3" class="font-semibold">{{ t('company.management.documents') }}</UiHeading>
-        <FormField icon="security" :label="t('admin.ui.document-access-justification')" class="max-w-lg">
+        <UiHeading as="h3" class="ui-editor-heading"><UiIcon name="document" decorative />{{ t('company.management.documents') }}</UiHeading>
+        <FormField icon="security" name="justification" :label="t('admin.ui.document-access-justification')">
           <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
         </FormField>
         <ul class="divide-y divide-subtle">
@@ -360,14 +352,14 @@ onMounted(load);
         </ul>
       </section>
       <section v-if="record.verification_documents" class="space-y-2 text-sm">
-        <UiHeading as="h3" class="font-semibold">{{ t('common.ui.verification-documents') }}</UiHeading>
+        <UiHeading as="h3" class="ui-editor-heading"><UiIcon name="verification" decorative />{{ t('common.ui.verification-documents') }}</UiHeading>
         <p v-if="!record.verification_documents.length" class="text-muted">{{ t('admin.verification.documentsEmpty') }}</p>
         <template v-else>
-          <FormField icon="security" :label="t('admin.ui.document-access-justification')" class="max-w-lg">
+          <FormField icon="security" name="justification" :label="t('admin.ui.document-access-justification')">
             <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
           </FormField>
-          <ul class="divide-y divide-subtle rounded-md border border-subtle">
-            <li v-for="file in record.verification_documents" :key="file.id" class="flex flex-wrap items-center justify-between gap-2 p-2">
+          <ul class="divide-y divide-subtle">
+            <li v-for="file in record.verification_documents" :key="file.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>{{ file.name }} · {{ displayValue('created_at', file.created_at) }}</span>
               <UiButton icon="download" type="button" variant="secondary" size="sm" :disabled="busy || justification.length < 10" @click="readVerificationDocument(file)">{{ t('common.ui.download') }}</UiButton>
             </li>
@@ -375,7 +367,7 @@ onMounted(load);
         </template>
       </section>
       <section v-if="record.active_sessions"  class="text-sm">
-        <UiHeading as="h3" class="font-semibold">{{ t('navigation.activeSessions') }}</UiHeading>
+        <UiHeading as="h3" class="ui-editor-heading"><UiIcon name="security" decorative />{{ t('navigation.activeSessions') }}</UiHeading>
         <ul v-if="record.active_sessions.sessions.length" class="mt-1 text-secondary">
           <li v-for="(session, index) in record.active_sessions.sessions" :key="index">{{ displayValue('last_activity_at', session.last_activity_at) }}</li>
         </ul>
@@ -383,10 +375,10 @@ onMounted(load);
       </section>
 
       <section v-if="record.status_history" class="text-sm">
-        <UiHeading as="h3" class="font-semibold">{{ t('common.ui.change-history') }}</UiHeading>
-        <ul v-if="record.status_history.length" class="mt-2 divide-y divide-subtle rounded-md border border-subtle">
-          <li v-for="event in record.status_history" :key="event.id" class="flex flex-wrap justify-between gap-3 px-3 py-2">
-            <strong class="font-medium">{{ displayValue('status', event.status) }}</strong>
+        <UiHeading as="h3" class="ui-editor-heading"><UiIcon name="history" decorative />{{ t('common.ui.change-history') }}</UiHeading>
+        <ul v-if="record.status_history.length" class="mt-2 divide-y divide-subtle">
+          <li v-for="event in record.status_history" :key="event.id" class="flex flex-wrap items-center justify-between gap-3 py-2">
+            <CatalogValue :kind="kind" field="status" :value="event.status" />
             <time :datetime="event.created_at" class="text-secondary">{{ displayValue('created_at', event.created_at) }}</time>
           </li>
         </ul>
@@ -394,9 +386,9 @@ onMounted(load);
       </section>
 
       <section v-if="record.history" class="text-sm">
-        <UiHeading as="h3" class="font-semibold">{{ t('common.ui.change-history') }}</UiHeading>
-        <ul v-if="record.history.length" class="mt-2 divide-y divide-subtle rounded-md border border-subtle">
-          <li v-for="event in record.history" :key="event.id" class="px-3 py-2">
+        <UiHeading as="h3" class="ui-editor-heading"><UiIcon name="history" decorative />{{ t('common.ui.change-history') }}</UiHeading>
+        <ul v-if="record.history.length" class="mt-2 divide-y divide-subtle">
+          <li v-for="event in record.history" :key="event.id" class="py-2">
             <div class="flex flex-wrap justify-between gap-3">
               <strong class="font-medium">{{ event.action }}</strong>
               <span class="text-secondary">{{ t('admin.ui.administrator-value1-value2', undefined, { value1: (event.actor_id), value2: (displayValue('created_at', event.created_at)) }) }}</span>
@@ -417,12 +409,12 @@ onMounted(load);
         <p v-else class="mt-1 text-muted">{{ t('admin.ui.no-changes-recorded') }}</p>
       </section>
       <section v-if="record.privacy_requests?.length" class="space-y-2 text-sm">
-        <UiHeading as="h3" class="font-semibold">{{ t('admin.ui.privacy-requests') }}</UiHeading>
+        <UiHeading as="h3" class="ui-editor-heading"><UiIcon name="privacy" decorative />{{ t('admin.ui.privacy-requests') }}</UiHeading>
         <div v-for="request in record.privacy_requests" :key="request.id" class="rounded-md border border-subtle p-3">
           <p>{{ displayValue('kind', request.kind, 'privacy_request_kind') }} · {{ displayValue('status', request.status, 'privacy_request_status') }} · {{ displayValue('created_at', request.created_at) }}</p>
           <p v-if="request.resolution_note" class="text-secondary">{{ request.resolution_note }}</p>
           <UiForm validation-route="audience.admin.privacy-requests.update" @submit="resolvePrivacy(request.id, $event)" v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2">
-            <FormField :label="t('admin.ui.review-note')" name="note" class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1">
+            <FormField icon="document" :label="t('admin.ui.review-note')" name="note" class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1">
               <FormInput v-model.trim="form.note" maxlength="1000" />
             </FormField>
             <UiButton icon="confirm" type="submit" value="approved" :disabled="busy || !form.note" variant="secondary">{{ t('admin.ui.approve') }}</UiButton>
@@ -434,9 +426,9 @@ onMounted(load);
       </section>
     </template>
 
-    <UiForm :validation-route="`audience.admin.${path.slice(1)}.update`" :validation-values="payload()" v-if="data && !detailError && Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="update">
-      <FormErrorSummary :errors="actionErrors" :field-ids="{ message: notificationMessageId }" focus-on-error class="w-full" />
-      <FormField :label="t('common.ui.action')" required name="action" class="w-full min-w-0 sm:w-auto sm:min-w-52" :error="actionErrors.action" :loading="busy">
+    <UiForm :validation-route="`audience.admin.${path.slice(1)}.update`" :validation-values="payload()" v-if="data && !detailError && Object.keys(actions).length" class="ui-editor-grid text-sm" @submit="update">
+      <FormErrorSummary :errors="actionErrors" :field-ids="{ message: notificationMessageId }" focus-on-error class="ui-editor-wide" />
+      <FormField :label="t('common.ui.action')" required name="action" class="ui-editor-wide" icon="settings" :error="actionErrors.action" :loading="busy">
         <FormSelect v-model="form.action">
           <template #options>
             <option value="">{{ t('admin.ui.select-an-action') }}</option>
@@ -444,10 +436,10 @@ onMounted(load);
           </template>
         </FormSelect>
       </FormField>
-      <FormField :label="t('common.ui.reason')" v-if="needsNote" required :name="noteField" class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1" :error="actionErrors[noteField]" :loading="busy">
+      <FormField :label="t('common.ui.reason')" v-if="needsNote" required :name="noteField" class="ui-editor-wide" icon="document" :error="actionErrors[noteField]" :loading="busy">
         <FormInput v-model.trim="form.note" maxlength="1000" />
       </FormField>
-      <FormField :label="t('common.ui.role')" v-if="form.action === 'role'" name="role" :error="actionErrors.role" :loading="busy">
+      <FormField :label="t('common.ui.role')" v-if="form.action === 'role'" name="role" icon="profile" :error="actionErrors.role" :loading="busy">
         <FormSelect v-model="form.role">
           <template #options>
             <option value="candidate">{{ t('common.ui.candidate') }}</option>
@@ -456,7 +448,7 @@ onMounted(load);
           </template>
         </FormSelect>
       </FormField>
-      <FormField :label="t('admin.ui.administrator-level')" v-if="form.action === 'role' && form.role === 'admin'" name="admin_level" :error="actionErrors.admin_level" :loading="busy">
+      <FormField :label="t('admin.ui.administrator-level')" v-if="form.action === 'role' && form.role === 'admin'" name="admin_level" icon="security" :error="actionErrors.admin_level" :loading="busy">
         <FormSelect v-model="form.admin_level">
           <template #options>
             <option v-for="level in Object.values(AdminLevel)" :key="level" :value="level">{{ t(`enums.admin_level.${level}.label`) }}</option>
@@ -467,19 +459,19 @@ onMounted(load);
         <FormField icon="notifications" id="admin-notification-category" name="category" :label="t('notifications.category.label')" :error="actionErrors.category" :disabled="busy">
           <FormSelect v-model="form.category" :options="categories.map(value => ({ value, label: t(notificationCategories[value].label) }))" />
         </FormField>
-        <FormField :label="t('common.ui.title')" required name="title" class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1" :error="actionErrors.title" :loading="busy">
+        <FormField :label="t('common.ui.title')" required name="title" icon="document" :error="actionErrors.title" :loading="busy">
           <FormInput v-model.trim="form.title" maxlength="120" />
         </FormField>
-        <FormField :id="notificationMessageId" name="message_document" :label="t('editor.notificationMessage')" class="w-full"
+        <FormField :id="notificationMessageId" name="message_document" icon="notifications" :label="t('editor.notificationMessage')" class="ui-editor-wide"
           :error="actionErrors.message_document ?? actionErrors.message" :disabled="busy" required>
           <FormRichTextEditor v-model="form.message" format="json" />
         </FormField>
       </template>
       <template v-if="form.action === 'assign'">
-        <FormField :label="t('admin.ui.assignee-id')" name="assignee_id" :error="actionErrors.assignee_id" :loading="busy">
+        <FormField :label="t('admin.ui.assignee-id')" name="assignee_id" icon="profile" :error="actionErrors.assignee_id" :loading="busy">
           <FormInput v-model="form.assignee_id" type="number" min="1" />
         </FormField>
-        <FormField :label="t('common.ui.priority')" name="priority" :error="actionErrors.priority" :loading="busy">
+        <FormField :label="t('common.ui.priority')" name="priority" icon="verification" :error="actionErrors.priority" :loading="busy">
           <FormSelect v-model="form.priority">
             <template #options>
               <option v-for="choice in Object.values(ReportPriority)" :key="choice" :value="choice">{{ t(`enums.report_priority.${choice}.label`) }}</option>
@@ -487,22 +479,24 @@ onMounted(load);
           </FormSelect>
         </FormField>
       </template>
-      <UiButton icon="confirm" :disabled="busy || !form.action" type="submit">{{ t('common.ui.apply-action') }}</UiButton>
+      <UiRegion class="ui-editor-actions ui-editor-wide">
+        <UiButton icon="confirm" :disabled="busy || !form.action" type="submit">{{ t('common.ui.apply-action') }}</UiButton>
+      </UiRegion>
     </UiForm>
 
-    <UiForm :validation-route="isApplication ? 'audience.admin.applications.resume' : path === '/moderation' ? 'audience.admin.moderation.message' : 'audience.admin.candidates.contacts'" v-if="data && !detailError && canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="readSensitive">
-      <FormField name="justification" icon="security" :label="t('admin.ui.access-justification')" required class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1">
+    <UiForm :validation-route="isApplication ? 'audience.admin.applications.resume' : path === '/moderation' ? 'audience.admin.moderation.message' : 'audience.admin.candidates.contacts'" v-if="data && !detailError && canReadSensitive" class="ui-editor-grid text-sm" @submit="readSensitive">
+      <FormField name="justification" icon="security" :label="t('admin.ui.access-justification')" required>
         <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
       </FormField>
-      <UiButton icon="security" :disabled="busy" type="submit" variant="secondary">{{ t(sensitiveActionKey) }}</UiButton>
-      <div v-if="sensitive" class="w-full whitespace-pre-wrap rounded-md bg-surface-muted p-3" role="status">{{ sensitive.content ?? [sensitive.email, sensitive.phone].filter(Boolean).join(' · ') }}</div>
+      <UiButton icon="security" class="self-end justify-self-end" :disabled="busy" type="submit" variant="secondary">{{ t(sensitiveActionKey) }}</UiButton>
+      <div v-if="sensitive" class="ui-editor-wide whitespace-pre-wrap rounded-md bg-surface-muted p-3" role="status">{{ sensitive.content ?? [sensitive.email, sensitive.phone].filter(Boolean).join(' · ') }}</div>
     </UiForm>
 
     <UiConfirmDialog :open="deletionId !== null" :title="t('admin.deletion.execute')" :description="t('admin.deletion.description')"
       :confirm-label="t('admin.deletion.execute')" :cancel-label="t('editor.cancel')" :loading="busy"
       :disabled="deletionReason.trim().length < 10" :close-on-confirm="false"
       @update:open="deletionId = null" @confirm="executeDeletion">
-      <FormField icon="document" required :label="t('admin.deletion.justification')" :error="failure">
+      <FormField icon="document" name="justification" required :label="t('admin.deletion.justification')" :error="failure">
         <FormTextarea v-model="deletionReason" rows="3" maxlength="500" />
       </FormField>
     </UiConfirmDialog>
@@ -510,5 +504,10 @@ onMounted(load);
     <p v-if="failure && deletionId === null" role="alert" class="text-sm text-danger">{{ failure }}</p>
     <p v-if="result" role="status" class="text-sm text-success">{{ result }}</p>
   </div>
+  <template v-if="canEdit" #footer>
+    <UiButton v-if="canRemove" icon="delete" variant="danger" aria-haspopup="dialog" :disabled="busy || loading"
+      @click="removalError = ''; removing = true">{{ t('common.ui.remove') }}</UiButton>
+    <UiButton icon="edit" aria-haspopup="dialog" :disabled="busy || loading" @click="editing = true">{{ t('common.ui.edit') }}</UiButton>
+  </template>
   </UiModal>
 </template>

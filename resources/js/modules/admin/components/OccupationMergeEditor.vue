@@ -78,7 +78,7 @@ async function close() {
             <p v-if="preview.blocked" role="status">{{ t('admin.taxonomy.merge.blocked') }}</p>
             <p v-else-if="!options.length" role="status">{{ t('admin.taxonomy.merge.none') }}</p>
             <UiForm v-else validation-route="audience.admin.taxonomy.merge.apply" :validation-route-params="{ entry }"
-                :validation-values="values" class="grid min-w-0 grid-cols-1 gap-3" @submit="save">
+                :validation-values="values" class="ui-editor-form" @submit="save">
                 <FormField id="merge-occupation-target" name="target_id" icon="jobs" :label="t('admin.taxonomy.merge.target')"
                     :disabled="locked" :error="validation.messages('target_id')" required>
                     <FormSelect v-model="target" :options="options" clear-required

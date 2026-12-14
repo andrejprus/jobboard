@@ -95,6 +95,43 @@ describe('professional profile editors', () => {
         expect(wrapper.findAll('form .form-chip').map((chip) => chip.get('span').text())).toEqual(updated);
     });
 
+    it('uses the language code for the flag while retaining localized and legacy names', async () => {
+        const records = [
+            { id: 8, type: 'language', details: { language_code: 'lt', language: 'Lietuvių' }, catalog_labels: { language_code: 'Lithuanian' } },
+            { id: 9, type: 'language', details: { language: 'British Sign Language' } },
+        ];
+        api.get.mockImplementation(async url => url === base + '/profile/entries'
+            ? { data: { data: records, meta: { current_page: 1, last_page: 1 } } } : resources(url));
+        const { wrapper } = await mountApp({ path: '/candidate/profile?section=language', user: USERS.candidate });
+        const titles = wrapper.findAll('.candidate-record-card h3');
+        expect(titles.map((title) => title.text())).toEqual(['Lithuanian', 'British Sign Language']);
+        expect(titles[0].get('img.ui-country-flag').attributes('src')).toMatch(/\/lt\.svg$/);
+        expect(titles[1].find('img.ui-country-flag').exists()).toBe(false);
+    });
+
+    it('moves focus into the named work editor and back to the same entry on cancel', async () => {
+        api.get.mockImplementation(resources);
+        const { wrapper } = await mountApp({ path: '/candidate/profile?section=work', user: USERS.candidate, attachTo: document.body });
+        try {
+            const item = wrapper.get('#candidate-work-1');
+            const trigger = item.findAll('button').find((button) => button.text() === 'Edit');
+            expect(trigger.attributes('aria-describedby')).toBe(item.get('h3').attributes('id'));
+            trigger.element.focus();
+            await trigger.trigger('click');
+            await flushPromises();
+
+            const form = wrapper.get('form[aria-labelledby]');
+            expect(document.activeElement.id).toBe(form.attributes('aria-labelledby'));
+            expect(form.element.contains(document.activeElement)).toBe(true);
+            await form.findAll('button').find((button) => button.text() === 'Cancel').trigger('click');
+            await flushPromises();
+            expect(wrapper.find('form[aria-labelledby]').exists()).toBe(false);
+            expect(document.activeElement).toBe(trigger.element);
+        } finally {
+            wrapper.unmount();
+        }
+    });
+
     it('reorders real work entries and clears the end date for a current position', async () => {
         api.get.mockImplementation(resources);
         api.put.mockResolvedValue({ data: { data: { saved: true } } });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormGroup from '@/components/forms/FormGroup.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, ref, watch } from 'vue';
@@ -59,29 +60,29 @@ const { mutate, error: saveError, isSuccess: saved, isPending: saving, reset } =
 
 <template>
     <UiCard as="section" id="notification-settings" padding="md" class="min-w-0 space-y-4">
-        <UiHeading as="h2" size="md">{{ t('notifications.preferences.title') }}</UiHeading>
+        <UiHeading as="h2" size="md" class="ui-editor-heading"><UiIcon name="notifications" decorative />{{ t('notifications.preferences.title') }}</UiHeading>
         <StateBlock v-if="loading && !draft" state="loading" />
         <StateBlock v-else-if="loadError && !draft" state="error" :message="errorMessage(loadError, t('errors.sectionLoadFailed'))"
             :action-label="t('common.retry')" @action="refetch()" />
-        <UiForm :validation-route="audience === 'employer' ? 'audience.employer.notifications.preferences.update' : 'audience.candidate.notifications.preferences.update'" :validation-values="draft" v-else-if="draft" class="space-y-4" @submit="mutate({ key: queryKey, preferences: draft })">
-            <fieldset :disabled="saving" class="min-w-0 space-y-2" @change="reset()">
-                <legend class="font-semibold text-strong"><UiIcon name="category" class="me-1" decorative /> {{ t('notifications.preferences.inApp') }}</legend>
+        <UiForm :validation-route="audience === 'employer' ? 'audience.employer.notifications.preferences.update' : 'audience.candidate.notifications.preferences.update'" :validation-values="draft" v-else-if="draft" class="ui-editor-form" @submit="mutate({ key: queryKey, preferences: draft })">
+            <FormGroup class="ui-editor-group space-y-2" icon="category" :legend="t('notifications.preferences.inApp')" :disabled="saving" @change="reset()">
                 <p class="text-sm text-secondary">{{ t('notifications.preferences.inAppHint') }}</p>
-                <div class="grid gap-2 sm:grid-cols-2">
+                <div class="ui-editor-grid">
                     <FormCheckbox icon="notifications" v-for="category in categories" :key="category" v-model="draft.in_app[category]"
                         :label="t(notificationCategories[category].label)" />
                 </div>
-            </fieldset>
-            <fieldset :disabled="saving" class="space-y-2" @change="reset()">
-                <legend class="font-semibold text-strong"><UiIcon name="email" class="me-1" decorative /> {{ t('common.ui.email') }}</legend>
+            </FormGroup>
+            <FormGroup class="ui-editor-group space-y-2" icon="email" :legend="t('common.ui.email')" :disabled="saving" @change="reset()">
                 <FormField name="search_digest" :label="t('notifications.preferences.digest')" :description="t('notifications.preferences.digestHint')">
                     <FormSelect v-model="draft.search_digest" :empty-value="DigestFrequency.Off" :options="frequencies" icon="email" />
                 </FormField>
                 <FormCheckbox v-if="Object.hasOwn(draft.email, 'applications')" icon="email" v-model="draft.email.applications" :label="t('employer.settings.applicationEmails')" />
-            </fieldset>
+            </FormGroup>
             <p v-if="saveError" role="alert" class="text-sm text-danger">{{ errorMessage(saveError, t('errors.saveFailed')) }}</p>
             <p v-if="saved" role="status" class="text-sm text-success">{{ t('candidate.settings.notificationsSaved') }}</p>
-            <UiButton icon="save" type="submit" :loading="saving">{{ t('settings.ui.save-notifications') }}</UiButton>
+            <div class="ui-editor-actions">
+                <UiButton icon="save" type="submit" :loading="saving">{{ t('settings.ui.save-notifications') }}</UiButton>
+            </div>
         </UiForm>
     </UiCard>
 </template>

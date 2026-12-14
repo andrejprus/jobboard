@@ -3,6 +3,7 @@ import FormGroup from '@/components/forms/FormGroup.vue';
 import { computed } from 'vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { TranslationDomain } from '@/generated/enums';
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -31,23 +32,25 @@ const domainOptions = computed(() => Object.values(TranslationDomain).map((value
 <template>
   <details class="ui-surface space-y-4 p-5">
     <summary class="cursor-pointer font-semibold">{{ uiText('translations.settings.translator_access') }}</summary>
-    <UiForm validation-route="audience.admin.translation-grants.update" class="space-y-4" @submit="submit">
+    <UiForm validation-route="audience.admin.translation-grants.update" class="ui-editor-form" @submit="submit">
       <FormErrorSummary :errors="errors" focus-on-error />
       <FormField icon="profile" name="user_id" :label="uiText('translations.settings.account_id')" :error="errors.user_id" :loading="busy" required>
         <FormInput v-model="userId" type="number" min="1" />
       </FormField>
       <p>{{ uiText('translations.settings.any_scope') }}</p>
-      <FormGroup class="flex flex-wrap gap-3" icon="languages" :legend="uiText('translations.settings.locales')">
+      <FormGroup class="ui-editor-group" icon="languages" :legend="uiText('translations.settings.locales')">
         <FormField name="locales" :error="grantValidation.messages('locales')" :loading="busy" class="flex flex-wrap gap-3">
           <FormCheckbox icon="languages" v-for="row in languages" :key="row.code" :id="`grant-locales-${row.code}`" v-model="locales" :value="row.code"><UiFlagLabel :locale="row.code" :label="row.native_name ?? row.name" /></FormCheckbox>
         </FormField>
       </FormGroup>
-      <FormGroup class="flex flex-wrap gap-3" icon="link" :legend="uiText('translations.settings.domains')">
+      <FormGroup class="ui-editor-group" icon="link" :legend="uiText('translations.settings.domains')">
         <FormField name="domains" :error="grantValidation.messages('domains')" :loading="busy" class="flex flex-wrap gap-3">
           <FormCheckbox icon="category" v-for="option in domainOptions" :key="option.value" :id="`grant-domains-${option.value}`" v-model="domains" :value="option.value" :label="option.label" />
         </FormField>
       </FormGroup>
-      <UiButton icon="save" type="submit" :disabled="busy">{{ uiText('translations.settings.save_access') }}</UiButton>
+      <UiRegion class="ui-editor-actions">
+        <UiButton icon="save" type="submit" :disabled="busy">{{ uiText('translations.settings.save_access') }}</UiButton>
+      </UiRegion>
       <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
       <p v-if="saved" role="status">{{ uiText('translations.settings.access_saved') }}</p>
     </UiForm>

@@ -18,6 +18,7 @@ import CursorControls from '@/components/navigation/CursorControls.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { useCompanyContext } from '@/composables/employerWorkspace';
 import { errorMessage } from '@/localization/apiErrors';
@@ -147,10 +148,13 @@ onScopeDispose(() => fetchController?.abort());
             </template>
         </PageHeader>
         <UiCard padding="md" class="min-w-0">
-            <UiHeading as="h2" size="md" class="mb-4">{{ t('employer.ui.create-new-alert') }}</UiHeading>
+            <UiHeading as="h2" size="md" class="ui-editor-heading mb-4">
+                <UiIcon name="notifications" decorative />
+                {{ t('employer.ui.create-new-alert') }}
+            </UiHeading>
             <UiText inherit v-if="formError && !Object.keys(formErrors).length" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</UiText>
-            <UiForm validation-route="legacy.alerts.store" :validation-values="values" @submit="createAlert" class="grid min-w-0 gap-4 sm:grid-cols-2">
-                <FormErrorSummary class="sm:col-span-2" :errors="formErrors" focus-on-error data-test="form-error" />
+            <UiForm validation-route="legacy.alerts.store" :validation-values="values" @submit="createAlert" class="ui-editor-grid">
+                <FormErrorSummary class="ui-editor-wide" :errors="formErrors" focus-on-error data-test="form-error" />
                 <FormField icon="notifications" id="alert-name" name="name" :label="t('employer.ui.alert-name')" :error="formErrors.name" :loading="creating" required>
                     <FormInput v-model="newAlert.name" :placeholder="t('employer.alerts.nameExample')" />
                 </FormField>
@@ -160,17 +164,18 @@ onScopeDispose(() => fetchController?.abort());
                 <template v-for="(field, name) in fields" :key="name">
                     <FormField v-if="name !== 'specialization_id' || (criteria.profession_code && occupation.parent(name))"
                         :id="'alert-' + name" :name="'search_criteria.' + name" :label="t(field.label)"
+                        :icon="name === 'specialization_id' ? 'jobs' : undefined"
                         :error="formErrors['search_criteria.' + name]" :loading="creating">
                         <OccupationPicker v-if="name === 'category_key' || name === 'subcategory_code'" v-bind="occupation.picker(name)" />
                         <FormReferenceLookup v-else :model-value="criteria[name]" :kind="field.lookup" :value-key="name.endsWith('_id') ? 'id' : 'code'"
                             :parent-id="occupation.parent(name)" @resolved="occupation.resolved(name, $event)" @selection="occupation.select(name, $event)" />
                     </FormField>
                 </template>
-                <FormField id="alert-skills" name="search_criteria.skills" :label="t('candidate.ui.skills-smart-search')"
+                <FormField icon="skills" id="alert-skills" name="search_criteria.skills" :label="t('candidate.ui.skills-smart-search')"
                     :loading="creating" :error="formErrors['search_criteria.skills']">
                     <FormReferenceLookup v-model="criteria.skills" kind="skills" multiple />
                 </FormField>
-                <UiRegion class="sm:col-span-2">
+                <UiRegion class="ui-editor-actions ui-editor-wide">
                     <UiButton icon="add" type="submit" :loading="creating">
                         {{ t(creating ? 'common.saving' : 'employer.ui.create-alert') }}
                     </UiButton>
@@ -190,9 +195,9 @@ onScopeDispose(() => fetchController?.abort());
                 </UiRegion>
                 <UiRegion layout="actions">
                     <UiButton v-if="canTransfer && (item.keywords || item.filter_labels?.length)"
-                        icon="link" variant="secondary"
+                        icon="link" variant="secondary" aria-haspopup="dialog"
                         @click="confirm(item, true)">{{ t('resumes.alerts.move') }} <UiText as="span" inherit class="sr-only">{{ item.name }}</UiText></UiButton>
-                    <UiButton variant="secondary" icon="delete"
+                    <UiButton variant="ghost" icon="delete" aria-haspopup="dialog"
                         @click="confirm(item)">{{ t('employer.ui.delete') }} <UiText as="span" inherit class="sr-only">{{ item.name }}</UiText></UiButton>
                 </UiRegion>
             </UiRecordList>

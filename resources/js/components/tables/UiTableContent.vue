@@ -49,16 +49,19 @@ watchPostEffect((cleanup) => {
 </script>
 
 <template>
-  <div v-if="cards" class="p-3">
+  <div v-if="cards" class="ui-table-cards">
     <ul v-if="rows.length" role="list" :aria-label="caption" class="grid gap-3" :class="cardGridClass">
       <li v-for="row in rows" :key="row.id" class="min-w-0">
         <slot name="card" :row="row">
-          <details class="ui-table-card rounded-lg border border-subtle">
-            <summary class="ui-table-sort cursor-pointer wrap-anywhere">{{ rowName(row.original) }}</summary>
+          <details class="ui-table-card" :data-selected="row.getIsSelected() || undefined">
+            <summary>
+              <span>{{ rowName(row.original) }}</span>
+              <UiIcon name="lucide:chevron-down" class="ui-table-chevron" decorative />
+            </summary>
             <slot name="select" :row="row" />
-            <dl class="mt-3 grid gap-3 wrap-anywhere">
-              <div v-for="cell in row.getVisibleCells()" :key="cell.id">
-                <dt class="text-sm text-secondary"><UiIcon :name="fieldIcon(cell.column.id)" class="me-1" decorative /> {{ label(cell.column.columnDef.meta) }}</dt>
+            <dl class="ui-table-facts">
+              <div v-for="cell in row.getVisibleCells()" :key="cell.id" :data-column="cell.column.id">
+                <dt><UiIcon :name="fieldIcon(cell.column.id)" decorative /><span>{{ label(cell.column.columnDef.meta) }}</span></dt>
                 <dd><slot name="cell" :row="row.original" :column="cell.column.id" :value="cell.getValue()" /></dd>
               </div>
             </dl>
@@ -79,11 +82,11 @@ watchPostEffect((cleanup) => {
     <table ref="tableElement" class="min-w-full divide-y divide-subtle text-sm" :data-pinned-column="pinned || undefined"
       :data-sticky-selection="selectable && pinned ? true : undefined">
       <caption class="sr-only">{{ caption }}</caption>
-      <thead class="bg-canvas" :class="{ 'ui-table-sticky': stickyHeader }">
+      <thead :class="{ 'ui-table-sticky': stickyHeader }">
         <slot name="heading" />
       </thead>
       <tbody v-if="rows.length" class="divide-y divide-subtle">
-        <tr v-for="row in rows" :key="row.id" class="hover:bg-canvas" data-test="data-row">
+        <tr v-for="row in rows" :key="row.id" :data-selected="row.getIsSelected() || undefined" data-test="data-row">
           <td v-if="selectable" class="ui-table-cell ui-table-selection-cell">
             <slot name="select" :row="row" />
           </td>

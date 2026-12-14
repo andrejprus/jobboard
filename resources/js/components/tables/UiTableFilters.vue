@@ -34,15 +34,16 @@ function applyQuery() {
 </script>
 
 <template>
-  <UiForm class="flex flex-wrap items-start gap-3 border-b border-subtle p-4" :aria-label="t('components.table.filterRecords')" @submit="applyQuery">
-    <FormField icon="search" name="search" v-if="hasSearch" :label="t('common.fields.search')" class="w-full min-w-0 sm:flex-1">
-      <FormSearchActions>
+  <UiForm class="ui-table-filters" :aria-label="t('components.table.filterRecords')" @submit="applyQuery">
+    <FormSearchActions>
+      <FormField v-if="hasSearch" icon="search" name="search" :label="t('common.fields.search')" class="ui-table-search">
         <FormSearchInput v-model="search" :maxlength="searchLimit" :pending="refreshing" :disabled="locked" @clear="applyQuery" />
-        <template #actions><UiButton type="submit" icon="filters" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton></template>
-      </FormSearchActions>
-    </FormField>
-    <slot name="primary-filter" :filters="filters" :set-filter="setFilter" :disabled="locked" />
-    <slot name="filters" :filters="filters" :set-filter="setFilter" :disabled="locked" />
-    <UiButton icon="filters" v-if="!hasSearch && !$slots['primary-filter']" type="submit" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton>
+      </FormField>
+      <slot name="primary-filter" :filters="filters" :set-filter="setFilter" :disabled="locked" />
+      <slot name="filters" :filters="filters" :set-filter="setFilter" :disabled="locked" />
+      <template v-if="hasSearch || !$slots['primary-filter']" #actions>
+        <UiButton type="submit" icon="filters" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton>
+      </template>
+    </FormSearchActions>
   </UiForm>
 </template>

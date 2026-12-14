@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, signIn, horizontalOverflow } from './helpers';
+import { chooseCountry, expectPageReadyForContrast, signIn, horizontalOverflow } from './helpers';
 import { audienceGet, jobFormPath, jsonFrom, responseFor } from './employer-helpers';
 import { pickJobCategory } from './job-picker';
 
@@ -77,6 +77,7 @@ test('job editor keeps location and working conditions through preview, publicat
     await page.getByRole('button', { name: 'Working conditions', exact: true }).click();
     await expect(page.getByLabel('Application deadline', { exact: true })).toHaveValue(deadline);
     await expect(page.getByLabel('Publication ends on', { exact: true })).toHaveValue(expiry);
+    await expectPageReadyForContrast(page);
     const accessibility = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);

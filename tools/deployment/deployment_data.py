@@ -2,6 +2,7 @@ import base64
 from hashlib import sha256
 from ftplib import error_perm
 from http.client import HTTPException
+from http.cookiejar import CookieJar
 import json
 from pathlib import Path, PurePosixPath
 from secrets import token_bytes, token_hex
@@ -13,7 +14,7 @@ import tempfile
 from time import monotonic, time
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPCookieProcessor, HTTPRedirectHandler, ProxyHandler, Request, build_opener
 from uuid import uuid4
 
 
@@ -195,12 +196,15 @@ def collect_data(project, source, destination, application=None):
     return payload, excluded
 
 
-def render_release_handler(body, token, migrate_only=False, *, seed_system=False):
-    if migrate_only and seed_system:
+def render_release_handler(body, token, migrate_only=False, *, seed_system=False, sign_in=False):
+    if sum((migrate_only, seed_system, sign_in)) > 1:
         raise ValueError('Миграции и системное заполнение выполняются отдельными операциями.')
     operation = 'seed-system' if seed_system else 'migrate' if migrate_only else 'merge'
-    engine = (TOOLS / 'merge-release-data.php').read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
-    if operation != 'merge':
+    if sign_in:
+        operation = 'sign-in'
+    template = 'sign-in-publication.php' if sign_in else 'merge-release-data.php'
+    engine = (TOOLS / template).read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
+    if operation in ('migrate', 'seed-system'):
         # Migration and seeding can inspect relationships but must not import user records.
         engine = (r"""use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
@@ -222,13 +226,18 @@ use Illuminate\Database\Eloquent\Model;
 
 def send_data(remote, url, body, *, migrate_only=False, seed_system=False):
     token = token_hex(32)
-    name = f'jobboard-stage-{uuid4().hex}.php'
     handler = render_release_handler(body, token, migrate_only, seed_system=seed_system)
+    return send_release_request(remote, url, body, token, handler)
+
+
+def send_release_request(remote, url, body, token, handler, *, direct=False):
+    name = f'jobboard-stage-{uuid4().hex}.php'
     remote.put_bytes(name, handler.encode())
     try:
         request = Request(f'{url}/{name}', method='POST', data=body,
                           headers={'X-JobBoard-Release-Key': token, 'Content-Type': 'application/json'})
-        with build_opener(NoRedirect()).open(request, timeout=180) as response:
+        opener = build_opener(NoRedirect(), ProxyHandler({})) if direct else build_opener(NoRedirect())
+        with opener.open(request, timeout=180) as response:
             if response.status != 200 or response.geturl() != request.full_url:
                 raise ValueError('Некорректный адрес или статус ответа PHP.')
             result = json.load(response)
@@ -239,6 +248,62 @@ def send_data(remote, url, body, *, migrate_only=False, seed_system=False):
             if not str(error).startswith('550'):
                 raise
     return result
+
+
+SIGN_IN_SITE = 'https://jobboard.prus.dev'
+
+
+def sign_in_proof(project, token):
+    # The publisher has its own encryption key. Only the single-use proof leaves the local kernel.
+    program = r"""
+        require 'vendor/autoload.php';
+        $app = require 'bootstrap/app.php';
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        if (!$app->isLocal() || rtrim(config('app.url'), '/') !== 'https://jobboard.test') exit(1);
+        require $argv[1];
+        echo publicationProof(stream_get_contents(STDIN), '127.0.0.1');
+    """
+    result = subprocess.run(['php', '-r', program, str(TOOLS / 'sign-in-publication.php')], cwd=project,
+                            env={k: v for k, v in os.environ.items() if not k.startswith('DEPLOY_FTP_')},
+                            input=token, text=True, capture_output=True, timeout=30)
+    if result.returncode or not re.fullmatch('[a-f0-9]{64}', result.stdout):
+        raise ValueError('\u041d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u044b \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u043a\u0430\u0440\u0442\u043e\u0447\u043a\u0438 \u0432\u0445\u043e\u0434\u0430 \u0437\u0430\u043a\u0440\u044b\u0442\u043e\u0439 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438.')
+    return result.stdout
+
+
+def sync_sign_in(remote, project, url, *, apply=True):
+    if url != SIGN_IN_SITE:
+        return
+    token = token_hex(32)
+    body = encode({'proof': sign_in_proof(project, token), 'apply': apply})
+    handler = render_release_handler(body, token, sign_in=True)
+    receipt = send_release_request(remote, url, body, token, handler, direct=True)
+    if receipt.get('complete') is not True or not isinstance(receipt.get('network_matches'), bool):
+        raise ValueError('\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u0432\u0435\u0440\u0438\u0442\u044c \u0437\u0430\u043a\u0440\u044b\u0442\u044b\u0439 \u0432\u0445\u043e\u0434. \u042d\u0442\u0430\u043f {}, \u043a\u043e\u0434 {}.'.format(receipt.get('phase'), receipt.get('issue')))
+    if apply and not receipt['network_matches']:
+        raise ValueError('\u041d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d \u0434\u043e\u0441\u0442\u0443\u043f \u043a \u043a\u0430\u0440\u0442\u043e\u0447\u043a\u0430\u043c \u0438\u0437 \u0441\u0435\u0442\u0438 \u043f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u0438.')
+    if apply:
+        verify_sign_in_page(url)
+    return receipt['network_matches']
+
+
+def verify_sign_in_page(url):
+    browser = build_opener(NoRedirect(), ProxyHandler({}), HTTPCookieProcessor(CookieJar()))
+    with browser.open(url + '/login', timeout=30) as page:
+        html = page.read()
+    request = Request(url + '/api/v1/auth/sign-in-options', headers={
+        'Accept': 'application/json', 'Origin': url, 'Referer': url + '/login', 'Sec-Fetch-Site': 'same-origin',
+    })
+    with browser.open(request, timeout=30) as response:
+        if 'no-store' not in response.headers.get('Cache-Control', '').lower():
+            raise ValueError('Ответ с карточками входа не защищён от кеширования.')
+        cards = json.load(response).get('data')
+    if not isinstance(cards, list) or [item.get('cabinet') for item in cards] != ['admin', 'candidate', 'employer']:
+        raise ValueError('Страница входа не получила все три карточки.')
+    for card in cards:
+        password = card.get('password')
+        if not card.get('email') or not isinstance(password, str) or not password or password.encode() in html:
+            raise ValueError('Не пройдена проверка формы входа закрытого сайта.')
 
 
 def release_migrations(release):

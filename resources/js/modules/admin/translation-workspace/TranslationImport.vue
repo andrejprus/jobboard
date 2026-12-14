@@ -121,7 +121,7 @@ onScopeDispose(() => cancellation.abort());
 </script>
 
 <template>
-  <UiModal open size="lg" :busy="busy" :title="t('admin.translations.import')"
+  <UiModal open scrollable editor-icon="import" size="lg" :busy="busy" :title="t('admin.translations.import')"
     :description="t(format === jsonFormat ? 'admin.translations.importHelp' : 'admin.translations.importFileHelp')" @close="$emit('close')">
     <div class="space-y-4">
       <p class="text-sm text-secondary"><UiFlagLabel :locale="locale" /></p>

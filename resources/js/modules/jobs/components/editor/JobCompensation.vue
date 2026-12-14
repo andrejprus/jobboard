@@ -5,7 +5,7 @@ import { useLanguageStore } from '@/stores/language';
 import { computed, shallowRef } from 'vue';
 import { FormCheckbox, FormCurrencyInput, FormField, FormLocationSelect, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
-import { UiHeading } from '@/components/ui';
+import { UiHeading, UiIcon } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
 import JobAdditionalLocations from './JobAdditionalLocations.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
@@ -48,9 +48,9 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <div class="grid gap-6">
-    <section class="grid gap-4">
-      <UiHeading as="h2" size="md">{{ text('workLocation') }}</UiHeading>
+  <div class="ui-editor-form">
+    <section class="ui-editor-form">
+      <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="map" decorative />{{ text('workLocation') }}</UiHeading>
       <JobField v-if="options.company_offices?.length" name="company_office_id" :label="uiText('company.management.vacancyOffice')" :errors="errors">
         <FormSelect icon="companies" v-model="form.company_office_id" :empty-value="null" :placeholder="uiText('candidate.search.select')"
             :options="options.company_offices.map((office) => ({ value: office.id, label: office.name }))"
@@ -61,7 +61,7 @@ const { text: uiText } = useLanguageStore();
           :region-id="fieldId('location.region_id')" :city-id="fieldId('location.city_id')"
           @update:model-value="updateLocation" @selection-change="updateSelection" />
       </FormField>
-      <UiRegion layout="columns">
+      <UiRegion class="ui-editor-grid">
         <JobField v-if="acceptsLegacyName" v-model="form.location.city_name" name="location.city_name" :label="text('legacyCity')"
           :errors="errors" :maxlength="120" :required="form.work_format !== JobWorkMode.Remote" />
         <JobField v-model="form.location.address" name="location.address" :label="uiText('jobForm.fields.address')" :errors="errors" :maxlength="255" />
@@ -86,10 +86,10 @@ const { text: uiText } = useLanguageStore();
       </div>
     </section>
 
-    <section class="grid gap-4">
-      <UiHeading as="h2" size="md">{{ uiText('jobForm.ui.salary') }}</UiHeading>
+    <section class="ui-editor-form">
+      <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="currency" decorative />{{ uiText('jobForm.ui.salary') }}</UiHeading>
       <p class="text-sm text-secondary">{{ uiText('jobForm.salary.amountHint') }}</p>
-      <UiRegion layout="columns">
+      <UiRegion class="ui-editor-grid">
         <JobField v-model="form.salary.min" name="salary.min" :label="uiText('jobForm.ui.minimum-salary')" :errors="errors"
           :control="FormCurrencyInput" :currency="form.salary.currency ?? ''" decimal-text :maxlength="15" />
         <JobField v-model="form.salary.max" name="salary.max" :label="uiText('jobForm.ui.maximum-salary')" :errors="errors"

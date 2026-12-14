@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UiForm from '@/components/forms/UiForm.vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, useId } from 'vue';
 import type { ManagedLanguage } from '@/api/localization';
 import UiImage from '@/components/data-display/UiImage.vue';
 import { imageVariant } from '@/components/data-display/imageVariants';
@@ -21,6 +21,8 @@ const languageOptions = computed(() => (language.languages as ManagedLanguage[])
     .map(({ code, name, native_name }) => ({ value: code, label: native_name ?? name })));
 const page = ref(1);
 const { data: images, meta, loading, error: listError, errorState, load } = useAdminQuery((signal) => listPublicImages({ signal, params: { page: page.value } }));
+const imageFormId = useId();
+const metadataFormId = useId();
 const file = ref<File | null>(null);
 const uploadOpen = ref(false);
 const selected = ref<PublicLibraryImage | null>(null);
@@ -152,12 +154,12 @@ onMounted(load);
             @update:open="deleting = null" @confirm="remove">
             <UiAlert v-if="error" variant="danger" :message="error" announce />
         </UiConfirmDialog>
-        <UiModal :open="uploadOpen || selected !== null" :title="uploadOpen ? t('admin.avatar-media.upload') : t('media.attach')"
+        <UiModal scrollable :editor-icon="uploadOpen ? 'upload' : 'attachment'" :open="uploadOpen || selected !== null" :title="uploadOpen ? t('admin.avatar-media.upload') : t('media.attach')"
             :busy="busy" @close="uploadOpen = false; selected = null">
-            <UiForm :validation-route="uploadOpen ? 'audience.admin.avatar-media.images.store' : 'audience.admin.avatar-media.images.assign'" class="space-y-4" @submit="submit">
+            <UiForm :id="imageFormId" :validation-route="uploadOpen ? 'audience.admin.avatar-media.images.store' : 'audience.admin.avatar-media.images.assign'" class="ui-editor-form" @submit="submit">
                 <UiAlert v-if="error" variant="danger" :message="error" announce />
                 <template v-if="uploadOpen">
-                    <FormField icon="document" :label="t('media.alt')"><FormInput v-model="alt" maxlength="180" /></FormField>
+                    <FormField :name="'alt_text.' + language.current" icon="document" :label="t('media.alt')"><FormInput v-model="alt" maxlength="180" /></FormField>
                     <FormField name="image" icon="photo" :label="t('admin.avatar-media.image-file')" required>
                         <FormImageUpload v-model="file" accept=".jpg,.jpeg,.png,.webp" :max-size="5 * 1024 * 1024" :disabled="busy" @ready="submit" />
                     </FormField>
@@ -168,22 +170,28 @@ onMounted(load);
                     </FormField>
                     <FormField name="target_id" icon="statistics" :label="t('media.targetId')" required><FormInput v-model="targetId" type="number" min="1" /></FormField>
                 </template>
-                <UiButton icon="attachment" v-if="!uploadOpen" type="submit" :loading="busy" :disabled="!targetId">
+            </UiForm>
+            <template #footer>
+                <UiButton icon="close" variant="secondary" :disabled="busy" @click="uploadOpen = false; selected = null">{{ t('editor.cancel') }}</UiButton>
+                <UiButton icon="attachment" v-if="!uploadOpen" type="submit" :form="imageFormId" :loading="busy" :disabled="!targetId">
                     {{ t('media.attach') }}
                 </UiButton>
-            </UiForm>
+            </template>
         </UiModal>
         <UiModal scrollable editor-icon="photo-album" :open="editing !== null" :title="t('common.ui.edit')" :busy="busy" @close="editing = null">
-            <UiForm validation-route="audience.admin.avatar-media.images.update" class="space-y-4" @submit="saveMetadata">
+            <UiForm :id="metadataFormId" validation-route="audience.admin.avatar-media.images.update" class="ui-editor-form" @submit="saveMetadata">
                 <UiAlert v-if="error" variant="danger" :message="error" announce />
                 <FormField name="name" icon="edit" :label="t('common.recordName')" required><FormInput v-model="name" maxlength="150" required /></FormField>
                 <FormField name="locale" icon="document" :label="t('media.altLanguage')" required>
                     <FormSelect :model-value="locale" flag-kind="language" :options="languageOptions"
                         @update:model-value="chooseLocale(String($event))" />
                 </FormField>
-                <FormField icon="document" :label="t('media.alt')"><FormInput v-model="alt" maxlength="180" /></FormField>
-                <UiButton icon="save" type="submit" :loading="busy" :disabled="!name.trim()">{{ t('media.save') }}</UiButton>
+                <FormField name="alt_text" icon="document" :label="t('media.alt')"><FormInput v-model="alt" maxlength="180" /></FormField>
             </UiForm>
+            <template #footer>
+                <UiButton icon="close" variant="secondary" :disabled="busy" @click="editing = null">{{ t('editor.cancel') }}</UiButton>
+                <UiButton icon="save" type="submit" :form="metadataFormId" :loading="busy" :disabled="!name.trim()">{{ t('media.save') }}</UiButton>
+            </template>
         </UiModal>
     </div>
 </template>

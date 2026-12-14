@@ -138,8 +138,8 @@ onMounted(accounts.load);
       </ul>
     </AvatarMediaResults>
 
-    <UiModal :open="editing !== null" :title="t('admin.avatar-media.choose')" :description="editing?.name" :busy="saving" size="lg" @close="editing = null">
-      <div v-if="editing" class="space-y-4">
+    <UiModal scrollable editor-icon="profile" :open="editing !== null" :title="t('admin.avatar-media.choose')" :description="editing?.name" :busy="saving" size="lg" @close="editing = null">
+      <div v-if="editing" class="ui-editor-form">
         <UiAlert v-if="assignmentError" variant="danger" :message="assignmentError" announce />
         <UiRegion layout="toolbar">
           <div class="flex min-w-0 items-center gap-3">

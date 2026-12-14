@@ -51,10 +51,10 @@ function updateGeography(location) {
 </script>
 
 <template>
-    <div class="grid min-w-0 items-start gap-4 sm:grid-cols-2">
+    <div class="ui-editor-grid">
         <FormField :icon="fieldIcon(field)" v-for="([type, limit, labelKey], field) in fields" :id="`company-manager-${prefix}${field}`" :key="field"
             :label="type === 'checkbox' ? undefined : t(labelKey ?? common[field] ?? `company.manager.field.${field}`)"
-            :name="prefix + field" :error="inputError(errors, prefix, field)" :class="{ 'sm:col-span-2': ['geography', 'textarea'].includes(type) }">
+            :name="prefix + field" :error="inputError(errors, prefix, field)" :class="{ 'ui-editor-wide': ['geography', 'textarea'].includes(type) }">
             <FormCheckbox :icon="fieldIcon(field)" v-if="type === 'checkbox'" :model-value="model[field]" @update:model-value="update(field, $event)" :label="t(labelKey ?? common[field] ?? `company.manager.field.${field}`)" />
             <FormCombobox v-else-if="type === 'country'" icon="location" selected-label="" :model-value="model[field]" :options="options[field] ?? []"
                 :placeholder="t('company.manager.select')" @update:model-value="update(field, $event)">

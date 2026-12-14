@@ -1,5 +1,8 @@
 <script setup>
 import { pagePath } from '../../../router/pagePath.ts';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
+import FormGroup from '@/components/forms/FormGroup.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
@@ -278,7 +281,7 @@ onUnmounted(() => catalogRequest?.abort());
 
     <StateBlock v-if="loading" state="loading" layout="form" :title="uiText('candidate.ui.loading-work-preferences')" />
     <StateBlock v-else-if="loadError" state="error" :message="loadError" :action-label="uiText('common.retry')" @action="loadPreferences" />
-    <UiForm validation-route="audience.candidate.preferences.update" :validation-values="{ ...form, search_origin: originState }" :validation-issues="salaryIssues" v-else class="space-y-5" :aria-busy="saving" @submit="save">
+    <UiForm validation-route="audience.candidate.preferences.update" :validation-values="{ ...form, search_origin: originState }" :validation-issues="salaryIssues" v-else class="ui-editor-form" :aria-busy="saving" @submit="save">
       <p v-if="recommendationsEnabled === false" class="rounded-lg bg-info-surface p-3 text-sm text-info">
         {{ uiText('candidate.ui.recommendations-are-disabled-in') }}
         <UiLink :to="embedded ? { name: 'candidate.profile', query: { section: 'privacy' } } : pagePath('candidate.privacy')" purpose="text" class="font-semibold">{{ uiText('navigation.candidate.privacy') }}</UiLink>.
@@ -289,10 +292,10 @@ onUnmounted(() => catalogRequest?.abort());
       </div>
       <FormErrorSummary :errors="errors" :field-ids="fieldIds" :on-field-focus="focusPreference" focus-on-error />
 
-      <fieldset :disabled="saving" class="space-y-5 disabled:opacity-70">
-        <SettingsSection :title="uiText('candidate.ui.roles-and-industries')">
-          <div class="grid items-start gap-4 sm:grid-cols-2">
-            <FormField id="desired_job_title" name="desired_job_title" :label="uiText('candidate.ui.desired-job-title')" :error="matches('desired_job_title')" class="sm:col-span-2">
+      <FormGroup :disabled="saving" class="ui-editor-form disabled:opacity-70">
+        <SettingsSection icon="briefcase" :title="uiText('candidate.ui.roles-and-industries')">
+          <div class="ui-editor-grid">
+            <FormField icon="jobs" id="desired_job_title" name="desired_job_title" :label="uiText('candidate.ui.desired-job-title')" :error="matches('desired_job_title')" class="ui-editor-wide">
               <FormInput v-model.trim="form.desired_job_title" maxlength="150" />
             </FormField>
             <FormField icon="category" id="desired_categories" name="desired_categories" :label="uiText('candidate.ui.job-categories')" :error="matches('desired_categories')">
@@ -306,19 +309,19 @@ onUnmounted(() => catalogRequest?.abort());
             <FormField icon="jobs" id="desired_profession_codes" name="desired_profession_codes" :label="uiText('candidate.preferences.desiredProfessions')" :error="matches('desired_profession_codes')">
               <FormReferenceLookup v-model="form.desired_profession_codes" kind="professions" value-key="code" multiple preserve-legacy />
             </FormField>
-            <FormField id="preferred_industries" name="preferred_industries" :label="uiText('candidate.ui.industries')" :error="matches('preferred_industries')">
+            <FormField icon="companies" id="preferred_industries" name="preferred_industries" :label="uiText('candidate.ui.industries')" :error="matches('preferred_industries')">
               <FormMultiSelect v-model="form.preferred_industries" :options="catalogOptions('preferred_industries')" :size="4" :loading="catalogsLoading" />
             </FormField>
           </div>
         </SettingsSection>
 
-        <SettingsSection :title="geoText('location')">
-          <FormField id="preferred_countries" :error="locationFields.flatMap(({ kind }) => matches(`preferred_${kind}`))">
+        <SettingsSection icon="location" :title="geoText('location')">
+          <FormField icon="location" id="preferred_countries" :error="locationFields.flatMap(({ kind }) => matches(`preferred_${kind}`))">
             <FormLocationSelect v-model="locationChoice" @selection-change="locationDetails = $event" />
           </FormField>
           <UiButton icon="add" variant="secondary" :disabled="!canAddLocation" @click="addLocation">{{ geoText('addPreference') }}</UiButton>
-          <div v-for="{ kind } in locationFields" :key="kind">
-            <template v-if="form[`preferred_${kind}`].length">
+          <template v-for="{ kind } in locationFields" :key="kind">
+            <div v-if="form[`preferred_${kind}`].length">
               <p class="form-label mb-2">{{ geoText(kind) }}</p>
               <InputSelections :items="locationItems(kind)" :label="geoText(kind)" :locked="saving"
                 @remove="removeLocation(kind, $event.value)">
@@ -326,28 +329,28 @@ onUnmounted(() => catalogRequest?.abort());
                   <span class="inline-flex items-center gap-2"><UiCountryFlag :code="item.value" />{{ item.label }}</span>
                 </template>
               </InputSelections>
-            </template>
-          </div>
-          <div class="grid items-start gap-4 sm:grid-cols-2">
-            <FormField id="search_radius" name="search_radius" :label="uiText('candidate.ui.search-radius-km')" :description="uiText('candidate.preferences.radiusHint')" :error="matches('search_radius')">
+            </div>
+          </template>
+          <div class="ui-editor-grid">
+            <FormField icon="map" id="search_radius" name="search_radius" :label="uiText('candidate.ui.search-radius-km')" :description="uiText('candidate.preferences.radiusHint')" :error="matches('search_radius')">
               <FormNumberInput v-model="form.search_radius" :min="0" :max="1000" :step="1" />
             </FormField>
-            <FormField id="remote_work_preference" name="remote_work_preference" :label="uiText('candidate.ui.remote-work-preference')" :error="matches('remote_work_preference')">
+            <FormField icon="remote" id="remote_work_preference" name="remote_work_preference" :label="uiText('candidate.ui.remote-work-preference')" :error="matches('remote_work_preference')">
               <FormSelect v-model="form.remote_work_preference" :empty-value="null" :placeholder="uiText('candidate.ui.no-preference')" :options="localizedOptions(remotePreferences)" />
             </FormField>
           </div>
-          <details :open="matches('search_origin').length > 0 || !!geoError" class="rounded-lg border border-subtle p-3">
-            <summary class="cursor-pointer text-sm font-semibold text-strong">{{ uiText('candidate.ui.search-point-for-distance') }}</summary>
+          <UiDisclosure icon="map" :open="matches('search_origin').length > 0 || !!geoError"
+            :summary="uiText('candidate.ui.search-point-for-distance')">
             <p class="mt-2 text-sm text-muted">{{ uiText('candidate.preferences.coordinatesPrivacy') }}</p>
             <div class="mt-2 flex flex-wrap gap-2">
               <UiButton icon="location" type="button" size="sm" variant="secondary" :disabled="locating" @click="approximateLocation">{{ locating ? uiText('candidate.ui.locating') : uiText('candidate.ui.use-my-approximate-location') }}</UiButton>
             </div>
             <p v-if="geoError" class="mt-2 text-sm text-danger" role="alert">{{ geoError }}</p>
-            <div class="mt-3 grid gap-3 sm:grid-cols-2">
-              <FormField id="search_origin" name="search_origin.latitude" :label="uiText('candidate.ui.approximate-latitude')" :error="errors['search_origin.latitude'] ?? errors.search_origin">
+            <div class="ui-editor-grid mt-3">
+              <FormField icon="location" id="search_origin" name="search_origin.latitude" :label="uiText('candidate.ui.approximate-latitude')" :error="errors['search_origin.latitude'] ?? errors.search_origin">
                 <FormNumberInput v-model="origin.latitude" :min="-90" :max="90" :step="0.001" :clearable="false" />
               </FormField>
-              <FormField id="search_origin_longitude" name="search_origin.longitude" :label="uiText('candidate.ui.approximate-longitude')" :error="errors['search_origin.longitude']">
+              <FormField icon="location" id="search_origin_longitude" name="search_origin.longitude" :label="uiText('candidate.ui.approximate-longitude')" :error="errors['search_origin.longitude']">
                 <FormNumberInput v-model="origin.longitude" :min="-180" :max="180" :step="0.001" :clearable="false">
                   <template #actions="{ id, locked }">
                     <InputActionButton v-if="originState" action="clear" :label="uiText('candidate.ui.clear-location')"
@@ -356,23 +359,21 @@ onUnmounted(() => catalogRequest?.abort());
                 </FormNumberInput>
               </FormField>
             </div>
-          </details>
+          </UiDisclosure>
         </SettingsSection>
 
-        <SettingsSection :title="uiText('candidate.ui.working-arrangements')">
-          <div class="grid gap-4 sm:grid-cols-3">
-            <FormField id="preferred_employment_types" name="preferred_employment_types" :label="uiText('candidate.ui.employment-types')" :error="matches('preferred_employment_types')">
+        <SettingsSection icon="jobs" :title="uiText('candidate.ui.working-arrangements')">
+          <div class="ui-editor-grid">
+            <FormField icon="jobs" id="preferred_employment_types" name="preferred_employment_types" :label="uiText('candidate.ui.employment-types')" :error="matches('preferred_employment_types')">
               <FormMultiSelect v-model="form.preferred_employment_types" :options="catalogOptions('preferred_employment_types')" :size="4" :loading="catalogsLoading" />
             </FormField>
             <FormField icon="location" id="preferred_work_modes" name="preferred_work_modes" :label="uiText('candidate.ui.workplace-types')" :error="matches('preferred_work_modes')">
               <FormMultiSelect v-model="form.preferred_work_modes" :options="catalogOptions('preferred_work_modes')" :size="4" :loading="catalogsLoading" />
             </FormField>
-            <FormField id="preferred_contract_types" name="preferred_contract_types" :label="uiText('candidate.ui.contract-types')" :error="matches('preferred_contract_types')">
+            <FormField icon="document" id="preferred_contract_types" name="preferred_contract_types" :label="uiText('candidate.ui.contract-types')" :error="matches('preferred_contract_types')">
               <FormMultiSelect v-model="form.preferred_contract_types" :options="catalogOptions('preferred_contract_types')" :size="4" :loading="catalogsLoading" />
             </FormField>
-          </div>
-          <div class="grid gap-4 sm:grid-cols-3">
-            <FormField id="preferred_schedule" name="preferred_schedule" :label="uiText('candidate.ui.preferred-schedule')" :error="matches('preferred_schedule')">
+            <FormField icon="calendar" id="preferred_schedule" name="preferred_schedule" :label="uiText('candidate.ui.preferred-schedule')" :error="matches('preferred_schedule')">
               <FormInput v-model.trim="form.preferred_schedule" maxlength="150" />
             </FormField>
             <FormField icon="location" id="willing_to_relocate" name="willing_to_relocate" :label="uiText('candidate.ui.open-to-relocation')" :error="matches('willing_to_relocate')">
@@ -384,8 +385,8 @@ onUnmounted(() => catalogRequest?.abort());
           </div>
         </SettingsSection>
 
-        <SettingsSection :title="uiText('candidate.ui.expected-salary')" :description="uiText('candidate.preferences.salaryCurrencyHint')">
-          <div class="grid items-start gap-4 sm:grid-cols-2">
+        <SettingsSection icon="salary" :title="uiText('candidate.ui.expected-salary')" :description="uiText('candidate.preferences.salaryCurrencyHint')">
+          <div class="ui-editor-grid">
             <FormField icon="salary" id="expected_salary_min" name="expected_salary_min" :label="uiText('candidate.ui.minimum')" :error="matches('expected_salary_min')">
               <FormCurrencyInput v-model="form.expected_salary_min" :currency="form.expected_salary_currency ?? ''" decimal-text maxlength="15" pattern="[0-9]{1,10}([.,][0-9]{1,4})?" />
             </FormField>
@@ -393,39 +394,39 @@ onUnmounted(() => catalogRequest?.abort());
               <FormCurrencyInput v-model="form.expected_salary_max" :currency="form.expected_salary_currency ?? ''" decimal-text maxlength="15" pattern="[0-9]{1,10}([.,][0-9]{1,4})?" />
             </FormField>
           </div>
-          <div class="grid gap-4 sm:grid-cols-3">
+          <div class="ui-editor-grid">
             <FormField icon="currency" id="expected_salary_currency" name="expected_salary_currency" :label="uiText('common.ui.currency')" :error="matches('expected_salary_currency')">
               <FormSelect v-model="form.expected_salary_currency" :empty-value="null" :placeholder="uiText('candidate.ui.select-currency')" :options="catalogOptions('expected_salary_currency')" :loading="catalogsLoading" />
             </FormField>
             <FormField icon="calendar" id="expected_salary_period" name="expected_salary_period" :label="uiText('common.ui.pay-period')" :error="matches('expected_salary_period')">
               <EnumSelect v-model="form.expected_salary_period" :group="PublicEnumGroup.SalaryPeriod" :fallback-keys="salaryPeriodKeys" :empty-value="null" :placeholder="uiText('candidate.ui.select-period')" />
             </FormField>
-            <FormField id="expected_salary_tax_type" name="expected_salary_tax_type" :label="uiText('candidate.ui.tax-basis')" :error="matches('expected_salary_tax_type')">
+            <FormField class="ui-editor-wide" icon="salary" id="expected_salary_tax_type" name="expected_salary_tax_type" :label="uiText('candidate.ui.tax-basis')" :error="matches('expected_salary_tax_type')">
               <FormSelect v-model="form.expected_salary_tax_type" :empty-value="null" :placeholder="uiText('candidate.ui.no-preference')" :options="localizedOptions(salaryTaxTypes)" />
             </FormField>
           </div>
         </SettingsSection>
 
-        <SettingsSection :title="uiText('candidate.ui.availability')">
-          <div class="grid gap-4 sm:grid-cols-3">
-            <FormField id="job_search_status" name="job_search_status" :label="uiText('candidate.ui.job-search-status')" :description="uiText('candidate.preferences.statusHint')" :error="matches('job_search_status')">
+        <SettingsSection icon="calendar" :title="uiText('candidate.ui.availability')">
+          <div class="ui-editor-grid">
+            <FormField class="ui-editor-wide" icon="search" id="job_search_status" name="job_search_status" :label="uiText('candidate.ui.job-search-status')" :description="uiText('candidate.preferences.statusHint')" :error="matches('job_search_status')">
               <EnumSelect v-model="form.job_search_status" :group="PublicEnumGroup.JobSearchStatus" :fallback-keys="searchStatusKeys" :empty-value="null" :placeholder="uiText('candidate.ui.choose-a-status')" />
             </FormField>
             <FormField icon="calendar" id="availability_date" name="availability_date" :label="uiText('candidate.ui.available-from')" :error="matches('availability_date')">
               <FormDatePicker v-model="form.availability_date" />
             </FormField>
-            <FormField id="notice_period" name="notice_period" :label="uiText('candidate.ui.notice-period-days')" :error="matches('notice_period')">
+            <FormField icon="calendar" id="notice_period" name="notice_period" :label="uiText('candidate.ui.notice-period-days')" :error="matches('notice_period')">
               <FormNumberInput v-model="form.notice_period" :min="0" :max="365" :step="1" />
             </FormField>
           </div>
         </SettingsSection>
-      </fieldset>
+      </FormGroup>
 
       <p v-if="saveError" class="rounded-lg bg-danger-surface p-3 text-sm text-danger" role="alert">{{ saveError }}</p>
       <p v-if="confirmation" class="rounded-lg bg-success-surface p-3 text-sm text-success" role="status">{{ confirmation }}</p>
-      <div class="flex justify-end">
+      <UiRegion class="ui-editor-actions">
         <UiButton icon="save" type="submit" :loading="saving" :disabled="!Object.keys(pendingPatch).length">{{ uiText('candidate.ui.save-preferences') }}</UiButton>
-      </div>
+      </UiRegion>
     </UiForm>
   </div>
 </template>

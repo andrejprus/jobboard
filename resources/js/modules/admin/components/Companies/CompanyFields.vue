@@ -45,11 +45,11 @@ function groupError(section) {
 </script>
 
 <template>
-    <div class="grid min-w-0 gap-4 sm:col-span-2">
-        <FormField v-if="creating" icon="profile" name="owner_id" :label="t('admin.record.fields.owner')" required :error="errors.owner_id">
-            <AdminCatalogLookup v-model="form.owner_id" owners />
-        </FormField>
-        <div class="grid min-w-0 items-start gap-4 sm:grid-cols-2">
+    <div class="ui-editor-form">
+        <FormGroup icon="companies" :legend="t('navigation.employer.section.company')" class="ui-editor-group ui-editor-grid">
+            <FormField v-if="creating" class="ui-editor-wide" icon="profile" name="owner_id" :label="t('admin.record.fields.owner')" required :error="errors.owner_id">
+                <AdminCatalogLookup v-model="form.owner_id" owners />
+            </FormField>
             <FormField icon="companies" name="name" :label="t('auth.companyName')" required :error="errors.name">
                 <FormInput v-model.trim="form.name" minlength="2" maxlength="200" />
             </FormField>
@@ -65,7 +65,7 @@ function groupError(section) {
             <FormField icon="statistics" name="company_size" :label="t('company.editor.field.size')" :error="errors.company_size">
                 <EnumSelect v-model="form.company_size" :group="PublicEnumGroup.CompanySize" :empty-value="null" :placeholder="t('company.editor.selectSize')" />
             </FormField>
-        </div>
+        </FormGroup>
         <CompanyManagerFields v-model="form" :fields="identity" :errors="errors" />
         <FormLocationSelect v-model="location" id="admin-company-location" :label="t('geography.registeredCountry')"
             :field-names="{ country: 'country_code', region: 'region_id', city: 'city_id' }" />

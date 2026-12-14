@@ -1,7 +1,7 @@
 <script setup>
 import UiForm from '@/components/forms/UiForm.vue';
 import { CompanyDocumentVisibility, CompanyMediaType } from '@/generated/enums';
-import { computed, nextTick, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref, useId } from 'vue';
 import { removeCompanyImage, uploadCompanyImage } from '@/modules/companies/api';
 import { updateCompanyImageMetadata } from '@/modules/companies/api/mediaMetadata';
 import { useLanguageStore } from '@/stores/language';
@@ -22,6 +22,7 @@ import UiImage from '@/components/data-display/UiImage.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
 import { useUploadProgress } from '@/composables/useUploadProgress';
 
+const formId = useId();
 const props = defineProps({
     items: { type: Array, required: true },
     companyId: { type: Number, required: true },
@@ -200,14 +201,14 @@ async function remove() {
       </ul>
     </div>
   </div>
-  <UiModal v-if="edited" open :title="t('company.media.edit')" size="lg" :busy="Boolean(active)" @update:open="!active && (edited = null)">
-    <UiForm validation-route="audience.employer.company.media.update" :validation-values="edited" class="grid items-start gap-4 sm:grid-cols-2" @submit.stop="saveMetadata">
-      <FormErrorSummary :errors="metadataErrors" class="sm:col-span-2" />
-      <FormField icon="languages" id="media-metadata-locale" :label="t('company.media.translation_language')" class="sm:col-span-2">
+  <UiModal v-if="edited" open scrollable editor-icon="lucide:image" :title="t('company.media.edit')" size="lg" :busy="Boolean(active)" @update:open="!active && (edited = null)">
+    <UiForm :id="formId" validation-route="audience.employer.company.media.update" :validation-values="edited" class="ui-editor-grid" @submit.stop="saveMetadata">
+      <FormErrorSummary :errors="metadataErrors" class="ui-editor-wide" />
+      <FormField icon="languages" id="media-metadata-locale" :label="t('company.media.translation_language')" class="ui-editor-wide">
         <FormSelect v-model="editLocale" :options="locales" :clearable="false" :disabled="Boolean(active)" />
       </FormField>
       <FormField :name="editLocale ? `translations.${editLocale}.${field}` : field" icon="document" v-for="{ field, max } in textFields" :key="field" :id="`media-metadata-${field}`"
-        :label="t(`company.media.${field}`)" :error="sourceError(field)" :class="{ 'sm:col-span-2': field === 'description' }">
+        :label="t(`company.media.${field}`)" :error="sourceError(field)" :class="{ 'ui-editor-wide': field === 'description' }">
         <FormTextarea v-if="field === 'description'" :model-value="editingText[field] ?? ''" :maxlength="max" :disabled="Boolean(active)"
           @update:model-value="changeText(field, $event)" />
         <FormInput v-else :model-value="editingText[field] ?? ''" :maxlength="max" :disabled="Boolean(active)"
@@ -232,12 +233,12 @@ async function remove() {
           <FormSelect v-model="edited.department_id" :options="relationOptions(departments)" :placeholder="t('candidate.ui.choose')" :empty-value="null" :disabled="Boolean(active)" />
         </FormField>
       </template>
-      <FormError v-if="metadataError" :messages="metadataError" class="sm:col-span-2" />
-      <div class="flex flex-wrap justify-end gap-2 sm:col-span-2">
-        <UiButton icon="close" variant="secondary" :disabled="Boolean(active)" @click="edited = null">{{ t('editor.cancel') }}</UiButton>
-        <UiButton type="submit" icon="save" :loading="Boolean(active)">{{ t('company.media.save') }}</UiButton>
-      </div>
+      <FormError v-if="metadataError" :messages="metadataError" class="ui-editor-wide" />
     </UiForm>
+    <template #footer>
+      <UiButton icon="close" variant="secondary" :disabled="Boolean(active)" @click="edited = null">{{ t('editor.cancel') }}</UiButton>
+      <UiButton type="submit" :form="formId" icon="save" :loading="Boolean(active)">{{ t('company.media.save') }}</UiButton>
+    </template>
   </UiModal>
   <UiConfirmDialog v-if="removal" open :title="t('employer.ui.delete')" :description="removal.description"
       :confirm-label="t('employer.ui.delete')" :loading="active === removal.item.id" :disabled="disabled" :close-on-confirm="false"

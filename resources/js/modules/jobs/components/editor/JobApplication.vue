@@ -1,5 +1,6 @@
 <script setup>
 import UiRegion from '@/components/layouts/UiRegion.vue';
+import FormGroup from '@/components/forms/FormGroup.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { ApplicationMethod, ScreeningQuestionType } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
@@ -20,9 +21,9 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <div class="grid gap-6">
-    <section class="grid gap-4">
-      <UiHeading as="h2" size="md">{{ uiText('jobForm.ui.application-method') }}</UiHeading>
+  <div class="ui-editor-form">
+    <section class="ui-editor-form">
+      <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="send" decorative />{{ uiText('jobForm.ui.application-method') }}</UiHeading>
       <JobField v-model="form.application.method" name="application.method" :label="uiText('jobForm.ui.how-candidates-apply')" :errors="errors"
         :control="FormSelect" :options="enumRows(Object.values(ApplicationMethod), uiText, 'jobForm.method.')" required />
       <JobField v-if="form.application.method === ApplicationMethod.External" v-model="form.application.external_url" name="application.external_url"
@@ -34,9 +35,9 @@ const { text: uiText } = useLanguageStore();
       </div>
     </section>
 
-    <section class="grid gap-4">
-      <UiHeading as="h2" size="md">{{ uiText('jobForm.ui.recruitment-contact') }}</UiHeading>
-      <UiRegion layout="columns">
+    <section class="ui-editor-form">
+      <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="phone" decorative />{{ uiText('jobForm.ui.recruitment-contact') }}</UiHeading>
+      <UiRegion class="ui-editor-grid">
         <JobField v-model="form.contact.visibility" name="contact.visibility" :label="uiText('jobForm.ui.contact-visibility')" :errors="errors"
           :control="FormSelect" :options="enumRows(options.contact_visibilities, uiText)" />
         <JobField v-model="form.contact.name" name="contact.name" :label="uiText('jobForm.ui.contact-name')" :errors="errors" :maxlength="150" />
@@ -45,11 +46,10 @@ const { text: uiText } = useLanguageStore();
       </UiRegion>
     </section>
 
-    <fieldset v-if="form.application.method !== ApplicationMethod.External || form.screening_questions.length" class="grid gap-3">
-      <legend class="mb-2 font-semibold"><UiIcon name="document" class="me-1" decorative /> {{ uiText('common.ui.screening-questions') }}</legend>
+    <FormGroup v-if="form.application.method !== ApplicationMethod.External || form.screening_questions.length" class="ui-editor-group grid gap-3" icon="document" :legend="uiText('common.ui.screening-questions')">
       <p v-if="form.application.method === ApplicationMethod.External" class="text-sm text-secondary">{{ uiText('jobForm.application.internalScreeningHint') }}</p>
-      <div v-for="(item, index) in form.screening_questions" :key="item.id ?? index" class="grid gap-3 rounded-md border border-subtle p-4">
-        <div class="flex items-center justify-between gap-3">
+      <div v-for="(item, index) in form.screening_questions" :key="item.id ?? index" class="grid min-w-0 gap-3 rounded-lg bg-surface-muted p-3 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <UiHeading as="h3" class="font-semibold">{{ uiText('common.ui.question-value1', undefined, { value1: (index + 1) }) }}</UiHeading>
           <UiButton icon="delete" variant="ghost" size="sm" :aria-label="uiText('jobForm.questions.remove', undefined, { number: index + 1 })" @click="form.screening_questions.splice(index, 1)">{{ uiText('common.ui.remove') }}</UiButton>
         </div>
@@ -58,7 +58,7 @@ const { text: uiText } = useLanguageStore();
           :options="enumRows(options.question_types, uiText)" />
         <JobField v-if="[ScreeningQuestionType.Single, ScreeningQuestionType.Multiple].includes(item.type)" :name="`screening_questions.${index}.choices`" :label="uiText('jobForm.ui.answer-choices')"
           :description="uiText('jobForm.application.choiceRequirements')" :errors="errors"><FormTextList v-model="item.choices" /></JobField>
-        <UiRegion v-if="item.type === ScreeningQuestionType.Number" layout="columns">
+        <UiRegion v-if="item.type === ScreeningQuestionType.Number" class="ui-editor-grid">
           <JobField v-model="item.min" :name="`screening_questions.${index}.min`" :label="uiText('jobForm.ui.minimum-answer')" :errors="errors" :control="FormNumberInput" step="any" />
           <JobField v-model="item.max" :name="`screening_questions.${index}.max`" :label="uiText('jobForm.ui.maximum-answer')" :errors="errors" :control="FormNumberInput" step="any" />
         </UiRegion>
@@ -67,6 +67,6 @@ const { text: uiText } = useLanguageStore();
         <FormCheckbox icon="document" v-model="item.required" :label="uiText('jobForm.ui.require-an-answer')" />
       </div>
       <UiButton icon="add" v-if="form.application.method !== ApplicationMethod.External" variant="secondary" class="justify-self-start" @click="addQuestion">{{ uiText('jobForm.ui.add-screening-question') }}</UiButton>
-    </fieldset>
+    </FormGroup>
   </div>
 </template>

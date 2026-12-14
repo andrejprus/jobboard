@@ -1,7 +1,8 @@
 <script setup>
 import * as apiRoutes from '@/generated/apiRoutes';
 
-import UiCard from '@/components/ui/UiCard.vue';
+import UiGrid from '@/components/ui/UiGrid.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, ref, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -16,7 +17,8 @@ import { useReferenceOptions } from '@/components/forms/formCatalog';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import FormGroup from '@/components/forms/FormGroup.vue';
 import { fetchGeography } from '@/modules/geography/api';
 import { geographicName } from '@/modules/geography/labels';
 import { formatDate } from '@/localization/format';
@@ -200,9 +202,9 @@ function changeStageTranslation(row, value) {
 </script>
 
 <template>
-    <div class="grid min-w-0 gap-4">
-        <UiCard variant="surface" v-if="company?.profile_completion" class="ui-section-flow p-4">
-            <UiHeading as="h2">{{ t('company.manager.completion') }}</UiHeading>
+    <div class="ui-editor-form">
+        <UiRegion as="section" v-if="company?.profile_completion" class="ui-section-flow rounded-lg bg-surface-muted p-4">
+            <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="statistics" decorative />{{ t('company.manager.completion') }}</UiHeading>
             <UiProgress :value="company.profile_completion.percent" :label="t('company.manager.completion')" show-value />
             <p v-if="company.profile_completion.missing?.length" class="text-sm text-secondary">
                 {{ t('company.manager.missing') }}
@@ -214,23 +216,23 @@ function changeStageTranslation(row, value) {
             <p v-if="company.company_status" class="text-sm text-secondary">
                 {{ t(`enums.company_status.${company.company_status}.label`) }}
             </p>
-        </UiCard>
+        </UiRegion>
 
-        <UiCard variant="surface" class="ui-section-flow p-4" @focusin="needsReferences = true">
-            <UiHeading as="h2">{{ t('company.manager.title') }}</UiHeading>
-            <nav :aria-label="t('company.manager.title')" class="flex flex-wrap gap-3">
+        <UiRegion as="section" layout="flow" @focusin="needsReferences = true">
+            <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="settings" decorative />{{ t('company.manager.title') }}</UiHeading>
+            <UiGrid as="nav" :aria-label="t('company.manager.title')" :columns="4" :gap="2">
                 <UiButton v-for="[section, icon] in sections" :key="section" :href="`#company-management-${section}`"
                     :icon="icon" variant="secondary" size="sm" @click="needsReferences = true">
                     {{ t(`company.manager.section.${section}`) }}
                 </UiButton>
-            </nav>
+            </UiGrid>
             <p v-if="referenceError" role="alert" class="text-sm text-danger">{{ t('errors.actionFailed') }}</p>
-        </UiCard>
+        </UiRegion>
 
-        <fieldset v-for="[section] in sections" :id="`company-management-${section}`" :key="section"
-            class="ui-surface min-w-0 space-y-4 p-4" :disabled="creating && (section in rows || section === 'settings')"
+        <FormGroup v-for="[section, icon] in sections" :id="`company-management-${section}`" :key="section"
+            class="ui-editor-group scroll-mt-20 space-y-4" :icon="icon" :legend="t(`company.manager.section.${section}`)"
+            tabindex="-1" :disabled="creating && (section in rows || section === 'settings')"
             @focusin="needsReferences = true">
-            <legend class="px-2 font-semibold text-strong"><UiIcon name="category" class="me-1" decorative /> {{ t(`company.manager.section.${section}`) }}</legend>
             <p v-if="creating && (section in rows || section === 'settings')" class="text-sm text-secondary">
                 {{ t('company.editor.saveForImages') }}
             </p>
@@ -252,15 +254,17 @@ function changeStageTranslation(row, value) {
                 </template>
             </CompanyManagerRows>
             <template v-else-if="section === 'catalog_selections'">
-                <FormField icon="category" id="company-catalog-kind" :label="t('company.manager.section.catalog_selections')">
-                    <FormSelect v-model="catalogType" :options="catalogKinds.map((value) => ({ value, label: t(`company.manager.catalog.${value}`) }))" />
-                </FormField>
-                <FormField icon="companies" id="company-catalog-reference" :label="t('company.manager.add')">
-                    <FormSelect v-model="selectedReference" :options="currentReferences" :placeholder="t('company.manager.select')"
-                        @update:model-value="addCatalogSelection" />
-                </FormField>
-                <UiCard variant="surface" v-for="row in existingSelections" :key="row.reference_id" class="space-y-3 p-3">
-                    <header class="flex items-center justify-between gap-2">
+                <UiRegion class="ui-editor-grid">
+                    <FormField icon="category" id="company-catalog-kind" :label="t('company.manager.section.catalog_selections')">
+                        <FormSelect v-model="catalogType" :options="catalogKinds.map((value) => ({ value, label: t(`company.manager.catalog.${value}`) }))" />
+                    </FormField>
+                    <FormField icon="companies" id="company-catalog-reference" :label="t('company.manager.add')">
+                        <FormSelect v-model="selectedReference" :options="currentReferences" :placeholder="t('company.manager.select')"
+                            @update:model-value="addCatalogSelection" />
+                    </FormField>
+                </UiRegion>
+                <UiRegion as="section" v-for="row in existingSelections" :key="row.reference_id" class="space-y-3 rounded-lg bg-surface-muted p-3">
+                    <header class="flex flex-wrap items-center justify-between gap-2">
                         <UiHeading as="h3" size="sm">{{ currentReferences.find((entry) => entry.value === row.reference_id)?.label ?? row.reference_id }}</UiHeading>
                         <UiButton variant="secondary" icon="delete" size="sm" @click="removeCatalogSelection(row.reference_id)">{{ t('common.ui.remove') }}</UiButton>
                     </header>
@@ -268,7 +272,7 @@ function changeStageTranslation(row, value) {
                     <CompanyManagerFields v-if="catalogType === 'benefits' || catalogType === 'languages'" v-model="row.details"
                         :fields="catalogType === 'benefits' ? benefitFields : languageFields" :options="ruleOptions" :errors="errors"
                         :prefix="`catalog_selections.${model.catalog_selections.indexOf(row)}.details.`" />
-                </UiCard>
+                </UiRegion>
             </template>
             <template v-else-if="section === 'privacy'">
                 <CompanyManagerFields v-model="model.profile" :fields="{ profile_visibility: ['select'] }" :options="ruleOptions" :errors="errors" />
@@ -295,15 +299,15 @@ function changeStageTranslation(row, value) {
                 </section>
             </template>
             <p v-if="errors?.[section]?.[0]" role="alert" class="text-sm text-danger">{{ errors[section][0] }}</p>
-        </fieldset>
+        </FormGroup>
 
-        <UiCard variant="surface" v-if="company?.profile_history?.length" class="ui-section-flow p-4">
-            <UiHeading as="h2">{{ t('company.manager.history') }}</UiHeading>
+        <UiRegion as="section" v-if="company?.profile_history?.length" layout="flow">
+            <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="calendar" decorative />{{ t('company.manager.history') }}</UiHeading>
             <ol class="grid gap-2 text-sm text-secondary">
                 <li v-for="entry in company.profile_history" :key="entry.id">
                     <time :datetime="entry.created_at">{{ formatDate(entry.created_at, { dateStyle: 'medium', timeStyle: 'short' }, language.current) }}</time>
                 </li>
             </ol>
-        </UiCard>
+        </UiRegion>
     </div>
 </template>

@@ -2,6 +2,7 @@
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue';
 import { FormField, FormRadioGroup, FormSelect, FormTextarea } from '@/components/forms';
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -144,7 +145,7 @@ async function submit() {
                         · {{ formatDate(row.created_at, { dateStyle: 'medium' }, language.current) }}
                     </p>
                 </div>
-                <dl class="grid min-w-0 gap-3 text-sm sm:grid-cols-2">
+                <dl class="ui-editor-grid text-sm">
                     <UiDescriptionItem icon="document" :label="t('candidate.profile.description')" term-class="font-semibold">
                         <span :lang="row.locale" class="whitespace-pre-line">{{ row.description }}</span>
                     </UiDescriptionItem>
@@ -157,7 +158,7 @@ async function submit() {
                     <UiDescriptionItem v-if="row.suggested_skills.length" icon="skills" :label="t('jobForm.professionSuggestion.skills')" term-class="font-semibold">
                         <span :lang="row.locale">{{ row.suggested_skills.join(', ') }}</span>
                     </UiDescriptionItem>
-                    <UiDescriptionItem v-if="row.possible_duplicates.length" icon="comparison" class="sm:col-span-2"
+                    <UiDescriptionItem v-if="row.possible_duplicates.length" icon="comparison" class="ui-editor-wide"
                         :label="t('jobForm.professionSuggestion.duplicates')" term-class="font-semibold">
                         <ul>
                             <li v-for="match in row.possible_duplicates" :key="match.id">{{ match.name }}</li>
@@ -173,7 +174,7 @@ async function submit() {
                     </UiButton>
                 </div>
                 <UiForm v-if="current === row.id" validation-route="audience.admin.profession-suggestions.update"
-                    :validation-route-params="{ suggestion: row.id }" :validation-values="decision" class="grid min-w-0 gap-3" @submit="submit">
+                    :validation-route-params="{ suggestion: row.id }" :validation-values="decision" class="ui-editor-form" @submit="submit">
                     <FormErrorSummary :errors="errors" focus-on-error />
                     <FormField name="status" id="suggestion-decision" icon="verification" :disabled="saving" required :error="validation.messages('status')">
                         <FormRadioGroup v-model="form.action" icon="verification" :options="actions" :label="t('admin.references.professionSuggestions.decision')" />
@@ -188,10 +189,10 @@ async function submit() {
                         <FormTextarea v-model="form.note" maxlength="1500" :rows="3" />
                     </FormField>
                     <p v-if="writeError" role="alert" class="text-sm text-danger">{{ errorMessage(writeError) }}</p>
-                    <div class="flex flex-wrap gap-3">
+                    <UiRegion class="ui-editor-actions">
                         <UiButton icon="save" type="submit" :loading="saving" :disabled="loading">{{ t('admin.references.professionSuggestions.save') }}</UiButton>
                         <UiButton icon="close" type="button" variant="secondary" :disabled="saving" @click="review()">{{ t('editor.cancel') }}</UiButton>
-                    </div>
+                    </UiRegion>
                 </UiForm>
             </article>
             <UiPagination v-if="result" v-model:page="page" :disabled="saving || loading" :last-page="result.meta.last_page"

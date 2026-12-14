@@ -158,7 +158,7 @@ async function save() {
         <UiButton icon="link" type="button" variant="secondary" :aria-expanded="enabled" :disabled="locked || dirty" @click="enabled = !enabled">
             {{ t('admin.references.occupationLinks.title') }}
         </UiButton>
-        <UiForm validation-route="audience.admin.references.professions.links.update" v-if="enabled" class="grid gap-3"
+        <UiForm validation-route="audience.admin.references.professions.links.update" v-if="enabled" class="ui-editor-form"
             :validation-route-params="{ profession, linkKind: type.value }" :validation-values="input" @submit="save">
             <FormField icon="category" id="occupation-link-kind" name="linkKind" :label="t('admin.references.occupationLinks.kind')" :disabled="locked || dirty">
                 <FormSelect v-model="kind" :options="available.map(({ value, label }) => ({ value, label: t(label) }))" :clearable="false" />
@@ -176,7 +176,7 @@ async function save() {
             <p v-if="lookupFailed || draft.failed.value" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
             <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
             <p v-if="saved" role="status">{{ t('admin.references.occupationLinks.saved') }}</p>
-            <UiRegion layout="actions">
+            <UiRegion v-if="revision || failure || lookupFailed || draft.failed.value" class="ui-editor-actions">
                 <UiButton icon="save" v-if="revision" type="submit" :disabled="!dirty || locked" :loading="saving">{{ t('admin.references.occupationLinks.save') }}</UiButton>
                 <UiButton icon="close" v-if="dirty" type="button" variant="secondary" :disabled="locked" @click="choose(original)">{{ t('editor.cancel') }}</UiButton>
                 <UiButton icon="refresh" v-if="failure || lookupFailed || draft.failed.value" type="button" variant="secondary"

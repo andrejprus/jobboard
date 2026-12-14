@@ -11,7 +11,7 @@ import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
 import CompanyQualityPanel from '../components/CompanyQualityPanel.vue';
-import FormSearchActions from '@/components/forms/FormSearchActions.vue';
+import CatalogValue from '../components/CatalogValue.vue';
 import { FormField, FormInput, FormSelect } from '@/components/forms';
 import UiModal from '@/components/overlays/UiModal.vue';
 import { formatNumber } from '@/localization/format';
@@ -19,14 +19,14 @@ import UiButton from '@/components/ui/UiButton.vue';
 import { ModerationStatus } from '@/generated/enums';
 import { exportUsers as downloadUsers, listCatalog } from '@/modules/admin/api';
 import { useLanguageStore } from '@/stores/language';
-import { computed, onScopeDispose, reactive, ref, watch } from 'vue';
+import { computed, onScopeDispose, reactive, ref, useId, watch } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import AdminRecordDetail from '../components/AdminRecordDetail.vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useCopy } from '../../../localization/cabinets/admin';
-import { catalogs, readableValue } from '../workbench';
+import { catalogs, readableValue, statusGroups } from '../workbench';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import { download } from '../download';
 
@@ -41,15 +41,6 @@ const referenceId = computed(() => {
         && /^[1-9]\d*$/.test(key) && Number.isSafeInteger(Number(key)) ? Number(key) : undefined;
 });
 const { text: uiText } = language;
-const statusGroups = {
-    users: 'account_status',
-    candidates: 'candidate_admin_status',
-    companies: 'company_verification_status',
-    verification: 'company_verification_status',
-    jobs: 'job_lifecycle',
-    applications: 'application_status',
-    moderation: 'report_status',
-};
 const definition = computed(() => props.page === 'verification' ? { ...catalogs.companies, ...catalogs.verification } : catalogs[props.page]);
 const pagination = reactive({ page: 1, sort: undefined, direction: 'desc' });
 const sort = computed(() => ({ key: pagination.sort, dir: pagination.direction }));
@@ -87,6 +78,7 @@ const tableQuery = computed(() => ({
     search: definition.value.search ? applied.value.search : undefined,
     filters: { status: applied.value.status, role: applied.value.role, moderation_status: applied.value.moderation_status, company_status: applied.value.company_status },
 }));
+const exportFormId = useId();
 const exportSelection = ref(null);
 const exportDescription = computed(() => {
     if (!exportSelection.value) return '';
@@ -105,15 +97,15 @@ const columns = computed(() => definition.value.detail
     : definition.value.columns);
 const statusOptions = computed(() => enumChoices(statusGroups[props.page], definition.value.statuses));
 const moderationOptions = computed(() => enumChoices('moderation_status', Object.values(ModerationStatus)));
-const rowLabel = (row) => row.name ?? row.title ?? row.id;
+function rowLabel(row) {
+    if (row.name || row.title) return row.name || row.title;
+    const identifier = uiText('admin.record.identifier', undefined, { id: row.id });
+    const subject = row.job ?? row.action ?? (row.target_type && readableValue('target_type', row.target_type, language));
+    return subject ? [subject, identifier].join(' · ') : identifier;
+}
 
 function enumChoices(group, values = []) {
     return values.map((value) => ({ value, label: readableValue(group, value, language, group) }));
-}
-
-function displayValue(key, value) {
-    const group = key === 'status' ? statusGroups[props.page] : undefined;
-    return readableValue(key, value, language, group);
 }
 
 const { data, meta, loading, error, errorState, load } = useAdminQuery((signal) => listCatalog(definition.value.list(), {
@@ -240,7 +232,7 @@ watch([() => props.page, referenceId], () => {
       <template v-if="canCreate || canExport || page === 'companies'" #actions>
         <UiButton v-if="canCreate" icon="add" aria-haspopup="dialog" :disabled="loading"
           @click="notice = ''; creating = true">{{ uiText('admin.ui.add-entry') }}</UiButton>
-        <UiButton v-if="canExport" icon="export" variant="secondary" :loading="countingExport" @click="confirmCatalogExport">{{ uiText('admin.ui.export-csv') }}</UiButton>
+        <UiButton v-if="canExport" icon="export" aria-haspopup="dialog" variant="secondary" :loading="countingExport" @click="confirmCatalogExport">{{ uiText('admin.ui.export-csv') }}</UiButton>
         <UiButton v-if="page === 'companies'" icon="audit" variant="secondary" :aria-expanded="showCompanyQuality" @click="showCompanyQuality = !showCompanyQuality">
           {{ uiText('company.management.quality') }}
         </UiButton>
@@ -251,19 +243,19 @@ watch([() => props.page, referenceId], () => {
     <TaxonomyContext v-if="referenceId" :entry="referenceId" :catalog="page" />
     <CompanyQualityPanel v-if="page === 'companies' && showCompanyQuality" />
 
-    <UiModal v-if="exportSelection" open :title="uiText(exportSelection.title)" :busy="exporting" :close-on-backdrop="false"
+    <UiModal v-if="exportSelection" open scrollable editor-icon="export" :title="uiText(exportSelection.title)" :busy="exporting" :close-on-backdrop="false"
       :description="exportDescription"
       @close="cancelExport">
-      <UiForm validation-route="audience.admin.users.export" class="space-y-4" @submit="exportUsers">
+      <UiForm :id="exportFormId" validation-route="audience.admin.users.export" class="ui-editor-form" @submit="exportUsers">
         <FormField name="justification" icon="document" :label="uiText('admin.ui.export-justification')" required>
           <FormInput v-model.trim="justification" minlength="10" maxlength="500" :disabled="exporting" />
         </FormField>
         <UiText inherit v-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</UiText>
-        <UiRegion class="flex flex-wrap justify-end gap-2">
-          <UiButton icon="close" variant="secondary" data-autofocus :disabled="exporting" @click="cancelExport">{{ uiText('editor.cancel') }}</UiButton>
-          <UiButton icon="download" type="submit" :loading="exporting" :disabled="justification.length < 10 || !exportSelection.count">{{ uiText('admin.ui.download-catalog') }}</UiButton>
-        </UiRegion>
       </UiForm>
+      <template #footer>
+        <UiButton icon="close" variant="secondary" data-autofocus :disabled="exporting" @click="cancelExport">{{ uiText('editor.cancel') }}</UiButton>
+        <UiButton icon="download" type="submit" :form="exportFormId" :loading="exporting" :disabled="justification.length < 10 || !exportSelection.count">{{ uiText('admin.ui.download-catalog') }}</UiButton>
+      </template>
     </UiModal>
     <UiText inherit v-else-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</UiText>
 
@@ -276,30 +268,28 @@ watch([() => props.page, referenceId], () => {
       @apply-query="applyQuery" @retry="load" @sort="applySort" @update:page="showPage">
       <template v-if="definition.statuses && tab?.field !== 'status'" #primary-filter="{ filters, setFilter, disabled }">
         <FormField icon="verification" name="status" :label="uiText(editorKind === 'companies' ? 'navigation.admin.verification' : 'common.ui.status')">
-          <FormSearchActions>
-            <FormSelect :model-value="filters.status" :options="statusOptions" :placeholder="uiText('common.ui.all-statuses')"
+          <FormSelect :model-value="filters.status" :options="statusOptions" :placeholder="uiText('common.ui.all-statuses')"
             :disabled="disabled" @update:model-value="setFilter('status', $event)" />
-          </FormSearchActions>
         </FormField>
       </template>
       <template #filters="{ filters, setFilter, disabled }">
-        <FormField icon="security" v-if="page === 'jobs'" :label="uiText('navigation.admin.moderation')">
+        <FormField icon="security" name="moderation_status" v-if="page === 'jobs'" :label="uiText('navigation.admin.moderation')">
           <FormSelect :model-value="filters.moderation_status" :options="moderationOptions" :placeholder="uiText('admin.ui.all-decisions')"
             :disabled="disabled" @update:model-value="setFilter('moderation_status', $event)" />
         </FormField>
       </template>
       <template v-if="canExport" #bulk="{ ids, count, disabled }">
-        <UiButton icon="export" v-if="count" variant="secondary" :disabled="disabled || countingExport"
+        <UiButton icon="export" aria-haspopup="dialog" v-if="count" variant="secondary" :disabled="disabled || countingExport"
           @click="openExport({ ids: [...ids], count, title: 'admin.ui.export-selected' })">
           {{ uiText('admin.ui.export-selected') }}
         </UiButton>
       </template>
       <template v-for="column in definition.columns" :key="column.key" #[`cell-${column.key}`]="{ row, value }">
-        <CatalogIdentity v-if="['users', 'candidates'].includes(page) && column.key === 'name'" :name="row.name"
-          :avatar="row.avatar_url" :label="displayValue(column.key, value)" />
+        <CatalogIdentity v-if="['users', 'candidates'].includes(page) && column.key === 'name'" :name="readableValue(column.key, value, language)"
+          :avatar="row.avatar_url" />
         <CatalogIdentity v-else-if="page === 'audit-log' && column.key === 'actor_id' && row.actor?.name"
-          :name="row.actor.name" :avatar="row.actor.avatar_url" :detail="displayValue(column.key, value)" />
-        <template v-else>{{ displayValue(column.key, value) }}</template>
+          :name="row.actor.name" :avatar="row.actor.avatar_url" :detail="String(readableValue(column.key, value, language))" />
+        <CatalogValue v-else :kind="page" :field="column.key" :value="value" />
       </template>
       <template #cell-detail="{ row, disabled }">
         <UiButton icon="view" type="button" variant="secondary" size="sm" :disabled="disabled" aria-haspopup="dialog" @click="selected = row">{{ uiText('common.ui.open') }}</UiButton>

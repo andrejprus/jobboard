@@ -43,9 +43,9 @@ const changes = computed(() => Object.entries(detail.changes ?? {}).flatMap(([ke
 </script>
 
 <template>
-    <UiModal scrollable open :title="title" size="lg" @close="$emit('close')">
-        <UiRegion class="space-y-4">
-            <UiDescriptionList class="grid gap-3 sm:grid-cols-2">
+    <UiModal scrollable open editor-icon="search" :title="title" size="lg" @close="$emit('close')">
+        <UiRegion class="ui-editor-form">
+            <UiDescriptionList class="ui-editor-grid">
                 <UiDescriptionItem v-for="key in fields" :key="key" class="min-w-0" term-class="text-sm text-secondary"
                     value-class="wrap-anywhere" :icon="fieldIcon(key)" :label="fieldLabel(key)">
                     {{ valueLabel(key, detail[key]) }}
@@ -56,11 +56,11 @@ const changes = computed(() => Object.entries(detail.changes ?? {}).flatMap(([ke
                     <template v-else>{{ valueLabel(key, value) }}</template>
                 </UiDescriptionItem>
             </UiDescriptionList>
-            <UiRegion v-for="change in changes" :key="change.key" class="space-y-2 rounded-lg border border-subtle bg-surface-muted p-3">
-                <UiHeading as="h3" class="flex items-center gap-2">
+            <UiRegion v-for="change in changes" :key="change.key" class="space-y-2 border-t border-subtle pt-4">
+                <UiHeading as="h3" class="ui-editor-heading">
                     <UiIcon :name="fieldIcon(change.key)" decorative />{{ label(change.key) }}
                 </UiHeading>
-                <UiDescriptionList class="grid gap-3 sm:grid-cols-2">
+                <UiDescriptionList class="ui-editor-grid">
                     <UiDescriptionItem v-for="side in ['before', 'after']" :key="side" class="min-w-0" term-class="text-sm text-secondary"
                         value-class="whitespace-pre-wrap wrap-anywhere" :icon="side === 'before' ? 'history' : 'forward'" :label="t(`seo_admin.${side}`)">
                         <UiFlagLabel v-if="change.key === 'locale' && change[side]" :locale="change[side]" />

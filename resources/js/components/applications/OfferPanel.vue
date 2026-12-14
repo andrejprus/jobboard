@@ -129,7 +129,7 @@ function reload() {
             <FormField name="expires_on" icon="calendar" :label="label('deadline')" :error="errors.expires_on" required :disabled="saving">
                 <FormInput v-model="form.expires_on" type="date" />
             </FormField>
-            <div class="flex flex-wrap gap-2">
+            <div class="ui-editor-actions">
                 <UiButton icon="save" type="submit" :loading="saving" :loading-label="label('loading')">{{ label('save') }}</UiButton>
                 <UiButton icon="close" variant="secondary" :disabled="saving" @click="form = null">{{ label('cancel') }}</UiButton>
             </div>

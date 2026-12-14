@@ -1,11 +1,10 @@
 <script setup>
-import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import { pagePath } from '../../../router/pagePath.ts';
 import UiForm from '@/components/forms/UiForm.vue';
 import { JobCommand, JobFormIntent } from '@/generated/enums';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { bulkChangeJobLifecycle, changeJobLifecycle, duplicateJob, saveMatchingRequirements } from '@/modules/jobs/api';
 import { useLanguageStore } from '@/stores/language';
@@ -28,6 +27,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'updated']);
 const router = useRouter();
+const formId = useId();
 const language = useLanguageStore();
 const { text: t } = language;
 const action = ref(props.bulkAction || '');
@@ -50,6 +50,7 @@ const recruiterOptions = computed(() => {
 const title = computed(() => action.value ? t(jobActionLabels[action.value]) : t('common.ui.actions'));
 const isBulk = computed(() => props.ids.length > 0);
 const needsConfirmation = computed(() => jobBulkActions.includes(action.value));
+const confirming = computed(() => action.value === 'assign' || needsConfirmation.value);
 const salary = computed(() => formatJobSalary(
     props.job?.salary, props.job?.salary_range, props.job?.currency, language.current, t,
 ));
@@ -82,7 +83,7 @@ function choose(next) {
 }
 
 function apply() {
-    submit(async () => {
+    return submit(async () => {
         if (action.value === 'assign') {
             await saveMatchingRequirements(props.job.id, { assigned_to: assignee.value }, { params: query });
         } else {
@@ -102,8 +103,7 @@ function apply() {
 </script>
 
 <template>
-  <UiModal open :title="title" :close-label="t('common.ui.close')" :busy="saving" @close="emit('close')">
-    <p v-if="job" class="mb-4 wrap-anywhere font-semibold text-strong">{{ job.title }}</p>
+  <UiModal open scrollable :editor-icon="jobActionIcons[action] || 'more'" :title="title" :description="job?.title" :close-label="t('common.ui.close')" :busy="saving" @close="emit('close')">
     <div v-if="!action" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
       <UiButton :icon="jobActionIcons[name]" v-for="name in job.actions" :key="name" variant="secondary" @click="choose(name)">{{ t(jobActionLabels[name]) }}</UiButton>
     </div>
@@ -114,7 +114,9 @@ function apply() {
         <RichTextContent :value="preview.data.value.form?.description ?? preview.data.value.description" class="wrap-anywhere text-strong" />
       </div>
     </WorkspaceStatus>
-    <UiForm :validation-route="action === 'assign' ? 'audience.employer.jobs.recruitment.update' : isBulk ? 'audience.employer.jobs.bulk-actions' : 'audience.employer.jobs.action'" :validation-values="{ action, assigned_to: assignee, expires_at: expires }" v-else-if="action === 'assign' || needsConfirmation" class="space-y-4" @submit="apply">
+    <UiForm v-else-if="confirming" :id="formId" class="ui-editor-form"
+      :validation-route="action === 'assign' ? 'audience.employer.jobs.recruitment.update' : isBulk ? 'audience.employer.jobs.bulk-actions' : 'audience.employer.jobs.action'"
+      :validation-values="{ action, assigned_to: assignee, expires_at: expires }" @submit="apply">
       <p v-if="isBulk" class="text-secondary">{{ t('employer.jobs.selectionCount', undefined, { count: ids.length }) }}</p>
       <template v-if="action === 'assign'">
         <FormField name="assigned_to" icon="candidates" id="job-manage-recruiter" :label="t('common.ui.responsible-recruiter')" :error="errors.assigned_to">
@@ -130,18 +132,18 @@ function apply() {
         <FormDatePicker v-model="expires" :disabled="saving" />
       </FormField>
       <OperationNotice :notice="''" :problem="problem" />
-      <UiRegion layout="actions">
-        <UiButton icon="close" variant="secondary" :disabled="saving" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
-        <UiButton icon="candidate" type="submit" :loading="saving" :loading-label="t('common.ui.loading')"
-          :disabled="action === 'assign' && (recruiters.loading.value || Boolean(recruiters.error.value)) || action === JobCommand.Extend && !expires">
-          {{ action === 'assign' ? t('employer.ui.assign-recruiter') : t('common.ui.apply-action') }}
-        </UiButton>
-      </UiRegion>
     </UiForm>
     <template v-else-if="action === JobCommand.Copy">
       <p v-if="saving" role="status">{{ t('common.ui.loading') }}</p>
       <OperationNotice :notice="''" :problem="problem" />
       <UiButton icon="refresh" v-if="problem" variant="secondary" @click="choose(JobCommand.Copy)">{{ t('jobs.search.retry') }}</UiButton>
+    </template>
+    <template v-if="confirming" #footer>
+        <UiButton icon="close" variant="secondary" :disabled="saving" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
+        <UiButton :icon="jobActionIcons[action]" :form="formId" type="submit" :loading="saving" :loading-label="t('common.ui.loading')"
+          :disabled="action === 'assign' && (recruiters.loading.value || Boolean(recruiters.error.value)) || action === JobCommand.Extend && !expires">
+          {{ action === 'assign' ? t('employer.ui.assign-recruiter') : t('common.ui.apply-action') }}
+        </UiButton>
     </template>
   </UiModal>
 </template>

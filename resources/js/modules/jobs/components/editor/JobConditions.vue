@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import { ProbationPeriodUnit } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { FormCheckbox, FormDatePicker, FormNumberInput, FormSelect } from '@/components/forms';
-import { UiHeading } from '@/components/ui';
+import { UiHeading, UiIcon } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
 import { enumRows, optionRows } from '../../schemas/jobFormFields';
 import { deadlineInputValue, deadlineTimestamp } from '../../utils/jobDates';
@@ -26,9 +26,9 @@ const probationLimit = () => props.options.probation_limits?.[props.form.conditi
 </script>
 
 <template>
-  <section class="grid gap-4">
-    <UiHeading as="h2" size="md">{{ uiText('company.public.field.work_conditions') }}</UiHeading>
-    <UiRegion layout="columns">
+  <section class="ui-editor-form">
+    <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="calendar" decorative />{{ uiText('company.public.field.work_conditions') }}</UiHeading>
+    <UiRegion class="ui-editor-grid">
       <JobField v-model="form.conditions.weekly_hours" name="conditions.weekly_hours" :label="uiText('jobForm.ui.hours-per-week')"
         :control="FormNumberInput" :max="168" step="any" :errors="errors" />
       <JobField v-model="form.conditions.schedule" name="conditions.schedule" :label="uiText('jobForm.ui.work-schedule')" :maxlength="150" :errors="errors" />

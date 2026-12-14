@@ -32,7 +32,7 @@ onScopeDispose(() => request.abort());
 </script>
 
 <template>
-  <UiModal open size="lg" :busy="loading" :title="t('admin.translations.audit')" @close="$emit('close')">
+  <UiModal open scrollable editor-icon="audit" size="lg" :busy="loading" :title="t('admin.translations.audit')" @close="$emit('close')">
     <UiAlert v-if="failure" variant="danger" :message="failure" announce />
     <div v-if="report" class="space-y-5">
       <UiProgress :value="report.counts.translated" :max="report.counts.total" :label="t('admin.translations.languageCoverage')" show-value />
@@ -45,7 +45,7 @@ onScopeDispose(() => request.abort());
         </UiDescriptionItem>
       </dl>
       <p v-if="!report.registry_available" class="text-sm text-secondary">{{ t('admin.translations.noUsageRegistry') }}</p>
-      <ul class="grid gap-3 sm:grid-cols-2">
+      <ul class="ui-editor-grid">
         <li v-for="domainReport in report.domains" :key="domainReport.domain">
           <UiProgress :value="domainReport.translated" :max="domainReport.total" :label="t(`admin.translations.domain.${domainReport.domain}`, domainReport.domain)" show-value />
         </li>

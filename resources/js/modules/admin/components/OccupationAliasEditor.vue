@@ -2,6 +2,7 @@
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { FormCheckbox, FormField, FormInput, FormSelect } from '@/components/forms';
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -82,7 +83,7 @@ async function save() {
         <template v-if="enabled">
             <UiForm :validation-route="original ? 'audience.admin.taxonomy.aliases.update' : 'audience.admin.taxonomy.aliases.store'"
                 :validation-route-params="{ entry, synonym: original?.id }" :validation-values="values"
-                class="grid gap-3 md:grid-cols-2" @submit="save">
+                class="ui-editor-grid" @submit="save">
                 <FormField id="occupation-alias-locale" name="locale" icon="languages" :label="t('candidate.profile.occupationLanguage')"
                     :error="validation.messages('locale')" :disabled="editing || locked">
                     <FormSelect v-model="locale" :options="locales" :clearable="false" />
@@ -100,13 +101,13 @@ async function save() {
                     :error="validation.messages('active')" :disabled="locked">
                     <FormCheckbox v-model="active" icon="verification" :label="t('common.ui.active')" />
                 </FormField>
-                <div class="flex flex-wrap gap-2 md:col-span-2">
+                <UiRegion class="ui-editor-actions ui-editor-wide">
                     <UiButton type="submit" :icon="original ? 'save' : 'add'" :disabled="locked || !name.trim()" :loading="saving">
                         {{ t(original ? 'admin.ui.save-entry' : 'admin.ui.add-entry') }}
                     </UiButton>
                     <UiButton v-if="editing" type="button" variant="secondary" icon="close" :disabled="locked"
                         @click="reset()">{{ t('editor.cancel') }}</UiButton>
-                </div>
+                </UiRegion>
             </UiForm>
             <p v-if="message" role="alert" class="text-danger">{{ message }}</p>
             <p v-if="saved && !loading && !readError" role="status">{{ t('admin.taxonomy.aliasSaved') }}</p>

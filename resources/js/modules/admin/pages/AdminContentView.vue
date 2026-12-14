@@ -207,7 +207,7 @@ const { text: uiText } = useLanguageStore();
       :description="faq ? uiText('admin.faq.description') : copy.pages.content.description">
       <template #actions>
         <UiButton icon="view" v-if="faq" :to="{ name: 'faq' }" variant="secondary">{{ uiText('admin.faq.open') }}</UiButton>
-        <UiButton icon="add" v-else @click="edit()">{{ uiText('admin.ui.new-content') }}</UiButton>
+        <UiButton icon="add" v-else aria-haspopup="dialog" @click="edit()">{{ uiText('admin.ui.new-content') }}</UiButton>
       </template>
     </AdminPageHeader>
     <UiAlert v-if="saved" variant="success" :message="uiText('admin.content.saved')" announce />
@@ -218,31 +218,31 @@ const { text: uiText } = useLanguageStore();
       :page="meta?.current_page ?? 1" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" @retry="load" @update:page="showPage">
       <template #cell-locale="{ value }"><UiFlagLabel :locale="value" :label="value" /></template>
       <template #cell-published_at="{ value }">{{ value ? uiText('common.ui.published') : uiText('offers.status.draft') }}</template>
-      <template #cell-edit="{ row }"><UiButton icon="edit" variant="secondary" size="sm" @click="edit(row)">{{ uiText('common.ui.edit') }}</UiButton></template>
+      <template #cell-edit="{ row }"><UiButton icon="edit" variant="secondary" size="sm" aria-haspopup="dialog" @click="edit(row)">{{ uiText('common.ui.edit') }}</UiButton></template>
     </UiDataTable>
     <UiModal v-if="editing" open scrollable :editor-icon="faq ? 'help' : 'document'" :size="faq ? 'xl' : 'lg'" :close-on-backdrop="false" :busy="busy" @close="closeEditor" :close-label="uiText('common.ui.close')"
       :title="uiText(faq ? 'navigation.footer.help' : newContent ? 'admin.ui.new-content' : 'admin.ui.public-content')">
-      <UiForm id="admin-content-editor" validation-route="audience.admin.content.draft" class="grid gap-4 sm:grid-cols-2" @submit="save">
-        <FormErrorSummary :errors="fieldErrors" :field-ids="{ body_document: 'platform-content-body' }" focus-on-error class="sm:col-span-2" />
-        <FormField v-if="!faq" id="platform-content-slug" name="slug" :label="uiText('admin.ui.slug')" :error="fieldErrors.slug" :readonly="!newContent || busy" required>
+      <UiForm id="admin-content-editor" validation-route="audience.admin.content.draft" class="ui-editor-grid" @submit="save">
+        <FormErrorSummary :errors="fieldErrors" :field-ids="{ body_document: 'platform-content-body' }" focus-on-error class="ui-editor-wide" />
+        <FormField v-if="!faq" id="platform-content-slug" icon="link" name="slug" :label="uiText('admin.ui.slug')" :error="fieldErrors.slug" :readonly="!newContent || busy" required>
           <FormIdentifierInput v-model="form.slug" :source="form.title" :maxlength="80" pattern="[a-z0-9][a-z0-9\-]{0,79}" :data-autofocus="newContent ? '' : undefined" />
         </FormField>
-        <FormField v-if="!faq" id="platform-content-locale" name="locale" :label="uiText('admin.ui.locale')" :error="fieldErrors.locale" :readonly="!newContent || busy" required>
+        <FormField v-if="!faq" id="platform-content-locale" icon="languages" name="locale" :label="uiText('admin.ui.locale')" :error="fieldErrors.locale" :readonly="!newContent || busy" required>
           <FormInput v-model.trim="form.locale" maxlength="42" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="form.locale" /></template></FormInput>
         </FormField>
-        <FormField id="platform-content-title" name="title" class="sm:col-span-2" :label="uiText('common.ui.title')" :error="fieldErrors.title" :readonly="busy" required>
+        <FormField id="platform-content-title" icon="document" name="title" class="ui-editor-wide" :label="uiText('common.ui.title')" :error="fieldErrors.title" :readonly="busy" required>
           <FormInput v-model.trim="form.title" maxlength="150" :data-autofocus="newContent && !faq ? undefined : ''" />
         </FormField>
-        <UiRegion v-if="structuredFaq" id="platform-content-body" class="grid gap-2 sm:col-span-2" tabindex="-1">
+        <UiRegion v-if="structuredFaq" id="platform-content-body" class="grid gap-2 ui-editor-wide" tabindex="-1">
           <FaqQuestionsEditor v-model="form.body" :mode="faqMode" :initial-index="faqIndex" :locale="faqLocale" :disabled="busy" />
         </UiRegion>
-        <FormField v-else id="platform-content-body" name="body" :label="language.text('navigation.admin.content')" class="sm:col-span-2"
+        <FormField v-else id="platform-content-body" icon="edit" name="body" :label="language.text('navigation.admin.content')" class="ui-editor-wide"
           :error="fieldErrors.body_document ?? fieldErrors.body" :disabled="busy" required>
           <FormRichTextEditor v-model="form.body" format="json" />
         </FormField>
-        <UiText inherit v-if="current" class="sm:col-span-2 text-sm text-secondary">{{ uiText(`enums.translation_status.${current.status}.label`) }}</UiText>
-        <UiAlert v-if="error" variant="danger" :message="error" class="sm:col-span-2" announce />
-        <UiRegion v-if="actions.length" class="flex flex-wrap gap-2 sm:col-span-2">
+        <UiText inherit v-if="current" class="ui-editor-wide text-sm text-secondary">{{ uiText(`enums.translation_status.${current.status}.label`) }}</UiText>
+        <UiAlert v-if="error" variant="danger" :message="error" class="ui-editor-wide" announce />
+        <UiRegion v-if="actions.length" class="ui-editor-actions ui-editor-wide">
           <UiButton icon="tasks" v-for="operation in actions" :key="operation" variant="secondary" :disabled="busy || dirty"
             @click="operation === TranslationTransition.Publish ? confirmation = true : move(operation)">{{ uiText(`enums.translation_transition.${operation}.label`) }}</UiButton>
         </UiRegion>

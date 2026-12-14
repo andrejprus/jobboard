@@ -33,8 +33,8 @@ function update(code: string, value: string) {
 </script>
 
 <template>
-    <section class="grid min-w-0 gap-4 sm:grid-cols-2" :aria-labelledby="title">
-        <UiHeading as="h3" :id="title" class="sm:col-span-2">{{ t(descriptions ? 'admin.taxonomy.descriptions' : 'admin.references.localizedNames') }}</UiHeading>
+    <section class="ui-editor-grid" :aria-labelledby="title">
+        <UiHeading as="h3" :id="title" class="ui-editor-wide">{{ t(descriptions ? 'admin.taxonomy.descriptions' : 'admin.references.localizedNames') }}</UiHeading>
         <FormField v-for="{ code, name } in locales" :key="code" :name="`${field}.${code}`" icon="languages" :label="name"
             :readonly="lpk && code === 'lt'" :required="!!original?.[code]?.trim() && !(lpk && code === 'lt')"
             :description="labels[code]?.trim() ? undefined : t('admin.translations.noValue')"

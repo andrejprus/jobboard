@@ -84,7 +84,7 @@ async function load() {
 </script>
 
 <template>
-    <div v-if="fields.company_id" class="grid min-w-0 gap-4 sm:col-span-2" data-test="job-full-fields">
+    <div v-if="fields.company_id" class="ui-editor-form ui-editor-wide" data-test="job-full-fields">
         <UiLoadingState v-if="pending && !options" layout="form" :label="t('jobForm.ui.opening-vacancy-editor')" />
         <UiErrorState v-if="failed" :title="t('jobForm.companyOptionsUnavailable')" :action-label="t('common.retry')" @retry="load" />
         <UiAccordion v-if="options" v-model="open" multiple :items="sections">

@@ -1,4 +1,5 @@
 <script setup>
+import '../../../../../scss/layouts/_employer-records.scss';
 import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import UiCard from '@/components/ui/UiCard.vue';
 import { pagePath } from '../../../../router/pagePath.ts';
@@ -7,7 +8,8 @@ import { computed, provide, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { formatDate } from '@/localization/format';
 import { FormErrorSummary, FormStepper } from '@/components/forms';
-import { UiBadge, UiButton, UiErrorState, UiHeading, UiLoadingState } from '@/components/ui';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import { UiBadge, UiButton, UiErrorState, UiHeading, UiIcon, UiLoadingState } from '@/components/ui';
 import JobApplication from './JobApplication.vue';
 import JobBasics from './JobBasics.vue';
 import JobCompensation from './JobCompensation.vue';
@@ -64,9 +66,9 @@ function saveDraft() {
 <template>
   <div class="w-full min-w-0" :data-editor-mode="mode">
     <header class="mb-5 flex flex-wrap items-start justify-between gap-4">
-      <div>
+      <div class="min-w-0 wrap-anywhere">
         <UiHeading as="h1">{{ title }}</UiHeading>
-        <p v-if="editable" class="mt-1 text-sm text-secondary" role="status" data-test="job-draft-status">{{ status }}</p>
+        <p v-if="editable" class="mt-1 flex items-center gap-2 text-sm text-secondary" role="status" data-test="job-draft-status"><UiIcon name="draft" decorative />{{ status }}</p>
         <p v-if="editable && savedTime" class="mt-1 text-sm text-muted">
           <time :datetime="savedAt" data-test="job-draft-saved-at">{{ t('jobs.editor.status.lastSaved', undefined, { time: savedTime }) }}</time>
         </p>
@@ -97,7 +99,7 @@ function saveDraft() {
           <UiBadge :variant="step.tone" size="sm" :data-section-state="step.state">{{ step.status }}</UiBadge>
         </template>
         <template #default="{ step }">
-          <UiCard variant="surface" as="div" class="p-4 sm:p-6" :inert="publishing || undefined">
+          <UiCard variant="surface" as="div" class="ui-editor-inline" :inert="publishing || undefined">
             <JobBasics v-if="step.value === 'basics'" :form="form" :options="options" :params="params" :errors="errors"
                 @occupation-change="reviewSkills = Boolean(form.required_skill_ids.length || form.preferred_skill_ids.length)" />
             <JobDescription v-else-if="step.value === 'description'" :form="form" :options="options" :errors="errors" @change="updateDescription" />
@@ -111,15 +113,15 @@ function saveDraft() {
         </template>
 
         <template #actions="{ previous, next, change, disabled }">
-          <div class="flex flex-wrap gap-3">
-            <UiButton icon="back" v-if="previous" variant="secondary" :disabled="disabled" @click="change(previous)">{{ t('jobForm.ui.back') }}</UiButton>
+          <UiRegion class="flex w-full flex-wrap justify-end gap-3">
+            <UiButton icon="back" v-if="previous" class="me-auto" variant="secondary" :disabled="disabled" @click="change(previous)">{{ t('jobForm.ui.back') }}</UiButton>
             <UiButton icon="save" variant="secondary" :disabled="disabled || Boolean(conflict)" :loading="saving" @click="saveDraft">{{ draftId ? t('offers.save') : t('jobForm.ui.save-as-draft') }}</UiButton>
             <UiButton :icon="next.value === 'preview' ? 'view' : 'forward'" v-if="next" :disabled="disabled" @click="change(next)">{{ next.value === 'preview' ? t('jobForm.ui.preview-vacancy') : t('jobForm.ui.continue') }}</UiButton>
             <template v-else>
               <UiButton :icon="activeJob ? 'save' : 'send'" :loading="publishing" :disabled="disabled || Boolean(conflict)" @click="publish()">{{ activeJob ? t('jobForm.ui.save-vacancy') : t('jobForm.ui.publish-vacancy') }}</UiButton>
               <UiButton icon="website" v-if="activeJob" variant="secondary" :disabled="disabled || Boolean(conflict)" @click="publish({ reopen: true })">{{ t('jobForm.ui.publish-vacancy') }}</UiButton>
             </template>
-          </div>
+          </UiRegion>
         </template>
       </FormStepper>
       <RecruitmentDocuments v-if="activeJob && options?.company && !loading" class="mt-4" subject="job"

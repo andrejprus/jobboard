@@ -99,10 +99,10 @@ onScopeDispose(() => controller.abort());
 </script>
 
 <template>
-  <UiModal open size="lg" :busy="busy" :title="t('admin.translations.machine.title')" @close="$emit('close')">
+  <UiModal open scrollable editor-icon="languages" size="lg" :busy="busy" :title="t('admin.translations.machine.title')" @close="$emit('close')">
     <div class="space-y-5">
-      <UiForm validation-route="audience.admin.translation-workspace.machine.preview" class="space-y-3" @submit="preview">
-        <div class="grid gap-3 sm:grid-cols-2">
+      <UiForm validation-route="audience.admin.translation-workspace.machine.preview" class="ui-editor-form" @submit="preview">
+        <div class="ui-editor-grid">
           <FormField name="provider" icon="languages" id="translation-provider" :label="t('admin.translations.machine.provider')" :disabled="busy">
             <FormSelect v-model="choice" :options="providerOptions" />
           </FormField>
@@ -112,7 +112,9 @@ onScopeDispose(() => controller.abort());
         </div>
         <p class="text-sm text-secondary"><UiFlagLabel :locale="locale" /><template v-if="group"> · <bdi>{{ group }}</bdi></template></p>
         <p v-if="provider?.external" class="text-sm text-secondary">{{ t('admin.translations.machine.externalNotice') }}</p>
-        <UiButton icon="integrations" type="submit" :disabled="busy || !provider?.configured">{{ t('admin.translations.machine.prepare') }}</UiButton>
+        <UiRegion class="ui-editor-actions">
+          <UiButton icon="integrations" type="submit" :disabled="busy || !provider?.configured">{{ t('admin.translations.machine.prepare') }}</UiButton>
+        </UiRegion>
       </UiForm>
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
       <section v-if="task" class="space-y-3 rounded-lg border border-subtle p-4" aria-live="polite">

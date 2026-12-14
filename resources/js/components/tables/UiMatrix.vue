@@ -8,7 +8,7 @@ defineProps<{
 </script>
 
 <template>
-    <table class="w-full divide-y divide-subtle text-left text-sm">
+    <table class="ui-matrix w-full divide-y divide-subtle text-left text-sm">
         <caption class="sr-only">{{ caption }}</caption>
         <thead>
             <tr>

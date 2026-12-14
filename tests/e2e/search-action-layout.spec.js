@@ -78,7 +78,11 @@ test('long employer names wrap and remain centered beside a fixed-size logo', as
     });
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto('/companies');
+    // The initial directory is server-rendered. A new search fetches the long-name fixture.
     const card = page.getByTestId('company-directory-card').first();
+    await expect(card).toBeVisible();
+    await page.locator('#company-directory-query').fill('Amber');
+    await page.locator('#company-directory-query').press('Enter');
     const name = card.getByRole('heading', { name: /Workplace Technology/ });
     await expect(name).toBeVisible();
     const nameLines = await name.evaluate(heading => heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight));

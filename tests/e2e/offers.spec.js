@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { expectPageReadyForContrast, signIn } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 test('company sends an approved offer and the applicant accepts it from the mobile dashboard', async ({ page, browser, request, baseURL }) => {
@@ -59,6 +59,7 @@ test('company sends an approved offer and the applicant accepts it from the mobi
                 await expect(applicant).toHaveURL(/\/candidate\/offers\?offer_id=\d+$/);
                 await expect(main.locator('.rich-text strong')).toHaveText(terms);
             }
+            await expectPageReadyForContrast(applicant);
             const axe = await new AxeBuilder({ page: applicant }).include('main')
                 .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
             expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);

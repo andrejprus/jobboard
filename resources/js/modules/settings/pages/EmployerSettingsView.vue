@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
@@ -33,7 +34,7 @@ const { text: uiText } = useLanguageStore();
   <PageHeader :title="uiText('employer.ui.employer-settings')" :description="uiText('employer.settings.intro')" />
   <NotificationSettings audience="employer" />
   <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <UiForm validation-route="audience.employer.settings.update" v-if="data" :class="panel" class="min-w-0 space-y-5" @submit="save">
+    <UiForm validation-route="audience.employer.settings.update" v-if="data" :class="panel" class="ui-editor-form" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
       <FormField :label="uiText('employer.ui.default-vacancy-visibility')" name="default_job_visibility" :loading="saving"
         :error="validation.messages('default_job_visibility')" class="sm:max-w-sm">
@@ -43,7 +44,9 @@ const { text: uiText } = useLanguageStore();
         ]" />
       </FormField>
       <OperationNotice :notice="notice" :problem="problem" />
-      <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText('common.ui.save-settings') }}</UiButton>
+      <UiRegion class="ui-editor-actions">
+          <UiButton type="submit" :class="primaryButton" :loading="saving"><UiIcon name="save" size="inline" /> {{ uiText('common.ui.save-settings') }}</UiButton>
+      </UiRegion>
     </UiForm>
   </WorkspaceStatus>
 </template>

@@ -7,6 +7,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { FormField, FormSelect, FormTextarea } from '@/components/forms';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -55,23 +56,23 @@ async function save(remove = false) {
 </script>
 
 <template>
-    <UiDisclosure icon="verification" :summary="t('enums.company_review_action.review.label')" class="space-y-4 border-t border-subtle pt-4">
-        <UiForm validation-route="audience.admin.companies.update" :validation-values="form" class="grid gap-3" @submit="save()">
-            <UiAlert v-if="failure" variant="danger" :message="failure" announce />
+    <UiDisclosure icon="verification" :summary="t('enums.company_review_action.review.label')" class="space-y-4">
+        <UiForm validation-route="audience.admin.companies.update" :validation-values="form" class="ui-editor-grid" @submit="save()">
+            <UiAlert v-if="failure" class="ui-editor-wide" variant="danger" :message="failure" announce />
             <FormField name="verification_status" icon="verification" :label="t('navigation.admin.verification')" required :error="errors.verification_status">
                 <FormSelect v-model="form.verification_status" :options="options" :disabled="pending" />
             </FormField>
-            <FormField name="publishing_restricted" icon="security" :error="errors.publishing_restricted">
+            <FormField name="publishing_restricted" class="self-end" icon="security" :error="errors.publishing_restricted">
                 <FormCheckbox v-model="form.publishing_restricted" icon="security" :label="t('admin.record.fields.publishingRestricted')" :disabled="pending" />
             </FormField>
-            <FormField name="note" icon="document" :label="t('admin.record.fields.verificationNote')" :required="required" :error="errors.note">
+            <FormField name="note" class="ui-editor-wide" icon="document" :label="t('admin.record.fields.verificationNote')" :required="required" :error="errors.note">
                 <FormTextarea v-model.trim="form.note" maxlength="1000" rows="3" :disabled="pending" />
             </FormField>
-            <div class="flex flex-wrap gap-2">
-                <UiButton type="submit" icon="save" :loading="pending">{{ t('admin.ui.save-entry') }}</UiButton>
+            <UiRegion class="ui-editor-actions ui-editor-wide">
                 <UiButton v-if="record.has_verification_review && auth.can('admin.users.roles')" icon="delete" variant="danger"
                     :disabled="pending" @click="confirm = true">{{ t('admin.catalog.reviewRemove') }}</UiButton>
-            </div>
+                <UiButton type="submit" icon="save" :loading="pending">{{ t('admin.ui.save-entry') }}</UiButton>
+            </UiRegion>
         </UiForm>
         <UiConfirmDialog v-model:open="confirm" :title="t('admin.catalog.reviewRemove')" :description="t('admin.catalog.reviewReset')"
             :confirm-label="t('common.ui.remove')" :loading="pending" :close-on-confirm="false" @confirm="save(true)" />

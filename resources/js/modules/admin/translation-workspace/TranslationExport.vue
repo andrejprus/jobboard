@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
-import { computed, onScopeDispose, ref } from 'vue';
+import { computed, onScopeDispose, ref, useId } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
 import FormField from '@/components/forms/FormField.vue';
@@ -16,6 +16,7 @@ import type { WorkspaceFormat } from './exchange';
 
 const props = defineProps<{ locale: string; groups: string[] }>();
 const emit = defineEmits<{ close: [] }>();
+const formId = useId();
 const { text: t } = useLanguageStore();
 const format = ref<WorkspaceFormat>(jsonFormat);
 const group = ref('');
@@ -61,10 +62,10 @@ onScopeDispose(() => cancellation.abort());
 </script>
 
 <template>
-  <UiModal open :busy="busy" :title="t('admin.translations.export')" @close="$emit('close')">
+  <UiModal open scrollable editor-icon="export" :busy="busy" :title="t('admin.translations.export')" @close="$emit('close')">
     <div class="space-y-4">
       <p class="text-sm text-secondary"><UiFlagLabel :locale="locale" /></p>
-      <UiForm :validation-route="format === jsonFormat ? 'audience.admin.translation-workspace.export' : 'audience.admin.translation-workspace.exchange.export'" class="space-y-4" @submit="run">
+      <UiForm :id="formId" :validation-route="format === jsonFormat ? 'audience.admin.translation-workspace.export' : 'audience.admin.translation-workspace.exchange.export'" class="ui-editor-form" @submit="run">
         <FormField name="format" icon="file" id="translation-export-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
           <FormSelect :model-value="format" :options="formatOptions" @update:model-value="changeFormat" />
         </FormField>
@@ -72,8 +73,11 @@ onScopeDispose(() => cancellation.abort());
           <FormSelect v-model="group" :options="groupOptions" />
         </FormField>
         <UiAlert v-if="failure" variant="danger" :message="failure" announce />
-        <UiButton icon="download" type="submit" :loading="busy">{{ t('common.ui.download') }}</UiButton>
       </UiForm>
     </div>
+    <template #footer>
+      <UiButton icon="close" variant="secondary" :disabled="busy" @click="$emit('close')">{{ t('editor.cancel') }}</UiButton>
+      <UiButton icon="download" type="submit" :form="formId" :loading="busy">{{ t('common.ui.download') }}</UiButton>
+    </template>
   </UiModal>
 </template>

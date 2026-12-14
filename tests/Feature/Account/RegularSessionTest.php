@@ -93,6 +93,52 @@ final class RegularSessionTest extends TestCase
         self::assertSame(200, $this->request('/api/v1/auth/login', 'POST', $cookies, $this->accounts['admin'])['status']);
     }
 
+    public function test_publication_replaces_only_the_paired_network_and_preserves_normal_authentication(): void
+    {
+        $endpoint = '/api/v1/auth/sign-in-options';
+        $this->runWorker(['enable' => $this->accounts]);
+        $network = ['REMOTE_ADDR' => '93.184.216.34'];
+        $publish = ['publish' => $network, 'apply' => true];
+        foreach ([
+            ['publish' => ['REMOTE_ADDR' => '127.0.0.1']],
+            ['publish' => $network + ['HTTP_X_FORWARDED_FOR' => '127.0.0.1']],
+            ['publish' => $network + ['HTTP_FORWARDED' => 'for=127.0.0.1']],
+            ['publish' => $network + ['HTTP_HOST' => 'other.invalid']],
+            ['publish' => $network + ['HTTPS' => 'off']],
+            ['unpaired' => true],
+        ] as $invalid) {
+            self::assertFalse($this->runWorker($invalid + $publish)['complete']);
+        }
+        self::assertSame(['complete' => true, 'network_matches' => false], $this->runWorker(['apply' => false] + $publish));
+        self::assertSame([], $this->request($endpoint, server: $network)['cards']);
+        self::assertCount(3, $this->request($endpoint)['cards']);
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            self::assertSame(['complete' => true, 'network_matches' => true], $this->runWorker($publish));
+            self::assertSame([], $this->request($endpoint)['cards']);
+            self::assertSame(['admin', 'candidate', 'employer'], $this->request($endpoint, server: $network)['cards']);
+            self::assertSame(0600, fileperms($this->site.'/storage/framework/sign-in-options.enc') & 0777);
+        }
+        $cookies = $this->request('/sanctum/csrf-cookie', server: $network)['cookies'];
+        self::assertSame(422, $this->request('/api/v1/auth/login', 'POST', $cookies, $this->accounts['admin'])['status']);
+        self::assertSame(200, $this->request('/api/v1/auth/login', 'POST', $cookies, $this->accounts['admin'], $network)['status']);
+    }
+
+    public function test_publication_rejects_mismatched_cabinets_and_passwords(): void
+    {
+        foreach (['role', 'password'] as $fault) {
+            $accounts = $this->accounts;
+            if ($fault === 'role') {
+                $accounts['candidate'] = $accounts['employer'];
+            } else {
+                $accounts['candidate']['password'] = Str::random(25);
+            }
+            $this->runWorker(['enable' => $accounts]);
+            $result = $this->runWorker(['publish' => ['REMOTE_ADDR' => '93.184.216.34'], 'apply' => true]);
+            self::assertSame('Sign-in account mismatch', $result['issue']);
+            self::assertCount(3, $this->request('/api/v1/auth/sign-in-options')['cards']);
+        }
+    }
+
     public function test_roles_share_the_standard_sign_in_and_persist_edits_across_http_workers(): void
     {
         foreach ($this->accounts as $role => $account) {
@@ -156,6 +202,24 @@ final class RegularSessionTest extends TestCase
         $payload = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
         $app = require 'bootstrap/app.php';
         $app->useEnvironmentPath(dirname(getenv('DB_DATABASE')));
+        if (isset($payload['publish'])) {
+            $app->make(ConsoleKernel::class)->bootstrap();
+            self::assertSame(getenv('LARAVEL_STORAGE_PATH'), storage_path());
+            require 'tools/deployment/sign-in-publication.php';
+            $address = decrypt(file_get_contents(storage_path('framework/sign-in-options.enc')), false);
+            $previous = json_decode($address, true, flags: JSON_THROW_ON_ERROR)['addresses'][0];
+            $key = Str::random(64);
+            $proof = publicationProof(isset($payload['unpaired']) ? Str::random(64) : $key, $previous);
+            try {
+                $result = publishSignInNetwork(['proof' => $proof, 'apply' => $payload['apply']], $key,
+                    $payload['publish'] + ['HTTPS' => 'on', 'HTTP_HOST' => 'jobboard.prus.dev']);
+            } catch (\RuntimeException $error) {
+                $result = ['complete' => false, 'issue' => $error->getMessage()];
+            }
+            echo json_encode($result, JSON_THROW_ON_ERROR);
+
+            return;
+        }
         if (isset($payload['enable'])) {
             $app->make(ConsoleKernel::class)->bootstrap();
             self::assertSame(getenv('LARAVEL_STORAGE_PATH'), storage_path());

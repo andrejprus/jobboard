@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -26,7 +27,7 @@ const versionOptions = computed(() => props.translation.versions.length
 </script>
 
 <template>
-  <UiForm validation-route="audience.admin.translations.import" class="space-y-3 border-t border-subtle pt-4 text-sm" @submit="submit">
+  <UiForm validation-route="audience.admin.translations.import" class="ui-editor-form border-t border-subtle pt-4 text-sm" @submit="submit">
     <FormErrorSummary :errors="errors" focus-on-error />
     <div class="flex flex-wrap items-end gap-3">
       <FormField name="version" icon="history" :label="uiText('offers.version')">
@@ -44,6 +45,8 @@ const versionOptions = computed(() => props.translation.versions.length
       <summary class="cursor-pointer font-medium">{{ uiText('admin.ui.value1-missing-keys', undefined, { value1: (missing.length) }) }}</summary>
       <ul class="mt-2 max-h-56 overflow-y-auto font-mono text-xs"><li v-for="key in missing" :key="key">{{ key }}</li></ul>
     </details>
-    <UiButton icon="import" :disabled="busy" type="submit">{{ uiText('admin.ui.import-as-new-version') }}</UiButton>
+    <UiRegion class="ui-editor-actions">
+      <UiButton icon="import" :disabled="busy" type="submit">{{ uiText('admin.ui.import-as-new-version') }}</UiButton>
+    </UiRegion>
   </UiForm>
 </template>

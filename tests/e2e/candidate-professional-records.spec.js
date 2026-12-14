@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, pdfDocument, registerCandidate, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { chooseCountry, pdfDocument, registerCandidate, horizontalOverflow, selectInterfaceLanguage, expectPageReadyForContrast, flagAssetPattern } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 test('a candidate maintains professional records and picks several pieces of evidence on mobile', { tag: '@candidate-professional-records' }, async ({ page }) => {
@@ -35,6 +35,8 @@ test('a candidate maintains professional records and picks several pieces of evi
         country_code: 'LT', end_date: null,
     });
     await expect(heading('Institute of Interface Design')).toBeVisible();
+    const education = main.getByRole('listitem').filter({ hasText: 'Institute of Interface Design' });
+    await expect(education.locator('img.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('lt'));
 
     await main.getByRole('link', { name: 'Certifications', exact: true }).click();
     const pdf = { name: 'credential.pdf', mimeType: 'application/pdf', buffer: pdfDocument() };
@@ -111,6 +113,7 @@ test('a candidate maintains professional records and picks several pieces of evi
     await expect(button('Remove Engineering certificate')).toHaveCount(0);
     await expect(button('Remove Accessibility certificate')).toBeVisible();
     await expect(main.getByRole('region', { name: 'Aistė Jonaitė', exact: true })).toBeVisible();
+    await expectPageReadyForContrast(page);
     const accessibility = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);
@@ -134,6 +137,7 @@ test('a candidate maintains professional records and picks several pieces of evi
     expect(language.details).toMatchObject({ language_code: 'lt', proficiency_level: 'native', writing_level: 'C1', certificate_id: second.id });
     await page.reload();
     await expect(heading('Lithuanian')).toBeVisible();
+    await expect(heading('Lithuanian').locator('img.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('lt'));
     await expect(main.getByText('Native speaker', { exact: true })).toBeVisible();
     await expect(main.getByText('C1', { exact: true })).toBeVisible();
     await button('Add language').click();

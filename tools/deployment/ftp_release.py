@@ -22,7 +22,7 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from deployment_data import migrate_release, prepare_data, release_migrations, seed_release, sync_data, verify_system_release
+from deployment_data import migrate_release, prepare_data, release_migrations, seed_release, sync_data, sync_sign_in, verify_system_release
 
 
 # The publisher's own code. When it builds a release this is an exported commit; local data stays in the project.
@@ -785,6 +785,8 @@ def run(ftp, directory, release, args):
         if vars(args).get('replace_site'):
             from installation_sync import publish_installation
             publish_installation(remote, args.installation, resume=args.resume_site)
+        if args.web_root and sync_sign_in(remote, PROJECT, args.web_root):
+            print('Доступ ко всем трём кабинетам из сети публикации подтверждён.')
     print(f'Публикация завершена. Загружено {len(uploads)} файлов, удалено {len(obsolete)}.')
     print('Проверьте сайт по HTTPS и выполните необходимые команды обслуживания через панель хостинга.')
 

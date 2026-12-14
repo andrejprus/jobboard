@@ -22,7 +22,7 @@ const salary = computed(() => formatJobSalary(props.row.salary, props.row.salary
 <template>
   <template v-if="card">
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <UiHeading as="h2" class="min-w-0 flex-1 wrap-anywhere text-card-title">
+      <UiHeading as="h2" class="min-w-0 grow basis-48 wrap-anywhere text-card-title">
         <UiLink purpose="record" :to="to" class="text-info underline">{{ row.title }}</UiLink>
       </UiHeading>
       <UiStatusBadge :status="row.lifecycle" :label="label"
@@ -31,7 +31,7 @@ const salary = computed(() => formatJobSalary(props.row.salary, props.row.salary
     <p v-if="row.moderation_status === ModerationStatus.Hidden" class="text-sm text-secondary">{{ t('employer.jobs.moderationHidden') }}</p>
     <p v-if="row.location || salary" class="wrap-anywhere text-sm text-secondary">{{ [row.location, salary].filter(Boolean).join(' · ') }}</p>
   </template>
-  <div v-else class="min-w-40 space-y-1">
+  <div v-else class="min-w-40 space-y-2">
     <UiLink purpose="record" :to="to" class="wrap-anywhere font-semibold text-info underline">{{ row.title }}</UiLink>
     <div><UiStatusBadge :status="row.lifecycle" :label="label"
       :variant="lifecycle?.variant" :icon="lifecycle?.icon" /></div>

@@ -1,0 +1,56 @@
+.employer-job-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--ui-space-3);
+  container: job-filters / inline-size;
+
+  > * { flex: 1 1 var(--ui-grid-column-md); min-inline-size: 0; }
+
+  .employer-job-search { flex: 2 1 100%; }
+
+  @container job-filters (width >= 56rem) {
+    .employer-job-search { flex-basis: calc(2 * var(--ui-grid-column-md)); }
+  }
+}
+
+.employer-job-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ui-space-3);
+  min-inline-size: 0;
+
+  .form-field { flex: 1 1 var(--ui-grid-column-md); }
+}
+
+.employer-job-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(2 * var(--ui-grid-column-md))), 1fr));
+}
+
+.employer-job-card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  block-size: 100%;
+
+  .ui-card-footer { padding-block: var(--ui-space-3); }
+}
+
+.employer-job-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-2) var(--ui-space-4);
+  font-size: var(--ui-font-meta);
+  line-height: var(--ui-line-secondary);
+  min-inline-size: 0;
+
+  .ui-table-cell & { min-inline-size: var(--ui-grid-column-wide); }
+}
+
+// При переходе между шагами текст остаётся тёмным на светлой заливке.
+.job-editor-stepper .form-stepper-nav .form-action[aria-current='step']:not(:disabled) {
+  border-color: var(--ui-color-selected);
+  background-color: var(--ui-color-selected-bg);
+  color: var(--ui-color-selected);
+  box-shadow: inset var(--ui-space-1) 0 var(--ui-color-selected);
+}

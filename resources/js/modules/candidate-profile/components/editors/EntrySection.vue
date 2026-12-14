@@ -5,17 +5,17 @@ import * as apiRoutes from '@/generated/apiRoutes';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import { FormCheckbox } from '@/components/forms';
+import { FormCheckbox, FormGroup } from '@/components/forms';
 import { deleteProfileEntry, listProfileEntries, reorderExperience, storeProfileEntry, updateProfileEntry } from '@/modules/candidate-profile/api';
 import { validationErrors } from '@/components/forms/validationErrors';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import UiTimeline from '@/components/data-display/UiTimeline.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import ProfileEntryCard from './ProfileEntryCard.vue';
 import { useLanguageStore } from '@/stores/language';
-import { button, card, failure, primary, useCandidateResource } from '../../../../composables/candidateWorkspace';
+import { card, failure, useCandidateResource } from '../../../../composables/candidateWorkspace';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import CandidateExperienceForm from './CandidateExperienceForm.vue';
 import EducationForm from './EducationForm.vue';
@@ -27,6 +27,7 @@ import { certificateFields, educationFields, experienceFields, languageFields, l
 
 const props = defineProps({
     type: { type: String, required: true },
+    icon: { type: String, default: 'document' },
     skills: { type: Array, default: () => [] },
 });
 const emit = defineEmits(['saved']);
@@ -45,6 +46,9 @@ const category = computed(() => {
     return { ...section, title: t(section.title), singular: t(section.singular) };
 });
 const editor = ref(null);
+const editorTitle = useTemplateRef('editorTitle');
+const editorId = useId();
+let trigger;
 const draft = ref({});
 const errors = ref({});
 const problem = ref('');
@@ -88,12 +92,21 @@ const entryGroups = computed(() => {
 });
 
 function start(record = null, defaults = {}) {
+    trigger = document.activeElement;
     confirming.value = null;
     errors.value = {};
     problem.value = '';
     notice.value = '';
     editor.value = record ?? { id: null };
     draft.value = { ...(props.type === 'portfolio' ? { visibility: 'private' } : {}), ...record?.details, ...defaults };
+    nextTick(() => editorTitle.value?.focus());
+}
+
+async function cancelEdit() {
+    editor.value = null;
+    problem.value = '';
+    await nextTick();
+    if (trigger?.isConnected) trigger.focus();
 }
 
 function multipart(type, values, editing) {
@@ -232,15 +245,27 @@ function fieldId(path) {
 
 <template>
     <section :class="card" class="space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-            <UiHeading as="h2" class="text-section-heading text-strong">{{ category.title }}</UiHeading>
-            <UiButton type="button" :class="primary" :disabled="busy || pending" @click="start()"><UiIcon name="add" size="inline" /> {{ t('candidate.ui.add-value1', undefined, { value1: (category.singular) }) }}</UiButton>
-        </div>
+        <UiRegion as="header" layout="toolbar">
+            <UiHeading as="h2" class="ui-editor-heading text-section-heading">
+                <UiIcon :name="icon" size="navigation" decorative />
+                <span>{{ category.title }}</span>
+            </UiHeading>
+            <UiButton icon="add" :disabled="busy || pending || !!editor" @click="start()">
+                {{ t('candidate.ui.add-value1', undefined, { value1: category.singular }) }}
+            </UiButton>
+        </UiRegion>
 
         <p v-if="problem && !editor" role="alert" class="text-sm text-danger">{{ problem }}</p>
         <p v-if="notice" role="status" class="text-sm text-success">{{ notice }}</p>
-        <UiForm :validation-route="editor.id ? 'audience.candidate.profile.entries.update' : 'audience.candidate.profile.entries.store'" :validation-values="{ type, data: draft }" :validation-issues="localIssues" v-if="editor" class="space-y-4 rounded-lg border border-subtle bg-canvas p-4" @submit="save">
-            <UiHeading as="h3" class="font-semibold text-strong">{{ editor.id ? t('candidate.records.edit', undefined, { entry: category.singular }) : t('candidate.ui.add-value1', undefined, { value1: category.singular }) }}</UiHeading>
+        <UiForm v-if="editor" :validation-route="editor.id ? 'audience.candidate.profile.entries.update' : 'audience.candidate.profile.entries.store'"
+            :validation-values="{ type, data: draft }" :validation-issues="localIssues" :aria-labelledby="editorId"
+            class="ui-editor-form candidate-entry-editor" @submit="save">
+            <UiHeading as="h3" class="ui-editor-heading">
+                <UiIcon :name="editor.id ? 'edit' : 'add'" decorative />
+                <span :id="editorId" ref="editorTitle" tabindex="-1" class="scroll-mt-20">
+                    {{ editor.id ? t('candidate.records.edit', undefined, { entry: category.singular }) : t('candidate.ui.add-value1', undefined, { value1: category.singular }) }}
+                </span>
+            </UiHeading>
             <FormErrorSummary :errors="errors" :title="t('auth.failure.validation')"
                 :field-ids="Object.fromEntries(Object.keys(errors).map((key) => [key, fieldId(key)]))" focus-on-error />
             <p v-if="problem && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ problem }}</p>
@@ -248,21 +273,23 @@ function fieldId(path) {
                 v-bind="type === 'work' ? { legacyAchievements: legacyWorkAchievements } : {}"
                 v-on="type === 'portfolio' ? { imageReady: savePortfolioImage } : {}" />
             <FormCheckbox icon="security" v-if="editor.document_url" id="candidate-entry-remove_document" v-model="draft.remove_document" class="mr-2" :label="t('candidate.ui.remove-attached-certificate-document')" />
-            <fieldset v-if="editor.assets?.length" id="candidate-entry-assets" tabindex="-1" class="space-y-2">
-                <legend class="font-medium text-strong"><UiIcon name="file" class="me-1" decorative /> {{ t('candidate.ui.existing-files') }}</legend>
+            <FormGroup v-if="editor.assets?.length" id="candidate-entry-assets" tabindex="-1"
+                class="ui-editor-group space-y-2" :legend="t('candidate.ui.existing-files')" icon="file">
                 <FormCheckbox icon="photo" v-for="asset in editor.assets" :key="asset.id" class="mr-2"
                     :model-value="Boolean(draft.remove_asset_ids?.includes(asset.id))" :disabled="pending"
                     :label="t('candidate.ui.remove-value1', undefined, { value1: asset.name })" @update:model-value="assetRemoval(asset)" />
-            </fieldset>
-            <UiRegion layout="actions">
-                <UiButton type="submit" :class="primary" :disabled="pending"><UiIcon name="save" size="inline" /> {{ t('candidate.ui.save-value1', undefined, { value1: (category.singular) }) }}</UiButton>
-                <UiButton variant="secondary" type="button" :class="button" :disabled="pending" @click="editor = null; problem = ''"><UiIcon name="close" size="inline" /> {{ t('editor.cancel') }}</UiButton>
+            </FormGroup>
+            <UiRegion class="ui-editor-actions">
+                <UiButton icon="close" variant="secondary" :disabled="pending" @click="cancelEdit">{{ t('editor.cancel') }}</UiButton>
+                <UiButton icon="save" type="submit" :disabled="pending">{{ t('candidate.ui.save-value1', undefined, { value1: category.singular }) }}</UiButton>
             </UiRegion>
         </UiForm>
 
         <StateBlock v-if="busy" state="loading" />
         <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
-        <StateBlock v-else-if="!entries?.length && !legacySkills.length" :title="t('candidate.records.empty', undefined, { section: category.title })" />
+        <template v-else-if="!entries?.length && !legacySkills.length">
+            <StateBlock v-if="!editor" :title="t('candidate.records.empty', undefined, { section: category.title })" />
+        </template>
         <UiTimeline v-else-if="type === 'work'" :items="entries" :label="category.title">
             <template #marker><span class="ui-timeline-icon mt-3 p-1"><UiIcon name="jobs" /></span></template>
             <template #default="{ item, index }">
@@ -283,7 +310,7 @@ function fieldId(path) {
                     </li>
                     <li v-for="skill in group.legacy" :key="`legacy-${skill.id}`" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-subtle bg-canvas p-4">
                         <span class="font-medium">{{ skill.name }}</span>
-                        <UiButton variant="secondary" type="button" :class="button" @click="start(null, { skill_id: skill.id })"><UiIcon name="add" size="inline" /> {{ t('candidate.ui.add-skill-details') }}</UiButton>
+                        <UiButton icon="add" variant="secondary" :disabled="pending" @click="start(null, { skill_id: skill.id })">{{ t('candidate.ui.add-skill-details') }}</UiButton>
                     </li>
                 </ol>
             </div>

@@ -1,5 +1,7 @@
 <script setup>
 import UiCard from '@/components/ui/UiCard.vue';
+import UiRegion from '@/components/layouts/UiRegion.vue';
+import FormGroup from '@/components/forms/FormGroup.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { ref, watch } from 'vue';
 import { saveOwnCompanyTeamProfile } from '@/modules/companies/api/teamProfile';
@@ -31,12 +33,14 @@ function save() {
     <UiCard variant="surface" class="ui-section-flow p-4" aria-labelledby="own-company-team-profile">
         <UiHeading as="h2" id="own-company-team-profile">{{ t('company.manager.ownTeamProfile') }}</UiHeading>
         <p class="text-sm text-secondary">{{ t('company.manager.publicContactConsent') }}</p>
-        <UiForm validation-route="audience.employer.team.profile.update" class="grid gap-3" @submit="save">
-            <fieldset :disabled="saving">
+        <UiForm validation-route="audience.employer.team.profile.update" class="ui-editor-form" @submit="save">
+            <FormGroup :disabled="saving">
                 <CompanyManagerFields v-model="model" :fields="fields" :errors="errors" />
-            </fieldset>
+            </FormGroup>
             <OperationNotice :notice="notice" :problem="problem" />
-            <UiButton icon="save" type="submit" class="justify-self-start" :loading="saving">{{ t('company.manager.saveTeamProfile') }}</UiButton>
+            <UiRegion class="ui-editor-actions">
+                <UiButton icon="save" type="submit" :loading="saving">{{ t('company.manager.saveTeamProfile') }}</UiButton>
+            </UiRegion>
         </UiForm>
     </UiCard>
 </template>

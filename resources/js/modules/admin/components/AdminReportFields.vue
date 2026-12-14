@@ -26,7 +26,7 @@ function setTarget(next) {
 </script>
 
 <template>
-    <FormGroup class="ui-editor-group grid gap-4 sm:grid-cols-2" icon="document" :legend="t('navigation.admin.moderation')">
+    <FormGroup class="ui-editor-group ui-editor-grid" icon="document" :legend="t('navigation.admin.moderation')">
         <FormField icon="document" name="target_type" :label="t('admin.record.fields.targetType')" required :error="errors.target_type">
             <FormSelect :model-value="form.target_type" :options="targets" @update:model-value="setTarget" />
         </FormField>
@@ -41,21 +41,21 @@ function setTarget(next) {
         <FormField icon="security" name="reason" :label="t('common.ui.reason')" required :error="errors.reason">
             <FormSelect v-model="form.reason" :options="reasons" />
         </FormField>
-        <FormField icon="document" class="sm:col-span-2" name="details" :label="t('common.ui.details')" :error="errors.details">
+        <FormField icon="document" class="ui-editor-wide" name="details" :label="t('common.ui.details')" :error="errors.details">
             <FormTextarea v-model="form.details" rows="4" maxlength="2000" />
         </FormField>
     </FormGroup>
-    <FormGroup class="ui-editor-group grid gap-4 sm:grid-cols-2" icon="verification" :legend="t('admin.catalog.assignment')">
+    <FormGroup class="ui-editor-group ui-editor-grid" icon="verification" :legend="t('admin.catalog.assignment')">
         <FormField icon="verification" name="status" :label="t('common.ui.status')" required :error="errors.status">
             <FormSelect v-model="form.status" :options="states" />
         </FormField>
         <FormField icon="lucide:flag" name="priority" :label="t('common.ui.priority')" required :error="errors.priority">
             <FormSelect v-model="form.priority" :options="priorities" />
         </FormField>
-        <FormField icon="security" class="sm:col-span-2" name="assignee_id" :label="t('admin.ui.assignee-id')" :error="errors.assignee_id">
+        <FormField icon="security" class="ui-editor-wide" name="assignee_id" :label="t('admin.ui.assignee-id')" :error="errors.assignee_id">
             <AdminCatalogLookup v-model="form.assignee_id" source="users" moderators />
         </FormField>
-        <FormField v-if="form.status !== ReportStatus.Open" icon="verification" class="sm:col-span-2"
+        <FormField v-if="form.status !== ReportStatus.Open" icon="verification" class="ui-editor-wide"
             name="resolution_note" :label="t('admin.record.fields.decision')" required :error="errors.resolution_note">
             <FormTextarea v-model="form.resolution_note" rows="3" maxlength="1000" />
         </FormField>

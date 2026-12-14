@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, sessionHeaders, signIn } from './helpers';
+import { expectPageReadyForContrast, currentAccount, sessionHeaders, signIn } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 async function enterBold(scope, label, content) {
@@ -126,6 +126,7 @@ test('a formatted cover letter is shared with the hiring team and formatted asse
         await expect(timeline.getByText('Submitted', { exact: true })).toBeVisible();
         await expect(applicant.getByText(note, { exact: true })).toHaveCount(0);
         await expect(applicant.getByText(comment, { exact: true })).toHaveCount(0);
+        await expectPageReadyForContrast(applicant);
         const audit = await new AxeBuilder({ page: applicant }).include('[data-test="candidate-application"]')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(audit.violations).toEqual([]);

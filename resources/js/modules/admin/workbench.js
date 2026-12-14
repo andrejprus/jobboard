@@ -5,6 +5,18 @@ import { formatDate, formatNumber } from '@/localization/format';
 
 const column = (key, labelKey, sortable = false) => ({ key, labelKey, sortable });
 
+export const catalogIcons = { users: 'profile', candidates: 'resume', companies: 'companies', jobs: 'jobs', moderation: 'security', applications: 'document' };
+
+export const statusGroups = {
+    users: 'account_status',
+    candidates: 'candidate_admin_status',
+    companies: 'company_verification_status',
+    verification: 'company_verification_status',
+    jobs: 'job_lifecycle',
+    applications: 'application_status',
+    moderation: 'report_status',
+};
+
 export const catalogs = {
     users: {
         list: apiRoutes.audienceAdminUsersIndex, show: apiRoutes.audienceAdminUsersShow, update: apiRoutes.audienceAdminUsersUpdate,
@@ -62,6 +74,12 @@ export const recordFields = {
     updated_at: 'admin.record.fields.updated', withdrawn_at: 'enums.application_status.withdrawn.label',
 };
 
+const cabinetLabels = {
+    [Cabinet.Candidate]: 'common.ui.candidate',
+    [Cabinet.Employer]: 'common.ui.employer',
+    [Cabinet.Admin]: 'admin.ui.administrator',
+};
+
 const fieldEnumGroups = {
     role: 'cabinet',
     admin_level: 'admin_level',
@@ -85,6 +103,10 @@ export function readableValue(key, value, language, enumGroup = fieldEnumGroups[
     const label = enumGroup && /^[a-z0-9_-]+$/u.test(value)
         && language.text(`enums.${enumGroup}.${String(value).replaceAll('-', '_')}.label`);
     if (label) return label;
+    if (enumGroup === 'cabinet' && Object.hasOwn(cabinetLabels, value)) {
+        const fallback = language.text(cabinetLabels[value]);
+        if (fallback) return fallback;
+    }
     if (['role', 'admin_level', 'status', 'visibility', 'moderation_status', 'company_status', 'verification_status', 'target_type', 'reason', 'priority'].includes(key)) {
         return String(value).replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
     }

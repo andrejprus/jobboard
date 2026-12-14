@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, shallowRef } from 'vue';
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import JobField from '@/components/jobs/JobField.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import JobFilterLookup from '../JobFilterLookup.vue';
@@ -63,7 +63,7 @@ function chooseProfession(entry) {
 </script>
 
 <template>
-    <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+    <div class="ui-editor-grid">
         <JobField name="category_id" :label="t('common.ui.professional-category')" :errors="errors" required>
             <OccupationPicker display="category" :category="form.category_id" :subcategory="form.subcategory_id" @apply="chooseBranch" />
         </JobField>
@@ -83,14 +83,12 @@ function chooseProfession(entry) {
             :label="t('jobForm.taxonomy.specialization')" :error="errors?.specialization_id" :parent-id="form.profession_id"
             :disabled="form.profession_id == null" :model-value="String(form.specialization_id ?? '')"
             @update:model-value="emit('change', { specialization_id: $event ? Number($event) : null })" />
-        <details v-if="extraCategories.length || form.additional_category_ids?.length" class="sm:col-span-2">
-            <summary class="cursor-pointer text-sm font-medium">
-                <UiIcon name="category" class="me-1" decorative /> {{ t('jobForm.taxonomy.additionalCategories') }}
-            </summary>
+        <UiDisclosure v-if="extraCategories.length || form.additional_category_ids?.length" class="ui-editor-wide"
+            icon="category" :summary="t('jobForm.taxonomy.additionalCategories')">
             <JobField name="additional_category_ids" :label="t('jobForm.taxonomy.additionalCategories')" :errors="errors" class="mt-2">
                 <OccupationPicker category-only multiple :category="form.additional_category_ids" :options="extraCategories"
                     @apply="emit('change', { additional_category_ids: $event.categories.map(Number) })" />
             </JobField>
-        </details>
+        </UiDisclosure>
     </div>
 </template>

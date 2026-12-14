@@ -1,11 +1,12 @@
 <script setup>
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiLink from '@/components/ui/UiLink.vue';
+import FormGroup from '@/components/forms/FormGroup.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, shallowRef, watch } from 'vue';
 import { FormCheckbox, FormNumberInput, FormSelect, FormSkillsSelect } from '@/components/forms';
-import { UiButton, UiHeading } from '@/components/ui';
+import { UiButton, UiDisclosure, UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
 import FormTextList from '@/components/forms/FormTextList.vue';
 import { optionRows } from '../../schemas/jobFormFields';
@@ -86,8 +87,8 @@ function group(field) {
 </script>
 
 <template>
-  <section class="grid gap-4">
-    <UiHeading as="h2" size="md">{{ uiText('jobForm.ui.qualifications') }}</UiHeading>
+  <section class="ui-editor-form">
+    <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="skills" decorative />{{ uiText('jobForm.ui.qualifications') }}</UiHeading>
     <p v-if="reviewSkills" class="text-sm text-secondary" role="status">{{ uiText('jobForm.taxonomy.reviewSkills') }}</p>
     <p v-if="recommended?.qualification_review" class="rounded-md border border-subtle p-3 text-sm text-secondary" role="status">
       {{ uiText('jobForm.taxonomy.qualificationReview') }}
@@ -102,10 +103,7 @@ function group(field) {
     <JobField v-model="form.preferred_skill_ids" name="preferred_skill_ids" :label="uiText('jobForm.ui.preferred-skills')" :errors="errors">
       <FormSkillsSelect v-model="preferredSkills" />
     </JobField>
-    <details v-if="suggestedSkills.length" class="rounded-md border border-subtle p-3">
-      <summary class="cursor-pointer text-sm font-medium">
-          <UiIcon name="skills" class="me-1" decorative /> {{ uiText('jobForm.taxonomy.suggestedSkills') }}
-      </summary>
+    <UiDisclosure v-if="suggestedSkills.length" icon="skills" :summary="uiText('jobForm.taxonomy.suggestedSkills')">
       <section v-for="{ title, items } in suggestedSkills" :key="title" class="mt-3 space-y-2">
           <UiHeading as="h3" size="sm">{{ title }}</UiHeading>
           <ul class="divide-y divide-subtle" role="list">
@@ -120,16 +118,16 @@ function group(field) {
               </li>
           </ul>
       </section>
-    </details>
+    </UiDisclosure>
     <p v-else-if="recommended === false" role="status" class="text-sm text-muted">{{ uiText('common.reference.unavailable') }}</p>
     <JobField v-if="options.references.education_levels.length || form.education_level" v-model="form.education_level" name="education_level"
       :label="uiText('jobForm.ui.education-level')" :errors="errors" :control="FormSelect" :options="optionRows(options.references.education_levels, 'code')" />
-    <UiRegion layout="columns">
+    <UiRegion class="ui-editor-grid">
       <JobField v-model="form.experience_min" name="experience_min" :label="uiText('jobForm.ui.minimum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" :step="1" />
       <JobField v-model="form.experience_max" name="experience_max" :label="uiText('jobForm.ui.maximum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" :step="1" />
     </UiRegion>
     <JobField name="certificates" :label="uiText('jobForm.ui.certificates')" :description="uiText('jobForm.qualifications.certificatesHint')" :errors="errors"><FormTextList v-model="form.certificates" /></JobField>
-    <UiRegion layout="columns">
+    <UiRegion class="ui-editor-grid">
       <JobField name="required_certification_ids" :label="uiText('jobForm.taxonomy.requiredCertifications')" :errors="errors">
         <JobCertificationSelect :model-value="form.required_certification_ids" :suggestions="recommended?.certifications ?? []" :selected="savedCertifications"
           @update:model-value="chooseCertificate('required_certification_ids', 'preferred_certification_ids', $event)" />
@@ -140,9 +138,8 @@ function group(field) {
       </JobField>
     </UiRegion>
 
-    <fieldset class="grid gap-3">
-      <legend class="mb-2 font-semibold"><UiIcon name="languages" class="me-1" decorative /> {{ uiText('jobForm.ui.language-proficiency') }}</legend>
-      <div v-for="(entry, index) in form.languages" :key="index" class="grid items-end gap-3 rounded-md border border-subtle p-3 sm:grid-cols-2">
+    <FormGroup class="ui-editor-group grid gap-3" icon="languages" :legend="uiText('jobForm.ui.language-proficiency')">
+      <div v-for="(entry, index) in form.languages" :key="index" class="ui-editor-grid rounded-lg bg-surface-muted p-3">
         <JobField v-model="entry.language" :name="`languages.${index}.language`" :label="uiText('jobForm.languages.label', undefined, { number: index + 1 })"
           :errors="errors" :control="FormSelect" flag-kind="language" :options="optionRows(options.references.languages, 'code')" />
         <JobField v-model="entry.level" :name="`languages.${index}.level`" :label="uiText('jobForm.ui.cefr-proficiency')"
@@ -152,6 +149,6 @@ function group(field) {
       </div>
       <UiButton icon="add" class="justify-self-start" variant="secondary"
         @click="form.languages.push({ language: null, level: null, required: true })">{{ uiText('common.ui.add-language') }}</UiButton>
-    </fieldset>
+    </FormGroup>
   </section>
 </template>

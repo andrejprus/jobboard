@@ -6,7 +6,7 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <p class="flex items-center gap-2 text-secondary sm:col-span-2">
+  <p class="flex items-center gap-2 text-secondary ui-editor-wide">
     <UiIcon name="password" class="shrink-0" />{{ t('admin.references.lpkImmutable') }}
   </p>
 </template>

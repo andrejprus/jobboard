@@ -126,7 +126,7 @@ function confirmAction() {
 
 <template>
   <UiModal open scrollable editor-icon="search" size="xl" :title="t(`seo_admin.sections.${section}`)" :busy="!!pending" :close-on-backdrop="false" @close="requestClose">
-    <UiForm :validation-route="current.id ? 'audience.admin.seo.update' : 'audience.admin.seo.store'" :validation-values="form" :validation-route-params="{ section }" id="seo-document-form" class="space-y-4" @submit="save">
+    <UiForm :validation-route="current.id ? 'audience.admin.seo.update' : 'audience.admin.seo.store'" :validation-values="form" :validation-route-params="{ section }" id="seo-document-form" class="ui-editor-form" @submit="save">
       <UiAlert v-if="error" variant="danger" :message="error" announce />
       <FormErrorSummary :errors="errors" focus-on-error />
       <UiAlert v-if="saved" variant="success" :message="t('seo_admin.saved')" announce />
@@ -135,7 +135,7 @@ function confirmAction() {
       <UiRegion v-if="preview" ref="previewBlock" as="section" tabindex="-1"
         class="space-y-2 rounded-lg border border-subtle bg-surface-muted p-4" aria-live="polite">
         <UiHeading as="h3">{{ t('common.ui.preview') }}</UiHeading>
-        <UiDescriptionList v-if="previewFields.length" class="grid gap-3 sm:grid-cols-2">
+        <UiDescriptionList v-if="previewFields.length" class="ui-editor-grid">
           <UiDescriptionItem v-for="key in previewFields" :key="key" class="min-w-0" :icon="fieldIcon(key)" :label="fieldLabel(key)"
             term-class="text-sm text-secondary" value-class="whitespace-pre-wrap wrap-anywhere">{{ valueLabel(key, preview[key]) }}</UiDescriptionItem>
         </UiDescriptionList>

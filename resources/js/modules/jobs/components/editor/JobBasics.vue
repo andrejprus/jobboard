@@ -3,7 +3,7 @@ import UiRegion from '@/components/layouts/UiRegion.vue';
 import { createJobDepartment, loadJobEditorChoicePage } from '@/modules/jobs/api';
 import { computed, onScopeDispose, ref } from 'vue';
 import { FormInput, FormNumberInput, FormSelect } from '@/components/forms';
-import { UiButton, UiHeading } from '@/components/ui';
+import { UiButton, UiDisclosure, UiHeading, UiIcon } from '@/components/ui';
 import { errorMessage } from '@/localization/apiErrors';
 import { JobWorkMode } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
@@ -81,13 +81,13 @@ async function addDepartment() {
 </script>
 
 <template>
-  <section class="grid gap-4">
-    <UiHeading as="h2" size="md">{{ t('common.ui.vacancy-details') }}</UiHeading>
+  <section class="ui-editor-form">
+    <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="jobs" decorative />{{ t('common.ui.vacancy-details') }}</UiHeading>
     <JobField v-model="form.title" name="title" :label="t('jobForm.ui.job-title')" :errors="errors" :minlength="3" :maxlength="150" required />
     <JobCategorySelector :form="form" :categories="choices.categories" :errors="errors" @change="chooseTaxonomy" />
     <ProfessionSuggestionForm v-if="options.company?.id" :key="options.company.id" :company-id="options.company.id"
         :category-id="form.category_id" :subcategory-id="form.subcategory_id" />
-    <UiRegion layout="columns">
+    <UiRegion class="ui-editor-grid">
       <JobField v-model="form.job_type_id" name="job_type_id" :label="t('jobForm.ui.employment-type')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.employment_types)" required />
       <JobField v-model="form.language" name="language" :label="t('jobForm.ui.vacancy-language')" :errors="errors"
@@ -113,13 +113,12 @@ async function addDepartment() {
       <p v-if="optionsError" class="mt-2 text-sm text-danger" role="alert">{{ t('jobForm.companyOptionsUnavailable') }}</p>
     </div>
 
-    <details v-if="options.can_manage_departments" class="rounded-md border border-subtle p-3">
-      <summary class="cursor-pointer text-sm font-semibold">{{ t('jobForm.ui.add-a-company-department') }}</summary>
+    <UiDisclosure v-if="options.can_manage_departments" icon="list-tree" :summary="t('jobForm.ui.add-a-company-department')">
       <div class="mt-3 flex flex-wrap items-end gap-3">
         <JobField v-model="departmentName" name="new_department" :label="t('jobForm.ui.department-name')" :control="FormInput" :maxlength="120" />
         <UiButton icon="add" variant="secondary" :disabled="departmentName.trim().length < 2" :loading="adding" @click="addDepartment">{{ t('jobForm.ui.add-department') }}</UiButton>
       </div>
       <p v-if="departmentError" class="mt-2 text-sm text-danger" role="alert">{{ departmentError }}</p>
-    </details>
+    </UiDisclosure>
   </section>
 </template>

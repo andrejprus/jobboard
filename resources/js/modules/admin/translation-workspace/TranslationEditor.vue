@@ -249,9 +249,9 @@ watch(() => props.row, (row) => {
                 <p v-else>{{ t('admin.translations.noUsageLocations') }}</p>
               </details>
             </section>
-            <UiForm validation-route="audience.admin.translation-workspace.draft" class="space-y-4" @submit="save()">
+            <UiForm validation-route="audience.admin.translation-workspace.draft" class="ui-editor-form" @submit="save()">
               <FormErrorSummary :errors="errors" focus-on-error />
-              <FormField id="translation-text" name="text" :label="t('admin.translations.target')" :error="errors.text" :disabled="busy" :readonly="!mayEdit"
+              <FormField id="translation-text" name="text" icon="languages" :label="t('admin.translations.target')" :error="errors.text" :disabled="busy" :readonly="!mayEdit"
                 data-test="translation-text-group">
                 <FormTextarea v-model="value" dir="auto" rows="5" :maxlength="adapter ? undefined : 4000">
                   <template #actions>
@@ -264,10 +264,10 @@ watch(() => props.row, (row) => {
                   </template>
                 </FormTextarea>
               </FormField>
-              <FormField v-if="mayComment" id="translation-comment" name="comment" :label="t('editor.scorecardComment')" :error="errors.comment" :disabled="busy">
+              <FormField v-if="mayComment" id="translation-comment" name="comment" icon="document" :label="t('editor.scorecardComment')" :error="errors.comment" :disabled="busy">
                 <FormTextarea v-model="comment" rows="2" maxlength="2000" dir="auto" />
               </FormField>
-              <UiRegion v-if="mayEdit" layout="actions">
+              <UiRegion v-if="mayEdit" class="ui-editor-actions">
                 <UiButton icon="save" type="submit" :disabled="!allowSave" data-test="translation-save">
                   {{ t('offers.save') }}
                 </UiButton>

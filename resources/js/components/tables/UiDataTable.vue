@@ -9,7 +9,7 @@ import {
     columnFilteringFeature, columnOrderingFeature, columnPinningFeature, columnVisibilityFeature, functionalUpdate, globalFilteringFeature,
     rowPaginationFeature, rowSelectionFeature, rowSortingFeature, tableFeatures, useTable,
 } from '@tanstack/vue-table';
-import { computed, onScopeDispose, ref, watch } from 'vue';
+import { computed, onScopeDispose, ref, useSlots, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import StateBlock from '../feedback/StateBlock.vue';
 import UiErrorState from '../feedback/UiErrorState.vue';
@@ -59,6 +59,7 @@ const props = defineProps({
     selectionLabel: Function,
     bulkActions: { type: Array, default: () => [] },
 });
+const slots = useSlots();
 const selectedIds = defineModel('selectedIds', { type: Array, default: () => [] });
 const emit = defineEmits(['sort', 'update:page', 'apply-query', 'bulk-action', 'retry']);
 const { text: t } = useLanguageStore();
@@ -140,15 +141,19 @@ const visibleColumns = computed(() => activePin.value
     : table.getVisibleLeafColumns());
 const columnAttributes = computed(() => Object.fromEntries(visibleColumns.value.map((column) => [column.id, {
     class: alignClass(column.columnDef.meta),
+    'data-column': column.id,
     'data-column-width': layoutEnabled.value ? columnSizes.value[column.id] : undefined,
     'data-pinned': activePin.value === column.id || undefined,
 }])));
+const hasTools = () => (showColumnOptions.value || layoutEnabled.value) && (!cards.value || !slots.card);
+const hasSelection = computed(() => showRows.value && props.selectable && eligibleRows.value.length > 0);
 const sortChoices = computed(() => columnDefs.value.filter((column) => column.enableSorting).flatMap((column) =>
     [false, true].map((desc) => ({
         value: `${column.id}:${desc ? 'desc' : 'asc'}`,
         label: `${label(column.meta)} · ${desc ? tableLabels.value.sortedDescending : tableLabels.value.sortedAscending}`,
         sorting: { id: column.id, desc },
     }))));
+const hasSortMenu = () => cards.value && !slots.card && sortChoices.value.length > 0;
 const currentSortChoice = computed(() => sortChoices.value.find(({ sorting }) => sorting.id === props.sort?.key
     && sorting.desc === (props.sort.dir === 'desc'))?.value ?? '');
 function pickSortChoice(value) {
@@ -213,7 +218,7 @@ function confirmBulk() {
 </script>
 
 <template>
-  <div class="ui-table rounded-lg bg-surface ring-1 ring-subtle" :data-density="density" :aria-busy="loading || refreshing || undefined"
+  <div class="ui-table" :data-density="density" :aria-busy="loading || refreshing || undefined"
     data-test="data-table">
     <UiLoadingState v-if="refreshing && !loading" layout="inline" class="p-3" :label="loadingText ?? defaults.loading" />
     <span v-else-if="loading && !$slots.loading" class="sr-only" role="status">{{ loadingText ?? defaults.loading }}</span>
@@ -224,31 +229,33 @@ function confirmBulk() {
       <template v-if="$slots['primary-filter']" #primary-filter="params"><slot name="primary-filter" v-bind="params" /></template>
       <template #filters="params"><slot name="filters" v-bind="params" /></template>
     </UiTableFilters>
-    <div v-if="showRows && selectable && eligibleRows.length" class="flex flex-wrap items-center gap-3 border-b border-subtle p-3" data-test="table-selection">
-      <slot name="selection" :all-selected="pageSelected" :count="selectedCount" :toggle-page="togglePage" :disabled="mutationsLocked">
-        <FormCheckbox icon="confirm" data-test="select-page" :model-value="pageSelected" :indeterminate="selectedCount > 0 && !pageSelected"
-          :disabled="mutationsLocked" :label="t('components.table.selectPage')" @update:model-value="togglePage" />
-        <span role="status" class="text-sm text-secondary">{{ selectionText(selectedCount) }}</span>
-      </slot>
-      <slot name="bulk" :ids="selectedPageIds" :count="selectedCount" :disabled="mutationsLocked" />
-      <template v-if="selectedCount">
-        <UiButton icon="settings" v-for="action in bulkActions" :key="action.key" :data-test="`bulk-${action.key}`" :variant="action.variant ?? 'secondary'"
-          :disabled="mutationsLocked || action.disabled" @click="startBulk(action)">{{ action.label }}</UiButton>
-      </template>
+    <div v-if="hasSelection || hasTools() || hasSortMenu()" class="ui-table-toolbar" :data-selecting="selectedCount > 0 || undefined">
+      <div v-if="hasSelection" class="ui-table-selection" data-test="table-selection">
+        <slot name="selection" :all-selected="pageSelected" :count="selectedCount" :toggle-page="togglePage" :disabled="mutationsLocked">
+          <FormCheckbox icon="lucide:list-checks" data-test="select-page" :model-value="pageSelected" :indeterminate="selectedCount > 0 && !pageSelected"
+            :disabled="mutationsLocked" :label="t('components.table.selectPage')" @update:model-value="togglePage" />
+          <span role="status" class="ui-table-selected-count" :class="{ 'sr-only': !selectedCount }">{{ selectionText(selectedCount) }}</span>
+        </slot>
+        <slot name="bulk" :ids="selectedPageIds" :count="selectedCount" :disabled="mutationsLocked" />
+        <template v-if="selectedCount">
+          <UiButton icon="settings" v-for="action in bulkActions" :key="action.key" :data-test="`bulk-${action.key}`" :variant="action.variant ?? 'secondary'"
+            :disabled="mutationsLocked || action.disabled" @click="startBulk(action)">{{ action.label }}</UiButton>
+        </template>
+      </div>
+      <div v-if="hasSortMenu()" class="ui-table-sort-menu">
+        <FormField icon="sort" :label="t('jobs.search.sort')">
+          <FormSelect :model-value="currentSortChoice" :options="sortChoices" :placeholder="currentSortChoice ? undefined : t('components.table.defaultSort')"
+            :disabled="locked" @update:model-value="pickSortChoice" />
+        </FormField>
+      </div>
+      <UiTableSettings v-if="hasTools()" :key="'settings-' + contextKey"
+        :presentation="presentation" :table="table" :locked="locked" :can-pin="canPin" :label="label" />
     </div>
     <UiConfirmDialog v-if="confirmation" open :title="confirmation.action.label" :description="selectionText(confirmation.ids.length)"
       :confirm-label="confirmation.action.confirmLabel ?? confirmation.action.label" :variant="confirmation.action.variant ?? 'primary'"
       :disabled="mutationsLocked" @update:open="confirmation = null" @confirm="confirmBulk">
       <slot name="bulk-confirmation" :action="confirmation.action.key" :count="confirmation.ids.length" />
     </UiConfirmDialog>
-    <div v-if="cards && !$slots.card && sortChoices.length" class="border-b border-subtle px-3 py-2">
-      <FormField icon="sort" :label="t('jobs.search.sort')">
-        <FormSelect :model-value="currentSortChoice" :options="sortChoices" :placeholder="currentSortChoice ? undefined : t('components.table.defaultSort')"
-          :disabled="locked" @update:model-value="pickSortChoice" />
-      </FormField>
-    </div>
-    <UiTableSettings v-if="(showColumnOptions || layoutEnabled) && (!cards || !$slots.card)" :key="'settings-' + contextKey"
-      :presentation="presentation" :table="table" :locked="locked" :can-pin="canPin" :label="label" />
     <UiTableContent :rows="showRows ? modelRows : []" :columns="visibleColumns" :column-attributes="columnAttributes"
       :caption="caption" :pinned="activePin" :sticky-header="stickyHeader" :cards="cards" :card-grid-class="cardGridClass"
       :skeleton="loading && !$slots.loading" :selectable="selectable" :label="label" :row-name="rowName">
@@ -290,7 +297,7 @@ function confirmBulk() {
       </template>
     </UiTableContent>
 
-    <nav v-if="showPagination" :aria-label="tableLabels.pagination" class="ui-pagination border-t border-subtle px-4 py-2 text-sm" data-test="pagination">
+    <nav v-if="showPagination" :aria-label="tableLabels.pagination" class="ui-pagination text-sm" data-test="pagination">
       <p class="text-secondary" role="status">
         <span data-test="page-status">{{ tableLabels.page(page, lastPage) }}</span>
         <span v-if="total !== null" class="ml-2 text-muted" data-test="page-total">{{ tableLabels.total(total) }}</span>

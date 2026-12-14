@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow } from './helpers';
+import { pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow, expectPageReadyForContrast } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 test('a candidate builds and exports a localized resume and pages through authorized downloads', { tag: '@resume-manager' }, async ({ page, browser, baseURL }) => {
@@ -79,6 +79,7 @@ test('a candidate builds and exports a localized resume and pages through author
     await expect(history.getByRole('listitem')).toHaveCount(1);
     await history.getByRole('button', { name: 'Newer events' }).click();
     await expect(history.getByRole('listitem')).toHaveCount(20);
+    await expectPageReadyForContrast(page);
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);

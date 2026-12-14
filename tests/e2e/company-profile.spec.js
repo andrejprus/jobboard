@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, fixturePng, flagAssetPattern, signIn, horizontalOverflow } from './helpers';
+import { chooseCountry, expectPageReadyForContrast, fixturePng, flagAssetPattern, signIn, horizontalOverflow } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 test('employer updates the public company profile and manages its office images @company-profile', async ({ page, browser, baseURL }) => {
@@ -8,9 +8,10 @@ test('employer updates the public company profile and manages its office images 
     await page.locator('#company-public-profile').getByLabel('Short description', { exact: true }).fill('Engineering and recruitment in one team.');
     await page.locator('#company-employee_count').fill('');
     await page.getByLabel('Company size', { exact: true }).selectOption({ label: '50–249 employees' });
-    await chooseCountry(page, 'Country', 'Lithuania');
-    await chooseCountry(page, 'Region', 'Vilnius County');
-    await chooseCountry(page, 'City', 'Vilnius');
+    const registeredLocation = page.locator('#company-location');
+    await chooseCountry(registeredLocation, 'Country', 'Lithuania');
+    await chooseCountry(registeredLocation, 'Region', 'Vilnius County');
+    await chooseCountry(registeredLocation, 'City', 'Vilnius');
     await page.getByLabel('Public email', { exact: true }).fill('careers@company.example');
     await page.getByLabel('Public address', { exact: true }).fill('14 Public Avenue');
     const visit = {
@@ -108,6 +109,7 @@ test('employer updates the public company profile and manages its office images 
         await profile.keyboard.press('Escape');
         await expect(photoButton).toBeFocused();
         expect(await horizontalOverflow(profile)).toBe(0);
+        await expectPageReadyForContrast(profile);
         const accessibility = await new AxeBuilder({ page: profile }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(accessibility.violations).toEqual([]);

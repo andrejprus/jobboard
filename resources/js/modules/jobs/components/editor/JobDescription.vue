@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import { FormMultiSelect, FormRichTextEditor, FormTextarea } from '@/components/forms';
-import { UiHeading } from '@/components/ui';
+import { UiHeading, UiIcon } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
 import FormTextList from '@/components/forms/FormTextList.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -30,8 +30,8 @@ function updateList(field: keyof typeof taskLists | 'benefit_codes', value: unkn
 </script>
 
 <template>
-  <section class="grid gap-4">
-    <UiHeading as="h2" size="md">{{ t('jobForm.ui.vacancy-description') }}</UiHeading>
+  <section class="ui-editor-form">
+    <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="document" decorative />{{ t('jobForm.ui.vacancy-description') }}</UiHeading>
     <JobField :model-value="form.summary" name="summary" :label="t('jobForm.ui.summary')" :errors="errors"
       :control="FormTextarea" :rows="3" :maxlength="jobDescriptionLimits.summary"
       @update:model-value="(value) => typeof value === 'string' && emit('change', { summary: value })" />
@@ -41,7 +41,7 @@ function updateList(field: keyof typeof taskLists | 'benefit_codes', value: unkn
     <JobField v-if="options.references.benefits?.length || form.benefit_codes.length" :model-value="form.benefit_codes" name="benefit_codes"
       :label="t('company.public.field.benefits')" :errors="errors" :control="FormMultiSelect"
       :options="optionRows(options.references.benefits, 'code', form.benefit_codes)" @update:model-value="updateList('benefit_codes', $event)" />
-    <UiRegion layout="columns">
+    <UiRegion class="ui-editor-grid">
       <JobField v-for="(labelKey, name) in taskLists" :key="name" :name="name" :label="t(labelKey)"
         :description="t('jobForm.requirements.listHint')" :errors="errors">
         <FormTextList :model-value="form[name]" @update:model-value="updateList(name, $event)" />

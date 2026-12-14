@@ -114,9 +114,9 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
       </UiDataTable>
     </UiRegion>
 
-    <UiForm :validation-route="editing ? 'audience.employer.tasks.update' : 'audience.employer.tasks.store'" :validation-values="form" v-if="!error" :class="panel" class="space-y-3" @submit="save">
+    <UiForm :validation-route="editing ? 'audience.employer.tasks.update' : 'audience.employer.tasks.store'" :validation-values="form" v-if="!error" :class="panel" class="ui-editor-form" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
-      <UiHeading as="h2" class="font-semibold">{{ editing ? uiText('employer.ui.edit-task') : uiText('employer.ui.new-task') }}</UiHeading>
+      <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="lucide:list-checks" decorative />{{ editing ? uiText('employer.ui.edit-task') : uiText('employer.ui.new-task') }}</UiHeading>
       <FormField :label="uiText('common.ui.title')" required name="title" :error="validation.messages('title')" :loading="saving">
         <FormInput v-model="form.title" maxlength="150" />
       </FormField>
@@ -148,8 +148,8 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
         <UiIcon name="forward" size="inline" /> {{ language.text('jobs.search.next') }}
       </UiButton>
       <UiText inherit v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</UiText>
-      <UiRegion class="flex gap-2">
-        <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText('employer.ui.save-task') }}</UiButton>
+      <UiRegion class="ui-editor-actions">
+        <UiButton type="submit" :class="primaryButton" :loading="saving"><UiIcon name="save" size="inline" /> {{ uiText('employer.ui.save-task') }}</UiButton>
         <UiButton variant="secondary" v-if="editing" type="button" :class="secondaryButton" @click="edit(null)"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
       </UiRegion>
     </UiForm>

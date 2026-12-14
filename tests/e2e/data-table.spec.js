@@ -52,8 +52,11 @@ test('administrator searches on the server, configures columns and confirms a se
         const url = new URL(response.url());
         return url.pathname === '/api/v1/admin/users' && url.searchParams.get('search') === 'admin@example.com';
     });
+    const adminRole = page.getByRole('tab', { name: /Administrator/ });
+    await adminRole.click();
+    await expect(adminRole).toHaveAttribute('aria-selected', 'true');
+    await expect(table.getByRole('searchbox', { name: 'Search', exact: true })).toBeEnabled();
     await table.getByRole('searchbox', { name: 'Search', exact: true }).fill('admin@example.com');
-    await table.getByRole('combobox', { name: 'Role', exact: true }).selectOption('admin');
     await table.getByRole('button', { name: 'Apply filters', exact: true }).click();
     const searchResponse = await search;
     expect(new URL(searchResponse.url()).searchParams.get('role')).toBe('admin');
@@ -113,8 +116,11 @@ test('administrator saves, restores and resets local table layouts independently
     await expect(table.getByRole('columnheader', { name: 'ID', exact: true })).toBeVisible();
     await expect(table.getByRole('columnheader', { name: 'Status', exact: true })).toHaveCount(0);
 
+    const adminRole = page.getByRole('tab', { name: /Administrator/ });
+    await adminRole.click();
+    await expect(adminRole).toHaveAttribute('aria-selected', 'true');
+    await expect(table.getByRole('searchbox', { name: 'Search', exact: true })).toBeEnabled();
     await table.getByRole('searchbox', { name: 'Search', exact: true }).fill('admin@example.com');
-    await table.getByRole('combobox', { name: 'Role', exact: true }).selectOption('admin');
     await table.getByRole('button', { name: 'Apply filters', exact: true }).click();
     await expect(table.getByTestId('data-row')).toHaveCount(1);
     const rowHeight = () => table.getByTestId('data-row').first().evaluate((element) => element.getBoundingClientRect().height);
@@ -148,7 +154,7 @@ test('administrator saves, restores and resets local table layouts independently
     await expect(table.getByText('Default layout restored.', { exact: true })).toBeVisible();
     await expect(table.getByRole('columnheader', { name: 'Status', exact: true })).toBeVisible();
     await expect(table.getByRole('searchbox', { name: 'Search', exact: true })).toHaveValue('admin@example.com');
-    await expect(table.getByRole('combobox', { name: 'Role', exact: true })).toHaveValue('admin');
+    await expect(adminRole).toHaveAttribute('aria-selected', 'true');
     await expect(saved.locator('option[value="Shortlist"]')).toHaveCount(1);
     await expect(saved).toHaveValue('');
     await density.selectOption('spacious');

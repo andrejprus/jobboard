@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn } from './helpers';
+import { currentAccount, expectPageReadyForContrast, signIn } from './helpers';
 import { jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 test('employer searches, reviews, assigns and pauses vacancies in the management page @job-management', async ({ page }) => {
@@ -32,6 +32,7 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
     expect((await refreshed).ok()).toBe(true);
     await expect(page.getByTestId('job-management-card')).toHaveCount(2);
     await page.setViewportSize({ width: 390, height: 844 });
+    await expectPageReadyForContrast(page);
     const violations = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(violations.violations).toEqual([]);

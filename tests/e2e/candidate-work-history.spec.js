@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, registerCandidate, horizontalOverflow } from './helpers';
+import { chooseCountry, registerCandidate, horizontalOverflow, expectPageReadyForContrast } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 test('a candidate can manage overlapping roles in the mobile work timeline', async ({ page }) => {
@@ -100,6 +100,7 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     await expect(secondCard.getByRole('time').last()).toHaveAttribute('datetime', '2025-01-04');
 
     await page.setViewportSize({ width: 320, height: 844 });
+    await expectPageReadyForContrast(page);
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);

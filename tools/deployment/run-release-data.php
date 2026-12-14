@@ -73,6 +73,12 @@ try {
     if (! $app->isProduction() || ! in_array(config('database.default'), ['sqlite', 'mysql', 'mariadb'], true)) {
         throw new RuntimeException('Unexpected deployment environment');
     }
+    if ($operation === 'sign-in') {
+        $phase = 'sign-in';
+        echo json_encode(publishSignInNetwork($payload, $key, $_SERVER), JSON_THROW_ON_ERROR);
+
+        return;
+    }
     $database = $app->make('db')->connection();
     $driver = $database->getDriverName();
     if (! in_array($driver, ['sqlite', 'mysql', 'mariadb'], true)) {
@@ -191,6 +197,9 @@ try {
         'theme_published' => true, 'linked_records' => (object) $linked] + $integrity + $measures(), JSON_THROW_ON_ERROR);
 } catch (Throwable $error) {
     $issue = match ($error->getMessage()) {
+        'Untrusted publishing network' => 'network',
+        'Missing sign-in options', 'Unpaired sign-in options' => 'pairing',
+        'Sign-in account mismatch' => 'accounts',
         'Geography references require a versioned update' => 'geography-version',
         'Foreign key check failed' => 'foreign-keys',
         'SQLite integrity check failed' => 'sqlite-integrity',

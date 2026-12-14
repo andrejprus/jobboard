@@ -25,7 +25,7 @@ const listErrors = (list: string) => Object.entries(props.fieldErrors)
 </script>
 
 <template>
-  <FormGroup :disabled="busy" class="grid gap-3 sm:grid-cols-2">
+  <FormGroup :disabled="busy" class="ui-editor-group ui-editor-grid" icon="languages" :legend="label('glossary')">
     <FormField name="source_locale" icon="languages" :label="label('source_locale')" :error="fieldErrors.source_locale" required><FormSelect v-model="form.source_locale" flag-kind="language" :options="sourceOptions" /></FormField>
     <FormField name="target_locale" icon="languages" :label="label('target_locale')" :error="fieldErrors.target_locale" required><FormSelect v-model="form.target_locale" flag-kind="language" :options="targetOptions" /></FormField>
     <FormField name="source_term" icon="languages" :label="label('source_term')" :error="fieldErrors.source_term" required><FormInput v-model.trim="form.source_term" maxlength="200" dir="auto" data-autofocus /></FormField>

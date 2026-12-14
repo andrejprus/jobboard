@@ -1,4 +1,5 @@
 <script setup>
+import '../../../../scss/layouts/_candidate-records.scss';
 import UiLink from '@/components/ui/UiLink.vue';
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -101,7 +102,7 @@ watch([() => route.query.focus, busy, current], ([focus, loading, section]) => {
                 <CandidateIdentityForm v-if="Object.hasOwn(identitySections, current)" :key="current" :profile="data"
                     :section="current" :avatar-src="avatarSrc" @saved="saved" />
                 <EntrySection v-else-if="Object.hasOwn(careerSections, current)" :key="current"
-                    :type="current" :skills="data.skills" @saved="refresh()" />
+                    :type="current" :icon="careerSections[current].icon" :skills="data.skills" @saved="refresh()" />
                 <ResumeManager v-else-if="current === 'resumes'" embedded @changed="refresh()" />
                 <CandidatePreferencesEditor v-else-if="current === 'preferences'" embedded @saved="refresh()" />
                 <CandidatePrivacyEditor v-else embedded />

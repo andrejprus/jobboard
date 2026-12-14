@@ -6,21 +6,21 @@ import { useLanguageStore } from '@/stores/language';
 defineProps({ job: { type: Object, required: true } });
 const { text: t } = useLanguageStore();
 const metrics = [
-    ['views_count', 'employer.ui.views'],
-    ['saves_count', 'employer.ui.saved'],
-    ['applications_count', 'navigation.admin.applications'],
-    ['interviews_count', 'navigation.candidate.interviews'],
-    ['offers_count', 'employer.ui.offers'],
-    ['hired_count', 'employer.ui.hired'],
-    ['openings', 'employer.jobs.totalOpenings'],
-    ['remaining', 'jobForm.ui.open-positions'],
+    ['views_count', 'employer.ui.views', 'view'],
+    ['saves_count', 'employer.ui.saved', 'bookmark'],
+    ['applications_count', 'navigation.admin.applications', 'resume'],
+    ['interviews_count', 'navigation.candidate.interviews', 'interview'],
+    ['offers_count', 'employer.ui.offers', 'briefcase'],
+    ['hired_count', 'employer.ui.hired', 'confirm'],
+    ['openings', 'employer.jobs.totalOpenings', 'jobs'],
+    ['remaining', 'jobForm.ui.open-positions', 'candidates'],
 ];
 </script>
 
 <template>
-  <dl class="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 text-sm sm:gap-x-5">
-    <div v-for="[field, label] in metrics" :key="field" class="min-w-0">
-      <dt class="wrap-anywhere text-secondary"><UiIcon name="statistics" class="me-1" decorative /> {{ t(label) }}</dt>
+  <dl class="employer-job-metrics">
+    <div v-for="[field, label, icon] in metrics" :key="field" class="flex min-w-0 items-center justify-between gap-2">
+      <dt class="flex min-w-0 items-center gap-1 wrap-anywhere text-secondary"><UiIcon :name="icon" class="shrink-0" decorative />{{ t(label) }}</dt>
       <dd :data-test="`job-metric-${field}`" class="font-semibold tabular-nums text-strong">{{ job[field] == null ? '—' : formatNumber(job[field]) }}</dd>
     </div>
   </dl>

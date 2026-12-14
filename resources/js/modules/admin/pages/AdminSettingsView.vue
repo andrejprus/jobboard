@@ -62,11 +62,11 @@ const switchLabels = {
     <UiRegion v-else-if="loaded" class="settings-workspace">
       <SettingsNavigator :items="groups" rail />
       <UiRegion class="min-w-0 space-y-5">
-        <UiForm validation-route="audience.admin.settings.update" :validation-values="values" class="space-y-5" @submit="save">
+        <UiForm validation-route="audience.admin.settings.update" :validation-values="values" class="ui-editor-form" @submit="save">
           <FormErrorSummary :errors="errors" focus-on-error />
           <FormGroup class="min-w-0 space-y-5" :disabled="busy">
             <SettingsSection id="general" tabindex="-1" :title="uiText('admin.ui.platform-settings')">
-              <UiRegion class="grid gap-4 md:grid-cols-2">
+              <UiRegion class="ui-editor-grid">
                 <FormField name="registration_enabled" :error="errors.registration_enabled">
                   <FormCheckbox icon="register" v-model="values.registration_enabled" :label="uiText('admin.ui.allow-new-registrations')" />
                 </FormField>
@@ -83,13 +83,13 @@ const switchLabels = {
                   <FormSelect v-model="values.candidate_headline_label" :options="Object.entries(professionalProfileForm.headline_labels)
                     .map(([value, key]) => ({ value, label: uiText(key) }))" />
                 </FormField>
-                <FormField icon="document" class="md:col-span-2" :label="uiText('admin.ui.maintenance-banner')" name="maintenance_banner" :error="errors.maintenance_banner">
+                <FormField icon="document" class="ui-editor-wide" :label="uiText('admin.ui.maintenance-banner')" name="maintenance_banner" :error="errors.maintenance_banner">
                   <FormTextarea v-model="values.maintenance_banner" maxlength="500" rows="3" />
                 </FormField>
               </UiRegion>
             </SettingsSection>
             <SettingsSection id="appearance" tabindex="-1" :title="uiText('admin.appearance.title')">
-              <UiRegion class="grid gap-4 md:grid-cols-2">
+              <UiRegion class="ui-editor-grid">
                 <FormField v-for="(options, key) in platformUiChoices" :icon="fieldIcon(key)" :key="key" :label="uiText(choiceLabels[key][0])" :name="key" :error="errors[key]" required>
                   <FormSelect v-model="values[key]" :options="options.map((value, index) => ({ value, label: uiText(choiceLabels[key][index + 1]) }))" />
                 </FormField>
@@ -97,7 +97,7 @@ const switchLabels = {
                   <IconPicker v-model="values.ui_brand_icon" :default-code="platformUiDefaults.ui_brand_icon" />
                 </FormField>
               </UiRegion>
-              <UiRegion class="grid gap-x-4 border-t border-subtle pt-2 md:grid-cols-2">
+              <UiRegion class="ui-editor-grid border-t border-subtle pt-2">
                 <FormField v-for="key in platformUiSwitches" :key="key" :name="key" :error="errors[key]">
                   <FormCheckbox :icon="fieldIcon(key)" v-model="values[key]" :label="uiText(switchLabels[key])" />
                 </FormField>
@@ -109,7 +109,7 @@ const switchLabels = {
             </SettingsSection>
             <SettingsSection id="dates" tabindex="-1" :title="uiText('admin.settings.dateFormats')"
               :description="uiText('admin.settings.dateFormatsDescription')">
-              <UiRegion class="grid gap-4 md:grid-cols-2">
+              <UiRegion class="ui-editor-grid">
                 <FormField v-for="locale in Object.keys(values.date_formats)" :key="locale" icon="calendar"
                   :label="languages.of(locale) ?? locale" :name="'date_formats.' + locale"
                   :error="errors['date_formats.' + locale] ?? errors.date_formats" required>

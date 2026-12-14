@@ -64,7 +64,7 @@ async function revealContacts() {
 </script>
 
 <template>
-    <FormGroup icon="profile" :legend="t('admin.catalog.account')" class="ui-editor-group grid gap-4 sm:grid-cols-2">
+    <FormGroup icon="profile" :legend="t('admin.catalog.account')" class="ui-editor-group ui-editor-grid">
         <FormField icon="profile" name="first_name" :label="t('common.firstName')" required :error="errors.first_name">
             <FormInput v-model.trim="form.first_name" maxlength="100" />
         </FormField>

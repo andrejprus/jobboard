@@ -19,8 +19,8 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <UiForm validation-route="audience.employer.jobs.index" class="workspace-panel mb-4 grid gap-3 items-start sm:grid-cols-2 xl:grid-cols-4" @submit="$emit('apply')">
-    <FormField name="search" icon="search" id="job-management-search" :label="t('common.fields.search')" class="xl:col-span-2">
+  <UiForm validation-route="audience.employer.jobs.index" class="employer-job-filters workspace-panel mb-4" @submit="$emit('apply')">
+    <FormField name="search" icon="search" id="job-management-search" :label="t('common.fields.search')" class="employer-job-search">
       <FormSearchActions>
         <FormSearchInput v-model="search" :maxlength="150" />
         <template #actions>

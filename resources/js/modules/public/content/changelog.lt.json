@@ -4,6 +4,16 @@
         "sections": {
             "website": [
                 {
+                    "id": "workspace-sign-in-cards",
+                    "icon": "lucide:key-round",
+                    "text": "Prisijungimo puslapyje iš leidžiamo tinklo vėl matysite tris paskyrų korteles. Pasirinkite norimą paskyrą, spauskite „Užpildyti“ ir prisijunkite. Atnaujindami svetainę automatiškai patikriname, ar rodomos visos kortelės."
+                },
+                {
+                    "id": "workspace-records-and-editors",
+                    "icon": "lucide:panels-top-left",
+                    "text": "Darbo ieškantiems žmonėms, darbdaviams ir administratoriams atnaujinome įrašų formas ir lenteles. Susijusius laukus rasite viename skyriuje, o pažymėtas eilutes lengviau atskirsite. Telefone palieskite įrašo pavadinimą, kad pamatytumėte jo duomenis ir galimus veiksmus."
+                },
+                {
                     "id": "live-vacancies-only",
                     "icon": "lucide:globe",
                     "text": "Svetainė veikia tik prisijungus prie interneto. Naršyklė neberodo išsaugotų darbo skelbimų. Prisijungę prie interneto atverkite svetainę iš naujo. Ankstesnės skelbimų kopijos bus pašalintos automatiškai."

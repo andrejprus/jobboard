@@ -1194,6 +1194,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/admin/components/CatalogValue.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/admin/components/Companies/CompanyFields.vue",
     "kind": "Модульный",
     "typed": false,

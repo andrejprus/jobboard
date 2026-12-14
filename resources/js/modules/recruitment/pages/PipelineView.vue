@@ -136,10 +136,10 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
   </PageHeader>
   <WorkspaceStatus layout="cards" :loading="loading" :refreshing="refreshing" :stale="stale" :error="error" :error-state="errorState" @retry="refresh">
     <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
-    <UiForm validation-route="audience.employer.pipeline.stages.update" v-if="editing" id="pipeline-stage-editor" :class="panel" class="mb-5 space-y-4" @submit="saveStages">
+    <UiForm validation-route="audience.employer.pipeline.stages.update" v-if="editing" id="pipeline-stage-editor" :class="panel" class="mb-5 ui-editor-form" @submit="saveStages">
       <UiHeading as="h2" :ref="el => { editorHeading = el && '$el' in el ? el.$el : null }" tabindex="-1" class="text-section-title font-semibold">{{ uiText('employer.ui.company-stages') }}</UiHeading>
       <PipelineStageFields :stage-draft="stageDraft" :status-options="statusOptions" @move="reorder" @remove="removeStage" />
-      <UiRegion layout="actions">
+      <UiRegion class="ui-editor-actions">
         <UiButton icon="add" variant="secondary" @click="addStage">{{ uiText('employer.ui.add-stage') }}</UiButton>
         <UiButton icon="save" type="submit" :loading="saving" :disabled="loading || stale">{{ uiText('employer.ui.save-stages') }}</UiButton>
       </UiRegion>

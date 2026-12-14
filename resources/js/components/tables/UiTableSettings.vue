@@ -58,11 +58,11 @@ function removeView() {
 </script>
 
 <template>
-  <div class="ui-table-presentation flex flex-wrap justify-end gap-2 border-b border-subtle px-2 py-1">
+  <div class="ui-table-presentation">
     <UiPopover v-if="showColumnOptions" placement="bottom-end">
       <template #trigger="{ attrs }">
         <UiButton v-bind="attrs" variant="ghost" size="sm">
-          <UiIcon name="filters" size="inline" />{{ t('components.table.columns') }}
+          <UiIcon name="lucide:columns-3" size="inline" />{{ t('components.table.columns') }}
         </UiButton>
       </template>
       <fieldset class="ui-table-options grid gap-2">
@@ -92,7 +92,7 @@ function removeView() {
     <UiPopover v-if="layoutEnabled" placement="bottom-end">
       <template #trigger="{ attrs }">
         <UiButton v-bind="attrs" variant="ghost" size="sm">
-          <UiIcon name="view" size="inline" />{{ t('components.table.views') }}
+          <UiIcon name="lucide:panels-top-left" size="inline" />{{ t('components.table.views') }}
         </UiButton>
       </template>
       <div class="ui-table-views grid gap-3">
@@ -103,11 +103,11 @@ function removeView() {
         <FormField icon="layout" :label="t('components.table.density')" :disabled="locked">
           <FormSelect :model-value="density" :options="densityOptions" :clearable="false" @update:model-value="selectDensity" />
         </FormField>
-        <UiForm :validation-issues="{ name: viewNameIssue && t(viewNameIssue) }" class="grid gap-2" @submit="saveView">
+        <UiForm :validation-issues="{ name: viewNameIssue && t(viewNameIssue) }" class="ui-table-view-form grid gap-2" @submit="saveView">
           <FormField icon="edit" :label="t('components.table.viewName')" name="name" :disabled="locked" required>
             <FormInput v-model="viewName" :maxlength="tableViewNameLimit" :clearable="false" autocomplete="off" />
           </FormField>
-          <div class="flex flex-wrap gap-2">
+          <div class="ui-table-view-actions">
             <UiButton icon="save" type="submit" size="sm" :disabled="locked || !viewName.trim()">{{ t('components.table.saveView') }}</UiButton>
             <UiButton icon="delete" type="button" size="sm" variant="secondary" :disabled="locked || !activeView" @click="removeView">
               {{ t('components.table.removeView') }}

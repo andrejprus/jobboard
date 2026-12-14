@@ -2,23 +2,33 @@
   min-inline-size: 0;
 
   .ui-tab-list {
-    gap: var(--ui-space-2);
-    border: 0;
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-1);
+    border: var(--ui-border-width) solid var(--ui-color-border);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-surface-muted);
   }
 
   .ui-tab {
-    border: var(--ui-border-width) solid var(--ui-color-border);
+    border: var(--ui-border-width) solid transparent;
     border-radius: var(--ui-radius-md);
-    background: var(--ui-color-surface);
     min-inline-size: 0;
     max-inline-size: 100%;
     overflow-wrap: anywhere;
     justify-content: flex-start;
 
+    &:not(:disabled):hover { background: var(--ui-color-surface); }
+
     &[aria-selected='true'] {
-      background: var(--ui-color-primary);
-      color: var(--ui-color-on-primary);
-      border-color: var(--ui-color-primary);
+      background: var(--ui-color-surface);
+      border-color: var(--ui-color-border);
+      color: var(--ui-color-primary-hover);
+      box-shadow: var(--ui-shadow-control);
+
+      .catalog-tab-count {
+        color: var(--ui-color-on-primary);
+        background: var(--ui-color-primary);
+      }
     }
   }
 
@@ -26,7 +36,7 @@
     min-inline-size: var(--ui-space-6);
     padding: var(--ui-space-1) var(--ui-space-2);
     border-radius: var(--ui-radius-md);
-    background: color-mix(in srgb, currentColor 10%, transparent);
+    background: color-mix(in srgb, currentColor 8%, transparent);
     font-size: var(--ui-font-meta);
     line-height: 1.15;
     font-variant-numeric: tabular-nums;
@@ -35,6 +45,35 @@
   }
 
   @media (width <= 40rem) {
-    .ui-tab { flex: 1 1 var(--ui-grid-column-sm); }
+    .ui-tab-list {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-padding-inline: var(--ui-space-1);
+      scrollbar-width: thin;
+    }
+
+    .ui-tab { flex: 0 0 auto; }
   }
+}
+
+.admin-record-content {
+  overflow-wrap: anywhere;
+
+  > section,
+  > form {
+    border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+    padding-block-start: var(--ui-space-4);
+  }
+
+  dt > .ui-icon {
+    color: var(--ui-color-primary);
+    flex: none;
+  }
+
+  .admin-record-fields dd { padding-inline-start: calc(1em + var(--ui-space-1)); }
+}
+
+.admin-record-status {
+  text-align: start;
+  white-space: normal;
 }

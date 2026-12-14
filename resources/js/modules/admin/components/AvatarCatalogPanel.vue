@@ -171,7 +171,7 @@ onMounted(assets.load);
       </ul>
     </AvatarMediaResults>
 
-    <UiModal :open="preview !== null" :title="preview?.name" @close="preview = null">
+    <UiModal scrollable editor-icon="photo" :open="preview !== null" :title="preview?.name" @close="preview = null">
       <div v-if="preview" class="space-y-3">
         <UiAlert v-if="previewFailed" variant="warning" :message="t('errors.genericFailure')" announce />
         <img v-else :src="`${preview.preview_url}?w=256`" :alt="preview.name" class="mx-auto max-h-64 max-w-full rounded-lg object-contain"
@@ -184,8 +184,8 @@ onMounted(assets.load);
       @update:open="deleting = null" @confirm="remove">
       <UiAlert v-if="removalError" variant="danger" :message="removalError" announce />
     </UiConfirmDialog>
-    <UiModal :open="uploadOpen" :title="t('admin.avatar-media.upload')" :busy="uploading" @close="uploadOpen = false">
-      <UiForm ref="uploadForm" validation-route="audience.admin.avatar-media.store" :validation-values="{ image }" class="space-y-3" @submit="upload">
+    <UiModal scrollable editor-icon="upload" :open="uploadOpen" :title="t('admin.avatar-media.upload')" :busy="uploading" @close="uploadOpen = false">
+      <UiForm ref="uploadForm" validation-route="audience.admin.avatar-media.store" :validation-values="{ image }" class="ui-editor-form" @submit="upload">
         <UiAlert v-if="uploadError" variant="danger" :message="uploadError" announce />
         <FormField name="image" icon="photo" :label="t('admin.avatar-media.image-file')" :description="t('admin.avatar-media.image-help')"
           :error="imageError" :disabled="uploading" required>

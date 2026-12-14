@@ -1,6 +1,6 @@
 <script setup>
 import { defineAsyncComponent, watch } from 'vue';
-import { FormField, FormInput, FormSelect, FormTextarea } from '@/components/forms';
+import { FormField, FormGroup, FormInput, FormSelect, FormTextarea } from '@/components/forms';
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -18,18 +18,18 @@ watch(() => fields.value.company_id, () => {
 </script>
 
 <template>
-    <div class="grid min-w-0 gap-4 sm:col-span-2 sm:grid-cols-2">
-        <FormField v-if="creating" class="sm:col-span-2" icon="companies" name="company_id"
+    <FormGroup icon="jobs" :legend="t('common.ui.vacancy')" class="ui-editor-group ui-editor-grid">
+        <FormField v-if="creating" class="ui-editor-wide" icon="companies" name="company_id"
             :label="t('navigation.employer.section.company')" required :error="errors.company_id">
             <AdminCatalogLookup v-model="fields.company_id" />
         </FormField>
         <JobFullFields v-if="fields.form" v-model="fields" :errors="errors" />
         <template v-else>
-            <UiButton class="justify-self-start sm:col-span-2" variant="secondary" icon="edit"
+            <UiButton class="justify-self-start ui-editor-wide" variant="secondary" icon="edit"
                 :disabled="!fields.company_id" data-test="job-full-form" @click="fields = completeValues(fields)">
                 {{ t('admin.catalog.jobFullForm') }}
             </UiButton>
-            <FormField icon="jobs" class="sm:col-span-2" name="title" :label="t('common.ui.title')" required :error="errors.title">
+            <FormField icon="jobs" class="ui-editor-wide" name="title" :label="t('common.ui.title')" required :error="errors.title">
                 <FormInput v-model.trim="fields.title" maxlength="255" />
             </FormField>
             <FormField icon="category" name="category_id" :label="t('common.ui.category')" required :error="errors.category_id">
@@ -45,9 +45,9 @@ watch(() => fields.value.company_id, () => {
             <FormField icon="salary" name="salary_range" :label="t('admin.record.fields.salary')" :error="errors.salary_range">
                 <FormInput v-model.trim="fields.salary_range" maxlength="255" />
             </FormField>
-            <FormField class="sm:col-span-2" icon="document" name="description" :label="t('editor.referenceDescription')" required :error="errors.description">
+            <FormField class="ui-editor-wide" icon="document" name="description" :label="t('editor.referenceDescription')" required :error="errors.description">
                 <FormTextarea v-model="fields.description" rows="6" maxlength="30000" />
             </FormField>
         </template>
-    </div>
+    </FormGroup>
 </template>

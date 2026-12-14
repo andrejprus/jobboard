@@ -30,7 +30,7 @@ const { sections, loaded, loading, saving, published, conflict, changed, error, 
     <AdminPageHeader :title="t('platform_sections.title')" :description="t('platform_sections.description')" />
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="!loaded" state="error" :message="error" :action-label="t('common.retry')" @action="load" />
-    <UiForm validation-route="audience.admin.page-sections.job-details.update" v-else :validation-values="{ sections }" class="space-y-4" @submit="publish">
+    <UiForm validation-route="audience.admin.page-sections.job-details.update" v-else :validation-values="{ sections }" class="ui-editor-form" @submit="publish">
       <UiAlert v-if="error && !Object.keys(errors).length" variant="danger" announce :message="error">
         <template v-if="conflict" #actions>
           <UiButton icon="refresh" class="mt-2" variant="secondary" @click="load">{{ t('admin.ui.reload-settings') }}</UiButton>

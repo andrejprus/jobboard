@@ -11,7 +11,8 @@ import { ProfileAudience } from '@/generated/enums';
 import { privacyExportUrl, createPrivacyRequest, listPrivacyRequests, loadPrivacySettings, savePrivacySettings, searchPrivacyCompanies } from '@/modules/settings/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref } from 'vue';
-import { FormCheckbox, FormField, FormSelect } from '@/components/forms';
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
+import { FormCheckbox, FormField, FormGroup, FormSelect } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -126,25 +127,23 @@ async function request(kind) {
     <StateBlock v-if="settings.busy.value" state="loading" />
     <StateBlock v-else-if="settings.error.value" state="error" :message="settings.error.value" :action-label="uiText('jobs.search.retry')" @action="settings.refresh()" />
     <section v-else :class="card" class="mb-5">
-        <UiForm validation-route="audience.candidate.privacy.update" class="space-y-4" @submit="save">
+        <UiForm validation-route="audience.candidate.privacy.update" class="ui-editor-form" @submit="save">
             <FormField id="profile-audience" name="profile_audience" :label="uiText('settings.ui.profile-audience')"
                 :description="uiText('settings.privacy.profileLimit')" :error="changes.errors.value.profile_audience">
                 <FormSelect v-model="form.profile_audience" :options="audiences" />
             </FormField>
-            <fieldset class="grid gap-4 sm:grid-cols-2">
-                <legend class="mb-2 font-semibold text-strong"><UiIcon name="verification" class="me-1" decorative /> {{ uiText('settings.privacy.availableFields') }}</legend>
+            <FormGroup icon="verification" :legend="uiText('settings.privacy.availableFields')" class="ui-editor-group ui-editor-grid">
                 <FormField :icon="fieldIcon(field)" v-for="(label, field) in fieldLabels" :id="`privacy-${field}`" :key="field" :name="`field_visibility.${field}`"
                     :label="uiText(label)" :error="changes.errors.value[`field_visibility.${field}`]">
                     <FormSelect v-model="form.field_visibility[field]" :options="fieldAudiences(field)" />
                 </FormField>
-            </fieldset>
+            </FormGroup>
             <p class="text-sm text-secondary">{{ uiText('settings.privacy.resumeVisibilityHint') }} <UiLink :to="{ name: 'candidate.resumes' }" purpose="text" :class="link">{{ uiText('navigation.candidate.resumes') }}</UiLink>.</p>
-            <details class="space-y-2">
-                <summary class="cursor-pointer font-semibold">{{ uiText('candidate.ui.professional-contacts') }}</summary>
-                <div class="grid gap-2 sm:grid-cols-2">
+            <UiDisclosure icon="messages" :summary="uiText('candidate.ui.professional-contacts')">
+                <UiRegion class="ui-editor-grid">
                     <FormCheckbox icon="messages" v-for="contact in profileLinks" :key="contact.key" v-model="form.visible_contacts" :value="contact.key" :label="uiText(contact.labelKey)" />
-                </div>
-            </details>
+                </UiRegion>
+            </UiDisclosure>
             <div class="space-y-2">
                 <UiHeading as="h2" class="font-semibold text-strong">{{ uiText('settings.ui.hidden-from-these-companies') }}</UiHeading>
                 <p v-if="!hidden.length" class="text-sm text-secondary">{{ uiText('settings.ui.no-companies-selected') }}</p>
@@ -172,18 +171,19 @@ async function request(kind) {
                     </li>
                 </ul>
             </div>
-            <fieldset class="grid gap-2">
-                <legend class="mb-2 font-semibold text-strong"><UiIcon name="security" class="me-1" decorative /> {{ uiText('settings.privacy.consents') }}</legend>
+            <FormGroup icon="security" :legend="uiText('settings.privacy.consents')" class="ui-editor-group grid gap-2">
                 <FormCheckbox icon="notifications" v-model="form.marketing_opt_in" :label="uiText('auth.marketing')" />
                 <FormCheckbox icon="star" v-model="form.recommendations_enabled" :label="uiText('settings.privacy.recommendationsToggle')" />
                 <p v-if="form.terms_accepted_at" class="text-sm text-secondary">
                     {{ uiText('settings.privacy.termsAccepted', undefined, { date: day(form.terms_accepted_at) }) }}
                 </p>
-            </fieldset>
+            </FormGroup>
             <p class="text-sm text-secondary">{{ uiText('settings.privacy.previousSharing') }}</p>
             <p v-if="changes.issue.value" role="alert" class="text-sm text-danger">{{ changes.issue.value }}</p>
             <p v-if="changes.notice.value" role="status" class="text-sm text-success">{{ changes.notice.value }}</p>
-            <UiButton type="submit" :class="primary" :disabled="changes.saving.value"><UiIcon name="save" size="inline" /> {{ uiText('settings.ui.save-privacy-settings') }}</UiButton>
+            <UiRegion class="ui-editor-actions">
+                <UiButton type="submit" :class="primary" :loading="changes.saving.value"><UiIcon name="save" size="inline" /> {{ uiText('settings.ui.save-privacy-settings') }}</UiButton>
+            </UiRegion>
         </UiForm>
     </section>
 

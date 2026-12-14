@@ -1,4 +1,5 @@
 <script setup>
+import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import FormGroup from '@/components/forms/FormGroup.vue';
@@ -132,8 +133,8 @@ const manageIdentity = computed(() => Object.fromEntries(Object.entries(identity
     (key !== 'logo' || !media.value.some((item) => item.type === CompanyMediaType.Logo)) &&
     (key !== 'cover_url' || !media.value.some((item) => item.type === CompanyMediaType.Cover)))));
 const sections = computed(() => [
-    { id: 'company-public-profile', icon: 'document', label: t('company.editor.descriptions') },
     { id: 'company-details', icon: 'companies', label: t('company.editor.publicIdentity'), fields: manageIdentity.value },
+    { id: 'company-public-profile', icon: 'document', label: t('company.editor.descriptions') },
     { id: 'company-legal-details', icon: 'security', label: t('auth.companyDetails'), fields: legal },
     { id: 'company-contact', icon: 'messages', label: t('company.public.contact'), fields: contact },
     { id: 'company-media-links', icon: 'photo', label: t('company.editor.media') },
@@ -203,7 +204,7 @@ watch([newCompany, () => params.value.company_id], () => {
 
 function focusSection(id) {
     const section = document.getElementById(id);
-    section?.scrollIntoView?.({ block: 'center' });
+    section?.scrollIntoView?.({ block: 'start' });
     section?.focus({ preventScroll: true });
 }
 
@@ -294,93 +295,108 @@ const numericLimits = {
       <UiButton v-else-if="newCompany" icon="close" variant="secondary" :to="companyRoute(params.company_id)" :disabled="saving">
         {{ t('editor.cancel') }}
       </UiButton>
-      <UiButton icon="document" variant="secondary" @click="focusSection('company-public-profile')">{{ t('company.editor.descriptions') }}</UiButton>
-      <UiButton icon="companies" variant="secondary" @click="focusSection('company-details')">{{ t('auth.companyDetails') }}</UiButton>
       <UiButton icon="view" v-if="data?.slug" :to="{ name: 'company-details', params: { slug: data.slug } }" variant="secondary">{{ t('company.editor.viewPublic') }}</UiButton>
     </template>
   </PageHeader>
   <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <UiRegion v-if="data?.verification" :class="panel" class="mb-5">
-      <UiText inherit class="text-sm font-semibold">{{ t('navigation.admin.verification') }} <UiText as="span" inherit class="ml-2 rounded-sm bg-surface-muted px-2 py-1 text-xs">{{ verificationLabel(data.verification.status) }}</UiText></UiText>
+      <UiRegion class="flex flex-wrap items-center gap-2">
+        <UiText inherit class="text-sm font-semibold">{{ t('navigation.admin.verification') }}</UiText>
+        <UiStatusBadge :status="data.verification.status" :label="verificationLabel(data.verification.status)" />
+      </UiRegion>
       <UiText inherit v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</UiText>
       <UiText inherit v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">{{ t('employer.ui.vacancy-publication-is-restricted') }}</UiText>
     </UiRegion>
-    <UiForm :key="data?.id ?? 'create'" :validation-route="creating ? 'legacy.companies.store' : 'audience.employer.company.update'" :validation-values="{ ...form, ...listValues }" id="company-form" class="min-w-0 space-y-5" @submit="save">
-      <FormGroup v-for="section in sections" :id="section.id" :key="section.id" :class="panel" class="scroll-mt-20" tabindex="-1" :disabled="!editable || saving" :icon="section.icon" :legend="section.label" legend-class="px-2 font-semibold text-strong">
-        <UiRegion v-if="section.id === 'company-public-profile'" class="grid gap-4">
-          <FormField id="company-description" name="description" :label="t(narratives.description)" :error="fieldError('description')" :disabled="saving || !editable">
-            <FormRichTextEditor v-model="form.description" format="json" />
-          </FormField>
-          <FormField id="company-short_description" name="short_description" :label="t('company.editor.summary')" :error="fieldError('short_description')">
-            <FormTextarea v-model="form.short_description" :maxlength="500" :rows="2" />
-          </FormField>
-          <FormField icon="companies" id="company-products_services" name="products_services" :label="t('company.public.field.products_services')" :error="fieldError('products_services')">
-            <FormTextarea v-model="form.products_services" :maxlength="5000" :rows="3" />
-          </FormField>
-          <FormField v-for="(label, key) in additionalNarratives" :id="`company-narrative-${key}`" :key="key"
-            :name="key" :label="t(label)" :error="fieldError(key)" :disabled="saving || !editable">
-            <FormRichTextEditor v-model="form[key]" format="json" />
-          </FormField>
+    <UiForm :key="data?.id ?? 'create'" :validation-route="creating ? 'legacy.companies.store' : 'audience.employer.company.update'" :validation-values="{ ...form, ...listValues }" id="company-form" class="ui-editor-form" @submit="save">
+      <UiRegion :class="panel" class="ui-editor-form">
+        <UiRegion as="nav" layout="actions" :aria-label="t('navigation.employer.company')">
+          <UiButton v-for="section in sections" :key="section.id" :icon="section.icon" size="sm" variant="secondary"
+            @click="focusSection(section.id)">{{ section.label }}</UiButton>
+          <UiButton v-if="management && editable" icon="settings" size="sm" variant="secondary"
+            @click="focusSection('company-management')">{{ t('company.manager.title') }}</UiButton>
+          <UiButton v-if="editable" icon="photo" size="sm" variant="secondary"
+            @click="focusSection('company-media-uploads')">{{ t('company.editor.images') }}</UiButton>
+          <UiButton v-if="data?.can_manage" icon="file" size="sm" variant="secondary"
+            @click="focusSection('company-documents')">{{ t('company.management.documents') }}</UiButton>
         </UiRegion>
-        <UiRegion layout="columns" v-else-if="section.id === 'company-media-links'">
-          <FormField v-for="(label, key) in lists" :id="`company-${key}`" :key="key" :name="key"
-            :label="t('company.editor.onePerLine', undefined, { label: t(label) })" :error="fieldError(key)">
-            <FormTextarea v-model="form[key]" :rows="3" />
-          </FormField>
-        </UiRegion>
-        <template v-else>
-          <UiRegion v-if="section.id === 'company-legal-details'" id="company-location" tabindex="-1" class="mb-4 space-y-2">
-            <FormLocationSelect id="company_location" :label="geoText('registeredCountry')" :model-value="companyLocation" @update:model-value="selectLocation" />
-            <UiText inherit v-for="key in locationKeys.filter((name) => fieldError(name))" :key="key" role="alert" class="text-sm text-danger">{{ fieldError(key)[0] }}</UiText>
-            <UiText inherit v-if="!form.country_code && data?.profile?.country" class="text-sm text-secondary">{{ data.profile.country }}</UiText>
-          </UiRegion>
-          <UiText inherit v-if="section.id === 'company-contact'" class="mb-4 text-sm text-secondary">{{ t('company.editor.publicContactHelp') }}</UiText>
-          <UiRegion layout="columns">
-            <FormField v-for="([label, type, limit], key) in section.fields" :id="`company-${key}`" :key="key" :name="key" :label="t(label)"
-              :description="key === 'slug' ? t('company.editor.slugHelp') : undefined" :required="key === 'name'" :error="fieldError(key)">
-              <FormIdentifierInput v-if="key === 'slug'" v-model="form.slug" :source="form.name" :maxlength="Number(limit)"
-                :pattern="creating ? '[a-z0-9]+(?:-[a-z0-9]+)*' : undefined" :readonly="!creating" />
-              <FormPhoneInput v-else-if="type === 'tel'" v-model="form[key]" :maxlength="limit" />
-              <FormTextarea v-else-if="type === 'textarea'" v-model="form[key]" :maxlength="limit" :rows="3" />
-              <FormInput v-else v-model="form[key]" :type="type" :maxlength="limit" :minlength="key === 'name' ? 2 : undefined" v-bind="numericLimits[key]" />
+        <FormGroup v-for="section in sections" :id="section.id" :key="section.id" class="ui-editor-group scroll-mt-20" tabindex="-1" :disabled="!editable || saving" :icon="section.icon" :legend="section.label">
+          <UiRegion v-if="section.id === 'company-public-profile'" class="ui-editor-form">
+            <FormField id="company-description" name="description" :label="t(narratives.description)" :error="fieldError('description')" :disabled="saving || !editable">
+              <FormRichTextEditor v-model="form.description" format="json" />
             </FormField>
-            <template v-if="section.id === 'company-details'">
-              <FormField icon="statistics" id="company-size" name="company_size" :label="t('company.editor.field.size')" :error="fieldError('company_size')"
-                :description="!current('company_size') ? data?.profile?.size : undefined">
-                <EnumSelect v-model="form.company_size" :group="PublicEnumGroup.CompanySize" :empty-value="null" :placeholder="t('company.editor.selectSize')" />
-              </FormField>
-              <FormField id="company-industry" name="industry_id" :label="t('company.editor.field.industry')" :error="fieldError('industry_id')"
-                :description="!form.industry_id ? data?.profile?.industry : undefined">
-                <FormSelect v-model="form.industry_id" :options="industryOptions" :empty-value="null" :placeholder="t('company.editor.selectIndustry')" />
-              </FormField>
-              <FormField id="company-languages" name="company_languages" :label="t('company.editor.companyLanguages')" :error="fieldError('company_languages')">
-                <FormMultiSelect v-model="form.company_languages" :options="languageOptions">
-                  <template #option="{ option }"><UiFlagLabel :locale="option.value" :label="option.label" /></template>
-                </FormMultiSelect>
-              </FormField>
-              <UiText inherit v-if="industries.error.value || languages.error.value" role="alert" class="text-sm text-danger">{{ t('errors.actionFailed') }}</UiText>
-            </template>
+            <FormField id="company-short_description" name="short_description" :label="t('company.editor.summary')" :error="fieldError('short_description')">
+              <FormTextarea v-model="form.short_description" :maxlength="500" :rows="2" />
+            </FormField>
+            <FormField icon="companies" id="company-products_services" name="products_services" :label="t('company.public.field.products_services')" :error="fieldError('products_services')">
+              <FormTextarea v-model="form.products_services" :maxlength="5000" :rows="3" />
+            </FormField>
+            <FormField v-for="(label, key) in additionalNarratives" :id="`company-narrative-${key}`" :key="key"
+              :name="key" :label="t(label)" :error="fieldError(key)" :disabled="saving || !editable">
+              <FormRichTextEditor v-model="form[key]" format="json" />
+            </FormField>
           </UiRegion>
-        </template>
-      </FormGroup>
-      <FormGroup v-if="management && editable" :disabled="saving">
+          <UiRegion class="ui-editor-grid" v-else-if="section.id === 'company-media-links'">
+            <FormField v-for="(label, key) in lists" :id="`company-${key}`" :key="key" :name="key"
+              :label="t('company.editor.onePerLine', undefined, { label: t(label) })" :error="fieldError(key)">
+              <FormTextarea v-model="form[key]" :rows="3" />
+            </FormField>
+          </UiRegion>
+          <template v-else>
+            <UiRegion v-if="section.id === 'company-legal-details'" id="company-location" tabindex="-1" class="mb-4 space-y-2">
+              <FormLocationSelect id="company_location" :label="geoText('registeredCountry')" :model-value="companyLocation" @update:model-value="selectLocation" />
+              <UiText inherit v-for="key in locationKeys.filter((name) => fieldError(name))" :key="key" role="alert" class="text-sm text-danger">{{ fieldError(key)[0] }}</UiText>
+              <UiText inherit v-if="!form.country_code && data?.profile?.country" class="text-sm text-secondary">{{ data.profile.country }}</UiText>
+            </UiRegion>
+            <UiText inherit v-if="section.id === 'company-contact'" class="mb-4 text-sm text-secondary">{{ t('company.editor.publicContactHelp') }}</UiText>
+            <UiRegion class="ui-editor-grid">
+              <FormField v-for="([label, type, limit], key) in section.fields" :id="`company-${key}`" :key="key" :name="key" :label="t(label)"
+                :description="key === 'slug' ? t('company.editor.slugHelp') : undefined" :required="key === 'name'" :error="fieldError(key)">
+                <FormIdentifierInput v-if="key === 'slug'" v-model="form.slug" :source="form.name" :maxlength="Number(limit)"
+                  :pattern="creating ? '[a-z0-9]+(?:-[a-z0-9]+)*' : undefined" :readonly="!creating" />
+                <FormPhoneInput v-else-if="type === 'tel'" v-model="form[key]" :maxlength="limit" />
+                <FormTextarea v-else-if="type === 'textarea'" v-model="form[key]" :maxlength="limit" :rows="3" />
+                <FormInput v-else v-model="form[key]" :type="type" :maxlength="limit" :minlength="key === 'name' ? 2 : undefined" v-bind="numericLimits[key]" />
+              </FormField>
+              <template v-if="section.id === 'company-details'">
+                <FormField icon="statistics" id="company-size" name="company_size" :label="t('company.editor.field.size')" :error="fieldError('company_size')"
+                  :description="!current('company_size') ? data?.profile?.size : undefined">
+                  <EnumSelect v-model="form.company_size" :group="PublicEnumGroup.CompanySize" :empty-value="null" :placeholder="t('company.editor.selectSize')" />
+                </FormField>
+                <FormField id="company-industry" name="industry_id" :label="t('company.editor.field.industry')" :error="fieldError('industry_id')"
+                  :description="!form.industry_id ? data?.profile?.industry : undefined">
+                  <FormSelect v-model="form.industry_id" :options="industryOptions" :empty-value="null" :placeholder="t('company.editor.selectIndustry')" />
+                </FormField>
+                <FormField id="company-languages" name="company_languages" :label="t('company.editor.companyLanguages')" :error="fieldError('company_languages')">
+                  <FormMultiSelect v-model="form.company_languages" :options="languageOptions">
+                    <template #option="{ option }"><UiFlagLabel :locale="option.value" :label="option.label" /></template>
+                  </FormMultiSelect>
+                </FormField>
+                <UiText inherit v-if="industries.error.value || languages.error.value" role="alert" class="text-sm text-danger">{{ t('errors.actionFailed') }}</UiText>
+              </template>
+            </UiRegion>
+          </template>
+        </FormGroup>
+      </UiRegion>
+      <FormGroup v-if="management && editable" id="company-management" :class="panel" class="scroll-mt-20" tabindex="-1" :disabled="saving">
         <CompanyProfileManager v-model="management" :company="data" :errors="errors" :creating="creating" />
       </FormGroup>
-      <UiRegion layout="toolbar" class="sticky bottom-0 border-t border-subtle bg-surface p-3">
+      <UiRegion class="form-save-bar flex flex-wrap items-center justify-end gap-3">
         <OperationNotice :notice="notice" :problem="problem" />
         <UiButton :icon="creating ? 'add' : 'save'" v-if="editable" type="submit" :disabled="saving" :loading="saving" :loading-label="t('common.ui.loading')">
           {{ creating ? t('employer.ui.create-company') : t('employer.ui.save-company-profile') }}
         </UiButton>
       </UiRegion>
     </UiForm>
-    <UiRegion as="section" layout="flow" v-if="editable" id="company-media-uploads" :class="panel" class="mt-5" tabindex="-1">
+    <UiRegion as="section" layout="flow" v-if="editable" id="company-media-uploads" :class="panel" class="mt-5 scroll-mt-20" tabindex="-1">
       <UiHeading as="h2" class="text-section-heading text-strong">{{ t('company.editor.images') }}</UiHeading>
       <UiText inherit v-if="creating" class="text-sm text-secondary">{{ t('company.editor.saveForImages') }}</UiText>
       <CompanyMediaEditor v-else :key="data.id" :items="media" :company-id="data.id" :offices="data.offices ?? []" :departments="data.departments ?? []" :disabled="saving" @add="setMedia"
         @remove="setMedia($event, true)" />
     </UiRegion>
-    <CompanyTeamProfile v-if="data?.my_team_profile" :key="data.id" :company-id="data.id" :profile="data.my_team_profile" />
-    <CompanyDocuments v-if="data?.can_manage" :key="data.id" :company-id="data.id" />
+    <CompanyTeamProfile v-if="data?.my_team_profile" class="mt-5" :key="data.id" :company-id="data.id" :profile="data.my_team_profile" />
+    <UiRegion v-if="data?.can_manage" id="company-documents" class="mt-5 scroll-mt-20" tabindex="-1">
+      <CompanyDocuments :key="data.id" :company-id="data.id" />
+    </UiRegion>
     <VerificationDocuments v-if="data?.can_manage" id="company-verification-documents" class="mt-5" tabindex="-1" :company-id="data.id" />
   </WorkspaceStatus>
 </template>

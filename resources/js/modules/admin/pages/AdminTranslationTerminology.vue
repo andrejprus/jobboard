@@ -244,7 +244,7 @@ onMounted(loadLanguages);
     </template>
 
     <UiModal scrollable editor-icon="languages" :open="editor !== null" :busy="busy" :title="label(editor?.id ? 'edit' : 'create')" size="lg" @close="editor = null">
-      <UiForm id="admin-glossary-editor" :validation-route="editor?.id ? 'audience.admin.translation-terminology.update' : 'audience.admin.translation-terminology.store'" :validation-values="termPayload" class="space-y-4" @submit="save">
+      <UiForm id="admin-glossary-editor" :validation-route="editor?.id ? 'audience.admin.translation-terminology.update' : 'audience.admin.translation-terminology.store'" :validation-values="termPayload" class="ui-editor-form" @submit="save">
         <GlossaryTermFields v-model="form" :busy="busy" :source-options="sourceOptions" :target-options="targetOptions"
           :field-errors="fieldErrors" />
         <UiText inherit v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</UiText>

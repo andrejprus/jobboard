@@ -149,13 +149,13 @@ function issue(field) {
 </script>
 
 <template>
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="ui-editor-grid">
         <FormField v-for="field in shown" :key="field.key" :id="`candidate-${namePrefix || (identity ? 'profile' : 'entry')}-${field.key}`"
             :label="field.type === 'checkbox' ? undefined : (field.labelKey ? languageStore.text(field.labelKey) : field.label)" :name="namePrefix + field.key"
             :description="field.descriptionKey ? languageStore.text(field.descriptionKey, undefined, { domain: field.domain, limit: field.maxlength }) : field.description"
             :error="issue(field)" :required="field.required && !(field.type === 'language' && model.language && !model.language_code)" :disabled="busy"
             :action-appearance="field"
-            :class="{ 'md:col-span-2': ['rich-text', 'text-list', 'skills', 'location', 'image', 'file', 'tags'].includes(field.type) }">
+            :class="{ 'ui-editor-wide': ['rich-text', 'text-list', 'skills', 'location', 'image', 'file', 'tags'].includes(field.type) }">
             <component :is="field.type === 'number' ? FormNumberInput : FormInput" v-if="['text', 'url', 'number'].includes(field.type)" :model-value="model[field.key]"
                 :type="field.type" :maxlength="field.maxlength" :autocomplete="field.autocomplete" :clearable="field.clearable ?? true"
                 :min="field.min" :max="field.max" @update:model-value="set(field.key, $event)">

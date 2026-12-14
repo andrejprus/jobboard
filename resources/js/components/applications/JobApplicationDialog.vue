@@ -178,8 +178,8 @@ async function submit() {
 </script>
 
 <template>
-    <UiModal v-model:open="open" :title="t('jobs.application.dialogTitle')" :close-label="t('common.ui.close')" :busy="busy" size="lg">
-        <UiForm validation-route="audience.candidate.apply" :validation-issues="applicationIssues" class="grid gap-5" data-test="apply-form" @submit="submit">
+    <UiModal v-model:open="open" scrollable editor-icon="send" :title="t('jobs.application.dialogTitle')" :close-label="t('common.ui.close')" :busy="busy" size="lg">
+        <UiForm :id="id" validation-route="audience.candidate.apply" :validation-issues="applicationIssues" class="ui-editor-form" data-test="apply-form" @submit="submit">
             <section class="grid gap-2 rounded-md border border-subtle bg-canvas p-4 text-sm">
                 <h3 data-autofocus tabindex="-1" class="wrap-anywhere font-semibold">
                     {{ job.title }} · {{ job.company?.name }}
@@ -202,10 +202,10 @@ async function submit() {
                 <FormCheckbox icon="confirm" v-model="confirmed" :label="t('jobs.application.confirmation')" />
             </FormField>
             <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="t('resumes.library.uploading')" show-value />
-            <div class="flex flex-wrap justify-end gap-3">
-                <UiButton icon="close" variant="secondary" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
-                <UiButton icon="send" type="submit" :disabled="busy" :loading="busy && !uploadProgress.active.value" data-test="send-application">{{ t(busy ? 'jobs.ui.submitting' : 'jobs.ui.submit-application') }}</UiButton>
-            </div>
         </UiForm>
+        <template #footer>
+            <UiButton icon="close" variant="secondary" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
+            <UiButton icon="send" type="submit" :form="id" :disabled="busy" :loading="busy && !uploadProgress.active.value" data-test="send-application">{{ t(busy ? 'jobs.ui.submitting' : 'jobs.ui.submit-application') }}</UiButton>
+        </template>
     </UiModal>
 </template>

@@ -6,6 +6,7 @@ import { useLanguageStore } from '@/stores/language';
 import { ref, watch } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import { jobEditorApi } from '../api/editor';
@@ -53,8 +54,12 @@ const { text: uiText } = useLanguageStore();
   <UiDataTable table-key="employer.job-drafts" :columns="columns" :rows="data ?? []" :loading="loading" :error="error" :error-state="errorState" :caption="uiText('jobForm.ui.your-vacancy-drafts')"
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" :empty-title="uiText('jobForm.ui.no-saved-drafts')"
     @retry="load" @update:page="page = $event">
-    <template #cell-title="{ row }"><UiLink purpose="record" :to="editor(row)">{{ row.title || uiText('jobForm.draft.untitled') }}</UiLink></template>
-    <template #cell-updated_at="{ row }"><time :datetime="row.updated_at">{{ formatDate(row.updated_at) }}</time></template>
+    <template #cell-title="{ row }">
+      <UiLink purpose="record" :to="editor(row)" class="inline-flex items-center gap-2 wrap-anywhere font-semibold text-info underline">
+        <UiIcon name="draft" class="shrink-0" decorative />{{ row.title || uiText('jobForm.draft.untitled') }}
+      </UiLink>
+    </template>
+    <template #cell-updated_at="{ row }"><time class="tabular-nums text-secondary" :datetime="row.updated_at">{{ formatDate(row.updated_at) }}</time></template>
     <template #cell-actions="{ row }"><UiButton icon="delete" variant="ghost" size="sm" @click="ask(row)">{{ uiText('jobForm.ui.delete-draft') }}</UiButton></template>
   </UiDataTable>
   <UiConfirmDialog v-model:open="opened" :title="uiText('jobForm.ui.delete-vacancy-draft')" :description="uiText('jobForm.draft.deleteConfirmation')"

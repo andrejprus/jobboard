@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UiForm from '@/components/forms/UiForm.vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { deleteCompanySearch, listCompanySearches, saveCompanySearch } from '../../api/companySearches';
 import type { SavedCompanySearch } from '../../api/companySearches';
@@ -21,6 +21,7 @@ const { text: t } = useLanguageStore();
 const route = useRoute();
 const auth = useAuthStore();
 const candidate = computed(() => auth.isSeeker);
+const formId = useId();
 const open = ref(false);
 const title = ref('');
 const rows = ref<SavedCompanySearch[]>([]);
@@ -84,13 +85,12 @@ function apply(search: SavedCompanySearch) {
 
 <template>
     <UiButton icon="favorites" variant="secondary" @click="open = true">{{ t('company.directory.savedSearches') }}</UiButton>
-    <UiModal v-model:open="open" :title="t('company.directory.savedSearches')" :close-label="t('common.ui.close')" :busy="busy">
+    <UiModal v-model:open="open" editor-icon="favorites" scrollable :title="t('company.directory.savedSearches')" :close-label="t('common.ui.close')" :busy="busy">
         <div v-if="candidate" class="space-y-4">
-            <UiForm validation-route="audience.candidate.company-searches.store" class="space-y-3" @submit="save">
+            <UiForm :id="formId" validation-route="audience.candidate.company-searches.store" class="ui-editor-form" @submit="save">
                 <FormField name="title" icon="search" id="saved-company-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
                     <FormInput v-model="title" maxlength="100" />
                 </FormField>
-                <UiButton type="submit" icon="save" :disabled="!title.trim()" :loading="busy">{{ t('candidate.ui.save-search') }}</UiButton>
             </UiForm>
             <p v-if="failure" role="alert" class="text-sm text-danger">{{ failure }}</p>
             <ul v-if="rows.length" class="divide-y divide-subtle">
@@ -105,5 +105,9 @@ function apply(search: SavedCompanySearch) {
             <p>{{ t('jobs.search.signInToSave') }}</p>
             <UiButton icon="login" :to="{ name: 'login', query: { redirect: route.fullPath } }">{{ t('navigation.login') }}</UiButton>
         </div>
+        <template v-if="candidate" #footer>
+            <UiButton variant="secondary" icon="close" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
+            <UiButton :form="formId" type="submit" icon="save" :disabled="!title.trim()" :loading="busy">{{ t('candidate.ui.save-search') }}</UiButton>
+        </template>
     </UiModal>
 </template>

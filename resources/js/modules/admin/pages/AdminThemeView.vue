@@ -46,7 +46,7 @@ const groups = [
 
       <SettingsNavigator :items="groups" />
       <UiRegion class="settings-theme" :class="{ 'settings-theme-expanded': previewSample === 'components' }">
-        <UiForm validation-route="audience.admin.themes.update" class="min-w-0 space-y-4"
+        <UiForm validation-route="audience.admin.themes.update" class="ui-editor-form"
           :validation-issues="issues" :validation-values="{ tokens: draft, typography: typographyDraft }"
           @submit="write({ operation: 'save' })">
           <FormErrorSummary :errors="errors" focus-on-error />

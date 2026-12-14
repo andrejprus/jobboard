@@ -4,7 +4,6 @@ import { computed } from 'vue';
 import { JobManagementSort, SortDirection } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import UiButton from '@/components/ui/UiButton.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 
@@ -33,19 +32,20 @@ const sortChoices = computed(() => [
 <template>
   <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
     <UiRegion layout="actions">
-      <UiButton icon="layout" variant="secondary" :aria-pressed="layout === 'table'" @click="layout = 'table'">{{ t('employer.jobs.table') }}</UiButton>
-      <UiButton icon="layout" variant="secondary" :aria-pressed="layout === 'cards'" @click="layout = 'cards'">{{ t('employer.jobs.cards') }}</UiButton>
-      <UiButton variant="secondary" :loading="refreshing" :disabled="loading && !refreshing" @click="$emit('refresh')">
-        <UiIcon name="refresh" size="button" />{{ t('components.states.refresh') }}
+      <UiButton icon="list-details" :variant="layout === 'table' ? 'primary' : 'secondary'" :aria-pressed="layout === 'table'" @click="layout = 'table'">{{ t('employer.jobs.table') }}</UiButton>
+      <UiButton icon="lucide:layout-grid" :variant="layout === 'cards' ? 'primary' : 'secondary'" :aria-pressed="layout === 'cards'" @click="layout = 'cards'">{{ t('employer.jobs.cards') }}</UiButton>
+      <UiButton icon="refresh" variant="secondary" :loading="refreshing" :disabled="loading && !refreshing" @click="$emit('refresh')">
+        {{ t('components.states.refresh') }}
       </UiButton>
     </UiRegion>
-    <div class="flex flex-wrap items-end gap-3">
+    <UiRegion class="employer-job-order">
       <FormField icon="sort" id="job-management-sort" :label="t('employer.jobs.sort')">
         <FormSelect :model-value="sort" :options="sortChoices" @update:model-value="$emit('sort', $event)" />
       </FormField>
-      <UiButton variant="secondary" :aria-label="orderLabel + '. ' + t('employer.jobs.reverseOrder')" @click="$emit('sort', sort, direction === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc)">
-        <template #leading><UiIcon name="sort" size="button" /></template>{{ orderLabel }}
+      <UiButton :icon="direction === SortDirection.Asc ? 'sort-ascending' : 'sort-descending'" variant="secondary"
+        :aria-label="orderLabel + '. ' + t('employer.jobs.reverseOrder')" @click="$emit('sort', sort, direction === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc)">
+        {{ orderLabel }}
       </UiButton>
-    </div>
+    </UiRegion>
   </div>
 </template>

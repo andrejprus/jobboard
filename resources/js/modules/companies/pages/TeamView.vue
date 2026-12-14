@@ -18,7 +18,7 @@ import { useFieldValidation } from '@/components/forms/validationErrors';
 import { inviteCompanyMember, loadTeamDepartments, transferCompanyOwnership, updateCompanyMember } from '@/modules/companies/api';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
@@ -29,7 +29,7 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { humanize, panel, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 import TeamMemberSummary from '../components/TeamMemberSummary.vue';
 
 const page = ref(1);
@@ -110,6 +110,7 @@ function edit(member) {
             membership_status: member.membership_status ?? (member.active ? CompanyMembershipStatus.Active : CompanyMembershipStatus.Inactive),
             revoke_contact_consent: false }
         : emptyMember());
+    if (member) nextTick(() => document.getElementById('team-member-editor')?.focus());
 }
 
 watch(() => route.query.company_id, () => {
@@ -167,7 +168,7 @@ function transfer() {
   <WorkspaceStatus layout="list" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <UiRegion layout="sidebar" v-if="data">
       <UiRegion as="section" :class="panel" aria-labelledby="team-members">
-        <UiHeading as="h2" id="team-members" class="mb-3 font-semibold">{{ uiText('employer.ui.members') }}</UiHeading>
+        <UiHeading as="h2" id="team-members" class="mb-3 ui-editor-heading"><UiIcon name="team" decorative />{{ uiText('employer.ui.members') }}</UiHeading>
         <UiText inherit v-if="response.owner" class="mb-2 flex items-center gap-3 rounded-lg bg-canvas px-3 py-2 text-sm">
           <UiAvatar :name="response.owner.user.name" :src="response.owner.user.avatar_url" :size="40" decorative />
           <UiText as="span" inherit class="min-w-0 wrap-anywhere"><UiText as="strong" inherit>{{ response.owner.user.name }}</UiText> {{ uiText('employer.ui.company-owner') }}</UiText>
@@ -180,7 +181,7 @@ function transfer() {
               {{ uiText('employer.team.assignments') }} ({{ member.assigned_candidates_count }})
             </UiButton>
             <UiButton variant="secondary" v-if="member.user_id !== auth.user?.id && (response.can_transfer || member.role !== TeamMemberRole.CompanyAdministrator)"
-              type="button" :class="secondaryButton" @click="edit(member)"><UiIcon name="security" size="inline" /> {{ uiText('employer.ui.edit-access') }}</UiButton>
+              icon="security" :disabled="saving" @click="edit(member)">{{ uiText('employer.ui.edit-access') }}</UiButton>
             <UiButton icon="team" v-if="response.can_transfer && member.active && member.role === TeamMemberRole.CompanyAdministrator" variant="secondary"
               @click="selectedTransfer = member">{{ uiText('employer.team.transfer') }}</UiButton>
           </UiRegion>
@@ -188,9 +189,12 @@ function transfer() {
         <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
       </UiRegion>
 
-      <UiForm :validation-route="editing ? 'audience.employer.team.update' : 'audience.employer.team.store'" :validation-values="form" :class="panel" class="space-y-4" @submit="save">
+      <UiForm :validation-route="editing ? 'audience.employer.team.update' : 'audience.employer.team.store'" :validation-values="form" :class="panel" class="ui-editor-form" aria-labelledby="team-member-editor" @submit="save">
         <FormErrorSummary :errors="errors" focus-on-error />
-        <UiHeading as="h2" class="font-semibold">{{ editing ? uiText('employer.ui.edit-membership') : uiText('employer.team.invite') }}</UiHeading>
+        <UiHeading as="h2" id="team-member-editor" tabindex="-1" class="scroll-mt-20 ui-editor-heading">
+          <UiIcon :name="editing ? 'security' : 'send'" decorative />
+          {{ editing ? uiText('employer.ui.edit-membership') : uiText('employer.team.invite') }}
+        </UiHeading>
         <FormField :label="uiText('employer.ui.employer-email')" required name="email" :error="validation.messages('email')" :loading="saving">
           <FormInput v-model="form.email" type="email" :readonly="Boolean(editing)" />
         </FormField>
@@ -226,9 +230,9 @@ function transfer() {
           <FormCheckbox icon="security" v-model="form.revoke_contact_consent" :label="uiText('company.manager.revokeContactConsent')" />
         </FormField>
         <OperationNotice :notice="notice" :problem="problem" />
-        <UiRegion class="flex gap-2">
-          <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createInvitation') }}</UiButton>
-          <UiButton variant="secondary" v-if="editing" type="button" :class="secondaryButton" @click="edit(null)"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
+        <UiRegion class="ui-editor-actions">
+          <UiButton v-if="editing" icon="close" variant="secondary" :disabled="saving" @click="edit(null)">{{ uiText('editor.cancel') }}</UiButton>
+          <UiButton type="submit" :icon="editing ? 'save' : 'send'" :loading="saving">{{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createInvitation') }}</UiButton>
         </UiRegion>
       </UiForm>
     </UiRegion>
@@ -244,7 +248,7 @@ function transfer() {
     </UiRegion>
     <TeamActivityPanels v-if="data" :key="String(route.query.company_id ?? '')" class="mt-5" :revision="revision" />
   </WorkspaceStatus>
-  <UiModal :open="Boolean(selectedAssignment)" :title="uiText('employer.team.assignments')" @close="selectedAssignment = null">
+  <UiModal editor-icon="team" scrollable :open="Boolean(selectedAssignment)" :title="uiText('employer.team.assignments')" @close="selectedAssignment = null">
     <WorkspaceStatus :loading="assignment.loading.value" :error="assignment.error.value" :error-state="assignment.errorState.value" @retry="assignment.load">
       <UiText inherit v-if="!assignment.data.value?.length" class="text-secondary">{{ uiText('candidate.ui.no-candidates-found') }}</UiText>
       <UiRecordList v-else class="space-y-3" :item-key="row => row.application_id" :items="assignment.data.value ?? []" v-slot="{ item }">

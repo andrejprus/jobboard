@@ -95,7 +95,7 @@ onScopeDispose(() => cancellation.abort());
 </script>
 
 <template>
-  <UiModal open size="md" :busy="busy" :title="t('admin.translations.providerSettings')"
+  <UiModal open scrollable editor-icon="integrations" size="md" :busy="busy" :title="t('admin.translations.providerSettings')"
     :description="t('admin.translations.providerIntro')" @close="$emit('close')">
     <div id="translation-provider-settings" class="min-w-0 space-y-4">
       <StateBlock v-if="loading" state="loading" />
@@ -110,7 +110,7 @@ onScopeDispose(() => cancellation.abort());
         <UiAlert v-if="!settings.storage_ready" variant="warning" :message="t('admin.translations.providerUnavailable')" />
         <UiAlert v-if="failure" variant="danger" :message="failure" announce />
         <UiAlert v-if="notice" variant="success" :message="notice" announce />
-        <UiForm validation-route="audience.admin.translation-workspace.provider-settings.deepl.update" v-if="settings.storage_ready" id="translation-provider-form" class="space-y-4" @submit="save">
+        <UiForm validation-route="audience.admin.translation-workspace.provider-settings.deepl.update" v-if="settings.storage_ready" id="translation-provider-form" class="ui-editor-form" @submit="save">
           <FormErrorSummary :errors="errors" focus-on-error />
           <FormCheckbox icon="languages" id="translation-provider-enabled" v-model="enabled" :disabled="busy" :label="t('admin.translations.providerEnable')" />
           <FormField id="translation-provider-key" name="password" :disabled="busy" :error="errors.password"

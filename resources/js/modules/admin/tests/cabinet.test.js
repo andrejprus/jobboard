@@ -22,6 +22,15 @@ const stats = {
     skills: [], countries: [], cities: [], languages: [],
 };
 
+function mockModerationRecord() {
+    const report = { id: 13, target_type: 'message', target_id: 16, reason: 'spam', status: 'open', history: [] };
+    api.get.mockImplementation((path) => {
+        if (path === '/v1/admin/moderation') return ok([report]);
+        if (path === '/v1/admin/moderation/13') return ok(report);
+        return ok([]);
+    });
+}
+
 beforeEach(() => {
     vi.clearAllMocks();
     api.get.mockImplementation((path) => {
@@ -56,6 +65,63 @@ describe('admin screens', () => {
         wrapper.unmount();
     });
 
+    it('keeps the active role when searching and sorting, then opens the same status in the record dialog', async () => {
+        const user = { id: 21, name: 'Catalog Manager', email: 'manager@example.test', role: 'admin', status: 'active' };
+        api.get.mockImplementation((path) => {
+            if (path === '/v1/admin/users') return ok([user], { current_page: 1, last_page: 1, total: 1, role_counts: { admin: 1, all: 1 } });
+            if (path === '/v1/admin/users/21') return ok(user);
+            return ok([]);
+        });
+        const { wrapper } = await mountApp({ path: '/admin/users', user: admin });
+        try {
+            const role = wrapper.findAll('.admin-catalog-tabs [role="tab"]').at(-1);
+            expect(role.text()).toContain('Administrator');
+            await role.trigger('click');
+            await flushPromises();
+            const table = wrapper.get('[data-test="data-table"]');
+            await table.get('input[type="search"]').setValue(user.email);
+            await table.get('form').trigger('submit');
+            await flushPromises();
+            const filters = { role: 'admin', search: user.email };
+            const lastParams = () => api.get.mock.calls.filter(([url]) => url === '/v1/admin/users').at(-1)[1].params;
+            expect(lastParams()).toMatchObject(filters);
+            await table.get('th[data-column="name"] button').trigger('click');
+            await flushPromises();
+            expect(lastParams()).toMatchObject({ ...filters, sort: 'name' });
+            expect(role.attributes('aria-selected')).toBe('true');
+            const status = table.get('[data-test="status-badge"]');
+            expect(status.attributes('data-tone')).toBe('success');
+            await table.get('[data-test="data-row"] button').trigger('click');
+            await flushPromises();
+            const dialog = new DOMWrapper(document.body).get('[role="dialog"]');
+            expect(dialog.get('[data-test="status-badge"]').text()).toBe(status.text());
+            expect(dialog.find('.ui-dialog-footer').exists()).toBe(false);
+        } finally {
+            wrapper.unmount();
+        }
+    });
+
+    it('keeps allowed record actions in the footer and associates the nested save action with the editor form', async () => {
+        mockModerationRecord();
+        const { wrapper } = await mountApp({ path: '/admin/moderation', user: admin });
+        try {
+            await wrapper.get('[data-test="data-row"] button').trigger('click');
+            await flushPromises();
+            const body = new DOMWrapper(document.body);
+            const footer = body.get('[role="dialog"] .ui-dialog-footer');
+            const actions = footer.findAll('button');
+            expect(actions.map(action => action.text())).toEqual(['Remove', 'Edit']);
+            await actions.at(-1).trigger('click');
+            await flushPromises();
+            const editor = body.findAll('[role="dialog"]').at(-1);
+            const save = editor.get('.ui-dialog-footer button[type="submit"]');
+            expect(save.element.form).toBe(editor.get('form').element);
+            expect(editor.findAll('.ui-editor-group legend')).toHaveLength(2);
+        } finally {
+            wrapper.unmount();
+        }
+    });
+
     it('opens a user and sends only the selected account action', async () => {
         const user = { id: 14, name: 'Fixture Candidate', email: 'fixture@example.com', role: 'candidate', status: 'active' };
         api.get.mockImplementation((path) => {
@@ -82,12 +148,7 @@ describe('admin screens', () => {
     });
 
     it('keeps sensitive record review controls out of the moderator workspace', async () => {
-        const report = { id: 13, target_type: 'message', target_id: 16, reason: 'spam', status: 'open', history: [] };
-        api.get.mockImplementation((path) => {
-            if (path === '/v1/admin/moderation') return ok([report]);
-            if (path === '/v1/admin/moderation/13') return ok(report);
-            return ok([]);
-        });
+        mockModerationRecord();
         const { wrapper } = await mountApp({ path: '/admin/moderation', user: admin });
         await wrapper.find('[data-test="data-row"] button').trigger('click');
         await flushPromises();

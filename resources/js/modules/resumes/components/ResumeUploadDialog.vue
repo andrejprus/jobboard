@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, useId } from 'vue';
 import { validationErrors } from '@/components/forms/validationErrors';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
@@ -28,6 +28,7 @@ const props = defineProps<{ type: 'create' | 'metadata' | 'version'; resume?: Ca
 const emit = defineEmits<{ close: []; saved: [] }>();
 const ResumeBuilder = defineAsyncComponent(() => import('@/components/resumes/ResumeBuilder.vue'));
 const { text: t } = useLanguageStore();
+const formId = useId();
 const label = computed(() => t({ create: 'resumes.ui.add-resume', metadata: 'resumes.ui.edit-details', version: 'resumes.ui.new-version' }[props.type]));
 const latest = props.resume?.versions[0];
 const mode = ref(props.type === 'version' && latest?.content ? 'build' : 'upload');
@@ -143,41 +144,41 @@ async function save() {
 </script>
 
 <template>
-    <UiModal open size="lg" :title="label" :busy="pending" @update:open="emit('close')">
-        <UiForm :validation-route="type === 'metadata' ? 'audience.candidate.resumes.update' : type === 'version' ? 'audience.candidate.resumes.versions.store' : 'audience.candidate.resumes.store'" class="space-y-4" @submit="save">
+    <UiModal open size="lg" scrollable editor-icon="resume" :title="label" :busy="pending" @update:open="emit('close')">
+        <UiForm :id="formId" :validation-route="type === 'metadata' ? 'audience.candidate.resumes.update' : type === 'version' ? 'audience.candidate.resumes.versions.store' : 'audience.candidate.resumes.store'" class="ui-editor-form" @submit="save">
             <FormErrorSummary :errors="errors" :field-ids="fieldIds" focus-on-error />
             <template v-if="type !== 'version'">
-                <UiRegion layout="columns">
-                    <FormField id="candidate-resume-title" name="title" :label="t('resumes.library.title')" :error="errors.title" required :disabled="pending">
+                <UiRegion class="ui-editor-grid">
+                    <FormField class="ui-editor-wide" icon="resume" id="candidate-resume-title" name="title" :label="t('resumes.library.title')" :error="errors.title" required :disabled="pending">
                         <FormInput v-model.trim="title" maxlength="150" data-autofocus />
                     </FormField>
-                    <FormField id="candidate-resume-visibility" name="visibility" :label="t('resumes.library.visibility')" :error="errors.visibility" required :disabled="pending">
+                    <FormField icon="view" id="candidate-resume-visibility" name="visibility" :label="t('resumes.library.visibility')" :error="errors.visibility" required :disabled="pending">
                         <EnumSelect v-model="visibility" :group="PublicEnumGroup.ResumeVisibility" :fallback-keys="resumeVisibilityLabels" />
                     </FormField>
+                    <FormField icon="languages" id="candidate-resume-language" name="language" :label="t('resumes.language')" :error="errors.language" required :disabled="pending">
+                        <FormLanguageSelect v-model="language" :allow-legacy="type === 'metadata'" />
+                    </FormField>
                 </UiRegion>
-                <FormField id="candidate-resume-language" name="language" :label="t('resumes.language')" :error="errors.language" required :disabled="pending">
-                    <FormLanguageSelect v-model="language" :allow-legacy="type === 'metadata'" />
-                </FormField>
                 <FormField v-if="type === 'create'" id="candidate-resume-is_default" name="is_default" :error="errors.is_default" :disabled="pending">
                     <FormCheckbox icon="resume" v-model="defaultResume" :label="t('resumes.ui.make-primary')" />
                 </FormField>
             </template>
             <template v-if="type !== 'metadata'">
-                <UiRegion layout="actions">
+                <UiRegion class="ui-editor-grid">
                     <UiButton icon="upload" type="button" :variant="mode === 'upload' ? 'primary' : 'secondary'" :aria-pressed="mode === 'upload'" :disabled="pending" @click="mode = 'upload'">{{ t('common.ui.upload-a-file') }}</UiButton>
                     <UiButton icon="add" type="button" :variant="mode === 'build' ? 'primary' : 'secondary'" :aria-pressed="mode === 'build'" :disabled="pending" @click="mode = 'build'">{{ t('resumes.ui.build-a-resume') }}</UiButton>
                 </UiRegion>
-                <div v-if="fileUpload || step === 'identity'" class="grid min-w-0 gap-4 sm:grid-cols-2">
+                <UiRegion v-if="fileUpload || step === 'identity'" class="ui-editor-grid">
                     <FormField v-for="item in resumeOccupationFields" :key="item.field" :id="`candidate-resume-${item.field}`"
-                        :class="{ 'sm:col-span-2': item.field === 'profession_code' }" class="min-w-0"
+                        :class="{ 'ui-editor-wide': item.field === 'profession_code' }" class="min-w-0"
                         :name="item.field" :icon="item.icon" :label="t(item.label)" :error="errors[item.field]" :disabled="pending">
                         <OccupationPicker v-if="item.field !== 'profession_code'" v-bind="selection.picker(item.field)" @apply="clearOccupationErrors" />
                         <FormReferenceLookup v-else :kind="item.kind" value-key="code" preserve-legacy
                             :model-value="occupation[item.field]" :parent-id="selection.parent(item.field)"
                             @resolved="selection.resolved(item.field, $event)" @selection="selectOccupation(item.field, $event)" />
                     </FormField>
-                </div>
-                <FormField v-if="mode === 'upload'" id="candidate-resume-file" name="file" :label="t('resumes.library.file')" :error="errors.file" required :disabled="pending">
+                </UiRegion>
+                <FormField icon="upload" v-if="mode === 'upload'" id="candidate-resume-file" name="file" :label="t('resumes.library.file')" :error="errors.file" required :disabled="pending">
                     <FormFileUpload v-model="file" accept=".pdf,.docx" :max-size="10485760" dropzone />
                 </FormField>
                 <ResumeBuilder v-else v-model="content" v-model:template="template" v-model:step="step" :occupation="occupation"
@@ -186,12 +187,12 @@ async function save() {
             <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="t('resumes.library.uploading')" show-value />
             <p v-if="canceled" role="status" class="text-sm text-secondary">{{ t('resumes.library.uploadCanceled') }}</p>
             <p v-if="issue && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ issue }}</p>
-            <UiRegion layout="actions">
-                <UiButton icon="save" v-if="saveAvailable" type="submit" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
-                    :loading-label="t('common.saving')">{{ t(pending && !fileUpload ? 'common.saving' : 'resumes.ui.save-resume') }}</UiButton>
-                <UiButton icon="close" v-if="pending && fileUpload" type="button" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
-                <UiButton icon="close" v-else type="button" variant="secondary" :disabled="pending" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
-            </UiRegion>
         </UiForm>
+        <template #footer>
+            <UiButton v-if="pending && fileUpload" icon="close" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
+            <UiButton v-else icon="close" variant="secondary" :disabled="pending" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
+            <UiButton v-if="saveAvailable" icon="save" type="submit" :form="formId" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
+                :loading-label="t('common.saving')">{{ t(pending && !fileUpload ? 'common.saving' : 'resumes.ui.save-resume') }}</UiButton>
+        </template>
     </UiModal>
 </template>

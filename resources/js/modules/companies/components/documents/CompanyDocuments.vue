@@ -1,9 +1,10 @@
 <script setup>
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiCard from '@/components/ui/UiCard.vue';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiLink from '@/components/ui/UiLink.vue';
-import { computed, onScopeDispose, ref, watch } from 'vue';
+import { computed, nextTick, onScopeDispose, ref, useId, watch } from 'vue';
 import { createCompanyDocument, listCompanyDocuments, removeCompanyDocument, updateCompanyDocument } from '../../api';
 import { FormField, FormFileUpload, FormInput, FormSelect } from '@/components/forms';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
@@ -25,6 +26,7 @@ const legalTypes = new Set([CompanyDocumentType.Registration, CompanyDocumentTyp
     CompanyDocumentType.TaxRegistration, CompanyDocumentType.Verification]);
 const visibility = Object.values(CompanyDocumentVisibility);
 const options = (values, group) => values.map((value) => ({ value, label: t(`enums.${group}.${value}.label`) }));
+const titleId = useId();
 const rows = ref([]);
 const metadata = ref(null);
 const translationLocale = ref('');
@@ -47,23 +49,25 @@ const localeOptions = computed(() => language.languages.map((record) => ({
     label: record.native_name || record.name || record.code,
 })));
 const requestOptions = () => ({ params: { company_id: props.companyId } });
-function open(document = null) {
+function open(record = null) {
     confirmation.value = null;
-    metadata.value = document
-        ? { id: document.id, title: document.title, type: document.type, visibility: document.visibility, translations: { ...document.translations } }
+    metadata.value = record
+        ? { id: record.id, title: record.title, type: record.type, visibility: record.visibility, translations: { ...record.translations } }
         : { title: '', type: 'presentation', visibility: 'private', translations: {} };
     translationLocale.value = '';
     selected.value = null;
     errors.value = {};
     failure.value = '';
+    nextTick(() => document.getElementById(titleId)?.focus());
 }
 
 function resetUnavailableVisibility() {
     if (!allowedVisibility.value.some(({ value }) => metadata.value.visibility === value)) metadata.value.visibility = 'private';
 }
 
-function confirmRemoval(id) {
-    confirmation.value = id;
+function confirmRemoval(record) {
+    failure.value = '';
+    confirmation.value = record;
     metadata.value = null;
 }
 
@@ -119,10 +123,12 @@ async function save() {
 }
 
 async function remove() {
+    if (!confirmation.value || busy.value) return;
     busy.value = true;
+    failure.value = '';
     const company = props.companyId;
     try {
-        await removeCompanyDocument(confirmation.value, requestOptions());
+        await removeCompanyDocument(confirmation.value.id, requestOptions());
         if (company === props.companyId) {
             confirmation.value = null;
             if (rows.value.length === 1 && page.value > 1) page.value--;
@@ -163,15 +169,15 @@ onScopeDispose(() => loadController?.abort());
                 </div>
                 <UiRegion v-if="!readOnly" layout="actions">
                     <UiButton variant="secondary" icon="edit" :disabled="busy" @click="open(document)">{{ t('common.ui.edit') }}</UiButton>
-                    <UiButton variant="secondary" icon="delete" :disabled="busy" @click="confirmRemoval(document.id)">{{ t('common.ui.remove') }}</UiButton>
+                    <UiButton variant="secondary" icon="delete" aria-haspopup="dialog" :disabled="busy" @click="confirmRemoval(document)">{{ t('common.ui.remove') }}</UiButton>
                 </UiRegion>
             </li>
         </ul>
         <UiPagination v-model:page="page" :last-page="lastPage" :loading="loading" size="md" compact
             :previous-label="t('jobs.search.previous')" :next-label="t('jobs.search.next')" />
-        <UiForm v-if="metadata" :validation-route="metadata.id ? 'audience.employer.company.documents.update' : 'audience.employer.company.documents.store'" :validation-values="metadata" class="grid items-start gap-4 border-t border-subtle pt-4 sm:grid-cols-2" @submit.stop="save">
-            <FormErrorSummary :errors="errors" class="sm:col-span-2" />
-            <FormField name="title" :label="t('common.recordName')" required :error="errors.title"><FormInput v-model="metadata.title" maxlength="200" /></FormField>
+        <UiForm v-if="metadata" :validation-route="metadata.id ? 'audience.employer.company.documents.update' : 'audience.employer.company.documents.store'" :validation-values="metadata" class="ui-editor-grid border-t border-subtle pt-4" @submit.stop="save">
+            <FormErrorSummary :errors="errors" class="ui-editor-wide" />
+            <FormField :id="titleId" name="title" :label="t('common.recordName')" required :error="errors.title"><FormInput v-model="metadata.title" maxlength="200" /></FormField>
             <FormField icon="file" name="type" :label="t('company.management.documentType')" required :error="errors.type">
                 <FormSelect v-model="metadata.type" :options="options(types, 'company_document_type')" :clearable="false"
                     @change="resetUnavailableVisibility" />
@@ -189,18 +195,15 @@ onScopeDispose(() => loadController?.abort());
                 :error="errors[`translations.${translationLocale}`]">
                 <FormInput v-model="metadata.translations[translationLocale]" maxlength="200" />
             </FormField>
-            <div class="flex flex-wrap gap-2 sm:col-span-2">
-                <UiButton type="submit" icon="save" :loading="busy" :disabled="!metadata.id && !selected">{{ t('employer.ui.save-company-profile') }}</UiButton>
+            <UiRegion class="ui-editor-actions ui-editor-wide">
                 <UiButton icon="close" variant="secondary" :disabled="busy" @click="metadata = null">{{ t('editor.cancel') }}</UiButton>
-            </div>
-        </UiForm>
-        <div v-if="confirmation" class="space-y-2 border-t border-subtle pt-4">
-            <p>{{ t('company.management.removeDocument') }}</p>
-            <UiRegion layout="actions">
-                <UiButton icon="delete" :loading="busy" @click="remove">{{ t('common.ui.remove') }}</UiButton>
-                <UiButton icon="close" variant="secondary" :disabled="busy" @click="confirmation = null">{{ t('editor.cancel') }}</UiButton>
+                <UiButton type="submit" icon="save" :loading="busy" :disabled="!metadata.id && !selected">{{ t('employer.ui.save-company-profile') }}</UiButton>
             </UiRegion>
-        </div>
-        <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
+        </UiForm>
+        <UiConfirmDialog :open="Boolean(confirmation)" :title="t('company.management.removeDocument')" :description="confirmation?.title"
+            :confirm-label="t('common.ui.remove')" :loading="busy" :close-on-confirm="false" @confirm="remove" @cancel="confirmation = null">
+            <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
+        </UiConfirmDialog>
+        <p v-if="failure && !confirmation" role="alert" class="text-danger">{{ failure }}</p>
     </UiCard>
 </template>

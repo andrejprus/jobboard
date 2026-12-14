@@ -4,7 +4,7 @@ import { FormCheckbox, FormField, FormInput, FormSelect, FormTextarea } from '@/
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import { useLanguageStore } from '@/stores/language';
 import { fields } from './fields';
 import { useSeoLabels } from './useSeoLabels';
@@ -29,11 +29,11 @@ const controls = computed(() => fields[section].map(field => ({
 
 <template>
     <UiText v-if="section === 'templates'" inherit class="text-sm text-secondary">{{ t('seo_admin.template_help') }}</UiText>
-    <UiRegion layout="columns">
+    <UiRegion class="ui-editor-grid">
         <FormField v-for="field in controls" :key="field.key" :name="field.key" :icon="field.icon"
             :description="field.key === 'search_path' ? t('seo_admin.search_help') : undefined"
             :label="field.kind === 'flag' ? undefined : fieldLabel(field.key)" :required="field.required" :disabled="busy"
-            :error="errors[field.key]" class="min-w-0" :class="{ 'sm:col-span-2': field.kind === 'textarea' }">
+            :error="errors[field.key]" class="min-w-0" :class="{ 'ui-editor-wide': field.kind === 'textarea' }">
             <FormCheckbox v-if="field.kind === 'flag'" v-model="form[field.key]" :icon="field.icon" :label="fieldLabel(field.key)" />
             <FormSelect v-else-if="field.options" v-model="form[field.key]" :icon="field.icon" :options="field.options"
                 :flag-kind="field.key === 'locale' ? 'language' : undefined" :placeholder="!field.required ? t('seo_admin.default_value') : undefined" />
@@ -41,15 +41,12 @@ const controls = computed(() => fields[section].map(field => ({
             <FormInput v-else v-model="form[field.key]" :maxlength="field.max" />
         </FormField>
     </UiRegion>
-    <details v-if="section === 'templates'" class="rounded-lg border border-subtle bg-surface-muted p-3">
-        <summary class="cursor-pointer font-semibold">
-            <UiIcon name="view" class="me-1" decorative />{{ t('seo_admin.preview_context') }}
-        </summary>
-        <UiRegion layout="columns" class="mt-3">
+    <UiDisclosure v-if="section === 'templates'" icon="view" :summary="t('seo_admin.preview_context')">
+        <UiRegion class="ui-editor-grid">
             <FormField v-for="key in Object.keys(context)" :name="`context.${key}`" :key="key" :label="fieldLabel(key)"
                 :icon="fieldIcon(key)" :disabled="busy" :error="errors[`context.${key}`]">
                 <FormInput v-model="context[key]" maxlength="400" />
             </FormField>
         </UiRegion>
-    </details>
+    </UiDisclosure>
 </template>

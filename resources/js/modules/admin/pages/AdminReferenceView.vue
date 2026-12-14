@@ -371,9 +371,12 @@ async function save() {
     <UiForm v-if="editing" ref="editor" :inert="mergeBusy || undefined" :key="record.id ?? 'new'" tabindex="-1" aria-labelledby="reference-title"
       :validation-route="record.id ? 'audience.admin.references.update' : 'audience.admin.references.store'"
       :validation-route-params="{ kind, entry: record.id }" :validation-values="referenceValues" :validation-issues="translationIssues"
-      class="ui-editor-inline ui-surface grid min-w-0 gap-4 text-sm sm:grid-cols-2" @submit="save">
-      <FormErrorSummary :errors="fieldErrors" focus-on-error class="sm:col-span-2" />
-      <UiHeading as="h2" id="reference-title" class="text-section-heading sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</UiHeading>
+      class="ui-editor-inline ui-surface ui-editor-grid text-sm" @submit="save">
+      <FormErrorSummary :errors="fieldErrors" focus-on-error class="ui-editor-wide" />
+      <UiHeading as="h2" id="reference-title" class="ui-editor-wide flex items-center gap-2 text-section-heading">
+        <UiIcon :name="record.id ? 'edit' : 'add'" decorative />
+        {{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}
+      </UiHeading>
       <LpkRecordNotice v-if="record.lpk" />
       <FormField icon="edit" :label="t('common.recordName')" :required="!record.lpk" :readonly="record.lpk" name="name" :error="fieldErrors.name" :loading="busy">
         <FormTextarea v-if="record.lpk" :model-value="form.name" lang="en" dir="auto"
@@ -426,20 +429,20 @@ async function save() {
           <IconPicker v-model="form.icon_code" :label="t('icons.picker.open')" :disabled="busy" />
         </UiRegion>
       </FormField>
-      <FormField icon="document" id="reference-description" name="description_document" :label="t('editor.referenceDescription')" class="sm:col-span-2"
+      <FormField icon="document" id="reference-description" name="description_document" :label="t('editor.referenceDescription')" class="ui-editor-wide"
         :error="fieldErrors.description_document ?? fieldErrors.description" :disabled="busy">
         <FormRichTextEditor v-model="form.description" format="json" />
       </FormField>
       <FormField icon="skills" v-if="kind === 'skills'" id="reference-synonyms" name="synonyms" :label="t('admin.references.skillSynonyms')"
-        :description="t('admin.references.skillSynonymsHint')" :error="synonymError" :disabled="busy" class="sm:col-span-2">
+        :description="t('admin.references.skillSynonymsHint')" :error="synonymError" :disabled="busy" class="ui-editor-wide">
         <FormTextarea v-model="form.synonyms" :rows="3" maxlength="3630" />
       </FormField>
       <ReferenceTranslations v-if="translations" v-model="form.labels" :original="record.labels" :missing-locales="record.missing_locales"
-        :lpk="record.lpk" :busy="busy" :errors="fieldErrors" class="sm:col-span-2" />
+        :lpk="record.lpk" :busy="busy" :errors="fieldErrors" class="ui-editor-wide" />
       <FormField v-else icon="languages" :label="t('admin.ui.localized-names-json')" required name="labels" :error="validation.messages('labels')" :loading="busy">
         <FormTextarea v-model="form.labels" rows="4" />
       </FormField>
-      <UiAccordion v-if="translations" v-model="descriptionPanel" :disabled="busy" class="sm:col-span-2"
+      <UiAccordion v-if="translations" v-model="descriptionPanel" :disabled="busy" class="ui-editor-wide"
         :items="[{ id: 'descriptions', label: t('admin.taxonomy.descriptions') }]">
         <template #descriptions>
           <ReferenceTranslations v-if="descriptionPanel" v-model="form.description_labels" descriptions
@@ -447,17 +450,17 @@ async function save() {
         </template>
       </UiAccordion>
       <FormField v-else icon="languages" id="reference-description-labels" name="description_labels" :label="t('admin.references.localizedDescriptions')"
-        :class="{ 'sm:col-span-2': translations }" :error="validation.messages('description_labels')" :disabled="busy">
+        :class="{ 'ui-editor-wide': translations }" :error="validation.messages('description_labels')" :disabled="busy">
         <FormTextarea v-model="form.description_labels" :rows="4" />
       </FormField>
       <FormField name="active" :error="fieldErrors.active" :loading="busy">
         <FormCheckbox icon="verification" v-model="form.active" :label="t('common.ui.active')" />
       </FormField>
-      <UiRegion class="ui-editor-actions sm:col-span-2">
+      <UiRegion class="ui-editor-actions ui-editor-wide">
         <UiButton icon="close" type="button" variant="secondary" :disabled="locked" @click="closeEditor">{{ t('editor.cancel') }}</UiButton>
         <UiButton icon="save" :disabled="locked" :loading="busy" type="submit">{{ t('admin.ui.save-entry') }}</UiButton>
       </UiRegion>
-      <UiText inherit v-if="error" role="alert" class="text-danger sm:col-span-2">{{ error }}</UiText>
+      <UiText inherit v-if="error" role="alert" class="text-danger ui-editor-wide">{{ error }}</UiText>
     </UiForm>
     <TaxonomyContext v-if="record?.registry_id && occupational" :entry="record.registry_id"
       :disabled="busy || linksBusy || aliasesBusy || modified" @locked="mergeBusy = $event" @merged="merged" />

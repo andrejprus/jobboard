@@ -1,4 +1,5 @@
 <script setup>
+import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -87,21 +88,23 @@ async function accept() {
 </script>
 
 <template>
-  <UiCard class="w-full min-w-0 space-y-4">
+  <UiCard variant="surface" class="ui-editor-form ui-editor-inline">
     <UiHeading as="h1" class="text-page-title text-strong">{{ t('employer.team.invitationTitle') }}</UiHeading>
     <template v-if="!auth.isAuthenticated || auth.cabinet !== Cabinet.Employer">
       <UiText inherit class="text-secondary">{{ t('employer.team.invitationSignIn') }}</UiText>
       <UiButton icon="login" v-if="!auth.isAuthenticated" :to="{ name: 'login', query: { redirect: pagePath('company-invitation') } }">{{ t('auth.signIn') }}</UiButton>
     </template>
     <template v-else>
-      <UiForm validation-route="audience.employer.team.invitations.preview" class="space-y-3" novalidate @submit="review">
+      <UiForm validation-route="audience.employer.team.invitations.preview" class="ui-editor-form" novalidate @submit="review">
         <FormField icon="password" id="invitation-code" :label="t('employer.team.invitationCode')" :description="t('employer.team.invitationCodeHint')"
           :error="invalid ? t('employer.team.invitationCodeInvalid') : ''" :disabled="saving" required>
           <FormInput v-model.trim="code" type="password" maxlength="64" autocomplete="one-time-code" :spellcheck="false" />
         </FormField>
-        <UiButton icon="view" type="submit" variant="secondary" :disabled="saving" :loading="loading" :loading-label="t('common.ui.loading')">
-          {{ t('employer.team.reviewInvitation') }}
-        </UiButton>
+        <UiRegion class="ui-editor-actions">
+          <UiButton icon="view" type="submit" variant="secondary" :disabled="saving" :loading="loading" :loading-label="t('common.ui.loading')">
+            {{ t('employer.team.reviewInvitation') }}
+          </UiButton>
+        </UiRegion>
       </UiForm>
       <UiAlert v-if="error" variant="danger" announce>{{ error }}</UiAlert>
       <template v-if="invitation">

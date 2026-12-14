@@ -12,7 +12,7 @@ import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormImageUpload from '@/components/forms/FormImageUpload.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
-import { button, card, failure, link } from '../../../../composables/candidateWorkspace';
+import { card, failure, link } from '../../../../composables/candidateWorkspace';
 import { identityFields, identitySections, narrativeLengthErrors } from './editorFields';
 import EditorFields from '@/components/candidates/EditorFields.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
@@ -168,49 +168,53 @@ async function save() {
 
 <template>
     <section :class="card" class="space-y-4">
-        <UiHeading as="h2" class="text-section-heading text-strong">{{ uiText(identitySections[section].labelKey) }}</UiHeading>
+        <UiHeading as="h2" class="ui-editor-heading text-section-heading">
+            <UiIcon :name="identitySections[section].icon" size="navigation" decorative />
+            <span>{{ uiText(identitySections[section].labelKey) }}</span>
+        </UiHeading>
         <p v-if="section === 'contact'" class="text-sm text-secondary">
             {{ uiText('candidate.ui.sign-in-email') }} <span class="wrap-anywhere font-medium">{{ profile.email }}</span>.
             <UiLink :to="{ name: 'candidate.profile', query: { section: 'privacy' } }" purpose="text" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</UiLink>
         </p>
 
-        <UiForm v-if="section === 'identity'" validation-route="audience.candidate.profile.avatar.store" @submit="upload"
-            class="grid items-start gap-4 rounded-lg border border-subtle bg-canvas p-4 sm:layout-icon-content">
-            <UiAvatar v-if="avatarSrc" :src="avatarSrc" :name="profile.name" :aria-label="uiText('candidate.ui.your-profile-photo')" size="xl" />
-            <div class="space-y-3">
-                <FormField id="candidate-profile-avatar" :label="uiText('candidate.ui.profile-photo')" name="avatar" :description="uiText('candidate.avatar.fileRequirements')" :error="errors.avatar" :disabled="busy">
+        <UiRegion v-if="section === 'identity'" class="ui-editor-grid">
+            <UiForm validation-route="audience.candidate.profile.avatar.store" class="candidate-record-media" @submit="upload">
+                <FormField id="candidate-profile-avatar" icon="photo" :label="uiText('candidate.ui.profile-photo')" name="avatar"
+                    :description="uiText('candidate.avatar.fileRequirements')" :error="errors.avatar" :disabled="busy">
                     <FormImageUpload v-model="avatar" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880" :preview-label="uiText('candidate.ui.profile-photo')" @ready="upload" />
                 </FormField>
                 <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="uiText('candidate.ui.upload-photo')" show-value />
-                <UiRegion layout="actions">
-                    <UiButton variant="secondary" v-if="profile.profile.avatar" type="button" :class="button" :disabled="busy"
-                        @click="commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true)"><UiIcon name="delete" size="inline" /> {{ uiText('candidate.ui.remove-photo') }}</UiButton>
-                </UiRegion>
-            </div>
-        </UiForm>
+                <UiAvatar v-if="avatarSrc" :src="avatarSrc" :name="profile.name" :aria-label="uiText('candidate.ui.your-profile-photo')" size="md" />
+                <UiButton v-if="profile.profile.avatar" icon="delete" variant="secondary" :disabled="busy"
+                    @click="commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true)">
+                    {{ uiText('candidate.ui.remove-photo') }}
+                </UiButton>
+            </UiForm>
+            <UiForm validation-route="audience.candidate.profile.cover.store" class="candidate-record-media" @submit="storeCover">
+                <FormField id="candidate-profile-cover" icon="photo" name="cover" :label="uiText('candidate.cover.label')"
+                    :description="uiText('candidate.cover.hint')" :error="errors.cover" :disabled="busy">
+                    <FormImageUpload v-model="cover" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880"
+                        :preview-label="uiText('candidate.cover.label')" @ready="storeCover" />
+                </FormField>
+                <UiProgress v-if="coverProgress.active.value" :value="coverProgress.percent.value" :label="uiText('candidate.cover.label')" show-value />
+                <UiButton v-if="profile.profile.cover_url" icon="delete" variant="secondary" :disabled="busy"
+                    @click="commit(() => deleteCover(), 'candidate.cover.removed', 'cover')">
+                    {{ uiText('candidate.cover.remove') }}
+                </UiButton>
+            </UiForm>
+        </UiRegion>
 
-        <UiForm v-if="section === 'identity'" validation-route="audience.candidate.profile.cover.store" class="space-y-3" @submit="storeCover">
-            <FormField id="candidate-profile-cover" name="cover" :label="uiText('candidate.cover.label')"
-                :description="uiText('candidate.cover.hint')" :error="errors.cover" :disabled="busy">
-                <FormImageUpload v-model="cover" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880"
-                    :preview-label="uiText('candidate.cover.label')" @ready="storeCover" />
-            </FormField>
-            <UiProgress v-if="coverProgress.active.value" :value="coverProgress.percent.value" :label="uiText('candidate.cover.label')" show-value />
-            <UiButton v-if="profile.profile.cover_url" variant="secondary" type="button" :class="button" :disabled="busy"
-                @click="commit(() => deleteCover(), 'candidate.cover.removed', 'cover')">
-                <UiIcon name="delete" size="inline" /> {{ uiText('candidate.cover.remove') }}
-            </UiButton>
-        </UiForm>
-
-        <UiForm validation-route="audience.candidate.profile.update" :validation-values="data" :validation-issues="localIssues" class="space-y-4" @submit="save">
+        <UiForm validation-route="audience.candidate.profile.update" :validation-values="data" :validation-issues="localIssues" class="ui-editor-form" @submit="save">
             <FormErrorSummary v-if="Object.keys(errors).length && !errors.avatar && !errors.cover" :errors="errors" :title="uiText('auth.failure.validation')"
                 :field-ids="Object.fromEntries(Object.keys(errors).map((field) => [field, fieldId(field)]))" focus-on-error />
             <EditorFields v-model="data" :fields="fields" :errors="errors" :busy="busy" identity />
             <p v-if="problem" role="alert" class="text-sm text-danger">{{ problem }}</p>
             <p v-if="notice" role="status" class="text-sm text-success">{{ uiText(notice) }}</p>
-            <UiButton icon="save" type="submit" :loading="savingProfile" :disabled="busy">
-                {{ uiText('candidate.profile.saveChanges') }}
-            </UiButton>
+            <UiRegion class="ui-editor-actions">
+                <UiButton icon="save" type="submit" :loading="savingProfile" :disabled="busy">
+                    {{ uiText('candidate.profile.saveChanges') }}
+                </UiButton>
+            </UiRegion>
         </UiForm>
     </section>
 </template>

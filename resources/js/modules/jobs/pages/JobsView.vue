@@ -1,4 +1,5 @@
 <script setup>
+import '../../../../scss/layouts/_employer-records.scss';
 import UiText from '@/components/ui/UiText.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import JobManagementFilters from '../components/JobManagementFilters.vue';
@@ -156,7 +157,7 @@ const selectionLabel = (row) => t('employer.jobs.selectVacancy', undefined, { ti
 
   <UiText inherit v-if="notice" role="status" class="mb-4 text-sm text-success">{{ notice }}</UiText>
 
-  <UiDataTable v-model:selected-ids="selected" table-key="employer.jobs" :layout="layout" card-grid-class="lg:grid-cols-2"
+  <UiDataTable v-model:selected-ids="selected" table-key="employer.jobs" :layout="layout" card-grid-class="employer-job-cards"
     :columns="columns" :rows="data ?? []" :caption="t('employer.ui.company-vacancies')"
     :loading="loading && !refreshing" :refreshing="refreshing" :stale="stale" :error="error" :error-state="errorState"
     :selectable="canManage" :can-select="rowSelectable" :selection-label="selectionLabel"
@@ -182,7 +183,7 @@ const selectionLabel = (row) => t('employer.jobs.selectVacancy', undefined, { ti
         <UiText inherit v-if="row.department" class="wrap-anywhere text-secondary">{{ row.department.name }}</UiText>
       </UiRegion>
     </template>
-    <template #cell-workload="{ row }"><JobManagementMetrics :job="row" class="min-w-44" /></template>
+    <template #cell-workload="{ row }"><JobManagementMetrics :job="row" /></template>
     <template #cell-actions="{ row, disabled }">
       <UiButton icon="more" variant="secondary" :disabled="disabled" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="dialog = { job: row }">
         {{ t('common.ui.actions') }}

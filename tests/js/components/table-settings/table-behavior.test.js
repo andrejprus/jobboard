@@ -126,6 +126,23 @@ describe('table presentation and data ownership', () => {
         expect(table.emitted('apply-query')).toEqual([[{ search: undefined, filters: { status: 'inactive' } }]]);
     });
 
+    it('keeps selection, highlighting and field names when the table becomes a card list', async () => {
+        const { table } = render({ layout: 'table', selectable: true });
+        expect(table.get('.ui-table-selected-count').classes()).toContain('sr-only');
+        await table.setProps({ selectedIds: [8] });
+        expect(table.get('.ui-table-toolbar').attributes('data-selecting')).toBe('true');
+        expect(table.get('.ui-table-selected-count').classes()).not.toContain('sr-only');
+        expect(table.get('tbody tr').attributes('data-selected')).toBe('true');
+        await table.setProps({ layout: 'cards' });
+        const card = table.get('details.ui-table-card');
+        expect(card.attributes('data-selected')).toBe('true');
+        expect(card.get('[data-column="stage"] dt').text()).toBe('Stage');
+        expect(card.get('[data-column="stage"] dd').text()).toBe('Review');
+        await table.setProps({ selectedIds: [] });
+        expect(card.attributes('data-selected')).toBeUndefined();
+        expect(table.get('.ui-table-toolbar').attributes('data-selecting')).toBeUndefined();
+    });
+
     it('preserves custom mobile cards and blocks selection while rows are stale', async () => {
         const { table } = render({ layout: 'cards', selectable: true }, {
             card: ({ row, selectable, selected, disabled, selectionDisabled, toggle }) => h('button', {

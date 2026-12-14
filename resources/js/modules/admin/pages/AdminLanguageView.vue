@@ -178,9 +178,9 @@ onMounted(languages.load);
       <template #cell-edit="{ row }"><UiButton icon="settings" :disabled="busy" type="button" variant="secondary" size="sm" @click="edit(row)">{{ uiText('admin.ui.manage') }}</UiButton></template>
     </UiDataTable>
     <UiCard variant="surface" as="div" v-if="selected" class="ui-editor-inline space-y-5">
-      <UiForm validation-route="audience.admin.languages.update" class="space-y-4" @submit="saveLanguage">
+      <UiForm validation-route="audience.admin.languages.update" class="ui-editor-form" @submit="saveLanguage">
         <FormErrorSummary :errors="languageErrors" focus-on-error />
-        <UiRegion class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <UiRegion class="ui-editor-grid">
           <FormField icon="languages" name="code" :label="uiText('admin.ui.locale')" :error="languageErrors.code" :loading="busy" required><FormInput v-model.trim="model.code" :disabled="!newLanguage" maxlength="42" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="model.code" /></template></FormInput></FormField>
           <FormField icon="languages" name="name" :label="uiText('admin.ui.language-name')" :error="languageErrors.name" :loading="busy" required><FormInput v-model.trim="model.name" maxlength="80" /></FormField>
           <FormField name="native_name" :label="uiText('translations.settings.native_name')" :error="languageErrors.native_name" :loading="busy"><FormInput v-model.trim="model.native_name" maxlength="80" /></FormField>
@@ -200,7 +200,9 @@ onMounted(languages.load);
           </FormField>
         </UiRegion>
         <LocalizedLanguageNames v-model="model.labels" :languages="languages.data.value ?? []" :busy="busy" :errors="languageErrors" />
-        <UiButton icon="save" :disabled="busy" type="submit" variant="secondary">{{ uiText('candidate.settings.saveLanguage') }}</UiButton>
+        <UiRegion class="ui-editor-actions">
+          <UiButton icon="save" :loading="busy" type="submit">{{ uiText('candidate.settings.saveLanguage') }}</UiButton>
+        </UiRegion>
       </UiForm>
       <StateBlock v-if="canImportLegacy && busy && !translation && !newLanguage" state="loading" />
       <LanguageImportForm v-if="translation" v-model="importText" :translation="translation" :missing="selected.missing"
