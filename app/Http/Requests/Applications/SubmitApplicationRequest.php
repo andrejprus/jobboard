@@ -53,8 +53,7 @@ class SubmitApplicationRequest extends FormRequest
                 ->nullable()
                 ->rule('size:64'),
             'screening_answers' => FluentRule::array()
-                ->nullable()
-                ->max(10),
+                ->nullable(),
             'cover_letter' => FluentRule::string()
                 ->nullable()
                 ->max(ApplicationSubmission::COVER_LETTER_LIMIT),

@@ -119,7 +119,7 @@ final class ChatContext
     private static function visibleAvatars(Company $company): Builder
     {
         return CandidateVisibility::whereField(CandidateVisibility::query($company), 'avatar', $company)
-            ->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('is_demo'), (new User)->qualifyColumn('avatar_asset_id')])->with('careerProfile:user_id,data');
+            ->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('avatar_asset_id')])->with('careerProfile:user_id,data');
     }
 
     private static function avatar(?User $person, int $companyId): ?string
@@ -129,7 +129,7 @@ final class ChatContext
         }
 
         $url = ProfileAssets::avatarUrl($person->careerProfile->data ?? [], $person->id, 'employer', $companyId,
-            $person->is_demo && $person->avatar_asset_id !== null);
+            $person->avatar_asset_id !== null);
 
         return str_starts_with($url ?? '', '/api/v1/employer/') ? $url : self::safeUrl($url);
     }

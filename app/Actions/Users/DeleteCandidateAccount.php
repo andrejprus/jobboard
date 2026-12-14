@@ -27,9 +27,9 @@ final readonly class DeleteCandidateAccount
 {
     public function __construct(private BrowserSessions $sessions, private AuditLogger $audit) {}
 
-    public function handle(User $actor, int $requestId, string $justification): PrivacyRequestReceipt
+    public function handle(User $actor, int $requestId, string $justification, ?User $target = null): PrivacyRequestReceipt
     {
-        return DB::transaction(function () use ($actor, $requestId, $justification): PrivacyRequestReceipt {
+        return DB::transaction(function () use ($actor, $requestId, $justification, $target): PrivacyRequestReceipt {
             $administrator = User::query()->findOrFail($actor->id);
             abort_if($administrator->isBlocked(), 403);
             Gate::forUser($administrator)->authorize('admin.users.delete');
@@ -37,6 +37,10 @@ final readonly class DeleteCandidateAccount
             $request = CandidatePrivacyRequest::query()->where([
                 'id' => $requestId, 'kind' => PrivacyRequestKind::Deletion->value,
             ]);
+            if ($target !== null) {
+                abort_if($administrator->is($target) || $target->isAdmin(), 403);
+                $request->where('user_id', $target->id);
+            }
             $review = $request->lockForUpdate()->firstOrFail();
             $currentStatus = PrivacyRequestStatus::tryFrom($review->status);
             $receipt = new PrivacyRequestReceipt($requestId, PrivacyRequestKind::Deletion, PrivacyRequestStatus::Completed);

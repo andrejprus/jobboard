@@ -10,7 +10,7 @@ import { starterFaqDraft } from '../faqDraft';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { contentRevisions, listContent, saveContentDraft, transitionContent } from '@/modules/admin/api';
 import { defineAsyncComponent, computed, onScopeDispose, reactive, ref, watch } from 'vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
@@ -180,13 +180,13 @@ const { text: uiText } = useLanguageStore();
 
 <template>
   <UiRegion as="section" class="space-y-4">
-    <PageHeader :title="faq ? uiText('navigation.footer.help') : copy.pages.content.title"
+    <AdminPageHeader :title="faq ? uiText('navigation.footer.help') : copy.pages.content.title"
       :description="faq ? uiText('admin.faq.description') : copy.pages.content.description">
       <template #actions>
         <UiButton icon="view" v-if="faq" :to="{ name: 'faq' }" variant="secondary">{{ uiText('admin.faq.open') }}</UiButton>
         <UiButton icon="add" v-else @click="edit()">{{ uiText('admin.ui.new-content') }}</UiButton>
       </template>
-    </PageHeader>
+    </AdminPageHeader>
     <UiAlert v-if="saved" variant="success" :message="uiText('admin.content.saved')" announce />
     <FaqLanguagePanel v-if="faq" v-model="faqLocale" :revision="faqRevision" :loading="loading" :busy="busy"
       :load-error="resultError" :edit-error="!editing ? error : ''" :reload="load" :edit="editFaq" />

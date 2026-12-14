@@ -12,7 +12,7 @@ export function useOnboarding(context: Ref<OnboardingContext>) {
     const activeStep = ref<OnboardingStep>();
     const contextKey = computed(() => `${context.value.audience}:${context.value.companyId ?? ''}`);
     let controller: AbortController | undefined;
-    let active = true;
+    let generation = 0;
 
     async function refresh() {
         controller?.abort();
@@ -35,33 +35,37 @@ export function useOnboarding(context: Ref<OnboardingContext>) {
 
     async function save(operation: OnboardingUpdate['operation'], step?: OnboardingStep) {
         if (saving.value || !data.value || loading.value) return false;
-        const key = contextKey.value;
-        const selection = context.value;
+        const current = generation;
+        const { audience } = context.value;
+        const companyId = data.value.company_id?.toString() ?? context.value.companyId;
+        const selection = { audience, companyId };
         saving.value = true;
         try {
             const result = await updateOnboarding(selection, { operation, step, version: data.value.version });
-            if (!active || key !== contextKey.value) return false;
+            if (current !== generation) return false;
             data.value = result.data.data;
             // FormStepper owns focus and its model update when navigating through the list.
             if (operation !== 'visit') activeStep.value = data.value.current_step ?? undefined;
             return true;
         } catch (reason) {
-            if (!active || key !== contextKey.value) return false;
+            if (current !== generation) return false;
             if (reason instanceof ApiError && reason.status === 409) await refresh();
             throw new Error(errorMessage(reason));
         } finally {
-            saving.value = false;
+            if (current === generation) saving.value = false;
         }
     }
 
     watch(contextKey, () => {
+        generation++;
+        saving.value = false;
         data.value = undefined;
         activeStep.value = undefined;
         void refresh();
     }, { immediate: true });
 
     onScopeDispose(() => {
-        active = false;
+        generation++;
         controller?.abort();
     });
 

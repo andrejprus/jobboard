@@ -140,7 +140,7 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
       <UiHeading as="h2" :ref="el => { editorHeading = el && '$el' in el ? el.$el : null }" tabindex="-1" class="text-section-title font-semibold">{{ uiText('employer.ui.company-stages') }}</UiHeading>
       <PipelineStageFields :stage-draft="stageDraft" :status-options="statusOptions" @move="reorder" @remove="removeStage" />
       <UiRegion layout="actions">
-        <UiButton icon="add" variant="secondary" :disabled="stageDraft.length >= 20" @click="addStage">{{ uiText('employer.ui.add-stage') }}</UiButton>
+        <UiButton icon="add" variant="secondary" @click="addStage">{{ uiText('employer.ui.add-stage') }}</UiButton>
         <UiButton icon="save" type="submit" :loading="saving" :disabled="loading || stale">{{ uiText('employer.ui.save-stages') }}</UiButton>
       </UiRegion>
     </UiForm>

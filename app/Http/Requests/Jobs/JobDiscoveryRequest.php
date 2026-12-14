@@ -70,7 +70,8 @@ class JobDiscoveryRequest extends FormRequest
             'category_ids.*' => Fields::id()->required()->distinct(),
             'subcategory_ids' => FluentRule::list()->nullable(),
             'subcategory_ids.*' => Fields::id()->required()->distinct(),
-            'profession_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
+            'profession_ids' => FluentRule::list()->nullable(),
+            'profession_ids.*' => Fields::id()->required()->distinct(),
             'type' => Fields::id()->nullable(),
             'employment_type' => Fields::id()->nullable()->rule(NativeReferences::exists(JobType::class)),
             'work_mode' => FluentRule::enum(JobWorkMode::class)->nullable(),
@@ -89,14 +90,14 @@ class JobDiscoveryRequest extends FormRequest
             'salary_max' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('salary_currency')),
             'experience_level' => Fields::text(80)->nullable()->rule($entry('experience_levels')),
             'education_level' => Fields::text(80)->nullable()->rule($entry('education_levels')),
-            'skills' => FluentRule::list()->nullable()->max(20)
-                ->each(Fields::id()->required()->distinct()),
-            'certifications' => FluentRule::list()->nullable()->max(20)
-                ->each(Fields::id()->required()->distinct()),
-            'languages' => FluentRule::list()->nullable()->max(12)
-                ->each(Fields::text(20)->required()->distinct()),
-            'benefits' => FluentRule::list()->nullable()->max(20)
-                ->each(Fields::text(80)->required()->distinct()),
+            'skills' => FluentRule::list()->nullable(),
+            'skills.*' => Fields::id()->required()->distinct(),
+            'certifications' => FluentRule::list()->nullable(),
+            'certifications.*' => Fields::id()->required()->distinct(),
+            'languages' => FluentRule::list()->nullable(),
+            'languages.*' => Fields::text(20)->required()->distinct(),
+            'benefits' => FluentRule::list()->nullable(),
+            'benefits.*' => Fields::text(80)->required()->distinct(),
             'published_within' => FluentRule::integer()->nullable()->enum(JobDateFilter::class),
             'has_salary' => FluentRule::boolean()->nullable(),
             'verified_company' => FluentRule::boolean()->nullable(),

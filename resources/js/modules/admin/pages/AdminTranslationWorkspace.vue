@@ -15,7 +15,7 @@ import { TranslationDomain, TranslationPermission, TranslationStatus, Translatio
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -251,7 +251,7 @@ async function openEnumEditor(key: string) {
 
 <template>
   <UiRegion as="section" class="min-w-0 space-y-5">
-    <PageHeader :title="t('navigation.admin.translations')" :description="t('admin.translations.description')">
+    <AdminPageHeader :title="t('navigation.admin.translations')" :description="t('admin.translations.description')">
       <template #actions>
         <UiButton icon="audit" v-if="auth.can(TranslationPermission.View)" variant="secondary" :disabled="!locale" @click="audit = true">
           {{ t('admin.translations.audit') }}
@@ -277,7 +277,7 @@ async function openEnumEditor(key: string) {
           {{ t('admin.translations.machine.title') }}
         </UiButton>
       </template>
-    </PageHeader>
+    </AdminPageHeader>
 
     <UiAlert v-if="result" variant="success" :message="result" announce />
     <UiAlert v-if="failure" variant="danger" :message="failure" announce />

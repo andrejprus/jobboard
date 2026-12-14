@@ -13,7 +13,7 @@ import FormField from '@/components/forms/FormField.vue';
 import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import UiTabs from '@/components/navigation/UiTabs.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
@@ -168,7 +168,7 @@ onMounted(loadLanguages);
 
 <template>
   <UiRegion as="section" class="space-y-4">
-    <PageHeader :title="label('title')" :description="label('description')" />
+    <AdminPageHeader :title="label('title')" :description="label('description')" />
     <StateBlock v-if="languages.loading.value" state="loading" />
     <StateBlock v-else-if="languages.error.value" state="error" :message="languages.error.value" :action-label="t('common.retry')" @action="loadLanguages" />
     <StateBlock v-else-if="!targetOptions.length" :title="label('no_target')" />

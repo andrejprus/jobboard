@@ -49,7 +49,7 @@ const salary = computed(() => {
 const available = computed(() => formatDate(props.candidate.preferences?.available_from, { dateStyle: 'medium' }, language.current));
 const matched = computed(() => new Set(props.candidate.matched_skill_ids));
 const skills = computed(() => [...props.candidate.skills]
-    .sort((first, second) => Number(matched.value.has(second.id)) - Number(matched.value.has(first.id))).slice(0, 6));
+    .sort((first, second) => Number(matched.value.has(second.id)) - Number(matched.value.has(first.id))));
 
 function showPreview(event: MouseEvent) {
     if (event.currentTarget instanceof HTMLElement) emit('preview', event.currentTarget);

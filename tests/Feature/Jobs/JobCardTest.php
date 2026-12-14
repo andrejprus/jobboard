@@ -55,7 +55,7 @@ final class JobCardTest extends TestCase
             ->assertJsonPath('data.0.card.salary', null)->assertJsonPath('data.0.salary_range', null);
     }
 
-    public function test_card_states_are_bounded_and_only_expose_the_own_application_and_favorite(): void
+    public function test_card_states_span_multiple_pages_and_only_expose_the_own_application_and_favorite(): void
     {
         $owner = User::factory()->seeker()->create();
         $other = User::factory()->seeker()->create();
@@ -72,7 +72,7 @@ final class JobCardTest extends TestCase
             ->assertJsonPath('data.0', ['id' => $applied->id, 'is_favorite' => true, 'application' => ['id' => $application->id, 'status' => 'interview']])
             ->assertJsonPath('data.1', ['id' => $foreign->id, 'is_favorite' => false, 'application' => null]);
         $this->getJson(self::STATES.'?'.http_build_query(['job_ids' => range(1, 21)]))
-            ->assertUnprocessable()->assertJsonValidationErrors('job_ids');
+            ->assertOk()->assertJsonCount(2, 'data');
     }
 
     public function test_freshness_uses_publication_date_instead_of_the_age_of_the_record(): void

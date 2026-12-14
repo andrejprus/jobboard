@@ -1,5 +1,5 @@
 <script setup>
-defineProps(['initialPublication', 'publicSettings', 'pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'knownImageSize', 'jobPosting', 'alternateLocales', 'robotsDirective', 'noIndex', 'recovery', 'publicEntry', 'publicLanguages', 'emailVerificationComplete', 'hostedPreviewAccounts', 'staticPublicPage', 'directoryBootstrap', 'androidRelease', 'portalLabels', 'portalHeader', 'portalLang', 'publicContent', 'registrationRoles', 'registrationReturn', 'portalPage', 'historyLabels', 'workspacePage']);
+defineProps(['initialPublication', 'publicSettings', 'pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'knownImageSize', 'jobPosting', 'alternateLocales', 'robotsDirective', 'noIndex', 'recovery', 'publicEntry', 'publicLanguages', 'emailVerificationComplete', 'staticPublicPage', 'directoryBootstrap', 'androidRelease', 'portalLabels', 'portalHeader', 'portalLang', 'publicContent', 'registrationRoles', 'registrationReturn', 'portalPage', 'historyLabels', 'workspacePage']);
 </script>
 
 <template>
@@ -19,7 +19,7 @@ defineProps(['initialPublication', 'publicSettings', 'pageTitle', 'pageDescripti
         :seo-metadata="seoMetadata" :known-image-size="knownImageSize" :job-posting="jobPosting" :alternate-locales="alternateLocales"
         :robots="robotsDirective ?? (noIndex ? 'noindex, follow' : null)" />
       <AppClientConfig :settings="publicSettings" :publication="initialPublication" :email-verification-complete="emailVerificationComplete"
-        :public-languages="publicLanguages" :hosted-preview-accounts="hostedPreviewAccounts" />
+        :public-languages="publicLanguages" />
       {{ assets(['resources/scss/app.scss', ...(staticPublicPage ? [] : ['resources/js/app.js']),
         ...(publicEntry ? ['resources/js/components/layouts/PublicLayout.vue', publicEntry] : [])]) }}
       <template v-if="recovery">

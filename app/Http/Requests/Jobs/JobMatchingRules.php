@@ -7,7 +7,6 @@ use App\Enums\Jobs\MatchingSalaryPeriod;
 use App\Rules\Fields;
 use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
-use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Validation\Rules\Enum;
 use SanderMuller\FluentValidation\FluentRule;
 
@@ -16,8 +15,8 @@ final class JobMatchingRules
     public static function rules(): array
     {
         return [
-            'screening_questions' => FluentRule::list()->nullable()->max(ScreeningQuestions::MAX_QUESTIONS)
-                ->each(Fields::text(500)->required()->min(3)->distinct()),
+            'screening_questions' => FluentRule::list()->nullable(),
+            'screening_questions.*' => Fields::text(500)->required()->min(3)->distinct(),
             'matching_requirements' => FluentRule::array([
                 'minimum_experience_years', 'maximum_salary', 'salary_currency', 'salary_period', 'work_format',
                 'education_level', 'language', 'language_level',

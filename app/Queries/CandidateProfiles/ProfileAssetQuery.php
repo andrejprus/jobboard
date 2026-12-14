@@ -41,7 +41,7 @@ final class ProfileAssetQuery
             return ['path' => $profile['avatar_path'], 'mime' => $profile['avatar_mime'], 'name' => 'avatar'];
         }
 
-        $person = User::query()->where('is_demo', true)->with('avatarAsset')->findOrFail($userId);
+        $person = User::query()->accountAvailable()->with('avatarAsset')->findOrFail($userId);
         abort_unless($person->avatarAsset !== null, 404);
 
         return ['catalog' => $person->avatarAsset];

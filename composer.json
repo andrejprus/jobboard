@@ -83,6 +83,7 @@
         "check": "@jobboard:verify",
         "check:environment": "@php artisan jobboard:environment:check",
         "check:architecture": "@php artisan jobboard:check --gate=architecture",
+        "check:restrictions": "@php artisan jobboard:restrictions:check",
         "check:php": ["Composer\\Config::disableProcessTimeout", "@php artisan jobboard:check --gate=php"],
         "check:security": "@php artisan jobboard:check --gate=security",
         "check:eloquent": "@php tools/architecture/check-database.php eloquent",

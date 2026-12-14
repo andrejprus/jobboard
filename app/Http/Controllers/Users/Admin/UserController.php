@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Users\Admin;
 
 use App\Actions\Users\BlockUser;
 use App\Actions\Users\ChangeUserRole;
+use App\Actions\Users\CreateManagedUser;
 use App\Actions\Users\DeleteCandidateAccount;
 use App\Actions\Users\ExportUserCatalog;
 use App\Actions\Users\NotifyUser;
+use App\Actions\Users\RenameManagedUser;
 use App\Actions\Users\ReviewPrivacyRequest;
 use App\Actions\Users\RevokeUserSessions;
 use App\Actions\Users\UnblockUser;
@@ -17,8 +19,11 @@ use App\Enums\Users\PrivacyRequestStatus;
 use App\Enums\Users\UserAdminOperation;
 use App\Http\Requests\Administration\SensitiveAccessRequest;
 use App\Http\Requests\Users\AdminUserCatalogRequest;
+use App\Http\Requests\Users\DestroyManagedUserRequest;
 use App\Http\Requests\Users\ExportUserCatalogRequest;
+use App\Http\Requests\Users\ManagedUserNameRequest;
 use App\Http\Requests\Users\ResolvePrivacyRequest;
+use App\Http\Requests\Users\StoreManagedUserRequest;
 use App\Http\Requests\Users\UserAdminAction;
 use App\Http\Resources\Users\Admin\UserAdminDetailResource;
 use App\Http\Resources\Users\Admin\UserAdminResource;
@@ -30,6 +35,7 @@ use App\Queries\Users\AdminUserDetails;
 use App\Services\Users\AdminUsers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class UserController
@@ -42,6 +48,28 @@ final class UserController
     public function show(User $user, AdminUserDetails $details): UserAdminDetailResource
     {
         return new UserAdminDetailResource($details($user));
+    }
+
+    public function store(StoreManagedUserRequest $request, CreateManagedUser $create, AdminUserDetails $details): JsonResponse
+    {
+        $data = $request->validated();
+        $account = $create->handle($request->user(), $data['first_name'], $data['last_name'], $data['email'], Cabinet::from($data['role']));
+
+        return $this->show($account, $details)->response()->setStatusCode(Response::HTTP_CREATED)->header('Cache-Control', 'no-store');
+    }
+
+    public function replace(ManagedUserNameRequest $request, User $user, RenameManagedUser $rename, AdminUserDetails $details): JsonResponse
+    {
+        $rename->handle($request->user(), $user, $request->validated('first_name'), $request->validated('last_name'));
+
+        return $this->show($user, $details)->response()->header('Cache-Control', 'no-store');
+    }
+
+    public function destroy(DestroyManagedUserRequest $request, User $user, DeleteCandidateAccount $delete): JsonResponse
+    {
+        $receipt = $delete->handle($request->user(), (int) $request->validated('privacy_request_id'), $request->validated('justification'), $user);
+
+        return (new DeletionReceiptResource($receipt))->response()->header('Cache-Control', 'no-store');
     }
 
     public function update(

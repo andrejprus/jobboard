@@ -10,6 +10,10 @@ final class JobSitemapController
 {
     public function robots(): Response
     {
+        if (config('app.private_site')) {
+            return response("User-agent: *\nDisallow: /\n", headers: ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
         $sitemap = PublicPage::absoluteUrl(route('web.sitemap.index', absolute: false));
 
         return response(
@@ -20,6 +24,7 @@ final class JobSitemapController
 
     public function index(SitemapService $sitemap): Response
     {
+        abort_if(config('app.private_site', false), 404);
         $urls = $sitemap->index();
         abort_if(count($urls) > SitemapService::MAX_URLS, 503);
 
@@ -28,26 +33,36 @@ final class JobSitemapController
 
     public function pages(SitemapService $sitemap): Response
     {
+        abort_if(config('app.private_site', false), 404);
+
         return $this->urlset($sitemap->legacyPages());
     }
 
     public function section(SitemapService $sitemap, string $section): Response
     {
+        abort_if(config('app.private_site', false), 404);
+
         return $this->urlset($sitemap->section($section));
     }
 
     public function sectionShard(SitemapService $sitemap, string $section, int $firstEntry): Response
     {
+        abort_if(config('app.private_site', false), 404);
+
         return $this->urlset($sitemap->section($section, $firstEntry));
     }
 
     public function companies(SitemapService $sitemap, int $firstId): Response
     {
+        abort_if(config('app.private_site', false), 404);
+
         return $this->urlset($sitemap->companyEntries($firstId));
     }
 
     public function jobs(SitemapService $sitemap, int $firstId): Response
     {
+        abort_if(config('app.private_site', false), 404);
+
         return $this->urlset($sitemap->jobEntries($firstId));
     }
 

@@ -43,12 +43,6 @@ final class ManageCompanyMedia
                 }
                 $media = $profile->media ?? [];
                 $sameType = array_keys($media, $type->value, true);
-                if ($type->isGallery() && count($sameType) >= CompanyMediaType::OFFICE_PHOTO_LIMIT) {
-                    throw ValidationException::withMessages(['image' => __('validation.max.array', [
-                        'attribute' => __('runtime.validation.image'), 'max' => CompanyMediaType::OFFICE_PHOTO_LIMIT,
-                    ])]);
-                }
-
                 $replaced = $type->isGallery() ? [] : $sameType;
                 $metadata = $profile->media_metadata ?? [];
                 $previous = $replaced === [] ? null : ($metadata[end($replaced)] ?? null);

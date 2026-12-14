@@ -1,7 +1,8 @@
 <script setup>
-import { computed, nextTick, ref, useTemplateRef, watch, watchEffect } from 'vue';
+import { computed, inject, nextTick, ref, useTemplateRef, watch, watchEffect } from 'vue';
 import { useLanguageStore } from '@/stores/language';
-import { fieldProps, optionList, useFormControl } from './formContext';
+import { fieldProps, formFieldKey, optionList, selectSearchKey, useFormControl } from './formContext';
+import UiIcon from '../icons/UiIcon.vue';
 import FormClearButton from './FormClearButton.vue';
 import InputGroup from './InputGroup.vue';
 import InputActionButton from './lazyInputActionButton';
@@ -18,6 +19,8 @@ const props = defineProps({
     clearRequired: Boolean,
     optionsLoading: Boolean,
     resetOnSelect: Boolean,
+    searchPanel: Boolean,
+    listboxId: String,
     allowCustomValue: Boolean,
     satisfied: Boolean,
     emptyMessage: String,
@@ -28,6 +31,8 @@ const props = defineProps({
 const model = defineModel({ type: [String, Number, Boolean], default: null });
 const emit = defineEmits(['search', 'select', 'clear', 'clear-selection', 'open', 'close', 'more', 'cancel']);
 const control = useFormControl(props);
+const context = inject(formFieldKey, null);
+const showOptionIcons = Boolean(inject(selectSearchKey, null));
 const { text: t } = useLanguageStore();
 const { id, name, unavailable, locked, required, readonly } = control;
 const searchInput = useTemplateRef('searchInput');
@@ -40,13 +45,13 @@ let pendingMove = 0;
 
 const options = computed(() => optionList(props.options));
 const selected = computed(() => options.value.find((option) => Object.is(option.value, model.value)));
-const displayedValue = computed(() => selected.value?.label ?? props.selectedLabel ?? (model.value == null || model.value === ''
+const displayedValue = computed(() => props.searchPanel ? '' : selected.value?.label ?? props.selectedLabel ?? (model.value == null || model.value === ''
     ? '' : props.allowCustomValue ? String(model.value) : t('common.reference.unavailable')));
 const visibleChoices = computed(() => {
     const term = props.filter && filtered.value ? text.value.trim().toLocaleLowerCase() : '';
     return term ? options.value.filter((option) => option.label.toLocaleLowerCase().includes(term)) : options.value;
 });
-const listId = computed(() => `${id.value}-listbox`);
+const listId = computed(() => props.listboxId ?? `${id.value}-listbox`);
 const itemId = (index) => `${listId.value}-${index}`;
 const activeId = computed(() => opened.value && active.value >= 0 ? itemId(active.value) : undefined);
 const hasDraft = computed(() => filtered.value && (Boolean(text.value) || text.value !== displayedValue.value));
@@ -91,6 +96,7 @@ function begin() {
     opened.value = true;
     active.value = visibleChoices.value.findIndex((option) => !option.disabled && Object.is(option.value, model.value));
     emit('open');
+    if (props.searchPanel) void nextTick(revealActive);
 }
 
 function close(keepDraft = false) {
@@ -121,6 +127,17 @@ function search(event) {
     text.value = event.target.value;
     filtered.value = true;
     if (!event.isComposing) emit('search', text.value);
+}
+
+function openSearchPanel({ query, key }) {
+    searchInput.value.focus({ preventScroll: true });
+    begin();
+    if (query) {
+        text.value = query;
+        filtered.value = true;
+    } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+        void move(key === 'ArrowDown' ? 1 : -1);
+    }
 }
 
 function choose(item) {
@@ -161,7 +178,11 @@ function toggleList() {
     focus(false);
 }
 
-defineExpose({ focus });
+defineExpose({ focus, openSearchPanel });
+
+function revealActive() {
+    document.getElementById(itemId(active.value))?.scrollIntoView?.({ block: 'nearest' });
+}
 
 async function move(direction, boundary = false) {
     begin();
@@ -178,7 +199,7 @@ async function move(direction, boundary = false) {
     active.value = available[next];
     if (direction > 0 && next >= available.length - 2) emit('more');
     await nextTick();
-    document.getElementById(itemId(active.value))?.scrollIntoView?.({ block: 'nearest' });
+    revealActive();
 }
 
 function keyboard(event) {
@@ -227,7 +248,7 @@ function keyboard(event) {
                 <slot name="actions" :locked="locked" />
                 <FormClearButton v-if="canClear"
                     :label="!hasDraft && clearableSelection && clearSelectionLabel ? clearSelectionLabel : clearLabel ?? t('components.combobox.clear')" @click="clear" />
-                <InputActionButton :action="opened ? 'collapse' : 'expand'" :disabled="locked" :aria-expanded="opened"
+                <InputActionButton v-if="!searchPanel" :action="opened ? 'collapse' : 'expand'" :disabled="locked" :aria-expanded="opened"
                     :aria-controls="listId" keep-focus @click="toggleList" />
             </template>
         </InputGroup>
@@ -236,7 +257,13 @@ function keyboard(event) {
                 <li v-for="(item, index) in visibleChoices" :id="itemId(index)" :key="index" role="option"
                     class="form-option" :aria-label="item.ariaLabel" :aria-description="item.description" :aria-selected="Object.is(model, item.value)" :aria-disabled="item.disabled || undefined"
                     :data-active="index === active" @mousedown.prevent @click="choose(item)">
-                    <slot name="option" :option="item">{{ item.label }}</slot>
+                    <slot name="option" :option="item">
+                        <span v-if="showOptionIcons" class="form-select-choice">
+                            <UiIcon :name="item.icon ?? icon ?? context?.icon.value ?? 'search'" decorative />
+                            <span>{{ item.label }}</span>
+                        </span>
+                        <template v-else>{{ item.label }}</template>
+                    </slot>
                 </li>
             </ul>
             <p v-if="opened && !visibleChoices.length" class="form-hint px-3 py-2" role="status"><slot name="empty">{{ emptyMessage ?? t(optionsLoading ? 'common.ui.loading' : 'components.ui.no-matching-options') }}</slot></p>

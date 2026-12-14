@@ -176,7 +176,7 @@ function resetSearch() {
 
 function select(candidateId) {
     if (selected.value.includes(candidateId)) selected.value = selected.value.filter((id) => id !== candidateId);
-    else if (selected.value.length < 4) selected.value = [...selected.value, candidateId];
+    else selected.value = [...selected.value, candidateId];
 }
 
 function showPreview(candidate, trigger) {
@@ -296,9 +296,15 @@ watch(() => language.current, async (locale, _, onCleanup) => {
     const request = new AbortController();
     onCleanup(() => request.abort());
     try {
-        const { data } = await loadReferencePage('skills', { params: { ids, locale, per_page: 50 }, signal: request.signal });
-        if (request.signal.aborted) return;
-        const names = new Map(data.data.map(({ id, name }) => [id, name]));
+        const names = new Map();
+        const pageSize = 20;
+        for (let offset = 0; offset < ids.length; offset += pageSize) {
+            const { data } = await loadReferencePage('skills', {
+                params: { ids: ids.slice(offset, offset + pageSize), locale, per_page: pageSize }, signal: request.signal,
+            });
+            if (request.signal.aborted) return;
+            for (const { id, name } of data.data) names.set(id, name);
+        }
         selectedSkills.value = selectedSkills.value.map((skill) => ({ ...skill, name: names.get(skill.id) ?? skill.name }));
     } catch {
         // The selected skill IDs still apply if a localized name is unavailable.
@@ -337,7 +343,7 @@ onScopeDispose(() => lookup?.abort());
         <FormErrorSummary v-if="Object.keys(fieldErrors).some((field) => !['search', 'search_mode'].includes(field))"
           :errors="fieldErrors" :field-ids="fieldIds" :title="t('candidate.search.checkFilters')" focus-on-error />
         <FormField name="skills" icon="search" id="candidate-skills" :label="t('candidate.ui.skills-smart-search')" :error="filterMessages('skills')">
-          <FormSkillsSelect v-model="selectedSkills" :max-skills="50">
+          <FormSkillsSelect v-model="selectedSkills">
             <template #actions>
               <UiButton icon="filters" type="submit" :loading="loading" :loading-label="t('common.ui.loading')">{{ t('common.ui.apply-filters') }}</UiButton>
             </template>
@@ -368,7 +374,7 @@ onScopeDispose(() => lookup?.abort());
           <UiRecordList class="grid min-w-0 gap-3" :items="candidates"
             item-class="min-w-0" item-test="candidate" v-slot="{ item: candidate }">
             <CandidateCard :candidate="candidate" :to="scoped(pagePath('employer.candidate-detail', { id: candidate.id }))" :selected="selected.includes(candidate.id)"
-              :previewing="previewCandidate?.id === candidate.id" :selection-full="selected.length >= 4" :saving="favoritePending.has(candidate.id)"
+              :previewing="previewCandidate?.id === candidate.id" :saving="favoritePending.has(candidate.id)"
               @select="select(candidate.id)" @favorite="toggleFavorite(candidate)" @preview="showPreview(candidate, $event)" />
           </UiRecordList>
           <UiPagination class="mt-4" :page="page" :last-page="lastPage" size="md" compact @update:page="search($event, appliedFilters, true)" />

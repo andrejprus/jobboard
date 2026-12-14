@@ -2,22 +2,22 @@
 
 namespace App\Http\Controllers\Avatars\Admin;
 
-use App\Actions\Avatars\Admin\AssignDemoAvatar;
+use App\Actions\Avatars\Admin\AssignAvatar;
 use App\Actions\Avatars\Admin\DeleteUploadedAvatar;
 use App\Actions\Avatars\Admin\SyncTablerAvatars;
 use App\Actions\Avatars\Admin\UploadAvatarAsset;
-use App\Http\Requests\Avatars\Admin\AssignDemoAvatarRequest;
+use App\Http\Requests\Avatars\Admin\AssignAvatarRequest;
 use App\Http\Requests\Avatars\Admin\AvatarAssignmentsRequest;
 use App\Http\Requests\Avatars\Admin\AvatarCatalogRequest;
 use App\Http\Requests\Avatars\Admin\SyncAvatarCatalogRequest;
 use App\Http\Requests\Avatars\Admin\UploadAvatarAssetRequest;
 use App\Http\Requests\Media\ImageVariantRequest;
 use App\Http\Resources\Avatars\Admin\AvatarAssetResource;
+use App\Http\Resources\Avatars\Admin\AvatarAssignmentResource;
 use App\Http\Resources\Avatars\Admin\AvatarAuditResource;
 use App\Http\Resources\Avatars\Admin\AvatarSyncResource;
-use App\Http\Resources\Avatars\Admin\DemoAvatarAssignmentResource;
 use App\Http\Responses\AvatarImage;
-use App\Policies\Avatars\DemoAvatarPolicy;
+use App\Policies\Avatars\AvatarPolicy;
 use App\Queries\Avatars\Admin\AvatarMediaCatalog;
 use App\Services\Avatars\TablerAvatarCatalog;
 use Illuminate\Http\JsonResponse;
@@ -57,24 +57,24 @@ final class AvatarMediaController
         return AvatarImage::preview($catalog->preview($asset), $request->safe()->nullableInteger('w'));
     }
 
-    public function assignments(AvatarAssignmentsRequest $request, AvatarMediaCatalog $catalog, DemoAvatarPolicy $policy): AnonymousResourceCollection
+    public function assignments(AvatarAssignmentsRequest $request, AvatarMediaCatalog $catalog, AvatarPolicy $policy): AnonymousResourceCollection
     {
         $page = $catalog->assignments(
             $request->validated('q'),
             $request->validated('status'),
             $request->pageNumber(),
             $request->pageSize(),
-            $policy->manageDemoAdministrators($request->user()),
+            $policy->manageAdministrators($request->user()),
         );
 
-        return DemoAvatarAssignmentResource::collection($page->appends($request->validated()));
+        return AvatarAssignmentResource::collection($page->appends($request->validated()));
     }
 
-    public function assign(AssignDemoAvatarRequest $request, int $user, AssignDemoAvatar $assign): DemoAvatarAssignmentResource
+    public function assign(AssignAvatarRequest $request, int $user, AssignAvatar $assign): AvatarAssignmentResource
     {
         $asset = $request->safe()->nullableInteger('avatar_asset_id');
 
-        return new DemoAvatarAssignmentResource($assign($request->user(), $user, $asset));
+        return new AvatarAssignmentResource($assign($request->user(), $user, $asset));
     }
 
     public function audit(TablerAvatarCatalog $catalog): AvatarAuditResource

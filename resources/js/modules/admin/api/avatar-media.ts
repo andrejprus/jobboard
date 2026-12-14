@@ -14,7 +14,7 @@ export interface AvatarAsset {
     preview_url: string;
 }
 
-interface DemoAssignment {
+interface AvatarAssignment {
     id: number;
     name: string;
     avatar: AvatarAsset | null;
@@ -49,7 +49,7 @@ interface Page<T> {
 export const listAvatars = (options?: RequestOptions) => api.get<Page<AvatarAsset>>(apiRoutes.audienceAdminAvatarMediaIndex(), { ...options, cache: false })
     .then(({ data }) => data);
 
-export const listAvatarAssignments = (options?: RequestOptions) => api.get<Page<DemoAssignment>>(apiRoutes.audienceAdminAvatarMediaAssignments(), { ...options, cache: false })
+export const listAvatarAssignments = (options?: RequestOptions) => api.get<Page<AvatarAssignment>>(apiRoutes.audienceAdminAvatarMediaAssignments(), { ...options, cache: false })
     .then(({ data }) => data);
 
 export function uploadAvatarImage(image: File) {
@@ -60,7 +60,7 @@ export function uploadAvatarImage(image: File) {
 
 export const deleteUploadedAvatar = (assetId: number) => api.delete(apiRoutes.audienceAdminAvatarMediaDestroy(assetId));
 
-export const assignDemoAvatar = (userId: number, assetId: number | null) => api.put<{ data: DemoAssignment }>(
+export const assignAvatar = (userId: number, assetId: number | null) => api.put<{ data: AvatarAssignment }>(
     apiRoutes.audienceAdminAvatarMediaAssign(userId), { avatar_asset_id: assetId },
 ).then(({ data }) => data.data);
 

@@ -139,7 +139,7 @@ final class LpkDiscoveryTest extends TestCase
         $expired->jobFormDetails->update(['data' => [
             'subcategory_id' => $hidden->id, 'conditions' => ['application_deadline' => now()->subDay()->toAtomString()],
         ]]);
-        $this->listing($hidden)->company->user->forceFill(['is_demo' => true])->save();
+        $this->listing($hidden)->company->user->forceFill(['account_deleted_at' => now()])->save();
         $this->listing($hidden)->company->user->forceFill(['blocked_at' => now()])->save();
         $branchPath = '/job-categories/subcategories/'.$branch->id;
         $emptyPath = '/job-categories/subcategories/'.$empty->id;

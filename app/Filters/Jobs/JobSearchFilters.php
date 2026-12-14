@@ -16,7 +16,6 @@ use App\Models\JobCategories\Category;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
-use App\Rules\Jobs\JobFormRules;
 use App\Rules\Jobs\JobTaxonomyFilters;
 use App\Support\MinorUnits;
 use Illuminate\Database\Eloquent\Builder;
@@ -165,11 +164,12 @@ final class JobSearchFilters
                         ->whereKey($certifications)->withoutInactiveAncestors(), '=', count($certifications));
                 }
                 foreach ($filters['languages'] ?? [] as $language) {
-                    $form->where(function (Builder $matches) use ($language): void {
-                        for ($index = 0; $index < JobFormRules::MAX_LANGUAGES; $index++) {
-                            $matches->orWhere("data->languages[{$index}]->language", $language);
-                        }
-                    });
+                    if ($form->getModel()->getConnection()->getDriverName() === 'sqlite') {
+                        // SQLite extracts a compact array but cannot compare just one key of an object with whereJsonContains.
+                        BooleanSearch::whereContains($form, 'data->languages', '"language":'.json_encode($language, JSON_THROW_ON_ERROR));
+                    } else {
+                        $form->whereJsonContains('data->languages', [['language' => $language]]);
+                    }
                 }
                 foreach ($filters['benefits'] ?? [] as $benefit) {
                     $form->whereJsonContains('data->benefit_codes', $benefit);

@@ -28,7 +28,7 @@ abstract class CandidateDirectoryResource extends JsonResource
         unset($profile['avatar'], $profile['avatar_url'], $profile['cover_url']);
         if ($this->allowsField('avatar')) {
             $avatar = ProfileAssets::avatarUrl($this->profileData(), $this->id, $audience, $companyId,
-                $this->is_demo && $this->avatar_asset_id !== null);
+                $this->avatar_asset_id !== null);
             $profile['avatar'] = $profile['avatar_url'] = $avatar;
             if ($includeDocuments && (isset($this->profileData()['cover_file']) || $this->whenLoaded('careerProfile', static fn ($record) => (bool) ($record->cover_image_exists ?? false), false))) {
                 $profile['cover_url'] = ProfileAssets::coverUrl($this->id, $audience, $companyId);

@@ -4,7 +4,6 @@ namespace Tests\Feature\Jobs;
 
 use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
-use App\Rules\Jobs\JobFormRules;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -47,7 +46,7 @@ final class JobDiscoveryTaxonomyTest extends TestCase
         $other = JobListing::factory()->published()->for($category)->create();
         $other->jobFormDetails()->create(['data' => ['languages' => [['language' => 'en', 'level' => 'C1']]]]);
         $matching = JobListing::factory()->published()->for($category)->create();
-        $languages = array_fill(0, JobFormRules::MAX_LANGUAGES, ['language' => 'en', 'level' => 'B2', 'required' => false]);
+        $languages = array_fill(0, 65, ['language' => 'en', 'level' => 'B2', 'required' => false]);
         $languages[array_key_last($languages)] = ['language' => 'lt', 'level' => 'C2', 'required' => true];
         $matching->jobFormDetails()->create(['data' => ['languages' => $languages]]);
 

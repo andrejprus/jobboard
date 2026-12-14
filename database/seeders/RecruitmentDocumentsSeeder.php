@@ -27,6 +27,7 @@ use App\Services\Media\Recruitment\DocumentContent;
 use App\Services\Media\Recruitment\DocumentFiles;
 use App\Services\Recruitment\RecruitmentScope;
 use App\Services\Settings\CandidateVisibility;
+use Database\Seeders\Support\InitialAccounts;
 use Database\Seeders\Support\RecruitmentSamples;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -40,18 +41,17 @@ final class RecruitmentDocumentsSeeder extends Seeder
             return;
         }
 
-        // Bound the examples independently of the size of the company directory.
-        $jobs = DocumentAccess::publishedJobs()->whereRelation('company.user', 'is_demo', true)
-            ->with(RecruitmentSamples::relations())->orderBy('id')->limit(6)->get();
+        $jobs = DocumentAccess::publishedJobs()->whereHas('company.user', self::employers(...))
+            ->with(RecruitmentSamples::relations())->orderBy('id')->get();
         foreach ($jobs as $job) {
             $this->documents(DocumentSubject::Job, $job, $job);
         }
 
         $applications = Application::query()->whereNull('withdrawn_at')
-            ->whereHas('user', static fn (Builder $users) => $users->candidates()->accountAvailable()->where('is_demo', true))
-            ->whereHas('job.company.user', static fn (Builder $users) => $users->employers()->accountAvailable()->where('is_demo', true))
+            ->whereHas('user', static fn (Builder $users) => $users->candidates()->accountAvailable()->whereIn('email', InitialAccounts::candidates()))
+            ->whereHas('job.company.user', self::employers(...))
             ->with(['user', 'job' => static fn ($jobs) => $jobs->with(RecruitmentSamples::relations())])
-            ->orderBy('id')->limit(4)->get();
+            ->orderBy('id')->get();
         foreach ($applications as $application) {
             $job = $application->job;
             $this->documents(DocumentSubject::Application, $application, $job, $application->user);
@@ -76,6 +76,14 @@ final class RecruitmentDocumentsSeeder extends Seeder
         }
     }
 
+    /** @param  Builder<User>  $users */
+    private static function employers(Builder $users): void
+    {
+        $users->employers()->accountAvailable()->whereIn('email', [
+            InitialAccounts::credentials('employer')['email'], 'hiring-employer@jobboard.test',
+        ]);
+    }
+
     private function supportingRecords(Application $application): void
     {
         $job = $application->job;
@@ -84,14 +92,14 @@ final class RecruitmentDocumentsSeeder extends Seeder
         $task = RecruitmentTask::query()->where('company_id', $company->id)->where('application_id', $application->id)
             ->where('job_id', $job->id)->orderBy('id')->first()
             ?? app(ManageRecruitmentTask::class)->create($scope, [
-                'title' => 'Review the practical assignment · Demo', 'application_id' => $application->id,
+                'title' => 'Review the practical assignment', 'application_id' => $application->id,
                 'job_id' => $job->id, 'assigned_to' => $company->user_id,
             ]);
         if ($task) {
             $this->documents(DocumentSubject::Task, $task, $job);
         }
 
-        $name = 'Demonstration review';
+        $name = 'Practical assignment review';
         $cards = app(ManageScorecards::class);
         $template = RecruitmentScorecardTemplate::query()->whereBelongsTo($company)->where('name', $name)->where('category_id', $job->category_id)->first();
         $templateId = $template->id ?? $cards->createTemplate($scope, [
@@ -111,13 +119,13 @@ final class RecruitmentDocumentsSeeder extends Seeder
         if (! CandidateVisibility::allows($application->user, $company)) {
             return;
         }
-        $listName = 'Follow-up interviews · Demo';
+        $listName = 'Follow-up interviews';
         $list = RecruitmentTalentList::query()->whereBelongsTo($company)->where('name', $listName)->first()
             ?? app(CreateTalentList::class)->handle($company, $listName, $job->category?->name);
         if ($list) {
             $entry = RecruitmentTalentEntry::query()->where('list_id', $list->id)->whereBelongsTo($application)->first()
                 ?? app(AddCandidateToTalentPool::class)->handle($scope, $list->id, $application->id,
-                    new TalentPoolEntry(now()->addMonths(3)->toImmutable(), ['Demo'], ['note' => 'Review the sample assignment before the next conversation.']));
+                    new TalentPoolEntry(now()->addMonths(3)->toImmutable(), ['Interview'], ['note' => 'Review the sample assignment before the next conversation.']));
             if ($entry && $entry->getAttribute('retain_until')->isFuture()) {
                 $this->documents(DocumentSubject::TalentEntry, $entry, $job);
             }
@@ -141,7 +149,7 @@ final class RecruitmentDocumentsSeeder extends Seeder
     private function reports(Company $company): void
     {
         $applications = Application::query()->whereIn('job_id', $company->jobs()->select('id'))
-            ->whereRelation('user', 'is_demo', true)->whereNull('withdrawn_at')->select('id');
+            ->whereNull('withdrawn_at')->select('id');
         $totals = [
             'Job listings' => $company->jobs()->count(),
             'Active applications' => (clone $applications)->count(),

@@ -12,7 +12,7 @@ import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
@@ -98,7 +98,7 @@ function open(row: unknown, field: DictionaryField) {
 
 <template>
   <UiRegion as="section" class="min-w-0 space-y-5">
-    <PageHeader :title="t('admin.translations.dictionaries.title')" :description="t('admin.translations.dictionaries.description')" />
+    <AdminPageHeader :title="t('admin.translations.dictionaries.title')" :description="t('admin.translations.dictionaries.description')" />
     <StateBlock v-if="metadata.isPending.value" state="loading" />
     <StateBlock v-else-if="metadata.error.value" state="error" :message="errorMessage(metadata.error.value)"
       :action-label="t('common.retry')" @action="metadata.refetch()" />

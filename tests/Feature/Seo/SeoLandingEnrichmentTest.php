@@ -62,9 +62,9 @@ final class SeoLandingEnrichmentTest extends TestCase
             ['location' => $location, 'salary' => $salary, 'conditions' => ['application_deadline' => now()->subDay()->toAtomString()]]);
         $this->postJob($category, $employers[0], 'Network Engineer invalid application',
             ['location' => $location, 'salary' => $salary, 'application' => ['method' => 'external', 'external_url' => 'broken']]);
-        $demo = Company::factory()->for(User::factory()->employer()->demo(), 'user')->create(['name' => 'Hidden demo employer']);
+        $deleted = Company::factory()->for(User::factory()->employer()->state(['account_deleted_at' => now()]), 'user')->create(['name' => 'Hidden deleted employer']);
         $blocked = Company::factory()->for(User::factory()->employer()->state(['blocked_at' => now()]), 'user')->create(['name' => 'Hidden blocked employer']);
-        $this->postJob($category, $demo, 'Network Engineer demo', ['location' => $location, 'salary' => $salary]);
+        $this->postJob($category, $deleted, 'Network Engineer deleted', ['location' => $location, 'salary' => $salary]);
         $this->postJob($category, $blocked, 'Network Engineer blocked', ['location' => $location, 'salary' => $salary]);
 
         $filters = ['country_code' => $country->code, 'region_id' => $region->id, 'city_id' => $city->id, 'profession_id' => $profession->id];
@@ -88,9 +88,9 @@ final class SeoLandingEnrichmentTest extends TestCase
             ->assertSee('href="/job-locations/cities/'.$city->id.'?lang=en"', false)
             ->assertSee('city_id='.$city->id)->assertSee('profession_id='.$profession->id)
             ->assertDontSee('Network Engineer 11')->assertDontSee('Unrelated profession')->assertDontSee('wrong city')
-            ->assertDontSee('Network Engineer demo')->assertDontSee('Network Engineer expired')->assertDontSee('Network Engineer rejected')
+            ->assertDontSee('Network Engineer deleted')->assertDontSee('Network Engineer expired')->assertDontSee('Network Engineer rejected')
             ->assertDontSee('Network Engineer due date passed')->assertDontSee('Network Engineer invalid application')
-            ->assertDontSee('Hidden demo employer')->assertDontSee('Hidden blocked employer')->assertDontSee('99999');
+            ->assertDontSee('Hidden deleted employer')->assertDontSee('Hidden blocked employer')->assertDontSee('99999');
         $this->get('/sitemaps/landing-pages.xml')->assertOk()->assertSee($path);
 
         $city->update(['is_active' => false]);

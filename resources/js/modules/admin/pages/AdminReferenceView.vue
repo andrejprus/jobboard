@@ -28,7 +28,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import { useLanguageStore } from '@/stores/language';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useCopy } from '../../../localization/cabinets/admin';
 import { useReferenceCatalog, useReferenceParents } from '../api/occupationLinks';
@@ -306,12 +306,12 @@ async function save() {
 
 <template>
   <UiRegion as="section" class="space-y-4">
-    <PageHeader :title="copy.pages.references.title" :description="copy.pages.references.description">
+    <AdminPageHeader :title="copy.pages.references.title" :description="copy.pages.references.description">
       <template #actions>
         <UiButton icon="map" :to="{ name: 'admin.geography' }" variant="secondary">{{ text('title') }}</UiButton>
         <UiButton icon="add" v-if="listing && canEdit" id="reference-add" type="button" :disabled="locked" @click="edit()">{{ t('admin.ui.add-entry') }}</UiButton>
       </template>
-    </PageHeader>
+    </AdminPageHeader>
     <UiText inherit v-if="saved" role="status" class="inline-flex items-center gap-2"><UiIcon name="success" /> {{ t('admin.record.feedback.saved') }}</UiText>
     <UiText inherit v-if="selectionError" role="alert">{{ selectionError }}</UiText>
     <UiTabs v-model="view" :items="views" :label="copy.pages.references.title" :disabled="locked || editing">

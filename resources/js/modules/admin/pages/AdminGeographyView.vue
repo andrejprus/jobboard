@@ -6,7 +6,7 @@ import FormField from '@/components/forms/FormField.vue';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -85,7 +85,7 @@ async function exportRows() {
 
 <template>
     <UiRegion as="section">
-        <PageHeader class="[&_[data-test=page-actions]]:max-w-full" :title="text('title')" :description="text('description')">
+        <AdminPageHeader class="[&_[data-test=page-actions]]:max-w-full" :title="text('title')" :description="text('description')">
             <template #actions>
                 <UiButton size="sm" variant="secondary" @click="refresh">
                     <template #leading><UiIcon name="refresh" /></template>{{ text('refresh') }}
@@ -97,7 +97,7 @@ async function exportRows() {
                     <template #leading><UiIcon name="add" /></template>{{ text('add', { kind: text('country') }) }}
                 </UiButton>
             </template>
-        </PageHeader>
+        </AdminPageHeader>
         <UiAlert v-if="exportError" variant="danger" announce :title="text('exportError')" />
         <UiRegion class="mb-4 space-y-3">
             <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />

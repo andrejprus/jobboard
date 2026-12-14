@@ -129,15 +129,15 @@ class CatalogExportTest(unittest.TestCase):
         self.assertEqual(report['excluded'], ['job_form_departments.manager_id'])
 
 
-class DemoFlagTest(unittest.TestCase):
-    def test_an_account_sent_before_the_flag_existed_is_marked_once_and_later_server_edits_stay(self):
+class AccountMergeTest(unittest.TestCase):
+    def test_linked_account_updates_preserve_identity_credentials_and_subsequent_server_edits(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'fixture.sqlite'
             path.touch()
             result = php_fixture(path, r'''
                 $schema->create('users', function (Blueprint $table): void {
                     $table->id(); $table->string('name'); $table->string('email'); $table->string('role');
-                    $table->string('password')->default('fixture'); $table->boolean('is_demo')->default(false);
+                    $table->string('password')->default('private'); $table->boolean('is_admin')->default(false);
                 });
                 $schema->create('deployment_data_links', function (Blueprint $table): void {
                     $table->string('source'); $table->string('table_name'); $table->string('source_key');
@@ -145,26 +145,26 @@ class DemoFlagTest(unittest.TestCase):
                     $table->unique(['source', 'table_name', 'source_key']);
                 });
                 $hash = fn (mixed $value) => hash('sha256', deploymentDataJson($value));
-                foreach ([1 => true, 2 => false] as $id => $local) {
-                    deploymentDataQuery($database, 'users')->forceCreate(['id' => $id, 'name' => 'Account', 'email' => $id.'@example.org',
-                        'role' => 'employer', 'is_demo' => ! $local]);
-                    $database->table('deployment_data_links')->insert(['source' => 'site', 'table_name' => 'users',
+                foreach ([1, 2] as $id) {
+                    deploymentDataQuery($database, 'users')->forceCreate(['id' => $id,
+                        'name' => $id === 1 ? 'Initial' : 'Edited', 'email' => $id.'@example.org', 'role' => 'employer']);
+                    deploymentDataQuery($database, 'deployment_data_links')->insert(['source' => 'site', 'table_name' => 'users',
                         'source_key' => deploymentDataJson(['id' => $id]), 'target_key' => deploymentDataJson(['id' => $id]),
-                        'field_hashes' => deploymentDataJson(['is_demo' => [$hash((int) $local), $hash((int) ! $local)]])]);
+                        'field_hashes' => deploymentDataJson(['name' => [$hash('Initial'), $hash('Initial')]])]);
                 }
                 $payload = ['source' => 'site', 'tables' => ['users' => [
-                    ['id' => 1, 'name' => 'Account', 'email' => '1@example.org', 'role' => 'employer', 'is_demo' => 1],
-                    ['id' => 2, 'name' => 'Account', 'email' => '2@example.org', 'role' => 'employer', 'is_demo' => 0],
+                    ['id' => 1, 'name' => 'Updated', 'email' => 'new@example.org', 'role' => 'seeker', 'password' => 'ignored'],
+                    ['id' => 2, 'name' => 'Initial', 'email' => '2@example.org', 'role' => 'employer'],
                 ]]];
-                $read = fn () => deploymentDataQuery($database, 'users')->orderBy('id')->pluck('is_demo')->all();
+                $read = fn () => deploymentDataQuery($database, 'users')->orderBy('id')->pluck('name')->all();
                 mergeDeploymentData($database, $payload, dirname($argv[2]));
                 $first = $read();
-                deploymentDataQuery($database, 'users')->whereKey(1)->update(['is_demo' => false]);
+                deploymentDataQuery($database, 'users')->whereKey(1)->update(['name' => 'Server']);
                 mergeDeploymentData($database, $payload, dirname($argv[2]));
-                echo json_encode([$first, $read()]);
+                $account = deploymentDataQuery($database, 'users')->whereKey(1)->firstOrFail();
+                echo json_encode([$first, $read(), $account->role, $account->email, $account->password === 'private']);
             ''')
-            # The second account is demonstration on the server only, and nothing lowers that.
-            self.assertEqual(result, [[1, 1], [0, 1]])
+            self.assertEqual(result, [['Updated', 'Edited'], ['Server', 'Edited'], 'employer', '1@example.org', True])
 
 
 class SchemaGuardTest(unittest.TestCase):

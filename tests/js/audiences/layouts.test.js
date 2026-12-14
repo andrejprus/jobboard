@@ -113,6 +113,20 @@ describe('AdminLayout', () => {
         expect(wrapper.find('main h1').exists()).toBe(true);
     });
 
+    it('uses the owner permission for creating accounts even with an obsolete session marker', async () => {
+        document.cookie = 'jobboard_demo=1; Path=/';
+        try {
+            const owner = { ...admin, abilities: [...admin.abilities, 'admin.users.roles'] };
+            const { wrapper } = await open('/admin/users', owner);
+            expect(wrapper.find('[data-test="admin-preview-notice"]').exists()).toBe(false);
+            expect(wrapper.get('main').text()).toContain(messages['admin.ui.add-entry']);
+            const limited = await open('/admin/users', admin);
+            expect(limited.wrapper.get('main').text()).not.toContain(messages['admin.ui.add-entry']);
+        } finally {
+            document.cookie = 'jobboard_demo=; Path=/; Max-Age=0';
+        }
+    });
+
     it('shows the public footer only outside the admin workspace during the same session', async () => {
         const { wrapper, router } = await open('/admin/users');
         expect(wrapper.find('.admin-shell').exists()).toBe(true);

@@ -12,7 +12,7 @@ final class SaveCandidateSearchListMembersRequest extends CompanyFilterRequest
     {
         return [
             ...parent::rules(),
-            'candidate_ids' => FluentRule::list()->required()->min(1)->max(4)->each(Fields::id()->required()->distinct()),
+            'candidate_ids' => FluentRule::list()->required()->min(1)->children(['*' => Fields::id()->required()->distinct()]),
         ];
     }
 }

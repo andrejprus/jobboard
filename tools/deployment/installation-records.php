@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Enums\Identity\AdminLevel;
 use App\Models\SystemHealth\SqliteForeignKeyViolation;
-use App\Models\SystemHealth\SqliteIntegrityCheck;
 use App\Models\Users\User;
 use Illuminate\Database\Connection;
 
@@ -34,9 +34,8 @@ function installationOverview(Connection $database): array
         'memory_limit' => ini_get('memory_limit'),
         'session' => config('session.driver'),
         'cache' => config('cache.default'),
-        'demo' => User::query()->where('is_demo', true)->count(),
         'administrators' => User::query()->where('is_admin', true)->count(),
-        'owners' => User::query()->where('is_admin', true)->where('is_demo', false)->count(),
+        'owners' => User::query()->where('is_admin', true)->where('admin_level', AdminLevel::Owner)->count(),
         'accounts_with_2fa' => User::query()->whereNotNull('two_factor_confirmed_at')->count(),
         'foreign_keys_valid' => ! SqliteForeignKeyViolation::query()->exists(),
         'space_available' => (int) @disk_free_space(base_path()),
@@ -88,9 +87,25 @@ function installationEphemeral(string $table): bool
     ], true);
 }
 
-/** @return Generator<int, list<mixed>> */
-function installationRows(Connection $db, string $table, array $schema, bool $preview, ?string $destination = null): Generator
+/** Session credentials and second-factor enrolment belong to a single installation. */
+function installationAccount(array $row): array
 {
+    foreach (['remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_last_step', 'two_factor_confirmed_at'] as $field) {
+        if (array_key_exists($field, $row)) {
+            $row[$field] = null;
+        }
+    }
+
+    return $row;
+}
+
+/** @return Generator<int, list<mixed>> */
+function installationRows(Connection $db, string $table, array $schema, ?string $destination = null): Generator
+{
+    if ($table === 'users' && $destination !== null) {
+        // A full installation includes password hashes. Enforce the publisher's destination before reading them.
+        installationRequire($destination === 'https://jobboard.prus.dev', 'unexpected account destination');
+    }
     $query = deploymentDataQuery($db, $table)->select($schema['columns']);
     foreach ($schema['key'] as $key) {
         $query->orderBy($key);
@@ -102,14 +117,7 @@ function installationRows(Connection $db, string $table, array $schema, bool $pr
             if ($destination !== null) {
                 installationRequire(empty($row['two_factor_confirmed_at']), 'two factor enrollment requires a separate transition');
             }
-            foreach (['remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_last_step', 'two_factor_confirmed_at'] as $field) {
-                if (array_key_exists($field, $row)) {
-                    $row[$field] = null;
-                }
-            }
-            if (! $preview && $row['is_demo']) {
-                $row['password'] = null;
-            }
+            $row = installationAccount($row);
         }
         if ($destination !== null && $origin !== '' && $origin !== $destination) {
             foreach ($row as $key => $value) {
@@ -132,13 +140,13 @@ function installationJson(mixed $value): string
 }
 
 /** The same ordered, length-independent byte stream is verified at both ends. */
-function installationDigest(Connection $db, string $name, array $schema, bool $preview, ?string $destination = null, ?Closure $emit = null): array
+function installationDigest(Connection $db, string $name, array $schema, ?string $destination = null, ?Closure $emit = null): array
 {
     $hash = hash_init('sha256');
     $count = 0;
     $rows = [];
     $size = 0;
-    foreach (installationRows($db, $name, $schema, $preview, $destination) as $row) {
+    foreach (installationRows($db, $name, $schema, $destination) as $row) {
         $encoded = installationJson($row);
         hash_update($hash, $encoded."\n");
         $count++;
@@ -159,7 +167,7 @@ function installationDigest(Connection $db, string $name, array $schema, bool $p
     return ['count' => $count, 'hash' => hash_final($hash)];
 }
 
-function installationManifest(Connection $db, bool $preview, ?string $destination = null, ?array $names = null): array
+function installationManifest(Connection $db, ?string $destination = null, ?array $names = null): array
 {
     $tables = installationSchema($db);
     $report = [];
@@ -167,7 +175,7 @@ function installationManifest(Connection $db, bool $preview, ?string $destinatio
         if (installationEphemeral($name) || ($names !== null && ! in_array($name, $names, true))) {
             continue;
         }
-        $report[$name] = installationDigest($db, $name, $meta, $preview, $destination);
+        $report[$name] = installationDigest($db, $name, $meta, $destination);
     }
 
     return [
@@ -177,12 +185,11 @@ function installationManifest(Connection $db, bool $preview, ?string $destinatio
     ];
 }
 
-
 /** Verify the imported geography independently of the server's import timestamps. */
 function installationGeography(Connection $db, ?Closure $emit = null): array
 {
     $schema = installationSchema($db)['cities'];
-    $rows = installationRows($db, 'cities', $schema, false);
+    $rows = installationRows($db, 'cities', $schema);
     $hash = hash_init('sha256');
     $ranges = [];
     $last = -1;
@@ -206,7 +213,6 @@ function installationGeography(Connection $db, ?Closure $emit = null): array
 
     return ['hash' => hash_final($hash)];
 }
-
 
 /** Respect permanent geography identifiers and the company, owner and recruitment guards. */
 function installationOrder(array $names): array

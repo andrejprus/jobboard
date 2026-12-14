@@ -15,6 +15,7 @@ use App\Models\Users\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DevelopmentSeeder;
 use Database\Seeders\SystemSeeder;
+use Database\Seeders\UsersSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\UsesGeographySeedFixture;
@@ -25,7 +26,7 @@ final class SystemSeederTest extends TestCase
     use RefreshDatabase;
     use UsesGeographySeedFixture;
 
-    public function test_default_seeder_installs_system_data_without_demo_accounts_in_local_environment(): void
+    public function test_default_seeder_installs_system_data_without_accounts_in_local_environment(): void
     {
         $this->useGeographySeedFixture();
         $this->app['env'] = 'local';
@@ -90,11 +91,39 @@ final class SystemSeederTest extends TestCase
         $this->assertFalse(SqliteForeignKeyViolation::query()->exists());
     }
 
+    public function test_initial_accounts_preserve_existing_access_and_do_not_restore_removed_memberships(): void
+    {
+        $owner = User::factory()->employer()->create(['email' => config('identity.development_sign_in.employer.email')]);
+        $company = Company::factory()->for($owner)->create(['slug' => 'tech-corp']);
+        $candidate = User::factory()->seeker()->create(['email' => 'translator@jobboard.test']);
+        $other = User::factory()->employer()->create(['email' => 'interviewer@jobboard.test']);
+        $existing = User::factory()->employer()->create(['email' => 'recruiter@local.jobboard.test']);
+
+        $this->seed(UsersSeeder::class);
+
+        self::assertTrue($candidate->refresh()->isSeeker());
+        self::assertFalse($candidate->isAdmin());
+        self::assertFalse($company->members()->whereIn('user_id', [$other->id, $existing->id])->exists());
+        self::assertFalse(User::query()->where('email', 'recruiter@jobboard.test')->exists());
+        $member = User::query()->where('email', 'employee@jobboard.test')->sole();
+        $company->members()->where('user_id', $member->id)->sole()->delete();
+        $member->update(['name' => 'Updated by a colleague']);
+        $ids = User::query()->orderBy('id')->pluck('id')->all();
+
+        $this->seed(UsersSeeder::class);
+
+        self::assertSame($ids, User::query()->orderBy('id')->pluck('id')->all());
+        self::assertSame('Updated by a colleague', $member->refresh()->name);
+        self::assertFalse($company->members()->where('user_id', $member->id)->exists());
+    }
+
     public function test_development_seeder_stops_even_with_force_in_non_development_environment(): void
     {
         $this->app['env'] = 'production';
 
-        $this->artisan('db:seed', ['--class' => DevelopmentSeeder::class, '--force' => true])->assertSuccessful();
+        foreach ([DevelopmentSeeder::class, UsersSeeder::class] as $seeder) {
+            $this->artisan('db:seed', ['--class' => $seeder, '--force' => true])->assertSuccessful();
+        }
 
         $this->assertDatabaseCount(User::class, 0);
         $this->assertDatabaseCount(Company::class, 0);

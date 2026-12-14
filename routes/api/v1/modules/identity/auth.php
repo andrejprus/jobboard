@@ -5,6 +5,7 @@ use App\Http\Controllers\Identity\AuthController;
 use App\Http\Controllers\Identity\ClientTokenController;
 use App\Http\Controllers\Identity\PasswordController;
 use App\Http\Controllers\Identity\SessionController;
+use App\Http\Controllers\Identity\SignInOptionsController;
 use App\Http\Controllers\Identity\TwoFactorController;
 use App\Http\Controllers\Identity\VerificationController;
 use App\Http\Middleware\Identity\EnsureAccountIsActive;
@@ -18,6 +19,7 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 Route::middleware(RequireBrowserSession::class)->group(function () {
     Route::post('register/candidate', [AuthController::class, 'sessionRegister'])->defaults('signup_audience', 'candidate')->name('register.candidate');
     Route::post('register/employer', [AuthController::class, 'sessionRegister'])->defaults('signup_audience', 'employer')->name('register.employer');
+    Route::get('sign-in-options', SignInOptionsController::class)->name('sign-in-options');
     Route::post('login', [AuthController::class, 'sessionLogin'])->name('login');
     Route::post('forgot-password', [PasswordController::class, 'requestLink'])->name('password.request');
     Route::post('reset-password', [PasswordController::class, 'reset'])->name('password.update');

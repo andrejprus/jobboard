@@ -28,7 +28,7 @@ final class ManageProfileCover
                 if ($profile->exists) {
                     $profile->coverImage()->delete();
                 }
-                // A null value records the owner's choice, including after re-running demo seeders.
+                // A null value records the owner's choice, including after re-running seeders.
                 $profile->data = [...$data, 'cover_file' => $asset];
                 $profile->save();
 

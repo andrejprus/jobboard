@@ -55,7 +55,7 @@ class JobController extends Controller
     {
         $user = $request->user();
         $companyId = $request->safe()->nullableInteger('company_id');
-        $company = CompanyAccess::resolve($user, $companyId);
+        $company = $companyId === null ? null : CompanyAccess::resolve($user, $companyId);
         abort_if($companyId !== null && $company === null, 403);
         if ($company !== null) {
             Gate::allowIf(CompanyAccess::allows($user, $company, CompanyAccess::JOBS_MANAGE));

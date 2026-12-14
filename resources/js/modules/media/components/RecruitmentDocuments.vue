@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onScopeDispose, ref, useTemplateRef, shallowRef, useId, watch } from 'vue';
 import FileIcon from '@/components/data-display/FileIcon.vue';
-import UiBadge from '@/components/data-display/UiBadge.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -146,7 +145,6 @@ async function submit() {
               <span class="min-w-0 wrap-anywhere">{{ row.name }}</span>
             </div>
             <p class="wrap-anywhere text-sm text-secondary">{{ typeLabel(row.purpose) }} · {{ displaySize(row.size_bytes) }}</p>
-            <UiBadge v-if="row.is_sample" variant="info">{{ t('media.documents.sample') }}</UiBadge>
             <p v-if="!props.public && publicPurpose(row.purpose)" class="text-sm text-secondary">{{ t('media.documents.public') }}</p>
           </div>
           <div class="flex min-w-0 flex-wrap gap-2">

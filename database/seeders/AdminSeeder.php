@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Users\User;
+use Database\Seeders\Support\InitialAccounts;
 use Illuminate\Database\Seeder;
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -18,14 +19,14 @@ class AdminSeeder extends Seeder
             return;
         }
 
-        $credentials = config('identity.development_sign_in.admin');
+        $credentials = InitialAccounts::credentials('admin');
         $email = $credentials['email'];
         if (User::query()->where('email', $email)->exists()) {
             return;
         }
 
         try {
-            User::factory()->admin()->demo()->create(['name' => 'Test Admin', ...$credentials]);
+            User::factory()->admin()->create(['name' => 'Test Admin', ...$credentials]);
         } catch (UniqueConstraintViolationException $exception) {
             if (User::query()->where('email', $email)->doesntExist()) {
                 throw $exception;

@@ -24,28 +24,31 @@ use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Validation\Rule;
 use SanderMuller\FluentValidation\Contracts\FluentRuleContract;
 use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\Rules\ArrayRule;
 
 final class JobFormRules
 {
-    public const MAX_ADDITIONAL_WORKPLACES = 9;
-
-    public const MAX_LANGUAGES = 20;
-
     public static function occupation(bool $complete): array
     {
-        $skills = fn () => FluentRule::list()->nullable()->max(50)->each(Fields::id()->required()->distinct());
+        $ids = fn () => self::items(Fields::id()->required()->distinct());
 
         return [
             'subcategory_id' => Fields::id()->nullable()->when($complete,
                 fn ($rule) => $rule->rule(Rule::exists(ReferenceEntry::class, 'id')->where('kind', 'subcategories')->where('active', true))),
             'profession_id' => Fields::id()->nullable(),
             'specialization_id' => Fields::id()->nullable(),
-            'additional_category_ids' => FluentRule::list()->nullable()->max(10)->each(Fields::id()->required()->distinct()),
-            'required_skill_ids' => $skills(),
-            'preferred_skill_ids' => $skills(),
-            'required_certification_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
-            'preferred_certification_ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
+            'additional_category_ids' => $ids(),
+            'required_skill_ids' => $ids(),
+            'preferred_skill_ids' => $ids(),
+            'required_certification_ids' => $ids(),
+            'preferred_certification_ids' => $ids(),
         ];
+    }
+
+    /** Item rules validate values only. Database references are checked together in JobFormValidation. */
+    private static function items(FluentRuleContract $item): ArrayRule
+    {
+        return FluentRule::list()->nullable()->children(['*' => $item]);
     }
 
     /** @param list<string> $fields */
@@ -75,10 +78,10 @@ final class JobFormRules
             'company_office_id' => Fields::id()->nullable(),
             'recruiter_id' => Fields::id()->nullable(),
             'priority' => $presence(FluentRule::enum(JobPriority::class)),
-            'openings' => $presence(FluentRule::integer()->between(1, 1000)),
+            'openings' => $presence(FluentRule::integer()->between(1, 65_535)),
             'summary' => Fields::text(500)->nullable(),
             'description' => $presence(FluentRule::array(['type', 'content'])),
-            'benefit_codes' => FluentRule::list()->nullable()->max(50)->each($referenceCode()->required()->distinct()),
+            'benefit_codes' => self::items($referenceCode()->required()->distinct()),
             'hiring_process' => Fields::text(5000)->nullable(),
             'hiring_process_document' => FluentRule::array(['type', 'content'])->nullable(),
             'education_level' => Fields::text(80)->nullable(),
@@ -104,11 +107,11 @@ final class JobFormRules
                 'postal_code' => Fields::text(20)->nullable(),
                 'latitude' => $bounds(-90, 90),
                 'longitude' => $bounds(-180, 180),
-                'remote_countries' => FluentRule::list()->nullable()->max(100)->each($country()->required()->rule('distinct')),
+                'remote_countries' => self::items($country()->required()->rule('distinct')),
                 'relocation' => $bool(),
                 'visa_sponsorship' => $bool(),
             ]),
-            'additional_locations' => FluentRule::list()->nullable()->max(self::MAX_ADDITIONAL_WORKPLACES)->each(
+            'additional_locations' => self::items(
                 FluentRule::array(['country', 'region_id', 'city_id', 'city_name'])->children([
                     'country' => $presence($country()),
                     'region_id' => Fields::id()->nullable(),
@@ -116,7 +119,7 @@ final class JobFormRules
                     'city_name' => Fields::text(120)->nullable(),
                 ])
             ),
-            'languages' => FluentRule::list()->nullable()->max(self::MAX_LANGUAGES)->each(FluentRule::array(['language', 'level', 'required'])->children([
+            'languages' => self::items(FluentRule::array(['language', 'level', 'required'])->children([
                 'language' => $presence($locale())->rule('distinct'),
                 'level' => $presence(FluentRule::enum(LanguageProficiency::class)),
                 'required' => $bool(),
@@ -152,13 +155,13 @@ final class JobFormRules
                 'email' => Fields::email(254)->nullable(),
                 'phone' => Fields::text(35)->nullable()->rule(new ValidPhoneNumber),
             ]),
-            'screening_questions' => FluentRule::list()->nullable()->max(ScreeningQuestions::MAX_QUESTIONS)->each(
+            'screening_questions' => self::items(
                 FluentRule::array(['id', 'label', 'type', 'required', 'choices', 'min', 'max', 'max_length'])->children([
                     'id' => FluentRule::field()->nullable()->rule('distinct')->rule('regex:/^[A-Za-z0-9_-]{1,48}$/D'),
                     'label' => $presence($minTitle(500))->rule('distinct'),
                     'type' => $presence(FluentRule::enum(ScreeningQuestionType::class)),
                     'required' => $bool(),
-                    'choices' => FluentRule::list()->nullable()->max(ScreeningQuestions::MAX_CHOICES)->each($presence(Fields::text(150))),
+                    'choices' => self::items($presence(Fields::text(150))),
                     'min' => $bounds(-ScreeningQuestions::MAX_ABSOLUTE_NUMBER, ScreeningQuestions::MAX_ABSOLUTE_NUMBER),
                     'max' => $bounds(-ScreeningQuestions::MAX_ABSOLUTE_NUMBER, ScreeningQuestions::MAX_ABSOLUTE_NUMBER),
                     'max_length' => FluentRule::integer()->between(1, ScreeningQuestions::MAX_ANSWER_LENGTH)->nullable(),
@@ -166,7 +169,7 @@ final class JobFormRules
             ),
         ];
         foreach (['responsibilities', 'requirements', 'preferred_qualifications', 'benefits', 'certificates'] as $field) {
-            $rules[$field] = FluentRule::list()->nullable()->max(50)->each($presence(Fields::text(500)));
+            $rules[$field] = self::items($presence(Fields::text(500)));
         }
 
         return ['form' => FluentRule::array($fields)->present()->children($rules)];

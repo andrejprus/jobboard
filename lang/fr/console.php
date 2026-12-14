@@ -9,7 +9,6 @@ return [
         'preview' => 'Afficher les modifications sans les enregistrer',
     ],
     'uzt' => ['description' => 'Vérifier et importer les offres publiques UŽT'],
-    'demo_review' => ['description' => 'Vérifier les données de démonstration avant suppression', 'confirm' => 'Exécutez --dry-run avant --apply --confirm=<digest>.'],
     'digests' => [
         'description' => 'Trouver de nouveaux résultats pour les recherches enregistrées',
         'preview' => 'Aperçu sans enregistrement ni envoi. Omettez --send.',

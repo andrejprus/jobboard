@@ -11,7 +11,6 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps({
     ...fieldProps,
     addLabel: String,
-    maxTags: Number,
     maxLength: { type: Number, default: 100 },
     caseSensitive: Boolean,
     clearable: { type: Boolean, default: true },
@@ -26,7 +25,6 @@ const issue = ref('');
 const errors = computed(() => ({
     duplicate: t('components.tags.duplicate'),
     length: t('components.tags.maxLength', undefined, { limit: props.maxLength }),
-    count: t('components.tags.maxTags', undefined, { limit: props.maxTags }),
 }));
 const error = computed(() => errors.value[issue.value]);
 const selections = computed(() => model.value.map((tag, index) => ({ value: index, label: tag })));
@@ -44,10 +42,6 @@ function add() {
     }
     if (tag.length > props.maxLength) {
         issue.value = 'length';
-        return;
-    }
-    if (props.maxTags && model.value.length >= props.maxTags) {
-        issue.value = 'count';
         return;
     }
     model.value = [...model.value, tag];

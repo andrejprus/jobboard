@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-16",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 1.6 versiją. Darbdavio paskyroje lengviau tęsti įmonės duomenų pildymą ir pasirinkti kitą žingsnį."
+                },
+                {
                     "id": "android-release-15",
                     "icon": "smartphone",
                     "text": "Atnaujinkite „Android“ programėlę į 1.5 versiją. Darbo paieškoje palietę vietovės laukelio rodyklę iškart matysite pasirinkimus. Nauji paieškos rezultatai pasirodo palaipsniui."

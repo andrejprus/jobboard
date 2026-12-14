@@ -546,6 +546,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/FormSelectSearch.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/forms/FormSkillsSelect.vue",
     "kind": "Общий",
     "typed": false,
@@ -1080,6 +1086,30 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/admin/components/AdminCatalogEditor.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/AdminCatalogFields.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/AdminCatalogLookup.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/AdminPageHeader.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/admin/components/AdminRecordDetail.vue",
     "kind": "Модульный",
     "typed": false,
@@ -1345,6 +1375,14 @@
     ]
   },
   {
+    "path": "resources/js/modules/admin/pages/AdminJobDetailSectionsView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.page-sections"
+    ]
+  },
+  {
     "path": "resources/js/modules/admin/pages/AdminLanguageView.vue",
     "kind": "Страница",
     "typed": false,
@@ -1361,6 +1399,14 @@
     ]
   },
   {
+    "path": "resources/js/modules/admin/pages/AdminPlatformQualityView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.platform-quality"
+    ]
+  },
+  {
     "path": "resources/js/modules/admin/pages/AdminReferenceView.vue",
     "kind": "Страница",
     "typed": false,
@@ -1374,6 +1420,22 @@
     "typed": false,
     "routes": [
       "admin.seo"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminSettingsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.settings"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminThemeView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.themes"
     ]
   },
   {
@@ -1976,12 +2038,6 @@
     "routes": []
   },
   {
-    "path": "resources/js/modules/identity/components/DemoSignInPanel.vue",
-    "kind": "Модульный",
-    "typed": true,
-    "routes": []
-  },
-  {
     "path": "resources/js/modules/identity/components/PasswordSetupFields.vue",
     "kind": "Модульный",
     "typed": true,
@@ -2006,9 +2062,9 @@
     "routes": []
   },
   {
-    "path": "resources/js/modules/identity/components/SignInLayout.vue",
+    "path": "resources/js/modules/identity/components/SignInAccounts.vue",
     "kind": "Модульный",
-    "typed": false,
+    "typed": true,
     "routes": []
   },
   {
@@ -2030,7 +2086,7 @@
   {
     "path": "resources/js/modules/identity/pages/LoginView.vue",
     "kind": "Страница",
-    "typed": false,
+    "typed": true,
     "routes": [
       "login"
     ]
@@ -2612,6 +2668,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/onboarding/components/OnboardingSummary.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/onboarding/pages/OnboardingView.vue",
     "kind": "Страница",
     "typed": true,
@@ -3087,38 +3149,6 @@
     "kind": "Модульный",
     "typed": true,
     "routes": []
-  },
-  {
-    "path": "resources/js/modules/settings/pages/AdminJobDetailSectionsView.vue",
-    "kind": "Страница",
-    "typed": true,
-    "routes": [
-      "admin.page-sections"
-    ]
-  },
-  {
-    "path": "resources/js/modules/settings/pages/AdminPlatformQualityView.vue",
-    "kind": "Страница",
-    "typed": true,
-    "routes": [
-      "admin.platform-quality"
-    ]
-  },
-  {
-    "path": "resources/js/modules/settings/pages/AdminSettingsView.vue",
-    "kind": "Страница",
-    "typed": false,
-    "routes": [
-      "admin.settings"
-    ]
-  },
-  {
-    "path": "resources/js/modules/settings/pages/AdminThemeView.vue",
-    "kind": "Страница",
-    "typed": true,
-    "routes": [
-      "admin.themes"
-    ]
   },
   {
     "path": "resources/js/modules/settings/pages/CandidatePrivacyView.vue",

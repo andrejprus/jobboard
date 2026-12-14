@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Actions\JobCategories\ImportLpkCatalog;
 use App\Enums\Jobs\JobStatus;
 use App\Models\Applications\Application;
 use App\Models\Companies\CompanyAdminReview;
@@ -15,9 +16,11 @@ use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobFormDraft;
 use App\Models\Jobs\JobListing;
 use App\Models\Jobs\RecruitmentJobDetail;
-use App\Models\Settings\PlatformSetting;
+use App\Models\Skills\Skill;
 use App\Models\Users\User;
+use App\Services\JobCategories\LpkDataset;
 use App\Support\Jobs\ScreeningQuestions;
+use Database\Factories\JobCategories\CatalogOccupation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -316,7 +319,7 @@ class JobFormWorkflowTest extends TestCase
         $this->getJson($public)->assertOk()->assertJsonMissingPath('data.form.additional_locations');
     }
 
-    public function test_additional_workplaces_validate_limits_hierarchy_and_publication_completeness(): void
+    public function test_additional_workplaces_validate_hierarchy_and_publication_completeness(): void
     {
         Sanctum::actingAs($this->employer());
         $region = $this->geographicRegion('LT', 'LT-KU', 'Kauno apskritis');
@@ -326,8 +329,6 @@ class JobFormWorkflowTest extends TestCase
 
         $this->postJson(self::API.'/drafts', ['form' => ['additional_locations' => [[...$place, 'region_id' => $other->id]]]])
             ->assertUnprocessable()->assertJsonValidationErrors('form.additional_locations.0.city_id');
-        $this->postJson(self::API.'/drafts', ['form' => ['additional_locations' => array_fill(0, 10, [])]])
-            ->assertUnprocessable()->assertJsonValidationErrors('form.additional_locations');
         $this->postJson(self::API.'/drafts', ['form' => ['location' => $place, 'additional_locations' => [$place]]])
             ->assertUnprocessable()->assertJsonValidationErrors('form.additional_locations.0.city_id');
         $this->postJson(self::API.'/drafts', ['form' => ['additional_locations' => [$place, $place]]])
@@ -393,16 +394,47 @@ class JobFormWorkflowTest extends TestCase
             ->assertJsonPath('data.form.experience_min', 0)->assertJsonPath('data.form.conditions.weekly_hours', 0.5);
     }
 
-    public function test_drafts_enforce_a_single_limit_and_unique_skills_across_both_lists(): void
+    public function test_large_editor_collections_publish_and_round_trip_without_truncation(): void
     {
         Sanctum::actingAs($this->employer());
-        foreach ([
-            ['required_skill_ids' => [1], 'preferred_skill_ids' => [1]],
-            ['required_skill_ids' => range(1, 49), 'preferred_skill_ids' => [50, 51]],
-        ] as $form) {
-            $this->postJson(self::API.'/drafts', ['form' => $form])
-                ->assertUnprocessable()->assertJsonValidationErrors('form.preferred_skill_ids');
-        }
+        $region = $this->geographicRegion('LT', 'LT-KU', 'Kauno apskritis');
+        $places = array_map(fn (int $i) => [
+            'country' => 'LT', 'region_id' => $region->id, 'city_id' => $this->geographicCity($region, 'Town '.$i)->id,
+        ], range(1, 13));
+        $skills = Skill::factory()->count(63)->create()->modelKeys();
+        $categories = Category::factory()->count(14)->create()->modelKeys();
+        $certifications = array_map(fn (int $i) => $this->catalogEntry('certifications', 'certificate-'.$i), range(1, 25));
+        $choices = array_map(fn (int $i) => 'Option '.$i, range(1, 37));
+        $questions = array_map(fn (int $i) => [
+            'id' => 'field-'.$i, 'label' => 'Field '.$i, 'type' => 'multiple', 'required' => false, 'choices' => $choices,
+        ], range(1, 13));
+        $form = [
+            ...$this->complete(), 'additional_locations' => $places, 'openings' => 1300,
+            'required_skill_ids' => $skills, 'additional_category_ids' => $categories,
+            'required_certification_ids' => $certifications, 'screening_questions' => $questions,
+            'responsibilities' => array_map(fn (int $i) => 'Duty '.$i, range(1, 53)),
+        ];
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $job = $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job');
+        $this->getJson(self::API.'/jobs/'.$job['id'])->assertOk()->assertJsonPath('data.form.openings', 1300);
+        $this->getJson('/api/v1/public/jobs/'.$job['slug'])->assertOk()
+            ->assertJsonPath('data.form.additional_locations.12.city_name', 'Town 13')
+            ->assertJsonPath('data.form.required_skill_ids', $skills)
+            ->assertJsonCount(14, 'data.form.additional_category_ids')
+            ->assertJsonCount(25, 'data.form.required_certification_ids')
+            ->assertJsonCount(53, 'data.form.responsibilities')
+            ->assertJsonPath('data.screening_questions.12.choices', $choices);
+        $this->getJson('/api/v1/public/jobs?'.http_build_query(['skills' => $skills, 'certifications' => $certifications]))
+            ->assertOk()->assertJsonPath('data.0.id', $job['id']);
+        $answers = ScreeningQuestions::validateAnswers($questions, ['field-13' => $choices]);
+        self::assertSame($choices, $answers[12]['answer']);
+    }
+
+    public function test_drafts_enforce_unique_skills_across_both_lists(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $this->postJson(self::API.'/drafts', ['form' => ['required_skill_ids' => [1], 'preferred_skill_ids' => [1]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.preferred_skill_ids');
         $draft = $this->postJson(self::API.'/drafts', ['form' => ['required_skill_ids' => [1]]])->assertCreated()->json('data.id');
         $url = self::API.'/drafts/'.$draft;
         $this->patchJson($url, ['revision' => 1, 'form' => ['preferred_skill_ids' => [1]]])
@@ -545,7 +577,7 @@ class JobFormWorkflowTest extends TestCase
         $this->assertDatabaseCount(JobListing::class, 0);
     }
 
-    public function test_edit_keeps_lifecycle_and_duplicate_is_an_unpublished_draft_with_company_cap(): void
+    public function test_edit_keeps_lifecycle_and_duplicate_can_publish_after_company_review(): void
     {
         $owner = $this->employer();
         $job = JobListing::factory()->for($owner->company)->create(['status' => 'closed', 'archived_at' => null]);
@@ -563,9 +595,11 @@ class JobFormWorkflowTest extends TestCase
         CompanyAdminReview::query()->insert(['company_id' => $owner->company->id, 'status' => 'restricted', 'publishing_restricted' => true]);
         $this->postJson(self::API.'/drafts/'.$duplicate['id'].'/publish', ['revision' => 1])->assertForbidden();
         CompanyAdminReview::query()->delete();
-        PlatformSetting::set('max_active_jobs_per_employer', 1);
-        JobListing::factory()->for($owner->company)->create(['status' => 'active']);
-        $this->postJson(self::API.'/drafts/'.$duplicate['id'].'/publish', ['revision' => 1])->assertUnprocessable();
+        JobListing::factory()->count(32)->for($owner->company)->create(['status' => 'active']);
+        $published = $this->postJson(self::API.'/drafts/'.$duplicate['id'].'/publish', ['revision' => 1])
+            ->assertOk()->json('data.published_job.id');
+        $this->assertNotSame($job->id, $published);
+        $this->assertSame(JobStatus::Active, JobListing::query()->findOrFail($published)->status);
     }
 
     public function test_question_snapshots_normalize_typed_answers_and_reject_invalid_values(): void
@@ -680,36 +714,36 @@ class JobFormWorkflowTest extends TestCase
 
     public function test_lpk_publication_infers_the_path_and_duplication_and_edits_keep_a_consistent_selection(): void
     {
-        app(\App\Actions\JobCategories\ImportLpkCatalog::class)->run(\App\Services\JobCategories\LpkDataset::read(['lt','en','ru']));
+        app(ImportLpkCatalog::class)->run(LpkDataset::read(['lt', 'en', 'ru']));
         $employer = $this->employer();
         Sanctum::actingAs($employer);
-        $choice = \Database\Factories\JobCategories\CatalogOccupation::find('251203');
+        $choice = CatalogOccupation::find('251203');
         $form = $this->complete();
         unset($form['category_id']);
-        $form['profession_code']='251203';
+        $form['profession_code'] = '251203';
         $drafts = self::API.'/drafts';
-        $draft = $this->postJson($drafts,['form'=>$form])->assertCreated()
-            ->assertJsonPath('data.form.category_id',$choice->ids['category_id'])
-            ->assertJsonPath('data.form.subcategory_id',$choice->ids['subcategory_id'])
-            ->assertJsonPath('data.form.profession_id',$choice->ids['profession_id'])->json('data.id');
-        $this->patchJson($drafts.'/'.$draft,['revision'=>1,'form'=>['subcategory_code'=>'2512','profession_code'=>'251901']])
+        $draft = $this->postJson($drafts, ['form' => $form])->assertCreated()
+            ->assertJsonPath('data.form.category_id', $choice->ids['category_id'])
+            ->assertJsonPath('data.form.subcategory_id', $choice->ids['subcategory_id'])
+            ->assertJsonPath('data.form.profession_id', $choice->ids['profession_id'])->json('data.id');
+        $this->patchJson($drafts.'/'.$draft, ['revision' => 1, 'form' => ['subcategory_code' => '2512', 'profession_code' => '251901']])
             ->assertUnprocessable()->assertJsonValidationErrors('form.profession_id');
-        $job = $this->postJson($drafts.'/'.$draft.'/publish',['revision'=>1])->assertOk()->json('data.published_job.id');
+        $job = $this->postJson($drafts.'/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job.id');
         $edit = self::API.'/jobs/'.$job;
-        $this->getJson($edit)->assertOk()->assertJsonPath('data.form.profession_id',$choice->ids['profession_id']);
-        $this->postJson($edit.'/duplicate')->assertCreated()->assertJsonPath('data.form.profession_id',$choice->ids['profession_id']);
+        $this->getJson($edit)->assertOk()->assertJsonPath('data.form.profession_id', $choice->ids['profession_id']);
+        $this->postJson($edit.'/duplicate')->assertCreated()->assertJsonPath('data.form.profession_id', $choice->ids['profession_id']);
         $jobs = '/api/v1/public/jobs?';
-        foreach (['profession_code=251203','subcategory_code=2512','category_key=technology','q=251203','q=razrabotchik','q=programuotojas','q=Software+developer'] as $query) {
-            $this->getJson($jobs.$query,['Accept-Language'=>'lt'])->assertOk()->assertJsonPath('meta.total',1)
-                ->assertJsonPath('data.0.id',$job)->assertJsonPath('data.0.profession.code','251203')
-                ->assertJsonPath('data.0.profession.name','Programinės įrangos kūrėjas')
-                ->assertJsonPath('data.0.subcategory.code','2512');
+        foreach (['profession_code=251203', 'subcategory_code=2512', 'category_key=technology', 'q=251203', 'q=razrabotchik', 'q=programuotojas', 'q=Software+developer'] as $query) {
+            $this->getJson($jobs.$query, ['Accept-Language' => 'lt'])->assertOk()->assertJsonPath('meta.total', 1)
+                ->assertJsonPath('data.0.id', $job)->assertJsonPath('data.0.profession.code', '251203')
+                ->assertJsonPath('data.0.profession.name', 'Programinės įrangos kūrėjas')
+                ->assertJsonPath('data.0.subcategory.code', '2512');
         }
         $this->getJson($jobs.'profession_code=251901&subcategory_code=2512')->assertUnprocessable();
-        $revision = $this->postJson($drafts,['job_id'=>$job,'form'=>['subcategory_code'=>'2240']])->assertCreated()
-            ->assertJsonPath('data.form.profession_id',null)->json('data.id');
-        $this->postJson($drafts.'/'.$revision.'/publish',['revision'=>1,'intent'=>'save'])->assertOk();
-        $this->getJson($jobs.'subcategory_code=2240')->assertOk()->assertJsonPath('data.0.id',$job)
+        $revision = $this->postJson($drafts, ['job_id' => $job, 'form' => ['subcategory_code' => '2240']])->assertCreated()
+            ->assertJsonPath('data.form.profession_id', null)->json('data.id');
+        $this->postJson($drafts.'/'.$revision.'/publish', ['revision' => 1, 'intent' => 'save'])->assertOk();
+        $this->getJson($jobs.'subcategory_code=2240')->assertOk()->assertJsonPath('data.0.id', $job)
             ->assertJsonMissingPath('data.0.profession');
         Sanctum::actingAs($this->employer());
         $this->postJson($edit.'/duplicate')->assertNotFound();

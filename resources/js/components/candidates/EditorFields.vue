@@ -47,6 +47,7 @@ const lookups = ref({});
 const fetching = ref(new Set());
 const lookupErrors = ref({});
 const skillCache = ref({});
+const skillsById = computed(() => new Map(props.skills.map((skill) => [skill.id, skill])));
 
 const shown = computed(() => props.fields.filter((field) => {
     if (field.key === 'specialization_id') return Boolean(model.value.profession_code && occupation.parent(field.key));
@@ -105,7 +106,7 @@ function choices(field) {
 
 function selectedSkills(field) {
     const ids = field.type === 'skill' ? [model.value[field.key]].filter(Boolean) : model.value[field.key] ?? [];
-    return ids.map((id) => skillCache.value[id] ?? props.skills.find((skill) => skill.id === id)
+    return ids.map((id) => skillCache.value[id] ?? skillsById.value.get(id)
         ?? { id, name: languageStore.text('common.reference.unavailable') });
 }
 
@@ -200,14 +201,14 @@ function issue(field) {
             <FormLocationSelect v-else-if="field.type === 'location'" :model-value="location" required-level="country"
                 @update:model-value="setLocation" />
             <FormSkillsSelect v-else-if="['skill', 'skills'].includes(field.type)" :model-value="selectedSkills(field)"
-                :max-skills="field.type === 'skill' ? 1 : 50" @update:model-value="setSkills(field, $event)" />
+                :single="field.type === 'skill'" @update:model-value="setSkills(field, $event)" />
             <FormTagInput v-else-if="field.type === 'tags'" :model-value="model[field.key] ?? []"
                 :clearable="field.clearable ?? true"
-                :max-tags="field.maxTags ?? 30" :max-length="field.maxlength ?? 150" @update:model-value="set(field.key, $event)" />
+                :max-length="field.maxlength ?? 150" @update:model-value="set(field.key, $event)" />
             <FormImageUpload v-else-if="field.type === 'image'" :model-value="model[field.key] ?? null" accept=".jpg,.jpeg,.png,.webp"
                 :max-size="5242880" @update:model-value="set(field.key, $event)" @ready="emit('image-ready', $event)" />
             <FormFileUpload v-else-if="field.type === 'file'" :model-value="model[field.key] ?? null" :accept="field.accept"
-                :multiple="field.multiple" :max-size="5242880" :max-files="field.multiple ? 8 : undefined" @update:model-value="set(field.key, $event)" />
+                :multiple="field.multiple" :max-size="5242880" @update:model-value="set(field.key, $event)" />
         </FormField>
     </div>
 </template>

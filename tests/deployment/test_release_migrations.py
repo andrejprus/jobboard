@@ -132,9 +132,9 @@ class MigrationReleaseTest(unittest.TestCase):
                         App\\Models\\JobCategories\\ReferenceEntry::query()->where('kind','benefits')->where('name','Administrator benefit')->count(),
                         App\\Models\\ContentManagement\\EditorialPublication::query()->where('slug','privacy')->where('locale','en')->value('title'),
                         App\\Models\\Users\\User::query()->count(),
-                        App\\Models\\Users\\User::query()->where('is_demo', true)->count(),
+                        App\\Models\\Users\\User::query()->sole()->role->value,
                     ]);"""))
-                    self.assertEqual(sample, [1, 'Administrator privacy policy', 1, 0])
+                    self.assertEqual(sample, [1, 'Administrator privacy policy', 1, 'employer'])
                     self.assertEqual(json.loads(php(read_company)), before)
                     failed = migrations / '9999_01_01_000000_fixture.php'
                     failed.write_text("""<?php return new class extends Illuminate\\Database\\Migrations\\Migration {

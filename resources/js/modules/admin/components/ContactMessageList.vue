@@ -10,7 +10,7 @@ defineProps<{
     messages: ContactMessage[];
     fetching: boolean;
     saving: number | null;
-    resolve: (id: number) => Promise<void>;
+    changeStatus: (id: number, resolved: boolean) => Promise<void>;
 }>();
 const language = useLanguageStore();
 const { text: t } = language;
@@ -39,8 +39,8 @@ const dateOptions = { dateStyle: 'medium', timeStyle: 'short' } as const;
           <p v-if="row.resolved_at" class="text-sm text-secondary">
             {{ t('enums.contact_message_status.resolved.label') }} · <time :datetime="row.resolved_at">{{ formatDate(row.resolved_at, dateOptions, language.current) }}</time>
           </p>
-          <UiButton icon="confirm" v-else variant="secondary" :disabled="saving !== null && saving !== row.id" :loading="saving === row.id"
-            :loading-label="t('components.loading')" @click="resolve(row.id)">{{ t('admin.contact.resolve') }}</UiButton>
+          <UiButton :icon="row.resolved_at ? 'refresh' : 'confirm'" variant="secondary" :disabled="saving !== null && saving !== row.id" :loading="saving === row.id"
+            :loading-label="t('components.loading')" @click="changeStatus(row.id, !!row.resolved_at)">{{ t(row.resolved_at ? 'admin.contact.reopen' : 'admin.contact.resolve') }}</UiButton>
         </div>
       </UiCard>
     </li>

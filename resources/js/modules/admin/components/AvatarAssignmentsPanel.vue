@@ -13,7 +13,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import AvatarMediaResults from '@/modules/avatars/components/AvatarMediaResults.vue';
 import AvatarPicker from '@/modules/avatars/components/AvatarPicker.vue';
 import { useLanguageStore } from '@/stores/language';
-import { assignDemoAvatar, listAvatarAssignments, listAvatars } from '../api/avatar-media';
+import { assignAvatar, listAvatarAssignments, listAvatars } from '../api/avatar-media';
 import { useAdminQuery } from '../composables/useAdminQuery';
 
 const { text: t } = useLanguageStore();
@@ -76,7 +76,7 @@ async function save() {
     assignmentError.value = '';
 
     try {
-        await assignDemoAvatar(user, selection.value?.id ?? null);
+        await assignAvatar(user, selection.value?.id ?? null);
         editing.value = null;
         saved.value = true;
         await accounts.load();

@@ -80,6 +80,11 @@ test('public contact keeps data on a failed submission and delivers to the admin
         await expect(entry).toHaveCount(0);
         await admin.getByLabel('Status').selectOption('resolved');
         await expect(entry).toBeVisible();
+        await admin.getByRole('button', { name: 'Reopen' }).click();
+        await expect(admin.getByText('The message is back in the inbox.')).toBeVisible();
+        await expect(entry).toHaveCount(0);
+        await admin.getByLabel('Status').selectOption('open');
+        await expect(entry).toBeVisible();
     } finally {
         await admin.close();
     }

@@ -1,4 +1,6 @@
 <script setup>
+import AdminCatalogEditor from './AdminCatalogEditor.vue';
+import { deleteApprovedAccount, removeCatalogRecord } from '../api/catalogEditor';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
@@ -10,8 +12,8 @@ import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput } from '@/components/forms';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { AdminLevel, CompanyStatus, ReportPriority } from '@/generated/enums';
-import { accessPrivateRecordResource, downloadCompanyDocument, downloadVerificationFile, executePrivacyDeletion, loadAdminApplication, loadAdminRecord, updateAdminRecord, updatePrivacyRequest } from '@/modules/admin/api';
-import { computed, defineAsyncComponent, onMounted, reactive, ref, useId } from 'vue';
+import { accessPrivateRecordResource, downloadCompanyDocument, downloadVerificationFile, loadAdminApplication, loadAdminRecord, updateAdminRecord, updatePrivacyRequest } from '@/modules/admin/api';
+import { computed, defineAsyncComponent, onMounted, onScopeDispose, reactive, ref, useId } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { categories, notificationCategories } from '@/modules/notifications/types';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -35,7 +37,7 @@ const props = defineProps({
     path: { type: String, required: true },
     row: { type: Object, required: true },
 });
-const emit = defineEmits(['close', 'updated']);
+const emit = defineEmits(['close', 'updated', 'removed']);
 const auth = useAuthStore();
 const language = useLanguageStore();
 const { text: t } = language;
@@ -54,6 +56,41 @@ const failure = ref('');
 const actionErrors = ref({});
 const sensitive = ref(null);
 const busy = ref(false);
+const editing = ref(false);
+const removing = ref(false);
+const removalError = ref('');
+const kind = props.path.slice(1);
+const canEdit = computed(() => {
+    if (!auth.can('admin.users.roles') || !data.value || detailError.value) return false;
+    if (kind === 'users' || kind === 'candidates') {
+        return record.value.id !== auth.user?.id && record.value.role !== 'admin' && !record.value.account_deleted_at;
+    }
+    return kind === 'companies' || (kind === 'jobs' && record.value.status !== 'archived');
+});
+const canRemove = computed(() => canEdit.value && (kind === 'companies' || (kind === 'jobs' && record.value.status === 'draft')));
+const pending = new AbortController();
+onScopeDispose(() => pending.abort());
+
+async function saved() {
+    editing.value = false;
+    result.value = t('admin.record.feedback.saved');
+    await load();
+    emit('updated');
+}
+
+async function remove() {
+    if (!canRemove.value || busy.value || loading.value) return;
+    busy.value = true;
+    removalError.value = '';
+    try {
+        await removeCatalogRecord(kind, props.row.id, pending.signal);
+        if (!pending.signal.aborted) emit('removed');
+    } catch (reason) {
+        if (!pending.signal.aborted) removalError.value = errorMessage(reason);
+    } finally {
+        busy.value = false;
+    }
+}
 const deletionId = ref(null);
 const deletionReason = ref('');
 let notificationAttempt;
@@ -210,7 +247,7 @@ function beginDeletion(id) {
 
 function executeDeletion() {
     return act(async () => {
-        await executePrivacyDeletion(apiRoutes.audienceAdminPrivacyRequestsExecute(deletionId.value), { justification: deletionReason.value.trim() });
+        await deleteApprovedAccount(props.row.id, { privacy_request_id: deletionId.value, justification: deletionReason.value.trim() });
         deletionId.value = null;
         await load();
         emit('updated');
@@ -269,6 +306,16 @@ onMounted(load);
     <StateBlock v-if="detailError" :state="detailErrorState" :message="detailError" :action-label="t('common.retry')" @action="load" />
     <StateBlock v-else-if="!data" state="loading" />
     <template v-else>
+      <div v-if="canEdit" class="flex flex-wrap gap-2">
+        <UiButton icon="edit" aria-haspopup="dialog" :disabled="busy || loading" @click="editing = true">{{ t('common.ui.edit') }}</UiButton>
+        <UiButton v-if="canRemove" icon="delete" variant="danger" aria-haspopup="dialog" :disabled="busy || loading"
+          @click="removalError = ''; removing = true">{{ t('common.ui.remove') }}</UiButton>
+      </div>
+      <AdminCatalogEditor v-if="editing && canEdit" :kind="kind" :record="record" @saved="saved" @close="editing = false" />
+      <UiConfirmDialog v-if="canRemove" v-model:open="removing" :title="t('common.ui.confirm-removal')" :description="title"
+        :confirm-label="t('common.ui.remove')" :loading="busy" :close-on-confirm="false" @confirm="remove">
+        <p v-if="removalError" class="text-sm text-danger" role="alert">{{ removalError }}</p>
+      </UiConfirmDialog>
       <UiDescriptionList class="grid gap-4 rounded-lg bg-surface-muted p-4 sm:grid-cols-2">
         <UiDescriptionItem v-for="{ field, label } in visibleFields" :key="field"
           class="min-w-0" :class="{ 'sm:col-span-2': ['description', 'details', 'resolution_note', 'moderation_note'].includes(field) }"

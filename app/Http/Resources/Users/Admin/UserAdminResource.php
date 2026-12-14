@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin User
+ *
  * @property-read int $jobs_count
  */
 final class UserAdminResource extends JsonResource
@@ -21,8 +22,8 @@ final class UserAdminResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'first_name' => $profile['first_name'] ?? $parts[0],
-            'last_name' => $profile['last_name'] ?? ($parts[1] ?? null),
+            'first_name' => $profile['first_name'] ?? $this->first_name ?? $parts[0],
+            'last_name' => $profile['last_name'] ?? $this->last_name ?? ($parts[1] ?? null),
             'avatar_url' => $this->whenNotNull(AvatarUrls::contact($this->resource)),
             'email' => $this->email,
             'email_verified' => $this->email_verified_at !== null,

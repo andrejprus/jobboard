@@ -23,14 +23,13 @@ final class VisibleAvatar
 
         return $allowed->where(static fn (Builder $users) => $users
             ->whereHas('careerProfile', static fn (Builder $profile) => $profile->whereNotNull('data->avatar_path'))
-            ->orWhere(static fn (Builder $demo) => $demo->where('is_demo', true)
-                ->whereHas('avatarAsset', static fn (Builder $assets) => $assets->where('assignable', true))));
+            ->orWhereHas('avatarAsset', static fn (Builder $assets) => $assets->where('assignable', true)));
     }
 
     public function forContact(User $viewer, int $userId): AvatarAsset
     {
         $person = User::query()->with('avatarAsset')->findOrFail($userId);
-        abort_unless(! $person->isBlocked() && $person->is_demo && $person->avatarAsset !== null, 404);
+        abort_unless(! $person->isBlocked() && $person->avatarAsset !== null, 404);
         abort_unless($this->allows($viewer, $person), 404);
 
         return $person->avatarAsset;

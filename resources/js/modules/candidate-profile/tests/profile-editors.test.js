@@ -75,6 +75,26 @@ describe('professional profile editors', () => {
         expect(wrapper.find('input[name=first_name]').exists()).toBe(false);
     });
 
+    it('adds and saves professional links beyond the previous selection count', async () => {
+        const links = Array.from({ length: 10 }, (_, index) => 'https://example.test/work/' + index);
+        const account = (values) => ({ ...person, profile: { ...person.profile, additional_professional_links: values } });
+        const extra = 'https://example.test/work/next';
+        const updated = [...links, extra];
+        api.get.mockImplementation(async (url) => url === base + '/profile'
+            ? { data: { data: account(links) } } : resources(url));
+        api.patch.mockResolvedValue({ data: { data: account(updated) } });
+        const { wrapper } = await mountApp({ path: '/candidate/profile?section=contact', user: USERS.candidate });
+        const input = wrapper.get('input[data-tag-input]');
+        await input.setValue(extra);
+        await input.trigger('keydown', { key: 'Enter' });
+        await wrapper.findAll('form').at(-1).trigger('submit');
+        await flushPromises();
+
+        expect(api.patch).toHaveBeenCalledWith(base + '/profile', { additional_professional_links: updated }, undefined);
+        await wrapper.get('form .form-chip-list + button').trigger('click');
+        expect(wrapper.findAll('form .form-chip').map((chip) => chip.get('span').text())).toEqual(updated);
+    });
+
     it('reorders real work entries and clears the end date for a current position', async () => {
         api.get.mockImplementation(resources);
         api.put.mockResolvedValue({ data: { data: { saved: true } } });

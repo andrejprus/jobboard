@@ -33,7 +33,7 @@ const profile = computed(() => props.company?.profile ?? {});
       <UiRegion as="section" v-if="officeGallery.length" layout="flow">
         <UiHeading as="h3" size="sm">{{ label('officePhotos') }}</UiHeading>
         <MediaGallery :images="officeGallery"
-          :title="label('officePhotos')" :synthetic="company.demonstration" />
+          :title="label('officePhotos')" />
       </UiRegion>
     </section>
 </template>

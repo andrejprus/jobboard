@@ -32,7 +32,6 @@ final readonly class RecruitmentDocumentPolicy
             && $document->subject_id === $scope->owner->getKey()
             && in_array($document->purpose, $scope->visible, true)
             && ! $document->trashed()
-            && ($document->sample_key === null || app()->environment('local', 'testing'))
             && ($actor !== null
                 ? ! $actor->isBlocked()
                 : $scope->subject === DocumentSubject::Job && in_array($document->purpose, DocumentPurpose::PUBLIC_JOB, true));

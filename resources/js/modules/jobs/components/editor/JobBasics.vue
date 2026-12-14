@@ -97,7 +97,7 @@ async function addDepartment() {
       <JobField v-model="form.career_level" name="career_level" :label="t('jobForm.ui.career-level')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.experience_levels, 'code', form.career_level)" required />
       <JobField v-model="form.openings" name="openings" :label="t('jobForm.ui.open-positions')" :errors="errors"
-        :control="FormNumberInput" :min="1" :max="1000" :step="1" required />
+        :control="FormNumberInput" :min="1" :max="65535" :step="1" required />
       <JobField v-model="form.priority" name="priority" :label="t('jobForm.ui.recruitment-priority')" :errors="errors"
         :control="FormSelect" :options="enumRows(options.priorities, t, 'common.priority.')" required />
       <JobField v-model="form.department_id" name="department_id" :label="t('jobForm.ui.department')" :errors="errors"

@@ -2,12 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\Companies\Company;
 use App\Models\Geography\City;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Services\JobCategories\ReferenceCatalog;
 use Database\Seeders\Support\FactoryCompanyCopy;
-use Database\Seeders\Support\LegacyCompanyFixtures;
+use Database\Seeders\Support\InitialAccounts;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -40,7 +39,6 @@ final class DevelopmentCompanyProfilesSeeder extends Seeder
             return;
         }
 
-        LegacyCompanyFixtures::recognize();
         $industries = ReferenceEntry::query()->where('kind', 'industries')->where('active', true)->get()->keyBy('code');
         $languages = ReferenceEntry::query()->where('kind', 'languages')->where('active', true)
             ->whereIn('code', ['lt', 'en'])->pluck('code')->all();
@@ -48,24 +46,18 @@ final class DevelopmentCompanyProfilesSeeder extends Seeder
             ->whereIn('name', array_column(self::OFFICES, 0))->whereHas('region', fn ($query) => $query->whereIn('code', array_column(self::OFFICES, 1)))
             ->with('region')->get()->keyBy(fn (City $city) => $city->region->code.'|'.$city->name);
 
-        $companies = Company::query()->whereHas('user', fn ($query) => $query->employers()->accountAvailable()->where('is_demo', true)
-            ->where('email', 'not like', '%@companies.demo.jobboard.test'))
+        $companies = InitialAccounts::companies()
             ->select('id')->lazyById(50);
         foreach ($companies as $row) {
             DB::transaction(function () use ($row, $cities, $industries, $languages): void {
-                $company = Company::query()->whereKey($row->id)->whereHas('user', fn ($query) => $query->employers()->accountAvailable()->where('is_demo', true))
+                $company = InitialAccounts::companies()->whereKey($row->id)
                     ->lockForUpdate()->first();
                 if (! $company) {
                     return;
                 }
                 $page = url('/companies/'.rawurlencode($company->slug));
-                // This was the original Faker website on Tech Corp before company media changed its timestamp.
-                if ($company->slug === 'tech-corp' && $company->website === 'http://leuschke.net/'
-                    && $company->user()->where('email', config('identity.development_sign_in.employer.email'))->exists()) {
-                    $company->update(['website' => $page]);
-                }
                 $profile = $company->publicProfile()->lockForUpdate()->firstOrNew();
-                if ($profile->demo_profile_seeded_at !== null) {
+                if ($profile->exists) {
                     return;
                 }
                 $index = hexdec(substr(hash('sha256', $company->slug), 0, 6));
@@ -126,7 +118,6 @@ final class DevelopmentCompanyProfilesSeeder extends Seeder
                         $profile->{$key} = $value;
                     }
                 }
-                $profile->demo_profile_seeded_at = now();
                 $profile->save();
             }, attempts: 3);
         }

@@ -10,7 +10,6 @@ import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import UiLink from '@/components/ui/UiLink.vue';
 import { previewMessage } from '@/localization/translationPreview';
 import { useLanguageStore } from '@/stores/language';
 import type { TranslationRow } from './api';
@@ -99,10 +98,10 @@ watch(() => props.row.key, () => {
     </fieldset>
     <div class="w-full min-w-0 rounded-lg border border-subtle bg-surface p-4" :class="width === 'compact' ? 'max-w-xs' : 'max-w-none'"
       :lang="row.locale" :dir="direction" data-test="translation-preview-surface">
-      <UiButton icon="view" v-if="context === 'button'" disabled><span class="whitespace-normal wrap-anywhere">{{ display }}</span></UiButton>
+      <span v-if="context === 'button'" class="ui-button inline-flex items-center gap-2 whitespace-normal wrap-anywhere"><UiIcon name="view" decorative />{{ display }}</span>
       <FormField icon="languages" v-else-if="context === 'field'" id="translation-preview-control" :label="display" readonly><FormInput /></FormField>
       <UiBadge v-else-if="context === 'badge'" :variant="statusTone(row.status)"><span class="wrap-anywhere">{{ display }}</span></UiBadge>
-      <UiLink v-else-if="context === 'navigation'" purpose="text" disabled><span class="wrap-anywhere">{{ display }}</span></UiLink>
+      <span v-else-if="context === 'navigation'" class="wrap-anywhere text-info underline">{{ display }}</span>
       <FormField icon="view" v-else-if="context === 'validation'" id="translation-preview-invalid" :label="t('admin.translations.previewField')" :error="display" readonly>
         <FormInput />
       </FormField>

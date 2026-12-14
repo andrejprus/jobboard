@@ -36,7 +36,7 @@ const { text: t } = useLanguageStore();
         <FormSelect v-model="form.priority" :options="jobPriorities.map((value) => ({ value, label: t('common.priority.' + value) }))" />
       </FormField>
       <FormField icon="statistics" :label="t('employer.ui.number-of-openings')" required name="openings" :error="errors.openings" :loading="saving">
-        <FormInput v-model.number="form.openings" type="number" min="1" max="10000" />
+        <FormInput v-model.number="form.openings" type="number" min="1" max="65535" />
       </FormField>
       <FormField icon="candidates" :label="t('common.ui.responsible-recruiter')" name="assigned_to" :error="errors.assigned_to" :loading="saving" class="sm:col-span-2">
         <FormSelect v-model="form.assigned_to">

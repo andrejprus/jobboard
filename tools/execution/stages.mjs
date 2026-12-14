@@ -42,7 +42,7 @@ export const stages = {
     'shared-styles': stage([npm('check:styles'), [process.execPath, 'tools/assets/document-styles.mjs', '--check']], [
         feature('LocalizationDocumentsTest.php'), browser('premium-visual-audit', 'platform-theme', 'changelog'),
     ]),
-    'role-preview': stage([feature('Account/HostedPreviewTest.php')], [browser('account', 'login-roles')]),
+    'account-sessions': stage([feature('Account/RegularSessionTest.php')], [browser('account', 'login-roles')]),
     'search-layout': stage([npm('check:styles'), npm('check:types')], [browser('jobs-layout-refactor')]),
     geography: stage([feature('GeographyApiTest.php', 'GeographyImportTest.php', 'RegionLabelsTest.php')], [
         ['python3', 'tools/geography/verify.py'], browser('geography', 'public-job-discovery'),
@@ -160,7 +160,7 @@ const taskOverrides = {
     'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',
     'JOB-009': 'occupation-tree', 'JOB-010': 'occupation-tree',
     'REL-012': 'mobile-release', 'REL-013': 'mobile-release', 'REL-014': 'release-journal', 'REL-015': 'mobile-release', 'REL-016': 'mobile-release', 'REL-017': 'deployment',
-    'JOB-061': 'public-pages', 'UI-064': 'mobile-release', 'UI-065': 'public-pages', 'UI-066': 'place-labels', 'UI-067': 'public-pages', 'UI-068': 'regional-jobs', 'UI-069': 'mobile-release', 'UI-070': 'regional-jobs', 'UI-071': 'regional-jobs', 'UI-072': 'regional-jobs', 'UI-073': 'regional-jobs', 'UI-074': 'public-pages', 'UI-075': 'input-actions', 'UI-076': 'release-journal', 'UI-077': 'release-journal', 'UI-078': 'release-journal', 'UI-079': 'release-journal', 'UI-080': 'release-journal', 'UI-081': 'release-journal', 'UI-082': 'admin', 'UI-083': 'admin',
+    'JOB-061': 'public-pages', 'UI-064': 'mobile-release', 'UI-065': 'public-pages', 'UI-066': 'place-labels', 'UI-067': 'public-pages', 'UI-068': 'regional-jobs', 'UI-069': 'mobile-release', 'UI-070': 'regional-jobs', 'UI-071': 'regional-jobs', 'UI-072': 'regional-jobs', 'UI-073': 'regional-jobs', 'UI-074': 'public-pages', 'UI-075': 'input-actions', 'UI-076': 'release-journal', 'UI-077': 'release-journal', 'UI-078': 'release-journal', 'UI-079': 'release-journal', 'UI-080': 'release-journal', 'UI-081': 'release-journal', 'UI-082': 'admin', 'UI-083': 'admin', 'UI-084': 'admin', 'UI-085': 'admin', 'AUDIT-090': 'authentication', 'UI-088': 'authentication', 'UI-096': 'authentication', 'UI-095': 'authentication', 'UI-094': 'authentication', 'UI-093': 'authentication', 'UI-092': 'authentication', 'UI-091': 'authentication', 'UI-090': 'authentication', 'UI-089': 'authentication', 'UI-087': 'authentication', 'UI-086': 'authentication',
     'UI-058': 'page-composition',
     'UI-056': 'contact-design', 'UI-057': 'vue-views', 'QA-090': 'vue-views',
     'UI-055': 'policy-pages',
@@ -174,7 +174,7 @@ const taskOverrides = {
     'ADMIN-002': 'seeders', 'ADMIN-003': 'settings-revisions', 'ADMIN-004': 'platform-quality',
     'EMPLOYER-004': 'company-management', 'PUBLIC-003': 'company-management', 'DB-006': 'company-management', 'UI-015': 'header-language',
     'REL-009': 'deployment', 'REL-010': 'release-journal', 'JOB-039': 'salary-search',
-    'I18N-039': 'header-selected-language', 'GEO-039': 'regional-jobs', 'AUTH-003': 'role-preview', 'UI-039': 'search-layout',
+    'I18N-039': 'header-selected-language', 'GEO-039': 'regional-jobs', 'AUTH-003': 'account-sessions', 'UI-039': 'search-layout',
     'UI-017': 'section-layouts', 'UI-018': 'header-selected-language',
     'UI-027': 'navigation-actions', 'UI-028': 'guest-header', 'REL-001': 'deployment',
     'VAL-003': 'platform-forms', 'VAL-004': 'platform-forms', 'UI-011': 'platform-theme', 'UI-012': 'premium-visual',

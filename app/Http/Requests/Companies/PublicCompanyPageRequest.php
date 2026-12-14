@@ -18,8 +18,8 @@ use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Rules\Companies\CompanyFields;
-use App\Rules\JobCategories\OccupationPath;
 use App\Rules\Fields;
+use App\Rules\JobCategories\OccupationPath;
 use App\Support\MinorUnits;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
@@ -68,7 +68,7 @@ class PublicCompanyPageRequest extends PublicPageRequest
             'id' => Fields::id()->nullable(),
             'country_code' => Fields::countryCode()->nullable()->rule(Rule::exists(Country::class, 'code')->where('is_active', true)),
             'region_id' => Fields::id()->nullable()->rule(Rule::exists(Region::class, 'id')->where('is_active', true)),
-            'city_ids' => ['sometimes', 'array', 'min:1', 'max:20', Rule::exists(City::class, 'id')->where('is_active', true)],
+            'city_ids' => ['sometimes', 'array', 'min:1', Rule::exists(City::class, 'id')->where('is_active', true)],
             'city_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
             'industry_id' => ['nullable', 'integer', 'min:1', $this->reference('industries')],
             'ownership_type_id' => ['nullable', 'integer', 'min:1', $this->reference('ownership_types')],
@@ -90,7 +90,7 @@ class PublicCompanyPageRequest extends PublicPageRequest
             'specialization_id' => ['nullable', 'integer', 'min:1', $this->reference('positions')],
             'job_type_id' => Fields::id()->nullable()->rule(Rule::exists(JobType::class, 'id')),
             'contract_type' => ['nullable', 'string', 'max:100', $this->reference('contract_types', 'code')],
-            'language_codes' => ['sometimes', 'array', 'min:1', 'max:12', $this->reference('languages', 'code')],
+            'language_codes' => ['sometimes', 'array', 'min:1', $this->reference('languages', 'code')],
             'language_codes.*' => ['required', 'string', 'max:12', 'distinct'],
             'salary_policy' => ['nullable', Rule::enum(SalaryTransparency::class)],
             'salary_currency' => [...$salary, 'nullable', 'string', 'size:3', $this->reference('currencies', 'code')],
@@ -103,7 +103,7 @@ class PublicCompanyPageRequest extends PublicPageRequest
             $rules[$flag] = FluentRule::boolean()->nullable();
         }
         foreach (PublicCompanyFilters::REFERENCE_LISTS as $field => $kind) {
-            $rules[$field] = ['sometimes', 'array', 'min:1', 'max:20', $this->reference($kind)];
+            $rules[$field] = ['sometimes', 'array', 'min:1', $this->reference($kind)];
             $rules[$field.'.*'] = ['required', 'integer', 'min:1', 'distinct'];
         }
 

@@ -25,7 +25,7 @@ final class RecruitmentDocumentFactory extends Factory
         return [
             'job_id' => JobListing::factory()->published(),
             'purpose' => DocumentPurpose::JobDescription,
-            'name' => 'DEMONSTRATION SAMPLE · Job description',
+            'name' => 'RECRUITMENT · Job description',
             'sample_key' => 'factory.'.Str::uuid(),
             'mime' => DocumentContent::PDF,
         ];
@@ -42,7 +42,7 @@ final class RecruitmentDocumentFactory extends Factory
 
         return $this->afterMaking(static function (RecruitmentDocument $item) use ($contents): void {
             if (! app()->environment('local', 'testing')) {
-                throw new RuntimeException('Sample recruitment documents require a demonstration environment.');
+                throw new RuntimeException('Sample recruitment documents require a local or testing environment.');
             }
             $job = JobListing::query()->with(RecruitmentSamples::relations())->findOrFail($item->job_id);
             $scope = new DocumentScope(DocumentSubject::Job, $job, $job->company_id, $job->company->user_id, [$item->purpose], jobId: $job->id);

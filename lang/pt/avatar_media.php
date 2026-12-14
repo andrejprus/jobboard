@@ -6,6 +6,6 @@ return [
     'invalid_image' => 'Escolha uma imagem JPEG, PNG ou WebP válida.',
     'duplicate' => 'Já existe uma imagem com o mesmo conteúdo no catálogo.',
     'write_failed' => 'Não foi possível guardar a imagem.',
-    'unavailable' => 'Esta imagem não está disponível para novas atribuições a contas de demonstração.',
+    'unavailable' => 'Esta imagem já não pode ser atribuída.',
     'catalog_unavailable' => 'Prepare o pacote local de avatares Tabler antes de sincronizar.',
 ];

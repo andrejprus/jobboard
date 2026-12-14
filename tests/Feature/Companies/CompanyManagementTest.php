@@ -19,6 +19,20 @@ final class CompanyManagementTest extends TestCase
 
     private const API = '/api/v1/employer/company';
 
+    public function test_editable_departments_survive_full_profile_round_trip(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $departments = array_map(fn (int $number) => ['name' => 'Team '.$number], range(1, 81));
+        $this->patchJson(self::API, ['profile_revision' => 0, 'departments' => $departments])
+            ->assertOk()->assertJsonCount(81, 'data.departments');
+        $saved = $this->getJson(self::API)->assertOk()->assertJsonCount(81, 'data.departments')->json('data');
+        $items = array_map(fn ($row) => ['id' => $row['id'], 'name' => $row['name']], $saved['departments']);
+        $items[0]['name'] = 'Renamed department';
+        $this->patchJson(self::API, ['profile_revision' => $saved['profile_revision'], 'departments' => $items])->assertOk();
+        $this->getJson(self::API)->assertOk()->assertJsonCount(81, 'data.departments')
+            ->assertJsonFragment(['name' => 'Renamed department'])->assertJsonFragment(['name' => 'Team 81']);
+    }
+
     public function test_manager_saves_related_sections_and_private_fields_via_the_existing_endpoint(): void
     {
         $owner = $this->employer();

@@ -66,8 +66,7 @@ const additions = computed(() => locationFields.flatMap(({ field, kind }) => {
     const value = locationChoice.value[field];
     return value === null || form[`preferred_${kind}`].includes(value) ? [] : [{ field, kind, value }];
 }));
-const canAddLocation = computed(() => additions.value.length > 0
-    && additions.value.every(({ kind }) => form[`preferred_${kind}`].length < 20));
+const canAddLocation = computed(() => additions.value.length > 0);
 
 const locationFieldIds = {
     preferred_countries: 'preferred_countries', preferred_regions: 'preferred_countries-region',

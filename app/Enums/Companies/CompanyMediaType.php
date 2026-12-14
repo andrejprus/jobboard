@@ -14,8 +14,6 @@ enum CompanyMediaType: string
     case Event = 'event';
     case Product = 'product';
 
-    public const int OFFICE_PHOTO_LIMIT = 16;
-
     public function isGallery(): bool
     {
         return $this !== self::Logo && $this !== self::Cover;

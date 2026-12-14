@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn, horizontalOverflow } from './helpers';
+import { signIn, horizontalOverflow, waitForContentArrival } from './helpers';
 
 test('a candidate filters unread notices by URL and clears their unread count on mobile', async ({ page, browser, baseURL }) => {
     const subjects = ['Review the candidate account', 'Prepare for your next application'];
@@ -74,6 +74,7 @@ test('a candidate filters unread notices by URL and clears their unread count on
         await expect(item(subjects[1]).getByRole('link', { name: subjects[1], exact: true })).toHaveAttribute('href', '/account/security');
 
         expect(await horizontalOverflow(inbox)).toBe(0);
+        await waitForContentArrival(inbox);
         const accessibility = await new AxeBuilder({ page: inbox }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(accessibility.violations).toEqual([]);

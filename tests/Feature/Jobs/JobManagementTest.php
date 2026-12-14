@@ -16,7 +16,6 @@ use App\Models\Jobs\JobFormDraft;
 use App\Models\Jobs\JobListing;
 use App\Models\Jobs\RecruitmentJobDetail;
 use App\Models\Notifications\RecruitmentActivity;
-use App\Models\Settings\PlatformSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -36,11 +35,8 @@ final class JobManagementTest extends TestCase
 
         $url = self::API.'?view=management&lifecycle=paused';
         self::assertContains('publish', $this->getJson($url)->assertOk()->json('data.0.actions'));
-        JobListing::factory()->for($owner->company)->create();
-        PlatformSetting::set('max_active_jobs_per_employer', 1);
-        self::assertNotContains('publish', $this->getJson($url)->assertOk()->json('data.0.actions'));
-        $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'publish'])->assertUnprocessable();
-        PlatformSetting::set('max_active_jobs_per_employer', 0);
+        JobListing::factory()->count(32)->for($owner->company)->create();
+        self::assertContains('publish', $this->getJson($url)->assertOk()->json('data.0.actions'));
         CompanyAdminReview::query()->insert([
             'company_id' => $owner->company->id, 'status' => 'restricted', 'publishing_restricted' => true,
         ]);
@@ -61,6 +57,20 @@ final class JobManagementTest extends TestCase
         self::assertNotContains('edit', $archivedActions);
         self::assertNotContains('assign', $archivedActions);
         self::assertContains('copy', $archivedActions);
+    }
+
+    public function test_a_company_can_publish_each_position_and_pause_its_entire_selection(): void
+    {
+        $owner = $this->employer();
+        $jobs = JobListing::factory()->count(31)->for($owner->company)->create(['paused_at' => now()]);
+        Sanctum::actingAs($owner);
+        foreach ($jobs as $job) {
+            $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'publish'])->assertOk();
+        }
+        $this->getJson(self::API.'?view=management&lifecycle=active')->assertOk()->assertJsonPath('meta.total', $jobs->count());
+        $this->postJson(self::API.'/bulk-actions', ['job_ids' => $jobs->modelKeys(), 'action' => 'pause'])
+            ->assertOk()->assertJsonPath('data.updated_count', $jobs->count());
+        $this->getJson(self::API.'?view=management&lifecycle=paused')->assertOk()->assertJsonPath('meta.total', $jobs->count());
     }
 
     public function test_management_drafts_search_only_personal_new_drafts(): void

@@ -1,5 +1,5 @@
 <script setup>
-defineProps(['settings', 'publication', 'emailVerificationComplete', 'publicLanguages', 'hostedPreviewAccounts']);
+defineProps(['settings', 'publication', 'emailVerificationComplete', 'publicLanguages']);
 </script>
 
 <template>
@@ -8,6 +8,4 @@ defineProps(['settings', 'publication', 'emailVerificationComplete', 'publicLang
   <component v-if="publication" is="script" id="initial-publication" type="application/json"
     :data-path="requestPath()" :data-locale="appLocale()">{{ json(publication) }}</component>
   <component v-if="publicLanguages" is="script" id="public-languages" type="application/json">{{ json(publicLanguages) }}</component>
-  <component v-if="localAccess()" is="script" id="development-sign-in" type="application/json">{{ json(developmentSignIn()) }}</component>
-  <component v-else-if="hostedPreviewAccounts" is="script" id="preview-sign-in" type="application/json">{{ json(hostedPreviewAccounts) }}</component>
 </template>

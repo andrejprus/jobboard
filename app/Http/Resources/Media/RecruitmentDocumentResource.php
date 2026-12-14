@@ -17,7 +17,6 @@ final class RecruitmentDocumentResource extends JsonResource
             'name' => $this->name,
             'mime' => $this->mime,
             'size_bytes' => $this->size_bytes,
-            'is_sample' => $this->sample_key !== null,
             'can_update' => $this->getAttribute('can_update'),
             'can_delete' => $this->getAttribute('can_delete'),
             'created_at' => $this->created_at->toISOString(),

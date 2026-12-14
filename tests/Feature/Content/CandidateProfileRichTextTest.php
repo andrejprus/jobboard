@@ -123,7 +123,7 @@ final class CandidateProfileRichTextTest extends TestCase
             ->assertJsonPath('data.history.0.type', 'education')->assertJsonCount(1, 'data.history');
     }
 
-    public function test_work_achievements_can_be_saved_as_bounded_list_and_use_the_existing_rich_text_projection(): void
+    public function test_work_achievements_can_be_saved_as_a_list_and_use_the_existing_rich_text_projection(): void
     {
         $candidate = $this->seeker();
         Sanctum::actingAs($candidate);
@@ -140,7 +140,6 @@ final class CandidateProfileRichTextTest extends TestCase
             ->assertOk()->assertJsonPath('data.details.achievement_items', $items);
         foreach ([
             [['name' => 'Not a list'], 'achievement_items'],
-            [array_fill(0, 51, 'Item'), 'achievement_items'],
             [[str_repeat('x', 501)], 'achievement_items.0'],
             [["Two\nlines"], 'achievement_items.0'],
             [array_fill(0, 11, str_repeat('x', 500)), 'achievement_items'],
@@ -155,6 +154,9 @@ final class CandidateProfileRichTextTest extends TestCase
             ->assertJsonPath('data.history.0.achievements_document.content.0.content.1.content.0.content.0.text', $items[1]);
 
         Sanctum::actingAs($candidate);
+        $many = array_map(fn (int $i) => "Result {$i}", range(1, 51));
+        $this->patchJson($entryUrl, ['data' => ['achievement_items' => $many]])->assertOk()
+            ->assertJsonPath('data.details.achievement_items', $many);
         $this->patchJson($entryUrl, ['data' => ['achievement_items' => []]])->assertOk()
             ->assertJsonPath('data.details.achievements', null)->assertJsonPath('data.details.achievements_document', null);
     }

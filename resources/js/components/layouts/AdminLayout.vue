@@ -1,7 +1,9 @@
 <script setup>
 import NavigationLink from '@/components/navigation/NavigationLink.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import { computed, nextTick, watch } from 'vue';
+import { computed, nextTick, provide, watch } from 'vue';
+import { selectSearchKey } from '@/components/forms/formContext';
+import FormSelectSearch from '@/components/forms/FormSelectSearch.vue';
 import { useRoute } from 'vue-router';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import WorkspaceAccountMenu from '@/components/navigation/WorkspaceAccountMenu.vue';
@@ -14,6 +16,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import WorkspaceLayout from './WorkspaceLayout.vue';
 
+provide(selectSearchKey, FormSelectSearch);
 const auth = useAuthStore();
 const route = useRoute();
 const copy = useCopy();

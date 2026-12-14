@@ -26,7 +26,7 @@ final class CandidateDirectoryRequest extends CompanyPageRequest
         }
 
         // The unversioned endpoint has historically accepted mixed lists of skill IDs.
-        if (is_array($skills) && count($skills) <= 50) {
+        if (is_array($skills)) {
             $skills = array_values(array_filter(array_map(static function (mixed $value): ?int {
                 if (! is_int($value) && (! is_string($value) || ! preg_match('/^\s*\d+\s*$/D', $value))) {
                     return null;
@@ -43,7 +43,7 @@ final class CandidateDirectoryRequest extends CompanyPageRequest
         return [
             ...parent::rules(),
             ...CandidateSearchFilters::rules(),
-            'compare_ids' => FluentRule::list()->sometimes()->min(2)->max(4)->each(Fields::id()->required()->distinct()),
+            'compare_ids' => FluentRule::list()->sometimes()->min(2)->children(['*' => Fields::id()->required()->distinct()]),
         ];
     }
 

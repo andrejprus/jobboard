@@ -57,7 +57,7 @@ watch(version, (selected) => {
         </UiButton>
         <FormField icon="resume" v-if="showUpload" :id="fileId" name="resume_file" :label="t('jobs.application.resumeRequirements')"
             :required="required && !resumes.length" :error="errors.resume_file ?? errors.resume" :disabled="disabled">
-            <FormFileUpload v-model="file" accept=".pdf,.docx" :max-size="10 * 1024 * 1024" :max-files="1" />
+            <FormFileUpload v-model="file" accept=".pdf,.docx" :max-size="10 * 1024 * 1024" />
         </FormField>
         <UiButton icon="resume" v-if="!allowUpload && loaded && !resumes.length" :to="{ name: 'candidate.resumes' }" variant="secondary" class="justify-self-start">
             {{ t('jobs.application.manageResumes') }}

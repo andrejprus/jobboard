@@ -19,6 +19,7 @@ export const authRegisterEmployer = () => '/v1/auth/register/employer' as const;
 export const authSessionsDestroy = (session: RouteKey) => `/v1/auth/sessions/${segment(session)}` as const;
 export const authSessionsDestroyOthers = () => '/v1/auth/sessions' as const;
 export const authSessionsIndex = () => '/v1/auth/sessions' as const;
+export const authSignInOptions = () => '/v1/auth/sign-in-options' as const;
 export const authTokensDestroy = (token: RouteKey) => `/v1/auth/tokens/${segment(token)}` as const;
 export const authTokensDestroyCurrent = () => '/v1/auth/tokens/current' as const;
 export const authTokensIndex = () => '/v1/auth/tokens' as const;

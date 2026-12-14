@@ -44,13 +44,15 @@ const { rows: results, loading: pending, failed: error, loadMore } = useOptionSe
     },
 );
 const ids = computed(() => Array.isArray(model.value) ? model.value : model.value == null ? [] : [model.value]);
+const selectedIds = computed(() => new Set(ids.value));
+const titles = computed(() => new Map(props.selected.filter(({ type }) => type === props.kind).map(({ id, title }) => [id, title])));
 const selections = computed(() => ids.value.map((value) => ({
     value,
-    label: added.value[value] ?? props.selected.find((option) => option.type === props.kind && option.id === value)?.title
+    label: added.value[value] ?? titles.value.get(value)
         ?? language.text('common.reference.unavailable'),
 })));
-const available = computed(() => results.value.filter(({ value }) => !ids.value.includes(value)));
-const limit = computed(() => ids.value.length >= (props.multiple ? 20 : 1));
+const available = computed(() => results.value.filter(({ value }) => !selectedIds.value.has(value)));
+const singleSelected = computed(() => !props.multiple && ids.value.length > 0);
 
 function choose(choice: Choice) {
     added.value[choice.value] = choice.label;
@@ -66,7 +68,7 @@ async function remove({ value: id }: Choice) {
 
 <template>
     <div class="form-stack">
-        <FormCombobox icon="portfolio" ref="selector" :id="id" :options="available" maxlength="150" :disabled="busy || limit" :filter="false" aria-autocomplete="list"
+        <FormCombobox icon="portfolio" ref="selector" :id="id" :options="available" maxlength="150" :disabled="busy || singleSelected" :filter="false" aria-autocomplete="list"
             :options-loading="pending" :aria-describedby="error ? `${id}-lookup-error` : undefined"
             :placeholder="t('candidate.records.fields.searchEvidence')" reset-on-select
             @open="focused = true" @close="focused = false" @search="term = $event" @more="loadMore" @select="choose">

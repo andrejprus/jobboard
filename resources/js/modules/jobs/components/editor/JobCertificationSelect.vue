@@ -15,15 +15,16 @@ const search = ref('');
 const applied = ref('');
 const remembered = shallowRef<Certification[]>([]);
 const source = useReferenceOptions(() => open.value ? 'certifications' : null, {
-    locale: () => language.current, query: applied, maxPages: 1,
+    locale: () => language.current, query: applied,
 });
 const searching = computed(() => search.value !== applied.value || source.loading.value);
 const options = computed(() => {
     const lookup = searching.value ? [] : source.options.value.map(({ id, label }) => ({ id, name: label }));
-    const visible = model.value.length >= 20 ? [] : [...(!search.value ? props.suggestions : []), ...lookup];
+    const visible = [...(!search.value ? props.suggestions : []), ...lookup];
+    const available = new Set([...model.value, ...visible.map(({ id }) => id)]);
     const entries = [...visible, ...remembered.value, ...props.selected];
     return Array.from(new Map(entries.map(({ id, name }) => [id, { value: id, label: name }])).values())
-        .filter(({ value }) => model.value.includes(value) || visible.some(({ id }) => id === value));
+        .filter(({ value }) => available.has(value));
 });
 
 watch(search, (text, _, onCleanup) => {
@@ -38,7 +39,8 @@ watch(() => language.current, () => { remembered.value = []; });
 
 function update(selection: unknown[]) {
     const values = selection.filter((value): value is number => typeof value === 'number');
-    remembered.value = options.value.filter(({ value }) => values.includes(value))
+    const chosen = new Set(values);
+    remembered.value = options.value.filter(({ value }) => chosen.has(value))
         .map(({ value, label }) => ({ id: value, name: label }));
     model.value = values;
 }

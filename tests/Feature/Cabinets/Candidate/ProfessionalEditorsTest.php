@@ -507,6 +507,59 @@ class ProfessionalEditorsTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors(['speaking']);
     }
 
+    public function test_profile_collections_preserve_all_choices_and_validate_the_last_item(): void
+    {
+        Sanctum::actingAs($this->seeker());
+        $industries = array_map(fn (int $number) => $this->reference('industries', 'branch-'.$number), range(1, 31));
+        $this->patchJson(self::API.'/preferences', ['preferred_industries' => $industries])
+            ->assertOk()->assertJsonPath('data.preferred_industries', $industries);
+
+        $links = array_map(fn (int $number) => 'https://example.test/work/'.$number, range(1, 12));
+        $this->patchJson(self::API.'/profile', [
+            'additional_professional_links' => $links,
+            'industry_ids' => $industries,
+        ])->assertOk();
+        $this->getJson(self::API.'/profile')->assertOk()
+            ->assertJsonPath('data.profile.additional_professional_links', $links)
+            ->assertJsonPath('data.profile.industry_ids', $industries);
+        $this->patchJson(self::API.'/profile', ['additional_professional_links' => [...$links, 'file:///private']])
+            ->assertUnprocessable()->assertJsonValidationErrors('additional_professional_links.12');
+        $cities = array_map(fn (int $number) => 'City '.$number, range(1, 31));
+        $this->patchJson(self::API.'/profile', ['preferences' => ['cities' => $cities]])->assertOk();
+        $this->patchJson(self::API.'/profile', ['preferences' => ['cities' => [...$cities, ['invalid']]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('preferences.cities.31');
+
+        $ids = Skill::factory()->count(51)->create()->modelKeys();
+        $this->postJson('/api/profile/skills', ['skills' => $ids])->assertOk()->assertJsonCount(51, 'skills');
+        $this->postJson('/api/profile/skills', ['skills' => [...$ids, $ids[0]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('skills.51');
+        $items = array_map(fn (int $number) => 'Released version '.$number, range(1, 51));
+        $this->entry('work', [
+            'company_name' => 'North Studio', 'job_title' => 'Engineer', 'start_date' => '2024-01-02',
+            'achievements' => $items, 'skill_ids' => $ids,
+        ])->assertCreated()->assertJsonPath('data.details.achievement_items', $items)
+            ->assertJsonPath('data.details.skill_ids', $ids);
+    }
+
+    public function test_portfolio_attachments_can_be_added_across_multiple_edits_and_removed_together(): void
+    {
+        $disk = Storage::fake('local');
+        Sanctum::actingAs($this->seeker());
+        $file = fn (int $number) => UploadedFile::fake()->create('review-'.$number.'.pdf', 12, 'application/pdf');
+        $entry = $this->entry('portfolio', [
+            'title' => 'Application redesign', 'visibility' => 'private',
+            'attachments' => array_map($file, range(1, 9)),
+        ])->assertCreated()->assertJsonCount(9, 'data.assets')->json('data');
+        $path = self::API.'/profile/entries/'.$entry['id'];
+        $assets = $this->post($path, [
+            '_method' => 'PATCH', 'data' => ['attachments' => [$file(10)]],
+        ], ['Accept' => 'application/json'])->assertOk()->assertJsonCount(10, 'data.assets')->json('data.assets');
+        $this->get($assets[9]['url'])->assertDownload('review-10.pdf');
+        $this->patchJson($path, ['data' => ['remove_asset_ids' => array_column($assets, 'id')]])
+            ->assertOk()->assertJsonCount(0, 'data.assets');
+        $this->assertSame([], $disk->allFiles('career-portfolio'));
+    }
+
     public function test_portfolio_attachments_are_private_storage_and_scoped_to_the_owner(): void
     {
         Storage::fake('local');

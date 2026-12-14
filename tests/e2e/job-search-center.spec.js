@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { checkPublicLocales, signIn, horizontalOverflow, sessionHeaders } from './helpers';
+import { checkPublicLocales, signIn, horizontalOverflow, sessionHeaders, waitForContentArrival } from './helpers';
 
 const fixture = 'Platform Engineer E2E';
 
@@ -27,6 +27,7 @@ test('desktop search restores URL filters and the quick preview through browser 
     await expect(panel.getByText('Hybrid', { exact: true })).toBeVisible();
     await expect(panel.getByText(/EUR.*Monthly · Gross/)).toBeVisible();
     await expect(panel.getByRole('heading', { name: 'Quick preview', exact: true })).toBeFocused();
+    await waitForContentArrival(page);
     const accessibility = await new AxeBuilder({ page }).include('.job-search-center')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);
@@ -111,12 +112,14 @@ test('medium screens keep the vacancy in a keyboard-operated drawer and reuse it
     const drawer = page.getByRole('dialog', { name: 'Quick preview' });
     const drawerTitle = drawer.getByRole('heading', { name: 'Quick preview', exact: true });
     await expect(drawerTitle).toBeFocused();
+    await expect(drawer).toHaveAttribute('data-placement', 'center');
     await expect(drawer.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
     await expect(drawer.getByText('Hybrid', { exact: true })).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Quick preview' })).toHaveCount(0);
     expect(Object.fromEntries(new URL(page.url()).searchParams)).toMatchObject({
         q: fixture, work_mode: 'hybrid', lang: 'en', preview: slug,
     });
+    await waitForContentArrival(page);
     const accessibility = await new AxeBuilder({ page }).include('dialog[open]')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);
@@ -305,6 +308,7 @@ test('mobile candidate opens the filter drawer and restores a saved search', asy
     const drawer = page.getByRole('dialog', { name: 'Search filters' });
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole('button', { name: 'Apply filters', exact: true })).toBeInViewport();
+    await waitForContentArrival(page);
     const accessibility = await new AxeBuilder({ page }).include('dialog[open]')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);

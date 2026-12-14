@@ -178,7 +178,7 @@ async function save() {
                     </FormField>
                 </div>
                 <FormField v-if="mode === 'upload'" id="candidate-resume-file" name="file" :label="t('resumes.library.file')" :error="errors.file" required :disabled="pending">
-                    <FormFileUpload v-model="file" accept=".pdf,.docx" :max-size="10485760" :max-files="1" dropzone />
+                    <FormFileUpload v-model="file" accept=".pdf,.docx" :max-size="10485760" dropzone />
                 </FormField>
                 <ResumeBuilder v-else v-model="content" v-model:template="template" v-model:step="step" :occupation="occupation"
                     :language="language" :errors="errors" :disabled="pending" />

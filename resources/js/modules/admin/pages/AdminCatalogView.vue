@@ -1,4 +1,6 @@
 <script setup>
+import UiAlert from '@/components/feedback/UiAlert.vue';
+import AdminCatalogEditor from '../components/AdminCatalogEditor.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import CatalogIdentity from '../components/CatalogIdentity.vue';
@@ -18,7 +20,7 @@ import { exportUsers as downloadUsers, listCatalog } from '@/modules/admin/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import AdminRecordDetail from '../components/AdminRecordDetail.vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -51,6 +53,22 @@ const definition = computed(() => props.page === 'verification' ? { ...catalogs.
 const pagination = reactive({ page: 1, sort: undefined, direction: 'desc' });
 const sort = computed(() => ({ key: pagination.sort, dir: pagination.direction }));
 const selected = ref(null);
+const creating = ref(false);
+const notice = ref('');
+const editorKind = computed(() => props.page === 'verification' ? 'companies' : props.page);
+const canCreate = computed(() => auth.can('admin.users.roles')
+    && ['users', 'candidates', 'companies', 'jobs'].includes(editorKind.value));
+
+async function refreshRecords(action) {
+    selected.value = null;
+    creating.value = false;
+    notice.value = action;
+    if (action === 'removed' && pagination.page > 1 && data.value?.length === 1) pagination.page--;
+    if (action === 'created') pagination.page = 1;
+    selectedIds.value = [];
+    await load();
+}
+
 const showCompanyQuality = ref(false);
 const applied = ref({});
 const selectedIds = ref([]);
@@ -191,6 +209,8 @@ async function mediaError(failure) {
 
 watch([() => props.page, referenceId], () => {
     pagination.sort = undefined;
+    creating.value = false;
+    notice.value = '';
     pagination.direction = 'desc';
     cancelExportCount();
     applyQuery({ search: '', filters: { status: definition.value.preset ?? '', moderation_status: '', role: '' } });
@@ -200,14 +220,18 @@ watch([() => props.page, referenceId], () => {
 
 <template>
   <UiRegion as="section" class="space-y-4">
-    <PageHeader :title="copy.pages[page].title" :description="copy.pages[page].description">
-      <template v-if="canExport || page === 'companies'" #actions>
+    <AdminPageHeader :title="copy.pages[page].title" :description="copy.pages[page].description">
+      <template v-if="canCreate || canExport || page === 'companies'" #actions>
+        <UiButton v-if="canCreate" icon="add" aria-haspopup="dialog" :disabled="loading"
+          @click="notice = ''; creating = true">{{ uiText('admin.ui.add-entry') }}</UiButton>
         <UiButton v-if="canExport" icon="export" variant="secondary" :loading="countingExport" @click="confirmCatalogExport">{{ uiText('admin.ui.export-csv') }}</UiButton>
         <UiButton v-if="page === 'companies'" icon="audit" variant="secondary" :aria-expanded="showCompanyQuality" @click="showCompanyQuality = !showCompanyQuality">
           {{ uiText('company.management.quality') }}
         </UiButton>
       </template>
-    </PageHeader>
+    </AdminPageHeader>
+    <UiAlert v-if="notice" variant="success" :message="uiText(notice === 'removed' ? 'admin.catalog.removed' : 'admin.record.feedback.saved')" announce />
+    <AdminCatalogEditor v-if="creating && canCreate" :kind="editorKind" @saved="refreshRecords('created')" @close="creating = false" />
     <TaxonomyContext v-if="referenceId" :entry="referenceId" :catalog="page" />
     <CompanyQualityPanel v-if="page === 'companies' && showCompanyQuality" />
 
@@ -275,6 +299,6 @@ watch([() => props.page, referenceId], () => {
       </template>
     </UiDataTable>
 
-    <AdminRecordDetail v-if="selected" :key="`${page}-${selected.id}`" :path="definition.detail" :row="selected" @close="selected = null" @updated="load" />
+    <AdminRecordDetail v-if="selected" :key="`${page}-${selected.id}`" :path="definition.detail" :row="selected" @close="selected = null" @removed="refreshRecords('removed')" @updated="load" />
   </UiRegion>
 </template>

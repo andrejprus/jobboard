@@ -6,8 +6,8 @@ use App\Data\CandidateProfiles\ProfileEntryChanges;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Skills\Skill;
 use App\Rules\CandidateProfiles\ProfileSchema;
-use App\Rules\JobCategories\OccupationPath;
 use App\Rules\CandidateProfiles\ProfileTaxonomy;
+use App\Rules\JobCategories\OccupationPath;
 use App\Rules\Resumes\ResumeFields;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Support\CandidateProfiles\ProfileInput;
@@ -55,7 +55,7 @@ abstract class ProfileEntryPayloadRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['data' => FluentRule::array()->required()->max(64)];
+        return ['data' => FluentRule::array()->required()];
     }
 
     public function after(): array
@@ -98,7 +98,7 @@ abstract class ProfileEntryPayloadRequest extends FormRequest
                     $changed['certification_id'] = (int) $changed['certification_id'];
                 }
                 if ($type === 'work') {
-                    $changed = OccupationPath::codes($changed,$stored);
+                    $changed = OccupationPath::codes($changed, $stored);
                 }
                 if ($type === 'work' && array_key_exists('achievement_items', $changed)) {
                     $changed['achievements_document'] = WorkAchievements::document($changed['achievement_items'] ?? []);
@@ -106,7 +106,7 @@ abstract class ProfileEntryPayloadRequest extends FormRequest
                     unset($changed['achievement_items']);
                 }
                 $changed = RichTextDocument::withPlainFields($changed, ProfileSchema::ENTRY_NARRATIVE_LIMITS[$type] ?? []);
-                $this->changes = new ProfileEntryChanges($changed, array_keys($rules));
+                $this->changes = new ProfileEntryChanges($changed, ProfileSchema::fieldNames($rules));
             } catch (ValidationException $exception) {
                 throw ProfileInput::entryErrors($type, $exception->errors());
             }

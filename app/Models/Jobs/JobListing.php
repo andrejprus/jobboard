@@ -286,12 +286,6 @@ class JobListing extends Model
     }
 
     /** @param Builder<self> $query */
-    public function scopeWithoutDemoEmployers(Builder $query): void
-    {
-        $query->whereRelation('company.user', 'is_demo', false);
-    }
-
-    /** @param Builder<self> $query */
     public function scopeWithIndexableEmployer(Builder $query): void
     {
         $query->withDiscoverableEmployer(indexableOnly: true);

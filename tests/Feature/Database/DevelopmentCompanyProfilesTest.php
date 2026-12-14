@@ -15,7 +15,7 @@ final class DevelopmentCompanyProfilesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_profiles_upgrade_the_old_factory_cohort_and_keep_editorial_changes_on_repeat(): void
+    public function test_public_profiles_fill_the_initial_workspace_and_keep_editorial_changes_on_repeat(): void
     {
         $disk = Storage::fake('local');
         $this->seed(SystemReferencesSeeder::class);
@@ -23,12 +23,12 @@ final class DevelopmentCompanyProfilesTest extends TestCase
         $this->freezeSecond();
         $techOwner = User::factory()->employer()->create(['name' => 'Test Employer', ...config('identity.development_sign_in.employer')]);
         $tech = Company::factory()->for($techOwner)->create(['name' => 'Tech Corp', 'slug' => 'tech-corp']);
-        $oldOwner = User::factory()->employer()->create(['email' => 'old@example.org']);
+        $oldOwner = User::factory()->employer()->create(['email' => 'owner-1@jobboard.test']);
         $legacy = Company::factory()->for($oldOwner)->create(['name' => 'Old Works', 'slug' => 'old-works-aB43']);
         JobListing::factory()->count(2)->for($legacy)->create();
         $other = Company::factory()->for(User::factory()->employer()->create(['email' => 'authored@example.org']))->create(['name' => 'Real Works', 'slug' => 'real-works-1234']);
         $original = $other->refresh()->getAttributes();
-        $edited = Company::factory()->for(User::factory()->employer()->demo()->create())->create([
+        $edited = Company::factory()->for(User::factory()->employer()->create(['email' => 'owner-2@jobboard.test']))->create([
             'description' => 'Tekstą sukūrė pati įmonė.', 'website' => 'https://custom.example',
         ]);
         $edited->publicProfile()->create(['public_address' => 'Savininko adresas', 'mission' => 'Savininko tekstas', 'employee_count' => 0]);
@@ -49,7 +49,7 @@ final class DevelopmentCompanyProfilesTest extends TestCase
         }
         self::assertStringContainsString('programas', $tech->description);
         self::assertStringEndsWith('.example', $profile->public_email);
-        self::assertTrue($oldOwner->refresh()->is_demo);
+        self::assertSame($oldOwner->id, $legacy->refresh()->user_id);
         self::assertNotNull($legacy->refresh()->publicProfile->products_services);
         foreach ([$tech, $legacy, $edited->refresh()] as $company) {
             $logo = $this->getJson('/api/v1/public/companies/'.$company->slug)->assertOk()->json('data.logo');
@@ -59,7 +59,7 @@ final class DevelopmentCompanyProfilesTest extends TestCase
         }
         self::assertSame($original, $other->refresh()->getAttributes());
         self::assertNull($other->publicProfile);
-        self::assertFalse($other->user->is_demo);
+        self::assertSame('authored@example.org', $other->user->email);
         self::assertSame('Tekstą sukūrė pati įmonė.', $edited->description);
         self::assertSame('https://custom.example', $edited->website);
         self::assertSame(0, $edited->publicProfile->employee_count);
@@ -75,14 +75,14 @@ final class DevelopmentCompanyProfilesTest extends TestCase
         $this->seed(DevelopmentCompanyProfilesSeeder::class);
         self::assertSame($attributes, $profile->refresh()->getAttributes());
         self::assertSame('Naujas įmonės tekstas', $tech->refresh()->description);
-        self::assertSame(url('/companies/tech-corp'), $tech->website);
+        self::assertSame('http://leuschke.net/', $tech->website);
         self::assertSame($files, $disk->allFiles());
     }
 
-    public function test_force_cannot_seed_demo_company_profiles_or_images_in_production(): void
+    public function test_force_cannot_seed_company_profiles_or_images_in_production(): void
     {
         $disk = Storage::fake('local');
-        $company = Company::factory()->for(User::factory()->employer()->demo()->create())->create();
+        $company = Company::factory()->for(User::factory()->employer()->create())->create();
         $attributes = $company->refresh()->getAttributes();
         $this->app->detectEnvironment(static fn () => 'production');
 

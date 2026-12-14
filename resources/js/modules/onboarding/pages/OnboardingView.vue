@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import FormStepper from '@/components/forms/FormStepper.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
-import UiProgress from '@/components/feedback/UiProgress.vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import OnboardingSummary from '../components/OnboardingSummary.vue';
+import '../../../../scss/components/_onboarding.scss';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -27,6 +28,7 @@ const context = computed<OnboardingContext>(() => ({
 }));
 const { data, error, loading, saving, activeStep, refresh, save } = useOnboarding(context);
 const feedback = ref('');
+watch(context, () => { feedback.value = ''; });
 const dashboard = computed(() => ({
     name: props.audience + '.dashboard',
     query: { company_id: data.value?.company_id ?? context.value.companyId },
@@ -41,6 +43,8 @@ const statusLabels = computed(() => ({
 const statusTones = { pending: 'neutral', done: 'success', skipped: 'neutral', submitted: 'info', unavailable: 'neutral' };
 const steps = computed(() => (data.value?.steps ?? []).map(({ id, status }) => ({
     value: id,
+    icon: onboardingSteps[id].icon,
+    help: onboardingSteps[id].help,
     label: t(onboardingSteps[id].title),
     status: statusLabels.value[status],
     tone: statusTones[status],
@@ -71,44 +75,35 @@ async function act(operation: 'skip' | 'review' | 'finish') {
 </script>
 
 <template>
-    <PageHeader :title="t('onboarding.title')" :description="t('onboarding.description')">
-        <template #actions>
-            <UiButton icon="dashboard" :to="dashboard" variant="secondary">{{ t('onboarding.dashboard') }}</UiButton>
-        </template>
-    </PageHeader>
+    <OnboardingSummary :audience="audience" :dashboard="dashboard" :value="resolved" :total="available.length"
+        :finished="completed" :loading="loading && !data" />
 
     <StateBlock v-if="error" state="error" :message="error" :action-label="t('common.retry')" @action="refresh" />
     <StateBlock v-else-if="loading && !data" state="loading" />
     <StateBlock v-else-if="!steps.length" :title="t('onboarding.companyNeeded')">
         <template #action><UiButton icon="add" :to="{ name: 'employer.company', query: { setup: '1' } }">{{ t('employer.ui.create-company') }}</UiButton></template>
     </StateBlock>
-    <UiCard v-else-if="completed">
-        <UiRegion layout="flow">
-            <UiHeading as="h2">{{ t('onboarding.finished') }}</UiHeading>
-            <UiText inherit class="text-secondary">{{ t('onboarding.finishedDescription') }}</UiText>
-            <UiButton icon="dashboard" :to="dashboard" class="justify-self-start">{{ t('onboarding.dashboard') }}</UiButton>
-        </UiRegion>
-    </UiCard>
-    <UiRegion v-else class="min-w-0 space-y-5">
-        <UiCard variant="surface" as="div" class="p-4">
-            <UiProgress :value="resolved" :max="available.length" :label="t('onboarding.progress')" show-value />
-        </UiCard>
-
-        <FormStepper v-model="activeStep" :steps="steps" :label="t('onboarding.title')" :loading="loading"
-            :disabled="saving" :before-change="visit" focus-on-change>
+    <UiRegion v-else-if="!completed" class="onboarding-workspace">
+        <FormStepper :key="data?.company_id ?? audience" v-model="activeStep" :steps="steps" :label="t('onboarding.title')"
+            class="onboarding-steps" :loading="loading" :disabled="saving" :before-change="visit" focus-on-change>
             <template #step-status="{ step }">
                 <UiBadge :variant="step.tone" size="sm">{{ step.status }}</UiBadge>
             </template>
-            <template #default="{ step }">
-                <UiCard variant="surface" as="div" v-if="selected" class="min-w-0 space-y-3 p-4 sm:p-5">
-                    <UiRegion layout="actions" class="items-baseline justify-between">
-                        <UiHeading as="h2" class="wrap-anywhere">{{ step.label }}</UiHeading>
-                        <UiText as="span" inherit class="text-sm text-secondary">{{ selected.required ? t('onboarding.required') : t('onboarding.optional') }}</UiText>
+            <template #default="{ step, index }">
+                <UiCard v-if="selected" :key="step.value" variant="surface" as="div" class="onboarding-focus">
+                    <UiRegion layout="toolbar">
+                        <UiIcon :name="step.icon" size="category" class="onboarding-glyph" decorative />
+                        <UiBadge :variant="step.tone">{{ step.status }}</UiBadge>
                     </UiRegion>
-                    <UiText inherit v-if="selected.id === 'privacy'" class="text-sm text-secondary">{{ t('onboarding.privacyHelp') }}</UiText>
-                    <UiText inherit v-if="selected.id === 'verification'" class="text-sm text-secondary">{{ t('onboarding.verificationHelp') }}</UiText>
+                    <UiRegion class="space-y-2">
+                        <UiText as="span" inherit class="text-sm font-semibold text-secondary">
+                            {{ index + 1 }} / {{ steps.length }} · {{ selected.required ? t('onboarding.required') : t('onboarding.optional') }}
+                        </UiText>
+                        <UiHeading as="h2" size="lg" class="wrap-anywhere">{{ step.label }}</UiHeading>
+                        <UiText v-if="step.help" inherit class="text-secondary">{{ t(step.help) }}</UiText>
+                    </UiRegion>
                     <UiRegion layout="actions" class="items-center">
-                        <UiButton icon="forward" :to="destination(selected.id, data?.company_id, selected.status === 'done')"
+                        <UiButton :icon="step.icon" :to="destination(selected.id, data?.company_id, selected.status === 'done')"
                             :variant="selected.status === 'done' ? 'secondary' : 'primary'" :disabled="saving || loading">
                             {{ actionLabel }}
                         </UiButton>
@@ -117,6 +112,7 @@ async function act(operation: 'skip' | 'review' | 'finish') {
                         <UiButton icon="forward" v-if="!selected.required && selected.status === 'pending'" variant="ghost"
                             :disabled="saving || loading" @click="act('skip')">{{ t('onboarding.skip') }}</UiButton>
                     </UiRegion>
+                    <UiAlert v-if="feedback" variant="danger" announce>{{ feedback }}</UiAlert>
                 </UiCard>
             </template>
             <template #actions="{ previous, next, change, disabled }">
@@ -125,6 +121,5 @@ async function act(operation: 'skip' | 'review' | 'finish') {
                 <UiButton icon="confirm" v-if="data?.can_finish" :loading="saving" :disabled="disabled" @click="act('finish')">{{ t('onboarding.finish') }}</UiButton>
             </template>
         </FormStepper>
-        <UiAlert v-if="feedback" variant="danger" announce>{{ feedback }}</UiAlert>
     </UiRegion>
 </template>

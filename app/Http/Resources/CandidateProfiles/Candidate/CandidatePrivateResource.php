@@ -27,7 +27,7 @@ class CandidatePrivateResource extends JsonResource
         if ($avatar !== null) {
             $data['avatar'] = $avatar;
         }
-        if ($avatar !== null || ($user->is_demo && $user->avatar_asset_id !== null)) {
+        if ($avatar !== null || $user->avatar_asset_id !== null) {
             $data['avatar_url'] = $avatar ?? ProfileAssets::avatarUrl($profile, $user->id, 'candidate', hasCatalogAvatar: true);
         }
 

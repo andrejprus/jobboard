@@ -71,9 +71,9 @@ final class CompanyManagementRules
             'legal_postal_code' => ['nullable', 'string', 'max:20'],
             'work_modes' => ['nullable', 'array', 'list', 'max:3'],
             'work_modes.*' => ['required', 'distinct', Rule::enum(JobWorkMode::class)],
-            'employment_types' => ['nullable', 'array', 'list', 'max:20', self::reference('employment_types', 'code')],
+            'employment_types' => ['nullable', 'array', 'list', self::reference('employment_types', 'code')],
             'employment_types.*' => ['required', 'string', 'distinct'],
-            'translations' => ['nullable', 'array', 'max:20'],
+            'translations' => ['nullable', 'array'],
             'translations.*' => ['array:'.implode(',', CompanyProfile::TRANSLATION_FIELDS)],
             'privacy' => self::map(CompanyProfile::VISIBILITY_SECTIONS),
             'privacy.*' => ['boolean'],
@@ -95,13 +95,13 @@ final class CompanyManagementRules
         $groups = [
             'workplace' => [
                 ...array_fill_keys(self::WORKPLACE_FLAGS, ['boolean']),
-                'schedule_types' => ['nullable', 'array', 'list', 'max:10'],
+                'schedule_types' => ['nullable', 'array', 'list'],
                 'standard_working_hours_per_week' => ['nullable', 'numeric', 'between:0,168'],
                 'working_days' => ['nullable', 'array', 'list', 'max:7'],
                 'working_day_start' => ['nullable', 'date_format:H:i'],
                 'working_day_end' => ['nullable', 'date_format:H:i', 'different:workplace.working_day_start'],
-                'remote_work_countries' => ['nullable', 'array', 'list', 'max:50', Rule::exists(Country::class, 'id')->where('is_active', true)],
-                'remote_work_regions' => ['nullable', 'array', 'list', 'max:80', Rule::exists(Region::class, 'id')->where('is_active', true)],
+                'remote_work_countries' => ['nullable', 'array', 'list', Rule::exists(Country::class, 'id')->where('is_active', true)],
+                'remote_work_regions' => ['nullable', 'array', 'list', Rule::exists(Region::class, 'id')->where('is_active', true)],
                 'minimum_office_days' => ['nullable', 'integer', 'between:0,7'],
                 'maximum_remote_days' => ['nullable', 'integer', 'between:0,7'],
                 ...array_fill_keys(['work_from_abroad_policy', 'home_office_policy', 'overtime_policy', 'paid_breaks_policy', 'flexible_working_hours'], ['nullable', 'string', 'max:2000']),
@@ -164,7 +164,7 @@ final class CompanyManagementRules
         $ordered = ['sort_order' => ['integer', 'between:0,9999']];
         $headcount = ['employees_count' => ['nullable', 'integer', 'between:0,100000000']];
         $collections = [
-            'offices' => [50, [
+            'offices' => [
                 ...$name, ...$headcount,
                 'location_type' => ['required', Rule::enum(CompanyLocationType::class)],
                 'country_id' => ['nullable', 'integer', 'min:1'],
@@ -180,12 +180,12 @@ final class CompanyManagementRules
                 'email' => ['nullable', 'email', 'max:255'],
                 'opening_hours' => ['nullable', 'string', 'max:255'],
                 'accessibility_description' => ['nullable', 'string', 'max:3000'],
-                'facility_ids' => ['nullable', 'array', 'list', 'max:30', self::reference('workplace_facilities')],
+                'facility_ids' => ['nullable', 'array', 'list', self::reference('workplace_facilities')],
                 'facility_ids.*' => ['integer', 'min:1'],
                 'is_headquarters' => ['boolean'],
                 'is_active' => ['boolean'],
-            ]],
-            'departments' => [80, [
+            ],
+            'departments' => [
                 ...$name, ...$ordered, ...$headcount,
                 'name' => ['required', 'string', 'max:120', 'distinct:ignore_case'],
                 ...array_fill_keys(['parent_id', 'manager_id', 'location_id'], ['nullable', 'integer', 'min:1']),
@@ -198,8 +198,8 @@ final class CompanyManagementRules
                     }
                 }),
                 'is_active' => ['boolean'],
-            ]],
-            'certifications' => [30, [
+            ],
+            'certifications' => [
                 'certification_type_id' => ['nullable', 'integer', self::reference('company_certification_types')],
                 'title' => ['required', 'string', 'max:180'],
                 'issuer' => ['required', 'string', 'max:180'],
@@ -210,21 +210,21 @@ final class CompanyManagementRules
                 'credential_url' => Fields::safeUrl(2048)->nullable(),
                 'document_id' => ['nullable', 'integer', 'min:1'],
                 'description' => ['nullable', 'string', 'max:3000'],
-            ]],
-            'contacts' => [30, [
+            ],
+            'contacts' => [
                 'kind' => ['required', Rule::enum(CompanyContactKind::class)],
                 'value' => ['required', 'string', 'max:255'],
                 ...array_fill_keys(['contact_person', 'contact_position'], ['nullable', 'string', 'max:180']),
                 'preferred_contact_method' => ['nullable', Rule::enum(CompanyContactMethod::class)],
                 'contact_hours' => ['nullable', 'string', 'max:255'],
-            ]],
-            'company_social_links' => [30, [
+            ],
+            'company_social_links' => [
                 ...$ordered,
                 'platform_id' => ['required', 'integer', self::reference('social_platforms')],
                 'url' => Fields::safeUrl(2048)->required(),
                 'label' => ['nullable', 'string', 'max:100'],
-            ]],
-            'catalog_selections' => [200, [
+            ],
+            'catalog_selections' => [
                 'reference_id' => ['required', 'integer', 'distinct', 'min:1'],
                 'kind' => ['required', Rule::in(self::CATALOG_KINDS)],
                 'details' => self::map(['custom_description', 'amount', 'currency', 'frequency', 'eligibility', 'available_from', 'is_primary', 'usage_context', 'description']),
@@ -237,8 +237,8 @@ final class CompanyManagementRules
                 'details.is_primary' => ['boolean'],
                 'details.usage_context' => ['nullable', Rule::enum(CompanyLanguageUsage::class)],
                 'details.description' => ['nullable', 'string', 'max:2000'],
-            ]],
-            'hiring_stages' => [40, [
+            ],
+            'hiring_stages' => [
                 ...$name, ...$ordered,
                 'parent_id' => ['nullable', 'integer', 'min:1'],
                 'stage_type_id' => ['nullable', 'integer', self::reference('hiring_stage_templates')],
@@ -247,18 +247,18 @@ final class CompanyManagementRules
                 'estimated_duration' => ['nullable', 'integer', 'between:1,9999', 'required_with:hiring_stages.*.duration_unit'],
                 'duration_unit' => ['nullable', Rule::enum(HiringStageDurationUnit::class), 'required_with:hiring_stages.*.estimated_duration'],
                 'is_optional' => ['boolean'],
-                'translations' => ['nullable', 'array', 'max:20'],
+                'translations' => ['nullable', 'array'],
                 'translations.*' => ['array:name,description'],
                 'translations.*.name' => ['nullable', 'string', 'max:180'],
                 'translations.*.description' => ['nullable', 'string', 'max:3000'],
-            ]],
+            ],
         ];
 
         $rules = ['profile_revision' => ['integer', 'min:0']];
-        foreach ($collections as $key => [$limit, $fields]) {
+        foreach ($collections as $key => $fields) {
             $fields = [...$common, ...$fields];
             $attributes = array_filter(array_keys($fields), fn ($name) => ! str_contains($name, '.'));
-            $rules[$key] = ['sometimes', 'array', 'list', 'max:'.$limit];
+            $rules[$key] = ['sometimes', 'array', 'list'];
             $rules[$key.'.*'] = ['required', 'array:'.implode(',', $attributes)];
             foreach ($fields as $field => $definition) {
                 $rules[$key.'.*.'.$field] = $definition;

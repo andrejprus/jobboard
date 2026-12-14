@@ -17,7 +17,6 @@ use App\Services\Certifications\CertificationEntry;
 use App\Services\Settings\CandidatePrivacy;
 use App\Support\CandidateProfiles\WorkAchievements;
 use SanderMuller\FluentValidation\FluentRule;
-use SanderMuller\FluentValidation\Rules\ArrayRule;
 use SanderMuller\FluentValidation\Rules\StringRule;
 
 final class ProfileSchema
@@ -30,9 +29,9 @@ final class ProfileSchema
     public const ENTRY_CATALOGS = ['skill_ids' => Skill::class];
 
     public const OCCUPATION = [
-        'category_key'=>['categories','code'],
-        'subcategory_code'=>['subcategories','code'],
-        'profession_code'=>['professions','code'],
+        'category_key' => ['categories', 'code'],
+        'subcategory_code' => ['subcategories', 'code'],
+        'profession_code' => ['professions', 'code'],
     ];
 
     public const PROFESSIONAL_REFERENCES = [
@@ -45,7 +44,7 @@ final class ProfileSchema
 
     public const ENTRY_REFERENCES = [
         'certificate' => ['certification_id' => ['certifications', 'id']],
-        'work' => [...self::OCCUPATION,'position_code' => ['positions', 'code'], 'specialization_id' => ['positions', 'id']],
+        'work' => [...self::OCCUPATION, 'position_code' => ['positions', 'code'], 'specialization_id' => ['positions', 'id']],
         'education' => ['education_level_code' => ['education_levels', 'code']],
         'language' => [
             'proficiency' => ['language_levels', 'code'],
@@ -78,16 +77,19 @@ final class ProfileSchema
             'phone' => FluentRule::string()->nullable()->rule(new ValidPhoneNumber),
             'specialization' => Fields::text(150)->nullable(),
             'profession' => Fields::text(150)->nullable(),
-            'category_key'=>Fields::text(80)->nullable(),
-            'subcategory_code'=>Fields::text(80)->nullable(),
+            'category_key' => Fields::text(80)->nullable(),
+            'subcategory_code' => Fields::text(80)->nullable(),
             'profession_code' => Fields::text(80)->nullable(),
             'specialization_id' => Fields::id()->nullable(),
-            'additional_profession_codes' => FluentRule::list()->nullable()->max(30)->each(Fields::text(80)->required()->distinct()),
+            'additional_profession_codes' => FluentRule::list()->nullable(),
+            'additional_profession_codes.*' => Fields::text(80)->required()->distinct(),
             'experience_level_code' => Fields::text(80)->nullable(),
-            'industry_ids' => FluentRule::list()->nullable()->max(30)->each(Fields::id()->required()->distinct()),
+            'industry_ids' => FluentRule::list()->nullable(),
+            'industry_ids.*' => Fields::id()->required()->distinct(),
             'qualification' => Fields::text(100)->nullable(),
             'experience_years' => FluentRule::numeric()->nullable()->min(0)->max(100),
-            'other_links' => FluentRule::array()->nullable()->max(10)->each(self::url()),
+            'other_links' => FluentRule::array()->nullable(),
+            'other_links.*' => self::url(),
         ];
 
         foreach (array_diff(CandidatePrivacy::CONTACTS, ['phone', 'other_links']) as $contact) {
@@ -103,7 +105,7 @@ final class ProfileSchema
         }
 
         foreach (['additional_professions', 'technologies', 'industries'] as $field) {
-            $rules[$field] = self::textChoices(30);
+            $rules += self::textChoices($field);
         }
 
         $preferences = [
@@ -116,14 +118,20 @@ final class ProfileSchema
             'travel' => FluentRule::boolean()->nullable(),
             'relocate' => FluentRule::boolean()->nullable(),
             'available_from' => FluentRule::date()->nullable()->format('Y-m-d'),
-            'category_ids' => self::catalogIds(30),
-            'job_type_ids' => self::catalogIds(30),
+            ...self::catalogIds('category_ids'),
+            ...self::catalogIds('job_type_ids'),
         ];
         foreach (['desired_positions', 'industries', 'countries', 'cities', 'work_formats'] as $field) {
-            $preferences[$field] = self::textChoices(30);
+            $preferences += self::textChoices($field);
         }
 
-        return [...$rules, 'preferences' => FluentRule::array(array_keys($preferences))->children($preferences)];
+        return [...$rules, 'preferences' => FluentRule::array(self::fieldNames($preferences))->children($preferences)];
+    }
+
+    /** @return list<string> */
+    public static function fieldNames(array $rules): array
+    {
+        return array_values(array_filter(array_keys($rules), static fn (string $key): bool => ! str_contains($key, '.')));
     }
 
     public static function entryRules(string $type): array
@@ -131,22 +139,22 @@ final class ProfileSchema
         return match ($type) {
             'work' => [
                 'position' => Fields::text(150)->required(),
-                'category_key'=>Fields::text(80)->nullable(),
-                'subcategory_code'=>Fields::text(80)->nullable(),
-                'profession_code'=>Fields::text(80)->nullable(),
+                'category_key' => Fields::text(80)->nullable(),
+                'subcategory_code' => Fields::text(80)->nullable(),
+                'profession_code' => Fields::text(80)->nullable(),
                 'specialization_id' => Fields::id()->nullable(),
                 'position_code' => Fields::text(80)->nullable(),
                 'company' => Fields::text(150)->required(),
                 'job_type_id' => FluentRule::integer()->nullable()->rule(NativeReferences::exists(JobType::class)),
                 'current' => FluentRule::boolean()->nullable(),
                 ...self::narrativeRules(self::ENTRY_NARRATIVE_LIMITS['work']),
-                'achievement_items' => FluentRule::list()->nullable()->max(WorkAchievements::MAX_ITEMS)
-                    ->each(Fields::text(WorkAchievements::MAX_ITEM_LENGTH)->required()->rule('not_regex:/\R/u')),
-                'technologies' => self::textChoices(30),
+                'achievement_items' => FluentRule::list()->nullable(),
+                'achievement_items.*' => Fields::text(WorkAchievements::MAX_ITEM_LENGTH)->required()->rule('not_regex:/\R/u'),
+                ...self::textChoices('technologies'),
                 ...EntryFields::location(),
                 ...EntryFields::period(),
                 'starts_at' => FluentRule::date()->required()->format('Y-m-d'),
-                'skill_ids' => self::catalogIds(50),
+                ...self::catalogIds('skill_ids'),
             ],
             'education' => [
                 ...EducationEntry::rules(),
@@ -173,8 +181,10 @@ final class ProfileSchema
                 'proof_url' => self::url()->nullable(),
                 'certificate_id' => Fields::id()->nullable(),
                 'portfolio_id' => Fields::id()->nullable(),
-                'related_certifications' => FluentRule::array()->nullable()->rule('list')->max(20)->each(Fields::id()->required()->distinct()),
-                'related_portfolio_items' => FluentRule::array()->nullable()->rule('list')->max(20)->each(Fields::id()->required()->distinct()),
+                'related_certifications' => FluentRule::list()->nullable(),
+                'related_certifications.*' => Fields::id()->required()->distinct(),
+                'related_portfolio_items' => FluentRule::list()->nullable(),
+                'related_portfolio_items.*' => Fields::id()->required()->distinct(),
             ],
             'portfolio' => [
                 'title' => Fields::text(150)->required(),
@@ -184,10 +194,12 @@ final class ProfileSchema
                 'completed_at' => FluentRule::date()->nullable()->format('Y-m-d')->rule('before_or_equal:today'),
                 'visibility' => FluentRule::field()->required()->in(['private', 'employers', 'public']),
                 'image' => ValidImageFile::rule()->nullable(),
-                'attachments' => FluentRule::array()->nullable()->max(8)->each(CareerFiles::attachment()),
+                'attachments' => FluentRule::array()->nullable(),
+                'attachments.*' => CareerFiles::attachment(),
                 'remove_image' => FluentRule::boolean()->sometimes(),
-                'remove_asset_ids' => FluentRule::array()->nullable()->max(8)->each(FluentRule::uuid()->required()->distinct()),
-                'skill_ids' => self::catalogIds(50),
+                'remove_asset_ids' => FluentRule::array()->nullable(),
+                'remove_asset_ids.*' => FluentRule::uuid()->required()->distinct(),
+                ...self::catalogIds('skill_ids'),
             ],
             default => throw new \UnhandledMatchError,
         };
@@ -212,13 +224,19 @@ final class ProfileSchema
         return $hosts === [] ? $rule : $rule->rule(new ProfileLinkHost($hosts));
     }
 
-    private static function textChoices(int $max): ArrayRule
+    private static function textChoices(string $field): array
     {
-        return FluentRule::array()->nullable()->max($max)->each(Fields::text(150)->required());
+        return [
+            $field => FluentRule::array()->nullable(),
+            $field.'.*' => Fields::text(150)->required(),
+        ];
     }
 
-    private static function catalogIds(int $max): ArrayRule
+    private static function catalogIds(string $field): array
     {
-        return FluentRule::array()->nullable()->max($max)->each(FluentRule::integer()->distinct());
+        return [
+            $field => FluentRule::array()->nullable(),
+            $field.'.*' => FluentRule::integer()->distinct(),
+        ];
     }
 }

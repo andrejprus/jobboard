@@ -9,7 +9,6 @@ return [
         'preview' => 'Änderungen anzeigen, ohne sie zu speichern',
     ],
     'uzt' => ['description' => 'Öffentliche UŽT-Stellen prüfen und importieren'],
-    'demo_review' => ['description' => 'Demodaten vor dem Löschen prüfen', 'confirm' => 'Vor --apply --confirm=<digest> zuerst --dry-run ausführen.'],
     'digests' => [
         'description' => 'Neue Treffer für gespeicherte Suchen ermitteln',
         'preview' => 'Vorschau ohne Speichern oder Versand. Lassen Sie --send weg.',

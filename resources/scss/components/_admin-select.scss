@@ -1,0 +1,49 @@
+@use '../abstracts/mixins' as ui;
+
+@layer components {
+    .form-select-search {
+        @include ui.surface(radius-md, color-input-border);
+        position: fixed;
+        inset: auto;
+        z-index: var(--ui-layer-menu);
+        margin: 0;
+        min-inline-size: min(var(--ui-grid-column-sm), 90vw);
+        max-inline-size: calc(100vw - var(--ui-space-4));
+        padding: var(--ui-space-2);
+        overflow: hidden;
+        box-shadow: var(--ui-shadow-overlay);
+        color: var(--ui-color-text);
+
+        &, .form-combobox {
+            display: flex;
+            flex-direction: column;
+            min-block-size: 0;
+        }
+
+        .form-input-layout { flex: none; }
+
+        .form-option-panel {
+            position: static;
+            border: 0;
+            padding: 0;
+            max-block-size: none;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: none;
+        }
+
+        [role='listbox'] {
+            max-block-size: var(--ui-form-options-max-height);
+            overflow: auto;
+            overscroll-behavior: contain;
+        }
+    }
+
+    .form-select-choice {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--ui-space-2);
+    }
+}

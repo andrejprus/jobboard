@@ -25,7 +25,6 @@ export const jobDescriptionLimits = {
     summary: 500,
     descriptionMin: 50,
     descriptionMax: 30000,
-    listCount: 50,
     listItem: 500,
     hiringProcess: 5000,
 };
@@ -148,10 +147,6 @@ function validateDescription(form, text) {
     if (description > limits.descriptionMax) errors.description = [text('jobForm.errors.descriptionMax')];
     for (const field of Object.keys(taskLists)) {
         const entries = form[field];
-        if (entries.length > limits.listCount) {
-            errors[field] = [text('jobForm.errors.listCount')];
-            continue;
-        }
         entries.forEach((value, index) => {
             if (length(value) > limits.listItem) errors[`${field}.${index}`] = [text('jobForm.errors.listItemMax')];
         });
@@ -180,7 +175,7 @@ export function validateStep(step, form, text) {
         })) {
             if (!form[field]) messages[field] = [text('jobs.editor.validation.' + key)];
         }
-        if (!Number.isInteger(Number(form.openings)) || form.openings < 1 || form.openings > 1000) {
+        if (!Number.isInteger(Number(form.openings)) || form.openings < 1 || form.openings > 65535) {
             messages.openings = [text('jobs.editor.validation.openings')];
         }
     }

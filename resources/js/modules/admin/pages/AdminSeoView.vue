@@ -9,7 +9,7 @@ import { computed, nextTick, ref } from 'vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import { FormField, FormSearchInput, FormSelect } from '@/components/forms';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import UiTabs from '@/components/navigation/UiTabs.vue';
 import SeoRecordDetails from '../seo/SeoRecordDetails.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
@@ -160,7 +160,7 @@ async function retry(row) {
 
 <template>
   <UiRegion as="section" class="space-y-4">
-    <PageHeader :title="t('seo_admin.title')" :description="t('seo_admin.description')" />
+    <AdminPageHeader :title="t('seo_admin.title')" :description="t('seo_admin.description')" />
     <UiTabs v-model="section" :items="tabs" :label="t('seo_admin.title')" @change="changeSection()">
       <template #panel="{ item }">
         <SeoDashboardPanel v-if="item.id === 'dashboard' && section === 'dashboard'" @open="openDashboardSection" />

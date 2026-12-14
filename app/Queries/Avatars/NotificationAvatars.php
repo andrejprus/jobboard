@@ -22,7 +22,7 @@ final class NotificationAvatars
             return;
         }
 
-        $team = User::query()->whereKey($ids)->where('is_demo', true)->whereNotNull('avatar_asset_id')
+        $team = User::query()->whereKey($ids)->accountAvailable()->whereNotNull('avatar_asset_id')
             ->get(explode(',', AvatarUrls::CONTACT_COLUMNS))->keyBy('id');
         $candidates = VisibleAvatar::candidates($viewer, $company)->whereKey($ids)->pluck((new User)->qualifyColumn('id'))->flip();
         foreach ($entries as $entry) {

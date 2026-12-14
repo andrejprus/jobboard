@@ -12,8 +12,8 @@ final class CompanyQualityResource extends JsonResource
         return [
             'checked_at' => $this->resource['checked_at'],
             'companies' => $this->resource['coverage']['companies'],
-            'demo_companies' => $this->resource['coverage']['demo_companies'],
-            'demo_with_logo' => $this->resource['coverage']['demo_with_logo'],
+            'with_profile' => $this->resource['coverage']['with_profile'],
+            'with_logo' => $this->resource['coverage']['with_logo'],
             'issues' => $this->resource['issues'],
         ];
     }

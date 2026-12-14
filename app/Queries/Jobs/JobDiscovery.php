@@ -71,13 +71,32 @@ final class JobDiscovery
      */
     public static function savedMatches(User $user, ?Collection $searches = null): Builder
     {
-        $searches ??= SavedJobSearches::forMatching($user);
+        return self::query($user)->where(function (Builder $matches) use ($user, $searches): void {
+            // Keep the empty or invalid set restrictive, including across chunk boundaries.
+            $matches->whereKey([]);
+            if ($searches !== null) {
+                self::addSearchGroup($matches, $searches->values());
+
+                return;
+            }
+
+            SavedJobSearches::forMatching($user)->chunkById(50, static function (Collection $batch) use ($matches): void {
+                self::addSearchGroup($matches, $batch);
+            });
+        })->orderByPublication()->orderByDesc((new JobListing)->getQualifiedKeyName());
+    }
+
+    /**
+     * @param  Builder<JobListing>  $matches
+     * @param  Collection<int, SavedSearch>  $searches
+     */
+    private static function addSearchGroup(Builder $matches, Collection $searches): void
+    {
         $places = ValidLocationHierarchy::checkSearches($searches->pluck('filters')->all());
         $invalid = JobTaxonomyFilters::invalid($searches->pluck('filters')->all());
         $searches = $searches->filter(fn ($search, int $key) => $places[$key]['errors'] === [] && ! isset($invalid[$key]));
-        $query = self::query($user);
         if ($searches->isEmpty()) {
-            return $query->whereKey([]);
+            return;
         }
 
         $professionIds = $searches->flatMap(fn (SavedSearch $search): array => JobTaxonomyFilters::ids($search->filters, 'profession_id'))
@@ -91,13 +110,13 @@ final class JobDiscovery
         }
         $radii = JobSearchFilters::radiusMatches($ranges);
 
-        return $query->where(function (Builder $matches) use ($searches, $places, $titles, $radii) {
+        $matches->orWhere(function (Builder $group) use ($searches, $places, $titles, $radii) {
             foreach ($searches as $key => $search) {
-                $matches->orWhere(fn (Builder $item) => JobSearchFilters::apply(
+                $group->orWhere(fn (Builder $item) => JobSearchFilters::apply(
                     $item->publishedSince($search->created_at),
                     $search->filters, $places[$key], $titles, $radii[$key] ?? null,
                 ));
             }
-        })->orderByPublication()->orderByDesc((new JobListing)->getQualifiedKeyName());
+        });
     }
 }

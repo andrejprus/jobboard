@@ -8,7 +8,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import { listSecurityEvents, loadMonitoring } from '@/modules/admin/api';
 import { computed, onMounted, ref } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -65,7 +65,7 @@ onMounted(load);
 
 <template>
   <UiRegion as="section" class="space-y-4">
-    <PageHeader :title="copy.pages.monitoring.title" :description="copy.pages.monitoring.description" />
+    <AdminPageHeader :title="copy.pages.monitoring.title" :description="copy.pages.monitoring.description" />
     <UiRegion v-if="auth.can('admin.security')" layout="actions" :aria-label="uiText('admin.ui.monitoring-views')">
       <UiButton icon="monitoring" :variant="tab === 'system' ? 'primary' : 'secondary'" :aria-pressed="tab === 'system'" @click="tab = 'system'">{{ uiText('admin.ui.system-health') }}</UiButton>
       <UiButton icon="security" :variant="tab === 'security' ? 'primary' : 'secondary'" :aria-pressed="tab === 'security'" @click="showSecurity()">{{ uiText('admin.ui.security-center') }}</UiButton>

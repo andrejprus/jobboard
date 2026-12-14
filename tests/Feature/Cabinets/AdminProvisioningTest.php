@@ -138,7 +138,7 @@ class AdminProvisioningTest extends TestCase
 
         $this->assertSame(1, User::where('is_admin', true)->where('admin_level', AdminLevel::Owner)->count());
         $this->assertSame('admin', User::where('email', 'admin@example.com')->firstOrFail()->cabinet());
-        $this->assertSame(12, User::candidates()->where('email', 'not like', 'portfolio-candidate-%@demo.jobboard.test')->count());
+        $this->assertSame(12, User::candidates()->where('email', 'not like', 'portfolio-candidate-%@jobboard.test')->count());
         $this->assertSame(0, User::where('is_admin', true)->has('company')->count());
     }
 
@@ -154,7 +154,7 @@ class AdminProvisioningTest extends TestCase
         $this->assertTrue(Hash::check(self::PASSWORD, $candidate->password));
     }
 
-    public function test_the_database_seeder_keeps_non_development_databases_free_of_demo_data(): void
+    public function test_the_database_seeder_keeps_non_development_databases_free_of_workspace_data(): void
     {
         $this->useGeographySeedFixture();
         foreach (['production', 'staging'] as $environment) {

@@ -32,8 +32,8 @@ onMounted(load);
             </p>
             <div class="grid gap-3 sm:grid-cols-3">
                 <UiStatCard :value="data.companies" :label="t('navigation.admin.companies')" />
-                <UiStatCard :value="data.demo_companies" :label="t('company.management.demoCompanies')" />
-                <UiStatCard :value="data.demo_with_logo" :label="t('company.management.demoCompaniesWithLogos')" />
+                <UiStatCard :value="data.with_profile" :label="t('company.management.withProfile')" />
+                <UiStatCard :value="data.with_logo" :label="t('company.management.withLogo')" />
             </div>
             <dl class="grid gap-3 sm:grid-cols-2">
                 <div v-for="(count, issue) in data.issues" :key="issue" class="flex justify-between gap-3">

@@ -81,7 +81,7 @@ test('company profile has meaningful Laravel HTML and demonstration stays out of
         expect((await page.goto(profilePath)).ok()).toBe(true);
         const html = page.locator('#public-page-content');
         await expect(html.getByRole('heading', { level: 1 })).toHaveText('Tech Corp');
-        const vacancy = html.locator('a[href^="/jobs/tech-corp-demo-position-"]').first();
+        const vacancy = html.locator('a[href^="/jobs/tech-corp-position-"]').first();
         await expect(vacancy).toBeVisible();
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/u);
         const title = await vacancy.innerText();

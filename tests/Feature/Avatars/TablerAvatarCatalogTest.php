@@ -45,17 +45,21 @@ final class TablerAvatarCatalogTest extends TestCase
     public function test_catalog_and_assignment_repeat_preserving_portraits_and_manual_decisions(): void
     {
         $this->fixture();
-        $demonstration = User::factory()->demo()->count(3)->create();
+        $selected = User::factory()->seeker()->createMany([
+            ['email' => 'candidate-1@jobboard.test'],
+            ['email' => 'candidate-2@jobboard.test'],
+            ['email' => 'candidate-3@jobboard.test'],
+        ]);
         $real = User::factory()->create();
-        $manual = User::factory()->demo()->create(['avatar_managed_at' => now()]);
-        $photograph = User::factory()->demo()->create();
+        $manual = User::factory()->employer()->create(['email' => 'owner-1@jobboard.test', 'avatar_managed_at' => now()]);
+        $photograph = User::factory()->create(['email' => 'candidate-4@jobboard.test']);
         Profile::factory()->for($photograph)->create(['data' => ['avatar_path' => 'career-avatars/chosen.png', 'avatar_mime' => 'image/png']]);
 
         $this->artisan('avatars:sync', ['--dry-run' => true])->assertSuccessful();
         $this->assertDatabaseCount(new AvatarAsset, 0);
         $this->seed([TablerAvatarsSeeder::class, UserAvatarsSeeder::class]);
 
-        $assigned = $demonstration->map(fn (User $user) => $user->refresh()->avatar_asset_id)->all();
+        $assigned = $selected->map(fn (User $user) => $user->refresh()->avatar_asset_id)->all();
         $this->assertNotNull($assigned[0]);
         $this->assertNotNull($assigned[1]);
         $this->assertNotSame($assigned[0], $assigned[1]);
@@ -67,25 +71,25 @@ final class TablerAvatarCatalogTest extends TestCase
         $this->seed([TablerAvatarsSeeder::class, UserAvatarsSeeder::class]);
 
         $this->assertDatabaseCount(new AvatarAsset, 3);
-        $this->assertSame($assigned, $demonstration->map(fn (User $user) => $user->refresh()->avatar_asset_id)->all());
-        $asset = $demonstration->first()->avatarAsset()->firstOrFail();
+        $this->assertSame($assigned, $selected->map(fn (User $user) => $user->refresh()->avatar_asset_id)->all());
+        $asset = $selected->first()->avatarAsset()->firstOrFail();
         Storage::disk('local')->assertExists($asset->path);
-        $this->actingAs($demonstration->first())->get('/api/v1/auth/avatar?w=24')
+        $this->actingAs($selected->first())->get('/api/v1/auth/avatar?w=24')
             ->assertOk()->assertHeader('Content-Type', 'image/webp');
         $this->artisan('avatars:validate')->assertSuccessful();
         $this->artisan('avatars:coverage')->assertSuccessful();
         $this->artisan('media:audit')->assertSuccessful();
     }
 
-    public function test_production_seeders_do_not_assign_even_to_demo_users(): void
+    public function test_production_seeders_do_not_assign_to_local_fixture_addresses(): void
     {
         $this->fixture();
-        $demo = User::factory()->demo()->create();
+        $candidate = User::factory()->create(['email' => 'candidate-1@jobboard.test']);
         $this->app->detectEnvironment(static fn () => 'production');
 
         $this->seed([TablerAvatarsSeeder::class, UserAvatarsSeeder::class]);
 
-        $this->assertNull($demo->fresh()->avatar_asset_id);
+        $this->assertNull($candidate->fresh()->avatar_asset_id);
         $this->assertDatabaseCount(new AvatarAsset, 0);
     }
 
@@ -101,7 +105,7 @@ final class TablerAvatarCatalogTest extends TestCase
     public function test_candidate_settings_hide_a_catalog_avatar_and_the_direct_image_url(): void
     {
         $this->fixture();
-        $candidate = User::factory()->seeker()->demo()->create();
+        $candidate = User::factory()->seeker()->create(['email' => 'candidate-1@jobboard.test']);
         $setting = UserSetting::factory()->for($candidate)->create(['data' => ['profile_audience' => 'public']]);
         $this->seed([TablerAvatarsSeeder::class, UserAvatarsSeeder::class]);
         $url = "/api/v1/public/candidates/{$candidate->id}/avatar";
@@ -116,7 +120,7 @@ final class TablerAvatarCatalogTest extends TestCase
     public function test_device_client_reads_the_same_private_avatar_as_the_web_client(): void
     {
         $this->fixture();
-        $employer = User::factory()->employer()->demo()->create();
+        $employer = User::factory()->employer()->create(['email' => 'owner-1@jobboard.test']);
         $this->seed([TablerAvatarsSeeder::class, UserAvatarsSeeder::class]);
         $token = $employer->createToken('avatar-test', [DeviceTokenAbility::AccountRead->value])->plainTextToken;
 
@@ -127,9 +131,9 @@ final class TablerAvatarCatalogTest extends TestCase
     public function test_candidate_card_and_application_use_the_same_asset_under_separate_privacy_routes(): void
     {
         $this->fixture();
-        $candidate = User::factory()->seeker()->demo()->create();
+        $candidate = User::factory()->seeker()->create(['email' => 'candidate-1@jobboard.test']);
         $settings = UserSetting::factory()->for($candidate)->create(['data' => ['profile_audience' => 'public']]);
-        $employer = User::factory()->employer()->create();
+        $employer = User::factory()->employer()->create(['email' => 'owner-1@jobboard.test']);
         $team = Company::factory()->for($employer, 'user')->create();
         $vacancy = JobListing::factory()->for($team)->create();
         Application::factory()->for($candidate)->for($vacancy, 'job')->create();

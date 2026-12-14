@@ -1,6 +1,6 @@
 import { onScopeDispose, ref, watch, type Ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { loadReferencePage } from '@/api/references';
+import { jobReferences } from '../utils/jobReferences';
 import { useLanguageStore } from '@/stores/language';
 import { withoutFilter, type FilterKey, type SearchSelection } from '../utils/searchFilters';
 
@@ -35,19 +35,14 @@ export function useJobFilterRemoval(filters: Ref<SearchSelection>, apply: (next:
                 request = new AbortController();
                 const { signal } = request;
                 try {
-                    for (let offset = 0; offset < missing.length; offset += 20) {
-                        const ids = missing.slice(offset, offset + 20);
-                        const { data } = await loadReferencePage('subcategories', {
-                            signal, params: { ids, per_page: ids.length, locale: language.current },
-                        });
-                        if (signal.aborted) return;
-                        for (const entry of data.data) {
-                            if (entry.category_id) parents[entry.id] = String(entry.category_id);
-                        }
-                        if (ids.some(id => !parents[id])) {
-                            failed.value = true;
-                            return;
-                        }
+                    const rows = await jobReferences('subcategories', missing, language.current, signal);
+                    if (signal.aborted) return;
+                    for (const entry of rows) {
+                        if (entry.category_id) parents[entry.id] = String(entry.category_id);
+                    }
+                    if (missing.some(id => !parents[id])) {
+                        failed.value = true;
+                        return;
                     }
                 } catch {
                     if (!signal.aborted) failed.value = true;

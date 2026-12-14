@@ -18,7 +18,8 @@ final class BulkJobActionRequest extends CompanyRecruitmentRequest
     public function rules(): array
     {
         return [
-            'job_ids' => FluentRule::array()->required()->min(1)->max(25)->each(Fields::id()->distinct()),
+            'job_ids' => FluentRule::array()->required()->min(1),
+            'job_ids.*' => Fields::id()->distinct(),
             'action' => FluentRule::enum(JobCommand::class, fn (Enum $rule) => $rule->only(JobCommand::bulkCases()))->required(),
             'expires_at' => FluentRule::date()->nullable()->requiredIf('action', JobCommand::Extend->value)->after('now'),
         ];

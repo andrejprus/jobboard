@@ -15,7 +15,7 @@ use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use Database\Factories\CompanyTeams\CompanyMemberFactory;
-use Database\Seeders\Support\DemoMediaFiles;
+use Database\Seeders\Support\MediaFiles;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -162,7 +162,7 @@ class CompanyFactory extends Factory
             $owner = $company->user()->firstOrFail();
             foreach (['onboarding', 'design', 'software'] as $scene) {
                 $media->upload($company, $owner, CompanyMediaType::Office,
-                    DemoMediaFiles::image($scene));
+                    MediaFiles::image($scene));
             }
         });
     }

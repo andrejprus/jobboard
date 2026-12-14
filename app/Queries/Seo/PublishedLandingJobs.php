@@ -93,7 +93,7 @@ final readonly class PublishedLandingJobs
             JobListing::query()->availableForDiscovery(true)
                 ->select(['id', 'company_id', 'category_id', 'status', 'moderation_status', 'is_draft', 'archived_at',
                     'paused_at', 'expires_at', 'published_at', 'publication_order_at', 'title', 'slug', 'city'])
-                ->with(['company:id,name,slug,user_id', 'company.user:id,is_demo,blocked_at,account_deleted_at', 'jobFormDetails']),
+                ->with(['company:id,name,slug,user_id', 'company.user:id,blocked_at,account_deleted_at', 'jobFormDetails']),
             $selection['filters'],
             $selection['location'],
         )->orderByPublication()->orderByDesc('id');

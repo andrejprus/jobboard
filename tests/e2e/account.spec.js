@@ -2,10 +2,11 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { chooseCountry, currentAccount, flagAssetPattern, sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
-test('built sign-in shows working flags and one accessible localized error without demo accounts', async ({ page }) => {
+test('built sign-in shows working flags and one accessible localized error with blank credentials', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto('/login');
-    await expect(page.getByTestId('demo-sign-in')).toHaveCount(0);
+    await expect(page.locator('#email')).toHaveValue('');
+    await expect(page.locator('#password')).toHaveValue('');
 
     const language = page.getByTestId('interface-language');
     const flag = language.locator('img');

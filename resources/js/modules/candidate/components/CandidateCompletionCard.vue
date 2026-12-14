@@ -23,7 +23,7 @@ const suggestions = {
     resume: { label: 'candidate.dashboard.completion.resume', section: 'resumes' },
 };
 const profileSuggestions = computed(() => (props.completion.missing ?? [])
-    .filter((item) => Object.hasOwn(suggestions, item)).slice(0, 3).map((item) => suggestions[item]));
+    .filter((item) => Object.hasOwn(suggestions, item)).map((item) => suggestions[item]));
 </script>
 
 <template>

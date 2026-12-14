@@ -9,7 +9,7 @@ const pending = new Set([
     'ProfessionSuggestionInput', 'ProfessionReviewInput', 'ProfessionSuggestionResponse', 'ProfessionSuggestionPage',
     'AdminOccupationAliasInput', 'AdminOccupationAliasUpdate', 'AdminOccupationAliasResponse', 'AdminOccupationAliasPage',
     'AdminOccupationLinksInput', 'AdminOccupationLinksResponse', 'AdminReferencePage',
-    'AccountResponse', 'AdminApplicationDetailResponse', 'AdminDashboardResponse', 'AdminUserExportInput', 'ApplicationSubmissionResponse', 'CandidateApplicationDetailResponse', 'CandidateApplicationPage', 'CandidateApplicationResponse',
+    'AccountResponse', 'SignInOption', 'SignInOptionsResponse', 'AdminApplicationDetailResponse', 'AdminDashboardResponse', 'AdminUserExportInput', 'ApplicationSubmissionResponse', 'CandidateApplicationDetailResponse', 'CandidateApplicationPage', 'CandidateApplicationResponse',
     'CandidatePrivacyChanges', 'CandidatePrivacyResponse',
     'PlatformSettingsChanges', 'PlatformSettingsResponse', 'PublicPlatformSettingsResponse', 'SystemDatasetStatusResponse', 'PlatformQualityResponse',
     'SystemDatasetSyncRequest', 'SystemDatasetSyncResponse', 'PlatformThemeDraftRequest', 'PlatformThemePublishRequest', 'PlatformThemeResponse', 'PlatformThemeRestoreRequest', 'JobDetailSectionLayout', 'JobDetailSectionsResponse', 'PublicJobDetailSectionsResponse',

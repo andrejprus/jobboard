@@ -19,7 +19,6 @@ final class PlatformSettingsResource extends JsonResource
             'public_header_icons' => $this->resource['public_header_icons'],
             'public_header_hidden' => $this->resource['public_header_hidden'],
             'date_formats' => $this->resource['date_formats'],
-            'max_active_jobs_per_employer' => $this->resource['max_active_jobs_per_employer'],
             'candidate_headline_max' => $this->resource['candidate_headline_max'],
             'candidate_headline_label' => $this->resource['candidate_headline_label'],
             'candidate_headline_clearable' => $this->resource['candidate_headline_clearable'],

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -169,7 +170,7 @@ async function save() {
                     v-bind="branches" @apply="chooseBranches" />
                 <FormMultiSelect v-else :model-value="selected" :options="choices" :filter="false" :options-loading="searching"
                     maxlength="100" aria-autocomplete="list" @search="query = $event" @update:model-value="choose">
-                    <template #option="{ option }"><span class="wrap-anywhere">{{ option.label }}</span></template>
+                    <template #option="{ option }"><UiIcon name="link" size="inline" decorative /><span class="wrap-anywhere">{{ option.label }}</span></template>
                 </FormMultiSelect>
             </FormField>
             <p v-if="lookupFailed || draft.failed.value" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>

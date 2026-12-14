@@ -26,7 +26,7 @@ final class CandidateSearchFilters
     {
         $catalogCode = static function (string $kind) {
             $rule = Rule::exists(ReferenceEntry::class, 'code')->where('kind', $kind)->where('active', true);
-            if (in_array($kind,[ReferenceKind::Professions->value,ReferenceKind::Subcategories->value],true)) {
+            if (in_array($kind, [ReferenceKind::Professions->value, ReferenceKind::Subcategories->value], true)) {
                 $rule->where(fn ($query) => $query->whereIn('id', ReferenceEntry::query()
                     ->where('kind', $kind)->withoutInactiveAncestors()->select('id')));
             }
@@ -36,7 +36,7 @@ final class CandidateSearchFilters
 
         return [
             ...LocationFilters::rules(),
-            'skills' => FluentRule::list()->nullable()->max(50)->each(FluentRule::integer()->min(1)),
+            'skills' => FluentRule::list()->nullable()->children(['*' => FluentRule::integer()->min(1)]),
             'skill_level' => FluentRule::enum(SkillProficiency::class)->nullable(),
             'search_mode' => FluentRule::enum(CandidateSearchMode::class)->nullable(),
             'search' => FluentRule::string()

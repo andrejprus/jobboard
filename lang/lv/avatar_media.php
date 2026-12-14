@@ -6,6 +6,6 @@ return [
     'invalid_image' => 'Izvēlieties derīgu JPEG, PNG vai WebP attēlu.',
     'duplicate' => 'Attēls ar tādu pašu saturu jau ir katalogā.',
     'write_failed' => 'Attēlu neizdevās saglabāt.',
-    'unavailable' => 'Šo attēlu nevar piešķirt demonstrācijas kontam.',
+    'unavailable' => 'Šo attēlu vairs nevar piešķirt kontam.',
     'catalog_unavailable' => 'Pirms sinhronizācijas sagatavojiet vietējo Tabler profila attēlu pakotni.',
 ];

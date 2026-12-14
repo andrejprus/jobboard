@@ -63,11 +63,11 @@ class DatabaseSeederTest extends TestCase
             ...array_keys(LpkDataset::read([])->rows['categories']),
         ])), Category::pluck('slug')->all());
         $this->assertSame(15, Skill::count());
-        $accountFixtures = User::candidates()->where('email', 'not like', 'portfolio-candidate-%@demo.jobboard.test');
+        $accountFixtures = User::candidates()->where('email', 'not like', 'portfolio-candidate-%@jobboard.test');
         $this->assertSame(12, (clone $accountFixtures)->count());
         $this->assertSame(0, $accountFixtures->doesntHave('skills')->count());
 
-        $baselineJobs = JobListing::query()->whereHas('company.user', fn ($user) => $user->where('email', 'not like', '%@companies.demo.jobboard.test'));
+        $baselineJobs = JobListing::query()->whereHas('company.user', fn ($user) => $user->where('email', 'not like', '%@companies.jobboard.test'));
         $jobs = (clone $baselineJobs)->count();
         $this->assertGreaterThanOrEqual(6 + 20 * 2, $jobs);
         $this->assertLessThanOrEqual(6 + 20 * 6, $jobs);
@@ -75,7 +75,7 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame($jobs, $baselineJobs->active()->count());
     }
 
-    public function test_development_reseed_keeps_demo_team_members_and_job_ids(): void
+    public function test_development_reseed_keeps_team_members_and_job_ids(): void
     {
         $this->useGeographySeedFixture();
         $this->seed(DevelopmentSeeder::class);

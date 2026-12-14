@@ -17,8 +17,7 @@ final readonly class RecruitmentDocuments
     public function query(DocumentScope $scope): Builder
     {
         return RecruitmentDocument::query()->whereMorphedTo('subject', $scope->owner)->where($scope->binding())
-            ->whereIn('purpose', $scope->visible)
-            ->when(! app()->environment('local', 'testing'), fn (Builder $documents) => $documents->whereNull('sample_key'));
+            ->whereIn('purpose', $scope->visible);
     }
 
     /** @return LengthAwarePaginator<int, RecruitmentDocument> */

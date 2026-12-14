@@ -54,7 +54,7 @@ abstract class InterviewRequest extends CompanyRecruitmentRequest
             'contact' => Fields::text(255)->nullable(),
             'description' => Fields::text(5000)->nullable(),
             'candidate_message' => Fields::text(5000)->nullable(),
-            'interviewers' => FluentRule::list()->sometimes()->max(20)->each(Fields::id()->required()->distinct()),
+            'interviewers' => FluentRule::list()->sometimes()->children(['*' => Fields::id()->required()->distinct()]),
             'instructions' => Fields::text(InterviewSchedule::INSTRUCTIONS_LIMIT)->nullable(),
             'instructions_document' => FluentRule::array(['type', 'content'])->nullable(),
             'organizer_id' => Fields::id()->nullable(),

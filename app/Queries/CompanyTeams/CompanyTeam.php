@@ -21,11 +21,11 @@ final class CompanyTeam
 {
     public function members(User $actor, Company $company, int $page): array
     {
-        $owner = $company->user()->firstOrFail(['id', 'name', 'email', 'role', 'is_admin', 'is_demo', 'avatar_asset_id']);
+        $owner = $company->user()->firstOrFail(['id', 'name', 'email', 'role', 'is_admin', 'avatar_asset_id']);
         $canViewAssignments = CompanyAccess::hasAbility($actor, $company, CompanyAccess::APPLICATIONS_VIEW);
         $members = $company->members()
             ->where('user_id', '<>', $company->user_id)
-            ->with(['user:id,name,email,role,is_admin,is_demo,avatar_asset_id', 'jobs:id,title'])
+            ->with(['user:id,name,email,role,is_admin,avatar_asset_id', 'jobs:id,title'])
             ->withAggregate(['department as department_name' => fn (Builder $department) => $department->where('company_id', $company->id)], 'name')
             ->when($canViewAssignments, fn (Builder $members) => $members->withCount([
                 'casesAssignedToUser as assigned_candidates_count' => fn (Builder $cases) => $cases->where('company_id', $company->id),

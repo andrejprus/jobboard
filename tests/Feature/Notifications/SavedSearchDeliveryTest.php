@@ -18,6 +18,7 @@ final class SavedSearchDeliveryTest extends TestCase
     use RefreshDatabase;
 
     private const SEEKER = '/api/v1/candidate/notifications/preferences';
+
     private const OWNER = '/api/v1/employer/notifications/preferences';
 
     private function path(): array
@@ -165,11 +166,11 @@ final class SavedSearchDeliveryTest extends TestCase
         $this->assertNotNull(SavedSearchDelivery::query()->sole()->email_until);
     }
 
-    public function test_default_preferences_and_unverified_demo_or_blocked_accounts_cannot_receive_an_email(): void
+    public function test_default_preferences_and_unverified_deleted_or_blocked_accounts_cannot_receive_an_email(): void
     {
         config(['mail.default' => 'array']);
         $path = $this->path();
-        foreach ([[], ['email_verified_at' => null], ['is_demo' => true], ['blocked_at' => now()]] as $attrs) {
+        foreach ([[], ['email_verified_at' => null], ['account_deleted_at' => now()], ['blocked_at' => now()]] as $attrs) {
             $candidate = $this->seeker($attrs);
             $candidate->settings()->create(['data' => ['notification_in_app' => ['saved_searches' => false],
                 ...($attrs === [] ? [] : ['search_digest' => 'daily', 'search_digest_since' => now()->timestamp])]]);

@@ -67,8 +67,7 @@ final class ViewHelpers
             'mailText' => str_contains(view()->getFinder()->find('mail::layout'), DIRECTORY_SEPARATOR.'text'.DIRECTORY_SEPARATOR),
             'splitPosition' => explode(':position', $first),
             'documentStyles' => $this->documentStyles($first),
-            'localAccess' => app()->environment(['local', 'testing']),
-            'developmentSignIn' => app()->environment(['local', 'testing']) ? config('identity.development_sign_in') : null,
+
             'requestPath' => request()->getPathInfo(),
             'json' => new HtmlString(json_encode($first, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_THROW_ON_ERROR)),
             'assets' => app(Vite::class)($first),

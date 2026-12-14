@@ -865,11 +865,11 @@
       "App\\Http\\Requests\\Avatars\\Admin\\AvatarAssignmentsRequest"
     ],
     "contracts": [
-      "App\\Http\\Resources\\Avatars\\Admin\\DemoAvatarAssignmentResource",
-      "App\\Policies\\Avatars\\DemoAvatarPolicy",
+      "App\\Http\\Resources\\Avatars\\Admin\\AvatarAssignmentResource",
+      "App\\Policies\\Avatars\\AvatarPolicy",
       "App\\Queries\\Avatars\\Admin\\AvatarMediaCatalog"
     ],
-    "schema": "DemoAvatarAssignmentPage"
+    "schema": "AvatarAssignmentPage"
   },
   {
     "uri": "/api/v1/admin/avatar-media/assignments/{user}",
@@ -880,13 +880,13 @@
     "module": "avatars",
     "handler": "App\\Http\\Controllers\\Avatars\\Admin\\AvatarMediaController@assign",
     "requests": [
-      "App\\Http\\Requests\\Avatars\\Admin\\AssignDemoAvatarRequest"
+      "App\\Http\\Requests\\Avatars\\Admin\\AssignAvatarRequest"
     ],
     "contracts": [
-      "App\\Actions\\Avatars\\Admin\\AssignDemoAvatar",
-      "App\\Http\\Resources\\Avatars\\Admin\\DemoAvatarAssignmentResource"
+      "App\\Actions\\Avatars\\Admin\\AssignAvatar",
+      "App\\Http\\Resources\\Avatars\\Admin\\AvatarAssignmentResource"
     ],
-    "schema": "DemoAvatarAssignmentResponse"
+    "schema": "AvatarAssignmentResponse"
   },
   {
     "uri": "/api/v1/admin/avatar-media/audit",
@@ -1105,6 +1105,23 @@
   {
     "uri": "/api/v1/admin/companies",
     "methods": [
+      "POST"
+    ],
+    "name": "audience.admin.companies.store",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Admin\\CompanyController@store",
+    "requests": [
+      "App\\Http\\Requests\\Companies\\SaveAdminCompanyRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Companies\\CreateAdminCompany",
+      "App\\Queries\\Companies\\AdminCompanyCatalog"
+    ],
+    "schema": "ManagedCompanyResponse"
+  },
+  {
+    "uri": "/api/v1/admin/companies",
+    "methods": [
       "GET",
       "HEAD"
     ],
@@ -1138,6 +1155,20 @@
   {
     "uri": "/api/v1/admin/companies/{company}",
     "methods": [
+      "DELETE"
+    ],
+    "name": "audience.admin.companies.destroy",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Admin\\CompanyController@destroy",
+    "requests": [],
+    "contracts": [
+      "App\\Actions\\Companies\\DeleteAdminCompany"
+    ],
+    "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/companies/{company}",
+    "methods": [
       "PATCH"
     ],
     "name": "audience.admin.companies.update",
@@ -1154,6 +1185,24 @@
       "App\\Queries\\Companies\\AdminCompanyCatalog"
     ],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/companies/{company}",
+    "methods": [
+      "PUT"
+    ],
+    "name": "audience.admin.companies.replace",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Admin\\CompanyController@replace",
+    "requests": [
+      "App\\Http\\Requests\\Companies\\SaveAdminCompanyRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Companies\\ReplaceAdminCompany",
+      "App\\Http\\Resources\\Companies\\Admin\\CompanyAdminDetailResource",
+      "App\\Queries\\Companies\\AdminCompanyCatalog"
+    ],
+    "schema": "ManagedCompanyResponse"
   },
   {
     "uri": "/api/v1/admin/companies/{company}",
@@ -1219,6 +1268,21 @@
       "App\\Queries\\ContentManagement\\ContactMessages"
     ],
     "schema": "ContactMessagePage"
+  },
+  {
+    "uri": "/api/v1/admin/contact-messages/{contactMessage}/reopen",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "audience.admin.contact-messages.reopen",
+    "module": "content-management",
+    "handler": "App\\Http\\Controllers\\ContentManagement\\Admin\\ContactMessageController@reopen",
+    "requests": [],
+    "contracts": [
+      "App\\Actions\\ContentManagement\\ReopenContactMessage",
+      "App\\Http\\Resources\\ContentManagement\\ContactMessageResource"
+    ],
+    "schema": "ContactMessageResponse"
   },
   {
     "uri": "/api/v1/admin/contact-messages/{contactMessage}/resolve",
@@ -1547,6 +1611,23 @@
   {
     "uri": "/api/v1/admin/jobs",
     "methods": [
+      "POST"
+    ],
+    "name": "audience.admin.jobs.store",
+    "module": "jobs",
+    "handler": "App\\Http\\Controllers\\Jobs\\Admin\\JobController@store",
+    "requests": [
+      "App\\Http\\Requests\\Jobs\\SaveAdminJobRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Jobs\\CreateAdminJob",
+      "App\\Queries\\Jobs\\AdminJobs"
+    ],
+    "schema": "ManagedJobResponse"
+  },
+  {
+    "uri": "/api/v1/admin/jobs",
+    "methods": [
       "GET",
       "HEAD"
     ],
@@ -1559,6 +1640,20 @@
     "contracts": [
       "App\\Http\\Resources\\Jobs\\Admin\\JobAdminResource",
       "App\\Queries\\Jobs\\AdminJobs"
+    ],
+    "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/jobs/{job}",
+    "methods": [
+      "DELETE"
+    ],
+    "name": "audience.admin.jobs.destroy",
+    "module": "jobs",
+    "handler": "App\\Http\\Controllers\\Jobs\\Admin\\JobController@destroy",
+    "requests": [],
+    "contracts": [
+      "App\\Actions\\Jobs\\DeleteAdminJob"
     ],
     "schema": null
   },
@@ -1579,6 +1674,24 @@
       "App\\Queries\\Jobs\\AdminJobs"
     ],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/jobs/{job}",
+    "methods": [
+      "PUT"
+    ],
+    "name": "audience.admin.jobs.replace",
+    "module": "jobs",
+    "handler": "App\\Http\\Controllers\\Jobs\\Admin\\JobController@replace",
+    "requests": [
+      "App\\Http\\Requests\\Jobs\\SaveAdminJobRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Jobs\\ReplaceAdminJob",
+      "App\\Http\\Resources\\Jobs\\Admin\\JobAdminDetailsResource",
+      "App\\Queries\\Jobs\\AdminJobs"
+    ],
+    "schema": "ManagedJobResponse"
   },
   {
     "uri": "/api/v1/admin/jobs/{job}",
@@ -3166,6 +3279,23 @@
   {
     "uri": "/api/v1/admin/users",
     "methods": [
+      "POST"
+    ],
+    "name": "audience.admin.users.store",
+    "module": "users",
+    "handler": "App\\Http\\Controllers\\Users\\Admin\\UserController@store",
+    "requests": [
+      "App\\Http\\Requests\\Users\\StoreManagedUserRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Users\\CreateManagedUser",
+      "App\\Queries\\Users\\AdminUserDetails"
+    ],
+    "schema": "ManagedAccountResponse"
+  },
+  {
+    "uri": "/api/v1/admin/users",
+    "methods": [
       "GET",
       "HEAD"
     ],
@@ -3200,6 +3330,23 @@
   {
     "uri": "/api/v1/admin/users/{user}",
     "methods": [
+      "DELETE"
+    ],
+    "name": "audience.admin.users.destroy",
+    "module": "users",
+    "handler": "App\\Http\\Controllers\\Users\\Admin\\UserController@destroy",
+    "requests": [
+      "App\\Http\\Requests\\Users\\DestroyManagedUserRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Users\\DeleteCandidateAccount",
+      "App\\Http\\Resources\\Users\\DeletionReceiptResource"
+    ],
+    "schema": "AccountDeletionResponse"
+  },
+  {
+    "uri": "/api/v1/admin/users/{user}",
+    "methods": [
       "PATCH"
     ],
     "name": "audience.admin.users.update",
@@ -3218,6 +3365,23 @@
       "App\\Queries\\Users\\AdminUserDetails"
     ],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/users/{user}",
+    "methods": [
+      "PUT"
+    ],
+    "name": "audience.admin.users.replace",
+    "module": "users",
+    "handler": "App\\Http\\Controllers\\Users\\Admin\\UserController@replace",
+    "requests": [
+      "App\\Http\\Requests\\Users\\ManagedUserNameRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Users\\RenameManagedUser",
+      "App\\Queries\\Users\\AdminUserDetails"
+    ],
+    "schema": "ManagedAccountResponse"
   },
   {
     "uri": "/api/v1/admin/users/{user}",
@@ -3517,6 +3681,21 @@
     "requests": [],
     "contracts": [],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/auth/sign-in-options",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "auth.sign-in-options",
+    "module": "identity",
+    "handler": "App\\Http\\Controllers\\Identity\\SignInOptionsController",
+    "requests": [],
+    "contracts": [
+      "App\\Http\\Resources\\Identity\\SignInOptionResource"
+    ],
+    "schema": "SignInOptionsResponse"
   },
   {
     "uri": "/api/v1/auth/tokens",

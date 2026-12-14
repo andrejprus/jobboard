@@ -821,7 +821,7 @@ def main():
     parser.add_argument('--clean-code', action='store_true', help='переустановить каталоги приложения и сборку без удаления данных')
     parser.add_argument('--force-upload', action='store_true', help='передать все файлы выпуска поверх серверных без переноса локальной базы')
     parser.add_argument('--replace-site', action='store_true', help='заменить прикладные данные и вложения сайта локальными')
-    parser.add_argument('--preview-fixture', type=Path, help='новая изолированная демонстрация для --replace-site')
+
     parser.add_argument('--resume-site', action='store_true', help='продолжить --replace-site с проверкой переданных вложений')
     parser.add_argument('--recover-empty-lock', metavar='UTC', help='сверить время пустой блокировки старше суток, снять только с --apply')
     parser.add_argument('--revision', help='ревизия Git для сборки выпуска, по умолчанию HEAD')
@@ -839,12 +839,12 @@ def main():
             raise ValueError('Для --clean-code укажите --force-upload --migrate и --apply или --dry-run без замены данных или посева.')
         if args.replace_site:
             if (not (args.apply or args.dry_run) or not args.migrate or args.seed_system or not args.release_dir
-                    or not args.preview_fixture or args.force_upload == args.resume_site
+                    or args.force_upload == args.resume_site
                     or args.merge_data or args.data_only or args.initialize or args.revision):
-                raise ValueError('Для --replace-site нужны --dry-run или --apply, --release-dir, --preview-fixture, '
+                raise ValueError('Для --replace-site нужны --dry-run или --apply, --release-dir, '
                                  '--migrate и один из режимов --force-upload или --resume-site без посева и слияния.')
-        elif args.resume_site or args.preview_fixture:
-            raise ValueError('Для --preview-fixture и --resume-site нужен явный --replace-site.')
+        elif args.resume_site:
+            raise ValueError('Для --resume-site нужен явный --replace-site.')
         if args.force_upload and (not (args.apply or args.dry_run) or args.data_only or args.initialize or args.merge_data):
             raise ValueError('Для --force-upload укажите --dry-run или --apply без переноса данных. На сайте используйте --migrate.')
         if args.recover_empty_lock is not None and (not (args.apply or args.dry_run)
@@ -874,7 +874,7 @@ def main():
             raise ValueError('Публикация в веб-каталог Apache требует FTPS.')
         if args.replace_site:
             from installation_sync import prepare_installation
-            args.installation = prepare_installation(PROJECT, args.web_root, args.preview_fixture)
+            args.installation = prepare_installation(PROJECT, args.web_root)
         tls = ssl.create_default_context() if mode == 'ftps' else None
         client = ftplib.FTP_TLS(context=tls, timeout=30) if tls else ftplib.FTP(timeout=30)
         with tempfile.TemporaryDirectory(prefix='jobboard-deploy-') as scratch:

@@ -59,9 +59,10 @@ final class ManageProfileAvatar
     private function preserveManualSelection(User $user): void
     {
         $account = User::query()->lockForUpdate()->findOrFail($user->id);
-        if ($account->is_demo) {
+        if ($account->avatar_asset_id !== null || $account->avatar_managed_at === null) {
             $account->forceFill(['avatar_asset_id' => null, 'avatar_managed_at' => now()])->save();
-            $user->setRawAttributes($account->getAttributes(), true);
         }
+        $user->setRawAttributes($account->getAttributes(), true);
+        $user->unsetRelation('avatarAsset');
     }
 }

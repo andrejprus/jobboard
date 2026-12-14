@@ -168,12 +168,12 @@ const ruleOptions = computed(() => ({
 }));
 
 const rows = computed(() => ({
-    offices: { fields: officeFields, limit: 50, defaults: { location_type: 'branch', is_active: true, is_public: false } },
-    departments: { fields: departmentFields, limit: 80, defaults: { is_active: true, is_public: false, sort_order: model.value.departments.length }, options: { parent_id: persistedParents('departments') } },
-    certifications: { fields: certificationFields, limit: 30, defaults: { is_public: false, does_not_expire: false } },
-    contacts: { fields: contactFields, limit: 30, defaults: { kind: 'general_email', is_public: false } },
-    company_social_links: { fields: socialFields, limit: 30, defaults: { is_public: false, sort_order: model.value.company_social_links.length } },
-    hiring_stages: { fields: hiringFields, limit: 40, defaults: { is_public: false, is_optional: false, sort_order: model.value.hiring_stages.length },
+    offices: { fields: officeFields, defaults: { location_type: 'branch', is_active: true, is_public: false } },
+    departments: { fields: departmentFields, defaults: { is_active: true, is_public: false, sort_order: model.value.departments.length }, options: { parent_id: persistedParents('departments') } },
+    certifications: { fields: certificationFields, defaults: { is_public: false, does_not_expire: false } },
+    contacts: { fields: contactFields, defaults: { kind: 'general_email', is_public: false } },
+    company_social_links: { fields: socialFields, defaults: { is_public: false, sort_order: model.value.company_social_links.length } },
+    hiring_stages: { fields: hiringFields, defaults: { is_public: false, is_optional: false, sort_order: model.value.hiring_stages.length },
         options: { parent_id: persistedParents('hiring_stages') } },
 }));
 const groups = {
@@ -181,7 +181,7 @@ const groups = {
 };
 
 function addCatalogSelection(referenceId) {
-    if (!referenceId || model.value.catalog_selections.length >= 200) return;
+    if (!referenceId) return;
     model.value.catalog_selections.push({ reference_id: referenceId, kind: catalogType.value, details: {}, is_public: false });
     selectedReference.value = null;
 }
@@ -237,7 +237,7 @@ function changeStageTranslation(row, value) {
             <CompanyManagerFields v-else-if="section === 'culture'" v-model="model.profile" :fields="basicFields" :options="ruleOptions" :errors="errors" />
             <CompanyManagerFields v-else-if="section === 'legal'" v-model="model.profile" :fields="legalFields" :options="ruleOptions" :errors="errors" />
             <CompanyManagerRows v-else-if="section in rows" v-model="model[section]" :section="section" :fields="rows[section].fields"
-                :options="{ ...ruleOptions, ...rows[section].options }" :defaults="rows[section].defaults" :limit="rows[section].limit" :errors="errors">
+                :options="{ ...ruleOptions, ...rows[section].options }" :defaults="rows[section].defaults" :errors="errors">
                 <template v-if="section === 'hiring_stages'" #default="{ row, index }">
                     <FormField icon="languages" :id="`stage-locale-${index}`" :label="t('company.manager.language')">
                         <FormSelect v-model="stageLocale" :options="localeOptions" :placeholder="t('company.manager.select')" />

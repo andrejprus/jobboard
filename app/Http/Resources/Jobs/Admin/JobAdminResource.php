@@ -26,7 +26,7 @@ final class JobAdminResource extends JsonResource
             'location' => $this->location,
             'salary_range' => $this->salary_range,
             'currency' => $this->currency,
-            'published_at' => ($this->published_at ?? $this->created_at)?->toISOString(),
+            'published_at' => $this->is_draft ? null : ($this->published_at ?? $this->created_at)?->toISOString(),
             'expires_at' => $this->expires_at?->toISOString(),
             'status' => $this->lifecycleStatus()->value,
             'moderation_status' => $this->moderation_status?->value,

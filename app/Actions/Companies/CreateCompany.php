@@ -3,7 +3,6 @@
 namespace App\Actions\Companies;
 
 use App\Data\Companies\CompanyData;
-use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
 use App\Models\Users\User;
@@ -45,9 +44,8 @@ final class CreateCompany
         return DB::transaction(function () use ($actor, $data, $attributes, $document) {
             $owner = User::query()->lockForUpdate()->findOrFail($actor->id);
             abort_unless($owner->isEmployer() && ! $owner->isBlocked(), 403);
-            ApiProblem::when($owner->company()->exists(), 409, 'jobboard_validation.company_exists');
 
-            $company = $owner->company()->create([
+            $company = $owner->ownedCompanies()->create([
                 ...$attributes,
                 'name' => $data->name,
                 'slug' => $data->slug ?? CompanySlug::forName($data->name, $data->registration === null ? 5 : 10),

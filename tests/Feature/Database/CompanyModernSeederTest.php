@@ -12,7 +12,8 @@ use App\Models\Companies\CompanyDocument;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\JobCategories\ReferenceSourceRecord;
-use Database\Seeders\DemoCompaniesSeeder;
+use App\Models\Jobs\JobListing;
+use Database\Seeders\CompaniesSeeder;
 use Database\Seeders\SystemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -60,11 +61,11 @@ final class CompanyModernSeederTest extends TestCase
         $this->assertSame(1047, ReferenceSourceRecord::query()->where('source', 'nace-2-1')->count());
     }
 
-    public function test_large_demo_catalog_has_real_related_data_and_preserves_edits(): void
+    public function test_large_catalog_has_real_related_data_and_preserves_edits(): void
     {
         config(['geography.dataset_path' => database_path('data/geography')]);
         Storage::fake('local');
-        $this->seed([SystemSeeder::class, DemoCompaniesSeeder::class]);
+        $this->seed([SystemSeeder::class, CompaniesSeeder::class]);
 
         $this->assertDatabaseCount(Company::class, 200);
         $this->assertDatabaseCount(CompanyCertification::class, 13);
@@ -78,9 +79,9 @@ final class CompanyModernSeederTest extends TestCase
         });
         $this->assertCount(200, $marks->unique());
         $this->assertTrue($companies->every(fn (Company $company) => in_array(CompanyMediaType::Team->value, $company->publicProfile->media ?? [], true)));
-        $this->assertFalse(\App\Models\Jobs\JobListing::query()->whereDoesntHave('coverImage.asset')->exists());
-        $company = Company::query()->where('slug', 'baltic-digital-systems-demo')->sole();
-        $this->assertTrue($company->user()->sole()->is_demo);
+        $this->assertFalse(JobListing::query()->whereDoesntHave('coverImage.asset')->exists());
+        $company = Company::query()->where('slug', 'baltic-digital-systems')->sole();
+        $this->assertTrue($company->user()->sole()->isEmployer());
         $profile = $company->publicProfile()->sole();
         $pictures = $company->jobs()->with('coverImage.asset')->get()->mapWithKeys(
             fn ($job) => [$job->title => $job->coverImage->asset->code]
@@ -103,7 +104,7 @@ final class CompanyModernSeederTest extends TestCase
         $this->assertSame(1, $company->interviews()->count());
         $credential = $company->certifications()->sole();
         $this->assertSame('unverified', $credential->verification_status->value);
-        $this->assertStringStartsWith('DEMO', $credential->title);
+        $this->assertStringContainsString('evidence exercise', $credential->title);
         foreach (CompanyDocument::query()->cursor() as $document) {
             $this->assertStringStartsWith('%PDF-', Storage::disk('local')->get($document->path));
         }
@@ -116,7 +117,7 @@ final class CompanyModernSeederTest extends TestCase
         $headquarters->update(['name' => 'Edited headquarters']);
         $logoUrl = $company->logo;
         $company->update(['description' => 'Editor supplied a description']);
-        $this->seed(DemoCompaniesSeeder::class);
+        $this->seed(CompaniesSeeder::class);
 
         $this->assertDatabaseCount(Company::class, 200);
         $this->assertSame('Editor supplied a description', $company->refresh()->description);
@@ -146,10 +147,10 @@ final class CompanyModernSeederTest extends TestCase
         $this->assertCount(2, $international->offices()->pluck('country_id')->unique());
     }
 
-    public function test_demo_company_catalog_is_disabled_in_production(): void
+    public function test_company_catalog_is_disabled_in_production(): void
     {
         $this->app['env'] = 'production';
-        $this->artisan('db:seed', ['--class' => DemoCompaniesSeeder::class, '--force' => true])->assertSuccessful();
+        $this->artisan('db:seed', ['--class' => CompaniesSeeder::class, '--force' => true])->assertSuccessful();
 
         $this->assertDatabaseCount(Company::class, 0);
     }

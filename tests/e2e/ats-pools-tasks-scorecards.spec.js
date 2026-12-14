@@ -123,7 +123,7 @@ test('assessments of two applicants are recorded and compared', async ({ page, b
     const listing = await publish(page, request, vacancy);
     const applicants = [
         { ...await applyTo(browser, baseURL, 'seeker@example.com', listing), score: 5 },
-        { ...await applyTo(browser, baseURL, 'candidate-1@demo.jobboard.test', listing), score: 2 },
+        { ...await applyTo(browser, baseURL, 'candidate-1@jobboard.test', listing), score: 2 },
     ];
     const main = page.getByRole('main');
 
@@ -177,7 +177,7 @@ test('a talent pool entry is added and disappears when its retention ends', asyn
     const vacancy = 'Talent Retention Vacancy';
     await signInAs(page, company, '/employer/pipeline');
     const listing = await publish(page, request, vacancy);
-    const applicant = await applyTo(browser, baseURL, 'candidate-2@demo.jobboard.test', listing);
+    const applicant = await applyTo(browser, baseURL, 'candidate-2@jobboard.test', listing);
 
     await page.goto('/employer/talent-pool');
     const main = page.getByRole('main');
@@ -218,7 +218,7 @@ test('analytics show only the data of the selected company', async ({ page, brow
     const foreignVacancy = 'Search Fixture Design Engineer';
     await signInAs(page, company, '/employer/pipeline');
     const listing = await publish(page, request, vacancy);
-    await applyTo(browser, baseURL, 'candidate-3@demo.jobboard.test', listing);
+    await applyTo(browser, baseURL, 'candidate-3@jobboard.test', listing);
     const { data: companies } = await jsonFrom(await audienceGet(page, '/api/v1/employer/companies'));
     const ownCompany = companies[0];
 
@@ -233,7 +233,7 @@ test('analytics show only the data of the selected company', async ({ page, brow
 
     const foreign = await anonymousJob(request, foreignVacancy);
     // The other company's seeded vacancy asks for a resume.
-    await applyTo(browser, baseURL, 'candidate-4@demo.jobboard.test', foreign, { resume: true });
+    await applyTo(browser, baseURL, 'candidate-4@jobboard.test', foreign, { resume: true });
     await page.reload();
     await expect(applications).toHaveText(before);
     await expect(results.getByText(foreignVacancy)).toHaveCount(0);

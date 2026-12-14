@@ -63,14 +63,14 @@ final class JobPostingSeoTest extends TestCase
         $this->assertArrayNotHasKey('baseSalary', $this->posting($this->get('/jobs/'.$job->slug)->assertOk()->getContent()));
     }
 
-    public function test_open_demo_and_invalid_external_vacancies_are_not_search_eligible(): void
+    public function test_open_deleted_and_invalid_external_vacancies_are_not_search_eligible(): void
     {
         $this->withoutVite();
-        $demo = JobListing::factory()->published()->for($this->employer(['is_demo' => true])->company)->create(['country' => 'LT']);
+        $deleted = JobListing::factory()->published()->for($this->employer(['account_deleted_at' => now()])->company)->create(['country' => 'LT']);
         $invalid = JobListing::factory()->published()->create(['country' => 'LT']);
         $invalid->jobFormDetails()->create(['data' => ['application' => ['method' => 'external', 'external_url' => 'javascript:alert(1)']]]);
 
-        foreach ([$demo, $invalid] as $job) {
+        foreach ([$deleted, $invalid] as $job) {
             $this->get('/jobs/'.$job->slug)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, follow')
                 ->assertDontSee('application/ld+json')->assertDontSee('javascript:alert(1)');
         }

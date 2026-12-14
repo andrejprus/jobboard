@@ -35,13 +35,13 @@ final class WorkspaceQuery
     {
         if ($editable) {
             $company->load([
-                'offices' => fn ($relation) => $relation->with('country:id,code')->orderByDesc('is_headquarters')->orderBy('id')->limit(50),
-                'contacts' => fn ($relation) => $relation->orderBy('id')->limit(30),
-                'socialLinks' => fn ($relation) => $relation->orderBy('sort_order')->orderBy('id')->limit(30),
-                'departments' => fn ($relation) => $relation->orderBy('sort_order')->orderBy('id')->limit(80),
-                'catalogSelections' => fn ($relation) => $relation->orderBy('kind')->orderBy('id')->limit(200),
-                'hiringStages' => fn ($relation) => $relation->orderBy('sort_order')->orderBy('id')->limit(40),
-                'certifications' => fn ($relation) => $relation->orderBy('id')->limit(30),
+                'offices' => fn ($relation) => $relation->with('country:id,code')->orderByDesc('is_headquarters')->orderBy('id'),
+                'contacts' => fn ($relation) => $relation->orderBy('id'),
+                'socialLinks' => fn ($relation) => $relation->orderBy('sort_order')->orderBy('id'),
+                'departments' => fn ($relation) => $relation->orderBy('sort_order')->orderBy('id'),
+                'catalogSelections' => fn ($relation) => $relation->orderBy('kind')->orderBy('id'),
+                'hiringStages' => fn ($relation) => $relation->orderBy('sort_order')->orderBy('id'),
+                'certifications' => fn ($relation) => $relation->orderBy('id'),
                 'profileActivity' => fn ($relation) => $relation->limit(12),
             ]);
         }
@@ -59,14 +59,14 @@ final class WorkspaceQuery
     {
         return [
             'parent_company_options' => CompanyAccess::companies($actor)->whereKeyNot($company->id)->orderBy('name')
-                ->limit(50)->get(['id', 'name'])->map(fn ($row) => ['value' => $row->id, 'label' => $row->name]),
+                ->get(['id', 'name'])->map(fn ($row) => ['value' => $row->id, 'label' => $row->name]),
             'member_options' => $company->members()->where('active', true)->with('user:id,name')->orderBy('id')
-                ->limit(100)->get(['id', 'user_id'])->filter(fn ($row) => $row->user !== null)
+                ->get(['id', 'user_id'])->filter(fn ($row) => $row->user !== null)
                 ->map(fn ($row) => ['value' => $row->id, 'label' => (string) $row->user?->getAttribute('name')])->values(),
             'pipeline_options' => RecruitmentStageDefinition::query()->whereBelongsTo($company)->orderBy('position')
-                ->limit(30)->get(['id', 'name'])->map(fn ($row) => ['value' => $row->id, 'label' => $row->name]),
+                ->get(['id', 'name'])->map(fn ($row) => ['value' => $row->id, 'label' => $row->name]),
             'document_options' => $company->documents()->whereIn('type', ['certificate', 'verification_document'])->orderBy('title')
-                ->limit(50)->get(['id', 'title'])->map(fn ($row) => ['value' => $row->id, 'label' => $row->title]),
+                ->get(['id', 'title'])->map(fn ($row) => ['value' => $row->id, 'label' => $row->title]),
         ];
     }
 

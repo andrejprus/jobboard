@@ -22,7 +22,7 @@ final class UpdateJobRecruitmentRequest extends CompanyRecruitmentRequest
         return [
             'assigned_to' => FluentRule::integer()->sometimes()->nullable()->min(1),
             'priority' => FluentRule::enum(JobPriority::class)->sometimes()->required(),
-            'openings' => FluentRule::integer()->sometimes()->required()->between(1, 10000),
+            'openings' => FluentRule::integer()->sometimes()->required()->between(1, 65535),
         ];
     }
 

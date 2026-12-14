@@ -34,7 +34,7 @@ final class SystemDatasetSyncTest extends TestCase
         }
 
         Sanctum::actingAs($this->admin());
-        foreach (['languages', 'references', 'countries', 'icons', 'DemoUsersSeeder'] as $dataset) {
+        foreach (['languages', 'references', 'countries', 'icons', 'UsersSeeder'] as $dataset) {
             $this->getJson('/api/v1/admin/system-data/'.$dataset.'/preview')->assertNotFound();
             $this->postJson('/api/v1/admin/system-data/'.$dataset.'/sync', [])->assertNotFound();
         }
@@ -89,7 +89,7 @@ final class SystemDatasetSyncTest extends TestCase
         $this->postJson(self::SYNC, [])->assertUnprocessable()->assertJsonValidationErrors('revision');
         $this->postJson(self::SYNC, ['revision' => ['invalid']])->assertUnprocessable()->assertJsonValidationErrors('revision');
         $this->postJson(self::SYNC, ['revision' => str_repeat('g', 64)])->assertUnprocessable()->assertJsonValidationErrors('revision');
-        $this->postJson(self::SYNC, ['revision' => $revision, 'seeder' => 'DemoUsersSeeder'])->assertUnprocessable();
+        $this->postJson(self::SYNC, ['revision' => $revision, 'seeder' => 'UsersSeeder'])->assertUnprocessable();
 
         PlatformSetting::set('candidate_headline_max', 100);
         $this->postJson(self::SYNC, ['revision' => $revision], ['Accept' => ApiContract::MEDIA_TYPE])

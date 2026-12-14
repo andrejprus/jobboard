@@ -7,6 +7,7 @@ use App\Enums\Moderation\ModerationStatus;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Queries\Jobs\PublicJobDiscovery;
@@ -108,6 +109,23 @@ final class PublicJobDiscoveryTest extends TestCase
         $this->getJson(self::API.'cities/'.$city->id)->assertOk()->assertJsonPath('data.jobs_count', 1);
         $region->forceFill(['is_active' => false])->save();
         $this->getJson(self::API.'cities/'.$city->id)->assertNotFound();
+    }
+
+    public function test_language_filter_matches_all_selected_codes_even_at_the_end_of_a_long_list(): void
+    {
+        $codes = array_map(fn (string $suffix) => 'zz'.$suffix, range('a', 'z'));
+        foreach ($codes as $code) {
+            ReferenceEntry::query()->forceCreate(['kind' => 'languages', 'code' => $code, 'name' => $code, 'active' => true]);
+        }
+        $languages = array_map(fn (string $code) => ['level' => 'C1', 'language' => $code, 'required' => true], $codes);
+        $target = JobListing::factory()->published()->create();
+        $target->jobFormDetails()->create(['data' => ['languages' => $languages]]);
+        $languages[25] = ['level' => 'zzz', 'language' => 'en'];
+        JobListing::factory()->published()->create()->jobFormDetails()->create(['data' => ['languages' => $languages]]);
+        $this->getJson('/api/v1/public/jobs?'.http_build_query(['languages' => $codes]))->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $target->id);
+        $this->getJson('/api/v1/public/jobs?'.http_build_query(['languages' => [...$codes, 'zza']]))
+            ->assertUnprocessable();
     }
 
     public function test_skill_counts_include_registry_free_records_and_exclude_disabled_skills_and_hidden_jobs(): void

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Database;
 
 use App\Actions\Companies\ManageCompanyMedia;
+use App\Actions\Media\ManagePublicImage;
 use App\Enums\Companies\CompanyMediaType;
 use App\Enums\Identity\AdminLevel;
 use App\Models\Applications\Application;
@@ -11,16 +12,15 @@ use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Companies\Company;
 use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
+use App\Models\Localization\ManagedLocale;
 use App\Models\Media\MediaAsset;
 use App\Models\Messaging\MessageAttachment;
 use App\Models\Resumes\Resume;
 use App\Models\Users\User;
+use App\Queries\Media\MediaAudit;
 use App\Rules\Resumes\ValidResumeFile;
 use App\Services\Companies\CompanyMedia;
 use App\Support\Media\StudioMedia;
-use App\Models\Localization\ManagedLocale;
-use App\Actions\Media\ManagePublicImage;
-use App\Queries\Media\MediaAudit;
 use Database\Seeders\DevelopmentImagesSeeder;
 use Database\Seeders\DevelopmentMediaSeeder;
 use Database\Seeders\HiringScenarioSeeder;
@@ -39,9 +39,9 @@ final class DevelopmentMediaTest extends TestCase
     public function test_development_files_are_real_private_where_expected_and_repeatable(): void
     {
         $disk = Storage::fake('local');
-        $owner = User::factory()->employer()->demo()->create();
-        $company = Company::factory()->for($owner)->create(['slug' => 'media-demo', 'logo' => null]);
-        $candidate = User::factory()->seeker()->demo()->create();
+        $owner = User::factory()->employer()->create(['email' => 'owner-1@jobboard.test']);
+        $company = Company::factory()->for($owner)->create(['slug' => 'media', 'logo' => null]);
+        $candidate = User::factory()->seeker()->create(['email' => 'candidate-1@jobboard.test']);
         $real = User::factory()->seeker()->create();
 
         $this->seed(DevelopmentMediaSeeder::class);
@@ -82,9 +82,9 @@ final class DevelopmentMediaTest extends TestCase
     public function test_seeder_preserves_a_company_photo_and_skips_production(): void
     {
         Storage::fake('local');
-        $owner = User::factory()->employer()->demo()->create();
+        $owner = User::factory()->employer()->create(['email' => 'owner-1@jobboard.test']);
         $company = Company::factory()->for($owner)->create(['logo' => 'https://example.test/owner-logo.webp']);
-        $candidate = User::factory()->seeker()->demo()->create();
+        $candidate = User::factory()->seeker()->create(['email' => 'candidate-1@jobboard.test']);
 
         $this->app->detectEnvironment(fn () => 'production');
         $this->seed(DevelopmentMediaSeeder::class);
@@ -96,7 +96,7 @@ final class DevelopmentMediaTest extends TestCase
         self::assertSame('https://example.test/owner-logo.webp', $company->refresh()->logo);
     }
 
-    public function test_images_seed_restores_legacy_demo_fixtures_without_creating_documents_or_touching_other_accounts(): void
+    public function test_images_seed_restores_legacy_fixtures_without_creating_documents_or_touching_other_accounts(): void
     {
         $disk = Storage::fake('local');
         $owner = User::factory()->employer()->create(['name' => 'Test Employer', ...config('identity.development_sign_in.employer')]);
@@ -110,17 +110,17 @@ final class DevelopmentMediaTest extends TestCase
 
         $this->app->detectEnvironment(static fn () => 'production');
         $this->artisan('db:seed', ['--class' => DevelopmentImagesSeeder::class, '--force' => true])->assertSuccessful();
-        self::assertFalse($owner->refresh()->is_demo);
+        self::assertNull($owner->refresh()->avatar_asset_id);
         self::assertNull($company->refresh()->logo);
 
         $this->app->detectEnvironment(static fn () => 'testing');
         $this->seed(DevelopmentImagesSeeder::class);
 
-        self::assertTrue($owner->refresh()->is_demo);
+        self::assertTrue($owner->refresh()->isEmployer());
         self::assertNotNull($owner->avatar_asset_id);
-        self::assertTrue($candidate->refresh()->is_demo);
+        self::assertTrue($candidate->refresh()->isSeeker());
         self::assertNull($candidate->avatar_asset_id);
-        self::assertFalse($otherEmployer->refresh()->is_demo);
+        self::assertTrue($otherEmployer->refresh()->isEmployer());
         self::assertNull($otherEmployer->avatar_asset_id);
         self::assertNull($otherCompany->refresh()->logo);
         self::assertSame(0, Resume::query()->count());
@@ -143,7 +143,7 @@ final class DevelopmentMediaTest extends TestCase
     public function test_seeded_featured_image_does_not_replace_a_logo_saved_after_the_company_was_loaded(): void
     {
         $disk = Storage::fake('local');
-        $owner = User::factory()->employer()->demo()->create();
+        $owner = User::factory()->employer()->create();
         $company = Company::factory()->for($owner)->create(['logo' => null]);
         $images = app(ManageCompanyMedia::class);
         $posted = $images->upload($company, $owner, CompanyMediaType::Logo, UploadedFile::fake()->image('saved.png'));
@@ -160,7 +160,7 @@ final class DevelopmentMediaTest extends TestCase
         $public = Storage::fake('public');
         $this->seed(HiringScenarioSeeder::class);
         $application = Application::query()->sole();
-        $owner = User::query()->where('email', 'hiring-employer@demo.jobboard.test')->sole();
+        $owner = User::query()->where('email', 'hiring-employer@jobboard.test')->sole();
         $company = $owner->company;
         $document = $company->verificationDocuments()->sole();
         foreach ([$application->resumeVersion->path, $document->path] as $path) {
@@ -173,7 +173,7 @@ final class DevelopmentMediaTest extends TestCase
 
         $endpoint = '/api/v1/employer/companies/'.$company->id.'/verification-documents';
         $this->actingAs(User::factory()->employer()->create())->getJson($endpoint)->assertForbidden();
-        $this->actingAs($owner)->getJson($endpoint)->assertOk()->assertJsonPath('data.0.name', 'demonstration-verification-sample.pdf')
+        $this->actingAs($owner)->getJson($endpoint)->assertOk()->assertJsonPath('data.0.name', 'verification-sample.pdf')
             ->assertJsonMissingPath('data.0.path');
 
         $paths = $local->allFiles();

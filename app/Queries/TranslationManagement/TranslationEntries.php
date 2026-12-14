@@ -61,7 +61,7 @@ final class TranslationEntries
         TranslationAccess::assert($actor, $locale, $definition->domain->value);
 
         return TranslationRevision::query()->where('locale', $locale)->where('key', $key)
-            ->with('author:id,name,role,is_admin,is_demo,avatar_asset_id')->latest('revision')->paginate(25, page: $page);
+            ->with('author:id,name,role,is_admin,avatar_asset_id')->latest('revision')->paginate(25, page: $page);
     }
 
     /** @return array{locale: string, version: int, entries: array<string, string>} */

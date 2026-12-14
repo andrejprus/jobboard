@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import manifest from '../../tools/execution/inventories/VISUAL_ROUTES.json' with { type: 'json' };
 import { auditWidths, captureSizes } from '../../tools/execution/visual-pages.mjs';
-import { currentAccount, horizontalOverflow, sessionHeaders, signIn } from '../e2e/helpers';
+import { currentAccount, horizontalOverflow, sessionHeaders, signIn, waitForContentArrival } from '../e2e/helpers';
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 const accounts = ['guest', 'seeker', 'employer', 'admin'];
@@ -138,6 +138,9 @@ for (const account of accounts) {
                     await expect.soft(main.locator('a[href=""], a[href^="javascript:"]')).toHaveCount(0);
                     await page.evaluate(() => document.fonts.ready);
 
+                    await page.locator('[data-v-app]').first().waitFor({ state: 'attached' });
+                    await page.waitForLoadState('networkidle');
+                    await waitForContentArrival(page);
                     const result = await new AxeBuilder({ page }).include('main').withTags(wcag).analyze();
                     expect.soft(result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
                     const formAudit = [];

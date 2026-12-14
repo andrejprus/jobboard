@@ -9,8 +9,8 @@ use App\Filters\Candidates\CandidateKeywords;
 use App\Filters\Candidates\CandidateOccupations;
 use App\Filters\Candidates\DirectoryProfessionalFilters;
 use App\Filters\Geography\LocationFilters;
-use App\Models\Companies\Company;
 use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Companies\Company;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
@@ -90,7 +90,7 @@ final class CandidateDirectory
     {
         $query = CandidateVisibility::withApplicationContext(
             LocationFilters::candidates(CandidateVisibility::query($company), $location ?: LocationFilters::resolve([]))
-                ->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('name'), (new User)->qualifyColumn('email'), (new User)->qualifyColumn('is_demo'), (new User)->qualifyColumn('avatar_asset_id')])->with(self::listRelations()),
+                ->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('name'), (new User)->qualifyColumn('email'), (new User)->qualifyColumn('avatar_asset_id')])->with(self::listRelations()),
             $company,
         );
         if ($favoriteIds !== null) {
@@ -259,7 +259,7 @@ final class CandidateDirectory
                     ->when($matchesSpecialization !== null, static fn (Builder $eligible) => $eligible->orWhereHas('careerProfile', $matchesSpecialization))
                     ->when($matchesOccupation !== null, static fn (Builder $eligible) => $eligible->orWhereHas('careerProfile', $matchesOccupation))
                     ->when($relatedOccupation !== null, static fn (Builder $eligible) => $eligible->orWhereHas('careerProfile', $relatedOccupation))))
-                ->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('name'), (new User)->qualifyColumn('email'), (new User)->qualifyColumn('is_demo'), (new User)->qualifyColumn('avatar_asset_id')])->with(self::listRelations()),
+                ->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('name'), (new User)->qualifyColumn('email'), (new User)->qualifyColumn('avatar_asset_id')])->with(self::listRelations()),
             $company,
         );
 
@@ -289,8 +289,8 @@ final class CandidateDirectory
     }
 
     /**
-     * @param Builder<ProfileEntry> $entries
-     * @param list<int> $certifications
+     * @param  Builder<ProfileEntry>  $entries
+     * @param  list<int>  $certifications
      * @return Builder<ProfileEntry>
      */
     private static function currentCredentials(Builder $entries, array $certifications): Builder
@@ -311,7 +311,7 @@ final class CandidateDirectory
 
     public function details(?Company $company, int $candidate, ?User $actor = null): User
     {
-        $query = CandidateVisibility::forCandidate($company, $candidate, $actor)->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('name'), (new User)->qualifyColumn('email'), (new User)->qualifyColumn('is_demo'), (new User)->qualifyColumn('avatar_asset_id')])->with(self::listRelations());
+        $query = CandidateVisibility::forCandidate($company, $candidate, $actor)->select([(new User)->qualifyColumn('id'), (new User)->qualifyColumn('name'), (new User)->qualifyColumn('email'), (new User)->qualifyColumn('avatar_asset_id')])->with(self::listRelations());
         if ($company !== null) {
             CandidateVisibility::withApplicationContext($query, $company);
         }

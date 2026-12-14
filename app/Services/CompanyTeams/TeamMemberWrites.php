@@ -94,7 +94,7 @@ final class TeamMemberWrites
             RecruitmentActivity::record($company->id, ($participant ?? $actor)->id, $created ? 'team.invitation_accepted' : 'team.updated', 'company_member', $member->id, $details);
         }
 
-        return $member->load(['user:id,name,email,role,is_admin,is_demo,avatar_asset_id', 'jobs:id,title']);
+        return $member->load(['user:id,name,email,role,is_admin,avatar_asset_id', 'jobs:id,title']);
     }
 
     private function auditValues(CompanyMember $member): array

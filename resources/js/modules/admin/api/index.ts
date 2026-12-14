@@ -13,9 +13,6 @@ export const createReferenceEntry = (kind: string, ...request: [input?: unknown,
 export const downloadVerificationFile = (companyId: string | number, id: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
     adminApi.post(apiRoutes.audienceAdminCompaniesVerificationDocumentsDownload(companyId, id), ...request);
 
-export const executePrivacyDeletion = (path: `/${string}`, ...request: [input?: unknown, options?: RequestOptions]) =>
-    adminApi.post(path, ...request);
-
 export const exportUsers = (input: AdminUserExportInput, options?: RequestOptions) =>
     adminApi.post<Blob>(apiRoutes.audienceAdminUsersExport(), input, options);
 
@@ -87,6 +84,10 @@ export const updateReferenceEntry = (kind: string, id: string | number, ...reque
 
 export function listContactMessages(options: RequestOptions) {
     return adminApi.get<ContactMessagePage>(apiRoutes.audienceAdminContactMessagesIndex(), { ...options, cache: false });
+}
+
+export function reopenContactMessage(id: number, options: RequestOptions) {
+    return adminApi.patch<ContactMessageResponse>(apiRoutes.audienceAdminContactMessagesReopen(id), undefined, options);
 }
 
 export function resolveContactMessage(id: number, options: RequestOptions) {

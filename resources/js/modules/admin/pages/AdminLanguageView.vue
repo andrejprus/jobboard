@@ -18,7 +18,7 @@ import { LocaleDirection, TranslationPermission } from '@/generated/enums';
 import { listManagedLanguages, loadTranslation, publishTranslation, saveManagedLanguage, saveTranslatorGrant } from '@/modules/admin/api';
 import { computed, onMounted, reactive, ref } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { errorMessage } from '@/localization/apiErrors';
@@ -168,9 +168,9 @@ onMounted(languages.load);
 
 <template>
   <UiRegion as="section" class="space-y-4">
-    <PageHeader :title="uiText('translations.settings.title')" :description="uiText('translations.settings.description')">
+    <AdminPageHeader :title="uiText('translations.settings.title')" :description="uiText('translations.settings.description')">
       <template #actions><UiButton icon="add" :disabled="busy" type="button" @click="edit({})">{{ uiText('common.ui.add-language') }}</UiButton></template>
-    </PageHeader>
+    </AdminPageHeader>
     <UiDataTable table-key="admin.languages" :columns="columns" :rows="languages.data.value ?? []" :loading="languages.loading.value" :error="languages.error.value" :error-state="languages.errorState.value" :caption="uiText('admin.ui.managed-languages')" row-key="code" @retry="languages.load">
       <template #cell-name="{ row, value }"><UiFlagLabel :locale="row.code" :label="value" /></template>
       <template #cell-active="{ row }">{{ row.is_default ? uiText('admin.ui.default') : row.active ? uiText('common.ui.active') : uiText('admin.ui.inactive') }}</template>

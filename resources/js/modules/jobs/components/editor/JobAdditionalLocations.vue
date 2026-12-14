@@ -9,7 +9,6 @@ import { fieldId } from '../../schemas/jobFormFields';
 const locations = defineModel<JobEditorWorkplace[]>({ required: true });
 const props = defineProps<{ errors: Record<string, string[]> }>();
 const { text: t } = useLanguageStore();
-const limit = 9;
 const path = (index: number) => `additional_locations.${index}`;
 const fields = ['country', 'region_id', 'city_id', 'city_name'];
 
@@ -19,7 +18,6 @@ function locationErrors(index: number) {
 }
 
 async function add() {
-    if (locations.value.length >= limit) return;
     const index = locations.value.length;
     locations.value = [...locations.value, { country: null, region_id: null, city_id: null }];
     await nextTick();
@@ -64,6 +62,6 @@ function nameCity(index: number, { city }: { city?: { id: number; native_name?: 
                 @click="remove(index)">{{ t('common.ui.remove') }}</UiButton>
         </div>
         <UiButton icon="add" :id="fieldId('additional_locations')" variant="secondary" class="justify-self-start"
-            :disabled="locations.length >= limit" @click="add">{{ t('jobForm.location.add') }}</UiButton>
+            @click="add">{{ t('jobForm.location.add') }}</UiButton>
     </section>
 </template>

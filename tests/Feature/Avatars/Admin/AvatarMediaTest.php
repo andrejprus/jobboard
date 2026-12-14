@@ -4,6 +4,8 @@ namespace Tests\Feature\Avatars\Admin;
 
 use App\Enums\Identity\AdminLevel;
 use App\Models\Avatars\AvatarAsset;
+use App\Models\Companies\Company;
+use App\Models\Messaging\Conversation;
 use App\Models\Users\User;
 use App\Services\Avatars\TablerAvatarCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -41,7 +43,7 @@ final class AvatarMediaTest extends TestCase
         $this->actingAs(User::factory()->admin(AdminLevel::Technical)->create());
         $blue = $this->upload('Blue square.webp', 2);
         $green = $this->upload('Green square.webp', 3);
-        $this->demoUser('Demo user')->forceFill(['avatar_asset_id' => $blue])->save();
+        User::factory()->create()->forceFill(['avatar_asset_id' => $blue])->save();
         AvatarAsset::query()->findOrFail($green)->forceFill(['assignable' => false])->save();
 
         $this->getJson(self::MEDIA.'?q=square&per_page=1')
@@ -92,7 +94,7 @@ final class AvatarMediaTest extends TestCase
         $preview = $this->get($endpoint.'/preview')->assertOk()->assertHeader('Content-Type', 'image/webp');
         $this->assertSame(IMAGETYPE_WEBP, getimagesizefromstring($preview->streamedContent())[2]);
 
-        $user = $this->demoUser('Avatar holder');
+        $user = User::factory()->create();
         $user->avatarAsset()->associate($asset)->save();
         $this->deleteJson($endpoint)->assertConflict();
         $user->avatarAsset()->dissociate()->save();
@@ -106,48 +108,53 @@ final class AvatarMediaTest extends TestCase
         $this->deleteJson($endpoint)->assertNotFound();
     }
 
-    public function test_only_demo_accounts_can_be_assigned_replaced_or_cleared(): void
+    public function test_assignments_can_be_created_replaced_and_cleared_for_regular_users(): void
     {
         Storage::fake('local');
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->admin()->create(['name' => 'Account owner']));
         $first = $this->upload('Series one.webp', 2);
         $second = $this->upload('Series two.webp', 3);
-        $demo = $this->demoUser('Demo account');
-        $unusedDemo = $this->demoUser('Unassigned demo');
-        $real = User::factory()->create(['name' => 'Real account']);
+        $candidate = User::factory()->seeker()->create(['name' => 'Candidate user']);
+        $employer = User::factory()->employer()->create(['name' => 'Employer user']);
 
-        $this->putJson(self::MEDIA."/assignments/{$real->id}", ['avatar_asset_id' => $first])->assertNotFound();
-        $this->putJson(self::MEDIA."/assignments/{$demo->id}", [])->assertUnprocessable();
-        $this->putJson(self::MEDIA."/assignments/{$demo->id}", ['avatar_asset_id' => $first])
+        $this->getJson(self::MEDIA.'/assignments?status=unassigned&q=user&per_page=1')
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.id', $candidate->id);
+        $this->putJson(self::MEDIA."/assignments/{$candidate->id}", [])->assertUnprocessable();
+        $this->putJson(self::MEDIA."/assignments/{$candidate->id}", ['avatar_asset_id' => $first])
             ->assertOk()->assertJsonPath('data.avatar.id', $first);
-        $this->assertNotNull($demo->refresh()->avatar_managed_at);
-        $managedAt = $demo->avatar_managed_at;
+        $this->assertNotNull($candidate->refresh()->avatar_managed_at);
+        $managedAt = $candidate->avatar_managed_at;
         $this->assertNotNull($managedAt);
         $this->travel(1)->minute();
-        $this->putJson(self::MEDIA."/assignments/{$demo->id}", ['avatar_asset_id' => $first])
+        $this->putJson(self::MEDIA."/assignments/{$candidate->id}", ['avatar_asset_id' => $first])
             ->assertOk()->assertJsonPath('data.avatar.id', $first);
-        $this->assertEquals($managedAt, $demo->refresh()->avatar_managed_at);
-        $this->putJson(self::MEDIA."/assignments/{$demo->id}", ['avatar_asset_id' => $second])
+        $this->assertEquals($managedAt, $candidate->refresh()->avatar_managed_at);
+        $this->putJson(self::MEDIA."/assignments/{$candidate->id}", ['avatar_asset_id' => $second])
             ->assertOk()->assertJsonPath('data.avatar.id', $second);
+        $this->getJson(self::MEDIA.'/assignments?status=assigned&q=Candidate')
+            ->assertOk()->assertJsonPath('data.0.avatar.id', $second);
 
         AvatarAsset::query()->findOrFail($first)->forceFill(['assignable' => false])->save();
-        $this->putJson(self::MEDIA."/assignments/{$demo->id}", ['avatar_asset_id' => $first])
+        $this->putJson(self::MEDIA."/assignments/{$candidate->id}", ['avatar_asset_id' => $first])
             ->assertConflict()->assertHeader('X-Error-Code', 'avatar_media.unavailable');
         Storage::disk('local')->put(AvatarAsset::query()->findOrFail($second)->path, 'damaged');
-        $this->putJson(self::MEDIA."/assignments/{$unusedDemo->id}", ['avatar_asset_id' => $second])
+        $this->putJson(self::MEDIA."/assignments/{$employer->id}", ['avatar_asset_id' => $second])
             ->assertConflict()->assertHeader('X-Error-Code', 'avatar_media.unavailable');
-        $this->assertSame($second, $demo->refresh()->avatar_asset_id);
-        $this->getJson(self::MEDIA.'/assignments?status=assigned&q=Demo')
-            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $demo->id)
+        $this->assertSame($second, $candidate->refresh()->avatar_asset_id);
+        $this->getJson(self::MEDIA.'/assignments?status=assigned&q=Candidate')
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $candidate->id)
             ->assertJsonMissingPath('data.0.email');
-        $this->getJson(self::MEDIA.'/assignments?status=unassigned')
-            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $unusedDemo->id);
+        $this->getJson(self::MEDIA.'/assignments?status=unassigned&q=Employer')
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $employer->id);
 
-        $this->putJson(self::MEDIA."/assignments/{$demo->id}", ['avatar_asset_id' => null])
+        $this->putJson(self::MEDIA."/assignments/{$candidate->id}", ['avatar_asset_id' => null])
             ->assertOk()->assertJsonPath('data.avatar', null);
-        $this->assertNull($demo->refresh()->avatar_asset_id);
-        $this->assertNotNull($demo->avatar_managed_at);
-        $this->assertNull($real->refresh()->avatar_asset_id);
+        $this->assertNull($candidate->refresh()->avatar_asset_id);
+        $this->assertNotNull($candidate->avatar_managed_at);
+        $this->assertNull($employer->refresh()->avatar_asset_id);
+        $this->actingAs($candidate->refresh())->get('/api/v1/auth/avatar')->assertNotFound();
+        $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonMissingPath('data.avatar_url');
     }
 
     public function test_audit_and_download_report_storage_integrity_and_sync_supports_preview(): void
@@ -175,28 +182,70 @@ final class AvatarMediaTest extends TestCase
         $this->postJson(self::MEDIA.'/sync')->assertUnprocessable();
     }
 
-    public function test_only_owner_can_manage_demo_administrator_avatars(): void
+    public function test_assignments_are_readable_in_profile_and_chat_only_for_the_permitted_audience(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->admin()->create();
+        $candidate = User::factory()->seeker()->create();
+        $employer = User::factory()->employer()->create();
+        $company = Company::factory()->for($employer, 'user')->create();
+        $thread = Conversation::factory()->create([
+            'employer_id' => $employer->id, 'company_id' => $company->id, 'seeker_id' => $candidate->id,
+        ]);
+        $this->actingAs($admin);
+        $portrait = $this->upload('Portrait.webp', 7);
+        foreach ([$candidate, $employer] as $account) {
+            $this->putJson(self::MEDIA."/assignments/{$account->id}", ['avatar_asset_id' => $portrait])
+                ->assertOk()->assertJsonPath('data.avatar.id', $portrait);
+        }
+
+        $contact = "/api/v1/auth/avatars/{$employer->id}";
+        $this->actingAs(User::factory()->seeker()->create())->get($contact)->assertNotFound();
+        $this->actingAs($candidate->refresh())->getJson('/api/v1/candidate/profile')
+            ->assertOk()->assertJsonPath('data.profile.avatar_url', '/api/v1/candidate/profile/avatar');
+        $bytes = $this->get('/api/v1/candidate/profile/avatar')->assertOk()->streamedContent();
+        $this->getJson('/api/v1/candidate/messages')->assertOk()->assertJsonPath('0.contact.avatar_url', $contact);
+        $this->assertSame($bytes, $this->get($contact)->assertOk()->streamedContent());
+
+        $candidatePhoto = "/api/v1/employer/candidates/{$candidate->id}/avatar?company_id={$company->id}";
+        $history = "/api/v1/employer/messages/{$thread->id}/history";
+        $this->actingAs($employer->refresh())->getJson('/api/v1/employer/messages')
+            ->assertOk()->assertJsonPath('0.contact.avatar_url', $candidatePhoto);
+        $this->getJson($history)->assertOk()->assertJsonPath('context.contact.avatar_url', $candidatePhoto);
+        $this->assertSame($bytes, $this->get($candidatePhoto)->assertOk()->streamedContent());
+        $this->get("/api/v1/auth/avatars/{$candidate->id}")->assertNotFound();
+        $candidate->settings()->updateOrCreate([], ['data' => ['field_visibility' => ['avatar' => 'private']]]);
+        $this->getJson($history)->assertOk()->assertJsonPath('context.contact.avatar_url', null);
+        $this->getJson('/api/v1/employer/messages')->assertOk()->assertJsonPath('0.contact.avatar_url', null);
+        $this->get($candidatePhoto)->assertNotFound();
+    }
+
+    public function test_only_owner_can_manage_administrator_avatars(): void
     {
         Storage::fake('local');
         $this->actingAs(User::factory()->admin()->create());
-        $avatar = $this->upload('Demo admin avatar.webp', 2);
-        $demo = User::factory()->admin(AdminLevel::Moderator)->demo()->create(['name' => 'Fixture admin']);
-        $real = User::factory()->admin(AdminLevel::Moderator)->create(['name' => 'Fixture real admin']);
-        $deleted = User::factory()->admin(AdminLevel::Moderator)->demo()->create([
+        $avatar = $this->upload('Staff avatar.webp', 2);
+        $staff = User::factory()->admin(AdminLevel::Moderator)->create(['name' => 'Fixture admin']);
+        $employer = User::factory()->employer()->create();
+        $deleted = User::factory()->admin(AdminLevel::Moderator)->create([
             'name' => 'Fixture deleted admin', 'account_deleted_at' => now(),
         ]);
 
         $this->getJson(self::MEDIA.'/assignments?q=Fixture')
-            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $demo->id);
-        $this->putJson(self::MEDIA."/assignments/{$demo->id}", ['avatar_asset_id' => $avatar])
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $staff->id);
+        $this->putJson(self::MEDIA."/assignments/{$staff->id}", ['avatar_asset_id' => $avatar])
             ->assertOk()->assertJsonPath('data.avatar.id', $avatar);
-        $this->putJson(self::MEDIA."/assignments/{$real->id}", ['avatar_asset_id' => $avatar])->assertNotFound();
         $this->putJson(self::MEDIA."/assignments/{$deleted->id}", ['avatar_asset_id' => $avatar])->assertNotFound();
 
         $this->actingAs(User::factory()->admin(AdminLevel::Technical)->create());
         $this->getJson(self::MEDIA.'/assignments?q=Fixture')->assertOk()->assertJsonCount(0, 'data');
-        $this->putJson(self::MEDIA."/assignments/{$demo->id}", ['avatar_asset_id' => null])->assertNotFound();
-        $this->assertSame($avatar, $demo->refresh()->avatar_asset_id);
+        $this->putJson(self::MEDIA."/assignments/{$staff->id}", ['avatar_asset_id' => null])->assertNotFound();
+        $this->assertSame($avatar, $staff->refresh()->avatar_asset_id);
+        $this->putJson(self::MEDIA."/assignments/{$employer->id}", ['avatar_asset_id' => $avatar])
+            ->assertOk()->assertJsonPath('data.avatar.id', $avatar);
+        $this->actingAs($employer->refresh())->getJson('/api/v1/auth/me')
+            ->assertOk()->assertJsonPath('data.avatar_url', '/api/v1/auth/avatar');
+        $this->get('/api/v1/auth/avatar')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
     }
 
     public function test_catalog_and_assignments_keep_their_query_count_as_data_grows(): void
@@ -204,7 +253,7 @@ final class AvatarMediaTest extends TestCase
         Storage::fake('local');
         $this->actingAs(User::factory()->admin()->create());
         $asset = AvatarAsset::factory()->create();
-        User::factory()->demo()->create(['avatar_asset_id' => $asset->id]);
+        User::factory()->create(['avatar_asset_id' => $asset->id]);
         $catalog = self::MEDIA.'?per_page=50';
         $assignments = self::MEDIA.'/assignments?per_page=50';
         $this->getJson($catalog)->assertOk();
@@ -213,7 +262,7 @@ final class AvatarMediaTest extends TestCase
         $assignmentQueries = $this->listQueryCount($assignments);
 
         AvatarAsset::factory()->count(45)->create()->each(
-            fn (AvatarAsset $fixture) => User::factory()->demo()->create(['avatar_asset_id' => $fixture->id])
+            fn (AvatarAsset $fixture) => User::factory()->create(['avatar_asset_id' => $fixture->id])
         );
         $this->assertSame($catalogQueries, $this->listQueryCount($catalog));
         $this->assertSame($assignmentQueries, $this->listQueryCount($assignments));
@@ -237,14 +286,6 @@ final class AvatarMediaTest extends TestCase
         return $this->withHeader('Accept', 'application/json')->post(self::MEDIA, [
             'image' => UploadedFile::fake()->image($name, $width, 2),
         ])->assertCreated()->assertJsonMissingPath('data.path')->json('data.id');
-    }
-
-    private function demoUser(string $name): User
-    {
-        $user = User::factory()->create(['name' => $name]);
-        $user->forceFill(['is_demo' => true])->save();
-
-        return $user;
     }
 
     private function useSyntheticCatalog(): void

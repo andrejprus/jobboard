@@ -5,7 +5,7 @@ import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { loadBackupStatus } from '@/modules/admin/api';
 import { useLanguageStore } from '@/stores/language';
 import { onMounted } from 'vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import SettingsSection from '@/components/layouts/SettingsSection.vue';
 import { useCopy } from '../../../localization/cabinets/admin';
@@ -20,7 +20,7 @@ const { text: uiText } = useLanguageStore();
 
 <template>
   <UiRegion as="section" class="space-y-4">
-    <PageHeader :title="copy.pages.backup.title" :description="copy.pages.backup.description" />
+    <AdminPageHeader :title="copy.pages.backup.title" :description="copy.pages.backup.description" />
     <StateBlock v-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="load" />
     <StateBlock v-else-if="loading" state="loading" />
     <SettingsSection v-else-if="data" :title="uiText('admin.ui.backup-policy')">

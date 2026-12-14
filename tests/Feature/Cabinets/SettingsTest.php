@@ -57,7 +57,6 @@ class SettingsTest extends TestCase
         $this->assertSame([
             'registration_enabled' => true,
             'maintenance_banner' => null,
-            'max_active_jobs_per_employer' => 0,
             'candidate_headline_max' => 150,
             'candidate_headline_label' => 'headline',
             'candidate_headline_clearable' => true,
@@ -82,11 +81,11 @@ class SettingsTest extends TestCase
 
         PlatformSetting::set('registration_enabled', '0', $admin);
         PlatformSetting::set('maintenance_banner', '  Back at noon  ', $admin);
-        PlatformSetting::set('max_active_jobs_per_employer', '25', $admin);
+        PlatformSetting::set('candidate_headline_max', '25', $admin);
 
         $this->assertFalse(PlatformSetting::get('registration_enabled'));
         $this->assertSame('Back at noon', PlatformSetting::get('maintenance_banner'));
-        $this->assertSame(25, PlatformSetting::get('max_active_jobs_per_employer'));
+        $this->assertSame(25, PlatformSetting::get('candidate_headline_max'));
         $this->assertSame(3, PlatformSetting::count());
         $row = PlatformSetting::where('key', 'maintenance_banner')->firstOrFail();
         $this->assertSame('Back at noon', $row->value);
@@ -94,11 +93,11 @@ class SettingsTest extends TestCase
 
         // The values are served from the cache until a write clears it.
         $this->assertTrue(Cache::has(PlatformSetting::CACHE_KEY));
-        PlatformSetting::query()->where('key', 'max_active_jobs_per_employer')->update(['value' => '99']);
-        $this->assertSame(25, PlatformSetting::get('max_active_jobs_per_employer'));
+        PlatformSetting::query()->where('key', 'candidate_headline_max')->update(['value' => '99']);
+        $this->assertSame(25, PlatformSetting::get('candidate_headline_max'));
         PlatformSetting::set('maintenance_banner', '', null);
         $this->assertNull(PlatformSetting::get('maintenance_banner'));
-        $this->assertSame(99, PlatformSetting::get('max_active_jobs_per_employer'));
+        $this->assertSame(99, PlatformSetting::get('candidate_headline_max'));
         $this->assertNull(PlatformSetting::where('key', 'maintenance_banner')->firstOrFail()->updated_by);
         $this->assertSame(3, PlatformSetting::count(), 'a key is stored once');
     }
@@ -129,7 +128,7 @@ class SettingsTest extends TestCase
         $public = '/api/v1/public/settings';
         $admin = '/api/v1/admin/settings';
         PlatformSetting::set('registration_enabled', false);
-        PlatformSetting::set('max_active_jobs_per_employer', 24);
+
         PlatformSetting::set('maintenance_banner', 'Fixture announcement');
         PlatformSetting::query()->insert(['key' => 'internal_config', 'value' => '"private"']);
         $this->getJson($public)->assertOk()->assertExactJson(['data' => [
@@ -144,7 +143,7 @@ class SettingsTest extends TestCase
             'ui_search_salary' => false, 'ui_company_navigation' => false,
         ];
         $expected = [
-            'registration_enabled' => false, 'maintenance_banner' => 'Fixture announcement', 'max_active_jobs_per_employer' => 24,
+            'registration_enabled' => false, 'maintenance_banner' => 'Fixture announcement',
             'candidate_headline_max' => 150, 'candidate_headline_label' => 'headline', 'candidate_headline_bounds' => ['min' => 20, 'max' => 150],
             'candidate_headline_clearable' => true,
             'candidate_field_actions' => ['hide_clear' => [], 'enable_copy' => [], 'variant' => 'ghost', 'clear_icon' => 'close', 'copy_first' => false, 'overrides' => []],
@@ -159,7 +158,7 @@ class SettingsTest extends TestCase
         $expected['revision'] = PlatformSetting::revision(PlatformSetting::resolved());
         $response->assertExactJson(['data' => $expected]);
         $this->patchJson($admin, ['ui_density' => 'comfortable'])->assertOk()->assertExactJson(['data' => $expected]);
-        $this->assertDatabaseCount(PlatformSetting::class, 4 + count($changes));
+        $this->assertDatabaseCount(PlatformSetting::class, 3 + count($changes));
         $this->assertDatabaseHas(PlatformSetting::class, ['key' => 'ui_density', 'value' => '"comfortable"', 'updated_by' => $actor->id]);
         $this->assertDatabaseHas(PlatformSetting::class, ['key' => 'ui_home_companies', 'value' => 'false']);
         $this->assertDatabaseHas(AuditLog::class, ['actor_id' => $actor->id, 'action' => 'platform.settings_updated']);
@@ -220,9 +219,9 @@ class SettingsTest extends TestCase
         return [
             'not a boolean' => ['registration_enabled', 'maybe'],
             'banner too long' => ['maintenance_banner', str_repeat('x', 501)],
-            'negative limit' => ['max_active_jobs_per_employer', -1],
-            'limit too high' => ['max_active_jobs_per_employer', 10001],
-            'limit not a number' => ['max_active_jobs_per_employer', 'many'],
+            'negative limit' => ['candidate_headline_max', -1],
+            'limit too high' => ['candidate_headline_max', 10001],
+            'limit not a number' => ['candidate_headline_max', 'many'],
         ];
     }
 

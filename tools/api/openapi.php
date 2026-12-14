@@ -183,7 +183,6 @@ foreach (PlatformUiSettings::OPTIONS as $key => $options) {
 }
 $schemas['PlatformSettingsChanges']['properties']['maintenance_banner']['anyOf'][0]['maxLength'] = 500;
 $schemas['PlatformSettingsChanges']['properties']['revision']['pattern'] = '^[a-f0-9]{64}$';
-$schemas['PlatformSettingsChanges']['properties']['max_active_jobs_per_employer'] += ['minimum' => 0, 'maximum' => 10000];
 $fieldActions = FieldActionSettings::appearance();
 foreach ([
     'CandidateFieldActionOverride' => ProfessionalProfileForm::fields(),
@@ -433,7 +432,6 @@ $schemas['PlatformSettingsChanges']['properties']['candidate_headline_max'] += [
 foreach (['company_name' => 150, 'job_title' => 150, 'description' => ProfileSchema::ENTRY_NARRATIVE_LIMITS['work']['description']] as $field => $limit) {
     $schemas['WorkExperienceDetails']['properties'][$field]['maxLength'] = $limit;
 }
-$schemas['WorkAchievementItems']['maxItems'] = WorkAchievements::MAX_ITEMS;
 $schemas['WorkAchievementItems']['items'] += ['minLength' => 1, 'maxLength' => WorkAchievements::MAX_ITEM_LENGTH];
 $schemas['WorkExperienceInput'] = $schemas['WorkExperienceDetails'];
 $schemas['WorkExperienceInput']['properties']['achievement_items'] = [
@@ -708,7 +706,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
                     'data' => ['type' => 'object', 'description' => 'Файлы до 5 МиБ каждый.', 'properties' => [
                         'certificate_file' => ['type' => 'string', 'format' => 'binary', 'description' => 'PDF, JPEG, PNG или WebP.'],
                         'image' => ['type' => 'string', 'format' => 'binary', 'description' => 'JPEG, PNG или WebP.'],
-                        'attachments' => ['type' => 'array', 'maxItems' => 8, 'items' => ['type' => 'string', 'format' => 'binary']],
+                        'attachments' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'binary']],
                     ]],
                 ]]),
             ]];
@@ -729,7 +727,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
                         'sort_order' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 100000],
                         'parent_id' => ['type' => ['integer', 'null'], 'minimum' => 1],
                         'active' => ['type' => 'boolean'],
-                        'synonyms' => ['type' => 'array', 'maxItems' => SkillSynonym::MAXIMUM_PER_SKILL, 'uniqueItems' => true,
+                        'synonyms' => ['type' => 'array', 'uniqueItems' => true,
                             'items' => ['type' => 'string', 'minLength' => 1, 'maxLength' => SkillSynonym::MAXIMUM_LENGTH],
                             'description' => 'Для справочника навыков. Переданный список заменяет прежний, пустой список очищает его.'],
                     ],
@@ -785,7 +783,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
                 'resume_version_id' => ['type' => 'integer', 'minimum' => 1],
                 'confirmation' => ['enum' => [true, 1, '1', 'true', 'on', 'yes'], 'description' => 'Обязательно вместе с job_id, resume_id или resume_file.'],
                 'screening_key' => ['type' => 'string', 'minLength' => 64, 'maxLength' => 64],
-                'screening_answers' => ['type' => ['array', 'object'], 'maxItems' => 10, 'maxProperties' => 10],
+                'screening_answers' => ['type' => ['array', 'object']],
                 'cover_letter' => ['type' => 'string', 'maxLength' => ApplicationSubmission::COVER_LETTER_LIMIT],
             ];
             $confirmation = ['dependentRequired' => [

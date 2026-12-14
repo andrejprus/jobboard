@@ -9,20 +9,21 @@ import { UiButton, UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
 import FormTextList from '@/components/forms/FormTextList.vue';
 import { optionRows } from '../../schemas/jobFormFields';
-import { loadOccupationRecommendations, loadReferencePage } from '@/api/references';
+import { loadOccupationRecommendations } from '@/api/references';
+import { jobReferences } from '../../utils/jobReferences';
 import JobCertificationSelect from './JobCertificationSelect.vue';
 
 const props = defineProps({ form: Object, options: Object, errors: Object, selectedSkills: Array, reviewSkills: Boolean });
 const emit = defineEmits(['update:selectedSkills']);
 const language = useLanguageStore();
 const { text: uiText } = language;
-const label = (id) => props.selectedSkills.find((item) => item.id === id) ?? { id, name: uiText('common.reference.unavailable') };
+const skillsById = computed(() => new Map(props.selectedSkills.map((item) => [item.id, item])));
+const label = (id) => skillsById.value.get(id) ?? { id, name: uiText('common.reference.unavailable') };
 const requiredSkills = group('required_skill_ids');
 const preferredSkills = group('preferred_skill_ids');
 const languageLevels = computed(() => props.options.references.language_levels.map((row) => ({
     value: row.code === 'native' ? 'native' : row.code.toUpperCase(), label: row.name,
 })));
-const remaining = computed(() => 50 - props.form.required_skill_ids.length - props.form.preferred_skill_ids.length);
 const recommended = shallowRef(null);
 const savedCertifications = shallowRef([]);
 
@@ -48,9 +49,8 @@ watch([() => props.form.required_certification_ids, () => props.form.preferred_c
             return;
         }
         try {
-            const groups = await Promise.all([required, preferred].filter((ids) => ids.length)
-                .map((ids) => loadReferencePage('certifications', { signal: request.signal, params: { ids, locale, per_page: ids.length } })));
-            if (!request.signal.aborted) savedCertifications.value = groups.flatMap(({ data }) => data.data);
+            const rows = await jobReferences('certifications', [...required, ...preferred], locale, request.signal);
+            if (!request.signal.aborted) savedCertifications.value = rows;
         } catch { /* The selected IDs stay in the draft during a lookup failure. */ }
     }, { immediate: true });
 
@@ -64,8 +64,9 @@ const suggestedSkills = computed(() => {
 });
 
 function chooseCertificate(field, other, values) {
+    const chosen = new Set(values);
     props.form[field] = values;
-    props.form[other] = props.form[other].filter((id) => !values.includes(id));
+    props.form[other] = props.form[other].filter((id) => !chosen.has(id));
 }
 
 function group(field) {
@@ -74,9 +75,9 @@ function group(field) {
         set: (skills) => {
             const union = new Map([...props.selectedSkills, ...skills].map((skill) => [skill.id, skill]));
             const otherField = field === 'required_skill_ids' ? 'preferred_skill_ids' : 'required_skill_ids';
-            const ids = skills.map((skill) => skill.id);
-            props.form[field] = ids;
-            props.form[otherField] = props.form[otherField].filter((id) => !ids.includes(id));
+            const ids = new Set(skills.map((skill) => skill.id));
+            props.form[field] = [...ids];
+            props.form[otherField] = props.form[otherField].filter((id) => !ids.has(id));
             emit('update:selectedSkills', [...union.values()]);
         },
     });
@@ -96,11 +97,10 @@ function group(field) {
       </UiLink>
     </p>
     <JobField v-model="form.required_skill_ids" name="required_skill_ids" :label="uiText('jobForm.ui.required-skills')" :errors="errors">
-      <FormSkillsSelect v-model="requiredSkills" :max-skills="50 - form.preferred_skill_ids.length" />
+      <FormSkillsSelect v-model="requiredSkills" />
     </JobField>
-    <JobField v-model="form.preferred_skill_ids" name="preferred_skill_ids" :label="uiText('jobForm.ui.preferred-skills')"
-      :description="uiText('jobForm.skills.remaining', undefined, { count: Math.max(0, remaining) })" :errors="errors">
-      <FormSkillsSelect v-model="preferredSkills" :max-skills="50 - form.required_skill_ids.length" />
+    <JobField v-model="form.preferred_skill_ids" name="preferred_skill_ids" :label="uiText('jobForm.ui.preferred-skills')" :errors="errors">
+      <FormSkillsSelect v-model="preferredSkills" />
     </JobField>
     <details v-if="suggestedSkills.length" class="rounded-md border border-subtle p-3">
       <summary class="cursor-pointer text-sm font-medium">
@@ -112,9 +112,9 @@ function group(field) {
               <li v-for="skill in items" :key="skill.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span class="min-w-0 flex-1 wrap-anywhere">{{ skill.name }}</span>
                   <div class="flex min-w-0 flex-wrap gap-1" role="group" :aria-label="skill.name">
-                      <UiButton size="sm" variant="outline" icon="add" :disabled="remaining <= 0"
+                      <UiButton size="sm" variant="outline" icon="add"
                           @click="requiredSkills = [...requiredSkills, skill]">{{ uiText('jobForm.ui.required-skills') }}</UiButton>
-                      <UiButton size="sm" variant="outline" icon="add" :disabled="remaining <= 0"
+                      <UiButton size="sm" variant="outline" icon="add"
                           @click="preferredSkills = [...preferredSkills, skill]">{{ uiText('jobForm.ui.preferred-skills') }}</UiButton>
                   </div>
               </li>
@@ -150,7 +150,7 @@ function group(field) {
         <FormCheckbox icon="languages" v-model="entry.required" :label="uiText('jobForm.ui.required-language')" />
         <UiButton icon="remove" variant="ghost" size="sm" @click="form.languages.splice(index, 1)">{{ uiText('jobForm.ui.remove-language') }}</UiButton>
       </div>
-      <UiButton icon="add" class="justify-self-start" variant="secondary" :disabled="form.languages.length >= 20"
+      <UiButton icon="add" class="justify-self-start" variant="secondary"
         @click="form.languages.push({ language: null, level: null, required: true })">{{ uiText('common.ui.add-language') }}</UiButton>
     </fieldset>
   </section>

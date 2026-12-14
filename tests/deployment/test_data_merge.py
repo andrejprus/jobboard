@@ -38,6 +38,31 @@ def php_fixture(path, code, payload=None):
 
 
 class ReleaseDataTest(unittest.TestCase):
+    def test_installation_overview_counts_owners_by_admin_level_and_never_lists_account_details(self):
+        report = php_fixture(':memory:', r'''
+            function config($key) { return 'array'; }
+            function base_path() { return getcwd(); }
+            function request() { return Illuminate\Http\Request::create('https://fixture.invalid'); }
+            require dirname($argv[1]).'/installation-records.php';
+            $schema->create('users', function (Blueprint $table): void {
+                $table->id();
+                $table->boolean('is_admin');
+                $table->string('admin_level')->nullable();
+                $table->timestamp('two_factor_confirmed_at')->nullable();
+            });
+            deploymentDataQuery($database, 'users')->insert([
+                ['is_admin' => true, 'admin_level' => 'owner', 'two_factor_confirmed_at' => '2026-01-01'],
+                ['is_admin' => true, 'admin_level' => 'moderator', 'two_factor_confirmed_at' => null],
+                ['is_admin' => false, 'admin_level' => null, 'two_factor_confirmed_at' => null],
+            ]);
+            echo installationJson(installationOverview($database));
+        ''')
+        self.assertEqual(report['tables'], {'users': 3})
+        self.assertEqual(report['administrators'], 2)
+        self.assertEqual(report['owners'], 1)
+        self.assertEqual(report['accounts_with_2fa'], 1)
+        self.assertNotIn('moderator', json.dumps(report))
+
     def test_candidate_covers_require_a_supported_owner_and_matching_bytes(self):
         image = 'career-covers/0239b956-9017-4fe2-9c84-37746c470656.webp'
         path_to_avatar = 'career-avatars/a9235956-9017-4fe2-9c84-37746c470676.webp'
@@ -191,7 +216,7 @@ class ReleaseDataTest(unittest.TestCase):
             ''')
             self.assertEqual(saved, ['Tester edit', 'https://two.example', 'Server job'])
 
-    def test_export_rebases_only_recognized_internal_links_in_seeded_demo_profiles(self):
+    def test_export_rebases_company_portal_links_without_changing_external_urls(self):
         with tempfile.TemporaryDirectory() as name:
             project = Path(name)
             path = project / 'fixture.sqlite'
@@ -200,21 +225,26 @@ class ReleaseDataTest(unittest.TestCase):
             (project / '.env').write_text('DB_DATABASE=fixture.sqlite\nAPP_URL=' + origin + '\n')
             php_fixture(path, r'''
                 $schema->create('users', function (Blueprint $table): void {
-                    $table->id(); $table->boolean('is_demo'); $table->string('role');
+                    $table->id(); $table->string('role');
                 });
                 $schema->create('companies', function (Blueprint $table): void {
                     $table->id(); $table->foreignId('user_id'); $table->string('slug'); $table->string('website');
                 });
                 $schema->create('company_profiles', function (Blueprint $table): void {
-                    $table->unsignedBigInteger('company_id')->primary(); $table->timestamp('demo_profile_seeded_at')->nullable();
+                    $table->unsignedBigInteger('company_id')->primary();
                     foreach (['careers_url','linkedin_url','facebook_url','public_email'] as $name) { $table->string($name); }
                 });
-                foreach ([1 => 'sample', 2 => 'edited', 3 => 'ordinary', 4 => 'unmarked'] as $id => $slug) {
+                foreach ([1 => 'sample', 2 => 'edited', 3 => 'ordinary', 4 => 'linked', 5 => 'without-profile'] as $id => $slug) {
                     $local = 'https://fixture.test/companies/'.$slug;
-                    $page = $id === 2 ? 'https://own.example/our-team' : $local;
-                    deploymentDataQuery($database, 'users')->forceCreate(['id' => $id, 'is_demo' => $id !== 3, 'role' => 'employer']);
+                    $page = match ($id) {
+                        2 => 'https://own.example/our-team',
+                        4 => 'https://fixture.test/companies/another-company',
+                        default => $local,
+                    };
+                    deploymentDataQuery($database, 'users')->forceCreate(['id' => $id, 'role' => 'employer']);
                     deploymentDataQuery($database, 'companies')->forceCreate(['id' => $id, 'user_id' => $id, 'slug' => $slug, 'website' => $page]);
-                    deploymentDataQuery($database, 'company_profiles')->forceCreate(['company_id' => $id, 'demo_profile_seeded_at' => $id === 4 ? null : '2026-12-11',
+                    if ($id === 5) continue;
+                    deploymentDataQuery($database, 'company_profiles')->forceCreate(['company_id' => $id,
                         'careers_url' => $page.'?tab=jobs', 'linkedin_url' => 'https://www.linkedin.com/sharing/share-offsite/?url='.rawurlencode($page),
                         'facebook_url' => 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($page), 'public_email' => 'author@company.example']);
                 }
@@ -223,8 +253,12 @@ class ReleaseDataTest(unittest.TestCase):
                 payload, excluded = collect_data(project, 'site', destination)
             self.assertEqual(excluded, [])
             companies, profiles = payload['tables']['companies'], payload['tables']['company_profiles']
-            for company, profile, expected in zip(companies, profiles, [
-                destination + '/companies/sample', 'https://own.example/our-team', origin + '/companies/ordinary', origin + '/companies/unmarked',
+            self.assertEqual(len(companies), 5)
+            self.assertEqual(len(profiles), 4)
+            self.assertEqual(companies[4]['website'], destination + '/companies/without-profile')
+            for company, profile, expected in zip(companies[:4], profiles, [
+                destination + '/companies/sample', 'https://own.example/our-team', destination + '/companies/ordinary',
+                origin + '/companies/another-company',
             ]):
                 self.assertEqual(company['website'], expected)
                 self.assertEqual(profile['careers_url'], expected + '?tab=jobs')

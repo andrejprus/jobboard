@@ -12,6 +12,8 @@ Route::middleware('can:admin.moderation')->group(function () {
     Route::patch('/contact-messages/{contactMessage}/resolve', [ContactMessageController::class, 'resolve'])
         ->whereNumber('contactMessage')->name('contact-messages.resolve');
 
+    Route::patch('/contact-messages/{contactMessage}/reopen', [ContactMessageController::class, 'reopen'])
+        ->whereNumber('contactMessage')->name('contact-messages.reopen');
     Route::get('/content', [ContentController::class, 'index'])->name('content.index');
     Route::put('/content/{slug}/{locale}', [ContentController::class, 'update'])->where(['slug' => '[a-z0-9][a-z0-9-]{0,79}', 'locale' => ManagedLanguage::CODE])->name('content.update');
     Route::prefix('/content/{slug}/{locale}')->where(['slug' => '[a-z0-9][a-z0-9-]{0,79}', 'locale' => ManagedLanguage::CODE])->name('content.')->group(function () {

@@ -3,8 +3,8 @@
   "modules": [
     {
       "module": "admin",
-      "pages": 23,
-      "components": 61,
+      "pages": 27,
+      "components": 69,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -122,7 +122,7 @@
       "module": "companies",
       "pages": 5,
       "components": 30,
-      "apiOperations": 24,
+      "apiOperations": 27,
       "factories": 9,
       "translatedEnums": 18,
       "enumCases": 126
@@ -140,7 +140,7 @@
       "module": "content-management",
       "pages": 0,
       "components": 0,
-      "apiOperations": 9,
+      "apiOperations": 10,
       "factories": 0,
       "translatedEnums": 2,
       "enumCases": 8
@@ -175,8 +175,8 @@
     {
       "module": "identity",
       "pages": 10,
-      "components": 15,
-      "apiOperations": 38,
+      "components": 14,
+      "apiOperations": 39,
       "factories": 0,
       "translatedEnums": 3,
       "enumCases": 12
@@ -221,7 +221,7 @@
       "module": "jobs",
       "pages": 17,
       "components": 68,
-      "apiOperations": 28,
+      "apiOperations": 31,
       "factories": 2,
       "translatedEnums": 19,
       "enumCases": 80
@@ -292,7 +292,7 @@
     {
       "module": "onboarding",
       "pages": 2,
-      "components": 2,
+      "components": 3,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -372,8 +372,8 @@
     },
     {
       "module": "settings",
-      "pages": 7,
-      "components": 20,
+      "pages": 3,
+      "components": 16,
       "apiOperations": 22,
       "factories": 2,
       "translatedEnums": 1,
@@ -382,7 +382,7 @@
     {
       "module": "shared",
       "pages": 0,
-      "components": 180,
+      "components": 181,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -455,7 +455,7 @@
       "module": "users",
       "pages": 0,
       "components": 0,
-      "apiOperations": 9,
+      "apiOperations": 12,
       "factories": 1,
       "translatedEnums": 5,
       "enumCases": 18
@@ -491,15 +491,15 @@
       "key": "api-schemas",
       "label": "Схема ответа в core.json",
       "unit": "Зарегистрированные операции API",
-      "numerator": 248,
-      "denominator": 488
+      "numerator": 257,
+      "denominator": 499
     },
     {
       "key": "api-resource-references",
       "label": "Явная ссылка на Resource в методе",
       "unit": "Зарегистрированные операции API",
-      "numerator": 401,
-      "denominator": 488
+      "numerator": 406,
+      "denominator": 499
     }
   ],
   "enumLocales": [
@@ -581,12 +581,11 @@
     "AdminSeeder.php",
     "CategoryImagesSeeder.php",
     "CitiesSeeder.php",
+    "CompaniesSeeder.php",
     "CompanyIndustryClassificationSeeder.php",
     "CompanyReferencesSeeder.php",
     "CountriesSeeder.php",
     "DatabaseSeeder.php",
-    "DemoCompaniesSeeder.php",
-    "DemoUsersSeeder.php",
     "DevelopmentCompanyProfilesSeeder.php",
     "DevelopmentImagesSeeder.php",
     "DevelopmentMediaSeeder.php",
@@ -624,7 +623,8 @@
     "TablerIconsSeeder.php",
     "TalentPoolSeeder.php",
     "TaxonomyDescriptionsSeeder.php",
-    "UserAvatarsSeeder.php"
+    "UserAvatarsSeeder.php",
+    "UsersSeeder.php"
   ],
   "navigation": [
     {

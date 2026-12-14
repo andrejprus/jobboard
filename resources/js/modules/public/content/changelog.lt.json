@@ -4,6 +4,51 @@
         "sections": {
             "website": [
                 {
+                    "id": "multiple-company-profiles",
+                    "icon": "lucide:building-2",
+                    "text": "Vienoje darbdavio paskyroje galite tvarkyti kelias įmones. Įmonės puslapyje pasirinkite „Sukurti įmonę“. Prieš skelbdami darbo pasiūlymą patikrinkite, kurią įmonę pasirinkote."
+                },
+                {
+                    "id": "sign-in-switch-selection",
+                    "icon": "lucide:refresh-cw",
+                    "text": "Jeigu pasirinkote ne tą paskyrą, kitoje kortelėje spauskite „Užpildyti“. Pasirinkimą galite pakeisti prieš prisijungdami."
+                },
+                {
+                    "id": "sign-in-password-form",
+                    "icon": "lucide:key-round",
+                    "text": "Darbuotojų paskyroms pakanka el. pašto adreso ir slaptažodžio. Įvedę duomenis spauskite „Prisijungti“."
+                },
+                {
+                    "id": "sign-in-fill-action",
+                    "icon": "lucide:mouse-pointer-click",
+                    "text": "Paspaudus „Užpildyti“, pasirinktos paskyros duomenys įrašomi į abu prisijungimo laukus."
+                },
+                {
+                    "id": "sign-in-narrow-screen",
+                    "icon": "lucide:smartphone",
+                    "text": "Telefone paskyrų sąrašą rasite po prisijungimo forma. Slinkite žemyn ir pasirinkite paskyrą."
+                },
+                {
+                    "id": "sign-in-account-list",
+                    "icon": "lucide:contact-round",
+                    "text": "Prisijungimo puslapyje darbuotojai gali pasirinkti administratoriaus, darbo ieškančio asmens arba darbdavio paskyrą."
+                },
+                {
+                    "id": "saved-searches-all-matches",
+                    "icon": "lucide:search",
+                    "text": "Naujų pasiūlymų sąraše matysite visų išsaugotų paieškų rezultatus. Tą patį skelbimą rodome vieną kartą."
+                },
+                {
+                    "id": "regular-account-sessions",
+                    "icon": "lucide:user-check",
+                    "text": "Paskyroje išsaugoti pakeitimai išlieka ir prisijungus iš naujo. Galimi veiksmai priklauso nuo jūsų teisių."
+                },
+                {
+                    "id": "employer-setup-steps",
+                    "icon": "lucide:list-checks",
+                    "text": "Darbdavio paskyroje matysite, kuriuos įmonės duomenis jau užpildėte. Pasirinkite likusį žingsnį ir tęskite nuo ten, kur sustojote."
+                },
+                {
                     "id": "european-jobs-directory",
                     "icon": "lucide:map-pin",
                     "text": "Puslapyje „Darbas Europoje“ rasite Lietuvos, Latvijos ir Švedijos skelbimus bei nuorodas į Vokietijos, Suomijos ir EURES darbo paieškos svetaines. Pasirinkite šalį, kurioje norite dirbti."
@@ -111,6 +156,26 @@
             ],
             "maintenance": [
                 {
+                    "id": "sign-in-staff-network",
+                    "icon": "lucide:shield-check",
+                    "text": "Paskyrų kortelės rodomos darbuotojų tinkle. Jei sąrašo nematote, patikrinkite tinklo ryšį ir atnaujinkite prisijungimo puslapį."
+                },
+                {
+                    "id": "sign-in-reload-check",
+                    "icon": "lucide:monitor-check",
+                    "text": "Patikrinome, ar atnaujinus puslapį liekate pasirinktame paskyros skyriuje. Baigę darbą bendrame įrenginyje atsijunkite."
+                },
+                {
+                    "id": "sign-in-checked-fields",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Patikrinome, ar kiekvienos paskyros kortelė užpildo tinkamus laukus. Prieš prisijungdami patikrinkite pasirinktą el. pašto adresą."
+                },
+                {
+                    "id": "profile-workflow-checks",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Patikrinome, kaip išsaugomi profilio duomenys, dokumentai ir darbo skelbimai. Prieš užverdami formą palaukite išsaugojimo patvirtinimo."
+                },
+                {
                     "id": "vacancy-location-release",
                     "icon": "lucide:map-pinned",
                     "text": "Paskelbėme atnaujintą darbo paiešką. Patikrinome, kad pasirinkus šalį išlieka įvesti paieškos žodžiai. Nukopijuokite paieškos nuorodą, jei vėliau norėsite grįžti prie tų pačių filtrų."
@@ -131,6 +196,16 @@
                     "id": "admin-workspace-footer",
                     "icon": "admin",
                     "text": "Administravimo skiltyje pašalinome svetainės poraštę. Jei norite pasiekti jos nuorodas, šoniniame meniu pasirinkite „Grįžti į viešą svetainę“."
+                },
+                {
+                    "id": "admin-entry-management",
+                    "icon": "edit",
+                    "text": "Administravimo skiltyje galite kurti paskyras, įmonių ir darbo skelbimų juodraščius. Norėdami pakeisti duomenis, atverkite įrašą ir pasirinkite redagavimą. Galimi veiksmai priklauso nuo jūsų teisių ir įrašo būsenos."
+                },
+                {
+                    "id": "admin-option-search",
+                    "icon": "search",
+                    "text": "Administravimo formų sąrašuose prie pasirinkimų matysite piktogramas. Atverkite sąrašą ir įrašykite pavadinimo dalį. Rodyklių klavišais pasirinkite reikiamą variantą ir paspauskite „Enter“."
                 }
             ]
         }

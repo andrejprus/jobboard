@@ -22,6 +22,20 @@ final class ApplicationSubmissionTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_independent_applications_persist_for_all_selected_vacancies(): void
+    {
+        Mail::fake();
+        $candidate = $this->seeker();
+        Sanctum::actingAs($candidate);
+        foreach (range(1, 31) as $number) {
+            $job = $this->jobWithOptionalResume();
+            $this->postJson("/api/v1/candidate/jobs/{$job->id}/apply", [
+                'confirmation' => true, 'job_id' => $job->id,
+            ], ['Idempotency-Key' => 'application-series-'.$number])->assertCreated();
+        }
+        self::assertSame(31, Application::query()->where('user_id', $candidate->id)->count());
+    }
+
     public function test_dialog_confirms_the_job_and_pins_an_owned_resume(): void
     {
         $candidate = $this->seeker();

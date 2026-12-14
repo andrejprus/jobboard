@@ -16,6 +16,7 @@ use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Jobs\JobPublication;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 final readonly class CreateJob
 {
@@ -40,6 +41,11 @@ final readonly class CreateJob
                     'description' => __('jobboard_messages.default_company_profile'),
                 ]));
             } else {
+                if ($company === null && $author->ownedCompanies()->whereKeyNot($currentCompany->id)->exists()) {
+                    throw ValidationException::withMessages([
+                        'company_id' => __('validation.required', ['attribute' => __('validation.attributes.company_id')]),
+                    ]);
+                }
                 abort_unless(CompanyAccess::allows($author, $currentCompany, CompanyAccess::JOBS_MANAGE), 403);
                 if ($currentCompany->name !== $name && CompanyAccess::allows($author, $currentCompany, CompanyAccess::COMPANY_MANAGE)) {
                     $currentCompany = ($this->updateCompany)($currentCompany, ['name' => $name]);

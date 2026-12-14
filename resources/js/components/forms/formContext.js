@@ -1,6 +1,7 @@
 import { computed, inject, useId } from 'vue';
 
 export const formFieldKey = Symbol('form field');
+export const selectSearchKey = Symbol('searchable select');
 
 export const fieldProps = {
     id: String,

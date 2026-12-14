@@ -3,13 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Companies\Company;
+use App\Models\Geography\City;
 use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Support\Settings\SystemSeedCatalog;
 use Database\Factories\JobCategories\CatalogOccupation;
-use Database\Factories\Users\UserFactory;
+use Database\Seeders\Support\InitialAccounts;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ final class DevelopmentSeeder extends Seeder
         $this->callWith(SystemSeeder::class, ['includeTaxonomy' => false]);
         DB::transaction($this->seedFixtures(...), attempts: 3);
         $this->call([
-            DemoUsersSeeder::class, HiringScenarioSeeder::class, DevelopmentMediaSeeder::class, DemoCompaniesSeeder::class,
+            UsersSeeder::class, HiringScenarioSeeder::class, DevelopmentMediaSeeder::class, CompaniesSeeder::class,
             RecruitmentDocumentsSeeder::class,
         ]);
     }
@@ -38,39 +39,35 @@ final class DevelopmentSeeder extends Seeder
         $skills = collect(['PHP', 'Laravel', 'Vue.js', 'React', 'JavaScript', 'Node.js', 'Python', 'HTML', 'CSS', 'Tailwind', 'MySQL', 'PostgreSQL', 'Git', 'Docker', 'AWS'])
             ->map(static fn (string $name) => Skill::firstOrCreate(['name' => $name]));
 
-        $employerCredentials = config('identity.development_sign_in.employer');
-        $employer = $this->demoUser($employerCredentials['email'], User::factory()->employer()->state($employerCredentials), 'Test Employer');
-        $this->company($employer, 'tech-corp', 5, $jobTypes, $occupations, $skills, 'Tech Corp');
+        $cities = City::query()->where('type', 'city')->where('is_active', true)
+            ->whereRelation('country', 'code', 'LT')->whereIn('name', ['Vilnius', 'Kaunas', 'Klaipėda', 'Šiauliai', 'Panevėžys'])
+            ->orderBy('id')->get()->keyBy('name');
+        $headquarters = $cities->get('Vilnius') ?? $cities->firstOrFail();
+        $offices = $cities->values();
+        $employerCredentials = InitialAccounts::credentials('employer');
+        $employer = InitialAccounts::account($employerCredentials['email'], User::factory()->employer()->state($employerCredentials), 'Test Employer');
+        $this->company($employer, 'tech-corp', 5, $jobTypes, $occupations, $skills, $headquarters, 'Tech Corp');
         foreach (range(1, 20) as $index) {
-            $owner = $this->demoUser("owner-{$index}@demo.jobboard.test", User::factory()->employer());
-            $this->company($owner, 'demo-company-'.$index, 2 + $index % 5, $jobTypes, $occupations, $skills);
+            $owner = InitialAccounts::account("owner-{$index}@jobboard.test", User::factory()->employer());
+            $this->company($owner, 'company-'.$index, 2 + $index % 5, $jobTypes, $occupations, $skills, $offices[$index % $offices->count()]);
         }
 
         foreach (range(1, 10) as $index) {
-            $candidate = $this->demoUser("candidate-{$index}@demo.jobboard.test", User::factory()->seeker());
-            if ($candidate->is_demo && ! $candidate->skills()->exists()) {
+            $candidate = InitialAccounts::account("candidate-{$index}@jobboard.test", User::factory()->seeker());
+            if ($candidate->wasRecentlyCreated) {
                 $candidate->skills()->attach($skills->slice($index, 2 + $index % 4)->pluck('id'));
             }
         }
-        $candidateCredentials = config('identity.development_sign_in.candidate');
-        $candidate = $this->demoUser($candidateCredentials['email'], User::factory()->seeker()->state($candidateCredentials), 'Test Seeker');
-        if ($candidate->is_demo && ! $candidate->skills()->exists()) {
+        $candidateCredentials = InitialAccounts::credentials('candidate');
+        $candidate = InitialAccounts::account($candidateCredentials['email'], User::factory()->seeker()->state($candidateCredentials), 'Test Seeker');
+        if ($candidate->wasRecentlyCreated) {
             $candidate->skills()->attach($skills->take(3)->pluck('id'));
         }
     }
 
-    private function demoUser(string $email, UserFactory $factory, ?string $name = null): User
+    private function company(User $owner, string $slug, int $jobs, Collection $jobTypes, Collection $occupations, Collection $skills, City $city, ?string $name = null): void
     {
-        $attributes = array_filter(['email' => $email, 'name' => $name], static fn ($value) => $value !== null);
-
-        return User::unguarded(fn () => User::query()->firstOrCreate(
-            ['email' => $email], fn () => $factory->demo()->make($attributes)->getAttributes(),
-        ));
-    }
-
-    private function company(User $owner, string $slug, int $jobs, Collection $jobTypes, Collection $occupations, Collection $skills, ?string $name = null): void
-    {
-        if (! $owner->is_demo || ! $owner->isEmployer()) {
+        if (! $owner->wasRecentlyCreated || ! $owner->isEmployer()) {
             return;
         }
         $company = Company::query()->where('slug', $slug)->first();
@@ -81,7 +78,7 @@ final class DevelopmentSeeder extends Seeder
             ...array_filter(['slug' => $slug, 'name' => $name]), 'description' => null, 'website' => null,
         ]);
         foreach (range(1, $jobs) as $index) {
-            $jobSlug = $slug.'-demo-position-'.$index;
+            $jobSlug = $slug.'-position-'.$index;
             if ($company->jobs()->where('slug', $jobSlug)->exists()) {
                 continue;
             }
@@ -90,7 +87,17 @@ final class DevelopmentSeeder extends Seeder
                 continue;
             }
             $occupation = $occupations[($index - 1) % $occupations->count()];
-            $job = JobListing::factory()->for($company)->forOccupation($occupation)->published()->create([
+            $job = JobListing::factory()->for($company)->forOccupation($occupation, [
+                'location' => ['country' => 'LT', 'city_id' => $city->id, 'region_id' => $city->region_id, 'city_name' => $city->name,
+                    'latitude' => $city->latitude, 'longitude' => $city->longitude],
+                'summary' => 'Join '.$company->name.' to develop and support tools for the recruitment team.',
+                'work_format' => 'hybrid', 'application' => ['method' => 'internal'],
+                'salary' => ['min' => 1800 + $index * 150, 'max' => 2400 + $index * 200, 'currency' => 'EUR',
+                    'period' => 'monthly', 'tax_type' => 'gross', 'visible' => true],
+            ])->published()->create([
+                'description' => 'Work with the team at '.$company->name.' as '.$occupation->name.'. Plan weekly improvements, share findings with colleagues and review results with your mentor.',
+                'country' => 'LT', 'city' => $city->name, 'location' => $city->name.' · LT',
+                'salary_range' => null, 'expires_at' => now()->addDays(45),
                 'slug' => $jobSlug,
                 'job_type_id' => $jobTypes[($index - 1) % $jobTypes->count()]->id,
             ]);

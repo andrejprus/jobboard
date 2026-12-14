@@ -19,7 +19,7 @@ final class InterviewQuery
 {
     public const RELATIONS = ['application.job.company:id,name', 'application.job:id,company_id,title'];
 
-    public const EMPLOYER_RELATIONS = [...self::RELATIONS, 'interviewers:id,name,role,is_admin,is_demo,avatar_asset_id'];
+    public const EMPLOYER_RELATIONS = [...self::RELATIONS, 'interviewers:id,name,role,is_admin,avatar_asset_id'];
 
     /** @return LengthAwarePaginator<int, RecruitmentInterview> */
     public function employerPage(RecruitmentScope $scope, array $filters): LengthAwarePaginator
@@ -29,7 +29,7 @@ final class InterviewQuery
         $visible = VisibleAvatar::candidates($scope->actor, $scope->company)->select((new User)->qualifyColumn('id'));
 
         return $this->calendarScope($scope, $filters)
-            ->with(['interviewers:id,name,role,is_admin,is_demo,avatar_asset_id', 'application.user:id,name'])
+            ->with(['interviewers:id,name,role,is_admin,avatar_asset_id', 'application.user:id,name'])
             ->withExists(['application as avatar_visible' => static fn (Builder $applications) => $applications->whereIn('user_id', $visible)])
             ->when(! empty($filters['organizer_id']), fn ($query) => $query->where('organizer_id', $filters['organizer_id']))
             ->when(isset($filters['from']), fn ($query) => $query->where('starts_at', '>=', CarbonImmutable::parse($filters['from'], $zone)->utc()))

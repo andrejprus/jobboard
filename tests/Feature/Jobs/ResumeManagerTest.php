@@ -26,6 +26,20 @@ class ResumeManagerTest extends TestCase
 
     private const API = '/api/v1/candidate/resumes';
 
+    public function test_independent_resumes_persist_beyond_a_page_of_results(): void
+    {
+        Storage::fake('local');
+        $owner = $this->seeker();
+        Sanctum::actingAs($owner);
+        foreach (range(1, 31) as $number) {
+            $this->postJson(self::API, [
+                'title' => 'Profile '.$number, 'language' => 'en', 'template' => 'classic',
+                'content' => ['name' => 'Test candidate', 'summary' => 'Specialisation '.$number],
+            ])->assertCreated()->assertJsonPath('data.title', 'Profile '.$number);
+        }
+        self::assertSame(31, Resume::query()->where('user_id', $owner->id)->has('versions')->count());
+    }
+
     public function test_candidate_can_preview_an_unsaved_pdf_with_languages_and_certifications(): void
     {
         Storage::fake('local');

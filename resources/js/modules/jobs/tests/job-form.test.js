@@ -7,6 +7,7 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import api from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
 import JobFormView from '@/modules/jobs/pages/JobFormView.vue';
+import { jobReferences } from '@/modules/jobs/utils/jobReferences';
 import { defaults, validateStep } from '@/modules/jobs/schemas/jobFormFields';
 
 vi.mock('@/api/client', async (original) => ({
@@ -171,6 +172,19 @@ describe('structured vacancy editor', () => {
         expect(title.attributes('aria-invalid')).toBe('true');
     });
 
+    it('resolves every selected skill and certification across reference pages and ignores duplicates', async () => {
+        const ids = Array.from({ length: 63 }, (_, index) => index + 1);
+        api.get.mockImplementation(async (_, { params }) => ({
+            data: { data: params.ids.map(id => ({ id, name: String(id) })) },
+        }));
+        for (const kind of ['skills', 'certifications']) {
+            api.get.mockClear();
+            const rows = await jobReferences(kind, [...ids, 1], 'en', new AbortController().signal);
+            expect(rows.map(row => row.id)).toEqual(ids);
+            expect(api.get.mock.calls.map(([, { params }]) => params.ids.length)).toEqual([20, 20, 20, 3]);
+        }
+    });
+
     it('reports the description step bounds without dropping the entered text', () => {
         const form = {
             ...defaults(), summary: 'š'.repeat(501),
@@ -180,7 +194,7 @@ describe('structured vacancy editor', () => {
         };
         const messages = validateStep('description', form, (key) => key);
         expect(messages).toHaveProperty('summary');
-        expect(messages).toHaveProperty('responsibilities');
+        expect(messages).not.toHaveProperty('responsibilities');
         expect(messages).toHaveProperty(['preferred_qualifications.0']);
         expect(messages).toHaveProperty('hiring_process_document');
         expect(form.summary).toHaveLength(501);

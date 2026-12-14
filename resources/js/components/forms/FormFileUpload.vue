@@ -15,7 +15,6 @@ const props = defineProps({
     accept: { type: String, default: '' },
     multiple: Boolean,
     maxSize: Number,
-    maxFiles: Number,
     clearable: { type: Boolean, default: true },
     clearLabel: String,
     dropzone: Boolean,
@@ -107,8 +106,7 @@ function update(files, fromDrop = false) {
     const invalidType = files.find((file) => !accepted(file));
     const tooLarge = props.maxSize != null ? files.find((file) => file.size > props.maxSize) : null;
     const issue = invalidType ? { key: 'components.files.wrongType', values: { name: invalidType.name } }
-        : tooLarge ? { key: 'components.files.tooLarge', values: { name: tooLarge.name } }
-            : props.maxFiles && files.length > props.maxFiles ? { key: 'components.files.tooMany', values: { count: props.maxFiles } } : null;
+        : tooLarge ? { key: 'components.files.tooLarge', values: { name: tooLarge.name } } : null;
 
     if (issue) {
         clear();
@@ -118,7 +116,7 @@ function update(files, fromDrop = false) {
     }
 
     rejection.value = null;
-    if (fromDrop) reflectFiles(files);
+    if (fromDrop) reflectFiles(props.multiple ? files : files.slice(0, 1));
     model.value = props.multiple ? files : (files[0] ?? null);
 }
 

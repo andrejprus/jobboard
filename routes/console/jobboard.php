@@ -56,9 +56,9 @@ $commands = [
     'jobboard:platform:audit {--full} {--strict} {--ci} {--dry-run} {--report=} {--dashboard-report=}' => [['tools/execution/protocol.mjs', 'platform-audit'], 'Audit platform coverage, system data, permissions and localization'],
 ];
 
-foreach (['check', 'eloquent', 'raw-sql', 'table-names', 'relationships', 'queries'] as $check) {
+foreach (['eloquent', 'raw-sql', 'table-names', 'relationships', 'queries'] as $check) {
     Artisan::command('jobboard:architecture:'.$check, function () use ($check): int {
-        $process = new Process([PHP_BINARY, 'tools/architecture/check-database.php', $check === 'check' ? 'eloquent' : $check], base_path());
+        $process = new Process([PHP_BINARY, 'tools/architecture/check-database.php', $check], base_path());
 
         return $process->run(function (string $stream, string $message): void {
             $output = $stream === Process::ERR ? $this->getOutput()->getErrorStyle() : $this->getOutput();
@@ -94,14 +94,14 @@ foreach ([
     'audit' => 'audit', 'audit:architecture' => 'backend', 'audit:routes' => 'audit', 'audit:database' => 'database',
     'audit:api' => 'api', 'audit:security' => 'security', 'audit:translations' => 'translations', 'audit:enums' => 'enums',
     'audit:dependencies' => 'dependencies', 'security:check' => 'security', 'storage:audit' => 'storage', 'permissions:check' => 'permissions',
-    'architecture:check' => 'backend', 'validation:check' => 'validation', 'validation:benchmark' => 'validation-benchmark',
+    'validation:check' => 'validation', 'validation:benchmark' => 'validation-benchmark',
     'database:check' => 'database', 'seo:check' => 'seo',
     'seo:sitemap' => 'seo-sitemap', 'seo:structured-data' => 'seo-structured-data',
     'seo:hreflang' => 'seo-hreflang', 'seo:canonical' => 'seo-canonical',
     'search:check' => 'candidate-search', 'matching:check' => 'candidate-search',
     'recruitment:check' => 'ats', 'messages:integrity' => 'messaging', 'notifications:check' => 'notifications',
     'notifications:translations' => 'translations', 'analytics:check' => 'analytics', 'reports:check' => 'reports',
-    'api:check' => 'api', 'factories:check' => 'factories', 'seeders:check' => 'seeders',
+    'api:check' => 'api', 'factories:check' => 'factories',
     'seeders:idempotency' => 'seeder-idempotency',
     'design:check' => 'platform-theme', 'design:themes' => 'platform-theme',
     'pages:check' => 'platform-pages', 'pages:sections' => 'platform-pages',

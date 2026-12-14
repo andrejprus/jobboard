@@ -30,7 +30,7 @@ final class ReplaceProfileSkills
                     });
             }
 
-            return $user->skills()->orderBy((new Skill)->qualifyColumn('name'))->limit(count($skillIds))->get([(new Skill)->qualifyColumn('id'), (new Skill)->qualifyColumn('name')]);
+            return $user->skills()->orderBy((new Skill)->qualifyColumn('name'))->get([(new Skill)->qualifyColumn('id'), (new Skill)->qualifyColumn('name')]);
         }, attempts: 3);
     }
 }

@@ -6,6 +6,6 @@ return [
     'invalid_image' => 'Vali sobiv JPEG-, PNG- või WebP-pilt.',
     'duplicate' => 'Sama sisuga pilt on juba kataloogis.',
     'write_failed' => 'Pilti ei õnnestunud salvestada.',
-    'unavailable' => 'See pilt pole demokontodele määramiseks saadaval.',
+    'unavailable' => 'Seda pilti ei saa enam kontole määrata.',
     'catalog_unavailable' => 'Valmista kohalik Tableri avataripakett enne sünkroonimist ette.',
 ];

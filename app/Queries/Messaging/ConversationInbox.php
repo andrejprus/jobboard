@@ -16,7 +16,7 @@ use Illuminate\Pagination\CursorPaginator;
 final class ConversationInbox
 {
     private const RELATIONS = [
-        'employer:id,name,role,is_admin,is_demo,avatar_asset_id',
+        'employer:id,name,role,is_admin,avatar_asset_id',
         'seeker:id,name',
         'jobListing:id,title,slug,company_id',
         'jobListing.company:id,name,logo,verified_at',
@@ -25,7 +25,7 @@ final class ConversationInbox
 
     public function prepareSummary(Conversation $conversation): void
     {
-        $conversation->loadMissing(['employer:id,name,role,is_admin,is_demo,avatar_asset_id', 'seeker:id,name', 'jobListing:id,title,slug']);
+        $conversation->loadMissing(['employer:id,name,role,is_admin,avatar_asset_id', 'seeker:id,name', 'jobListing:id,title,slug']);
     }
 
     /** @return CursorPaginator<int, Conversation> */

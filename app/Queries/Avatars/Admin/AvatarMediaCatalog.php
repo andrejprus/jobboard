@@ -3,7 +3,7 @@
 namespace App\Queries\Avatars\Admin;
 
 use App\Models\Avatars\AvatarAsset;
-use App\Queries\Avatars\DemoAvatarAccounts;
+use App\Queries\Avatars\AvatarAccounts;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -23,10 +23,10 @@ final class AvatarMediaCatalog
             ->paginate($pageSize, page: $page);
     }
 
-    public function assignments(?string $search, ?string $status, int $page, int $pageSize, bool $includeDemoAdministrators): LengthAwarePaginator
+    public function assignments(?string $search, ?string $status, int $page, int $pageSize, bool $includeAdministrators): LengthAwarePaginator
     {
-        return DemoAvatarAccounts::eligible()
-            ->when(! $includeDemoAdministrators, fn (Builder $query) => $query->where('is_admin', false))
+        return AvatarAccounts::eligible()
+            ->when(! $includeAdministrators, fn (Builder $query) => $query->where('is_admin', false))
             ->with('avatarAsset')
             ->when($search !== null && $search !== '', fn (Builder $query) => $query->whereLike('name', "%{$search}%"))
             ->when($status === 'assigned', fn (Builder $query) => $query->whereNotNull('avatar_asset_id'))

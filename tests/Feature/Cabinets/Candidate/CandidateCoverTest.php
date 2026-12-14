@@ -64,11 +64,10 @@ final class CandidateCoverTest extends TestCase
         $this->get(self::API)->assertNotFound();
     }
 
-    public function test_removing_a_demo_cover_does_not_remove_the_shared_file_or_restore_it_on_the_next_run(): void
+    public function test_removing_an_initial_cover_does_not_remove_the_shared_file_or_restore_it_on_the_next_run(): void
     {
         $media = Storage::fake('local');
-        $owner = $this->seeker();
-        $owner->forceFill(['is_demo' => true])->save();
+        $owner = $this->seeker(['email' => 'candidate-1@jobboard.test']);
         $other = $this->seeker();
         $this->seed(DevelopmentMediaSeeder::class);
         $cover = $owner->careerProfile()->sole()->coverImage()->with('asset')->sole();

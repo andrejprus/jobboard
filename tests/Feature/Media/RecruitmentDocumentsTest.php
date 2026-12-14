@@ -30,7 +30,7 @@ use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Media\Recruitment\DocumentContent;
 use Database\Seeders\LpkCatalogSeeder;
 use Database\Seeders\RecruitmentDocumentsSeeder;
-use Database\Seeders\Support\DemoMediaFiles;
+use Database\Seeders\Support\MediaFiles;
 use Database\Seeders\Support\RecruitmentSamples;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -55,7 +55,7 @@ final class RecruitmentDocumentsTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        $this->employer = User::factory()->employer()->demo()->create();
+        $this->employer = User::factory()->employer()->create(['email' => 'employer@example.com']);
         $this->company = Company::factory()->for($this->employer)->create();
         $this->job = JobListing::factory()->for($this->company)->published()->create(['title' => 'Product designer']);
     }
@@ -72,7 +72,7 @@ final class RecruitmentDocumentsTest extends TestCase
             'file' => UploadedFile::fake()->createWithContent('portfolio.pdf', $bytes)])
             ->assertCreated()->assertJsonPath('data.name', $name)->assertJsonMissingPath('data.path')
             ->assertJsonMissingPath('data.subject_type')->assertJsonMissingPath('data.uploaded_by')
-            ->assertJsonPath('data.is_sample', false)->assertJsonPath('data.can_update', true)
+            ->assertJsonMissingPath('data.is_sample')->assertJsonPath('data.can_update', true)
             ->assertJsonPath('data.can_delete', true)->json('data');
     }
 
@@ -82,7 +82,7 @@ final class RecruitmentDocumentsTest extends TestCase
         $this->getJson($url)->assertUnauthorized();
         $this->actingAs($this->employer)->getJson($url)->assertOk()->assertJsonCount(0, 'data')
             ->assertJsonPath('meta.purposes', ['job_description', 'test_assignment', 'screening_questions']);
-        $bytes = DemoMediaFiles::pdf('Test', 'Product designer', 'Review the portfolio.');
+        $bytes = MediaFiles::pdf('Test', 'Product designer', 'Review the portfolio.');
         $data = $this->upload($url, DocumentPurpose::JobDescription, $bytes);
         $this->assertSame($data['id'], $this->upload($url, DocumentPurpose::JobDescription, $bytes)['id']);
         $document = $this->job->recruitmentDocuments()->sole();
@@ -174,7 +174,7 @@ final class RecruitmentDocumentsTest extends TestCase
     {
         $url = $this->endpoint('store', DocumentSubject::Job, $this->job->id);
         $this->actingAs($this->employer);
-        $pdf = DemoMediaFiles::pdf('Test', 'Sample', 'Brief');
+        $pdf = MediaFiles::pdf('Test', 'Sample', 'Brief');
         $name = ['name' => 'Brief', 'purpose' => DocumentPurpose::JobDescription->value];
         foreach ([
             UploadedFile::fake()->createWithContent('job.pdf', '<html>Not a PDF</html>'),
@@ -211,7 +211,7 @@ final class RecruitmentDocumentsTest extends TestCase
         $application = Application::factory()->for($candidate)->for($this->job, 'job')->create();
         $url = $this->endpoint('store', DocumentSubject::Application, $application->id);
         $this->actingAs($candidate);
-        $letter = $this->upload($url, DocumentPurpose::CoverLetter, DemoMediaFiles::pdf('Test', 'Cover letter', 'Application'));
+        $letter = $this->upload($url, DocumentPurpose::CoverLetter, MediaFiles::pdf('Test', 'Cover letter', 'Application'));
         $this->getJson($url)->assertOk()->assertJsonPath('meta.purposes', ['cover_letter', 'screening_answers']);
         $this->getJson($letter['download_url'])->assertOk();
         $this->getJson($url.'?company_id='.$this->company->id)->assertForbidden();
@@ -229,7 +229,7 @@ final class RecruitmentDocumentsTest extends TestCase
 
     public function test_interviews_offers_and_internal_documents_are_rechecked_for_both_sides(): void
     {
-        $candidate = User::factory()->demo()->seeker()->create();
+        $candidate = User::factory()->seeker()->create(['email' => 'seeker@example.com']);
         $application = Application::factory()->for($candidate)->for($this->job, 'job')->create();
         $interview = RecruitmentInterview::factory()->for($application)->create();
         $offer = RecruitmentOffer::factory()->for($application)->create();
@@ -298,7 +298,7 @@ final class RecruitmentDocumentsTest extends TestCase
 
     public function test_talent_notes_do_not_expose_resume_paths_and_respect_visibility_and_retention(): void
     {
-        $candidate = User::factory()->demo()->seeker()->create();
+        $candidate = User::factory()->seeker()->create(['email' => 'seeker@example.com']);
         $application = Application::factory()->for($candidate)->for($this->job, 'job')->create();
         $this->seed(RecruitmentDocumentsSeeder::class);
         $entry = RecruitmentTalentEntry::query()->whereBelongsTo($application)->sole();
@@ -320,7 +320,7 @@ final class RecruitmentDocumentsTest extends TestCase
     {
         $url = $this->endpoint('index', DocumentSubject::Job, $this->job->id);
         $this->actingAs($this->employer);
-        $bytes = DemoMediaFiles::pdf('Test', 'Product designer', 'Review the portfolio.');
+        $bytes = MediaFiles::pdf('Test', 'Product designer', 'Review the portfolio.');
         foreach (range(1, 13) as $index) {
             $this->upload($url, DocumentPurpose::JobDescription, $bytes.str_repeat("\n", $index), 'Review '.$index);
         }
@@ -361,20 +361,20 @@ final class RecruitmentDocumentsTest extends TestCase
         $this->assertCount(6, $disk->allFiles());
     }
 
-    public function test_production_hides_samples_and_blocks_forced_demo_seed_but_preserves_normal_files(): void
+    public function test_production_blocks_forced_seeding_and_honours_the_same_access_for_both_documents(): void
     {
         $sample = RecruitmentDocument::factory()->forJob($this->job)->create();
         $url = $this->endpoint('store', DocumentSubject::Job, $this->job->id);
         $public = route('audience.public.recruitment-documents.index', ['owner' => $this->job->id], false);
         $this->actingAs($this->employer);
-        $normal = $this->upload($url, DocumentPurpose::TestAssignment, DemoMediaFiles::pdf('Test', 'Exercise', 'Complete the exercise.'));
+        $normal = $this->upload($url, DocumentPurpose::TestAssignment, MediaFiles::pdf('Test', 'Exercise', 'Complete the exercise.'));
         $this->app->detectEnvironment(static fn () => 'production');
         $this->artisan('db:seed', ['--class' => RecruitmentDocumentsSeeder::class, '--force' => true])->assertSuccessful();
         $this->assertDatabaseCount(RecruitmentDocument::class, 2);
         $this->assertCount(2, Storage::disk('local')->allFiles());
         foreach ([$url, $public] as $base) {
-            $this->getJson($base)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $normal['id']);
-            $this->getJson($base.'/'.$sample->id.'/download')->assertNotFound();
+            $this->getJson($base)->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('data.0.id', $normal['id']);
+            $this->getJson($base.'/'.$sample->id.'/download')->assertOk();
             $this->getJson($base.'/'.$normal['id'].'/download')->assertOk();
         }
     }
@@ -434,9 +434,9 @@ final class RecruitmentDocumentsTest extends TestCase
         $this->artisan('media:audit')->assertSuccessful();
     }
 
-    public function test_seed_samples_bind_to_real_demo_objects_are_private_and_replay_without_changes(): void
+    public function test_seed_samples_bind_to_real_objects_are_private_and_replay_without_changes(): void
     {
-        $candidate = User::factory()->demo()->seeker()->create();
+        $candidate = User::factory()->seeker()->create(['email' => 'seeker@example.com']);
         $application = Application::factory()->for($candidate)->for($this->job, 'job')->create();
         RecruitmentInterview::factory()->for($application)->create();
         RecruitmentOffer::factory()->for($application)->create();
@@ -456,7 +456,7 @@ final class RecruitmentDocumentsTest extends TestCase
         $this->assertSame(0, $report['relationships']['orphans']);
         foreach ($rows as $item) {
             $this->assertNotNull($item->subject);
-            $this->assertStringContainsString('DEMONSTRATION SAMPLE', $item->name);
+            $this->assertStringContainsString('RECRUITMENT', $item->name);
             $this->assertSame($item->size_bytes, $disk->size($item->path));
             $this->assertSame($item->sha256, hash_file('sha256', $disk->path($item->path)));
             $bytes = $disk->get($item->path);
@@ -465,16 +465,16 @@ final class RecruitmentDocumentsTest extends TestCase
                     $this->assertStringStartsWith('%PDF-', $bytes);
                     break;
                 case DocumentContent::CSV:
-                    $this->assertStringContainsString('DEMONSTRATION SAMPLE', $bytes);
-                    $this->assertStringContainsString('applications",1', $bytes);
+                    $this->assertStringContainsString('RECRUITMENT', $bytes);
+                    $this->assertStringContainsString('applications",2', $bytes);
                     break;
                 case DocumentContent::JSON:
-                    $this->assertSame('DEMONSTRATION SAMPLE', json_decode($bytes, true, flags: JSON_THROW_ON_ERROR)['document']);
+                    $this->assertSame('RECRUITMENT', json_decode($bytes, true, flags: JSON_THROW_ON_ERROR)['document']);
                     break;
                 case DocumentContent::XLSX:
                     $archive = new ZipArchive;
                     $this->assertTrue($archive->open($disk->path($item->path), ZipArchive::CHECKCONS | ZipArchive::RDONLY));
-                    $this->assertStringContainsString('DEMONSTRATION SAMPLE', $archive->getFromName('xl/worksheets/sheet1.xml'));
+                    $this->assertStringContainsString('RECRUITMENT', $archive->getFromName('xl/worksheets/sheet1.xml'));
                     $archive->close();
                     break;
                 default:

@@ -54,7 +54,7 @@ const props = defineProps({
     selectionScope: [String, Number],
     selectable: Boolean,
     canSelect: { type: Function, default: () => true },
-    selectionLimit: { type: Number, default: 100 },
+    selectionLimit: Number,
     rowLabel: Function,
     selectionLabel: Function,
     bulkActions: { type: Array, default: () => [] },
@@ -163,14 +163,14 @@ function sortedDirection(column) {
 const eligibleRows = computed(() => modelRows.value.filter((row) => row.getCanSelect()));
 const selectedRows = computed(() => eligibleRows.value.filter((row) => row.getIsSelected()));
 const pageSelected = computed(() => eligibleRows.value.length > 0
-    && selectedRows.value.length >= Math.min(props.selectionLimit, eligibleRows.value.length));
+    && selectedRows.value.length >= Math.min(props.selectionLimit ?? eligibleRows.value.length, eligibleRows.value.length));
 const selectedCount = computed(() => selectedRows.value.length);
 const selectedPageIds = computed(() => selectedRows.value.map((row) => rowId(row.original)));
 const selectionText = (count) => t('components.table.selected', undefined, { count: defaults.value.table.number(count) });
 const rowName = (row) => props.rowLabel?.(row) ?? row[primary.value?.key] ?? rowId(row);
 const selectRowLabel = (row) => props.selectionLabel?.(row)
     ?? t('components.table.selectRow', undefined, { row: rowName(row) });
-const selectionDisabled = (row) => mutationsLocked.value || (selectedCount.value >= props.selectionLimit && !row.getIsSelected());
+const selectionDisabled = (row) => mutationsLocked.value || (props.selectionLimit != null && selectedCount.value >= props.selectionLimit && !row.getIsSelected());
 function toggleRow(row, checked) {
     if (row.getCanSelect() && !selectionDisabled(row)) row.toggleSelected(checked);
 }

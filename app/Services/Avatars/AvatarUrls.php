@@ -6,7 +6,7 @@ use App\Models\Users\User;
 
 final class AvatarUrls
 {
-    public const CONTACT_COLUMNS = 'id,name,role,is_admin,is_demo,avatar_asset_id';
+    public const CONTACT_COLUMNS = 'id,name,role,is_admin,avatar_asset_id';
 
     public static function identity(User $user, array $fields = ['id', 'name']): array
     {
@@ -17,7 +17,7 @@ final class AvatarUrls
 
     public static function account(User $user): ?string
     {
-        if (! ($user->is_demo && $user->avatar_asset_id) && ! $user->getAttribute('has_profile_photo')) {
+        if ($user->avatar_asset_id === null && ! $user->getAttribute('has_profile_photo')) {
             return null;
         }
 
@@ -26,7 +26,7 @@ final class AvatarUrls
 
     public static function contact(?User $user): ?string
     {
-        return $user?->avatar_asset_id && $user->is_demo && ! $user->isSeeker()
+        return $user?->avatar_asset_id && ! $user->isSeeker()
             ? route('auth.avatars.show', ['user' => $user->id], false)
             : null;
     }

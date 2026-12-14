@@ -56,7 +56,7 @@ final readonly class CommitJobDraft
             }
 
             if ($publish || $job?->isAvailable()) {
-                JobPublication::assertAllowed($company, $job?->id);
+                JobPublication::assertAllowed($company);
             }
 
             $now = now();

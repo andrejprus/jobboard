@@ -9,13 +9,14 @@ use App\Services\ContentManagement\AndroidRelease;
 use App\Services\ContentManagement\PortalPage;
 use App\Services\ContentManagement\Rendering\VueEngine;
 use App\Services\Identity\Cabinets;
+use App\Services\Identity\SignInOptions;
 use App\Services\Identity\WorkspacePage;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Localization\PublishedTranslationLoader;
 use App\Services\Localization\TranslationAccess;
-use App\Support\Identity\HostedPreview;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Foundation\Vite;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -40,6 +41,23 @@ class AppServiceProvider extends ServiceProvider
         if (in_array(config('database.default'), ['mysql', 'mariadb'], true) && ! $this->app->environment('testing')) {
             DB::prohibitDestructiveCommands();
         }
+        if (SignInOptions::configured()) {
+            // WebKit blocks HTTP development scripts on the HTTPS sign-in page.
+            if ($this->app->isLocal() && ! $this->app->runningInConsole() && request()->isSecure()) {
+                $vite = $this->app->make(Vite::class);
+                if ($vite->isRunningHot() && str_starts_with(trim((string) file_get_contents($vite->hotFile())), 'http://')
+                    && is_file(public_path('build/manifest.json'))) {
+                    $vite->useHotFile(public_path('https.hot'));
+                }
+            }
+            config([
+                'app.private_site' => true,
+                'seo-indexing.capture' => false,
+                'seo-indexing.enabled' => false,
+                'seo-indexing.site_url' => null,
+                'mail.default' => 'array',
+            ]);
+        }
         Model::preventLazyLoading($this->app->environment('local', 'testing'));
         Relation::morphMap(config('model-types'));
         Cabinets::registerGates();
@@ -50,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('app', WorkspacePage::class);
         View::composer('app', PortalPage::class);
         // Shared hosting may not provide cron. Do the daily refresh after returning the response.
-        if ($this->app->isProduction() && ! $this->app->bound(HostedPreview::class) && config('app.url') === 'https://jobboard.prus.dev' && ! $this->app->runningInConsole()) {
+        if ($this->app->isProduction() && config('app.url') === 'https://jobboard.prus.dev' && ! $this->app->runningInConsole()) {
             $this->app->terminating(static function (): void {
                 if (request()->routeIs('web.public.home', 'web.public.jobs') && request()->isMethod('GET')
                     && request()->getHost() === parse_url(config('app.url'), PHP_URL_HOST)) {

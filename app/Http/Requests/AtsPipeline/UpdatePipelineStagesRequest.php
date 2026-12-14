@@ -31,15 +31,15 @@ final class UpdatePipelineStagesRequest extends CompanyRecruitmentRequest
     public function rules(): array
     {
         return [
-            'stages' => FluentRule::array()->required()->between(2, 20)
-                ->each(FluentRule::array(['key', 'name', 'public_status'])->required()->children([
-                    'key' => FluentRule::string()->required()->distinct()->max(40)->regex(ValidApplicationStatusTransition::STAGE_KEY),
-                    'name' => FluentRule::string()->required()->max(60),
-                    'public_status' => FluentRule::enum(
-                        ApplicationStatus::class,
-                        static fn (Enum $rule) => $rule->only(ApplicationStatus::PIPELINE),
-                    )->nullable(),
-                ])),
+            'stages' => FluentRule::array()->required()->min(2),
+            'stages.*' => FluentRule::array(['key', 'name', 'public_status'])->required()->children([
+                'key' => FluentRule::string()->required()->distinct()->max(40)->regex(ValidApplicationStatusTransition::STAGE_KEY),
+                'name' => FluentRule::string()->required()->max(60),
+                'public_status' => FluentRule::enum(
+                    ApplicationStatus::class,
+                    static fn (Enum $rule) => $rule->only(ApplicationStatus::PIPELINE),
+                )->nullable(),
+            ]),
         ];
     }
 

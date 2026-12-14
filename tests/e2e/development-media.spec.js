@@ -8,7 +8,7 @@ async function loaded(image) {
 }
 
 test('displays seeded workplace imagery and opens the company gallery with focus restored', async ({ page }, testInfo) => {
-    await page.goto('/jobs/tech-corp-demo-position-1?lang=en');
+    await page.goto('/jobs/tech-corp-position-1?lang=en');
     const gallery = page.getByTestId('media-gallery');
     const jobPhoto = gallery.locator('img').first();
     await expect(gallery.getByRole('button').first()).toHaveAccessibleName(/\S/u);
@@ -16,7 +16,7 @@ test('displays seeded workplace imagery and opens the company gallery with focus
     expect(await application.evaluate((panel) => panel.getBoundingClientRect().top))
         .toBeLessThan(await gallery.evaluate((section) => section.getBoundingClientRect().top));
     await loaded(jobPhoto);
-    await expect(gallery).toContainText('Synthetic demonstration image');
+    await expect(gallery).toContainText('Synthetic image');
     expect(await horizontalOverflow(page)).toBe(0);
     await gallery.screenshot({ path: testInfo.outputPath('job-media.png') });
 

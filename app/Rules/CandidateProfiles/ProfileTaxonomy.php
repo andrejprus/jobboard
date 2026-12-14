@@ -41,14 +41,14 @@ final class ProfileTaxonomy
             }
             $current = $data[$field] ?? null;
             $normalize = $kind === 'language_levels' ? strtolower(...) : strval(...);
-            $previous = array_map($normalize, (array) ($stored[$field] ?? []));
+            $previous = array_fill_keys(array_map($normalize, (array) ($stored[$field] ?? [])), true);
             foreach ((array) $current as $index => $value) {
                 $attribute = is_array($current) ? $field.'.'.$index : $field;
                 if ($validator->errors()->has($attribute)) {
                     continue;
                 }
                 $key = $normalize($value);
-                if (! in_array($key, $previous, true)) {
+                if (! isset($previous[$key])) {
                     $pending[$kind][$column][$attribute] = $key;
                 }
             }
@@ -62,9 +62,9 @@ final class ProfileTaxonomy
                 // A narrower classification may itself be a profession. OccupationPath checks its exact parent.
                 $kinds = $kind === 'positions' && $column === 'id' ? ['positions', 'professions'] : [$kind];
                 $available = $entries->whereIn('kind', $kinds)->where('active', true)
-                    ->whereIn($column, array_values($values))->pluck($column)->map(strval(...))->all();
+                    ->whereIn($column, array_values(array_unique($values)))->pluck($column)->map(strval(...))->flip()->all();
                 foreach ($values as $attribute => $value) {
-                    if (! in_array($value, $available, true)) {
+                    if (! isset($available[$value])) {
                         $errors[$attribute] = __('validation.exists', ['attribute' => $validator->getDisplayableAttribute($attribute)]);
                     }
                 }

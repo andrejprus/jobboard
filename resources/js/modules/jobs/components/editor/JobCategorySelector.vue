@@ -88,7 +88,7 @@ function chooseProfession(entry) {
                 <UiIcon name="category" class="me-1" decorative /> {{ t('jobForm.taxonomy.additionalCategories') }}
             </summary>
             <JobField name="additional_category_ids" :label="t('jobForm.taxonomy.additionalCategories')" :errors="errors" class="mt-2">
-                <OccupationPicker category-only multiple :limit="10" :category="form.additional_category_ids" :options="extraCategories"
+                <OccupationPicker category-only multiple :category="form.additional_category_ids" :options="extraCategories"
                     @apply="emit('change', { additional_category_ids: $event.categories.map(Number) })" />
             </JobField>
         </details>

@@ -6,7 +6,7 @@ use App\Enums\Companies\CompanyDocumentType;
 use App\Enums\Companies\CompanyDocumentVisibility;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyDocument;
-use Database\Seeders\Support\DemoMediaFiles;
+use Database\Seeders\Support\MediaFiles;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -23,8 +23,8 @@ final class CompanyDocumentFactory extends Factory
             'uploaded_by' => fn (array $attributes) => Company::query()->findOrFail($attributes['company_id'])->user_id,
             'type' => CompanyDocumentType::Presentation,
             'visibility' => CompanyDocumentVisibility::Private,
-            'title' => 'DEMO · Company presentation',
-            'filename' => 'demo-presentation.pdf',
+            'title' => 'Company presentation',
+            'filename' => 'company-presentation.pdf',
             'path' => fn (array $attributes) => 'company-documents/'.$attributes['company_id'].'/'.Str::uuid().'.pdf',
             'mime' => 'application/pdf',
             'size_bytes' => 0,
@@ -34,7 +34,7 @@ final class CompanyDocumentFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(function (CompanyDocument $document): void {
-            $bytes = DemoMediaFiles::pdf($document->title, (string) config('app.name'), 'Illustrative document for the employer workspace.');
+            $bytes = MediaFiles::pdf($document->title, (string) config('app.name'), 'Illustrative document for the employer workspace.');
             if (! Storage::disk('local')->put($document->path, $bytes)) {
                 throw new RuntimeException('Unable to write the test company document.');
             }

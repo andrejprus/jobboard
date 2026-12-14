@@ -16,7 +16,7 @@ const props = defineProps({
     ...fieldProps,
     label: String,
     options: Array,
-    maxSkills: Number,
+    single: Boolean,
     debounce: { type: Number, default: 300 },
     searchPlaceholder: String,
     clearable: { type: Boolean, default: true },
@@ -36,12 +36,13 @@ const { text: uiText } = language;
 let timeout;
 let request;
 
-const limitReached = computed(() => props.maxSkills != null && model.value.length >= props.maxSkills);
-const choices = computed(() => limitReached.value ? [] : (props.options ?? matches.value).filter((skill) => !model.value.some((entry) => entry.id === skill.id))
+const selectedIds = computed(() => new Set(model.value.map(({ id }) => id)));
+const singleSelected = computed(() => props.single && model.value.length > 0);
+const choices = computed(() => singleSelected.value ? [] : (props.options ?? matches.value).filter((skill) => !selectedIds.value.has(skill.id))
     .map((skill) => ({ value: skill.id, label: skill.name, skill })));
 const canClear = computed(() => props.clearable && model.value.length > 0 && !required.value && !locked.value);
 const selections = computed(() => model.value.map((skill) => ({ value: skill.id, label: skill.name, skill })));
-const placeholder = computed(() => limitReached.value
+const placeholder = computed(() => singleSelected.value
     ? uiText('components.ui.selected-skills')
     : props.searchPlaceholder ?? uiText('components.skills.searchPrompt'));
 
@@ -52,7 +53,7 @@ function search(query) {
     matches.value = [];
     const text = query.trim();
     term.value = text;
-    pending.value = !props.options && !locked.value && !limitReached.value && (Boolean(text) || open.value);
+    pending.value = !props.options && !locked.value && !singleSelected.value && (Boolean(text) || open.value);
     if (!pending.value) return;
     const controller = new AbortController();
     request = controller;
@@ -74,12 +75,12 @@ function setOpen(value) {
 }
 
 watch(() => language.current, () => search(term.value));
-watch([locked, limitReached], ([blocked, atLimit]) => {
-    if (blocked || atLimit) search('');
+watch([locked, singleSelected], ([blocked, hasSelection]) => {
+    if (blocked || hasSelection) search('');
 });
 
 function select(choice) {
-    if (locked.value || limitReached.value) return;
+    if (locked.value || singleSelected.value || selectedIds.value.has(choice.skill.id)) return;
     model.value = [...model.value, choice.skill];
     emit('select', choice.skill);
 }
@@ -117,7 +118,7 @@ onBeforeUnmount(() => {
         <FormSearchActions>
             <FormCombobox ref="combobox" reset-on-select v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-skill-error` : undefined }) }"
                 :clearable="clearable" :clearable-selection="canClear" :clear-selection-label="uiText('components.selection.clearAll')"
-                :filter="Boolean(options)" :name="undefined" :options="choices" :disabled="unavailable || (limitReached && !canClear)"
+                :filter="Boolean(options)" :name="undefined" :options="choices" :disabled="unavailable || (singleSelected && !canClear)"
                 :required="required" :satisfied="model.length > 0" :placeholder="placeholder" :aria-busy="pending || undefined"
                 :options-loading="pending"
                 :aria-autocomplete="options ? undefined : 'list'" @open="setOpen(true)" @close="setOpen(false)" @search="search" @select="select" @clear-selection="clear">

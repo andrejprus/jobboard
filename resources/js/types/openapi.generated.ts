@@ -165,7 +165,6 @@ export type AdminOccupationMergeResponse = {
 export type AdminPlatformSettings = PublicPlatformSettings & {
     "revision": string;
     "registration_enabled": boolean;
-    "max_active_jobs_per_employer": number;
     "candidate_headline_max": number;
     "candidate_headline_label": string;
     "candidate_headline_clearable": boolean;
@@ -2571,7 +2570,6 @@ export type PlatformSettingsChanges = {
     "revision"?: string;
     "registration_enabled"?: boolean;
     "maintenance_banner"?: string | null;
-    "max_active_jobs_per_employer"?: number;
     "candidate_headline_max"?: number;
     "candidate_headline_label"?: string;
     "candidate_headline_clearable"?: boolean;
@@ -2844,7 +2842,6 @@ export type PublicCompanyResponse = {
         }>;
         "profile": PublicCompanyProfile | null;
         "sections"?: PublicCompanySections;
-        "demonstration"?: boolean;
         "jobs_count": number;
         "jobs": Array<Record<string, unknown>>;
     };
@@ -3179,7 +3176,6 @@ export type RecruitmentDocument = {
     "name": string;
     "mime": string;
     "size_bytes": number;
-    "is_sample": boolean;
     "can_update": boolean;
     "can_delete": boolean;
     "created_at": string;
@@ -3314,6 +3310,16 @@ export type SavedJobSearchResponse = {
 
 export type ScheduleInterviewInput = InterviewScheduleInput & {
     "application_id": number;
+};
+
+export type SignInOption = {
+    "cabinet": string;
+    "email": string;
+    "password": string;
+};
+
+export type SignInOptionsResponse = {
+    "data": Array<SignInOption>;
 };
 
 export type SimilarJobsResponse = {

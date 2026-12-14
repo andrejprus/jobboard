@@ -9,7 +9,6 @@ return [
         'preview' => 'Kuva muudatused ilma neid salvestamata',
     ],
     'uzt' => ['description' => 'Kontrolli ja impordi avalikud UŽT tööpakkumised'],
-    'demo_review' => ['description' => 'Kontrolli näidisandmeid enne kustutamist', 'confirm' => 'Käivita --dry-run enne käsku --apply --confirm=<digest>.'],
     'digests' => [
         'description' => 'Leia salvestatud otsingute uued tulemused',
         'preview' => 'Eelvaade ilma salvestamise ja saatmiseta. Jäta --send ära.',

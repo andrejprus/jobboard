@@ -1,0 +1,116 @@
+@use '../abstracts/mixins' as ui;
+
+.onboarding-summary,
+.onboarding-focus {
+  padding: clamp(var(--ui-space-4), 3vw, var(--ui-space-8));
+  overflow-wrap: anywhere;
+  box-shadow: var(--ui-shadow-card);
+}
+
+.onboarding-summary {
+  margin-block-end: var(--ui-space-5);
+  background: var(--ui-color-surface);
+
+  header:last-child { margin-block-end: 0; }
+  .ui-progress-label { margin-block-end: var(--ui-space-2); }
+  strong { color: var(--ui-color-primary-active); }
+}
+
+.onboarding-glyph {
+  @include ui.centered-grid(inline-grid);
+  flex-shrink: 0;
+  box-sizing: content-box;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-info-bg);
+  color: var(--ui-color-primary-active);
+}
+
+.onboarding-workspace { container: onboarding / inline-size; }
+
+.onboarding-steps {
+  display: grid;
+  grid-template-areas: 'detail' 'error' 'controls' 'steps';
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ui-space-2);
+  align-items: start;
+
+  .form-stepper-panel {
+    grid-area: detail;
+    scroll-margin-block: var(--ui-space-6);
+    border-radius: var(--ui-radius-xl);
+  }
+
+  .form-stepper-error { grid-area: error; }
+  .form-stepper-controls { grid-area: controls; justify-content: space-between; }
+
+  .form-stepper-nav {
+    @include ui.surface(radius-xl, color-border);
+    grid-area: steps;
+    box-shadow: var(--ui-shadow-card);
+    margin-block-start: var(--ui-space-3);
+    padding: var(--ui-space-2);
+
+    .form-actions {
+      display: grid;
+      gap: var(--ui-space-1);
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form-stepper-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) fit-content(43%);
+      align-items: center;
+      border-radius: var(--ui-radius-lg);
+      padding-inline-end: var(--ui-space-2);
+
+      &:has([aria-current]) {
+        background: var(--ui-color-info-bg);
+        color: var(--ui-color-primary-active);
+        box-shadow: inset var(--ui-border-width) 0 var(--ui-color-primary);
+      }
+
+      &:has(.form-action:not(:disabled)):hover { background-color: var(--ui-color-info-bg); }
+    }
+
+    .form-action {
+      position: static;
+      display: flex;
+      gap: var(--ui-space-3);
+      min-block-size: var(--ui-control-height-large);
+      padding: var(--ui-space-2);
+      justify-content: flex-start;
+      background: transparent;
+      border: none;
+      color: inherit;
+      text-align: start;
+      font-size: var(--ui-font-secondary);
+      font-weight: 600;
+      overflow: visible;
+
+      &::after { content: ''; position: absolute; inset: 0; }
+      &[aria-current], &[aria-current]:not(:disabled):hover { background: transparent; color: inherit; }
+    }
+
+    .form-stepper-status { min-inline-size: 0; pointer-events: none; }
+    .ui-badge { white-space: normal; overflow-wrap: anywhere; }
+  }
+
+  @container onboarding (width >= 45rem) {
+    grid-template-areas: 'steps detail' 'steps error' 'steps controls' 'steps .';
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--ui-space-5);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    .form-stepper-nav { margin-block-start: 0; }
+  }
+}
+
+.onboarding-focus {
+  @include ui.grid(space-5);
+  min-inline-size: 0;
+
+  @container onboarding (width < 27rem) {
+    .ui-button { inline-size: 100%; }
+  }
+}

@@ -101,7 +101,7 @@ describe('admin screens', () => {
 
     it('renders settings and persists the admin form endpoint', async () => {
         const data = {
-            registration_enabled: true, maintenance_banner: null, max_active_jobs_per_employer: 0,
+            registration_enabled: true, maintenance_banner: null,
             candidate_headline_max: 150, candidate_headline_label: 'headline', public_header_order: ['home', 'jobs', 'locations', 'companies', 'about', 'contact'], ...platformUiDefaults,
             candidate_headline_clearable: true,
             date_formats: { en: 'month_day_year_slash', lt: 'year_month_day_dash' },

@@ -57,7 +57,7 @@ final class TalentPoolSeederTest extends TestCase
         $this->assertDatabaseCount(RecruitmentTalentList::class, 3);
         $this->assertDatabaseCount(RecruitmentTalentEntry::class, 6);
         $this->assertDatabaseCount(Application::class, 6);
-        $this->assertSame(6, User::query()->where('is_demo', true)->count());
+        $this->assertSame(6, User::query()->candidates()->whereHas('applications')->count());
         Mail::assertNothingSent();
 
         Sanctum::actingAs($other);

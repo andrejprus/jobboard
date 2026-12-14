@@ -747,7 +747,7 @@
       "name": "admin.settings",
       "path": "/admin/settings",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/settings/pages/AdminSettingsView.vue",
+      "component": "resources/js/modules/admin/pages/AdminSettingsView.vue",
       "access": [
         "admin",
         "admin.settings"
@@ -760,7 +760,7 @@
       "name": "admin.themes",
       "path": "/admin/themes",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/settings/pages/AdminThemeView.vue",
+      "component": "resources/js/modules/admin/pages/AdminThemeView.vue",
       "access": [
         "admin",
         "admin.settings"
@@ -773,7 +773,7 @@
       "name": "admin.page-sections",
       "path": "/admin/page-sections",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/settings/pages/AdminJobDetailSectionsView.vue",
+      "component": "resources/js/modules/admin/pages/AdminJobDetailSectionsView.vue",
       "access": [
         "admin",
         "admin.settings"
@@ -786,7 +786,7 @@
       "name": "admin.platform-quality",
       "path": "/admin/platform-quality",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/settings/pages/AdminPlatformQualityView.vue",
+      "component": "resources/js/modules/admin/pages/AdminPlatformQualityView.vue",
       "access": [
         "admin",
         "admin.quality"

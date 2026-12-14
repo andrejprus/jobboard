@@ -127,3 +127,5 @@ __pycache__/
 
 # Request-scoped role preview sessions, cache and compiled views
 /storage/framework/jobboard-roles/
+
+/storage/framework/sign-in-options.enc

@@ -11,7 +11,6 @@ use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\ReferenceEntry;
-use App\Rules\JobCategories\OccupationPath;
 use App\Models\Jobs\JobFormDepartment;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
@@ -19,6 +18,7 @@ use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Rules\BatchedIds;
 use App\Rules\Geography\ValidLocationHierarchy;
+use App\Rules\JobCategories\OccupationPath;
 use App\Rules\ValidSalaryRange;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
@@ -397,8 +397,8 @@ final class JobFormValidation
     public static function assertSkillLists(array $form, string $prefix = 'form.'): void
     {
         $skills = [...($form['required_skill_ids'] ?? []), ...($form['preferred_skill_ids'] ?? [])];
-        if (count($skills) > 50 || count($skills) !== count(array_unique($skills))) {
-            throw ValidationException::withMessages([$prefix.'preferred_skill_ids' => __('jobboard_validation.skills_limit')]);
+        if (count($skills) !== count(array_unique($skills))) {
+            throw ValidationException::withMessages([$prefix.'preferred_skill_ids' => __('jobboard_validation.occupation_skill_overlap')]);
         }
     }
 

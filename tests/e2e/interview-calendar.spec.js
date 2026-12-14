@@ -142,6 +142,7 @@ test('recruiter schedules, confirms, reschedules and cancels an interview across
         await page.setViewportSize({ width: 390, height: 844 });
         await card.getByRole('button', { name: 'Interview history' }).click();
         const history = page.getByRole('dialog', { name: 'Interview history' });
+        await expect(history).toHaveAttribute('data-placement', 'center');
         await expect(history.getByText('Candidate responded', { exact: true })).toBeVisible();
         await expect(history.getByText('Interview updated', { exact: true })).toBeVisible();
         await expect(history.getByText('Interview scheduled', { exact: true }).first()).toBeVisible();

@@ -62,8 +62,8 @@ async function chooseImage(page, name, account = 'Test Seeker') {
     await expect(picker.getByRole('button', { name: 'Save changes' })).toBeEnabled();
     await picker.getByRole('button', { name: 'Save changes' }).click();
     await expect(picker).toHaveCount(0);
-    await expect(page.getByRole('status').getByText('Demo avatar updated.')).toBeVisible();
-    await expect(page.getByRole('tabpanel', { name: 'Demo assignments' }).getByText(name)).toBeVisible();
+    await expect(page.getByRole('status').getByText('Avatar updated.')).toBeVisible();
+    await expect(page.getByRole('tabpanel', { name: 'Assignments' }).getByText(name)).toBeVisible();
     await expect(page.getByRole('button', { name: `Change avatar · ${account}` })).toBeFocused();
 }
 
@@ -214,14 +214,14 @@ test('uploads and previews avatars, replaces a demo assignment and downloads an 
         await page.setViewportSize({ width: 320, height: 896 });
     }
 
-    await page.getByRole('tab', { name: 'Demo assignments' }).click();
-    const assignments = page.getByRole('tabpanel', { name: 'Demo assignments' });
-    await assignments.getByRole('searchbox', { name: 'Search demo accounts' }).fill('Test Seeker');
+    await page.getByRole('tab', { name: 'Assignments' }).click();
+    const assignments = page.getByRole('tabpanel', { name: 'Assignments' });
+    await assignments.getByRole('searchbox', { name: 'Search accounts' }).fill('Test Seeker');
     await assignments.getByRole('button', { name: 'Search', exact: true }).click();
     await chooseImage(page, first);
     await chooseImage(page, second);
     await assignments.getByRole('combobox', { name: 'Assignment status' }).selectOption('unassigned');
-    await expect(assignments.getByText('No demo accounts match your filters.')).toBeVisible();
+    await expect(assignments.getByText('No accounts match your filters.')).toBeVisible();
     const assignmentStatus = assignments.getByRole('combobox', { name: 'Assignment status' });
     await assignmentStatus.selectOption('assigned');
     await checkSelectIcon(assignmentStatus);
@@ -232,11 +232,11 @@ test('uploads and previews avatars, replaces a demo assignment and downloads an 
     expect((await new AxeBuilder({ page }).include('dialog').analyze()).violations).toEqual([]);
     await picker.getByRole('button', { name: 'Remove avatar' }).click();
     await picker.getByRole('button', { name: 'Save changes' }).click();
-    await expect(assignments.getByText('No demo accounts match your filters.')).toBeVisible();
+    await expect(assignments.getByText('No accounts match your filters.')).toBeVisible();
     await assignments.getByRole('combobox', { name: 'Assignment status' }).selectOption('unassigned');
     await expect(assignments.getByRole('button', { name: 'Change avatar · Test Seeker' })).toBeVisible();
     await assignments.getByRole('combobox', { name: 'Assignment status' }).selectOption('');
-    await assignments.getByRole('searchbox', { name: 'Search demo accounts' }).fill('Test Admin');
+    await assignments.getByRole('searchbox', { name: 'Search accounts' }).fill('Test Admin');
     await assignments.getByRole('button', { name: 'Search', exact: true }).click();
     await chooseImage(page, first, 'Test Admin');
 

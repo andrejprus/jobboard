@@ -15,7 +15,7 @@ final class UpdateOccupationLinksRequest extends FormRequest
     {
         return [
             'revision' => FluentRule::string()->required()->regex('/^[a-f0-9]{64}$/D'),
-            'reference_ids' => FluentRule::list()->present()->max(300)->each(Fields::id()->required()->distinct()),
+            'reference_ids' => FluentRule::list()->present()->children(['*' => Fields::id()->required()->distinct()]),
         ];
     }
 }

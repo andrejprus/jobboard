@@ -209,22 +209,18 @@ final class ProfileEntryWriter
 
     private static function portfolio(array &$data, array $stored, array &$created, array &$obsolete): void
     {
-        $remove = Arr::pull($data, 'remove_asset_ids', []) ?? [];
+        $remove = array_fill_keys(Arr::pull($data, 'remove_asset_ids', []) ?? [], true);
         $removeImage = Arr::pull($data, 'remove_image', false);
         $image = Arr::pull($data, 'image');
         $files = Arr::pull($data, 'attachments', []) ?? [];
         $assets = [];
 
         foreach ($stored['attachment_files'] ?? [] as $asset) {
-            if (in_array($asset['id'], $remove, true) || (($image || $removeImage) && $asset['kind'] === 'image')) {
+            if (isset($remove[$asset['id']]) || (($image || $removeImage) && $asset['kind'] === 'image')) {
                 $obsolete[] = $asset['path'];
             } else {
                 $assets[] = $asset;
             }
-        }
-        $existing = count(array_filter($assets, fn (array $asset) => $asset['kind'] === 'attachment'));
-        if ($existing + count($files) > 8) {
-            throw ValidationException::withMessages(['attachments' => __('career_validation.attachment_limit', ['max' => 8])]);
         }
         if ($image) {
             $asset = CareerFileStorage::store($image, 'career-portfolio', 'image');

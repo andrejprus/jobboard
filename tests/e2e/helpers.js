@@ -6,6 +6,16 @@ export const fixturePng = Buffer.from(
     'base64',
 );
 
+// Measure the settled colours, not a partially transparent frame of the arrival animation.
+export async function waitForContentArrival(page) {
+    await page.evaluate(async () => {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const active = document.getAnimations().filter(animation =>
+            /^ui-(page|content|panel)-arrival/.test(animation.animationName ?? ''));
+        await Promise.allSettled(active.map(animation => animation.finished));
+    });
+}
+
 export function horizontalOverflow(page) {
     return page.evaluate(() => {
         const { scrollWidth, clientWidth } = document.documentElement;

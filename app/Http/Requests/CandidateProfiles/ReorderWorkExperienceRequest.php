@@ -18,8 +18,8 @@ final class ReorderWorkExperienceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ids' => FluentRule::list()->required()->min(2)->max(100)
-                ->each(FluentRule::integer()->required()->min(1)->distinct()),
+            'ids' => FluentRule::list()->required()->min(2),
+            'ids.*' => FluentRule::integer()->required()->min(1)->distinct(),
         ];
     }
 }

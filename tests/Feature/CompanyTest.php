@@ -101,16 +101,20 @@ class CompanyTest extends TestCase
         $this->assertSame('Brand New Co', $employer->fresh()->company->name);
     }
 
-    public function test_store_rejects_a_second_company_with_409(): void
+    public function test_owner_can_create_another_company_and_choose_it_without_changing_the_first(): void
     {
         $employer = $this->employer();
+        $first = $employer->company;
         Sanctum::actingAs($employer);
-
-        $this->postJson('/api/companies', ['name' => 'Second'])
-            ->assertStatus(409)
-            ->assertExactJson(['message' => 'You already have a company profile.']);
-
-        $this->assertSame(1, Company::count());
+        $second = $this->postJson('/api/companies', ['name' => 'Second'])->assertCreated()
+            ->assertJsonPath('user_id', $employer->id)->json('id');
+        $this->assertSame(2, $employer->ownedCompanies()->count());
+        $this->assertSame($first->id, $employer->fresh()->company->id);
+        $this->getJson('/api/v1/employer/companies')->assertOk()->assertJsonCount(2, 'data');
+        $this->getJson('/api/v1/employer/company?company_id='.$second)->assertOk()->assertJsonPath('data.name', 'Second');
+        $this->patchJson('/api/v1/employer/company?company_id='.$second, ['name' => 'Renamed second'])->assertOk();
+        $this->assertSame('Renamed second', $employer->ownedCompanies()->findOrFail($second)->name);
+        $this->assertSame($first->name, $first->fresh()->name);
     }
 
     public function test_store_validates_input(): void

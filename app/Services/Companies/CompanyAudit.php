@@ -31,18 +31,17 @@ final class CompanyAudit
 
     public function coverage(): array
     {
-        $demo = Company::query()->whereRelation('user', 'is_demo', true);
+        $companies = Company::query();
         $stats = [
-            'companies' => Company::query()->count(),
-            'demo_companies' => (clone $demo)->count(),
-            'demo_with_profile' => (clone $demo)->has('publicProfile')->count(),
-            'demo_with_logo' => (clone $demo)->whereNotNull('logo')->count(),
+            'companies' => (clone $companies)->count(),
+            'with_profile' => (clone $companies)->has('publicProfile')->count(),
+            'with_logo' => (clone $companies)->whereNotNull('logo')->count(),
         ];
         foreach (['offices', 'members', 'departments', 'contacts', 'socialLinks', 'hiringStages', 'jobs', 'applications', 'interviews', 'documents'] as $name) {
             if (! method_exists(Company::class, $name)) {
                 continue;
             }
-            $stats['demo_'.$name] = (int) (clone $demo)->withCount($name)->lazyById(100)->sum(Str::snake($name).'_count');
+            $stats[$name] = (int) (clone $companies)->withCount($name)->lazyById(100)->sum(Str::snake($name).'_count');
         }
         $stats['catalogs'] = collect(self::CATALOGS)->mapWithKeys(fn (string $kind) => [
             $kind => ReferenceEntry::query()->where('kind', $kind)->count(),

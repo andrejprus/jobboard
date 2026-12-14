@@ -122,3 +122,27 @@ test('employer updates the public company profile and manages its office images 
         await visitor.close();
     }
 });
+
+test('employer creates and reopens another company separately', async ({ page }) => {
+    await signIn(page, 'employer', '/employer/company');
+    const name = page.locator('#company-name');
+    await expect(name).not.toHaveValue('');
+    const original = await name.inputValue();
+    const create = page.getByTestId('create-company');
+    const first = new URL(await create.getAttribute('href'), page.url()).searchParams.get('company_id');
+    await create.click();
+    await expect(name).toHaveValue('');
+    const label = 'Second office ' + Date.now();
+    await name.fill(label);
+    const saved = page.waitForResponse(r => r.url().endsWith('/api/companies') && r.request().method() === 'POST');
+    await page.getByRole('button', { name: 'Create company', exact: true }).click();
+    const response = await saved;
+    expect(response.status()).toBe(201);
+    const id = (await response.json()).id;
+    expect(String(id)).not.toBe(first);
+    await expect(page).toHaveURL(new RegExp('company_id=' + id + '$'));
+    await page.reload();
+    await expect(name).toHaveValue(label);
+    await page.goto('/employer/company?company_id=' + first);
+    await expect(name).toHaveValue(original);
+});

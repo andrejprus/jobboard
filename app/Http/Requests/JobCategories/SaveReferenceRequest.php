@@ -26,9 +26,11 @@ abstract class SaveReferenceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'labels' => FluentRule::array()->sometimes()->max(30)->each(Fields::text(self::LABEL_LIMIT)->required()),
+            'labels' => FluentRule::array()->sometimes(),
+            'labels.*' => Fields::text(self::LABEL_LIMIT)->required(),
             'description' => FluentRule::string()->nullable()->max(self::DESCRIPTION_LIMIT),
-            'description_labels' => FluentRule::array()->sometimes()->max(30)->each(Fields::text(self::DESCRIPTION_LIMIT)->required()),
+            'description_labels' => FluentRule::array()->sometimes(),
+            'description_labels.*' => Fields::text(self::DESCRIPTION_LIMIT)->required(),
             'description_document' => FluentRule::array(['type', 'content'])->nullable(),
             'sort_order' => FluentRule::integer()->sometimes()->min(0)->max(100000),
             'parent_id' => Fields::id()->nullable(),
@@ -46,8 +48,9 @@ abstract class SaveReferenceRequest extends FormRequest
                 })
                 : FluentRule::field()->rule('missing'),
             'synonyms' => $this->route('kind') === 'skills'
-                ? FluentRule::list()->sometimes()->max(SkillSynonym::MAXIMUM_PER_SKILL)
-                    ->each(Fields::text(SkillSynonym::MAXIMUM_LENGTH)->required()->rule('distinct:ignore_case'))
+                ? FluentRule::list()->sometimes()->children([
+                    '*' => Fields::text(SkillSynonym::MAXIMUM_LENGTH)->required()->rule('distinct:ignore_case'),
+                ])
                 : FluentRule::field()->rule('missing'),
         ];
     }

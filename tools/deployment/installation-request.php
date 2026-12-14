@@ -27,7 +27,7 @@ try {
         if (! $incoming || ! stream_filter_append($incoming, 'zlib.inflate', STREAM_FILTER_READ, ['window' => 31])) {
             throw new RuntimeException;
         }
-        $payload = ['op' => 'apply', 'preview' => '__PREVIEW__' === 'yes'];
+        $payload = ['op' => 'apply'];
     } else {
         $incoming = file_get_contents('php://input', length: 10 * 1024 * 1024 + 1);
         $payload = json_decode(gzdecode($incoming, 24 * 1024 * 1024), true, flags: JSON_THROW_ON_ERROR);

@@ -17,7 +17,8 @@ final class UpdateSkillsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'skills' => FluentRule::list()->present()->max(50)->each(Fields::id()->required()->distinct()),
+            'skills' => FluentRule::list()->present(),
+            'skills.*' => Fields::id()->required()->distinct(),
         ];
     }
 

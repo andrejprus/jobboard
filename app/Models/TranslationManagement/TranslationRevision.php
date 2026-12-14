@@ -39,7 +39,7 @@ final class TranslationRevision extends Model
 
     public function author(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'actor_id')->where('is_demo', true)->where('is_admin', true);
+        return $this->belongsTo(User::class, 'actor_id')->where('is_admin', true);
     }
 
     /** @return HasMany<self, $this> */

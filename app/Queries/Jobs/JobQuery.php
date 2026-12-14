@@ -46,7 +46,7 @@ final class JobQuery
         'paused_at', 'published_at', 'expires_at', 'updated_at',
     ];
 
-    private const SEO_RELATIONS = ['company:id,user_id,name,slug', 'company.user:id,is_demo,blocked_at,account_deleted_at', 'jobFormDetails:job_id,data,updated_at'];
+    private const SEO_RELATIONS = ['company:id,user_id,name,slug', 'company.user:id,blocked_at,account_deleted_at', 'jobFormDetails:job_id,data,updated_at'];
 
     private const REFERENCE_RELATIONS = ['category:id,name', 'category.referenceEntry:id,kind,native_id,labels,active', 'jobType:id,name'];
 

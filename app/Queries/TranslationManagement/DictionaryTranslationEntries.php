@@ -42,7 +42,7 @@ final readonly class DictionaryTranslationEntries
         $this->authorizeLocale($actor, $locale);
         $entries = isset(GeographicReferences::KINDS[$kind])
             ? GeographicReferences::dictionaryPage($kind, $search, self::PAGE_SIZE, $page)
-            : $this->references->paginate($kind, self::PAGE_SIZE, $page, includeInactive: true, search: $search,locale:$locale);
+            : $this->references->paginate($kind, self::PAGE_SIZE, $page, includeInactive: true, search: $search, locale: $locale);
         $targets = $entries->getCollection()->keyBy('id')->map(fn ($record) => $this->catalog->targets($kind, $record));
         $keys = $targets->flatten(1)->map(static fn (DictionaryTranslationTarget $item): string => $item->key())->all();
         $latest = $this->writes->latestRevisions($locale, $keys);
@@ -58,7 +58,7 @@ final readonly class DictionaryTranslationEntries
         $this->authorizeLocale($actor, $locale);
         $target = $this->catalog->get($kind, $entry, $field);
 
-        return $this->writes->revisions($locale, $target->key())->with('author:id,name,role,is_admin,is_demo,avatar_asset_id')->latest('revision')->paginate(self::PAGE_SIZE, page: $page);
+        return $this->writes->revisions($locale, $target->key())->with('author:id,name,role,is_admin,avatar_asset_id')->latest('revision')->paginate(self::PAGE_SIZE, page: $page);
     }
 
     private function authorizeLocale(User $actor, string $locale): void

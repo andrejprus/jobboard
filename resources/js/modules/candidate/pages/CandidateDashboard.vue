@@ -56,7 +56,7 @@ function updateFavorites(id, saved) {
     const rest = dashboard.favorites.filter((item) => item.id !== id);
     data.value = {
         ...dashboard,
-        favorites: saved ? [{ ...job, is_favorite: true }, ...rest].slice(0, 4) : rest,
+        favorites: saved ? [{ ...job, is_favorite: true }, ...rest] : rest,
         stats: { ...dashboard.stats, favorites: Math.max(0, dashboard.stats.favorites + (saved ? 1 : -1)) },
     };
 }

@@ -76,7 +76,8 @@ class UpdateJobRequest extends FormRequest
             'status' => FluentRule::enum(JobStatus::class)
                 ->sometimes()
                 ->required(),
-            'skills' => FluentRule::array()->nullable()->max(50)->each(FluentRule::integer()->distinct()),
+            'skills' => FluentRule::array()->nullable(),
+            'skills.*' => FluentRule::integer()->distinct(),
         ];
     }
 

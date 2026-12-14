@@ -90,7 +90,7 @@ test('mobile search opens from the header and retains the selected company', asy
 });
 
 test('search respects a restricted administrative role', async ({ page }) => {
-    await signInWithEmail(page, 'translator@demo.jobboard.test', '/admin/translations');
+    await signInWithEmail(page, 'translator@jobboard.test', '/admin/translations');
     await expect(page).toHaveURL(/\/admin\/translations$/u);
     const account = await currentAccount(page);
     await page.evaluate((id) => localStorage.setItem(`jobboard:workspace-menu:v1:${id}:admin`, JSON.stringify({
@@ -157,7 +157,7 @@ test('recent destinations and keyboard pins survive reload for the same account 
     await page.getByTestId('user-menu-toggle').click();
     await page.getByTestId('logout').click();
     await expect(page).toHaveURL(/\/$/u);
-    await signInWithEmail(page, 'candidate-1@demo.jobboard.test', '/candidate');
+    await signInWithEmail(page, 'candidate-1@jobboard.test', '/candidate');
     await openSearch(page);
     await expect(pinned(page)).toHaveCount(0);
     await expect(recent(page).getByRole('option')).toHaveText('Dashboard');

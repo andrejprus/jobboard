@@ -28,9 +28,9 @@ final class SaveTerminologyRequest extends FormRequest
             'preferred_translation' => [FluentRule::string()->required()->max(200), $plainText],
             'context' => [FluentRule::string()->nullable()->max(160), $plainText],
             'notes' => [FluentRule::string()->nullable()->max(1000), $plainText],
-            'alternatives' => FluentRule::list()->max(20),
+            'alternatives' => FluentRule::list(),
             'alternatives.*' => [FluentRule::string()->required()->distinct()->max(200), $plainText],
-            'forbidden' => FluentRule::list()->max(20),
+            'forbidden' => FluentRule::list(),
             'forbidden.*' => [FluentRule::string()->required()->distinct()->max(200), $plainText],
             'is_required' => FluentRule::boolean(),
         ];

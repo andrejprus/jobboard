@@ -21,15 +21,16 @@ use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
-use App\Models\JobCategories\ReferenceEntry;
-use Database\Factories\JobCategories\CatalogOccupation;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Settings\UserSetting;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Services\Recruitment\RecruitmentScope;
-use Database\Seeders\Support\DemoMediaFiles;
+use Database\Factories\JobCategories\CatalogOccupation;
+use Database\Seeders\Support\InitialAccounts;
+use Database\Seeders\Support\MediaFiles;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -50,21 +51,21 @@ final class HiringScenarioSeeder extends Seeder
         }
 
         DB::transaction(function () use ($uploadResume, $submit, $schedule, $createOffer, $startConversation, $storeVerification): void {
-            if (User::query()->where('email', 'hiring-employer@demo.jobboard.test')->exists()) {
+            if (InitialAccounts::existing('hiring-employer@jobboard.test') || InitialAccounts::existing('hiring-candidate@jobboard.test')) {
                 return;
             }
 
-            $employer = User::factory()->employer()->demo()->create(['email' => 'hiring-employer@demo.jobboard.test']);
-            $candidate = User::factory()->seeker()->demo()->create(['email' => 'hiring-candidate@demo.jobboard.test']);
+            $employer = User::factory()->employer()->create(['email' => 'hiring-employer@jobboard.test']);
+            $candidate = User::factory()->seeker()->create(['email' => 'hiring-candidate@jobboard.test']);
             UserSetting::factory()->for($employer)->create(['data' => ['notify_new_applications' => false]]);
             $company = Company::factory()->for($employer)->create();
             CompanyProfile::factory()->for($company)->create();
-            DemoMediaFiles::upload(DemoMediaFiles::pdf($company->name, 'Company verification exercise',
+            MediaFiles::upload(MediaFiles::pdf($company->name, 'Company verification exercise',
                 'This fictitious example illustrates evidence submission. It does not certify registration, ownership or verification.'),
-                'demonstration-verification-sample.pdf', fn (UploadedFile $file) => $storeVerification->run(
+                'verification-sample.pdf', fn (UploadedFile $file) => $storeVerification->run(
                     $employer, $company, $file->path(), $file->getClientOriginalName(), $file->getMimeType(), $file->getSize(),
                 ));
-            if (!ReferenceEntry::query()->fromLpk()->exists()) {
+            if (! ReferenceEntry::query()->fromLpk()->exists()) {
                 $this->call(LpkCatalogSeeder::class);
             }
             $occupation = CatalogOccupation::find('251207');
@@ -86,10 +87,10 @@ final class HiringScenarioSeeder extends Seeder
             ProfileEntry::factory()->for($candidate)->skill($skill)->create();
             ProfileEntry::factory()->for($candidate)->forOccupation($occupation)->create();
 
-            $resume = DemoMediaFiles::upload(DemoMediaFiles::pdf($candidate->name, 'Platform engineer',
-                'Sample experience with document access, file delivery and automated acceptance tests.'), 'demonstration-engineering-resume.pdf',
+            $resume = MediaFiles::upload(MediaFiles::pdf($candidate->name, 'Platform engineer',
+                'Sample experience with document access, file delivery and automated acceptance tests.'), 'engineering-resume.pdf',
                 fn (UploadedFile $file) => $uploadResume($candidate, new ResumeUploadData('Engineering resume', 'en', ResumeVisibility::ApplicationsOnly, true),
-                    ResumeDocumentData::fromValidated(['file' => $file,...$occupation->codes])));
+                    ResumeDocumentData::fromValidated(['file' => $file, ...$occupation->codes])));
             $application = $submit->handle($candidate, (string) $job->id, new ApplicationSubmission(
                 resumeVersionId: $resume->versions()->firstOrFail()->id,
                 coverLetter: 'I would like to discuss the engineering role.',
@@ -102,18 +103,18 @@ final class HiringScenarioSeeder extends Seeder
             $start = now()->addWeek()->startOfHour()->toImmutable();
             $schedule->handle($scope, $application->id, new InterviewSchedule($start, $start->addHour(), InterviewFormat::Remote));
             $createOffer->handle($scope, $application->id, new OfferTerms('Platform engineer', 'Full-time employment', now()->addWeeks(2)->toDateString()));
-            DemoMediaFiles::upload(DemoMediaFiles::pdf('Interview preparation', 'Platform engineer',
-                'Demonstration assignment. Outline a versioned document workflow and describe how you would verify tenant isolation.'),
-                'demonstration-interview-brief.pdf', function (UploadedFile $brief) use ($startConversation, $employer, $candidate, $job, $company): void {
-                    DemoMediaFiles::upload(DemoMediaFiles::xlsx(), 'demonstration-review-rubric.xlsx',
+            MediaFiles::upload(MediaFiles::pdf('Interview preparation', 'Platform engineer',
+                'Technical assignment. Outline a versioned document workflow and describe how you would verify tenant isolation.'),
+                'interview-brief.pdf', function (UploadedFile $brief) use ($startConversation, $employer, $candidate, $job, $company): void {
+                    MediaFiles::upload(MediaFiles::xlsx(), 'review-rubric.xlsx',
                         function (UploadedFile $rubric) use ($startConversation, $employer, $candidate, $job, $company, $brief): void {
-                            $workspace = DemoMediaFiles::image('software');
+                            $workspace = MediaFiles::image('software');
                             $uploads = array_map(fn (UploadedFile $file): array => [
                                 'path' => $file->getPathname(), 'name' => $file->getClientOriginalName(),
                                 'extension' => $file->getClientOriginalExtension(), 'size_bytes' => $file->getSize(),
                             ], [$brief, $rubric, $workspace]);
                             $startConversation->run($employer, $candidate->id, $job->id, $company->id,
-                                new OutgoingMessage('Here is the demonstration assignment, review rubric and synthetic illustration of the workspace.', $uploads));
+                                new OutgoingMessage('Here is the technical assignment, review rubric and synthetic illustration of the workspace.', $uploads));
                         });
                 });
         });

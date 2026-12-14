@@ -36,7 +36,7 @@ export const identityFields = {
         profileUrl('gitlab_url', 'candidate.profile.gitlab', 'gitlab.com'), profileUrl('behance', 'candidate.profile.behance', 'behance.net'),
         profileUrl('dribbble', 'candidate.profile.dribbble', 'dribbble.com'),
         localized('additional_professional_links', 'candidate.profile.additionalLinks', 'tags', {
-            maxTags: 10, maxlength: 2000, descriptionKey: 'candidate.profile.linksHint',
+            maxlength: 2000, descriptionKey: 'candidate.profile.linksHint',
         }),
     ],
     location: [

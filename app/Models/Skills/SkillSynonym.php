@@ -17,8 +17,6 @@ final class SkillSynonym extends Model
 
     public const MAXIMUM_LENGTH = 120;
 
-    public const MAXIMUM_PER_SKILL = 30;
-
     protected $fillable = ['name'];
 
     /** @return BelongsTo<Skill, $this> */

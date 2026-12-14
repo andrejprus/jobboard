@@ -27,7 +27,6 @@ class CompanyPublicResource extends CompanyListResource
 
         return [
             ...parent::toArray($request),
-            'demonstration' => $this->whenLoaded('user', fn ($user) => (bool) $user->is_demo),
             'description_document' => $this->whenNotNull($description === null ? null : $profile?->descriptionDocumentMatching($description)),
             'profile' => $this->whenLoaded('publicProfile', fn () => $profile instanceof CompanyProfile ? $this->narrativeProfile($profile) : null),
             'sections' => $this->when($this->jobsPage !== null && $profile !== null, fn () => new CompanyPublicSectionsResource($this->resource)),

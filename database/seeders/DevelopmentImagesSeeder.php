@@ -5,9 +5,9 @@ namespace Database\Seeders;
 use App\Actions\Companies\ManageCompanyMedia;
 use App\Enums\Companies\CompanyMediaType;
 use App\Models\Companies\Company;
-use Database\Seeders\Support\DemoWorkplace;
-use Database\Seeders\Support\DemoMediaFiles;
-use Database\Seeders\Support\LegacyCompanyFixtures;
+use Database\Seeders\Support\InitialAccounts;
+use Database\Seeders\Support\MediaFiles;
+use Database\Seeders\Support\Workplace;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 
@@ -15,17 +15,15 @@ final class DevelopmentImagesSeeder extends Seeder
 {
     private const WORKPLACES = ['software', 'design', 'finance', 'logistics', 'retail', 'hospitality', 'manufacturing', 'energy'];
 
-    public function run(ManageCompanyMedia $media, DemoWorkplace $workplace): void
+    public function run(ManageCompanyMedia $media, Workplace $workplace): void
     {
         if (! app()->environment(['local', 'testing'])) {
             return;
         }
 
-        LegacyCompanyFixtures::recognize();
         $this->call([SystemImagesSeeder::class, TablerAvatarsSeeder::class, UserAvatarsSeeder::class]);
 
-        $companies = Company::query()->whereHas('user', fn ($query) => $query->where('is_demo', true)->accountAvailable()
-            ->where('email', 'not like', '%@companies.demo.jobboard.test'))
+        $companies = InitialAccounts::companies()
             ->with(['user', 'publicProfile'])->lazyById(50);
         foreach ($companies as $company) {
             $this->company($media, $company);
@@ -45,16 +43,16 @@ final class DevelopmentImagesSeeder extends Seeder
         $profile = $company->publicProfile;
         $scene = self::scene($company);
         if (blank($company->logo)) {
-            DemoMediaFiles::upload(DemoMediaFiles::logo($company->slug), 'company-mark.webp',
+            MediaFiles::upload(MediaFiles::logo($company->slug), 'company-mark.webp',
                 fn (UploadedFile $file) => $media->upload($company, $company->user, CompanyMediaType::Logo, $file, preserveFeatured: true));
         }
         if (blank($profile?->cover_url)) {
-            $media->upload($company, $company->user, CompanyMediaType::Cover, DemoMediaFiles::image($scene), preserveFeatured: true);
+            $media->upload($company, $company->user, CompanyMediaType::Cover, MediaFiles::image($scene), preserveFeatured: true);
         }
         if (empty($profile->office_photos) && ! in_array(CompanyMediaType::Office->value, $profile->media ?? [], true)) {
-            $media->upload($company, $company->user, CompanyMediaType::Office, DemoMediaFiles::image($scene));
+            $media->upload($company, $company->user, CompanyMediaType::Office, MediaFiles::image($scene));
             $media->upload($company, $company->user, CompanyMediaType::Office,
-                DemoMediaFiles::image(in_array($scene, ['logistics', 'manufacturing', 'energy'], true) ? 'construction' : 'onboarding'));
+                MediaFiles::image(in_array($scene, ['logistics', 'manufacturing', 'energy'], true) ? 'construction' : 'onboarding'));
         }
     }
 }

@@ -202,7 +202,7 @@ function go(page) {
             :entries="catalog.technologies" icon="skills" />
         </template>
         <template #gallery>
-          <CompanyGalleryPanel v-if="activeTab === 'gallery'" :gallery="gallery" :synthetic="company.demonstration" />
+          <CompanyGalleryPanel v-if="activeTab === 'gallery'" :gallery="gallery" />
         </template>
         <template #documents>
           <CompanyDocumentsPanel v-if="activeTab === 'documents'" :documents="published.documents" />

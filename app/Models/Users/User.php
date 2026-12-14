@@ -39,13 +39,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
  * @property AdminLevel|null $admin_level
  * @property UserRole|null $role
- * @property \Illuminate\Support\Carbon|null $terms_accepted_at
- * @property \Illuminate\Support\Carbon|null $last_login_at
+ * @property Carbon|null $terms_accepted_at
+ * @property Carbon|null $last_login_at
  * @property list<string>|null $two_factor_recovery_codes
  * @property-read int $profile_views
  * @property-read int $resume_views
@@ -90,7 +91,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'terms_accepted_at',
         'marketing_opt_in',
         'account_deleted_at',
-        'is_demo',
         'avatar_asset_id',
         'avatar_managed_at',
         'email_exact_match',
@@ -118,7 +118,6 @@ class User extends Authenticatable implements MustVerifyEmail
             'terms_accepted_at' => 'datetime',
             'marketing_opt_in' => 'boolean',
             'account_deleted_at' => 'datetime',
-            'is_demo' => 'boolean',
             'avatar_managed_at' => 'datetime',
         ];
     }
@@ -171,13 +170,13 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function canBeIndexed(): bool
     {
-        return $this->is_demo === false && ! $this->isBlocked();
+        return ! $this->isBlocked();
     }
 
     /** @param Builder<self> $query */
     public function scopeSearchIndexable(Builder $query): void
     {
-        $query->where('is_demo', false)->accountAvailable();
+        $query->accountAvailable();
     }
 
     /** @param Builder<self> $query */
@@ -276,10 +275,20 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Application::class);
     }
 
-    /** @return HasOne<Company, $this> */
+    /** @return HasMany<Company, $this> */
+    public function ownedCompanies(): HasMany
+    {
+        return $this->hasMany(Company::class);
+    }
+
+    /**
+     * Default for clients that do not send a company identifier.
+     *
+     * @return HasOne<Company, $this>
+     */
     public function company(): HasOne
     {
-        return $this->hasOne(Company::class);
+        return $this->hasOne(Company::class)->orderBy((new Company)->getQualifiedKeyName());
     }
 
     /** @return HasManyThrough<JobListing, Company, $this> */

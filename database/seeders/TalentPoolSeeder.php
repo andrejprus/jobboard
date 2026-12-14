@@ -14,6 +14,7 @@ use App\Models\Users\User;
 use App\Queries\TalentPools\TalentPoolQuery;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
+use Database\Seeders\Support\InitialAccounts;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -22,7 +23,7 @@ final class TalentPoolSeeder extends Seeder
 {
     private const array LISTS = [
         [
-            'name' => 'Demo · Tolesni pokalbiai',
+            'name' => 'Tolesni pokalbiai',
             'category' => 'Aktyvi atranka',
             'candidates' => [
                 'ieva' => ['Ieva Vaitkutė', ['Pokalbis', 'Patirtis'], 'Suderinti kito pokalbio laiką ir aptarti darbo pradžią.', 45, 7],
@@ -30,7 +31,7 @@ final class TalentPoolSeeder extends Seeder
             ],
         ],
         [
-            'name' => 'Demo · Susisiekti vėliau',
+            'name' => 'Susisiekti vėliau',
             'category' => 'Ryšio palaikymas',
             'candidates' => [
                 'agne' => ['Agnė Rimkutė', ['Vėlesnė pradžia', 'Susisiekti'], 'Kitą mėnesį pasitikslinti, kada galėtų pradėti dirbti.', 90, 30],
@@ -38,7 +39,7 @@ final class TalentPoolSeeder extends Seeder
             ],
         ],
         [
-            'name' => 'Demo · Būsimos pozicijos',
+            'name' => 'Būsimos pozicijos',
             'category' => 'Ilgesnio laikotarpio rezervas',
             'candidates' => [
                 'ruta' => ['Rūta Daukšaitė', ['Rezervas', 'Mokymai'], 'Atsiradus panašiai vietai, aptarti mokymosi galimybes.', 120, null],
@@ -54,7 +55,7 @@ final class TalentPoolSeeder extends Seeder
         }
 
         DB::transaction(function () use ($query, $createList, $addCandidate): void {
-            $employer = User::query()->where('email', config('identity.development_sign_in.employer.email'))->sole();
+            $employer = User::query()->where('email', InitialAccounts::credentials('employer')['email'])->sole();
             $company = $employer->company()->lockForUpdate()->first();
             if ($company === null || ! $employer->isEmployer() || $employer->isBlocked()) {
                 throw new LogicException('The development employer must own an active workspace.');
@@ -84,12 +85,14 @@ final class TalentPoolSeeder extends Seeder
     private function seedCandidate(RecruitmentScope $scope, RecruitmentTalentList $list, JobListing $job, string $key, array $fixture, AddCandidateToTalentPool $add): void
     {
         [$name, $tags, $note, $retentionDays, $reminderDays] = $fixture;
-        $email = "talent-pool-{$key}@demo.jobboard.test";
-        $candidate = User::unguarded(fn () => User::query()->firstOrCreate(
-            ['email' => $email], fn () => User::factory()->seeker()->demo()->make(['name' => $name, 'email' => $email])->getAttributes(),
-        ));
-        if (! $candidate->is_demo || ! $candidate->isSeeker()) {
+        $email = "talent-pool-{$key}@jobboard.test";
+        $candidate = InitialAccounts::account($email, User::factory()->seeker(), $name);
+        if (! $candidate->isSeeker() || $candidate->isBlocked()) {
             throw new LogicException('A reserved talent pool fixture email belongs to another account.');
+        }
+
+        if (! $candidate->wasRecentlyCreated) {
+            return;
         }
 
         $candidate->settings()->firstOrCreate([], ['data' => ['profile_audience' => ProfileAudience::ApplicationsOnly->value]]);

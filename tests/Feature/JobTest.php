@@ -212,6 +212,20 @@ class JobTest extends TestCase
         $this->assertSame('Acme Corp', $employer->company->fresh()->name);
     }
 
+    public function test_jobs_belong_to_the_chosen_company_without_overwriting_another(): void
+    {
+        $employer = $this->employer();
+        $first = $employer->company;
+        $second = Company::factory()->create(['user_id' => $employer->id, 'name' => 'Second team']);
+        Sanctum::actingAs($employer);
+        $payload = $this->payload(['company_name' => $second->name]);
+        $this->postJson('/api/jobs', $payload)->assertUnprocessable()->assertJsonValidationErrors('company_id');
+        $this->postJson('/api/jobs', $payload + ['company_id' => $second->id])
+            ->assertCreated()->assertJsonPath('data.company.id', $second->id);
+        self::assertSame($first->name, $first->fresh()->name);
+        self::assertSame(1, $second->jobs()->count());
+    }
+
     public function test_store_renames_the_company_when_company_name_changes(): void
     {
         $employer = $this->employer();

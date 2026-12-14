@@ -1,144 +1,298 @@
 [
   {
-    "id": "UI-083",
-    "title": "Убрать подвал со страниц вошедшего администратора.",
+    "id": "UI-096",
+    "title": "Показывать все карточки участникам закрытой по IP сети.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Убедиться, что данные выдаются только разрешённым адресам без доверия к подставленным заголовкам.",
+    "completed_at": "2026-12-14",
+    "files": "app/Services/Identity, resources/js/modules/identity, tests/Feature/Account",
+    "evidence": "Разрешение привязано к прямому адресу подключения. Проверены блокировка чужого адреса, подмена заголовков и запрет кеширования. Список других сетей не предоставлен."
+  },
+  {
+    "id": "UI-095",
+    "title": "Сохранить такое же поведение на сервере.",
     "priority": "P1",
     "status": "in_progress",
     "dependencies": [],
-    "acceptance": "Проверить кабинет администратора с первого ответа и после загрузки Vue. Сохранить подвал публичных страниц, кандидата и работодателя.",
+    "acceptance": "Проверить три кабинета на рабочем поддомене без дополнительного фактора.",
     "completed_at": null,
+    "files": "app/Services/Identity, resources/js/modules/identity, tests/Feature/Account",
+    "evidence": "Серверный сценарий с производственной конфигурацией проверен на изолированной фикстуре. Контроль действующего домена выполняется после публикации."
+  },
+  {
+    "id": "UI-094",
+    "title": "Ограничиться обычным входом и кнопками заполнения.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Сохранить основной маршрут авторизации без нового сценария подтверждения.",
+    "completed_at": "2026-12-14",
+    "files": "app/Services/Identity, resources/js/modules/identity, tests/Feature/Account",
+    "evidence": "Без дополнительных действий при выборе роли. Подтверждено через обычный маршрут."
+  },
+  {
+    "id": "UI-093",
+    "title": "Оставить вход по паролю без включения второго фактора.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Заполнить поля и войти без дополнительного шага.",
+    "completed_at": "2026-12-14",
+    "files": "app/Services/Identity, resources/js/modules/identity, tests/Feature/Account",
+    "evidence": "У указанных аккаунтов вход по паролю, отдельного запроса кода нет."
+  },
+  {
+    "id": "UI-092",
+    "title": "Использовать данные трёх указанных учётных записей.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Проверить все роли через стандартную сессию. Не записывать пароли в исходный код.",
+    "completed_at": "2026-12-14",
+    "files": "app/Services/Identity, resources/js/modules/identity, tests/Feature/Account",
+    "evidence": "Вход по предоставленным данным проверен локально для всех кабинетов. Конфигурация закрытого входа хранится отдельно от сборки."
+  },
+  {
+    "id": "UI-091",
+    "title": "Вывести данные для входа во все роли и сохранить их.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Адрес и пароль видны в карточке. Выбор заполняет только форму.",
+    "completed_at": "2026-12-14",
+    "files": "app/Services/Identity, resources/js/modules/identity, tests/Feature/Account",
+    "evidence": "Проверены данные всех ролей, заполнение и отдельная обычная отправка формы. Секреты исключены из Git."
+  },
+  {
+    "id": "UI-090",
+    "title": "Показывать блок также на рабочем поддомене для сотрудников.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [],
+    "acceptance": "Сверить фактическую доступность по HTTPS из сети сотрудников.",
+    "completed_at": null,
+    "files": "app/Services/Identity, resources/js/modules/identity, tests/Feature/Account",
+    "evidence": "Для серверного домена проверена выдача только разрешённым подключениям в изолированном HTTP-сценарии. Фактический результат публикации проверяется после поставки."
+  },
+  {
+    "id": "UI-089",
+    "title": "Вернуть блок входа на jobboard.test/login и сохранять в следующих выпусках.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Все три кабинета имеют отдельную карточку и кнопку заполнения.",
+    "completed_at": "2026-12-14",
+    "files": "app/Services/Identity, resources/js/modules/identity, tests/Feature/Account",
+    "evidence": "На локальном HTTPS проверены все карточки в Chromium и WebKit, заполнение формы и вход."
+  },
+  {
+    "id": "AUDIT-090",
+    "title": "Провести полный аудит платформы, снять ограничения по происхождению данных, искусственные квоты и тарифные блокировки.",
+    "priority": "P0",
+    "status": "in_progress",
+    "dependencies": [],
+    "acceptance": "Проверить все перечисленные группы кода и действий, опубликовать инвентарь файлов и строк. Сохранить пагинацию, обработку частями, валидацию и защиту. Единые рабочие сессии, модели, миграция без потери записей, сидеры, политики и права для всех способов создания. Изоляция среды от поисковиков и внешних отправок. Снять искусственные квоты в API, формах и процессах кабинетов, проверить настоящую запись, повторное чтение и права всех ролей, вложения, отчёты, справочники и все переводы. Добавить постоянные команды ограничений, архитектуры, сидеров и покрытия, отрицательные регрессии, AGENTS.md. Выполнить итоговые проверки, отразить фактические показатели и открытые результаты в docs/reports/full-functionality-refactoring.md.",
+    "completed_at": null,
+    "files": "app, database, resources, tests, tools, AGENTS.md, docs/reports/full-functionality-refactoring.md",
+    "evidence": "Проверены маршруты, обе движковые сборки браузера, API и основные записи. Подтверждены несколько компаний, публикация, новые резюме, отклики и полные списки отделов и поисков. Общий прогон Laravel запущен на отдельной SQLite. Открыты замечания прежних миграций, стиля вне правки и исчерпывающая проверка сочетаний полей. См. отчёт."
+  },
+  {
+    "id": "UI-088",
+    "title": "Распространить единый рабочий режим на весь поддомен и сохранить его в будущих выпусках.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Действия роли доступны по обычным правилам доступа. Интерфейс и установка не предлагают временного режима. Регрессионная проверка не допускает выдачи роли без авторизации.",
+    "completed_at": "2026-12-14",
+    "files": "AGENTS.md, tests, resources, app",
+    "evidence": "Приложение использует постоянное подключение. Миграция сохраняет пользователей, справочники и связи. Карточка заполняет форму без выдачи привилегий."
+  },
+  {
+    "id": "UI-087",
+    "title": "Убрать демонстрационный режим, отдельные лимиты и иную обработку входа.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Единая рабочая сессия для каждого пользователя. Проверить запись, повторное чтение и вход по паролю отдельной учётной записи. Проверить старые cookie и публикацию.",
+    "completed_at": "2026-12-14",
+    "files": "app, bootstrap, resources/js, tools/deployment, tests",
+    "evidence": "Временные cookie не дают доступа, после обычного входа изменения доступны другому обработчику. Проверены повторное чтение и межролевые запреты."
+  },
+  {
+    "id": "UI-086",
+    "title": "Полностью переработать /employer/onboarding.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Проверить понятный прогресс, сохранение шага, переход в редактор нужной компании и обратно, доступность на телефоне и с клавиатуры. Сохранить путь кандидата.",
+    "completed_at": "2026-12-14",
+    "files": "resources/js/modules/onboarding, tests/e2e/onboarding.spec.js",
+    "evidence": "Пройдены шаги работодателя и соискателя, фокус нужного раздела, сохранение, повторное открытие и прикрепление документа в Chromium и WebKit."
+  },
+  {
+    "id": "UI-085",
+    "title": "Обеспечить пиктограммы и автодополнение у каждого раскрывающегося поля выбора администратора.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Проверить общие поля, списки из options и слотов, фильтрацию по подписи, выбор с клавиатуры, валидацию и фактическую отправку.",
+    "completed_at": "2026-12-14",
+    "files": "resources/js/modules/admin, resources/js/components/forms, routes/api/v1/modules, tests",
+    "evidence": "В браузере проверены видимые поля выбора на маршрутах кабинета администратора, пиктограммы и клавиатура. Для скрытых состояний остаётся выборочная проверка."
+  },
+  {
+    "id": "UI-084",
+    "title": "Составить план полного CRUD для каждой страницы /admin/* и провести рефакторинг на общих компонентах.",
+    "priority": "P1",
+    "status": "in_progress",
+    "dependencies": [],
+    "acceptance": "Сверить каждый маршрут, предусмотреть создание, просмотр, изменение, удаление либо безопасный жизненный цикл предметных записей с проверкой прав и повторным чтением. Для системных отчётов определить исходные ресурсы.",
+    "completed_at": null,
+    "files": "resources/js/modules/admin, resources/js/components/forms, routes/api/v1/modules, tests",
+    "evidence": "Инвентарь действий приведён в начале README. Проверены создание и редактирование пользователей, компаний, вакансий и ограничения удаления. История и аналитика остаются фактическими. Полный произвольный CRUD во всех разделах не подтверждён."
+  },
+  {
+    "id": "UI-083",
+    "title": "Убрать подвал со страниц вошедшего администратора.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Проверить кабинет администратора с первого ответа и после загрузки Vue. Сохранить подвал публичных страниц, кандидата и работодателя.",
+    "completed_at": "2026-12-14",
     "files": "resources/js/components/layouts/WorkspaceLayout.vue, tests/js/audiences/layouts.test.js",
-    "evidence": "Сверены точки открытия карточек и общие макеты."
+    "evidence": "Для администратора подвал скрыт в Laravel и Vue. На гостевых страницах доступ сохранён."
   },
   {
     "id": "UI-082",
     "title": "Перевести открытие сведений из списков в /admin/users и аналогичных местах проекта на общий модальный компонент.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [],
     "acceptance": "Окно по центру сохраняет список, фильтры, действия и права. Проверить другие справочники, историю собеседований, просмотр отклика, клавиатуру и узкий экран.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": "resources/js/modules/admin, resources/js/modules/interviews, resources/js/modules/recruitment, tests/e2e/admin-application-review.spec.js",
-    "evidence": "Сверены точки открытия карточек и общие макеты."
+    "evidence": "Карточки открываются через общий диалог с возвратом фокуса к исходной кнопке. Проверены список и клавиатура."
   },
   {
     "id": "UI-081",
     "title": "Распространить плавное появление на первый HTML, переходы по сайту и обновление содержимого отдельных блоков.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-080"
     ],
     "acceptance": "При смене страницы меняется прозрачность основного содержимого. Готовые данные заменяют скелетон плавно, фон, фокус и прокрутка сохраняются. Учитывать настройки движения.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": "resources/js/app.js, resources/js/composables/contentArrival.ts, resources/scss/base/_animations.scss, tests/e2e/page-transitions.spec.js",
-    "evidence": "Проверены общие компоненты загрузки и переходы по маршрутам."
+    "evidence": "Проверены анимации загрузки, обновления блоков и режим сокращения движения."
   },
   {
     "id": "UI-080",
     "title": "Убрать повторяющийся заголовок «„Android“ programėlė» под датой только в мобильном журнале.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-079"
     ],
     "acceptance": "Без JavaScript и после запуска Vue видны даты и записи, на вкладке сайта сохраняются заголовки всех категорий.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": "resources/js/modules/public, resources/views/components/portal/page.vue, tests/e2e/changelog.spec.js",
-    "evidence": "Сверена разметка обеих версий журнала."
+    "evidence": "Повтор подписи убран только в мобильном журнале. Проверены обе версии страницы."
   },
   {
     "id": "UI-079",
     "title": "Добавить плавное переключение журнала и общих вкладок, при выборе темы слева возвращать страницу вверх.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-078"
     ],
     "acceptance": "Фильтр и вкладки показывают новые записи первыми с мягкой сменой прозрачности. Прокрутка вверх срабатывает при выборе темы, без движения в режиме reduced motion.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": "resources/js/modules/public, resources/scss/base/_animations.scss, tests/e2e/changelog.spec.js",
-    "evidence": "Проверены существующие переходы маршрутов и общая реализация UiTabs."
+    "evidence": "Проверены плавная смена вкладок и прокрутка к началу при выборе раздела."
   },
   {
     "id": "UI-078",
     "title": "Обновить левую панель фильтрации журнала по категориям с помощью компонентов.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-077"
     ],
     "acceptance": "Выбор темы в одной боковой панели фильтрует дни с учётом даты и слов, показывает счётчики и выбор всех тем. На телефоне сохранён компактный список.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": "resources/js/modules/public, resources/scss/layouts/_changelog.scss, tests/e2e/changelog.spec.js",
-    "evidence": "Проверена исходная панель навигации по дням."
+    "evidence": "Боковая панель отображает темы и количество записей. Проверены поиск и сброс."
   },
   {
     "id": "REL-017",
     "title": "Разделить файлы журнала и автоматически выпускать веб-сайт и подписанный APK при завершении изменений. Хранить только актуальный APK.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "REL-016",
       "UI-077"
     ],
     "acceptance": "Записи сайта и Android в отдельных JSON. После завершения работ автоматически обновлять записи, повышать версию x.x, подписывать новую сборку, публиковать, проверять сайт и удалять устаревшие APK. Повтор не меняет номер выпуска.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": ".githooks, tools/deployment, tools/changelog, resources/js/modules/public, tests",
-    "evidence": "Проверены локальные хуки и штатный порядок сборки и публикации."
+    "evidence": "Разделены журналы сайта и Android. Проверены автоматическая подготовка следующей версии при коммите в main, повторная публикация и сверка единственного пакета."
   },
   {
     "id": "UI-077",
     "title": "Разделить журнал на вкладки сайта и мобильного приложения в указанном порядке.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-076"
     ],
     "acceptance": "Первая вкладка по умолчанию содержит сайт, вторая — выпуски Android. Проверить состав без дублей, фильтры, клавиатуру, адрес ?tab=mobile, возврат, первый HTML и Vue.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": "resources/js/modules/public, resources/js/localization/fixed, resources/views, app/Services/ContentManagement/PortalPage.php, tests",
-    "evidence": "Определён общий источник записей для двух вкладок."
+    "evidence": "Сайт и Android читают разные источники. Проверены обе вкладки и прямые ссылки."
   },
   {
     "id": "UI-076",
     "title": "Обновить дизайн /changelog с помощью компонентов.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-074"
     ],
     "acceptance": "Сохранить литовский текст, ссылки с датой, поиск, фильтры, сброс, выравнивание иконок по первой строке. Проверить широкий и узкий экран, первый HTML и Vue.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": "resources/js/modules/public, resources/views/components/portal, resources/scss, tests/e2e/changelog.spec.js",
-    "evidence": "Проверена исходная страница, определены компоненты поиска и ленты."
+    "evidence": "Журнал собран из общих компонентов. Проверены первый ответ, фильтры, история URL и мобильная вёрстка."
   },
   {
     "id": "UI-075",
     "title": "Исправить раскрытие списка стрелкой на /jobs, проверить такие же поля и переиспользовать общий компонент.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "UI-074"
     ],
     "acceptance": "Один клик по стрелке без ввода показывает варианты на /jobs, главной и в каталоге мест. Внутри страны и региона доступны их города. Проверить ввод, клавиатуру, закрытие, повторное открытие, выбор, пустой ответ и другие потребители.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": "resources/js/components/forms, resources/js/components/geography, resources/js/modules/geography, tests",
-    "evidence": "Воспроизведено в браузере. Стрелка оставляла aria-expanded=false, запрос не отправлялся."
+    "evidence": "Общее поле мест раскрывается с первого нажатия. Проверены боковые клавиши, Escape и поиск в каталогах."
   },
   {
     "id": "REL-016",
     "title": "Обновить мобильное приложение и журнал, опубликовать на сервере.",
     "priority": "P1",
-    "status": "in_progress",
+    "status": "completed",
     "dependencies": [
       "REL-015",
       "REL-014"
     ],
     "acceptance": "Выпустить Android 1.4. Проверить обновление поверх 1.3, ярлык поиска по месту и возврат. Опубликовать APK и литовскую запись, сверить загрузку с рабочего домена.",
-    "completed_at": null,
+    "completed_at": "2026-12-14",
     "files": "android, resources/android/release.json, resources/js/modules/public/content/changelog.lt.json, README.md, tools/execution",
-    "evidence": "Начата проверка обновления относительно опубликованного выпуска 1.3."
+    "evidence": "Подписанные обновления установлены поверх предыдущего выпуска на Android 9 и 15. Проверены ярлыки, возврат, загрузка с сайта. В штатном старом WebView Android 9 часть оформления упрощена."
   },
   {
     "id": "REL-014",

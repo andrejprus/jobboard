@@ -6,8 +6,6 @@ use Illuminate\Validation\ValidationException;
 
 final class WorkAchievements
 {
-    public const MAX_ITEMS = 50;
-
     public const MAX_ITEM_LENGTH = 500;
 
     public const MAX_LENGTH = 5000;
@@ -40,7 +38,7 @@ final class WorkAchievements
         }
 
         $nodes = $list['content'] ?? [];
-        if (! is_array($nodes) || $nodes === [] || count($nodes) > self::MAX_ITEMS) {
+        if (! is_array($nodes) || $nodes === []) {
             return null;
         }
 

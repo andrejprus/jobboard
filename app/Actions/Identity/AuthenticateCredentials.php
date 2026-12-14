@@ -8,6 +8,7 @@ use App\Exceptions\ApiProblem;
 use App\Exceptions\Identity\AccountSuspended;
 use App\Models\Users\User;
 use App\Services\Identity\AuthenticationAttempts;
+use App\Services\Identity\SignInOptions;
 use App\Services\Identity\TwoFactorAuthentication;
 use App\Services\Security\SecurityEventRecorder;
 use App\Support\Identity\AccountEmail;
@@ -20,6 +21,7 @@ final class AuthenticateCredentials
 {
     public function __construct(
         private readonly AuthenticationAttempts $attempts,
+        private readonly SignInOptions $options,
         private readonly SecurityEventRecorder $security,
         private readonly TwoFactorAuthentication $factors,
     ) {}
@@ -32,7 +34,7 @@ final class AuthenticateCredentials
             ? Hash::check($password, $user->password)
             : $this->consumePasswordHashingTime();
 
-        if (! $user || ! $passwordMatches) {
+        if (! $user || ! $passwordMatches || ! $this->options->permitsPassword($user->email, $password, $ip)) {
             $this->security->record(SecurityEventType::LoginFailed, $user, $email, [
                 'reason' => $user ? 'bad_password' : 'unknown_email',
             ]);

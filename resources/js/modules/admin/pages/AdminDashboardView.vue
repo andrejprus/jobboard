@@ -15,7 +15,7 @@ import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -110,7 +110,7 @@ const uiText = t;
 
 <template>
   <UiRegion as="section" class="space-y-5">
-    <PageHeader
+    <AdminPageHeader
       :title="props.page === 'dashboard' ? t('dashboard.admin.title') : t('navigation.admin.analytics', copy.pages[props.page].title)"
       :description="props.page === 'dashboard' ? t('dashboard.admin.description') : copy.pages[props.page].description" />
     <StateBlock v-if="!auth.can('admin.overview')" :title="uiText('admin.ui.dashboard-access-is-restricted')" :message="uiText('admin.dashboard.permissionRequired')" />

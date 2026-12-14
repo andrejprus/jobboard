@@ -84,19 +84,20 @@ def linked_files(table, row):
     return []
 
 
-def adapt_demo_company_links(tables, origin, destination):
-    if origin == destination:
+def adapt_company_links(tables, origin, destination):
+    if not origin or not destination or origin == destination:
         return
-    owners = {user['id'] for user in tables.get('users', []) if user.get('is_demo') == 1 and user.get('role') == 'employer'}
-    profiles = {profile['company_id']: profile for profile in tables.get('company_profiles', []) if profile.get('demo_profile_seeded_at')}
+    profiles = {profile['company_id']: profile for profile in tables.get('company_profiles', [])}
     for company in tables.get('companies', []):
-        profile = profiles.get(company['id'])
-        if profile is None or company.get('user_id') not in owners or not company.get('slug'):
+        if not company.get('slug'):
             continue
         path = '/companies/' + quote(company['slug'], safe='')
         local, published = origin + path, destination + path
         if company.get('website') == local:
             company['website'] = published
+        profile = profiles.get(company['id'])
+        if profile is None:
+            continue
         if profile.get('careers_url') == local + '?tab=jobs':
             profile['careers_url'] = published + '?tab=jobs'
         for key, prefix in [('linkedin_url', 'https://www.linkedin.com/sharing/share-offsite/?url='),
@@ -160,7 +161,7 @@ def collect_data(project, source, destination, application=None):
             extra = sorted(set(database['migrations']) - released)
             raise ValueError('Миграции локальной SQLite и выпуска различаются. Не применены локально: '
                              f'{", ".join(missing) or "нет"}. Нет в выпуске: {", ".join(extra) or "нет"}.')
-    adapt_demo_company_links(database['tables'], origin, destination.rstrip('/'))
+    adapt_company_links(database['tables'], origin, destination.rstrip('/'))
     excluded = database['excluded']
     payload = {'source': source, 'tables': database['tables'], 'files': {}, 'geography': database['geography'],
                'avatars': database['avatars'], 'lookups': database['lookups'], 'catalog': database['catalog']}

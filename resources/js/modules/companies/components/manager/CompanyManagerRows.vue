@@ -12,7 +12,6 @@ const props = defineProps({
     options: { type: Object, default: () => ({}) },
     errors: { type: Object, default: () => ({}) },
     defaults: { type: Object, default: () => ({}) },
-    limit: { type: Number, required: true },
 });
 const model = defineModel({ type: Array, required: true });
 const { text: t } = useLanguageStore();
@@ -46,7 +45,7 @@ function removeRow(index) {
                 :errors="errors" :prefix="`${section}.${index}.`" />
             <slot :row="row" :index="index" />
         </UiCard>
-        <UiButton variant="secondary" icon="add" class="justify-self-start" :disabled="model.length >= limit" @click="addRow">
+        <UiButton variant="secondary" icon="add" class="justify-self-start" @click="addRow">
             {{ t('company.manager.add') }}
         </UiButton>
     </div>

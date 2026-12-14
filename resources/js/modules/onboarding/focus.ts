@@ -1,6 +1,7 @@
 const focusTargets = {
     salary: { name: 'candidate.preferences', id: 'expected_salary_min' },
     identity: { name: 'employer.company', id: 'company-details' },
+    office: { name: 'employer.company', id: 'company-location' },
     legal: { name: 'employer.company', id: 'company-legal-details' },
     industry: { name: 'employer.company', id: 'company-industry' },
     size: { name: 'employer.company', id: 'company-size' },

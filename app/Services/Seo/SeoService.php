@@ -71,8 +71,8 @@ final readonly class SeoService
         $description = Str::limit($description, 157);
 
         $robots = $overrides['robots'] ?? $template['robots'] ?? null;
-        $indexable = $indexable && ($settings[$locale]['indexing_enabled'] ?? true) && ! str_contains($robots ?? '', 'noindex');
-        $follow = ! str_contains($robots ?? '', 'nofollow');
+        $indexable = ! config('app.private_site') && $indexable && ($settings[$locale]['indexing_enabled'] ?? true) && ! str_contains($robots ?? '', 'noindex');
+        $follow = ! config('app.private_site') && ! str_contains($robots ?? '', 'nofollow');
         $canonicalPath = $this->canonicalPath($path, $overrides['canonical_path'] ?? null, $locale);
         $canonical = $indexable ? $this->url($canonicalPath, $localized ? $locale : null, $page) : null;
         $activeLocales = $localized && $indexable && $canonicalPath === $path ? $this->languages->activeLanguages()->pluck('code')->all() : [];

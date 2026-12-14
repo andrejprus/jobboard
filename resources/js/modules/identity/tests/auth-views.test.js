@@ -12,7 +12,7 @@ import { mountPage, httpError, deferred, seeker, employer, flushPromises } from 
 
 vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
-    default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
+    default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
 describe('reference language selection', () => {
@@ -45,141 +45,111 @@ describe('LoginView', () => {
         await flushPromises();
     }
 
-    it('fills only the selected test account and waits for the visitor to submit', async () => {
-        const fixture = document.createElement('script');
-        fixture.id = 'development-sign-in';
-        fixture.type = 'application/json';
-        fixture.textContent = JSON.stringify({
-            admin: { email: 'admin@example.com', password: 'password' },
-            candidate: { email: 'seeker@example.com', password: 'password' },
-            employer: { email: 'employer@example.com', password: 'password' },
-        });
-        document.head.append(fixture);
-        const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
-        try {
-            expect(wrapper.findAll('[data-test="demo-account"]')).toHaveLength(3);
-            expect(wrapper.find('[data-test="preview-notice"]').exists()).toBe(false);
-            await wrapper.get('[data-account-role="employer"] button').trigger('click');
-            expect(wrapper.get('#email').element.value).toBe('employer@example.com');
-            expect(wrapper.get('#password').element.value).toBe('password');
-            expect(api.post).not.toHaveBeenCalled();
-        } finally {
-            fixture.remove();
-            wrapper.unmount();
-        }
-    });
-
-    describe('hosted preview', () => {
-        const roles = ['admin', 'candidate', 'employer'];
-        const accounts = Object.fromEntries(roles.map(role => [role, {
-            email: role + '@preview.invalid', password: 'synthetic preview passphrase',
-        }]));
-        const previewActive = () => document.cookie.split('; ').includes('jobboard_demo=1');
-        let fixture;
-
+    describe('regular sessions', () => {
         beforeEach(() => {
-            fixture = document.createElement('script');
-            fixture.id = 'preview-sign-in';
-            fixture.type = 'application/json';
-            fixture.textContent = JSON.stringify(accounts);
-            document.head.append(fixture);
+            document.cookie = 'jobboard_demo=1; Path=/';
         });
 
         afterEach(() => {
-            fixture.remove();
-            document.cookie = 'jobboard_demo=; Max-Age=0; Path=/; Secure; SameSite=Lax';
+            document.cookie = 'jobboard_demo=; Max-Age=0; Path=/';
         });
 
-        it.each(roles)('uses the %s preview only from validated submission through logout', async role => {
-            const requests = [];
-            api.get.mockImplementation(async path => {
-                requests.push([path, previewActive()]);
-                return { data: {} };
-            });
-            api.post.mockImplementation(async path => {
-                requests.push([path, previewActive()]);
-                return { data: { user: { id: 8, cabinet: role } } };
-            });
-            const { wrapper, router, auth } = await mountPage(LoginView, { path: '/login', user: null, attachTo: document.body });
-            expect(wrapper.get('[data-test="preview-notice"]').text()).toContain('read-only');
-            expect(wrapper.findAll('[data-test="demo-account"]')).toHaveLength(3);
-            await wrapper.get('[data-account-role="' + role + '"] button').trigger('click');
-            expect(document.activeElement).toBe(wrapper.get('#email').element);
-            expect(wrapper.get('#email').element.value).toBe(accounts[role].email);
-            expect(wrapper.get('#password').element.value).toBe(accounts[role].password);
-            expect(previewActive()).toBe(false);
-            expect(requests).toEqual([]);
-            await wrapper.get('form').trigger('submit');
-            await flushPromises();
-            expect(requests).toEqual([['/sanctum/csrf-cookie', true], ['/v1/auth/login', true]]);
-            expect(api.post).toHaveBeenCalledWith('/v1/auth/login', accounts[role]);
-            expect(router.currentRoute.value.path).toBe('/' + role);
-            expect(wrapper.get('#password').element.value).toBe('');
-            expect(previewActive()).toBe(true);
-            await auth.logout();
-            expect(requests.at(-1)).toEqual(['/v1/auth/logout', true]);
-            expect(previewActive()).toBe(false);
-            expect(auth.logoutPending).toBe(false);
+        it.each(['development-sign-in', 'preview-sign-in'])('ignores a stale %s payload and only sends typed credentials', async id => {
+            const fixture = document.createElement('script');
+            fixture.id = id;
+            fixture.type = 'application/json';
+            fixture.textContent = JSON.stringify(Object.fromEntries(['admin', 'candidate', 'employer'].map(role => [
+                role, { email: role + '@preview.invalid', password: 'synthetic-' + role },
+            ])));
+            document.head.append(fixture);
+            try {
+                api.get.mockResolvedValue({ data: {} });
+                api.post.mockResolvedValueOnce({ data: { user: { ...seeker } } });
+                const { wrapper, router } = await mountPage(LoginView, { path: '/login', user: null });
+                expect(wrapper.find('[data-account-role]').exists()).toBe(false);
+                expect(wrapper.get('#email').element.value).toBe('');
+                expect(wrapper.get('#password').element.value).toBe('');
+                expect(api.post).not.toHaveBeenCalled();
+                await signIn(wrapper);
+                expect(api.get).toHaveBeenCalledWith('/sanctum/csrf-cookie', { baseURL: '' });
+                expect(api.post).toHaveBeenCalledExactlyOnceWith('/v1/auth/login', {
+                    email: 'sam@example.com', password: 'password',
+                });
+                expect(router.currentRoute.value.path).toBe('/candidate');
+                expect(wrapper.get('#password').element.value).toBe('');
+            } finally {
+                fixture.remove();
+            }
         });
 
-        it('recognises a typed preview address, clears a rejected sign-in and keeps the normal retry separate', async () => {
-            const csrf = [];
-            api.get.mockImplementation(async () => { csrf.push(previewActive()); return { data: {} }; });
+        it('validates locally and accepts a corrected password on the same form', async () => {
+            api.get.mockResolvedValue({ data: {} });
             api.post.mockRejectedValueOnce(httpError(422, { errors: { email: ['Check your email or password.'] } }));
             api.post.mockResolvedValueOnce({ data: { user: { ...seeker } } });
             const { wrapper, auth } = await mountPage(LoginView, { path: '/login', user: null });
-            await wrapper.get('#email').setValue(accounts.candidate.email);
+            await wrapper.get('#email').setValue('sam@example.com');
             await wrapper.get('form').trigger('submit');
             await flushPromises();
-            expect(csrf).toEqual([]);
-            expect(previewActive()).toBe(false);
+            expect(api.get).not.toHaveBeenCalled();
             await wrapper.get('#password').setValue('incorrect password');
             await wrapper.get('form').trigger('submit');
             await flushPromises();
-            expect(csrf).toEqual([true]);
-            expect(previewActive()).toBe(false);
             expect(auth.isAuthenticated).toBe(false);
             expect(wrapper.get('#email').attributes('aria-invalid')).toBe('true');
-            await wrapper.get('[data-account-role="candidate"] button').trigger('click');
-            await wrapper.get('#email').setValue('other@preview.invalid');
-            document.cookie = 'jobboard_demo=1; Path=/; Secure; SameSite=Lax';
-            await wrapper.get('form').trigger('submit');
-            await flushPromises();
-            expect(csrf).toEqual([true, false]);
-            expect(previewActive()).toBe(false);
+            await signIn(wrapper);
+            expect(api.get).toHaveBeenCalledTimes(2);
             expect(auth.isAuthenticated).toBe(true);
+            expect(auth.errors).toEqual({});
         });
 
-        it('removes the preview marker if the CSRF request fails without sending any credentials', async () => {
+        it('does not send credentials if the CSRF request fails', async () => {
             api.get.mockRejectedValue(httpError(503));
-            const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
-            await wrapper.get('[data-account-role="admin"] button').trigger('click');
-            await wrapper.get('form').trigger('submit');
-            await flushPromises();
+            const { wrapper, auth } = await mountPage(LoginView, { path: '/login', user: null });
+            await signIn(wrapper);
             expect(api.get).toHaveBeenCalledWith('/sanctum/csrf-cookie', { baseURL: '' });
             expect(api.post).not.toHaveBeenCalled();
-            expect(previewActive()).toBe(false);
+            expect(auth.isAuthenticated).toBe(false);
         });
 
-        it('does not retry a failed preview logout against the normal site', async () => {
+        it('persists the preferred language for a signed-in account with a stale marker', async () => {
+            const { pinia, auth } = await mountPage(LoginView, { path: '/login', user: null });
+            api.get.mockResolvedValueOnce({ data: { data: [{ code: 'en', is_default: true }, { code: 'lt' }] } });
+            api.patch.mockResolvedValue({ data: {} });
+            auth.setUser({ ...employer, preferred_locale: 'en' });
+            const language = useLanguageStore(pinia);
+            await language.prepare([], auth.user);
+            try {
+                await language.change('lt');
+                expect(api.patch).toHaveBeenCalledExactlyOnceWith('/v1/auth/preferences/language', { preferred_locale: 'lt' });
+                expect(auth.user.preferred_locale).toBe('lt');
+            } finally {
+                await language.change('en', { alreadySaved: true });
+                localStorage.removeItem('jobboard-locale');
+            }
+        });
+
+        it('clears local access offline and allows completing sign-out after reconnecting', async () => {
             const { auth } = await mountPage(LoginView, { path: '/login', user: null });
-            auth.setUser({ id: 8, cabinet: 'employer' });
-            document.cookie = 'jobboard_demo=1; Path=/; Secure; SameSite=Lax';
-            api.post.mockRejectedValueOnce(httpError(503));
-            await auth.logout();
-            expect(api.post).toHaveBeenCalledTimes(1);
-            expect(previewActive()).toBe(false);
-            expect(auth.logoutPending).toBe(false);
+            auth.setUser({ ...employer });
+            const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+            try {
+                await auth.logout();
+                expect(auth.logoutPending).toBe(true);
+                expect(auth.isAuthenticated).toBe(false);
+                expect(api.post).not.toHaveBeenCalled();
+                online.mockReturnValue(true);
+                api.post.mockRejectedValueOnce(httpError(503)).mockResolvedValueOnce({ data: {} });
+                await auth.logout();
+                expect(auth.logoutPending).toBe(true);
+                await auth.logout();
+                expect(api.post).toHaveBeenCalledTimes(2);
+                expect(api.post).toHaveBeenLastCalledWith('/v1/auth/logout');
+                expect(auth.logoutPending).toBe(false);
+            } finally {
+                auth.updateLogoutPending(false);
+                online.mockRestore();
+            }
         });
-
-        it.each(['{', '{}', JSON.stringify({ ...accounts, admin: { ...accounts.admin, email: 'admin@example.com' } })])(
-            'ignores malformed or non-preview accounts and preserves the login form', async payload => {
-                fixture.textContent = payload;
-                const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
-                expect(wrapper.find('[data-test="demo-sign-in"]').exists()).toBe(false);
-                expect(wrapper.find('[data-test="login-submit"]').exists()).toBe(true);
-            },
-        );
     });
 
     it('keeps the user signed out during a second-factor prompt and submits the pasted code', async () => {

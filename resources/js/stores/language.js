@@ -2,7 +2,6 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { setApiLocale } from '@/api/client';
 import { localizationApi } from '@/api/localization';
-import { inPreview } from '@/modules/identity/preview';
 import { sessionApi } from '@/modules/identity/api/session';
 import { nextPageParameters } from '@/api/pagination';
 import { commonLanguageGroups } from '@/localization/groups';
@@ -148,7 +147,7 @@ export const useLanguageStore = defineStore('language', () => {
     }
 
     function updatePreference(user, code, signal) {
-        if (!user || inPreview() || user.preferred_locale === code) return Promise.resolve();
+        if (!user || user.preferred_locale === code) return Promise.resolve();
         const write = preferenceWrite.catch(() => undefined).then(async () => {
             if (signal.aborted || account?.id !== user.id) return;
             await sessionApi.chooseLocale(code);

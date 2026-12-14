@@ -2,6 +2,7 @@
 
 use App\Actions\AtsPipeline\TransitionApplicationStage;
 use App\Actions\CandidateProfiles\CreateCandidateProfile;
+use App\Actions\Companies\AuthorizeBusinessWrite;
 use App\Actions\Companies\CreateCompany;
 use App\Actions\Companies\SaveCompanyManagement;
 use App\Actions\Companies\UpdateCompany;
@@ -144,6 +145,7 @@ use App\Services\Users\AdminUsers;
 use App\Support\Audit\MetaSanitizer;
 use App\Support\Geography\GeographyNames;
 use App\Support\Icons\LucideIconCatalog;
+use App\Support\Identity\AccountEmail;
 use App\Support\Integrations\WebpImage;
 use App\Support\Jobs\ApplicationDeadline;
 use App\Support\Jobs\ScreeningQuestions;
@@ -156,6 +158,7 @@ use App\Support\Settings\ReferenceSearchTerms;
 use App\Support\Settings\SystemSeedCatalog;
 
 return [
+    AccountEmail::class => ['Users'],
     CompanyMedia::class => ['Media'],
     OccupationSearch::class => ['Candidates', 'Jobs'],
     JobDiscoveryTaxonomy::class => ['Seo'],
@@ -238,13 +241,14 @@ return [
     CandidateVisibility::class => ['Applications', 'AtsPipeline', 'Avatars', 'CandidateProfiles', 'Candidates', 'Messaging', 'Moderation', 'Resumes', 'TalentPools'],
     ChatBlocks::class => ['Candidates'],
     ProfileAssets::class => ['Messaging'],
-    CreateCandidateProfile::class => ['Identity'],
+    CreateCandidateProfile::class => ['Identity', 'Users'],
     SaveCompanyManagement::class => ['Recruitment'],
-    CompanyStatus::class => ['Identity', 'Jobs'],
+    CompanyStatus::class => ['Jobs'],
     InterviewFormat::class => ['Companies'],
     InterviewType::class => ['Companies'],
     ApplicationMethod::class => ['Companies'],
     JobScheduleType::class => ['Companies'],
+    AuthorizeBusinessWrite::class => ['Jobs'],
     CreateCompany::class => ['Identity', 'Jobs'],
     UpdateCompany::class => ['Jobs'],
     CompanyData::class => ['Identity', 'Jobs'],
@@ -300,7 +304,7 @@ return [
     AdminLevel::class => ['Localization', 'Users'],
     EnumTranslationRegistry::class => ['Companies', 'TranslationManagement'],
     TranslationAccess::class => ['TranslationManagement'],
-    TranslationPermission::class => ['ContentManagement', 'Identity', 'TranslationManagement'],
+    TranslationPermission::class => ['ContentManagement', 'TranslationManagement'],
     TranslationStatus::class => ['ContentManagement'],
     TranslationTransition::class => ['ContentManagement'],
     UiLanguageCatalog::class => ['TranslationManagement'],

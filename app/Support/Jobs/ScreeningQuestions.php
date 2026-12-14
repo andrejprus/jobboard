@@ -8,10 +8,6 @@ use Illuminate\Validation\ValidationException;
 
 final class ScreeningQuestions
 {
-    public const MAX_QUESTIONS = 10;
-
-    public const MAX_CHOICES = 30;
-
     public const MAX_ANSWER_LENGTH = 2_000;
 
     public const MAX_ABSOLUTE_NUMBER = 1_000_000_000;
@@ -87,7 +83,7 @@ final class ScreeningQuestions
         }
         if (array_key_exists('choices', $fields)) {
             $choices = is_array($fields['choices']) ? array_filter($fields['choices'], 'is_string') : [];
-            $fields['choices'] = array_slice(array_values($choices), 0, self::MAX_CHOICES);
+            $fields['choices'] = array_values($choices);
         }
 
         return $fields;
@@ -158,18 +154,17 @@ final class ScreeningQuestions
 
     private static function choices(array $definition, mixed $answer): ?array
     {
-        if (! is_array($answer) || ! array_is_list($answer) || count($answer) > self::MAX_CHOICES) {
+        if (! is_array($answer) || ! array_is_list($answer)) {
             return null;
         }
-        $choices = $definition['choices'] ?? [];
-        $selected = [];
+        $available = array_fill_keys(array_filter($definition['choices'] ?? [], 'is_string'), true);
         foreach ($answer as $value) {
-            if (! is_string($value) || ! in_array($value, $choices, true) || in_array($value, $selected, true)) {
+            if (! is_string($value) || ! isset($available[$value])) {
                 return null;
             }
-            $selected[] = $value;
+            unset($available[$value]);
         }
 
-        return $selected;
+        return $answer;
     }
 }

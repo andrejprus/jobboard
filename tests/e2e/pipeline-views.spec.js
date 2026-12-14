@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { currentAccount, signIn, horizontalOverflow, selectInterfaceLanguage, waitForContentArrival } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 test('hiring views preserve the vacancy and apply the same allowed moves', async ({ page, browser, request, baseURL }, testInfo) => {
@@ -57,10 +57,12 @@ test('hiring views preserve the vacancy and apply the same allowed moves', async
     await expect(card).toBeVisible();
     await card.click();
     const dialog = page.getByRole('dialog', { name: candidateName, exact: true });
+    await expect(dialog).toHaveAttribute('data-placement', 'center');
     await expect(dialog.getByRole('link', { name: /Application details/ })).toHaveAttribute('href', new RegExp(`/employer/applications/${application.id}`));
     await page.keyboard.press('Escape');
     await expect(card).toBeFocused();
     expect(await horizontalOverflow(page)).toBe(0);
+    await waitForContentArrival(page);
     expect((await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('pipeline-list-320.png'), fullPage: true });

@@ -13,7 +13,7 @@ final class AuditLogSearch
     /** @return LengthAwarePaginator<int, AuditLog> */
     public function paginate(?string $search, int $pageSize, int $page, ?int $referenceId = null): LengthAwarePaginator
     {
-        $query = AuditLog::query()->with('actor:id,name,role,is_admin,is_demo,avatar_asset_id');
+        $query = AuditLog::query()->with('actor:id,name,role,is_admin,avatar_asset_id');
         if ($referenceId !== null) {
             $entry = ReferenceEntry::query()->findOrFail($referenceId, ['id', 'kind', 'native_id']);
             $query->where(static fn (Builder $events) => $events

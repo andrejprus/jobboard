@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, flagAssetPattern, registerCandidate, sessionHeaders, signIn, horizontalOverflow } from './helpers';
+import { currentAccount, flagAssetPattern, registerCandidate, sessionHeaders, signIn, horizontalOverflow, waitForContentArrival } from './helpers';
 import { jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 async function write(page, method, path, data, status = 200) {
@@ -72,6 +72,7 @@ test('recruiter searches, previews, saves, compares, invites and messages visibl
         expect(columns[1].x).toBeGreaterThan(columns[0].x + columns[0].width);
         expect(columns[2].x).toBeGreaterThan(columns[1].x + columns[1].width);
         expect(await horizontalOverflow(page)).toBe(0);
+        await waitForContentArrival(page);
         const desktopAudit = await new AxeBuilder({ page }).include('.candidate-search-preview')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(desktopAudit.violations).toEqual([]);
@@ -79,6 +80,7 @@ test('recruiter searches, previews, saves, compares, invites and messages visibl
 
         const drawer = page.getByRole('dialog', { name: account.name });
         await page.setViewportSize({ width: 1440, height: 900 });
+        await expect(drawer).toHaveAttribute('data-placement', 'center');
         await expect(drawer.getByRole('heading', { name: account.name })).toBeVisible();
         await page.setViewportSize({ width: 320, height: 800 });
         await expect(drawer.getByRole('heading', { name: account.name })).toBeFocused();
@@ -106,6 +108,7 @@ test('recruiter searches, previews, saves, compares, invites and messages visibl
         await page.setViewportSize({ width: 320, height: 800 });
         await quick.click();
         await expect(drawer.getByText('Geospatial Platform Engineer')).toBeVisible();
+        await waitForContentArrival(page);
         const audit = await new AxeBuilder({ page }).include('dialog')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(audit.violations).toEqual([]);

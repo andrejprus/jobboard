@@ -86,7 +86,6 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $benefits_document
  * @property array<string, mixed>|null $development_document
  * @property array<string, mixed>|null $hiring_process_document
- * @property Carbon|null $demo_profile_seeded_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -159,7 +158,7 @@ class CompanyProfile extends Model
             'social_links' => 'array', 'office_photos' => 'array', 'employee_count' => 'integer', 'founded_year' => 'integer',
             'media_metadata' => 'array',
             'company_languages' => 'array', 'media' => 'array', 'industry_id' => 'integer',
-            'office_latitude' => 'float', 'office_longitude' => 'float', 'demo_profile_seeded_at' => 'datetime',
+            'office_latitude' => 'float', 'office_longitude' => 'float',
             'profile_visibility' => CompanyProfileVisibility::class,
             'company_type' => CompanyType::class,
             'ownership_type_id' => 'integer',

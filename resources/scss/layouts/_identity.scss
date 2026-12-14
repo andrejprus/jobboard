@@ -176,14 +176,8 @@
   }
 
   .sign-in-accounts-title,
-  .sign-in-preview,
   .sign-in-role {
     @include ui.centered-row(space-3);
-  }
-
-  .sign-in-preview {
-    font-size: var(--ui-font-secondary);
-    line-height: var(--ui-line-secondary);
   }
 
   .sign-in-roles {

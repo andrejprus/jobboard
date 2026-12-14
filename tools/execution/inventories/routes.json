@@ -662,7 +662,7 @@
       "path": "/admin/settings",
       "name": "admin.settings",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/settings/pages/AdminSettingsView.vue",
+      "component": "resources/js/modules/admin/pages/AdminSettingsView.vue",
       "access": [
         "admin",
         "admin.settings"
@@ -674,7 +674,7 @@
       "path": "/admin/themes",
       "name": "admin.themes",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/settings/pages/AdminThemeView.vue",
+      "component": "resources/js/modules/admin/pages/AdminThemeView.vue",
       "access": [
         "admin",
         "admin.settings"
@@ -686,7 +686,7 @@
       "path": "/admin/page-sections",
       "name": "admin.page-sections",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/settings/pages/AdminJobDetailSectionsView.vue",
+      "component": "resources/js/modules/admin/pages/AdminJobDetailSectionsView.vue",
       "access": [
         "admin",
         "admin.settings"
@@ -698,7 +698,7 @@
       "path": "/admin/platform-quality",
       "name": "admin.platform-quality",
       "layout": "resources/js/components/layouts/AdminLayout.vue",
-      "component": "resources/js/modules/settings/pages/AdminPlatformQualityView.vue",
+      "component": "resources/js/modules/admin/pages/AdminPlatformQualityView.vue",
       "access": [
         "admin",
         "admin.quality"
@@ -2135,6 +2135,22 @@
       ]
     },
     {
+      "uri": "api/v1/admin/companies",
+      "method": "POST",
+      "name": "audience.admin.companies.store",
+      "action": "App\\Http\\Controllers\\Companies\\Admin\\CompanyController@store",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.companies",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
+      ]
+    },
+    {
       "uri": "api/v1/admin/companies/quality",
       "method": "GET|HEAD",
       "name": "audience.admin.companies.quality",
@@ -2148,6 +2164,22 @@
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
         "Illuminate\\Routing\\Middleware\\ThrottleRequests:6,1",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.companies"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/companies/{company}",
+      "method": "DELETE",
+      "name": "audience.admin.companies.destroy",
+      "action": "App\\Http\\Controllers\\Companies\\Admin\\CompanyController@destroy",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.companies",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
       ]
     },
     {
@@ -2178,6 +2210,22 @@
         "App\\Http\\Middleware\\Identity\\RequireApiAbility",
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.companies"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/companies/{company}",
+      "method": "PUT",
+      "name": "audience.admin.companies.replace",
+      "action": "App\\Http\\Controllers\\Companies\\Admin\\CompanyController@replace",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.companies",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
       ]
     },
     {
@@ -2216,6 +2264,21 @@
       "method": "GET|HEAD",
       "name": "audience.admin.contact-messages.index",
       "action": "App\\Http\\Controllers\\ContentManagement\\Admin\\ContactMessageController@index",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.moderation"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/contact-messages/{contactMessage}/reopen",
+      "method": "PATCH",
+      "name": "audience.admin.contact-messages.reopen",
+      "action": "App\\Http\\Controllers\\ContentManagement\\Admin\\ContactMessageController@reopen",
       "middleware": [
         "api",
         "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
@@ -2538,6 +2601,38 @@
       ]
     },
     {
+      "uri": "api/v1/admin/jobs",
+      "method": "POST",
+      "name": "audience.admin.jobs.store",
+      "action": "App\\Http\\Controllers\\Jobs\\Admin\\JobController@store",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.jobs",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/jobs/{job}",
+      "method": "DELETE",
+      "name": "audience.admin.jobs.destroy",
+      "action": "App\\Http\\Controllers\\Jobs\\Admin\\JobController@destroy",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.jobs",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
+      ]
+    },
+    {
       "uri": "api/v1/admin/jobs/{job}",
       "method": "GET|HEAD",
       "name": "audience.admin.jobs.show",
@@ -2565,6 +2660,22 @@
         "App\\Http\\Middleware\\Identity\\RequireApiAbility",
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.jobs"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/jobs/{job}",
+      "method": "PUT",
+      "name": "audience.admin.jobs.replace",
+      "action": "App\\Http\\Controllers\\Jobs\\Admin\\JobController@replace",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.jobs",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
       ]
     },
     {
@@ -4007,6 +4118,22 @@
       ]
     },
     {
+      "uri": "api/v1/admin/users",
+      "method": "POST",
+      "name": "audience.admin.users.store",
+      "action": "App\\Http\\Controllers\\Users\\Admin\\UserController@store",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
+      ]
+    },
+    {
       "uri": "api/v1/admin/users/export",
       "method": "POST",
       "name": "audience.admin.users.export",
@@ -4019,6 +4146,22 @@
         "App\\Http\\Middleware\\Identity\\RequireApiAbility",
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.users.export"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/users/{user}",
+      "method": "DELETE",
+      "name": "audience.admin.users.destroy",
+      "action": "App\\Http\\Controllers\\Users\\Admin\\UserController@destroy",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.delete"
       ]
     },
     {
@@ -4049,6 +4192,22 @@
         "App\\Http\\Middleware\\Identity\\RequireApiAbility",
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.users"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/users/{user}",
+      "method": "PUT",
+      "name": "audience.admin.users.replace",
+      "action": "App\\Http\\Controllers\\Users\\Admin\\UserController@replace",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
       ]
     },
     {
@@ -4273,6 +4432,17 @@
         "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
         "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
         "App\\Http\\Middleware\\Identity\\RequireBrowserSession:authenticated"
+      ]
+    },
+    {
+      "uri": "api/v1/auth/sign-in-options",
+      "method": "GET|HEAD",
+      "name": "auth.sign-in-options",
+      "action": "App\\Http\\Controllers\\Identity\\SignInOptionsController",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\RequireBrowserSession"
       ]
     },
     {

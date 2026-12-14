@@ -3,11 +3,9 @@
 namespace App\Services\SavedSearches;
 
 use App\Enums\SavedSearches\SavedSearchKind;
-use App\Exceptions\ApiProblem;
 use App\Models\SavedSearches\SavedSearch;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -19,17 +17,15 @@ final class SavedJobSearches
         return SavedSearch::query()->where('user_id', $user->id)->where('search_kind', $kind);
     }
 
-    /** @return Collection<int, SavedSearch> */
-    public static function forMatching(User $user): Collection
+    /** @return Builder<SavedSearch> */
+    public static function forMatching(User $user): Builder
     {
-        return self::forUser($user)->latest('id')->limit(50)->get(['id', 'title', 'filters', 'created_at']);
+        return self::forUser($user)->select(['id', 'title', 'filters', 'created_at']);
     }
 
     public static function save(User $user, array $data, SavedSearchKind $kind = SavedSearchKind::Jobs): SavedSearch
     {
         return DB::transaction(function () use ($data, $user, $kind): SavedSearch {
-            ApiProblem::when(self::forUser($user, $kind)->count() >= 50, 422, 'career_validation.saved_search_limit', ['max' => 50]);
-
             return SavedSearch::query()->create([
                 'user_id' => $user->id,
                 'search_kind' => $kind,

@@ -32,6 +32,7 @@ final class ApiCoreContractTest extends TestCase
         'auth.register.candidate',
         'auth.register.employer',
         'auth.login',
+        'auth.sign-in-options',
         'auth.password.request',
         'auth.password.update',
         'auth.tokens.store',
@@ -106,7 +107,8 @@ final class ApiCoreContractTest extends TestCase
 
         $this->assertCount(6, array_unique($inventory));
         foreach (self::PUBLIC_ACCOUNT_OPERATIONS as $name) {
-            $this->assertSame(['POST'], Route::getRoutes()->getByName($name)?->methods(), $name);
+            $expected = $name === 'auth.sign-in-options' ? ['GET', 'HEAD'] : ['POST'];
+            $this->assertSame($expected, Route::getRoutes()->getByName($name)?->methods(), $name);
         }
     }
 

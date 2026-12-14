@@ -3,7 +3,7 @@ import { computed, nextTick, onScopeDispose, reactive, ref, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { JobDraftStatus, JobFormIntent } from '@/generated/enums';
 import { apiValidationErrors } from '@/api/errors';
-import { loadReferencePage } from '@/api/references';
+import { jobReferences } from '../utils/jobReferences';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import { jobEditorApi } from '../api/editor';
@@ -186,9 +186,9 @@ export function useJobForm() {
         const request = new AbortController();
         onCleanup(() => request.abort());
         try {
-            const { data } = await loadReferencePage('skills', { params: { ids, locale, per_page: ids.length }, signal: request.signal });
+            const rows = await jobReferences('skills', ids, locale, request.signal);
             if (request.signal.aborted) return;
-            const entries = new Map(data.data.map(({ id, name }) => [id, name]));
+            const entries = new Map(rows.map(({ id, name }) => [id, name]));
             selectedSkills.value = selectedSkills.value.map((skill) => entries.has(skill.id) ? { ...skill, name: entries.get(skill.id) } : skill);
         } catch { /* The editor retains the selected labels if the catalog is unavailable. */ }
     });

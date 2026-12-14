@@ -3,7 +3,7 @@ import UiForm from '@/components/forms/UiForm.vue';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import { loadReferencePage } from '@/api/references';
+import { jobReferences } from '../utils/jobReferences';
 import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import { JobDateFilter, JobScheduleType } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -195,9 +195,9 @@ watch([storedSkills, locale], async ([ids, currentLocale], [, previousLocale], o
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     try {
-        const { data } = await loadReferencePage('skills', { params: { ids, per_page: 20, locale: currentLocale }, signal: controller.signal });
+        const rows = await jobReferences('skills', ids, currentLocale, controller.signal);
         if (controller.signal.aborted) return;
-        const names = new Map(data.data.map((skill) => [skill.id, skill.name]));
+        const names = new Map(rows.map((skill) => [skill.id, skill.name]));
         skills.value = skills.value.map((skill) => ({ ...skill, name: names.get(skill.id) || t('common.reference.unavailable') }));
     } catch {
         // IDs remain removable even when the reference lookup is unavailable.
@@ -389,7 +389,7 @@ watch(selection, (next) => emit('draft', next));
                     <FormField icon="education" id="job-search-education" name="education_level" :label="t(fieldLabels.education_level)" :error="fieldError('education_level')">
                         <FormSelect v-model="draft.education_level" :options="educationOptions" :placeholder="t('jobs.ui.any')" />
                     </FormField>
-                    <FormSkillsSelect v-if="qualificationsOpen || draft.skills?.length" v-model="skillsModel" id="job-search-skills" :label="t(fieldLabels.skills)" :max-skills="20"
+                    <FormSkillsSelect v-if="qualificationsOpen || draft.skills?.length" v-model="skillsModel" id="job-search-skills" :label="t(fieldLabels.skills)"
                         :aria-invalid="fieldError('skills').length ? 'true' : undefined" :aria-describedby="fieldError('skills').length ? errorId('skills') : undefined" />
                     <FormError :id="errorId('skills')" :messages="fieldError('skills')" />
                     <FormField icon="certificate" id="job-search-certifications" name="certifications" :label="t(fieldLabels.certifications)" :description="t('jobs.search.multiple')" :error="fieldError('certifications')">

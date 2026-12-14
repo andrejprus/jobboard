@@ -66,7 +66,7 @@ const { text: uiText } = useLanguageStore();
           :label="uiText('jobForm.ui.maximum-answer-length')" :errors="errors" :control="FormNumberInput" :min="1" :max="2000" :step="1" />
         <FormCheckbox icon="document" v-model="item.required" :label="uiText('jobForm.ui.require-an-answer')" />
       </div>
-      <UiButton icon="add" v-if="form.application.method !== ApplicationMethod.External" variant="secondary" class="justify-self-start" :disabled="form.screening_questions.length >= 10" @click="addQuestion">{{ uiText('jobForm.ui.add-screening-question') }}</UiButton>
+      <UiButton icon="add" v-if="form.application.method !== ApplicationMethod.External" variant="secondary" class="justify-self-start" @click="addQuestion">{{ uiText('jobForm.ui.add-screening-question') }}</UiButton>
     </fieldset>
   </div>
 </template>

@@ -2,7 +2,6 @@
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import FormGroup from '@/components/forms/FormGroup.vue';
-import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
@@ -11,7 +10,7 @@ import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { CompanyMediaType, CompanyVerificationStatus, PublicEnumGroup } from '@/generated/enums';
 import { createCompany, saveCompany } from '@/modules/companies/api';
 import { defineAsyncComponent, computed, nextTick, reactive, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -41,7 +40,21 @@ const CompanyProfileManager = defineAsyncComponent(() => import('../components/m
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
 const router = useRouter();
-const { data, error, errorState, loading, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerCompanyShow());
+const route = useRoute();
+const newCompany = computed(() => route.query.create === '1');
+const { data, error, errorState, loading, load, params } = useWorkspaceData(
+    () => newCompany.value ? null : apiRoutes.audienceEmployerCompanyShow(),
+);
+function companyRoute(id, create = false) {
+    return {
+        name: 'employer.company',
+        query: {
+            company_id: id != null ? String(id) : undefined,
+            create: create ? '1' : undefined,
+            setup: route.query.setup === '1' ? '1' : undefined,
+        },
+    };
+}
 const { saving, notice, problem, errors, submit } = useOperation();
 const form = reactive({});
 const management = ref(null);
@@ -182,6 +195,11 @@ function apply() {
 }
 
 watch(data, apply, { immediate: true });
+watch([newCompany, () => params.value.company_id], () => {
+    errors.value = {};
+    notice.value = '';
+    problem.value = '';
+});
 
 function focusSection(id) {
     const section = document.getElementById(id);
@@ -231,15 +249,14 @@ function fieldError(key) {
 }
 
 async function save() {
+    if (!editable.value || loading.value || error.value) return;
     const editingCompany = data.value?.id;
     const initial = creating.value;
+    const source = route.fullPath;
     await submit(async () => {
         if (initial) {
             const result = await createCompany(changes());
-            await router.replace(scoped(pagePath('employer.company'), {
-                company_id: String(result.data.id),
-                setup: router.currentRoute.value.query.setup === '1' ? '1' : undefined,
-            }));
+            if (route.fullPath === source) await router.replace(companyRoute(result.data.id));
         } else {
             const result = await saveCompany(changes(), { params: { ...params.value, company_id: editingCompany } });
             if (data.value?.id === editingCompany) data.value = result.data;
@@ -269,8 +286,14 @@ const numericLimits = {
 </script>
 
 <template>
-  <PageHeader :title="creating ? t('navigation.employer.company') : data.name" :description="t('employer.company.intro')">
+  <PageHeader :title="newCompany ? t('employer.ui.create-company') : data?.name ?? t('navigation.employer.company')" :description="t('employer.company.intro')">
     <template v-if="!loading && !error" #actions>
+      <UiButton v-if="data" icon="add" data-test="create-company" :to="companyRoute(data.id, true)" :disabled="saving">
+        {{ t('employer.ui.create-company') }}
+      </UiButton>
+      <UiButton v-else-if="newCompany" icon="close" variant="secondary" :to="companyRoute(params.company_id)" :disabled="saving">
+        {{ t('editor.cancel') }}
+      </UiButton>
       <UiButton icon="document" variant="secondary" @click="focusSection('company-public-profile')">{{ t('company.editor.descriptions') }}</UiButton>
       <UiButton icon="companies" variant="secondary" @click="focusSection('company-details')">{{ t('auth.companyDetails') }}</UiButton>
       <UiButton icon="view" v-if="data?.slug" :to="{ name: 'company-details', params: { slug: data.slug } }" variant="secondary">{{ t('company.editor.viewPublic') }}</UiButton>
@@ -282,7 +305,7 @@ const numericLimits = {
       <UiText inherit v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</UiText>
       <UiText inherit v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">{{ t('employer.ui.vacancy-publication-is-restricted') }}</UiText>
     </UiRegion>
-    <UiForm :validation-route="creating ? 'legacy.companies.store' : 'audience.employer.company.update'" :validation-values="{ ...form, ...listValues }" id="company-form" class="min-w-0 space-y-5" @submit="save">
+    <UiForm :key="data?.id ?? 'create'" :validation-route="creating ? 'legacy.companies.store' : 'audience.employer.company.update'" :validation-values="{ ...form, ...listValues }" id="company-form" class="min-w-0 space-y-5" @submit="save">
       <FormGroup v-for="section in sections" :id="section.id" :key="section.id" :class="panel" class="scroll-mt-20" tabindex="-1" :disabled="!editable || saving" :icon="section.icon" :legend="section.label" legend-class="px-2 font-semibold text-strong">
         <UiRegion v-if="section.id === 'company-public-profile'" class="grid gap-4">
           <FormField id="company-description" name="description" :label="t(narratives.description)" :error="fieldError('description')" :disabled="saving || !editable">
@@ -306,7 +329,7 @@ const numericLimits = {
           </FormField>
         </UiRegion>
         <template v-else>
-          <UiRegion v-if="section.id === 'company-legal-details'" class="mb-4 space-y-2">
+          <UiRegion v-if="section.id === 'company-legal-details'" id="company-location" tabindex="-1" class="mb-4 space-y-2">
             <FormLocationSelect id="company_location" :label="geoText('registeredCountry')" :model-value="companyLocation" @update:model-value="selectLocation" />
             <UiText inherit v-for="key in locationKeys.filter((name) => fieldError(name))" :key="key" role="alert" class="text-sm text-danger">{{ fieldError(key)[0] }}</UiText>
             <UiText inherit v-if="!form.country_code && data?.profile?.country" class="text-sm text-secondary">{{ data.profile.country }}</UiText>

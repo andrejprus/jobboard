@@ -410,7 +410,7 @@ final class CompanyCatalog
     public function details(string $slug, int $page, ?User $viewer = null): array
     {
         $company = $this->publishedCompanies($viewer)->with([
-            'user:id,is_demo,blocked_at,account_deleted_at', ...self::profileGeography(),
+            'user:id,blocked_at,account_deleted_at', ...self::profileGeography(),
             'publicProfile.ownershipType:id,kind,name,labels',
             'offices' => fn ($offices) => $offices->where('is_public', true)->where('is_active', true)
                 ->orderByDesc('is_headquarters')->orderBy('id')->limit(24),

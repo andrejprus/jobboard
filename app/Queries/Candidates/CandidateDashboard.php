@@ -38,8 +38,8 @@ final class CandidateDashboard
         $career = $this->career->describe($user, $resumes['has_version']);
         $recommendationsEnabled = CandidatePrivacy::read($user)['recommendations_enabled'];
         $favorites = JobDiscovery::query($user)->whereIn((new JobListing)->qualifyColumn('id'), FavoriteJobs::forUser($user)->select('job_id'));
-        $savedSearches = SavedJobSearches::forMatching($user);
-        $savedMatches = JobDiscovery::savedMatches($user, $savedSearches);
+        $savedSearches = SavedJobSearches::forMatching($user)->latest('id')->limit(4)->get();
+        $savedMatches = JobDiscovery::savedMatches($user);
         $recommended = $recommendationsEnabled
             ? JobDiscovery::recommendations($user, $career['profile'], $career['skills']->pluck('id')->all(), enabled: true)
             : null;
@@ -87,7 +87,7 @@ final class CandidateDashboard
             'application_invitations' => $invitedJobs,
             'favorites' => $favoriteJobs,
             'saved_matches' => $savedJobs,
-            'saved_searches' => $savedSearches->take(4),
+            'saved_searches' => $savedSearches,
             'interview_invitations' => $interviews->where('status', 'invited')->has('company')
                 ->select(['id', 'starts_at'])->addSelect(['job' => $interviewJob->select('title')->limit(1)])
                 ->withAggregate('company as company', 'name')->orderBy('starts_at')->orderBy('id')->limit(5)->get(),

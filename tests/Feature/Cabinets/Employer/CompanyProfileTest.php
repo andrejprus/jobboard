@@ -3,6 +3,7 @@
 namespace Tests\Feature\Cabinets\Employer;
 
 use App\Enums\CompanyTeams\TeamMemberRole;
+use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Geography\City;
@@ -23,10 +24,22 @@ class CompanyProfileTest extends TestCase
 
     private const EDIT = '/api/v1/employer/company';
 
+    public function test_independent_companies_can_be_created_repeatedly_by_one_owner(): void
+    {
+        $owner = User::factory()->employer()->create();
+        Sanctum::actingAs($owner);
+        foreach (range(1, 21) as $number) {
+            $this->postJson('/api/companies', ['name' => 'Office '.$number])->assertCreated();
+        }
+        self::assertSame(21, Company::query()->where('user_id', $owner->id)->count());
+    }
+
     public function test_public_office_migration_preserves_existing_profiles_on_rollback_and_upgrade(): void
     {
         $profile = CompanyProfile::factory()->withPublicOffice()->create(['short_description' => 'Before migration']);
         $migration = require database_path('migrations/2026_12_26_000140_extend_company_public_profiles.php');
+        $unify = require database_path('migrations/2026_12_31_000001_unify_account_workflows.php');
+        $unify->down();
         $migration->down();
         self::assertFalse(Schema::hasColumn((new CompanyProfile)->getTable(), 'office_latitude'));
         self::assertFalse(Schema::hasColumn((new CompanyProfile)->getTable(), 'demo_profile_seeded_at'));
@@ -34,6 +47,8 @@ class CompanyProfileTest extends TestCase
         $migration->up();
         self::assertTrue(Schema::hasColumns((new CompanyProfile)->getTable(), CompanyProfile::PUBLIC_DETAIL_FIELDS));
         self::assertTrue(Schema::hasColumn((new CompanyProfile)->getTable(), 'demo_profile_seeded_at'));
+        $unify->up();
+        self::assertFalse(Schema::hasColumn((new CompanyProfile)->getTable(), 'demo_profile_seeded_at'));
         self::assertNull($profile->refresh()->office_latitude);
         self::assertSame('Before migration', $profile->short_description);
     }

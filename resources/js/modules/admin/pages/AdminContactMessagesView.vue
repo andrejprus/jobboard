@@ -11,9 +11,9 @@ import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import type { AccountResponse } from '@/types/openapi.generated';
-import { listContactMessages, resolveContactMessage } from '../api';
+import { listContactMessages, reopenContactMessage, resolveContactMessage } from '../api';
 
 const auth = useAuthStore();
 const language = useLanguageStore();
@@ -41,15 +41,16 @@ const notice = useTemplateRef<InstanceType<typeof UiRegion>>('notice');
 const abort = new AbortController();
 onScopeDispose(() => abort.abort());
 
-async function resolve(id: number) {
+async function changeStatus(id: number, resolved: boolean) {
     if (saving.value !== null) return;
     saving.value = id;
     result.value = '';
     failure.value = '';
     try {
-        await resolveContactMessage(id, { signal: abort.signal });
+        const action = resolved ? reopenContactMessage : resolveContactMessage;
+        await action(id, { signal: abort.signal });
         if (abort.signal.aborted) return;
-        result.value = t('admin.contact.resolveSuccess');
+        result.value = t(resolved ? 'admin.contact.reopened' : 'admin.contact.resolveSuccess');
         if (page.value > 1 && data.value?.data.length === 1) page.value--;
         else await refetch();
         await nextTick();
@@ -64,7 +65,7 @@ async function resolve(id: number) {
 
 <template>
   <UiRegion as="section" class="space-y-5">
-    <PageHeader :title="t('navigation.admin.contact-messages')" :description="t('admin.contact.description')" />
+    <AdminPageHeader :title="t('navigation.admin.contact-messages')" :description="t('admin.contact.description')" />
     <FormField icon="verification" class="max-w-xs" :label="t('common.ui.status')" :disabled="saving !== null">
       <FormSelect v-model="status" :options="statusOptions" />
     </FormField>
@@ -75,7 +76,7 @@ async function resolve(id: number) {
     <StateBlock v-if="error" state="error" :message="errorMessage(error)" :action-label="t('common.retry')" @action="refetch()" />
     <StateBlock v-else-if="isPending" state="loading" />
     <StateBlock v-else-if="!data?.data.length" :title="t(status === 'open' ? 'admin.contact.emptyOpen' : 'admin.contact.emptyResolved')" />
-    <ContactMessageList v-else :messages="data.data" :fetching="isFetching" :saving="saving" :resolve="resolve" />
+    <ContactMessageList v-else :messages="data.data" :fetching="isFetching" :saving="saving" :change-status="changeStatus" />
     <UiPagination v-if="data" v-model:page="page" :last-page="data.meta.last_page" :loading="isFetching"
       :disabled="saving !== null" size="md" compact />
   </UiRegion>

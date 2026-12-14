@@ -14,7 +14,8 @@ final class JobCardStatesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'job_ids' => FluentRule::list()->required()->min(1)->max(20)->each(Fields::id()->required()->distinct()),
+            'job_ids' => FluentRule::list()->required()->min(1),
+            'job_ids.*' => Fields::id()->required()->distinct(),
         ];
     }
 }

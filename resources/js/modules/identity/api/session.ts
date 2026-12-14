@@ -1,6 +1,11 @@
 import * as apiRoutes from '@/generated/apiRoutes';
 import api from '@/api/client';
 
+import type { SignInOptionsResponse } from '@/types/openapi.generated';
+
+export const loadSignInOptions = (signal: AbortSignal) =>
+    api.get<SignInOptionsResponse>(apiRoutes.authSignInOptions(), { cache: false, signal, fresh: true });
+
 interface IdentityAccount {
     id: number;
     role: string;

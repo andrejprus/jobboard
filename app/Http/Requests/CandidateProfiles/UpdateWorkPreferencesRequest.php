@@ -18,13 +18,10 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
-use SanderMuller\FluentValidation\Rules\ArrayRule;
 
 final class UpdateWorkPreferencesRequest extends FormRequest
 {
     use HasFluentRules;
-
-    private const MAX_CHOICES = 20;
 
     private const CATALOGS = [
         'desired_categories' => Category::class,
@@ -32,8 +29,8 @@ final class UpdateWorkPreferencesRequest extends FormRequest
     ];
 
     private const REFERENCES = [
-        'desired_profession_codes'=>['professions','code'],
-        'desired_subcategory_codes'=>['subcategories','code'],
+        'desired_profession_codes' => ['professions', 'code'],
+        'desired_subcategory_codes' => ['subcategories', 'code'],
         'preferred_industries' => ['industries', 'id'],
         'preferred_work_modes' => ['work_formats', 'code'],
         'preferred_contract_types' => ['contract_types', 'code'],
@@ -49,7 +46,7 @@ final class UpdateWorkPreferencesRequest extends FormRequest
     {
         foreach (['preferred_countries', 'preferred_work_modes', 'preferred_contract_types'] as $field) {
             $values = $this->input($field);
-            if (is_array($values) && count($values) <= self::MAX_CHOICES) {
+            if (is_array($values)) {
                 $normalize = $field === 'preferred_countries' ? strtoupper(...) : mb_strtolower(...);
                 $this->merge([$field => array_map(fn ($value) => is_string($value) ? $normalize(trim($value)) : $value, $values)]);
             }
@@ -75,22 +72,32 @@ final class UpdateWorkPreferencesRequest extends FormRequest
 
         return [
             'desired_job_title' => Fields::text(150)->nullable(),
-            'desired_categories' => self::choices()->each($choice()),
-            'desired_subcategory_codes'=>self::choices()->each($code()),
-            'desired_profession_codes'=>self::choices()->each($code()),
-            'preferred_industries' => self::choices()->each($choice()),
-            'preferred_countries' => self::choices()->each(Fields::countryCode()->required()->distinct()),
-            'preferred_regions' => self::choices()->each($choice()),
-            'preferred_cities' => self::choices()->each($choice()),
+            'desired_categories' => FluentRule::list()->sometimes(),
+            'desired_categories.*' => $choice(),
+            'desired_subcategory_codes' => FluentRule::list()->sometimes(),
+            'desired_subcategory_codes.*' => $code(),
+            'desired_profession_codes' => FluentRule::list()->sometimes(),
+            'desired_profession_codes.*' => $code(),
+            'preferred_industries' => FluentRule::list()->sometimes(),
+            'preferred_industries.*' => $choice(),
+            'preferred_countries' => FluentRule::list()->sometimes(),
+            'preferred_countries.*' => Fields::countryCode()->required()->distinct(),
+            'preferred_regions' => FluentRule::list()->sometimes(),
+            'preferred_regions.*' => $choice(),
+            'preferred_cities' => FluentRule::list()->sometimes(),
+            'preferred_cities.*' => $choice(),
             'search_radius' => FluentRule::integer()->nullable()->between(0, 1000),
             'search_origin' => FluentRule::array(['latitude', 'longitude'])->nullable()
                 ->requiredArrayKeys('latitude', 'longitude')->children([
                     'latitude' => FluentRule::numeric()->requiredWith('search_origin')->between(-90, 90),
                     'longitude' => FluentRule::numeric()->requiredWith('search_origin')->between(-180, 180),
                 ]),
-            'preferred_employment_types' => self::choices()->each($choice()),
-            'preferred_work_modes' => self::choices()->each($code()),
-            'preferred_contract_types' => self::choices()->each($code()),
+            'preferred_employment_types' => FluentRule::list()->sometimes(),
+            'preferred_employment_types.*' => $choice(),
+            'preferred_work_modes' => FluentRule::list()->sometimes(),
+            'preferred_work_modes.*' => $code(),
+            'preferred_contract_types' => FluentRule::list()->sometimes(),
+            'preferred_contract_types.*' => $code(),
             'preferred_schedule' => Fields::text(150)->nullable(),
             'expected_salary_min' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('expected_salary_currency')),
             'expected_salary_max' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('expected_salary_currency')),
@@ -124,10 +131,5 @@ final class UpdateWorkPreferencesRequest extends FormRequest
                 $validator->errors()->add($key, $message);
             }
         }];
-    }
-
-    private static function choices(): ArrayRule
-    {
-        return FluentRule::list()->sometimes()->max(self::MAX_CHOICES);
     }
 }

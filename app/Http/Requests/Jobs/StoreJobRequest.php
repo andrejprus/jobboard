@@ -74,7 +74,8 @@ class StoreJobRequest extends FormRequest
             'job_type_id' => FluentRule::integer()
                 ->required()
                 ->rule(NativeReferences::exists(JobType::class)),
-            'skills' => FluentRule::array()->nullable()->max(50)->each(FluentRule::integer()->distinct()),
+            'skills' => FluentRule::array()->nullable(),
+            'skills.*' => FluentRule::integer()->distinct(),
         ];
     }
 

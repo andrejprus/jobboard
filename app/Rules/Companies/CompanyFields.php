@@ -103,13 +103,16 @@ final class CompanyFields
             'public_email' => Fields::email()->nullable(),
             'linkedin_url' => $site('linkedin.com'),
             'facebook_url' => $site('facebook.com'),
-            'social_links' => FluentRule::array()->nullable()->max(12)->each(Fields::safeUrl(255)->required()),
-            'company_languages' => FluentRule::array()->nullable()->max(20)->each(Fields::text(32)->required()->rule('distinct')
+            'social_links' => FluentRule::array()->nullable(),
+            'social_links.*' => Fields::safeUrl(255)->required(),
+            'company_languages' => FluentRule::array()->nullable(),
+            'company_languages.*' => Fields::text(32)->required()->rule('distinct')
                 ->rule(Rule::exists(ReferenceEntry::class, 'code')->where('kind', 'languages')->where(
                     fn ($query) => $query->where('active', true)->orWhereIn('code', $current->company_languages ?? []),
-                ))),
+                )),
             'cover_url' => Fields::safeUrl(255)->nullable(),
-            'office_photos' => FluentRule::array()->nullable()->max(16)->each(Fields::safeUrl(255)->required()),
+            'office_photos' => FluentRule::array()->nullable(),
+            'office_photos.*' => Fields::safeUrl(255)->required(),
         ];
 
         foreach (CompanyProfile::DOCUMENT_FIELDS as $documentKey) {

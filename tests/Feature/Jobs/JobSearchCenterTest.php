@@ -64,6 +64,23 @@ final class JobSearchCenterTest extends TestCase
             ->assertJsonPath('data.filters.work_mode', 'remote');
     }
 
+    public function test_saved_searches_reach_matches_on_both_sides_of_a_batch_boundary(): void
+    {
+        $owner = User::factory()->seeker()->create();
+        $this->actingAs($owner);
+        $endpoint = self::CANDIDATE.'/saved-searches';
+        foreach (range(1, 51) as $index) {
+            $this->postJson($endpoint, ['title' => 'Search '.$index, 'q' => 'keyword'.str_pad((string) $index, 3, '0', STR_PAD_LEFT)])->assertCreated();
+        }
+        $this->getJson($endpoint)->assertOk()->assertJsonPath('meta.total', 51);
+        $this->vacancy([])->update(['title' => 'keyword001']);
+        $this->vacancy([])->update(['title' => 'keyword051']);
+        $this->vacancy([])->update(['title' => 'unrelated']);
+        $this->getJson(self::CANDIDATE.'/saved-matches')->assertOk()->assertJsonPath('meta.total', 2);
+        $this->actingAs(User::factory()->seeker()->create());
+        $this->getJson(self::CANDIDATE.'/saved-matches')->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
     public function test_saved_search_filters_are_replaced_in_place_and_only_by_the_owner(): void
     {
         $endpoint = self::CANDIDATE.'/saved-searches';

@@ -21,7 +21,6 @@ use Illuminate\Validation\ValidationException;
  *
  *  registration_enabled          bool    true   new accounts may register
  *  maintenance_banner            ?string null   message shown to every visitor, at most 500 characters
- *  max_active_jobs_per_employer  int     0      active job limit enforced at publication, with 0 meaning unlimited
  *  candidate_headline_max        int     150    maximum length of a new professional headline
  *  candidate_headline_clearable  bool    true   show the clear action in the professional headline field
  *  date_formats                  map     locale-specific numeric date formats used by the interface
@@ -63,7 +62,6 @@ class PlatformSetting extends Model
         return new SettingsSchema([
             'registration_enabled' => ['type' => 'bool', 'default' => true, 'rules' => ['required', 'boolean']],
             'maintenance_banner' => ['type' => 'string', 'default' => null, 'rules' => ['nullable', 'string', 'max:500']],
-            'max_active_jobs_per_employer' => ['type' => 'int', 'default' => 0, 'rules' => ['required', 'integer', 'min:0', 'max:10000']],
             'candidate_headline_max' => [
                 'type' => 'int',
                 'default' => self::CANDIDATE_HEADLINE_MAX,

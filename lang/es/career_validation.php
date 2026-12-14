@@ -8,7 +8,6 @@ return [
     'resume_preview_unavailable' => 'La vista previa del documento no está disponible.',
     'resume_unreadable' => 'Sube un documento PDF o DOCX que se pueda leer.',
     'resume_invalid_format' => 'Usa un archivo PDF o DOCX válido sin cifrado, archivos incrustados ni contenido activo.',
-    'saved_search_limit' => 'Puedes guardar hasta :max búsquedas.',
     'salary_order' => 'El salario máximo esperado debe ser igual o superior al mínimo.',
     'duplicate_entry' => 'Este registro ya existe en tu perfil.',
     'date_order' => 'La fecha de finalización debe ser igual o posterior a la de inicio.',
@@ -16,7 +15,6 @@ return [
     'duplicate_skill' => 'Esta habilidad ya figura en tu perfil.',
     'inactive_language' => 'Selecciona un idioma activo.',
     'duplicate_language' => 'Este idioma ya figura en tu perfil.',
-    'attachment_limit' => 'Puedes adjuntar hasta :max archivos a cada proyecto.',
     'url_hosts' => 'Introduce una dirección de uno de estos dominios: :hosts.',
     'resume_replay_conflict' => 'Esta clave de reintento ya se usó con otros datos del currículum.',
 ];

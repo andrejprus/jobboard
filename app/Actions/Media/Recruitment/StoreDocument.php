@@ -31,7 +31,7 @@ final readonly class StoreDocument
                 $scope = $this->access->resolve($actor, $subject, $owner, $companyId, lock: true);
                 abort_unless($this->policy->create($actor, $scope, $content->purpose), 403);
                 if ($content->sampleKey !== null) {
-                    abort_unless(app()->environment('local', 'testing') && $actor->is_demo, 403);
+                    abort_unless(app()->environment('local', 'testing'), 403);
                 }
                 abort_unless($content->mime === DocumentContent::PDF || ($content->sampleKey !== null && $content->purpose === DocumentPurpose::Report
                     && isset(DocumentContent::EXTENSIONS[$content->mime])), 422);

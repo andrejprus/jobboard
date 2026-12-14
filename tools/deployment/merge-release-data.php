@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-use App\Filters\BooleanSearch;
 use App\Actions\CandidateProfiles\IndexProfileOccupations;
-use App\Models\CandidateProfiles\Profile as DeploymentProfile;
-use App\Models\JobCategories\ReferenceEntry as DeploymentReference;
-use App\Models\Jobs\JobListing as DeploymentJob;
 use App\Actions\Jobs\IndexAdditionalCategories;
 use App\Actions\Jobs\IndexJobCertifications;
 use App\Actions\Jobs\IndexSkillPriorities;
-use App\Rules\Resumes\ResumeOccupation as DeploymentResumeOccupation;
-use App\Models\JobCategories\Category as DeploymentCategory;
-use App\Models\Jobs\JobFormDetails as DeploymentJobDetails;
-use App\Rules\JobCategories\OccupationPath as DeploymentOccupationPath;
-use App\Rules\Jobs\JobOccupationRules as DeploymentJobRules;
-use App\Services\JobCategories\OccupationIndex as DeploymentOccupationIndex;
-use Illuminate\Validation\ValidationException as DeploymentValidationException;
+use App\Filters\BooleanSearch;
 use App\Models\Avatars\AvatarAsset;
+use App\Models\CandidateProfiles\Profile as DeploymentProfile;
+use App\Models\JobCategories\Category as DeploymentCategory;
+use App\Models\JobCategories\ReferenceEntry as DeploymentReference;
+use App\Models\Jobs\JobFormDetails as DeploymentJobDetails;
+use App\Models\Jobs\JobListing as DeploymentJob;
 use App\Models\Settings\DeploymentDataLink;
 use App\Models\SystemHealth\SqliteForeignKeyViolation;
+use App\Rules\JobCategories\OccupationPath as DeploymentOccupationPath;
+use App\Rules\Jobs\JobOccupationRules as DeploymentJobRules;
+use App\Rules\Resumes\ResumeOccupation as DeploymentResumeOccupation;
 use App\Services\Companies\CompanyMedia;
 use App\Services\Integrations\CareerFileStorage;
+use App\Services\JobCategories\OccupationIndex as DeploymentOccupationIndex;
 use App\Support\Settings\ReferenceSearchTerms;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException as DeploymentValidationException;
 
 final class DeploymentDataConflict extends RuntimeException {}
 
@@ -127,10 +127,10 @@ function deploymentDataJsonRelationships(): array
         'recruiter_id' => 'users', 'required_skill_ids' => 'skills', 'preferred_skill_ids' => 'skills',
         'skill_id' => 'skills', 'department_id' => 'job_form_departments',
         'resume_version_id' => 'resume_versions',
-        'category_ids'=>'categories','desired_categories'=>'categories','preferred_employment_types'=>'job_types',
-        'job_type_ids'=>'job_types','employment_type_id'=>'job_types','preferred_industries'=>'reference_entries',
-        'industry_ids'=>'reference_entries','subcategory_id'=>'reference_entries','profession_id'=>'reference_entries','specialization_id'=>'reference_entries',
-        'additional_category_ids'=>'categories','required_certification_ids'=>'reference_entries','preferred_certification_ids'=>'reference_entries',
+        'category_ids' => 'categories', 'desired_categories' => 'categories', 'preferred_employment_types' => 'job_types',
+        'job_type_ids' => 'job_types', 'employment_type_id' => 'job_types', 'preferred_industries' => 'reference_entries',
+        'industry_ids' => 'reference_entries', 'subcategory_id' => 'reference_entries', 'profession_id' => 'reference_entries', 'specialization_id' => 'reference_entries',
+        'additional_category_ids' => 'categories', 'required_certification_ids' => 'reference_entries', 'preferred_certification_ids' => 'reference_entries',
     ];
 }
 
@@ -604,7 +604,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                 $key = array_intersect_key($row, array_flip($primary));
                                 $insert = deploymentDataQuery($database, $table);
                                 $values = deploymentReferenceSearchTerms($table, $row);
-                                if ($table === 'reference_entries' && in_array($row['kind'],DeploymentOccupationIndex::KINDS,true)) {
+                                if ($table === 'reference_entries' && in_array($row['kind'], DeploymentOccupationIndex::KINDS, true)) {
                                     $entry = (new DeploymentReference)->setConnection($database->getName());
                                     $entry->timestamps = false;
                                     $entry->forceFill($values)->save();
@@ -647,11 +647,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                     if ($local === $current) {
                                         $base[$column] = [$local, $current];
                                     } elseif (($local !== $previousLocal && $current === $previousServer)
-                                        || ($previousLocal === null && $remote[$column] === null)
-                                        // Accounts sent before this flag existed still hold its default. It is only raised,
-                                        // and never again after both sides have agreed, so a later server edit stays.
-                                        || ($table === 'users' && $column === 'is_demo' && $value && ! $remote[$column]
-                                            && ($previousLocal === null || $current === $previousServer))) {
+                                        || ($previousLocal === null && $remote[$column] === null)) {
                                         $changes[$column] = $consent ? deploymentAccountPreferences($value, $remote[$column]) : $value;
                                         $base[$column] = [$local, $local];
                                     } elseif ($previousLocal === null) {
@@ -669,7 +665,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                     }
                                 }
                                 deploymentDataWriteFiles($table, array_replace($remote, $changes), $payload['files'] ?? [], $storage, $rowWrites, $sourceCompany);
-                                if ($changes && $table === 'reference_entries' && in_array($remote['kind'],DeploymentOccupationIndex::KINDS,true)) {
+                                if ($changes && $table === 'reference_entries' && in_array($remote['kind'], DeploymentOccupationIndex::KINDS, true)) {
                                     $entry = DeploymentReference::on($database->getName())->where($key)->firstOrFail();
                                     $entry->timestamps = false;
                                     $entry->forceFill($changes)->save();
@@ -679,7 +675,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                 $status = $changes ? 'updated' : 'unchanged';
                             }
                             if ($status !== 'unchanged') {
-                                deploymentCheckOccupations($database,$table,$key,$remote === null ? $row : array_replace($remote,$changes));
+                                deploymentCheckOccupations($database, $table, $key, $remote === null ? $row : array_replace($remote, $changes));
                             }
                             if ($status === 'inserted' && isset($row['created_at'])) {
                                 $key['created_at'] = $row['created_at'];
@@ -765,17 +761,17 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
 function deploymentCheckOccupations(Connection $database, string $table, array $key, array $row): void
 {
     $column = match ($table) {
-        'candidate_profiles','candidate_profile_entries','job_form_drafts','job_form_details'=>'data',
+        'candidate_profiles','candidate_profile_entries','job_form_drafts','job_form_details' => 'data',
         'resume_versions' => 'content',
-        'candidate_saved_searches'=>'filters',
-        'resume_alerts'=>'search_criteria',
-        default=>null,
+        'candidate_saved_searches' => 'filters',
+        'resume_alerts' => 'search_criteria',
+        default => null,
     };
-    if (!$column || !isset($row[$column])) {
+    if (! $column || ! isset($row[$column])) {
         return;
     }
-    $values = json_decode($row[$column],true,flags:JSON_THROW_ON_ERROR);
-    if (!is_array($values)) {
+    $values = json_decode($row[$column], true, flags: JSON_THROW_ON_ERROR);
+    if (! is_array($values)) {
         throw new DeploymentDataConflict('invalid-data');
     }
     if ($table === 'resume_versions') {
@@ -790,18 +786,18 @@ function deploymentCheckOccupations(Connection $database, string $table, array $
     if ($table === 'candidate_profiles') {
         $profile = DeploymentProfile::on($database->getName())->where($key)->firstOrFail();
         $desired = $values['job_preferences'] ?? [];
-        foreach (['professions'=>[...($values['additional_profession_codes'] ?? []),...($desired['desired_profession_codes'] ?? [])],
-            'subcategories'=>$desired['desired_subcategory_codes'] ?? []] as $kind=>$codes) {
-            if ($codes && DeploymentReference::on($database->getName())->where('kind',$kind)->whereIn('code',$codes)
-                ->where('active',true)->withoutInactiveAncestors()->count() !== count(array_unique($codes))) {
+        foreach (['professions' => [...($values['additional_profession_codes'] ?? []), ...($desired['desired_profession_codes'] ?? [])],
+            'subcategories' => $desired['desired_subcategory_codes'] ?? []] as $kind => $codes) {
+            if ($codes && DeploymentReference::on($database->getName())->where('kind', $kind)->whereIn('code', $codes)
+                ->where('active', true)->withoutInactiveAncestors()->count() !== count(array_unique($codes))) {
                 throw new DeploymentDataConflict('unavailable-occupation');
             }
         }
-        app(IndexProfileOccupations::class)->execute($profile,true);
+        app(IndexProfileOccupations::class)->execute($profile, true);
     }
     if ($table === 'job_form_details') {
         $category = DeploymentJob::on($database->getName())->whereKey($row['job_id'])->value('category_id');
-        if (isset($values['category_id']) && (string)$category !== (string)$values['category_id']) {
+        if (isset($values['category_id']) && (string) $category !== (string) $values['category_id']) {
             throw new DeploymentDataConflict('occupation-category');
         }
         $values['category_id'] = $category;
@@ -818,7 +814,7 @@ function deploymentCheckOccupations(Connection $database, string $table, array $
         throw new DeploymentDataConflict('occupation-category');
     }
     $errors = [];
-    DeploymentJobRules::validate($form,$errors);
+    DeploymentJobRules::validate($form, $errors);
     if ($errors) {
         throw new DeploymentDataConflict('occupation-path');
     }

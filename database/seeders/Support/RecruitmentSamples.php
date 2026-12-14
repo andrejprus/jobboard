@@ -18,7 +18,7 @@ use RuntimeException;
 
 final class RecruitmentSamples
 {
-    private const MARK = 'DEMONSTRATION SAMPLE';
+    private const MARK = 'RECRUITMENT';
 
     /** @return array<array-key,mixed> */
     public static function relations(): array
@@ -125,10 +125,10 @@ final class RecruitmentSamples
             DocumentContent::XLSX => self::spreadsheet($rows),
             DocumentContent::CSV => self::csv($rows),
             DocumentContent::JSON => json_encode(['document' => self::MARK, 'totals' => $totals], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR),
-            DocumentContent::PDF => self::pdf('Recruitment report', $company->name, 'Demonstration vacancies and applications',
+            DocumentContent::PDF => self::pdf('Recruitment report', $company->name, 'Vacancies and applications',
                 ['Hiring activity' => implode("\n", array_map(static fn ($metric, $value) => $metric.' — '.$value, array_keys($totals), $totals)),
-                    'Scope' => 'Applications count only demonstration candidates with an active submission. Interview and offer totals count the records linked to those applications.']),
-            default => throw new RuntimeException('Unsupported demonstration report format.'),
+                    'Scope' => 'Applications count active submissions. Interview and offer totals count the records linked to those applications.']),
+            default => throw new RuntimeException('Unsupported recruitment report format.'),
         };
 
         return new DocumentContent(DocumentPurpose::Report, self::MARK.' · Recruitment report · '.strtoupper(DocumentContent::EXTENSIONS[$mime]), $bytes, $mime, $key);
@@ -184,14 +184,14 @@ final class RecruitmentSamples
 
     private static function csv(array $rows): string
     {
-        $stream = fopen('php://temp', 'w+b') ?: throw new RuntimeException('Unable to allocate a demonstration CSV.');
+        $stream = fopen('php://temp', 'w+b') ?: throw new RuntimeException('Unable to allocate a CSV.');
         try {
             foreach ($rows as $row) {
                 fputcsv($stream, $row, escape: '', eol: "\r\n");
             }
             rewind($stream);
 
-            return stream_get_contents($stream) ?: throw new RuntimeException('Unable to generate a demonstration CSV.');
+            return stream_get_contents($stream) ?: throw new RuntimeException('Unable to generate a CSV.');
         } finally {
             fclose($stream);
         }

@@ -1405,7 +1405,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/DemoAvatarAssignmentPage"
+                                    "$ref": "#/components/schemas/AvatarAssignmentPage"
                                 }
                             },
                             "application/vnd.jobboard.v1+json": {
@@ -1474,7 +1474,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/DemoAvatarAssignmentInput"
+                                "$ref": "#/components/schemas/AvatarAssignmentInput"
                             }
                         }
                     }
@@ -1509,7 +1509,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/DemoAvatarAssignmentResponse"
+                                    "$ref": "#/components/schemas/AvatarAssignmentResponse"
                                 }
                             },
                             "application/vnd.jobboard.v1+json": {
@@ -2656,6 +2656,105 @@
                         "$ref": "#/components/responses/Response500"
                     }
                 }
+            },
+            "post": {
+                "operationId": "audience_admin_companies_store",
+                "summary": "audience.admin.companies.store",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "companies",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedCompanyCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedCompanyResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
             }
         },
         "/api/v1/admin/companies/quality": {
@@ -2835,6 +2934,176 @@
                 "responses": {
                     "2XX": {
                         "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "audience_admin_companies_replace",
+                "summary": "audience.admin.companies.replace",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "companies",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedCompanyUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedCompanyResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "audience_admin_companies_destroy",
+                "summary": "audience.admin.companies.destroy",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "companies",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/Response204"
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -3164,6 +3433,107 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/contact-messages/{contactMessage}/reopen": {
+            "patch": {
+                "operationId": "audience_admin_contact-messages_reopen",
+                "summary": "audience.admin.contact-messages.reopen",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "content-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "contactMessage",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[0-9]+)$"
+                        }
+                    }
+                ],
+                "description": "Возвращает обработанное обращение во входящие с сохранением сообщения.",
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContactMessageResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
                     },
                     "422": {
                         "$ref": "#/components/responses/Response422"
@@ -5173,6 +5543,105 @@
                         "$ref": "#/components/responses/Response500"
                     }
                 }
+            },
+            "post": {
+                "operationId": "audience_admin_jobs_store",
+                "summary": "audience.admin.jobs.store",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "jobs",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedJobCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedJobResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
             }
         },
         "/api/v1/admin/jobs/{job}": {
@@ -5267,6 +5736,176 @@
                 "responses": {
                     "2XX": {
                         "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "audience_admin_jobs_replace",
+                "summary": "audience.admin.jobs.replace",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "jobs",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "job",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedJobUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedJobResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "audience_admin_jobs_destroy",
+                "summary": "audience.admin.jobs.destroy",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "jobs",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "job",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/Response204"
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -6820,7 +7459,6 @@
                                     },
                                     "synonyms": {
                                         "type": "array",
-                                        "maxItems": 30,
                                         "uniqueItems": true,
                                         "items": {
                                             "type": "string",
@@ -7000,7 +7638,6 @@
                                     },
                                     "synonyms": {
                                         "type": "array",
-                                        "maxItems": 30,
                                         "uniqueItems": true,
                                         "items": {
                                             "type": "string",
@@ -14203,6 +14840,105 @@
                         "$ref": "#/components/responses/Response500"
                     }
                 }
+            },
+            "post": {
+                "operationId": "audience_admin_users_store",
+                "summary": "audience.admin.users.store",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "users",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedAccountCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedAccountResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
             }
         },
         "/api/v1/admin/users/export": {
@@ -14304,6 +15040,222 @@
             }
         },
         "/api/v1/admin/users/{user}": {
+            "put": {
+                "operationId": "audience_admin_users_replace",
+                "summary": "audience.admin.users.replace",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "users",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ManagedAccountUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ManagedAccountResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "audience_admin_users_destroy",
+                "summary": "audience.admin.users.destroy",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "users",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApprovedAccountDeletion"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountDeletionResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
             "get": {
                 "operationId": "audience_admin_users_show",
                 "summary": "audience.admin.users.show",
@@ -15732,6 +16684,75 @@
                     },
                     "419": {
                         "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/sign-in-options": {
+            "get": {
+                "operationId": "auth_sign-in-options",
+                "summary": "auth.sign-in-options",
+                "tags": [
+                    "auth"
+                ],
+                "x-jobboard-module": "identity",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "description": "Карточки входа доступны только из сети сотрудников на заданном HTTPS-узле. Ответ не кэшируется.",
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignInOptionsResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "422": {
                         "$ref": "#/components/responses/Response422"
@@ -18702,9 +19723,7 @@
                                         "type": [
                                             "array",
                                             "object"
-                                        ],
-                                        "maxItems": 10,
-                                        "maxProperties": 10
+                                        ]
                                     },
                                     "cover_letter": {
                                         "type": "string",
@@ -18765,9 +19784,7 @@
                                         "type": [
                                             "array",
                                             "object"
-                                        ],
-                                        "maxItems": 10,
-                                        "maxProperties": 10
+                                        ]
                                     },
                                     "cover_letter": {
                                         "type": "string",
@@ -21875,7 +22892,6 @@
                                             },
                                             "attachments": {
                                                 "type": "array",
-                                                "maxItems": 8,
                                                 "items": {
                                                     "type": "string",
                                                     "format": "binary"
@@ -22074,7 +23090,6 @@
                                             },
                                             "attachments": {
                                                 "type": "array",
-                                                "maxItems": 8,
                                                 "items": {
                                                     "type": "string",
                                                     "format": "binary"
@@ -45637,6 +46652,40 @@
             }
         },
         "schemas": {
+            "SignInOption": {
+                "type": "object",
+                "properties": {
+                    "cabinet": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "cabinet",
+                    "email",
+                    "password"
+                ]
+            },
+            "SignInOptionsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SignInOption"
+                        },
+                        "maxItems": 3
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "OwnCompanyTeamProfileChanges": {
                 "type": "object",
                 "properties": {
@@ -45740,10 +46789,10 @@
                             "companies": {
                                 "type": "integer"
                             },
-                            "demo_companies": {
+                            "with_profile": {
                                 "type": "integer"
                             },
-                            "demo_with_logo": {
+                            "with_logo": {
                                 "type": "integer"
                             },
                             "issues": {
@@ -45753,8 +46802,8 @@
                         "required": [
                             "checked_at",
                             "companies",
-                            "demo_companies",
-                            "demo_with_logo",
+                            "with_profile",
+                            "with_logo",
                             "issues"
                         ]
                     }
@@ -45963,9 +47012,6 @@
                     "size_bytes": {
                         "type": "integer"
                     },
-                    "is_sample": {
-                        "type": "boolean"
-                    },
                     "can_update": {
                         "type": "boolean"
                     },
@@ -45985,7 +47031,6 @@
                     "name",
                     "mime",
                     "size_bytes",
-                    "is_sample",
                     "can_update",
                     "can_delete",
                     "created_at",
@@ -46200,8 +47245,7 @@
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 2
+                        }
                     }
                 },
                 "required": [
@@ -46444,22 +47488,19 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/PublicCompanySectionLocation"
-                        },
-                        "maxItems": 100
+                        }
                     },
                     "contacts": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "social_links": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "catalog": {
                         "type": "object"
@@ -46468,15 +47509,13 @@
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 40
+                        }
                     },
                     "departments": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 100
+                        }
                     },
                     "documents": {
                         "type": "array",
@@ -46496,8 +47535,7 @@
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "working_languages": {
                         "type": "array",
@@ -47663,7 +48701,7 @@
                     "meta"
                 ]
             },
-            "DemoAvatarAssignment": {
+            "AvatarAssignment": {
                 "type": "object",
                 "properties": {
                     "id": {
@@ -47689,24 +48727,24 @@
                     "avatar"
                 ]
             },
-            "DemoAvatarAssignmentResponse": {
+            "AvatarAssignmentResponse": {
                 "type": "object",
                 "properties": {
                     "data": {
-                        "$ref": "#/components/schemas/DemoAvatarAssignment"
+                        "$ref": "#/components/schemas/AvatarAssignment"
                     }
                 },
                 "required": [
                     "data"
                 ]
             },
-            "DemoAvatarAssignmentPage": {
+            "AvatarAssignmentPage": {
                 "type": "object",
                 "properties": {
                     "data": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/DemoAvatarAssignment"
+                            "$ref": "#/components/schemas/AvatarAssignment"
                         },
                         "maxItems": 50
                     },
@@ -47723,7 +48761,7 @@
                     "meta"
                 ]
             },
-            "DemoAvatarAssignmentInput": {
+            "AvatarAssignmentInput": {
                 "type": "object",
                 "properties": {
                     "avatar_asset_id": {
@@ -47850,6 +48888,298 @@
                             "created",
                             "unchanged",
                             "repaired"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "ManagedAccountUpdate": {
+                "type": "object",
+                "properties": {
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "first_name",
+                    "last_name"
+                ]
+            },
+            "ManagedAccountCreate": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ManagedAccountUpdate"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "email": {
+                                "type": "string"
+                            },
+                            "role": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "email",
+                            "role"
+                        ]
+                    }
+                ]
+            },
+            "ManagedAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "first_name": {
+                                "type": "string"
+                            },
+                            "last_name": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "role": {
+                                "type": "string"
+                            },
+                            "email": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "first_name",
+                            "last_name",
+                            "role",
+                            "email"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "ApprovedAccountDeletion": {
+                "type": "object",
+                "properties": {
+                    "privacy_request_id": {
+                        "type": "integer"
+                    },
+                    "justification": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "privacy_request_id",
+                    "justification"
+                ]
+            },
+            "ManagedCompanyUpdate": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "website": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "ManagedCompanyCreate": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ManagedCompanyUpdate"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "owner_id": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "owner_id"
+                        ]
+                    }
+                ]
+            },
+            "ManagedCompanyResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "owner_id": {
+                                "type": "integer"
+                            },
+                            "website": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "company_status": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "owner_id",
+                            "website",
+                            "company_status"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "ManagedJobUpdate": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "salary_range": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "category_id": {
+                        "type": "integer"
+                    },
+                    "job_type_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "title",
+                    "description",
+                    "location",
+                    "category_id",
+                    "job_type_id"
+                ]
+            },
+            "ManagedJobCreate": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ManagedJobUpdate"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "company_id": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "company_id"
+                        ]
+                    }
+                ]
+            },
+            "ManagedJobResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "location": {
+                                "type": "string"
+                            },
+                            "company_id": {
+                                "type": "integer"
+                            },
+                            "category_id": {
+                                "type": "integer"
+                            },
+                            "job_type_id": {
+                                "type": "integer"
+                            },
+                            "salary_range": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "status": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "title",
+                            "description",
+                            "location",
+                            "company_id",
+                            "category_id",
+                            "job_type_id",
+                            "salary_range",
+                            "status"
                         ]
                     }
                 },
@@ -51357,8 +52687,7 @@
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/components/schemas/JobEditorChoice"
-                                },
-                                "maxItems": 50
+                                }
                             },
                             "qualification_review": {
                                 "type": "boolean"
@@ -52981,9 +54310,6 @@
                             "sections": {
                                 "$ref": "#/components/schemas/PublicCompanySections"
                             },
-                            "demonstration": {
-                                "type": "boolean"
-                            },
                             "jobs_count": {
                                 "type": "integer"
                             },
@@ -53472,22 +54798,19 @@
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "social_links": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 12
+                        }
                     },
                     "office_photos": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 32
+                        }
                     },
                     "cover_url": {
                         "anyOf": [
@@ -53687,50 +55010,43 @@
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 100
+                        }
                     },
                     "departments": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 100
+                        }
                     },
                     "contacts": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "company_social_links": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "catalog_selections": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 200
+                        }
                     },
                     "hiring_stages": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 40
+                        }
                     },
                     "certifications": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "profile_history": {
                         "type": "array",
@@ -54318,22 +55634,19 @@
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "social_links": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 12
+                        }
                     },
                     "office_photos": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 32
+                        }
                     },
                     "history": {
                         "anyOf": [
@@ -54765,8 +56078,7 @@
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 250
+                        }
                     },
                     "assigned_jobs": {
                         "type": "array",
@@ -55375,50 +56687,43 @@
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 100
+                        }
                     },
                     "departments": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 100
+                        }
                     },
                     "contacts": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "company_social_links": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "catalog_selections": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 200
+                        }
                     },
                     "hiring_stages": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 40
+                        }
                     },
                     "certifications": {
                         "type": "array",
                         "items": {
                             "type": "object"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "privacy": {
                         "anyOf": [
@@ -55915,8 +57220,7 @@
                                 "type": "array",
                                 "items": {
                                     "type": "string"
-                                },
-                                "maxItems": 12
+                                }
                             },
                             {
                                 "type": "null"
@@ -55929,8 +57233,7 @@
                                 "type": "array",
                                 "items": {
                                     "type": "string"
-                                },
-                                "maxItems": 12
+                                }
                             },
                             {
                                 "type": "null"
@@ -55943,8 +57246,7 @@
                                 "type": "array",
                                 "items": {
                                     "type": "string"
-                                },
-                                "maxItems": 16
+                                }
                             },
                             {
                                 "type": "null"
@@ -55957,8 +57259,7 @@
                                 "type": "array",
                                 "items": {
                                     "type": "string"
-                                },
-                                "maxItems": 20
+                                }
                             },
                             {
                                 "type": "null"
@@ -57735,8 +59036,7 @@
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/components/schemas/CompanyOfficeOption"
-                                },
-                                "maxItems": 100
+                                }
                             },
                             "company_defaults": {
                                 "$ref": "#/components/schemas/JobEditorForm"
@@ -57757,15 +59057,13 @@
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/components/schemas/JobEditorChoice"
-                                },
-                                "maxItems": 50
+                                }
                             },
                             "recruiters": {
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/components/schemas/JobEditorChoice"
-                                },
-                                "maxItems": 50
+                                }
                             },
                             "next_page": {
                                 "type": "integer"
@@ -58041,8 +59339,7 @@
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/components/schemas/JobEditorChoice"
-                                },
-                                "maxItems": 50
+                                }
                             },
                             "reused": {
                                 "type": "boolean"
@@ -58670,15 +59967,13 @@
                 "type": "array",
                 "items": {
                     "type": "integer"
-                },
-                "maxItems": 10
+                }
             },
             "JobEditorCertifications": {
                 "type": "array",
                 "items": {
                     "type": "integer"
-                },
-                "maxItems": 20
+                }
             },
             "JobEditorLocation": {
                 "allOf": [
@@ -58723,8 +60018,7 @@
                 "type": "array",
                 "items": {
                     "$ref": "#/components/schemas/JobEditorWorkplace"
-                },
-                "maxItems": 9
+                }
             },
             "JobEditorWorkplace": {
                 "type": "object",
@@ -59475,8 +60769,7 @@
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 30
+                        }
                     }
                 },
                 "required": [
@@ -59521,29 +60814,25 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/JobEditorChoice"
-                        },
-                        "maxItems": 40
+                        }
                     },
                     "additional_category_ids": {
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 10
+                        }
                     },
                     "required_certification_ids": {
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "preferred_certification_ids": {
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "language": {
                         "anyOf": [
@@ -59741,8 +61030,7 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/PublicJobWorkplace"
-                        },
-                        "maxItems": 9
+                        }
                     }
                 },
                 "required": [
@@ -60104,7 +61392,6 @@
                             "type": "integer",
                             "minimum": 1
                         },
-                        "maxItems": 25,
                         "minItems": 1,
                         "uniqueItems": true
                     },
@@ -61282,9 +62569,6 @@
                             "registration_enabled": {
                                 "type": "boolean"
                             },
-                            "max_active_jobs_per_employer": {
-                                "type": "integer"
-                            },
                             "candidate_headline_max": {
                                 "type": "integer"
                             },
@@ -61319,7 +62603,6 @@
                         "required": [
                             "revision",
                             "registration_enabled",
-                            "max_active_jobs_per_employer",
                             "candidate_headline_max",
                             "candidate_headline_label",
                             "candidate_headline_clearable",
@@ -61759,11 +63042,6 @@
                                 "type": "null"
                             }
                         ]
-                    },
-                    "max_active_jobs_per_employer": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 10000
                     },
                     "candidate_headline_max": {
                         "type": "integer",
@@ -63266,15 +64544,13 @@
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/components/schemas/RecruitmentPipelineStage"
-                                },
-                                "maxItems": 20
+                                }
                             },
                             "allowed_stage_keys": {
                                 "type": "array",
                                 "items": {
                                     "type": "string"
-                                },
-                                "maxItems": 20
+                                }
                             },
                             "professional_profile": {
                                 "anyOf": [
@@ -63858,8 +65134,7 @@
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "contact": {
                         "anyOf": [
@@ -64221,8 +65496,7 @@
                                 "key",
                                 "name"
                             ]
-                        },
-                        "maxItems": 20
+                        }
                     }
                 },
                 "required": [
@@ -64241,8 +65515,7 @@
                                 "type": "array",
                                 "items": {
                                     "type": "string"
-                                },
-                                "maxItems": 20
+                                }
                             }
                         },
                         "required": [
@@ -65025,36 +66298,31 @@
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 30
+                        }
                     },
                     "additional_profession_codes": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 30
+                        }
                     },
                     "technologies": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 30
+                        }
                     },
                     "industries": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 30
+                        }
                     },
                     "industry_ids": {
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 30
+                        }
                     },
                     "achievements": {
                         "anyOf": [
@@ -65717,36 +66985,31 @@
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "desired_subcategory_codes": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "desired_profession_codes": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "preferred_industries": {
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "preferred_countries": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "preferred_regions": {
                         "type": "array",
@@ -65788,22 +67051,19 @@
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "preferred_work_modes": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "preferred_contract_types": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "maxItems": 20
+                        }
                     },
                     "preferred_schedule": {
                         "anyOf": [
@@ -66537,8 +67797,7 @@
                 "type": "array",
                 "items": {
                     "type": "integer"
-                },
-                "maxItems": 50
+                }
             },
             "WorkAchievementItems": {
                 "type": "array",
@@ -66546,8 +67805,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 500
-                },
-                "maxItems": 50
+                }
             },
             "CandidateEducationDetails": {
                 "type": "object",
@@ -68175,8 +69433,7 @@
                                 "type": "array",
                                 "items": {
                                     "type": "integer"
-                                },
-                                "maxItems": 50
+                                }
                             },
                             "preferences": {
                                 "$ref": "#/components/schemas/EmployerCandidateSearchPreferences"
@@ -69158,8 +70415,7 @@
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 4
+                        }
                     }
                 },
                 "required": [
@@ -69254,8 +70510,7 @@
                         "type": "array",
                         "items": {
                             "type": "integer"
-                        },
-                        "maxItems": 50
+                        }
                     },
                     "profession": {
                         "anyOf": [
@@ -70100,8 +71355,7 @@
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/components/schemas/CountedLabel"
-                                },
-                                "maxItems": 8
+                                }
                             },
                             "technical": {
                                 "type": "object",

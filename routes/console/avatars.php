@@ -3,8 +3,8 @@
 use App\Models\Avatars\AvatarAsset;
 use App\Queries\Avatars\AvatarCoverage;
 use App\Services\Avatars\TablerAvatarCatalog;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Artisan;
 
 $runImport = static function (Command $command, TablerAvatarCatalog $catalog, bool $dryRun): int {
     try {
@@ -36,7 +36,7 @@ Artisan::command('avatars:sync {--dry-run}', function (TablerAvatarCatalog $cata
 
 Artisan::command('avatars:coverage', function (AvatarCoverage $coverage): void {
     $this->line(json_encode($coverage->measure(), JSON_THROW_ON_ERROR));
-})->purpose('Measure avatar coverage of demonstration accounts');
+})->purpose('Measure avatar coverage of active accounts');
 
 foreach (['avatars:validate', 'avatars:statistics', 'avatars:duplicates', 'avatars:missing'] as $name) {
     Artisan::command($name, function (TablerAvatarCatalog $catalog) use ($name): int {

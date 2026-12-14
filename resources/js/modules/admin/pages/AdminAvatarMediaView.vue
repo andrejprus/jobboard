@@ -1,7 +1,7 @@
 <script setup>
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed, ref } from 'vue';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import UiTabs from '@/components/navigation/UiTabs.vue';
 import { useLanguageStore } from '@/stores/language';
 import AvatarCatalogPanel from '../components/AvatarCatalogPanel.vue';
@@ -21,7 +21,7 @@ const tabs = computed(() => [
 
 <template>
   <UiRegion as="section" class="space-y-4">
-    <PageHeader :title="t('admin.avatar-media.title')" :description="t('admin.avatar-media.description')" />
+    <AdminPageHeader :title="t('admin.avatar-media.title')" :description="t('admin.avatar-media.description')" />
     <UiTabs v-model="panel" :items="tabs" :label="t('admin.avatar-media.title')">
       <template #catalog><AvatarCatalogPanel v-if="panel === 'catalog'" /></template>
       <template #assignments><AvatarAssignmentsPanel v-if="panel === 'assignments'" /></template>

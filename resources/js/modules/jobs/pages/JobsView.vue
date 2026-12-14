@@ -159,7 +159,7 @@ const selectionLabel = (row) => t('employer.jobs.selectVacancy', undefined, { ti
   <UiDataTable v-model:selected-ids="selected" table-key="employer.jobs" :layout="layout" card-grid-class="lg:grid-cols-2"
     :columns="columns" :rows="data ?? []" :caption="t('employer.ui.company-vacancies')"
     :loading="loading && !refreshing" :refreshing="refreshing" :stale="stale" :error="error" :error-state="errorState"
-    :selectable="canManage" :can-select="rowSelectable" :selection-limit="25" :selection-label="selectionLabel"
+    :selectable="canManage" :can-select="rowSelectable" :selection-label="selectionLabel"
     :sort="{ key: sort, dir: direction }" :page="meta.current_page ?? page" :page-size="perPage" :last-page="meta.last_page ?? 1" :total="meta.total ?? null"
     :empty-title="t('employer.ui.no-vacancies-found')" @retry="refresh" @sort="pickSort($event.key, $event.dir)" @update:page="changePage">
     <template #selection="{ allSelected, togglePage, disabled }">

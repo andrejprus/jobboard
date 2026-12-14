@@ -34,6 +34,7 @@ final class PublicContactTest extends TestCase
         Sanctum::actingAs($this->employer());
         $this->getJson(self::ADMIN_PATH)->assertForbidden();
         $this->patchJson(self::ADMIN_PATH.'/'.$id.'/resolve')->assertForbidden();
+        $this->patchJson(self::ADMIN_PATH.'/'.$id.'/reopen')->assertForbidden();
 
         Sanctum::actingAs($this->admin());
         $this->getJson(self::ADMIN_PATH)->assertOk()
@@ -44,6 +45,10 @@ final class PublicContactTest extends TestCase
         $this->patchJson(self::ADMIN_PATH.'/'.$id.'/resolve')->assertOk()->assertJsonPath('data.resolved_at', $resolved);
         $this->getJson(self::ADMIN_PATH)->assertOk()->assertJsonCount(0, 'data');
         $this->getJson(self::ADMIN_PATH.'?status=resolved&page=1')->assertOk()->assertJsonPath('data.0.id', $id);
+        $this->patchJson(self::ADMIN_PATH.'/'.$id.'/reopen')->assertOk()->assertJsonPath('data.resolved_at', null);
+        $this->patchJson(self::ADMIN_PATH.'/'.$id.'/reopen')->assertOk()->assertJsonPath('data.resolved_at', null);
+        $this->getJson(self::ADMIN_PATH)->assertOk()->assertJsonPath('data.0.message', $message['message']);
+        $this->getJson(self::ADMIN_PATH.'?status=resolved')->assertOk()->assertJsonCount(0, 'data');
     }
 
     public function test_contact_validation_limits_and_submission_quota(): void
