@@ -43,7 +43,10 @@ final class ExternalJobFilters
         ExternalTaxonomy::apply($query, $filters);
         $type = $filters['employment_type'] ?? $filters['type'] ?? null;
         if ($type !== null) {
-            $query->whereIn('facts->employment_type', JobType::query()->visibleForDiscovery()->whereKey($type)->select('slug'));
+            // MariaDB can use incompatible collations for JSON and the catalogue column.
+            // Bind the selected public slug, keeping an empty set for an unavailable type.
+            $slugs = JobType::query()->visibleForDiscovery()->whereKey($type)->pluck('slug')->all();
+            $query->whereIn('facts->employment_type', $slugs);
         }
         foreach (self::VALUES as $name) {
             if (isset($filters[$name])) {

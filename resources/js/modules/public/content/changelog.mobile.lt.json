@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-19",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 1.9 versiją. Paieškoje vėl galite derinti užimtumo tipą su kitais filtrais ir peržiūrėti atrinktus skelbimus."
+                },
+                {
                     "id": "android-release-18",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 1.8 versiją. Darbo paieškoje pasirinkite darbo krūvį, atlygio rūšį ar reikiamas kalbas. Šie filtrai taikomi ir skelbimams iš kitų šaltinių."

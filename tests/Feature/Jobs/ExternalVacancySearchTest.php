@@ -92,6 +92,24 @@ final class ExternalVacancySearchTest extends TestCase
         self::assertTrue($search->query(['q' => 'Guldköpare NOT Swedish'])->exists());
     }
 
+    public function test_employment_filter_binds_the_visible_slug_and_rejects_an_inactive_or_missing_type(): void
+    {
+        $type = $this->reference('employment_types', 'full-time', 'Full time', 'Полная занятость');
+        $feed = PartnerFeed::Nva;
+        PartnerVacancy::query()->forceCreate(['feed' => $feed, 'number' => 'LV-2', 'original_id' => '2',
+            'title' => 'Vadītājs', 'generation' => (string) Str::uuid(), 'listed' => true,
+            'published_on' => $feed->today(), 'expires_on' => $feed->today(), 'pay_min' => 1300,
+            'facts' => ['weekly_hours' => 40, 'employment_type' => 'full-time']]);
+        $search = app(PartnerSearch::class);
+        $filters = ['max_weekly_hours' => 40, 'salary_currency' => 'EUR', 'salary_period' => 'reported'];
+        $query = $search->query($filters + ['employment_type' => (string) $type]);
+        self::assertContains('full-time', $query->getBindings());
+        self::assertTrue($query->exists());
+        ReferenceEntry::query()->where('kind', 'employment_types')->where('native_id', $type)->update(['active' => false]);
+        self::assertFalse($search->query($filters + ['employment_type' => $type])->exists());
+        self::assertFalse($search->query($filters + ['type' => $type + 100])->exists());
+    }
+
     public function test_baltic_filters_use_the_same_references_and_do_not_infer_missing_workloads_or_hiring_rights(): void
     {
         $skill = $this->reference('skills', 'navigation', 'Navigation', 'Навигация');
