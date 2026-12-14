@@ -183,7 +183,7 @@ final class CandidateSearchCenterTest extends TestCase
         }
     }
 
-    public function test_saved_search_uses_the_same_conditions_and_limits_as_live_search(): void
+    public function test_saved_search_and_live_search_share_validation_for_every_selected_skill(): void
     {
         Sanctum::actingAs($this->employer());
 
@@ -192,7 +192,6 @@ final class CandidateSearchCenterTest extends TestCase
             [['salary_max' => '100.1', 'currency' => 'JPY'], 'salary_max'],
             [['experience' => 6, 'experience_max' => 5], 'experience_max'],
             [['skills' => [0]], 'skills.0'],
-            [['skills' => range(1, 51)], 'skills'],
         ] as [$filters, $path]) {
             $this->getJson(self::API.'/candidate-search?'.http_build_query($filters))
                 ->assertUnprocessable()->assertJsonValidationErrors($path);
@@ -200,7 +199,9 @@ final class CandidateSearchCenterTest extends TestCase
                 ->assertUnprocessable()->assertJsonValidationErrors('filters.'.$path);
         }
 
-        $filters = ['salary_max' => '100.01', 'currency' => 'EUR', 'skills' => [1], 'has_resume' => false];
+        $skills = Skill::factory()->count(51)->create()->modelKeys();
+        $filters = ['salary_max' => '100.01', 'currency' => 'EUR', 'skills' => $skills, 'has_resume' => false];
+        $this->getJson(self::API.'/candidate-search?'.http_build_query($filters))->assertOk();
         $response = $this->postJson(self::API.'/saved-searches', ['name' => 'Search', 'filters' => $filters])
             ->assertCreated()->assertJsonCount(count($filters), 'data.filters');
         foreach ($filters as $field => $value) {

@@ -13,6 +13,33 @@ function button(onClick) {
 }
 
 describe('independent actions', () => {
+    it('keeps the dialog trigger focusable while rejecting repeat clicks until the preview arrives', async () => {
+        let finish;
+        const preview = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+        const target = mount(UiButton, {
+            attachTo: document.body,
+            attrs: { 'aria-haspopup': 'dialog' },
+            props: { onClick: preview, icon: 'view' },
+            global: { plugins: [createPinia()] },
+        });
+        try {
+            await target.trigger('click');
+            expect(document.activeElement).toBe(target.element);
+            expect(target.attributes('aria-haspopup')).toBe('dialog');
+            expect(target.attributes('aria-disabled')).toBe('true');
+            expect(target.element.disabled).toBe(false);
+            await target.trigger('click');
+            expect(preview).toHaveBeenCalledTimes(1);
+            finish();
+            await flushPromises();
+            expect(target.attributes('aria-disabled')).toBeUndefined();
+            await target.setProps({ disabled: true });
+            expect(target.element.disabled).toBe(true);
+        } finally {
+            target.unmount();
+        }
+    });
+
     it('blocks a second activation immediately and releases only after all the writes finish', async () => {
         let finish, fail;
         const first = new Promise(resolve => { finish = resolve; });

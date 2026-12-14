@@ -69,16 +69,19 @@ final class ProfileAndTeamActionsTest extends TestCase
         $actor = $this->employerWithoutCompany()->load('company');
         $create = app(CreateCompany::class);
         $this->assertSame('First Company', $create($actor, new CompanyData('First Company'))->name);
+        $this->assertSame('Second Company', $create($actor, new CompanyData('Second Company'))->name);
+        $this->assertSame(['First Company', 'Second Company'], $actor->ownedCompanies()->orderBy('id')->pluck('name')->all());
 
+        $actor->fresh()->forceFill(['blocked_at' => now()])->save();
         try {
-            $create($actor, new CompanyData('Duplicate Company'));
-            $this->fail('A stale user instance must not create another owned company.');
+            $create($actor, new CompanyData('Unauthorized Company'));
+            $this->fail('A stale user instance must not create a company after the account is blocked.');
         } catch (HttpExceptionInterface $exception) {
-            $this->assertSame(409, $exception->getStatusCode());
+            $this->assertSame(403, $exception->getStatusCode());
         }
 
-        $this->assertDatabaseCount(Company::class, 1);
-        $this->assertDatabaseMissing(Company::class, ['name' => 'Duplicate Company']);
+        $this->assertDatabaseCount(Company::class, 2);
+        $this->assertDatabaseMissing(Company::class, ['name' => 'Unauthorized Company']);
     }
 
     public function test_registration_in_a_rolled_back_transaction_does_not_send_verification(): void

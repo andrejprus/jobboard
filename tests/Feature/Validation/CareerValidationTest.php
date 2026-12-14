@@ -104,7 +104,7 @@ final class CareerValidationTest extends TestCase
         $this->patchJson(self::API.'/profile', $place)->assertUnprocessable()->assertJsonValidationErrors('city_id');
     }
 
-    public function test_an_oversized_active_catalog_list_is_rejected_before_presence_queries(): void
+    public function test_all_selected_categories_are_accepted_with_one_presence_query(): void
     {
         $ids = Category::factory(21)->create()->modelKeys();
         Sanctum::actingAs($this->seeker());
@@ -112,14 +112,14 @@ final class CareerValidationTest extends TestCase
         DB::enableQueryLog();
         try {
             $this->patchJson(self::API.'/preferences', ['desired_categories' => $ids])
-                ->assertUnprocessable()->assertJsonValidationErrors('desired_categories');
+                ->assertOk()->assertJsonFragment(['desired_categories' => $ids]);
             $checks = array_filter(DB::getQueryLog(), fn (array $query): bool => str_contains($query['query'], '"categories"')
                 && str_contains($query['query'], 'reference_entries'));
         } finally {
             DB::disableQueryLog();
         }
 
-        $this->assertSame([], $checks);
+        $this->assertCount(1, $checks);
     }
 
     public function test_catalog_checks_do_not_issue_a_query_for_each_list_element(): void

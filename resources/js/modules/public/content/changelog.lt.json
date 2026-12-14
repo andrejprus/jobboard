@@ -156,6 +156,16 @@
             ],
             "maintenance": [
                 {
+                    "id": "system-settings-focus",
+                    "icon": "lucide:keyboard",
+                    "text": "Uždarę trūkstamų nustatymų peržiūrą klavišu „Esc“, grįšite prie peržiūros mygtuko. Kol laukiama atsakymo, pakartotinai spausti nereikia."
+                },
+                {
+                    "id": "company-selection-check",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Patikrinome, ar sukūrus kitą įmonę išlieka pirmosios duomenys. Prieš skelbdami laisvą darbo vietą pasirinkite reikiamą įmonę."
+                },
+                {
                     "id": "sign-in-staff-network",
                     "icon": "lucide:shield-check",
                     "text": "Paskyrų kortelės rodomos darbuotojų tinkle. Jei sąrašo nematote, patikrinkite tinklo ryšį ir atnaujinkite prisijungimo puslapį."

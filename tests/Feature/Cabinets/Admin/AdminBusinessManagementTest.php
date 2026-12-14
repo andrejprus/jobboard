@@ -37,7 +37,12 @@ final class AdminBusinessManagementTest extends TestCase
             ->assertDontSee('request_uuid')->assertDontSee('identity')->json('data.id');
         $this->postJson(self::COMPANIES, $company, $key)->assertCreated()->assertJsonPath('data.id', $id);
         $this->postJson(self::COMPANIES, [...$company, 'name' => 'Other'], $key)->assertConflict();
-        $this->postJson(self::COMPANIES, $company)->assertConflict();
+        $another = $this->postJson(self::COMPANIES, [...$company, 'name' => 'Second Studio'])
+            ->assertCreated()->assertJsonPath('data.owner_id', $employer->id)->json('data.id');
+        self::assertNotSame($id, $another);
+        self::assertSame(2, $employer->ownedCompanies()->count());
+        $this->deleteJson(self::COMPANIES.'/'.$another)->assertNoContent();
+        self::assertSame($id, $employer->ownedCompanies()->sole()->id);
         $companyUrl = self::COMPANIES.'/'.$id;
         $this->putJson($companyUrl, ['name' => 'Updated Studio', 'website' => null])->assertOk()
             ->assertJsonPath('data.owner_id', $employer->id);
@@ -66,7 +71,7 @@ final class AdminBusinessManagementTest extends TestCase
         $this->deleteJson($companyUrl)->assertNoContent();
         $this->getJson($companyUrl)->assertNotFound();
         $this->assertTrue($employer->fresh()->isEmployer());
-        $this->assertCount(6, AuditLog::query()->where('actor_id', $actor->id)->get());
+        $this->assertCount(8, AuditLog::query()->where('actor_id', $actor->id)->get());
     }
 
     public function test_moderators_and_employers_cannot_manage_the_catalog(): void

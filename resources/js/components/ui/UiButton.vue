@@ -12,6 +12,7 @@ const props = defineProps({
     disabled: Boolean,
     readonly: Boolean,
     loading: Boolean,
+    ariaHaspopup: { type: [String, Boolean], default: undefined },
     onClick: [Function, Array],
     loadingLabel: String,
     icon: String,
@@ -31,7 +32,7 @@ function activate(event) {
     if (!props.onClick) return;
     // Safari does not focus a button on pointer activation. Give the dialog a return target.
     const trigger = event.currentTarget;
-    if (trigger?.getAttribute('aria-haspopup') === 'dialog' && document.activeElement !== trigger) {
+    if (props.ariaHaspopup === 'dialog' && document.activeElement !== trigger) {
         trigger.focus({ preventScroll: true });
     }
     if (props.href || props.to) {
@@ -47,13 +48,17 @@ const element = computed(() => inactive.value ? 'button' : props.to ? RouterLink
 const attributes = computed(() => {
     if (element.value === RouterLink) return { to: props.to };
     if (element.value === 'a') return { href: props.href };
+    // Keep an asynchronous dialog's return target focused until the modal takes focus.
+    if (props.ariaHaspopup === 'dialog' && busy.value && !props.disabled && !props.readonly) {
+        return { type: 'button', 'aria-disabled': 'true' };
+    }
     return { type: inactive.value ? 'button' : props.type, disabled: inactive.value };
 });
 </script>
 
 <template>
   <component :is="element" v-bind="attributes" :class="unstyled ? undefined : 'ui-button'" :data-variant="unstyled ? undefined : variant" :data-size="unstyled ? undefined : size"
-    :aria-busy="busy || undefined" @click="activate">
+    :aria-haspopup="ariaHaspopup" :aria-busy="busy || undefined" @click="activate">
     <UiSpinner v-if="busy" size="sm" :label="loadingLabel" />
     <slot v-else name="leading"><UiIcon v-if="icon" :name="icon" :size="size === 'sm' ? 'inline' : 'button'" /></slot>
     <slot />

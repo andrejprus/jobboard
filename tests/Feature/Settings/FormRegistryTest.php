@@ -204,7 +204,9 @@ final class FormRegistryTest extends TestCase
         $denied = $this->getJson($options.'?company_id='.$otherEmployer->company->id);
         $this->assertContains($denied->status(), [403, 404]);
         $denied->assertJsonMissingPath('data.field_actions');
-        $this->postJson('/api/v1/employer/job-form/drafts', ['form' => ['title' => 'Too many openings', 'openings' => 1001]])
+        $this->postJson('/api/v1/employer/job-form/drafts', ['form' => ['title' => 'New factory', 'openings' => 1001]])
+            ->assertCreated();
+        $this->postJson('/api/v1/employer/job-form/drafts', ['form' => ['title' => 'No openings', 'openings' => 0]])
             ->assertUnprocessable()->assertJsonValidationErrors('form.openings');
     }
 

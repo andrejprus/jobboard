@@ -143,6 +143,15 @@ final class ProfessionSuggestionTest extends TestCase
         $this->assertSame($before->subcategory_id, $after->subcategory_id);
     }
 
+    public function test_employer_can_submit_all_distinct_alternative_names(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $names = array_map(fn (int $number) => 'Optical engineer '.$number, range(1, 11));
+        $this->postJson(self::EMPLOYER, ['alternative_names' => $names] + $this->input)
+            ->assertCreated()->assertJsonPath('data.alternative_names', $names);
+        self::assertSame($names, ProfessionSuggestion::query()->sole()->alternative_names);
+    }
+
     public function test_invalid_branch_language_list_and_moderation_fields_are_not_accepted(): void
     {
         Sanctum::actingAs($this->employer());
@@ -151,7 +160,7 @@ final class ProfessionSuggestionTest extends TestCase
         foreach ([
             ['subcategory_id', $this->developer], ['subcategory_id', CatalogOccupation::find('011001')->ids['subcategory_id']],
             ['locale', 'xx-Invalid'], ['profession_name', '  '], ['profession_name', str_repeat('a', 151)],
-            ['suggested_skills', ['C++', 'c++']], ['alternative_names', array_map(strval(...), range(1, 11))],
+            ['suggested_skills', ['C++', 'c++']],
             ['status', 'approved'], ['profession_id', $this->developer], ['reviewer_id', 1], ['author_id', 1],
         ] as [$field, $value]) {
             $this->postJson(self::EMPLOYER, [$field => $value] + $this->input)->assertUnprocessable()

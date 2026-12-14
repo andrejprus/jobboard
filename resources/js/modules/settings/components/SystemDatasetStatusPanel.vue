@@ -4,7 +4,6 @@ import { computed, ref } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
-import UiSpinner from '@/components/feedback/UiSpinner.vue';
 import SettingsSection from '@/components/layouts/SettingsSection.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -77,8 +76,7 @@ function count(present: number, expected: number) {
             </ul>
           </dd>
           <dd v-if="dataset.code === 'settings'" class="space-y-2">
-            <UiButton icon="view" variant="secondary" :aria-disabled="isPreviewing || undefined" @click="openPreview">
-              <template v-if="isPreviewing" #leading><UiSpinner size="sm" /></template>
+            <UiButton icon="view" variant="secondary" aria-haspopup="dialog" :loading="isPreviewing" @click="openPreview">
               {{ t('platform_datasets.preview') }}
             </UiButton>
             <UiAlert v-if="notice" :variant="notice.variant" :message="notice.message" announce />
