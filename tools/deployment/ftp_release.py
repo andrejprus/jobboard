@@ -22,7 +22,7 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from deployment_data import migrate_release, prepare_data, release_migrations, seed_release, sync_data, sync_sign_in, verify_system_release
+from deployment_data import SIGN_IN_SITE, migrate_release, prepare_data, release_migrations, seed_release, sync_data, sync_sign_in, verify_system_release
 
 
 # The publisher's own code. When it builds a release this is an exported commit; local data stays in the project.
@@ -695,6 +695,22 @@ def connection_settings():
     return host, user, mode, port, directory, password
 
 
+def paired_workspace(args):
+    return (args.web_root == SIGN_IN_SITE and args.migrate
+            and not any(vars(args).get(flag) for flag in (
+                'initialize', 'force_upload', 'clean_code', 'merge_data', 'data_only', 'replace_site', 'revision',
+            )))
+
+
+def require_workspace_main():
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(PROJECT), *args], text=True).strip()
+
+    if git('branch', '--show-current') != 'main' or git('status', '--porcelain'):
+        raise ValueError('Для сборки и публикации требуется чистый рабочий каталог main.')
+    return git('rev-parse', 'HEAD')
+
+
 def run(ftp, directory, release, args):
     recover = vars(args).get('recover_empty_lock')
     force_upload = vars(args).get('force_upload', False)
@@ -785,8 +801,15 @@ def run(ftp, directory, release, args):
         if vars(args).get('replace_site'):
             from installation_sync import publish_installation
             publish_installation(remote, args.installation, resume=args.resume_site)
-        if args.web_root and sync_sign_in(remote, PROJECT, args.web_root):
-            print('Доступ ко всем трём кабинетам из сети публикации подтверждён.')
+        if args.web_root:
+            paired = sync_sign_in(remote, PROJECT, args.web_root)
+            if paired:
+                print('Доступ ко всем трём кабинетам из сети публикации подтверждён.')
+            if paired_workspace(args):
+                if not paired:
+                    raise ValueError('Не подтверждена связь установок JobBoard.')
+                from installation_sync import publish_workspace
+                publish_workspace(remote, PROJECT, args.web_root)
     print(f'Публикация завершена. Загружено {len(uploads)} файлов, удалено {len(obsolete)}.')
     print('Проверьте сайт по HTTPS и выполните необходимые команды обслуживания через панель хостинга.')
 
@@ -878,8 +901,11 @@ def main():
             if url.scheme != 'https' or not url.hostname or url.username or url.password or url.path or url.query or url.fragment:
                 raise ValueError('Для --web-root укажите HTTPS-адрес поддомена без вложенного пути.')
         # A release built here always comes from a commit: the working tree may hold unfinished work.
+        main_commit = None
         if args.release_dir is None and not PINNED_COMMIT:
-            return run_pinned(args.revision or 'HEAD', sys.argv[1:])
+            if not paired_workspace(args):
+                return run_pinned(args.revision or 'HEAD', sys.argv[1:])
+            main_commit = require_workspace_main()
         host, user, mode, port, directory, password = connection_settings()
         if args.web_root and mode != 'ftps':
             raise ValueError('Публикация в веб-каталог Apache требует FTPS.')
@@ -905,6 +931,8 @@ def main():
                         log.seek(max(0, log.tell() - 12_000))
                         print(log.read().decode(errors='replace'), file=sys.stderr)
                         raise ValueError(f'Сборка выпуска завершилась с кодом {result.returncode}.')
+            if main_commit and require_workspace_main() != main_commit:
+                raise ValueError('Во время сборки изменилась ревизия main.')
             print(f'Подключаюсь к {host}:{port} по {mode.upper()}.')
             with client as ftp:
                 ftp.connect(host, port)

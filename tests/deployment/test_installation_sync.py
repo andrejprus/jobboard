@@ -4,6 +4,7 @@ from hashlib import sha256
 from io import StringIO
 from pathlib import Path
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -23,6 +24,7 @@ namespace Illuminate\Database {
     final class Connection {
         public array $pending = [];
         public bool $committed = false;
+        public function getDriverName() { return 'sqlite'; }
         public function getSchemaBuilder() { return $this; }
         public function getTables() { return [['name'=>'users'], ['name'=>'sessions'], ['name'=>'personal_access_tokens']]; }
         public function getColumns($name) {
@@ -115,6 +117,48 @@ namespace {
     echo installationJson($result + ['committed'=>$db->committed]);
 }
 '''
+
+
+class PairedWorkspaceTest(unittest.TestCase):
+    def test_workspace_relations_repeat_and_rollback_on_isolated_sqlite(self):
+        env = dict(os.environ, APP_ENV='testing', DB_CONNECTION='sqlite', DB_DATABASE=':memory:',
+                   DB_URL='', LOG_CHANNEL='null', CACHE_STORE='array', SESSION_DRIVER='array')
+        output = subprocess.check_output(['php', 'tests/deployment/workspace-publication-test.php'],
+                                         cwd=ROOT, env=env, text=True)
+        self.assertEqual(output, 'verified')
+
+    def test_only_paired_regular_publications_use_the_workspace(self):
+        args = Mock(web_root=ORIGIN, migrate=True, revision=None)
+        self.assertTrue(ftp_release.paired_workspace(args))
+        for flag in ['initialize', 'force_upload', 'clean_code', 'merge_data', 'data_only', 'replace_site', 'revision']:
+            setattr(args, flag, True)
+            self.assertFalse(ftp_release.paired_workspace(args))
+            setattr(args, flag, False)
+        args.web_root = 'https://other.invalid'
+        self.assertFalse(ftp_release.paired_workspace(args))
+        with self.assertRaises(ValueError):
+            sync.publish_workspace(Mock(), ROOT, args.web_root)
+
+    def test_fresh_comparison_is_required_and_no_files_are_pruned(self):
+        target = {'paired': {'admin': 6, 'employer': 9, 'candidate': 8}, 'profiles': {}, 'catalog': {},
+                  'space_available': 100000, 'schema': 'schema', 'secure': True, 'foreign_keys_valid': True}
+        plan = Mock(count=1, files={'private/resumes/resume.pdf': ()}, size=1)
+        def local(*args, **kwargs):
+            return {'schema': 'schema', 'paths': list(plan.files), 'tables': {'users': [[1]]}}
+        with patch.object(sync, 'local_data_source', return_value=(Path(__file__), 'https://jobboard.test')), \
+             patch.object(sync.Source, 'read', side_effect=local) as read, \
+             patch.object(sync, 'request_site', side_effect=[
+                 target, {'verified': 1, 'integrity': {'tables': 1}},
+                 {'count': 1}, {'rows': 1, 'changes': {'users': {'missing': 1}}},
+             ]) as rpc, patch.object(sync, 'plan_media', return_value=plan), \
+             patch.object(sync, 'upload_media', return_value={'count': 1}) as upload, patch.object(sync, 'finish_media') as prune:
+            with self.assertRaisesRegex(ValueError, 'Повторное чтение'):
+                sync.publish_workspace(Mock(), ROOT, ORIGIN)
+            self.assertEqual(read.call_count, 2)
+            self.assertEqual([args[0][2]['op'] for args in rpc.call_args_list],
+                             ['publication-info', 'publication-write', 'media-verify', 'publication-compare'])
+            upload.assert_called_once()
+            prune.assert_not_called()
 
 
 class ReplacementTest(unittest.TestCase):

@@ -154,7 +154,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
-    'REL-004': 'deployment', 'CLEAN-001': 'clean-assets', 'DOCS-005': 'release-journal',
+    'REL-107': 'deployment', 'REL-004': 'deployment', 'CLEAN-001': 'clean-assets', 'DOCS-005': 'release-journal',
     'REL-003': 'deployment',
     'REL-002': 'deployment', 'REL-005': 'deployment', 'REL-006': 'release-journal', 'REL-007': 'deployment', 'REL-008': 'deployment',
     'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',

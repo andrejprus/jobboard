@@ -76,9 +76,11 @@ class SignInPublicationTest(unittest.TestCase):
              patch.object(ftp_release, 'report_lock'), patch.object(ftp_release, 'verify_web_root'), \
              patch.object(ftp_release, 'make_plan', return_value=({}, set(), [], [])), \
              patch.object(ftp_release, 'publish'), patch.object(ftp_release, 'migrate_release') as migrate, \
+             patch('installation_sync.publish_workspace') as workspace, \
              patch.object(ftp_release, 'sync_sign_in') as sync:
             ftp_release.run(Mock(), '/', ROOT, args)
             sync.assert_not_called()
+            workspace.assert_not_called()
             args.dry_run = False
             def verify(remote_site, project, url):
                 migrate.assert_called_once()
@@ -87,4 +89,5 @@ class SignInPublicationTest(unittest.TestCase):
             sync.side_effect = verify
             ftp_release.run(Mock(), '/', ROOT, args)
             sync.assert_called_once_with(remote.return_value, ftp_release.PROJECT, release.SIGN_IN_SITE)
+            workspace.assert_called_once_with(remote.return_value, ftp_release.PROJECT, release.SIGN_IN_SITE)
             remote.return_value.lock.return_value.__exit__.assert_called_once()

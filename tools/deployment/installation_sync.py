@@ -27,7 +27,8 @@ def request_source(host, key, body, bulk=False):
     declarations = []
     shared = (TOOLS / 'merge-release-data.php').read_text(encoding='utf-8')
     imports = set()
-    for name in ['installation-records.php', 'installation-media.php', 'installation-apply.php']:
+    for name in ['installation-records.php', 'installation-media.php', 'installation-apply.php', 'installation-workspace.php',
+                 'installation-compare.php', 'installation-write.php', 'installation-publish.php']:
         path = TOOLS / name
         part = path.read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
         imports.update(re.findall(r'^use [^;]+;', part, re.M))
@@ -35,6 +36,8 @@ def request_source(host, key, body, bulk=False):
     declarations.insert(0, '\n'.join(sorted(imports)))
     declarations.append('use Illuminate\\Database\\Eloquent\\Builder;\nuse Illuminate\\Database\\Eloquent\\Model;\n')
     declarations.append(shared[shared.index('function deploymentDataQuery('):shared.index('function deploymentDataSelect(')])
+    declarations.append(shared[shared.index('function deploymentDataJson('):shared.index('function deploymentDataQuery(')])
+    declarations.append(shared[shared.index('function deploymentAccountPreferences('):shared.index('function deploymentDataRow(')])
     return (source.replace('__HOST__', host)
             .replace('__BULK__', 'yes' if bulk else 'no')
             .replace('__EXPIRES_AT__', str(int(time()) + 240))
@@ -181,3 +184,51 @@ def publish_installation(remote, source, resume=False):
         raise ValueError('После записи изменились таблицы ' + ', '.join(changed))
     verified = finish_media(source.media, rpc)
     print('Записи и вложения проверены повторно. Удалено устаревших файлов', verified['removed'])
+
+
+def publish_workspace(remote, project, origin):
+    """Align the paired portals and verify fresh reads without replacing the server installation."""
+    if origin != 'https://jobboard.prus.dev' or project.resolve() != TOOLS.parents[1]:
+        raise ValueError('Перенос доступен только из рабочей установки JobBoard на связанный сайт.')
+    db, url = local_data_source(project)
+    if not db.is_file() or url != 'https://jobboard.test':
+        raise ValueError('Не найдена локальная установка JobBoard.')
+
+    def rpc(payload):
+        return request_site(remote, origin, payload)
+
+    info = rpc({'op': 'publication-info'})
+    source = Source(origin, {'DB_CONNECTION': 'sqlite', 'DB_URL': '', 'DB_DATABASE': str(db),
+                             'APP_URL': url, 'LOG_CHANNEL': 'null'}, None)
+    if not info.get('foreign_keys_valid') or not info.get('secure') or len(info.get('paired', {})) != 3:
+        raise ValueError('Не подтверждены защищённое соединение, связи базы или вход по ролям.')
+    args = {k: info[k] for k in ('paired', 'profiles', 'catalog')}
+    data = source.read('workspace', **args)
+    if data['schema'] != info['schema']:
+        raise ValueError('Структура локальных данных и базы на сервере различается.')
+    plan = plan_media(project / 'storage/app', paths=data.pop('paths'))
+    rows = sum(map(len, data['tables'].values()))
+    print(f'Проверяю {rows} записей и {plan.count} связанных файлов.')
+    if info['space_available'] < plan.size:
+        raise ValueError('На сервере недостаточно места для проверки и публикации вложений.')
+    verified = upload_media(plan, rpc, resume=True)
+    print('Вложения проверены. Сверяю записи и связи.')
+    result = rpc(dict(op='publication-write', **data))
+    if result.get('verified') != rows or not result.get('integrity'):
+        raise ValueError('Не подтверждена запись всех данных.')
+    current = source.read('workspace', **args)
+    if set(current.pop('paths')) != plan.files.keys() or current != data:
+        raise ValueError('Локальные записи изменились во время публикации. Повторите запуск.')
+    if (rpc({'op': 'media-verify', 'paths': list(plan.files)}) != verified
+            or plan_media(plan.root, paths=plan.selected).sha256 != plan.sha256):
+        raise ValueError('Состав вложений изменился во время публикации.')
+    check = rpc(dict(op='publication-compare', **current))
+    changes = check['changes'] or {}
+    if check['rows'] != rows or any(diff['missing'] or diff['fields'] for diff in changes.values()):
+        raise ValueError('Повторное чтение обнаружило отличия в опубликованных записях.')
+    if check.get('overview') is not True:
+        raise ValueError('Сводка администратора или фильтры на сервере отличаются от локальных.')
+    print('Сводка и фильтры администратора совпали.')
+    print('Проверено записей', rows, 'добавлено', result['inserted'], 'обновлено', result['updated'],
+          'сохранено дополнительных серверных записей', result['extra'])
+    return result

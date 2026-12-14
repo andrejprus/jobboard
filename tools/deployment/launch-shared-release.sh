@@ -26,11 +26,15 @@ for argument in "$@"; do
     esac
 done
 
-# A routine release must not export local profiles, documents or notification settings.
+# Only the paired portal takes its application data from the publishing workspace.
 if [ "$system" = true ] && [ "$migrate" = false ]; then
     set -- --migrate "$@"
 elif [ "$migrate" = false ] && [ "$data" = false ]; then
-    set -- --migrate --seed-system "$@"
+    if [ "$site" = "https://jobboard.prus.dev" ]; then
+        set -- --migrate "$@"
+    else
+        set -- --migrate --seed-system "$@"
+    fi
 fi
 export PYTHONDONTWRITEBYTECODE=1
 exec python3 -u "$tools/ftp_release.py" --web-root "$site" "$@"

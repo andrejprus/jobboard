@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-30",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 3.0 versiją. Norėdami matyti atnaujintus įmonių ir darbo skelbimų sąrašus, iš naujo atverkite pasirinktą skiltį."
+                },
+                {
                     "id": "android-release-29",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 2.9 versiją. Patikrinome, kad siaurame ekrane būtų matomos visos prisijungimo kortelės. Norėdami pasirinkti paskyrą, slinkite žemyn po prisijungimo forma."

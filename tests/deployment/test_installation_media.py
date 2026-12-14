@@ -16,9 +16,10 @@ from installation_media import finish_media, plan_media, upload_media
 
 PHP_RUNNER = r'''
 require $argv[1];
+require dirname($argv[1]).'/installation-records.php';
 try {
     $payload = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
-    echo json_encode(installationMedia($argv[2], $payload), JSON_THROW_ON_ERROR);
+    echo json_encode(installationMedia($argv[2], $payload, $argv[3] === 'create'), JSON_THROW_ON_ERROR);
 } catch (Throwable $failure) {
     fwrite(STDERR, get_class($failure).':'.$failure->getMessage());
     exit(1);
@@ -50,12 +51,12 @@ class InstallationMediaTest(unittest.TestCase):
         self.target.mkdir(parents=True)
         self.ops = []
 
-    def rpc(self, payload):
+    def rpc(self, payload, mode="replace"):
         self.ops.append(payload['op'])
         body = json.dumps(payload, separators=(',', ':')).encode()
         self.assertLessEqual(len(body), 5 * 1024 * 1024)
         result = subprocess.run(
-            ['php', '-r', PHP_RUNNER, str(TOOLS / 'installation-media.php'), str(self.target)],
+            ['php', '-r', PHP_RUNNER, str(TOOLS / 'installation-media.php'), str(self.target), mode],
             input=body, capture_output=True,
         )
         if result.returncode:
@@ -63,6 +64,27 @@ class InstallationMediaTest(unittest.TestCase):
         response = json.loads(result.stdout)
         self.assertFalse(any(value in result.stdout for value in (b'private/', b'public/', b'file body')))
         return response
+
+    def test_paired_transfer_moves_only_live_files_and_never_replaces_server_files(self):
+        path = 'private/recruitment-documents/4/job/6/12345678-9abc-4def-b012-345678901234.json'
+        fixture(self.source, path, b'{}')
+        fixture(self.source, 'private/resumes/old.pdf')
+        extra = fixture(self.target, 'private/resumes/site.pdf')
+        plan = plan_media(self.source, paths=[path])
+        result = upload_media(plan, lambda data: self.rpc(data, 'create'), resume=True)
+        self.assertEqual((result['count'], result['extra']), (1, 1))
+        self.assertEqual((self.target / path).read_bytes(), b'{}')
+        self.assertTrue(extra.exists())
+        self.assertFalse((self.target / 'private/resumes/old.pdf').exists())
+        with self.assertRaisesRegex(RuntimeError, 'file conflict'):
+            self.rpc(upload(path, b'new'), 'create')
+        self.assertEqual((self.target / path).read_bytes(), b'{}')
+        with self.assertRaises(ValueError):
+            plan_media(self.source, paths=['private/resumes/missing.pdf'])
+        with self.assertRaises(ValueError):
+            plan_media(self.source, paths=['private/resumes/other.json'])
+        with self.assertRaises(RuntimeError):
+            self.rpc(upload('public/other.json'), 'create')
 
     def test_rewrites_all_then_removes_only_verified_stale_attachments(self):
         same = 'private/avatars/photos/a.webp'

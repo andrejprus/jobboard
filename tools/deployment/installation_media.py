@@ -14,6 +14,10 @@ _BLOCK = 3 * 1024 * 1024
 _COMPONENT = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*')
 _MEDIA = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*\.(?:jpg|jpeg|png|webp|pdf|doc|docx|xlsx|csv|txt)', re.ASCII | re.I)
 _RESUME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*\.html', re.ASCII | re.I)
+_RECRUITMENT_JSON = re.compile(
+    r'private/recruitment-documents/[1-9][0-9]*/(?:job|application|interview|task|scorecard|offer|talent_entry|report)/'
+    r'[1-9][0-9]*/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.json'
+)
 _CLASSES = {
     'avatars', 'career-avatars', 'career-certificates', 'career-covers', 'career-portfolio',
     'chat-attachments', 'company-documents', 'company-media', 'company-verification',
@@ -30,6 +34,7 @@ class MediaPlan:
     size: int
     sha256: str
     verified: Optional[dict] = field(default=None, repr=False)
+    selected: Optional[frozenset] = field(default=None, repr=False)
 
     @property
     def count(self):
@@ -42,6 +47,7 @@ def _validate(name):
             or (parts[0] == 'private' and (len(parts) < 3 or parts[1] not in _CLASSES))
             or not all(_COMPONENT.fullmatch(part) for part in parts[:-1])
             or not (_MEDIA.fullmatch(parts[-1])
+                    or _RECRUITMENT_JSON.fullmatch(name)
                     or (name.startswith('private/resumes/') and _RESUME.fullmatch(parts[-1])))):
         raise ValueError(_UNSAFE)
 
@@ -78,7 +84,8 @@ def _blocks(root, name):
         raise ValueError('Не удалось прочитать локальное вложение.') from None
 
 
-def plan_media(root: Path) -> MediaPlan:
+def plan_media(root: Path, *, paths=None) -> MediaPlan:
+    selected = None if paths is None else frozenset(paths)
     root = Path(root).absolute()
     files = {}
     manifest = hashlib.sha256()
@@ -92,7 +99,8 @@ def plan_media(root: Path) -> MediaPlan:
                 raise ValueError(_UNSAFE)
             if not directory.exists():
                 continue
-            for name in sorted(_names(root, directory)):
+            names = _names(root, directory) if selected is None else (n for n in selected if n.startswith(folder + '/'))
+            for name in sorted(names):
                 digest = hashlib.sha256()
                 size = 0
                 for block in _blocks(root, name):
@@ -105,7 +113,9 @@ def plan_media(root: Path) -> MediaPlan:
         raise ValueError('Не удалось проверить локальное хранилище вложений.') from None
     if sum(len(name) + 3 for name in files) + 1024 > _REQUEST_LIMIT:
         raise ValueError('Список вложений превышает размер проверочного запроса.')
-    return MediaPlan(root, files, total, manifest.hexdigest())
+    if selected is not None and selected != files.keys():
+        raise ValueError(_UNSAFE)
+    return MediaPlan(root, files, total, manifest.hexdigest(), selected=selected)
 
 
 def _pending(plan, rpc, resume):
@@ -181,7 +191,7 @@ def upload_media(plan, rpc, *, resume=False):
     if (not isinstance(result.get('extra'), int) or result['extra'] < 0
             or not re.fullmatch('[a-f0-9]{64}', result.get('stale', ''))):
         raise ValueError('Сервер не подтвердил состав устаревших вложений.')
-    if plan_media(plan.root).sha256 != plan.sha256:
+    if plan_media(plan.root, paths=plan.selected).sha256 != plan.sha256:
         raise ValueError(_CHANGED)
     plan.verified = result.copy()
     return result

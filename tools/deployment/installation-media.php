@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-function installationMedia(string $base, array $payload): array
+function installationMedia(string $base, array $payload, bool $createOnly = false): array
 {
     clearstatcache(true);
     if (! str_ends_with($base, '/storage/app') || realpath($base) !== $base || ! is_dir($base)) {
         throw new RuntimeException('media-root');
     }
 
-    $store = new InstallationMediaStore($base);
+    $store = new InstallationMediaStore($base, $createOnly);
 
     return match ($payload['op'] ?? null) {
         'media-probe' => $store->probe($payload['files']),
@@ -28,7 +28,7 @@ final class InstallationMediaStore
         'library-images', 'recruitment-documents', 'resumes', 'studio-media',
     ];
 
-    public function __construct(private readonly string $base) {}
+    public function __construct(private readonly string $base, private readonly bool $createOnly = false) {}
 
     private function validate(string $name): void
     {
@@ -36,6 +36,7 @@ final class InstallationMediaStore
             || ! preg_match('~^(private|public)/(?:[A-Za-z0-9][A-Za-z0-9_-]*/)*[A-Za-z0-9][A-Za-z0-9_-]*\.([A-Za-z0-9]+)$~D', $name, $match)
             || ($match[1] === 'private' && ! in_array(explode('/', $name, 3)[1], self::CLASSES, true))
             || ! (in_array(strtolower($match[2]), ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'doc', 'docx', 'xlsx', 'csv', 'txt'], true)
+                || preg_match('~^private/recruitment-documents/[1-9][0-9]*/(?:job|application|interview|task|scorecard|offer|talent_entry|report)/[1-9][0-9]*/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.json$~D', $name)
                 || (str_starts_with($name, 'private/resumes/') && strtolower($match[2]) === 'html'))) {
             throw new RuntimeException('media-path');
         }
@@ -133,7 +134,9 @@ final class InstallationMediaStore
     private function append(string $name, string $digest, int $total, int $offset, string $block): void
     {
         $path = $this->locate($name, true);
-        $this->regular($path);
+        if ($this->regular($path) && $this->createOnly) {
+            throw new InstallationMismatch('file conflict');
+        }
         $part = $this->partial($name);
         $exists = $this->regular($part);
         if ($offset === 0 && $exists && ! unlink($part)) {
@@ -161,7 +164,26 @@ final class InstallationMediaStore
             unlink($part);
             throw new RuntimeException('media-hash');
         }
-        if ((str_starts_with($name, 'public/') && ! chmod($part, 0644)) || ! rename($part, $path)) {
+        if (str_starts_with($name, 'public/') && ! chmod($part, 0644)) {
+            throw new RuntimeException('media-mode');
+        }
+        if ($this->createOnly) {
+            $reservation = @fopen($path, 'xb');
+            if (! $reservation) {
+                $detail = strtolower(error_get_last()['message'] ?? '');
+                foreach (['quota exceeded', 'no space left', 'file exists', 'permission denied'] as $issue) {
+                    if (str_contains($detail, $issue)) {
+                        throw new InstallationMismatch('file reservation '.$issue);
+                    }
+                }
+                throw new InstallationMismatch('file reservation failed');
+            }
+            fclose($reservation);
+        }
+        if (! rename($part, $path)) {
+            if ($this->createOnly) {
+                unlink($path);
+            }
             throw new RuntimeException('media-rename');
         }
     }

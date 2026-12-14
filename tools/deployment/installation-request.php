@@ -45,13 +45,18 @@ try {
     $app = require __DIR__.'/bootstrap/app.php';
     $kernel = $app->make(Kernel::class);
     $kernel->bootstrap();
-    if (! $app->isProduction() || config('database.default') !== 'sqlite' || ! request()->isSecure()
+    if (! $app->isProduction() || ! in_array(config('database.default'), ['sqlite', 'mariadb'], true) || ! request()->isSecure()
         || parse_url(config('app.url'), PHP_URL_HOST) !== '__HOST__'
         || ! is_dir(__DIR__.'/.jobboard-deploy.lock')) {
         throw new RuntimeException;
     }
     $step = 'operation';
-    $result = installationDispatch($payload, $incoming);
+    if (config('database.default') === 'mariadb') {
+        installationRequire(config('app.url') === 'https://jobboard.prus.dev' && app()->isProduction(), 'unexpected destination');
+        $result = publicationDispatch($payload);
+    } else {
+        $result = installationDispatch($payload, $incoming);
+    }
     echo json_encode(['ok' => true, 'result' => $result], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 } catch (Throwable $failure) {
     echo json_encode(['ok' => false, 'stage' => $step, 'class' => get_class($failure), 'line' => $failure->getLine(),

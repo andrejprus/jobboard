@@ -15,6 +15,7 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 require __DIR__.'/merge-release-data.php';
 require __DIR__.'/installation-records.php';
+require __DIR__.'/installation-workspace.php';
 
 try {
     $request = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
@@ -31,14 +32,18 @@ try {
 
             return;
         }
-        if ($request['op'] === 'inspect') {
+        if (in_array($request['op'], ['inspect', 'workspace'], true)) {
             installationRequire(! SqliteForeignKeyViolation::query()->exists() && SqliteIntegrityCheck::passes(), 'source integrity');
-            installationRequire(! deploymentDataQuery($db, 'contact_messages')->exists(), 'encrypted contacts require a separate transfer');
+            if ($request['op'] === 'inspect') {
+                installationRequire(! deploymentDataQuery($db, 'contact_messages')->exists(), 'encrypted contacts require a separate transfer');
+            }
             $migrator = app('migrator');
             $files = array_keys($migrator->getMigrationFiles(database_path('migrations')));
             $ran = $migrator->getRepository()->getRan();
             installationRequire(! array_diff($files, $ran) && ! array_diff($ran, $files), 'apply the outstanding migrations before publishing');
-            echo installationJson(installationManifest($db, $destination));
+            echo installationJson($request['op'] === 'workspace'
+                ? publicationExport($db, $destination, $request['paired'], $request['profiles'], $request['catalog'])
+                : installationManifest($db, $destination));
 
             return;
         }

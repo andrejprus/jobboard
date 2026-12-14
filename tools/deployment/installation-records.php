@@ -21,7 +21,7 @@ function installationOverview(Connection $database): array
 {
     $schema = $database->getSchemaBuilder();
     $counts = [];
-    foreach ($schema->getTables('main') as $table) {
+    foreach ($schema->getTables($database->getDriverName() === 'sqlite' ? 'main' : $database->getDatabaseName()) as $table) {
         $name = $table['name'];
         $counts[$name] = deploymentDataQuery($database, $name)->count();
     }
@@ -37,7 +37,7 @@ function installationOverview(Connection $database): array
         'administrators' => User::query()->where('is_admin', true)->count(),
         'owners' => User::query()->where('is_admin', true)->where('admin_level', AdminLevel::Owner)->count(),
         'accounts_with_2fa' => User::query()->whereNotNull('two_factor_confirmed_at')->count(),
-        'foreign_keys_valid' => ! SqliteForeignKeyViolation::query()->exists(),
+        'foreign_keys_valid' => $database->getDriverName() === 'sqlite' ? ! SqliteForeignKeyViolation::query()->exists() : deploymentMysqlIntegrity($database),
         'space_available' => (int) @disk_free_space(base_path()),
     ];
 }
@@ -50,7 +50,7 @@ function installationSchema(Connection $db): array
 {
     $schema = $db->getSchemaBuilder();
     $tables = [];
-    foreach ($schema->getTables('main') as $table) {
+    foreach ($schema->getTables($db->getDriverName() === 'sqlite' ? 'main' : $db->getDatabaseName()) as $table) {
         $name = $table['name'];
         if ($name === 'migrations' || preg_match('/^(geography_city_search|job_listing_search)(?:_|$)/D', $name)) {
             continue;
