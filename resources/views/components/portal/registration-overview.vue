@@ -1,9 +1,9 @@
 <script setup>
-defineProps(['roles', 'labels', 'lang', 'target']);
+defineProps(['roles', 'labels', 'lang', 'target', 'breadcrumbs']);
 </script>
 
 <template>
-  <main id="portal-page-content" class="ui-container registration-overview py-8" data-size="page" data-padded="true">
+  <LayoutsPage :breadcrumbs="breadcrumbs" id="portal-page-content" class="ui-container registration-overview py-8" data-size="page" data-padded="true">
     <header class="registration-intro">
       <div>
         <div class="flex items-center gap-3">
@@ -64,5 +64,5 @@ defineProps(['roles', 'labels', 'lang', 'target']);
         <UiAction icon="help-circle" data-variant="secondary" :href="route('web.public.faq', lang)">{{ labels['public.faq.all'] }}</UiAction>
       </UiSection>
     </div>
-  </main>
+  </LayoutsPage>
 </template>

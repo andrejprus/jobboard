@@ -255,7 +255,7 @@ final class JobQuery
             ])->values()->all();
     }
 
-    /** @return list<array{title: string, path: string}> */
+    /** @return list<array{title: string, path: string, icon: string}> */
     public function taxonomyLinks(JobListing $job, string $locale): array
     {
         if (! $this->seo->indexable($job)) {
@@ -275,7 +275,8 @@ final class JobQuery
 
             return [
                 'title' => ReferenceCatalog::label($label, $locale, fallbackName: $entry->name),
-                'path' => route('web.discovery.taxonomy', ['kind' => $node['kind']->value, 'entry' => $entry->id], absolute: false),
+                'icon' => $node['kind']->breadcrumbIcon(),
+                'path' => $node['kind']->pagePath($entry->id),
             ];
         }, $taxonomy);
     }

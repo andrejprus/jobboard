@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { registerCandidate, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { registerCandidate, signIn, horizontalOverflow, selectInterfaceLanguage, expectPageReadyForContrast } from './helpers';
 
 test('a vacancy presents its sections, related vacancies and mobile actions', async ({ browserName, context, page }) => {
     const nativeClipboard = browserName === 'chromium';
@@ -22,9 +22,11 @@ test('a vacancy presents its sections, related vacancies and mobile actions', as
     await registerCandidate(page, `vacancy-detail-${browserName}@example.test`);
     await page.goto(path);
 
-    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
-    expect(await page.locator('head script[type="application/ld+json"]').evaluateAll((scripts) =>
-        scripts.some(({ textContent }) => JSON.parse(textContent)['@type'] === 'JobPosting'))).toBe(false);
+    // The active fixture has an available employer, a workplace and a real application flow.
+    await expect(page.locator('meta[name=robots][content*="noindex"]')).toHaveCount(0);
+    const posting = await page.locator('head script[type="application/ld+json"]').evaluateAll((scripts) =>
+        scripts.map(({ textContent }) => JSON.parse(textContent)).find(data => data['@type'] === 'JobPosting'));
+    expect(posting).toMatchObject({ title: job.title, url: new URL(path, page.url()).href });
 
     const breadcrumbs = page.getByRole('navigation', { name: 'Vacancy navigation' });
     await expect(breadcrumbs.getByText(job.title)).toHaveAttribute('aria-current', 'page');
@@ -115,6 +117,7 @@ test('the signed-in vacancy page passes the desktop accessibility audit', async 
     await signIn(page, 'seeker', `/jobs/${job.slug}`);
     await expect(page.getByTestId('job-detail-header')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Work schedule' })).toBeVisible();
+    await expectPageReadyForContrast(page);
     const accessibility = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);
@@ -144,13 +147,13 @@ test('a vacancy with a legacy work format follows the selected locale', async ({
     const response = await page.request.get('/api/v1/public/jobs?q=Platform+Engineer+E2E');
     const { data: [job] } = await response.json();
     const path = `/jobs/${job.slug}`;
-    await page.route((url) => url.pathname === `/api${path}`, async (route) => {
-        const response = await route.fetch();
-        const payload = await response.json();
-        payload.data.type = 'Remote';
-        delete payload.data.form.work_format;
-        await route.fulfill({ response, json: payload });
-    });
+    const apiPath = '/api' + path;
+    const vacancy = await page.request.get(apiPath);
+    expect(vacancy.ok()).toBe(true);
+    const payload = await vacancy.json();
+    payload.data.type = 'Remote';
+    delete payload.data.form.work_format;
+    await page.route(url => url.pathname === apiPath, route => route.fulfill({ json: payload }));
     await page.goto(path);
     const header = page.getByTestId('job-detail-header');
     await expect(header.getByText('Remote', { exact: true })).toBeVisible();

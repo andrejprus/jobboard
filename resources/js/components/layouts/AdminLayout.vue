@@ -1,4 +1,5 @@
 <script setup>
+import { workspaceBreadcrumbs } from '@/modules/audiences/workspaceBreadcrumbs';
 import NavigationLink from '@/components/navigation/NavigationLink.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { computed, nextTick, provide, watch } from 'vue';
@@ -38,10 +39,11 @@ watch(() => route.fullPath, async () => {
         document.getElementById('main')?.focus();
     }
 });
+const breadcrumbs = computed(() => workspaceBreadcrumbs(route, { sections: sections.value }, language.text));
 </script>
 
 <template>
-  <WorkspaceLayout audience="admin" :labels="copy.layout" :drawer-open="drawerOpen">
+  <WorkspaceLayout :breadcrumbs="breadcrumbs" audience="admin" :labels="copy.layout" :drawer-open="drawerOpen">
     <template #overlay="{ collapsed }">
       <div v-if="drawerOpen" class="admin-backdrop workspace-backdrop fixed inset-0 layer-menu lg:hidden" aria-hidden="true" data-test="drawer-backdrop" @click="hideDrawer({ restoreFocus: true })" />
 

@@ -1,7 +1,10 @@
 <script setup>
+import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
+import { provideBreadcrumbs } from '@/components/navigation/pageBreadcrumbs';
 import UiButton from '@/components/ui/UiButton.vue';
 import '../../../scss/layouts/_workspaces.scss';
 import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { RouterView } from 'vue-router';
 import FlashNotice from '@/components/feedback/FlashNotice.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -15,9 +18,20 @@ const props = defineProps({
     audience: { type: String, required: true },
     labels: { type: Object, required: true },
     drawerOpen: Boolean,
+    breadcrumbs: { type: Array, required: true },
 });
 const flash = useFlashStore();
-const { text: t } = useLanguageStore();
+const route = useRoute();
+const language = useLanguageStore();
+const { text: t } = language;
+const trail = provideBreadcrumbs(() => {
+    const home = { label: t('navigation.public.home'), icon: 'home', to: { name: 'home' } };
+    const items = [home, ...props.breadcrumbs];
+    if (typeof route.query?.lang !== 'string') return items;
+    return items.map(item => item.to ? {
+        ...item, to: { ...item.to, query: { lang: language.current, ...item.to.query } },
+    } : item);
+});
 const platform = usePlatformUi();
 const collapsedOverride = ref(null);
 const collapsed = computed(() => collapsedOverride.value ?? platform.settings.ui_sidebar_default === 'collapsed');
@@ -47,6 +61,7 @@ const collapsed = computed(() => collapsedOverride.value ?? platform.settings.ui
         <div class="workspace-content">
           <slot name="before-main" />
           <main id="main" tabindex="-1" :class="`${audience}-main`" class="min-w-0 focus:outline-none">
+            <UiBreadcrumbs v-bind="trail" class="workspace-trail" />
             <FlashNotice class="mb-4" :notices="flash.items" :label="t('navigation.notifications', labels.notices)"
               :dismiss-label="t('navigation.dismissNotice', labels.dismissNotice)" @dismiss="flash.dismiss" />
             <slot name="before-page" />

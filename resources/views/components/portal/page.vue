@@ -3,7 +3,7 @@ defineProps(['page', 'labels', 'lang', 'history']);
 </script>
 
 <template>
-  <main id="portal-page-content" class="ui-container space-y-5 py-8" data-size="page" data-padded="true" :lang="page.tab ? 'lt' : null">
+  <LayoutsPage :breadcrumbs="page.breadcrumbs" id="portal-page-content" class="ui-container space-y-5 py-8" data-size="page" data-padded="true" :lang="page.tab ? 'lt' : null">
     <template v-if="page.tab">
       <header class="changelog-header">
         <h1 id="changelog-title" class="changelog-line gap-3 text-page-title">
@@ -43,5 +43,5 @@ defineProps(['page', 'labels', 'lang', 'history']);
       <UiAction v-if="page.path === 'register/candidate' || page.path === 'register/employer'" icon="help-circle"
         data-variant="secondary" :href="route('web.public.faq', lang)">{{ labels['public.faq.all'] }}</UiAction>
     </template>
-  </main>
+  </LayoutsPage>
 </template>

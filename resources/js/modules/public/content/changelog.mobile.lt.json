@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-21",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 2.1 versiją. Puslapio viršuje bakstelėkite ankstesnio skyriaus pavadinimą, kad į jį grįžtumėte. Šalis atpažinsite iš vėliavų."
+                },
+                {
                     "id": "android-release-20",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 2.0 versiją. Pereinant į kitą puslapį turinys pasikeičia tolygiai, o ekrano viršuje matysite įkėlimo juostą."

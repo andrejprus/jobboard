@@ -1,4 +1,5 @@
 <script setup>
+import { useBreadcrumbs } from '@/components/navigation/pageBreadcrumbs';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -38,6 +39,12 @@ const error = ref('');
 const errorState = ref('error');
 const loading = ref(true);
 const retry = ref(0);
+useBreadcrumbs(items => ({
+    items: [...items.slice(0, -1), {
+        label: company.value?.name ?? (error.value ? label('unavailable') : label('loading')),
+        icon: error.value && !company.value ? 'error' : 'companies',
+    }],
+}));
 const openingsPanel = useTemplateRef('openingsPanel');
 const profile = computed(() => company.value?.profile ?? {});
 const published = computed(() => company.value?.sections ?? {});

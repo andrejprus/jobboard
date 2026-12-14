@@ -15,6 +15,7 @@ use App\Queries\Jobs\PublicJobDiscovery;
 use App\Queries\Seo\ReferenceSeoCatalog;
 use App\Services\JobCategories\OccupationPaths;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Services\Localization\ManagedLanguage;
 use App\Support\PublicPage;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
@@ -29,6 +30,7 @@ final class JobDiscoveryPageController
         ReferenceSeoCatalog $references,
         PublicTaxonomy $taxonomy,
         OccupationRecommendations $recommendations,
+        ManagedLanguage $languages,
         ?JobDiscoveryKind $kind = null,
         ?int $entry = null,
     ): Response {
@@ -96,12 +98,18 @@ final class JobDiscoveryPageController
                 'title' => ReferenceCatalog::label($profession, $locale),
                 'path' => JobDiscoveryKind::Professions->pagePath($profession->id),
             ])->all() : [];
-        $breadcrumbs = [['title' => __('seo.pages.home_link'), 'url' => $seo->localizedUrl(route('web.public.home', absolute: false), $locale)]];
-        $breadcrumbs[] = ['title' => $geographic ? __('seo.discovery.locations') : __('seo.discovery.categories'), 'url' => $seo->localizedUrl($root, $locale)];
+        $labels = $languages->publishedPageEntries($locale, ['navigation', 'jobs']);
+        $breadcrumbs = [['title' => $labels['navigation.public.home'], 'url' => $seo->localizedUrl(route('web.public.home', absolute: false), $locale)]];
+        $breadcrumbs[] = ['title' => $labels[$geographic ? 'jobs.discovery.locations' : 'jobs.discovery.categories'], 'icon' => $geographic ? 'location' : 'category', 'url' => $seo->localizedUrl($root, $locale)];
         $variables = ['location' => $geographic ? $title : '', 'jobs_count' => $page['jobs_count'], 'count' => $page['jobs_count']];
         foreach ($hierarchy as $ancestor) {
             $item = JobDiscoveryResource::node($ancestor['kind'], $ancestor['entry'], $locale);
-            $breadcrumbs[] = ['title' => $item['name'], 'url' => $seo->localizedUrl($ancestor['kind']->pagePath($item['id']), $locale)];
+            $breadcrumbs[] = [
+                'title' => $item['name'],
+                'url' => $seo->localizedUrl($ancestor['kind']->pagePath($item['id']), $locale),
+                'flag' => $ancestor['kind'] === JobDiscoveryKind::Countries ? PublicPage::countryFlag($item['country_code']) : null,
+                'icon' => $ancestor['kind']->breadcrumbIcon(),
+            ];
             $token = match ($ancestor['kind']) {
                 JobDiscoveryKind::Categories => 'category',
                 JobDiscoveryKind::Subcategories => 'subcategory',

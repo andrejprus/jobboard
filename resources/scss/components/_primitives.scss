@@ -369,38 +369,6 @@ form .ui-button[type='submit']:not(.ui-icon-button) {
   text-align: center;
 }
 
-.ui-breadcrumbs {
-  min-inline-size: 0;
-  @include ui.secondary-text;
-
-  ol {
-    @include ui.centered-row($wrap: wrap);
-    gap: var(--ui-space-1) var(--ui-space-2);
-  }
-
-  li, li > :is(a, span) {
-    @include ui.centered-row(space-2, $display: inline-flex);
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-
-  li > :is(a, span) { min-block-size: var(--ui-control-height-compact); }
-
-  li > a:hover { color: var(--ui-color-primary-hover); }
-
-  .ui-breadcrumb-separator {
-    flex: none;
-    color: var(--ui-color-text-muted);
-  }
-
-  [aria-current='page'] {
-    color: var(--ui-color-text);
-    font-weight: var(--ui-weight-semibold);
-  }
-}
-
 .ui-pagination [aria-current] {
   @include ui.selected;
 }

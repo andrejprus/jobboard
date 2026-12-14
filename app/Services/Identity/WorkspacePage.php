@@ -97,7 +97,7 @@ final readonly class WorkspacePage
             if ($company && $request->has('company_id')) {
                 $parameters['company_id'] = $company->getKey();
             }
-            $links[] = [
+            $links[$page] = [
                 'title' => $this->title($labels, $area, $page),
                 'url' => route('web.workspace', $parameters, false),
                 'current' => $page === $path,
@@ -117,8 +117,100 @@ final readonly class WorkspacePage
             'description' => $allowed ? $this->description($labels, $area, $path, $user) : null,
             'counts' => $allowed ? $this->counts($area, $path, $pages, $labels, $user, $company) : [],
             'menu' => $labels['navigation.menu.title'],
-            'links' => $links,
+            'links' => array_values($links),
+            'breadcrumbs' => $this->breadcrumbs($labels, $area, $path, $title, $allowed ? $links : []),
         ]);
+    }
+
+    /** Reuse the authorized links, including their validated company and locale. */
+    private function breadcrumbs(array $labels, string $area, string $path, string $title, array $links): array
+    {
+        $lang = request()->query->has('lang') ? ['lang' => app()->getLocale()] : [];
+        $trail = [['title' => $labels['navigation.public.home'], 'url' => route('web.public.home', $lang, false)]];
+        if (! $links) {
+            return [...$trail, ['title' => $title, 'icon' => 'warning']];
+        }
+
+        if (isset($links['dashboard'])) {
+            $trail[] = [
+                'title' => $labels["navigation.workspace.$area"],
+                'url' => $links['dashboard']['url'],
+                'icon' => $area === 'employer' ? 'jobs' : $area,
+            ];
+            if ($path === 'dashboard') {
+                return $trail;
+            }
+        }
+
+        $parent = match (true) {
+            in_array($path, ['saved-searches/matches', 'alerts'], true) => 'saved-searches',
+            str_starts_with($path, 'jobs/') => 'jobs',
+            $path === 'candidates/compare', str_starts_with($path, 'applications/') => 'candidates',
+            str_starts_with($path, 'candidates/') => 'candidate-search',
+            default => null,
+        };
+        if ($parent && isset($links[$parent])) {
+            $trail[] = [...$links[$parent], 'icon' => $this->breadcrumbIcon($area, $parent)];
+        }
+
+        $title = match ($path) {
+            'sessions' => $labels['auth.browserSessions'],
+            'jobs/new' => $labels['common.ui.create-vacancy'],
+            'candidates/compare' => $labels['employer.ui.compare-applicant-scorecards'],
+            'alerts' => $labels['common.ui.resume-alerts'],
+            default => str_starts_with($path, 'candidates/') ? $labels['common.ui.candidate'] : $title,
+        };
+        $trail[] = ['title' => $title, 'icon' => $this->breadcrumbIcon($area, $path)];
+
+        return $trail;
+    }
+
+    private function breadcrumbIcon(string $area, string $path): string
+    {
+        return match ($path) {
+            'users', 'candidate-lists' => 'candidates',
+            'candidates' => $area === 'admin' ? 'candidate-search' : 'candidates',
+            'company' => 'companies',
+            'applications' => 'document',
+            'translations' => 'languages',
+            'translation-dictionaries', 'talent-pool' => 'portfolio',
+            'translation-terminology' => 'documents',
+            'platform-quality' => 'lucide:chart-bar',
+            'moderation' => 'security',
+            'faq' => 'help',
+            'geography' => 'map',
+            'contact-messages' => 'email',
+            'references' => 'database',
+            'themes' => 'palette',
+            'content', 'page-sections' => 'layout',
+            'sessions' => 'lucide:laptop',
+            'audit-log' => 'audit',
+            'avatar-media' => 'photo-album',
+            'resumes' => 'resume',
+            'seo', 'recommendations', 'saved-searches/matches' => 'search',
+            'recommended-candidates' => 'candidate-search',
+            'favorite-candidates' => 'favorites',
+            'preferences' => 'advanced-search',
+            'saved-searches' => $area === 'employer' ? 'notifications' : 'filters',
+            'interviews' => 'interview',
+            'offers' => 'offer',
+            'onboarding' => 'tasks',
+            'alerts' => 'notifications',
+            'pipeline' => 'ats',
+            'reports' => 'report-analytics',
+            'jobs/new' => 'add',
+            'jobs/drafts' => 'draft',
+            'candidates/compare' => 'comparison',
+            'profile' => 'candidate',
+            default => match (true) {
+                str_ends_with($path, '/matches') => 'candidate-search',
+                str_ends_with($path, '/edit') => 'edit',
+                str_starts_with($path, 'jobs/') => 'jobs',
+                str_starts_with($path, 'candidates/') => 'candidate',
+                str_starts_with($path, 'applications/') => 'document',
+                default => $path,
+            },
+        };
     }
 
     private function destination(Request $request, User $user): array

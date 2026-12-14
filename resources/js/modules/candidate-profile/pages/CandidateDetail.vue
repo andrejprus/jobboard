@@ -1,4 +1,5 @@
 <script setup>
+import { useBreadcrumbs } from '@/components/navigation/pageBreadcrumbs';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRecordList from '@/components/data-display/UiRecordList.vue';
@@ -30,6 +31,11 @@ const auth = useAuthStore();
 const language = useLanguageStore();
 const { text: t } = language;
 const candidate = ref(null);
+useBreadcrumbs(items => ({
+    items: candidate.value?.name
+        ? [...items.slice(0, -1), { label: candidate.value.name, icon: 'candidate' }]
+        : items,
+}));
 const resumes = ref([]);
 const invitationOpen = ref(false);
 const error = ref('');

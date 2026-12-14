@@ -3,7 +3,7 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
 </script>
 
 <template>
-  <main id="public-page-content" :data-job-search="routeIs('web.public.jobs') ? 'true' : null" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
+  <LayoutsPage :breadcrumbs="content.breadcrumbs" id="public-page-content" :data-job-search="routeIs('web.public.jobs') ? 'true' : null" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
     <PublicHeader :content="content" :lang="lang" :android-release="androidRelease" />
     <PublicBody :content="content" />
     <PublicEurope v-if="content.europe" :groups="content.europe" :labels="labels" :lang="lang" />
@@ -65,5 +65,5 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
       :params="{ ...lang, ...(content.pagination_query ?? {}) }"
     />
     <PublicNavigation :lang="lang" />
-  </main>
+  </LayoutsPage>
 </template>

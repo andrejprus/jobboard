@@ -1,0 +1,49 @@
+// The same navigation is rendered by Laravel, the Vue layouts and the offline shell.
+.ui-breadcrumbs, .ui-context-path {
+  min-inline-size: 0;
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-secondary);
+  line-height: var(--ui-line-control, 1.5);
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-1) var(--ui-space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li, li > :is(a, span) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    unicode-bidi: isolate;
+  }
+
+  li > :is(a, span) { min-block-size: var(--ui-control-height-compact); }
+  li > a {
+    color: var(--ui-color-text-secondary);
+    text-decoration: none;
+    border-radius: var(--ui-radius-sm);
+    &:is(:hover, :focus-visible) { color: var(--ui-color-primary-hover); }
+  }
+
+  svg, img { flex: none; }
+  .ui-breadcrumb-separator { color: var(--ui-color-text-muted); }
+
+  [aria-current='page'] {
+    color: var(--ui-color-text);
+    font-weight: var(--ui-weight-semibold, 600);
+    svg { color: var(--ui-color-primary); }
+  }
+}
+
+.page-trail { padding-block-start: var(--ui-space-2); }
+.workspace-trail { margin-block-end: var(--ui-space-3); }
+.recovery-shell > .ui-breadcrumbs { margin-block: var(--ui-space-4); }

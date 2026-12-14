@@ -157,10 +157,22 @@ emit('database/data/icons/reference-categories.php',
 const historyIcons = new Set(['changelog.lt.json', 'changelog.mobile.lt.json']
     .flatMap(file => json('resources/js/modules/public/content/' + file))
     .flatMap(day => Object.values(day.sections).flat().map(entry => entry.icon)));
+// The first HTML needs the same glyphs as the Vue menus, even if a changelog entry is removed.
+const breadcrumbIcons = [
+    ...Object.values(json('database/data/navigation/public.json').links).map(link => link.icon),
+    'admin', 'candidate', 'jobs', 'companies', 'email', 'help', 'messages', 'location', 'map', 'settings',
+    'smartphone', 'website', 'document', 'verification', 'notifications', 'team', 'layout', 'audit', 'database',
+    'filters', 'favorites', 'interview', 'resume', 'palette', 'edit', 'documents', 'photo', 'error', 'warning',
+    'offer', 'candidate-search', 'add', 'ats', 'portfolio', 'draft', 'tasks', 'comparison', 'analytics', 'monitoring',
+    'backup', 'photo-album', 'statistics', 'security', 'advanced-search', 'report-analytics', 'password', 'key',
+    'lucide:chart-bar', 'lucide:laptop', 'lucide:network', 'lucide:accessibility', 'lucide:globe',
+    'lucide:shield-exclamation-point', 'lucide:shield-alert', 'lucide:building-2', 'lucide:clipboard-list',
+    'lucide:monitor-check', 'lucide:chart-no-axes-combined', 'lucide:database-backup', 'lucide:columns-3', 'lucide:kanban',
+];
 const viewIcons = {
-    ...Object.fromEntries([...historyIcons].sort().map(key => {
+    ...Object.fromEntries([...new Set([...historyIcons, ...breadcrumbIcons])].sort().map(key => {
         const slug = identifiers.get(key)?.slice(7).replace(/-filled$/u, '');
-        assert(native.has(slug), 'Unknown changelog icon ' + key);
+        assert(native.has(slug), 'Unknown server-rendered icon ' + key);
         return [key, native.get(slug).exportName];
     })),
     ...Object.fromEntries(categoryCodes.map(([key, code]) => [code, categories[key]])),

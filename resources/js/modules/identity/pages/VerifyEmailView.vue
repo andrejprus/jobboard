@@ -1,4 +1,5 @@
 <script setup>
+import { useBreadcrumbs } from '@/components/navigation/pageBreadcrumbs';
 import UiText from '@/components/ui/UiText.vue';
 import { pagePath } from '../../../router/pagePath.ts';
 import { Cabinet } from '@/generated/enums';
@@ -49,6 +50,9 @@ async function resend() {
 }
 
 const { text: t } = useLanguageStore();
+useBreadcrumbs(items => ({
+    items: confirmed.value ? [{ label: t('auth.emailVerified'), icon: 'verification' }] : items,
+}));
 </script>
 
 <template>

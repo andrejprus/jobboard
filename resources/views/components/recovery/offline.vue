@@ -3,6 +3,7 @@ defineProps(['title', 'snapshot', 'generatedAt', 'jobs']);
 </script>
 
 <template>
+  <RecoveryBreadcrumbs :locale="appLocale()" :title="title" :icon="snapshot ? 'jobs' : 'lucide:globe'" />
   <div class="recovery-panel">
     <h1 class="recovery-title">{{ title }}</h1>
     <template v-if="snapshot">

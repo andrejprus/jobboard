@@ -32,8 +32,8 @@ final class SeoLandingPageController
             ->pluck('locale')->all();
         $breadcrumbs = [
             ['title' => __('seo.pages.home_link'), 'url' => $seo->localizedUrl(route('web.public.home', absolute: false), $locale)],
-            ['title' => __('seo.pages.jobs_title'), 'url' => $seo->localizedUrl(route('web.public.jobs', absolute: false), $locale)],
-            ['title' => $landing->title, 'url' => $seo->localizedUrl($path, $locale)],
+            ['title' => __('seo.pages.jobs_title'), 'icon' => 'jobs', 'url' => $seo->localizedUrl(route('web.public.jobs', absolute: false), $locale)],
+            ['title' => $landing->title, 'icon' => 'search', 'url' => $seo->localizedUrl($path, $locale)],
         ];
         $indexable = $landing->indexable && $listings->isNotEmpty() && ! $request->isSearchVariant();
         $list = $listings->values()->map(fn ($job, int $index): array => [

@@ -471,9 +471,9 @@ describe('shared workspace', () => {
 
         // navigation landmarks are labelled differently
         const navLabels = (w) => w.findAll('nav').filter((n) => !n.element.closest('header, footer')).map((n) => n.attributes('aria-label'));
-        expect(navLabels(a.wrapper)).toEqual(['Admin navigation']);
-        expect(navLabels(e.wrapper)).toEqual(['Employer navigation']);
-        expect(navLabels(c.wrapper)).toEqual(['Candidate sections', 'Candidate sections (bottom bar)']);
+        expect(navLabels(a.wrapper)).toEqual(['Admin navigation', 'Breadcrumbs']);
+        expect(navLabels(e.wrapper)).toEqual(['Employer navigation', 'Breadcrumbs']);
+        expect(navLabels(c.wrapper)).toEqual(['Candidate sections', 'Breadcrumbs', 'Candidate sections (bottom bar)']);
 
         // The global navigation and focus target are shared by all workspaces.
         for (const [audience, { wrapper }] of [['admin', a], ['employer', e], ['candidate', c]]) {

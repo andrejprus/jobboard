@@ -3,7 +3,7 @@ defineProps(['content', 'lang']);
 </script>
 
 <template>
-  <main id="public-page-content" class="ui-container policy-page py-8" data-size="page" data-padded="true" aria-labelledby="legal-document-title">
+  <LayoutsPage :breadcrumbs="content.breadcrumbs" id="public-page-content" class="ui-container policy-page py-8" data-size="page" data-padded="true" aria-labelledby="legal-document-title">
     <header class="policy-banner">
       <div class="policy-title">
         <span class="policy-mark"><LucideIcon :name="content.policy.icon" class="size-8" /></span>
@@ -34,5 +34,5 @@ defineProps(['content', 'lang']);
         </UiAction>
       </nav>
     </div>
-  </main>
+  </LayoutsPage>
 </template>

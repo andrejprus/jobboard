@@ -75,8 +75,8 @@ const descriptors = {
 const flagLabels = { is_active: 'active', allows_direct_cities: 'direct', is_capital: 'capital', is_regional_capital: 'regionalCapital' };
 const fields = ['name', 'native_name', ...kindDefinition[props.kind].fields, 'sort_order'];
 const flags = ['is_active', ...kindDefinition[props.kind].flags];
-const crumbs = computed(() => [{ label: text('title') }, ...props.trail.map((row) => ({
-    label: geographicName(row), country: 'phone_code' in row ? row.code : undefined,
+const crumbs = computed(() => [{ label: text('title'), icon: 'map' }, ...props.trail.map((row) => ({
+    label: geographicName(row), icon: 'location', country: 'phone_code' in row ? row.code : undefined,
 }))]);
 const languages = computed(() => new Intl.DisplayNames([locale.value], { type: 'language' }));
 const translationLocales = computed(() => {
@@ -144,7 +144,7 @@ async function submit() {
         :close-label="text('close')" :busy="busy" @close="emit('close')">
         <UiForm :validation-route="edit ? 'audience.admin.geography.update' : 'audience.admin.geography.store'"
             :validation-route-params="{ kind: kindDefinition[kind].route }" :validation-values="values" class="space-y-4" @submit="submit">
-            <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
+            <UiBreadcrumbs context :items="crumbs" :label="text('breadcrumb')" />
             <FormErrorSummary :errors="errors" :field-ids="{ country_id: 'geography-editor-country', region_id: 'geography-editor-region' }" focus-on-error />
             <FormField icon="location" v-if="!edit && kind !== 'country'" id="geography-editor-country" :label="text('location')" :loading="busy"
                 :error="[...(errors.country_id ?? []), ...(errors.region_id ?? [])]">

@@ -33,11 +33,11 @@ final class ReferenceSeoPageController
             ['title' => __('seo.discovery.categories'), 'url' => $seo->localizedUrl(route('web.discovery.taxonomy', absolute: false), $locale)],
         ];
         if ($position !== null) {
-            $breadcrumb[] = ['title' => ReferenceCatalog::label($position->parent, $locale),
+            $breadcrumb[] = ['title' => ReferenceCatalog::label($position->parent, $locale), 'icon' => 'jobs',
                 'url' => $seo->localizedUrl(route('web.discovery.taxonomy', ['kind' => 'professions', 'entry' => $position->parent->id], absolute: false), $locale)];
         }
         $hasOriginalCopy = $body !== '';
-        $breadcrumb[] = ['title' => $name, 'url' => $hasOriginalCopy ? PublicPage::absoluteUrl($path) : $seo->localizedUrl($path, $locale)];
+        $breadcrumb[] = ['title' => $name, 'icon' => $skill ? 'skills' : 'jobs', 'url' => $hasOriginalCopy ? PublicPage::absoluteUrl($path) : $seo->localizedUrl($path, $locale)];
 
         return PublicPage::render([
             ...$seo->metadata($path, $name, $body ?: $intro, ! $request->isSearchVariant() && $page->isNotEmpty(),

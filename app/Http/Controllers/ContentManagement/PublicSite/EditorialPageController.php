@@ -46,8 +46,8 @@ final class EditorialPageController
         $articlePath = $editorial->url($collection, $article->slug);
         $breadcrumbs = [
             ['title' => __('seo.pages.home_link'), 'url' => $seo->localizedUrl(route('web.public.home', absolute: false), $locale)],
-            ['title' => $title, 'url' => $seo->localizedUrl($path, $locale)],
-            ['title' => $article->title, 'url' => $seo->localizedUrl($articlePath, $locale)],
+            ['title' => $title, 'icon' => 'documents', 'url' => $seo->localizedUrl($path, $locale)],
+            ['title' => $article->title, 'icon' => 'document', 'url' => $seo->localizedUrl($articlePath, $locale)],
         ];
         $schema = [
             '@type' => $collection === 'blog' ? 'BlogPosting' : 'Article',

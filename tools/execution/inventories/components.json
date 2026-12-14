@@ -3225,6 +3225,12 @@
     "routes": []
   },
   {
+    "path": "resources/views/components/breadcrumb-item.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/views/components/breadcrumbs.vue",
     "kind": "Серверный",
     "typed": false,
@@ -3250,6 +3256,12 @@
   },
   {
     "path": "resources/views/components/documents/resume.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/layouts/page.vue",
     "kind": "Серверный",
     "typed": false,
     "routes": []
@@ -3460,6 +3472,12 @@
   },
   {
     "path": "resources/views/components/public/uzt-jobs.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/recovery/breadcrumbs.vue",
     "kind": "Серверный",
     "typed": false,
     "routes": []

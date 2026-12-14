@@ -161,6 +161,11 @@
   .job-search-sidebar .job-filter-submit { border-radius: 0 0 var(--ui-radius-lg) var(--ui-radius-lg); }
   .job-search-sidebar .ui-accordion-trigger { font-size: var(--ui-font-body); }
 
+  // Keep the focused filter above the sticky submit button and its vertical padding.
+  .job-search-sidebar .job-filter-accordion :focus {
+    scroll-margin-block-end: calc(var(--ui-control-height) + 2 * var(--ui-space-3) + var(--ui-border-width));
+  }
+
   @container job-results (width >= 21rem) {
     .job-results-header { grid-template-columns: auto minmax(0, 1fr); }
     .job-results-sort {

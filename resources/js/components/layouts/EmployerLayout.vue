@@ -1,4 +1,5 @@
 <script setup>
+import { workspaceBreadcrumbs } from '@/modules/audiences/workspaceBreadcrumbs';
 import NavigationLink from '@/components/navigation/NavigationLink.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
 import { pagePath } from '../../router/pagePath.ts';
@@ -78,10 +79,11 @@ function isNavigationActive(path, item) {
     if (item.id === 'candidates') return path === item.to || route.name === 'employer.applications.show';
     return pathIsActive(path, item.to, item);
 }
+const breadcrumbs = computed(() => workspaceBreadcrumbs(route, { sections: sections.value, company: selectedCompany.value, navSections }, language.text));
 </script>
 
 <template>
-  <WorkspaceLayout audience="employer" :labels="copy.layout">
+  <WorkspaceLayout :breadcrumbs="breadcrumbs" audience="employer" :labels="copy.layout">
     <template #navigation-toggle>
       <UiButton unstyled
         :ref="el => { panelToggle = el && '$el' in el ? el.$el : null }"

@@ -1,4 +1,5 @@
 <script setup>
+import { workspaceBreadcrumbs } from '@/modules/audiences/workspaceBreadcrumbs';
 import NavigationLink from '@/components/navigation/NavigationLink.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -35,10 +36,11 @@ const isActive = (item) => navigationItemIsActive(route.path, item);
 
 const { open: moreOpen, root: moreRoot, toggle: moreToggle, hide: hideMore, flip: flipMore } = useDisclosure();
 watch(() => route.fullPath, () => hideMore());
+const breadcrumbs = computed(() => workspaceBreadcrumbs(route, { sections: sections.value }, language.text));
 </script>
 
 <template>
-  <WorkspaceLayout audience="candidate" :labels="copy.layout">
+  <WorkspaceLayout :breadcrumbs="breadcrumbs" audience="candidate" :labels="copy.layout">
     <template #toolbar>
       <NavigationLink :to="{ name: 'candidate.dashboard' }" icon="candidate" :label="language.text('navigation.workspace.candidate', copy.layout.brand)"
         class="workspace-brand flex min-w-0 items-center gap-2" />

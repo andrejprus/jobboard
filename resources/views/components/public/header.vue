@@ -3,7 +3,6 @@ defineProps(['content', 'lang', 'androidRelease']);
 </script>
 
 <template>
-  <Breadcrumbs :items="content.breadcrumbs ?? []" />
   <header class="ui-section-flow wrap-anywhere" :class="content.directoryFlag ? 'region-heading region-initial' : ''">
     <img v-if="content.directoryFlag" class="region-map" src="/pwa/region-map.svg" alt="" width="640" height="220" />
     <h1 class="text-page-title" :lang="content.language">

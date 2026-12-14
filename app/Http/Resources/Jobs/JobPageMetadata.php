@@ -13,7 +13,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 final class JobPageMetadata extends JsonResource
 {
-    /** @param list<array{title:string, path:string}> $taxonomy */
+    /** @param list<array{title:string, path:string, icon:string}> $taxonomy */
     public function __construct(?JobListing $resource, private readonly array $taxonomy = [])
     {
         parent::__construct($resource);
@@ -41,8 +41,8 @@ final class JobPageMetadata extends JsonResource
             ? $publicPage->localizedUrl($path, app()->getLocale()) : PublicPage::absoluteUrl($path);
         $breadcrumbs = [
             ['title' => __('seo.pages.home_link'), 'url' => $link(route('web.public.home', absolute: false))],
-            ...array_map(static fn (array $node): array => ['title' => $node['title'], 'url' => $link($node['path'])], $this->taxonomy),
-            ['title' => $job->title, 'url' => PublicPage::absoluteUrl($path)],
+            ...array_map(static fn (array $node): array => ['title' => $node['title'], 'icon' => $node['icon'], 'url' => $link($node['path'])], $this->taxonomy),
+            ['title' => $job->title, 'icon' => 'jobs', 'url' => PublicPage::absoluteUrl($path)],
         ];
         $page = $publicPage->metadata(
             $path, $headTitle, $content['body'], $eligibility->indexable($job), localized: false, type: 'job',

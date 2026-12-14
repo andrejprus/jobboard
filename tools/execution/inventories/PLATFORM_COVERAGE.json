@@ -364,7 +364,7 @@
     {
       "module": "server-views",
       "pages": 0,
-      "components": 56,
+      "components": 59,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,

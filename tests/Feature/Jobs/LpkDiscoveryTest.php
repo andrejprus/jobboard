@@ -14,6 +14,7 @@ use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Seo\PublicSeoPaths;
 use App\Services\Seo\SitemapService;
 use Collator;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -94,13 +95,17 @@ final class LpkDiscoveryTest extends TestCase
         self::assertTrue(app(PublicSeoPaths::class)->targetExists($professionPath));
 
         $this->get($categoryPath.'?lang=lt')->assertOk()->assertSee($branchPath.'?lang=lt')->assertSee($professionPath.'?lang=lt');
-        $this->get($branchPath.'?lang=lt')->assertOk()->assertHeader('Content-Language', 'lt')
+        $response = $this->get($branchPath.'?lang=lt')->assertOk()->assertHeader('Content-Language', 'lt')
             ->assertSee('<title>Programinės įrangos kūrėjai, IT, programavimas ir duomenys', false)
             ->assertSee('rel="canonical" href="'.url($branchPath).'?lang=lt"', false)
             ->assertSee('hreflang="en" href="'.url($branchPath).'?lang=en"', false)
-            ->assertSee('aria-current="page">Programinės įrangos kūrėjai', false)
             ->assertSee($categoryPath.'?lang=lt')->assertSee('/jobs?'.http_build_query($filters))
             ->assertSee('/jobs/'.$job->slug.'?lang=lt')->assertSee($professionPath.'?lang=lt');
+        $document = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $current = $document->querySelector('main .ui-breadcrumbs [aria-current="page"]');
+        self::assertNotNull($current);
+        self::assertSame('Programinės įrangos kūrėjai', trim($current->textContent));
+        self::assertNotNull($current->querySelector('svg[aria-hidden="true"]'));
         $this->get($branchPath.'?lang=en')->assertOk()->assertSee('Software developers')
             ->assertSee('hreflang="lt" href="'.url($branchPath).'?lang=lt"', false);
         $this->get($branchPath.'?lang=en&page=2')->assertNotFound()->assertSee('noindex');

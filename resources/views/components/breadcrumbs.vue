@@ -7,12 +7,12 @@ defineProps(['items', 'label']);
     <ol role="list">
       <li v-for="(item, index) in items" :key="index">
         <LucideIcon v-if="index > 0" name="chevron-right" :size="16" class="ui-breadcrumb-separator rtl:rotate-180" />
-        <span v-if="index === count(items) - 1" aria-current="page">{{ item.title }}</span>
-        <UiContentLink v-else-if="item.url" purpose="breadcrumb" data-variant="muted" :href="item.url">
-          <LucideIcon v-if="index === 0 && item.title === t('seo.pages.home_link')" name="home" :size="16" />
-          {{ item.title }}
+        <UiContentLink v-if="index < count(items) - 1 && item.url" purpose="breadcrumb" data-variant="muted" :href="item.url">
+          <BreadcrumbItem :item="item" :home="index === 0" />
         </UiContentLink>
-        <span v-else>{{ item.title }}</span>
+        <span v-else :lang="item.lang" :aria-current="index === count(items) - 1 ? 'page' : null">
+          <BreadcrumbItem :item="item" :home="index === 0" />
+        </span>
       </li>
     </ol>
   </nav>

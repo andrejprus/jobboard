@@ -35,7 +35,7 @@ test('public pages expose their real content and links without JavaScript', asyn
         await expect(serverContent.getByRole('heading', { name: linkedTitle, exact: true })).toBeVisible();
 
         await page.goto('/job-locations?lang=en');
-        await serverContent.getByRole('link', { name: 'Lithuania', exact: true }).click();
+        await serverContent.getByRole('link', { name: /^Lithuania\s+Vacancies found: \d+$/u }).click();
         await expect(serverContent.getByRole('heading', { name: 'Lithuania', exact: true })).toBeVisible();
         await expect(serverContent.locator('a[href^="/job-locations/regions/"]').first()).toBeVisible();
 

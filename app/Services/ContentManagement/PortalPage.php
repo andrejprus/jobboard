@@ -25,15 +25,22 @@ final readonly class PortalPage
         if (! empty($data['publicContent']['letters'])) {
             $groups[] = 'geography';
         }
-        $labels = $data['publicLanguages']['translations']['entries'] ?? $this->languages->publishedPageEntries(app()->getLocale(), $groups);
+        $labels = (array) ($data['publicLanguages']['translations']['entries'] ?? $this->languages->publishedPageEntries(app()->getLocale(), $groups));
         $history = json_decode(file_get_contents(resource_path('js/localization/fixed/changelog.lt.json')), true, flags: JSON_THROW_ON_ERROR);
         $settings = PlatformUiSettings::publicValues(PlatformSetting::resolved());
+        $lang = request()->query->has('lang') ? ['lang' => app()->getLocale()] : [];
         $view->with('publicSettings', $settings)
-            ->with('portalLabels', (array) $labels)->with('historyLabels', $history)
+            ->with('portalLabels', $labels)->with('historyLabels', $history)
             ->with('portalHeader', $this->header($settings))
-            ->with('portalLang', request()->query->has('lang') ? ['lang' => app()->getLocale()] : []);
+            ->with('portalLang', $lang);
 
         if (! $standalone) {
+            if (isset($data['publicContent']) && ! isset($data['publicContent']['breadcrumbs'])) {
+                $content = $data['publicContent'];
+                $content['breadcrumbs'] = $this->breadcrumbs(request()->path(), $content['title'], $labels, $lang);
+                $view->with('publicContent', $content);
+            }
+
             return;
         }
 
@@ -57,7 +64,7 @@ final readonly class PortalPage
             request()->is('reset-password', 'reset-password/*') => [$labels['auth.newPasswordTitle'], $labels['auth.passwordHint']],
             ! empty($data['emailVerificationComplete']) => [$labels['auth.emailVerified'], null],
             request()->is('email/*', 'verify-email') => [$labels['auth.verifyEmail'], $labels['auth.registration.emailStep']],
-            request()->is('company-invitation/*') => [$labels['employer.team.invitationTitle'], $labels['auth.registration.companyAnswer']],
+            request()->is('company-invitation', 'company-invitation/*') => [$labels['employer.team.invitationTitle'], $labels['auth.registration.companyAnswer']],
             default => [$labels['auth.signInTitle'], $labels['auth.signInDescription']],
         };
 
@@ -67,9 +74,59 @@ final readonly class PortalPage
         }
         $view->with('pageTitle', $title)->with('portalPage', [
             'title' => $title, 'intro' => $intro, 'path' => $path,
+            'breadcrumbs' => $this->breadcrumbs($path, $title, $labels, $lang, ! empty($data['emailVerificationComplete'])),
             'tab' => $tab,
             'day' => $tab ? $this->changelogDay($tab, request()->query('date')) : null,
         ]);
+    }
+
+    /** @return list<array{title: string, url?: string, icon?: string, lang?: string}> */
+    private function breadcrumbs(string $path, string $title, array $labels, array $lang, bool $emailVerified = false): array
+    {
+        $trail = [['title' => $labels['navigation.public.home'], 'url' => route('web.public.home', $lang, false)]];
+        if ($path === '/') {
+            return $trail;
+        }
+
+        $section = explode('/', $path, 2)[0];
+        $parent = match (true) {
+            in_array($path, ['register/candidate', 'register/employer'], true) => ['navigation.register', 'register', 'web.workspace', ['cabinet' => 'register']],
+            in_array($section, ['forgot-password', 'reset-password'], true) => ['navigation.login', 'login', 'web.workspace', ['cabinet' => 'login']],
+            in_array($path, ['faq', 'report-content'], true) => ['navigation.footer.helpCenter', 'messages', 'web.info', ['info' => 'help']],
+            $path === 'jobs-in-europe' => ['navigation.public.jobs', 'jobs', 'web.public.jobs', []],
+            default => null,
+        };
+        if ($parent) {
+            [$key, $icon, $route, $parameters] = $parent;
+            $trail[] = ['title' => $labels[$key], 'icon' => $icon, 'url' => route($route, $parameters + $lang, false)];
+        }
+        $link = PublicHeaderNavigation::links()[$path] ?? null;
+        [$title, $icon] = $link ? [$labels[$link['labelKey']], $link['icon']] : match ($path) {
+            'login' => [$labels['navigation.login'], 'login'],
+            'register' => [$labels['navigation.register'], 'register'],
+            'register/candidate' => [$title, 'candidate'],
+            'register/employer' => [$title, 'companies'],
+            'jobs-in-europe' => [$title, 'website'],
+            'help' => [$title, 'messages'],
+            'faq' => [$labels['navigation.footer.help'], 'help'],
+            'report-content' => [$title, 'flag'],
+            'privacy' => [$labels['navigation.public.privacy'], 'privacy'],
+            'cookies' => [$labels['navigation.footer.cookieSettings'], 'settings'],
+            'accessibility' => [$labels['navigation.footer.accessibilityStatement'], 'accessibility'],
+            'mobile-app' => [$labels['navigation.footer.mobile'], 'smartphone'],
+            'terms' => [$labels['navigation.public.terms'], 'document'],
+            'email/verified' => [$title, $emailVerified ? 'verification' : 'email'],
+            'changelog' => [$title, 'history'],
+            default => [$title, match ($section) {
+                'email', 'verify-email', 'company-invitation' => 'email',
+                'forgot-password', 'reset-password' => 'password',
+                'blog', 'career-advice' => 'document',
+                default => 'login',
+            }],
+        };
+        $trail[] = $path === 'changelog' ? ['title' => $title, 'icon' => $icon, 'lang' => 'lt'] : compact('title', 'icon');
+
+        return $trail;
     }
 
     private function changelogDay(string $tab, mixed $date): ?array

@@ -8,7 +8,7 @@ import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
-import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
+import { useBreadcrumbs } from '@/components/navigation/pageBreadcrumbs';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -28,9 +28,12 @@ const editor = ref(null);
 const revision = ref(0);
 const exporting = ref(false);
 const exportError = ref(false);
-const crumbs = computed(() => [{ label: text('title') }, ...selected.value.map((row) => ({
-    label: geographicName(row), country: 'phone_code' in row ? row.code : undefined,
-}))]);
+useBreadcrumbs(items => ({
+    label: text('breadcrumb'),
+    items: [...items, ...selected.value.map(row => ({
+        label: geographicName(row), country: 'phone_code' in row ? row.code : undefined, icon: 'location',
+    }))],
+}));
 
 function search(value) {
     picked.value = null;
@@ -100,7 +103,6 @@ async function exportRows() {
         </AdminPageHeader>
         <UiAlert v-if="exportError" variant="danger" announce :title="text('exportError')" />
         <UiRegion class="mb-4 space-y-3">
-            <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
             <FormField icon="search" id="admin-geography-search" name="q" :label="text('search')" class="location-search-panel">
                 <FormCombobox :model-value="picked?.value" :selected-label="picked?.label ?? query" :clearable-selection="Boolean(query)"
                     :options="matches.options" :options-loading="matches.pending" :filter="false" aria-autocomplete="list"

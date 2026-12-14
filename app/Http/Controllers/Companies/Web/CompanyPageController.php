@@ -59,9 +59,11 @@ final class CompanyPageController
         $translations = $business ? array_filter($profile->translations ?? [],
             fn (array $copy): bool => filled($copy['description'] ?? null) || filled($copy['short_description'] ?? null)) : [];
         $locales = $translations === [] ? [] : array_unique([$fallbackLocale, ...array_keys($translations)]);
+        $query = $request->query->has('lang') ? ['lang' => $locale] : [];
         $breadcrumbs = [
-            ['title' => __('seo.pages.companies_title'), 'url' => PublicPage::absoluteUrl(route('web.public.companies', absolute: false))],
-            ['title' => $company->name, 'url' => PublicPage::absoluteUrl($path)],
+            ['title' => __('seo.pages.home_link'), 'url' => PublicPage::absoluteUrl(route('web.public.home', $query, false))],
+            ['title' => __('seo.pages.companies_title'), 'icon' => 'companies', 'url' => PublicPage::absoluteUrl(route('web.public.companies', $query, false))],
+            ['title' => $company->name, 'icon' => 'companies', 'url' => PublicPage::absoluteUrl($path)],
         ];
 
         return PublicPage::render([

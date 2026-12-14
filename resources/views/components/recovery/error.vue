@@ -3,6 +3,7 @@ defineProps(['details']);
 </script>
 
 <template>
+  <RecoveryBreadcrumbs :locale="details.locale" :title="details.title" :icon="details.status === 403 ? 'lucide:shield-exclamation-point' : 'error'" />
   <section class="recovery-panel recovery-scene" aria-labelledby="recovery-title">
     <div class="recovery-copy">
       <span class="recovery-code" dir="ltr">{{ details.status }}</span>

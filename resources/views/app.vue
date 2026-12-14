@@ -35,7 +35,7 @@ defineProps(['initialPublication', 'publicSettings', 'pageTitle', 'pageDescripti
         </main>
         <PortalHeader v-if="portalLabels" :navigation="portalHeader" :labels="portalLabels" :lang="portalLang" :locale="appLocale()"
           :languages="publicLanguages?.languages ?? []" :filters="publicContent?.pagination_query ?? {}" />
-        <PortalRegistrationOverview v-if="registrationRoles" :roles="registrationRoles" :labels="portalLabels"
+        <PortalRegistrationOverview v-if="registrationRoles" :breadcrumbs="portalPage.breadcrumbs" :roles="registrationRoles" :labels="portalLabels"
           :lang="portalLang" :target="{...portalLang, ...registrationReturn}" />
         <PortalSupport v-else-if="portalPage?.path === 'help' || portalPage?.path === 'report-content'" :page="portalPage" :lang="portalLang" :labels="portalLabels" />
         <PortalPage v-else-if="portalPage" :page="portalPage" :labels="portalLabels" :lang="portalLang" :history="historyLabels" />

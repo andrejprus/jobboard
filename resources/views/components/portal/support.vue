@@ -3,7 +3,7 @@ defineProps(['page', 'lang', 'labels']);
 </script>
 
 <template>
-  <main :id="page.path === 'contact' ? 'public-page-content' : 'portal-page-content'" class="ui-container policy-page support-page py-8" data-size="page" data-padded="true">
+  <LayoutsPage :breadcrumbs="page.breadcrumbs" :id="page.path === 'contact' ? 'public-page-content' : 'portal-page-content'" class="ui-container policy-page support-page py-8" data-size="page" data-padded="true">
     <header class="policy-banner support-banner">
       <div class="policy-title">
         <span class="policy-mark"><LucideIcon :name="page.path === 'help' ? 'headset' : (page.path === 'contact' ? 'mail' : 'flag')" :size="32" /></span>
@@ -36,5 +36,5 @@ defineProps(['page', 'lang', 'labels']);
       <UiAction icon="document" data-variant="ghost" :href="route('web.public.policy', { policy: 'terms', ...lang })">{{ labels['navigation.public.terms'] }}</UiAction>
       <UiAction icon="cookies" data-variant="ghost" :href="route('web.public.policy', { policy: 'cookies', ...lang })">{{ labels['navigation.footer.cookieSettings'] }}</UiAction>
     </nav>
-  </main>
+  </LayoutsPage>
 </template>

@@ -18,7 +18,7 @@ import { formatApplicationDeadline } from '@/modules/jobs/utils/jobDates';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
+import { useBreadcrumbs } from '@/components/navigation/pageBreadcrumbs';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import JobDetailActions from '../components/JobDetailActions.vue';
 import JobDetailContent from '@/components/jobs/JobDetailContent.vue';
@@ -66,15 +66,20 @@ const facts = computed(() => [
     { key: 'posted', label: t('jobs.ui.posted'), value: postedAt.value ? relativeJobDate(postedAt.value, language.current) : '' },
 ].filter(({ value }) => value));
 const breadcrumbLocale = computed(() => typeof route.query.lang === 'string' ? language.current : undefined);
-const breadcrumbs = computed(() => [
-    { id: 'home', icon: 'home', label: t('navigation.public.home'), to: { name: 'home', query: { lang: breadcrumbLocale.value } } },
-    ...(job.value?.taxonomy ? job.value.taxonomy.map((node) => ({
-        id: node.kind + '-' + node.id, label: node.name, to: discoveryLink('categories', breadcrumbLocale.value, node),
-    })) : job.value?.category && job.value?.category_id ? [{
-        id: 'category', label: job.value.category, to: { name: 'jobs', query: { category_id: job.value.category_id, lang: breadcrumbLocale.value } },
-    }] : []),
-    ...(job.value ? [{ id: 'detail', label: job.value.title }] : []),
-]);
+useBreadcrumbs(() => ({
+    label: t('jobs.detail.breadcrumbs'),
+    items: [
+        ...(job.value?.taxonomy?.length ? job.value.taxonomy.map(node => ({
+            id: node.kind + '-' + node.id, label: node.name,
+            icon: node.kind === 'professions' ? 'briefcase' : node.kind === 'subcategories' ? 'lucide:network' : 'category',
+            to: discoveryLink('categories', breadcrumbLocale.value, node),
+        })) : job.value?.category && job.value?.category_id ? [{
+            label: job.value.category, icon: 'category',
+            to: { name: 'jobs', query: { category_id: job.value.category_id, lang: breadcrumbLocale.value } },
+        }] : []),
+        { label: job.value?.title ?? t(notFound.value ? 'jobs.ui.job-not-found' : 'common.ui.vacancy'), icon: notFound.value ? 'error' : 'jobs' },
+    ],
+}));
 const ownsJob = computed(() => authStore.isEmployer && authStore.user.company?.id === job.value?.company?.id);
 const action = computed(() => ['apply', 'report'].includes(route.query.action) ? route.query.action : undefined);
 const actionRedirect = (action) => ({
@@ -227,8 +232,6 @@ function goToApplication() {
 <template>
   <UiRegion class="bg-canvas min-h-screen py-8">
     <UiRegion>
-      <UiBreadcrumbs v-if="job" :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
-
       <UiRegion v-if="loadingDetails" class="mt-6" data-test="loading">
         <StateBlock state="loading" layout="detail" :title="t('jobs.ui.loading-job')" />
       </UiRegion>

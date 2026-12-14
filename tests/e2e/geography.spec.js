@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage, expectPageReadyForContrast } from './helpers';
 import { jsonFrom } from './employer-helpers';
 
 test('admin geography discloses individual branches and supports keyboard navigation at 390 px', async ({ page }) => {
@@ -15,6 +15,7 @@ test('admin geography discloses individual branches and supports keyboard naviga
     await expect(page.getByRole('heading', { name: 'Geography' })).toBeVisible();
     const country = page.getByRole('button', { name: 'Lithuania', exact: true });
     await expect(country).toHaveAttribute('aria-expanded', 'false');
+    await expectPageReadyForContrast(page);
     const collapsed = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(collapsed.violations).toEqual([]);
     expect(requested.filter((path) => path.endsWith('/regions') || path.endsWith('/cities'))).toEqual([]);
@@ -36,6 +37,7 @@ test('admin geography discloses individual branches and supports keyboard naviga
     await expect(page.getByRole('button', { name: /Šiauliai/ }).first()).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
 
+    await expectPageReadyForContrast(page);
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
 

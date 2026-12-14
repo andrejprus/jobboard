@@ -26,6 +26,18 @@ enum JobDiscoveryKind: string
         return route($route, $entry === null ? [] : ['kind' => $this->value, 'entry' => $entry], absolute: false);
     }
 
+    public function breadcrumbIcon(): string
+    {
+        return match ($this) {
+            self::Categories => 'category',
+            self::Subcategories => 'lucide:network',
+            self::Professions => 'jobs',
+            self::Countries => 'flag',
+            self::Regions => 'map',
+            self::Cities => 'location',
+        };
+    }
+
     public function childKind(): ?self
     {
         return match ($this) {

@@ -12,7 +12,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { ApiError } from '@/api/errors';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import JobDiscoveryHeading from '../components/JobDiscoveryHeading.vue';
-import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
+import { useBreadcrumbs } from '@/components/navigation/pageBreadcrumbs';
 import UiButton from '@/components/ui/UiButton.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
@@ -66,17 +66,24 @@ const skillLinks = computed(() => (data.value?.skills ?? []).map(({ id, name }) 
     id, label: name, to: { name: 'jobs', query: { ...jobSearch.value, skills: String(id) } },
 })));
 
-const breadcrumbs = computed(() => [
-    { id: 'home', icon: 'home' as const, label: t('navigation.public.home'), to: { name: 'home', query: { lang: localizedUrl.value } } },
-    { id: props.root, label: rootTitle.value, to: discoveryLink(props.root, localizedUrl.value) },
-    ...(data.value?.hierarchy ?? []).map((node) => ({
-        id: node.kind + '-' + node.id,
-        label: node.name,
-        to: discoveryLink(props.root, localizedUrl.value, node),
-        country: node.kind === 'countries' ? node.country_code : undefined,
-    })),
-    ...(notFound.value ? [{ label: title.value }] : []),
-]);
+const nodeIcons = {
+    countries: 'flag', regions: 'map', cities: 'location',
+    categories: 'category', subcategories: 'lucide:network', professions: 'jobs',
+} as const;
+useBreadcrumbs(() => ({
+    label: t('jobs.detail.breadcrumbs'),
+    items: [
+        { label: rootTitle.value, icon: geography.value ? 'location' : 'category', to: discoveryLink(props.root, localizedUrl.value) },
+        ...(data.value?.hierarchy ?? []).map(node => ({
+            id: node.kind + '-' + node.id,
+            label: node.name,
+            icon: nodeIcons[node.kind],
+            to: discoveryLink(props.root, localizedUrl.value, node),
+            country: node.kind === 'countries' ? node.country_code : undefined,
+        })),
+        ...(notFound.value ? [{ label: title.value, icon: 'error' as const }] : []),
+    ],
+}));
 
 watch(title, (value) => { document.title = value; }, { immediate: true });
 onBeforeUnmount(() => {
@@ -147,7 +154,6 @@ function changePage(next: number) {
 
 <template>
     <UiRegion class="min-w-0 space-y-6 py-5 sm:py-6">
-        <UiBreadcrumbs :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
         <JobDiscoveryHeading :title="title" :node="activeNode" :hierarchy="data?.hierarchy ?? []" :geography="geography && (!entry || Boolean(activeNode))"
                 :locale="localizedUrl" :show-jobs="Boolean(data && (data.jobs_count || geography))" :job-search="jobSearch"
                 :jobs-count="data?.jobs_count" :place-count="data?.children.length">
