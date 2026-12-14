@@ -77,7 +77,7 @@ function requestCopy(row: FaqQuestion) {
                     <UiRegion layout="actions">
                         <UiButton icon="lucide:arrow-up" size="sm" variant="ghost" :disabled="disabled || categoryIndex <= 0" @click="moveCategory(-1)">{{ t('admin.faq.categoryUp') }}</UiButton>
                         <UiButton icon="lucide:arrow-down" size="sm" variant="ghost" :disabled="disabled || categoryIndex + 1 >= groups.length" @click="moveCategory(1)">{{ t('admin.faq.categoryDown') }}</UiButton>
-                        <UiButton icon="delete" variant="ghost" size="sm" :disabled="disabled" @click="pending = 'category'">{{ t('admin.faq.removeCategory') }}</UiButton>
+                        <UiButton icon="delete" variant="ghost" size="sm" :disabled="disabled" aria-haspopup="dialog" @click="pending = 'category'">{{ t('admin.faq.removeCategory') }}</UiButton>
                     </UiRegion>
                 </div>
             </UiDisclosure>
@@ -91,13 +91,14 @@ function requestCopy(row: FaqQuestion) {
                 <UiButton icon="lucide:arrow-up" variant="ghost" size="sm" :disabled="disabled || index === 0" @click="move(-1)">{{ t('candidate.ui.move-up') }}</UiButton>
                 <UiButton icon="lucide:arrow-down" variant="ghost" size="sm" :disabled="disabled || index === rows.length - 1" @click="move(1)">{{ t('candidate.ui.move-down') }}</UiButton>
                 <UiButton icon="delete" variant="ghost" size="sm" :disabled="disabled || rows.length < 2"
+                    :aria-haspopup="current.question.trim() || current.answer.trim() ? 'dialog' : undefined"
                     @click="current.question.trim() || current.answer.trim() ? pending = 'question' : remove()">{{ t('common.ui.remove') }}</UiButton>
             </UiRegion>
         </fieldset>
         <UiConfirmDialog v-if="pending" open :title="t('common.ui.confirm-removal')"
             :description="pending === 'category' ? category + ' · ' + t('admin.faq.keepQuestions') : current.question || current.answer"
-            :confirm-label="t('common.ui.remove')" @cancel="pending = null" @confirm="confirmRemoval" />
+            confirm-icon="delete" :confirm-label="t('common.ui.remove')" @cancel="pending = null" @confirm="confirmRemoval" />
         <UiConfirmDialog v-if="translation" open :title="t('admin.translations.copySource')" :description="translation.question"
-            :confirm-label="t('admin.translations.copySource')" variant="primary" @cancel="translation = null" @confirm="copy(translation); translation = null" />
+            confirm-icon="lucide:copy" :confirm-label="t('admin.translations.copySource')" variant="primary" @cancel="translation = null" @confirm="copy(translation); translation = null" />
     </div>
 </template>

@@ -1,4 +1,6 @@
 <script setup>
+import { useConfirmation } from '@/composables/useConfirmation';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import TranslatorAccessForm from '../components/TranslatorAccessForm.vue';
@@ -27,6 +29,7 @@ import { useLanguageStore } from '@/stores/language';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import { download } from '../download';
 
+const { confirmation, runConfirmed, dismiss } = useConfirmation();
 const auth = useAuthStore();
 const languages = useAdminQuery((signal) => listManagedLanguages({ signal }));
 const interfaceLanguage = useLanguageStore();
@@ -77,15 +80,22 @@ function edit(row) {
     if (row.code && canImportLegacy.value) readVersion();
 }
 
-async function run(action, errors) {
+async function run(action, errors, afterSave) {
     busy.value = true;
     error.value = '';
     if (errors) errors.value = {};
     try {
         await action();
+        // A failed refresh must not offer to repeat an already committed import.
+        if (afterSave) {
+            try { await afterSave(); }
+            catch (failure) { error.value = errorMessage(failure); }
+        }
     } catch (failure) {
         if (errors) errors.value = validationErrors(failure);
-        error.value = failure?.response ? errorMessage(failure) : failure.message || errorMessage(failure);
+        if (errors && Object.keys(errors.value).length) dismiss();
+        error.value = errorMessage(failure);
+        return error.value;
     } finally {
         busy.value = false;
     }
@@ -101,33 +111,69 @@ function readVersion(version) {
     });
 }
 
+const changingDefault = computed(() => model.is_default && !selected.value?.is_default);
+const disabling = computed(() => selected.value?.active && !model.active);
+const languageName = row => row?.native_name || row?.name || row?.code;
+
 function saveLanguage() {
+    if (busy.value) return;
+    if (!changingDefault.value && !disabling.value) return persistLanguage();
+    void runConfirmed(() => ({
+        title: uiText(disabling.value ? 'admin.ui.inactive' : 'admin.ui.default-language'),
+        description: disabling.value ? [languageName(model), uiText('confirmation.admin.disableLanguage')].join(' · ')
+            : [languageName(languages.data.value?.find(row => row.is_default)), languageName(model)].filter(Boolean).join(' → '),
+        confirmLabel: uiText('candidate.settings.saveLanguage'), confirmIcon: 'languages',
+        variant: disabling.value ? 'danger' : 'primary',
+    }), persistLanguage);
+}
+
+function persistLanguage() {
     return run(async () => {
         const { code, ...settings } = model;
         const labels = Object.fromEntries(Object.entries(settings.labels).filter(([, label]) => label.trim()));
         const response = await saveManagedLanguage(encodeURIComponent(code), { ...settings, labels });
         selected.value = response.data;
         newLanguage.value = false;
+    }, languageErrors, async () => {
         await Promise.all([languages.load(), interfaceLanguage.refresh()]);
         if (canImportLegacy.value) {
-            const translations = await loadTranslation(encodeURIComponent(code));
+            const translations = await loadTranslation(encodeURIComponent(model.code));
             translation.value = translations.data;
             importText.value = JSON.stringify(translations.data.entries, null, 2);
         }
-    }, languageErrors);
+    });
 }
 
-async function saveAccess() {
+function saveAccess() {
+    if (grantBusy.value || !canManageAccess.value) return;
+    const { userId, locales, domains } = grant;
+    const scope = { locales: [...locales], domains: [...domains] };
+    const name = code => languageName(languages.data.value?.find(row => row.code === code)) ?? code;
     grantSaved.value = false;
+    void runConfirmed(() => ({
+        title: uiText('translations.settings.translator_access'),
+        description: [
+            uiText('translations.settings.account_id') + ' ' + userId,
+            scope.locales.map(name).join(', ') || uiText('admin.dashboard.allLanguages'),
+            scope.domains.map(value => uiText('enums.translation_domain.' + value + '.label')).join(', ') || uiText('admin.translations.allDomains'),
+            uiText('confirmation.admin.grant'),
+        ].join(' · '),
+        confirmLabel: uiText('translations.settings.save_access'), confirmIcon: 'security', variant: 'primary',
+    }), () => canManageAccess.value && persistAccess(userId, scope));
+}
+
+async function persistAccess(userId, scope) {
     grantError.value = '';
     grantErrors.value = {};
     grantBusy.value = true;
     try {
-        await saveTranslatorGrant(grant.userId, { locales: grant.locales, domains: grant.domains });
+        await saveTranslatorGrant(userId, scope);
         grantSaved.value = true;
     } catch (failure) {
         grantErrors.value = validationErrors(failure);
+        if (Object.keys(grantErrors.value).length) dismiss();
         grantError.value = errorMessage(failure);
+        return grantError.value;
     } finally {
         grantBusy.value = false;
     }
@@ -148,18 +194,26 @@ async function readFile(file) {
 }
 
 function importTranslations() {
-    return run(async () => {
-        let map;
-        try {
-            map = JSON.parse(importText.value);
-            if (!map || Array.isArray(map) || typeof map !== 'object') throw new Error();
-        } catch {
-            throw new Error(interfaceLanguage.text('admin.languages.invalidJson'));
-        }
-        translation.value = (await publishTranslation(encodeURIComponent(model.code), { entries: map })).data;
+    if (busy.value || !canImportLegacy.value) return;
+    let entries;
+    try {
+        entries = JSON.parse(importText.value);
+        if (!entries || Array.isArray(entries) || typeof entries !== 'object') throw new Error();
+    } catch {
+        error.value = uiText('admin.languages.invalidJson');
+        return;
+    }
+    const code = model.code;
+    void runConfirmed(() => ({
+        title: uiText('admin.ui.import-as-new-version'),
+        description: [languageName(selected.value), uiText('confirmation.admin.import', undefined, { count: Object.keys(entries).length })].join(' · '),
+        confirmLabel: uiText('admin.ui.import-as-new-version'), confirmIcon: 'import', variant: 'primary',
+    }), () => canImportLegacy.value && run(async () => {
+        translation.value = (await publishTranslation(encodeURIComponent(code), { entries })).data;
+    }, importErrors, async () => {
         await Promise.all([languages.load(), interfaceLanguage.refresh()]);
-        selected.value = languages.data.value?.find((language) => language.code === model.code) ?? selected.value;
-    }, importErrors);
+        selected.value = languages.data.value?.find((language) => language.code === code) ?? selected.value;
+    }));
 }
 
 function exportTranslations() {
@@ -184,7 +238,7 @@ onMounted(languages.load);
     </UiDataTable>
     <UiCard variant="surface" as="div" v-if="selected" class="ui-editor-inline space-y-5">
       <UiForm validation-route="audience.admin.languages.update" class="ui-editor-form" @submit="saveLanguage">
-        <FormErrorSummary :errors="languageErrors" focus-on-error />
+        <FormErrorSummary v-if="!confirmation.open" :errors="languageErrors" focus-on-error />
         <UiRegion class="ui-editor-grid">
           <FormField icon="languages" name="code" :label="uiText('admin.ui.locale')" :error="languageErrors.code" :loading="busy" required><FormInput v-model.trim="model.code" :disabled="!newLanguage" maxlength="42" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="model.code" /></template></FormInput></FormField>
           <UiEditorFields :fields="editorFields" :values="model" :errors="languageErrors" :busy="busy" @change="changeField" />
@@ -194,7 +248,7 @@ onMounted(languages.load);
         </UiRegion>
         <LocalizedLanguageNames v-model="model.labels" :languages="languages.data.value ?? []" :busy="busy" :errors="languageErrors" />
         <UiRegion class="ui-editor-actions">
-          <UiButton icon="save" :loading="busy" type="submit">{{ uiText('candidate.settings.saveLanguage') }}</UiButton>
+          <UiButton icon="save" :loading="busy" type="submit" :aria-haspopup="changingDefault || disabling ? 'dialog' : undefined">{{ uiText('candidate.settings.saveLanguage') }}</UiButton>
         </UiRegion>
       </UiForm>
       <StateBlock v-if="canImportLegacy && busy && !translation && !newLanguage" state="loading" />
@@ -206,5 +260,6 @@ onMounted(languages.load);
     <TranslatorAccessForm v-if="canManageAccess" v-model:user-id="grant.userId" v-model:locales="grant.locales"
       v-model:domains="grant.domains" :languages="languages.data.value ?? []" :busy="grantBusy"
       :error="grantError" :errors="grantErrors" :saved="grantSaved" :submit="saveAccess" />
+    <UiConfirmDialog v-bind="confirmation" />
   </UiRegion>
 </template>

@@ -29,7 +29,7 @@ const date = (value) => formatDate(value, { dateStyle: 'medium', timeStyle: 'sho
         </div>
         <span class="grid size-9 shrink-0 place-items-center rounded-full bg-surface-muted text-sm font-semibold tabular-nums text-strong"
           :aria-label="t('auth.browserSessions')">{{ sessions.length }}</span>
-        <UiButton icon="logout" v-if="hasOthers" type="button" variant="secondary" :disabled="!!busy" @click="$emit('end')">
+        <UiButton icon="logout" v-if="hasOthers" type="button" aria-haspopup="dialog" variant="secondary" :disabled="!!busy" @click="$emit('end')">
           {{ t('auth.endOtherSessions') }}
         </UiButton>
       </header>
@@ -50,7 +50,7 @@ const date = (value) => formatDate(value, { dateStyle: 'medium', timeStyle: 'sho
             <span v-if="session.current" class="inline-flex items-center gap-2 rounded-full bg-success-surface px-3 py-1 text-xs font-medium text-success">
               <UiIcon name="success" size="inline" />{{ t('auth.currentSession') }}
             </span>
-            <UiButton icon="logout" v-else type="button" variant="secondary" size="sm" :disabled="!!busy" @click="$emit('end', session.id)">
+            <UiButton icon="logout" v-else type="button" aria-haspopup="dialog" variant="secondary" size="sm" :disabled="!!busy" @click="$emit('end', session)">
               {{ t('auth.endSession') }}
             </UiButton>
           </div>

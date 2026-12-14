@@ -101,12 +101,12 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
 
     await menu();
     await modal.getByText('Close', { exact: true }).click();
-    await modal.getByRole('button', { name: 'Apply action', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Close', exact: true }).click();
     await expect(main.getByTestId('status-badge').filter({ hasText: 'Closed' })).toBeVisible();
 
     await menu();
     await modal.getByRole('button', { name: 'Archive', exact: true }).click();
-    await modal.getByRole('button', { name: 'Apply action', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(main.getByTestId('status-badge').filter({ hasText: 'Archived' })).toBeVisible();
     await main.getByRole('link', { name: 'Operations E2E Alpha', exact: true }).click();
     await expect(main.getByRole('heading', { name: 'Operations E2E Alpha', exact: true })).toBeVisible();

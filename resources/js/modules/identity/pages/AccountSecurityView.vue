@@ -1,4 +1,7 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
+import { useDraftGuard } from '@/composables/useDraftGuard';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -20,6 +23,8 @@ import { useLanguageStore } from '@/stores/language';
 import { changeTwoFactor, readTwoFactor } from '../api';
 import FormPasswordInput from '@/components/forms/FormPasswordInput.vue';
 
+const prompts = useConfirmation();
+const { confirmation, ask } = prompts;
 const auth = useAuthStore();
 const { text: t } = useLanguageStore();
 const enabled = ref(null);
@@ -31,6 +36,11 @@ const busy = ref(false);
 const disabledNotice = ref(false);
 const problem = ref('');
 const errors = ref({});
+useDraftGuard(() => recoveryCodes.value.length > 0, () => busy.value, prompts, () => ({
+    title: t('auth.factor.recoveryTitle'), description: t('auth.factor.recoveryHint'),
+    confirmLabel: t('auth.factor.done'), confirmIcon: 'confirm', variant: 'primary',
+}));
+
 const codeNeeded = computed(() => enabled.value || Boolean(secret.value));
 const validationRoute = computed(() => enabled.value ? 'auth.two-factor.recovery'
     : secret.value ? 'auth.two-factor.confirm' : 'auth.two-factor.setup');
@@ -59,9 +69,24 @@ function resetCredentials() {
     errors.value = {};
 }
 
+function chooseAction(event) {
+    if (!enabled.value || event.isComposing || event.target.tagName !== 'INPUT') return;
+    event.preventDefault();
+    event.currentTarget.querySelector('button[value="recovery-codes"]')?.focus();
+}
+
 async function change(event) {
     if (busy.value) return;
-    const action = enabled.value ? event.submitter?.value ?? 'recovery-codes' : secret.value ? 'confirm' : 'setup';
+    const action = enabled.value ? event.submitter?.value : secret.value ? 'confirm' : 'setup';
+    if (enabled.value) {
+        if (!['disable', 'recovery-codes'].includes(action)) return;
+        const disable = action === 'disable';
+        const label = disable ? 'auth.factor.disable' : 'auth.factor.replace';
+        if (!await ask(() => ({
+            title: t(label), confirmLabel: t(label), confirmIcon: disable ? 'reject' : 'key',
+            description: t(disable ? 'confirmation.account.disable' : 'confirmation.account.replace'),
+        }))) return;
+    }
     const data = codeNeeded.value ? { ...form } : { password: form.password };
     busy.value = true;
     errors.value = {};
@@ -132,7 +157,7 @@ onMounted(load);
             <FormInput icon="key" :model-value="secret" dir="ltr" autocomplete="off" :spellcheck="false" readonly @focus="$event.target.select()" />
           </FormField>
         </UiRegion>
-        <UiForm :validation-route="validationRoute" :validation-values="form" class="security-form" :aria-busy="busy" @submit="change">
+        <UiForm :validation-route="validationRoute" :validation-values="form" class="security-form" @keydown.enter="chooseAction" :aria-busy="busy" @submit="change">
           <FormField icon="password" id="password" name="password" :label="t('common.password')" :error="errors.password" required>
             <FormPasswordInput :key="validationRoute" v-model="form.password" :username="auth.user?.email" autocomplete="current-password" maxlength="1024" />
           </FormField>
@@ -143,8 +168,8 @@ onMounted(load);
           </FormField>
           <UiRegion class="security-actions">
             <template v-if="enabled">
-              <UiButton icon="key" type="submit" value="recovery-codes" variant="secondary" :disabled="busy">{{ t('auth.factor.replace') }}</UiButton>
-              <UiButton icon="reject" type="submit" value="disable" variant="danger" :disabled="busy">{{ t('auth.factor.disable') }}</UiButton>
+              <UiButton icon="key" type="submit" aria-haspopup="dialog" value="recovery-codes" variant="secondary" :disabled="busy">{{ t('auth.factor.replace') }}</UiButton>
+              <UiButton icon="reject" type="submit" aria-haspopup="dialog" value="disable" variant="danger" :disabled="busy">{{ t('auth.factor.disable') }}</UiButton>
             </template>
             <template v-else>
               <UiButton :icon="secret ? 'security' : 'smartphone'" size="lg" type="submit" :loading="busy">{{ t(secret ? 'auth.factor.enable' : 'auth.factor.start') }}</UiButton>
@@ -155,4 +180,5 @@ onMounted(load);
       </UiRegion>
     </UiCard>
   </UiRegion>
+  <UiConfirmDialog v-bind="confirmation" />
 </template>

@@ -110,7 +110,7 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     await expect(main.getByRole('textbox', { name: 'Job title', exact: true })).toBeVisible();
     await secondCard.getByRole('button', { name: 'Remove', exact: true }).click();
     const removed = responseFor(page, 'DELETE', `${entryApi}/${second.id}`);
-    await secondCard.getByRole('button', { name: 'Confirm removal', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm removal', exact: true }).click();
     expect((await removed).status()).toBe(204);
     await expect(secondCard).toHaveCount(0);
     await expect(main.getByRole('textbox', { name: 'Job title', exact: true })).toHaveCount(0);

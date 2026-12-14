@@ -1,4 +1,6 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -11,6 +13,7 @@ import { statusLabel } from '@/composables/candidateWorkspace';
 import { interviewTypeKey, interviewStatusKey } from '@/modules/interviews/labels';
 import { displayDate, safeAvatar } from '@/modules/messaging/schemas/chatData.js';
 
+const { confirmation, ask } = useConfirmation();
 const props = defineProps({
     context: Object,
     partner: { type: Object, default: () => ({}) },
@@ -20,7 +23,23 @@ const props = defineProps({
     blockBusy: Boolean,
     blockError: String,
 });
-defineEmits(['block']);
+const emit = defineEmits(['block']);
+function toggleBlock() {
+    if (props.blockBusy || !props.context || props.legacy) return;
+    if (props.context.blocked_by_me) {
+        emit('block');
+        return;
+    }
+    const contact = props.partner.id;
+    const name = props.partner.name;
+    ask(() => ({
+        title: uiText('messages.ui.block-contact'),
+        description: [name, uiText('confirmation.account.block')].filter(Boolean).join(' · '),
+        confirmLabel: uiText('messages.ui.block-contact'), confirmIcon: 'security',
+    })).then((accepted) => {
+        if (accepted && !props.blockBusy && props.context && !props.context.blocked_by_me && props.partner.id === contact && props.partner.name === name) emit('block');
+    });
+}
 const job = computed(() => props.context?.job);
 const candidate = computed(() => props.context?.candidate);
 const application = computed(() => props.context?.application);
@@ -88,10 +107,11 @@ const typeByFormat = {
             <p v-if="blockError" role="alert" class="text-sm wrap-anywhere text-danger">{{ blockError }}</p>
             <UiButton type="button" :disabled="blockBusy"
                 variant="secondary"
-                data-test="block-contact" @click="$emit('block')">
+                :aria-haspopup="context.blocked_by_me ? undefined : 'dialog'" data-test="block-contact" @click="toggleBlock">
                 <UiIcon name="security" size="button" />
                 {{ blockBusy ? uiText('common.saving') : (context.blocked_by_me ? uiText('messages.ui.unblock-contact') : uiText('messages.ui.block-contact')) }}
             </UiButton>
         </div>
     </div>
+    <UiConfirmDialog v-bind="confirmation" />
 </template>

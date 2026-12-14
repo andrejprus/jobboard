@@ -1,4 +1,6 @@
 <script setup>
+import { useCandidateEditor } from '@/modules/candidate-profile/useCandidateEditor';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
@@ -54,7 +56,19 @@ const errors = ref({});
 const problem = ref('');
 const notice = ref('');
 const pending = ref(false);
-const confirming = ref(null);
+const initialDraft = ref('');
+function draftKey() {
+    // Switching an existing file off and back on leaves the editor clean.
+    const { remove_document, remove_asset_ids, ...values } = draft.value;
+    if (remove_document) values.remove_document = true;
+    if (remove_asset_ids?.length) values.remove_asset_ids = remove_asset_ids;
+    return JSON.stringify(values);
+}
+const { confirmation, canLeave, ask, runConfirmed } = useCandidateEditor(
+    () => Boolean(editor.value && initialDraft.value !== draftKey()),
+    // Once the write succeeds the editor closes. A list refresh must not eat the next navigation.
+    () => Boolean(editor.value && pending.value),
+);
 const editorFields = computed(() => new Set([
     ...category.value.fields.map(({ key }) => key), 'country_code', 'region_id', 'city_id', 'remove_document', 'remove_asset_ids',
 ]));
@@ -91,18 +105,21 @@ const entryGroups = computed(() => {
     ].filter(({ records, legacy }) => records.length || legacy.length);
 });
 
-function start(record = null, defaults = {}) {
-    trigger = document.activeElement;
-    confirming.value = null;
+async function start(record = null, defaults = {}) {
+    const source = document.activeElement;
+    if (editor.value && !await canLeave()) return;
+    trigger = source;
     errors.value = {};
     problem.value = '';
     notice.value = '';
     editor.value = record ?? { id: null };
     draft.value = { ...(props.type === 'portfolio' ? { visibility: 'private' } : {}), ...record?.details, ...defaults };
+    initialDraft.value = draftKey();
     nextTick(() => editorTitle.value?.focus());
 }
 
 async function cancelEdit() {
+    if (!await canLeave()) return;
     editor.value = null;
     problem.value = '';
     await nextTick();
@@ -130,18 +147,21 @@ function multipart(type, values, editing) {
 }
 
 async function run(action, messageKey) {
-    if (pending.value) return;
+    if (pending.value) return false;
     pending.value = true;
     errors.value = {};
     problem.value = '';
     notice.value = '';
     try {
-        if (await action() !== false) notice.value = t(messageKey);
+        if (await action() === false) return false;
+        notice.value = t(messageKey);
+        return true;
     } catch (reason) {
         const issues = validationErrors(reason);
         errors.value = Object.fromEntries(Object.entries(issues)
             .filter(([path]) => editorFields.value.has(path.split('.')[0].replace(/_document$/, ''))));
         problem.value = failure(reason, t('errors.saveFailed'));
+        return false;
     } finally {
         pending.value = false;
     }
@@ -158,6 +178,7 @@ async function savePortfolioImage(image) {
     }, 'candidate.records.saved');
 }
 
+const removingFiles = computed(() => Boolean(draft.value.remove_document || draft.value.remove_asset_ids?.length));
 const localIssues = computed(() => narrativeLengthErrors(category.value.fields, draft.value, t));
 
 async function save() {
@@ -169,6 +190,14 @@ async function save() {
         return;
     }
 
+    if (removingFiles.value) {
+        const names = editor.value.assets?.filter((item) => draft.value.remove_asset_ids?.includes(item.id)).map((item) => item.name);
+        if (!await ask(() => ({
+            title: t('confirmation.account.removeAttachments'),
+            description: [names?.join(', '), t('confirmation.account.removeFile')].filter(Boolean).join(' · '),
+            confirmLabel: t('candidate.ui.save-value1', undefined, { value1: category.value.singular }), confirmIcon: 'save',
+        }))) return;
+    }
     await run(async () => {
         const editing = editor.value.id;
         const path = editing ? apiRoutes.audienceCandidateProfileEntriesUpdate(editing) : apiRoutes.audienceCandidateProfileEntriesStore();
@@ -187,15 +216,21 @@ async function save() {
     }, 'candidate.records.saved');
 }
 
-async function remove() {
-    await run(async () => {
-        const id = confirming.value;
-        await deleteProfileEntry(id);
-        if (editor.value?.id === id) editor.value = null;
-        confirming.value = null;
-        await refresh(entries.value?.length === 1 ? Math.max(1, meta.value.current_page - 1) : meta.value.current_page);
-        emit('saved');
-    }, 'candidate.records.removed');
+function requestRemoval(record, title) {
+    const attached = record.document_url || record.assets?.length;
+    runConfirmed(() => ({
+        title: t('candidate.ui.remove-this-value1', undefined, { value1: category.value.singular }),
+        description: [title || category.value.title, attached && t('confirmation.account.removeFile')].filter(Boolean).join(' · '),
+        confirmLabel: t('common.ui.confirm-removal'), confirmIcon: 'delete',
+    }), async () => {
+        const removed = await run(async () => {
+            await deleteProfileEntry(record.id);
+            if (editor.value?.id === record.id) editor.value = null;
+            await refresh(entries.value?.length === 1 ? Math.max(1, meta.value.current_page - 1) : meta.value.current_page);
+            emit('saved');
+        }, 'candidate.records.removed');
+        return removed || problem.value;
+    });
 }
 
 function canMove(index, direction) {
@@ -281,7 +316,7 @@ function fieldId(path) {
             </FormGroup>
             <UiRegion class="ui-editor-actions">
                 <UiButton icon="close" variant="secondary" :disabled="pending" @click="cancelEdit">{{ t('editor.cancel') }}</UiButton>
-                <UiButton icon="save" type="submit" :disabled="pending">{{ t('candidate.ui.save-value1', undefined, { value1: category.singular }) }}</UiButton>
+                <UiButton icon="save" type="submit" :aria-haspopup="removingFiles ? 'dialog' : undefined" :disabled="pending">{{ t('candidate.ui.save-value1', undefined, { value1: category.singular }) }}</UiButton>
             </UiRegion>
         </UiForm>
 
@@ -293,10 +328,9 @@ function fieldId(path) {
         <UiTimeline v-else-if="type === 'work'" :items="entries" :label="category.title">
             <template #marker><span class="ui-timeline-icon mt-3 p-1"><UiIcon name="jobs" /></span></template>
             <template #default="{ item, index }">
-                <ProfileEntryCard :id="`candidate-work-${item.id}`" tabindex="-1" :record="item" :category="category.singular" :busy="pending"
-                    :confirming="confirming === item.id" :can-move-up="canMove(index, -1)" :can-move-down="canMove(index, 1)"
-                    @move-up="move(index, -1)" @move-down="move(index, 1)" @edit="start(item)" @remove="confirming = item.id"
-                    @confirm="remove" @cancel="confirming = null" />
+                <ProfileEntryCard :id="`candidate-work-${item.id}`" tabindex="-1" :record="item" :busy="pending"
+                    :can-move-up="canMove(index, -1)" :can-move-down="canMove(index, 1)"
+                    @move-up="move(index, -1)" @move-down="move(index, 1)" @edit="start(item)" @remove="requestRemoval(item, $event)" />
             </template>
         </UiTimeline>
         <div v-else class="space-y-4">
@@ -304,9 +338,8 @@ function fieldId(path) {
                 <UiHeading as="h3" v-if="group.labelKey" class="mb-2 text-card-title">{{ t(group.labelKey) }}</UiHeading>
                 <ol class="space-y-3">
                     <li v-for="record in group.records" :key="record.id">
-                        <ProfileEntryCard :record="record" :category="category.singular" :skills="skills" :busy="pending"
-                            :confirming="confirming === record.id" @edit="start(record)" @remove="confirming = record.id"
-                            @confirm="remove" @cancel="confirming = null" />
+                        <ProfileEntryCard :record="record" :skills="skills" :busy="pending"
+                            @edit="start(record)" @remove="requestRemoval(record, $event)" />
                     </li>
                     <li v-for="skill in group.legacy" :key="`legacy-${skill.id}`" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-subtle bg-canvas p-4">
                         <span class="font-medium">{{ skill.name }}</span>
@@ -317,4 +350,5 @@ function fieldId(path) {
         </div>
         <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy || pending" size="md" compact @update:page="refresh" />
     </section>
+    <UiConfirmDialog v-bind="confirmation" />
 </template>

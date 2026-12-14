@@ -1,4 +1,6 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useCompanyChanges } from '@/components/companies/useCompanyChanges';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRecordList from '@/components/data-display/UiRecordList.vue';
@@ -16,7 +18,7 @@ import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput, FormSelect } from '@/components/forms';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { createTalentPool, removeTalentPoolMember, saveTalentPoolMember } from '@/modules/talent-pool/api';
-import { computed, defineAsyncComponent, reactive, ref } from 'vue';
+import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -25,7 +27,7 @@ import { useLanguageStore } from '@/stores/language';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { formatDate, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { formatDate, panel, primaryButton, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
@@ -38,7 +40,13 @@ const { data: entries, meta: entryMeta, loading: entriesLoading, error: entriesE
     () => list.value ? apiRoutes.audienceEmployerTalentPoolEntries(list.value) : null, { filters: () => ({ page: entryPage.value }) },
 );
 const { data: applications } = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { filters: () => ({ per_page: 50 }) });
-const { saving, notice, problem, errors, submit } = useOperation();
+const { saving, notice, problem, errors, submit, submitChange, confirmation } = useCompanyChanges();
+watch(() => params.value.company_id, () => {
+    selectList(null);
+    page.value = 1;
+    problem.value = '';
+    notice.value = '';
+});
 const validation = useFieldValidation(errors);
 const listDraft = reactive({ name: '', category: '' });
 const emptyEntry = { application_id: '', tags: '', note: '', retain_until: '', remind_at: '' };
@@ -95,10 +103,20 @@ function selectApplication() {
     entryDraft.note = entry?.note_document ?? entry?.note ?? '';
 }
 
-function remove(application) {
-    submit(async () => {
-        await removeTalentPoolMember(list.value, application, { params: params.value });
-        await loadEntries();
+function remove(entry) {
+    const pool = list.value;
+    const company = params.value.company_id;
+    const name = lists.value?.find(item => item.id === pool)?.name;
+    submitChange(() => ({
+        title: uiText('common.actions.removeNamed', undefined, { name: entry.candidate_name }),
+        description: [name, uiText('confirmation.hiring.removeTalent')].filter(Boolean).join(' · '),
+        confirmLabel: uiText('common.ui.remove'), confirmIcon: 'delete',
+    }), async () => {
+        await removeTalentPoolMember(pool, entry.application_id, { params: params.value });
+        if (company !== params.value.company_id || pool !== list.value) return;
+        if (entryDraft.application_id === entry.application_id) resetEntry();
+        if (entryPage.value > 1 && entries.value?.length === 1) entryPage.value--;
+        else await loadEntries();
     }, uiText('employer.talentPool.candidateRemoved'));
 }
 
@@ -154,7 +172,7 @@ const applicationOptions = computed(() => [
                   <UiText inherit v-if="entry.remind_at" class="mt-1 text-xs text-muted">{{ uiText('employer.ui.reminder-value1', undefined, { value1: (formatDate(entry.remind_at)) }) }}</UiText>
                 </UiRegion>
               </UiRegion>
-              <UiButton variant="secondary" type="button" :class="secondaryButton" :disabled="saving" @click="remove(entry.application_id)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}</UiButton>
+              <UiButton variant="secondary" type="button" :class="secondaryButton" :disabled="saving" aria-haspopup="dialog" @click="remove(entry)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}</UiButton>
               <RecruitmentDocuments class="w-full" subject="talent_entry" :owner="entry.id" :company-id="params.company_id" />
             </UiRecordList>
             <UiPagination class="mt-4" :page="entryMeta.current_page ?? entryPage" :last-page="entryMeta.last_page" size="md" compact @update:page="entryPage = $event" />
@@ -187,4 +205,5 @@ const applicationOptions = computed(() => [
       <StateBlock v-else :title="uiText('employer.ui.select-a-list')" :message="uiText('employer.talentPool.selectListHint')" />
     </UiRegion>
   </WorkspaceStatus>
+  <UiConfirmDialog v-bind="confirmation" />
 </template>

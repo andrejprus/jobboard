@@ -1,14 +1,16 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useCompanyChanges } from '@/components/companies/useCompanyChanges';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { CompanyInvitationStatus } from '@/generated/enums';
-import { ref, watch } from 'vue';
+import { inject, ref, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { revokeCompanyInvitation } from '@/modules/companies/api';
-import { formatDate, panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
+import { formatDate, panel, useWorkspaceData } from '@/composables/employerWorkspace';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
@@ -20,7 +22,8 @@ const invitationPage = ref(1);
 const historyPage = ref(1);
 const invitations = useWorkspaceData(apiRoutes.audienceEmployerTeamInvitationsIndex(), { filters: () => ({ page: invitationPage.value }) });
 const history = useWorkspaceData(apiRoutes.audienceEmployerTeamHistory(), { filters: () => ({ page: historyPage.value }) });
-const { saving, notice, problem, submit } = useOperation();
+const company = inject('selectedEmployerCompany', ref(null));
+const { saving, notice, problem, submitChange, confirmation } = useCompanyChanges();
 const statuses = {
     [CompanyInvitationStatus.Pending]: 'employer.team.pending',
     [CompanyInvitationStatus.Accepted]: 'employer.team.accepted',
@@ -39,7 +42,11 @@ watch(() => props.revision, () => {
 });
 
 function revoke(invitation) {
-    submit(async () => {
+    submitChange(() => ({
+        title: t('employer.team.revoke'),
+        description: [company.value?.name, invitation.email, t('confirmation.hiring.revoke')].filter(Boolean).join(' · '),
+        confirmLabel: t('employer.team.revoke'), confirmIcon: 'status-cancelled',
+    }), async () => {
         await revokeCompanyInvitation(invitation.id, { params: invitations.params.value });
         await Promise.all([invitations.load(), history.load()]);
     }, t('employer.team.revokedEvent'));
@@ -58,7 +65,7 @@ function revoke(invitation) {
               <p class="font-medium">{{ invitation.email }}</p>
               <p class="text-sm text-secondary">{{ t(statuses[invitation.status]) }} · {{ formatDate(invitation.expires_at) }}</p>
             </div>
-            <UiButton icon="reject" v-if="invitation.status === CompanyInvitationStatus.Pending" variant="secondary" :disabled="saving" @click="revoke(invitation)">{{ t('employer.team.revoke') }}</UiButton>
+            <UiButton icon="reject" v-if="invitation.status === CompanyInvitationStatus.Pending" variant="secondary" :disabled="saving" aria-haspopup="dialog" @click="revoke(invitation)">{{ t('employer.team.revoke') }}</UiButton>
           </li>
         </ul>
         <UiPagination class="mt-4" :page="invitations.meta.value.current_page ?? invitationPage" :last-page="invitations.meta.value.last_page" size="md" compact @update:page="invitationPage = $event" />
@@ -82,5 +89,6 @@ function revoke(invitation) {
         <UiPagination class="mt-4" :page="history.meta.value.current_page ?? historyPage" :last-page="history.meta.value.last_page" size="md" compact @update:page="historyPage = $event" />
       </WorkspaceStatus>
     </section>
+    <UiConfirmDialog v-bind="confirmation" />
   </UiRegion>
 </template>

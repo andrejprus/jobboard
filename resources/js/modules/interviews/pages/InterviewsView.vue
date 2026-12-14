@@ -1,4 +1,6 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRecordList from '@/components/data-display/UiRecordList.vue';
@@ -15,10 +17,11 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { useLanguageStore } from '@/stores/language';
 import UiPagination from '@/components/navigation/UiPagination.vue';
-import { button, card, input, primary, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
+import { button, card, input, moment, primary, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 import CandidateInterviewSummary from '../components/CandidateInterviewSummary.vue';
 import { browserZone, interviewInstant, nextInterviewMinute } from '../clock';
 
+const { confirmation, runConfirmed } = useConfirmation();
 const route = useRoute();
 const language = useLanguageStore();
 const proposing = ref(null);
@@ -36,6 +39,13 @@ const { notice, issue, saving, mutate } = useMutation();
 watch(() => route.query, () => refresh());
 const responsive = (entry) => InterviewStatusUpcoming.includes(entry.status) && new Date(entry.starts_at) > new Date();
 
+function decline(interview) {
+    runConfirmed(() => ({
+        title: uiText('interviews.ui.decline'), confirmLabel: uiText('interviews.ui.decline'), confirmIcon: 'reject',
+        description: [interview.company?.name, interview.title || interview.job?.title, moment(interview.starts_at)].filter(Boolean).join(' · '),
+    }), () => respond(interview, InterviewResponse.Declined));
+}
+
 async function respond(interview, status) {
     const rescheduling = status === InterviewResponse.RescheduleRequested;
     if (rescheduling && !proposal.value) return;
@@ -45,6 +55,7 @@ async function respond(interview, status) {
         Object.assign(interview, response.data);
     }, uiText('interviews.feedback.responseSent'));
     if (done) proposing.value = null;
+    return done || issue.value;
 }
 
 const { text: uiText } = useLanguageStore();
@@ -56,7 +67,7 @@ const { text: uiText } = useLanguageStore();
             <UiButton icon="interview" variant="secondary" :to="{ name: 'candidate.interviews' }" :class="button">{{ uiText('interviews.ui.all-interviews') }}</UiButton>
         </template>
     </PageHeader>
-    <UiText inherit v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</UiText>
+    <UiText inherit v-if="issue && !confirmation.open" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</UiText>
     <UiText inherit v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</UiText>
     <StateBlock v-if="busy" state="loading" />
     <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
@@ -66,7 +77,7 @@ const { text: uiText } = useLanguageStore();
         <CandidateInterviewSummary :entry="entry" />
         <UiRegion layout="actions" v-if="responsive(entry)" class="mt-4">
             <UiButton v-if="entry.status !== InterviewStatus.Accepted" type="button" :class="primary" :disabled="saving" @click="respond(entry, InterviewResponse.Accepted)"><UiIcon name="confirm" size="inline" /> {{ uiText('offers.confirm') }}</UiButton>
-            <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="respond(entry, InterviewResponse.Declined)"><UiIcon name="reject" size="inline" /> {{ uiText('interviews.ui.decline') }}</UiButton>
+            <UiButton variant="secondary" type="button" :class="button" :disabled="saving" aria-haspopup="dialog" @click="decline(entry)"><UiIcon name="reject" size="inline" /> {{ uiText('interviews.ui.decline') }}</UiButton>
             <UiButton variant="secondary" type="button" :class="button" @click="proposing = entry.id; date = ''"><UiIcon name="calendar" size="inline" /> {{ uiText('interviews.ui.propose-another-time') }}</UiButton>
         </UiRegion>
         <UiForm validation-route="audience.candidate.interviews.respond" v-if="proposing === entry.id" :validation-issues="proposalIssues"
@@ -81,4 +92,5 @@ const { text: uiText } = useLanguageStore();
             subject="interview" :owner="entry.id" class="mt-3" />
     </UiRecordList>
     <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />
+    <UiConfirmDialog v-bind="confirmation" />
 </template>

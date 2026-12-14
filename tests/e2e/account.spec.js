@@ -186,6 +186,9 @@ test('own session controls invalidate another browser session', async ({ browser
         await signIn(page, 'seeker', '/account/sessions');
         await expect(page.getByRole('heading', { name: 'Browser sessions' })).toBeVisible();
         await page.getByRole('button', { name: 'End other sessions' }).click();
+        const confirmation = page.getByRole('alertdialog');
+        await expect(confirmation.getByRole('button', { name: 'Cancel' })).toBeFocused();
+        await confirmation.getByRole('button', { name: 'End other sessions' }).click();
         await expect(page.getByRole('button', { name: 'End other sessions' })).toHaveCount(0);
         await remote.reload();
         await expect(remote).toHaveURL('/login/redirect/candidate');

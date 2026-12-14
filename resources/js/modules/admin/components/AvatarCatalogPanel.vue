@@ -164,7 +164,7 @@ onMounted(assets.load);
           </p>
           <UiButton icon="view" size="sm" variant="secondary" :aria-label="`${t('common.ui.preview')} · ${asset.name}`"
             @click="showPreview(asset)">{{ t('common.ui.preview') }}</UiButton>
-          <UiButton v-if="asset.source === 'uploaded' && asset.assignments_count === 0" icon="delete" size="sm" variant="ghost"
+          <UiButton v-if="asset.source === 'uploaded' && asset.assignments_count === 0" icon="delete" size="sm" aria-haspopup="dialog" variant="ghost"
             :aria-label="t('media.delete') + ' ' + asset.name"
             @click="removalError = ''; deleting = asset">{{ t('media.delete') }}</UiButton>
         </li>
@@ -180,7 +180,7 @@ onMounted(assets.load);
     </UiModal>
 
     <UiConfirmDialog :open="deleting !== null" :title="t('media.delete')" :description="deleting?.name"
-      :confirm-label="t('media.delete')" :loading="removing" :close-on-confirm="false"
+      confirm-icon="delete" :confirm-label="t('media.delete')" :loading="removing" :close-on-confirm="false"
       @update:open="deleting = null" @confirm="remove">
       <UiAlert v-if="removalError" variant="danger" :message="removalError" announce />
     </UiConfirmDialog>

@@ -13,14 +13,12 @@ import { useLanguageStore } from '@/stores/language';
 
 const props = defineProps({
     record: { type: Object, required: true },
-    category: { type: String, required: true },
     skills: { type: Array, default: () => [] },
     busy: Boolean,
-    confirming: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
 });
-const emit = defineEmits(['edit', 'remove', 'confirm', 'cancel', 'move-up', 'move-down']);
+const emit = defineEmits(['edit', 'remove', 'move-up', 'move-down']);
 const { text: t } = useLanguageStore();
 const titleId = useId();
 const details = computed(() => props.record.details);
@@ -119,17 +117,9 @@ const links = computed(() => Object.keys(urlLabels).filter((key) => safeRichText
                 <UiButton icon="edit" variant="secondary" :aria-describedby="titleId" :disabled="busy" @click="emit('edit')">{{ t('common.ui.edit') }}</UiButton>
                 <UiButton v-if="isWork" icon="lucide:chevron-up" variant="ghost" :aria-describedby="titleId" :disabled="busy || !canMoveUp" @click="emit('move-up')">{{ t('candidate.ui.move-up') }}</UiButton>
                 <UiButton v-if="isWork" icon="lucide:chevron-down" variant="ghost" :aria-describedby="titleId" :disabled="busy || !canMoveDown" @click="emit('move-down')">{{ t('candidate.ui.move-down') }}</UiButton>
-                <UiButton icon="delete" variant="ghost" :aria-describedby="titleId" :aria-expanded="confirming" :disabled="busy" @click="emit('remove')">{{ t('common.ui.remove') }}</UiButton>
+                <UiButton icon="delete" variant="ghost" :aria-describedby="titleId" aria-haspopup="dialog" :disabled="busy" @click="emit('remove', title)">{{ t('common.ui.remove') }}</UiButton>
             </UiRegion>
         </UiRegion>
-        <div v-if="confirming" class="space-y-2 rounded-md bg-warning-surface p-3 text-sm">
-            <p>{{ t('candidate.ui.remove-this-value1', undefined, { value1: category }) }}</p>
-            <UiRegion class="candidate-record-actions">
-                <UiButton icon="close" variant="secondary" :disabled="busy" @click="emit('cancel')">{{ t('editor.cancel') }}</UiButton>
-                <UiButton icon="delete" variant="danger" :disabled="busy" :aria-describedby="titleId" @click="emit('confirm')">{{ t('common.ui.confirm-removal') }}</UiButton>
-            </UiRegion>
-        </div>
-
         <div v-for="key in textSections" :key="key" class="wrap-anywhere text-sm text-secondary">
             <UiHeading as="h4" v-if="isWork" class="mb-1 text-card-title text-strong">{{ t(narrativeLabels[key]) }}</UiHeading>
             <RichTextContent :value="narrative(key)" />

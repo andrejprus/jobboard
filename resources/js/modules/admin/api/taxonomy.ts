@@ -64,7 +64,7 @@ export function useTaxonomyExchange() {
         busy: exchange.isPending,
         error: exchange.error,
         preview: () => exchange.mutate(undefined),
-        install: (checksum: string, editorialChecksum: string) => exchange.mutate({ checksum, editorial_checksum: editorialChecksum }),
+        install: (checksum: string, editorialChecksum: string) => exchange.mutateAsync({ checksum, editorial_checksum: editorialChecksum }),
     };
 }
 

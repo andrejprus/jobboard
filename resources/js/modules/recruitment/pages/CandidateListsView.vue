@@ -1,4 +1,5 @@
 <script setup>
+import UiText from '@/components/ui/UiText.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiRecordList from '@/components/data-display/UiRecordList.vue';
 import { pagePath } from '../../../router/pagePath.ts';
@@ -19,7 +20,7 @@ import UiPagination from '@/components/navigation/UiPagination.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import { panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
 import { useLanguageStore } from '@/stores/language';
-import { createCandidateList, deleteCandidateList, removeCandidateListMember } from '../api/workspace';
+import { addCandidateListMembers, createCandidateList, deleteCandidateList, removeCandidateListMember } from '../api/workspace';
 
 const route = useRoute();
 const { text: t } = useLanguageStore();
@@ -27,6 +28,7 @@ const listPage = ref(1);
 const memberPage = ref(1);
 const selectedList = ref(null);
 const deleting = ref(null);
+const removedMember = ref(null);
 const name = ref('');
 const { saving, notice, problem, errors, submit } = useOperation();
 const { data: lists, meta, params, scoped, loading, error, errorState, load } = useWorkspaceData(apiRoutes.audienceEmployerCandidateListsIndex(), {
@@ -39,6 +41,7 @@ const members = useWorkspaceData(() => selectedList.value ? apiRoutes.audienceEm
 watch(() => route.query.company_id, () => {
     listPage.value = 1;
     selectedList.value = null;
+    removedMember.value = null;
     deleting.value = null;
     name.value = '';
     notice.value = '';
@@ -46,6 +49,7 @@ watch(() => route.query.company_id, () => {
 });
 
 function selectList(list) {
+    removedMember.value = null;
     selectedList.value = list;
     memberPage.value = 1;
 }
@@ -81,9 +85,22 @@ function removeMember(candidate) {
     submit(async () => {
         await removeCandidateListMember(list.id, candidate.id, { params: params.value });
         if (selectedList.value !== list) return;
+        removedMember.value = candidate;
         if (memberPage.value > 1 && members.data.value?.length === 1) memberPage.value--;
         else await members.load();
     });
+}
+function undoRemoval() {
+    const list = selectedList.value;
+    const member = removedMember.value;
+    if (!member || !list) return;
+    submit(async () => {
+        await addCandidateListMembers(list.id, { candidate_ids: [member.id] }, { params: params.value });
+        if (selectedList.value !== list) return;
+        removedMember.value = null;
+        if (memberPage.value === 1) await members.load();
+        else memberPage.value = 1;
+    }, t('candidate.search.listSaved'));
 }
 </script>
 
@@ -111,7 +128,7 @@ function removeMember(candidate) {
               :aria-pressed="selectedList?.id === list.id" :variant="selectedList?.id === list.id ? 'secondary' : 'ghost'"
               @click="selectList(list)">{{ list.name }}</UiButton>
             <UiButton icon="delete" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: list.name })"
-              @click="deleting = list">{{ t('common.ui.remove') }}</UiButton>
+              aria-haspopup="dialog" @click="problem = ''; deleting = list">{{ t('common.ui.remove') }}</UiButton>
           </UiRecordList>
           <StateBlock v-else :title="t('candidate.search.noLists')" />
           <UiPagination class="mt-4" :page="listPage" :last-page="meta.last_page ?? 1" size="md" compact @update:page="listPage = $event" />
@@ -120,6 +137,10 @@ function removeMember(candidate) {
     </UiRegion>
     <UiRegion as="section" layout="flow" v-if="selectedList" :class="panel" class="lg:col-span-2" :aria-label="selectedList.name">
       <UiHeading class="wrap-anywhere">{{ selectedList.name }}</UiHeading>
+      <UiRegion v-if="removedMember" layout="actions" role="status">
+        <UiText as="span" inherit>{{ t('confirmation.hiring.memberRemoved', undefined, { name: removedMember.name }) }}</UiText>
+        <UiButton icon="undo" variant="secondary" :disabled="saving" @click="undoRemoval">{{ t('editor.undo') }}</UiButton>
+      </UiRegion>
       <WorkspaceStatus :loading="members.loading.value" :error="members.error.value" :error-state="members.errorState.value" @retry="members.load">
         <UiRecordList v-if="members.data.value?.length" class="divide-y divide-subtle" :items="members.data.value"
           item-class="flex min-w-0 flex-wrap items-start gap-2" v-slot="{ item: candidate }">
@@ -133,6 +154,7 @@ function removeMember(candidate) {
     </UiRegion>
   </UiRegion>
   <UiConfirmDialog :open="deleting !== null" :title="t('common.actions.removeNamed', undefined, { name: deleting?.name })"
+    :description="t('confirmation.hiring.removeList')" :error="problem" confirm-icon="delete"
     :confirm-label="t('common.ui.remove')" :cancel-label="t('editor.cancel')" :close-on-confirm="false"
     :loading="saving" @update:open="!$event && (deleting = null)" @confirm="removeList" />
 </template>

@@ -1,4 +1,7 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useCompanyChanges } from '@/components/companies/useCompanyChanges';
+import { stageConfirmation } from '../components/stageConfirmation';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRecordList from '@/components/data-display/UiRecordList.vue';
@@ -27,7 +30,7 @@ import PipelineResults from '../components/PipelineResults.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { endpoint, formatDate, panel, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { endpoint, formatDate, panel, useWorkspaceData } from '../../../composables/employerWorkspace';
 import PipelineStageFields from '../components/PipelineStageFields.vue';
 
 const route = useRoute();
@@ -59,7 +62,8 @@ const preview = useWorkspaceData(() => selectedApplication.value ? apiRoutes.aud
     request: (options) => selectedApplication.value ? loadEmployerApplication(selectedApplication.value.id, options) : Promise.resolve({ data: null }),
     locale: () => language.current,
 });
-const { saving, notice, problem, submit } = useOperation();
+const { saving, notice, problem, submitChange, confirmation, dialog } = useCompanyChanges();
+watch([job, page], dialog.cancel);
 const stageDraft = reactive([]);
 const editing = ref(false);
 const editorHeading = ref(null);
@@ -98,9 +102,20 @@ function reorder(index, step) {
     stageDraft.splice(next, 0, stage);
 }
 
+const removedStages = computed(() => {
+    const remaining = new Set(stageDraft.map(({ key }) => key));
+    return (data.value ?? []).filter(({ status_key, key }) => status_key !== 'withdrawn' && !remaining.has(key));
+});
+
 function saveStages() {
     if (stale.value || loading.value) return;
-    submit(async () => {
+    const prompt = removedStages.value.length ? () => ({
+        title: uiText('employer.ui.save-stages'),
+        description: uiText('confirmation.hiring.removeRows') + ' ' + removedStages.value.map(({ name }) => name).join(', '),
+        confirmLabel: uiText('employer.ui.save-stages'),
+        confirmIcon: 'save',
+    }) : null;
+    submitChange(prompt, async () => {
         await replacePipelineStages({ stages: stageDraft }, { params: params.value });
         await load();
         closeEditor();
@@ -108,13 +123,21 @@ function saveStages() {
 }
 
 function move(application, stage) {
-    if (!application || !stage) return;
-    submit(async () => {
+    if (!application || !stage || saving.value || stale.value || loading.value || !meta.value.can_move_cards) return;
+    const target = data.value?.find(({ key }) => key === stage);
+    const card = data.value?.flatMap(({ applications }) => applications).find(({ id }) => id === application);
+    if (!target || !card?.allowed_stage_keys?.includes(stage)) return;
+    const prompt = stageConfirmation(uiText, card, target);
+    let conflict = false;
+    submitChange(prompt && (() => ({ ...prompt(), disabled: conflict })), async () => {
         const company = params.value.company_id;
         try {
             await moveApplication(application, { stage_key: stage }, { params: params.value });
         } catch (issue) {
-            if (issue instanceof ApiError && issue.status === 409 && company === params.value.company_id) await refresh();
+            if (issue instanceof ApiError && issue.status === 409 && company === params.value.company_id) {
+                conflict = true;
+                await refresh();
+            }
             throw issue;
         }
         if (company === params.value.company_id) await refresh();
@@ -141,7 +164,7 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
       <PipelineStageFields :stage-draft="stageDraft" :status-options="statusOptions" @move="reorder" @remove="removeStage" />
       <UiRegion class="ui-editor-actions">
         <UiButton icon="add" variant="secondary" @click="addStage">{{ uiText('employer.ui.add-stage') }}</UiButton>
-        <UiButton icon="save" type="submit" :loading="saving" :disabled="loading || stale">{{ uiText('employer.ui.save-stages') }}</UiButton>
+        <UiButton icon="save" type="submit" :aria-haspopup="removedStages.length ? 'dialog' : undefined" :loading="saving" :disabled="loading || stale">{{ uiText('employer.ui.save-stages') }}</UiButton>
       </UiRegion>
     </UiForm>
 
@@ -181,4 +204,5 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
       <UiButton icon="resume" :to="scoped(pagePath('employer.applications.show', { id: selectedApplication.id }))">{{ uiText('common.ui.application-details') }}</UiButton>
     </template>
   </UiModal>
+  <UiConfirmDialog v-bind="confirmation" />
 </template>

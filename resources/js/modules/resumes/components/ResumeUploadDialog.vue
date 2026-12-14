@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useCandidateEditor } from '@/modules/candidate-profile/useCandidateEditor';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, useId } from 'vue';
@@ -54,6 +56,17 @@ const canceled = ref(false);
 const fileUpload = computed(() => props.type !== 'metadata' && mode.value === 'upload');
 const saveAvailable = computed(() => props.type === 'metadata' || mode.value === 'upload' || step.value === 'preview');
 const fieldIds = computed(() => Object.fromEntries(Object.keys(errors.value).map((field) => [field, `candidate-resume-${field.split('.').at(-1)}`])));
+const fingerprint = () => JSON.stringify([title.value, language.value, visibility.value, defaultResume.value,
+    occupation.value, content.value, template.value]);
+const initial = fingerprint();
+const { confirmation, canLeave, ask } = useCandidateEditor(() => Boolean(file.value) || fingerprint() !== initial, () => pending.value);
+const revokesAccess = computed(() => props.type === 'metadata' && visibility.value !== ResumeVisibility.Discoverable
+    && Boolean(props.resume?.grants?.length));
+
+async function close() {
+    if (await canLeave()) emit('close');
+}
+
 let transfer: AbortController | undefined;
 let attempt: { key: string; fingerprint: string; file: File | null } | undefined;
 
@@ -93,6 +106,11 @@ function selectOccupation(field: keyof ResumeOccupation, entry?: PublicReference
 
 async function save() {
     if (!saveAvailable.value || pending.value) return;
+    if (revokesAccess.value && !await ask(() => ({
+        title: t('resumes.ui.save-resume'), description: [t('confirmation.account.revokeGrants'),
+            props.resume?.grants.map((grant) => grant.company?.name).filter(Boolean).join(', ')].filter(Boolean).join(' · '),
+        confirmLabel: t('resumes.ui.save-resume'), confirmIcon: 'save',
+    }))) return;
     pending.value = true;
     canceled.value = false;
     errors.value = {};
@@ -144,7 +162,7 @@ async function save() {
 </script>
 
 <template>
-    <UiModal open size="lg" scrollable editor-icon="resume" :title="label" :busy="pending" @update:open="emit('close')">
+    <UiModal open size="lg" scrollable editor-icon="resume" :title="label" :busy="pending" @close="close">
         <UiForm :id="formId" :validation-route="type === 'metadata' ? 'audience.candidate.resumes.update' : type === 'version' ? 'audience.candidate.resumes.versions.store' : 'audience.candidate.resumes.store'" class="ui-editor-form" @submit="save">
             <FormErrorSummary :errors="errors" :field-ids="fieldIds" focus-on-error />
             <template v-if="type !== 'version'">
@@ -190,9 +208,10 @@ async function save() {
         </UiForm>
         <template #footer>
             <UiButton v-if="pending && fileUpload" icon="close" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
-            <UiButton v-else icon="close" variant="secondary" :disabled="pending" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
-            <UiButton v-if="saveAvailable" icon="save" type="submit" :form="formId" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
+            <UiButton v-else icon="close" variant="secondary" :disabled="pending" @click="close">{{ t('editor.cancel') }}</UiButton>
+            <UiButton v-if="saveAvailable" icon="save" type="submit" :aria-haspopup="revokesAccess ? 'dialog' : undefined" :form="formId" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
                 :loading-label="t('common.saving')">{{ t(pending && !fileUpload ? 'common.saving' : 'resumes.ui.save-resume') }}</UiButton>
         </template>
     </UiModal>
+    <UiConfirmDialog v-bind="confirmation" />
 </template>

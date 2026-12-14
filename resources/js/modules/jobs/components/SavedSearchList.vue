@@ -19,7 +19,7 @@ const { text: uiText } = useLanguageStore();
                 <UiLink purpose="record" :to="savedSearchLocation(search)" :class="link" class="wrap-anywhere">{{ search.title }}</UiLink>
                 <p class="mt-1 text-sm text-secondary">{{ [search.filters.q ?? search.filters.search, search.filters.location, ...(search.filter_labels ?? []).map(({ label }) => label), day(search.created_at)].filter(Boolean).join(' · ') }}</p>
             </div>
-            <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="$emit('remove', search.id)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}<span class="sr-only"> {{ search.title }}</span></UiButton>
+            <UiButton variant="secondary" type="button" :class="button" aria-haspopup="dialog" :disabled="saving" @click="$emit('remove', search.id)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}<span class="sr-only"> {{ search.title }}</span></UiButton>
         </li>
     </ul>
 </template>

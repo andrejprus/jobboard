@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
 import UiForm from '@/components/forms/UiForm.vue';
 import { computed, ref, useId, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -15,6 +17,7 @@ import { useLanguageStore } from '@/stores/language';
 import { fromQuery, toQuery } from './directoryCriteria';
 import type { CompanyDirectorySelection } from './directoryCriteria';
 
+const { confirmation, runConfirmed } = useConfirmation();
 const props = defineProps<{ filters: CompanyDirectorySelection }>();
 const emit = defineEmits<{ apply: [selection: CompanyDirectorySelection] }>();
 const { text: t } = useLanguageStore();
@@ -62,6 +65,13 @@ async function save() {
     }
 }
 
+function requestRemoval(search: SavedCompanySearch) {
+    runConfirmed(() => ({
+        title: t('confirmation.account.removeSearch'), description: search.title,
+        confirmLabel: t('common.ui.remove'), confirmIcon: 'delete',
+    }), () => remove(search.id));
+}
+
 async function remove(id: number) {
     busy.value = true;
     failure.value = '';
@@ -69,7 +79,7 @@ async function remove(id: number) {
         await deleteCompanySearch(id);
         rows.value = rows.value.filter((row) => row.id !== id);
     } catch (reason) {
-        failure.value = errorMessage(reason);
+        return errorMessage(reason);
     } finally {
         busy.value = false;
     }
@@ -97,7 +107,7 @@ function apply(search: SavedCompanySearch) {
                 <li v-for="row in rows" :key="row.id" class="ui-split py-2">
                     <UiButton icon="search" variant="ghost" class="min-w-0 wrap-anywhere" :disabled="busy" @click="apply(row)">{{ row.title }}</UiButton>
                     <UiButton variant="secondary" icon="delete" :aria-label="t('common.ui.remove') + ' · ' + row.title"
-                        :disabled="busy" @click="remove(row.id)"><span class="sr-only">{{ t('common.ui.remove') }}</span></UiButton>
+                        :disabled="busy" aria-haspopup="dialog" @click="requestRemoval(row)"><span class="sr-only">{{ t('common.ui.remove') }}</span></UiButton>
                 </li>
             </ul>
         </div>
@@ -110,4 +120,5 @@ function apply(search: SavedCompanySearch) {
             <UiButton :form="formId" type="submit" icon="save" :disabled="!title.trim()" :loading="busy">{{ t('candidate.ui.save-search') }}</UiButton>
         </template>
     </UiModal>
+    <UiConfirmDialog v-bind="confirmation" />
 </template>

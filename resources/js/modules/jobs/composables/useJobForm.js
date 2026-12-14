@@ -1,6 +1,7 @@
+import { useDraftGuard } from '@/composables/useDraftGuard';
 import { pagePath } from '../../../router/pagePath.ts';
 import { computed, nextTick, onScopeDispose, reactive, ref, watch } from 'vue';
-import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { JobDraftStatus, JobFormIntent } from '@/generated/enums';
 import { apiValidationErrors } from '@/api/errors';
 import { jobReferences } from '../utils/jobReferences';
@@ -371,7 +372,7 @@ export function useJobForm() {
             accept(response.data);
             serverErrors.value = {};
             checkedSections.clear();
-        editedIssues.clear();
+            editedIssues.clear();
             if (response.data.published_job?.id) {
                 await router.push({
                     path: pagePath('employer.jobs.show', { id: response.data.published_job.id }),
@@ -394,17 +395,15 @@ export function useJobForm() {
         }
     }
 
-    function warnBeforeUnload(event) {
-        if (!dirty.value) return;
-        event.preventDefault();
-        event.returnValue = '';
-    }
+    const { confirmation, canLeave } = useDraftGuard(() => dirty.value, () => publishing.value && dirty.value);
+    // Saving a new draft links it through router.replace. Keep the pending navigation intact.
+    watch(() => confirmation.value.open, (pending) => {
+        if (pending) clearTimeout(timer);
+        else schedule();
+    });
 
-    if (typeof window !== 'undefined') window.addEventListener('beforeunload', warnBeforeUnload);
-    const canLeave = () => !dirty.value || window.confirm(t('jobForm.errors.leave'));
-
-    function reloadDraft() {
-        if (conflict.value === 'revision' && canLeave()) return initialize({ refresh: true });
+    async function reloadDraft() {
+        if (conflict.value === 'revision' && await canLeave()) return initialize({ refresh: true });
     }
 
     async function changeCompany(id) {
@@ -414,7 +413,6 @@ export function useJobForm() {
         return !failure;
     }
 
-    onBeforeRouteLeave(canLeave);
     onBeforeRouteUpdate((next) => {
         const sameDraft = next.query.draft_id === route.query.draft_id || String(next.query.draft_id ?? '') === String(draftId.value ?? '');
         const sameCompany = next.query.company_id === route.query.company_id
@@ -424,12 +422,11 @@ export function useJobForm() {
     onScopeDispose(() => {
         clearTimeout(timer);
         controller?.abort();
-        if (typeof window !== 'undefined') window.removeEventListener('beforeunload', warnBeforeUnload);
     });
 
     return {
         options, form, selectedSkills, activeJob, draftId, draftStatus, copiedFrom, mode, stage, loading, saving, publishing,
-        editable, dirty, status, savedAt, error, errors, sectionStates, conflict, reloadDraft,
+        confirmation, editable, dirty, status, savedAt, error, errors, sectionStates, conflict, reloadDraft,
         catalogError, params, changeCompany, persist, nextStep, publish, focusField,
         reload: () => initialize({ refresh: true }),
     };

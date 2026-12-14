@@ -4,7 +4,7 @@ import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 
-defineProps<{ changed: boolean; busy: boolean; blocked?: boolean; saving: boolean; label?: string; notice?: string }>();
+defineProps<{ changed: boolean; confirm?: boolean; busy: boolean; blocked?: boolean; saving: boolean; label?: string; notice?: string }>();
 defineEmits<{ undo: [] }>();
 const { text: t } = useLanguageStore();
 </script>
@@ -21,7 +21,7 @@ const { text: t } = useLanguageStore();
             <UiButton v-if="changed" icon="restore" variant="secondary" :disabled="busy" @click="$emit('undo')">
                 {{ t('editor.undo') }}
             </UiButton>
-            <UiButton type="submit" icon="save" :loading="saving" :disabled="busy || blocked || !changed"
+            <UiButton type="submit" icon="save" :aria-haspopup="confirm ? 'dialog' : undefined" :loading="saving" :disabled="busy || blocked || !changed"
                 :variant="changed ? 'primary' : 'secondary'">{{ label ?? t('common.ui.save-settings') }}</UiButton>
             <slot />
         </UiRegion>

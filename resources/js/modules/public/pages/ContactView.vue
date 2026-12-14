@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useDraftGuard } from '@/composables/useDraftGuard';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import { nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -27,6 +29,10 @@ const fields = ref<Record<string, string[]>>({});
 const error = ref('');
 const sent = ref(false);
 const busy = ref(false);
+const { confirmation } = useDraftGuard(
+    () => !sent.value && Boolean(form.value.subject.trim() || form.value.message.trim()),
+    () => busy.value,
+);
 const contact = useTemplateRef<InstanceType<typeof ContactMessageForm>>('contact');
 const request = new AbortController();
 onScopeDispose(() => request.abort());
@@ -82,4 +88,5 @@ async function startAgain() {
       <ContactHelp />
     </UiRegion>
   </UiRegion>
+  <UiConfirmDialog v-bind="confirmation" />
 </template>

@@ -174,13 +174,20 @@ function save() {
     });
 }
 
+function requestTransition(operation) {
+    if (operation !== TranslationTransition.Publish) return move(operation);
+    error.value = '';
+    confirmation.value = true;
+}
+
 function move(operation, historicalVersion) {
-    confirmation.value = false;
+    if (!allowed(operation) || dirty.value) return;
     return run(async () => {
         const { data } = await transitionContent(form.slug, form.locale, operation, {
             expected_revision: current.value.version,
             ...(historicalVersion !== undefined && { restore_revision: historicalVersion }),
         }, { signal: request.signal });
+        confirmation.value = false;
         useRevision(data);
         preview.value = null;
         saved.value = true;
@@ -244,7 +251,8 @@ const { text: uiText } = useLanguageStore();
         <UiAlert v-if="error" variant="danger" :message="error" class="ui-editor-wide" announce />
         <UiRegion v-if="actions.length" class="ui-editor-actions ui-editor-wide">
           <UiButton icon="tasks" v-for="operation in actions" :key="operation" variant="secondary" :disabled="busy || dirty"
-            @click="operation === TranslationTransition.Publish ? confirmation = true : move(operation)">{{ uiText(`enums.translation_transition.${operation}.label`) }}</UiButton>
+            :aria-haspopup="operation === TranslationTransition.Publish ? 'dialog' : undefined"
+            @click="requestTransition(operation)">{{ uiText(`enums.translation_transition.${operation}.label`) }}</UiButton>
         </UiRegion>
       </UiForm>
       <ContentRevisionHistory v-if="current" :revisions="revisions" :current-version="current.version"
@@ -260,7 +268,8 @@ const { text: uiText } = useLanguageStore();
     </UiModal>
     <UiConfirmDialog v-if="discard" open :title="uiText('admin.translations.discard')" :description="uiText('admin.catalog.discardHint')"
       :confirm-label="uiText('admin.translations.discard')" @cancel="discard = false" @confirm="discard = false; editing = false" />
-    <UiConfirmDialog v-if="confirmation" open :title="uiText('admin.content.publishTitle')" :description="uiText('admin.content.publishDescription')"
+    <UiConfirmDialog v-if="confirmation" open :title="uiText('admin.content.publishTitle')" :description="[form.title, uiText('admin.content.publishDescription')].join(' · ')"
+      variant="primary" confirm-icon="send" :loading="busy" :error="error" :close-on-confirm="false"
       :confirm-label="uiText('admin.translations.publish')" @cancel="confirmation = false" @confirm="move(TranslationTransition.Publish)" />
   </UiRegion>
 </template>

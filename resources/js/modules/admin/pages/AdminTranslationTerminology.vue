@@ -205,7 +205,7 @@ onMounted(loadLanguages);
               <template #cell-actions="{ row }">
                 <UiRegion layout="actions">
                   <UiButton icon="edit" type="button" size="sm" variant="secondary" @click="editTerm(term(row))">{{ t('common.ui.edit') }}</UiButton>
-                  <UiButton icon="delete" type="button" size="sm" variant="danger" @click="actionError = ''; deleting = term(row)">{{ label('delete') }}</UiButton>
+                  <UiButton icon="delete" type="button" size="sm" variant="danger" aria-haspopup="dialog" @click="actionError = ''; deleting = term(row)">{{ label('delete') }}</UiButton>
                 </UiRegion>
               </template>
             </UiDataTable>
@@ -254,7 +254,8 @@ onMounted(loadLanguages);
         <UiButton icon="save" type="submit" form="admin-glossary-editor" :loading="busy">{{ label('save') }}</UiButton>
       </template>
     </UiModal>
-    <UiConfirmDialog :open="deleting !== null" :title="label('delete_title')" :description="label('delete_description')"
+    <UiConfirmDialog :open="deleting !== null" :title="label('delete_title')" :description="[deleting?.source_term, targetOptions.find(item => item.value === deleting?.target_locale)?.label,
+      label('delete_description')].filter(Boolean).join(' · ')" confirm-icon="delete"
       :confirm-label="label('delete')" :close-on-confirm="false" :loading="busy" @confirm="remove" @cancel="deleting = null">
       <UiText inherit v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</UiText>
     </UiConfirmDialog>

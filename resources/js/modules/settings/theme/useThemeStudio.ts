@@ -2,7 +2,7 @@ import { computed, onMounted, onUnmounted, ref, shallowRef, useId, watch, watchE
 import { ApiError, apiValidationErrors } from '@/api/errors';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
-import type { PlatformThemePublication, PlatformThemeResponse, PlatformThemeTokens, PlatformThemeTypography } from '@/types/openapi.generated';
+import type { PlatformThemeResponse, PlatformThemeTokens, PlatformThemeTypography } from '@/types/openapi.generated';
 import { loadPlatformTheme, publishPlatformTheme, restorePlatformTheme, savePlatformTheme } from '@/modules/settings/theme/api';
 import { defaultTypography, maximumTypeSize, minimumTypeSize, roles, typographyFields, typographyRoles, validColor, validTypeSize } from '@/modules/settings/components/themeFields';
 
@@ -20,7 +20,6 @@ export function useThemeStudio() {
     const notice = ref('');
     const clipboardStatus = ref<{ variant: 'success' | 'warning'; key: string }>();
     const busy = ref<'save' | 'publish' | 'restore' | 'history'>();
-    const selected = ref<PlatformThemePublication>();
     const previewId = useId();
     const previewSample = ref('search');
     const previewSheet = shallowRef<CSSStyleSheet>();
@@ -153,10 +152,6 @@ export function useThemeStudio() {
         if (!busy.value && workspace.value) apply(workspace.value);
     }
 
-    function restoreSelected() {
-        if (selected.value) void write({ operation: 'restore', publicationId: selected.value.id });
-    }
-
     onMounted(() => {
         previewSheet.value = new CSSStyleSheet();
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, previewSheet.value];
@@ -167,8 +162,8 @@ export function useThemeStudio() {
     });
 
     return {
-        workspace, draft, typographyDraft, previewSample, previewId, selected, clipboardStatus,
+        workspace, draft, typographyDraft, previewSample, previewId, clipboardStatus,
         changed, loading, busy, error, errors, issues, notice, conflict,
-        load, undo, write, restoreSelected, navigateHistory,
+        load, undo, write, navigateHistory,
     };
 }

@@ -131,21 +131,20 @@ async function withdraw() {
                 @click="openOffers = openOffers === application.id ? null : application.id">
                 {{ t('offers.heading') }}
             </UiButton>
-            <UiButton icon="reject" v-if="application.can_withdraw" variant="secondary" :disabled="saving" @click="confirmWithdrawal(application)">
+            <UiButton icon="reject" aria-haspopup="dialog" v-if="application.can_withdraw" variant="secondary" :disabled="saving" @click="confirmWithdrawal(application)">
                 {{ t('applications.ui.withdraw-application') }}
             </UiButton>
         </UiRegion>
         <UiRegion :id="`offers-${application.id}`">
             <CandidateOfferPanel v-if="openOffers === application.id" :key="application.status === ApplicationStatus.Withdrawn ? ApplicationStatus.Withdrawn : application.id"
-                :application-id="application.id" @responded="offerResponse(application)" />
+                :job="application.job?.title" :company="application.job?.company?.name" :application-id="application.id" @responded="offerResponse(application)" />
         </UiRegion>
         <RecruitmentDocuments :key="application.status" class="mt-3" subject="application" :owner="application.id" />
     </UiRecordList>
     <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="loadPage" />
     <UiConfirmDialog :open="!!confirming" :title="t('applications.ui.withdraw-application')"
-        :description="t('applications.ui.withdraw-this-application')" :confirm-label="t('applications.ui.confirm-withdrawal')"
+        :description="[confirming?.job?.title, confirming?.job?.company?.name, t('confirmation.account.withdraw')].filter(Boolean).join(' · ')"
+        confirm-icon="reject" :confirm-label="t('applications.ui.confirm-withdrawal')"
         :cancel-label="t('editor.cancel')" :loading="saving && !!confirming" :close-on-confirm="false"
-        @confirm="withdraw" @cancel="confirming = null">
-        <UiText inherit v-if="issue" role="alert" class="text-sm text-danger">{{ issue }}</UiText>
-    </UiConfirmDialog>
+        :error="issue" @confirm="withdraw" @cancel="confirming = null" />
 </template>

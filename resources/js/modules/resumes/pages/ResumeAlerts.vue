@@ -204,11 +204,10 @@ onScopeDispose(() => fetchController?.abort());
         </UiCard>
         <CursorControls :previous="page > 0" :next="Boolean(next)" :busy="loading || Boolean(loadError)" @previous="paginate(-1)" @next="paginate(1)" />
         <UiConfirmDialog :open="operation !== null" :variant="operation?.transfer ? 'primary' : 'danger'"
+            :error="actionError" :confirm-icon="operation?.transfer ? 'forward' : 'delete'"
             :title="operation?.transfer ? t('resumes.alerts.move') : t('resumes.alerts.confirmDelete')"
             :description="operation?.transfer ? t('resumes.alerts.moveHint', undefined, { name: operation.item.name, company: company?.name }) : operation?.item.name"
             :confirm-label="operation?.transfer ? t('resumes.alerts.move') : t('employer.ui.delete')" :loading="saving" :close-on-confirm="false"
-            @update:open="!$event && (operation = null)" @confirm="apply">
-            <UiText inherit v-if="actionError" role="alert" class="text-danger">{{ actionError }}</UiText>
-        </UiConfirmDialog>
+            @update:open="!$event && (operation = null)" @confirm="apply" />
     </UiRegion>
 </template>

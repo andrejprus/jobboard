@@ -4,7 +4,7 @@ import UiForm from '@/components/forms/UiForm.vue';
 import { OfferAction, OfferStatus } from '@/generated/enums';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { changeOfferStatus, createOffer, offerCollection, updateOffer } from '@/modules/offers/api';
-import { defineAsyncComponent, ref } from 'vue';
+import { defineAsyncComponent, ref, watch } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -18,7 +18,7 @@ import { panel, useWorkspaceData } from '@/composables/employerWorkspace.js';
 
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
-const props = defineProps({ applicationId: { type: [Number, String], required: true } });
+const props = defineProps({ recipient: String, applicationId: { type: [Number, String], required: true } });
 const emit = defineEmits(['stage-changed']);
 const language = useLanguageStore();
 const label = (key) => language.text(`offers.${key}`);
@@ -31,6 +31,13 @@ const saving = ref(false);
 const errors = ref({});
 const notice = ref('');
 const problem = ref('');
+watch([() => props.applicationId, () => params.value.company_id], () => {
+    pending.value = null;
+    form.value = null;
+    problem.value = '';
+    notice.value = '';
+    page.value = 1;
+});
 
 function edit(offer) {
     errors.value = {};
@@ -59,8 +66,10 @@ function actions(offer) {
 
 function choose(offer, action) {
     if (action === 'edit') edit(offer);
-    else if ([OfferAction.Send, OfferAction.Withdraw].includes(action)) pending.value = { offer, action };
-    else change(offer, action);
+    else if ([OfferAction.Send, OfferAction.Withdraw].includes(action)) {
+        problem.value = '';
+        pending.value = { offer, action };
+    } else change(offer, action);
 }
 
 async function run(operation, stageChanged = false) {
@@ -69,8 +78,11 @@ async function run(operation, stageChanged = false) {
     errors.value = {};
     notice.value = '';
     problem.value = '';
+    const current = props.applicationId;
+    const company = params.value.company_id;
     try {
         await operation();
+        if (props.applicationId !== current || company !== params.value.company_id) return;
         form.value = null;
         pending.value = null;
         notice.value = label('saved');
@@ -78,9 +90,13 @@ async function run(operation, stageChanged = false) {
         else await load();
         if (stageChanged) emit('stage-changed');
     } catch (issue) {
+        if (props.applicationId !== current || company !== params.value.company_id) return;
         errors.value = validationErrors(issue);
         problem.value = issue.response?.data?.message || label('changeError');
-        pending.value = null;
+        if (pending.value && (issue.status ?? issue.response?.status) === 409) {
+            pending.value.conflict = true;
+            await load();
+        }
     } finally {
         saving.value = false;
     }
@@ -116,7 +132,7 @@ function reload() {
             </UiButton>
         </div>
         <UiAlert v-if="notice" variant="success" :message="notice" announce />
-        <UiAlert v-if="problem" variant="danger" :message="problem" announce>
+        <UiAlert v-if="problem && !pending" variant="danger" :message="problem" announce>
             <template #actions><UiButton icon="refresh" variant="secondary" @click="reload">{{ label('refresh') }}</UiButton></template>
         </UiAlert>
         <UiForm :validation-route="form.id ? 'audience.employer.applications.offers.update' : 'audience.employer.applications.offers.store'" :validation-values="form" v-if="form" class="space-y-3" @submit="save">
@@ -140,14 +156,16 @@ function reload() {
             <template #actions="{ offer }">
                 <RecruitmentDocuments v-if="!form" subject="offer" :owner="offer.id" :company-id="params.company_id" />
                 <div v-if="!form" class="ui-wrap">
-                    <UiButton :icon="actionIcons[action]" v-for="action in actions(offer)" :key="action" variant="secondary" :disabled="saving" @click="choose(offer, action)">
+                    <UiButton :icon="actionIcons[action]" v-for="action in actions(offer)" :key="action" variant="secondary"
+                        :aria-haspopup="[OfferAction.Send, OfferAction.Withdraw].includes(action) ? 'dialog' : undefined" :disabled="saving" @click="choose(offer, action)">
                         {{ label(`action.${action}`) }}
                     </UiButton>
                 </div>
             </template>
         </OfferVersions>
         <UiConfirmDialog :open="!!pending" :title="pending ? label(`action.${pending.action}`) : ''"
-            :description="pending ? label(`confirm.${pending.action}`) : ''"
+            :description="pending ? [recipient, pending.offer.title, label(`confirm.${pending.action}`)].filter(Boolean).join(' · ') : ''"
+            :confirm-icon="actionIcons[pending?.action]" :disabled="pending?.conflict" :error="problem"
             :confirm-label="label('confirm')" :cancel-label="label('cancel')"
             :variant="pending?.action === OfferAction.Send ? 'primary' : 'danger'" :loading="saving && !!pending"
             :close-on-confirm="false" @confirm="change(pending.offer, pending.action)" @cancel="pending = null" />

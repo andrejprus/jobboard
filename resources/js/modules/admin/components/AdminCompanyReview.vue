@@ -12,6 +12,7 @@ import UiForm from '@/components/forms/UiForm.vue';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import { updateAdminRecord } from '../api';
 import { removeCompanyReview } from '../api/catalogEditor';
@@ -26,12 +27,34 @@ const options = computed(() => Object.values(CompanyVerificationStatus).map(valu
 const form = reactive({ action: 'review' });
 const required = computed(() => form.publishing_restricted || ['additional_information_required', 'documents_requested', 'rejected', 'revoked'].includes(form.verification_status));
 const pending = ref(false);
-const confirm = ref(false);
+const { confirmation, runConfirmed, dismiss, cancel } = useConfirmation();
+const reviewChanged = computed(() => form.verification_status !== props.record.verification_status
+    || form.publishing_restricted !== props.record.publishing_restricted);
+function review(remove = false) {
+    if (!remove && !reviewChanged.value) return save();
+    void runConfirmed(() => {
+        const status = (value) => t('enums.company_verification_status.' + value + '.label');
+        const detail = [
+            props.record.verification_status !== form.verification_status
+                && status(props.record.verification_status) + ' → ' + status(form.verification_status),
+            props.record.publishing_restricted !== form.publishing_restricted
+                && t(form.publishing_restricted ? 'admin.record.actions.restrictPublishing' : 'admin.record.actions.restorePublicationAccess'),
+            form.note,
+        ].filter(Boolean);
+        return {
+            title: t(remove ? 'admin.catalog.reviewRemove' : 'enums.company_review_action.review.label'),
+            description: [props.record.name, remove ? t('admin.catalog.reviewReset') : detail.join(' · ')].join(' · '),
+            confirmLabel: t(remove ? 'common.ui.remove' : 'admin.ui.save-entry'), confirmIcon: remove ? 'delete' : 'verification',
+            variant: remove || form.publishing_restricted ? 'danger' : 'primary',
+        };
+    }, () => auth.can('admin.companies') && (!remove || auth.can('admin.users.roles')) && save(remove));
+}
 const failure = ref('');
 const errors = ref({});
 const controller = new AbortController();
 onScopeDispose(() => controller.abort());
 watch(() => props.record, record => {
+    cancel();
     Object.assign(form, { verification_status: record.verification_status, publishing_restricted: record.publishing_restricted,
         note: record.verification_note ?? '' });
 }, { immediate: true });
@@ -48,16 +71,17 @@ async function save(remove = false) {
     } catch (reason) {
         errors.value = validationErrors(reason);
         failure.value = errorMessage(reason);
+        if (!remove && Object.keys(errors.value).length) dismiss();
+        return failure.value;
     } finally {
         pending.value = false;
-        confirm.value = false;
     }
 }
 </script>
 
 <template>
     <UiDisclosure icon="verification" :summary="t('enums.company_review_action.review.label')" class="space-y-4">
-        <UiForm validation-route="audience.admin.companies.update" :validation-values="form" class="ui-editor-grid" @submit="save()">
+        <UiForm validation-route="audience.admin.companies.update" :validation-values="form" class="ui-editor-grid" @submit="review()">
             <UiAlert v-if="failure" class="ui-editor-wide" variant="danger" :message="failure" announce />
             <FormField name="verification_status" icon="verification" :label="t('navigation.admin.verification')" required :error="errors.verification_status">
                 <FormSelect v-model="form.verification_status" :options="options" :disabled="pending" />
@@ -70,11 +94,10 @@ async function save(remove = false) {
             </FormField>
             <UiRegion class="ui-editor-actions ui-editor-wide">
                 <UiButton v-if="record.has_verification_review && auth.can('admin.users.roles')" icon="delete" variant="danger"
-                    :disabled="pending" @click="confirm = true">{{ t('admin.catalog.reviewRemove') }}</UiButton>
-                <UiButton type="submit" icon="save" :loading="pending">{{ t('admin.ui.save-entry') }}</UiButton>
+                    :disabled="pending" aria-haspopup="dialog" @click="review(true)">{{ t('admin.catalog.reviewRemove') }}</UiButton>
+                <UiButton type="submit" icon="save" :aria-haspopup="reviewChanged ? 'dialog' : undefined" :loading="pending">{{ t('admin.ui.save-entry') }}</UiButton>
             </UiRegion>
         </UiForm>
-        <UiConfirmDialog v-model:open="confirm" :title="t('admin.catalog.reviewRemove')" :description="t('admin.catalog.reviewReset')"
-            :confirm-label="t('common.ui.remove')" :loading="pending" :close-on-confirm="false" @confirm="save(true)" />
+        <UiConfirmDialog v-bind="confirmation" />
     </UiDisclosure>
 </template>

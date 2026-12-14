@@ -23,7 +23,7 @@ const props = defineProps<{
     saved: boolean;
     error: string;
     errors: Record<string, string[]>;
-    submit: () => Promise<void>;
+    submit: () => void;
 }>();
 const { text: uiText } = useLanguageStore();
 const grantValidation = useFieldValidation(() => props.errors);
@@ -49,7 +49,7 @@ const domainOptions = computed(() => Object.values(TranslationDomain).map((value
         </FormField>
       </FormGroup>
       <UiRegion class="ui-editor-actions">
-        <UiButton icon="save" type="submit" :disabled="busy">{{ uiText('translations.settings.save_access') }}</UiButton>
+        <UiButton icon="save" type="submit" aria-haspopup="dialog" :disabled="busy">{{ uiText('translations.settings.save_access') }}</UiButton>
       </UiRegion>
       <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
       <p v-if="saved" role="status">{{ uiText('translations.settings.access_saved') }}</p>

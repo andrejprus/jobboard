@@ -12,7 +12,7 @@ import OfferVersions from '@/components/applications/OfferVersions.vue';
 import { useLanguageStore } from '@/stores/language';
 import { useCandidateResource } from '@/composables/candidateWorkspace.js';
 
-const props = defineProps({ applicationId: { type: Number, required: true }, offerId: { type: Number, default: undefined } });
+const props = defineProps({ job: String, company: String, applicationId: { type: Number, required: true }, offerId: { type: Number, default: undefined } });
 const emit = defineEmits(['responded']);
 const language = useLanguageStore();
 const label = (key) => language.text(`offers.${key}`);
@@ -22,6 +22,11 @@ const pending = ref(null);
 const saving = ref(false);
 const notice = ref('');
 const failure = ref('');
+
+function requestResponse(offer, response) {
+    failure.value = '';
+    pending.value = { offer, response };
+}
 
 async function respond() {
     if (saving.value || !pending.value) return;
@@ -37,7 +42,10 @@ async function respond() {
         await refresh();
     } catch (issue) {
         failure.value = issue.response?.data?.message || label('changeError');
-        pending.value = null;
+        if ([403, 404, 409, 410, 422].includes(issue.response?.status)) {
+            pending.value = null;
+            await refresh(meta.value.current_page);
+        }
     } finally {
         saving.value = false;
     }
@@ -52,7 +60,7 @@ function reload() {
 <template>
     <div class="mt-3 space-y-3">
         <UiAlert v-if="notice" variant="success" :message="notice" announce />
-        <UiAlert v-if="failure" variant="danger" :message="failure" announce>
+        <UiAlert v-if="failure && !pending" variant="danger" :message="failure" announce>
             <template #actions><UiButton icon="refresh" variant="secondary" @click="reload">{{ label('refresh') }}</UiButton></template>
         </UiAlert>
         <UiSpinner v-if="busy" :label="label('loading')" />
@@ -61,14 +69,16 @@ function reload() {
             <template #actions="{ offer }">
                 <RecruitmentDocuments subject="offer" :owner="offer.id" />
                 <div v-if="offer.status === OfferStatus.Sent && meta.can_respond" class="ui-wrap">
-                    <UiButton icon="confirm" :disabled="saving" @click="pending = { offer, response: OfferResponse.Accept }">{{ label('action.accept') }}</UiButton>
-                    <UiButton icon="reject" variant="secondary" :disabled="saving" @click="pending = { offer, response: OfferResponse.Decline }">{{ label('action.decline') }}</UiButton>
+                    <UiButton icon="confirm" :disabled="saving" aria-haspopup="dialog" @click="requestResponse(offer, OfferResponse.Accept)">{{ label('action.accept') }}</UiButton>
+                    <UiButton icon="reject" variant="secondary" :disabled="saving" aria-haspopup="dialog" @click="requestResponse(offer, OfferResponse.Decline)">{{ label('action.decline') }}</UiButton>
                 </div>
             </template>
         </OfferVersions>
         <UiConfirmDialog :open="!!pending" :title="pending ? label(`action.${pending.response}`) : ''"
-            :description="pending ? label(`confirm.${pending.response}`) : ''" :confirm-label="label('confirm')"
-            :cancel-label="label('cancel')" :variant="pending?.response === 'accept' ? 'primary' : 'danger'"
+            :description="pending ? [company, job, pending.offer.title !== job && pending.offer.title, label('confirm.' + pending.response)].filter(Boolean).join(' · ') : ''"
+            :confirm-label="pending ? label('action.' + pending.response) : undefined" :error="failure"
+            :confirm-icon="pending?.response === OfferResponse.Accept ? 'confirm' : 'reject'"
+            :cancel-label="label('cancel')" :variant="pending?.response === OfferResponse.Accept ? 'primary' : 'danger'"
             :loading="saving && !!pending" :close-on-confirm="false" @confirm="respond" @cancel="pending = null" />
     </div>
 </template>

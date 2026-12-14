@@ -117,12 +117,24 @@ function hasInlineRequestPath(node) {
     return false;
 }
 
+function isNativeConfirmation(call) {
+    return ts.isPropertyAccessExpression(call) && ts.isIdentifier(call.expression)
+        && ['window', 'globalThis'].includes(call.expression.text) && call.name.text === 'confirm';
+}
+
+const decisions = ts.createSourceFile('checks.ts', 'window.confirm(); globalThis.confirm(); editor.confirm();', ts.ScriptTarget.Latest);
+assert.deepEqual(decisions.statements.map(node => isNativeConfirmation(node.expression.expression)), [true, true, false]);
+
 function importsIn(file, content, template = '') {
     const source = ts.createSourceFile(file + '.ts', content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const declared = [];
     const identifiers = new Set();
     function walk(node) {
         if (node.kind === ts.SyntaxKind.AnyKeyword && file.startsWith(frontend)) report('explicit-any', file, node.getText(source));
+        if (file.startsWith(frontend) && ts.isCallExpression(node) && isNativeConfirmation(node.expression)) {
+            const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
+            invalid.push('Use UiConfirmDialog for confirmation in ' + relative(file) + ':' + (line + 1));
+        }
         if (file.startsWith(frontend) && file.endsWith('.vue') && ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'fetch') {
             invalid.push(`Vue component must use the shared HTTP transport: ${relative(file)}`);
         }
@@ -231,6 +243,12 @@ function templateIn(file, rootNode) {
             && node.children.every((child) => !child.tag || ['image', 'foreignObject'].includes(child.tag));
         if (!skip && node.tag === 'svg' && sourcePath !== chartPath && !geographicViewport) {
             invalid.push(`Use UiIcon for inline pictograms in ${sourcePath}:${node.loc.start.line}`);
+        }
+        if (!skip && node.tag === 'UiConfirmDialog') {
+            const props = new Set(node.props.map(prop => prop.arg?.content ?? prop.name));
+            if (!props.has('bind') && (!props.has('title') || !props.has('description'))) {
+                invalid.push('Provide a title and description for UiConfirmDialog in ' + sourcePath + ':' + node.loc.start.line);
+            }
         }
         if (!skip && moduleComponent && node.type === 1 && node.tagType === 0) {
             const role = node.props.find((prop) => prop.type === 6 && prop.name === 'role')?.value?.content;

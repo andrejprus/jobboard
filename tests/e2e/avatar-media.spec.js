@@ -129,7 +129,14 @@ test('revoking photo visibility hides the card and previously loaded variants fo
         await profile.selectOption(audience);
         await photo.selectOption(visibility);
         const saved = responseFor(page, 'PATCH', '/api/v1/candidate/privacy');
-        await page.getByRole('button', { name: 'Save privacy settings', exact: true }).click();
+        const save = page.getByRole('button', { name: 'Save privacy settings', exact: true });
+        const expands = visibility === 'public' && (profile_audience !== 'public' || field_visibility.avatar === 'private');
+        if (expands) await expect(save).toHaveAttribute('aria-haspopup', 'dialog');
+        const needsConfirmation = await save.getAttribute('aria-haspopup') === 'dialog';
+        await save.click();
+        if (needsConfirmation) {
+            await page.getByRole('alertdialog').getByRole('button', { name: 'Save privacy settings', exact: true }).click();
+        }
         await jsonFrom(await saved);
     };
     const guest = await browser.newContext({ baseURL });

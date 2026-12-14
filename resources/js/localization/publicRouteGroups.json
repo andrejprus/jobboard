@@ -1,5 +1,5 @@
 {
-    "common": ["common", "components", "navigation", "errors", "editor", "jobs", "offers"],
+    "common": ["common", "confirmation", "components", "navigation", "errors", "editor", "jobs", "offers"],
     "policy": ["public"],
     "faq": ["home", "public", "auth", "faq"],
     "jobs-in-europe": [],

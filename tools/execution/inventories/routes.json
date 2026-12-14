@@ -6,7 +6,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/HomeView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, home, geography, public, candidate",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, home, geography, public, candidate",
       "redirect": false
     },
     {
@@ -15,7 +15,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/jobs/pages/JobIndex.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, company, geography, candidate, home, jobForm, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, company, geography, candidate, home, jobForm, enums",
       "redirect": false
     },
     {
@@ -24,7 +24,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/jobs/pages/EuropeJobsView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": false
     },
     {
@@ -33,7 +33,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/jobs/pages/JobShow.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, company, candidate, geography, jobForm, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, company, candidate, geography, jobForm, media",
       "redirect": false
     },
     {
@@ -42,7 +42,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/jobs/pages/JobDiscoveryView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, home, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, home, geography",
       "redirect": false
     },
     {
@@ -51,7 +51,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/jobs/pages/JobDiscoveryView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, home, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, home, geography",
       "redirect": false
     },
     {
@@ -60,7 +60,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/jobs/pages/JobDiscoveryView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, home, geography, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, home, geography, media",
       "redirect": false
     },
     {
@@ -69,7 +69,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/jobs/pages/JobDiscoveryView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, home, geography, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, home, geography, media",
       "redirect": false
     },
     {
@@ -78,7 +78,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/companies/pages/CompanyIndexView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, company, geography, candidate, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, company, geography, candidate, enums",
       "redirect": false
     },
     {
@@ -87,7 +87,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/companies/pages/CompanyShow.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, company, geography, candidate, media, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, company, geography, candidate, media, enums",
       "redirect": false
     },
     {
@@ -96,7 +96,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/candidate-profile/pages/CandidateDetail.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, company, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, company, geography",
       "redirect": false
     },
     {
@@ -105,7 +105,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/AboutView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public, home",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public, home",
       "redirect": false
     },
     {
@@ -114,7 +114,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/AppDownloadView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public, home",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public, home",
       "redirect": false
     },
     {
@@ -123,7 +123,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/HelpCenterView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public, auth",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public, auth",
       "redirect": false
     },
     {
@@ -132,7 +132,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/ContactView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public, auth, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public, auth, enums",
       "redirect": false
     },
     {
@@ -141,7 +141,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/ContactView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public, auth, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public, auth, enums",
       "redirect": false
     },
     {
@@ -150,7 +150,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/CookieSettingsView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public",
       "redirect": false
     },
     {
@@ -159,7 +159,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/AccessibilityStatementView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public",
       "redirect": false
     },
     {
@@ -168,7 +168,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/FaqView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, home, public, auth, faq",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, home, public, auth, faq",
       "redirect": false
     },
     {
@@ -177,7 +177,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/ChangelogView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": false
     },
     {
@@ -186,7 +186,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/LegalDocumentView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public",
       "redirect": false
     },
     {
@@ -195,7 +195,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/LegalDocumentView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public",
       "redirect": false
     },
     {
@@ -205,7 +205,7 @@
       "access": [
         "сессия"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": true
     },
     {
@@ -215,7 +215,7 @@
       "access": [
         "сессия"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": true
     },
     {
@@ -225,7 +225,7 @@
       "access": [
         "сессия"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": true
     },
     {
@@ -235,7 +235,7 @@
       "access": [
         "сессия"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": true
     },
     {
@@ -245,7 +245,7 @@
       "access": [
         "сессия"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": true
     },
     {
@@ -255,7 +255,7 @@
       "access": [
         "сессия"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": true
     },
     {
@@ -264,7 +264,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/companies/pages/CompanyInvitationView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, employer",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, employer",
       "redirect": false
     },
     {
@@ -275,7 +275,7 @@
       "access": [
         "гость"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": false
     },
     {
@@ -286,7 +286,7 @@
       "access": [
         "гость"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, public",
       "redirect": false
     },
     {
@@ -297,7 +297,7 @@
       "access": [
         "гость"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography, public",
       "redirect": false
     },
     {
@@ -308,7 +308,7 @@
       "access": [
         "гость"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography, public",
       "redirect": false
     },
     {
@@ -319,7 +319,7 @@
       "access": [
         "гость"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": false
     },
     {
@@ -328,7 +328,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/identity/pages/ResetPasswordView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": false
     },
     {
@@ -339,7 +339,7 @@
       "access": [
         "сессия"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": false
     },
     {
@@ -348,7 +348,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/identity/pages/VerifyEmailView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, geography",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, geography",
       "redirect": false
     },
     {
@@ -359,7 +359,7 @@
       "access": [
         "сессия"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, settings",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, settings",
       "redirect": false
     },
     {
@@ -370,7 +370,7 @@
       "access": [
         "сессия"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, auth, settings",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, auth, settings",
       "redirect": false
     },
     {
@@ -379,7 +379,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/public/pages/NotFoundView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, public",
       "redirect": false
     },
     {
@@ -391,7 +391,7 @@
         "admin",
         "admin.overview"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
       "redirect": false
     },
     {
@@ -403,7 +403,7 @@
         "admin",
         "admin.users"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums, notifications",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums, notifications",
       "redirect": false
     },
     {
@@ -415,7 +415,7 @@
         "admin",
         "admin.candidates"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -427,7 +427,7 @@
         "admin",
         "admin.companies"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -439,7 +439,7 @@
         "admin",
         "admin.jobs"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -451,7 +451,7 @@
         "admin",
         "admin.jobs"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -463,7 +463,7 @@
         "admin",
         "admin.moderation"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -475,7 +475,7 @@
         "admin",
         "admin.companies"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -487,7 +487,7 @@
         "admin",
         "admin.references"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, icons, jobForm, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, icons, jobForm, enums",
       "redirect": false
     },
     {
@@ -499,7 +499,7 @@
         "admin",
         "admin.references"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
       "redirect": false
     },
     {
@@ -511,7 +511,7 @@
         "admin",
         "translations.view"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -523,7 +523,7 @@
         "admin",
         "translations.view"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -535,7 +535,7 @@
         "admin",
         "translations.manage_languages"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -547,7 +547,7 @@
         "admin",
         "translations.view"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -559,7 +559,7 @@
         "admin",
         "admin.moderation"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums",
       "redirect": false
     },
     {
@@ -571,7 +571,7 @@
         "admin",
         "admin.moderation"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums, public",
       "redirect": false
     },
     {
@@ -583,7 +583,7 @@
         "admin",
         "admin.moderation"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums, public",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, enums, public",
       "redirect": false
     },
     {
@@ -595,7 +595,7 @@
         "admin",
         "admin.overview"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
       "redirect": false
     },
     {
@@ -607,7 +607,7 @@
         "admin",
         "admin.technical"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
       "redirect": false
     },
     {
@@ -619,7 +619,7 @@
         "admin",
         "admin.audit"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
       "redirect": false
     },
     {
@@ -631,7 +631,7 @@
         "admin",
         "admin.technical"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations",
       "redirect": false
     },
     {
@@ -643,7 +643,7 @@
         "admin",
         "admin.avatar-media"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, media",
       "redirect": false
     },
     {
@@ -655,7 +655,7 @@
         "admin",
         "admin.seo"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, seo_admin",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, seo_admin",
       "redirect": false
     },
     {
@@ -667,7 +667,7 @@
         "admin",
         "admin.settings"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, icons, platform_datasets, jobForm",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, icons, platform_datasets, jobForm",
       "redirect": false
     },
     {
@@ -679,7 +679,7 @@
         "admin",
         "admin.settings"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, platform_theme",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, platform_theme",
       "redirect": false
     },
     {
@@ -691,7 +691,7 @@
         "admin",
         "admin.settings"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, platform_sections, jobForm",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, platform_sections, jobForm",
       "redirect": false
     },
     {
@@ -703,7 +703,7 @@
         "admin",
         "admin.quality"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, platform_quality",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, admin, dashboard, auth, candidate, company, geography, settings, translations, platform_quality",
       "redirect": false
     },
     {
@@ -714,7 +714,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -726,7 +726,7 @@
         "candidate",
         "profile.own"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -737,7 +737,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, home, jobForm",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, home, jobForm",
       "redirect": false
     },
     {
@@ -748,7 +748,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -759,7 +759,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -771,7 +771,7 @@
         "candidate",
         "profile.own"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -782,7 +782,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -793,7 +793,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, media",
       "redirect": false
     },
     {
@@ -804,7 +804,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -815,7 +815,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -826,7 +826,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -837,7 +837,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, media",
       "redirect": false
     },
     {
@@ -849,7 +849,7 @@
         "candidate",
         "applications.own"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding, media",
       "redirect": false
     },
     {
@@ -860,7 +860,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -871,7 +871,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -882,7 +882,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -893,7 +893,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -904,7 +904,7 @@
       "access": [
         "candidate"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, candidate, dashboard, auth, company, interviews, geography, applications, resumes, messages, notifications, settings, enums, onboarding",
       "redirect": false
     },
     {
@@ -915,7 +915,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -926,7 +926,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -937,7 +937,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -948,7 +948,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -959,7 +959,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -970,7 +970,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -981,7 +981,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -992,7 +992,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1003,7 +1003,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1014,7 +1014,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1025,7 +1025,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1036,7 +1036,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1047,7 +1047,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1058,7 +1058,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1069,7 +1069,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1080,7 +1080,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1091,7 +1091,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1102,7 +1102,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1113,7 +1113,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1124,7 +1124,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1135,7 +1135,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1146,7 +1146,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1157,7 +1157,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1168,7 +1168,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1179,7 +1179,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1190,7 +1190,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1201,7 +1201,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1212,7 +1212,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1223,7 +1223,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     },
     {
@@ -1234,7 +1234,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -1245,7 +1245,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
       "redirect": false
     }
   ],

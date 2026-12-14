@@ -1,4 +1,5 @@
 <script setup>
+import { useConfirmation } from '@/composables/useConfirmation';
 import UiForm from '@/components/forms/UiForm.vue';
 import { CompanyDocumentVisibility, CompanyMediaType } from '@/generated/enums';
 import { computed, nextTick, reactive, ref, useId } from 'vue';
@@ -34,6 +35,7 @@ const emit = defineEmits(['add', 'remove']);
 const language = useLanguageStore();
 const { text: t } = language;
 const files = reactive({});
+const { confirmation, runConfirmed } = useConfirmation();
 const errors = reactive({});
 const active = ref(null);
 const removal = ref(null);
@@ -126,8 +128,22 @@ async function saveMetadata() {
     }
 }
 
+async function selectImage(type, label) {
+    if (![CompanyMediaType.Logo, CompanyMediaType.Cover].includes(type) || !images(type).length) return upload(type);
+    const file = files[type];
+    const existing = images(type)[0];
+    const company = props.companyId;
+    await nextTick();
+    const accepted = await runConfirmed(() => ({
+        title: t(label), confirmLabel: t('components.inputActions.replace'), confirmIcon: 'refresh',
+        description: [file.name, t('confirmation.hiring.replaceImage')].join(' · '),
+        disabled: props.disabled || props.companyId !== company || existing.id !== images(type)[0]?.id,
+    }), () => upload(type));
+    if (!accepted && files[type] === file) files[type] = null;
+}
+
 async function upload(type) {
-    if (active.value || !files[type]) return;
+    if (active.value || !files[type] || props.disabled) return false;
     active.value = type;
     errors[type] = '';
     try {
@@ -140,6 +156,7 @@ async function upload(type) {
         files[type] = null;
     } catch (failure) {
         errors[type] = validationErrors(failure).image ?? errorMessage(failure, t('errors.actionFailed'));
+        return Array.isArray(errors[type]) ? errors[type].join(' ') : errors[type];
     } finally {
         active.value = null;
     }
@@ -148,7 +165,7 @@ async function upload(type) {
 function confirmRemoval(event, item, label, index) {
     event.currentTarget?.focus();
     removalError.value = '';
-    removal.value = { item, description: `${t(label)} ${index + 1}` };
+    removal.value = { item, label, index };
 }
 
 async function remove() {
@@ -178,7 +195,7 @@ async function remove() {
       <FormField icon="file" :id="`company-upload-${type}`" :label="t(label)" :error="errors[type]"
         :description="t('company.editor.imageTypes', undefined, { size: limit })">
         <FormImageUpload v-model="files[type]" :disabled="disabled || Boolean(active)" accept="image/jpeg,image/png,image/webp"
-          :max-size="limit * 1024 * 1024" @ready="upload(type)" />
+          :max-size="limit * 1024 * 1024" @ready="selectImage(type, label)" />
       </FormField>
       <UiProgress v-if="active === type && uploadProgress.active.value" :value="uploadProgress.percent.value"
         :label="t('common.ui.upload-a-file')" show-value />
@@ -195,7 +212,7 @@ async function remove() {
             </UiButton>
             <UiButton icon="delete" variant="secondary" :disabled="disabled || Boolean(active)" :loading="active === item.id && Boolean(removal)"
               :loading-label="t('common.ui.loading')" :aria-label="t('common.ui.remove') + ' ' + t(label) + ' ' + (index + 1)"
-              @click="confirmRemoval($event, item, label, index)">{{ t('common.ui.remove') }}</UiButton>
+              aria-haspopup="dialog" @click="confirmRemoval($event, item, label, index)">{{ t('common.ui.remove') }}</UiButton>
           </div>
         </li>
       </ul>
@@ -240,9 +257,9 @@ async function remove() {
       <UiButton type="submit" :form="formId" icon="save" :loading="Boolean(active)">{{ t('company.media.save') }}</UiButton>
     </template>
   </UiModal>
-  <UiConfirmDialog v-if="removal" open :title="t('employer.ui.delete')" :description="removal.description"
+  <UiConfirmDialog v-bind="confirmation" />
+  <UiConfirmDialog v-if="removal" open :title="t('employer.ui.delete')" confirm-icon="delete"
+      :description="[t(removal.label) + ' ' + (removal.index + 1), removal.item.title || removal.item.alt_text].filter(Boolean).join(' · ')"
       :confirm-label="t('employer.ui.delete')" :loading="active === removal.item.id" :disabled="disabled" :close-on-confirm="false"
-      @cancel="removal = null" @confirm="remove">
-    <FormError v-if="removalError" :messages="removalError" />
-  </UiConfirmDialog>
+      @cancel="removal = null" @confirm="remove" :error="removalError" />
 </template>

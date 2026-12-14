@@ -50,7 +50,7 @@ const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit
             <UiButton v-if="!resume.is_primary" icon="favorites" variant="ghost" :aria-describedby="titleId" :disabled="saving" @click="emit('primary')">{{ uiText('resumes.ui.make-primary') }}</UiButton>
             <UiButton icon="copy" variant="ghost" :aria-describedby="titleId" :disabled="saving" @click="emit('copy')">{{ uiText('resumes.ui.copy') }}</UiButton>
             <UiButton v-if="allowsSharing(resume)" icon="share" variant="ghost" :aria-describedby="titleId" :disabled="saving" @click="emit('share')">{{ uiText('resumes.ui.manage-sharing') }}</UiButton>
-            <UiButton icon="delete" variant="ghost" :aria-describedby="titleId" :disabled="saving" @click="emit('remove')">{{ uiText('common.ui.remove') }}</UiButton>
+            <UiButton icon="delete" variant="ghost" aria-haspopup="dialog" :aria-describedby="titleId" :disabled="saving" @click="emit('remove')">{{ uiText('common.ui.remove') }}</UiButton>
         </UiRegion>
         <slot />
         <UiDisclosure icon="history" open :summary="uiText('resumes.ui.version-history')" class="mt-4 text-sm">

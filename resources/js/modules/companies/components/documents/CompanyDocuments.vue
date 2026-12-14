@@ -200,10 +200,8 @@ onScopeDispose(() => loadController?.abort());
                 <UiButton type="submit" icon="save" :loading="busy" :disabled="!metadata.id && !selected">{{ t('employer.ui.save-company-profile') }}</UiButton>
             </UiRegion>
         </UiForm>
-        <UiConfirmDialog :open="Boolean(confirmation)" :title="t('company.management.removeDocument')" :description="confirmation?.title"
-            :confirm-label="t('common.ui.remove')" :loading="busy" :close-on-confirm="false" @confirm="remove" @cancel="confirmation = null">
-            <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
-        </UiConfirmDialog>
+        <UiConfirmDialog :open="Boolean(confirmation)" :title="t('company.management.removeDocument')" :description="confirmation?.title || confirmation?.file_name" confirm-icon="delete"
+            :confirm-label="t('common.ui.remove')" :loading="busy" :close-on-confirm="false" @confirm="remove" @cancel="confirmation = null" :error="failure" />
         <p v-if="failure && !confirmation" role="alert" class="text-danger">{{ failure }}</p>
     </UiCard>
 </template>

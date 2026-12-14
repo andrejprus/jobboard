@@ -1,4 +1,6 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
 import '../../../../scss/layouts/_candidate-records.scss';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -22,6 +24,7 @@ import ResumeUploadDialog from './ResumeUploadDialog.vue';
 import ResumeCard from './ResumeCard.vue';
 
 defineProps({ embedded: Boolean });
+const { confirmation, runConfirmed } = useConfirmation();
 const emit = defineEmits(['changed']);
 
 const router = useRouter();
@@ -32,7 +35,6 @@ const language = useLanguageStore();
 const { text: uiText } = language;
 watch(() => language.current, () => refresh(meta.value.current_page ?? 1));
 const editor = ref(null);
-const toDelete = ref(null);
 const sharing = ref(null);
 const companies = ref([]);
 const shareSearch = ref('');
@@ -66,14 +68,19 @@ async function run(action, message, page = meta.value.current_page) {
     }, message);
 }
 
+function requestRemoval(resume) {
+    runConfirmed(() => ({
+        title: uiText('resumes.library.removeConfirmation'), confirmLabel: uiText('common.ui.confirm-removal'), confirmIcon: 'delete',
+        description: [resume.title, resume.grants?.length && uiText('confirmation.account.revokeGrants')].filter(Boolean).join(' · '),
+    }), () => remove(resume));
+}
+
 async function remove(resume) {
     const page = meta.value.current_page ?? 1;
     const done = await run(() => deleteResume(resume.id), uiText('resumes.library.removed'),
         data.value?.length === 1 ? Math.max(1, page - 1) : page);
-    if (done) {
-        toDelete.value = null;
-        emit('changed');
-    }
+    if (done) emit('changed');
+    return done || issue.value;
 }
 
 async function copy(resume) {
@@ -96,10 +103,17 @@ async function findCompanies() {
     });
 }
 
-async function grant(resume) {
-    await run(() => grantResumeAccess(resume.id, {
-        company_id: selectedCompany.value, version_id: selectedVersion.value,
-    }), uiText('resumes.sharing.granted'));
+function grant(resume) {
+    const company = companies.value.find((row) => row.id === Number(selectedCompany.value));
+    const version = resume.versions.find((item) => item.id === Number(selectedVersion.value));
+    if (!company || !version || !allowsSharing(resume)) return;
+    runConfirmed(() => ({
+        title: uiText('resumes.ui.grant-access'), confirmLabel: uiText('resumes.ui.grant-access'), confirmIcon: 'share', variant: 'primary',
+        description: [resume.title, uiText('common.ui.value1-version-value2', undefined, { value1: company.name, value2: version.version }),
+            uiText('resumes.sharing.scopeHint')].join(' · '),
+    }), async () => await run(() => grantResumeAccess(resume.id, {
+        company_id: company.id, version_id: version.id,
+    }), uiText('resumes.sharing.granted')) || issue.value);
 }
 
 function showEmployerLink(record) {
@@ -122,7 +136,7 @@ async function revoke(resume, record) {
         <template #actions><UiButton icon="add" aria-haspopup="dialog" :disabled="saving" @click="edit('create')">{{ uiText('resumes.ui.add-resume') }}</UiButton></template>
     </PageHeader>
     <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
-    <p v-if="issue && !editor" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
+    <p v-if="issue && !editor && !confirmation.open" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <ResumeUploadDialog v-if="editor" :type="editor.type" :resume="editor.resume" @close="editor = null" @saved="editorSaved" />
     <StateBlock v-if="busy" state="loading" layout="cards" />
     <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
@@ -130,14 +144,7 @@ async function revoke(resume, record) {
     <ul v-else class="candidate-record-list">
         <ResumeCard v-for="resume in data" :key="resume.id" :resume="resume" :saving="saving"
             @edit="edit('metadata', resume)" @version="edit('version', resume)" @primary="makePrimary(resume)"
-            @copy="copy(resume)" @share="beginSharing(resume)" @remove="toDelete = resume.id">
-            <div v-if="toDelete === resume.id" class="mt-3 space-y-2 rounded-md bg-warning-surface p-3 text-sm">
-                <p>{{ uiText('resumes.library.removeConfirmation') }}</p>
-                <UiRegion class="candidate-record-actions">
-                    <UiButton icon="close" variant="secondary" :disabled="saving" @click="toDelete = null">{{ uiText('editor.cancel') }}</UiButton>
-                    <UiButton icon="delete" variant="danger" :disabled="saving" @click="remove(resume)">{{ uiText('common.ui.confirm-removal') }}</UiButton>
-                </UiRegion>
-            </div>
+            @copy="copy(resume)" @share="beginSharing(resume)" @remove="requestRemoval(resume)">
             <section v-if="sharing === resume.id && allowsSharing(resume)" class="mt-4 space-y-3 rounded-md bg-canvas p-3 text-sm" :aria-label="uiText('resumes.ui.company-resume-sharing')">
                 <UiRegion layout="toolbar">
                     <UiHeading as="h3" class="ui-editor-heading">
@@ -149,12 +156,12 @@ async function revoke(resume, record) {
                 <p class="text-secondary">{{ uiText('resumes.sharing.scopeHint') }}</p>
                 <ul v-if="resume.grants?.length" class="divide-y divide-subtle">
                     <li v-for="record in resume.grants" :key="record.id" class="ui-split py-2">
-                        <span>{{ uiText('common.ui.value1-version-value2', undefined, { value1: (record.company.name), value2: (resume.versions.find((entry) => entry.id === record.version_id)?.version) }) }}</span>
+                        <span>{{ uiText('common.ui.value1-version-value2', undefined, { value1: record.company?.name ?? uiText('company.public.unavailable'), value2: (resume.versions.find((entry) => entry.id === record.version_id)?.version) }) }}</span>
                         <UiRegion class="candidate-record-actions">
-                            <UiButton icon="link" variant="secondary" @click="showEmployerLink(record)">{{ uiText('resumes.ui.show-employer-link') }}</UiButton>
+                            <UiButton v-if="record.company" icon="link" variant="secondary" @click="showEmployerLink(record)">{{ uiText('resumes.ui.show-employer-link') }}</UiButton>
                             <UiButton icon="reject" variant="secondary" :disabled="saving" @click="revoke(resume, record)">{{ uiText('resumes.ui.revoke') }}</UiButton>
                         </UiRegion>
-                        <FormField icon="link" :label="uiText('resumes.sharing.shareLink', undefined, { value1: (record.company.name) })" v-if="shareLink?.id === record.id" class="basis-full">
+                        <FormField icon="link" :label="uiText('resumes.sharing.shareLink', undefined, { value1: (record.company.name) })" v-if="record.company && shareLink?.id === record.id" class="basis-full">
                           <FormInput type="text" :value="shareLink.url" readonly @focus="$event.target.select()" />
                         </FormField>
                     </li>
@@ -186,11 +193,12 @@ async function revoke(resume, record) {
                       </FormSelect>
                     </FormField>
                     <UiRegion class="ui-editor-actions ui-editor-wide">
-                        <UiButton icon="security" type="submit" :disabled="saving">{{ uiText('resumes.ui.grant-access') }}</UiButton>
+                        <UiButton icon="security" type="submit" aria-haspopup="dialog" :disabled="saving">{{ uiText('resumes.ui.grant-access') }}</UiButton>
                     </UiRegion>
                 </UiForm>
             </section>
         </ResumeCard>
     </ul>
     <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />
+    <UiConfirmDialog v-bind="confirmation" />
 </template>

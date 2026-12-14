@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { onBeforeRouteUpdate } from 'vue-router';
+import { useDraftGuard } from '@/composables/useDraftGuard';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { ScreeningQuestionType } from '@/generated/enums';
 import { computed, onScopeDispose, ref, useId, watch } from 'vue';
@@ -108,6 +111,13 @@ function requestKey(form: FormData) {
 }
 
 const plainLetter = computed(() => richTextPlain(letter.value).trim());
+// Closing the panel preserves its data. Leaving the job destroys that draft.
+const { confirmation, canLeave } = useDraftGuard(() => Boolean(
+    plainLetter.value || resumeFile.value || version.value || confirmed.value
+    || Object.values(answers.value).some(value => Array.isArray(value) ? value.length : value != null && value !== ''),
+), () => busy.value);
+onBeforeRouteUpdate((to, from) => to.params.slug === from.params.slug || canLeave());
+
 const applicationIssues = computed<Record<string, string>>(() => {
     const issues: Record<string, string> = {};
     if ((requireResume.value && !selectedResume.value && !(allowUpload.value && resumeFile.value)) || (version.value && !selectedResume.value)) {
@@ -208,4 +218,5 @@ async function submit() {
             <UiButton icon="send" type="submit" :form="id" :disabled="busy" :loading="busy && !uploadProgress.active.value" data-test="send-application">{{ t(busy ? 'jobs.ui.submitting' : 'jobs.ui.submit-application') }}</UiButton>
         </template>
     </UiModal>
+    <UiConfirmDialog v-bind="confirmation" />
 </template>

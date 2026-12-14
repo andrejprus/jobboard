@@ -26,6 +26,7 @@ import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
@@ -44,6 +45,7 @@ const emit = defineEmits(['close', 'updated', 'removed']);
 const auth = useAuthStore();
 const language = useLanguageStore();
 const { text: t } = language;
+const { confirmation, runConfirmed, dismiss } = useConfirmation();
 const catalog = catalogs[props.path.slice(1)];
 const isApplication = props.path === '/applications';
 const { data, loading, error: detailError, errorState: detailErrorState, load } = useAdminQuery((signal) => isApplication
@@ -127,6 +129,9 @@ const actions = computed(() => {
     }
 });
 
+const roleUnchanged = computed(() => form.action === 'role' && form.role === record.value.role
+    && (form.role !== 'admin' || form.admin_level === record.value.admin_level));
+
 const needsNote = computed(() => ['block', 'reject', 'request_documents', 'restrict', 'request_corrections', 'hide', 'archive', 'restore_profile', 'hide_profile', 'resolved', 'dismissed'].includes(form.action));
 
 const canReadSensitive = computed(() => {
@@ -176,7 +181,7 @@ function payload() {
 }
 
 async function act(write, success) {
-    if (busy.value || loading.value || detailError.value || !data.value) return;
+    if (busy.value || loading.value || detailError.value || !data.value) return false;
     busy.value = true;
     failure.value = '';
     result.value = '';
@@ -187,6 +192,7 @@ async function act(write, success) {
         result.value = success;
     } catch (requestError) {
         actionErrors.value = validationErrors(requestError);
+        if (Object.keys(actionErrors.value).length) dismiss();
         try {
             failure.value = requestError.response?.data instanceof Blob
                 ? JSON.parse(await requestError.response.data.text()).message
@@ -197,6 +203,7 @@ async function act(write, success) {
     } finally {
         busy.value = false;
     }
+    return failure.value || true;
 }
 
 const newCompanyStatus = ref('');
@@ -206,17 +213,49 @@ const companyStatusChoices = computed(() => Object.values(CompanyStatus)
     .map((value) => ({ value, label: t(`enums.company_status.${value}.label`) })));
 
 function changeCompanyStatus() {
-    return act(async () => {
-        await updateAdminRecord(catalog.update(props.row.id), { company_status: newCompanyStatus.value, note: companyStatusReason.value });
+    if (!newCompanyStatus.value || !companyStatusReason.value || busy.value) return;
+    const change = { company_status: newCompanyStatus.value, note: companyStatusReason.value };
+    void runConfirmed(() => ({
+        title: t('company.management.companyStatus'), confirmLabel: t('admin.ui.save-entry'), confirmIcon: 'save',
+        description: [title.value, displayValue('company_status', record.value.company_status) + ' → ' + displayValue('company_status', change.company_status), change.note].join(' · '),
+    }), () => auth.can('admin.companies') && act(async () => {
+        await updateAdminRecord(catalog.update(props.row.id), change);
         newCompanyStatus.value = '';
         companyStatusReason.value = '';
         await load();
         emit('updated');
-    }, t('admin.record.feedback.saved'));
+    }, t('admin.record.feedback.saved')));
+}
+
+function roleLabel({ role, admin_level }) {
+    return [displayValue('role', role), role === 'admin' && admin_level && displayValue('admin_level', admin_level)].filter(Boolean).join(' / ');
+}
+
+function describeAction(action, data) {
+    const context = [title.value, record.value.company];
+    if (action === 'role') context.push(roleLabel(record.value) + ' → ' + roleLabel(data));
+    if (action === 'notify') context.push(data.title);
+    if (['role', 'block', 'revoke_sessions'].includes(action)) context.push(t('confirmation.admin.sessions'));
+    if (action === 'archive') context.push(t('confirmation.admin.archive'));
+    if (needsNote.value) context.push(form.note);
+    return context.filter(Boolean).join(' · ');
 }
 
 function update() {
-    const data = payload();
+    const action = form.action;
+    const label = actions.value[action];
+    if (!label || busy.value || loading.value || !data.value || detailError.value) return;
+    const change = payload();
+    if (['assign', 'open'].includes(action)) return sendUpdate(change);
+    if (roleUnchanged.value) return;
+    void runConfirmed(() => ({
+        title: t(label), confirmLabel: t(label), description: describeAction(action, change),
+        confirmIcon: action === 'notify' ? 'send' : action === 'archive' ? 'archive' : catalogIcons[kind],
+        variant: ['notify', 'unblock', 'verify', 'restore', 'restore_profile', 'approve'].includes(action) ? 'primary' : 'danger',
+    }), () => auth.can('admin.' + kind) && actions.value[action] === label && sendUpdate(change));
+}
+
+function sendUpdate(data) {
     if (data.action === 'notify') {
         const content = JSON.stringify([data.title, data.message_document ?? data.message, data.category]);
         if (notificationAttempt?.content !== content) {
@@ -244,6 +283,8 @@ function beginDeletion(id) {
 }
 
 function executeDeletion() {
+    if (!auth.can('admin.users.delete') || deletionReason.value.trim().length < 10 ||
+        !record.value.privacy_requests?.some(row => row.id === deletionId.value && row.status === 'approved' && row.kind === 'deletion')) return;
     return act(async () => {
         await deleteApprovedAccount(props.row.id, { privacy_request_id: deletionId.value, justification: deletionReason.value.trim() });
         deletionId.value = null;
@@ -252,14 +293,21 @@ function executeDeletion() {
     }, t('admin.deletion.completed'));
 }
 
-function resolvePrivacy(id, event) {
+function resolvePrivacy(request, event) {
     const status = event.submitter?.value;
-    if (!['approved', 'rejected'].includes(status)) return;
-    return act(async () => {
-        await updatePrivacyRequest(id, { status, note: form.note });
+    if (!['approved', 'rejected'].includes(status) || !form.note || request.status !== 'pending') return;
+    const note = form.note;
+    void runConfirmed(() => ({
+        title: t('admin.ui.privacy-requests'),
+        description: [title.value, displayValue('kind', request.kind, 'privacy_request_kind'), note,
+            status === 'approved' && request.kind === 'deletion' && t('confirmation.admin.approveDeletion')].filter(Boolean).join(' · '),
+        confirmLabel: t(status === 'approved' ? 'admin.ui.approve' : 'admin.ui.reject'),
+        confirmIcon: status === 'approved' ? 'confirm' : 'reject', variant: status === 'approved' ? 'primary' : 'danger',
+    }), () => auth.can('admin.users.export') && act(async () => {
+        await updatePrivacyRequest(request.id, { status, note });
         form.note = '';
         await load();
-    }, t('admin.record.feedback.privacyReviewed'));
+    }, t('admin.record.feedback.privacyReviewed')));
 }
 
 function readCompanyDocument(file) {
@@ -305,8 +353,9 @@ onMounted(load);
     <StateBlock v-else-if="!data" state="loading" />
     <template v-else>
       <AdminCatalogEditor v-if="editing && canEdit" :kind="kind" :record="record" @saved="saved" @close="editing = false" />
-      <UiConfirmDialog v-if="canRemove" v-model:open="removing" :title="t('common.ui.confirm-removal')" :description="title"
-        :confirm-label="t('common.ui.remove')" :loading="busy" :close-on-confirm="false" @confirm="remove">
+      <UiConfirmDialog v-bind="confirmation" />
+      <UiConfirmDialog v-if="canRemove" v-model:open="removing" :title="t('common.ui.confirm-removal')" :description="[t('navigation.admin.' + kind), title, t('confirmation.admin.remove')].join(' · ')"
+        confirm-icon="delete" :confirm-label="t('common.ui.remove')" :loading="busy" :close-on-confirm="false" @confirm="remove">
         <p v-if="removalError" class="text-sm text-danger" role="alert">{{ removalError }}</p>
       </UiConfirmDialog>
       <UiDescriptionList class="ui-editor-grid admin-record-fields">
@@ -336,7 +385,7 @@ onMounted(load);
           <FormInput v-model.trim="companyStatusReason" maxlength="1000" />
         </FormField>
         <UiRegion class="ui-editor-actions ui-editor-wide">
-          <UiButton type="submit" icon="save" :disabled="busy || !newCompanyStatus || !companyStatusReason">{{ t('admin.ui.save-entry') }}</UiButton>
+          <UiButton type="submit" aria-haspopup="dialog" icon="save" :disabled="busy || !newCompanyStatus || !companyStatusReason">{{ t('admin.ui.save-entry') }}</UiButton>
         </UiRegion>
       </UiForm>
       <section v-if="record.company_documents?.length" class="space-y-2 text-sm">
@@ -413,21 +462,21 @@ onMounted(load);
         <div v-for="request in record.privacy_requests" :key="request.id" class="rounded-md border border-subtle p-3">
           <p>{{ displayValue('kind', request.kind, 'privacy_request_kind') }} · {{ displayValue('status', request.status, 'privacy_request_status') }} · {{ displayValue('created_at', request.created_at) }}</p>
           <p v-if="request.resolution_note" class="text-secondary">{{ request.resolution_note }}</p>
-          <UiForm validation-route="audience.admin.privacy-requests.update" @submit="resolvePrivacy(request.id, $event)" v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2">
+          <UiForm validation-route="audience.admin.privacy-requests.update" @submit="resolvePrivacy(request, $event)" v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2">
             <FormField icon="document" :label="t('admin.ui.review-note')" name="note" class="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1">
               <FormInput v-model.trim="form.note" maxlength="1000" />
             </FormField>
-            <UiButton icon="confirm" type="submit" value="approved" :disabled="busy || !form.note" variant="secondary">{{ t('admin.ui.approve') }}</UiButton>
-            <UiButton icon="reject" type="submit" value="rejected" :disabled="busy || !form.note" variant="secondary">{{ t('admin.ui.reject') }}</UiButton>
+            <UiButton icon="confirm" type="submit" aria-haspopup="dialog" value="approved" :disabled="busy || !form.note" variant="secondary">{{ t('admin.ui.approve') }}</UiButton>
+            <UiButton icon="reject" type="submit" aria-haspopup="dialog" value="rejected" :disabled="busy || !form.note" variant="secondary">{{ t('admin.ui.reject') }}</UiButton>
           </UiForm>
-          <UiButton icon="delete" v-if="request.kind === 'deletion' && request.status === 'approved' && auth.can('admin.users.delete')"
+          <UiButton icon="delete" aria-haspopup="dialog" v-if="request.kind === 'deletion' && request.status === 'approved' && auth.can('admin.users.delete')"
             class="mt-2" variant="danger" :disabled="busy" @click="beginDeletion(request.id)">{{ t('admin.deletion.execute') }}</UiButton>
         </div>
       </section>
     </template>
 
     <UiForm :validation-route="`audience.admin.${path.slice(1)}.update`" :validation-values="payload()" v-if="data && !detailError && Object.keys(actions).length" class="ui-editor-grid text-sm" @submit="update">
-      <FormErrorSummary :errors="actionErrors" :field-ids="{ message: notificationMessageId }" focus-on-error class="ui-editor-wide" />
+      <FormErrorSummary v-if="!confirmation.open" :errors="actionErrors" :field-ids="{ message: notificationMessageId }" focus-on-error class="ui-editor-wide" />
       <FormField :label="t('common.ui.action')" required name="action" class="ui-editor-wide" icon="settings" :error="actionErrors.action" :loading="busy">
         <FormSelect v-model="form.action">
           <template #options>
@@ -480,7 +529,8 @@ onMounted(load);
         </FormField>
       </template>
       <UiRegion class="ui-editor-actions ui-editor-wide">
-        <UiButton icon="confirm" :disabled="busy || !form.action" type="submit">{{ t('common.ui.apply-action') }}</UiButton>
+        <UiButton icon="confirm" :aria-haspopup="['assign', 'open'].includes(form.action) ? undefined : 'dialog'"
+          :disabled="busy || !form.action || roleUnchanged" type="submit">{{ t('common.ui.apply-action') }}</UiButton>
       </UiRegion>
     </UiForm>
 
@@ -492,7 +542,7 @@ onMounted(load);
       <div v-if="sensitive" class="ui-editor-wide whitespace-pre-wrap rounded-md bg-surface-muted p-3" role="status">{{ sensitive.content ?? [sensitive.email, sensitive.phone].filter(Boolean).join(' · ') }}</div>
     </UiForm>
 
-    <UiConfirmDialog :open="deletionId !== null" :title="t('admin.deletion.execute')" :description="t('admin.deletion.description')"
+    <UiConfirmDialog v-if="auth.can('admin.users.delete')" :open="deletionId !== null" :title="t('admin.deletion.execute')" confirm-icon="delete" :description="title + ' · ' + t('admin.deletion.description')"
       :confirm-label="t('admin.deletion.execute')" :cancel-label="t('editor.cancel')" :loading="busy"
       :disabled="deletionReason.trim().length < 10" :close-on-confirm="false"
       @update:open="deletionId = null" @confirm="executeDeletion">

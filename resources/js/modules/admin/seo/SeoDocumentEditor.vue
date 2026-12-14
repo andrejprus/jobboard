@@ -108,16 +108,17 @@ function generatePreview() {
 function confirmAction() {
     if (!confirmation.value || pending.value) return;
     const operation = confirmation.value;
-    confirmation.value = '';
     return perform(operation, async () => {
         const { id, version } = current.value;
         if (operation === 'delete') {
             await deleteSeo(props.section, id, version);
+            confirmation.value = '';
             emit('changed');
             emit('close');
             return;
         }
         current.value = await publishLanding(id, version, operation === 'publish');
+        confirmation.value = '';
         saved.value = false;
         emit('changed');
     });
@@ -143,12 +144,12 @@ function confirmAction() {
       </UiRegion>
     </UiForm>
     <template #footer>
-      <UiButton icon="delete" v-if="current.id" variant="ghost" :disabled="!!pending" @click="confirmation = 'delete'">{{ actionLabel('delete') }}</UiButton>
-      <UiButton icon="archive" v-if="isLanding && current.published_at" variant="secondary" :disabled="changed || !!pending" @click="confirmation = 'unpublish'">
+      <UiButton icon="delete" v-if="current.id" variant="ghost" :disabled="!!pending" aria-haspopup="dialog" @click="error = ''; confirmation = 'delete'">{{ actionLabel('delete') }}</UiButton>
+      <UiButton icon="archive" v-if="isLanding && current.published_at" variant="secondary" :disabled="changed || !!pending" aria-haspopup="dialog" @click="error = ''; confirmation = 'unpublish'">
         {{ actionLabel('unpublish') }}
       </UiButton>
       <UiButton icon="send" v-if="isLanding && current.id && !current.approved" variant="secondary" :disabled="changed || !!pending"
-        @click="confirmation = 'publish'">{{ actionLabel('publish') }}</UiButton>
+        aria-haspopup="dialog" @click="error = ''; confirmation = 'publish'">{{ actionLabel('publish') }}</UiButton>
       <UiButton icon="view" variant="secondary" :loading="pending === 'preview'" :disabled="!!pending" @click="generatePreview">{{ t('common.ui.preview') }}</UiButton>
       <UiButton icon="close" variant="secondary" :disabled="!!pending" @click="requestClose">{{ t('common.ui.close') }}</UiButton>
       <UiButton icon="save" type="submit" form="seo-document-form" :loading="pending === 'save'" :disabled="!!pending || (!!current.id && !changed)">
@@ -160,5 +161,6 @@ function confirmAction() {
     :confirm-label="t('admin.translations.discard')" @cancel="decide(false)" @confirm="decide(true)" />
   <UiConfirmDialog v-else-if="confirmation" open :title="actionLabel(confirmation)" :description="t(`seo_admin.confirm.${confirmation}`)"
     :variant="confirmation === 'publish' ? 'primary' : 'danger'" :confirm-label="actionLabel(confirmation)"
+    :loading="!!pending" :close-on-confirm="false" :error="error" :confirm-icon="confirmation === 'publish' ? 'send' : confirmation === 'delete' ? 'delete' : 'archive'"
     @cancel="confirmation = ''" @confirm="confirmAction" />
 </template>

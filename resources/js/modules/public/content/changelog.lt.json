@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "confirm-important-changes",
+                    "icon": "lucide:shield-check",
+                    "text": "Prieš šalindami įrašą, keisdami prieigos teises ar išeidami iš formos su neišsaugotais pakeitimais matysite, kas pasikeis. Jei norite tęsti redagavimą, pasirinkite „Atšaukti“ arba paspauskite „Esc“."
+                },
+                {
                     "id": "verification-mail-layout",
                     "icon": "email",
                     "text": "El. pašto patvirtinimo laiške po mygtuku rasite nuorodos galiojimo laiką. Jei mygtukas neveikia, įklijuokite laiško apačioje esančią nuorodą į naršyklę."

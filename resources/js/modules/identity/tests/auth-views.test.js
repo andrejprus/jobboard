@@ -526,6 +526,11 @@ describe('account recovery and sessions', () => {
         await wrapper.find('li button').trigger('click');
         await flushPromises();
 
+        expect(api.delete).not.toHaveBeenCalled();
+        const dialog = document.querySelector('[role=alertdialog]');
+        expect(dialog.textContent).toContain('Fixture browser');
+        dialog.querySelector('footer button:last-child').click();
+        await flushPromises();
         expect(api.delete).toHaveBeenCalledWith(`/v1/auth/sessions/${key}`);
         expect(wrapper.text()).toContain('No active browser sessions');
     });

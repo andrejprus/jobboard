@@ -3,6 +3,7 @@ import UiRegion from '@/components/layouts/UiRegion.vue';
 import JobRecruitmentStats from '../components/JobRecruitmentStats.vue';
 import JobManagementPreview from '../components/JobManagementPreview.vue';
 import JobChangeHistory from '../components/JobChangeHistory.vue';
+import JobClosingDialog from '../components/JobClosingDialog.vue';
 import JobLifecycleForm from '../components/JobLifecycleForm.vue';
 import JobRecruitmentForm from '../components/JobRecruitmentForm.vue';
 import { RecruitmentDocuments } from '@/modules/media/components/documents';
@@ -36,6 +37,12 @@ const recruitmentErrors = computed(() => validation.pick('priority', 'openings',
 const form = ref({ assigned_to: null, priority: JobPriority.Normal, openings: 1 });
 const expiresAt = ref('');
 const selectedAction = ref('');
+const closing = ref('');
+watch([id, () => params.value.company_id], () => {
+    closing.value = '';
+    selectedAction.value = '';
+    problem.value = '';
+});
 
 watch(details, (value) => {
     if (value) Object.assign(form.value, { assigned_to: value.assigned_to, priority: value.priority, openings: value.openings });
@@ -52,7 +59,17 @@ const description = computed(() => {
 });
 
 function lifecycle() {
-    if (!canRunAction.value) return;
+    if (!canRunAction.value || saving.value) return;
+    if ([JobCommand.Close, JobCommand.Archive].includes(selectedAction.value)) {
+        problem.value = '';
+        closing.value = selectedAction.value;
+        return;
+    }
+    applyLifecycle();
+}
+
+function applyLifecycle() {
+    if (!canRunAction.value || (closing.value && closing.value !== selectedAction.value)) return;
     submit(async () => {
         const action = selectedAction.value;
         if (action === JobCommand.Copy) {
@@ -67,6 +84,7 @@ function lifecycle() {
         const values = { action };
         if (action === JobCommand.Extend) values.expires_at = new Date(expiresAt.value).toISOString();
         await changeJobLifecycle(id.value, values, { params: params.value });
+        closing.value = '';
         selectedAction.value = '';
         await load();
     }, t('employer.ui.vacancy-updated'));
@@ -107,4 +125,6 @@ function saveDetails() {
       <JobChangeHistory v-if="job.history?.length" :history="job.history" />
     </UiRegion>
   </WorkspaceStatus>
+  <JobClosingDialog v-if="closing" :job="job" :action="closing" :error="problem" :saving="saving"
+    @confirm="applyLifecycle" @cancel="closing = ''" />
 </template>

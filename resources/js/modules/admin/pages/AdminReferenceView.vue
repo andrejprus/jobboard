@@ -1,4 +1,6 @@
 <script setup>
+import { useDraftGuard } from '@/composables/useDraftGuard';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import LpkRecordNotice from '../components/LpkRecordNotice.vue';
@@ -113,6 +115,15 @@ function chooseProfession(option) {
     selectParent(option);
 }
 const editing = computed(() => record.value !== null);
+const { confirmation, canLeave } = useDraftGuard(() => editing.value && modified.value, () => editing.value && locked.value);
+
+async function cancelEdit() {
+    if (await canLeave()) await closeEditor();
+}
+
+async function switchKind(value) {
+    if (kind.value !== value && await canLeave()) kind.value = value;
+}
 const canEdit = computed(() => authorized.value && errorState.value !== 'forbidden' && !readOnlyKinds.includes(kind.value));
 const hasTaxonomyIcon = computed(() => occupational.value || companyKinds.includes(kind.value));
 const inheritedIcon = computed(() => !form.icon_code && form.parent_id === (record.value?.parent_id ?? null) ? record.value?.default_icon : null);
@@ -178,6 +189,7 @@ async function openNode(row, trigger) {
 
 async function edit(entry = {}) {
     if (!canEdit.value || locked.value) return;
+    if (editing.value && (!await canLeave() || !canEdit.value)) return;
     record.value = entry;
     descriptionPanel.value = null;
     saved.value = false;
@@ -320,7 +332,7 @@ async function save() {
           <UiForm validation-route="audience.admin.references.index" :validation-route-params="{ kind }" :validation-values="{ q: search }"
             class="grid gap-3 sm:grid-cols-2" @submit="apply">
             <FormField name="kind" icon="category" :label="t('admin.ui.reference-list')" :disabled="locked">
-              <FormSelect v-model="kind" :clearable="false" :options="groups.map(value => ({ value, label: catalogLabel(value) }))" />
+              <FormSelect :model-value="kind" @update:model-value="switchKind" :clearable="false" :options="groups.map(value => ({ value, label: catalogLabel(value) }))" />
             </FormField>
             <FormField name="q" id="reference-search" icon="search" :label="t('common.fields.search')"
               :description="occupational ? t('admin.references.searchByCodeOrTranslation') : undefined" :disabled="busy">
@@ -457,7 +469,7 @@ async function save() {
         <FormCheckbox icon="verification" v-model="form.active" :label="t('common.ui.active')" />
       </FormField>
       <UiRegion class="ui-editor-actions ui-editor-wide">
-        <UiButton icon="close" type="button" variant="secondary" :disabled="locked" @click="closeEditor">{{ t('editor.cancel') }}</UiButton>
+        <UiButton icon="close" type="button" variant="secondary" :disabled="locked" :aria-haspopup="modified ? 'dialog' : undefined" @click="cancelEdit">{{ t('editor.cancel') }}</UiButton>
         <UiButton icon="save" :disabled="locked" :loading="busy" type="submit">{{ t('admin.ui.save-entry') }}</UiButton>
       </UiRegion>
       <UiText inherit v-if="error" role="alert" class="text-danger ui-editor-wide">{{ error }}</UiText>
@@ -468,5 +480,6 @@ async function save() {
       :entry="record.registry_id" :disabled="busy || linksBusy || mergeBusy" @locked="aliasesBusy = $event" />
     <OccupationLinksEditor v-if="kind === 'professions' && record?.registry_id" :key="record.registry_id"
       :profession="record.registry_id" :lpk="record.lpk" :parent-id="record.parent_id" :disabled="busy || aliasesBusy || mergeBusy" @locked="linksBusy = $event" />
+    <UiConfirmDialog v-bind="confirmation" />
   </UiRegion>
 </template>

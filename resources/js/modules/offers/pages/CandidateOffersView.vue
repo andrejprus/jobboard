@@ -56,7 +56,7 @@ function updateOffer(updated) {
                 </UiRegion>
             </UiRegion>
             <CandidateOfferPanel v-if="filter !== undefined" :key="offer.id" :application-id="offer.application_id"
-                :offer-id="offer.id" @responded="updateOffer" />
+                :offer-id="offer.id" :company="offer.company" :job="offer.job" @responded="updateOffer" />
         </UiRecordList>
         <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />
     </template>

@@ -29,6 +29,6 @@ const { text: t } = useLanguageStore();
     <FormField name="expires_at" :error="errors.expires_at" :loading="saving" :label="t('employer.ui.new-expiration')" v-if="selectedAction === JobCommand.Extend" required>
       <FormInput v-model="expiresAt" type="datetime-local" />
     </FormField>
-    <UiButton type="submit" :class="primaryButton" :disabled="saving || !canRunAction"><UiIcon name="confirm" size="inline" /> {{ t('common.ui.apply-action') }}</UiButton>
+    <UiButton type="submit" :aria-haspopup="selectedAction === JobCommand.Close || selectedAction === JobCommand.Archive ? 'dialog' : undefined" :class="primaryButton" :disabled="saving || !canRunAction"><UiIcon name="confirm" size="inline" /> {{ t('common.ui.apply-action') }}</UiButton>
   </UiForm>
 </template>

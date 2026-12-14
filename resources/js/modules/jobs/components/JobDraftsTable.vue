@@ -28,6 +28,7 @@ const { saving, problem, submit } = useOperation();
 const columns = [{ key: 'title', labelKey: 'jobForm.ui.vacancy-draft' }, { key: 'updated_at', labelKey: 'jobForm.ui.last-edited' }, { key: 'actions', labelKey: 'common.ui.actions' }];
 
 function ask(row) {
+    problem.value = '';
     deleting.value = row;
     opened.value = true;
 }
@@ -60,10 +61,8 @@ const { text: uiText } = useLanguageStore();
       </UiLink>
     </template>
     <template #cell-updated_at="{ row }"><time class="tabular-nums text-secondary" :datetime="row.updated_at">{{ formatDate(row.updated_at) }}</time></template>
-    <template #cell-actions="{ row }"><UiButton icon="delete" variant="ghost" size="sm" @click="ask(row)">{{ uiText('jobForm.ui.delete-draft') }}</UiButton></template>
+    <template #cell-actions="{ row }"><UiButton icon="delete" variant="ghost" size="sm" aria-haspopup="dialog" @click="ask(row)">{{ uiText('jobForm.ui.delete-draft') }}</UiButton></template>
   </UiDataTable>
-  <UiConfirmDialog v-model:open="opened" :title="uiText('jobForm.ui.delete-vacancy-draft')" :description="uiText('jobForm.draft.deleteConfirmation')"
-    :confirm-label="uiText('jobForm.ui.delete-draft')" :loading="saving" :close-on-confirm="false" @confirm="remove">
-    <p v-if="problem" role="alert" class="text-sm text-danger">{{ problem }}</p>
-  </UiConfirmDialog>
+  <UiConfirmDialog v-model:open="opened" :title="uiText('jobForm.ui.delete-vacancy-draft')" :description="[deleting?.title, uiText('jobForm.draft.deleteConfirmation')].filter(Boolean).join(' · ')" confirm-icon="delete"
+    :confirm-label="uiText('jobForm.ui.delete-draft')" :loading="saving" :close-on-confirm="false" :error="problem" @confirm="remove" />
 </template>

@@ -15,6 +15,7 @@ import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
+import JobClosingDialog from './JobClosingDialog.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
@@ -49,6 +50,7 @@ const recruiterOptions = computed(() => {
 });
 const title = computed(() => action.value ? t(jobActionLabels[action.value]) : t('common.ui.actions'));
 const isBulk = computed(() => props.ids.length > 0);
+const closing = computed(() => [JobCommand.Close, JobCommand.Archive].includes(action.value));
 const needsConfirmation = computed(() => jobBulkActions.includes(action.value));
 const confirming = computed(() => action.value === 'assign' || needsConfirmation.value);
 const salary = computed(() => formatJobSalary(
@@ -103,9 +105,11 @@ function apply() {
 </script>
 
 <template>
-  <UiModal open scrollable :editor-icon="jobActionIcons[action] || 'more'" :title="title" :description="job?.title" :close-label="t('common.ui.close')" :busy="saving" @close="emit('close')">
+  <JobClosingDialog v-if="closing" :action="action" :job="job" :count="ids.length" :error="problem" :saving="saving"
+    @cancel="emit('close')" @confirm="apply" />
+  <UiModal v-else open scrollable :editor-icon="jobActionIcons[action] || 'more'" :title="title" :description="job?.title" :close-label="t('common.ui.close')" :busy="saving" @close="emit('close')">
     <div v-if="!action" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      <UiButton :icon="jobActionIcons[name]" v-for="name in job.actions" :key="name" variant="secondary" @click="choose(name)">{{ t(jobActionLabels[name]) }}</UiButton>
+      <UiButton :icon="jobActionIcons[name]" v-for="name in job.actions" :key="name" :aria-haspopup="[JobCommand.Close, JobCommand.Archive].includes(name) ? 'dialog' : undefined" variant="secondary" @click="choose(name)">{{ t(jobActionLabels[name]) }}</UiButton>
     </div>
     <WorkspaceStatus v-else-if="action === 'preview'" :loading="preview.loading.value" :error="preview.error.value" :error-state="preview.errorState.value" @retry="preview.load">
       <div v-if="preview.data.value" class="space-y-3">

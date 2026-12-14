@@ -9,6 +9,12 @@ vi.mock('@/api/client', async (importOriginal) => ({
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
+async function confirmAction() {
+    const prompt = new DOMWrapper(document.body).get('[role="alertdialog"]');
+    await prompt.get('.ui-dialog-footer button:last-child').trigger('click');
+    await flushPromises();
+}
+
 const ok = (data, meta) => Promise.resolve({ data: { data, meta } });
 const stats = {
     metrics: {
@@ -142,6 +148,8 @@ describe('admin screens', () => {
         await details.find('form').trigger('submit');
         await flushPromises();
 
+        expect(api.patch).not.toHaveBeenCalled();
+        await confirmAction();
         expect(api.patch).toHaveBeenCalledWith('/v1/admin/users/14', { action: 'block', reason: 'Confirmed duplicate spam account' }, undefined);
         expect(details.text()).toContain('Change saved.');
         wrapper.unmount();
@@ -183,6 +191,8 @@ describe('admin screens', () => {
         await wrapper.find('.admin-main form').trigger('submit');
         await flushPromises();
 
+        expect(api.patch).not.toHaveBeenCalled();
+        await confirmAction();
         expect(api.patch).toHaveBeenCalledWith('/v1/admin/settings', updated, undefined);
         expect(wrapper.text()).toContain('Settings saved.');
         wrapper.unmount();
@@ -205,6 +215,8 @@ describe('admin screens', () => {
         const reload = wrapper.findAll('button').find((button) => button.text() === 'Reload settings');
         await reload.trigger('click');
         await flushPromises();
+        expect(headline().element.value).toBe('120');
+        await confirmAction();
         expect(api.get).toHaveBeenLastCalledWith('/v1/admin/settings', { fresh: true });
         expect(headline().element.value).toBe('110');
         wrapper.unmount();

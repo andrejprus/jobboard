@@ -65,6 +65,7 @@ async function update(operation: () => Promise<{ data: ProviderSettings }>) {
         const { data } = await operation();
         if (cancellation.signal.aborted) return;
         apply(data);
+        confirmation.value = null;
         notice.value = t('admin.translations.providerSaved');
         emit('updated');
     } catch (error) {
@@ -74,7 +75,6 @@ async function update(operation: () => Promise<{ data: ProviderSettings }>) {
         }
     } finally {
         busy.value = false;
-        confirmation.value = null;
     }
 }
 
@@ -118,10 +118,10 @@ onScopeDispose(() => cancellation.abort());
             <FormInput v-model="password" type="password" autocomplete="new-password" autocapitalize="none" :spellcheck="false" dir="ltr" maxlength="512" />
           </FormField>
           <div v-if="settings.managed" class="flex flex-wrap items-center gap-2 border-t border-subtle pt-4">
-            <UiButton icon="delete" v-if="settings.has_stored_key" variant="secondary" :disabled="busy" @click="confirmation = 'remove'">
+            <UiButton icon="delete" v-if="settings.has_stored_key" variant="secondary" :disabled="busy" aria-haspopup="dialog" @click="failure = ''; confirmation = 'remove'">
               {{ t('admin.translations.providerRemove') }}
             </UiButton>
-            <UiButton icon="restore" variant="secondary" :disabled="busy" @click="confirmation = 'restore'">
+            <UiButton icon="restore" variant="secondary" :disabled="busy" aria-haspopup="dialog" @click="failure = ''; confirmation = 'restore'">
               {{ t('admin.translations.providerRestore') }}
             </UiButton>
           </div>
@@ -138,5 +138,5 @@ onScopeDispose(() => cancellation.abort());
   <UiConfirmDialog v-if="confirmation" open :loading="busy" :close-on-confirm="false"
     :title="t(confirmation === 'remove' ? 'admin.translations.providerRemove' : 'admin.translations.providerRestore')"
     :description="t(confirmation === 'remove' ? 'admin.translations.providerRemoveDescription' : 'admin.translations.providerRestoreDescription')"
-    @confirm="applyConfirmation" @cancel="confirmation = null" />
+    :error="failure" :confirm-icon="confirmation === 'remove' ? 'delete' : 'restore'" @confirm="applyConfirmation" @cancel="confirmation = null" />
 </template>

@@ -144,13 +144,13 @@ onMounted(load);
                     <p class="text-sm text-secondary">{{ t('admin.avatar-media.assignment-count') }} {{ asset.usage }}</p>
                     <UiButton icon="attachment" size="sm" variant="secondary" @click="startPlacement(asset)">{{ t('media.attach') }}</UiButton>
                     <UiButton icon="edit" size="sm" variant="ghost" @click="editMetadata(asset)">{{ t('common.ui.edit') }}</UiButton>
-                    <UiButton v-if="asset.can_delete" icon="delete" size="sm" variant="ghost"
+                    <UiButton v-if="asset.can_delete" icon="delete" size="sm" aria-haspopup="dialog" variant="ghost"
                         @click="error = ''; deleting = asset">{{ t('media.delete') }}</UiButton>
                 </li>
             </ul>
         </AvatarMediaResults>
         <UiConfirmDialog :open="deleting !== null" :title="t('media.delete')" :description="deleting?.name"
-            :confirm-label="t('media.delete')" :loading="busy" :close-on-confirm="false"
+            confirm-icon="delete" :confirm-label="t('media.delete')" :loading="busy" :close-on-confirm="false"
             @update:open="deleting = null" @confirm="remove">
             <UiAlert v-if="error" variant="danger" :message="error" announce />
         </UiConfirmDialog>

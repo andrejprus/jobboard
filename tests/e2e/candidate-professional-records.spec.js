@@ -118,6 +118,7 @@ test('a candidate maintains professional records and picks several pieces of evi
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);
     await button('Cancel').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Discard changes', exact: true }).click();
     await button('Add skill').click();
     await skill.fill('Laravel');
     await main.getByRole('option', { name: 'Laravel', exact: true }).click();
@@ -126,6 +127,7 @@ test('a candidate maintains professional records and picks several pieces of evi
     expect((await jsonFrom(await duplicateSkill, 422)).errors.skill_id).toBeDefined();
     await expect(button('Remove Laravel')).toBeVisible();
     await button('Cancel').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Discard changes', exact: true }).click();
 
     await main.getByRole('link', { name: 'Languages', exact: true }).click();
     await button('Add language').click();
@@ -150,6 +152,7 @@ test('a candidate maintains professional records and picks several pieces of evi
     await page.setViewportSize({ width: 320, height: 844 });
     expect(await horizontalOverflow(page)).toBe(0);
     await button('Cancel').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Discard changes', exact: true }).click();
     await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
     await expect(main.getByText('Gimtoji kalba', { exact: true })).toBeVisible();
     await expect(main.getByText('C1', { exact: true })).toBeVisible();

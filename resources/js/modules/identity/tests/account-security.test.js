@@ -21,6 +21,11 @@ async function submit(code, action = '[type="submit"]') {
     await wrapper.get('#password').setValue(password);
     if (code) await wrapper.get('#two_factor_code').setValue(code);
     await wrapper.get(action).trigger('click');
+    if (action.includes('value')) {
+        await vi.waitFor(() => expect(document.querySelector('[role=alertdialog]')).not.toBeNull());
+        expect(changeTwoFactor).not.toHaveBeenCalled();
+        document.querySelector('[role=alertdialog] footer button:last-child').click();
+    }
     await vi.waitFor(() => expect(changeTwoFactor).toHaveBeenCalled());
     await flushPromises();
 }
@@ -90,6 +95,26 @@ describe('Account security', () => {
         expect(wrapper.find('#two_factor_code').exists()).toBe(false);
         expect(wrapper.get('#password').element.value).toBe('');
         expect(document.activeElement.id).toBe('password');
+    });
+
+    it('requires an explicit action, keeps credentials out of the dialog and lets the user cancel', async () => {
+        await visit(true);
+        await wrapper.get('#password').setValue(password);
+        await wrapper.get('#two_factor_code').setValue('one-time-code');
+        await wrapper.get('form').trigger('submit');
+        await flushPromises();
+        expect(document.querySelector('[role=alertdialog]')).toBeNull();
+        await wrapper.get('#two_factor_code').trigger('keydown', { key: 'Enter' });
+        expect(document.activeElement.value).toBe('recovery-codes');
+        await wrapper.get('[value="disable"]').trigger('click');
+        await flushPromises();
+        const dialog = document.querySelector('[role=alertdialog]');
+        expect(dialog.textContent).not.toContain(password);
+        expect(dialog.textContent).not.toContain('one-time-code');
+        dialog.querySelector('footer button').click();
+        await flushPromises();
+        expect(changeTwoFactor).not.toHaveBeenCalled();
+        expect(wrapper.get('#two_factor_code').element.value).toBe('one-time-code');
     });
 
     it('focuses an invalid code before retrying replacement with the same method', async () => {

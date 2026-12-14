@@ -15,12 +15,19 @@ function finish(leave: boolean) {
     resolveNavigation = undefined;
 }
 
-onBeforeRouteLeave(() => {
+function canDiscard() {
     if (props.busy) return false;
     if (!props.changed) return true;
-    finish(false);
+    if (pending.value) return false;
     pending.value = true;
     return new Promise<boolean>((resolve) => { resolveNavigation = resolve; });
+}
+
+onBeforeRouteLeave(canDiscard);
+defineExpose({
+    async reload(load: () => Promise<void>) {
+        if (await canDiscard() && !props.busy) await load();
+    },
 });
 
 function beforeUnload(event: BeforeUnloadEvent) {
@@ -36,6 +43,6 @@ onScopeDispose(() => finish(false));
 </script>
 
 <template>
-    <UiConfirmDialog :open="pending" :title="t('jobs.editor.status.unsaved')" :description="t('admin.translations.unsaved')"
+    <UiConfirmDialog :open="pending" :title="t('jobs.editor.status.unsaved')" :description="t('confirmation.discardDescription')"
         :confirm-label="t('admin.translations.discard')" @cancel="finish(false)" @confirm="finish(true)" />
 </template>

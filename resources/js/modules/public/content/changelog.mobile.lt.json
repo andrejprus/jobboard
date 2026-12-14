@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-38",
+                    "icon": "smartphone",
+                    "text": "„Android“ programėlės 3.8 versijoje svarbius veiksmus galite patvirtinti arba atšaukti atskirame lange. Kol pakeitimai saugomi, antrą kartą jų pateikti negalėsite. Atnaujinimą rasite programėlės puslapyje."
+                },
+                {
                     "id": "android-release-37",
                     "icon": "smartphone",
                     "text": "Parengta „Android“ programėlės 3.7 versija su atnaujinta pakeitimų istorija. Naują versiją rasite programėlės puslapyje."

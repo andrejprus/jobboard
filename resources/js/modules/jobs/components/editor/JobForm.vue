@@ -1,4 +1,5 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import '../../../../../scss/layouts/_employer-records.scss';
 import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -26,7 +27,7 @@ defineOptions({ name: 'JobForm' });
 
 const {
     options, form, selectedSkills, activeJob, draftId, draftStatus, copiedFrom, mode, stage, loading, saving, publishing, catalogError,
-    editable, status, savedAt, error, errors, sectionStates, conflict, reloadDraft,
+    confirmation, editable, status, savedAt, error, errors, sectionStates, conflict, reloadDraft,
     params, changeCompany, persist, nextStep, publish, focusField, reload,
 } = useJobForm();
 provide(jobFieldActionsKey, computed(() => options.value?.field_actions));
@@ -87,7 +88,7 @@ function saveDraft() {
       <div v-if="error" class="form-summary mb-4" :data-test="conflict ? 'job-draft-conflict' : undefined">
         <p role="alert">{{ error }}</p>
         <div v-if="conflict === 'revision'">
-          <UiButton icon="refresh" variant="secondary" data-test="job-draft-reload" @click="reloadDraft">{{ t('jobs.editor.status.reloadDraft') }}</UiButton>
+          <UiButton icon="refresh" variant="secondary" aria-haspopup="dialog" data-test="job-draft-reload" @click="reloadDraft">{{ t('jobs.editor.status.reloadDraft') }}</UiButton>
         </div>
       </div>
       <FormErrorSummary id="job-form-error-summary" class="mb-4" tabindex="-1" :errors="errors" :field-ids="errorFieldIds"
@@ -127,5 +128,6 @@ function saveDraft() {
       <RecruitmentDocuments v-if="activeJob && options?.company && !loading" class="mt-4" subject="job"
         :owner="activeJob" :company-id="options.company.id" />
     </template>
+    <UiConfirmDialog v-bind="confirmation" />
   </div>
 </template>

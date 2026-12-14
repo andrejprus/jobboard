@@ -147,6 +147,7 @@ test('formatted admin reference descriptions reopen and notices appear in the in
         await bold(page, page.getByRole('textbox', { name: 'Message', exact: true }), notice.text);
         const sent = page.waitForResponse(response => response.request().method() === 'PATCH' && /\/api\/v1\/admin\/users\/\d+$/.test(response.url()));
         await details.getByRole('button', { name: 'Apply action' }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Send notification', exact: true }).click();
         expect((await sent).ok()).toBe(true);
         await details.getByRole('button', { name: 'Close', exact: true }).click();
 

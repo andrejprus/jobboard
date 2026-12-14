@@ -53,7 +53,11 @@ const providerSettings = ref(false);
 const enumTreeOpen = ref(false);
 const enumEditorKey = ref('');
 const selectedKeys = ref<string[]>([]);
-const bulkConfirmation = ref<BulkTransition | null>(null);
+const bulkConfirmation = ref<{
+    action: BulkTransition;
+    locale: string;
+    items: { key: string; expected_revision: number }[];
+} | null>(null);
 const bulkWorking = ref(false);
 const result = ref('');
 const failure = ref('');
@@ -204,17 +208,26 @@ function chooseAll(checked: boolean) {
 function chooseRow(key: string, checked: boolean) {
     selectedKeys.value = checked ? [...new Set([...selectedKeys.value, key])] : selectedKeys.value.filter((value) => value !== key);
 }
+function requestBatch(action: BulkTransition) {
+    if (bulkWorking.value || !selectionCount.value || !availableBatchActions.value.includes(action)) return;
+    failure.value = '';
+    bulkConfirmation.value = {
+        action, locale: locale.value, items: selectedRows.value.map(({ key, revision }) => ({ key, expected_revision: revision })),
+    };
+}
+
 async function applyBatch() {
-    const action = bulkConfirmation.value;
-    if (!action || bulkWorking.value || !selectionCount.value || !availableBatchActions.value.includes(action)) return;
+    const batch = bulkConfirmation.value;
+    if (!batch || bulkWorking.value || !selectionCount.value || !availableBatchActions.value.includes(batch.action) || batch.locale !== locale.value) return;
+    const { action, items } = batch;
     bulkWorking.value = true;
     result.value = '';
     failure.value = '';
-    const items = selectedRows.value.map(({ key, revision }) => ({ key, expected_revision: revision }));
     try {
-        await workspaceApi.bulk(locale.value, action, items, { signal: cancellation.signal });
+        await workspaceApi.bulk(batch.locale, action, items, { signal: cancellation.signal });
         if (cancellation.signal.aborted) return;
         result.value = t('admin.translations.batchSaved', undefined, { count: count(items.length) });
+        bulkConfirmation.value = null;
         selectedKeys.value = [];
         refreshWorkspace();
         if (action === TranslationTransition.Publish || action === TranslationTransition.Reset) void language.refresh();
@@ -222,7 +235,6 @@ async function applyBatch() {
         if (!cancellation.signal.aborted) failure.value = errorMessage(problem);
     } finally {
         bulkWorking.value = false;
-        bulkConfirmation.value = null;
     }
 }
 function imported(amount: number) {
@@ -336,7 +348,7 @@ async function openEnumEditor(key: string) {
           </UiText>
           <template v-if="selectionCount">
             <UiButton icon="settings" v-for="action in availableBatchActions" :key="action" variant="secondary" size="sm" :disabled="bulkWorking"
-              @click="bulkConfirmation = action">{{ t(batchLabels[action]) }}</UiButton>
+              aria-haspopup="dialog" @click="requestBatch(action)">{{ t(batchLabels[action]) }}</UiButton>
             <UiText inherit v-if="!availableBatchActions.length" class="text-sm text-secondary">{{ t('admin.translations.incompatibleSelection') }}</UiText>
           </template>
         </UiRegion>
@@ -384,8 +396,9 @@ async function openEnumEditor(key: string) {
       @close="machine = false" @updated="refreshWorkspace" />
     <TranslationAudit v-if="audit && locale" :locale="locale" :domain="filters.domain" @close="audit = false" />
     <TranslationProviderSettings v-if="providerSettings" @close="providerSettings = false" />
-    <UiConfirmDialog v-if="bulkConfirmation" open :title="t(batchLabels[bulkConfirmation])"
-      :description="t('admin.translations.batchDescription', undefined, { count: count(selectionCount) })" :loading="bulkWorking"
+    <UiConfirmDialog v-if="bulkConfirmation" open :title="t(batchLabels[bulkConfirmation.action])"
+      :description="[current?.name, t('admin.translations.batchDescription', undefined, { count: count(bulkConfirmation.items.length) })].filter(Boolean).join(' · ')"
+      :error="failure" :loading="bulkWorking" :disabled="!selectionCount || !availableBatchActions.includes(bulkConfirmation.action) || bulkConfirmation.locale !== locale"
       :close-on-confirm="false" @confirm="applyBatch" @cancel="bulkConfirmation = null" />
   </UiRegion>
 </template>

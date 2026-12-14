@@ -38,6 +38,9 @@ describe('admin panel integration', () => {
         await section.get('input[type="checkbox"]').setValue(false);
         await wrapper.get('.admin-main form').trigger('submit');
         await flushPromises();
+        expect(api.patch).not.toHaveBeenCalled();
+        document.querySelector('dialog[role="alertdialog"] footer button:last-child').click();
+        await flushPromises();
         expect(api.patch).toHaveBeenCalledWith(routes.audienceAdminPageSectionsJobDetailsUpdate(), {
             revision: 3, sections: [{ key: 'requirements', visible: false }, sections[0], ...sections.slice(2)],
         }, expect.objectContaining({ signal: expect.any(AbortSignal) }));
@@ -89,6 +92,9 @@ describe('admin panel integration', () => {
         await grant.get('#grant-locales-en').setValue(false);
         await grant.get('#grant-domains-frontend').setValue(true);
         await grant.trigger('submit');
+        await flushPromises();
+        expect(api.put).not.toHaveBeenCalled();
+        document.querySelector('dialog[role="alertdialog"] footer button:last-child').click();
         await flushPromises();
         expect(api.put).toHaveBeenCalledWith(routes.audienceAdminTranslationGrantsUpdate(72), { locales: ['lt'], domains: ['frontend'] }, undefined);
         expect(grant.get('p[role="status"]').text()).toBe(messages['translations.settings.access_saved']);

@@ -245,11 +245,13 @@ test('job editor keeps section feedback and preserves changes when another tab s
         await expect(page.getByRole('button', { name: 'Save draft', exact: true })).toBeDisabled();
         await expect(title).toHaveValue('Unsaved change in this tab');
 
-        page.once('dialog', (dialog) => dialog.dismiss());
         await reload.click();
+        const prompt = page.getByRole('alertdialog');
+        await expect(prompt.getByRole('button', { name: 'Cancel' })).toBeFocused();
+        await page.keyboard.press('Escape');
         await expect(title).toHaveValue('Unsaved change in this tab');
-        page.once('dialog', (dialog) => dialog.accept());
         await reload.click();
+        await prompt.getByRole('button', { name: 'Discard changes', exact: true }).click();
         await expect(title).toHaveValue('Change saved in the second tab');
         await expect(reload).toHaveCount(0);
         await expect(basics).toHaveAccessibleDescription('Section saved');

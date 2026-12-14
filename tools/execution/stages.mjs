@@ -12,6 +12,11 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
     'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    'alert-confirmation': stage([
+        npm('execution:inventory', '--', '--check'), npm('check:localization'),
+        npm('test', '--', 'tests/js/reka-overlays.test.js', 'tests/js/alert-confirmation.test.js',
+            'tests/js/alert-role-1.test.js', 'tests/js/alert-role-2.test.js', 'tests/js/alert-role-3.test.js'),
+    ], [browser('contact-page', 'offers', 'account-deletion', 'admin-settings-workspace', 'interview-calendar')]),
     'alert-dialog-audit': stage([
         npm('execution:inventory', '--', '--check'),
         npm('test', '--', 'tests/js/reka-overlays.test.js', 'tests/js/components/ui-library/library.test.js',
@@ -170,6 +175,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-129': 'alert-confirmation',
     'AUDIT-128': 'alert-dialog-audit',
     'REL-127': 'release-journal',
     'NOTIFY-126': 'activation-mail',

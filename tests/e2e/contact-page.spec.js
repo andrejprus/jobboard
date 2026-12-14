@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { currentAccount, expectPageReadyForContrast, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 const catalogs = new URL('../../resources/js/localization/locales/', import.meta.url);
 
-test('contact offers actionable help and counts the message at 320 pixels', async ({ page, browserName }) => {
+test('contact offers actionable help and counts the message at 320 pixels', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto('/contact');
     const main = page.getByRole('main');
@@ -21,11 +21,73 @@ test('contact offers actionable help and counts the message at 320 pixels', asyn
     await expect(main.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/forgot-password');
     await expect(main.getByRole('link', { name: 'Find Jobs' })).toHaveAttribute('href', '/jobs');
     await expect(main.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
-    const axe = new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
-    if (browserName === 'firefox') axe.setLegacyMode();
-    const audit = await axe.analyze();
-    expect(audit.violations).toEqual([]);
     expect(await horizontalOverflow(page)).toBe(0);
+});
+
+// Firefox can crash when axe and Playwright's isolated role queries read
+// ariaLabelledByElements on the same node. Exercise both in fresh pages.
+for (const path of ['/contact', '/help']) {
+    test(path + ' passes the mobile WCAG checks', async ({ page, browserName }) => {
+        await page.setViewportSize({ width: 320, height: 900 });
+        await page.goto(path);
+        const main = page.locator('#app[data-v-app] main');
+        if (path === '/help') {
+            await expect(main.locator('h1')).toHaveText('Help center');
+        } else {
+            await main.locator('#contact-message').fill('Test message');
+            await expect(main).toContainText('12 / 10,000 characters');
+        }
+        await expectPageReadyForContrast(page);
+        const axe = new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
+        if (browserName === 'firefox' && path === '/contact') axe.setLegacyMode();
+        expect((await axe.analyze()).violations).toEqual([]);
+    });
+}
+
+test('the draft confirmation exposes its title and passes the full axe ruleset', async ({ page, browserName }) => {
+    await page.goto('/contact');
+    const main = page.locator('#app[data-v-app] main');
+    await main.locator('#contact-message').fill('Unsent support request');
+    await main.locator('a[href="/help"]').first().press('Enter');
+    const dialog = page.locator('dialog[open][role="alertdialog"]');
+    await expect(dialog).toBeVisible();
+    expect(await dialog.evaluate(el => {
+        const heading = el.querySelector('h2');
+        return heading.id === el.getAttribute('aria-labelledby')
+            && (!('ariaLabelledByElements' in el) || el.ariaLabelledByElements[0] === heading);
+    })).toBe(true);
+    const axe = new AxeBuilder({ page }).include('[role="alertdialog"]');
+    if (browserName === 'firefox') axe.setLegacyMode();
+    expect((await axe.analyze()).violations).toEqual([]);
+});
+
+test('a guest can cancel a draft exit by keyboard or discard it explicitly', async ({ page }, testInfo) => {
+    await page.goto('/contact');
+    const main = page.getByRole('main');
+    const message = main.locator('#contact-message');
+    const help = main.getByRole('link', { name: 'Help center' });
+    await message.fill('Unsent support request');
+    await help.press('Enter');
+    const dialog = page.getByRole('alertdialog', { name: 'Discard changes?' });
+    const cancel = dialog.getByRole('button', { name: 'Cancel' });
+    const discard = dialog.getByRole('button', { name: 'Discard changes' });
+    await expect(cancel).toBeFocused();
+    await expect(dialog).toHaveAccessibleDescription(/lose your unsaved changes/);
+    await expect(dialog.getByRole('heading', { name: 'Discard changes?' })).toBeVisible();
+    await page.keyboard.press('Shift+Tab');
+    await expect(discard).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(cancel).toBeFocused();
+    await page.mouse.click(4, 4);
+    await expect(dialog).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('draft-guard.png') });
+    await page.keyboard.press('Escape');
+    await expect(help).toBeFocused();
+    await expect(message).toHaveValue('Unsent support request');
+    await help.press('Enter');
+    await discard.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL('/help');
 });
 
 test('contact pre-fills editable reply details for a signed-in visitor', async ({ page }) => {
@@ -55,6 +117,14 @@ test('contact uses the selected language without clearing the draft', async ({ p
         await expect(main.getByRole('heading', { name: copy['public.contact.formTitle'], exact: true })).toBeVisible();
         await expect(main.getByRole('heading', { name: copy['public.contact.quickHelp'], exact: true })).toBeVisible();
         await expect(main.getByText(copy['public.contact.replyEmail'], { exact: true })).toBeVisible();
+        await main.locator('a[href="/help"]').first().press('Enter');
+        const dialog = page.getByRole('alertdialog', { name: copy['confirmation.discardTitle'], exact: true });
+        await expect(dialog).toHaveAccessibleDescription(copy['confirmation.discardDescription']);
+        await expect(dialog.getByRole('button', { name: copy['confirmation.discard'], exact: true })).toBeVisible();
+        await expect(dialog.getByRole('button', { name: copy['editor.cancel'], exact: true })).toBeFocused();
+        expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth), locale).toBe(0);
+        await page.keyboard.press('Escape');
+        await expect(dialog).toHaveCount(0);
         await expect(message).toHaveValue('Contact fixture draft');
         expect(await horizontalOverflow(page), locale).toBe(0);
     }
@@ -81,9 +151,6 @@ test('the help directory connects support, accessible contact guidance and docum
         await page.setViewportSize({ width, height: 900 });
         expect(await horizontalOverflow(page)).toBe(0);
     }
-    const audit = await new AxeBuilder({ page }).include('main')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-    expect(audit.violations).toEqual([]);
     await main.getByRole('link', { name: 'Report content' }).press('Enter');
     await expect(main.getByRole('combobox', { name: 'Category' })).toContainText('Report content');
     await expect(main.locator('header').getByRole('link', { name: 'Help center' })).toHaveAttribute('href', '/help');

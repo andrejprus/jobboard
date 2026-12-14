@@ -142,7 +142,6 @@ async function run(operation: () => Promise<{ data: TranslationRevision | Transl
         if (cancellation.signal.aborted) return;
         errors.value = validationErrors(failure);
         problem.value = errorMessage(failure);
-        confirmation.value = null;
     } finally {
         busy.value = false;
     }
@@ -196,6 +195,7 @@ onScopeDispose(() => {
     window.removeEventListener('beforeunload', beforeUnload);
 });
 watch(() => props.row, (row) => {
+    confirmation.value = null;
     record.value = row;
     value.value = row.text ?? '';
     comment.value = '';
@@ -362,16 +362,18 @@ watch(() => props.row, (row) => {
       <UiButton icon="confirm" v-if="canApprove" :disabled="changedText || busy" data-test="translation-approve" @click="transition(TranslationTransition.Approve)">
         {{ t('admin.ui.approve') }}
       </UiButton>
-      <UiButton icon="send" v-if="canPublish" :disabled="changedText || busy" data-test="translation-publish" @click="confirmation = TranslationTransition.Publish">
+      <UiButton icon="send" v-if="canPublish" :disabled="changedText || busy" data-test="translation-publish" aria-haspopup="dialog" @click="problem = ''; confirmation = TranslationTransition.Publish">
         {{ t('admin.translations.publish') }}
       </UiButton>
-      <UiButton icon="restore" v-if="canReset" variant="secondary" :disabled="changedText || busy" @click="confirmation = TranslationTransition.Reset">
+      <UiButton icon="restore" v-if="canReset" variant="secondary" :disabled="changedText || busy" aria-haspopup="dialog" @click="problem = ''; confirmation = TranslationTransition.Reset">
         {{ t('admin.translations.reset') }}
       </UiButton>
     </template>
   </UiModal>
   <UiConfirmDialog :open="confirmation !== null" :title="t(confirmation === 'close' ? 'admin.translations.discard' : confirmation === TranslationTransition.Reset ? 'admin.translations.reset' : 'admin.translations.publish')"
-    :description="t(confirmation === 'close' ? 'admin.translations.discardDescription' : confirmation === TranslationTransition.Reset ? 'admin.translations.resetDescription' : 'admin.translations.publishDescription')"
+    :description="[languages?.find(row => row.code === record.locale)?.name ?? record.locale, record.key,
+      t(confirmation === 'close' ? 'admin.translations.discardDescription' : confirmation === TranslationTransition.Reset ? 'admin.translations.resetDescription' : 'admin.translations.publishDescription')].join(' · ')"
+    :variant="confirmation === TranslationTransition.Publish ? 'primary' : 'danger'" :error="confirmation === 'close' ? '' : problem"
     :confirm-label="t('offers.confirm')" :loading="busy" :close-on-confirm="false"
     @confirm="confirm" @cancel="confirmation = null" />
 </template>

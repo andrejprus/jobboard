@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, onScopeDispose, ref, useId } from 'vue';
+import { useConfirmation } from '@/composables/useConfirmation';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { removedCompanyRows } from '@/components/companies/removedCompanyRows';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -23,6 +25,7 @@ const props = defineProps({ kind: { type: String, required: true }, record: Obje
 const emit = defineEmits(['close', 'saved']);
 const language = useLanguageStore();
 const { text: t } = language;
+const { confirmation, runConfirmed, dismiss } = useConfirmation();
 const saving = ref(false);
 const errors = ref({});
 const failure = ref('');
@@ -71,13 +74,45 @@ function closeEditor() {
     else emit('close');
 }
 
-async function save() {
+const normalize = email => email?.trim().toLowerCase();
+const risk = computed(() => {
+    if (!original.value) return null;
+    if (account && fields.value.email && normalize(fields.value.email) !== normalize(original.value.email)) {
+        return {
+            title: t('common.ui.email'), confirmIcon: 'email',
+            description: [original.value.name, fields.value.email, t('confirmation.admin.email')].join(' · '),
+        };
+    }
+    if (props.kind === 'companies') {
+        const removed = removedCompanyRows(original.value.editor ?? {}, fields.value.management);
+        if (removed.length) return {
+            title: t('common.ui.confirm-removal'), confirmIcon: 'delete',
+            description: [original.value.name, t('confirmation.hiring.removeRows'), removed.join(', ')].join(' · '),
+        };
+    }
+    if (props.kind === 'moderation' && original.value.status !== fields.value.status && ['resolved', 'dismissed'].includes(fields.value.status)) {
+        return {
+            title: t(fields.value.status === 'resolved' ? 'admin.record.actions.resolveComplaint' : 'admin.record.actions.dismissComplaint'),
+            description: [t('admin.record.identifier', undefined, { id: original.value.id }), fields.value.resolution_note].filter(Boolean).join(' · '),
+        };
+    }
+    return null;
+});
+
+function save() {
     if (saving.value || !data.value || fields.value.optionsReady === false) return;
+    const payload = payloadForSave();
+    if (!risk.value) return persist(payload);
+    const change = JSON.stringify(payload);
+    void runConfirmed(() => ({ ...risk.value, confirmLabel: t('admin.ui.save-entry') }),
+        () => change === JSON.stringify(payloadForSave()) && persist(payload));
+}
+
+async function persist(payload) {
     saving.value = true;
     errors.value = {};
     failure.value = '';
     try {
-        const payload = payloadForSave();
         const body = JSON.stringify(payload);
         if (attempt?.body !== body) attempt = { body, key: crypto.randomUUID() };
         const response = await saveCatalogRecord(props.kind, props.record?.id ?? null, payload, attempt.key, controller.signal);
@@ -85,7 +120,9 @@ async function save() {
     } catch (reason) {
         if (controller.signal.aborted) return;
         errors.value = validationErrors(reason);
-        if (!Object.keys(errors.value).length) failure.value = errorMessage(reason);
+        if (Object.keys(errors.value).length) dismiss();
+        else failure.value = errorMessage(reason);
+        return errorMessage(reason);
     } finally {
         saving.value = false;
     }
@@ -101,7 +138,7 @@ onScopeDispose(() => controller.abort());
     <StateBlock v-if="error" :state="errorState" :message="error" :action-label="t('common.retry')" @action="load" />
     <StateBlock v-else-if="!data" state="loading" />
     <UiForm v-else :id="formId" :validation-route="routeName" :validation-values="fields" class="ui-editor-form" @submit="save">
-      <FormErrorSummary :errors="errors" focus-on-error />
+      <FormErrorSummary v-if="!confirmation.open" :errors="errors" focus-on-error />
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
       <UiAlert v-if="creating && account" :message="t('admin.catalog.activation')" />
       <UiAlert v-if="creating && !account && kind !== 'moderation'" :message="t('admin.catalog.draft')" />
@@ -111,9 +148,10 @@ onScopeDispose(() => controller.abort());
     </UiForm>
     <template v-if="data && !error" #footer>
       <UiButton icon="close" variant="secondary" :disabled="saving" @click="closeEditor">{{ t('editor.cancel') }}</UiButton>
-      <UiButton icon="save" type="submit" :form="formId" :disabled="fields.optionsReady === false" :loading="saving">{{ t('admin.ui.save-entry') }}</UiButton>
+      <UiButton icon="save" type="submit" :aria-haspopup="risk ? 'dialog' : undefined" :form="formId" :disabled="fields.optionsReady === false" :loading="saving">{{ t('admin.ui.save-entry') }}</UiButton>
     </template>
   </UiModal>
+  <UiConfirmDialog v-bind="confirmation" />
   <UiConfirmDialog v-if="discard" open :title="t('admin.translations.discard')" :description="t('admin.catalog.discardHint')"
     :confirm-label="t('admin.translations.discard')" @cancel="discard = false" @confirm="emit('close')" />
 </template>

@@ -1,4 +1,6 @@
 <script setup>
+import { useCandidateEditor } from '@/modules/candidate-profile/useCandidateEditor';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -117,6 +119,20 @@ function storeCover() {
 }
 
 const pendingChanges = computed(input);
+const { confirmation, runConfirmed } = useCandidateEditor(() => Object.keys(pendingChanges.value).length > 0, () => busy.value);
+
+function removeImage(isCover) {
+    runConfirmed(() => ({
+        title: uiText(isCover ? 'candidate.cover.remove' : 'candidate.ui.remove-photo'),
+        description: uiText('confirmation.account.removeFile'),
+        confirmLabel: uiText('common.ui.remove'), confirmIcon: 'delete',
+    }), async () => {
+        const saved = isCover ? await commit(() => deleteCover(), 'candidate.cover.removed', 'cover')
+            : await commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true);
+        return Boolean(saved) || problem.value || Object.values(errors.value).flat()[0] || false;
+    });
+}
+
 const localIssues = computed(() => {
     const changes = pendingChanges.value;
     const invalid = narrativeLengthErrors(fields.value, changes, uiText);
@@ -186,7 +202,7 @@ async function save() {
                 <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="uiText('candidate.ui.upload-photo')" show-value />
                 <UiAvatar v-if="avatarSrc" :src="avatarSrc" :name="profile.name" :aria-label="uiText('candidate.ui.your-profile-photo')" size="md" />
                 <UiButton v-if="profile.profile.avatar" icon="delete" variant="secondary" :disabled="busy"
-                    @click="commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true)">
+                    aria-haspopup="dialog" @click="removeImage(false)">
                     {{ uiText('candidate.ui.remove-photo') }}
                 </UiButton>
             </UiForm>
@@ -198,7 +214,7 @@ async function save() {
                 </FormField>
                 <UiProgress v-if="coverProgress.active.value" :value="coverProgress.percent.value" :label="uiText('candidate.cover.label')" show-value />
                 <UiButton v-if="profile.profile.cover_url" icon="delete" variant="secondary" :disabled="busy"
-                    @click="commit(() => deleteCover(), 'candidate.cover.removed', 'cover')">
+                    aria-haspopup="dialog" @click="removeImage(true)">
                     {{ uiText('candidate.cover.remove') }}
                 </UiButton>
             </UiForm>
@@ -217,4 +233,5 @@ async function save() {
             </UiRegion>
         </UiForm>
     </section>
+    <UiConfirmDialog v-bind="confirmation" />
 </template>

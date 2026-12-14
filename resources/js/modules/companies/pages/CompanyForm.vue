@@ -1,4 +1,8 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useDraftGuard } from '@/composables/useDraftGuard';
+import { useCompanyChanges } from '@/components/companies/useCompanyChanges';
+import { managedCollections, removedCompanyRows } from '@/components/companies/removedCompanyRows';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
@@ -11,7 +15,7 @@ import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { CompanyMediaType, CompanyVerificationStatus, PublicEnumGroup } from '@/generated/enums';
 import { createCompany, saveCompany } from '@/modules/companies/api';
 import { defineAsyncComponent, computed, nextTick, reactive, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -33,7 +37,7 @@ import CompanyMediaEditor from '@/components/companies/CompanyMediaEditor.vue';
 import { basicFields, legalFields, privacyFields } from '../components/manager/companyManagementFields';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
-import { humanize, panel, useWorkspaceData, useOperation } from '@/composables/employerWorkspace';
+import { humanize, panel, useWorkspaceData } from '@/composables/employerWorkspace';
 
 const CompanyDocuments = defineAsyncComponent(() => import('../components/documents/CompanyDocuments.vue'));
 const CompanyTeamProfile = defineAsyncComponent(() => import('../components/manager/CompanyTeamProfile.vue'));
@@ -56,7 +60,7 @@ function companyRoute(id, create = false) {
         },
     };
 }
-const { saving, notice, problem, errors, submit } = useOperation();
+const { saving, notice, problem, errors, submitChange, dialog, confirmation } = useCompanyChanges();
 const form = reactive({});
 const management = ref(null);
 const managementBaseline = ref(null);
@@ -64,7 +68,6 @@ const managedProfileFields = [
     ...Object.keys(basicFields), ...Object.keys(legalFields),
     'profile_visibility', 'privacy', 'translations', 'work_modes', 'employment_types', 'workplace', 'career', 'compensation', 'settings',
 ];
-const managedCollections = ['offices', 'departments', 'contacts', 'company_social_links', 'catalog_selections', 'hiring_stages', 'certifications'];
 const language = useLanguageStore();
 const languageName = useReferenceName('language');
 const { text: t } = language;
@@ -249,15 +252,37 @@ function fieldError(key) {
         Object.entries(errors.value).find(([name]) => name.startsWith(`${key}.`))?.[1];
 }
 
+const removed = computed(() => removedCompanyRows(managementBaseline.value, management.value, t));
+const openingCreated = ref(false);
+const { canLeave } = useDraftGuard(
+    () => editable.value && !loading.value && !error.value && Object.keys(changes()).some(key => key !== 'profile_revision'),
+    () => saving.value, dialog,
+);
+onBeforeRouteUpdate((next, previous) => openingCreated.value || (
+    previous.query.company_id === next.query.company_id && previous.query.create === next.query.create
+) || canLeave());
+
 async function save() {
     if (!editable.value || loading.value || error.value) return;
     const editingCompany = data.value?.id;
     const initial = creating.value;
     const source = route.fullPath;
-    await submit(async () => {
+    const prompt = removed.value.length ? () => ({
+        title: t('employer.ui.save-company-profile'),
+        description: t('confirmation.hiring.removeRows') + ' ' + removed.value.join(', '),
+        confirmLabel: t('employer.ui.save-company-profile'), confirmIcon: 'save',
+    }) : null;
+    await submitChange(prompt, async () => {
         if (initial) {
             const result = await createCompany(changes());
-            if (route.fullPath === source) await router.replace(companyRoute(result.data.id));
+            if (route.fullPath === source) {
+                openingCreated.value = true;
+                try {
+                    await router.replace(companyRoute(result.data.id));
+                } finally {
+                    openingCreated.value = false;
+                }
+            }
         } else {
             const result = await saveCompany(changes(), { params: { ...params.value, company_id: editingCompany } });
             if (data.value?.id === editingCompany) data.value = result.data;
@@ -382,7 +407,7 @@ const numericLimits = {
       </FormGroup>
       <UiRegion class="form-save-bar flex flex-wrap items-center justify-end gap-3">
         <OperationNotice :notice="notice" :problem="problem" />
-        <UiButton :icon="creating ? 'add' : 'save'" v-if="editable" type="submit" :disabled="saving" :loading="saving" :loading-label="t('common.ui.loading')">
+        <UiButton :icon="creating ? 'add' : 'save'" v-if="editable" type="submit" :aria-haspopup="removed.length ? 'dialog' : undefined" :disabled="saving" :loading="saving" :loading-label="t('common.ui.loading')">
           {{ creating ? t('employer.ui.create-company') : t('employer.ui.save-company-profile') }}
         </UiButton>
       </UiRegion>
@@ -399,4 +424,5 @@ const numericLimits = {
     </UiRegion>
     <VerificationDocuments v-if="data?.can_manage" id="company-verification-documents" class="mt-5" tabindex="-1" :company-id="data.id" />
   </WorkspaceStatus>
+  <UiConfirmDialog v-bind="confirmation" />
 </template>

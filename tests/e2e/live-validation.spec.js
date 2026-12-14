@@ -89,7 +89,7 @@ test('the candidate work editor explains an end date before the start and saves 
     expect((await jsonFrom(await update)).data.details.end_date).toBe('2024-08-01');
     await card.getByRole('button', { name: 'Remove', exact: true }).click();
     const deletion = responseFor(page, 'DELETE', api + '/' + entry.id);
-    await card.getByRole('button', { name: 'Confirm removal', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm removal', exact: true }).click();
     expect((await deletion).status()).toBe(204);
     await expect(card).toHaveCount(0);
 });

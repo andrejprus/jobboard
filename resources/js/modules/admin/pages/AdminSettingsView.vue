@@ -1,4 +1,6 @@
 <script setup>
+import { useConfirmation } from '@/composables/useConfirmation';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import FieldActionSettings from '@/modules/settings/components/FieldActionSettings.vue';
@@ -14,7 +16,7 @@ import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
 import { platformUiChoices, platformUiDefaults, platformUiSwitches } from '@/composables/usePlatformUi';
 import { useLanguageStore } from '@/stores/language';
-import { computed, defineAsyncComponent } from 'vue';
+import { computed, defineAsyncComponent, useTemplateRef } from 'vue';
 import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import SettingsSection from '@/components/layouts/SettingsSection.vue';
@@ -30,7 +32,7 @@ import { DATE_FORMAT_OPTIONS, DATE_FORMAT_PREVIEW } from '@/localization/format'
 
 const copy = useCopy();
 const IconPicker = defineAsyncComponent(() => import('@/components/icon-picker/IconPicker.vue'));
-const { values, groups, changed, headlineBounds, loaded, loading, busy, conflict, saved, errors, error, save, undo, load } = usePlatformEditor();
+const { values, groups, changed, registrationChanged, headlineBounds, loaded, loading, busy, conflict, saved, errors, error, save, undo, load } = usePlatformEditor();
 const language = useLanguageStore();
 const { text: uiText } = language;
 const languages = computed(() => new Intl.DisplayNames([language.current], { type: 'language' }));
@@ -51,19 +53,35 @@ const switchLabels = {
     ui_job_preview: 'admin.appearance.jobPreview',
     ui_search_salary: 'admin.appearance.salaryFilter',
 };
+const guard = useTemplateRef('guard');
+const { confirmation, runConfirmed, dismiss } = useConfirmation();
+
+function saveSettings() {
+    if (!registrationChanged.value) return save();
+    void runConfirmed(() => ({
+        title: uiText('admin.ui.allow-new-registrations'),
+        description: uiText(values.registration_enabled ? 'confirmation.admin.registrationOpen' : 'confirmation.admin.registrationClosed'),
+        confirmLabel: uiText('common.ui.save-settings'), confirmIcon: 'save',
+        variant: values.registration_enabled ? 'primary' : 'danger', disabled: conflict.value,
+    }), async () => {
+        await save();
+        if (conflict.value || Object.keys(errors.value).length) dismiss();
+        return saved.value || error.value || false;
+    });
+}
 </script>
 
 <template>
   <UiRegion as="section" class="admin-settings space-y-5">
-    <SettingsGuard :changed="changed" :busy="busy" />
+    <SettingsGuard ref="guard" :changed="changed" :busy="busy" />
     <AdminPageHeader :title="copy.pages.settings.title" :description="copy.pages.settings.description" />
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error && !loaded" state="error" :message="error" :action-label="uiText('admin.ui.reload-settings')" @action="load" />
     <UiRegion v-else-if="loaded" class="settings-workspace">
       <SettingsNavigator :items="groups" rail />
       <UiRegion class="min-w-0 space-y-5">
-        <UiForm validation-route="audience.admin.settings.update" :validation-values="values" class="ui-editor-form" @submit="save">
-          <FormErrorSummary :errors="errors" focus-on-error />
+        <UiForm validation-route="audience.admin.settings.update" :validation-values="values" class="ui-editor-form" @submit="saveSettings">
+          <FormErrorSummary v-if="!confirmation.open" :errors="errors" focus-on-error />
           <FormGroup class="min-w-0 space-y-5" :disabled="busy">
             <SettingsSection id="general" tabindex="-1" :title="uiText('admin.ui.platform-settings')">
               <UiRegion class="ui-editor-grid">
@@ -125,14 +143,15 @@ const switchLabels = {
           </FormGroup>
           <UiAlert v-if="error && !Object.keys(errors).length" variant="danger" :message="error" announce>
             <template v-if="conflict" #actions>
-              <UiButton icon="refresh" variant="secondary" @click="load">{{ uiText('admin.ui.reload-settings') }}</UiButton>
+              <UiButton icon="refresh" variant="secondary" :aria-haspopup="changed ? 'dialog' : undefined" @click="guard?.reload(load)">{{ uiText('admin.ui.reload-settings') }}</UiButton>
             </template>
           </UiAlert>
-          <SettingsActions :changed="changed" :busy="busy" :saving="busy" :blocked="conflict"
+          <SettingsActions :confirm="registrationChanged" :changed="changed" :busy="busy" :saving="busy" :blocked="conflict"
             :notice="saved ? uiText('admin.ui.settings-saved') : ''" @undo="undo" />
         </UiForm>
         <SystemDatasetStatusPanel id="datasets" tabindex="-1" />
       </UiRegion>
     </UiRegion>
+    <UiConfirmDialog v-bind="confirmation" />
   </UiRegion>
 </template>

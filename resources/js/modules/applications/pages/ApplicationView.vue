@@ -1,4 +1,7 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useCompanyChanges } from '@/components/companies/useCompanyChanges';
+import { isFinalStage, stageConfirmation } from '@/modules/recruitment/components/stageConfirmation';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRecordList from '@/components/data-display/UiRecordList.vue';
@@ -31,7 +34,7 @@ import ApplicationStageBadge from '../components/ApplicationStageBadge.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import ScorecardPanel from '../../recruitment/components/ScorecardPanel.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { endpoint, formatDate, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { endpoint, formatDate, panel, primaryButton, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
@@ -49,7 +52,7 @@ const stageOptions = computed(() => [
     ...stages.value.map(({ key, name }) => ({ value: key, label: name })),
 ]);
 const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData(() => data.value?.job ? apiRoutes.audienceEmployerTeamEligible() : null, { filters: () => ({ job_id: data.value?.job.id }) });
-const { saving, notice, problem, errors, submit } = useOperation();
+const { saving, notice, problem, errors, submit, submitChange, confirmation, dialog } = useCompanyChanges();
 const validation = useFieldValidation(errors);
 const note = ref('');
 const noteErrors = ref([]);
@@ -68,7 +71,8 @@ watch([() => route.query.panel, () => data.value?.can_view_offers], ([selectedPa
     panel?.scrollIntoView?.({ block: 'center' });
     panel?.focus({ preventScroll: true });
 }, { flush: 'post' });
-watch(id, () => {
+watch([id, () => params.value.company_id], () => {
+    dialog.cancel();
     note.value = '';
     noteErrors.value = [];
     closingReason.value = '';
@@ -87,12 +91,21 @@ watch(data, (application) => {
 });
 
 function move() {
-    if (!data.value?.allowed_stage_keys.includes(stage.value)) return;
-    submit(async () => {
-        const payload = { stage_key: stage.value, closing_reason: closingStage.value ? closingReason.value || null : null };
-        if (closingStage.value && reasonCode.value) payload.closing_reason_code = reasonCode.value;
-        await moveApplication(id.value, payload, { params: params.value });
-        await load();
+    if (!data.value?.can_manage || !selectedStage.value) return;
+    const payload = { stage_key: stage.value, closing_reason: closingStage.value ? closingReason.value || null : null };
+    if (closingStage.value && reasonCode.value) payload.closing_reason_code = reasonCode.value;
+    const application = id.value;
+    const selection = params.value;
+    const unchanged = () => application === id.value && selection.company_id === params.value.company_id;
+    const prompt = stageConfirmation(t, data.value, selectedStage.value);
+    submitChange(prompt && (() => ({ ...prompt(), disabled: !unchanged() || payload.stage_key !== stage.value })), async () => {
+        try {
+            await moveApplication(application, payload, { params: selection });
+        } catch (issue) {
+            if ((issue.status ?? issue.response?.status) === 409 && unchanged()) await load();
+            throw issue;
+        }
+        if (unchanged()) await load();
     }, t('employer.ui.hiring-stage-updated'));
 }
 
@@ -159,7 +172,7 @@ function addNote() {
                   <FormTextarea v-model="closingReason" rows="2" maxlength="2000" />
                 </FormField>
               </template>
-              <UiButton variant="secondary" type="submit" :class="secondaryButton" :disabled="saving || !stage"><UiIcon name="confirm" size="inline" /> {{ t('employer.ui.update-stage') }}</UiButton>
+              <UiButton variant="secondary" type="submit" :class="secondaryButton" :aria-haspopup="isFinalStage(selectedStage) ? 'dialog' : undefined" :disabled="saving || !stage"><UiIcon name="confirm" size="inline" /> {{ t('employer.ui.update-stage') }}</UiButton>
             </UiForm>
 
             <UiForm validation-route="audience.employer.applications.assign" class="space-y-2" @submit="assign">
@@ -180,7 +193,7 @@ function addNote() {
         </UiRegion>
 
         <UiRegion class="space-y-5">
-          <OfferPanel v-if="data.can_view_offers" id="job-offers" tabindex="-1" :application-id="id" @stage-changed="load" />
+          <OfferPanel v-if="data.can_view_offers" id="job-offers" tabindex="-1" :application-id="id" :recipient="data.candidate.name" @stage-changed="load" />
           <UiRegion as="section" v-if="data.can_write_notes || data.notes.length" :class="panel">
             <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.internal-notes') }}</UiHeading>
             <UiRecordList v-if="data.notes.length" class="my-3 divide-y divide-subtle" :items="data.notes" item-class="py-2 text-sm" v-slot="{ item: entry }">
@@ -204,4 +217,5 @@ function addNote() {
       </UiRegion>
     </UiRegion>
   </WorkspaceStatus>
+  <UiConfirmDialog v-bind="confirmation" />
 </template>

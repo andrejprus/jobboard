@@ -10,6 +10,7 @@ async function save(page, endpoint) {
     const saved = page.waitForResponse(response => response.request().method() === 'PATCH'
         && new URL(response.url()).pathname === '/api/v1/admin/' + endpoint);
     await actions(page).getByRole('button', { name: /^Save (settings|draft)$/ }).click();
+    if (endpoint === 'page-sections/job-details') await page.getByRole('alertdialog').getByRole('button', { name: 'Save settings', exact: true }).click();
     expect((await saved).ok()).toBe(true);
     await expect(undo(page)).toHaveCount(0);
 }

@@ -16,7 +16,7 @@ const props = defineProps<{
     missing?: string[];
     busy: boolean;
     errors: Record<string, string[]>;
-    submit: () => Promise<void>;
+    submit: () => void;
     readVersion: (version: number) => Promise<void>;
 }>();
 defineEmits<{ export: []; pick: [file: File] }>();
@@ -46,7 +46,7 @@ const versionOptions = computed(() => props.translation.versions.length
       <ul class="mt-2 max-h-56 overflow-y-auto font-mono text-xs"><li v-for="key in missing" :key="key">{{ key }}</li></ul>
     </UiDisclosure>
     <UiRegion class="ui-editor-actions">
-      <UiButton icon="import" :disabled="busy" type="submit">{{ uiText('admin.ui.import-as-new-version') }}</UiButton>
+      <UiButton icon="import" :disabled="busy" type="submit" aria-haspopup="dialog">{{ uiText('admin.ui.import-as-new-version') }}</UiButton>
     </UiRegion>
   </UiForm>
 </template>

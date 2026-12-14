@@ -112,7 +112,7 @@ async function submit() {
     } catch (issue) {
         if (!active || before !== context.value) return;
         errors.value = validationErrors(issue);
-        if (!errors.value.name && !errors.value.file && !errors.value.purpose) failure.value = issue;
+        if (removed || !errors.value.name && !errors.value.file && !errors.value.purpose) failure.value = issue;
     } finally {
         if (active && before === context.value) working.value = false;
     }
@@ -153,7 +153,7 @@ async function submit() {
             </UiButton>
             <UiButton v-if="row.can_update" icon="edit" variant="ghost" size="sm" :aria-label="t('media.documents.rename') + ' · ' + row.name"
               :disabled="working" @click="edit($event, row)">{{ t('media.documents.rename') }}</UiButton>
-            <UiButton v-if="row.can_delete" icon="delete" variant="ghost" size="sm" :aria-label="t('media.documents.remove') + ' · ' + row.name"
+            <UiButton v-if="!props.public && row.can_delete" icon="delete" aria-haspopup="dialog" variant="ghost" size="sm" :aria-label="t('media.documents.remove') + ' · ' + row.name"
               :disabled="working" @click="requestRemoval($event, row)">{{ t('media.documents.remove') }}</UiButton>
           </div>
         </li>
@@ -186,10 +186,8 @@ async function submit() {
         </div>
       </UiForm>
     </UiModal>
-    <UiConfirmDialog v-if="deleting" open :title="t('media.documents.remove')" :description="deleting.name"
-      :confirm-label="t('media.documents.remove')" :loading="working" :close-on-confirm="false" @cancel="clear" @confirm="submit">
-      <p class="wrap-anywhere text-sm">{{ t('media.documents.confirm') }}</p>
-      <UiAlert v-if="failure" variant="danger" :message="errorMessage(failure)" announce />
-    </UiConfirmDialog>
+    <UiConfirmDialog v-if="deleting" open :title="t('media.documents.remove')" confirm-icon="delete"
+      :description="[deleting.name, t('media.documents.confirm')].join(' · ')" :error="failure ? errorMessage(failure) : undefined"
+      :confirm-label="t('media.documents.remove')" :loading="working" :close-on-confirm="false" @cancel="clear" @confirm="submit" />
   </div>
 </template>

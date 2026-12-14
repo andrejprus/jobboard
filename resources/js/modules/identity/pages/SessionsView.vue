@@ -1,4 +1,7 @@
 <script setup>
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
+import { formatDate } from '@/localization/format';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import { listBrowserSessions, revokeBrowserSession } from '@/modules/identity/api';
@@ -11,6 +14,7 @@ import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import BrowserSessionList from '../components/BrowserSessionList.vue';
 
+const { confirmation, runConfirmed } = useConfirmation();
 const auth = useAuthStore();
 const language = useLanguageStore();
 const t = language.text;
@@ -35,8 +39,20 @@ async function readSessions() {
     }
 }
 
+function confirmSession(session) {
+    if (busy.value || (session && (!session.id || session.current))) return;
+    const label = session ? 'auth.endSession' : 'auth.endOtherSessions';
+    const count = sessions.value.filter((entry) => !entry.current).length;
+    runConfirmed(() => ({
+        title: t(label), confirmLabel: t(label), confirmIcon: 'logout',
+        description: session ? [session.user_agent || t('auth.browser'),
+            formatDate(session.last_activity_at, { dateStyle: 'medium', timeStyle: 'short' }, language.current)].join(' · ')
+            : t('confirmation.account.sessions', undefined, { count }),
+    }), () => endSession(session?.id));
+}
+
 async function endSession(session) {
-    if (busy.value) return;
+    if (busy.value) return false;
     busy.value = session ?? 'others';
     message.value = '';
     error.value = '';
@@ -45,7 +61,7 @@ async function endSession(session) {
         await readSessions();
         message.value = t(session ? 'auth.factor.sessionEnded' : 'auth.factor.otherSessionsEnded');
     } catch (failure) {
-        error.value = errorMessage(failure);
+        return errorMessage(failure);
     } finally {
         busy.value = null;
     }
@@ -70,6 +86,7 @@ const { text: uiText } = useLanguageStore();
     <StateBlock v-else-if="available === null && error" state="error" :action-label="t('common.retry')" @action="readSessions" />
     <StateBlock v-else-if="available === false" state="empty" :title="uiText('auth.ui.session-management-is-unavailable')" />
     <StateBlock v-else-if="!sessions.length" state="empty" :title="uiText('auth.ui.no-active-browser-sessions-2')" />
-    <BrowserSessionList v-else :sessions="sessions" :busy="!!busy" :loading="loading" @end="endSession" />
+    <BrowserSessionList v-else :sessions="sessions" :busy="!!busy" :loading="loading" @end="confirmSession" />
   </UiRegion>
+  <UiConfirmDialog v-bind="confirmation" />
 </template>

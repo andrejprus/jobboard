@@ -1,5 +1,7 @@
 <script setup>
 import { pagePath } from '../../../router/pagePath.ts';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useCandidateEditor } from '@/modules/candidate-profile/useCandidateEditor';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import FormGroup from '@/components/forms/FormGroup.vue';
@@ -102,6 +104,9 @@ const pendingPatch = computed(() => saved.value === null ? {} : Object.fromEntri
         return [key, value === '' ? null : value ?? null];
     }).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(saved.value[key])),
 ));
+
+const hasChanges = computed(() => Object.keys(pendingPatch.value).length > 0);
+const { confirmation: discardPrompt } = useCandidateEditor(() => hasChanges.value, () => saving.value);
 
 const salaryIssues = computed(() => {
     const issues = {};
@@ -249,7 +254,7 @@ function clearSearchOrigin(id) {
 }
 
 async function save() {
-    if (saving.value || !Object.keys(pendingPatch.value).length) return;
+    if (saving.value || !hasChanges.value) return;
     saving.value = true;
     confirmation.value = '';
     saveError.value = '';
@@ -425,8 +430,9 @@ onUnmounted(() => catalogRequest?.abort());
       <p v-if="saveError" class="rounded-lg bg-danger-surface p-3 text-sm text-danger" role="alert">{{ saveError }}</p>
       <p v-if="confirmation" class="rounded-lg bg-success-surface p-3 text-sm text-success" role="status">{{ confirmation }}</p>
       <UiRegion class="ui-editor-actions">
-        <UiButton icon="save" type="submit" :loading="saving" :disabled="!Object.keys(pendingPatch).length">{{ uiText('candidate.ui.save-preferences') }}</UiButton>
+        <UiButton icon="save" type="submit" :loading="saving" :disabled="!hasChanges">{{ uiText('candidate.ui.save-preferences') }}</UiButton>
       </UiRegion>
     </UiForm>
+    <UiConfirmDialog v-bind="discardPrompt" />
   </div>
 </template>

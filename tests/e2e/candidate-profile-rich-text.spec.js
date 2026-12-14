@@ -95,6 +95,7 @@ test('candidate narrative format survives reload and appears in a public profile
     await page.getByLabel('Work history').selectOption('public');
     const privacySaved = responseFor(page, 'PATCH', '/api/v1/candidate/privacy');
     await page.getByRole('button', { name: 'Save privacy settings', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Save privacy settings', exact: true }).click();
     await jsonFrom(await privacySaved);
 
     const guest = await browser.newContext({ baseURL });
@@ -142,6 +143,7 @@ test('candidate narrative format survives reload and appears in a public profile
         await marketing.uncheck();
         const restored = responseFor(page, 'PATCH', '/api/v1/candidate/privacy');
         await page.getByRole('button', { name: 'Save privacy settings', exact: true }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Save privacy settings', exact: true }).click();
         await jsonFrom(await restored);
         await visitor.goto(`/employer/candidates/${account.id}`);
         await expect(visitor.locator('.rich-text strong', { hasText: description })).toBeVisible();
@@ -287,6 +289,7 @@ test('candidate replaces a profile cover without discarding identity edits', asy
     await expect(hero).toBeVisible();
     const deleted = responseFor(page, 'DELETE', url);
     await main.getByRole('button', { name: 'Remove cover', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Remove', exact: true }).click();
     expect((await jsonFrom(await deleted)).data.profile).not.toHaveProperty('cover_url');
     await expect(hero).toHaveCount(0);
     await page.reload();

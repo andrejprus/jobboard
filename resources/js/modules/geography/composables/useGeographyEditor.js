@@ -90,6 +90,7 @@ export function useGeographyEditor(props, emit) {
     });
 
     const initial = ref({});
+    const initialPosition = ref({});
     watch(context, () => {
         const { record, kind, trail } = props;
         form.value = fieldsFor(kind, record);
@@ -100,6 +101,7 @@ export function useGeographyEditor(props, emit) {
         errors.value = {};
         failed.value = false;
         initial.value = values.value;
+        initialPosition.value = { ...position.value };
     }, { immediate: true });
 
     const payload = computed(() => {
@@ -114,6 +116,14 @@ export function useGeographyEditor(props, emit) {
         return fields;
     });
     const changed = computed(() => Object.keys(payload.value).length > 0);
+    // A new record always has a nonempty payload. Ignore automatic parent resolution on open.
+    const dirty = computed(() => {
+        if (editing.value) return changed.value;
+        return Object.keys(initial.value).some(key => !['country_id', 'region_id'].includes(key)
+            && JSON.stringify(values.value[key]) !== JSON.stringify(initial.value[key]))
+            || position.value.country !== initialPosition.value.country
+            || position.value.region !== initialPosition.value.region;
+    });
 
     async function submit() {
         if (busy.value || !changed.value) return;
@@ -144,7 +154,7 @@ export function useGeographyEditor(props, emit) {
     }
 
     return {
-        editing, route, context, form, labels, aliases, initial, values, changed,
+        editing, route, context, form, labels, aliases, initial, values, changed, dirty,
         position, selection, chooseParents, needsRegion, crumbs, parentIssues,
         busy, errors, failed, submit,
     };

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn } from './helpers';
+import { currentAccount, expectPageReadyForContrast, signIn } from './helpers';
 import { anonymousJob, audienceGet, jobFormPath, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 import { pickJobCategory } from './job-picker';
 import { pageAddress } from './page-address';
@@ -30,8 +30,9 @@ test('employer saves and reloads a private vacancy draft, resolves publication e
     await expect(page).toHaveURL(/\/draft_id\/\d+/);
     const draftId = pageAddress(page.url()).searchParams.get('draft_id');
     const draftPath = `${jobFormPath}/drafts/${draftId}`;
-    const { data: draft } = await jsonFrom(await audienceGet(page, draftPath));
-    expect(draft.form).toMatchObject({ title, category_id: category.id, job_type_id: employment.id, work_format: 'remote' });
+    // Autosave can assign a URL before the explicit save completes.
+    await expect.poll(async () => (await jsonFrom(await audienceGet(page, draftPath))).data.form)
+        .toMatchObject({ title, category_id: category.id, job_type_id: employment.id, work_format: 'remote', career_level: 'senior' });
     expect(await anonymousJob(request, title)).toBeUndefined();
     expect((await request.get(draftPath, { headers: { Accept: 'application/json' } })).status()).toBe(401);
 
@@ -107,6 +108,7 @@ test('employer saves and reloads a private vacancy draft, resolves publication e
         await page.getByRole('combobox', { name: 'Action', exact: true }).selectOption(action);
         const updated = responseFor(page, 'POST', `/api/v1/employer/jobs/${jobId}/actions`);
         await page.getByRole('button', { name: 'Apply action' }).click();
+        if (action === 'close') await page.getByRole('alertdialog').getByRole('button', { name: 'Close', exact: true }).click();
         const { data } = await jsonFrom(await updated);
         expect(data.lifecycle).toBe(state);
         await expect(page.getByText(new RegExp(`^${state} ·`, 'i'))).toBeVisible();
@@ -193,7 +195,7 @@ test('employer moves an applicant through the ATS, scores an interview and recei
         expect(denied.status()).toBe(403);
 
         await page.getByRole('main').getByRole('link', { name: 'Interviews', exact: true }).click();
-        await expect(page.getByRole('heading', { name: 'Interview calendar' })).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1, name: 'Interview calendar', exact: true })).toBeVisible();
         const [start, end] = await page.evaluate(() => {
             const start = new Date();
             start.setDate(start.getDate() + 3);
@@ -283,6 +285,7 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         expect(await member.evaluate(() => sessionStorage.getItem('jobboard-company-invitation'))).toBeNull();
         expect(await member.evaluate((value) => JSON.stringify(history.state).includes(value), invitationCode)).toBe(false);
         await expect(member.getByRole('heading', { name: 'Tech Corp', exact: true })).toBeVisible();
+        await expectPageReadyForContrast(member);
         const accessibility = await new AxeBuilder({ page: member }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(accessibility.violations).toEqual([]);
@@ -340,6 +343,7 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await page.getByRole('combobox', { name: 'Membership status' }).selectOption('inactive');
         const revoked = responseFor(page, 'PATCH', `/api/v1/employer/team/${membership.id}`);
         await page.getByRole('button', { name: 'Save membership', exact: true }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Save membership', exact: true }).click();
         expect((await jsonFrom(await revoked)).data.active).toBe(false);
         await expect(invitedMember.getByText('(Inactive)', { exact: true })).toBeVisible();
 
@@ -356,6 +360,7 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await page.getByRole('combobox', { name: 'Membership status' }).selectOption('active');
         const promoted = responseFor(page, 'PATCH', `/api/v1/employer/team/${membership.id}`);
         await page.getByRole('button', { name: 'Save membership', exact: true }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Save membership', exact: true }).click();
         expect((await jsonFrom(await promoted)).data.role).toBe('company_administrator');
 
         await invitedMember.getByRole('button', { name: 'Transfer ownership', exact: true }).click();

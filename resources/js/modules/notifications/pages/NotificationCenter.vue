@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import { computed, inject, nextTick, ref, useTemplateRef, watch, type Ref } from 'vue';
@@ -22,6 +24,7 @@ const router = useRouter();
 const auth = useAuthStore();
 const { text: t } = useLanguageStore();
 const filters = useTemplateRef<InstanceType<typeof UiRegion>>('filters');
+const { confirmation, runConfirmed, cancel } = useConfirmation();
 const confirmedAll = ref(false);
 const selectedCompany = inject<Ref<{ id: number } | undefined>>('selectedEmployerCompany', ref(undefined));
 const company = computed(() => {
@@ -43,6 +46,7 @@ const { error: saveError, isPending: saving, reset } = mutation;
 const unread = ref(0);
 const readableCount = computed(() => t('notifications.unreadCount', undefined, { count: unread.value }));
 watch(data, (value) => { if (value) unread.value = value.meta.unread; }, { immediate: true });
+watch([company, category, cursor], cancel);
 watch(company, () => { unread.value = 0; confirmedAll.value = false; reset(); });
 
 function destination(unread: boolean, kind?: NotificationCategory, page?: string) {
@@ -57,6 +61,18 @@ function selectCategory(value: unknown) {
     void router.push(destination(onlyUnread.value, isCategory(value) ? value : undefined));
 }
 
+function markAll() {
+    if (!category.value) return void mark();
+    const context = company.value;
+    void runConfirmed(() => ({
+        title: t('notifications.inbox.markAllRead'),
+        description: t('confirmation.markReadAcrossCategories'),
+        confirmLabel: t('notifications.inbox.markAllRead'),
+        variant: 'primary',
+        disabled: context !== company.value || saving.value || isFetching.value || !unread.value || !!error.value,
+    }), () => mark());
+}
+
 async function mark(id?: string | number) {
     if (saving.value) return;
     const currentRoute = route.name;
@@ -65,7 +81,7 @@ async function mark(id?: string | number) {
     confirmedAll.value = false;
     try {
         await markRead(id);
-    } catch { return; }
+    } catch (reason) { return errorMessage(reason, t('errors.saveFailed')); }
     if (route.name !== currentRoute || company.value !== context) return;
     confirmedAll.value = id == null;
     if (cursor.value && resetPage) await router.replace(destination(onlyUnread.value, category.value));
@@ -83,13 +99,14 @@ async function mark(id?: string | number) {
                 <template #leading><UiIcon name="settings" size="button" /></template>
                 {{ t('notifications.preferences.title') }}
             </UiButton>
-            <UiButton v-if="unread" :disabled="isFetching || saving || Boolean(error)" variant="secondary" @click="mark()">
+            <UiButton v-if="unread" :disabled="isFetching || saving || Boolean(error)" variant="secondary" :aria-haspopup="category ? 'dialog' : undefined" @click="markAll">
                 <template #leading><UiIcon name="confirm" size="button" /></template>
                 {{ t('notifications.inbox.markAllRead') }}
             </UiButton>
         </template>
     </PageHeader>
 
+    <UiConfirmDialog v-bind="confirmation" />
     <UiRegion as="nav" layout="actions" ref="filters" :aria-label="t('navigation.notifications')" class="mb-4 items-center" tabindex="-1">
         <UiButton icon="notifications" :to="destination(false, category)" :variant="onlyUnread ? 'secondary' : 'primary'"
             :aria-current-value="onlyUnread ? 'false' : 'page'">{{ t('candidate.dashboard.allNotifications') }}</UiButton>
@@ -101,7 +118,7 @@ async function mark(id?: string | number) {
     </UiRegion>
 
     <UiText inherit class="sr-only" role="status">{{ data ? readableCount : '' }}</UiText>
-    <UiText inherit v-if="saveError" role="alert" class="mb-3 text-sm text-danger">{{ errorMessage(saveError, t('errors.saveFailed')) }}</UiText>
+    <UiText inherit v-if="saveError && !confirmation.open" role="alert" class="mb-3 text-sm text-danger">{{ errorMessage(saveError, t('errors.saveFailed')) }}</UiText>
     <UiText inherit v-if="confirmedAll" role="status" class="mb-3 text-sm text-success">{{ t('notifications.inbox.allMarkedRead') }}</UiText>
     <NotificationList :entries="data?.data" :audience="audience" :company-id="company" :loading="isFetching" :busy="saving"
         :error="error ? errorMessage(error, t('errors.sectionLoadFailed')) : undefined"

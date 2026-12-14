@@ -1,4 +1,5 @@
 <script setup>
+import { useCompanyChanges } from '@/components/companies/useCompanyChanges';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRecordList from '@/components/data-display/UiRecordList.vue';
@@ -18,7 +19,7 @@ import { useFieldValidation } from '@/components/forms/validationErrors';
 import { inviteCompanyMember, loadTeamDepartments, transferCompanyOwnership, updateCompanyMember } from '@/modules/companies/api';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, inject, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiLink from '@/components/ui/UiLink.vue';
@@ -29,13 +30,14 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { humanize, panel, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { humanize, panel, useWorkspaceData } from '../../../composables/employerWorkspace';
 import TeamMemberSummary from '../components/TeamMemberSummary.vue';
 
 const page = ref(1);
 const { data, meta, response, loading, error, errorState, load, params } = useWorkspaceData(apiRoutes.audienceEmployerTeamIndex(), { filters: () => ({ page: page.value }) });
 const { data: jobs, hasNext: moreJobs, loadNext: loadJobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
-const { saving, notice, problem, errors, submit } = useOperation();
+const company = inject('selectedEmployerCompany', ref(null));
+const { saving, notice, problem, errors, submit, submitChange, confirmation } = useCompanyChanges();
 const validation = useFieldValidation(errors);
 const router = useRouter();
 const route = useRoute();
@@ -75,9 +77,10 @@ const assignedJobOptions = computed(() => {
 const roleOptions = computed(() => Object.values(TeamMemberRole)
     .filter((value) => response.value?.roles?.includes(value))
     .map((value) => ({ value, label: roleLabel(value) })));
+const permissionLabel = value => uiText('enums.company_permission.' + value.replaceAll('.', '_') + '.label');
 const permissionOptions = computed(() => Object.values(CompanyPermission)
     .filter((value) => response.value?.permissions?.includes(value))
-    .map((value) => ({ value, label: value.replace('.', ' · ') })));
+    .map((value) => ({ value, label: permissionLabel(value) })));
 const availableDepartments = computed(() => {
     const current = data.value?.find((member) => member.id === editing.value);
     return current?.department_id && !departments.value.some(({ id }) => id === current.department_id)
@@ -107,7 +110,7 @@ function edit(member) {
     Object.assign(form, member
         ? { email: member.user.email, role: member.role, position: member.position, department_id: member.department_id, location_id: member.location_id,
             job_ids: member.jobs.map((job) => job.id), permissions: [...member.permissions],
-            membership_status: member.membership_status ?? (member.active ? CompanyMembershipStatus.Active : CompanyMembershipStatus.Inactive),
+            membership_status: membershipStatus(member),
             revoke_contact_consent: false }
         : emptyMember());
     if (member) nextTick(() => document.getElementById('team-member-editor')?.focus());
@@ -124,10 +127,45 @@ watch(() => route.query.company_id, () => {
     edit(null);
 });
 
+function membershipStatus(member) {
+    return member.membership_status ?? (member.active ? CompanyMembershipStatus.Active : CompanyMembershipStatus.Inactive);
+}
+
+function assignmentChanges(before, after, label) {
+    const previous = new Set(before);
+    const current = new Set(after);
+    return [
+        ...before.filter(key => !current.has(key)).map(key => '− ' + label(key)),
+        ...after.filter(key => !previous.has(key)).map(key => '+ ' + label(key)),
+    ];
+}
+
+const accessChanges = computed(() => {
+    const member = editingMember.value;
+    if (!member) return [];
+    const changes = [];
+    if (member.role !== form.role) changes.push(roleLabel(member.role) + ' → ' + roleLabel(form.role));
+    const status = membershipStatus(member);
+    if (status !== form.membership_status) changes.push(statusLabel(status) + ' → ' + statusLabel(form.membership_status));
+    if (form.revoke_contact_consent) changes.push(uiText('company.manager.revokeContactConsent'));
+    const titles = new Map(assignedJobOptions.value.map(({ value, label }) => [value, label]));
+    return [
+        ...changes, ...assignmentChanges(member.permissions, form.permissions, permissionLabel),
+        ...assignmentChanges(member.jobs.map(job => job.id), form.job_ids, id => titles.get(id) ?? uiText('common.ui.vacancy')),
+    ];
+});
+
 function save() {
     const editingId = editing.value;
     const selection = params.value;
-    submit(async () => {
+    const member = editingMember.value;
+    if (editingId && !member) return;
+    const prompt = accessChanges.value.length ? () => ({
+        title: uiText('employer.ui.edit-access'),
+        description: [company.value?.name, member.user.name, ...accessChanges.value].filter(Boolean).join(' · '),
+        confirmLabel: uiText('employer.ui.save-membership'), confirmIcon: 'security',
+    }) : null;
+    submitChange(prompt, async () => {
         const { email, membership_status, location_id, revoke_contact_consent, ...values } = form;
         if (editingId) {
             const profile = revoke_contact_consent ? { is_public_contact: false } : {};
@@ -183,7 +221,7 @@ function transfer() {
             <UiButton variant="secondary" v-if="member.user_id !== auth.user?.id && (response.can_transfer || member.role !== TeamMemberRole.CompanyAdministrator)"
               icon="security" :disabled="saving" @click="edit(member)">{{ uiText('employer.ui.edit-access') }}</UiButton>
             <UiButton icon="team" v-if="response.can_transfer && member.active && member.role === TeamMemberRole.CompanyAdministrator" variant="secondary"
-              @click="selectedTransfer = member">{{ uiText('employer.team.transfer') }}</UiButton>
+              aria-haspopup="dialog" @click="problem = ''; selectedTransfer = member">{{ uiText('employer.team.transfer') }}</UiButton>
           </UiRegion>
         </UiRecordList>
         <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
@@ -232,7 +270,7 @@ function transfer() {
         <OperationNotice :notice="notice" :problem="problem" />
         <UiRegion class="ui-editor-actions">
           <UiButton v-if="editing" icon="close" variant="secondary" :disabled="saving" @click="edit(null)">{{ uiText('editor.cancel') }}</UiButton>
-          <UiButton type="submit" :icon="editing ? 'save' : 'send'" :loading="saving">{{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createInvitation') }}</UiButton>
+          <UiButton type="submit" :aria-haspopup="accessChanges.length ? 'dialog' : undefined" :icon="editing ? 'save' : 'send'" :loading="saving">{{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createInvitation') }}</UiButton>
         </UiRegion>
       </UiForm>
     </UiRegion>
@@ -260,10 +298,9 @@ function transfer() {
       <UiPagination class="mt-4" :page="assignment.meta.value.current_page ?? assignmentPage" :last-page="assignment.meta.value.last_page" size="md" compact @update:page="assignmentPage = $event" />
     </WorkspaceStatus>
   </UiModal>
-  <UiConfirmDialog :open="Boolean(selectedTransfer)" :title="uiText('employer.team.transfer')"
-    :description="uiText('employer.team.transferConfirm', undefined, { name: selectedTransfer?.user.name ?? '' })" :loading="saving"
+  <UiConfirmDialog v-bind="confirmation" />
+  <UiConfirmDialog :open="Boolean(selectedTransfer)" confirm-icon="team" :title="uiText('employer.team.transfer')"
+    :description="[company?.name, uiText('employer.team.transferConfirm', undefined, { name: selectedTransfer?.user.name ?? '' })].filter(Boolean).join(' · ')" :loading="saving"
     :confirm-label="uiText('employer.team.transfer')" :cancel-label="uiText('editor.cancel')" :close-on-confirm="false"
-    @update:open="!$event && (selectedTransfer = null)" @confirm="transfer">
-    <OperationNotice v-if="problem" :notice="''" :problem="problem" />
-  </UiConfirmDialog>
+    @update:open="!$event && (selectedTransfer = null)" @confirm="transfer" :error="problem" />
 </template>

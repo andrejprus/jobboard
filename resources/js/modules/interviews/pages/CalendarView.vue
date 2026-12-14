@@ -25,7 +25,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
-import { panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
+import { formatDate, panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
 import { adjacentPeriod, asDay, calendarPeriod, dayKey, today } from '@/utils/calendar';
 import InterviewForm from '../components/InterviewForm.vue';
 import InterviewHistory from '../components/InterviewHistory.vue';
@@ -92,13 +92,21 @@ const events = computed(() => calendar.data.value?.data.map(({ date, count }) =>
 const { saving, notice, problem, errors, submit } = useOperation();
 const editing = ref(null);
 const formRevision = ref(0);
-const cancellation = ref(null);
+const statusChange = ref(null);
+const completing = computed(() => statusChange.value?.status === InterviewStatus.Completed);
+const statusAction = computed(() => t(completing.value ? 'employer.ui.mark-completed' : 'employer.ui.cancel-interview'));
+const statusDescription = computed(() => {
+    const row = statusChange.value?.row;
+    if (!row) return '';
+    return [row.candidate?.name, row.title ?? row.job?.title, formatDate(row.starts_at), viewerZone,
+        row.proposed_at && !completing.value ? t('confirmation.hiring.clearProposal') : ''].filter(Boolean).join(' · ');
+});
 const history = ref(null);
 
 watch([() => params.value.company_id, selectedApplication], () => {
     editing.value = null;
     formRevision.value++;
-    cancellation.value = null;
+    statusChange.value = null;
     history.value = null;
     page.value = 1;
     problem.value = '';
@@ -174,10 +182,17 @@ function save(input) {
     }, t(row ? 'interviews.feedback.updated' : 'interviews.feedback.invitationCreated'));
 }
 
-function updateStatus(row, status) {
+function chooseStatus(row, status) {
+    problem.value = '';
+    statusChange.value = { row, status };
+}
+
+function updateStatus() {
+    if (!statusChange.value || !meta.value.can_manage) return;
+    const { row, status } = statusChange.value;
     submit(async () => {
         await updateInterview(row.id, { status }, { params: params.value });
-        cancellation.value = null;
+        statusChange.value = null;
         if (editing.value?.id === row.id) edit(null);
         await reload();
     }, t(status === InterviewStatus.Completed ? 'interviews.feedback.completed' : 'interviews.feedback.cancelled'));
@@ -232,8 +247,8 @@ function updateStatus(row, status) {
             <UiButton icon="history" variant="ghost" aria-haspopup="dialog" @click="history = row">{{ t('interviews.history.title') }}</UiButton>
             <template v-if="meta.can_manage && ![InterviewStatus.Cancelled, InterviewStatus.Completed].includes(row.status)">
               <UiButton icon="calendar" variant="secondary" :disabled="saving" @click="edit(row)">{{ row.proposed_at ? t('employer.ui.use-proposed-time') : t('employer.ui.reschedule') }}</UiButton>
-              <UiButton icon="confirm" v-if="new Date(row.starts_at) <= new Date()" variant="secondary" :disabled="saving" @click="updateStatus(row, InterviewStatus.Completed)">{{ t('employer.ui.mark-completed') }}</UiButton>
-              <UiButton icon="close" variant="ghost" :disabled="saving" @click="cancellation = row">{{ t('employer.ui.cancel-interview') }}</UiButton>
+              <UiButton icon="confirm" v-if="new Date(row.starts_at) <= new Date()" variant="secondary" :disabled="saving" aria-haspopup="dialog" @click="chooseStatus(row, InterviewStatus.Completed)">{{ t('employer.ui.mark-completed') }}</UiButton>
+              <UiButton icon="close" variant="ghost" :disabled="saving" aria-haspopup="dialog" @click="chooseStatus(row, InterviewStatus.Cancelled)">{{ t('employer.ui.cancel-interview') }}</UiButton>
             </template>
           </UiRegion>
           <RecruitmentDocuments v-if="meta.can_manage" subject="interview" :owner="row.id" :company-id="params.company_id" />
@@ -245,9 +260,7 @@ function updateStatus(row, status) {
       :saving="saving" :errors="errors" @save="save" @discard="edit(null)" />
   </UiRegion>
   <InterviewHistory v-if="history" :key="history.id" :interview="history" @close="history = null" />
-  <UiConfirmDialog :open="Boolean(cancellation)" :title="t('employer.ui.cancel-interview')" :description="cancellation?.title ?? cancellation?.job?.title"
-    :confirm-label="t('employer.ui.cancel-interview')" :loading="saving" :close-on-confirm="false"
-    @update:open="!$event && (cancellation = null)" @confirm="updateStatus(cancellation, InterviewStatus.Cancelled)">
-    <OperationNotice :problem="problem" />
-  </UiConfirmDialog>
+  <UiConfirmDialog :open="Boolean(statusChange)" :title="statusAction" :description="statusDescription" :error="problem"
+    :variant="completing ? 'primary' : 'danger'" :confirm-icon="completing ? 'confirm' : 'status-cancelled'" :confirm-label="statusAction"
+    :loading="saving" :close-on-confirm="false" @cancel="statusChange = null" @confirm="updateStatus" />
 </template>

@@ -57,6 +57,14 @@ function click(label) {
     return button.trigger('click');
 }
 
+async function respondToAlert(accept) {
+    await flushPromises();
+    const dialog = document.querySelector('[role="alertdialog"]');
+    expect(dialog).toBeTruthy();
+    dialog.querySelector(accept ? 'footer button:last-child' : 'footer button:first-child').click();
+    await flushPromises();
+}
+
 function statusOf(step) {
     return wrapper.get('#' + step.attributes('aria-describedby'));
 }
@@ -303,16 +311,14 @@ describe('structured vacancy editor', () => {
         expect(api.patch).toHaveBeenCalledTimes(1);
         expect(wrapper.get('[data-test="job-draft-conflict"]').text()).toContain('Draft revision changed.');
 
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
-        try {
-            await wrapper.get('[data-test="job-draft-reload"]').trigger('click');
-            expect(title.element.value).toBe('My newer edit');
-            await wrapper.get('[data-test="job-draft-reload"]').trigger('click');
-            await flushPromises();
-            expect(wrapper.get('#job-form-title').element.value).toBe('Colleague change');
-        } finally {
-            confirm.mockRestore();
-        }
+        const reload = wrapper.get('[data-test="job-draft-reload"]');
+        await reload.trigger('click');
+        await respondToAlert(false);
+        expect(title.element.value).toBe('My newer edit');
+        await reload.trigger('click');
+        expect(title.element.value).toBe('My newer edit');
+        await respondToAlert(true);
+        expect(wrapper.get('#job-form-title').element.value).toBe('Colleague change');
     });
 
     it('never overwrites a newer reused draft when its first response did not reach the editor', async () => {
@@ -333,17 +339,31 @@ describe('structured vacancy editor', () => {
     });
 
     it('keeps unsaved input when the user cancels switching the editor company', async () => {
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-        try {
-            const router = await render();
-            await wrapper.get('#job-form-title').setValue('Unsaved title');
-            await router.push('/employer/jobs/new?company_id=3');
-            expect(confirm).toHaveBeenCalledOnce();
-            expect(router.currentRoute.value.query.company_id).toBe('2');
-            expect(wrapper.get('#job-form-title').element.value).toBe('Unsaved title');
-        } finally {
-            confirm.mockRestore();
-        }
+        const router = await render();
+        await wrapper.get('#job-form-title').setValue('Unsaved title');
+        const switching = router.push('/employer/jobs/new?company_id=3');
+        await respondToAlert(false);
+        await switching;
+        expect(router.currentRoute.value.query.company_id).toBe('2');
+        expect(wrapper.get('#job-form-title').element.value).toBe('Unsaved title');
+    });
+
+    it('pauses autosave while a route decision is open and resumes it on cancellation', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        const router = await render();
+        api.post.mockResolvedValueOnce({ data: { data: { id: 76, revision: 1, status: 'draft' } } });
+        await wrapper.get('#job-form-title').setValue('Pending edit');
+        const leaving = router.push('/employer/jobs/drafts');
+        await flushPromises();
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(api.post).not.toHaveBeenCalled();
+        await respondToAlert(false);
+        await leaving;
+        await vi.advanceTimersByTimeAsync(1000);
+        await flushPromises();
+        expect(api.post).toHaveBeenCalledOnce();
+        expect(router.currentRoute.value.query.draft_id).toBe('76');
+        expect(document.querySelector('[role="alertdialog"]')).toBeNull();
     });
 
     it('serializes changes made during an autosave before publishing the latest revision', async () => {

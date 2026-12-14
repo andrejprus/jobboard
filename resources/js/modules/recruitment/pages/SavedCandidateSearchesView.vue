@@ -57,12 +57,13 @@ function remove() {
         <UiText as="time" inherit :datetime="search.created_at" class="text-xs text-muted">{{ formatDate(search.created_at) }}</UiText>
       </UiRegion>
       <UiButton icon="delete" variant="secondary" :disabled="saving" :aria-label="t('common.actions.removeNamed', undefined, { name: search.name })"
-        @click="deleting = search">{{ t('common.ui.remove') }}</UiButton>
+        aria-haspopup="dialog" @click="problem = ''; deleting = search">{{ t('common.ui.remove') }}</UiButton>
     </UiRecordList>
     <StateBlock v-else :title="t('employer.workspace.noSearches')" />
     <UiPagination class="mt-4" :page="page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>
   <UiConfirmDialog :open="deleting !== null" :title="t('common.actions.removeNamed', undefined, { name: deleting?.name })"
+    :description="t('confirmation.hiring.removeSearch')" :error="problem" confirm-icon="delete"
     :confirm-label="t('common.ui.remove')" :cancel-label="t('editor.cancel')" :close-on-confirm="false"
     :loading="saving" @update:open="!$event && (deleting = null)" @confirm="remove" />
 </template>

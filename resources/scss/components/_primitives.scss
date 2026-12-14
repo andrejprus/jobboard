@@ -517,6 +517,32 @@ html[data-keyboard-open='true'] .ui-dialog:not([data-placement='right'], [data-p
 .ui-dialog-body { padding: var(--ui-space-5); }
 .ui-dialog-footer { flex-wrap: wrap; justify-content: flex-end; border-block-start: ui.$border; }
 
+.ui-dialog[role='alertdialog'] {
+  overscroll-behavior: contain;
+
+  .ui-dialog-header {
+    border-block-end: 0;
+    padding-block-start: var(--ui-space-5);
+
+    > div { @include ui.wrap-content; }
+    h2 { @include ui.centered-row(space-3); font-size: var(--ui-font-card); }
+    .ui-icon { flex: none; color: var(--ui-color-primary); }
+    p { margin-block-start: var(--ui-space-3); }
+  }
+  &:has(.ui-button[data-variant='danger']) .ui-dialog-header .ui-icon { color: var(--ui-color-danger); }
+  .ui-dialog-body {
+    padding-block-start: 0;
+    &:not(:has(> *)) { padding-block-end: 0; }
+    > * + .ui-alert { margin-block-start: var(--ui-space-3); }
+  }
+  .ui-dialog-footer {
+    background: var(--ui-color-canvas);
+    @media (width <= 30rem) {
+      .ui-button { flex: 1 1 auto; }
+    }
+  }
+}
+
 .ui-country-flag {
   display: inline-block;
   flex: none;

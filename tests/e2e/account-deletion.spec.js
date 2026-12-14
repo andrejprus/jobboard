@@ -22,6 +22,7 @@ test('an administrator reviews and explicitly executes a candidate account delet
         await page.getByRole('row').filter({ hasText: email }).getByRole('button', { name: 'Open' }).click();
         await page.getByLabel('Review note').fill('Deletion requested by this candidate');
         await page.getByRole('button', { name: 'Approve', exact: true }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Approve', exact: true }).click();
         await page.getByRole('button', { name: 'Delete account', exact: true }).click();
 
         const dialog = page.getByRole('alertdialog', { name: 'Delete account' });

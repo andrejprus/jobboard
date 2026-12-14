@@ -48,6 +48,7 @@ export function usePlatformEditor() {
     let disposed = false;
     const changedKeys = computed(() => loaded.value
         ? Object.keys(values).filter(key => JSON.stringify(values[key]) !== JSON.stringify(baseline.value[key])) : []);
+    const registrationChanged = computed(() => loaded.value && baseline.value.registration_enabled !== values.registration_enabled);
     const changed = computed(() => changedKeys.value.length > 0);
     const groups = computed(() => panels.map(({ fields, ...group }) => ({
         ...group, changed: changedKeys.value.some(key => fields.some(prefix => key.startsWith(prefix))),
@@ -118,5 +119,5 @@ export function usePlatformEditor() {
 
     onMounted(load);
     onScopeDispose(() => { disposed = true; });
-    return { values, groups, changed, headlineBounds, loaded, loading, busy, conflict, saved, errors, error, save, undo, load };
+    return { values, groups, changed, registrationChanged, headlineBounds, loaded, loading, busy, conflict, saved, errors, error, save, undo, load };
 }

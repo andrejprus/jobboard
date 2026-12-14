@@ -2420,6 +2420,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/JobClosingDialog.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/JobDetailActions.vue",
     "kind": "Модульный",
     "typed": true,

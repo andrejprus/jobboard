@@ -41,6 +41,10 @@ describe('professional profile editors', () => {
         await wrapper.findAll('button').find((item) => item.text() === 'Remove photo').trigger('click');
         await flushPromises();
 
+        expect(api.delete).not.toHaveBeenCalled();
+        document.querySelector('[role=alertdialog] footer button:last-child').click();
+        await flushPromises();
+
         expect(api.delete).toHaveBeenCalledWith(`${base}/profile/avatar`, undefined);
         expect(summary.find('img').exists()).toBe(false);
         expect(auth.user.avatar_url).toBeNull();
@@ -216,6 +220,9 @@ describe('professional profile editors', () => {
         const remove = wrapper.get('#candidate-entry-assets input[type=checkbox]');
         await remove.setValue(true);
         await wrapper.get('form').trigger('submit');
+        await flushPromises();
+        expect(api.patch).not.toHaveBeenCalled();
+        document.querySelector('[role=alertdialog] footer button:last-child').click();
         await flushPromises();
         expect(api.patch).toHaveBeenCalledWith(endpoint,
             { data: expect.objectContaining({ title: 'Unsaved new title', remove_asset_ids: ['latest'] }) }, undefined);

@@ -180,6 +180,11 @@ describe('chat workspace', () => {
         api.put.mockReturnValue(pending.promise);
         const { wrapper } = await mountPage(ChatView, { path: '/candidate/messages?id=8', user: seeker });
         await wrapper.get('[data-test=block-contact]').trigger('click');
+        await flushPromises();
+        expect(api.put).not.toHaveBeenCalled();
+        document.querySelector('dialog[role="alertdialog"] footer button:last-child').click();
+        await flushPromises();
+        expect(api.put).toHaveBeenCalledOnce();
 
         expect(wrapper.text()).not.toContain('You blocked this contact.');
         pending.resolve({ data: { data: { blocked_by_me: true, sending_allowed: false } } });

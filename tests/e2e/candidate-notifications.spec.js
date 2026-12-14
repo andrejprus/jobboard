@@ -19,6 +19,7 @@ test('a candidate filters unread notices by URL and clears their unread count on
         await details.getByRole('textbox', { name: 'Message', exact: true }).fill('Open your Portal Fixture workspace to review this notice.');
         const sent = page.waitForResponse(response => response.request().method() === 'PATCH' && /\/api\/v1\/admin\/users\/\d+$/.test(response.url()));
         await details.getByRole('button', { name: 'Apply action' }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Send notification', exact: true }).click();
         expect((await sent).status()).toBe(200);
         await expect(details.getByText('Change saved.', { exact: true })).toBeVisible();
     }
@@ -42,6 +43,14 @@ test('a candidate filters unread notices by URL and clears their unread count on
         await category.selectOption('messages');
         await expect(inbox).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('category') === 'messages'));
         await expect(inbox.getByText('No notifications', { exact: true })).toBeVisible();
+        const allCategories = inbox.getByRole('button', { name: 'Mark all as read', exact: true });
+        await allCategories.click();
+        const warning = inbox.getByRole('alertdialog');
+        await expect(warning).toHaveAccessibleDescription(/all categories and on all pages/);
+        await expect(warning.getByRole('button', { name: 'Cancel' })).toBeFocused();
+        await inbox.keyboard.press('Escape');
+        await expect(allCategories).toBeFocused();
+        await expect(bell).toHaveAccessibleName('Unread notifications: 2');
         await category.selectOption('');
         const unread = inbox.getByRole('link', { name: 'Unread notifications', exact: true });
         await unread.click();

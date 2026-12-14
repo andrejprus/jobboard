@@ -1,4 +1,7 @@
 <script setup>
+import { useCandidateEditor } from '@/modules/candidate-profile/useCandidateEditor';
+import { visibilityChanges } from '@/modules/candidate-profile/schemas/visibilityChanges';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -27,7 +30,8 @@ const hidden = ref([]);
 const search = ref('');
 const results = ref([]);
 const hasSearched = ref(false);
-const confirmDeletion = ref(false);
+const previous = ref(null);
+const previousCompanies = ref([]);
 const audienceLabels = {
     [ProfileAudience.Public]: 'settings.privacy.audience.public',
     [ProfileAudience.VerifiedEmployers]: 'settings.privacy.audience.verified',
@@ -61,12 +65,21 @@ function installSettings(settings) {
     const formerAudiences = { [ProfileAudience.LegacyVerified]: ProfileAudience.VerifiedEmployers, [ProfileAudience.LegacyApplied]: ProfileAudience.ApplicationsOnly };
     form.value = {
         ...settings,
+        hidden_company_ids: [...settings.hidden_company_ids],
+        visible_contacts: [...settings.visible_contacts],
         profile_audience: formerAudiences[settings.profile_audience] ?? settings.profile_audience,
         field_visibility: {
             ...Object.fromEntries(Object.keys(fieldLabels).map((field) => [field, ProfileAudience.Inherit])),
             ...settings.field_visibility,
         },
     };
+    previous.value = {
+        ...form.value,
+        hidden_company_ids: [...form.value.hidden_company_ids],
+        visible_contacts: [...form.value.visible_contacts],
+        field_visibility: { ...form.value.field_visibility },
+    };
+    previousCompanies.value = [...hidden.value];
 }
 
 const settings = useCandidateResource(async () => {
@@ -75,6 +88,7 @@ const settings = useCandidateResource(async () => {
     if (form.value.hidden_company_ids.length) {
         const companies = await searchPrivacyCompanies({ params: { ids: form.value.hidden_company_ids } });
         hidden.value = companies.data;
+        previousCompanies.value = [...hidden.value];
     }
     return response;
 });
@@ -82,6 +96,23 @@ const requests = useCandidateResource((page) => listPrivacyRequests({ params: { 
 const changes = useMutation();
 const searches = useMutation();
 const dataRequest = useMutation();
+function settingsKey(settings) {
+    return JSON.stringify({
+        ...settings, visible_contacts: [...settings.visible_contacts].sort(), hidden_company_ids: [...settings.hidden_company_ids].sort(),
+    });
+}
+const { confirmation, runConfirmed, ask } = useCandidateEditor(
+    () => Boolean(previous.value && settingsKey(form.value) !== settingsKey(previous.value)),
+    () => changes.saving.value || dataRequest.saving.value,
+);
+const expanded = computed(() => {
+    const details = visibilityChanges(previous.value, form.value, fieldLabels, profileLinks, uiText);
+    if (form.value.profile_audience !== ProfileAudience.Private) {
+        const restored = previousCompanies.value.filter((company) => !form.value.hidden_company_ids.includes(company.id));
+        if (restored.length) details.push([uiText('confirmation.account.unhidden'), restored.map(({ name }) => name).join(', ')].join(' — '));
+    }
+    return details;
+});
 
 async function lookup() {
     await searches.mutate(async () => {
@@ -103,6 +134,10 @@ function unblock(company) {
 }
 
 async function save() {
+    if (expanded.value.length && !await ask(() => ({
+        title: uiText('confirmation.account.visibility'), description: expanded.value.join(' · '),
+        confirmLabel: uiText('settings.ui.save-privacy-settings'), confirmIcon: 'save', variant: 'primary',
+    }))) return;
     await changes.mutate(async () => {
         const { profile_audience, field_visibility, visible_contacts, hidden_company_ids, recommendations_enabled, marketing_opt_in } = form.value;
         const response = await savePrivacySettings({
@@ -112,12 +147,19 @@ async function save() {
     }, uiText('settings.privacy.saved'));
 }
 
+function requestDeletion() {
+    runConfirmed(() => ({
+        title: uiText('settings.ui.request-account-deletion'), description: uiText('settings.privacy.deleteConfirmation'),
+        confirmLabel: uiText('settings.ui.confirm-request'), confirmIcon: 'delete',
+    }), () => request('deletion'));
+}
+
 async function request(kind) {
     const ok = await dataRequest.mutate(async () => {
         await createPrivacyRequest({ kind });
         await requests.refresh();
     }, uiText(kind === 'export' ? 'settings.privacy.exportRequested' : 'settings.privacy.deletionRequested'));
-    if (ok) confirmDeletion.value = false;
+    return ok || dataRequest.issue.value;
 }
 
 </script>
@@ -182,7 +224,7 @@ async function request(kind) {
             <p v-if="changes.issue.value" role="alert" class="text-sm text-danger">{{ changes.issue.value }}</p>
             <p v-if="changes.notice.value" role="status" class="text-sm text-success">{{ changes.notice.value }}</p>
             <UiRegion class="ui-editor-actions">
-                <UiButton type="submit" :class="primary" :loading="changes.saving.value"><UiIcon name="save" size="inline" /> {{ uiText('settings.ui.save-privacy-settings') }}</UiButton>
+                <UiButton type="submit" :aria-haspopup="expanded.length ? 'dialog' : undefined" :class="primary" :loading="changes.saving.value"><UiIcon name="save" size="inline" /> {{ uiText('settings.ui.save-privacy-settings') }}</UiButton>
             </UiRegion>
         </UiForm>
     </section>
@@ -191,14 +233,9 @@ async function request(kind) {
         <UiHeading as="h2" class="font-semibold text-strong">{{ uiText('settings.ui.personal-data-requests') }}</UiHeading>
         <UiRegion layout="actions">
             <UiButton variant="secondary" type="button" :class="button" :disabled="dataRequest.saving.value" @click="request('export')"><UiIcon name="export" size="inline" /> {{ uiText('settings.ui.request-data-export') }}</UiButton>
-            <UiButton variant="secondary" type="button" :class="button" :disabled="dataRequest.saving.value" @click="confirmDeletion = true"><UiIcon name="delete" size="inline" /> {{ uiText('settings.ui.request-account-deletion') }}</UiButton>
+            <UiButton variant="secondary" type="button" :class="button" :disabled="dataRequest.saving.value" aria-haspopup="dialog" @click="requestDeletion"><UiIcon name="delete" size="inline" /> {{ uiText('settings.ui.request-account-deletion') }}</UiButton>
         </UiRegion>
-        <div v-if="confirmDeletion" class="space-y-2 rounded-md bg-warning-surface p-3 text-sm text-warning">
-            <p>{{ uiText('settings.privacy.deleteConfirmation') }}</p>
-            <UiButton type="button" :class="primary" :disabled="dataRequest.saving.value" @click="request('deletion')"><UiIcon name="confirm" size="inline" /> {{ uiText('settings.ui.confirm-request') }}</UiButton>
-            <UiButton variant="secondary" type="button" :class="button" class="ml-2" @click="confirmDeletion = false"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
-        </div>
-        <p v-if="dataRequest.issue.value" role="alert" class="text-sm text-danger">{{ dataRequest.issue.value }}</p>
+        <p v-if="dataRequest.issue.value && !confirmation.open" role="alert" class="text-sm text-danger">{{ dataRequest.issue.value }}</p>
         <p v-if="dataRequest.notice.value" role="status" class="text-sm text-success">{{ dataRequest.notice.value }}</p>
         <StateBlock v-if="requests.busy.value" state="loading" />
         <StateBlock v-else-if="requests.error.value" state="error" :message="requests.error.value" :action-label="uiText('jobs.search.retry')" @action="requests.refresh()" />
@@ -213,4 +250,5 @@ async function request(kind) {
         </ul>
         <UiPagination class="mt-5" :page="requests.meta.value.current_page" :last-page="requests.meta.value.last_page" :loading="requests.busy.value" size="md" compact @update:page="requests.refresh" />
     </section>
+    <UiConfirmDialog v-bind="confirmation" />
 </template>

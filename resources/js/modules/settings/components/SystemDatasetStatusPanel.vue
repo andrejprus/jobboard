@@ -86,11 +86,10 @@ function count(present: number, expected: number) {
     </div>
     <UiConfirmDialog :open="plan !== null" :loading="isApplying" :close-on-confirm="false" variant="primary"
       :title="t('platform_datasets.confirm_title')" :description="t('platform_datasets.confirm_description')"
-      :confirm-label="t('platform_datasets.confirm')" @cancel="closePreview" @confirm="apply">
+      confirm-icon="database" :error="confirmationError" :confirm-label="t('platform_datasets.confirm')" @cancel="closePreview" @confirm="apply">
       <ul v-if="plan" class="space-y-1" role="list">
         <li v-for="key in plan.missing" :key="key" class="break-all"><code>{{ key }}</code></li>
       </ul>
-      <UiAlert v-if="confirmationError" variant="danger" :message="confirmationError" announce />
     </UiConfirmDialog>
   </SettingsSection>
 </template>

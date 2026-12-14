@@ -127,14 +127,22 @@ describe('vacancy section composer', () => {
         expect(api.patch).not.toHaveBeenCalled();
     });
 
+    async function publish(editor) {
+        const sent = api.patch.mock.calls.length;
+        await editor.get('form').trigger('submit');
+        await flushPromises();
+        expect(api.patch).toHaveBeenCalledTimes(sent);
+        document.querySelector('dialog[role="alertdialog"] footer button:last-child').click();
+        await flushPromises();
+    }
+
     it('focuses the invalid visibility field without losing the selection and clears the error after correction', async () => {
         const editor = await open();
         const field = row(editor, 'requirements').get('input');
         await field.setValue(false);
         api.patch.mockRejectedValueOnce(new ApiError('http', 422, undefined, undefined, undefined,
             { 'sections.1.visible': ['Review this visibility change.'] }));
-        await editor.get('form').trigger('submit');
-        await flushPromises();
+        await publish(editor);
         expect(document.activeElement).toBe(field.element);
         expect(field.element.checked).toBe(false);
         expect(field.attributes('aria-invalid')).toBe('true');
@@ -150,8 +158,7 @@ describe('vacancy section composer', () => {
         const section = row(editor, 'requirements');
         await section.findAll('button')[0].trigger('click');
         await section.get('input').setValue(false);
-        await editor.get('form').trigger('submit');
-        await flushPromises();
+        await publish(editor);
         const saved = layout();
         saved.sections.splice(0, 2, { key: 'requirements', visible: false }, saved.sections[0]);
         expect(api.patch).toHaveBeenCalledWith(routes.audienceAdminPageSectionsJobDetailsUpdate(), saved, expect.anything());
@@ -163,8 +170,7 @@ describe('vacancy section composer', () => {
         expect(editor.text()).toContain(messages['platform_sections.published']);
         await editor.get('[data-test="settings-actions"] button').trigger('click');
         api.patch.mockRejectedValueOnce(new ApiError('http', 409));
-        await editor.get('form').trigger('submit');
-        await flushPromises();
+        await publish(editor);
         expect(api.patch).toHaveBeenLastCalledWith(routes.audienceAdminPageSectionsJobDetailsUpdate(),
             { ...layout(), revision: 6 }, expect.anything());
         expect(section.get('input').element.checked).toBe(true);

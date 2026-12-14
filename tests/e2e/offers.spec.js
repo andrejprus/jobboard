@@ -69,7 +69,7 @@ test('company sends an approved offer and the applicant accepts it from the mobi
         await applicationCard.getByRole('button', { name: 'Job offers' }).click();
         await applicationCard.getByRole('button', { name: 'Accept offer' }).focus();
         await applicant.keyboard.press('Enter');
-        await applicant.getByRole('alertdialog').getByRole('button', { name: 'Confirm' }).click();
+        await applicant.getByRole('alertdialog').getByRole('button', { name: 'Accept offer' }).click();
         await expect(main.getByText('Response saved.')).toBeVisible();
         await expect(main.getByRole('button', { name: 'Accept offer' })).toHaveCount(0);
         await expect(applicationCard.getByTestId('status-badge').filter({ hasText: /^Offer accepted$/ })).toBeVisible();

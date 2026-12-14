@@ -1,4 +1,6 @@
 <script setup>
+import { useDraftGuard } from '@/composables/useDraftGuard';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import '../../../../scss/layouts/_geography-editor.scss';
 import { useId } from 'vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
@@ -27,16 +29,21 @@ const language = useLanguageStore();
 const formId = useId();
 const parentIds = { country_id: 'geography-editor-country', region_id: 'geography-editor-region' };
 const {
-    editing, route, context, form, labels, aliases, initial, values, changed,
+    editing, route, context, form, labels, aliases, initial, values, changed, dirty,
     position, selection, chooseParents, needsRegion, crumbs, parentIssues,
     busy, errors, failed, submit,
 } = useGeographyEditor(props, emit);
 const validation = useFieldValidation(errors);
+const { confirmation, canLeave } = useDraftGuard(() => dirty.value, () => busy.value);
+
+async function closeEditor() {
+    if (await canLeave()) emit('close');
+}
 </script>
 
 <template>
     <UiDrawer open scrollable size="lg" :title="editing ? text('editTitle') : text('add', { kind: text(kind) })"
-        :close-label="text('close')" :busy="busy" @close="emit('close')">
+        :close-label="text('close')" :busy="busy" @close="closeEditor">
         <UiForm :id="formId" :key="context" class="geography-editor"
             :validation-route="editing ? 'audience.admin.geography.update' : 'audience.admin.geography.store'"
             :validation-route-params="{ kind: route }" :validation-values="values" :validation-issues="parentIssues" @submit="submit">
@@ -59,10 +66,11 @@ const validation = useFieldValidation(errors);
             </FormField>
         </UiForm>
         <template #footer>
-            <UiButton icon="close" variant="secondary" :disabled="busy" @click="emit('close')">{{ text('cancel') }}</UiButton>
+            <UiButton icon="close" variant="secondary" :disabled="busy" :aria-haspopup="dirty ? 'dialog' : undefined" @click="closeEditor">{{ text('cancel') }}</UiButton>
             <UiButton icon="save" type="submit" :form="formId" :disabled="!changed" :loading="busy" :loading-label="language.text('common.saving')">
                 {{ text('save') }}
             </UiButton>
         </template>
     </UiDrawer>
+    <UiConfirmDialog v-bind="confirmation" />
 </template>
