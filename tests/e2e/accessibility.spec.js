@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn, horizontalOverflow } from './helpers';
+import { signIn, horizontalOverflow, expectPageReadyForContrast } from './helpers';
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -128,6 +128,7 @@ async function check(page) {
     const navigationIcon = page.locator('.ui-icon[data-size="navigation"]').first();
     await expect(navigationIcon).toHaveCSS('width', '20px');
     await expect(navigationIcon).toHaveCSS('height', '20px');
+    await expectPageReadyForContrast(page);
     const result = await new AxeBuilder({ page }).withTags(wcag).analyze();
     expect(result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
 }

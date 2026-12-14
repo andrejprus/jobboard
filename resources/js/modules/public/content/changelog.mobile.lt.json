@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-20",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 2.0 versiją. Pereinant į kitą puslapį turinys pasikeičia tolygiai, o ekrano viršuje matysite įkėlimo juostą."
+                },
+                {
                     "id": "android-release-19",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 1.9 versiją. Paieškoje vėl galite derinti užimtumo tipą su kitais filtrais ir peržiūrėti atrinktus skelbimus."

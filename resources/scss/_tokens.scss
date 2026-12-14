@@ -129,6 +129,8 @@
 
   --ui-motion-fast: 150ms;
   --ui-motion-standard: 200ms;
+  --ui-motion-page-leave: 120ms;
+  --ui-motion-page-enter: 420ms;
   --ui-motion-skeleton: 1600ms;
   --ui-motion-spin: 750ms;
   --ui-motion-ease: ease-in-out;
@@ -140,6 +142,7 @@
   --ui-layer-menu: 30;
   --ui-layer-drawer: 40;
   --ui-layer-skip-link: 60;
+  --ui-layer-progress: 70;
 
   --ui-container-sm: 42rem;
   --ui-container-md: 64rem;
@@ -216,4 +219,6 @@
 
 :root[data-ui-motion='fast'] {
   --ui-motion-standard: var(--ui-motion-fast);
+  --ui-motion-page-leave: 90ms;
+  --ui-motion-page-enter: 320ms;
 }

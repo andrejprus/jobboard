@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { flagAssetPattern, horizontalOverflow, openInterfaceLanguages, selectInterfaceLanguage, signIn } from './helpers';
+import { flagAssetPattern, horizontalOverflow, openInterfaceLanguages, selectInterfaceLanguage, signIn, expectPageReadyForContrast } from './helpers';
 
 async function expectIconBesideText(control, labelSelector) {
     await expect(control).toBeVisible();
@@ -237,6 +237,7 @@ test('employer can use the public account menu and open the company candidate se
     const menu = header.getByRole('menu');
     await expect(menu.getByRole('menuitem', { name: 'Profile settings' })).toBeFocused();
     for (const action of await menu.getByRole('menuitem').all()) await expect(action.locator('svg')).toBeVisible();
+    await expectPageReadyForContrast(page);
     const audit = await new AxeBuilder({ page }).include('header')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);

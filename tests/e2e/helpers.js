@@ -1,6 +1,17 @@
 import { expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
+// Measure the rendered palette after the page and its loaded sections finish fading.
+export async function expectPageReadyForContrast(page) {
+    const main = page.locator('#app[data-v-app] main#main');
+    await expect(main).toBeVisible();
+    await expect(main.locator('[data-ui-loading]:visible, [aria-busy="true"]:visible')).toHaveCount(0);
+    await expect(main).toHaveCSS('opacity', '1');
+    await expect.poll(() => main.evaluate(element => element.getAnimations({ subtree: true })
+        .filter(animation => /^(ui-page-|ui-content-|ui-panel-)/.test(animation.animationName))
+        .map(animation => animation.animationName))).toEqual([]);
+}
+
 export const fixturePng = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAC0lEQVQImWNgQAYAAA4AAbGa6gYAAAAASUVORK5CYII=',
     'base64',

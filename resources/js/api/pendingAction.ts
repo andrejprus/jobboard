@@ -1,6 +1,24 @@
 // Capture only work started by this activation. Concurrent controls have separate lifetimes.
 let collector: Set<PromiseLike<unknown>> | undefined;
 
+// Capture only reads started while the new route is rendering. A later
+// navigation can replace the collector without inheriting the old requests.
+let pageReads: Set<Promise<unknown>> | undefined;
+
+export function collectPageReads() {
+    const reads = new Set<Promise<unknown>>();
+    pageReads = reads;
+    return () => {
+        if (pageReads === reads) pageReads = undefined;
+        return reads;
+    };
+}
+
+export function trackRead<T>(request: Promise<T>): Promise<T> {
+    pageReads?.add(request);
+    return trackRequest(request);
+}
+
 export function trackRequest<T>(request: Promise<T>): Promise<T> {
     collector?.add(request);
     return request;

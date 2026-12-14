@@ -246,6 +246,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/feedback/NavigationProgress.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/feedback/OfflineBanner.vue",
     "kind": "Общий",
     "typed": false,

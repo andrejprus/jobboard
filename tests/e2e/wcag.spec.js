@@ -1,11 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, expectPageReadyForContrast } from './helpers';
 
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 
 async function scan(page, label) {
     await page.evaluate(() => document.fonts.ready);
+    await expectPageReadyForContrast(page);
     const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze();
     expect.soft(violations.map(({ id, nodes }) => ({
         id,

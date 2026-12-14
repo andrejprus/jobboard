@@ -329,7 +329,6 @@
   .job-result-pay {
     @include ui.centered-row(space-2, null, inline-flex);
     color: var(--ui-color-success);
-    font-size: var(--ui-font-card);
     font-weight: var(--ui-weight-semibold);
     font-variant-numeric: tabular-nums;
     line-height: var(--ui-line-control);

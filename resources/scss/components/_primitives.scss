@@ -3,7 +3,15 @@
 @use '../abstracts/functions' as value;
 @use '../abstracts/mixins' as ui;
 
+// Keep the hover colour independent of the enabled/disabled palette.
+@property --ui-button-fill {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
 .ui-button {
+  --ui-button-fill: var(--ui-color-primary);
   --ui-button-height: var(--ui-control-height);
   min-block-size: max(var(--ui-button-height), var(--ui-hit-area-min, 0px));
   min-inline-size: var(--ui-hit-area-min, 0px);
@@ -13,7 +21,7 @@
   border: var(--ui-border-width) solid transparent;
   border-radius: var(--ui-radius-md);
   color: var(--ui-color-on-primary);
-  background: var(--ui-color-primary);
+  background: var(--ui-button-fill);
   font-size: var(--ui-font-secondary);
   font-weight: var(--ui-weight-semibold);
   line-height: var(--ui-line-control);
@@ -22,7 +30,7 @@
   cursor: pointer;
 }
 
-.ui-button:hover { background: var(--ui-color-primary-hover); }
+.ui-button:hover { --ui-button-fill: var(--ui-color-primary-hover); }
 
 form .ui-button[type='submit']:not(.ui-icon-button) {
   border-radius: var(--ui-field-radius);
@@ -31,7 +39,7 @@ form .ui-button[type='submit']:not(.ui-icon-button) {
 
   &:active:not(:disabled) { box-shadow: none; }
 }
-.ui-button:active { background: var(--ui-color-primary-active); }
+.ui-button:active { --ui-button-fill: var(--ui-color-primary-active); }
 .ui-button[data-size='sm'] {
   --ui-button-height: var(--ui-control-height-compact);
   padding-inline: var(--ui-space-3);
@@ -62,10 +70,10 @@ form .ui-button[type='submit']:not(.ui-icon-button) {
 }
 .ui-button[data-variant='danger'] {
   color: var(--ui-color-on-danger);
-  background: var(--ui-color-danger);
+  --ui-button-fill: var(--ui-color-danger);
 }
 .ui-button[data-variant='danger']:is(:hover, :active) {
-  background: var(--ui-color-danger-hover);
+  --ui-button-fill: var(--ui-color-danger-hover);
 }
 .ui-button:disabled {
   border-color: var(--ui-color-border);

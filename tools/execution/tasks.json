@@ -1,5 +1,16 @@
 [
   {
+    "id": "UI-097",
+    "title": "Сделать плавное наведение с задержкой по всему порталу, вернуть заметное затухание между страницами и верхнюю полосу загрузки.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Проверить переходы, наведение и отмену, доступность, быстрые и медленные страницы. Обновить журнал, Git и сервер.",
+    "completed_at": "2026-12-14",
+    "files": "resources/js/router/navigationMotion.ts, resources/js/components/feedback/NavigationProgress.vue, resources/scss/base/_hover.scss, resources/scss/base/_animations.scss, tests/js/navigation-motion.test.js, tests/e2e/page-transitions.spec.js",
+    "evidence": "Наведение с задержкой, смена страниц и верхняя полоса проверены в Chromium, Firefox и WebKit. Подтверждены завершение после ошибок, быстрые переходы, медленные ответы, клавиатура и сокращённое движение. Успешны сборка, Vitest, проверка доступности публичных страниц и кабинетов всех ролей, проверка журналов сайта и Android. Выпуск проходит через штатную публикацию из main с проверкой сервера."
+  },
+  {
     "id": "JOB-062",
     "title": "Связать объявления из всех подключённых источников с фильтрами и переводами портала.",
     "priority": "P1",

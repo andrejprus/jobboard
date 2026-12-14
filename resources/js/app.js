@@ -1,3 +1,4 @@
+import { navigationMotion } from './router/navigationMotion'
 import { observeContentArrival } from './composables/contentArrival'
 import { pagePath } from './router/pagePath.ts';
 import { createApp, nextTick } from 'vue'
@@ -45,6 +46,17 @@ router.beforeEach((route, from) => {
 });
 router.beforeResolve((route) => initialLanguage?.route === route ? initialLanguage.ready : prepareLanguage(route));
 
+router.beforeResolve(navigationMotion.leave);
+router.afterEach((to, _from, failure) => {
+    if (failure) navigationMotion.cancel(to);
+    else void navigationMotion.finish(to);
+});
+window.addEventListener('pagehide', navigationMotion.clear);
+app.onUnmount(() => {
+    window.removeEventListener('pagehide', navigationMotion.clear);
+    navigationMotion.clear();
+});
+
 const documentPath = window.location.pathname + window.location.search;
 const documentTitle = document.title;
 const siteTitle = document.getElementById('site-identity')?.content;
@@ -66,13 +78,10 @@ router.afterEach(async (to, from, failure) => {
     if (router.currentRoute.value !== to) return;
 
     const main = document.getElementById('main');
-    // Keep filters, tabs, dialogs and history state intact. Vue reuses the same layout.
-    if (main && to.path !== from.path && !document.hidden && !document.activeViewTransition) {
-        main.dataset.pageArrival = main.dataset.pageArrival === 'a' ? 'b' : 'a';
-    }
     if (!restoreFocus) return;
     const active = document.activeElement;
-    if (!active?.closest('dialog[open], [role="dialog"][aria-modal="true"]') && !main?.contains(active)) {
+    if (!active?.closest('dialog[open], [role="dialog"][aria-modal="true"]') && (!main?.contains(active)
+        || (active instanceof HTMLAnchorElement && active.pathname === to.path))) {
         main?.focus({ preventScroll: true });
     }
 });

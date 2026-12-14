@@ -1,6 +1,7 @@
 <script setup>
 import { computed, watchEffect } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
+import NavigationProgress from '@/components/feedback/NavigationProgress.vue';
 import OfflineBanner from '@/components/feedback/OfflineBanner.vue';
 import { useAuthStore } from '@/stores/auth';
 import { connectionOffline } from '@/composables/pwa';
@@ -25,6 +26,7 @@ watchEffect(() => {
 </script>
 
 <template>
+  <NavigationProgress />
   <OfflineBanner v-if="connectionOffline || auth.logoutPending" />
   <RouterView v-if="recoveryRoute || canRenderRoute" :route="recoveryRoute" />
 </template>

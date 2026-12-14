@@ -48,14 +48,15 @@ test('all registration routes match the About header on phones, tablets and desk
     }
 });
 
-async function expectSharedNavigation(page) {
+async function expectSharedNavigation(page, { hasFooter = true } = {}) {
     const header = page.getByRole('banner');
     const footer = page.getByRole('contentinfo');
     await expect(header).toHaveCount(1);
     await expect(header.getByRole('link', { name: 'Portal Fixture', exact: true })).toHaveAttribute('href', '/');
     await expect(header.getByTestId('interface-language')).toBeVisible();
     await expect(page.getByRole('main')).toHaveCount(1);
-    await expect(footer).toHaveCount(1);
+    await expect(footer).toHaveCount(hasFooter ? 1 : 0);
+    if (!hasFooter) return;
     for (const name of ['Find work', 'Help', 'About Portal Fixture']) {
         await expect(footer.getByRole('heading', { name, exact: true })).toBeVisible();
     }
@@ -73,7 +74,8 @@ test('public, identity, invitation and not-found pages use the same site navigat
     const invalidVerification = '/email/verify/1/' + 'a'.repeat(40);
     const response = await page.goto(invalidVerification);
     expect(response.status()).toBe(403);
-    await expect(page.getByRole('main').getByRole('heading', { name: '403' })).toBeVisible();
+    await expect(page.getByRole('main').getByText('403', { exact: true })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'That area is not available for your account' })).toBeVisible();
     await expectSharedNavigation(page);
     expect(new URL(page.url()).pathname).toBe(invalidVerification);
     await page.getByRole('contentinfo').getByRole('link', { name: 'Pakeitimų istorija' }).click();
@@ -82,7 +84,8 @@ test('public, identity, invitation and not-found pages use the same site navigat
     const errorPage = await response.text();
     await page.route('**/account/security', (route) => route.fulfill({ status: 403, contentType: 'text/html', body: errorPage }));
     await page.goto('/account/security');
-    await expect(page.getByRole('main').getByRole('heading', { name: '403' })).toBeVisible();
+    await expect(page.getByRole('main').getByText('403', { exact: true })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'That area is not available for your account' })).toBeVisible();
     await expectSharedNavigation(page);
     await expect(page).toHaveURL(/\/account\/security$/);
 });
@@ -92,12 +95,12 @@ for (const [user, paths] of [
     ['employer', ['/employer', '/employer/onboarding', '/company-invitation']],
     ['admin', ['/admin', '/admin/settings']],
 ]) {
-    test(`${user} navigation includes the shared header and footer on workspace and account pages`, async ({ page }) => {
+    test(`${user} navigation keeps the shared header and the footer appropriate to its workspace`, async ({ page }) => {
         await signIn(page, user);
         for (const path of paths) {
             await page.goto(path);
             await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
-            await expectSharedNavigation(page);
+            await expectSharedNavigation(page, { hasFooter: user !== 'admin' });
             const { menu, mobile } = await mainMenu(page);
             if (user === 'employer') await expect(menu.locator('a[href="/employer/candidate-search"]')).toBeVisible();
             if (mobile) await page.keyboard.press('Escape');

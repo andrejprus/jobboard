@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "navigation-motion-feedback",
+                    "icon": "lucide:mouse-pointer-click",
+                    "text": "Užvedus pelės žymeklį, mygtukai, nuorodos ir kortelės paryškėja palaipsniui. Atverkite kitą puslapį – turinys pasikeis tolygiai, o viršuje matysite įkėlimo juostą. Darbo paieškoje atlygis vėl rodomas didesniu šriftu."
+                },
+                {
                     "id": "external-employment-match",
                     "icon": "lucide:list-filter",
                     "text": "Pasirinkę užimtumo tipą, vėl matysite atitinkamus darbo pasiūlymus iš kitų šaltinių. Užimtumo tipą galite derinti su darbo valandomis ir atlygiu."

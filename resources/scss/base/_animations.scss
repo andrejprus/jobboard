@@ -21,9 +21,69 @@
   }
 }
 
+// The native progress element remains labelled and indeterminate.
+@media screen {
+  .ui-navigation-progress {
+    position: fixed;
+    inset-block-start: var(--ui-safe-top);
+    inset-inline: 0;
+    z-index: var(--ui-layer-progress);
+    pointer-events: none;
+    block-size: var(--ui-space-1);
+    background-color: color-mix(in srgb, var(--ui-color-primary) 12%, transparent);
+
+    progress { opacity: 0; }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--ui-color-primary);
+      transform-origin: left center;
+    }
+
+    &:dir(rtl)::before { transform-origin: right center; }
+    &[data-state='complete'] { opacity: 0; }
+  }
+}
+
+@media (forced-colors: active) {
+  .ui-navigation-progress::before { background: Highlight; }
+}
+
+@media print {
+  .ui-navigation-progress { display: none; }
+}
+
 // Keep the surrounding shell fixed. Only the main content changes opacity.
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @view-transition { navigation: auto; }
+
+  .ui-navigation-progress {
+    &::before {
+      transform: scaleX(0.94);
+      transition: transform 9s cubic-bezier(0.02, 0.62, 0.12, 1);
+
+      @starting-style { transform: scaleX(0.05); }
+    }
+
+    &[data-state='complete'] {
+      transition: opacity 160ms ease 200ms;
+
+      &::before {
+        transform: scaleX(1);
+        transition-duration: 200ms;
+      }
+    }
+  }
+
+  @keyframes ui-page-leave {
+    to { opacity: 0.14; }
+  }
+
+  main#main[data-page-leaving] {
+    animation: ui-page-leave var(--ui-motion-page-leave) ease-in forwards;
+  }
 
   @keyframes ui-panel-arrival {
     from { opacity: 0.35; }
@@ -35,13 +95,13 @@
   }
 
   #app:not([data-v-app]) > main, main.ui-initial-page:not([data-page-arrival]) {
-    animation: ui-panel-arrival var(--ui-motion-standard) var(--ui-motion-ease);
+    animation: ui-panel-arrival var(--ui-motion-page-enter) var(--ui-motion-ease);
   }
 
   // Alternating names restart consecutive transitions without a forced layout.
   @each $phase in a, b {
     @keyframes ui-page-arrival-#{$phase} {
-      from { opacity: 0.4; }
+      from { opacity: 0.14; }
       to { opacity: 1; }
     }
 
@@ -55,7 +115,7 @@
     }
 
     main[data-page-arrival='#{$phase}'] {
-      animation: ui-page-arrival-#{$phase} var(--ui-motion-standard) ease-out;
+      animation: ui-page-arrival-#{$phase} var(--ui-motion-page-enter) var(--ui-motion-ease);
     }
   }
 
@@ -70,7 +130,7 @@
 
     ::view-transition-old(page),
     ::view-transition-new(page) {
-      animation-duration: var(--ui-motion-standard);
+      animation-duration: var(--ui-motion-page-enter);
       animation-timing-function: var(--ui-motion-ease);
       mix-blend-mode: normal;
     }

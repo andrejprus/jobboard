@@ -1,0 +1,87 @@
+// Подпись и пиктограмма наследуют время перехода от всей кнопки или карточки.
+@mixin hover-timing {
+  transition-delay: var(--ui-hover-delay);
+  transition-duration: var(--ui-hover-duration);
+  transition-timing-function: var(--ui-motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root {
+    --ui-motion-hover-delay: 80ms;
+    --ui-motion-hover: 260ms;
+  }
+
+  :is(
+    a[href], button, summary, [role='button'],
+    .form-control, .form-editor, .form-input-layout, .form-stepper-item,
+    .occupation-choice, .job-result-card, .support-topic, .android-tools li,
+    .hover\:bg-canvas, .hover\:border-control, .group,
+    :where(.ui-command-results:hover) .ui-command-option
+  ),
+  form .ui-button[type='submit']:not(.ui-icon-button) {
+    --ui-hover-delay: 0ms;
+    --ui-hover-duration: var(--ui-motion-hover);
+    transition-property: background-color, border-color, color, text-decoration-color, box-shadow;
+    @include hover-timing;
+
+    // При разблокировке заливка и надпись меняются одновременно, без промежуточного серого текста.
+    &.ui-button:is([data-variant='primary'], [data-variant='danger']) {
+      transition-property: --ui-button-fill, box-shadow;
+    }
+
+    // Уход запускает обратный переход сразу, даже если наведение прервано.
+    &:hover { --ui-hover-delay: var(--ui-motion-hover-delay); }
+
+    &:is(:active, :focus-visible, :disabled, [aria-disabled='true'], [readonly], [aria-readonly='true']) {
+      --ui-hover-delay: 0ms;
+      --ui-hover-duration: 0ms;
+    }
+  }
+
+  :is(
+    .form-input-layout, .form-editor, .occupation-choice,
+    .job-result-card, .support-topic, .android-tools li, .group
+  ):focus-within {
+    --ui-hover-delay: 0ms;
+    --ui-hover-duration: 0ms;
+  }
+
+  .group .group-hover\:text-primary,
+  .discovery-branch .location-name,
+  .footer-group-link > :is(.ui-icon, span) {
+    transition-property: color, text-decoration-color;
+    @include hover-timing;
+  }
+
+  // Заголовок и вложенная ссылка имеют собственные цвета поверх слоя Tailwind.
+  .group:hover .group-hover\:text-primary {
+    color: var(--ui-color-primary);
+
+    > .ui-link:not(:hover, :focus-visible) {
+      --ui-hover-delay: inherit;
+      --ui-hover-duration: inherit;
+      color: var(--ui-color-primary);
+    }
+  }
+
+  // Линия подчёркивания дискретна. Плавно меняем её прозрачность.
+  :is(.location-letters, .location-index) .ui-link,
+  .hover\:underline:is(button, [data-variant='plain']),
+  .recovery-action {
+    text-decoration-line: underline;
+    &:not(:hover, :focus-visible) { text-decoration-color: transparent; }
+  }
+
+  .footer-group-link:not(:hover, :focus-visible, [aria-current]) > span {
+    text-decoration: underline transparent;
+    text-underline-offset: var(--ui-space-1);
+  }
+
+  @keyframes ui-tooltip-hover {
+    from { opacity: 0; }
+  }
+
+  .ui-float-root:hover:not(:focus-within) > .ui-tooltip {
+    animation: ui-tooltip-hover var(--ui-motion-hover) var(--ui-motion-ease) var(--ui-motion-hover-delay) backwards;
+  }
+}

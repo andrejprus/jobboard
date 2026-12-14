@@ -5,6 +5,7 @@ import { safeRedirect } from './redirect'
 import { rememberLegacyInvitation } from './companyInvitation'
 import { homePath } from '@/modules/audiences'
 import { TranslationPermission } from '@/generated/enums/bootstrap'
+import { navigationMotion } from './navigationMotion'
 import { legacyRedirects, routes } from './records'
 
 export { routes }
@@ -96,6 +97,8 @@ const router = createRouter({
 const initialRoute = initialForbiddenPath ? null : withoutFragment(router.resolve(history.location));
 if (initialRoute) history.replace(router.resolve(initialRoute).fullPath);
 
+router.beforeEach(navigationMotion.start);
+router.onError((_error, to) => navigationMotion.cancel(to));
 router.beforeEach(async (to, from) => {
     if (initialForbiddenPath === to.path && from === START_LOCATION) {
         [forbiddenViewRoute] = await Promise.all([

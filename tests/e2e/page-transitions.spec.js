@@ -94,3 +94,115 @@ test('the first HTML fades in and a search refresh animates just the result area
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(results).toHaveCSS('animation-name', 'none');
 });
+
+test('the progress bar covers the first content request and only the page fades out', async ({ page }) => {
+    const gate = Promise.withResolvers();
+    const requested = Promise.withResolvers();
+    await page.route('**/api/v1/public/content/terms*', async route => {
+        requested.resolve();
+        await gate.promise;
+        await route.continue();
+    });
+    await page.goto('/privacy');
+    const main = page.locator('main#main');
+    const bar = page.locator('.ui-navigation-progress');
+    await expect(main.locator('h1')).toHaveText('Privacy policy');
+    await expect(bar).toHaveCount(0);
+    await page.evaluate(() => {
+        window.departures = [];
+        document.addEventListener('animationstart', event => {
+            if (event.animationName === 'ui-page-leave') window.departures.push([event.target.id, location.pathname]);
+        });
+    });
+    try {
+        await main.locator('.policy-directory a[href="/terms"]').click();
+        await requested.promise;
+        await expect(bar).toHaveAttribute('data-state', 'loading');
+        await expect(bar).toHaveCSS('position', 'fixed');
+        await expect(bar).toHaveCSS('top', '0px');
+        await expect(bar).toHaveCSS('pointer-events', 'none');
+        await expect(bar.getByRole('progressbar')).toHaveAccessibleName(/\S/);
+        expect(await page.evaluate(() => window.departures)).toEqual([['main', '/privacy']]);
+        await expect(main).toHaveCSS('animation-name', 'ui-page-arrival-a');
+        await expect(main).toHaveCSS('opacity', '1');
+        await expect(bar).toHaveAttribute('data-state', 'loading');
+    } finally {
+        gate.resolve();
+    }
+    await expect(main.locator('h1')).toContainText('terms of use');
+    await expect(bar).toHaveCount(0);
+});
+
+test('hover has a short delay, keyboard focus and reduced motion stay immediate', async ({ page }) => {
+    await page.goto('/privacy');
+    const link = page.locator('main#main .policy-directory a[href="/terms"]');
+    await expect(link).toBeVisible();
+    test.skip(!await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches), 'Requires a mouse');
+    await link.hover();
+    await expect(link).toHaveCSS('transition-delay', '0.08s');
+    await expect(link).toHaveCSS('transition-duration', '0.26s');
+    await page.mouse.move(0, 0);
+    await expect(link).toHaveCSS('transition-delay', '0s');
+    await page.keyboard.press('Tab');
+    await link.focus();
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('transition-delay', '0s');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await link.hover();
+    await expect(link).toHaveCSS('transition-delay', '0s');
+});
+
+test('a second link during fade and a failed page request both release the progress bar', async ({ page }) => {
+    await page.goto('/privacy');
+    const main = page.locator('main#main');
+    const pending = page.locator('.ui-navigation-progress, [data-page-leaving]');
+    const terms = main.locator('.policy-directory a[href="/terms"]');
+    await expect(terms).toBeVisible();
+    await page.evaluate(() => {
+        document.addEventListener('animationstart', function supersede(event) {
+            if (event.animationName !== 'ui-page-leave') return;
+            document.removeEventListener('animationstart', supersede);
+            document.querySelector('header a[href="/about"]').click();
+        });
+    });
+    await terms.click();
+    await expect(page).toHaveURL(({ pathname }) => pathname === '/about');
+    await expect(pending).toHaveCount(0);
+    await expect(main).toHaveCSS('opacity', '1');
+
+    await page.locator('a[href="/privacy"]:visible').first().click();
+    await expect(terms).toBeVisible();
+    await expect(pending).toHaveCount(0);
+    await page.route('**/api/v1/public/content/terms*', route => route.abort('failed'));
+    const failed = page.waitForEvent('requestfailed', request => new URL(request.url()).pathname === '/api/v1/public/content/terms');
+    await terms.click();
+    await failed;
+    await expect(page).toHaveURL(({ pathname }) => pathname === '/terms');
+    await expect(pending).toHaveCount(0);
+    await expect(main).toHaveCSS('opacity', '1');
+});
+
+test('enabling registration keeps the label legible and only hover blends the primary fill', async ({ page }) => {
+    await page.addInitScript(() => {
+        window.buttonTransitions = [];
+        document.addEventListener('transitionrun', event => {
+            if (event.target.matches('button.ui-button[type="submit"]')) window.buttonTransitions.push(event.propertyName);
+        });
+    });
+    for (const role of ['candidate', 'employer']) {
+        await page.mouse.move(0, 0);
+        await page.goto('/register/' + role);
+        const submit = page.locator('main#main button.ui-button[type="submit"]');
+        await expect(submit).toBeEnabled();
+        await submit.scrollIntoViewIfNeeded();
+        await expect(submit).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await expect(submit).toHaveCSS('background-color', 'rgb(37, 99, 235)');
+        if (!await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) continue;
+        await submit.hover();
+        await expect(submit).toHaveCSS('background-color', 'rgb(29, 78, 216)');
+        const properties = await page.evaluate(() => window.buttonTransitions);
+        expect(properties).toContain('--ui-button-fill');
+        expect(properties).not.toContain('color');
+        expect(properties).not.toContain('background-color');
+    }
+});
