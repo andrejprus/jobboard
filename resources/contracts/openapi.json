@@ -43383,6 +43383,7 @@
                         "$ref": "#/components/parameters/Language"
                     }
                 ],
+                "description": "Активные вакансии по источникам, подборки за сутки и неделю, с зарплатой и удалённой работой, популярные профессии, категории, города и работодатели.",
                 "responses": {
                     "200": {
                         "description": "Операция выполнена.",
@@ -59441,6 +59442,52 @@
                     "data": {
                         "type": "object",
                         "properties": {
+                            "quick_counts": {
+                                "type": "object",
+                                "properties": {
+                                    "today": {
+                                        "type": "integer"
+                                    },
+                                    "week": {
+                                        "type": "integer"
+                                    },
+                                    "salary": {
+                                        "type": "integer"
+                                    },
+                                    "remote": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "today",
+                                    "week",
+                                    "salary",
+                                    "remote"
+                                ]
+                            },
+                            "popular_professions": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "jobs_count": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "jobs_count"
+                                    ]
+                                },
+                                "maxItems": 6
+                            },
                             "partners": {
                                 "$ref": "#/components/schemas/PartnerResults"
                             },
@@ -59596,6 +59643,8 @@
                             }
                         },
                         "required": [
+                            "quick_counts",
+                            "popular_professions",
                             "total_jobs",
                             "total_hiring_companies",
                             "latest_jobs",

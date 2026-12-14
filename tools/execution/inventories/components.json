@@ -2384,6 +2384,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/JobSearchFields.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/JobSearchHero.vue",
     "kind": "Модульный",
     "typed": true,
@@ -2798,6 +2804,18 @@
   },
   {
     "path": "resources/js/modules/public/components/HomeLatestJobs.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/HomeQuickLinks.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/HomeVacancyLink.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -3388,6 +3406,24 @@
   },
   {
     "path": "resources/views/components/public/header.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/home-directories.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/home-link.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/home-quick-links.vue",
     "kind": "Серверный",
     "typed": false,
     "routes": []

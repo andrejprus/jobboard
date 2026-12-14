@@ -5,6 +5,7 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
 <template>
   <LayoutsPage :breadcrumbs="content.breadcrumbs" id="public-page-content" :data-job-search="routeIs('web.public.jobs') ? 'true' : null" class="ui-container space-y-6 py-8" data-size="page" data-padded="true">
     <PublicHeader :content="content" :lang="lang" :android-release="androidRelease" />
+    <PublicHomeQuickLinks v-if="content.home" :home="content.home" :labels="labels" :lang="lang" />
     <PublicBody :content="content" />
     <PublicEurope v-if="content.europe" :groups="content.europe" :labels="labels" :lang="lang" />
 
@@ -45,6 +46,7 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
     <PublicJobs v-if="count(content.jobs ?? [])" :jobs="content.jobs" :lang="lang" />
     <PublicPartnerJobs v-if="count(content.partners ?? [])" :partners="content.partners" :labels="labels" />
     <PublicUztJobs v-if="count(content.uzt ?? [])" :entries="content.uzt" :labels="labels" />
+    <PublicHomeDirectories v-if="content.home" :home="content.home" :labels="labels" :lang="lang" />
     <PublicLocationCategories
       v-if="count(content.locationCategories ?? [])"
       :nodes="content.locationCategories" :search-path="content.searchPath" :labels="labels" :lang="lang"

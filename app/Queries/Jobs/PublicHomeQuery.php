@@ -2,8 +2,12 @@
 
 namespace App\Queries\Jobs;
 
+use App\Enums\Jobs\JobDateFilter;
 use App\Enums\Jobs\JobDiscoveryKind;
+use App\Enums\Jobs\JobWorkMode;
+use App\Filters\Jobs\JobSearchFilters;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
 use App\Models\Localization\ManagedLocale;
 use App\Queries\Companies\CompanyCatalog;
@@ -13,14 +17,34 @@ use Illuminate\Database\Eloquent\Builder;
 
 final readonly class PublicHomeQuery
 {
-    public function __construct(private JobQuery $jobs, private CompanyCatalog $companies, private UztSearch $external, private PartnerSearch $partners, private ExternalVacancyCounts $counts, private JobDiscoveryGeography $geography) {}
+    public function __construct(
+        private JobQuery $jobs,
+        private CompanyCatalog $companies,
+        private UztSearch $external,
+        private PartnerSearch $partners,
+        private ExternalVacancyCounts $counts,
+        private JobDiscoveryGeography $geography,
+        private PublicJobDiscovery $discovery,
+    ) {}
 
     public function read(string $locale, bool $indexableOnly = false): array
     {
         $available = JobListing::query()->availableForDiscovery($indexableOnly);
+        $localTotal = (clone $available)->count();
         $fallback = ManagedLocale::query()->where('is_default', true)->value('code');
         $countJobs = fn (Builder $jobs) => JobListing::constrainDiscovery($jobs, $indexableOnly);
-        $totals = $this->counts->occupations()['categories'];
+        $occupations = $this->counts->occupations();
+        $totals = $occupations['categories'];
+        $professions = [];
+        if ($localTotal > 0 || $occupations['professions']) {
+            $roles = $this->discovery->popularProfessions($countJobs, $occupations['professions'], size: 6);
+            $legacy = $localTotal > 0 ? $this->legacyCounts($available, $roles->modelKeys()) : [];
+            $professions = $roles->map(static fn (ReferenceEntry $profession): array => [
+                'id' => (int) $profession->id,
+                'name' => ReferenceCatalog::label($profession, $locale, $fallback),
+                'jobs_count' => (int) $profession->getAttribute('jobs_count') + ($legacy[$profession->id] ?? 0),
+            ])->sortByDesc('jobs_count')->values()->all();
+        }
         $query = Category::query()->select(['id', 'name'])->visibleForDiscovery()
             ->with('referenceEntry:id,kind,native_id,labels,icon_code,default_icon_code')
             ->where(static fn (Builder $rows) => $rows->whereHas('listedJobs', $countJobs)->orWhereIn('id', array_keys($totals)))
@@ -65,12 +89,65 @@ final readonly class PublicHomeQuery
         return [
             'uzt' => $external,
             'partners' => $partners,
-            'total_jobs' => (clone $available)->count() + ($external?->total() ?? 0) + ($partners?->total() ?? 0),
+            'total_jobs' => $localTotal + ($external?->total() ?? 0) + ($partners?->total() ?? 0),
+            'quick_counts' => $this->quickCounts($localTotal ? $available : null, (bool) $partners?->total(), (bool) $external?->total()),
+            'popular_professions' => $professions,
             'total_hiring_companies' => (clone $available)->distinct()->count('company_id'),
             'latest_jobs' => $this->jobs->latestPublic(indexableOnly: $indexableOnly),
             'categories' => $categories,
             'companies' => $this->companies->hiring($indexableOnly),
             'cities' => $cities,
         ];
+    }
+
+    /**
+     * Discovery ranks explicitly assigned roles. Their search links also match
+     * older listings without a profession by translated title or specialisation.
+     *
+     * @param  Builder<JobListing>  $available
+     * @param  list<int>  $roleIds
+     * @return array<int,int>
+     */
+    private function legacyCounts(Builder $available, array $roleIds): array
+    {
+        $legacy = (clone $available)->whereDoesntHave('jobFormDetails',
+            static fn (Builder $form) => $form->whereNotNull('profession_id'));
+        if ($roleIds === [] || ! $legacy->exists()) {
+            return [];
+        }
+
+        $titles = JobSearchFilters::professionTitles(ReferenceEntry::query()->whereKey($roleIds));
+        $counts = [];
+        foreach ($titles as $id => $terms) {
+            $matches = clone $legacy;
+            JobSearchFilters::matchProfessionTitles($matches, [$id => $terms]);
+            $counts[$id] = $matches->count();
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Reuse the search predicates and skip sources with no available vacancies.
+     *
+     * @param  Builder<JobListing>|null  $local
+     * @return array{today:int,week:int,salary:int,remote:int}
+     */
+    private function quickCounts(?Builder $local, bool $hasPartners, bool $hasUzt): array
+    {
+        $location = ['country' => null, 'region' => null, 'city' => null];
+        $counts = [];
+        foreach ([
+            'today' => ['published_within' => JobDateFilter::Day->value],
+            'week' => ['published_within' => JobDateFilter::Week->value],
+            'salary' => ['has_salary' => true],
+            'remote' => ['work_mode' => JobWorkMode::Remote->value],
+        ] as $key => $filters) {
+            $counts[$key] = ($local ? JobSearchFilters::apply(clone $local, $filters, $location)->count() : 0)
+                + ($hasPartners ? $this->partners->query($filters)?->count() ?? 0 : 0)
+                + ($hasUzt ? $this->external->query($filters)?->count() ?? 0 : 0);
+        }
+
+        return $counts;
     }
 }

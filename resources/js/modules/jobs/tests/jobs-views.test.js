@@ -219,6 +219,25 @@ describe('HomeView', () => {
         expect(wrapper.get('#home-faq').text()).toBe('Frequently asked questions');
     });
 
+    it('keeps the active language, links to public searches and omits empty selections', async () => {
+        respondByUrl(api.get, { ...options, '/v1/public/home': { data: {
+            total_jobs: 18, total_hiring_companies: 0, latest_jobs: [], companies: [], categories: [], cities: [],
+            popular_professions: [{ id: 33, name: 'Designer', jobs_count: 7 }],
+            quick_counts: { today: 0, week: 11, salary: 5, remote: 0 },
+        } } });
+        const { wrapper } = await mountPage(HomeView, { path: '/?lang=en' });
+        const links = wrapper.findAll('.home-quick-links a');
+        expect(links.map(link => link.attributes('href'))).toEqual([
+            '/jobs?published_within=7&lang=en', '/jobs?has_salary=1&lang=en',
+        ]);
+        expect(links.map(link => link.get('strong').text())).toEqual(['11', '5']);
+        const role = wrapper.get('a[href="/jobs?profession_id=33&lang=en"]');
+        expect(role.text()).toContain('Designer');
+        expect(role.get('.sr-only').text()).toBe('7 open vacancies');
+        expect(wrapper.find('#home-categories, #home-cities, #home-companies').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('Hiring companies · 0');
+    });
+
     it('accepts a compact search and carries all selected filters into the catalog', async () => {
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         respondByUrl(api.get, { ...options, '/v1/public/home': { data: { total_jobs: 0, latest_jobs: [], categories: [], companies: [], cities: [] } },
@@ -228,7 +247,7 @@ describe('HomeView', () => {
         await vi.dynamicImportSettled();
         await flushPromises();
         expect(wrapper.text()).toContain('No vacancies are open right now.');
-        expect(wrapper.find('#home-companies').exists()).toBe(false);
+        expect(wrapper.find('#home-companies, .home-directories, .home-quick-links').exists()).toBe(false);
         const keyword = wrapper.get('input[name="q"]');
         expect(keyword.attributes('maxlength')).toBe('150');
         await keyword.setValue('API developer');

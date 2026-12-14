@@ -1,13 +1,10 @@
 <script setup lang="ts">
+import JobSearchFields from '@/modules/jobs/components/JobSearchFields.vue';
 import UiForm from '@/components/forms/UiForm.vue';
-import LocationSearchField from '@/components/geography/LocationSearchField.vue';
 import type { Place } from '@/modules/geography/searchPlaces';
 import type { FilterLabels, SearchSelection } from '../utils/searchFilters';
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { searchDebounceMs } from '@/composables/searchDebounce';
-import FormField from '@/components/forms/FormField.vue';
-import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 
@@ -76,17 +73,10 @@ onScopeDispose(() => clearTimeout(timer));
 
 <template>
     <UiForm :validation-route="validationRoute ?? 'legacy.jobs.index'" class="job-search-bar min-w-0" role="search" :aria-label="t('jobs.search.title')" @submit="submit">
-        <FormSearchActions class="home-search-actions">
-            <div class="home-search-fields">
-                <FormField icon="search" id="search" name="q" :label="t('home.search.keyword')" :error="keyword === props.keyword ? errors : undefined">
-                    <FormSearchInput :model-value="keyword" maxlength="150" :pending="pending" :placeholder="t('home.search.keywordPrompt')"
-                        @update:model-value="input" @clear="search" />
-                </FormField>
-                <LocationSearchField allow-custom-value v-model="chosenPlace" :current="selectedLocation" @search="typedLocation = $event" @selected="selectLocation" />
-            </div>
-            <template #actions>
-                <UiButton type="submit" icon="search" size="lg" class="job-search-submit" @mousedown.prevent @click="focusSubmit">{{ t('common.ui.search') }}</UiButton>
-            </template>
-        </FormSearchActions>
+        <JobSearchFields keyword-id="search" :keyword="keyword" v-model:place="chosenPlace" allow-custom-value
+            :current="selectedLocation" :errors="keyword === props.keyword ? errors : undefined" :pending="pending"
+            @update:keyword="input" @clear="search" @location-search="typedLocation = $event" @selected="selectLocation">
+            <UiButton type="submit" icon="search" size="lg" class="job-search-submit" @mousedown.prevent @click="focusSubmit">{{ t('common.ui.search') }}</UiButton>
+        </JobSearchFields>
     </UiForm>
 </template>

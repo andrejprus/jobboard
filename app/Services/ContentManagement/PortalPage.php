@@ -25,6 +25,9 @@ final readonly class PortalPage
         if (! empty($data['publicContent']['letters'])) {
             $groups[] = 'geography';
         }
+        if (isset($data['publicContent']['home'])) {
+            $groups[] = 'home';
+        }
         $labels = (array) ($data['publicLanguages']['translations']['entries'] ?? $this->languages->publishedPageEntries(app()->getLocale(), $groups));
         $history = json_decode(file_get_contents(resource_path('js/localization/fixed/changelog.lt.json')), true, flags: JSON_THROW_ON_ERROR);
         $settings = PlatformUiSettings::publicValues(PlatformSetting::resolved());

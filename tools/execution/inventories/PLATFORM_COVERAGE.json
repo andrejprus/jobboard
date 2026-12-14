@@ -220,7 +220,7 @@
     {
       "module": "jobs",
       "pages": 17,
-      "components": 70,
+      "components": 71,
       "apiOperations": 31,
       "factories": 2,
       "translatedEnums": 19,
@@ -301,7 +301,7 @@
     {
       "module": "public",
       "pages": 13,
-      "components": 34,
+      "components": 36,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -364,7 +364,7 @@
     {
       "module": "server-views",
       "pages": 0,
-      "components": 59,
+      "components": 62,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,

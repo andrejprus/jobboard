@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UiRegion from '@/components/layouts/UiRegion.vue';
-import { onMounted, ref, shallowRef, watch } from 'vue';
+import { onMounted, onWatcherCleanup, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiContainer from '@/components/ui/UiContainer.vue';
 import { errorMessage } from '@/localization/apiErrors';
@@ -25,9 +25,9 @@ const loading = ref(true);
 const error = ref('');
 const revision = ref(0);
 
-watch([() => language.current, revision], async ([locale, attempt], [previousLocale], onCleanup) => {
+watch([() => language.current, revision], async ([locale, attempt], [previousLocale]) => {
     const request = new AbortController();
-    onCleanup(() => request.abort());
+    onWatcherCleanup(() => request.abort());
     if (locale !== previousLocale) overview.value = null;
     loading.value = true;
     error.value = '';
@@ -66,11 +66,9 @@ watch([() => route.query.section, loading], ([section, pending]) => {
         <HomeHero :overview="overview" :loading="loading"><HomeJobSearch /></HomeHero>
 
         <UiContainer size="page" class="space-y-8 py-6">
+            <HomeDirectories v-if="overview" :categories="platform.settings.ui_home_categories ? overview.categories : []" :cities="overview.cities" :professions="overview.popular_professions" />
             <HomeLatestJobs :overview="overview" :loading="loading" :error="error" @retry="revision++" />
-            <template v-if="overview">
-                <HomeDirectories :categories="platform.settings.ui_home_categories ? overview.categories : []" :cities="overview.cities" />
-                <HiringCompanies v-if="platform.settings.ui_home_companies" :companies="overview.companies" home />
-            </template>
+            <HiringCompanies v-if="overview && platform.settings.ui_home_companies" :companies="overview.companies" home />
 
             <HomeWorkspaceLinks />
             <HomeGuides />

@@ -212,7 +212,7 @@ final readonly class PublicJobDiscovery
      * @param  \Closure(Builder<JobListing>): Builder<JobListing>  $filter
      * @return Collection<int, ReferenceEntry>
      */
-    private function popularProfessions(\Closure $filter, array $totals): Collection
+    public function popularProfessions(\Closure $filter, array $totals, int $size = 8): Collection
     {
         $listing = new JobListing;
         $matches = $filter($listing->newQuery())->select($listing->getQualifiedKeyName());
@@ -224,7 +224,7 @@ final readonly class PublicJobDiscovery
             ->withCount(['professionJobs as jobs_count' => static fn (Builder $jobs) => $jobs
                 ->whereIn($listing->getQualifiedKeyName(), $matches)]);
 
-        return ExternalVacancyCounts::top($query, $totals);
+        return ExternalVacancyCounts::top($query, $totals, $size);
     }
 
     /**

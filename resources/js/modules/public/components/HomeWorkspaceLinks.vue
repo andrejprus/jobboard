@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UiCard from '@/components/ui/UiCard.vue';
-import { pagePath } from '../../../router/pagePath.ts';
+import { computed } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -9,24 +9,34 @@ import { useLanguageStore } from '@/stores/language';
 
 const auth = useAuthStore();
 const { text: t } = useLanguageStore();
+const panels = computed(() => [
+    {
+        id: 'home-candidate', icon: 'resume', title: 'home.candidateTitle', text: 'home.candidateText',
+        action: auth.isSeeker
+            ? { icon: 'profile', route: 'candidate.profile', label: 'navigation.candidate.profile' }
+            : auth.isAuthenticated
+                ? { icon: 'jobs', route: 'jobs', label: 'navigation.browseJobs' }
+                : { icon: 'register', route: 'register-candidate', label: 'home.candidateAction' },
+    },
+    {
+        id: 'home-employer', icon: 'companies', title: 'home.employerTitle', text: 'home.employerText',
+        action: auth.isEmployer
+            ? { icon: 'dashboard', route: 'employer.dashboard', label: 'navigation.workspace.employer' }
+            : auth.isAuthenticated
+                ? { icon: 'companies', route: 'companies', label: 'navigation.public.companies' }
+                : { icon: 'register', route: 'register-employer', label: 'home.employerAction' },
+    },
+] as const);
 </script>
 
 <template>
     <div class="grid gap-4 md:grid-cols-2">
-        <UiCard variant="surface" class="space-y-3 p-5" aria-labelledby="home-candidate">
-            <UiIcon name="resume" size="primary" class="text-info" />
-            <UiHeading id="home-candidate" as="h2" tabindex="-1" class="scroll-mt-24">{{ t('home.candidateTitle') }}</UiHeading>
-            <p class="text-secondary">{{ t('home.candidateText') }}</p>
-            <UiButton :icon="auth.isSeeker ? 'profile' : auth.isAuthenticated ? 'jobs' : 'register'" :to="auth.isSeeker ? pagePath('candidate.profile') : auth.isAuthenticated ? pagePath('jobs') : pagePath('register-candidate')" variant="secondary">
-                {{ t(auth.isSeeker ? 'navigation.candidate.profile' : auth.isAuthenticated ? 'navigation.browseJobs' : 'home.candidateAction') }}
-            </UiButton>
-        </UiCard>
-        <UiCard variant="surface" class="space-y-3 p-5" aria-labelledby="home-employer">
-            <UiIcon name="companies" size="primary" class="text-info" />
-            <UiHeading id="home-employer" as="h2" tabindex="-1" class="scroll-mt-24">{{ t('home.employerTitle') }}</UiHeading>
-            <p class="text-secondary">{{ t('home.employerText') }}</p>
-            <UiButton :icon="auth.isEmployer ? 'dashboard' : auth.isAuthenticated ? 'companies' : 'register'" :to="auth.isEmployer ? pagePath('employer.dashboard') : auth.isAuthenticated ? pagePath('companies') : pagePath('register-employer')" variant="secondary">
-                {{ t(auth.isEmployer ? 'navigation.workspace.employer' : auth.isAuthenticated ? 'navigation.public.companies' : 'home.employerAction') }}
+        <UiCard v-for="panel in panels" :key="panel.id" variant="surface" class="flex flex-col items-start gap-3 p-5" :aria-labelledby="panel.id">
+            <UiIcon :name="panel.icon" size="primary" class="text-info" />
+            <UiHeading :id="panel.id" as="h2" tabindex="-1" class="scroll-mt-24">{{ t(panel.title) }}</UiHeading>
+            <p class="text-secondary">{{ t(panel.text) }}</p>
+            <UiButton :icon="panel.action.icon" :to="{ name: panel.action.route }" variant="secondary" class="mt-auto">
+                {{ t(panel.action.label) }}
             </UiButton>
         </UiCard>
     </div>

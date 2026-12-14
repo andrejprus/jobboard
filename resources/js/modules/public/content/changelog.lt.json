@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "home-vacancy-overview",
+                    "icon": "jobs",
+                    "text": "Pradžios puslapyje matysite, kiek darbo pasiūlymų paskelbta per parą ir per savaitę. Pasirinkite profesiją, miestą arba peržiūrėkite skelbimus, kuriuose nurodytas atlyginimas ar siūlomas nuotolinis darbas."
+                },
+                {
                     "id": "profession-search-window",
                     "icon": "lucide:list-filter",
                     "text": "Darbo paieškoje atverkite filtrą „Profesija“. Įveskite pavadinimą, pažymėkite vieną ar kelias profesijas ir pritaikykite filtrus. Pasirinkta šalis ir kategorija išliks."

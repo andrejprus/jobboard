@@ -143,7 +143,7 @@
     "audience.public.jobs.index": {"method": "GET", "uri": "api/v1/public/jobs", "schema": "PublicJobPage"},
     "audience.public.job-discovery.index": {"method": "GET", "uri": "api/v1/public/job-discovery/{kind}", "schema": "JobDiscoveryResponse", "description": "Возвращает до 24 категорий или стран, в режиме directory=1 все доступные страны."},
     "audience.public.job-discovery.show": {"method": "GET", "uri": "api/v1/public/job-discovery/{kind}/{entry}", "schema": "JobDiscoveryResponse", "description": "Возвращает действующую ветвь с фильтрами поиска, последними открытыми вакансиями и дочерними страницами. Для региона directory=1 возвращает все доступные населённые пункты."},
-    "audience.public.home.show": {"method": "GET", "uri": "api/v1/public/home", "schema": "PublicHomeResponse"},
+    "audience.public.home.show": {"method": "GET", "uri": "api/v1/public/home", "schema": "PublicHomeResponse", "description": "Активные вакансии по источникам, подборки за сутки и неделю, с зарплатой и удалённой работой, популярные профессии, категории, города и работодатели."},
     "audience.public.jobs.similar": {"method": "GET", "uri": "api/v1/public/jobs/{slug}/similar", "schema": "SimilarJobsResponse"},
     "audience.public.jobs.show": {"method": "GET", "uri": "api/v1/public/jobs/{slug}", "schema": "PublicJobResponse"},
     "audience.public.categories.index": {"method": "GET", "uri": "api/v1/public/categories", "schema": "NativeReferenceList"},
@@ -684,6 +684,8 @@
     }},
     "OnboardingUpdate": {"operation": "string", "step?": "string", "version": "integer"},
     "PublicHomeResponse": {"data": {
+      "quick_counts": {"today": "integer", "week": "integer", "salary": "integer", "remote": "integer"},
+      "popular_professions": [{"id": "integer", "name": "string", "jobs_count": "integer"}, 6],
       "partners?": "@PartnerResults", "uzt?": "@UztResults", "total_jobs": "integer", "total_hiring_companies": "integer", "latest_jobs": ["@PublicHomeJob", 6],
       "categories": [{"id": "integer", "name": "string", "icon": "string|null", "jobs_count": "integer"}, 6],
       "companies": [{"id": "integer", "name": "string", "slug": "string", "logo": "string|null", "description": "string|null", "website": "string|null", "verified": "boolean", "jobs_count": "integer"}, 4],

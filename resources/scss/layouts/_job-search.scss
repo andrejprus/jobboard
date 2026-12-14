@@ -147,9 +147,33 @@
     white-space: normal;
   }
 
+  .form-search-actions.job-search-actions {
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-3);
+
+    @media (width >= 48rem) {
+      grid-template-columns: minmax(0, 1fr) fit-content(30%);
+    }
+
+    .form-search-actions-buttons > button {
+      inline-size: 100%;
+    }
+  }
+
+  .job-search-fields {
+    @include ui.single-column(space-3);
+    align-items: start;
+
+    @media (width >= 48rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      .job-search-bar & { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+    }
+  }
+
   .job-search-bar {
     --ui-input-height: var(--ui-control-height-large);
-    .home-search-actions { align-items: start; }
+    .job-search-actions { align-items: start; }
   }
 
   .job-search-bar .form-field > .form-label { @include ui.visually-hidden; }

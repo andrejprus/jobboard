@@ -2942,6 +2942,17 @@ export type PublicHomeJob = {
 
 export type PublicHomeResponse = {
     "data": {
+        "quick_counts": {
+            "today": number;
+            "week": number;
+            "salary": number;
+            "remote": number;
+        };
+        "popular_professions": Array<{
+            "id": number;
+            "name": string;
+            "jobs_count": number;
+        }>;
         "partners"?: PartnerResults;
         "uzt"?: UztResults;
         "total_jobs": number;

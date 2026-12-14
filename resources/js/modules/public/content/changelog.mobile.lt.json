@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-24",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 2.4 versiją. Pradžios puslapyje bakstelėkite profesiją ar miestą, kad pamatytumėte laisvas darbo vietas. Paieškos filtruose galite pasirinkti kelias profesijas."
+                },
+                {
                     "id": "android-release-23",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 2.3 versiją. Darbo paieškos filtruose bakstelėkite „Profesija“. Atsivėrusiame lange galite ieškoti pagal pavadinimą ir pažymėti kelias profesijas."

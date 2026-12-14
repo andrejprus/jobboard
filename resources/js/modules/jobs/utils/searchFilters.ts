@@ -1,5 +1,4 @@
 import { JobSearchSort, SalaryPeriod } from '@/generated/enums';
-import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 
 export const jobSearchFiltersId = 'job-search-filters';
@@ -287,24 +286,6 @@ export function withProfessions(selection: SearchSelection, ids: string[]): Sear
     if (values.length !== 1 || previous.length !== 1 || values[0] !== previous[0]) delete next.specialization_id;
     if (values.length === 1) next.profession_id = values[0];
     else if (values.length) next.profession_ids = values;
-    return next;
-}
-
-export function professionParent(categories: string[], branches: string[], registryId: number | null): number | null {
-    if (categories.length > 1 || branches.length > 1) return null;
-    return branches.length ? Number(branches[0]) : registryId;
-}
-
-export function withProfession(selection: SearchSelection, entry?: Pick<PublicReferenceEntry, 'id' | 'category_id' | 'subcategory_id'>): SearchSelection {
-    const next = { ...selection };
-    // A profession can fill an empty path, but must never replace a deliberate group selection.
-    if (entry?.category_id && !next.category_ids?.length && !next.subcategory_ids?.length) {
-        next.category_id = String(entry.category_id);
-        next.subcategory_id = entry.subcategory_id ? String(entry.subcategory_id) : undefined;
-    }
-    const id = entry ? String(entry.id) : undefined;
-    if (next.profession_id !== id) delete next.specialization_id;
-    next.profession_id = id;
     return next;
 }
 

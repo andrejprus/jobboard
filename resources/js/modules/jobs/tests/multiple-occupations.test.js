@@ -5,7 +5,7 @@ import HomeJobSearch from '@/modules/public/components/HomeJobSearch.vue';
 import JobDiscoveryView from '../pages/JobDiscoveryView.vue';
 import JobIndex from '../pages/JobIndex.vue';
 import {
-    professionParent, savedSearchLocation, searchQuery, searchSelection, searchSignature, withProfession, withoutFilter,
+    savedSearchLocation, searchQuery, searchSelection, searchSignature, withProfessions, withoutFilter,
 } from '../utils/searchFilters';
 import { deferred, flushPromises, mountPage, respondByUrl, seeker } from '../../../../../tests/js/helpers';
 
@@ -85,8 +85,8 @@ describe('mixed occupation searches', () => {
         expect(parsed).toEqual(groups);
         expect(searchSelection(parseQuery(stringifyQuery(searchQuery(parsed))))).toEqual(groups);
         expect(savedSearchLocation({ ...saved, filters: query }).query).toEqual({ ...query, saved_search_id: '9' });
-        expect(withProfession(groups, { id: 11, category_id: 2, subcategory_id: 1 })).toEqual({ ...groups, profession_id: '11' });
-        expect(professionParent(['1', '2'], ['1'], null)).toBeNull();
+        expect(withProfessions(groups, ['11'])).toEqual({ ...groups, profession_id: '11' });
+        expect(withProfessions(groups, ['11', '12'])).toEqual({ ...groups, profession_ids: ['11', '12'] });
     });
 
     it('uses the same complete selection for the home form and its advanced search link', async () => {
