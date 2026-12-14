@@ -203,6 +203,7 @@ def publish_workspace(remote, project, origin):
     if not info.get('foreign_keys_valid') or not info.get('secure') or len(info.get('paired', {})) != 3:
         raise ValueError('Не подтверждены защищённое соединение, связи базы или вход по ролям.')
     args = {k: info[k] for k in ('paired', 'profiles', 'catalog')}
+    args['identities'] = info['identities']
     data = source.read('workspace', **args)
     if data['schema'] != info['schema']:
         raise ValueError('Структура локальных данных и базы на сервере различается.')

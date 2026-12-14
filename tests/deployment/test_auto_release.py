@@ -56,6 +56,15 @@ class AutomaticReleaseTest(unittest.TestCase):
             publisher.execute('prepare')
             prepare.assert_called_once()
 
+    def test_repair_is_bound_to_the_failed_revision_and_cannot_include_application_changes(self):
+        with patch.dict(publisher.os.environ, JOBBOARD_REPAIR_PUBLISHER='previous'), patch.object(publisher, 'git') as git:
+            self.assertFalse(publisher.publisher_correction('unrelated', staged=True))
+            git.side_effect = ['previous', 'tools/deployment/installation-compare.php', 'previous',
+                               'tools/deployment/installation-compare.php\napp/Models/User.php', 'different']
+            self.assertTrue(publisher.publisher_correction('previous', staged=True))
+            self.assertFalse(publisher.publisher_correction('previous', staged=False))
+            self.assertFalse(publisher.publisher_correction('previous', staged=False))
+
     def test_only_old_packages_in_the_publisher_directory_are_removed(self):
         remote = Mock(spec=ftp_release.Remote)
         remote.entries.return_value = {

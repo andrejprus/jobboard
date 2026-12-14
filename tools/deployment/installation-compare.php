@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Companies\Company;
 use App\Models\Users\User;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
@@ -85,27 +86,37 @@ function publicationRead(Connection $db, string $table, array $meta, bool $lock 
 }
 
 /**
- * Only this single-use verification request compares the common set of users.
+ * Only this single-use verification request compares the common set of users and companies.
  * Independent registrations stay on their own installation, including their profiles.
  *
  * @param  list<int>  $additional
  * @param  Closure(): array  $read
  */
-function publicationForSharedUsers(array $additional, Closure $read): array
+function publicationForSharedUsers(array $additional, Closure $read, array $companies = []): array
 {
-    if (! $additional) {
+    if (! $additional && ! $companies) {
         return $read();
     }
 
-    $scope = static fn (Builder $users) => $users->whereKeyNot($additional);
-    installationRequire(! User::hasGlobalScope(__FUNCTION__), 'nested user comparison');
-    User::addGlobalScope(__FUNCTION__, $scope);
+    $original = User::getAllGlobalScopes();
     try {
+        foreach ([User::class => $additional, Company::class => $companies] as $model => $ids) {
+            if ($ids) {
+                installationRequire(! $model::hasGlobalScope(__FUNCTION__), 'nested comparison');
+                $model::addGlobalScope(__FUNCTION__, static fn (Builder $query) => $query->whereKeyNot($ids));
+            }
+        }
+
         return $read();
     } finally {
-        $scopes = User::getAllGlobalScopes();
-        unset($scopes[User::class][__FUNCTION__]);
-        User::setAllGlobalScopes($scopes);
+        foreach ([User::class, Company::class] as $model) {
+            $scopes = $model::getAllGlobalScopes();
+            unset($scopes[$model][__FUNCTION__]);
+            if (isset($original[$model][__FUNCTION__])) {
+                $scopes[$model][__FUNCTION__] = $original[$model][__FUNCTION__];
+            }
+            $model::setAllGlobalScopes($scopes);
+        }
     }
 }
 
@@ -114,6 +125,7 @@ function publicationCompare(Connection $db, array $payload, array $schema): arra
     $changes = [];
     $total = 0;
     $additionalUsers = [];
+    $additionalCompanies = [];
     foreach ($schema as $name => $meta) {
         $source = publicationRows($payload['tables'][$name], $meta);
         $total += count($source);
@@ -130,12 +142,15 @@ function publicationCompare(Connection $db, array $payload, array $schema): arra
         if ($name === 'users') {
             $additionalUsers = array_map('intval', array_column($additional, 'id'));
         }
+        if ($name === 'companies') {
+            $additionalCompanies = array_map('intval', array_column($additional, 'id'));
+        }
         if ($fields || $missing || $extra) {
             $changes[$name] = compact('missing', 'extra', 'fields');
         }
     }
 
-    $overview = publicationForSharedUsers($additionalUsers, publicationOverview(...));
+    $overview = publicationForSharedUsers($additionalUsers, publicationOverview(...), $additionalCompanies);
 
     return ['rows' => $total, 'changes' => $changes, 'overview' => $overview === $payload['overview']];
 }

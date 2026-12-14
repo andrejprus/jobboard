@@ -98,6 +98,7 @@ function publicationProject(string $name, array $row, array $references, array $
         $type = $row[$prefix.'_type'] ?? '';
         $parent = match ($type) {
             'App\\Models\\Category' => 'categories',
+            'App\\Models\\Company', 'App\\Models\\Companies\\Company' => 'companies',
             'App\\Models\\User', 'App\\Models\\Users\\User' => 'users',
             'App\\Models\\Candidate\\Profile', 'App\\Models\\CandidateProfiles\\Profile' => 'candidate_profiles',
             default => null,
@@ -171,7 +172,51 @@ function publicationCatalog(Connection $db): array
     return $keys;
 }
 
-function publicationExport(Connection $db, string $destination, array $paired, array $profiles, array $catalog): array
+// Exchange numeric keys only. A matching sequence on two hosts does not identify a person.
+function publicationIdentities(Connection $db): array
+{
+    $result = [];
+    foreach (['users', 'candidate_profiles', 'companies'] as $name) {
+        $links = deploymentDataQuery($db, 'deployment_data_links')->where('table_name', $name);
+        $known = (clone $links)->where('source', 'jobboard.test:workspace')->pluck('source_key')->flip();
+        $mapped = (clone $links)->where('source', 'jobboard.test:identities')->pluck('target_key', 'source_key')->all();
+        $occupied = [];
+        $last = 0;
+        if ($known->isNotEmpty()) {
+            foreach (deploymentDataQuery($db, $name)->select('id')->orderBy('id')->cursor() as $record) {
+                $last = (int) $record->id;
+                if (! $known->has(hash('sha256', installationJson(['id' => (string) $last])))) {
+                    $occupied[] = $last;
+                }
+            }
+        }
+        $result[$name] = compact('mapped', 'occupied', 'last');
+    }
+
+    return $result;
+}
+
+/** Keys have already been projected through the original three-account permutation. */
+function publicationAllocate(array $ids, array $identity): array
+{
+    $mapped = array_map('intval', $identity['mapped']);
+    $occupied = array_flip($identity['occupied']);
+    $reserved = array_flip($mapped);
+    installationRequire(count($reserved) === count($mapped) && ! array_intersect_key($reserved, $occupied), 'invalid identity links');
+    $last = max((int) $identity['last'], max($ids ?: [0]), max($mapped ?: [0]));
+    $result = [];
+    foreach ($ids as $id) {
+        if (isset($mapped[$id])) {
+            $result[$id] = $mapped[$id];
+        } elseif (isset($occupied[$id]) || isset($reserved[$id])) {
+            $result[$id] = ++$last;
+        }
+    }
+
+    return $result;
+}
+
+function publicationExport(Connection $db, string $destination, array $paired, array $profiles, array $catalog, array $identities): array
 {
     installationRequire($destination === 'https://jobboard.prus.dev' && config('app.url') === 'https://jobboard.test', 'wrong source');
     $local = publicationAccounts('127.0.0.1');
@@ -184,6 +229,22 @@ function publicationExport(Connection $db, string $destination, array $paired, a
         }
     }
     $maps = ['users' => $users, 'candidate_profiles' => publicationMap($from, $to)];
+
+    $allocations = [];
+    foreach ($identities as $name => $identity) {
+        $ids = deploymentDataQuery($db, $name)->orderBy('id')->pluck('id')->all();
+        $base = array_map(static fn ($id) => $maps[$name][$id] ?? $id, $ids);
+        $allocated = publicationAllocate($base, $identity);
+        if ($allocated) {
+            $allocations[$name] = $allocated;
+            foreach ($ids as $index => $id) {
+                if (isset($allocated[$base[$index]])) {
+                    installationRequire(! in_array($id, $name === 'users' ? $local : ($name === 'candidate_profiles' ? $from : []), true), 'paired identity collision');
+                    $maps[$name][$id] = $allocated[$base[$index]];
+                }
+            }
+        }
+    }
 
     foreach (publicationCatalog($db) as $name => $localKeys) {
         $maps[$name] = [];
@@ -227,7 +288,7 @@ function publicationExport(Connection $db, string $destination, array $paired, a
 
     return ['schema' => hash('sha256', installationJson($schema)), 'paired' => $paired, 'tables' => $tables, 'paths' => array_keys($paths), 'catalog' => hash('sha256', installationJson($catalog)),
         'geography' => publicationGeography($db, array_map('array_keys', $locations)),
-        'overview' => publicationOverview()];
+        'allocations' => $allocations, 'overview' => publicationOverview()];
 }
 
 function publicationAttachments(string $table, array $row): Generator

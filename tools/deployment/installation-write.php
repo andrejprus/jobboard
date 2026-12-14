@@ -125,6 +125,21 @@ function publicationWrite(Connection $db, array $payload, array $schema): array
                 $totals[$key] += $count;
             }
         }
+        foreach ($payload['allocations'] ?? [] as $table => $mapping) {
+            installationRequire(in_array($table, ['users', 'candidate_profiles', 'companies'], true), 'unknown identity');
+            foreach ($mapping as $source => $target) {
+                $links = deploymentDataQuery($db, 'deployment_data_links')->where([
+                    'source' => 'jobboard.test:identities', 'table_name' => $table, 'source_key' => (string) $source,
+                ]);
+                $prior = $links->lockForUpdate()->value('target_key');
+                if ($prior === null) {
+                    installationRequire($links->insert(['source' => 'jobboard.test:identities', 'table_name' => $table,
+                        'source_key' => (string) $source, 'target_key' => (string) $target, 'field_hashes' => '{}']), 'identity write failed');
+                } else {
+                    installationRequire((int) $prior === $target, 'identity changed');
+                }
+            }
+        }
         $totals['integrity'] = deploymentMysqlIntegrity($db);
 
         return $totals;

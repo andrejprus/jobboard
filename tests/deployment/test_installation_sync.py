@@ -140,7 +140,7 @@ class PairedWorkspaceTest(unittest.TestCase):
             sync.publish_workspace(Mock(), ROOT, args.web_root)
 
     def test_fresh_comparison_is_required_and_no_files_are_pruned(self):
-        target = {'paired': {'admin': 6, 'employer': 9, 'candidate': 8}, 'profiles': {}, 'catalog': {},
+        target = {'paired': {'admin': 6, 'employer': 9, 'candidate': 8}, 'profiles': {}, 'catalog': {}, 'identities': {},
                   'space_available': 100000, 'schema': 'schema', 'secure': True, 'foreign_keys_valid': True}
         plan = Mock(count=1, files={'private/resumes/resume.pdf': ()}, size=1)
         def local(*args, **kwargs):

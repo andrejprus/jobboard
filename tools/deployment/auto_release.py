@@ -110,12 +110,12 @@ def prepare():
     run('git', 'add', '--', MANIFEST, WEB, MOBILE)
 
 
-def verify_live(info):
+def verify_live(info, revision=None):
     with urlopen(SITE + '/mobile-app/download', timeout=60) as response:
         require(response.status == 200 and response.read(info['bytes'] + 1) == APK.read_bytes(),
                 'Сервер отдал другой APK.')
     for query, file in (('', WEB), ('?tab=mobile', MOBILE)):
-        archive = json.loads(file.read_text())
+        archive = json.loads(git('show', revision + ':' + str(file)) if revision else file.read_text())
         with urlopen(SITE + '/changelog' + query, timeout=30) as response:
             html = unescape(response.read().decode())
             require(response.status == 200 and archive[0]['date'] in html
@@ -149,6 +149,20 @@ def publish():
     print('Публикация подтверждена. Проверены оба журнала и APK ' + info['version'] + '.')
 
 
+def publisher_correction(previous, *, staged):
+    # A broken publisher can block its own fix. Only accept a direct main successor
+    # with a tooling correction, its tests, operator notes and signed release metadata.
+    if not previous or os.environ.get('JOBBOARD_REPAIR_PUBLISHER') != previous:
+        return False
+    if git('rev-parse', 'HEAD' if staged else 'HEAD^') != previous:
+        return False
+    diff = ('--cached', previous) if staged else (previous, 'HEAD')
+    paths = set(git('diff', '--name-only', *diff).splitlines())
+    permitted = {str(WEB), str(MOBILE), str(MANIFEST), 'README.md', 'GATES.md', 'tools/execution/tasks.json'}
+    return any(name.startswith('tools/deployment/installation') for name in paths) and all(
+        name in permitted or name.startswith(('tools/deployment/', 'tests/deployment/')) for name in paths)
+
+
 def execute(command):
     require(command in ('prepare', 'publish'), 'Допустимы prepare и publish.')
     require(git('branch', '--show-current') == 'main', 'Выпуск разрешён только в main.')
@@ -157,12 +171,18 @@ def execute(command):
     with state.with_suffix('.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if command == 'prepare':
-            require(not pending.exists(), 'Не подтверждён прошлый выпуск. Сначала выполните npm run release:publish.')
+            if pending.exists():
+                require(publisher_correction(pending.read_text(), staged=True),
+                        'Не подтверждён прошлый выпуск. Сначала выполните npm run release:publish.')
+                info = json.loads(git('show', 'HEAD:' + str(MANIFEST)))
+                check_apk(info)
+                verify_live(info, pending.read_text())
             prepare()
             return
 
         commit = git('rev-parse', 'HEAD')
-        require(not pending.exists() or pending.read_text() == commit, 'Ожидает публикации другой коммит.')
+        require(not pending.exists() or pending.read_text() == commit
+                or publisher_correction(pending.read_text(), staged=False), 'Ожидает публикации другой коммит.')
         pending.write_text(commit)
         publish()
         pending.unlink()

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Companies\Company;
 use App\Models\Users\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Schema\Blueprint;
@@ -102,4 +103,13 @@ try {
     installationRequire($error->getMessage() === 'comparison interrupted', 'unrelated error');
 }
 installationRequire($allUsers() === [9, 28], 'user filter leaked on error');
+$companies = static fn (): array => Company::query()->orderBy('id')->pluck('id')->all();
+installationRequire(publicationForSharedUsers([], $companies, [22]) === [5] && $companies() === [5, 22], 'company filter leaked');
+$identity = publicationIdentities($db)['users'];
+installationRequire($identity === ['mapped' => [], 'occupied' => [28], 'last' => 28], 'unexpected independent user keys');
+installationRequire(publicationAllocate([9, 28], $identity) === [28 => 29], 'independent identity reused');
+$identity['mapped'] = [28 => '29'];
+installationRequire(publicationAllocate([9, 28, 29], $identity) === [28 => 29, 29 => 30], 'collision on repeat');
+$profile = publicationProject('company_profiles', ['company_id' => 22], ['company_id' => 'companies'], ['companies' => [22 => 23]]);
+installationRequire($profile['company_id'] === 23, 'new company identity not propagated');
 echo 'verified';

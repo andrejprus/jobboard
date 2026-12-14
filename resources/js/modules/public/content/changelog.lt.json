@@ -351,6 +351,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "publication-separate-accounts",
+                    "icon": "lucide:users",
+                    "text": "Atnaujindami svetainę išsaugome atskirai sukurtas paskyras ir įmones. Prisijunkite kaip įprastai."
+                },
+                {
                     "id": "independent-registrations-release",
                     "icon": "lucide:clipboard-check",
                     "text": "Atnaujinant svetainę išsaugomos joje sukurtos paskyros. Administratoriai ir toliau mato visas registracijas. Jei puslapis jau buvo atvertas, atnaujinkite jį."

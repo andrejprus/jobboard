@@ -9,7 +9,7 @@ function publicationDispatch(array $payload): array
     $paired = publicationAccounts($_SERVER['REMOTE_ADDR']);
     if ($op === 'publication-info') {
         return installationOverview($db) + ['paired' => $paired,
-            'catalog' => publicationCatalog($db),
+            'catalog' => publicationCatalog($db), 'identities' => publicationIdentities($db),
             'profiles' => deploymentDataQuery($db, 'candidate_profiles')->whereIn('user_id', $paired)->pluck('id', 'user_id'),
             'schema' => hash('sha256', installationJson(publicationSchema($db)))];
     }

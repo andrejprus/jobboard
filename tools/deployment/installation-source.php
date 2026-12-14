@@ -42,7 +42,7 @@ try {
             $ran = $migrator->getRepository()->getRan();
             installationRequire(! array_diff($files, $ran) && ! array_diff($ran, $files), 'apply the outstanding migrations before publishing');
             echo installationJson($request['op'] === 'workspace'
-                ? publicationExport($db, $destination, $request['paired'], $request['profiles'], $request['catalog'])
+                ? publicationExport($db, $destination, $request['paired'], $request['profiles'], $request['catalog'], $request['identities'])
                 : installationManifest($db, $destination));
 
             return;
