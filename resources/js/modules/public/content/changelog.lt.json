@@ -396,6 +396,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "release-account-mail-history",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Pakeitimų istorijoje atnaujinome informaciją apie prisijungimą, el. pašto patvirtinimą ir paieškos nuorodas. Jei puslapis jau atvertas, atnaujinkite jį."
+                },
+                {
                     "id": "publication-separate-accounts",
                     "icon": "lucide:users",
                     "text": "Atnaujindami svetainę išsaugome atskirai sukurtas paskyras ir įmones. Prisijunkite kaip įprastai."

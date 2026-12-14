@@ -163,6 +163,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'REL-127': 'release-journal',
     'NOTIFY-126': 'activation-mail',
     'UI-125': 'verified-address',
     'UI-124': 'account-security',

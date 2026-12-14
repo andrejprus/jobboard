@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-36",
+                    "icon": "smartphone",
+                    "text": "Išleista „Android“ programėlės 3.6 versija. Atsisiųskite ją iš programėlės puslapio ir įdiekite atnaujinimą. Ankstesnės versijos pašalinti nereikia."
+                },
+                {
                     "id": "android-release-35",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 3.5 versiją. Patvirtinę el. pašto adresą galėsite iškart pereiti į savo kabinetą. Atnaujintas paskyros saugumo puslapis, o paieškos nuorodose išsaugomi pasirinkti filtrai."
