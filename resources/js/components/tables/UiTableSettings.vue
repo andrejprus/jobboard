@@ -2,6 +2,7 @@
 import { computed, nextTick, useId } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import UiForm from '../forms/UiForm.vue';
+import FormCheckboxGroup from '../forms/FormCheckboxGroup.vue';
 import FormCheckbox from '../forms/FormCheckbox.vue';
 import FormField from '../forms/FormField.vue';
 import FormInput from '../forms/FormInput.vue';
@@ -29,6 +30,11 @@ const {
 const viewSelectId = useId();
 const savedViews = computed(() => views.value.map(({ name }) => ({ label: name, value: name })));
 const orderedColumns = computed(() => props.table.getAllLeafColumns());
+const optionalColumns = computed(() => orderedColumns.value.filter(column => column.getCanHide()).map(column => column.id));
+const shown = computed({
+    get: () => orderedColumns.value.filter(column => column.getIsVisible()).map(column => column.id),
+    set: ids => props.table.setColumnVisibility(Object.fromEntries(optionalColumns.value.filter(id => !ids.includes(id)).map(id => [id, false]))),
+});
 const widthOptions = computed(() => [
     { value: 'auto', label: t('components.table.widthAuto') },
     { value: 'narrow', label: t('components.table.widthNarrow') },
@@ -67,6 +73,8 @@ function removeView() {
       </template>
       <fieldset class="ui-table-options grid gap-2">
         <legend class="sr-only">{{ t('components.table.columns') }}</legend>
+        <FormCheckboxGroup v-if="optionalColumns.length > 1" v-model="shown" :values="optionalColumns"
+          :disabled="locked" icon="lucide:columns-3" :all-label="t('components.table.showAllColumns')" />
         <div v-for="(column, index) in orderedColumns" :key="column.id" class="flex items-center justify-between gap-2">
           <FormCheckbox icon="confirm" :model-value="column.getIsVisible()" :label="label(column.columnDef.meta)"
             :disabled="locked || !column.getCanHide()" @update:model-value="column.toggleVisibility($event)" />

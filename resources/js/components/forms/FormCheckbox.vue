@@ -1,11 +1,11 @@
 <script setup lang="ts" generic="T extends boolean | number | string | (string | number | boolean)[]">
 import type { IconName } from '../icons/registry';
 import type { PropType } from 'vue';
-import { computed } from 'vue';
+import { computed, inject, watchEffect } from 'vue';
 import { CheckboxRoot, Label, SwitchRoot } from 'reka-ui';
 import UiIcon from '../icons/UiIcon.vue';
 import { fieldIcon } from './fieldIcons';
-import { fieldProps, useFormControl } from './formContext';
+import { checkboxGroupKey, fieldProps, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -16,23 +16,58 @@ const props = defineProps({
     trueValue: { default: true },
     falseValue: { default: false },
     indeterminate: Boolean,
+    parent: Boolean,
     switch: Boolean,
 });
 const model = defineModel<T>({ default: () => false as T });
 const control = useFormControl(props);
-const { readonly, locked, required, unavailable } = control;
+const group = inject(checkboxGroupKey, null);
+const { id, required } = control;
+const unavailable = computed(() => control.unavailable.value || !!group?.unavailable.value);
+const readonly = computed(() => control.readonly.value || !!group?.readonly.value);
+const locked = computed(() => unavailable.value || readonly.value);
+if (group && !props.parent) {
+    const token = Symbol();
+    watchEffect(onCleanup => {
+        if (!control.locked.value) return;
+        group.excluded.set(token, props.value);
+        onCleanup(() => group.excluded.delete(token));
+    });
+}
+
+const attributes = (attrs: Record<string, unknown>) => ({
+    ...attrs, ...(group ?? control).attributes(attrs), id: id.value,
+    name: props.parent ? undefined : control.name.value ?? group?.name.value,
+    disabled: unavailable.value, readonly: readonly.value, required: required.value,
+});
 const option = computed(() => props.value ?? props.trueValue);
 const checked = computed(() => Array.isArray(model.value) ? model.value.includes(option.value) : Object.is(model.value, props.trueValue));
 const mixed = computed(() => props.indeterminate && !props.switch);
 
-// Only the native input owns the submitted name and commits a change, including autofill.
-function change(event: Event) {
-    const input = event.target as HTMLInputElement;
+// Block the delegated Reka click too, while keeping read-only fields focusable and submittable.
+let activating = false;
+function protect(event: MouseEvent) {
+    activating = Boolean(group) && !locked.value;
     if (locked.value) {
-        input.checked = checked.value;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }
+}
+
+// A native change without a preceding click (such as autofill) still needs to update the model.
+function change(event: Event, state: boolean | 'indeterminate') {
+    if (activating) {
+        activating = false;
         return;
     }
-    const selected = input.checked;
+    const input = event.target as HTMLInputElement;
+    if (locked.value) {
+        input.checked = state === true;
+        input.indeterminate = state === 'indeterminate';
+        return;
+    }
+    const selected = mixed.value || input.checked;
+    if (group) return group.sync(props.parent ? undefined : props.value, selected);
     model.value = (Array.isArray(model.value)
         ? (selected ? [...new Set([...model.value, option.value])] : model.value.filter((value) => !Object.is(value, option.value)))
         : (selected ? props.trueValue : props.falseValue)) as T;
@@ -46,14 +81,15 @@ function enter(event: KeyboardEvent) {
 </script>
 
 <template>
-    <Label class="form-choice form-label">
-        <component :is="$props.switch ? SwitchRoot : CheckboxRoot" as-child
+    <Label class="form-choice form-label" :class="{ 'form-choice-all': parent }">
+        <component :is="$props.switch ? SwitchRoot : CheckboxRoot" as-child v-slot="slot"
+            :id="id" v-bind="group ? { parent, value: typeof value === 'boolean' ? undefined : value } : {}"
             :model-value="mixed ? 'indeterminate' : checked" :disabled="unavailable" :required="required">
-            <input v-bind="{ ...$attrs, ...control.attributes($attrs) }" type="checkbox" class="form-choice-input"
-                :class="{ 'form-toggle': $props.switch }" :checked="checked"
-                :indeterminate.prop="mixed" :aria-readonly="readonly || undefined"
+            <input v-bind="attributes($attrs)" type="checkbox" class="form-choice-input"
+                :class="{ 'form-toggle': $props.switch }" :checked="'state' in slot ? slot.state === true : slot.checked"
+                :indeterminate.prop="'state' in slot && slot.state === 'indeterminate'" :aria-readonly="readonly || undefined"
                 :value="value ?? (trueValue === true ? 'on' : trueValue)"
-                @click="readonly && $event.preventDefault()" @change="change" @keydown.enter="enter">
+                @click.capture="protect" @change="change($event, 'state' in slot ? slot.state : slot.checked)" @keydown.enter="enter">
         </component>
         <UiIcon v-if="label || $slots.default || !control.labelId?.value" :name="icon ?? fieldIcon(control.name.value, 'confirm')" decorative />
         <span v-if="label || $slots.default"><slot>{{ label }}</slot></span>

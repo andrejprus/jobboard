@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-42",
+                    "icon": "smartphone",
+                    "text": "„Android“ programėlės 4.2 versijoje palieskite bendrą langelį, kad pažymėtumėte rodomas kategorijos profesijas ar pasirinktumėte visus pranešimus programėlėje. Brūkšnelis rodo dalinį pasirinkimą. Atnaujintą programėlę atsisiųskite iš jos puslapio."
+                },
+                {
                     "id": "android-professions-by-category",
                     "icon": "briefcase",
                     "text": "Profesijų sąrašas suskirstytas į kategorijas. Kiekvienoje jų pavadinimai prasideda didžiąja raide ir pateikiami abėcėlės tvarka. Palieskite norimas profesijas ir pritaikykite filtrus."

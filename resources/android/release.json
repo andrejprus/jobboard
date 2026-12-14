@@ -1,7 +1,7 @@
 {
-  "version": "4.1",
-  "code": 41,
+  "version": "4.2",
+  "code": 42,
   "certificate": "a8cce2d8fd44d04a9003bad5e40be917f7eba33202dbce5c93363d019ab14c8b",
   "bytes": 5588986,
-  "sha256": "9610af8cf33cd1c1cb90da666aaf94fb1cc0862524f0e67a58d5ef6741938e3e"
+  "sha256": "62eefc1cee55908ed28595bf9876627ffbb5ae484dc37fd37a6ac261c22ae00d"
 }

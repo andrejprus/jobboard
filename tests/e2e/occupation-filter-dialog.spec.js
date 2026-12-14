@@ -56,7 +56,8 @@ test('category picker loads a branch on demand, applies native IDs and discards 
     await modal.getByTestId('occupation-filter-apply').click();
     await expect(modal).toHaveCount(0);
     await expect.poll(() => pageAddress(page.url()).searchParams.getAll('category_ids[]')).toEqual([id]);
-    const applied = pageAddress(page.url());
+    const appliedUrl = page.url();
+    const applied = pageAddress(appliedUrl);
     expect(applied.searchParams.getAll('subcategory_ids[]').sort()).toEqual([...siblings].sort());
     expect(applied.searchParams.get('country_code')).toBe('AD');
 
@@ -72,7 +73,7 @@ test('category picker loads a branch on demand, applies native IDs and discards 
     await expect(child).not.toBeChecked();
     await modal.getByTestId('occupation-filter-cancel').click();
     await expect(page.getByTestId('occupation-filter-open')).toBeFocused();
-    await expect(page).toHaveURL(applied.href);
+    await expect(page).toHaveURL(appliedUrl);
 });
 
 test('phone drawer keeps focus and filters when a nested category search closes', async ({ page }) => {
@@ -100,7 +101,7 @@ test('phone drawer keeps focus and filters when a nested category search closes'
 
 test('location focus lists countries without duplicate guidance and company categories expand with the registry key', async ({ page }) => {
     await page.goto('/?lang=en');
-    const location = page.locator('.location-search-panel input[role="combobox"]').first();
+    const location = page.getByPlaceholder('City, region or country', { exact: true });
     await location.focus();
     await expect(location).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByRole('option', { name: 'Lithuania', exact: true })).toBeVisible();

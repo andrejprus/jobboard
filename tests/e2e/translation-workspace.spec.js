@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { sessionHeaders, signIn, selectInterfaceLanguage } from './helpers';
+import { sessionHeaders, signIn, selectInterfaceLanguage, waitForContentArrival } from './helpers';
 import { matchesPage } from './page-address';
 
 const workspace = '/admin/translations';
@@ -127,6 +127,8 @@ test('uses a responsive workspace and accessible controls on a narrow screen', a
     await signIn(page, 'admin', workspace);
     await expect(page.getByRole('heading', { name: 'Translation overview' })).toBeVisible();
     await expect(page.getByTestId('translation-enums')).toBeVisible();
+    await expect(page.getByTestId('page-total')).toBeVisible();
+    await waitForContentArrival(page);
     const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
     expect(widths.document).toBeLessThanOrEqual(widths.viewport);
     const audit = await new AxeBuilder({ page }).include('main')

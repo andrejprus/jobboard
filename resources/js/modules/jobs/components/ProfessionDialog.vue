@@ -2,6 +2,7 @@
 import { computed, provide, ref, useId, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
 import UiSkeleton from '@/components/feedback/UiSkeleton.vue';
+import FormCheckboxGroup from '@/components/forms/FormCheckboxGroup.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import InputSelections from '@/components/forms/InputSelections.vue';
@@ -66,7 +67,14 @@ const { rows, loading: pending, failed, hasMore, loadMore, retry } = useOptionSe
     { immediate: true },
 );
 
-const sections = computed(() => professionCategories(rows.value, language.current, t('components.professions.other')));
+// The results are paged. Only affect the displayed titles, including every ID behind a translated title.
+const optionId = (id: string) => headingId + '-option-' + id;
+const sections = computed(() => professionCategories(rows.value, language.current, t('components.professions.other'))
+    .map(group => ({
+        ...group,
+        values: group.items.flatMap(item => item.ids),
+        controls: group.items.map(item => optionId(item.id)).join(' '),
+    })));
 
 watch(() => language.current, () => { labels.value = {}; });
 watch(rows, results => {
@@ -84,6 +92,11 @@ function toggle(ids: string[], name: string, checked: boolean) {
             labels.value[id] = name;
         } else selected.value.delete(id);
     }
+}
+
+function selectSection(items: typeof rows.value, next: string[]) {
+    const wanted = new Set(next);
+    for (const { ids, name } of items) toggle(ids, name, ids.every(id => wanted.has(id)));
 }
 
 function apply() {
@@ -109,12 +122,18 @@ function apply() {
                 <InputSelections :items="items" @remove="toggle($event.ids, $event.label, false)" />
                 <section v-for="group in sections" :key="group.id" class="profession-category"
                     :aria-labelledby="headingId + '-' + group.id">
-                    <UiHeading as="h3" :id="headingId + '-' + group.id" class="profession-category-title ui-row">
-                        <UiIcon name="category" decorative /><bdi>{{ group.name }}</bdi>
-                    </UiHeading>
+                    <div class="profession-category-bar">
+                        <UiHeading as="h3" :id="headingId + '-' + group.id" class="profession-category-title ui-row">
+                            <UiIcon name="category" decorative /><bdi>{{ group.name }}</bdi>
+                        </UiHeading>
+                        <FormCheckboxGroup v-if="group.items.length > 1" :values="group.values"
+                            :model-value="group.values.filter(id => selected.has(id))"
+                            :all-label="t('components.professions.selectDisplayed')" :aria-controls="group.controls"
+                            :aria-describedby="headingId + '-' + group.id" @update:model-value="selectSection(group.items, $event)" />
+                    </div>
                     <ul class="profession-options" :aria-labelledby="headingId + '-' + group.id">
                         <li v-for="{ id, name, ids } in group.items" :key="id" class="occupation-choice" :data-selected="ids.some(value => selected.has(value))">
-                            <FormCheckbox icon="briefcase" :model-value="ids.every(value => selected.has(value))"
+                            <FormCheckbox :id="optionId(id)" icon="briefcase" :model-value="ids.every(value => selected.has(value))"
                                 :indeterminate="ids.some(value => selected.has(value)) && !ids.every(value => selected.has(value))"
                                 :label="name" :data-profession-id="id" @update:model-value="toggle(ids, name, $event)" />
                         </li>

@@ -368,9 +368,14 @@
         overflow-wrap: anywhere;
 
         > .ui-icon { color: var(--ui-color-text-secondary); }
-        &:has(> :checked) > .ui-icon { color: var(--ui-color-primary); }
+        &:has(> :is(:checked, :indeterminate)) > .ui-icon { color: var(--ui-color-primary); }
         &:has(> :enabled) { cursor: pointer; }
         &:has(> :disabled) { color: var(--ui-color-disabled); cursor: not-allowed; }
+    }
+
+    .form-choice-all {
+        grid-column: 1 / -1;
+        font-weight: var(--ui-weight-semibold);
     }
 
     .form-choice-input {

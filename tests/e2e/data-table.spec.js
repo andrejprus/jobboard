@@ -4,7 +4,7 @@ import { currentAccount, horizontalOverflow, signIn } from './helpers';
 import { publishFixtureVacancy } from './employer-helpers';
 
 test('employer can select a vacancy by keyboard in a custom mobile card and clear it in the table', async ({ browserName, page }) => {
-    const title = 'Table selection engineer ' + browserName;
+    const title = 'Table selection engineer ' + browserName + ' ' + crypto.randomUUID();
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, 'employer', '/employer/jobs');
     await publishFixtureVacancy(page, title);
@@ -37,7 +37,14 @@ test('administrator searches on the server, configures columns and confirms a se
     await move.press('Enter');
     await expect(move).toBeFocused();
     await expect(table.getByRole('columnheader').nth(1)).toHaveText('Name');
-    await page.getByRole('checkbox', { name: 'Status', exact: true }).uncheck();
+    const columns = page.getByRole('checkbox', { name: 'Show all columns', exact: true });
+    const status = page.getByRole('checkbox', { name: 'Status', exact: true });
+    await status.uncheck();
+    await expect(columns).toBeChecked({ indeterminate: true });
+    await columns.press('Space');
+    await expect(columns).toBeChecked();
+    await expect(status).toBeChecked();
+    await status.uncheck();
     await expect(table.getByRole('columnheader', { name: 'Status' })).toHaveCount(0);
     await move.press('Escape');
     await page.reload();

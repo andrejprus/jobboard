@@ -77,14 +77,14 @@ const columns = computed(() => [
     { key: 'workload', labelKey: 'employer.jobs.workload' },
     { key: 'actions', labelKey: 'common.ui.actions' },
 ]);
-const availableRows = computed(() => (data.value ?? []).filter((row) => jobBulkActions.some((name) => row.actions.includes(name))));
+const rowSelectable = (row) => jobBulkActions.some((name) => row.actions.includes(name));
+const availableRows = computed(() => (data.value ?? []).filter(rowSelectable));
 const selectedRows = computed(() => availableRows.value.filter((row) => selected.value.includes(row.id)));
 const availableBulkActions = computed(() => selectedRows.value.length
     ? jobBulkActions.filter((name) => selectedRows.value.every((row) => row.actions.includes(name))) : []);
 const bulkChoices = computed(() => [{ value: '', label: t('employer.ui.choose-an-action') }, ...availableBulkActions.value.map((name) => ({
     value: name, label: t(jobActionLabels[name]),
 }))]);
-const hasSelection = computed(() => selectedRows.value.length > 0);
 
 watch([search, state, priority, () => route.query.company_id], () => Object.assign(current, {
     search: search.value, lifecycle: state.value, priority: priority.value,
@@ -133,7 +133,6 @@ async function updated(message) {
     if (meta.value.last_page && page.value > meta.value.last_page) changePage(meta.value.last_page);
 }
 
-const rowSelectable = (row) => jobBulkActions.some((name) => row.actions.includes(name));
 const selectionLabel = (row) => t('employer.jobs.selectVacancy', undefined, { title: row.title });
 </script>
 
@@ -163,16 +162,15 @@ const selectionLabel = (row) => t('employer.jobs.selectVacancy', undefined, { ti
   <UiDataTable v-model:selected-ids="selected" table-key="employer.jobs" :layout="layout" card-grid-class="employer-job-cards"
     :columns="columns" :rows="data ?? []" :caption="t('employer.ui.company-vacancies')"
     :loading="loading && !refreshing" :refreshing="refreshing" :stale="stale" :error="error" :error-state="errorState"
-    :selectable="canManage" :can-select="rowSelectable" :selection-label="selectionLabel"
+    :selectable="canManage" :can-select="rowSelectable" :selection-label="selectionLabel" :select-page-label="t('employer.jobs.selectPage')"
     :sort="{ key: sort, dir: direction }" :page="meta.current_page ?? page" :page-size="perPage" :last-page="meta.last_page ?? 1" :total="meta.total ?? null"
     :empty-title="t('employer.ui.no-vacancies-found')" @retry="refresh" @sort="pickSort($event.key, $event.dir)" @update:page="changePage">
-    <template #selection="{ allSelected, togglePage, disabled }">
-      <UiButton icon="verification" variant="secondary" :disabled="disabled" @click="togglePage(!allSelected)">{{ t(allSelected ? 'employer.jobs.clearSelection' : 'employer.jobs.selectPage') }}</UiButton>
-      <UiText inherit v-if="hasSelection" role="status" class="text-sm text-secondary">{{ t('employer.jobs.selectionCount', undefined, { count: selectedRows.length }) }}</UiText>
-      <FormField icon="jobs" v-if="hasSelection" id="job-management-bulk" :label="t('employer.jobs.bulkAction')">
+    <template #selection-count="{ count }">{{ t('employer.jobs.selectionCount', undefined, { count }) }}</template>
+    <template #bulk="{ count, disabled }">
+      <FormField icon="jobs" v-if="count" id="job-management-bulk" :label="t('employer.jobs.bulkAction')">
         <FormSelect v-model="groupedAction" :options="bulkChoices" :disabled="disabled || !availableBulkActions.length" />
       </FormField>
-      <UiButton icon="confirm" v-if="hasSelection" :disabled="disabled || !groupedAction" @click="startBulk">{{ t('common.ui.apply-action') }}</UiButton>
+      <UiButton icon="confirm" v-if="count" :disabled="disabled || !groupedAction" @click="startBulk">{{ t('common.ui.apply-action') }}</UiButton>
     </template>
     <template #cell-title="{ row }">
       <JobManagementTitle :row="row" :to="scoped(pagePath('employer.jobs.show', { id: row.id }))" />

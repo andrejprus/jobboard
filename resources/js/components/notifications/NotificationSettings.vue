@@ -5,6 +5,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, ref, watch } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import FormCheckboxGroup from '@/components/forms/FormCheckboxGroup.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { DigestFrequency } from '@/generated/enums';
@@ -18,7 +19,9 @@ import type { AccountResponse } from '@/types/openapi.generated';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { loadNotificationPreferences, updateNotificationPreferences } from '@/modules/notifications/api';
-import { categories, notificationCategories, type NotificationAudience, type NotificationPreferences } from '@/modules/notifications/types';
+import {
+    categories, notificationCategories, type NotificationAudience, type NotificationCategory, type NotificationPreferences,
+} from '@/modules/notifications/types';
 
 const props = defineProps<{ audience: NotificationAudience }>();
 const auth = useAuthStore();
@@ -31,6 +34,14 @@ const frequencies = computed(() => [
     { value: DigestFrequency.Weekly, label: t('enums.digest_frequency.weekly.label') },
 ]);
 const draft = ref<NotificationPreferences | null>(null);
+const inAppCategories = computed<NotificationCategory[]>({
+    get: () => categories.filter(category => draft.value?.in_app[category]),
+    set(selected) {
+        const preferences = draft.value?.in_app;
+        if (!preferences) return;
+        for (const category of categories) preferences[category] = selected.includes(category);
+    },
+});
 const queryKey = computed(() => ['notification-preferences', accountId.value, props.audience] as const);
 const { data, isPending: loading, error: loadError, refetch } = useQuery({
     queryKey,
@@ -98,10 +109,11 @@ defineExpose({ dirty, saving });
         <UiForm :validation-route="audience === 'employer' ? 'audience.employer.notifications.preferences.update' : 'audience.candidate.notifications.preferences.update'" :validation-values="draft" v-else-if="draft" class="ui-editor-form" @submit="mutate({ key: queryKey, preferences: draft })">
             <FormGroup class="ui-editor-group space-y-2" icon="category" :legend="t('notifications.preferences.inApp')" :disabled="saving" @change="reset()">
                 <p class="text-sm text-secondary">{{ t('notifications.preferences.inAppHint') }}</p>
-                <div class="ui-editor-grid">
-                    <FormCheckbox icon="notifications" v-for="category in categories" :key="category" v-model="draft.in_app[category]"
-                        :label="t(notificationCategories[category].label)" />
-                </div>
+                <FormCheckboxGroup v-model="inAppCategories" :values="categories" :disabled="saving"
+                    icon="notifications" :all-label="t('notifications.category.all')" class="ui-editor-grid">
+                    <FormCheckbox v-for="category in categories" :key="category" :value="category"
+                        :icon="notificationCategories[category].icon" :label="t(notificationCategories[category].label)" />
+                </FormCheckboxGroup>
             </FormGroup>
             <FormGroup class="ui-editor-group space-y-2" icon="email" :legend="t('common.ui.email')" :disabled="saving" @change="reset()">
                 <FormField name="search_digest" :label="t('notifications.preferences.digest')" :description="t('notifications.preferences.digestHint')">

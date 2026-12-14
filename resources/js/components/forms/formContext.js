@@ -1,6 +1,8 @@
 import { computed, inject, useId } from 'vue';
 
 export const formFieldKey = Symbol('form field');
+/** @type {import('vue').InjectionKey<ReturnType<typeof useFormControl> & { excluded: Map<symbol, unknown>, sync: (value: unknown, checked: boolean) => void }>} */
+export const checkboxGroupKey = Symbol('checkbox group');
 export const selectSearchKey = Symbol('searchable select');
 
 /** @type {import('vue').PropType<string | number | boolean | null>} */

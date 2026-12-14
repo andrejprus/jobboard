@@ -9,11 +9,12 @@ import {
     columnFilteringFeature, columnOrderingFeature, columnPinningFeature, columnVisibilityFeature, functionalUpdate, globalFilteringFeature,
     rowPaginationFeature, rowSelectionFeature, rowSortingFeature, tableFeatures, useTable,
 } from '@tanstack/vue-table';
-import { computed, onScopeDispose, ref, useSlots, watch } from 'vue';
+import { computed, onScopeDispose, ref, useId, useSlots, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import StateBlock from '../feedback/StateBlock.vue';
 import UiErrorState from '../feedback/UiErrorState.vue';
 import FormCheckbox from '../forms/FormCheckbox.vue';
+import FormCheckboxGroup from '../forms/FormCheckboxGroup.vue';
 import FormField from '../forms/FormField.vue';
 import FormSelect from '../forms/FormSelect.vue';
 import UiIcon from '../icons/UiIcon.vue';
@@ -57,9 +58,11 @@ const props = defineProps({
     selectionLimit: Number,
     rowLabel: Function,
     selectionLabel: Function,
+    selectPageLabel: String,
     bulkActions: { type: Array, default: () => [] },
 });
 const slots = useSlots();
+const contentId = useId();
 const selectedIds = defineModel('selectedIds', { type: Array, default: () => [] });
 const emit = defineEmits(['sort', 'update:page', 'apply-query', 'bulk-action', 'retry']);
 const { text: t } = useLanguageStore();
@@ -89,7 +92,7 @@ const sortable = computed(() => props.sort?.key ? [{ id: props.sort.key, desc: p
 const pagination = computed(() => ({ pageIndex: props.page - 1, pageSize: props.pageSize }));
 const rowId = (row) => row[props.rowKey];
 const hasRowId = (id) => typeof id === 'string' && id !== '' || typeof id === 'number' && Number.isFinite(id);
-const tableRowId = (id) => `row:${id}`;
+const tableRowId = (id) => `row:${typeof id}:${id}`;
 const rowSelection = computed(() => Object.fromEntries(selectedIds.value.filter(hasRowId).map((id) => [tableRowId(id), true])));
 const state = computed(() => ({
     sorting: sortable.value,
@@ -167,22 +170,25 @@ function sortedDirection(column) {
 
 const eligibleRows = computed(() => modelRows.value.filter((row) => row.getCanSelect()));
 const selectedRows = computed(() => eligibleRows.value.filter((row) => row.getIsSelected()));
-const pageSelected = computed(() => eligibleRows.value.length > 0
-    && selectedRows.value.length >= Math.min(props.selectionLimit ?? eligibleRows.value.length, eligibleRows.value.length));
 const selectedCount = computed(() => selectedRows.value.length);
 const selectedPageIds = computed(() => selectedRows.value.map((row) => rowId(row.original)));
+const limitReached = computed(() => props.selectionLimit != null && selectedCount.value >= props.selectionLimit);
+const eligibleIds = computed(() => eligibleRows.value.map((row) => rowId(row.original)));
+const pageSelected = computed(() => eligibleRows.value.length > 0 && (limitReached.value || selectedCount.value === eligibleRows.value.length));
 const selectionText = (count) => t('components.table.selected', undefined, { count: defaults.value.table.number(count) });
 const rowName = (row) => props.rowLabel?.(row) ?? row[primary.value?.key] ?? rowId(row);
 const selectRowLabel = (row) => props.selectionLabel?.(row)
     ?? t('components.table.selectRow', undefined, { row: rowName(row) });
-const selectionDisabled = (row) => mutationsLocked.value || (props.selectionLimit != null && selectedCount.value >= props.selectionLimit && !row.getIsSelected());
+const selectionDisabled = (row) => mutationsLocked.value || (limitReached.value && !row.getIsSelected());
 function toggleRow(row, checked) {
     if (row.getCanSelect() && !selectionDisabled(row)) row.toggleSelected(checked);
 }
-function togglePage(checked) {
+function selectPageIds(ids) {
     if (mutationsLocked.value || !props.selectable) return;
-    table.setRowSelection(checked
-        ? Object.fromEntries(eligibleRows.value.slice(0, props.selectionLimit).map(({ id }) => [id, true])) : {});
+    table.setRowSelection(Object.fromEntries(ids.map((id) => [tableRowId(id), true])));
+}
+function togglePage(checked) {
+    selectPageIds(checked ? eligibleIds.value : []);
 }
 const confirmation = ref(null);
 
@@ -232,9 +238,12 @@ function confirmBulk() {
     <div v-if="hasSelection || hasTools() || hasSortMenu()" class="ui-table-toolbar" :data-selecting="selectedCount > 0 || undefined">
       <div v-if="hasSelection" class="ui-table-selection" data-test="table-selection">
         <slot name="selection" :all-selected="pageSelected" :count="selectedCount" :toggle-page="togglePage" :disabled="mutationsLocked">
-          <FormCheckbox icon="lucide:list-checks" data-test="select-page" :model-value="pageSelected" :indeterminate="selectedCount > 0 && !pageSelected"
-            :disabled="mutationsLocked" :label="t('components.table.selectPage')" @update:model-value="togglePage" />
-          <span role="status" class="ui-table-selected-count" :class="{ 'sr-only': !selectedCount }">{{ selectionText(selectedCount) }}</span>
+          <FormCheckboxGroup icon="lucide:list-checks" data-test="select-page" :aria-controls="contentId" :model-value="selectedPageIds"
+            :values="limitReached ? selectedPageIds : eligibleIds" :label="caption" :all-label="selectPageLabel ?? t('components.table.selectPage')"
+            :disabled="mutationsLocked" @update:model-value="selectPageIds" />
+          <span role="status" class="ui-table-selected-count" :class="{ 'sr-only': !selectedCount }">
+            <slot name="selection-count" :count="selectedCount">{{ selectionText(selectedCount) }}</slot>
+          </span>
         </slot>
         <slot name="bulk" :ids="selectedPageIds" :count="selectedCount" :disabled="mutationsLocked" />
         <template v-if="selectedCount">
@@ -256,7 +265,7 @@ function confirmBulk() {
       :disabled="mutationsLocked" @update:open="confirmation = null" @confirm="confirmBulk">
       <slot name="bulk-confirmation" :action="confirmation.action.key" :count="confirmation.ids.length" />
     </UiConfirmDialog>
-    <UiTableContent :rows="showRows ? modelRows : []" :columns="visibleColumns" :column-attributes="columnAttributes"
+    <UiTableContent :id="contentId" :rows="showRows ? modelRows : []" :columns="visibleColumns" :column-attributes="columnAttributes"
       :caption="caption" :pinned="activePin" :sticky-header="stickyHeader" :cards="cards" :card-grid-class="cardGridClass"
       :skeleton="loading && !$slots.loading" :selectable="selectable" :label="label" :row-name="rowName">
       <template #heading>

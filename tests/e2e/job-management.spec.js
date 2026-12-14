@@ -66,7 +66,7 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
     await expect(page.getByRole('combobox', { name: 'Vacancy', exact: true })).toHaveValue(String(first.id));
     await page.goBack();
 
-    await main.getByRole('button', { name: 'Select vacancies on this page', exact: true }).click();
+    await main.getByRole('checkbox', { name: 'Select vacancies on this page', exact: true }).check();
     await main.getByLabel('Bulk action', { exact: true }).selectOption('pause');
     await main.getByRole('button', { name: 'Apply action', exact: true }).click();
     const bulk = responseFor(page, 'POST', '/api/v1/employer/jobs/bulk-actions');

@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "checkbox-groups",
+                    "icon": "tasks",
+                    "text": "Vienu langeliu galite pažymėti visas rodomas tos pačios kategorijos profesijas, lentelės puslapio įrašus ar ataskaitos rodiklius. Brūkšnelis reiškia, kad pažymėta tik dalis. Dar kartą spustelėję tokį langelį pažymėsite visą grupę."
+                },
+                {
                     "id": "professions-by-category",
                     "icon": "briefcase",
                     "text": "Rinkdamiesi profesiją matysite kategorijas. Kiekvienoje kategorijoje profesijos išdėstytos pagal pasirinktos kalbos abėcėlę ir prasideda didžiąja raide. Galite ieškoti pagal pavadinimą ir pažymėti kelias profesijas."

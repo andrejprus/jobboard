@@ -13,6 +13,7 @@ import { formatNumber } from '@/localization/format';
 import { errorMessage } from '@/localization/apiErrors';
 import { TranslationDomain, TranslationPermission, TranslationStatus, TranslationTransition, translationTransitions } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import FormCheckboxGroup from '@/components/forms/FormCheckboxGroup.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
@@ -62,7 +63,8 @@ const bulkWorking = ref(false);
 const result = ref('');
 const failure = ref('');
 const cancellation = new AbortController();
-const rootKey = computed(() => ['admin', (auth.user as { id: number } | null)?.id, language.current, 'translation-workspace'] as const);
+const userId = computed(() => (auth.user as { id: number } | null)?.id);
+const rootKey = computed(() => ['admin', userId.value, language.current, 'translation-workspace'] as const);
 const overview = useQuery({
     queryKey: computed(() => [...rootKey.value, 'overview'] as const),
     queryFn: ({ signal }) => workspaceApi.overview(signal),
@@ -170,10 +172,23 @@ const columns = [
 ];
 const canSeeEnums = computed(() => Boolean(current.value?.coverage?.[TranslationDomain.Enums]));
 const allowedBatchActions = computed(() => (Object.keys(batchLabels) as BulkTransition[]).filter((action) => auth.can(translationTransitions[action].permission)));
-const selectedRows = computed(() => (workspace.data.value?.data ?? []).filter(({ key }) => selectedKeys.value.includes(key)));
+const canSelectForMachine = (row: TranslationRow) => auth.can(TranslationPermission.MachineTranslate)
+    && (row.status === TranslationStatus.Missing || row.status === TranslationStatus.Outdated);
+const eligibleRows = computed(() => (workspace.data.value?.data ?? []).filter(row =>
+    allowedBatchActions.value.some(action => eligible(row, action)) || canSelectForMachine(row)));
+const eligibleKeys = computed(() => eligibleRows.value.map(({ key }) => key));
+const selectionLocked = computed(() => bulkWorking.value || workspace.isFetching.value || Boolean(workspace.error.value));
+const selectedRows = computed(() => eligibleRows.value.filter(({ key }) => selectedKeys.value.includes(key)));
 const selectionCount = computed(() => selectedRows.value.length);
 const availableBatchActions = computed(() => allowedBatchActions.value.filter((action) => selectedRows.value.every((row) => eligible(row, action))));
-const allPageRows = computed(() => (workspace.data.value?.data.length ?? 0) > 0 && selectionCount.value === workspace.data.value?.data.length);
+const incompatibleSelection = computed(() => !availableBatchActions.value.length && !selectedRows.value.every(canSelectForMachine));
+const batchCurrent = computed(() => {
+    const batch = bulkConfirmation.value;
+    if (!batch || batch.locale !== locale.value || !availableBatchActions.value.includes(batch.action)
+        || batch.items.length !== selectionCount.value) return false;
+    const revisions = new Map(selectedRows.value.map(row => [row.key, row.revision]));
+    return batch.items.every(item => revisions.get(item.key) === item.expected_revision);
+});
 
 watch(languages, (items) => {
     if (!items.some(({ code }) => code === locale.value)) {
@@ -187,7 +202,13 @@ watch([locale, () => filters.domain, () => filters.group, () => filters.status, 
     page.value = 1;
     selectedKeys.value = [];
 }, { flush: 'sync' });
-watch(page, () => { selectedKeys.value = []; }, { flush: 'sync' });
+watch([page, userId], () => { selectedKeys.value = []; }, { flush: 'sync' });
+watch(eligibleKeys, (keys) => {
+    if (selectedKeys.value.length) selectedKeys.value = selectedKeys.value.filter(key => keys.includes(key));
+});
+watch([batchCurrent, bulkWorking], ([valid, working]) => {
+    if (!valid && !working) bulkConfirmation.value = null;
+});
 onScopeDispose(() => cancellation.abort());
 
 function setQueue(domain = '', status = '') {
@@ -213,14 +234,8 @@ function update(publicChanged: boolean) {
     refreshWorkspace();
     if (publicChanged) void language.refresh();
 }
-function chooseAll(checked: boolean) {
-    selectedKeys.value = checked ? (workspace.data.value?.data ?? []).map(({ key }) => key) : [];
-}
-function chooseRow(key: string, checked: boolean) {
-    selectedKeys.value = checked ? [...new Set([...selectedKeys.value, key])] : selectedKeys.value.filter((value) => value !== key);
-}
 function requestBatch(action: BulkTransition) {
-    if (bulkWorking.value || !selectionCount.value || !availableBatchActions.value.includes(action)) return;
+    if (selectionLocked.value || !selectionCount.value || !availableBatchActions.value.includes(action)) return;
     failure.value = '';
     bulkConfirmation.value = {
         action, locale: locale.value, items: selectedRows.value.map(({ key, revision }) => ({ key, expected_revision: revision })),
@@ -229,7 +244,7 @@ function requestBatch(action: BulkTransition) {
 
 async function applyBatch() {
     const batch = bulkConfirmation.value;
-    if (!batch || bulkWorking.value || !selectionCount.value || !availableBatchActions.value.includes(batch.action) || batch.locale !== locale.value) return;
+    if (!batch || selectionLocked.value || !batchCurrent.value) return;
     const { action, items } = batch;
     bulkWorking.value = true;
     result.value = '';
@@ -352,32 +367,31 @@ async function openEnumEditor(key: string) {
         </UiCard>
       </UiRegion>
 
-      <UiCard v-if="allowedBatchActions.length && workspace.data.value?.data.length" as="section" :aria-label="t('admin.translations.bulkActions')">
+      <UiCard v-if="eligibleKeys.length" as="section" :aria-label="t('admin.translations.bulkActions')">
         <UiRegion class="ui-cluster gap-3">
-          <FormCheckbox icon="languages" id="translation-select-page" :model-value="allPageRows" :indeterminate="selectionCount > 0 && !allPageRows"
-            :label="t('admin.translations.selectPage')" :disabled="bulkWorking" @update:model-value="chooseAll" />
+          <FormCheckboxGroup icon="languages" id="translation-select-page" aria-controls="translation-entries" v-model="selectedKeys" :values="eligibleKeys"
+            :label="t('navigation.admin.translations')" :all-label="t('admin.translations.selectPage')" :disabled="selectionLocked" />
           <UiText inherit v-if="selectionCount" class="text-sm text-secondary" role="status">
             {{ t('admin.translations.selected', undefined, { count: count(selectionCount) }) }}
           </UiText>
           <template v-if="selectionCount">
-            <UiButton icon="settings" v-for="action in availableBatchActions" :key="action" variant="secondary" size="sm" :disabled="bulkWorking"
+            <UiButton icon="settings" v-for="action in availableBatchActions" :key="action" variant="secondary" size="sm" :disabled="selectionLocked"
               aria-haspopup="dialog" @click="requestBatch(action)">{{ t(batchLabels[action]) }}</UiButton>
-            <UiText inherit v-if="!availableBatchActions.length" class="text-sm text-secondary">{{ t('admin.translations.incompatibleSelection') }}</UiText>
+            <UiText inherit v-if="incompatibleSelection" class="text-sm text-secondary">{{ t('admin.translations.incompatibleSelection') }}</UiText>
           </template>
         </UiRegion>
       </UiCard>
 
-      <UiDataTable table-key="admin.translation-workspace" v-model:page="page" :columns="columns" :rows="workspace.data.value?.data ?? []" row-key="key"
+      <UiDataTable id="translation-entries" table-key="admin.translation-workspace" v-model:page="page" :columns="columns" :rows="workspace.data.value?.data ?? []" row-key="key"
         :caption="t('navigation.admin.translations')" :last-page="workspace.data.value?.meta.last_page ?? 1"
         :total="workspace.data.value?.meta.total" :loading="workspace.isFetching.value"
         :error="workspace.error.value ? errorMessage(workspace.error.value) : ''" :empty-title="t('admin.translations.empty')"
         :empty-message="t('admin.translations.emptyHelp')" @retry="workspace.refetch()">
         <template #cell-key="{ row }">
           <UiRegion class="space-y-1">
-            <FormCheckbox icon="languages" v-if="allowedBatchActions.length" :id="`translation-select-${translation(row).key}`"
-              :model-value="selectedKeys.includes(translation(row).key)" :disabled="bulkWorking"
-              :aria-label="t('admin.translations.selectKey', undefined, { key: translation(row).key })"
-              @update:model-value="chooseRow(translation(row).key, $event)">
+            <FormCheckbox icon="languages" v-if="eligibleKeys.length" :id="`translation-select-${translation(row).key}`"
+              v-model="selectedKeys" :value="translation(row).key" :disabled="selectionLocked || !eligibleKeys.includes(translation(row).key)"
+              :aria-label="t('admin.translations.selectKey', undefined, { key: translation(row).key })">
               <UiText as="bdi" inherit class="break-all font-medium">{{ translation(row).key }}</UiText>
             </FormCheckbox>
             <UiText as="bdi" inherit v-else class="block break-all font-medium">{{ translation(row).key }}</UiText>
@@ -411,7 +425,7 @@ async function openEnumEditor(key: string) {
     <TranslationProviderSettings v-if="providerSettings" @close="providerSettings = false" />
     <UiConfirmDialog v-if="bulkConfirmation" open :title="t(batchLabels[bulkConfirmation.action])"
       :description="[current?.name, t('admin.translations.batchDescription', undefined, { count: count(bulkConfirmation.items.length) })].filter(Boolean).join(' · ')"
-      :error="failure" :loading="bulkWorking" :disabled="!selectionCount || !availableBatchActions.includes(bulkConfirmation.action) || bulkConfirmation.locale !== locale"
+      :error="failure" :loading="bulkWorking" :disabled="selectionLocked || !batchCurrent"
       :close-on-confirm="false" @confirm="applyBatch" @cancel="bulkConfirmation = null" />
   </UiRegion>
 </template>

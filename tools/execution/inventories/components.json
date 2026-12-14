@@ -372,6 +372,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/FormCheckboxGroup.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/forms/FormClearButton.vue",
     "kind": "Общий",
     "typed": false,
