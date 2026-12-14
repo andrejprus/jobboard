@@ -51,7 +51,7 @@ final class UztGeographyTest extends TestCase
         $this->assertSame([$one->id], $search->page(['city_id' => $city->id], 1)->pluck('id')->all());
         $this->assertSame(0, $search->page(['region_id' => $kaunas->id, 'city_id' => $city->id], 1)->total());
         $this->assertNull($search->page(['country_code' => 'LV', 'region_id' => $vilnius->id], 1));
-        $this->assertNull($search->page($filters + ['work_mode' => 'remote'], 1));
+        $this->assertSame(0, $search->page($filters + ['work_mode' => 'remote'], 1)->total());
         $url = '/api/v1/public/jobs?'.http_build_query($filters);
         $this->getJson($url)->assertOk()->assertJsonPath('uzt.total', 5)->assertJsonMissing(['municipality' => 'Kauno miesto sav.']);
         $this->getJson($url.'&city_id='.$city->id)->assertOk()->assertJsonPath('uzt.total', 1)

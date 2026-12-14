@@ -41,6 +41,7 @@ final class NvaFeed
                     'number' => $row['Vakances_Nr'], 'original_id' => $match[1], 'title' => $row['Vakances_nosaukums'],
                     'location' => $row['Vieta'], 'category' => $row['Vakances_kategorija'], 'employer' => null,
                     'pay_min' => $row['Alga_no'], 'pay_max' => $row['Alga_lidz'],
+                    'facts' => ExternalVacancyFacts::extract('LV', $row),
                     'published_on' => $row['Aktualizacijas_datums'], 'expires_on' => $row['Pieteiksanas_termins'],
                 ];
             }

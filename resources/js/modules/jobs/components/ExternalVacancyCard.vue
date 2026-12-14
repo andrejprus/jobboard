@@ -39,6 +39,11 @@ const deadline = computed(() => new Date(props.item.expires_on).toLocaleDateStri
                 <span v-if="basis">{{ basis }}</span>
             </div>
         </header>
+        <ul v-if="item.filter_labels?.length" class="external-job-details">
+            <li v-for="label in item.filter_labels" :key="label" class="wrap-anywhere rounded-md bg-surface-muted px-2 py-1 text-sm">
+                {{ label }}
+            </li>
+        </ul>
         <p v-if="'summary' in item && item.summary" :lang="locale" class="external-job-summary">{{ item.summary }}</p>
         <footer class="external-job-footer">
             <div class="external-job-details">

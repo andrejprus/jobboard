@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
 
 /**
  * @property PartnerFeed $feed
+ * @property array<string, mixed>|null $facts
  * @property string $number
  * @property string $original_id
  * @property string $title
@@ -40,7 +41,7 @@ final class PartnerVacancy extends Model
 
     protected function casts(): array
     {
-        return ['feed' => PartnerFeed::class];
+        return ['feed' => PartnerFeed::class, 'facts' => 'array'];
     }
 
     protected static function booted(): void

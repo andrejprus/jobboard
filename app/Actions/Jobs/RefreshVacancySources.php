@@ -23,7 +23,7 @@ final readonly class RefreshVacancySources
             $hour = now('UTC')->format('YmdH');
             // A retry only repeats failed sources. Never reuse a result across UTC hours.
             foreach (['LT', PartnerFeed::Nva->value, PartnerFeed::JobStream->value] as $country) {
-                $key = "jobs:sources:{$country}:{$hour}";
+                $key = "jobs:sources:v2:{$country}:{$hour}";
                 try {
                     $result[$country] = Cache::remember($key, 7200, function () use ($country) {
                         $stats = $country === 'LT' ? $this->uzt->handle() : $this->partners->handle(PartnerFeed::from($country));

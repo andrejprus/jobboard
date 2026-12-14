@@ -41,6 +41,15 @@ final class UztFeedTest extends TestCase
             'ar_aktuali_siandien' => '1',
             'statusas' => 'sukurta',
             'ar_uzpildyta' => '0',
+            'kontrakto_tipas' => 'Neterminuota',
+            'darbo_vietu_skaicius' => 1,
+            'reik_darbo_patirtis' => 0,
+            'reik_gebejimai' => null,
+            'reik_issilavinimo_pav' => null,
+            'reik_kompetencijos_lt' => null,
+            'ar_apgyvendina' => '0',
+            'ar_apmoka_keliones' => '0',
+            'ar_maitina' => '0',
         ];
     }
 

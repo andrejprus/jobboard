@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
+ * @property array<string, mixed>|null $facts
  * @property string $number
  * @property string $title
  * @property string $employer
@@ -34,7 +35,12 @@ final class UztVacancy extends Model
     public const GEOGRAPHY_REVISION = 'uzt:municipalities:revision';
 
     protected $fillable = ['number', 'profession_id', 'lpk', 'title', 'employer', 'municipality', 'summary',
-        'pay', 'pay_basis', 'currency', 'published_on', 'expires_on', 'listed'];
+        'pay', 'pay_basis', 'currency', 'published_on', 'expires_on', 'listed', 'facts'];
+
+    protected function casts(): array
+    {
+        return ['facts' => 'array'];
+    }
 
     protected static function booted(): void
     {

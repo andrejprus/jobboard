@@ -2482,6 +2482,7 @@ export type PartnerResults = {
 
 export type PartnerVacancy = {
     "number": string;
+    "filter_labels"?: Array<string>;
     "country_id"?: number | null;
     "region_id"?: number | null;
     "city_id"?: number | null;
@@ -3535,6 +3536,7 @@ export type UztResults = {
 
 export type UztVacancy = {
     "number": string;
+    "filter_labels"?: Array<string>;
     "title": string;
     "employer": string;
     "municipality": string;

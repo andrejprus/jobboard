@@ -21,6 +21,7 @@ final class UztVacancyResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'filter_labels' => $this->resource->getAttribute('filter_labels') ?? [],
             'number' => $this->number, 'title' => $this->title, 'employer' => $this->employer, 'municipality' => $this->municipality,
             'summary' => $this->summary, 'expires_on' => $this->expires_on, 'lpk' => $this->lpk, 'sodra_k6' => LpkCode::k6($this->lpk),
             'pay' => $this->pay === null ? null : (string) $this->pay, 'pay_basis' => $this->pay_basis, 'currency' => $this->currency,

@@ -5,17 +5,16 @@ namespace App\Models\Jobs;
 use App\Actions\Jobs\IndexAdditionalCategories;
 use App\Actions\Jobs\IndexJobCertifications;
 use App\Actions\Jobs\IndexSkillPriorities;
-use App\Models\JobCategories\JobCertificationLink;
-use App\Services\JobCategories\ReferenceCatalog;
-use App\Models\JobCategories\Category;
-use App\Models\JobCategories\JobCategoryLink;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\ApplicationMethod;
 use App\Enums\Jobs\JobContactVisibility;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobCategoryLink;
+use App\Models\JobCategories\JobCertificationLink;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Observers\Seo\JobFormIndexingObserver;
 use App\Services\ContentManagement\RichTextDocument;
+use App\Services\JobCategories\ReferenceCatalog;
 use App\Support\Jobs\ApplicationDeadline;
 use App\Support\SalaryAmounts;
 use Database\Factories\Jobs\JobFormDetailsFactory;
@@ -24,6 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Arr;
 
 /**
@@ -63,6 +63,12 @@ class JobFormDetails extends Model
         });
         static::saving(static function (self $model): void {
             if ($model->isDirty('data')) {
+                $data = $model->data;
+                $hours = $data['conditions']['weekly_hours'] ?? null;
+                if (is_string($hours) && is_numeric($hours) && $hours > 0 && $hours <= 168) {
+                    $data['conditions']['weekly_hours'] = $hours + 0;
+                    $model->data = $data;
+                }
                 $model->forceFill(SalaryAmounts::jobForm($model->data ?? []));
                 $model->setAttribute('application_deadline_micros', ApplicationDeadline::filterTimestamp(
                     $model->data['conditions']['application_deadline'] ?? null,
@@ -106,6 +112,12 @@ class JobFormDetails extends Model
             ->orderByPivot('required', 'desc')->orderByPivot('certification_id');
     }
 
+    /** @return BelongsToMany<ReferenceEntry, $this, JobCertificationLink> */
+    public function requiredCertifications(): BelongsToMany
+    {
+        return $this->visibleCertifications()->wherePivot('required', true);
+    }
+
     /** @return BelongsTo<JobListing, $this> */
     public function job(): BelongsTo
     {
@@ -139,8 +151,8 @@ class JobFormDetails extends Model
     /** @param Builder<self> $query */
     public function scopeWithOccupation(Builder $query): void
     {
-        $visible = static fn ($entries) => $entries->select(['id','kind','code','name','active','labels'])
-            ->where('active',true)->withoutInactiveAncestors();
+        $visible = static fn ($entries) => $entries->select(['id', 'kind', 'code', 'name', 'active', 'labels'])
+            ->where('active', true)->withoutInactiveAncestors();
         $query->with(['profession' => $visible, 'subcategory' => $visible,
             'specialization' => static fn ($entries) => $visible($entries)->addSelect('parent_id')
                 ->with('broaderLinks:occupation_id,reference_id')]);

@@ -91,6 +91,23 @@ final class UztGeography
         $query->whereIn('municipality', $names);
     }
 
+    /** @param Builder<UztVacancy> $query
+     * @param list<int|string> $cityIds */
+    public function withinCities(Builder $query, array $cityIds, ?int $regionId = null): void
+    {
+        $country = $this->lithuania();
+        $selected = array_fill_keys($cityIds, true);
+        $names = [];
+        if ($country && $selected) {
+            foreach ($this->locations($country, $regionId) as $name => [, $city]) {
+                if ($city !== null && isset($selected[$city])) {
+                    $names[] = $name;
+                }
+            }
+        }
+        $query->whereIn('municipality', $names);
+    }
+
     /**
      * Only the external totals are shared. Always resolve active geography live,
      * including direct edits that did not publish a geography revision.

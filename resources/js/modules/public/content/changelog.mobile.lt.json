@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-18",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 1.8 versiją. Darbo paieškoje pasirinkite darbo krūvį, atlygio rūšį ar reikiamas kalbas. Šie filtrai taikomi ir skelbimams iš kitų šaltinių."
+                },
+                {
                     "id": "android-release-17",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 1.7 versiją. Vienoje darbdavio paskyroje galite kurti ir atskirai tvarkyti kelias įmones."

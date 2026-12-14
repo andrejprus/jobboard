@@ -6,6 +6,8 @@ use App\Enums\JobCategories\ReferenceKind;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\UztVacancy;
 use App\Services\JobCategories\LpkCode;
+use App\Services\Jobs\ExternalVacancyFacts;
+use App\Services\Jobs\ExternalVacancyProjection;
 use App\Services\Jobs\UztFeed;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +16,7 @@ use RuntimeException;
 
 final class ImportUztVacancies
 {
-    public function __construct(private UztFeed $feed) {}
+    public function __construct(private UztFeed $feed, private ExternalVacancyProjection $projection, private BackfillExternalVacancyFacts $archive) {}
 
     public function refreshIfDue(): void
     {
@@ -82,6 +84,7 @@ final class ImportUztVacancies
             ->where('active', true)->withoutInactiveAncestors()->whereIn('code', $codes)->pluck('id', 'code');
         foreach ($items as &$item) {
             $item['profession_id'] = $ids->get($item['lpk']);
+            $item['facts'] = $this->projection->encode('LT', $item);
             if ($item['profession_id'] === null) {
                 $item['lpk'] = null;
             }
@@ -99,6 +102,7 @@ final class ImportUztVacancies
 
             $hidden = UztVacancy::query()->where('listed', true)
                 ->whereNotIn('number', array_column($items, 'number'))->update(['listed' => false]);
+            $this->archive->handle(null);
             // Bulk writes do not fire individual model events.
             UztVacancy::invalidateGeography();
 
@@ -144,6 +148,7 @@ final class ImportUztVacancies
         $intro = preg_split('~\b(?:kontakt\w*|telefon\w*|tel\b|skambin\w*|kreiptis|siųs\w*|el\.\s*p|CV\b|www\.|https?://)|\S+@|\+?\d[\s().-]*(?:\d[\s().-]*){6}~iu', $description, 2)[0] ?? '';
 
         return [
+            'facts' => ExternalVacancyFacts::extract('LT', $row),
             'number' => $row['darbo_vietos_id'], 'title' => $title, 'employer' => $employer, 'municipality' => $municipality,
             'lpk' => LpkCode::k6($code) !== null ? $code : null,
             'summary' => Str::limit(trim($intro), 280, '…', preserveWords: true),

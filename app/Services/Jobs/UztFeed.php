@@ -24,6 +24,11 @@ final class UztFeed
 
     private const AMOUNTS = ['prelim_darbo_uzmokestis', 'vid_darbo_uzmokestis', 'maks_darbo_uzmokestis'];
 
+    private const CONDITIONS = [
+        'kontrakto_tipas', 'darbo_vietu_skaicius', 'reik_darbo_patirtis', 'reik_gebejimai', 'reik_issilavinimo_pav',
+        'reik_kompetencijos_lt', 'ar_apgyvendina', 'ar_apmoka_keliones', 'ar_maitina',
+    ];
+
     private const COLUMNS = [
         '_id', ...self::SAMPLE, 'galioja_nuo', 'ikelimo_data', 'profesijos_kodas', 'darbo_aprasymas_lt',
         ...self::AMOUNTS, 'valiuta', 'ar_aktuali_siandien', 'statusas', 'ar_uzpildyta',
@@ -60,7 +65,7 @@ final class UztFeed
     public function rows(): Generator
     {
         $total = $this->total();
-        $projection = 'select('.implode(',', self::COLUMNS).')&sort(_id)&limit('.self::PAGE_SIZE.')';
+        $projection = 'select('.implode(',', [...self::COLUMNS, ...self::CONDITIONS]).')&sort(_id)&limit('.self::PAGE_SIZE.')';
         $previous = null;
         for ($offset = 0; $offset < $total; $offset += self::PAGE_SIZE) {
             $rows = $this->request($projection.'&offset('.$offset.')');
@@ -68,7 +73,7 @@ final class UztFeed
                 throw new RuntimeException('uzt_feed_incomplete_page');
             }
             foreach ($rows as $row) {
-                $this->validate($row, self::COLUMNS);
+                $this->validate($row, self::COLUMNS, self::CONDITIONS);
                 if (! Str::isUuid($row['_id'] ?? '') || $row['ar_aktuali_siandien'] !== '1') {
                     throw new RuntimeException('uzt_feed_invalid_record');
                 }
@@ -100,13 +105,26 @@ final class UztFeed
     /**
      * @param  array<string, mixed>  $row
      * @param  list<string>  $columns
+     * @param  list<string>  $optional
      */
-    private function validate(array $row, array $columns): void
+    private function validate(array $row, array $columns, array $optional = []): void
     {
-        if (count($row) !== count($columns) || array_diff($columns, array_keys($row))) {
+        $keys = array_keys($row);
+        if (array_diff($columns, $keys) || array_diff($keys, $columns, $optional)) {
             throw new RuntimeException('uzt_feed_invalid_columns');
         }
         foreach ($row as $key => $value) {
+            if (in_array($key, $optional, true)) {
+                if ($value !== null && ! match ($key) {
+                    'darbo_vietu_skaicius', 'reik_darbo_patirtis' => is_int($value),
+                    'ar_apgyvendina', 'ar_apmoka_keliones', 'ar_maitina' => in_array($value, ['0', '1', 0, 1], true),
+                    default => is_string($value),
+                }) {
+                    throw new RuntimeException('uzt_feed_invalid_field');
+                }
+
+                continue;
+            }
             if (in_array($key, self::AMOUNTS, true)) {
                 if ($value !== null && ! (is_int($value) || (is_float($value) && is_finite($value)))) {
                     throw new RuntimeException('uzt_feed_invalid_amount');

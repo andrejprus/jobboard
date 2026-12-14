@@ -192,7 +192,8 @@ final class PartnerLocationsTest extends TestCase
             'application_deadline' => '2026-12-15', 'workplace_address' => ['municipality' => 'Göteborg']];
         $second = [...$ad, 'id' => '1346', 'workplace_address' => ['city' => 'Torslanda', 'municipality' => 'Göteborg']];
         $body = json_encode($ad, JSON_THROW_ON_ERROR)."\n".json_encode($second, JSON_THROW_ON_ERROR);
-        Http::fake(['jobstream.api.jobtechdev.se/*' => Http::response($body, 200, ['Content-Type' => 'application/jsonl'])]);
+        Http::fake(['jobsearch.api.jobtechdev.se/*' => Http::response(['total' => ['value' => 0], 'hits' => []]),
+            'jobstream.api.jobtechdev.se/*' => Http::response($body, 200, ['Content-Type' => 'application/jsonl'])]);
         $before = Cache::get(PartnerVacancy::REVISION);
         app(ImportPartnerVacancies::class)->handle(PartnerFeed::JobStream);
         $vacancy = PartnerVacancy::query()->whereBelongsTo($city)->whereBelongsTo($region)->whereBelongsTo($country)->sole();

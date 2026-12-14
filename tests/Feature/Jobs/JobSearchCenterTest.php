@@ -280,6 +280,17 @@ final class JobSearchCenterTest extends TestCase
             ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $profession);
     }
 
+    public function test_required_driving_licences_exclude_preferred_ones_and_numeric_hours_filter_consistently(): void
+    {
+        $licence = ReferenceEntry::query()->where('kind', 'certifications')->where('code', 'driving-licence-b')->sole()->id;
+        $conditions = ['conditions' => ['weekly_hours' => '37.5']];
+        $job = $this->vacancy([], $conditions + ['required_certification_ids' => [$licence]]);
+        $this->vacancy([], $conditions + ['preferred_certification_ids' => [$licence]]);
+        $this->getJson(self::PUBLIC_JOBS.'?max_weekly_hours=38&driving_license_required=1')
+            ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $job->id);
+        $this->getJson(self::PUBLIC_JOBS.'?max_weekly_hours=37')->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
     private function vacancy(array $salary, array $details = []): JobListing
     {
         $job = JobListing::factory()->create();

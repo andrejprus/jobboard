@@ -72,7 +72,7 @@ $notificationPage = [
 
 $jobAmount = ['type' => 'string', 'pattern' => '^(?:0|[1-9][0-9]{0,8})(?:[.][0-9]{1,4})?$',
     'description' => 'Точная сумма в основных денежных единицах. Требует salary_currency и salary_period.'];
-$jobFlags = array_fill_keys(['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new', 'business_travel_required'],
+$jobFlags = array_fill_keys(['experience_required', 'driving_license_required', 'access_to_own_car', 'has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new', 'business_travel_required'],
     ['type' => 'integer', 'enum' => [0, 1]]);
 $jobLists = [
     ...array_fill_keys(['category_ids[]', 'subcategory_ids[]'],
@@ -84,6 +84,10 @@ $jobLists = [
     'benefits[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $text(80)],
 ];
 $jobSearch = [
+    'salary_type' => $enum('fixed', 'variable', 'mixed'),
+    'min_openings' => $id,
+    'max_weekly_hours' => [...$id, 'maximum' => 168],
+    'workload_percent' => [...$id, 'maximum' => 100],
     'specialization_id' => $id, 'schedule_type' => $backed(JobScheduleType::class), 'contract_type' => $text(80),
     ...$place, ...$placeNames, 'location' => $text(150), 'search' => $text(255), 'q' => $text(150),
     'category_id' => $id, 'subcategory_id' => $id, 'profession_id' => $id, 'company_id' => $id,

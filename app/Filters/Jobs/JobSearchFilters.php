@@ -131,6 +131,26 @@ final class JobSearchFilters
             $query->whereHas('skills', fn (Builder $skills) => $skills->whereKey($filters['skills']), '=', count($filters['skills']));
         }
 
+        if (isset($filters['min_openings'])) {
+            $query->whereHas('recruitmentDetail', static fn (Builder $row) => $row->where('openings', '>=', (int) $filters['min_openings']));
+        }
+        if (isset($filters['max_weekly_hours'])) {
+            $query->whereHas('jobFormDetails', static fn (Builder $row) => $row
+                ->whereNotNull('data->conditions->weekly_hours')->where('data->conditions->weekly_hours', '>', 0)
+                ->where('data->conditions->weekly_hours', '<=', (int) $filters['max_weekly_hours']));
+        }
+        if (! empty($filters['experience_required'])) {
+            $query->whereHas('jobFormDetails', static fn (Builder $row) => $row->where('data->experience_min', '>', 0));
+        }
+        if (! empty($filters['driving_license_required'])) {
+            $query->whereHas('jobFormDetails.requiredCertifications', static fn (Builder $rows) => $rows
+                ->withoutInactiveAncestors()->whereLike('code', 'driving-licence-%'));
+        }
+        // The native form does not establish a percentage, access to a private car or the pay structure.
+        if (isset($filters['workload_percent']) || isset($filters['salary_type']) || ! empty($filters['access_to_own_car'])) {
+            $query->whereKey([]);
+        }
+
         $workMode = $filters['work_mode'] ?? null;
         $details = array_filter([
             'work_format' => is_string($workMode) ? (JobWorkMode::tryFrom($workMode)?->referenceCode() ?? $workMode) : null,

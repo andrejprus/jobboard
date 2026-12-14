@@ -44,6 +44,15 @@ final class PartnerFiltersTest extends TestCase
         ]);
     }
 
+    public function test_local_occupation_names_resolve_to_the_shared_active_profession_across_sources(): void
+    {
+        $florist = $this->path('flowers', '7319', '731904');
+        $matcher = new PartnerOccupation;
+        self::assertSame($florist, $matcher->resolve(PartnerFeed::Nva, null, 'FLORISTS'));
+        self::assertSame($florist, $matcher->resolve(PartnerFeed::JobStream, 'Florist', 'Butik i Stockholm'));
+        self::assertNull($matcher->resolve(PartnerFeed::JobStream, 'Floristassistent', '')['profession_id']);
+    }
+
     public function test_official_names_resolve_to_live_paths_once_per_import_and_never_by_substring(): void
     {
         $driver = $this->path('transport', '8332', '833201');
@@ -142,8 +151,12 @@ final class PartnerFiltersTest extends TestCase
         $this->assertSame(['11', '10'], $search->page(['sort' => 'salary_desc', 'salary_currency' => 'EUR'], 1)->pluck('number')->all());
         $this->assertSame(2, $search->query(['has_salary' => true])->count());
         $this->assertSame(1, $search->query(['country_code' => 'SE'])->count());
-        foreach ([['country_code' => 'LT'], ['work_mode' => 'remote'], ['salary_period' => 'month'], ['salary_currency' => 'SEK'],
-            ['country_code' => 'SE', 'has_salary' => true], ['verified_company' => true], ['skills' => [1]]] as $filters) {
+        foreach ([['work_mode' => 'remote'], ['skills' => [1]]] as $filters) {
+            $this->assertSame(0, $search->query($filters)->count());
+            $this->assertNull($search->page($filters, 1));
+        }
+        foreach ([['country_code' => 'LT'], ['salary_period' => 'month'], ['salary_currency' => 'SEK'],
+            ['country_code' => 'SE', 'has_salary' => true], ['verified_company' => true]] as $filters) {
             $this->assertNull($search->query($filters));
         }
     }

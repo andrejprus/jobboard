@@ -20,6 +20,7 @@ final class PartnerVacancyResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'filter_labels' => $this->resource->getAttribute('filter_labels') ?? [],
             'number' => $this->number, 'country' => $this->feed->value,
             'title' => $this->title, 'employer' => $this->employer, 'location' => $this->location,
             'country_id' => $this->country_id,

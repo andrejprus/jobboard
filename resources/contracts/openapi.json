@@ -18991,6 +18991,48 @@
                         }
                     },
                     {
+                        "name": "salary_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "fixed",
+                                "variable",
+                                "mixed"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "min_openings",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "max_weekly_hours",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 168
+                        }
+                    },
+                    {
+                        "name": "workload_percent",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    },
+                    {
                         "name": "specialization_id",
                         "in": "query",
                         "required": false,
@@ -19271,6 +19313,42 @@
                                 "salary_desc"
                             ],
                             "description": "Для сортировки по зарплате нужны единые валюта и период оплаты. Скрытые суммы не участвуют."
+                        }
+                    },
+                    {
+                        "name": "experience_required",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "driving_license_required",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "access_to_own_car",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
                         }
                     },
                     {
@@ -25050,6 +25128,52 @@
                                         "type": "string",
                                         "maxLength": 100
                                     },
+                                    "salary_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "variable",
+                                            "mixed"
+                                        ]
+                                    },
+                                    "min_openings": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "max_weekly_hours": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 168
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "workload_percent": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 100
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
                                     "specialization_id": {
                                         "anyOf": [
                                             {
@@ -25285,6 +25409,69 @@
                                             "salary_desc"
                                         ],
                                         "description": "Для сортировки по зарплате нужны единые валюта и период оплаты. Скрытые суммы не участвуют."
+                                    },
+                                    "experience_required": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "driving_license_required": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "access_to_own_car": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
                                     },
                                     "has_salary": {
                                         "anyOf": [
@@ -25670,6 +25857,52 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "salary_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "variable",
+                                            "mixed"
+                                        ]
+                                    },
+                                    "min_openings": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "max_weekly_hours": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 168
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "workload_percent": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 100
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
                                     "specialization_id": {
                                         "anyOf": [
                                             {
@@ -25905,6 +26138,69 @@
                                             "salary_desc"
                                         ],
                                         "description": "Для сортировки по зарплате нужны единые валюта и период оплаты. Скрытые суммы не участвуют."
+                                    },
+                                    "experience_required": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "driving_license_required": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "access_to_own_car": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
                                     },
                                     "has_salary": {
                                         "anyOf": [
@@ -43257,6 +43553,48 @@
                         }
                     },
                     {
+                        "name": "salary_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "fixed",
+                                "variable",
+                                "mixed"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "min_openings",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "max_weekly_hours",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 168
+                        }
+                    },
+                    {
+                        "name": "workload_percent",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    },
+                    {
                         "name": "specialization_id",
                         "in": "query",
                         "required": false,
@@ -43537,6 +43875,42 @@
                                 "salary_desc"
                             ],
                             "description": "Для сортировки по зарплате нужны единые валюта и период оплаты. Скрытые суммы не участвуют."
+                        }
+                    },
+                    {
+                        "name": "experience_required",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "driving_license_required",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "access_to_own_car",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
                         }
                     },
                     {
@@ -57619,6 +57993,12 @@
                     "number": {
                         "type": "string"
                     },
+                    "filter_labels": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
                     "country_id": {
                         "anyOf": [
                             {
@@ -57841,6 +58221,12 @@
                 "properties": {
                     "number": {
                         "type": "string"
+                    },
+                    "filter_labels": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "title": {
                         "type": "string"

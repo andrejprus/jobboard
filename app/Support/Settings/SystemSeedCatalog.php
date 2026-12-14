@@ -31,7 +31,16 @@ final class SystemSeedCatalog
     /** @return array<string, array<string, array{name: string, labels: array<string, string>}>> */
     public static function references(): array
     {
-        return require database_path('data/localization/search-filter-labels.php');
+        return array_replace_recursive(
+            require database_path('data/localization/search-filter-labels.php'),
+            self::vacancyReferences(),
+        );
+    }
+
+    /** @return array<string, array<string, array{name: string, labels: array<string, string>}>> */
+    public static function vacancyReferences(): array
+    {
+        return require database_path('data/localization/vacancy-filter-labels.php');
     }
 
     /** @return array<string,array<string,string>> */
@@ -55,14 +64,13 @@ final class SystemSeedCatalog
         }
 
         foreach (File::lines(database_path('data/occupations/jobboard-branches.txt'))->filter() as $line) {
-            [$code,$name] = explode('|',$line,3);
+            [$code,$name] = explode('|', $line, 3);
             $labels[$code]['en'] = $name;
         }
-        foreach ($known as $code=>$row) {
+        foreach ($known as $code => $row) {
             $labels[$code]['en'] = $row['name'];
         }
 
         return $labels;
     }
-
 }

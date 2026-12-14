@@ -6,6 +6,7 @@ export const jobSearchFiltersId = 'job-search-filters';
 export const jobSearchFilterFormId = 'job-search-filter-form';
 
 export const scalarFilters = [
+    'salary_type', 'min_openings', 'max_weekly_hours', 'workload_percent',
     'q', 'profession_id', 'category_id', 'subcategory_id', 'specialization_id', 'company_id',
     'category_key', 'subcategory_code', 'profession_code',
     'country_code', 'region_id', 'city_id', 'radius_km', 'country', 'city', 'location',
@@ -18,7 +19,10 @@ export const taxonomyFields = [
     { field: 'profession_ids', primary: 'profession_id', kind: 'professions', alias: 'profession_code' },
 ] as const;
 export const listFilters = ['skills', 'languages', 'benefits', 'certifications', ...taxonomyFields.map(({ field }) => field)] as const;
-export const flagFilters = ['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new', 'business_travel_required'] as const;
+export const payModelLabels: Record<string, string> = {
+    fixed: 'jobs.external.payFixed', variable: 'jobs.external.payVariable', mixed: 'jobs.external.payMixed',
+};
+export const flagFilters = ['experience_required', 'driving_license_required', 'access_to_own_car', 'has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new', 'business_travel_required'] as const;
 export const sortOptions = Object.values(JobSearchSort);
 export const defaultSalarySearch = { salary_currency: 'EUR', salary_period: 'reported' } as const;
 export const payPeriods = [defaultSalarySearch.salary_period, ...Object.values(SalaryPeriod)];
@@ -52,6 +56,9 @@ export function hasFilters(selection: SearchSelection): boolean {
 }
 
 export const fieldLabels: Record<FilterKey, string> = {
+    experience_required: 'jobs.external.experienceRequired', driving_license_required: 'jobs.external.drivingLicenseRequired',
+    access_to_own_car: 'jobs.external.ownCarRequired', salary_type: 'jobs.external.payModel',
+    min_openings: 'jobs.external.openingsMin', max_weekly_hours: 'jobs.external.weeklyHoursMax', workload_percent: 'jobs.external.scopePercent',
     q: 'common.fields.search', profession_id: 'candidate.search.profession', category_id: 'common.ui.category',
     specialization_id: 'jobForm.taxonomy.specialization',
     category_ids: 'jobs.discovery.categories', subcategory_ids: 'jobs.discovery.subcategories',

@@ -12,13 +12,16 @@ final class JobStreamFeed
 {
     private const SOURCE = 'https://jobstream.api.jobtechdev.se/v2/snapshot';
 
-    /** @param Closure(array<string, mixed>): void $accept */
-    public function read(Closure $accept): void
+    /**
+     * @param  Closure(array<string, mixed>): void  $accept
+     * @param  array<int|string,string>  $workplaces
+     */
+    public function read(Closure $accept, array $workplaces = []): void
     {
         // Use the HTTP client's transfer checks, including the terminating chunk. Never buffer the whole response.
         $pending = '';
         $received = 0;
-        $write = function (string $bytes) use (&$pending, &$received, $accept): int {
+        $write = function (string $bytes) use (&$pending, &$received, $accept, $workplaces): int {
             $received += strlen($bytes);
             $lines = explode("\n", $pending.$bytes);
             $pending = array_pop($lines);
@@ -26,7 +29,7 @@ final class JobStreamFeed
                 throw new RuntimeException('jobstream_oversize_record');
             }
             foreach ($lines as $line) {
-                $accept($this->row($line));
+                $accept($this->row($line, $workplaces));
             }
 
             return strlen($bytes);
@@ -48,12 +51,15 @@ final class JobStreamFeed
             }
         }
         if ($pending !== '') {
-            $accept($this->row($pending));
+            $accept($this->row($pending, $workplaces));
         }
     }
 
-    /** @return array<string,mixed> */
-    private function row(string $line): array
+    /**
+     * @param  array<int|string,string>  $workplaces
+     * @return array<string,mixed>
+     */
+    private function row(string $line, array $workplaces): array
     {
         $ad = json_decode($line, true, 64, JSON_THROW_ON_ERROR);
         $id = $ad['id'] ?? '';
@@ -61,6 +67,9 @@ final class JobStreamFeed
             throw new RuntimeException('jobstream_invalid_record');
         }
 
+        if (isset($workplaces[$id])) {
+            $ad['workplace_model']['label'] ??= $workplaces[$id];
+        }
         $address = $ad['workplace_address'] ?? [];
         $city = trim((string) ($address['city'] ?? ''));
         $area = trim((string) ($address['municipality'] ?? '')) ?: trim((string) ($address['region'] ?? ''));
@@ -73,6 +82,7 @@ final class JobStreamFeed
             'location' => $location ?: null,
             'category' => $ad['occupation']['label'] ?? null, 'employer' => $ad['employer']['name'] ?? null,
             'pay_min' => null, 'pay_max' => null,
+            'facts' => ExternalVacancyFacts::extract('SE', $ad),
             'published_on' => $ad['publication_date'], 'expires_on' => $ad['application_deadline'],
         ];
     }

@@ -6,6 +6,7 @@ use App\Enums\JobCategories\ReferenceKind;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\PartnerFeed;
 use App\Filters\BooleanSearch;
+use App\Filters\Jobs\ExternalJobFilters;
 use App\Filters\Jobs\ExternalTaxonomy;
 use App\Filters\Jobs\JobSearchFilters;
 use App\Models\Geography\City;
@@ -16,10 +17,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 final class PartnerSearch
 {
-    private const SUPPORTED = ['q', 'search', 'location', 'country_code', 'country_id', 'country', 'region_id', 'city_id', 'city', 'radius_km',
-        'category_id', 'category_ids', 'category_key', 'subcategory_id', 'subcategory_ids', 'subcategory_code',
-        'profession_id', 'profession_ids', 'profession_code', 'salary_currency', 'salary_period', 'salary_min', 'salary_max',
-        'sort', 'page', 'has_salary', 'only_new', 'published_within'];
+    public function __construct(private readonly ExternalVacancyLabels $labels) {}
 
     /** @param array<string,mixed> $filters
      * @return LengthAwarePaginator<int,PartnerVacancy>|null */
@@ -36,6 +34,8 @@ final class PartnerSearch
         $result = $query->orderBy('published_on', $sort === JobSearchSort::Oldest ? 'asc' : 'desc')
             ->orderByDesc('id')->paginate($size, page: $page);
 
+        $this->labels->apply($result->getCollection());
+
         return $result->total() ? $result : null;
     }
 
@@ -43,7 +43,7 @@ final class PartnerSearch
     public function query(array $filters): ?Builder
     {
         $feed = PartnerFeed::tryFrom(strtoupper($filters['country_code'] ?? ''));
-        if ((! $feed && filled($filters['country_code'] ?? null)) || array_diff(array_keys(array_filter($filters)), self::SUPPORTED)) {
+        if ((! $feed && filled($filters['country_code'] ?? null)) || ! ExternalJobFilters::supported($filters)) {
             return null;
         }
 
@@ -80,19 +80,26 @@ final class PartnerSearch
             });
         }
         $this->geography($query, $filters);
-        ExternalTaxonomy::apply($query, $filters);
+        ExternalJobFilters::apply($query, $filters);
         $text = trim($filters['q'] ?? $filters['search'] ?? '');
         if ($text !== '') {
-            BooleanSearch::apply($query, $text, static function (Builder $q, string $term): void {
+            BooleanSearch::apply($query, ExternalTaxonomy::expression($text), static function (Builder $q, string $term): void {
                 if (preg_match('/^C\s*\+?\s*E$/iD', $term)) {
+                    $q->where(static fn (Builder $codes) => $codes->whereNotNull('facts->driving_licenses')
+                        ->whereJsonContains('facts->driving_licenses', 'CE'));
                     // Same occupational shortcut as UŽT. A free-text "ce" would
                     // also match office, service and numerous translated labels.
                     $drivers = ReferenceEntry::query()->where('kind', ReferenceKind::Subcategories)
                         ->where('code', '8332')->where('active', true)->withoutInactiveAncestors()->select('id');
-                    $q->where(static fn (Builder $matches) => $matches->whereNotNull('subcategory_id')
-                        ->whereIn('subcategory_id', $drivers))
-                        ->orWhereLike('title', 'CE %')->orWhereLike('title', 'CE-%')->orWhereLike('title', '% CE');
-                    BooleanSearch::whereContainsAny($q, ['title'], [' CE ', ' CE-', '(CE)', 'C+E'], 'or');
+                    $q->orWhere(static function (Builder $legacy) use ($drivers): void {
+                        $legacy->whereNull('facts->driving_licenses')->whereNull('facts->driving_license_required')
+                            ->where(static function (Builder $titles) use ($drivers): void {
+                                $titles->where(static fn (Builder $matches) => $matches->whereNotNull('subcategory_id')
+                                    ->whereIn('subcategory_id', $drivers))
+                                    ->orWhereLike('title', 'CE %')->orWhereLike('title', 'CE-%')->orWhereLike('title', '% CE');
+                                BooleanSearch::whereContainsAny($titles, ['title'], [' CE ', ' CE-', '(CE)', 'C+E'], 'or');
+                            });
+                    });
 
                     return;
                 }
@@ -105,6 +112,7 @@ final class PartnerSearch
                     });
                 }
                 ExternalTaxonomy::orWhereProfessionContains($q, $term);
+                ExternalTaxonomy::orWhereConditionsMatch($q, $term);
             });
         }
 

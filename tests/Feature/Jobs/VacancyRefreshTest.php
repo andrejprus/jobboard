@@ -50,6 +50,7 @@ final class VacancyRefreshTest extends TestCase
                 return Http::response(['success' => true, 'result' => ['resource_id' => $request['resource_id'], 'total' => $this->total,
                     'total_was_estimated' => false, 'records' => $rows]]);
             },
+            'jobsearch.api.jobtechdev.se/*' => Http::response(['total' => ['value' => 0], 'hits' => []]),
             'jobstream.api.jobtechdev.se/*' => function () {
                 $line = json_encode(['id' => '3008', 'removed' => false, 'headline' => 'Tekniker', 'publication_date' => '2026-12-10T12:15:00',
                     'application_deadline' => '2026-12-13T23:00:00Z', 'employer' => ['name' => 'AB', 'email' => 'private@example.test'],
@@ -107,7 +108,7 @@ final class VacancyRefreshTest extends TestCase
         $this->truncate = $this->brokenSweden = false;
         $count = Http::recorded()->count();
         $this->postJson(self::PATH)->assertOk();
-        Http::assertSentCount($count + 5);
+        Http::assertSentCount($count + 6);
         $this->travel(2)->days();
         self::assertSame(0, PartnerVacancy::query()->available(PartnerFeed::Nva)->count());
         self::assertSame(0, PartnerVacancy::query()->available(PartnerFeed::JobStream)->count());

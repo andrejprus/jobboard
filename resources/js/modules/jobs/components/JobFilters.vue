@@ -27,7 +27,7 @@ import { usePlatformUi } from '@/composables/usePlatformUi';
 import JobFilterLookup from './JobFilterLookup.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
 import {
-    defaultSalarySearch, fieldLabels, isSalarySort, jobSearchFilterFormId, payPeriods, professionParent, salaryAmount, sameFilter, sameSidebarFilters, scalarFilters,
+    defaultSalarySearch, fieldLabels, isSalarySort, jobSearchFilterFormId, payModelLabels, payPeriods, professionParent, salaryAmount, sameFilter, sameSidebarFilters, scalarFilters,
     searchSelection, selectedIds, taxonomyFields, withLocation, withOccupations, withoutFilter, withProfession, withSalaryUnits,
     type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection,
 } from '../utils/searchFilters';
@@ -52,11 +52,11 @@ const fieldError = (field: FilterKey) => sameFilter(draft.value[field], props.fi
 const parentId = ref<number | null>(null);
 const locationFields = ['country_code', 'region_id', 'city_id', 'country', 'city', 'location'] as const;
 const groupFields = {
-    basics: ['category_id', 'subcategory_id', 'employment_type', 'work_mode', 'schedule_type', 'contract_type', 'profession_id', 'specialization_id', 'company_id'],
+    basics: ['min_openings', 'max_weekly_hours', 'workload_percent', 'category_id', 'subcategory_id', 'employment_type', 'work_mode', 'schedule_type', 'contract_type', 'profession_id', 'specialization_id', 'company_id'],
     occupations: taxonomyFields.map(({ field }) => field),
     location: [...locationFields, 'radius_km', 'relocation', 'visa_sponsorship', 'business_travel_required'],
-    salary: ['salary_currency', 'salary_period', 'salary_min', 'salary_max', 'has_salary'],
-    qualifications: ['experience_level', 'education_level', 'skills', 'certifications', 'languages', 'benefits'],
+    salary: ['salary_type', 'salary_currency', 'salary_period', 'salary_min', 'salary_max', 'has_salary'],
+    qualifications: ['experience_required', 'driving_license_required', 'access_to_own_car', 'experience_level', 'education_level', 'skills', 'certifications', 'languages', 'benefits'],
     publication: ['published_within', 'only_new', 'verified_company', 'internship', 'no_experience'],
 } as const satisfies Record<string, readonly FilterKey[]>;
 type FilterGroup = keyof typeof groupFields;
@@ -167,6 +167,17 @@ const languageOptions = optionsOf(languages);
 const benefitOptions = optionsOf(benefits);
 const contractOptions = optionsOf(contracts);
 const schedules = computed(() => Object.values(JobScheduleType).map((value) => ({ value, label: t('enums.job_schedule_type.' + value + '.label') })));
+const salaryTypes = computed(() => Object.entries(payModelLabels).map(([value, key]) => ({ value, label: t(key) })));
+const requirements = [
+    { field: 'experience_required', icon: 'briefcase' },
+    { field: 'driving_license_required', icon: 'lucide:id-card' },
+    { field: 'access_to_own_car', icon: 'lucide:car' },
+] as const;
+const workingTime = [
+    { field: 'min_openings', icon: 'users' },
+    { field: 'max_weekly_hours', icon: 'clock' },
+    { field: 'workload_percent', icon: 'lucide:percent' },
+] as const;
 const periods = computed(() => payPeriods.map((value) => ({ value, label: t('jobs.search.salary_period.' + value) })));
 const dates = computed(() => Object.values(JobDateFilter).map((value) => ({ value: String(value), label: t('jobs.search.published_within.' + value) })));
 const skills = ref<{ id: number; name: string }[]>([]);
@@ -188,8 +199,15 @@ watch(() => props.filters, (next, previous) => {
     else draft.value = { ...next };
 });
 
+watch(locale, () => {
+    labels.value = {};
+    groupLabels.value = {};
+}, { flush: 'sync' });
+
 watch([storedSkills, locale], async ([ids, currentLocale], [, previousLocale], onCleanup) => {
-    const available = new Map(skills.value.map((skill) => [String(skill.id), skill]));
+    const available = new Map((currentLocale === previousLocale ? skills.value : [])
+        .filter((skill) => skill.name !== t('common.reference.unavailable'))
+        .map((skill) => [String(skill.id), skill]));
     skills.value = ids.map((id) => available.get(id) ?? { id: Number(id), name: t('common.reference.unavailable') });
     if (!ids.length || (currentLocale === previousLocale && ids.every((id) => available.has(id)))) return;
     const controller = new AbortController();
@@ -226,7 +244,9 @@ const displayedLabels = computed(() => {
     }
     for (const language of languageOptions.value) next[`languages:${language.value}`] = language.label;
     for (const benefit of benefitOptions.value) next[`benefits:${benefit.value}`] = benefit.label;
-    for (const skill of skills.value) next[`skills:${skill.id}`] = skill.name;
+    for (const skill of skills.value) {
+        if (skill.name !== t('common.reference.unavailable')) next[`skills:${skill.id}`] = skill.name;
+    }
     return next;
 });
 
@@ -276,6 +296,8 @@ function resolveLocation(selection: {
 }
 
 function toggleFlag(field: FlagFilter, enabled: boolean) {
+    if (enabled && field === 'experience_required') delete draft.value.no_experience;
+    if (enabled && field === 'no_experience') delete draft.value.experience_required;
     draft.value[field] = enabled ? '1' : undefined;
 }
 
@@ -327,6 +349,10 @@ watch(selection, (next) => emit('draft', next));
                     <FormField v-if="contractOptions.length || draft.contract_type" icon="document" id="job-search-contract" name="contract_type" :label="t(fieldLabels.contract_type)" :error="fieldError('contract_type')">
                         <FormSelect v-model="draft.contract_type" :options="contractOptions" :placeholder="t('jobs.ui.any')" />
                     </FormField>
+                    <FormField v-for="{ field, icon } in workingTime" :key="field" :icon="icon" :id="'job-search-' + field"
+                        :name="field" :label="t(fieldLabels[field])" :error="fieldError(field)">
+                        <FormInput v-model="draft[field]" inputmode="numeric" pattern="[0-9]+" />
+                    </FormField>
                     <JobFilterLookup :model-value="draft.profession_id" @selection="chooseProfession" :parent-id="branchParent" id="job-search-profession" name="profession_id" kind="professions" :label="t(fieldLabels.profession_id)"
                         :error="fieldError('profession_id')" @label="recordLabel('profession_id', $event)" />
                     <JobFilterLookup v-if="draft.profession_id || draft.specialization_id" v-model="draft.specialization_id"
@@ -361,6 +387,9 @@ watch(selection, (next) => emit('draft', next));
             </template>
             <template #salary>
                 <div class="job-filter-fields" data-filter-group="salary">
+                    <FormField icon="salary" id="job-search-pay-model" name="salary_type" :label="t(fieldLabels.salary_type)" :error="fieldError('salary_type')">
+                        <FormSelect v-model="draft.salary_type" :options="salaryTypes" :placeholder="t('jobs.ui.any')" />
+                    </FormField>
                     <FormField icon="currency" id="job-search-currency" name="salary_currency" :label="t(fieldLabels.salary_currency)"
                         :required="Boolean(draft.salary_min || draft.salary_max)" :loading="currencies.loading.value"
                         :error="currencies.error.value ? [t('common.reference.unavailable'), ...fieldError('salary_currency')] : fieldError('salary_currency')">
@@ -383,6 +412,8 @@ watch(selection, (next) => emit('draft', next));
             </template>
             <template #qualifications>
                 <div class="job-filter-fields" data-filter-group="qualifications">
+                    <FormCheckbox v-for="{ field, icon } in requirements" :key="field" :icon="icon" :model-value="Boolean(draft[field])"
+                        :label="t(fieldLabels[field])" @update:model-value="toggleFlag(field, $event)" />
                     <FormField icon="jobs" id="job-search-experience" name="experience_level" :label="t(fieldLabels.experience_level)" :error="fieldError('experience_level')">
                         <FormSelect v-model="draft.experience_level" :options="experienceOptions" :placeholder="t('jobs.ui.any')" />
                     </FormField>

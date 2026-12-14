@@ -4,7 +4,9 @@ namespace App\Actions\Jobs;
 
 use App\Enums\Jobs\PartnerFeed;
 use App\Models\Jobs\PartnerVacancy;
+use App\Services\Jobs\ExternalVacancyProjection;
 use App\Services\Jobs\JobStreamFeed;
+use App\Services\Jobs\JobTechWorkplaces;
 use App\Services\Jobs\NvaFeed;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -14,7 +16,7 @@ use RuntimeException;
 
 final readonly class ImportPartnerVacancies
 {
-    public function __construct(private NvaFeed $latvia, private JobStreamFeed $sweden, private LinkPartnerVacancies $links) {}
+    public function __construct(private NvaFeed $latvia, private JobStreamFeed $sweden, private JobTechWorkplaces $workplaces, private LinkPartnerVacancies $links, private ExternalVacancyProjection $projection, private BackfillExternalVacancyFacts $archive) {}
 
     /** @return array{read:int,selected:int,hidden:int} */
     public function handle(PartnerFeed $feed): array
@@ -66,6 +68,7 @@ final readonly class ImportPartnerVacancies
                 throw new RuntimeException('partner_missing_title');
             }
             $row += $this->links->resolve($feed, $row['location'], $row['category'], $row['title']);
+            $row['facts'] = $this->projection->encode($feed->value, $row);
             $line = json_encode($row + ['feed' => $feed->value, 'generation' => $generation, 'listed' => true],
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)."\n";
             if (fwrite($stage, $line) !== strlen($line)) {
@@ -79,7 +82,7 @@ final readonly class ImportPartnerVacancies
                     $accept($row);
                 }
             } else {
-                $this->sweden->read($accept);
+                $this->sweden->read($accept, $this->workplaces->all());
             }
             if (! $selected || ! rewind($stage)) {
                 throw new RuntimeException('partner_no_active_records');
@@ -105,8 +108,11 @@ final readonly class ImportPartnerVacancies
                     throw new RuntimeException('partner_incomplete_stage');
                 }
 
-                return PartnerVacancy::query()->where('feed', $feed->value)->where('listed', true)
+                $hidden = PartnerVacancy::query()->where('feed', $feed->value)->where('listed', true)
                     ->where('generation', '!=', $generation)->update(['listed' => false]);
+                $this->archive->handle($feed);
+
+                return $hidden;
             });
 
             PartnerVacancy::invalidate();

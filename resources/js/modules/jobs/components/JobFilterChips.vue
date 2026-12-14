@@ -5,7 +5,7 @@ import { useReferenceName } from '@/components/forms/referenceNames';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
-import { fieldLabels, flagFilters, listFilters, scalarFilters, type FilterKey, type FilterLabels, type ListFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
+import { payModelLabels, fieldLabels, flagFilters, listFilters, scalarFilters, type FilterKey, type FilterLabels, type ListFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
 
 const props = defineProps<{ filters: SearchSelection; labels: FilterLabels }>();
 const emit = defineEmits<{ remove: [filter: FilterKey, value?: string]; reset: [] }>();
@@ -29,8 +29,9 @@ function filterLabel(key: ScalarFilter | ListFilter, raw: string) {
     if (label && label !== raw) return label;
     if (key === 'languages') return languageName(raw);
     if (key === 'country_code') return countryName(raw);
-    if (['q', 'country', 'city', 'location', 'salary_min', 'salary_max', 'salary_currency', 'radius_km'].includes(key)) return raw;
+    if (['min_openings', 'max_weekly_hours', 'workload_percent', 'q', 'country', 'city', 'location', 'salary_min', 'salary_max', 'salary_currency', 'radius_km'].includes(key)) return raw;
     const fallback = t('common.reference.unavailable');
+    if (key === 'salary_type') return Object.hasOwn(payModelLabels, raw) ? t(payModelLabels[raw]) : fallback;
     if (key === 'schedule_type') return t('enums.job_schedule_type.' + raw + '.label', fallback);
     if (key === 'published_within' || key === 'salary_period') return t('jobs.search.' + key + '.' + raw, fallback);
     return fallback;

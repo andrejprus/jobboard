@@ -15,8 +15,15 @@ final class SystemReferencesSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->installMissing(SystemSeedCatalog::references());
+        $this->call(JobCategoryTreeSeeder::class);
+    }
+
+    /** @param array<string, array<string, array{name: string, labels: array<string, string>}>> $catalog */
+    public function installMissing(array $catalog): void
+    {
         $now = now();
-        foreach (SystemSeedCatalog::references() as $kind => $references) {
+        foreach ($catalog as $kind => $references) {
             if (! in_array($kind, ReferenceCatalog::KINDS, true)) {
                 throw new RuntimeException("Unknown system reference kind [{$kind}].");
             }
@@ -49,7 +56,5 @@ final class SystemReferencesSeeder extends Seeder
                 ReferenceEntry::query()->insertOrIgnore($batch);
             }
         }
-
-        $this->call(JobCategoryTreeSeeder::class);
     }
 }

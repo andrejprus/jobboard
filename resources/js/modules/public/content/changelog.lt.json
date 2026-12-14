@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "external-vacancy-filters",
+                    "icon": "lucide:list-filter",
+                    "text": "Lietuvos, Latvijos ir Švedijos skelbimuose dabar galite ieškoti pagal darbo sąlygas, kalbas, įgūdžius ir vairuotojo pažymėjimą. Pasirinkite filtrus darbo paieškoje. Skelbimo kortelėje atpažintas sąlygas matysite pasirinkta kalba."
+                },
+                {
                     "id": "multiple-company-profiles",
                     "icon": "lucide:building-2",
                     "text": "Vienoje darbdavio paskyroje galite tvarkyti kelias įmones. Įmonės puslapyje pasirinkite „Sukurti įmonę“. Prieš skelbdami darbo pasiūlymą patikrinkite, kurią įmonę pasirinkote."

@@ -12,6 +12,14 @@ vi.mock('@/stores/language', () => ({
 }));
 
 const filters: SearchSelection = {
+    salary_type: 'variable',
+    min_openings: '2',
+    max_weekly_hours: '36',
+    workload_percent: '75',
+    languages: ['sv', 'fi'],
+    driving_license_required: '1',
+    access_to_own_car: '1',
+    experience_required: '1',
     schedule_type: 'night_shift',
     contract_type: 'permanent',
     business_travel_required: '1',
@@ -45,6 +53,11 @@ describe('additional job filters', () => {
         });
         expect(wrapper.text()).toContain('enums.job_schedule_type.night_shift.label');
         expect(wrapper.text()).toContain('Permanent');
+        expect(wrapper.text()).toContain('jobs.external.drivingLicenseRequired');
+        expect(wrapper.text()).toContain('jobs.external.ownCarRequired');
+        expect(wrapper.text()).toContain('jobs.external.experienceRequired');
+        expect(wrapper.text()).toContain('jobs.external.scopePercent');
+        expect(wrapper.text()).toContain('75');
         expect(wrapper.text()).toContain('jobForm.fields.businessTravel');
         const chip = wrapper.findAll('li button').find((button) => button.text().includes('Analytics associate'));
         expect(chip).toBeDefined();

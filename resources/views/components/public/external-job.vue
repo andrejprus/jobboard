@@ -20,6 +20,11 @@ defineProps(['item', 'labels', 'language']);
         {{ payRange(item.pay_min, item.pay_max) }} EUR
       </strong>
     </header>
+    <ul v-if="count(item.filter_labels ?? [])" class="external-job-details">
+      <li v-for="label in item.filter_labels" :key="label" class="wrap-anywhere rounded-md bg-surface-muted px-2 py-1 text-sm">
+        {{ label }}
+      </li>
+    </ul>
     <p v-if="item.summary" :lang="language" class="external-job-summary">{{ item.summary }}</p>
     <footer class="external-job-footer">
       <div class="external-job-details">
