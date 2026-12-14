@@ -1,0 +1,2474 @@
+{
+  "reviewed": "2026-12-14",
+  "revision": "cc3d378d",
+  "reka": "2.12.0",
+  "scope": "Статическая карта клиентских маршрутов. Действия зависят от прав и состояния записи. Путь у сценария показывает основной экран, повторные подключения указаны в routes. Номера строк относятся к проверенной ревизии. Исходные вызовы UiConfirmDialog перечислены отдельно. Предложения не включены в интерфейс.",
+  "legend": {
+    "P1": "Сначала проверить последствия для прав, данных, публикации или завершения процесса.",
+    "P2": "Подключить или улучшить одно подтверждение конкретной операции.",
+    "P3": "Подтверждать только при описанном риске. Сохранить обратимость.",
+    "keep": "Дополнительный диалог не нужен.",
+    "redirect": "Переход к целевой странице."
+  },
+  "shared": [
+    {
+      "file": "resources/js/components/overlays/UiConfirmDialog.vue",
+      "line": 33,
+      "recommend": "Сохранить единый контракт подтверждений. Внутри перейти на примитивы AlertDialog с управляемым состоянием. Для операций записи держать окно открытым до подтверждённого результата."
+    },
+    {
+      "file": "resources/js/components/overlays/UiModal.vue",
+      "line": 54,
+      "recommend": "Сохранить стандартный Dialog для форм, просмотра, фильтров и выбора. Проверить порядок слоёв и возврат фокуса при открытии подтверждения из нативного dialog."
+    },
+    {
+      "file": "resources/js/components/tables/UiDataTable.vue",
+      "line": 212,
+      "recommend": "Здесь есть механизм массового подтверждения. Не считать каждый импорт таблицы действующим массовым действием. Выбирать одну точку подтверждения и проверять актуальность выбранных записей."
+    },
+    {
+      "file": "resources/js/modules/admin/settings/SettingsGuard.vue",
+      "line": 18,
+      "recommend": "Пример асинхронного решения по переходу. Сохранить обработку выгрузки браузером. Для формы вакансии ожидать результат также при перезагрузке конфликтующего черновика."
+    }
+  ],
+  "routes": [
+    {
+      "path": "/",
+      "name": "home",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/HomeView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/jobs",
+      "name": "jobs",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/JobIndex.vue",
+      "note": "Подбор категории, профессии, географии и дат остаётся в обычных окнах выбора.",
+      "actions": [
+        "1.22"
+      ]
+    },
+    {
+      "path": "/jobs-in-europe",
+      "name": "jobs-in-europe",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/EuropeJobsView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/jobs/:slug",
+      "name": "job-details",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/JobShow.vue",
+      "note": "Не открывать второе окно над откликом. На публичной карточке документы доступны только в пределах предоставленных прав.",
+      "actions": [
+        "1.21"
+      ]
+    },
+    {
+      "path": "/job-categories",
+      "name": "job-categories",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/JobDiscoveryView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/job-categories/:kind/:entry",
+      "name": "job-categories-detail",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/JobDiscoveryView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/job-locations",
+      "name": "job-locations",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/JobDiscoveryView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/job-locations/:kind/:entry",
+      "name": "job-locations-detail",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/JobDiscoveryView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/companies",
+      "name": "companies",
+      "access": [],
+      "decision": "P2",
+      "component": "resources/js/modules/companies/pages/CompanyIndexView.vue",
+      "note": "Управление сохранёнными поисками доступно соискателю.",
+      "actions": [
+        "4.0"
+      ]
+    },
+    {
+      "path": "/companies/:slug",
+      "name": "company-details",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/companies/pages/CompanyShow.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/candidates/:id",
+      "name": "candidate-public",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/candidate-profile/pages/CandidateDetail.vue",
+      "note": "Действие приглашения доступно только работодателю с соответствующим разрешением.",
+      "actions": [
+        "4.1"
+      ]
+    },
+    {
+      "path": "/about",
+      "name": "about",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/AboutView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/mobile-app",
+      "name": "mobile-app",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/AppDownloadView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/help",
+      "name": "help",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/HelpCenterView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/contact",
+      "name": "contact",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/ContactView.vue",
+      "actions": [
+        "1.23"
+      ]
+    },
+    {
+      "path": "/report-content",
+      "name": "report-content",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/ContactView.vue",
+      "actions": [
+        "1.23"
+      ]
+    },
+    {
+      "path": "/cookies",
+      "name": "cookies",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/CookieSettingsView.vue",
+      "actions": [
+        "1.25"
+      ]
+    },
+    {
+      "path": "/accessibility",
+      "name": "accessibility",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/AccessibilityStatementView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/faq",
+      "name": "faq",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/FaqView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/changelog",
+      "name": "changelog",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/ChangelogView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/privacy",
+      "name": "privacy",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/LegalDocumentView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/terms",
+      "name": "terms",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/LegalDocumentView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/profile",
+      "name": "profile",
+      "access": [
+        "сессия"
+      ],
+      "decision": "redirect",
+      "note": "Переадресация. Решение принимает целевой экран с учётом роли."
+    },
+    {
+      "path": "/chat",
+      "name": "chat",
+      "access": [
+        "сессия"
+      ],
+      "decision": "redirect",
+      "note": "Переадресация. Решение принимает целевой экран с учётом роли."
+    },
+    {
+      "path": "/employer/dashboard",
+      "name": "employer-dashboard",
+      "access": [
+        "сессия"
+      ],
+      "decision": "redirect",
+      "note": "Переадресация. Решение принимает целевой экран с учётом роли."
+    },
+    {
+      "path": "/employer/search",
+      "name": "candidate-search",
+      "access": [
+        "сессия"
+      ],
+      "decision": "redirect",
+      "note": "Переадресация. Решение принимает целевой экран с учётом роли."
+    },
+    {
+      "path": "/jobs/create",
+      "name": "job-create",
+      "access": [
+        "сессия"
+      ],
+      "decision": "redirect",
+      "note": "Переадресация. Решение принимает целевой экран с учётом роли."
+    },
+    {
+      "path": "/jobs/:id/match",
+      "name": "candidate-match",
+      "access": [
+        "сессия"
+      ],
+      "decision": "redirect",
+      "note": "Переадресация. Решение принимает целевой экран с учётом роли."
+    },
+    {
+      "path": "/company-invitation",
+      "name": "company-invitation",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/companies/pages/CompanyInvitationView.vue",
+      "actions": [
+        "1.24"
+      ]
+    },
+    {
+      "path": "/login",
+      "name": "login",
+      "access": [
+        "гость"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/identity/pages/LoginView.vue",
+      "note": "Явная отправка формы, валидация и сообщения об ошибках. Подтверждение поверх отправки не требуется."
+    },
+    {
+      "path": "/register",
+      "name": "register",
+      "access": [
+        "гость"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/identity/pages/RegisterView.vue",
+      "note": "Явная отправка формы, валидация и сообщения об ошибках. Подтверждение поверх отправки не требуется."
+    },
+    {
+      "path": "/register/candidate",
+      "name": "register-candidate",
+      "access": [
+        "гость"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/identity/pages/RegisterView.vue",
+      "note": "Явная отправка формы, валидация и сообщения об ошибках. Подтверждение поверх отправки не требуется."
+    },
+    {
+      "path": "/register/employer",
+      "name": "register-employer",
+      "access": [
+        "гость"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/identity/pages/RegisterView.vue",
+      "note": "Явная отправка формы, валидация и сообщения об ошибках. Подтверждение поверх отправки не требуется."
+    },
+    {
+      "path": "/forgot-password",
+      "name": "forgot-password",
+      "access": [
+        "гость"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/identity/pages/ForgotPasswordView.vue",
+      "note": "Явная отправка формы, валидация и сообщения об ошибках. Подтверждение поверх отправки не требуется."
+    },
+    {
+      "path": "/reset-password/:token",
+      "name": "reset-password",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/identity/pages/ResetPasswordView.vue",
+      "note": "Явная отправка формы, валидация и сообщения об ошибках. Подтверждение поверх отправки не требуется."
+    },
+    {
+      "path": "/email/verify",
+      "name": "verify-email",
+      "access": [
+        "сессия"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/identity/pages/VerifyEmailView.vue",
+      "actions": [
+        "1.26"
+      ]
+    },
+    {
+      "path": "/email/verified",
+      "name": "email-verified",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/identity/pages/VerifyEmailView.vue",
+      "actions": [
+        "1.26"
+      ]
+    },
+    {
+      "path": "/account/sessions",
+      "name": "account-sessions",
+      "access": [
+        "сессия"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/identity/pages/SessionsView.vue",
+      "actions": [
+        "1.3",
+        "4.2"
+      ]
+    },
+    {
+      "path": "/account/security",
+      "name": "account-security",
+      "access": [
+        "сессия"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/identity/pages/AccountSecurityView.vue",
+      "note": "Второй фактор уже реализован. Менять условия входа или отменять проверку пароля и кода не требуется.",
+      "actions": [
+        "1.0",
+        "1.1",
+        "1.2"
+      ]
+    },
+    {
+      "path": "/:pathMatch(.*)*",
+      "name": "not-found",
+      "access": [],
+      "decision": "keep",
+      "component": "resources/js/modules/public/pages/NotFoundView.vue",
+      "note": "Просмотр, переходы, раскрытие и выбор фильтров остаются без подтверждения."
+    },
+    {
+      "path": "/admin",
+      "name": "admin.dashboard",
+      "access": [
+        "admin",
+        "admin.overview"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/admin/pages/AdminDashboardView.vue",
+      "actions": [
+        "3.37"
+      ]
+    },
+    {
+      "path": "/admin/users",
+      "name": "admin.users",
+      "access": [
+        "admin",
+        "admin.users"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "actions": [
+        "3.0",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4"
+      ]
+    },
+    {
+      "path": "/admin/candidates",
+      "name": "admin.candidates",
+      "access": [
+        "admin",
+        "admin.candidates"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "actions": [
+        "3.5",
+        "3.2"
+      ]
+    },
+    {
+      "path": "/admin/companies",
+      "name": "admin.companies",
+      "access": [
+        "admin",
+        "admin.companies"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "actions": [
+        "3.6",
+        "3.7",
+        "3.9"
+      ]
+    },
+    {
+      "path": "/admin/jobs",
+      "name": "admin.jobs",
+      "access": [
+        "admin",
+        "admin.jobs"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "actions": [
+        "3.8",
+        "3.9"
+      ]
+    },
+    {
+      "path": "/admin/applications",
+      "name": "admin.applications",
+      "access": [
+        "admin",
+        "admin.jobs"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "note": "Не открывать вопрос при просмотре. Оставить проверку основания и прав.",
+      "actions": [
+        "3.11"
+      ]
+    },
+    {
+      "path": "/admin/moderation",
+      "name": "admin.moderation",
+      "access": [
+        "admin",
+        "admin.moderation"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "actions": [
+        "3.10",
+        "3.9"
+      ]
+    },
+    {
+      "path": "/admin/verification",
+      "name": "admin.verification",
+      "access": [
+        "admin",
+        "admin.companies"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "actions": [
+        "3.7",
+        "3.6",
+        "3.9"
+      ]
+    },
+    {
+      "path": "/admin/references",
+      "name": "admin.references",
+      "access": [
+        "admin",
+        "admin.references"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/admin/pages/AdminReferenceView.vue",
+      "actions": [
+        "3.12",
+        "3.13",
+        "3.14"
+      ]
+    },
+    {
+      "path": "/admin/geography",
+      "name": "admin.geography",
+      "access": [
+        "admin",
+        "admin.references"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/admin/pages/AdminGeographyView.vue",
+      "actions": [
+        "3.15"
+      ]
+    },
+    {
+      "path": "/admin/translations",
+      "name": "admin.translations",
+      "access": [
+        "admin",
+        "translations.view"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminTranslationWorkspace.vue",
+      "actions": [
+        "3.16",
+        "3.17",
+        "3.18"
+      ]
+    },
+    {
+      "path": "/admin/translation-dictionaries",
+      "name": "admin.translation-dictionaries",
+      "access": [
+        "admin",
+        "translations.view"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/admin/pages/AdminDictionaryTranslations.vue",
+      "note": "Общий редактор перевода. Проверять только те действия, которые доступны в словаре.",
+      "actions": [
+        "3.18"
+      ]
+    },
+    {
+      "path": "/admin/languages",
+      "name": "admin.languages",
+      "access": [
+        "admin",
+        "translations.manage_languages"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminLanguageView.vue",
+      "actions": [
+        "3.20",
+        "3.21",
+        "3.22"
+      ]
+    },
+    {
+      "path": "/admin/translation-terminology",
+      "name": "admin.translation-terminology",
+      "access": [
+        "admin",
+        "translations.view"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/admin/pages/AdminTranslationTerminology.vue",
+      "actions": [
+        "3.19"
+      ]
+    },
+    {
+      "path": "/admin/content",
+      "name": "admin.content",
+      "access": [
+        "admin",
+        "admin.moderation"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminContentView.vue",
+      "actions": [
+        "3.23"
+      ]
+    },
+    {
+      "path": "/admin/faq",
+      "name": "admin.faq",
+      "access": [
+        "admin",
+        "admin.moderation"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminContentView.vue",
+      "actions": [
+        "3.24",
+        "3.23"
+      ]
+    },
+    {
+      "path": "/admin/contact-messages",
+      "name": "admin.contact-messages",
+      "access": [
+        "admin",
+        "admin.moderation"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/admin/pages/AdminContactMessagesView.vue",
+      "actions": [
+        "3.25"
+      ]
+    },
+    {
+      "path": "/admin/analytics",
+      "name": "admin.analytics",
+      "access": [
+        "admin",
+        "admin.overview"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/admin/pages/AdminDashboardView.vue",
+      "actions": [
+        "3.36"
+      ]
+    },
+    {
+      "path": "/admin/monitoring",
+      "name": "admin.monitoring",
+      "access": [
+        "admin",
+        "admin.technical"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/admin/pages/AdminMonitoringView.vue",
+      "actions": [
+        "3.32"
+      ]
+    },
+    {
+      "path": "/admin/audit-log",
+      "name": "admin.audit-log",
+      "access": [
+        "admin",
+        "admin.audit"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "note": "Журнал действий доступен для чтения. Возможности общего компонента каталога не означают разрешение удаления записи.",
+      "actions": [
+        "3.33"
+      ]
+    },
+    {
+      "path": "/admin/backup",
+      "name": "admin.backup",
+      "access": [
+        "admin",
+        "admin.technical"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/admin/pages/AdminBackupView.vue",
+      "actions": [
+        "3.34"
+      ]
+    },
+    {
+      "path": "/admin/avatar-media",
+      "name": "admin.avatar-media",
+      "access": [
+        "admin",
+        "admin.avatar-media"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/admin/pages/AdminAvatarMediaView.vue",
+      "note": "Пункт меню скрыт. Проверка относится к прямому доступу по разрешению.",
+      "actions": [
+        "3.26"
+      ]
+    },
+    {
+      "path": "/admin/seo",
+      "name": "admin.seo",
+      "access": [
+        "admin",
+        "admin.seo"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/admin/pages/AdminSeoView.vue",
+      "actions": [
+        "3.27"
+      ]
+    },
+    {
+      "path": "/admin/settings",
+      "name": "admin.settings",
+      "access": [
+        "admin",
+        "admin.settings"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/admin/pages/AdminSettingsView.vue",
+      "note": "Сохранить защиту ухода только при изменениях, включая системное предупреждение при выгрузке документа.",
+      "actions": [
+        "3.28",
+        "3.29"
+      ]
+    },
+    {
+      "path": "/admin/themes",
+      "name": "admin.themes",
+      "access": [
+        "admin",
+        "admin.settings"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/admin/pages/AdminThemeView.vue",
+      "note": "Сохранить защиту ухода только при изменениях, включая системное предупреждение при выгрузке документа.",
+      "actions": [
+        "3.30",
+        "3.29"
+      ]
+    },
+    {
+      "path": "/admin/page-sections",
+      "name": "admin.page-sections",
+      "access": [
+        "admin",
+        "admin.settings"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/admin/pages/AdminJobDetailSectionsView.vue",
+      "note": "Сохранить защиту ухода только при изменениях, включая системное предупреждение при выгрузке документа.",
+      "actions": [
+        "3.31",
+        "3.29"
+      ]
+    },
+    {
+      "path": "/admin/platform-quality",
+      "name": "admin.platform-quality",
+      "access": [
+        "admin",
+        "admin.quality"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/admin/pages/AdminPlatformQualityView.vue",
+      "actions": [
+        "3.35"
+      ]
+    },
+    {
+      "path": "/candidate",
+      "name": "candidate.dashboard",
+      "access": [
+        "candidate"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/candidate/pages/CandidateDashboard.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса."
+    },
+    {
+      "path": "/candidate/onboarding",
+      "name": "candidate.onboarding",
+      "access": [
+        "candidate",
+        "profile.own"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/onboarding/pages/OnboardingView.vue",
+      "note": "Переходы по шагам и переход в редактор свободны. Проверять потерю данных в редакторе, если есть несохранённые изменения."
+    },
+    {
+      "path": "/candidate/jobs",
+      "name": "candidate.jobs",
+      "access": [
+        "candidate"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/JobIndex.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса.",
+      "actions": [
+        "1.22"
+      ]
+    },
+    {
+      "path": "/candidate/recommendations",
+      "name": "candidate.recommendations",
+      "access": [
+        "candidate"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/DiscoveryView.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса."
+    },
+    {
+      "path": "/candidate/profile",
+      "name": "candidate.profile",
+      "access": [
+        "candidate"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/candidate-profile/pages/ProfileView.vue",
+      "actions": [
+        "1.6",
+        "1.7",
+        "1.8",
+        "1.9",
+        "1.27"
+      ]
+    },
+    {
+      "path": "/candidate/preferences",
+      "name": "candidate.preferences",
+      "access": [
+        "candidate",
+        "profile.own"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/candidate-preferences/pages/PreferencesView.vue",
+      "note": "Обычное сохранение предпочтений без прерывания. Уход защищать только при потере реальных изменений."
+    },
+    {
+      "path": "/candidate/resumes",
+      "name": "candidate.resumes",
+      "access": [
+        "candidate"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/resumes/pages/ResumesView.vue",
+      "actions": [
+        "1.10",
+        "1.11",
+        "1.12",
+        "1.13"
+      ]
+    },
+    {
+      "path": "/candidate/applications",
+      "name": "candidate.applications",
+      "access": [
+        "candidate"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/applications/pages/CandidateApplicationsView.vue",
+      "actions": [
+        "1.16",
+        "1.18",
+        "1.17"
+      ]
+    },
+    {
+      "path": "/candidate/favorites",
+      "name": "candidate.favorites",
+      "access": [
+        "candidate"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/DiscoveryView.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса."
+    },
+    {
+      "path": "/candidate/saved-searches",
+      "name": "candidate.saved-searches",
+      "access": [
+        "candidate"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/jobs/pages/SavedSearchesView.vue",
+      "actions": [
+        "1.14"
+      ]
+    },
+    {
+      "path": "/candidate/saved-searches/matches",
+      "name": "candidate.saved-matches",
+      "access": [
+        "candidate"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/jobs/pages/DiscoveryView.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса."
+    },
+    {
+      "path": "/candidate/interviews",
+      "name": "candidate.interviews",
+      "access": [
+        "candidate"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/interviews/pages/InterviewsView.vue",
+      "actions": [
+        "1.15",
+        "1.18"
+      ]
+    },
+    {
+      "path": "/candidate/offers",
+      "name": "candidate.offers",
+      "access": [
+        "candidate",
+        "applications.own"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/offers/pages/CandidateOffersView.vue",
+      "actions": [
+        "1.17",
+        "1.18"
+      ]
+    },
+    {
+      "path": "/candidate/messages",
+      "name": "candidate.messages",
+      "access": [
+        "candidate"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/messaging/pages/ChatView.vue",
+      "note": "Учитывать охват блокировки. Отправка обычного сообщения остаётся прямой.",
+      "actions": [
+        "1.19"
+      ]
+    },
+    {
+      "path": "/candidate/notifications",
+      "name": "candidate.notifications",
+      "access": [
+        "candidate"
+      ],
+      "decision": "P3",
+      "component": "resources/js/modules/notifications/pages/CandidateNotificationsView.vue",
+      "note": "Сначала уточнить область массовой отметки. Если действие в пределах выбранной категории, достаточно показать результат.",
+      "actions": [
+        "1.20"
+      ]
+    },
+    {
+      "path": "/candidate/statistics",
+      "name": "candidate.statistics",
+      "access": [
+        "candidate"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/candidate/pages/CandidateStatisticsView.vue",
+      "note": "Просмотр показателей и фильтрация без подтверждений."
+    },
+    {
+      "path": "/candidate/privacy",
+      "name": "candidate.privacy",
+      "access": [
+        "candidate"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/settings/pages/CandidatePrivacyView.vue",
+      "actions": [
+        "1.4",
+        "1.5"
+      ]
+    },
+    {
+      "path": "/candidate/settings",
+      "name": "candidate.settings",
+      "access": [
+        "candidate"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/settings/pages/CandidateSettingsView.vue",
+      "note": "Обычное сохранение предпочтений без прерывания. Уход защищать только при потере реальных изменений."
+    },
+    {
+      "path": "/employer",
+      "name": "employer.dashboard",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/employer/pages/EmployerDashboard.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса."
+    },
+    {
+      "path": "/employer/onboarding",
+      "name": "employer.onboarding",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/onboarding/pages/OnboardingView.vue",
+      "note": "Переходы по шагам и переход в редактор свободны. Проверять потерю данных в редакторе, если есть несохранённые изменения."
+    },
+    {
+      "path": "/employer/company",
+      "name": "employer.company",
+      "access": [
+        "employer"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/companies/pages/CompanyForm.vue",
+      "actions": [
+        "2.15",
+        "2.16",
+        "2.17",
+        "2.18"
+      ]
+    },
+    {
+      "path": "/employer/jobs",
+      "name": "employer.jobs",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/jobs/pages/JobsView.vue",
+      "note": "Сохранить выбор и количество вакансий до ответа. Форму с полями оставить в обычном диалоге.",
+      "actions": [
+        "2.2",
+        "2.4"
+      ]
+    },
+    {
+      "path": "/employer/jobs/new",
+      "name": "employer.jobs.new",
+      "access": [
+        "employer"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/jobs/pages/JobFormView.vue",
+      "note": "Удаление документов доступно при наличии активной вакансии и права на операцию. Смена компании и конфликт версий используют защиту формы.",
+      "actions": [
+        "2.0",
+        "2.1",
+        "2.19"
+      ]
+    },
+    {
+      "path": "/employer/jobs/drafts",
+      "name": "employer.jobs.drafts",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/jobs/pages/JobDraftsView.vue",
+      "actions": [
+        "2.4"
+      ]
+    },
+    {
+      "path": "/employer/jobs/:id",
+      "name": "employer.jobs.show",
+      "access": [
+        "employer"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/jobs/pages/JobDetailView.vue",
+      "actions": [
+        "2.3",
+        "2.19"
+      ]
+    },
+    {
+      "path": "/employer/jobs/:id/edit",
+      "name": "employer.jobs.edit",
+      "access": [
+        "employer"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/jobs/pages/JobFormView.vue",
+      "note": "Удаление документов доступно при наличии активной вакансии и права на операцию. Смена компании и конфликт версий используют защиту формы.",
+      "actions": [
+        "2.1",
+        "2.0",
+        "2.19"
+      ]
+    },
+    {
+      "path": "/employer/jobs/:id/matches",
+      "name": "employer.jobs.matches",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/recruitment/pages/CandidateMatch.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса."
+    },
+    {
+      "path": "/employer/candidate-search",
+      "name": "employer.candidate-search",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/recruitment/pages/CandidateSearch.vue",
+      "actions": [
+        "2.25"
+      ]
+    },
+    {
+      "path": "/employer/recommended-candidates",
+      "name": "employer.recommended-candidates",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/recruitment/pages/RecommendedCandidatesView.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса."
+    },
+    {
+      "path": "/employer/favorite-candidates",
+      "name": "employer.favorite-candidates",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/recruitment/pages/FavoriteCandidatesView.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса.",
+      "actions": [
+        "2.24"
+      ]
+    },
+    {
+      "path": "/employer/candidate-lists",
+      "name": "employer.candidate-lists",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/recruitment/pages/CandidateListsView.vue",
+      "actions": [
+        "2.20",
+        "2.21"
+      ]
+    },
+    {
+      "path": "/employer/saved-searches",
+      "name": "employer.saved-searches",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/recruitment/pages/SavedCandidateSearchesView.vue",
+      "actions": [
+        "2.22"
+      ]
+    },
+    {
+      "path": "/employer/alerts",
+      "name": "employer.alerts",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/resumes/pages/ResumeAlerts.vue",
+      "actions": [
+        "2.23"
+      ]
+    },
+    {
+      "path": "/employer/candidates",
+      "name": "employer.candidates",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/applications/pages/EmployerApplicationsView.vue",
+      "note": "Список и переход в карточку. Решения по отклику и предложению сосредоточить в карточке."
+    },
+    {
+      "path": "/employer/candidates/compare",
+      "name": "employer.candidates.compare",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/recruitment/pages/ScorecardCompareView.vue",
+      "note": "Просмотр и обратимые действия с выбором или избранным не требуют отдельного вопроса."
+    },
+    {
+      "path": "/employer/candidates/:id",
+      "name": "employer.candidate-detail",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/candidate-profile/pages/CandidateDetail.vue",
+      "note": "Действие приглашения доступно только работодателю с соответствующим разрешением.",
+      "actions": [
+        "4.1"
+      ]
+    },
+    {
+      "path": "/employer/applications/:id",
+      "name": "employer.applications.show",
+      "access": [
+        "employer"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/applications/pages/ApplicationView.vue",
+      "actions": [
+        "2.6",
+        "2.14",
+        "2.19"
+      ]
+    },
+    {
+      "path": "/employer/pipeline",
+      "name": "employer.pipeline",
+      "access": [
+        "employer"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/recruitment/pages/PipelineView.vue",
+      "actions": [
+        "2.5",
+        "2.7"
+      ]
+    },
+    {
+      "path": "/employer/talent-pool",
+      "name": "employer.talent-pool",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/talent-pool/pages/TalentPoolView.vue",
+      "actions": [
+        "2.11",
+        "2.19"
+      ]
+    },
+    {
+      "path": "/employer/calendar",
+      "name": "employer.calendar",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/interviews/pages/CalendarView.vue",
+      "actions": [
+        "2.12",
+        "2.13",
+        "2.19"
+      ]
+    },
+    {
+      "path": "/employer/interviews",
+      "name": "employer.interviews",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/interviews/pages/CalendarView.vue",
+      "actions": [
+        "2.13",
+        "2.12",
+        "2.19"
+      ]
+    },
+    {
+      "path": "/employer/offers",
+      "name": "employer.offers",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/offers/pages/EmployerOffersView.vue",
+      "note": "Список и переход в карточку. Решения по отклику и предложению сосредоточить в карточке."
+    },
+    {
+      "path": "/employer/tasks",
+      "name": "employer.tasks",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/recruitment/pages/TasksView.vue",
+      "note": "Изменение статуса задачи без лишнего окна. Вложение защищать через общий компонент документов.",
+      "actions": [
+        "2.19"
+      ]
+    },
+    {
+      "path": "/employer/messages",
+      "name": "employer.messages",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/messaging/pages/ChatView.vue",
+      "note": "Учитывать охват блокировки. Отправка обычного сообщения остаётся прямой.",
+      "actions": [
+        "1.19"
+      ]
+    },
+    {
+      "path": "/employer/notifications",
+      "name": "employer.notifications",
+      "access": [
+        "employer"
+      ],
+      "decision": "P3",
+      "component": "resources/js/modules/notifications/pages/EmployerActivityView.vue",
+      "note": "Сначала уточнить область массовой отметки. Если действие в пределах выбранной категории, достаточно показать результат.",
+      "actions": [
+        "1.20"
+      ]
+    },
+    {
+      "path": "/employer/team",
+      "name": "employer.team",
+      "access": [
+        "employer"
+      ],
+      "decision": "P1",
+      "component": "resources/js/modules/companies/pages/TeamView.vue",
+      "actions": [
+        "2.8",
+        "2.9",
+        "2.10"
+      ]
+    },
+    {
+      "path": "/employer/analytics",
+      "name": "employer.analytics",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/analytics/pages/EmployerAnalyticsView.vue",
+      "note": "Просмотр показателей и фильтрация без подтверждений."
+    },
+    {
+      "path": "/employer/reports",
+      "name": "employer.reports",
+      "access": [
+        "employer"
+      ],
+      "decision": "P2",
+      "component": "resources/js/modules/reports/pages/ReportsView.vue",
+      "note": "Предпросмотр и выгрузка отчёта без дополнительных вопросов. Контролировать удаление вложения.",
+      "actions": [
+        "2.19"
+      ]
+    },
+    {
+      "path": "/employer/settings",
+      "name": "employer.settings",
+      "access": [
+        "employer"
+      ],
+      "decision": "keep",
+      "component": "resources/js/modules/settings/pages/EmployerSettingsView.vue",
+      "note": "Обычное сохранение предпочтений без прерывания. Уход защищать только при потере реальных изменений."
+    }
+  ],
+  "actions": {
+    "1.0": {
+      "decision": "P1",
+      "route": "/account/security",
+      "action": "Отключить второй фактор",
+      "current": "После ввода пароля и кода форма сразу отправляет disable. Удаляются секрет и коды, отзываются токены и при поддержке сервера другие сеансы.",
+      "recommend": "Подтвердить последствия до отправки без вывода секретов. Сохранить серверную проверку пароля и кода.",
+      "file": "resources/js/modules/identity/pages/AccountSecurityView.vue",
+      "line": 147
+    },
+    "1.1": {
+      "decision": "P1",
+      "route": "/account/security",
+      "action": "Заменить резервные коды",
+      "current": "При активной защите отсутствие submitter также выбирает замену. Ранее выданные коды перестают действовать.",
+      "recommend": "Требовать явного выбора действия и подтверждения замены, исключить незаметный запуск по Enter.",
+      "file": "resources/js/modules/identity/pages/AccountSecurityView.vue",
+      "line": 64
+    },
+    "1.2": {
+      "decision": "P3",
+      "route": "/account/security",
+      "action": "Закрыть список новых кодов",
+      "current": "Обработчик закрытия очищает список.",
+      "recommend": "Предупредить об однократном показе рядом с кодами. При явном нажатии «Готово» второй вопрос не нужен. При уходе оценить риск потери единственной копии.",
+      "file": "resources/js/modules/identity/pages/AccountSecurityView.vue",
+      "line": 105
+    },
+    "1.3": {
+      "decision": "P1",
+      "route": "/account/sessions",
+      "action": "Завершить остальные сеансы",
+      "current": "Список сразу вызывает end без идентификатора. Текущий сеанс исключён.",
+      "recommend": "Для массового завершения показать число остальных сеансов и исключение текущего. Для одной строки достаточно названия устройства либо прямой команды.",
+      "file": "resources/js/modules/identity/components/BrowserSessionList.vue",
+      "line": 32
+    },
+    "1.4": {
+      "decision": "P2",
+      "route": "/candidate/privacy",
+      "action": "Запросить удаление аккаунта",
+      "current": "Есть встроенное предупреждение. Создаётся заявка на проверку, удаление требует отдельного решения администратора.",
+      "recommend": "Заменить предупреждение одним общим диалогом с кнопкой отправки запроса. Учесть вкладку приватности в профиле. Экспорт оставить без подтверждения.",
+      "file": "resources/js/modules/settings/components/CandidatePrivacyEditor.vue",
+      "line": 196
+    },
+    "1.5": {
+      "decision": "P1",
+      "route": "/candidate/privacy",
+      "action": "Расширить видимость профиля и личных контактов",
+      "current": "Применение настроек выполняется по кнопке сохранения, компании добавляются и убираются в черновике.",
+      "recommend": "При фактическом расширении аудитории показать только вновь доступные поля и аудиторию. Не тревожить при каждой смене флажка или сужении доступа.",
+      "file": "resources/js/modules/settings/components/CandidatePrivacyEditor.vue",
+      "line": 108
+    },
+    "1.6": {
+      "decision": "P2",
+      "route": "/candidate/profile",
+      "action": "Удалить фотографию или обложку",
+      "current": "Кнопки сразу вызывают deleteAvatar и deleteCover. Сервер удаляет заменённые личные файлы.",
+      "recommend": "Использовать общий диалог для удаления сохранённого файла. Для снятия выбора локального файла оставить прямое действие.",
+      "file": "resources/js/modules/candidate-profile/components/editors/CandidateIdentityForm.vue",
+      "line": 189
+    },
+    "1.7": {
+      "decision": "P2",
+      "route": "/candidate/profile",
+      "action": "Удалить запись о карьере, навыке, обучении или портфолио",
+      "current": "В карточке есть отдельное встроенное подтверждение. Сервер убирает связанные подтверждения и файлы при наличии.",
+      "recommend": "Заменить встроенный блок общим диалогом с названием записи и последствиями для вложений.",
+      "file": "resources/js/modules/candidate-profile/components/editors/ProfileEntryCard.vue",
+      "line": 125
+    },
+    "1.8": {
+      "decision": "P2",
+      "route": "/candidate/profile",
+      "action": "Удалить вложения портфолио при сохранении",
+      "current": "Переключение remove_asset_ids обратимо до отправки. Сохранение убирает файлы.",
+      "recommend": "Спросить один раз при сохранении с выбранными ранее загруженными файлами. Локальные переключатели оставить мгновенными.",
+      "file": "resources/js/modules/candidate-profile/components/editors/EntrySection.vue",
+      "line": 232
+    },
+    "1.9": {
+      "decision": "P3",
+      "route": "/candidate/profile",
+      "action": "Сменить раздел редактирования",
+      "current": "Навигация меняет section и размонтирует редактор с локальными полями.",
+      "recommend": "Предложить остаться только при реальной потере несохранённых данных. Учесть смену параметра того же маршрута и уход с него.",
+      "file": "resources/js/modules/candidate-profile/components/CandidateProfile.vue",
+      "line": 92
+    },
+    "1.10": {
+      "decision": "P2",
+      "route": "/candidate/resumes",
+      "action": "Удалить резюме",
+      "current": "Есть встроенное подтверждение. RemoveResume удаляет выданные доступы и при необходимости определяет другое основное резюме.",
+      "recommend": "Заменить встроенный блок одним общим окном с названием и последствиями. Сохранить работу внутри профиля.",
+      "file": "resources/js/modules/resumes/components/ResumeManager.vue",
+      "line": 134
+    },
+    "1.11": {
+      "decision": "P1",
+      "route": "/candidate/resumes",
+      "action": "Сделать доступное резюме частным или доступным только в откликах",
+      "current": "Сохранение метаданных в открытой форме вызывает UpdateResume. При смене на недоступный для выдачи режим удаляются все выданные доступы.",
+      "recommend": "Если есть выданные доступы, подтвердить их отзыв при сохранении, сохранив черновик и фокус родительской формы. При простой смене названия пропустить.",
+      "file": "resources/js/modules/resumes/components/ResumeUploadDialog.vue",
+      "line": 102
+    },
+    "1.12": {
+      "decision": "P2",
+      "route": "/candidate/resumes",
+      "action": "Выдать доступ компании или отозвать его",
+      "current": "Выдача проходит через форму выбора компании и версии. Отзыв выполняется сразу для конкретного разрешения.",
+      "recommend": "Показывать название получателя и версию перед выдачей. Для отзыва одной записи с возможностью повторной выдачи дополнительное окно необязательно.",
+      "file": "resources/js/modules/resumes/components/ResumeManager.vue",
+      "line": 155
+    },
+    "1.13": {
+      "decision": "P3",
+      "route": "/candidate/resumes",
+      "action": "Закрыть редактор резюме",
+      "current": "Отмена и закрытие окна передаются родителю, прерывание текущей загрузки выделено отдельно.",
+      "recommend": "При несохранённом изменении дать остаться в форме. Не дублировать окно для чистой формы и не смешивать отмену черновика с остановкой загрузки.",
+      "file": "resources/js/modules/resumes/components/ResumeUploadDialog.vue",
+      "line": 147
+    },
+    "1.14": {
+      "decision": "P2",
+      "route": "/candidate/saved-searches",
+      "action": "Удалить сохранённый поиск",
+      "current": "Кнопка сразу вызывает удаление поиска владельца с его фильтрами.",
+      "recommend": "Подтвердить удаление по названию или дать восстановление. Не применять к сбросу фильтров на странице вакансий.",
+      "file": "resources/js/modules/jobs/pages/SavedSearchesView.vue",
+      "line": 18
+    },
+    "1.15": {
+      "decision": "P1",
+      "route": "/candidate/interviews",
+      "action": "Отклонить собеседование",
+      "current": "Форма сразу отправляет отказ, в том числе по принятой встрече. Интерфейс убирает повторный ответ и документы после отказа.",
+      "recommend": "Подтвердить отказ с компанией, датой и временем. Для смены времени оставить существующую форму.",
+      "file": "resources/js/modules/interviews/pages/InterviewsView.vue",
+      "line": 69
+    },
+    "1.16": {
+      "decision": "P2",
+      "route": "/candidate/applications",
+      "action": "Отозвать отклик",
+      "current": "Есть UiConfirmDialog, сервер при наличии отзывает и действующее отправленное предложение. Фокус восстанавливается после обновления.",
+      "recommend": "Сохранить одно окно, добавить вакансию и последствия для активного предложения. Не менять can_withdraw и обработку ошибки.",
+      "file": "resources/js/modules/applications/pages/CandidateApplicationsView.vue",
+      "line": 145
+    },
+    "1.17": {
+      "decision": "P2",
+      "route": "/candidate/offers",
+      "action": "Принять или отклонить предложение",
+      "current": "Общий UiConfirmDialog также встроен в отклики. При ошибке pending сбрасывается, окно закрывается.",
+      "recommend": "Указать компанию, вакансию и конкретное действие вместо общей кнопки. При устранимой ошибке оставить окно с сообщением, при истечении срока обновить состояние.",
+      "file": "resources/js/components/applications/CandidateOfferPanel.vue",
+      "line": 69
+    },
+    "1.18": {
+      "decision": "P2",
+      "route": "/candidate/applications",
+      "action": "Удалить документ подбора",
+      "current": "RecruitmentDocuments уже использует общий диалог с именем файла и обработкой ошибки. Доступность удаления определяет can_delete.",
+      "recommend": "Переиспользовать во всех местах подключения, включая встречи и предложения. Не показывать на общедоступном списке файлов вакансии.",
+      "file": "resources/js/modules/media/components/RecruitmentDocuments.vue",
+      "line": 189
+    },
+    "1.19": {
+      "decision": "P2",
+      "route": "/candidate/messages",
+      "action": "Заблокировать собеседника",
+      "current": "Кнопка сразу меняет блокировку контакта в кабинетах кандидата и работодателя. Ограничение касается переписки этой пары пользователей во всех ветках.",
+      "recommend": "Для блокировки объяснить охват и отключение отправки. Разблокировку и удаление локального вложения не задерживать.",
+      "file": "resources/js/components/messages/ChatContext.vue",
+      "line": 91
+    },
+    "1.20": {
+      "decision": "P3",
+      "route": "/candidate/notifications",
+      "action": "Прочитать все уведомления",
+      "current": "Массовая отметка в обоих кабинетах не передаёт активную категорию и курсор. Сервер получает только пользователя или контекст работодателя.",
+      "recommend": "При выбранной категории подтвердить отметку всех категорий, включая другие страницы. Одиночное чтение оставить без окна.",
+      "file": "resources/js/modules/notifications/pages/NotificationCenter.vue",
+      "line": 86
+    },
+    "1.21": {
+      "decision": "keep",
+      "route": "/jobs/:slug",
+      "action": "Откликнуться на вакансию",
+      "current": "Есть форма выбора резюме и письма для внутреннего отклика. Внешний источник открывается отдельной ссылкой.",
+      "recommend": "Не добавлять вторую модалку при отправке. Предупреждать только при уходе с потерей заполненного черновика, не при временном скрытии формы.",
+      "file": "resources/js/modules/jobs/components/JobApplicationPanel.vue",
+      "line": 76
+    },
+    "1.22": {
+      "decision": "keep",
+      "route": "/jobs",
+      "action": "Очистить фильтры, снять отметку профессии или изменить избранное",
+      "current": "Снятие фильтра меняет поиск, избранное можно добавить обратно.",
+      "recommend": "Оставить прямое действие и обратную связь. Диалоги выбора профессий и категорий остаются обычными.",
+      "file": "resources/js/modules/jobs/pages/JobIndex.vue",
+      "line": 245
+    },
+    "1.23": {
+      "decision": "keep",
+      "route": "/contact",
+      "action": "Отправить обращение или жалобу",
+      "current": "Одна форма используется также на /report-content. Отправка явная, ошибка и успешное состояние отображаются в форме.",
+      "recommend": "Обойтись без повторного подтверждения. Предупреждать только при уходе с потерей набранного текста.",
+      "file": "resources/js/modules/public/components/ContactMessageForm.vue",
+      "line": 91
+    },
+    "1.24": {
+      "decision": "keep",
+      "route": "/company-invitation",
+      "action": "Принять приглашение в компанию",
+      "current": "Для работодателя предусмотрен предварительный просмотр компании, роли и срока перед явным принятием.",
+      "recommend": "Сохранить отдельное принятие после просмотра, не добавлять третье действие.",
+      "file": "resources/js/modules/companies/pages/CompanyInvitationView.vue",
+      "line": 113
+    },
+    "1.25": {
+      "decision": "keep",
+      "route": "/cookies",
+      "action": "Сохранить запоминание языка",
+      "current": "Обратимая настройка выводит результат прямо рядом с формой.",
+      "recommend": "Оставить сохранение без модального подтверждения.",
+      "file": "resources/js/modules/public/pages/CookieSettingsView.vue",
+      "line": 27
+    },
+    "1.26": {
+      "decision": "keep",
+      "route": "/email/verified",
+      "action": "Показать результат подтверждения адреса",
+      "current": "Подтверждённое состояние уже показывает отдельное действие перехода.",
+      "recommend": "Оставить информационный экран без дополнительного запроса согласия.",
+      "file": "resources/js/modules/identity/pages/VerifyEmailView.vue",
+      "line": 60
+    },
+    "1.27": {
+      "decision": "P3",
+      "route": "/candidate/profile",
+      "action": "Закрыть редактор записи без сохранения",
+      "current": "Отмена сразу скрывает форму и возвращает фокус.",
+      "recommend": "Запросить подтверждение только для изменённого черновика, сохранив фокус и набранные значения при отказе от закрытия.",
+      "file": "resources/js/modules/candidate-profile/components/editors/EntrySection.vue",
+      "line": 105
+    },
+    "2.0": {
+      "decision": "P1",
+      "route": "/employer/jobs/new",
+      "action": "Уход с несохранёнными изменениями, смена компании или черновика, загрузка после конфликта",
+      "current": "Общий с /employer/jobs/:id/edit синхронный window.confirm в canLeave. При закрытии вкладки есть beforeunload.",
+      "recommend": "Внутри Vue вернуть Promise из canLeave в обоих route guards и дождаться его в reloadDraft на строке 407. При закрытии вкладки сохранить системное предупреждение.",
+      "file": "resources/js/modules/jobs/composables/useJobForm.js",
+      "line": 404
+    },
+    "2.1": {
+      "decision": "keep",
+      "route": "/employer/jobs/:id/edit",
+      "action": "Публикация или сохранение вакансии",
+      "current": "Редактор различает сохранение изменений, публикацию и повторное открытие.",
+      "recommend": "Не прерывать автосохранение. Показывать итог и действие публикации в последнем шаге. Проверку потери правок решает общий canLeave.",
+      "file": "resources/js/modules/jobs/composables/useJobForm.js",
+      "line": 369
+    },
+    "2.2": {
+      "decision": "P2",
+      "route": "/employer/jobs",
+      "action": "Закрытие и архивирование вакансии, в том числе массовое",
+      "current": "JobManagementDialog уже заменяет меню шагом подтверждения внутри UiModal, показывает число выбранных и вызывает changeJobLifecycle либо bulkChangeJobLifecycle.",
+      "recommend": "Заменить конечный шаг опасных команд единым подтверждением с должностью или количеством и компанией. Не наслаивать второй диалог. Назначение рекрутера, продление и предпросмотр оставить обычными формами.",
+      "file": "resources/js/modules/jobs/components/JobManagementDialog.vue",
+      "line": 95
+    },
+    "2.3": {
+      "decision": "P1",
+      "route": "/employer/jobs/:id",
+      "action": "Закрытие или архивирование из карточки",
+      "current": "После выбора и отправки формы сразу вызывается changeJobLifecycle.",
+      "recommend": "Применить тот же сценарий, что в списке. Дублирование создаёт черновик, команда публикации лишь открывает редактор.",
+      "file": "resources/js/modules/jobs/pages/JobDetailView.vue",
+      "line": 69
+    },
+    "2.4": {
+      "decision": "P2",
+      "route": "/employer/jobs/drafts",
+      "action": "Удаление черновика вакансии",
+      "current": "UiConfirmDialog с явным закрытием. API проверяет ревизию и статус черновика.",
+      "recommend": "Перевести общий компонент на Reka. Сохранить обработку конфликта ревизий, состояние ожидания и возврат фокуса.",
+      "file": "resources/js/modules/jobs/components/JobDraftsTable.vue",
+      "line": 65
+    },
+    "2.5": {
+      "decision": "P1",
+      "route": "/employer/pipeline",
+      "action": "Перенос отклика в конечный статус",
+      "current": "Доска, таблица и список направляют событие в move, затем сразу вызывается moveApplication.",
+      "recommend": "Проверять public_status целевого этапа. Для hired, rejected и closed дать проверить кандидата и вакансию. После такого перехода сервер запрещает дальнейшее ручное перемещение. Сохранять проверки прав и обработку 409.",
+      "file": "resources/js/modules/recruitment/pages/PipelineView.vue",
+      "line": 115
+    },
+    "2.6": {
+      "decision": "P1",
+      "route": "/employer/applications/:id",
+      "action": "Завершение подбора по отклику",
+      "current": "move отправляет этап. Для закрытия и отказа есть поля причины.",
+      "recommend": "Применить общее с воронкой подтверждение терминальных переходов после валидации. При отмене оставить выбранный этап и введённую причину.",
+      "file": "resources/js/modules/applications/pages/ApplicationView.vue",
+      "line": 94
+    },
+    "2.7": {
+      "decision": "P2",
+      "route": "/employer/pipeline",
+      "action": "Замена структуры этапов",
+      "current": "removeStage меняет локальный массив. При сохранении replacePipelineStages удаляет отсутствующие ключи, сервер блокирует удаление занятых этапов.",
+      "recommend": "При сохранении подтвердить только потерю существующих этапов с их названиями. Не спрашивать при перестановке, добавлении или удалении новой строки.",
+      "file": "resources/js/modules/recruitment/pages/PipelineView.vue",
+      "line": 104
+    },
+    "2.8": {
+      "decision": "P2",
+      "route": "/employer/team",
+      "action": "Отзыв действующего приглашения",
+      "current": "Кнопка pending вызывает revokeCompanyInvitation сразу, на сервере выставляется revoked_at.",
+      "recommend": "Подтвердить отзыв для конкретного адресата и компании, обновить приглашения и историю. При смене компании сбросить ожидание.",
+      "file": "resources/js/modules/companies/components/TeamActivityPanels.vue",
+      "line": 43
+    },
+    "2.9": {
+      "decision": "P1",
+      "route": "/employer/team",
+      "action": "Изменение прав или статуса сотрудника",
+      "current": "Сохранение редактора сразу вызывает updateCompanyMember с ролью, статусом, назначениями и разрешениями.",
+      "recommend": "Перед изменением доступа показать разницу прав, отключение сотрудника или изменение роли. Исключить обычную правку должности. Сохранить проверку владельца.",
+      "file": "resources/js/modules/companies/pages/TeamView.vue",
+      "line": 134
+    },
+    "2.10": {
+      "decision": "P2",
+      "route": "/employer/team",
+      "action": "Передача владения компанией",
+      "current": "Уже есть UiConfirmDialog с именем нового владельца и ручным закрытием, допускается для владельца и подходящего активного участника.",
+      "recommend": "Сохранить серверное ограничение, выводить компанию и последствия передачи. Не добавлять ещё одно подтверждение.",
+      "file": "resources/js/modules/companies/pages/TeamView.vue",
+      "line": 263
+    },
+    "2.11": {
+      "decision": "P2",
+      "route": "/employer/talent-pool",
+      "action": "Исключение кандидата из кадрового резерва",
+      "current": "removeTalentPoolMember сразу удаляет запись привязки с её заметкой, тегами и датой напоминания.",
+      "recommend": "Показать имя, список и потерю сведений данной записи. Уточнить, что исходный отклик сохраняется.",
+      "file": "resources/js/modules/talent-pool/pages/TalentPoolView.vue",
+      "line": 100
+    },
+    "2.12": {
+      "decision": "P2",
+      "route": "/employer/calendar",
+      "action": "Отметка интервью завершённым",
+      "current": "Прямой updateStatus для прошедшего времени при can_manage, статус Completed терминальный. Общая страница /employer/interviews.",
+      "recommend": "Подтвердить завершение с именем и временем встречи. Не прерывать фильтрацию и перелистывание.",
+      "file": "resources/js/modules/interviews/pages/CalendarView.vue",
+      "line": 235
+    },
+    "2.13": {
+      "decision": "P2",
+      "route": "/employer/interviews",
+      "action": "Отмена интервью",
+      "current": "Обе страницы календаря используют UiConfirmDialog с ручным закрытием.",
+      "recommend": "Переиспользовать тот же диалог с конкретным временем, кандидатом и явным названием действия. При отмене сервер также очищает предложенное время.",
+      "file": "resources/js/modules/interviews/pages/CalendarView.vue",
+      "line": 248
+    },
+    "2.14": {
+      "decision": "P2",
+      "route": "/employer/applications/:id",
+      "action": "Отправка или отзыв предложения",
+      "current": "OfferPanel уже подтверждает Send и Withdraw. При ошибке операция сбрасывает pending на строке 83 и закрывает окно.",
+      "recommend": "Указать получателя и предложение. Сохранять ошибку внутри, при конфликте обновлять состояние. Список /employer/offers не дублирует отправку.",
+      "file": "resources/js/components/applications/OfferPanel.vue",
+      "line": 149
+    },
+    "2.15": {
+      "decision": "P2",
+      "route": "/employer/company",
+      "action": "Замена существующего логотипа или обложки",
+      "current": "upload сразу передаёт файл. ManageCompanyMedia удаляет прежние файлы одиночного типа, добавление в галерею сохраняет существующие.",
+      "recommend": "Показывать подтверждение только для перезаписи имеющегося одиночного изображения. Не прерывать первое добавление и загрузку в галерею.",
+      "file": "resources/js/components/companies/CompanyMediaEditor.vue",
+      "line": 138
+    },
+    "2.16": {
+      "decision": "P2",
+      "route": "/employer/company",
+      "action": "Удаление изображения или документа компании",
+      "current": "Уже есть отдельные UiConfirmDialog в CompanyMediaEditor и CompanyDocuments. Сервер удаляет файл.",
+      "recommend": "Оставить один диалог на действие с названием объекта и обработкой ошибок внутри.",
+      "file": "resources/js/modules/companies/components/documents/CompanyDocuments.vue",
+      "line": 203
+    },
+    "2.17": {
+      "decision": "P1",
+      "route": "/employer/company",
+      "action": "Исключение сохранённых строк из данных компании",
+      "current": "CompanyManagerRows удаляет элемент из локального массива. SaveCompanyManagement заменяет явно переданные коллекции при сохранении профиля. При удалении офиса также снимаются привязки отделов, вакансий и сотрудников к этому офису.",
+      "recommend": "Сравнивать с managementBaseline и при сохранении однократно показать перечень удаляемых сохранённых строк. Не прерывать ввод новых строк. Включить аналогичную форму администратора, использующую CompanyProfileManager.",
+      "file": "resources/js/modules/companies/pages/CompanyForm.vue",
+      "line": 262
+    },
+    "2.18": {
+      "decision": "P3",
+      "route": "/employer/company",
+      "action": "Уход с изменённой формы или смена компании",
+      "current": "При получении новых данных apply перезаполняет редактируемые поля.",
+      "recommend": "Предложить остаться только при реальных несохранённых изменениях до перехода к другой компании или странице. Не затрагивать переключение секций формы.",
+      "file": "resources/js/modules/companies/pages/CompanyForm.vue",
+      "line": 198
+    },
+    "2.19": {
+      "decision": "P2",
+      "route": "/employer/applications/:id",
+      "action": "Удаление файла подбора",
+      "current": "RecruitmentDocuments уже использует UiConfirmDialog для строк can_delete с ошибкой и восстановлением фокуса. Переиспользуется для вакансий, интервью, предложений, оценок, задач, кадрового резерва и отчётов.",
+      "recommend": "Перенести на уровне общего компонента. Учитывать название документа и контекст. Не показывать на просмотре и скачивании.",
+      "file": "resources/js/modules/media/components/RecruitmentDocuments.vue",
+      "line": 189
+    },
+    "2.20": {
+      "decision": "P2",
+      "route": "/employer/candidate-lists",
+      "action": "Удаление подборки целиком",
+      "current": "UiConfirmDialog с названием списка и ручным закрытием. Описание и ошибка внутри не переданы.",
+      "recommend": "Объяснить, что удаляется подборка, вывести ошибку внутри. При смене компании сбрасывать выбранную подборку.",
+      "file": "resources/js/modules/recruitment/pages/CandidateListsView.vue",
+      "line": 135
+    },
+    "2.21": {
+      "decision": "P3",
+      "route": "/employer/candidate-lists",
+      "action": "Исключение одного кандидата",
+      "current": "Удаляется членство в списке сразу.",
+      "recommend": "Предпочесть обратимое действие с возможностью вернуть кандидата. Для исключения с потерей связанных данных использовать подтверждение.",
+      "file": "resources/js/modules/recruitment/pages/CandidateListsView.vue",
+      "line": 82
+    },
+    "2.22": {
+      "decision": "P2",
+      "route": "/employer/saved-searches",
+      "action": "Удаление сохранённого поиска кандидатов",
+      "current": "UiConfirmDialog содержит название, не передано описание.",
+      "recommend": "При миграции сохранить название, добавить последствия и обработку ошибки в диалоге.",
+      "file": "resources/js/modules/recruitment/pages/SavedCandidateSearchesView.vue",
+      "line": 65
+    },
+    "2.23": {
+      "decision": "P2",
+      "route": "/employer/alerts",
+      "action": "Удаление или перенос оповещения в компанию",
+      "current": "UiConfirmDialog уже различает удаление и перенос, проверяется совпадение компании и право переноса.",
+      "recommend": "Сохранить разные подписи кнопки, название уведомления и компанию назначения, оставить повтор при ошибке.",
+      "file": "resources/js/modules/resumes/pages/ResumeAlerts.vue",
+      "line": 206
+    },
+    "2.24": {
+      "decision": "keep",
+      "route": "/employer/favorite-candidates",
+      "action": "Снятие отметки избранного",
+      "current": "Прямое удаление отметки из избранного.",
+      "recommend": "Не прерывать обратимые действия диалогом. При необходимости предложить вернуть отметку.",
+      "file": "resources/js/modules/recruitment/pages/FavoriteCandidatesView.vue",
+      "line": 29
+    },
+    "2.25": {
+      "decision": "keep",
+      "route": "/employer/candidate-search",
+      "action": "Добавление выбранных кандидатов в список",
+      "current": "Выбор списка из уже открытой формы запускает добавление.",
+      "recommend": "Не открывать второе окно без риска потери данных. Оставить количество выбранных и имя списка.",
+      "file": "resources/js/modules/recruitment/components/CandidateSearchSelection.vue",
+      "line": 63
+    },
+    "3.0": {
+      "decision": "P1",
+      "route": "/admin/users",
+      "action": "Блокировка, смена роли или уровня администратора, отзыв доступа",
+      "current": "Через update сразу выполняется операция. BlockUser, ChangeUserRole и RevokeUserSessions отзывают сеансы.",
+      "recommend": "Подтвердить действие с именем, ролью до и после или предупреждением о завершении сеансов. Повторно проверить права.",
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 218
+    },
+    "3.1": {
+      "decision": "P2",
+      "route": "/admin/users",
+      "action": "Отправка уведомления",
+      "current": "Форма отправляет уведомление с ключом идемпотентности без отдельного вопроса.",
+      "recommend": "При риске ошибки адресата дать подтвердить получателя и заголовок, сохранить ключ повторной отправки.",
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 221
+    },
+    "3.2": {
+      "decision": "P1",
+      "route": "/admin/users",
+      "action": "Изменение почты в профиле пользователя и кандидата",
+      "current": "Сохранение напрямую. UpdateManagedUser снимает подтверждение почты, отзывает сеансы и токены сброса пароля.",
+      "recommend": "Для существующего аккаунта при фактической смене адреса показать последствия. Обычные правки профиля сохранять сразу.",
+      "file": "resources/js/modules/admin/components/AdminCatalogEditor.vue",
+      "line": 103
+    },
+    "3.3": {
+      "decision": "P2",
+      "route": "/admin/users",
+      "action": "Решение по запросу о конфиденциальности и удаление аккаунта",
+      "current": "Утверждение и отказ напрямую меняют pending. Для удаления уже есть UiConfirmDialog с обоснованием по одобренной заявке.",
+      "recommend": "Отличить решение об одобрении от исполнения. Оставить один финальный диалог с причиной и ограничениями на удаление.",
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 495
+    },
+    "3.4": {
+      "decision": "keep",
+      "route": "/admin/users",
+      "action": "Экспорт списка и выбранных записей",
+      "current": "Отдельная форма в UiModal с числом записей и обязательным обоснованием.",
+      "recommend": "Сохранить форму и обоснование. Ещё одно подтверждение не требуется.",
+      "file": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "line": 246
+    },
+    "3.5": {
+      "decision": "P2",
+      "route": "/admin/candidates",
+      "action": "Скрытие или повторное открытие профиля",
+      "current": "При наличии права форма с примечанием сразу меняет видимость профиля.",
+      "recommend": "Показывать последствие для видимости и имя при изменении доступа к профилю.",
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 158
+    },
+    "3.6": {
+      "decision": "P1",
+      "route": "/admin/companies",
+      "action": "Ограничение публикаций, смена решения по проверке и статуса компании",
+      "current": "Общий обработчик обновляет компанию. Статус и расширенная форма рецензирования имеют отдельные точки записи.",
+      "recommend": "Подтвердить существенную смену статуса, права на публикацию и верификации во всех путях с сохранением причины.",
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 330
+    },
+    "3.7": {
+      "decision": "P2",
+      "route": "/admin/verification",
+      "action": "Сброс решения проверки компании",
+      "current": "Повторно используется карточка компании. Удаление решения уже подтверждается. DeleteCompanyReview сбрасывает статус к pending с сохранением ограничения публикаций.",
+      "recommend": "Один общий диалог для обеих страниц, пояснить различие последствий. При сбое не закрывать в finally.",
+      "file": "resources/js/modules/admin/components/AdminCompanyReview.vue",
+      "line": 77
+    },
+    "3.8": {
+      "decision": "P1",
+      "route": "/admin/jobs",
+      "action": "Архивация, скрытие, отклонение или допуск публикации",
+      "current": "ModerateJob при архивировании закрывает вакансию и отмечает её архивной. Другие действия меняют модерацию. Форма сразу вызывает update.",
+      "recommend": "В первую очередь подтверждать архивирование, затем значимые изменения публичной видимости с названием вакансии и компании.",
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 122
+    },
+    "3.9": {
+      "decision": "P2",
+      "route": "/admin/jobs",
+      "action": "Удаление черновика, неиспользуемой компании или жалобы",
+      "current": "Общий UiConfirmDialog уже проверяет действие, вызывает API и показывает ошибку. DeleteAdminJob и DeleteAdminCompany проверяют статус и зависимости.",
+      "recommend": "Переиспользовать один диалог, уточнить вид объекта, имя и последствия. Сохранить запрет при зависимостях.",
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 308
+    },
+    "3.10": {
+      "decision": "P2",
+      "route": "/admin/moderation",
+      "action": "Закрытие и отклонение жалобы",
+      "current": "Решение передаётся с примечанием, назначение ответственного и переоткрытие доступны из той же формы.",
+      "recommend": "Подтверждать только решения с существенными последствиями, не мешать назначению и смене приоритета.",
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 160
+    },
+    "3.11": {
+      "decision": "keep",
+      "route": "/admin/applications",
+      "action": "Чтение резюме и закрытых сведений",
+      "current": "Требуются право и обоснование. Удаления отклика в карточке нет.",
+      "recommend": "Сохранить проверку основания и разрешений, не требовать дополнительного согласия на каждое открытие.",
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 487
+    },
+    "3.12": {
+      "decision": "P3",
+      "route": "/admin/references",
+      "action": "Слияние профессий",
+      "current": "Есть предпросмотр, целевая запись и явная отметка confirmed.",
+      "recommend": "Не накладывать второй вопрос. При унификации перенести существующий финальный шаг с названиями обеих профессий и числом связей.",
+      "file": "resources/js/modules/admin/components/OccupationMergeEditor.vue",
+      "line": 93
+    },
+    "3.13": {
+      "decision": "P3",
+      "route": "/admin/references",
+      "action": "Установка новой таксономии",
+      "current": "Предпросмотр уже показывает версию и данные. После него доступна установка.",
+      "recommend": "Если нужна защита, сделать последнюю кнопку явным подтверждением версии и состава, не запрашивать подтверждение предпросмотра.",
+      "file": "resources/js/modules/admin/components/TaxonomyExchange.vue",
+      "line": 42
+    },
+    "3.14": {
+      "decision": "P2",
+      "route": "/admin/references",
+      "action": "Закрытие редактора справочника",
+      "current": "Рассчитан modified, однако кнопка отмены вызывает closeEditor напрямую.",
+      "recommend": "Подтвердить только потерю реальных правок. При успешном сохранении или объединении закрывать сразу.",
+      "file": "resources/js/modules/admin/pages/AdminReferenceView.vue",
+      "line": 460
+    },
+    "3.15": {
+      "decision": "P2",
+      "route": "/admin/geography",
+      "action": "Закрытие изменённой формы страны, региона или города",
+      "current": "И выдвижная панель, и отмена вызывают закрытие сразу. changed используется для кнопки сохранения.",
+      "recommend": "Единая проверка изменённых значений для закрытия и перехода, возврат фокуса в панель после отмены.",
+      "file": "resources/js/modules/geography/components/GeographyEditor.vue",
+      "line": 39
+    },
+    "3.16": {
+      "decision": "P1",
+      "route": "/admin/translations",
+      "action": "Групповые операции с переводами",
+      "current": "Есть собственный UiConfirmDialog с количеством. Состояние очищается в finally даже при ошибке.",
+      "recommend": "Показывать язык, действие и количество, удерживать выбор и ошибку до успешного ответа. Не добавлять второй вопрос от UiDataTable.",
+      "file": "resources/js/modules/admin/pages/AdminTranslationWorkspace.vue",
+      "line": 387
+    },
+    "3.17": {
+      "decision": "P2",
+      "route": "/admin/translations",
+      "action": "Удаление или возврат к настройкам ключа переводчика",
+      "current": "Уже применяется общий диалог с управляемым закрытием.",
+      "recommend": "Оставить действие и эффект без вывода секретного ключа.",
+      "file": "resources/js/modules/admin/translation-workspace/TranslationProviderSettings.vue",
+      "line": 138
+    },
+    "3.18": {
+      "decision": "P2",
+      "route": "/admin/translation-dictionaries",
+      "action": "Публикация, сброс и отказ от правок перевода",
+      "current": "DictionaryTranslationEditor использует TranslationEditor, как основная рабочая область. Уже есть общий диалог.",
+      "recommend": "Сохранить один механизм, пояснять язык и поле, не спрашивать при обычном сохранении черновика.",
+      "file": "resources/js/modules/admin/translation-workspace/TranslationEditor.vue",
+      "line": 373
+    },
+    "3.19": {
+      "decision": "P2",
+      "route": "/admin/translation-terminology",
+      "action": "Удаление термина",
+      "current": "Есть UiConfirmDialog с ожиданием ответа.",
+      "recommend": "Уточнить название термина и язык. Сохранить обработку ошибки.",
+      "file": "resources/js/modules/admin/pages/AdminTranslationTerminology.vue",
+      "line": 257
+    },
+    "3.20": {
+      "decision": "P2",
+      "route": "/admin/languages",
+      "action": "Изменение основного языка и деактивация",
+      "current": "Прямое сохранение, ManageLanguages заменяет прежний основной язык с проверкой допустимости.",
+      "recommend": "Подтвердить только такие изменения, показав прежний и новый язык или последствия отключения.",
+      "file": "resources/js/modules/admin/pages/AdminLanguageView.vue",
+      "line": 104
+    },
+    "3.21": {
+      "decision": "P2",
+      "route": "/admin/languages",
+      "action": "Выдача доступа переводчику или рецензенту",
+      "current": "SaveTranslatorGrant записывает новый полный набор языков и разделов для аккаунта.",
+      "recommend": "Подтвердить замену назначений с указанием получателя и областей доступа.",
+      "file": "resources/js/modules/admin/pages/AdminLanguageView.vue",
+      "line": 126
+    },
+    "3.22": {
+      "decision": "P1",
+      "route": "/admin/languages",
+      "action": "Импорт переводов из JSON",
+      "current": "В старой форме импорт сразу создаёт новую версию. В рабочей области отдельный импорт черновиков требует проверки.",
+      "recommend": "Для старой формы подтвердить запись новой версии выбранного языка. Не дублировать проверку файла.",
+      "file": "resources/js/modules/admin/pages/AdminLanguageView.vue",
+      "line": 159
+    },
+    "3.23": {
+      "decision": "P1",
+      "route": "/admin/content",
+      "action": "Публикация, отказ от изменений страницы и FAQ",
+      "current": "Оба вопроса уже есть, но move сбрасывает флаг публикации до ответа.",
+      "recommend": "Не закрывать подтверждение публикации до успешной записи. Сохранить ожидаемую версию.",
+      "file": "resources/js/modules/admin/pages/AdminContentView.vue",
+      "line": 178
+    },
+    "3.24": {
+      "decision": "P2",
+      "route": "/admin/faq",
+      "action": "Удаление вопроса или перезапись перевода",
+      "current": "Общий диалог уже применяется для заполненного вопроса и копирования исходника, пустая строка удаляется сразу.",
+      "recommend": "Оставить различие между изменением редактируемого списка и публикацией.",
+      "file": "resources/js/modules/admin/components/FaqQuestionsEditor.vue",
+      "line": 97
+    },
+    "3.25": {
+      "decision": "keep",
+      "route": "/admin/contact-messages",
+      "action": "Смена статуса обращения",
+      "current": "Можно закрыть и вновь открыть.",
+      "recommend": "Прямая смена статуса с обратным действием без дополнительного вопроса.",
+      "file": "resources/js/modules/admin/pages/AdminContactMessagesView.vue",
+      "line": 50
+    },
+    "3.26": {
+      "decision": "P2",
+      "route": "/admin/avatar-media",
+      "action": "Удаление загруженной картинки или аватара",
+      "current": "AvatarCatalogPanel и PublicImageLibraryPanel используют UiConfirmDialog. Сброс выбора в AvatarAssignmentsPanel локальный.",
+      "recommend": "Сохранить диалог удаления файла, пропустить при очистке временного выбора.",
+      "file": "resources/js/modules/admin/components/PublicImageLibraryPanel.vue",
+      "line": 152
+    },
+    "3.27": {
+      "decision": "P1",
+      "route": "/admin/seo",
+      "action": "Удаление документа, публикация или снятие посадочной страницы",
+      "current": "Окно есть, confirmAction сбрасывает его до вызова API. Для выхода предусмотрен useEditorExit.",
+      "recommend": "Оставить вопрос до ответа. Сохранить проверку версии и защиту выхода.",
+      "file": "resources/js/modules/admin/seo/SeoDocumentEditor.vue",
+      "line": 111
+    },
+    "3.28": {
+      "decision": "P2",
+      "route": "/admin/settings",
+      "action": "Применение данных из плана синхронизации",
+      "current": "План подтверждается в UiConfirmDialog с обработкой ошибки.",
+      "recommend": "Сохранить просмотр изменений до записи, не запрашивать подтверждения на проверку статуса.",
+      "file": "resources/js/modules/settings/components/SystemDatasetStatusPanel.vue",
+      "line": 87
+    },
+    "3.29": {
+      "decision": "P2",
+      "route": "/admin/settings",
+      "action": "Уход с изменённой страницы настроек, оформления, секций",
+      "current": "SettingsGuard уже использует общий диалог при переходе и браузерный beforeunload.",
+      "recommend": "Сохранить нативное предупреждение при выгрузке вкладки. Для принудительной перезагрузки при конфликте проверять наличие правок.",
+      "file": "resources/js/modules/admin/settings/SettingsGuard.vue",
+      "line": 39
+    },
+    "3.30": {
+      "decision": "P2",
+      "route": "/admin/themes",
+      "action": "Публикация и восстановление оформления",
+      "current": "Публикация вызывает write напрямую, при восстановлении версии вопрос есть.",
+      "recommend": "Подтвердить применение версии ко всему порталу при публикации. Не прерывать работу с черновиком.",
+      "file": "resources/js/modules/admin/pages/AdminThemeView.vue",
+      "line": 61
+    },
+    "3.31": {
+      "decision": "P2",
+      "route": "/admin/page-sections",
+      "action": "Публикация расположения секций вакансий",
+      "current": "Есть защита выхода, форма сразу публикует порядок и видимость.",
+      "recommend": "Вопрос только на этапе применения ко всем вакансиям, без диалогов при локальной перестановке секций.",
+      "file": "resources/js/modules/admin/pages/AdminJobDetailSectionsView.vue",
+      "line": 35
+    },
+    "3.32": {
+      "decision": "keep",
+      "route": "/admin/monitoring",
+      "action": "Просмотр метрик и ошибок",
+      "current": "Периоды, таблицы и детализация без деструктивных операций.",
+      "recommend": "Не прерывать просмотр.",
+      "file": "resources/js/modules/admin/pages/AdminMonitoringView.vue",
+      "line": 104
+    },
+    "3.33": {
+      "decision": "keep",
+      "route": "/admin/audit-log",
+      "action": "Поиск действий",
+      "current": "В каталоге доступна история.",
+      "recommend": "Оставить поиск и навигацию свободными.",
+      "file": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+      "line": 290
+    },
+    "3.34": {
+      "decision": "keep",
+      "route": "/admin/backup",
+      "action": "Просмотр состояния резервного копирования",
+      "current": "Доступны чтение статуса и повторная загрузка.",
+      "recommend": "Подтверждения и запуск задач не нужны.",
+      "file": "resources/js/modules/admin/pages/AdminBackupView.vue",
+      "line": 15
+    },
+    "3.35": {
+      "decision": "keep",
+      "route": "/admin/platform-quality",
+      "action": "Просмотр отчёта",
+      "current": "Доступно чтение последнего отчёта.",
+      "recommend": "Оставить без вопроса.",
+      "file": "resources/js/modules/admin/pages/AdminPlatformQualityView.vue",
+      "line": 35
+    },
+    "3.36": {
+      "decision": "keep",
+      "route": "/admin/analytics",
+      "action": "Просмотр аналитики",
+      "current": "Общая панель с фильтрами и переходами.",
+      "recommend": "Оставить без вопроса.",
+      "file": "resources/js/modules/admin/pages/AdminDashboardView.vue",
+      "line": 19
+    },
+    "3.37": {
+      "decision": "keep",
+      "route": "/admin",
+      "action": "Просмотр сводки",
+      "current": "Общая панель с проверкой доступа.",
+      "recommend": "Переходы и выбор диапазона не прерывать.",
+      "file": "resources/js/modules/admin/pages/AdminDashboardView.vue",
+      "line": 19
+    },
+    "4.0": {
+      "decision": "P2",
+      "route": "/companies",
+      "action": "Удалить сохранённый поиск компаний",
+      "current": "У соискателя удаление сразу вызывает deleteCompanySearch из окна списка.",
+      "recommend": "Использовать то же подтверждение по названию, что и для сохранённых поисков вакансий, если операция безвозвратная. Вернуть фокус в список. Обычный поиск оставить без вопросов.",
+      "file": "resources/js/modules/companies/components/public/CompanySavedSearches.vue",
+      "line": 69
+    },
+    "4.1": {
+      "decision": "keep",
+      "route": "/candidates/:id",
+      "action": "Пригласить кандидата откликнуться",
+      "current": "Только при доступном canInvite. Форма требует выбора вакансии, затем отправляет приглашение.",
+      "recommend": "Указать кандидата и вакансию в итоговом действии формы. Не добавлять окно поверх явной отправки. Повторную отправку блокировать до ответа.",
+      "file": "resources/js/modules/candidate-profile/components/CandidateInvitationForm.vue",
+      "line": 39
+    },
+    "4.2": {
+      "decision": "P3",
+      "route": "/account/sessions",
+      "action": "Завершить отдельный сеанс",
+      "current": "Список передаёт идентификатор другого сеанса при нажатии, текущий отмечен отдельно.",
+      "recommend": "При неоднозначных именах показать устройство с последней активностью. Для всех остальных сеансов использовать отдельный текст с количеством.",
+      "file": "resources/js/modules/identity/components/BrowserSessionList.vue",
+      "line": 53
+    }
+  },
+  "confirmSites": [
+    {
+      "file": "resources/js/components/applications/CandidateOfferPanel.vue",
+      "line": 69,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/components/applications/OfferPanel.vue",
+      "line": 149,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/components/companies/CompanyMediaEditor.vue",
+      "line": 243,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/components/tables/UiDataTable.vue",
+      "line": 254,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/components/AdminCatalogEditor.vue",
+      "line": 117,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/components/AdminCompanyReview.vue",
+      "line": 77,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 308,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+      "line": 495,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/admin/components/AvatarCatalogPanel.vue",
+      "line": 182,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/admin/components/FaqQuestionsEditor.vue",
+      "line": 97,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/components/FaqQuestionsEditor.vue",
+      "line": 100,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/components/PublicImageLibraryPanel.vue",
+      "line": 152,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/admin/pages/AdminContentView.vue",
+      "line": 261,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/pages/AdminContentView.vue",
+      "line": 263,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/pages/AdminThemeView.vue",
+      "line": 72,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/pages/AdminTranslationTerminology.vue",
+      "line": 257,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/admin/pages/AdminTranslationWorkspace.vue",
+      "line": 387,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/admin/seo/SeoDocumentEditor.vue",
+      "line": 159,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/seo/SeoDocumentEditor.vue",
+      "line": 161,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/settings/SettingsGuard.vue",
+      "line": 39,
+      "description": true,
+      "loading": false,
+      "closeOnConfirm": true
+    },
+    {
+      "file": "resources/js/modules/admin/translation-workspace/TranslationEditor.vue",
+      "line": 373,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/admin/translation-workspace/TranslationProviderSettings.vue",
+      "line": 138,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/applications/pages/CandidateApplicationsView.vue",
+      "line": 145,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/companies/pages/TeamView.vue",
+      "line": 263,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/interviews/pages/CalendarView.vue",
+      "line": 248,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/jobs/components/JobDraftsTable.vue",
+      "line": 65,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/media/components/RecruitmentDocuments.vue",
+      "line": 189,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/recruitment/pages/CandidateListsView.vue",
+      "line": 135,
+      "description": false,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/recruitment/pages/SavedCandidateSearchesView.vue",
+      "line": 65,
+      "description": false,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/resumes/pages/ResumeAlerts.vue",
+      "line": 206,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/settings/components/SystemDatasetStatusPanel.vue",
+      "line": 87,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    },
+    {
+      "file": "resources/js/modules/companies/components/documents/CompanyDocuments.vue",
+      "line": 203,
+      "description": true,
+      "loading": true,
+      "closeOnConfirm": false
+    }
+  ]
+}

@@ -396,6 +396,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "review-important-action-prompts",
+                    "icon": "lucide:shield-check",
+                    "text": "Peržiūrėjome, kada verta prašyti patvirtinimo prieš pašalinant duomenis, keičiant prieigą ar skelbiant pakeitimus. Mygtukai veikia kaip anksčiau."
+                },
+                {
                     "id": "release-account-mail-history",
                     "icon": "lucide:clipboard-check",
                     "text": "Pakeitimų istorijoje atnaujinome informaciją apie prisijungimą, el. pašto patvirtinimą ir paieškos nuorodas. Jei puslapis jau atvertas, atnaujinkite jį."

@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-37",
+                    "icon": "smartphone",
+                    "text": "Parengta „Android“ programėlės 3.7 versija su atnaujinta pakeitimų istorija. Naują versiją rasite programėlės puslapyje."
+                },
+                {
                     "id": "android-release-36",
                     "icon": "smartphone",
                     "text": "Išleista „Android“ programėlės 3.6 versija. Atsisiųskite ją iš programėlės puslapio ir įdiekite atnaujinimą. Ankstesnės versijos pašalinti nereikia."

@@ -12,6 +12,13 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
     'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    'alert-dialog-audit': stage([
+        npm('execution:inventory', '--', '--check'),
+        npm('test', '--', 'tests/js/reka-overlays.test.js', 'tests/js/components/ui-library/library.test.js',
+            'tests/js/components/table-settings/table-behavior.test.js', 'tests/js/views/employer-views.test.js',
+            'resources/js/modules/jobs/tests/job-form.test.js', 'resources/js/modules/identity/tests/account-security.test.js',
+            'resources/js/modules/candidate/tests/workflow.test.js'),
+    ], [browser('offers')]),
     'release-journal': stage([npm('check:changelog')], [...gates.documentation, browser('changelog')]),
     environment: stage(gates.environment),
     dependencies: stage(gates.dependencies),
@@ -163,6 +170,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'AUDIT-128': 'alert-dialog-audit',
     'REL-127': 'release-journal',
     'NOTIFY-126': 'activation-mail',
     'UI-125': 'verified-address',
