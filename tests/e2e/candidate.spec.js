@@ -28,7 +28,7 @@ test('job search applies a category and shows actual matching vacancies', async 
     await page.goto('/jobs');
     const list = await page.request.get('/api/v1/public/jobs?search=Platform%20Engineer%20E2E');
     const [job] = (await list.json()).data;
-    await page.getByRole('searchbox', { name: 'Profession or skill' }).fill('Platform Engineer E2E');
+    await page.getByRole('combobox', { name: 'Profession or skill' }).fill('Platform Engineer E2E');
     await page.getByRole('search').getByRole('button', { name: 'Search', exact: true }).click();
     const dialog = await openJobPicker(page, page.locator('#category'));
     await dialog.getByRole('searchbox').fill(job.category);
@@ -136,7 +136,7 @@ test('keeps favorite and application state visible on shared vacancy cards', asy
 
 test('slow and offline search renders loading and retry states', async ({ page, context }) => {
     await page.goto('/jobs');
-    await expect(page.getByRole('searchbox', { name: 'Profession or skill' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Profession or skill' })).toBeVisible();
     await expect(page.getByText('Loading jobs...')).toBeHidden();
     let release;
     const holdRequest = new Promise((resolve) => { release = resolve; });
@@ -144,13 +144,13 @@ test('slow and offline search renders loading and retry states', async ({ page, 
         await holdRequest;
         await route.continue();
     });
-    await page.getByRole('searchbox', { name: 'Profession or skill' }).fill('Platform');
+    await page.getByRole('combobox', { name: 'Profession or skill' }).fill('Platform');
     await page.getByRole('search').getByRole('button', { name: 'Search', exact: true }).click();
     await expect(page.getByText('Loading jobs...')).toBeVisible();
     release();
     await expect(page.getByText('Loading jobs...')).toBeHidden();
     await context.setOffline(true);
-    await page.getByRole('searchbox', { name: 'Profession or skill' }).fill('Platform failure');
+    await page.getByRole('combobox', { name: 'Profession or skill' }).fill('Platform failure');
     await page.getByRole('search').getByRole('button', { name: 'Search', exact: true }).click();
     await expect(page.locator('[data-state="offline"]')).toBeVisible();
     await expect(page.getByRole('button', { name: /try again/i })).toBeVisible();

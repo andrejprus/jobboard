@@ -4,7 +4,6 @@ import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import { FormErrorSummary, FormField, FormSelect } from '@/components/forms';
 import { JobStatus } from '@/generated/enums';
 import NotificationSettings from '@/components/notifications/NotificationSettings.vue';
@@ -67,7 +66,7 @@ const { text: uiText } = useLanguageStore();
       </FormField>
       <OperationNotice :notice="notice" :problem="problem" />
       <UiRegion class="ui-editor-actions">
-          <UiButton type="submit" :class="primaryButton" :loading="saving"><UiIcon name="save" size="inline" /> {{ uiText('common.ui.save-settings') }}</UiButton>
+          <UiButton icon="save" type="submit" :class="primaryButton" :loading="saving">{{ uiText('common.ui.save-settings') }}</UiButton>
       </UiRegion>
     </UiForm>
   </WorkspaceStatus>

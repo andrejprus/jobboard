@@ -4,6 +4,16 @@
         "sections": {
             "website": [
                 {
+                    "id": "autocomplete-search",
+                    "icon": "search",
+                    "text": "Ieškodami darbo, įmonės ar atsakymo į klausimą matysite pasiūlymus. Pasirinkite tinkamą variantą paliesdami arba rodyklėmis ir klavišu „Enter“. Galite ieškoti ir pagal savo įvestą tekstą."
+                },
+                {
+                    "id": "action-button-colors",
+                    "icon": "lucide:palette",
+                    "text": "Šalinimo mygtukai dabar raudoni, o išsaugojimo – mėlyni. Abiejų užrašai balti. Kitus mygtukus nuo kortelės ar formos fono atskirsite pagal atspalvį ir lengvą šešėlį."
+                },
+                {
                     "id": "keep-workspace-drafts",
                     "icon": "lucide:shield-check",
                     "text": "Prieš išeidami iš pokalbių, nustatymų ar atrankos formų galite grįžti prie neišsaugotų pakeitimų. Jei norite tęsti darbą, pasirinkite „Atšaukti“. Atkurdami ankstesnę teksto versiją matysite, kuri versija taps nauju juodraščiu."

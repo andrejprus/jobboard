@@ -23,6 +23,11 @@ const props = defineProps({
     to: { type: [String, Object], default: undefined },
     href: { type: String, default: undefined },
 });
+const tone = computed(() => {
+    if (['delete', 'lucide:trash', 'lucide:trash-2'].includes(props.icon)) return 'danger';
+    if (['save', 'lucide:save'].includes(props.icon)) return 'primary';
+    return props.unstyled ? undefined : props.variant;
+});
 const pending = ref(false);
 const formBusy = inject('jobboard:submitting', null);
 const busy = computed(() => props.loading || pending.value || (props.type === 'submit' && formBusy?.value));
@@ -60,7 +65,7 @@ const attributes = computed(() => {
 </script>
 
 <template>
-  <Primitive :as="element" v-bind="attributes" :class="unstyled ? undefined : 'ui-button'" :data-single-line="singleLine || undefined" :data-variant="unstyled ? undefined : variant" :data-size="unstyled ? undefined : size"
+  <Primitive :as="element" v-bind="attributes" :class="unstyled ? undefined : 'ui-button'" :data-single-line="singleLine || undefined" :data-variant="tone" :data-size="unstyled ? undefined : size"
     :aria-haspopup="ariaHaspopup" :aria-busy="busy || undefined" @click="activate">
     <UiSpinner v-if="busy" size="sm" :label="loadingLabel" />
     <slot v-else name="leading"><UiIcon v-if="icon" :name="icon" :size="size === 'sm' ? 'inline' : 'button'" /></slot>

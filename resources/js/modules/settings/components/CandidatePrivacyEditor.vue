@@ -9,7 +9,8 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import { FormSearchInput } from '@/components/forms';
+import { useAuthStore } from '@/stores/auth';
+import { FormAutocomplete } from '@/components/forms';
 import { ProfileAudience } from '@/generated/enums';
 import { privacyExportUrl, createPrivacyRequest, listPrivacyRequests, loadPrivacySettings, savePrivacySettings, searchPrivacyCompanies } from '@/modules/settings/api';
 import { useLanguageStore } from '@/stores/language';
@@ -20,13 +21,15 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
-import { button, card, day, input, link, primary, statusLabel, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
+import { button, card, day, link, primary, statusLabel, companySuggestions, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 import { contacts } from '../../candidate-profile/schemas/profileFields';
 
 defineProps({ embedded: Boolean });
 
 const form = ref({});
 const hidden = ref([]);
+const auth = useAuthStore();
+const suggestCompanies = companySuggestions(searchPrivacyCompanies);
 const search = ref('');
 const results = ref([]);
 const hasSearched = ref(false);
@@ -199,7 +202,7 @@ async function request(kind) {
                 </ul>
                 <FormField icon="search" :label="uiText('settings.ui.find-a-company')">
                   <FormSearchActions>
-                    <FormSearchInput v-model="search" maxlength="150" :class="input" :placeholder="uiText('auth.companyName')" @keydown.enter.prevent="lookup" />
+                    <FormAutocomplete type="search" icon="companies" :context-key="auth.user?.id" :load-suggestions="suggestCompanies" v-model="search" maxlength="150" :placeholder="uiText('auth.companyName')" @submit-text.prevent="lookup" />
                     <template #actions>
                       <UiButton variant="secondary" type="button" :class="button" :disabled="searches.saving.value || !search.trim()" @click="lookup"><UiIcon name="candidate-search" size="inline" /> {{ uiText('settings.ui.search-companies') }}</UiButton>
                     </template>
@@ -224,7 +227,7 @@ async function request(kind) {
             <p v-if="changes.issue.value" role="alert" class="text-sm text-danger">{{ changes.issue.value }}</p>
             <p v-if="changes.notice.value" role="status" class="text-sm text-success">{{ changes.notice.value }}</p>
             <UiRegion class="ui-editor-actions">
-                <UiButton type="submit" :aria-haspopup="expanded.length ? 'dialog' : undefined" :class="primary" :loading="changes.saving.value"><UiIcon name="save" size="inline" /> {{ uiText('settings.ui.save-privacy-settings') }}</UiButton>
+                <UiButton icon="save" type="submit" :aria-haspopup="expanded.length ? 'dialog' : undefined" :class="primary" :loading="changes.saving.value">{{ uiText('settings.ui.save-privacy-settings') }}</UiButton>
             </UiRegion>
         </UiForm>
     </section>
@@ -233,7 +236,7 @@ async function request(kind) {
         <UiHeading as="h2" class="font-semibold text-strong">{{ uiText('settings.ui.personal-data-requests') }}</UiHeading>
         <UiRegion layout="actions">
             <UiButton variant="secondary" type="button" :class="button" :disabled="dataRequest.saving.value" @click="request('export')"><UiIcon name="export" size="inline" /> {{ uiText('settings.ui.request-data-export') }}</UiButton>
-            <UiButton variant="secondary" type="button" :class="button" :disabled="dataRequest.saving.value" aria-haspopup="dialog" @click="requestDeletion"><UiIcon name="delete" size="inline" /> {{ uiText('settings.ui.request-account-deletion') }}</UiButton>
+            <UiButton icon="delete" type="button" :disabled="dataRequest.saving.value" aria-haspopup="dialog" @click="requestDeletion">{{ uiText('settings.ui.request-account-deletion') }}</UiButton>
         </UiRegion>
         <p v-if="dataRequest.issue.value && !confirmation.open" role="alert" class="text-sm text-danger">{{ dataRequest.issue.value }}</p>
         <p v-if="dataRequest.notice.value" role="status" class="text-sm text-success">{{ dataRequest.notice.value }}</p>

@@ -145,7 +145,7 @@ function group(field) {
         <JobField v-model="entry.level" :name="`languages.${index}.level`" :label="uiText('jobForm.ui.cefr-proficiency')"
           :errors="errors" :control="FormSelect" :options="languageLevels" />
         <FormCheckbox icon="languages" v-model="entry.required" :label="uiText('jobForm.ui.required-language')" />
-        <UiButton icon="remove" variant="ghost" size="sm" @click="form.languages.splice(index, 1)">{{ uiText('jobForm.ui.remove-language') }}</UiButton>
+        <UiButton icon="delete" variant="danger" size="sm" @click="form.languages.splice(index, 1)">{{ uiText('jobForm.ui.remove-language') }}</UiButton>
       </div>
       <UiButton icon="add" class="justify-self-start" variant="secondary"
         @click="form.languages.push({ language: null, level: null, required: true })">{{ uiText('common.ui.add-language') }}</UiButton>

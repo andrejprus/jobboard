@@ -251,7 +251,7 @@ describe('HomeView', () => {
         const keyword = wrapper.get('input[name="q"]');
         expect(keyword.attributes('maxlength')).toBe('150');
         await keyword.setValue('API developer');
-        await wrapper.get('input[role="combobox"]').setValue('Viln');
+        await wrapper.get('input[role="combobox"][data-validation-field="location"]').setValue('Viln');
         await vi.advanceTimersByTimeAsync(250);
         await vi.dynamicImportSettled();
         await flushPromises();

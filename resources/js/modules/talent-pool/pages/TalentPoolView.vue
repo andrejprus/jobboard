@@ -27,7 +27,7 @@ import { useLanguageStore } from '@/stores/language';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { formatDate, panel, primaryButton, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { formatDate, panel, primaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
@@ -172,7 +172,7 @@ const applicationOptions = computed(() => [
                   <UiText inherit v-if="entry.remind_at" class="mt-1 text-xs text-muted">{{ uiText('employer.ui.reminder-value1', undefined, { value1: (formatDate(entry.remind_at)) }) }}</UiText>
                 </UiRegion>
               </UiRegion>
-              <UiButton variant="secondary" type="button" :class="secondaryButton" :disabled="saving" aria-haspopup="dialog" @click="remove(entry)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}</UiButton>
+              <UiButton icon="delete" type="button" :disabled="saving" aria-haspopup="dialog" @click="remove(entry)">{{ uiText('common.ui.remove') }}</UiButton>
               <RecruitmentDocuments class="w-full" subject="talent_entry" :owner="entry.id" :company-id="params.company_id" />
             </UiRecordList>
             <UiPagination class="mt-4" :page="entryMeta.current_page ?? entryPage" :last-page="entryMeta.last_page" size="md" compact @update:page="entryPage = $event" />
@@ -199,7 +199,7 @@ const applicationOptions = computed(() => [
               <FormInput v-model="entryDraft.remind_at" type="datetime-local" />
             </FormField>
           </UiRegion>
-          <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText('employer.ui.save-applicant') }}</UiButton>
+          <UiButton icon="save" type="submit" :class="primaryButton" :disabled="saving">{{ uiText('employer.ui.save-applicant') }}</UiButton>
         </UiForm>
       </UiRegion>
       <StateBlock v-else :title="uiText('employer.ui.select-a-list')" :message="uiText('employer.talentPool.selectListHint')" />

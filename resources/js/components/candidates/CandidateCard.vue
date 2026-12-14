@@ -19,7 +19,6 @@ const props = defineProps<{
     to: RouteLocationRaw;
     selected: boolean;
     previewing: boolean;
-    selectionFull: boolean;
     saving?: boolean;
 }>();
 const emit = defineEmits<{ preview: [trigger: HTMLElement]; favorite: []; select: [] }>();
@@ -104,7 +103,7 @@ function showPreview(event: MouseEvent) {
       <UiButton v-if="candidate.search_actions" variant="ghost" :aria-pressed="candidate.search_actions.is_favorite" :loading="saving" @click="$emit('favorite')">
         <UiIcon name="favorites" size="button" />{{ t('employer.workspace.favoriteCandidate') }}
       </UiButton>
-      <FormCheckbox icon="confirm" :model-value="selected" :disabled="selectionFull && !selected"
+      <FormCheckbox icon="confirm" :model-value="selected"
         :aria-label="t('candidate.search.selectNamed', undefined, { name: candidate.name })"
         class="min-h-11 items-center" @update:model-value="$emit('select')">{{ t('candidate.search.select') }}</FormCheckbox>
     </div>

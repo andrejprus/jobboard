@@ -348,6 +348,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/FormAutocomplete.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/forms/FormCalendarAction.vue",
     "kind": "Общий",
     "typed": true,

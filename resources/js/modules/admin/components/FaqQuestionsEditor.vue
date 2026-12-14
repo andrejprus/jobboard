@@ -5,6 +5,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -27,7 +28,11 @@ const translation = ref<FaqQuestion | null>(null);
 const options = computed(() => rows.value.map(({ question, category }, value) => ({
     value: String(value), label: [category, question].filter(Boolean).join(' · ') || t('admin.faq.item', undefined, { number: value + 1 }),
 })));
-const names = computed(() => groups.value.map(([name]) => name).filter(Boolean));
+// Exclude the transient category being typed unless another question uses it.
+const names = computed(() => [...new Set(rows.value.flatMap((row, position) => {
+    const name = row.category?.trim();
+    return position !== index.value && name ? [name] : [];
+}))]);
 const field = computed(() => 'body_document.content.' + index.value);
 const canRename = computed(() => replacement.value.trim() && replacement.value.trim() !== category.value);
 watch([index, category], () => { replacement.value = ''; });
@@ -62,11 +67,9 @@ function requestCopy(row: FaqQuestion) {
         <fieldset :disabled="disabled">
             <legend class="px-2 text-sm font-semibold text-strong"><UiIcon name="help" class="me-1" decorative /> {{ t('admin.faq.item', undefined, { number: index + 1 }) }}</legend>
             <FormField icon="category" id="faq-current-category" :name="field + '.category'" :label="t('admin.faq.category')" :description="t('admin.faq.categoryHint')" :disabled="disabled" :required="creatingCategory">
-                <FormInput :model-value="current.category ?? ''" :lang="locale" list="faq-categories" autocomplete="off" @update:model-value="update('category', $event)" />
+                <FormAutocomplete icon="category" :model-value="current.category ?? ''" :lang="locale"
+                    :suggestions="names" @update:model-value="update('category', $event ?? '')" />
             </FormField>
-            <datalist id="faq-categories">
-                <option v-for="name in names" :key="name" :value="name" />
-            </datalist>
             <UiDisclosure v-if="category" :open="mode === 'group'" :summary="t('admin.faq.rename')" class="faq-tools text-sm">
                 <template #summary><UiIcon name="lucide:folder-pen" class="me-1" decorative /> {{ t('admin.faq.rename') }}</template>
                 <div class="grid min-w-0 gap-3 pt-3">

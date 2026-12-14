@@ -1,5 +1,6 @@
 <script setup>
-import { computed, useId } from 'vue';
+import { computed } from 'vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -14,7 +15,6 @@ const props = defineProps({
     errors: { type: Object, required: true },
 });
 const { text } = useGeographyLabels();
-const timezonesId = useId();
 const timezones = computed(() => ['UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])]);
 const names = [
     { field: 'name', labelKey: 'name', icon: 'location', required: true, input: { maxlength: 255 } },
@@ -35,7 +35,7 @@ const details = {
     ],
     city: [
         type,
-        { field: 'timezone', labelKey: 'timezone', icon: 'time', input: { list: timezonesId } },
+        { field: 'timezone', labelKey: 'timezone', icon: 'time' },
         { field: 'latitude', labelKey: 'latitude', icon: 'map', input: { type: 'number', min: -90, max: 90, step: 'any' } },
         { field: 'longitude', labelKey: 'longitude', icon: 'map', input: { type: 'number', min: -180, max: 180, step: 'any' } },
         { field: 'population', labelKey: 'population', icon: 'candidates', input: { type: 'number', min: 0 } },
@@ -58,11 +58,9 @@ const applicableFlags = computed(() => flags.filter(({ field }) => Object.hasOwn
             :name="field" :label="text(labelKey)" :icon="icon" :loading="busy" :error="errors[field]"
             :required="required && (!editing || (field !== 'code' && initial[field] != null))"
             :readonly="editing && field === 'code'">
-            <FormInput v-model="form[field]" :icon="icon" v-bind="input" />
+            <FormAutocomplete v-if="field === 'timezone'" v-model="form[field]" :icon="icon" :suggestions="timezones" />
+            <FormInput v-else v-model="form[field]" :icon="icon" v-bind="input" />
         </FormField>
-        <datalist v-if="kind === 'city'" :id="timezonesId">
-            <option v-for="timezone in timezones" :key="timezone" :value="timezone" />
-        </datalist>
     </div>
     <div class="geography-editor-flags">
         <FormField v-for="{ field, labelKey, icon } in applicableFlags" :key="field" :name="field" :error="errors[field]" :loading="busy">

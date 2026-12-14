@@ -6,13 +6,13 @@ import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import CompanyAdvancedFilters from './public/CompanyAdvancedFilters.vue';
+import { listPublicCompanies } from '../api';
 import { selectedFilters, sortKeys, toQuery } from './public/directoryCriteria';
 import type { CompanyDirectorySelection } from './public/directoryCriteria';
 
@@ -25,8 +25,17 @@ const emit = defineEmits<{ apply: [selection: CompanyDirectorySelection]; clear:
 const language = useLanguageStore();
 const { text: t } = language;
 const draft = ref<CompanyDirectorySelection>({ ...props.filters });
-const selection = computed(() => selectedFilters(draft.value));
 const advanced = ref(false);
+const selection = computed(() => selectedFilters(draft.value));
+const companyScope = computed(() => toQuery({ ...selection.value, q: undefined }));
+const contextKey = computed(() => JSON.stringify(companyScope.value));
+
+async function loadSuggestions(query: string, signal: AbortSignal) {
+    const { data } = await listPublicCompanies({ params: { ...companyScope.value, q: query }, signal });
+    if (signal.aborted) return [];
+    return data.data.map(({ name }) => ({ value: name, icon: 'companies' }));
+}
+
 watch(() => props.filters, (next) => { draft.value = { ...next }; });
 
 const industry = useReferenceOptions('industries', { locale: () => language.current, maxPages: 5 });
@@ -73,9 +82,8 @@ function remove(name: keyof CompanyDirectorySelection) {
         @submit="emit('apply', selection)">
         <FormField icon="search" id="company-directory-query" name="q" :label="label('q')" :error="errors.q">
             <FormSearchActions>
-                <FormSearchInput v-model="draft.q" maxlength="100">
-                    <template #prefix><UiIcon name="search" /></template>
-                </FormSearchInput>
+                <FormAutocomplete v-model="draft.q" type="search" icon="companies" maxlength="100"
+                    :load-suggestions="loadSuggestions" :context-key="contextKey" />
                 <template #actions>
                     <UiButton icon="filters" type="submit" :disabled="busy" :title="t('common.ui.apply-filters')">
                         <span class="sr-only sm:not-sr-only">{{ t('common.ui.apply-filters') }}</span>

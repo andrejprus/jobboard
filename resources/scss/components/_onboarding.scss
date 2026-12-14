@@ -80,7 +80,7 @@
       min-block-size: var(--ui-control-height-large);
       padding: var(--ui-space-2);
       justify-content: flex-start;
-      background: transparent;
+      background: var(--ui-action-subtle);
       border: none;
       color: inherit;
       text-align: start;
@@ -89,7 +89,7 @@
       overflow: visible;
 
       &::after { @include ui.decoration(0); }
-      &[aria-current], &[aria-current]:not(:disabled):hover { background: transparent; color: inherit; }
+      &[aria-current], &[aria-current]:not(:disabled):hover { background: var(--ui-action-soft); color: inherit; }
     }
 
     .form-stepper-status { min-inline-size: 0; pointer-events: none; }

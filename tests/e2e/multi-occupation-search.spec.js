@@ -140,7 +140,7 @@ test('job search narrows one category to two branches without losing a second ca
 test('home search keeps a whole category alongside branches from two other categories', async ({ page }) => {
     await page.goto('/?lang=en');
     const form = page.locator('form.location-search-panel');
-    await form.getByRole('searchbox').fill(platformJob);
+    await form.locator('input[name="q"]').fill(platformJob);
     await form.locator('[aria-controls="home-job-filters"]').click();
     const modal = await openPicker(page, form);
     const [whole] = await select(modal, [technology]);
@@ -165,7 +165,7 @@ test('a candidate can save and reopen a multi-category search from the phone dra
     const search = page.locator('.job-search-center');
     await expect(search.locator('a:is([href*="/country_code/"], [href*="country_code="]), a:is([href*="/country/"], [href*="country="])')).toHaveCount(0);
     await expect(search).not.toContainText('Jobs abroad');
-    const country = page.locator('.job-search-hero').getByRole('combobox');
+    const country = page.locator('.job-search-hero').getByRole('combobox', { name: 'Location' });
     await country.fill('Lithuania');
     await page.getByRole('option', { name: 'Lithuania', exact: true }).click();
     await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('country_code') === 'LT' && searchParams.get('q') === platformJob));

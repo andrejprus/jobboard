@@ -236,7 +236,7 @@ defineExpose({ editor, focus: () => editor.value?.commands.focus() });
             </FormField>
             <div class="form-actions">
                 <UiButton type="button" class="form-action form-action-primary" :disabled="locked" @click="saveLink"><UiIcon name="confirm" size="inline" /> {{ t('apply') }}</UiButton>
-                <UiButton unstyled v-if="linkActive" type="button" class="form-action" :disabled="locked" @click="removeLink"><UiIcon name="delete" size="inline" /> {{ t('remove') }}</UiButton>
+                <UiButton icon="delete" unstyled v-if="linkActive" type="button" class="form-action" :disabled="locked" @click="removeLink">{{ t('remove') }}</UiButton>
                 <UiButton unstyled type="button" class="form-action" @click="cancelLink"><UiIcon name="close" size="inline" /> {{ t('cancel') }}</UiButton>
             </div>
         </div>

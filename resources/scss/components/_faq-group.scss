@@ -78,7 +78,7 @@
 
     &[aria-expanded='true'] {
       color: var(--ui-color-selected);
-      &:not(:disabled):hover { background-color: transparent; }
+      &:not(:disabled):hover { background-color: var(--ui-action-hover); }
       > svg { color: inherit; transform: rotate(180deg); }
     }
   }

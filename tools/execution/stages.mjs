@@ -12,6 +12,11 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
     'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    autocomplete: stage([
+        npm('execution:inventory', '--', '--check'), npm('check:localization'),
+        npm('test', '--', 'tests/js/ac-shared.test.js', 'tests/js/ac-domain-1.test.js',
+            'tests/js/ac-domain-2.test.js', 'tests/js/ac-domain-3.test.js'),
+    ], [browser('autocomplete-buttons', 'job-search-hero', 'search-action-layout', 'faq-page', 'admin-faq-editor', 'public-companies')]),
     'alert-expansion': stage([
         npm('execution:inventory', '--', '--check'), npm('check:localization'),
         npm('test', '--', 'tests/js/alert-platform.test.js', 'tests/js/alert-confirmation.test.js',
@@ -181,6 +186,8 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-132': 'autocomplete',
+    'UI-131': 'autocomplete',
     'UI-130': 'alert-expansion',
     'UI-129': 'alert-confirmation',
     'AUDIT-128': 'alert-dialog-audit',

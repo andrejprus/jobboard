@@ -51,6 +51,6 @@ const { text: t } = useLanguageStore();
       </UiButton>
       <p v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</p>
     </fieldset>
-    <UiButton variant="secondary" v-if="canAssign" type="submit" :class="secondaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ t('employer.ui.save-recruitment-targets') }}</UiButton>
+    <UiButton icon="save" v-if="canAssign" type="submit" :disabled="saving">{{ t('employer.ui.save-recruitment-targets') }}</UiButton>
   </UiForm>
 </template>

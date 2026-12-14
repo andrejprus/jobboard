@@ -73,7 +73,7 @@ onScopeDispose(() => clearTimeout(timer));
 
 <template>
     <UiForm :validation-route="validationRoute ?? 'legacy.jobs.index'" class="job-search-bar min-w-0" role="search" :aria-label="t('jobs.search.title')" @submit="submit">
-        <JobSearchFields keyword-id="search" :keyword="keyword" v-model:place="chosenPlace" allow-custom-value
+        <JobSearchFields keyword-id="search" :keyword="keyword" :filters="filters" v-model:place="chosenPlace" allow-custom-value
             :current="selectedLocation" :errors="keyword === props.keyword ? errors : undefined" :pending="pending"
             @update:keyword="input" @clear="search" @location-search="typedLocation = $event" @selected="selectLocation">
             <UiButton type="submit" icon="search" size="lg" class="job-search-submit" @mousedown.prevent @click="focusSubmit">{{ t('common.ui.search') }}</UiButton>

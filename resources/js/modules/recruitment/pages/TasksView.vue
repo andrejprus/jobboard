@@ -179,7 +179,7 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
       </UiButton>
       <UiText inherit v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</UiText>
       <UiRegion class="ui-editor-actions">
-        <UiButton type="submit" :class="primaryButton" :loading="saving"><UiIcon name="save" size="inline" /> {{ uiText('employer.ui.save-task') }}</UiButton>
+        <UiButton icon="save" type="submit" :class="primaryButton" :loading="saving">{{ uiText('employer.ui.save-task') }}</UiButton>
         <UiButton variant="secondary" v-if="editing" type="button" :class="secondaryButton" :disabled="saving" :aria-haspopup="dirty ? 'dialog' : undefined" @click="edit(null)"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
       </UiRegion>
     </UiForm>

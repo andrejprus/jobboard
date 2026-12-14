@@ -13,7 +13,7 @@ test('quick filters use the search query, keep the selected language and restore
     const card = page.getByRole('heading', { name: title, exact: true });
     await expect(hero.getByRole('heading', { level: 1, name: 'Darbo paieška' })).toBeVisible();
     await expect(salary).toHaveAttribute('aria-pressed', 'false');
-    await hero.getByRole('searchbox').fill(title);
+    await hero.locator('input[name=q]').fill(title);
     await salary.press('Enter');
     await expect(salary).toHaveAttribute('aria-pressed', 'true');
     await expect(card).toBeVisible();
@@ -58,7 +58,7 @@ test('narrow search and tablet layouts respect disabled salary controls', async 
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
     for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 850 });
-        await expect(hero.getByRole('searchbox')).toBeVisible();
+        await expect(hero.locator('input[name=q]')).toBeVisible();
         await expect(hero.getByRole('button', { name: 'Стажировки', exact: true })).toBeVisible();
         expect(await horizontalOverflow(page)).toBe(0);
     }
@@ -68,7 +68,7 @@ test('select a city by keyboard, reload and filter by country without losing the
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/jobs?lang=en&q=Platform');
     const hero = page.locator('.job-search-hero');
-    const location = hero.getByRole('combobox');
+    const location = hero.getByRole('combobox', { name: 'Location' });
     await expect(page.locator('.job-search-center a:is([href*="/country_code/"], [href*="country_code="]), .job-search-center a:is([href*="/country/"], [href*="country="])')).toHaveCount(0);
     await location.fill('Vilnius');
     const city = page.getByRole('option', { name: /^Vilnius,/u });
@@ -101,7 +101,7 @@ test('Escape discards the location draft and an unmatched location can be submit
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/jobs?lang=en&country_code=LT');
     const hero = page.locator('.job-search-hero');
-    const location = hero.getByRole('combobox');
+    const location = hero.getByRole('combobox', { name: 'Location' });
     const submit = hero.locator('button[type="submit"]');
     await expect(location).toHaveValue('Lithuania');
     await location.fill('Never applied');

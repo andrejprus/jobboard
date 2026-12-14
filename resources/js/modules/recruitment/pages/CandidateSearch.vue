@@ -325,7 +325,8 @@ onScopeDispose(() => lookup?.abort());
   </PageHeader>
 
   <UiForm :class="panel" class="w-full min-w-0 max-w-none space-y-3" validation-route="audience.employer.candidate-search" @submit="search()">
-    <CandidateBooleanSearch v-model="searchQuery" v-model:mode="searchMode" :error="fieldErrors.search" :mode-error="fieldErrors.search_mode">
+    <CandidateBooleanSearch :key="activeCompanyId" v-model="searchQuery" v-model:mode="searchMode" :candidates="loading ? [] : candidates"
+      :error="fieldErrors.search" :mode-error="fieldErrors.search_mode">
       <template #actions>
         <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')">
           <template #leading><UiIcon name="search" size="button" /></template>

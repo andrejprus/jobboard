@@ -8,7 +8,7 @@ import UiFaqGroup from '@/components/ui/UiFaqGroup.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { useLanguageStore } from '@/stores/language';
 import type { loadPublicContent } from '../api';
@@ -62,6 +62,15 @@ const choices = computed(() => ['', ...categories.value].map((name) => ({
 const visibleGroups = computed(() => [...groups.value]
     .filter(([name]) => !category.value || category.value === name)
     .map(([name, items]) => ({ name, items, icon: categoryIcons.value.get(name) ?? 'help' as const })));
+const suggestions = computed(() => visibleGroups.value.flatMap(({ name, items, icon }) =>
+    items.map(({ label, content }) => ({
+        value: label, group: name, icon, keywords: [name, content],
+    }))));
+function revealAnswer(choice: { value: string; group?: string }) {
+    const row = visibleGroups.value.find(group => group.name === (choice.group ?? ''))
+        ?.items.find(item => item.label === choice.value);
+    if (row && !expanded.value.includes(row.id)) expanded.value = [...expanded.value, row.id];
+}
 const results = useTemplateRef<HTMLElement>('results');
 async function selectCategory(name: string) {
     category.value = name;
@@ -80,7 +89,8 @@ function clearFilters() {
     <slot />
     <div v-if="questions.length" class="faq-filters">
       <FormField icon="search" id="faq-query" :label="t('public.faq.search')">
-        <FormSearchInput v-model="query" />
+        <FormAutocomplete v-model="query" type="search" icon="search" :suggestions="suggestions"
+          :min-chars="1" :lang="entry?.locale" @select="revealAnswer" />
       </FormField>
       <FormField v-if="categories.length" class="lg:hidden" icon="category" id="faq-category" :label="t('public.faq.category')">
         <FormSelect v-model="category" :placeholder="t('public.faq.allCategories')" :options="categories" />

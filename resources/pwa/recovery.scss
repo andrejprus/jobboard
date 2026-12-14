@@ -131,7 +131,8 @@
     border: 1px solid var(--ui-color-border);
     border-radius: var(--ui-radius-md, 0.75rem);
     color: var(--ui-color-text);
-    background: var(--ui-color-surface);
+    background: var(--ui-action-subtle, var(--ui-color-surface-muted));
+    box-shadow: var(--ui-shadow-control, 0 1px 3px color-mix(in srgb, var(--ui-color-text) 7%, transparent));
     font: inherit;
     font-weight: 600;
     text-decoration: none;
@@ -150,12 +151,12 @@
 .recovery-links {
     border-block-start: 1px solid var(--ui-color-border);
     padding-block-start: 0.75rem;
-    gap: 0 1.5rem;
+    gap: 0.5rem;
 
     .recovery-action {
-        padding: 0;
+        padding: 0.5rem 0.75rem;
         border: 0;
-        color: var(--ui-color-primary);
+        color: var(--ui-color-primary-hover);
         font-size: 0.9375rem;
     }
 }

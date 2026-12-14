@@ -7,7 +7,7 @@ const fixture = 'Platform Engineer E2E';
 
 test('active locales render public vacancy search at 320 pixels', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await checkPublicLocales(page, `/jobs?q=${encodeURIComponent(fixture)}&work_mode=hybrid`, 'jobs.search.title', async (page, catalog) => {
-        await expect(page.getByRole('searchbox', { name: catalog['home.search.keyword'] })).toHaveValue(fixture);
+        await expect(page.getByRole('combobox', { name: catalog['home.search.keyword'] })).toHaveValue(fixture);
         await expect(page.getByRole('button', { name: catalog['home.search.filters'], exact: true })).toBeVisible();
         await expect(page.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
     });
@@ -47,7 +47,7 @@ test('desktop search restores URL filters and the quick preview through browser 
     await expect(workMode).toBeVisible();
     await page.reload();
     await expect(card).toBeVisible();
-    await expect(page.getByRole('searchbox', { name: 'Profession or skill' })).toHaveValue(fixture);
+    await expect(page.getByRole('combobox', { name: 'Profession or skill' })).toHaveValue(fixture);
 });
 
 test('switching inline previews keeps results loaded and restores the previous vacancy from history', async ({ page }) => {
@@ -231,14 +231,14 @@ test('a narrow screen skips the preview request and can reset an empty search', 
     expect(previewRequests).toEqual([]);
     await expect(link).toHaveAttribute('href', '/jobs/' + slug);
 
-    await page.getByRole('searchbox', { name: 'Profession or skill' }).fill('vacancy-with-no-matches-e2e');
+    await page.getByRole('combobox', { name: 'Profession or skill' }).fill('vacancy-with-no-matches-e2e');
     await page.getByRole('button', { name: 'Search', exact: true }).click();
     const empty = page.locator('[data-state=empty]');
     await expect(empty).toContainText('No jobs found matching your criteria.');
     await empty.getByRole('button', { name: 'Clear all', exact: true }).click();
     await expect(page).toHaveURL(/\/jobs$/);
     await expect(page.locator('#job-search-results')).toBeFocused();
-    await expect(page.getByRole('searchbox', { name: 'Profession or skill' })).toHaveValue('');
+    await expect(page.getByRole('combobox', { name: 'Profession or skill' })).toHaveValue('');
     await expect(page.getByTestId('job-card').first()).toBeVisible();
     await page.goBack();
     await expect(empty).toBeVisible();
@@ -288,7 +288,7 @@ test('radius needs city coordinates and salary sorting supplies missing units', 
 test('invalid search links report their errors and keep the keyword editable', async ({ page }) => {
     const invalidKeyword = 'x'.repeat(151);
     await page.goto('/jobs?q=' + invalidKeyword);
-    const search = page.getByRole('searchbox', { name: 'Profession or skill' });
+    const search = page.getByRole('combobox', { name: 'Profession or skill' });
     await expect(page.locator('[data-state=error]')).toBeVisible();
     await expect(search).toHaveValue(invalidKeyword);
     await expect(search).toHaveAttribute('aria-invalid', 'true');
@@ -388,7 +388,7 @@ test('a direct link shared by two saved searches leaves the choice of entry to t
         expect(response.status()).toBe(201);
     }
     await page.goto('/candidate/jobs?q=' + q);
-    const keyword = page.getByRole('searchbox', { name: 'Profession or skill' });
+    const keyword = page.getByRole('combobox', { name: 'Profession or skill' });
     await keyword.fill('modified-duplicate-filter');
     await page.getByRole('button', { name: 'Save changes', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Save search' });

@@ -7,7 +7,7 @@ import { matchesPage, pageAddress } from './page-address';
 test('active locales render the company directory at 320 pixels', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await checkPublicLocales(page, '/companies?q=Tech+Corp', 'navigation.public.companies', async (page, catalog) => {
         const filters = page.getByRole('form', { name: catalog['common.ui.apply-filters'] });
-        await expect(filters.getByRole('searchbox', { name: catalog['common.fields.search'], exact: true })).toHaveValue('Tech Corp');
+        await expect(filters.getByRole('combobox', { name: catalog['common.fields.search'], exact: true })).toHaveValue('Tech Corp');
         await expect(page.getByRole('heading', { name: 'Tech Corp', exact: true })).toBeVisible();
     });
 });
@@ -29,7 +29,7 @@ test('company directory filters real companies, keeps the URL state and links to
         const directory = await visitor.newPage();
         await directory.goto('/companies');
         const filters = directory.getByRole('form', { name: 'Apply filters' });
-        const search = filters.getByRole('searchbox', { name: 'Search', exact: true });
+        const search = filters.getByRole('combobox', { name: 'Search', exact: true });
         await search.fill('Tech Corp');
         await chooseCountry(directory, 'Country', 'Lithuania');
         await filters.getByLabel('Industry', { exact: true }).selectOption({ label: 'Information technology' });

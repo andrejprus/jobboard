@@ -5,7 +5,7 @@ import { pageAddress } from './page-address';
 test('input actions clear vacancy search and update results and the URL', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/jobs?q=Platform%20Engineer%20E2E');
-    const search = page.getByRole('search').getByRole('searchbox');
+    const search = page.getByRole('search').locator('input[name="q"]');
     await expect(search).toHaveValue('Platform Engineer E2E');
     await expect(page.getByTestId('job-card').first()).toBeVisible();
     const action = page.getByRole('search').getByRole('button', { name: 'Clear field' });
@@ -57,7 +57,7 @@ for (const locale of Object.keys(locales)) {
         await page.goto('/jobs?q=Laravel');
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         const searchForm = page.getByRole('search');
-        const search = searchForm.getByRole('searchbox');
+        const search = searchForm.locator('input[name="q"]');
         const clear = searchForm.getByRole('button', { name: clearLabel, exact: true });
         await clear.focus();
         const tooltip = page.getByRole('tooltip').filter({ hasText: clearLabel });

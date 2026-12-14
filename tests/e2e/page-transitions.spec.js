@@ -82,7 +82,7 @@ test('the first HTML fades in and a search refresh animates just the result area
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/jobs?lang=en');
     const results = page.locator('.job-search-results');
-    const input = page.locator('.job-search-hero').getByRole('searchbox');
+    const input = page.locator('.job-search-hero').locator('input[name="q"]');
     await expect(results).toBeVisible();
     await expect(results).not.toHaveAttribute('aria-busy', 'true');
     const before = await results.getAttribute('data-content-arrival');

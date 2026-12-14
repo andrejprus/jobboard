@@ -12,7 +12,7 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
     await page.goto('/employer/jobs');
 
     const main = page.getByRole('main');
-    await main.getByRole('searchbox', { name: 'Search', exact: true }).fill('Operations E2E');
+    await main.getByRole('combobox', { name: 'Search', exact: true }).fill('Operations E2E');
     await main.getByRole('button', { name: 'Apply filters', exact: true }).click();
     await expect(page.getByTestId('data-row')).toHaveCount(2);
     await main.getByLabel('Sort by', { exact: true }).selectOption('title');

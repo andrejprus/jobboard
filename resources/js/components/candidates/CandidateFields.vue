@@ -1,6 +1,7 @@
 <script setup>
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import { useId } from 'vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import { FormCheckbox, FormField, FormFileUpload, FormInput, FormMultiSelect, FormSelect, FormTextarea } from '@/components/forms';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { useLanguageStore } from '@/stores/language';
@@ -40,12 +41,12 @@ function update(field, value) {
                 @update:model-value="update(field, $event)" />
             <FormFileUpload v-else-if="field.type === 'file'" :model-value="modelValue[field.key] ?? null" :accept="field.accept"
                 @update:model-value="update(field, $event)" />
+            <FormAutocomplete v-else-if="field.suggestions && (!field.type || field.type === 'text' || field.type === 'search')"
+                :icon="fieldIcon(field.key)" :type="field.type" :suggestions="field.suggestions" :maxlength="field.maxlength"
+                :model-value="modelValue[field.key] ?? ''" @update:model-value="update(field, $event)" />
             <FormInput v-else :type="field.type === 'list' ? 'text' : (field.type ?? 'text')" :model-value="modelValue[field.key] ?? ''"
                 :maxlength="field.maxlength" :min="field.min" :max="field.max" :step="field.type === 'number' ? (field.step ?? 'any') : undefined"
-                :list="field.suggestions?.length ? `${prefix}-${field.key}-suggestions` : undefined" @update:model-value="update(field, $event)" />
-            <datalist v-if="field.suggestions?.length" :id="`${prefix}-${field.key}-suggestions`">
-                <option v-for="suggestion in field.suggestions" :key="suggestion.value" :value="suggestion.value">{{ suggestion.label }}</option>
-            </datalist>
+                @update:model-value="update(field, $event)" />
         </FormField>
     </div>
 </template>

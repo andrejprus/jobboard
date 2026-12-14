@@ -112,10 +112,10 @@ test('draft counter opens unpublished personal vacancies in the shared register'
     await expect(page).toHaveURL('/employer/jobs/_/lifecycle/draft');
     const drafts = main.getByRole('region', { name: 'My vacancy drafts' });
     await expect(drafts.getByRole('link', { name: title })).toHaveAttribute('href', `/employer/jobs/new/_/draft_id/${draft.id}`);
-    await main.getByRole('searchbox', { name: 'Search', exact: true }).fill('No such draft');
+    await main.getByRole('combobox', { name: 'Search', exact: true }).fill('No such draft');
     await main.getByRole('button', { name: 'Apply filters' }).click();
     await expect(drafts.getByRole('link', { name: title })).toHaveCount(0);
-    await main.getByRole('searchbox', { name: 'Search', exact: true }).fill('operations vacancy');
+    await main.getByRole('combobox', { name: 'Search', exact: true }).fill('operations vacancy');
     await main.getByRole('button', { name: 'Apply filters' }).click();
     await drafts.getByRole('link', { name: title }).click();
     await expect(page).toHaveURL(`/employer/jobs/new/_/draft_id/${draft.id}`);

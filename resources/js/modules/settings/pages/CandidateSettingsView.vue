@@ -4,7 +4,6 @@ import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import NotificationSettings from '@/components/notifications/NotificationSettings.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
@@ -72,7 +71,7 @@ const { text: uiText } = useLanguageStore();
             <UiText inherit v-if="languageChange.issue.value" role="alert" class="text-sm text-danger">{{ languageChange.issue.value }}</UiText>
             <UiText inherit v-if="languageChange.notice.value" role="status" class="text-sm text-success">{{ languageChange.notice.value }}</UiText>
             <UiRegion class="ui-editor-actions">
-                <UiButton type="submit" :class="primary" :loading="languageChange.saving.value"><UiIcon name="save" size="inline" /> {{ languages.text('candidate.settings.saveLanguage') }}</UiButton>
+                <UiButton icon="save" type="submit" :class="primary" :loading="languageChange.saving.value">{{ languages.text('candidate.settings.saveLanguage') }}</UiButton>
             </UiRegion>
         </UiForm>
     </UiRegion>

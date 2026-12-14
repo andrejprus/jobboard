@@ -8,7 +8,7 @@ import UiForm from '@/components/forms/UiForm.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import { FormField, FormInput, FormSearchInput, FormSelect } from '@/components/forms';
+import { FormField, FormInput, FormAutocomplete, FormSelect } from '@/components/forms';
 import { copyResume, deleteResume, grantResumeAccess, listResumes, revokeResumeGrant, searchResumeGrantCompanies, updateResume } from '@/modules/resumes/api';
 import { useLanguageStore } from '@/stores/language';
 import { ref, watch } from 'vue';
@@ -18,7 +18,7 @@ import { ResumeVisibility } from '@/generated/enums';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
-import { useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
+import { companySuggestions, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 
 import ResumeUploadDialog from './ResumeUploadDialog.vue';
 import ResumeCard from './ResumeCard.vue';
@@ -29,6 +29,7 @@ const emit = defineEmits(['changed']);
 
 const router = useRouter();
 const auth = useAuthStore();
+const suggestCompanies = companySuggestions(searchResumeGrantCompanies);
 const { data, meta, busy, error, errorState, refresh } = useCandidateResource(page => listResumes({ params: { page } }));
 const { saving, issue, notice, mutate } = useMutation();
 const language = useLanguageStore();
@@ -169,7 +170,7 @@ async function revoke(resume, record) {
                 <UiForm validation-route="audience.candidate.companies.index" class="ui-editor-form" @submit="findCompanies">
                     <FormField name="search" icon="companies" :label="uiText('auth.companyName')" required>
                       <FormSearchActions>
-                        <FormSearchInput v-model="shareSearch" maxlength="150" />
+                        <FormAutocomplete type="search" icon="companies" :context-key="auth.user?.id" :load-suggestions="suggestCompanies" v-model="shareSearch" maxlength="150" />
                         <template #actions>
                           <UiButton icon="companies" type="submit" variant="secondary" :disabled="saving">{{ uiText('resumes.ui.find-companies') }}</UiButton>
                         </template>

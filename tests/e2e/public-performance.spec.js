@@ -17,7 +17,7 @@ test('live job search coalesces input and cancels a stale HTTP request', async (
 
     try {
         await page.goto('/jobs');
-        const search = page.getByRole('searchbox').first();
+        const search = page.locator('input[name="q"]').first();
         const started = page.waitForRequest((request) => isSearch(request, 'Delayed fixture query'));
         await search.fill('Del');
         await search.fill('Delayed fixture query');

@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-40",
+                    "icon": "smartphone",
+                    "text": "„Android“ programėlės 4.0 versijoje paieškos pasiūlymus galite pasirinkti palietę arba įvesti savo tekstą. Išsaugojimo mygtukai mėlyni, o šalinimo – raudoni. Naują versiją atsisiųskite iš programėlės puslapio."
+                },
+                {
                     "id": "android-release-39",
                     "icon": "smartphone",
                     "text": "„Android“ programėlės 3.9 versijoje mygtuku „Atgal“ galite užverti viršutinį patvirtinimo langą net pradiniame puslapyje. Kol duomenys saugomi, langas lieka atvertas. Naują versiją atsisiųskite iš programėlės puslapio."

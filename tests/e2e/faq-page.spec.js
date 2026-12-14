@@ -40,7 +40,7 @@ test('Reka keeps open answers across categories, filtering and keyboard navigati
     await other.click();
     await expect(first).toHaveAttribute('aria-expanded', 'true');
     await expect(next).toHaveAttribute('aria-expanded', 'true');
-    const query = page.getByRole('main').getByRole('searchbox');
+    const query = page.getByRole('main').locator('#faq-query');
     await query.fill('title or a skill');
     await expect(groups).toHaveCount(1);
     await query.clear();
@@ -88,12 +88,12 @@ test('FAQ navigation counts matches and keeps a logical keyboard order on phones
     await category.click();
     await expect(category).toHaveAttribute('aria-pressed', 'true');
     await expect(main.locator('.faq-group')).toHaveCount(1);
-    await main.getByRole('searchbox').fill('title or a skill');
+    await main.locator('#faq-query').fill('title or a skill');
     await expect(category.locator('.faq-count')).toHaveText('1');
     await nav.getByRole('button', { name: /Privacy and support/ }).click();
     await expect(main.getByRole('status')).toBeVisible();
     await main.getByRole('button', { name: 'Clear all selections' }).click();
-    await expect(main.getByRole('searchbox')).toBeFocused();
+    await expect(main.locator('#faq-query')).toBeFocused();
     await expect(main.locator('.ui-accordion-trigger')).toHaveCount(total);
     await page.setViewportSize({ width: 320, height: 700 });
     await expect(nav).toBeHidden();
@@ -132,9 +132,9 @@ test('FAQ has a dedicated localized page reached from the footer and old links',
     const category = main.getByRole('combobox', { name: 'Category' });
     await category.selectOption({ label: 'Finding jobs' });
     await expect(main.locator('.ui-accordion-trigger')).toHaveCount(topics.search.length);
-    await main.getByRole('searchbox').fill('title or a skill');
+    await main.locator('#faq-query').fill('title or a skill');
     await expect(main.locator('.ui-accordion-trigger')).toHaveCount(1);
-    await main.getByRole('searchbox').clear();
+    await main.locator('#faq-query').clear();
     await category.selectOption('');
     const question = main.getByRole('button', { name: 'Can I browse without an account?' });
     await expect(question).toHaveCSS('text-align', 'start');
@@ -163,7 +163,7 @@ test('FAQ has a dedicated localized page reached from the footer and old links',
     await page.goto('/?section=faq');
     await expect(page).toHaveURL('/faq');
     await expect(main.getByRole('button', { name: 'Ar galiu naršyti be paskyros?' })).toBeVisible();
-    const search = main.getByRole('searchbox', { name: 'Ieškoti klausimų' });
+    const search = main.getByRole('combobox', { name: 'Ieškoti klausimų' });
     await search.fill('slaptazodi');
     await expect(main.getByRole('button', { name: 'Kaip atkurti slaptažodį?', exact: true })).toBeVisible();
     await expect(main.getByRole('button', { name: 'Ar galiu naršyti be paskyros?' })).toHaveCount(0);

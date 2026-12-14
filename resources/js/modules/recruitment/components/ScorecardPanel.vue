@@ -130,7 +130,7 @@ function addTemplate() {
       <FormField :label="t('employer.ui.criteria-one-per-line')" required name="criteria" :error="validation.messages('criteria')" :loading="saving">
         <FormTextarea v-model="draft.criteria" rows="4" />
       </FormField>
-      <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ t('employer.ui.save-template') }}</UiButton>
+      <UiButton icon="save" type="submit" :class="primaryButton" :disabled="saving">{{ t('employer.ui.save-template') }}</UiButton>
     </UiForm>
 
     <UiForm validation-route="audience.employer.scorecards.save" v-if="templates?.length" class="space-y-3" @submit="save">
@@ -152,7 +152,7 @@ function addTemplate() {
           <FormRichTextEditor v-model="rating.comment_document" format="json" />
         </FormField>
       </fieldset>
-      <UiButton v-if="ratings.length" type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ t('employer.ui.save-assessment') }}</UiButton>
+      <UiButton icon="save" v-if="ratings.length" type="submit" :class="primaryButton" :disabled="saving">{{ t('employer.ui.save-assessment') }}</UiButton>
     </UiForm>
     <p v-else-if="templates" class="text-sm text-secondary">{{ t('employer.scorecards.templatesEmpty') }}</p>
 

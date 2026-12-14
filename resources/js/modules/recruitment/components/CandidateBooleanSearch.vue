@@ -2,10 +2,12 @@
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed } from 'vue';
 import { FormField, FormSearchInput, FormSelect } from '@/components/forms';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
+import type { EmployerCandidateSearchCard } from '@/types/openapi.generated';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 
-defineProps<{ error?: string | string[]; modeError?: string | string[] }>();
+const props = defineProps<{ error?: string | string[]; modeError?: string | string[]; candidates: EmployerCandidateSearchCard[] }>();
 const query = defineModel<string>({ required: true });
 const mode = defineModel<string>('mode', { required: true });
 const { text: t } = useLanguageStore();
@@ -14,6 +16,20 @@ const modes = computed(() => [
     { value: 'boolean', label: t('candidate.search.modeBoolean') },
 ]);
 const expression = computed(() => t('candidate.search.expressionExample'));
+const suggestions = computed(() => {
+    const profession = t('candidate.search.profession');
+    const headline = t('candidate.profile.headline');
+    const skill = t('common.ui.skills');
+    return props.candidates.flatMap(candidate => {
+        const profile = Array.isArray(candidate.profile) ? {} : candidate.profile ?? {};
+        const roles = [profile.specialization_label, profile.profession_label || profile.profession];
+        return [
+            ...roles.flatMap(value => typeof value === 'string' ? [{ value, group: profession, icon: 'jobs' }] : []),
+            ...(typeof profile.headline === 'string' ? [{ value: profile.headline, group: headline, icon: 'profile' }] : []),
+            ...candidate.skills.map(({ name }) => ({ value: name, group: skill, icon: 'skills' })),
+        ];
+    });
+});
 
 function useExample() {
     query.value = expression.value;
@@ -31,7 +47,8 @@ function useExample() {
         :label="t(mode === 'boolean' ? 'candidate.ui.keywords-boolean-search' : 'candidate.search.keywords')"
         :description="mode === 'boolean' ? t('candidate.search.booleanGuide') : undefined" :error="error">
         <FormSearchActions>
-          <FormSearchInput v-model="query" :placeholder="mode === 'boolean' ? expression : undefined" :maxlength="255" />
+          <FormSearchInput v-if="mode === 'boolean'" v-model="query" :placeholder="expression" :maxlength="255" />
+          <FormAutocomplete v-else v-model="query" type="search" :maxlength="255" :suggestions="suggestions" />
           <template #actions><slot name="actions" /></template>
         </FormSearchActions>
       </FormField>

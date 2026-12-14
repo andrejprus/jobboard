@@ -35,7 +35,7 @@ const field = inject<{
         clearTooltip?: 'action' | 'field';
     } | undefined>>;
 } | null>(formFieldKey, null);
-const variant = computed(() => props.variant ?? (['copy', 'clear', 'reset'].includes(props.action) ? field?.actionAppearance?.value?.actionVariant : undefined) ?? 'ghost');
+const variant = computed(() => props.action === 'remove' ? 'danger' : props.variant ?? (['copy', 'clear', 'reset'].includes(props.action) ? field?.actionAppearance?.value?.actionVariant : undefined) ?? 'ghost');
 const icon = computed(() => props.icon ?? (props.action === 'clear' ? field?.actionAppearance?.value?.clearIcon : undefined) ?? definition.value?.icon);
 const accessibleName = computed(() => {
     const label = props.label ?? (definition.value ? t(definition.value.label) : '');

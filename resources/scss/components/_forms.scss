@@ -287,6 +287,7 @@
         min-inline-size: max(var(--ui-control-height-compact), var(--ui-hit-area-min, 0px));
         padding: var(--ui-space-1) var(--ui-space-3);
         @include ui.surface(radius-sm, color-input-border);
+        background-color: var(--ui-action-subtle);
         color: var(--ui-color-text);
         font: inherit;
         line-height: var(--ui-line-control);
@@ -295,12 +296,12 @@
     }
 
     .form-action:hover:not(:disabled), .form-action[aria-pressed='true'] {
-        background-color: var(--ui-color-surface-muted);
+        background-color: var(--ui-action-hover);
     }
 
     .form-action:disabled {
         border-color: var(--ui-color-border);
-        background-color: var(--ui-color-surface-muted);
+        background-color: var(--ui-color-disabled-bg);
         color: var(--ui-color-text-muted);
     }
 
@@ -413,7 +414,7 @@
         inset-inline-end: var(--ui-switch-inset);
     }
 
-    .form-combobox {
+    .form-combobox, .form-autocomplete {
         position: relative;
         min-inline-size: 0;
     }
@@ -433,6 +434,16 @@
         padding: var(--ui-space-1);
         @include ui.surface(radius-md, color-input-border);
         color: var(--ui-color-text);
+    }
+
+    .form-autocomplete-panel {
+        position: relative;
+        margin-block-start: 0;
+        inline-size: min(var(--reka-combobox-trigger-width), var(--reka-combobox-content-available-width));
+        max-block-size: min(var(--ui-form-options-max-height), var(--reka-combobox-content-available-height));
+        overflow: hidden;
+
+        .form-option:hover { background-color: var(--ui-color-info-bg); }
     }
 
     .form-option {

@@ -67,7 +67,7 @@ function search() {
 
 <template>
     <UiForm validation-route="legacy.jobs.index" :validation-values="selection" class="location-search-panel" :aria-label="t('home.search.form')" @submit="search">
-        <JobSearchFields v-model:keyword="q" v-model:place="place">
+        <JobSearchFields :filters="selection" v-model:keyword="q" v-model:place="place">
             <UiButton type="submit" icon="search" data-test="home-submit-search">
                 {{ t('navigation.browseJobs') }}
             </UiButton>

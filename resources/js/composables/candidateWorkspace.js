@@ -12,6 +12,17 @@ export const button = 'ui-button workspace-button workspace-button-secondary';
 export const primary = 'ui-button workspace-button';
 export const link = 'ui-link';
 
+/**
+ * @param {(config: { params: { search: string }, signal: AbortSignal }) => Promise<{ data: { name: string }[] }>} request
+ * @returns {import('@/components/forms/autocomplete').SuggestionLoader}
+ */
+export function companySuggestions(request) {
+    return async (query, signal) => {
+        const { data } = await request({ params: { search: query }, signal });
+        return data.map(({ name }) => name);
+    };
+}
+
 export function failure(error, fallback) {
     return Object.values(error?.response?.data?.errors ?? {}).flat().find(Boolean) || errorMessage(error, fallback);
 }

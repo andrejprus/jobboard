@@ -8,7 +8,7 @@ import UiIconButton from '@/components/ui/UiIconButton.vue';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import FormField from '@/components/forms/FormField.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { formatNumber } from '@/localization/format';
 import type { FaqQuestion } from '@/modules/public/content/faq';
@@ -38,6 +38,10 @@ const groups = computed(() => {
 });
 const choices = computed(() => groups.value.map(({ value, label, items }) => ({ value, label, count: items.length })));
 const visible = computed(() => groups.value.filter(({ value, items }) => items.length && (!selected.value || value === selected.value)));
+const suggestions = computed(() => visible.value.flatMap(({ label, items }) =>
+    items.map(({ question, answer }) => ({
+        value: question, group: label, icon: 'help', keywords: [label, answer],
+    }))));
 const count = computed(() => visible.value.reduce((sum, group) => sum + group.items.length, 0));
 const categoryIndex = computed(() => selected.value ? list.value.findIndex(row => 'group:' + row.category === selected.value) : 0);
 watch(categoryIndex, index => { if (index < 0) selected.value = ''; });
@@ -52,7 +56,8 @@ function reset() {
     <UiRegion class="faq-directory">
         <UiRegion class="faq-directory-filters">
             <FormField icon="search" id="admin-faq-search" :label="t('public.faq.search')">
-                <FormSearchInput v-model="query" autocomplete="off" :lang="locale" />
+                <FormAutocomplete v-model="query" type="search" icon="search" :suggestions="suggestions"
+                    :min-chars="1" :lang="locale" />
             </FormField>
             <FormField icon="category" id="admin-faq-category" :label="t('admin.faq.category')">
                 <FormSelect v-model="selected" :options="choices" :placeholder="t('public.faq.allCategories')" />

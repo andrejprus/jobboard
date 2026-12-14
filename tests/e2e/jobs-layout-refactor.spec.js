@@ -22,7 +22,7 @@ async function expectVacancy(page) {
 
 async function expectSearchLayout(page) {
     const searchForm = page.locator('#main').getByRole('search');
-    const input = searchForm.getByRole('searchbox', { name: 'Profession or skill' });
+    const input = searchForm.getByRole('combobox', { name: 'Profession or skill' });
     const submit = searchForm.getByRole('button', { name: 'Search', exact: true });
     await expect(input).toBeVisible();
     await expect(submit).toBeVisible();
@@ -178,7 +178,7 @@ test('at 320 pixels the same filters fit in the keyboard-operated drawer', async
     await drawer.getByRole('button', { name: 'Clear all', exact: true }).click();
     await expect(drawer).toBeHidden();
     await expect.poll(() => filterParameters(page)).toEqual([]);
-    await expect(page.getByRole('searchbox', { name: 'Profession or skill' })).toHaveValue('');
+    await expect(page.getByRole('combobox', { name: 'Profession or skill' })).toHaveValue('');
     expect(await horizontalOverflow(page)).toBe(0);
 });
 

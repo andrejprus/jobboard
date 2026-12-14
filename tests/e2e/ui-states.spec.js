@@ -28,7 +28,7 @@ test('a failed route chunk leaves an actionable startup error', async ({ page })
     await expect(page.getByTestId('startup-skeleton')).toBeHidden();
     await page.unroute(chunk);
     await page.getByRole('link', { name: 'Retry', exact: true }).click();
-    await expect(page.getByRole('searchbox', { name: 'Profession or skill' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Profession or skill' })).toBeVisible();
 });
 
 test('the employer table keeps rows on a failed refresh and clears them after a permission refusal', async ({ page }) => {

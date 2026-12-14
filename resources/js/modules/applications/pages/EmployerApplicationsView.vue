@@ -10,10 +10,12 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { useLanguageStore } from '@/stores/language';
+import { useAuthStore } from '@/stores/auth';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import { FormCheckbox, FormField, FormSearchInput, FormSelect } from '@/components/forms';
+import { FormCheckbox, FormField, FormSelect } from '@/components/forms';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import { formatDate, humanize, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
@@ -23,10 +25,23 @@ const selected = ref('');
 const comparing = ref([]);
 const filters = ref({});
 const route = useRoute();
+const auth = useAuthStore();
+const workspace = computed(() => [auth.user?.id, route.query.company_id ?? auth.user?.company?.id].join('/'));
 const linkedVacancy = computed(() => typeof route.query.job_id === 'string' && /^[1-9]\d{0,14}$/.test(route.query.job_id)
     ? route.query.job_id : '');
 
+// Reset a private name filter before the list watcher can request another company's rows.
+watch(workspace, () => {
+    page.value = 1;
+    search.value = '';
+    selected.value = linkedVacancy.value;
+    comparing.value = [];
+    filters.value = { job_id: selected.value || undefined };
+});
 const { data, meta, loading, error, errorState, load, scoped } = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { filters: () => ({ ...filters.value, page: page.value }) });
+const applicantNames = computed(() => (data.value ?? [])
+    .filter(row => !selected.value || String(row.job.id) === String(selected.value))
+    .map(row => ({ value: row.candidate.name, icon: 'candidate' })));
 const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
 const { data: extraJob } = useWorkspaceData(() => linkedVacancy.value && jobs.value
     && !jobs.value.some(({ id }) => String(id) === linkedVacancy.value) ? apiRoutes.audienceEmployerJobsShow(linkedVacancy.value) : null);
@@ -61,7 +76,7 @@ const { text: uiText } = useLanguageStore();
   <UiForm validation-route="audience.employer.applications.index" class="mb-4 grid min-w-0 items-start gap-3 md:grid-cols-2" @submit="apply">
     <FormField name="search" icon="profile" :label="uiText('employer.ui.candidate-name')">
       <FormSearchActions>
-        <FormSearchInput v-model="search" />
+        <FormAutocomplete v-model="search" type="search" icon="profile" :context-key="workspace" :suggestions="applicantNames" :maxlength="150" />
         <template #actions>
           <UiButton variant="secondary" type="submit" :class="secondaryButton"><UiIcon name="filters" size="inline" /> {{ uiText('common.ui.apply-filters') }}</UiButton>
         </template>

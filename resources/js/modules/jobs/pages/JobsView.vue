@@ -86,7 +86,9 @@ const bulkChoices = computed(() => [{ value: '', label: t('employer.ui.choose-an
 }))]);
 const hasSelection = computed(() => selectedRows.value.length > 0);
 
-watch([search, state, priority], () => Object.assign(current, { search: search.value, lifecycle: state.value, priority: priority.value }), { immediate: true });
+watch([search, state, priority, () => route.query.company_id], () => Object.assign(current, {
+    search: search.value, lifecycle: state.value, priority: priority.value,
+}), { immediate: true });
 watch([search, state, priority, sort, direction, page, perPage, () => route.query.company_id], () => {
     selected.value = [];
     groupedAction.value = '';
@@ -144,7 +146,8 @@ const selectionLabel = (row) => t('employer.jobs.selectVacancy', undefined, { ti
       </UiButton>
     </template>
   </PageHeader>
-  <JobManagementFilters v-model:search="current.search" v-model:lifecycle="current.lifecycle" v-model:priority="current.priority"
+  <JobManagementFilters :key="route.query.company_id" :jobs="stale ? [] : data ?? []"
+    v-model:search="current.search" v-model:lifecycle="current.lifecycle" v-model:priority="current.priority"
     @apply="apply" @clear="clear" />
 
   <UiRegion as="section" v-if="state === JobLifecycle.Draft && canManage" aria-labelledby="job-management-personal-drafts" class="mb-6 space-y-3">

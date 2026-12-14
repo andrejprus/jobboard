@@ -4,14 +4,17 @@
   --ui-color-hover: var(--ui-color-surface-muted);
   --ui-color-selected: var(--ui-color-info);
   --ui-color-selected-bg: var(--ui-color-info-bg);
-  --ui-color-disabled: var(--ui-color-text-muted);
-  --ui-color-disabled-bg: var(--ui-color-surface-muted);
+  --ui-color-disabled: var(--ui-color-text-secondary);
+  --ui-color-disabled-bg: var(--ui-color-border);
 }
 
 // Цвет пересчитывается и внутри предпросмотра темы администратора.
 :root,
 [data-theme],
 [data-theme-preview] {
+  --ui-action-soft: color-mix(in srgb, var(--ui-color-primary) 9%, var(--ui-color-surface));
+  --ui-action-subtle: color-mix(in srgb, var(--ui-color-primary) 5%, var(--ui-color-surface));
+  --ui-action-hover: color-mix(in srgb, var(--ui-color-primary) 15%, var(--ui-color-surface));
   --ui-shadow-control: 0 1px 3px color-mix(in srgb, var(--ui-color-text) 7%, transparent);
   --ui-shadow-card:
     0 1px 3px color-mix(in srgb, var(--ui-color-text) 4%, transparent),

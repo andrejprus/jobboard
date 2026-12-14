@@ -31,7 +31,7 @@ test('candidate dashboard links real saved searches and private cabinet pages on
     await main.getByTestId('page-actions').getByRole('link', { name: 'Saved searches', exact: true }).click();
     await expect(main.getByRole('heading', { name: 'Saved searches', exact: true })).toBeVisible();
     await main.getByRole('link', { name: 'Infrastructure watch' }).click();
-    await expect(main.getByRole('searchbox', { name: 'Profession or skill' })).toHaveValue('Infrastructure Specialist E2E');
+    await expect(main.getByRole('combobox', { name: 'Profession or skill' })).toHaveValue('Infrastructure Specialist E2E');
 
     await page.goto('/candidate');
     await main.getByRole('link', { name: 'Edit profile', exact: true }).click();

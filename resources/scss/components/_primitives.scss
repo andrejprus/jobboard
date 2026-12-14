@@ -10,6 +10,13 @@
   initial-value: transparent;
 }
 
+// Low specificity lets tabs, calendar cells and pressed controls keep their states.
+:where(button, .ui-button, .form-action):not(:where(.workspace-backdrop)) {
+  background-color: var(--ui-action-subtle);
+  border-radius: var(--ui-radius-sm);
+  box-shadow: var(--ui-shadow-control);
+}
+
 .ui-button {
   --ui-button-fill: var(--ui-color-primary);
   --ui-button-height: var(--ui-control-height);
@@ -39,10 +46,6 @@
 
 form .ui-button[type='submit']:not(.ui-icon-button) {
   border-radius: var(--ui-field-radius);
-  box-shadow: var(--ui-shadow-control);
-  transition: box-shadow var(--ui-motion-fast);
-
-  &:active:not(:disabled) { box-shadow: none; }
 }
 .ui-button:active { --ui-button-fill: var(--ui-color-primary-active); }
 .ui-button[data-size='sm'] {
@@ -55,35 +58,41 @@ form .ui-button[type='submit']:not(.ui-icon-button) {
   padding-inline: var(--ui-space-5);
   font-size: var(--ui-font-body);
 }
-.ui-button:is([data-variant='secondary'], [data-variant='outline'], .workspace-button-secondary) {
+.ui-button:is([data-variant='secondary'], [data-variant='outline'], .workspace-button-secondary:not([data-variant])) {
   border-color: var(--ui-color-input-border);
   color: var(--ui-color-text);
-  background: var(--ui-color-surface);
+  background: var(--ui-action-soft);
 }
 .ui-button[data-variant='ghost'] {
-  border-color: transparent;
+  border-color: var(--ui-color-border-emphasis);
   color: var(--ui-color-text);
-  background: transparent;
+  background: var(--ui-action-subtle);
 }
-.ui-button:is([data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], .workspace-button-secondary):is(:hover, :active) {
-  background: var(--ui-color-hover);
+.ui-button:is([data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], .workspace-button-secondary:not([data-variant])):is(:hover, :active) {
+  background: var(--ui-action-hover);
 }
 .ui-button:is([data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'])[aria-pressed='true']:not(:disabled) {
   border-color: var(--ui-color-selected);
   color: var(--ui-color-selected);
   background: var(--ui-color-selected-bg);
 }
-.ui-button[data-variant='danger'] {
+:is(.ui-button, .form-action)[data-variant='danger'] {
   color: var(--ui-color-on-danger);
   --ui-button-fill: var(--ui-color-danger);
+  background: var(--ui-button-fill);
 }
-.ui-button[data-variant='danger']:is(:hover, :active) {
+:is(.ui-button, .form-action)[data-variant='danger']:is(:hover, :active) {
   --ui-button-fill: var(--ui-color-danger-hover);
 }
 .ui-button:disabled {
   border-color: var(--ui-color-border);
   color: var(--ui-color-disabled);
   background: var(--ui-color-disabled-bg);
+  cursor: not-allowed;
+}
+.ui-button:is([data-variant='danger'], [data-variant='primary']):disabled {
+  color: var(--ui-color-on-primary);
+  background: color-mix(in srgb, var(--ui-button-fill) 55%, var(--ui-color-disabled));
   cursor: not-allowed;
 }
 .ui-button.ui-icon-button {

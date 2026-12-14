@@ -62,7 +62,7 @@ test('a newly registered candidate builds a profile and submits their uploaded r
 
     await page.goto('/jobs');
     const vacancy = 'Platform Engineer E2E';
-    await page.getByRole('searchbox', { name: 'Profession or skill' }).fill(vacancy);
+    await page.getByRole('combobox', { name: 'Profession or skill' }).fill(vacancy);
     await page.getByRole('search').getByRole('button', { name: 'Search', exact: true }).click();
     const card = page.getByTestId('job-card').filter({ hasText: vacancy });
     await card.getByRole('link', { name: /view details/i }).click();
