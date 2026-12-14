@@ -1398,6 +1398,7 @@
     "auth.emailVerified": "E-pasta adrese apstiprināta",
     "auth.verificationComplete": "Jūsu e-pasta adrese ir apstiprināta.",
     "auth.verifyEmail": "Apstipriniet savu e-pasta adresi",
+    "auth.verificationFailed": "Konts ir izveidots, taču neizdevās nosūtīt apstiprinājuma e-pastu. Mēģiniet to nosūtīt vēlreiz.",
     "auth.checkEmail": "Pārbaudiet, vai uz adresi {email} ir nosūtīta apstiprinājuma saite.",
     "auth.resend": "Atkārtoti nosūtīt apstiprinājuma e-pastu",
     "auth.continue": "Pāriet uz savu kabinetu",

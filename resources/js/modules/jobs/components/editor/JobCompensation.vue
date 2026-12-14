@@ -76,11 +76,11 @@ const { text: uiText } = useLanguageStore();
         :description="uiText('jobForm.location.remoteCountriesHint')" :errors="errors">
         <FormMultiSelect icon="location" :missing-label="uiText('geography.country')" v-model="form.location.remote_countries" :options="optionRows(data.countries, 'code')">
           <template #option="{ option }">
-            <span class="flex items-center gap-2"><UiCountryFlag :code="option.value" />{{ option.label }}</span>
+            <span class="ui-row"><UiCountryFlag :code="option.value" />{{ option.label }}</span>
           </template>
         </FormMultiSelect>
       </JobField>
-      <div class="flex flex-wrap gap-4">
+      <div class="ui-wrap gap-4">
         <FormCheckbox icon="location" v-model="form.location.relocation" :label="uiText('jobForm.ui.relocation-assistance')" />
         <FormCheckbox icon="map" v-model="form.location.visa_sponsorship" :label="uiText('jobForm.ui.visa-sponsorship')" />
       </div>
@@ -101,7 +101,7 @@ const { text: uiText } = useLanguageStore();
         <JobField v-model="form.salary.basis" name="salary.basis" :label="uiText('jobForm.ui.gross-or-net')" :errors="errors"
           :control="FormSelect" :options="enumRows(options.salary_bases, uiText)" />
       </UiRegion>
-      <div class="flex flex-wrap gap-4">
+      <div class="ui-wrap gap-4">
         <FormCheckbox icon="salary" v-model="form.salary.negotiable" :label="uiText('jobForm.ui.negotiable-salary')" />
         <FormCheckbox icon="view" v-model="form.salary.visible" :label="uiText('jobForm.salary.publicVisibility')" />
       </div>

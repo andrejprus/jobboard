@@ -67,7 +67,7 @@ function clear() {
 </script>
 
 <template>
-    <div class="flex min-w-0 items-center gap-1">
+    <div class="ui-row min-w-0 gap-1">
         <UiButton v-bind="control.attributes()" type="button" variant="secondary" icon="lucide:list-filter"
             class="min-w-0 flex-1 whitespace-normal text-start" data-test="profession-picker-open"
             :required="control.required.value || undefined" data-picker-control :value="value" :disabled="control.locked.value" aria-haspopup="dialog"

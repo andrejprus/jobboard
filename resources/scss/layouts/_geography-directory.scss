@@ -10,7 +10,7 @@
 
 .geo-export-scope {
   padding-inline-start: var(--ui-space-2);
-  border-inline-start: var(--ui-border-width) solid var(--ui-color-border);
+  border-inline-start: ui.$border;
   font-weight: var(--ui-weight-normal);
   color: var(--ui-color-text-secondary);
 }
@@ -33,7 +33,7 @@
 .geo-toolbar {
   padding: var(--ui-space-2) var(--geo-inset);
   background: var(--ui-color-surface-muted);
-  border-block: var(--ui-border-width) solid var(--ui-color-border);
+  border-block: ui.$border;
 }
 
 .geo-summary {
@@ -54,7 +54,7 @@
   .ui-pagination { padding: var(--ui-space-3); }
 }
 
-.geo-list > li + li { border-block-start: var(--ui-border-width) solid var(--ui-color-border); }
+.geo-list > li + li { border-block-start: ui.$border; }
 
 .geo-children {
   margin-inline-start: var(--geo-inset);
@@ -84,8 +84,7 @@
   inline-size: 100%;
   min-block-size: var(--ui-control-height-compact);
   text-align: start;
-  font-size: var(--ui-font-secondary);
-  font-weight: var(--ui-weight-semibold);
+  @include ui.control-label;
   border-radius: var(--ui-radius-md);
   overflow-wrap: anywhere;
 
@@ -160,8 +159,7 @@
 
 @container geo-panel (width < 29rem) {
   .geo-toolbar .geo-summary {
-    display: grid;
-    gap: var(--ui-space-1);
+    @include ui.grid(space-1);
   }
   .geo-entry-actions .ui-icon-button { @include ui.square(space-10); }
   .geo-filters input::placeholder { font-size: var(--ui-font-secondary); }

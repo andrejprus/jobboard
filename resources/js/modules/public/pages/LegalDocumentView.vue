@@ -41,7 +41,7 @@ watch([() => props.slug, () => language.current, retry], async ([slug, locale]) 
 </script>
 
 <template>
-  <UiRegion as="article" class="policy-page py-8" aria-labelledby="legal-document-title" :aria-busy="loading || undefined">
+  <UiRegion as="article" class="policy-page pb-8" aria-labelledby="legal-document-title" :aria-busy="loading || undefined">
     <PolicyDocument :slug="slug" :title="entry?.title ?? t(labelKey)" :entry="entry" :loading="loading"
       :unpublished="unpublished" @retry="retry++">
       <slot />

@@ -28,6 +28,7 @@ return [
         'link_help' => 'Si el botón «:action» no funciona, copia y pega el siguiente enlace en tu navegador:',
     ],
     'verify_email' => [
+        'expiry' => 'El enlace caduca el :time.',
         'subject' => 'Confirma tu correo electrónico',
         'instructions' => 'Pulsa el botón de abajo para confirmar tu dirección de correo electrónico.',
         'action' => 'Confirmar correo electrónico',

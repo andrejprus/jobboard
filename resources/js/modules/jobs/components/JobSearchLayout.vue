@@ -93,7 +93,7 @@ defineExpose({ restorePreviewFocus, focusTrigger });
     <div ref="columns" class="job-search-columns" :data-preview="inlinePreview">
         <aside :id="jobSearchFiltersId" ref="filterPanel" tabindex="-1" class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
             <div class="job-search-sidebar-header">
-                <UiHeading as="h2" size="sm" class="flex items-center gap-2">
+                <UiHeading as="h2" size="sm" class="ui-row">
                     <UiIcon name="filters" size="navigation" class="text-primary" />{{ t('home.search.filters') }}
                 </UiHeading>
                 <span v-if="activeFilterCount" class="job-search-filter-count" aria-hidden="true">{{ activeFilterCount }}</span>

@@ -424,7 +424,7 @@ async function save() {
           @select="chooseProfession" @clear="chooseProfession(null)" />
       </FormField>
       <FormField icon="category" v-if="hasTaxonomyIcon" id="reference-icon" name="icon_code" :label="t('icons.reference')" :error="fieldErrors.icon_code" :disabled="busy">
-        <UiRegion class="flex min-w-0 items-center gap-2">
+        <UiRegion class="ui-row min-w-0">
           <UiIcon v-if="inheritedIcon" :name="inheritedIcon" class="shrink-0 text-primary" />
           <IconPicker v-model="form.icon_code" :label="t('icons.picker.open')" :disabled="busy" />
         </UiRegion>

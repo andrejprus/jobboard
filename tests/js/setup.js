@@ -17,9 +17,13 @@ if (typeof document !== 'undefined') {
 
 // jsdom has no scrolling; the router's scrollBehavior calls this (node-environment files have no window).
 if (typeof window !== 'undefined') window.scrollTo = vi.fn();
+if (typeof HTMLElement !== 'undefined' && !HTMLElement.prototype.scrollIntoView) {
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+}
 if (typeof window !== 'undefined' && !globalThis.ResizeObserver) {
     vi.stubGlobal('ResizeObserver', class {
         observe() {}
+        unobserve() {}
         disconnect() {}
     });
 }

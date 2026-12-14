@@ -79,8 +79,10 @@ test('header language button has a visible label and preserves region filters', 
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/jobs?country_code=LT&region_id=39&lang=lt');
     const trigger = page.getByTestId('interface-language');
-    await expect(trigger.locator('.uppercase')).toHaveText('lt');
-    await expect(trigger.locator('.uppercase')).toBeVisible();
+    await expect(trigger).toHaveAttribute('data-locale', 'lt');
+    await expect(trigger).toHaveAccessibleName(/Lietuvių/i);
+    await expect(trigger.locator('.ui-country-flag')).toBeVisible();
+    await expect(trigger.locator('.ui-country-flag')).toHaveAttribute('src', /\/lt\.svg$/);
     await expect(trigger.locator('svg')).toBeVisible();
     await page.setViewportSize({ width: 1280, height: 820 });
     await expect(trigger.locator('[lang=lt]')).toBeVisible();

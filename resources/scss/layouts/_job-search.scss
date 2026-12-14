@@ -31,7 +31,7 @@
   .job-search-sidebar-header {
     @include ui.centered-row(space-2, space-between);
     padding: var(--ui-space-4);
-    border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-end: ui.$border;
   }
 
   .job-search-filter-count {
@@ -40,8 +40,7 @@
     min-block-size: var(--ui-space-6);
     padding-inline: var(--ui-space-1);
     border-radius: var(--ui-radius-pill);
-    background-color: var(--ui-color-info-bg);
-    color: var(--ui-color-info);
+    @include ui.tone(info);
     font-size: var(--ui-font-meta);
     font-weight: var(--ui-weight-semibold);
   }
@@ -136,8 +135,7 @@
   }
 
   .job-search-heading {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrap-content;
   }
 
   .job-search-save {
@@ -252,9 +250,7 @@
   }
 
   .occupation-filter {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ui-space-2);
+    @include ui.column(space-2);
     min-inline-size: 0;
     > :not(.occupation-filter-results) { flex: none; }
   }
@@ -264,8 +260,7 @@
     align-content: start;
     block-size: var(--ui-occupation-results-max-height);
     min-block-size: min(var(--ui-occupation-results-min-height), var(--ui-control-height-large) * 2);
-    overflow: auto;
-    overscroll-behavior: contain;
+    @include ui.scroll-area;
     padding: var(--ui-space-1);
   }
 
@@ -427,7 +422,7 @@
 
 .external-job-footer {
   @include ui.centered-row(space-3, space-between, flex, wrap);
-  border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+  border-block-start: ui.$border;
   padding-block-start: var(--ui-space-3);
   .external-job-details { font-size: var(--ui-font-meta); }
 }

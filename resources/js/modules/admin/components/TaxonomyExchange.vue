@@ -35,11 +35,11 @@ const kinds = { isco: 'isco_groups', nace: 'industries', skills: 'skills', profe
                     {{ t('admin.references.kinds.' + kinds[key]) }} <b class="tabular-nums">{{ formatNumber(value, {}, language.current) }}</b>
                 </span>
             </div>
-            <p v-if="release.installed" class="flex items-center gap-2" role="status">
+            <p v-if="release.installed" class="ui-row" role="status">
                 <UiIcon name="success" color="success" /> {{ t('admin.taxonomy.installed') }}
             </p>
             <UiForm v-else validation-route="audience.admin.taxonomy.import" :validation-values="{ checksum: release.checksum, editorial_checksum: release.editorial_checksum }"
-                class="flex flex-wrap items-center gap-3" @submit="install(release.checksum, release.editorial_checksum)">
+                class="ui-cluster gap-3" @submit="install(release.checksum, release.editorial_checksum)">
                 <p class="text-sm">{{ t('admin.taxonomy.localPackage') }}</p>
                 <UiButton icon="import" type="submit" :disabled="disabled || busy">{{ t('admin.taxonomy.importRelease') }}</UiButton>
             </UiForm>

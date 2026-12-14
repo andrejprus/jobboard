@@ -189,7 +189,7 @@ async function remove() {
             :focal-x="item.focal_x ?? undefined" :focal-y="item.focal_y ?? undefined"
             class="max-w-full" :class="type === CompanyMediaType.Logo ? 'w-24' : 'w-40'" />
           <p v-if="item.title" class="wrap-anywhere text-sm font-medium">{{ item.title }}</p>
-          <div class="flex flex-wrap gap-2">
+          <div class="ui-wrap">
             <UiButton variant="secondary" icon="edit" :disabled="disabled || Boolean(active)" @click="editMetadata(item)">
               {{ t('company.media.edit') }}
             </UiButton>

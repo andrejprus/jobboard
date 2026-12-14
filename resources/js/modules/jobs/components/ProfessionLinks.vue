@@ -59,7 +59,7 @@ function target(id: number) {
     <StateBlock v-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="revision++" />
     <div v-else-if="result?.data.length" class="space-y-2" :aria-busy="loading || undefined">
         <UiHeading as="h4">{{ title }}</UiHeading>
-        <ul class="flex flex-wrap gap-2" role="list">
+        <ul class="ui-wrap" role="list">
             <li v-for="entry in result.data" :key="entry.id" class="min-w-0">
                 <UiButton icon="jobs" variant="secondary" size="sm" :to="target(entry.id)"
                     :aria-current="specialization === entry.id ? 'true' : undefined">{{ entry.name }}</UiButton>

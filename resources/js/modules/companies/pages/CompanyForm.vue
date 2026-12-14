@@ -300,7 +300,7 @@ const numericLimits = {
   </PageHeader>
   <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <UiRegion v-if="data?.verification" :class="panel" class="mb-5">
-      <UiRegion class="flex flex-wrap items-center gap-2">
+      <UiRegion class="ui-cluster">
         <UiText inherit class="text-sm font-semibold">{{ t('navigation.admin.verification') }}</UiText>
         <UiStatusBadge :status="data.verification.status" :label="verificationLabel(data.verification.status)" />
       </UiRegion>

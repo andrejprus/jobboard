@@ -1,4 +1,5 @@
 <script setup>
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import { computed } from 'vue';
 import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
@@ -87,13 +88,13 @@ function reloadCatalogs() {
 </script>
 
 <template>
-  <details :open="open" @toggle="open = $event.target.open">
-    <summary class="min-h-11 cursor-pointer wrap-anywhere py-2 font-semibold text-strong">
+  <UiDisclosure :open="open" @toggle="open = $event.target.open" summary-class="min-h-11 cursor-pointer wrap-anywhere py-2 font-semibold text-strong">
+    <template #summary>
       <UiIcon name="advanced-search" size="inline" class="me-1 inline" />
       {{ t('candidate.ui.advanced-filters') }}
-    </summary>
+    </template>
     <div v-if="open" class="mt-4 grid min-w-0 gap-6">
-      <div v-if="catalogError" class="flex flex-wrap items-center gap-2" role="status">
+      <div v-if="catalogError" class="ui-cluster" role="status">
         <p class="text-sm text-danger">{{ t('common.reference.unavailable') }}</p>
         <UiButton icon="refresh" variant="secondary" size="sm" @click="reloadCatalogs">{{ t('jobs.search.retry') }}</UiButton>
       </div>
@@ -119,5 +120,5 @@ function reloadCatalogs() {
         </div>
       </fieldset>
     </div>
-  </details>
+  </UiDisclosure>
 </template>

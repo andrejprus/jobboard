@@ -14,7 +14,7 @@ const { text: t } = useLanguageStore();
         <UiHeading as="h2" size="md">{{ t('company.public.documents') }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
             <UiCard variant="surface" as="li" v-for="document in documents" :key="document.id" class="flex min-w-0 flex-wrap items-center justify-between gap-3 p-4">
-                <div class="flex min-w-0 items-center gap-2">
+                <div class="ui-row min-w-0">
                     <UiIcon name="document" size="navigation" class="text-primary" />
                     <div class="grid min-w-0 gap-1">
                         <p class="font-semibold wrap-anywhere">{{ document.title }}</p>

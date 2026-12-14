@@ -112,7 +112,7 @@ function reset() {
                 <UiLink v-for="letter in results.groups.keys()" :key="letter" purpose="reference"
                     :href="'#location-' + letter" @click.prevent="jump('location-' + letter)">{{ letter }}</UiLink>
             </nav>
-            <div v-else class="flex flex-wrap items-center gap-3">
+            <div v-else class="ui-cluster gap-3">
                 <p>{{ t('geography.noMatches') }}</p>
                 <UiButton icon="clear" variant="secondary" @click="reset">{{ t('jobs.search.reset') }}</UiButton>
             </div>

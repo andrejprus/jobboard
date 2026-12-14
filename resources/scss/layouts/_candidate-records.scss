@@ -1,10 +1,9 @@
+@use '../abstracts/mixins' as ui;
+
 .candidate-record-media {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  @include ui.centered-row(space-3, $wrap: wrap);
   align-content: space-between;
   align-self: stretch;
-  gap: var(--ui-space-3);
   min-inline-size: 0;
   padding: var(--ui-space-3);
   background: var(--ui-color-surface-muted);
@@ -19,42 +18,34 @@
 
 .candidate-entry-editor {
   padding-block: var(--ui-space-4);
-  border-block: var(--ui-border-width) solid var(--ui-color-border);
+  border-block: ui.$border;
 }
 
 .candidate-record-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(2 * var(--ui-grid-column-lg))), 1fr));
+  @include ui.grid(space-4, repeat(auto-fit, minmax(min(100%, calc(2 * var(--ui-grid-column-lg))), 1fr)));
   align-items: start;
-  gap: var(--ui-space-4);
 }
 
 .candidate-record-card {
+  @include ui.wrap-content;
   container: candidate-record / inline-size;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
 }
 
 .candidate-record-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ui-space-2);
+  @include ui.centered-row(space-2, $wrap: wrap);
 
   > .ui-button {
-    min-inline-size: 0;
+    @include ui.wrap-content;
     max-inline-size: 100%;
     block-size: auto;
     white-space: normal;
-    overflow-wrap: anywhere;
   }
 }
 
 @container candidate-record (inline-size < 30rem) {
   .candidate-record-actions {
-    display: grid;
+    @include ui.grid($columns: repeat(2, minmax(0, 1fr)));
     flex-basis: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
   }
 }

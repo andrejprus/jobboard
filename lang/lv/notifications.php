@@ -28,6 +28,7 @@ return [
         'link_help' => 'Ja poga “:action” nedarbojas, iekopējiet tālāk norādīto saiti pārlūkprogrammā:',
     ],
     'verify_email' => [
+        'expiry' => 'Saite ir derīga līdz :time.',
         'subject' => 'Apstipriniet savu e-pasta adresi',
         'instructions' => 'Noklikšķiniet uz tālāk redzamās pogas, lai apstiprinātu savu e-pasta adresi.',
         'action' => 'Apstiprināt e-pasta adresi',

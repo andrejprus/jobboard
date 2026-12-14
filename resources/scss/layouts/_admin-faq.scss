@@ -27,14 +27,12 @@
 
 .faq-admin-toolbar {
   align-items: center;
-  border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+  border-block-end: ui.$border;
 }
 
 .faq-publication {
   @include ui.centered-row(space-2, $wrap: wrap);
-
-  color: var(--ui-color-text-secondary);
-  font-size: var(--ui-font-secondary);
+  @include ui.secondary-text;
 }
 
 .faq-status,
@@ -50,10 +48,7 @@
   padding: var(--ui-space-1) var(--ui-space-2);
 }
 
-.faq-status[data-status='published'] {
-  background-color: var(--ui-color-success-bg);
-  color: var(--ui-color-success);
-}
+.faq-status[data-status='published'] { @include ui.tone(success); }
 
 .faq-directory-filters {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -64,7 +59,7 @@
 .faq-admin-actions {
   padding: var(--ui-space-3) var(--faq-admin-padding);
   background-color: var(--ui-color-surface-muted);
-  border-block: var(--ui-border-width) solid var(--ui-color-border);
+  border-block: ui.$border;
   .faq-admin-count { background-color: var(--ui-color-surface); }
 }
 
@@ -75,13 +70,13 @@
     color: var(--ui-color-info);
   }
 
-  & + & { border-block-start: var(--ui-border-width) solid var(--ui-color-border); }
+  & + & { border-block-start: ui.$border; }
 }
 
 .faq-admin-row {
   @include ui.grid(space-2, minmax(0, 1fr) auto);
 
-  border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+  border-block-start: ui.$border;
   padding-inline: var(--faq-admin-padding);
   overflow-wrap: anywhere;
   transition: background-color var(--ui-motion-fast) var(--ui-motion-ease);
@@ -107,11 +102,10 @@
   fieldset,
   .faq-tools {
     @include ui.grid(space-3);
+    @include ui.frame;
 
     padding: var(--ui-space-3);
     min-inline-size: 0;
-    border-radius: var(--ui-radius-lg);
-    border: var(--ui-border-width) solid var(--ui-color-border);
   }
 
   .faq-tools {
@@ -126,9 +120,7 @@
 }
 
 .faq-editor-actions {
-  @include ui.centered-row(space-2, $wrap: wrap);
-
-  justify-content: space-between;
+  @include ui.centered-row(space-2, space-between, $wrap: wrap);
 }
 
 @container faq-directory (inline-size >= 42rem) {

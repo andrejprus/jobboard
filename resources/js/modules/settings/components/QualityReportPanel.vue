@@ -42,7 +42,7 @@ function date(value: string) {
       </dl>
       <p v-if="report.worktree_dirty" class="text-sm text-secondary">{{ t('platform_quality.worktree_dirty') }}</p>
       <ul class="divide-y divide-subtle" role="list">
-        <li v-for="gate in report.gates" :key="gate.code" class="flex flex-wrap items-center justify-between gap-2 py-2">
+        <li v-for="gate in report.gates" :key="gate.code" class="ui-split py-2">
           <code><bdi>{{ gate.code }}</bdi></code>
           <UiBadge :variant="statuses.get(gate.status)?.tone">{{ t(statuses.get(gate.status)?.key ?? '', gate.status) }}</UiBadge>
         </li>

@@ -9,7 +9,7 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <div class="flex min-w-0 items-center gap-2">
+  <div class="ui-row min-w-0">
     <UiIcon name="companies" size="navigation" />
     <FormSelect icon="companies" :model-value="selected ?? ''" :aria-label="t('navigation.activeCompany')" class="min-w-0 text-sm"
       @update:model-value="emit('select', Number($event))">

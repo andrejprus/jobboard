@@ -4,7 +4,7 @@
 .ui-kanban-column { flex: 0 0 min(var(--ui-kanban-column-width), 85%); min-block-size: var(--ui-kanban-column-height); padding: var(--ui-space-3); @include ui.frame; background: var(--ui-color-surface-muted); }
 .ui-kanban-column[data-drop-target='true'] { border-color: var(--ui-color-focus); }
 .ui-kanban-heading { display: flex; gap: var(--ui-space-2); align-items: center; justify-content: space-between; margin-block-end: var(--ui-space-3); }
-.ui-kanban-heading h2 { font-size: var(--ui-font-body); font-weight: var(--ui-weight-semibold); }
+.ui-kanban-heading h2 { @include ui.control-label(font-body); }
 .ui-kanban-cards { @include ui.grid(space-2); }
 .ui-kanban-card { padding: var(--ui-space-3); @include ui.frame(radius-md); background: var(--ui-color-surface); color: var(--ui-color-text); }
 .ui-kanban-card[draggable='true'] { cursor: grab; }

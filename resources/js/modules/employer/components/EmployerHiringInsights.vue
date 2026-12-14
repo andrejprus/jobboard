@@ -48,12 +48,12 @@ function trend(field) {
         <UiChart v-for="series in trends" :key="series.key" :data="trend(series.key)" :title="t(series.title)"
           :value-label="t(series.unit)" :label-label="t('employer.ui.month')" show-table-control class="min-w-0" />
       </div>
-      <div :class="panel" class="flex flex-wrap items-center justify-between gap-3">
+      <div :class="panel" class="ui-split gap-3">
         <div class="min-w-0">
           <UiHeading as="h3" class="font-semibold text-strong">{{ t('employer.dashboard.applicationConversion') }}</UiHeading>
           <p class="mt-1 text-sm text-secondary">{{ t('employer.dashboard.conversionHint') }}</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="ui-row">
           <UiIcon name="analytics" size="navigation" class="text-info" />
           <p class="text-section-title font-semibold tabular-nums text-strong">{{ conversion }}</p>
         </div>

@@ -5,7 +5,7 @@ defineProps<{ name: string; avatar?: string | null; detail?: string }>();
 </script>
 
 <template>
-  <span class="flex min-w-0 items-center gap-3">
+  <span class="ui-row min-w-0 gap-3">
     <UiAvatar :name="name" :src="avatar" :size="32" load-when-visible decorative />
     <span class="min-w-0 wrap-anywhere">
       <strong class="font-semibold text-strong">{{ name }}</strong>

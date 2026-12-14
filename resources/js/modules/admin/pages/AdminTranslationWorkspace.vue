@@ -328,7 +328,7 @@ async function openEnumEditor(key: string) {
       </UiRegion>
 
       <UiCard v-if="allowedBatchActions.length && workspace.data.value?.data.length" as="section" :aria-label="t('admin.translations.bulkActions')">
-        <UiRegion class="flex flex-wrap items-center gap-3">
+        <UiRegion class="ui-cluster gap-3">
           <FormCheckbox icon="languages" id="translation-select-page" :model-value="allPageRows" :indeterminate="selectionCount > 0 && !allPageRows"
             :label="t('admin.translations.selectPage')" :disabled="bulkWorking" @update:model-value="chooseAll" />
           <UiText inherit v-if="selectionCount" class="text-sm text-secondary" role="status">

@@ -164,7 +164,7 @@ function drop(event) {
                 <li v-for="(file, index) in chosen" :key="index" class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <slot name="file" :file="file">
-                            <span class="flex min-w-0 items-center gap-2">
+                            <span class="ui-row min-w-0">
                                 <FileIcon :mime="file.type" :filename="file.name" />
                                 <span class="min-w-0 wrap-anywhere">{{ file.name }}</span>
                                 <span v-if="displaySize(file.size)" class="shrink-0 text-muted">{{ displaySize(file.size) }}</span>

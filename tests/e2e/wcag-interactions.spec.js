@@ -10,7 +10,12 @@ test('skip navigation and the mobile dialog keep logical focus order and visible
     await expect(skip).toBeFocused();
     await expect(skip).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('main')).toBeFocused();
+    const main = page.getByRole('main');
+    await expect(main).toBeFocused();
+    for (const link of await main.locator('.ui-breadcrumbs a').all()) {
+        await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+        await expect(link).toBeFocused();
+    }
     await page.keyboard.press('Tab');
     await expect(page.getByLabel('Email address')).toBeFocused();
 

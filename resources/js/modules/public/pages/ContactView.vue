@@ -70,7 +70,7 @@ async function startAgain() {
 </script>
 
 <template>
-  <UiRegion as="section" class="policy-page support-page py-8" aria-labelledby="contact-title">
+  <UiRegion as="section" class="policy-page support-page pb-8" aria-labelledby="contact-title">
     <SupportHeader banner heading-id="contact-title" :icon="report ? 'flag' : 'email'"
       :title="t(report ? 'navigation.footer.reportContent' : 'navigation.public.contact')"
       :description="t(report ? 'public.support.reportDescription' : 'public.contact.description')">

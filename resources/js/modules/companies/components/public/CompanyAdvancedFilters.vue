@@ -188,7 +188,7 @@ function intUpdated(field: typeof integerFields[number], value: string | number 
                         <InputActionButton action="refresh" :label="t('common.retry')" @click="retryCities" />
                     </template>
                     <template #option="{ option }">
-                        <span class="flex items-center gap-2"><UiCountryFlag :code="option.country ?? draft.country_code" />{{ option.label }}</span>
+                        <span class="ui-row"><UiCountryFlag :code="option.country ?? draft.country_code" />{{ option.label }}</span>
                     </template>
                 </FormMultiSelect>
             </FormField>

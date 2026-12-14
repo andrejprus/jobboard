@@ -1,4 +1,5 @@
 <script setup>
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import { computed, useId } from 'vue';
 import { useComponentCopy } from '../copy';
 import { formatNumber } from '@/localization/format';
@@ -110,8 +111,7 @@ const defaults = useComponentCopy();
         </svg>
       </div>
 
-      <component :is="showTableControl ? 'details' : 'div'" :class="{ 'sr-only': !showTable && !showTableControl }">
-        <summary v-if="showTableControl" class="mt-2 cursor-pointer text-sm font-medium text-info">{{ language.text('components.chart.showValues') }}</summary>
+      <UiDisclosure :collapsible="showTableControl" :class="{ 'sr-only': !showTable && !showTableControl }" summary-class="mt-2 cursor-pointer text-sm font-medium text-info" :summary="language.text('components.chart.showValues')">
         <table class="mt-3 w-full text-start text-sm" data-test="chart-table">
           <caption><span class="sr-only">{{ defaults.chart.tableCaption(title) }}</span></caption>
           <thead>
@@ -127,7 +127,7 @@ const defaults = useComponentCopy();
             </tr>
           </tbody>
         </table>
-      </component>
+      </UiDisclosure>
     </template>
   </figure>
 </template>

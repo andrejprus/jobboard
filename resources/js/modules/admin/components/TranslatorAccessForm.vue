@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import FormGroup from '@/components/forms/FormGroup.vue';
 import { computed } from 'vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
@@ -30,8 +31,7 @@ const domainOptions = computed(() => Object.values(TranslationDomain).map((value
 </script>
 
 <template>
-  <details class="ui-surface space-y-4 p-5">
-    <summary class="cursor-pointer font-semibold">{{ uiText('translations.settings.translator_access') }}</summary>
+  <UiDisclosure class="ui-surface space-y-4 p-5" summary-class="cursor-pointer font-semibold" :summary="uiText('translations.settings.translator_access')">
     <UiForm validation-route="audience.admin.translation-grants.update" class="ui-editor-form" @submit="submit">
       <FormErrorSummary :errors="errors" focus-on-error />
       <FormField icon="profile" name="user_id" :label="uiText('translations.settings.account_id')" :error="errors.user_id" :loading="busy" required>
@@ -39,12 +39,12 @@ const domainOptions = computed(() => Object.values(TranslationDomain).map((value
       </FormField>
       <p>{{ uiText('translations.settings.any_scope') }}</p>
       <FormGroup class="ui-editor-group" icon="languages" :legend="uiText('translations.settings.locales')">
-        <FormField name="locales" :error="grantValidation.messages('locales')" :loading="busy" class="flex flex-wrap gap-3">
+        <FormField name="locales" :error="grantValidation.messages('locales')" :loading="busy" class="ui-wrap gap-3">
           <FormCheckbox icon="languages" v-for="row in languages" :key="row.code" :id="`grant-locales-${row.code}`" v-model="locales" :value="row.code"><UiFlagLabel :locale="row.code" :label="row.native_name ?? row.name" /></FormCheckbox>
         </FormField>
       </FormGroup>
       <FormGroup class="ui-editor-group" icon="link" :legend="uiText('translations.settings.domains')">
-        <FormField name="domains" :error="grantValidation.messages('domains')" :loading="busy" class="flex flex-wrap gap-3">
+        <FormField name="domains" :error="grantValidation.messages('domains')" :loading="busy" class="ui-wrap gap-3">
           <FormCheckbox icon="category" v-for="option in domainOptions" :key="option.value" :id="`grant-domains-${option.value}`" v-model="domains" :value="option.value" :label="option.label" />
         </FormField>
       </FormGroup>
@@ -54,5 +54,5 @@ const domainOptions = computed(() => Object.values(TranslationDomain).map((value
       <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
       <p v-if="saved" role="status">{{ uiText('translations.settings.access_saved') }}</p>
     </UiForm>
-  </details>
+  </UiDisclosure>
 </template>

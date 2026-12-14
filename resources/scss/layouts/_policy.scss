@@ -3,9 +3,10 @@
 .policy-page {
   --policy-gap: clamp(var(--ui-space-4), 2vw, var(--ui-space-6));
   --policy-inset: clamp(var(--ui-space-4), 3vw, var(--ui-space-10));
-  --policy-line: var(--ui-border-width) solid var(--ui-color-border);
+  --policy-line: #{ui.$border};
   display: grid;
-  gap: var(--policy-gap);
+  --page-row-gap: var(--policy-gap);
+  gap: var(--page-row-gap);
   overflow-wrap: anywhere;
 }
 
@@ -22,8 +23,7 @@
   border-radius: var(--ui-radius-xl);
 
   &::before {
-    content: '';
-    position: absolute;
+    @include ui.decoration;
     pointer-events: none;
     inset-inline-end: 4%;
     inset-block-start: 50%;
@@ -48,8 +48,7 @@
   min-inline-size: 0;
 
   .policy-mark {
-    display: grid;
-    place-items: center;
+    @include ui.centered-grid;
     flex: none;
     inline-size: var(--ui-space-16);
     aspect-ratio: 1;

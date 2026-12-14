@@ -11,7 +11,7 @@ const props = defineProps({
     ...fieldProps,
     options: { type: Array, default: () => [] },
     placeholder: String,
-    emptyValue: { default: '' },
+    emptyValue: { type: [String, Number, Boolean, null], default: '' },
     clearable: { type: Boolean, default: true },
     clearRequired: Boolean,
     flagKind: String,

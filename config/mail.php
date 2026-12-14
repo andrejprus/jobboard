@@ -15,6 +15,7 @@ return [
     */
 
     'default' => env('MAIL_MAILER', 'log'),
+    'verification_mailer' => env('MAIL_VERIFICATION_MAILER'),
 
     /*
     |--------------------------------------------------------------------------

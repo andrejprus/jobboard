@@ -109,7 +109,7 @@ function reload() {
 
 <template>
     <section :class="panel" class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="ui-split gap-3">
             <h2 class="font-semibold text-strong">{{ label('heading') }}</h2>
             <UiButton icon="add" v-if="meta.can_create && !form" variant="secondary" :disabled="saving" @click="edit()">
                 {{ label('create') }}
@@ -139,7 +139,7 @@ function reload() {
         <OfferVersions v-else-if="data" :offers="data" :meta="meta" :busy="saving" @page="page = $event">
             <template #actions="{ offer }">
                 <RecruitmentDocuments v-if="!form" subject="offer" :owner="offer.id" :company-id="params.company_id" />
-                <div v-if="!form" class="flex flex-wrap gap-2">
+                <div v-if="!form" class="ui-wrap">
                     <UiButton :icon="actionIcons[action]" v-for="action in actions(offer)" :key="action" variant="secondary" :disabled="saving" @click="choose(offer, action)">
                         {{ label(`action.${action}`) }}
                     </UiButton>

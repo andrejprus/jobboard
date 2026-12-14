@@ -102,11 +102,7 @@ function clearFilters() {
           <span class="min-w-0 flex-1 wrap-anywhere">{{ group.name || t('public.faq.questions') }}</span>
           <span class="faq-count" aria-hidden="true">{{ group.items.length }}</span>
         </UiHeading>
-        <UiAccordion v-model="expanded" :items="group.items" multiple class="faq-accordion whitespace-pre-line wrap-anywhere">
-          <template #title="{ item }">
-            <span class="faq-accordion__title wrap-anywhere">{{ (item as AccordionQuestion).label }}</span>
-          </template>
-        </UiAccordion>
+        <UiAccordion v-model="expanded" :items="group.items" multiple questions class="whitespace-pre-line wrap-anywhere" />
       </UiCard>
       <UiCard v-if="!visibleGroups.length && questions.length" variant="surface" class="grid justify-items-start gap-4 p-5">
         <p role="status" class="text-secondary">{{ t('public.faq.empty') }}</p>

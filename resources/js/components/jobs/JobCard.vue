@@ -118,7 +118,7 @@ function metadataIcon(value: string) {
             <JobSalary v-else-if="!searchResult" :source="job.card?.salary" :legacy="job.salary_range" :currency="job.currency"
                 :negotiable="job.card?.salary_negotiable" class="min-w-0 max-w-full tabular-nums" />
             <ul v-if="location || metadata.length" class="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-sm text-secondary wrap-anywhere" role="list">
-                <li v-if="location" class="flex min-w-0 items-center gap-1">
+                <li v-if="location" class="ui-row min-w-0 gap-1">
                     <UiCountryFlag :code="job.country"><UiIcon name="location" class="shrink-0" /></UiCountryFlag><span>{{ location }}</span>
                 </li>
                 <li v-for="value in metadata" :key="value" class="min-w-0" :class="{ 'inline-flex items-center gap-1': searchResult }">

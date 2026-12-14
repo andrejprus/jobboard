@@ -28,6 +28,7 @@ return [
         'link_help' => 'Kui nupp „:action” ei tööta, kopeerige allolev link oma veebilehitsejasse:',
     ],
     'verify_email' => [
+        'expiry' => 'Link kehtib kuni :time.',
         'subject' => 'Kinnitage oma e-posti aadress',
         'instructions' => 'E-posti aadressi kinnitamiseks klõpsake allolevat nuppu.',
         'action' => 'Kinnita e-posti aadress',

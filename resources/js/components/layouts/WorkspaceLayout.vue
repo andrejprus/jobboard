@@ -40,7 +40,7 @@ const collapsed = computed(() => collapsedOverride.value ?? platform.settings.ui
 <template>
   <div class="workspace-shell" :class="`${audience}-shell`" :data-sidebar-collapsed="collapsed">
     <slot name="overlay" :collapsed="collapsed" />
-    <div class="workspace-body" :class="`${audience}-body`" :inert="props.drawerOpen">
+    <div class="workspace-body" :class="`${audience}-body`" :inert="props.drawerOpen || undefined">
       <PublicHeader workspace />
       <div class="workspace-topbar" :class="`${audience}-topbar`">
         <slot name="navigation-toggle" />

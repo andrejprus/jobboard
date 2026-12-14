@@ -31,10 +31,10 @@ const { text: t } = useLanguageStore();
                     :icon="certificate.verification_status === 'verified' ? 'verification' : undefined" />
                 <p v-if="certificate.description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ certificate.description }}</p>
                 <dl v-if="certificate.issued_at || certificate.expires_at" class="text-sm space-y-2">
-                    <UiDescriptionItem v-if="certificate.issued_at" class="flex flex-wrap gap-2" icon="calendar" :label="t('company.manager.field.issued_at')">
+                    <UiDescriptionItem v-if="certificate.issued_at" class="ui-wrap" icon="calendar" :label="t('company.manager.field.issued_at')">
                         <time :datetime="certificate.issued_at">{{ formatDate(certificate.issued_at) }}</time>
                     </UiDescriptionItem>
-                    <UiDescriptionItem v-if="certificate.expires_at" class="flex flex-wrap gap-2" icon="calendar" :label="t('company.manager.field.expires_at')">
+                    <UiDescriptionItem v-if="certificate.expires_at" class="ui-wrap" icon="calendar" :label="t('company.manager.field.expires_at')">
                         <time :datetime="certificate.expires_at">{{ formatDate(certificate.expires_at) }}</time>
                     </UiDescriptionItem>
                 </dl>

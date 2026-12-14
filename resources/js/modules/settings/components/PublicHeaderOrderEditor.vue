@@ -38,8 +38,8 @@ function showLink(id, visible) {
 
 <template>
   <ol class="divide-y divide-subtle" role="list">
-    <li v-for="(item, index) in items" :key="item.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
-      <div class="flex min-w-0 items-center gap-2">
+    <li v-for="(item, index) in items" :key="item.id" class="ui-split py-2">
+      <div class="ui-row min-w-0">
         <span class="wrap-anywhere">{{ t(item.labelKey) }}</span>
       </div>
       <div class="flex min-w-0 flex-wrap gap-2">

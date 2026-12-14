@@ -95,7 +95,7 @@ function removeFile(index) {
             <ul v-if="draft.files.length" :aria-label="uiText('messages.ui.pending-attachments')" class="flex max-h-32 flex-wrap gap-2 overflow-auto">
                 <li v-for="(file, index) in draft.files" :key="index" class="min-w-0 max-w-full rounded-md border border-subtle bg-canvas px-2 text-sm"
                     v-bind="validation.attrs(`attachments.${index}`)">
-                    <div class="flex min-w-0 items-center gap-2">
+                    <div class="ui-row min-w-0">
                         <UiIcon name="attachment" class="shrink-0" />
                         <span class="min-w-0 wrap-anywhere">{{ file.name }} <small class="text-secondary">{{ fileSize(file.size) }}</small></span>
                         <InputActionButton v-if="canEditImage(file)" action="edit_image"

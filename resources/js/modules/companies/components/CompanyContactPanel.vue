@@ -77,7 +77,7 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
                 </dl>
                 <div v-if="links.length" :class="{ 'border-t border-subtle pt-4': contacts.length }" class="ui-section-flow">
                     <UiHeading as="h3" size="sm">{{ t('company.public.online') }}</UiHeading>
-                    <ul class="flex flex-wrap gap-2">
+                    <ul class="ui-wrap">
                         <li v-for="link in links" :key="link.href" class="min-w-0">
                             <UiButton :href="link.href" :icon="link.icon || 'external'" variant="secondary" target="_blank" rel="noopener noreferrer">
                                 {{ link.label || (link.key ? t(link.key) : link.host) }}

@@ -3,6 +3,46 @@ import { signIn } from './helpers';
 
 test.use({ serviceWorkers: 'block', viewport: { width: 320, height: 800 } });
 
+async function expectBalancedTrail(trail, content, path) {
+    await expect(content, path).toBeVisible();
+    await expect.poll(async () => {
+        const { top, bottom } = await trail.evaluate(nav => {
+            const previous = document.querySelector('.workspace-topbar') ?? nav.closest('main');
+            const edge = previous.getBoundingClientRect();
+            const rect = nav.getBoundingClientRect();
+            return { top: rect.top - (previous.matches('main') ? edge.top : edge.bottom), bottom: rect.bottom };
+        });
+        const next = await content.boundingBox();
+        return next && top > 0 && Math.abs(next.y - bottom - top) <= 1;
+    }, { message: path }).toBe(true);
+}
+
+for (const javaScriptEnabled of [false, true]) {
+    test('balanced breadcrumb spacing in ' + (javaScriptEnabled ? 'Vue' : 'the initial HTML'), async ({ browser, baseURL }) => {
+        const page = await browser.newPage({ baseURL, javaScriptEnabled, reducedMotion: 'reduce', serviceWorkers: 'block' });
+        try {
+            for (const [path, firstBlock] of [
+                ['/', '.home-intro'],
+                ['/jobs', '.job-search-hero'],
+                ['/login', '.sign-in-layout'],
+                ['/privacy', '.policy-banner'],
+                ['/register', '.registration-intro'],
+                ['/changelog', '.changelog-header'],
+            ]) {
+                await page.goto(path);
+                const main = page.locator(javaScriptEnabled ? '#app[data-v-app] main#main' : 'main');
+                const first = main.locator(javaScriptEnabled ? firstBlock : '.ui-breadcrumbs + *');
+                for (const width of [320, 1440]) {
+                    await page.setViewportSize({ width, height: 900 });
+                    await expectBalancedTrail(main.locator('.ui-breadcrumbs'), first, path + ' at ' + width);
+                }
+            }
+        } finally {
+            await page.close();
+        }
+    });
+}
+
 async function expectTrail(page, path) {
     const response = await page.goto(path);
     expect(response.status(), path).toBe(200);
@@ -61,6 +101,11 @@ for (const [user, paths] of [
     test(user + ' has a consistent server and Vue hierarchy', async ({ page }) => {
         await signIn(page, user, paths[0]);
         await expect(page).toHaveURL(paths[0]);
-        for (const path of paths) await expectTrail(page, path);
+        for (const path of paths) {
+            const trail = await expectTrail(page, path);
+            if (await trail.evaluate(nav => nav.classList.contains('workspace-trail'))) {
+                await expectBalancedTrail(trail, page.locator('main .workspace-trail ~ :visible').first(), path);
+            }
+        }
     });
 }

@@ -28,6 +28,7 @@ return [
         'link_help' => 'Se il pulsante «:action» non funziona, copia e incolla il link qui sotto nel browser:',
     ],
     'verify_email' => [
+        'expiry' => 'Il link scade il :time.',
         'subject' => 'Verifica il tuo indirizzo email',
         'instructions' => 'Seleziona il pulsante qui sotto per verificare il tuo indirizzo email.',
         'action' => 'Verifica indirizzo email',

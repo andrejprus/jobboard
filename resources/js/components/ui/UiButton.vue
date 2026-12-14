@@ -1,4 +1,5 @@
 <script setup>
+import { Primitive } from 'reka-ui';
 import { computed, inject, ref } from 'vue';
 import { trackAction } from '@/api/pendingAction';
 import { RouterLink } from 'vue-router';
@@ -57,11 +58,11 @@ const attributes = computed(() => {
 </script>
 
 <template>
-  <component :is="element" v-bind="attributes" :class="unstyled ? undefined : 'ui-button'" :data-variant="unstyled ? undefined : variant" :data-size="unstyled ? undefined : size"
+  <Primitive :as="element" v-bind="attributes" :class="unstyled ? undefined : 'ui-button'" :data-variant="unstyled ? undefined : variant" :data-size="unstyled ? undefined : size"
     :aria-haspopup="ariaHaspopup" :aria-busy="busy || undefined" @click="activate">
     <UiSpinner v-if="busy" size="sm" :label="loadingLabel" />
     <slot v-else name="leading"><UiIcon v-if="icon" :name="icon" :size="size === 'sm' ? 'inline' : 'button'" /></slot>
     <slot />
     <slot v-if="!busy" name="trailing" />
-  </component>
+  </Primitive>
 </template>

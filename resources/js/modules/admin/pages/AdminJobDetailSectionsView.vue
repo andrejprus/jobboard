@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import JobSectionOrderEditor from '@/modules/settings/components/JobSectionOrderEditor.vue';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -16,6 +17,7 @@ import SettingsActions from '../settings/SettingsActions.vue';
 import SettingsNavigator from '../settings/SettingsNavigator.vue';
 
 const { text: t } = useLanguageStore();
+const editor = useTemplateRef('editor');
 const groups = [
     { id: 'section-order', label: 'platform_sections.fields.sections', icon: 'sort' },
     { id: 'section-preview', label: 'common.ui.preview', icon: 'view' },
@@ -39,8 +41,8 @@ const { sections, loaded, loading, saving, published, conflict, changed, error, 
       <FormErrorSummary :errors="errors" focus-on-error />
       <SettingsNavigator :items="groups" />
       <UiRegion class="settings-sections">
-        <SettingsSection id="section-order" tabindex="-1" :title="t('platform_sections.fields.sections')">
-          <JobSectionOrderEditor :sections="sections" :errors="errors" :saving="saving" @move="move" @toggle="toggle" />
+        <SettingsSection id="section-order" icon="sort" tabindex="-1" :title="t('platform_sections.fields.sections')">
+          <JobSectionOrderEditor ref="editor" :sections="sections" :errors="errors" :saving="saving" @move="move" @toggle="toggle" />
           <SettingsActions :changed="changed" :busy="saving" :saving="saving" :blocked="conflict"
             :notice="published ? t('platform_sections.published') : ''" @undo="undo">
             <template #before>
@@ -48,7 +50,8 @@ const { sections, loaded, loading, saving, published, conflict, changed, error, 
             </template>
           </SettingsActions>
         </SettingsSection>
-        <SectionPreview id="section-preview" tabindex="-1" :sections="sections" :saving="saving" />
+        <SectionPreview id="section-preview" tabindex="-1" :sections="sections" :saving="saving"
+          @select="editor?.focusSection($event)" @restore="restore" />
       </UiRegion>
     </UiForm>
   </UiRegion>

@@ -53,7 +53,7 @@ function revoke(invitation) {
       <WorkspaceStatus :loading="invitations.loading.value" :error="invitations.error.value" :error-state="invitations.errorState.value" @retry="invitations.load">
         <p v-if="!invitations.data.value?.length" class="text-secondary">{{ t('employer.team.noInvitations') }}</p>
         <ul v-else class="divide-y divide-subtle">
-          <li v-for="invitation in invitations.data.value" :key="invitation.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+          <li v-for="invitation in invitations.data.value" :key="invitation.id" class="ui-split py-2">
             <div class="min-w-0 wrap-anywhere">
               <p class="font-medium">{{ invitation.email }}</p>
               <p class="text-sm text-secondary">{{ t(statuses[invitation.status]) }} · {{ formatDate(invitation.expires_at) }}</p>
@@ -73,7 +73,7 @@ function revoke(invitation) {
           <li v-for="entry in history.data.value" :key="entry.id" class="wrap-anywhere py-2">
             <p class="font-medium">{{ t(actions[entry.action] ?? 'employer.team.updatedEvent') }}</p>
             <p v-if="entry.subject" class="text-sm text-strong">{{ entry.subject }}</p>
-            <div class="flex items-center gap-2 text-sm text-secondary">
+            <div class="ui-row text-sm text-secondary">
               <UiAvatar v-if="entry.actor" :name="entry.actor" :src="entry.actor_avatar_url" :size="24" decorative />
               <span>{{ [entry.actor, formatDate(entry.created_at)].filter(Boolean).join(' · ') }}</span>
             </div>

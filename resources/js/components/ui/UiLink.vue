@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Primitive } from 'reka-ui';
 import { computed } from 'vue';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
 
@@ -22,5 +23,5 @@ const attributes = computed(() => {
 </script>
 
 <template>
-  <component :is="type" class="ui-link" :data-variant="variant" v-bind="attributes"><slot /></component>
+  <Primitive :as="type" class="ui-link" :data-variant="variant" v-bind="attributes"><slot /></Primitive>
 </template>

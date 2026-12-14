@@ -72,7 +72,9 @@ if (config('cache.default') !== $store || config('session.driver') !== $store
     || (config('cache.stores.database.connection') ?? 'sqlite') !== 'sqlite'
     || (config('cache.stores.database.lock_connection') ?? 'sqlite') !== 'sqlite'
     || (config('session.connection') ?? 'sqlite') !== 'sqlite'
-    || config('mail.default') !== 'array' || config('queue.default') !== 'sync' || ! in_array(config('broadcasting.default'), [null, 'null'], true)) {
+    || config('mail.default') !== 'array' || config('mail.verification_mailer') !== 'array'
+    || config('mail.mailers.smtp.username') || config('mail.mailers.smtp.password') || config('mail.mailers.smtp.url')
+    || config('queue.default') !== 'sync' || ! in_array(config('broadcasting.default'), [null, 'null'], true)) {
     $reject('кеш, сессии и транспорт');
 }
 

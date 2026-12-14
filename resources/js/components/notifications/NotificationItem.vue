@@ -64,12 +64,12 @@ const target = computed<RouteLocationRaw | undefined>(() => {
                 <template v-else>{{ title }}</template>
             </UiHeading>
             <div class="col-start-2 min-w-0 space-y-2">
-                <div class="flex flex-wrap items-center gap-2 text-sm text-secondary">
+                <div class="ui-cluster text-sm text-secondary">
                     <span>{{ t(presentation.label) }}</span>
                     <time v-if="created" :datetime="entry.created_at ?? undefined">{{ created }}</time>
                     <UiBadge v-if="!entry.read_at" size="sm" variant="info">{{ t('navigation.ui.unread') }}</UiBadge>
                 </div>
-                <div v-if="!compact && entry.actor" class="flex items-center gap-2 text-sm text-secondary">
+                <div v-if="!compact && entry.actor" class="ui-row text-sm text-secondary">
                   <UiAvatar :src="entry.actor_avatar_url" :name="entry.actor" size="sm" decorative />
                   <span class="wrap-anywhere">{{ entry.actor }}</span>
                 </div>

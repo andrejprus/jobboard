@@ -3,6 +3,9 @@ import { computed, inject, useId } from 'vue';
 export const formFieldKey = Symbol('form field');
 export const selectSearchKey = Symbol('searchable select');
 
+/** @type {import('vue').PropType<string | number | boolean | null>} */
+export const selectionValueType = [String, Number, Boolean];
+
 export const fieldProps = {
     id: String,
     name: String,

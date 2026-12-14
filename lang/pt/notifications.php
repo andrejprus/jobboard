@@ -28,6 +28,7 @@ return [
         'link_help' => 'Se o botão «:action» não funcionar, copie e cole a ligação abaixo no navegador:',
     ],
     'verify_email' => [
+        'expiry' => 'Esta ligação é válida até :time.',
         'subject' => 'Confirme o seu endereço de e-mail',
         'instructions' => 'Selecione o botão abaixo para confirmar o seu endereço de e-mail.',
         'action' => 'Confirmar endereço de e-mail',

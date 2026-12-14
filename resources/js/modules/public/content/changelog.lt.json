@@ -4,6 +4,36 @@
         "sections": {
             "website": [
                 {
+                    "id": "faq-answer-navigation",
+                    "icon": "lucide:book-open",
+                    "text": "Dažniausiai užduodamų klausimų puslapyje galite vienu metu išskleisti kelis atsakymus. Tarp tos pačios temos klausimų pereikite rodyklėmis aukštyn ir žemyn. Atsakymą išskleiskite arba suskleiskite įvesties klavišu."
+                },
+                {
+                    "id": "account-activation-letter",
+                    "icon": "lucide:circle-check",
+                    "text": "Užsiregistravę kaip darbo ieškantis asmuo arba darbdavys, atverkite patvirtinimo laišką ir paspauskite jame esantį mygtuką. Laiške nurodyta, iki kada galioja nuoroda. Jei laiško išsiųsti nepavyko, patvirtinimo puslapyje paprašykite naujo."
+                },
+                {
+                    "id": "home-practical-notes",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Pradžios puslapyje atskirai pateikiame patarimus, kaip parengti gyvenimo aprašymą ir kaip parašyti darbo skelbimą. Telefone slinkite žemyn iki nuorodos į visus klausimus ir atsakymus."
+                },
+                {
+                    "id": "home-ten-shortcuts",
+                    "icon": "lucide:map-pin",
+                    "text": "Pradžios puslapyje rasite po dešimt populiariausių kategorijų, profesijų ir miestų, jei juose yra darbo pasiūlymų. Pasirinkite nuorodą, kad atvertumėte atrinktus skelbimus."
+                },
+                {
+                    "id": "shared-keyboard-controls",
+                    "icon": "lucide:panels-top-left",
+                    "text": "Meniu, skirtukus ir pasirinkimo laukus lengviau valdyti klaviatūra. Administratoriai gali keisti darbo skelbimo skilčių tvarką laikydami nuspaudę „Alt“ ir spausdami rodyklę aukštyn arba žemyn. Prieš išsaugodami peržiūrėkite pakeitimus."
+                },
+                {
+                    "id": "balanced-breadcrumb-spacing",
+                    "icon": "lucide:route",
+                    "text": "Virš puslapio kelio nuorodų ir po jomis palikome vienodus tarpus. Paspauskite ankstesnės skilties pavadinimą, kad į ją grįžtumėte."
+                },
+                {
                     "id": "workspace-sign-in-cards",
                     "icon": "lucide:key-round",
                     "text": "Prisijungimo puslapyje iš leidžiamo tinklo vėl matysite tris paskyrų korteles. Pasirinkite norimą paskyrą, spauskite „Užpildyti“ ir prisijunkite. Atnaujindami svetainę automatiškai patikriname, ar rodomos visos kortelės."
@@ -305,6 +335,16 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "common-layout-styles",
+                    "icon": "lucide:layers",
+                    "text": "Suvienodinome mygtukų, sąrašų ir antraščių išdėstymą svetainėje bei paskyrose. Nustatymų keisti nereikia."
+                },
+                {
+                    "id": "page-elements-review",
+                    "icon": "lucide:panels-top-left",
+                    "text": "Įvertinome, kaip naudoti tuos pačius puslapio elementus ir leisti administratoriams keisti pasirinktų skilčių tvarką. Naudotojams nieko keisti nereikia."
+                },
                 {
                     "id": "workspace-dashboard-publication",
                     "icon": "lucide:refresh-cw",

@@ -59,7 +59,7 @@ async function selectIssue(key: TaxonomyIssue) {
             <p v-if="health.error.value" role="alert">{{ errorMessage(health.error.value) }}</p>
             <UiLoadingState v-if="health.isFetching.value && !data" layout="dashboard" :label="t('common.ui.loading')" />
             <template v-if="data">
-                <p v-if="data.dataset" class="flex flex-wrap items-center gap-2 text-sm text-muted">
+                <p v-if="data.dataset" class="ui-cluster text-sm text-muted">
                     <UiIcon name="history" /> {{ t('admin.translations.publicationVersion') }} {{ data.dataset.version }}
                     <span>{{ t('admin.taxonomy.imported') }}</span>
                     <time :datetime="data.dataset.imported_at">{{ formatDate(data.dataset.imported_at, { dateStyle: 'medium', timeStyle: 'short' }, language.current) }}</time>
@@ -68,7 +68,7 @@ async function selectIssue(key: TaxonomyIssue) {
                 <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
                     <div v-for="(value, key) in { ...data.counts, labels: data.translations.labels, missing: data.translations.missing, descriptions_translated: data.translations.descriptions_translated, descriptions_missing: data.translations.descriptions_missing }"
                         :key="key" class="flex items-baseline justify-between gap-3 border-b border-border pb-2">
-                        <dt class="flex items-center gap-1 text-sm text-muted">
+                        <dt class="ui-row gap-1 text-sm text-muted">
                             <UiIcon :name="metricIcons[key] ?? 'statistics'" size="inline" />{{ label(key) }}
                         </dt>
                         <dd class="font-semibold tabular-nums">{{ numbers(value) }}</dd>
@@ -81,7 +81,7 @@ async function selectIssue(key: TaxonomyIssue) {
                             :variant="issue === key ? 'primary' : 'secondary'" :aria-pressed="issue === key" @click="selectIssue(key)">
                             {{ label(key) }} <strong>{{ numbers(value) }}</strong>
                         </UiButton>
-                        <div v-else class="flex items-center gap-2 py-2 text-sm text-muted">
+                        <div v-else class="ui-row py-2 text-sm text-muted">
                             <UiIcon name="success" color="success" /> {{ label(key) }} <span class="ms-auto">{{ numbers(value) }}</span>
                         </div>
                     </div>

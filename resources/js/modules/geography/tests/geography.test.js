@@ -224,11 +224,13 @@ describe('Admin geography', () => {
             }
             return respond(url, options);
         });
-        const wrapper = mount(GeographyEditor, {
+        mount(GeographyEditor, {
+            attachTo: document.body,
             props: { kind: 'region', trail: [countries.LT] },
-            global: { plugins: [createPinia()], stubs: { teleport: true } },
+            global: { plugins: [createPinia()] },
         });
         await flushPromises();
+        const wrapper = new DOMWrapper(document.querySelector('dialog'));
         const country = wrapper.get('[aria-label="Country"][role="combobox"]');
         await country.trigger('focus');
 
@@ -241,12 +243,14 @@ describe('Admin geography', () => {
         const pinia = createPinia();
         useLanguageStore(pinia).languages = [{ code: 'en' }, { code: 'sv' }];
         api.patch.mockResolvedValue(detail(countries.LT));
-        const wrapper = mount(GeographyEditor, {
+        mount(GeographyEditor, {
+            attachTo: document.body,
             props: { kind: 'country', record: { ...countries.LT, labels: { uk: 'Литва' } } },
-            global: { plugins: [pinia], stubs: { teleport: true } },
+            global: { plugins: [pinia] },
         });
         await flushPromises();
 
+        const wrapper = new DOMWrapper(document.querySelector('dialog'));
         const translations = wrapper.get('details');
         const languages = new Intl.DisplayNames(['en'], { type: 'language' });
         expect(translations.text()).toContain(languages.of('sv'));
@@ -266,22 +270,22 @@ describe('Admin geography', () => {
 
     it('edits a search result with its country and region context', async () => {
         api.patch.mockResolvedValue(detail(vilnius));
-        const wrapper = mount(AdminGeographyView, { global: { plugins: [createPinia()], stubs: { teleport: true } } });
+        const wrapper = mount(AdminGeographyView, { attachTo: document.body, global: { plugins: [createPinia()] } });
         await flushPromises();
 
         await wrapper.get('input[role="combobox"]').setValue('Vilnius');
         await flushPromises();
         await wrapper.get('button[aria-label="Edit Vilnius"]').trigger('click');
         await flushPromises();
-        const dialog = wrapper.get('dialog');
+        const dialog = new DOMWrapper(document.querySelector('dialog'));
         expect(dialog.get('nav').text()).toContain('Vilniaus apskritis');
         expect(dialog.get('nav').text()).toContain('Lithuania');
         const active = dialog.get('input[type="checkbox"]');
         await active.setValue(false);
-        await wrapper.get('dialog form').trigger('submit');
+        await dialog.get('form').trigger('submit');
         await flushPromises();
         await vi.waitFor(() => expect(api.patch).toHaveBeenCalledWith('/v1/admin/geography/cities/201', { is_active: false }));
-        expect(wrapper.find('dialog').exists()).toBe(false);
+        expect(document.querySelector('dialog')).toBeNull();
     });
 
     it('validates individual aliases in the open dialog and sends the corrected list', async () => {

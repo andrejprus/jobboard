@@ -127,7 +127,7 @@ function open(row: unknown, field: DictionaryField) {
         :empty-message="t('admin.translations.emptyHelp')" @retry="entries.refetch()">
         <template #cell-source="{ row }">
           <UiRegion class="min-w-0 space-y-1">
-            <UiRegion class="flex items-center gap-2">
+            <UiRegion class="ui-row">
               <UiCountryFlag v-if="kind === 'countries'" :code="entry(row).code" />
               <UiText as="bdi" inherit class="wrap-anywhere font-semibold">{{ entry(row).name }}</UiText>
             </UiRegion>

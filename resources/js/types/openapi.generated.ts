@@ -3249,6 +3249,36 @@ export type RecruitmentPipelineStagesResponse = {
     "data": Array<RecruitmentPipelineStage>;
 };
 
+export type RegistrationResponse = {
+    "user": {
+        "id": number;
+        "name": string;
+        "email": string;
+        "email_verified_at": string | null;
+        "first_name": string;
+        "last_name": string | null;
+        "preferred_locale": string | null;
+        "country_code": string | null;
+        "created_at": string;
+        "updated_at": string;
+        "role": string;
+        "avatar_url"?: string;
+        "company": Record<string, unknown> | null;
+        "skills"?: Array<{
+            "id": number;
+            "name": string;
+            "pivot"?: {
+                "proficiency": string | null;
+                "years_of_experience": number | null;
+            };
+        }>;
+        "cabinet": string;
+        "admin_level": string | null;
+        "abilities": Array<string>;
+    };
+    "verification_failed"?: boolean;
+};
+
 export type ResumeAccessEvent = {
     "id": number;
     "company": string | null;

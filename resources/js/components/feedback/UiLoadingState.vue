@@ -21,7 +21,7 @@ const rows = computed(() => {
 
 <template>
     <div class="space-y-3" data-ui-loading>
-        <p role="status" class="flex items-center gap-2 text-sm text-secondary" data-test="state-title">
+        <p role="status" class="ui-row text-sm text-secondary" data-test="state-title">
             <UiSpinner v-if="layout === 'inline'" size="sm" label="" />
             <slot>{{ label || t('components.loading') }}</slot>
         </p>

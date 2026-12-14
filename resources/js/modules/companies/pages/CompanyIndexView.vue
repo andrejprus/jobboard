@@ -21,7 +21,7 @@ const canRetry = computed(() => Object.keys(fieldErrors.value).length === 0);
 </script>
 
 <template>
-    <UiRegion class="space-y-6 py-8">
+    <UiRegion class="space-y-6 pb-8">
         <PageHeader :title="t('navigation.public.companies')" :description="t('company.directory.intro')">
             <template #actions><CompanySavedSearches :filters="filters" @apply="apply" /></template>
         </PageHeader>

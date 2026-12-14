@@ -28,6 +28,7 @@ return [
         'link_help' => 'Falls die Schaltfläche „:action“ nicht funktioniert, kopieren Sie den folgenden Link in Ihren Browser:',
     ],
     'verify_email' => [
+        'expiry' => 'Dieser Link ist bis :time gültig.',
         'subject' => 'Bestätigen Sie Ihre E-Mail-Adresse',
         'instructions' => 'Klicken Sie auf die folgende Schaltfläche, um Ihre E-Mail-Adresse zu bestätigen.',
         'action' => 'E-Mail-Adresse bestätigen',

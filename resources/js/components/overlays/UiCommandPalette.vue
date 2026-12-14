@@ -131,7 +131,7 @@ function keydown(event) {
           :aria-label="item.label" :aria-description="item.description" :aria-selected="current === item" :aria-disabled="item.disabled || undefined"
           @mousemove="!item.disabled && (active = optionKey(item))" @mousedown.prevent @click="select(item)">
           <slot name="item" :item="item">
-            <span class="flex min-w-0 items-center gap-2">
+            <span class="ui-row min-w-0">
               <UiIcon v-if="item.icon" :name="item.icon" size="inline" class="shrink-0" />
               <span class="min-w-0 wrap-anywhere">
                 <template v-for="(part, index) in highlight(item.label)" :key="index"><mark v-if="part.match" class="rounded-sm bg-info-surface text-strong">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template>

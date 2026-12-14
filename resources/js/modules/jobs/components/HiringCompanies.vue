@@ -20,7 +20,7 @@ function vacancies(count: number) {
 
 <template>
     <section v-if="companies.length" class="ui-section-flow" :aria-labelledby="home ? 'home-companies' : 'job-discovery-companies'">
-        <div v-if="home" class="flex flex-wrap items-center justify-between gap-2">
+        <div v-if="home" class="ui-split">
             <UiHeading id="home-companies" as="h2">{{ t('home.companies') }}</UiHeading>
             <UiButton icon="companies" :to="{ name: 'companies' }" variant="ghost">{{ t('navigation.public.companies') }}</UiButton>
         </div>

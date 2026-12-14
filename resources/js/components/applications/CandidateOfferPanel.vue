@@ -60,7 +60,7 @@ function reload() {
         <OfferVersions v-else-if="data" :offers="data" :meta="meta" :busy="saving" @page="refresh">
             <template #actions="{ offer }">
                 <RecruitmentDocuments subject="offer" :owner="offer.id" />
-                <div v-if="offer.status === OfferStatus.Sent && meta.can_respond" class="flex flex-wrap gap-2">
+                <div v-if="offer.status === OfferStatus.Sent && meta.can_respond" class="ui-wrap">
                     <UiButton icon="confirm" :disabled="saving" @click="pending = { offer, response: OfferResponse.Accept }">{{ label('action.accept') }}</UiButton>
                     <UiButton icon="reject" variant="secondary" :disabled="saving" @click="pending = { offer, response: OfferResponse.Decline }">{{ label('action.decline') }}</UiButton>
                 </div>

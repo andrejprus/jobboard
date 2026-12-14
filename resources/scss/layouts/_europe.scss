@@ -3,7 +3,7 @@
 @layer components {
   .europe-page {
     @include ui.single-column(space-8);
-    padding-block: clamp(var(--ui-space-4), 3vw, var(--ui-space-10));
+    padding-block-end: clamp(var(--ui-space-4), 3vw, var(--ui-space-10));
     overflow-wrap: anywhere;
   }
 
@@ -28,9 +28,7 @@
 
   .europe-country {
     @include ui.surface(radius-xl);
-    display: flex;
-    flex-direction: column;
-    gap: var(--ui-space-3);
+    @include ui.column(space-3);
     padding: clamp(var(--ui-space-4), 2vw, var(--ui-space-6));
     box-shadow: var(--ui-shadow-card);
   }
@@ -47,8 +45,7 @@
 
   .europe-count {
     color: var(--ui-color-info);
-    font-size: var(--ui-font-secondary);
-    font-weight: var(--ui-weight-semibold);
+    @include ui.control-label;
     font-variant-numeric: tabular-nums;
     margin-inline-start: auto;
   }

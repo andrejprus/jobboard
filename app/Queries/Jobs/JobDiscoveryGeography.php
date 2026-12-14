@@ -120,7 +120,7 @@ final readonly class JobDiscoveryGeography
      * @param  \Closure(Builder<JobListing>): Builder<JobListing>  $filter
      * @return Collection<int, City>
      */
-    public function popularCities(\Closure $filter, array $totals = []): Collection
+    public function popularCities(\Closure $filter, array $totals = [], int $size = 8): Collection
     {
         $structured = JobFormDetails::query()->whereNotNull('data->location->city_id')
             ->whereHas('job', $filter)->select('data->location->city_id as match_city')->distinct()->pluck('match_city')->all();
@@ -136,7 +136,7 @@ final readonly class JobDiscoveryGeography
             ->withAggregate('country as country_code', 'code')
             ->withCount(['discoveryJobs as jobs_count' => $filter]);
 
-        return ExternalVacancyCounts::top($query, $totals);
+        return ExternalVacancyCounts::top($query, $totals, $size);
     }
 
     /** @return Builder<Country> */

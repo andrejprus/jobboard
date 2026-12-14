@@ -2,9 +2,8 @@
 
 .geography-editor {
   @include ui.single-column(space-4);
+  @include ui.wrap-content;
   container: geography-editor / inline-size;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
 }
 
 .geography-editor-grid {
@@ -15,7 +14,7 @@
 .geography-editor-flags {
   @include ui.wrapping-row(space-3);
   padding-block: var(--ui-space-3);
-  border-block: var(--ui-border-width) solid var(--ui-color-border);
+  border-block: ui.$border;
 
   .form-choice { min-block-size: var(--ui-control-height-compact); }
 }

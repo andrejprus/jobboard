@@ -18,6 +18,66 @@ test('registration summaries end with the full FAQ link for each role', async ({
     }
 });
 
+test('Reka keeps open answers across categories, filtering and keyboard navigation', async ({ page }) => {
+    await page.goto('/faq?lang=en');
+    const groups = page.locator('main .faq-accordion');
+    const buttons = groups.first().getByRole('button');
+    const first = buttons.first();
+    const next = buttons.nth(1);
+    const other = groups.nth(1).getByRole('button').first();
+    await expect(first).toHaveAttribute('data-orientation', 'vertical');
+    await first.press('Enter');
+    await expect(first).toHaveAttribute('data-state', 'open');
+    await expect(groups.first().getByRole('region').first()).toHaveAttribute('aria-labelledby', await first.getAttribute('id'));
+    await first.press('ArrowDown');
+    await expect(next).toBeFocused();
+    await next.press('Space');
+    await expect(next).toHaveAttribute('aria-expanded', 'true');
+    await next.press('End');
+    await expect(buttons.last()).toBeFocused();
+    await buttons.last().press('Home');
+    await expect(first).toBeFocused();
+    await other.click();
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await expect(next).toHaveAttribute('aria-expanded', 'true');
+    const query = page.getByRole('main').getByRole('searchbox');
+    await query.fill('title or a skill');
+    await expect(groups).toHaveCount(1);
+    await query.clear();
+    await expect(other).toHaveAttribute('aria-expanded', 'true');
+    await first.click();
+    await expect(first).toHaveAttribute('data-state', 'closed');
+    await expect(next).toHaveAttribute('aria-expanded', 'true');
+    await expect(other).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('FAQ animates open and close only when motion is enabled', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/faq?lang=en');
+    const group = page.locator('main .faq-accordion').first();
+    const question = group.getByRole('button').first();
+    const panel = group.locator('.ui-accordion-panel').first();
+    await expect(question).toHaveAttribute('data-state', 'closed');
+    await group.evaluate(element => {
+        element.addEventListener('animationstart', event => {
+            if (event.target.matches('.ui-accordion-panel')) element.dataset.lastMotion = event.animationName;
+        });
+    });
+    await question.click();
+    await expect(group).toHaveAttribute('data-last-motion', 'ui-accordion-open');
+    await expect(panel).toBeVisible();
+    await question.click();
+    await expect(group).toHaveAttribute('data-last-motion', 'ui-accordion-close');
+    await expect(panel).toBeHidden();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await question.click();
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS('animation-name', 'none');
+    await question.click();
+    await expect(panel).toBeHidden();
+    await expect(group).toHaveAttribute('data-last-motion', 'ui-accordion-close');
+});
+
 test('FAQ navigation counts matches and keeps a logical keyboard order on phones', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/faq?lang=en');
@@ -78,7 +138,7 @@ test('FAQ has a dedicated localized page reached from the footer and old links',
     await category.selectOption('');
     const question = main.getByRole('button', { name: 'Can I browse without an account?' });
     await expect(question).toHaveCSS('text-align', 'start');
-    await expect(question.locator('.faq-accordion__title')).toHaveCSS('text-align', 'start');
+    await expect(question.locator('.ui-accordion-label')).toHaveCSS('text-align', 'start');
     await question.press('Enter');
     await expect(question).toHaveAttribute('aria-expanded', 'true');
     const answer = main.getByText('Public vacancies and company pages are available without signing in.');

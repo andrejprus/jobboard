@@ -1,12 +1,12 @@
+@use '../abstracts/mixins' as ui;
+
 .home-pair {
-  display: grid;
-  gap: var(--ui-space-5);
+  @include ui.grid(space-5);
 
   > * {
     --audience-accent: var(--ui-color-primary);
 
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrap-content;
   }
 
   > :last-child { --audience-accent: var(--ui-color-success); }
@@ -20,9 +20,7 @@
 .home-guides {
   --home-inset: clamp(var(--ui-space-4), 2.5vw, var(--ui-space-8));
 
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-5);
+  @include ui.column(space-5);
   padding: var(--home-inset);
   line-height: 1.65;
 }
@@ -34,11 +32,8 @@
 }
 
 .home-audience-heading,
-.home-guides-faq,
-.home-tip {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-4);
+.home-guides-faq {
+  @include ui.centered-row(space-4);
 }
 
 .home-audience-icon {
@@ -53,30 +48,83 @@
   box-shadow: var(--ui-shadow-control);
 }
 
-.home-tip {
-  align-items: flex-start;
+.home-guides {
+  container: guides / inline-size;
+  overflow-wrap: anywhere;
+  gap: var(--ui-space-6);
+}
 
-  > :first-child {
-    flex: none;
-    color: var(--audience-accent);
+.home-guide-notes {
+  @include ui.grid(space-4);
+
+  @container guides (width >= 44rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.home-tip {
+  --ink: var(--ui-color-primary);
+  --paper-width: var(--ui-space-12);
+  display: grid;
+  grid-template-columns: var(--paper-width) minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: var(--ui-space-3) var(--ui-space-5);
+  padding: clamp(var(--ui-space-4), 2.2vw, var(--ui-space-6));
+  background: color-mix(in srgb, var(--ink) 6%, var(--ui-color-surface));
+  border-radius: var(--ui-radius-lg);
+
+  &:last-child { --ink: var(--ui-color-success); }
+
+  h3 { text-wrap: balance; }
+  p {
+    grid-column: 1 / -1;
+    color: var(--ui-color-text-secondary);
+    text-wrap: pretty;
   }
 
-  + .home-tip {
-    border-block-start: var(--ui-border-width) solid var(--ui-color-border);
-    padding-block-start: var(--ui-space-5);
+  @container guides (29rem <= width < 44rem) or (width >= 57rem) {
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    row-gap: var(--ui-space-2);
+    column-gap: var(--ui-space-6);
+    .home-tip-paper { grid-row: span 2; }
+    p { grid-column: 2; }
+  }
+}
 
-    @media (width >= 48rem) {
-      border-block-start: 0;
-      padding-block-start: 0;
-      padding-inline-start: var(--home-inset);
-      border-inline-start: var(--ui-border-width) solid var(--ui-color-border);
-    }
+.home-tip-paper {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--ui-space-2);
+  aspect-ratio: 4 / 5;
+  background: var(--ui-color-surface);
+  border: var(--ui-border-width) solid color-mix(in srgb, var(--ink) 18%, var(--ui-color-surface));
+  border-radius: var(--ui-radius-md);
+  color: var(--ink);
+  box-shadow: var(--ui-shadow-control), var(--ui-space-1) var(--ui-space-1) 0 color-mix(in srgb, var(--ink) 16%, transparent);
+  transform: rotate(-5deg);
+
+  .home-tip:last-child & { transform: rotate(5deg); }
+
+  &::after {
+    content: '';
+    inline-size: 55%;
+    block-size: var(--ui-space-1);
+    border-block: var(--ui-border-width) solid currentColor;
+    opacity: .4;
   }
 }
 
 .home-guides-faq {
   flex-wrap: wrap;
   justify-content: space-between;
-  padding-block-start: var(--ui-space-5);
-  border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+
+  > div { flex: 1 1 var(--ui-auth-width); }
+  > a { white-space: normal; text-align: center; }
+
+  @container guides (width < 44rem) {
+    > a { inline-size: 100%; }
+  }
 }

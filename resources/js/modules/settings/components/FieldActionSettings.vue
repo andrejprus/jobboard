@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import { defineAsyncComponent, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 
@@ -23,8 +24,7 @@ function onToggle(event: Event) {
 <template>
   <FieldActionsEditor v-model="candidate" :headline-clearable="headlineClearable"
     :headline-label="headlineLabel" :busy="busy" :error="candidateError" />
-  <details class="ui-surface p-4" @toggle="onToggle">
-    <summary class="cursor-pointer font-semibold">{{ uiText('admin.settings.jobFieldActions') }}</summary>
+  <UiDisclosure class="ui-surface p-4" @toggle="onToggle" summary-class="cursor-pointer font-semibold" :summary="uiText('admin.settings.jobFieldActions')">
     <FieldActionsEditor v-if="jobActionsOpen" v-model="job" job :busy="busy" :error="jobError" />
-  </details>
+  </UiDisclosure>
 </template>

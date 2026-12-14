@@ -19,7 +19,7 @@ const { text: t } = language;
       <div class="min-w-0 space-y-1">
         <UiHeading as="h3" class="font-semibold">{{ row.title ?? row.job?.title }}</UiHeading>
         <p v-if="row.job?.title && row.job.title !== row.title" class="text-secondary">{{ row.job.title }}</p>
-        <p v-if="row.candidate?.name" class="flex items-center gap-2 text-secondary">
+        <p v-if="row.candidate?.name" class="ui-row text-secondary">
           <UiAvatar :name="row.candidate.name" :src="row.candidate.avatar_url" :size="32" decorative />
           <span class="min-w-0 wrap-anywhere">{{ row.candidate.name }}</span>
         </p>
@@ -37,10 +37,10 @@ const { text: t } = language;
         <span> · </span><UiLink :href="row.meeting_url" purpose="text" target="_blank" rel="noopener noreferrer">{{ t('interviews.ui.open-meeting-link') }}</UiLink>
       </template>
     </p>
-    <div v-if="row.interviewers.length" class="flex flex-wrap items-center gap-2 text-secondary">
+    <div v-if="row.interviewers.length" class="ui-cluster text-secondary">
       <span aria-hidden="true">{{ t('interviews.form.interviewers') }}</span>
       <ul class="flex min-w-0 flex-wrap gap-2" role="list" :aria-label="t('interviews.form.interviewers')">
-        <li v-for="person in row.interviewers" :key="person.id" class="flex min-w-0 items-center gap-1">
+        <li v-for="person in row.interviewers" :key="person.id" class="ui-row min-w-0 gap-1">
           <UiAvatar :name="person.name" :src="person.avatar_url" :size="24" decorative />
           <span class="min-w-0 wrap-anywhere">{{ person.name }}</span>
         </li>

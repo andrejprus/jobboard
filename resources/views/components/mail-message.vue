@@ -1,10 +1,11 @@
 <script setup>
-defineProps(['title', 'copyright', 'signOff', 'help', 'actionUrl', 'displayableActionUrl']);
+defineProps(['category', 'title', 'copyright', 'signOff', 'help', 'actionUrl', 'displayableActionUrl']);
 </script>
 
 <template>
   <template v-if="mailText()">
     {{ appName() }}: {{ appUrl() }}{{ '\n' }}
+    <template v-if="category">{{ category }}{{ '\n' }}</template>
     {{ title }}{{ '\n' }}
     <slot />
     <template v-if="signOff">{{ signOff }}{{ '\n' }}{{ appName() }}{{ '\n' }}</template>
@@ -19,10 +20,10 @@ defineProps(['title', 'copyright', 'signOff', 'help', 'actionUrl', 'displayableA
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <meta name="color-scheme" content="only light">
-      <title>{{ appName() }}</title>
+      <title>{{ title }} · {{ appName() }}</title>
       <component is="style">{{ documentStyles('mail') }}</component>
     </head>
-    <body>
+    <body :class="category ? 'activation-mail' : null">
       <table class="wrapper" width="100%" cellpadding="0" cellspacing="0" role="presentation">
         <tbody>
           <tr>
@@ -36,6 +37,7 @@ defineProps(['title', 'copyright', 'signOff', 'help', 'actionUrl', 'displayableA
                         <tbody>
                           <tr>
                             <td class="content-cell">
+                              <p v-if="category" class="mail-category"><span>{{ category }}</span></p>
                               <h1>{{ title }}</h1>
                               <slot />
                               <p v-if="signOff">{{ signOff }}<br>{{ appName() }}</p>

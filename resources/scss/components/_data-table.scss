@@ -63,7 +63,7 @@ $wide-columns: standard, wide;
     inset-inline-start: 0;
     z-index: var(--ui-layer-content);
     background-color: var(--table-row-fill, var(--ui-color-surface));
-    border-inline-end: var(--ui-border-width) solid var(--ui-color-border);
+    border-inline-end: ui.$border;
     min-inline-size: var(--ui-table-column-width, var(--ui-table-column-narrow));
     overflow-wrap: anywhere;
 }
@@ -84,6 +84,11 @@ $wide-columns: standard, wide;
     line-height: var(--ui-line-form);
     box-shadow: inset 0 calc(-1 * var(--ui-border-width)) var(--ui-color-border);
 }
+@media (pointer: coarse) {
+    // The sort button already provides a full touch target.
+    .ui-table-heading { padding-block: min(var(--ui-table-cell-padding), var(--ui-space-1)); }
+}
+
 .ui-table-cell {
     padding: var(--ui-table-cell-padding) var(--ui-space-3);
     vertical-align: middle;
@@ -119,7 +124,7 @@ $wide-columns: standard, wide;
 .ui-table-cell :is(time, .ui-button) { white-space: nowrap; }
 .ui-table-filters {
     padding: var(--table-inset);
-    border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-end: ui.$border;
     container: table-filters / inline-size;
 
     .form-search-actions {
@@ -143,7 +148,7 @@ $wide-columns: standard, wide;
 .ui-table-toolbar {
     @include ui.centered-row(space-2, space-between, $wrap: wrap);
     padding: var(--ui-space-2) var(--table-inset);
-    border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-end: ui.$border;
     &:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
     &[data-selecting] { background-color: color-mix(in srgb, var(--ui-color-info-bg) 36%, var(--ui-color-surface)); }
 }
@@ -175,12 +180,12 @@ $wide-columns: standard, wide;
 .ui-table-views { max-block-size: var(--ui-table-max-height); overflow: auto; }
 .ui-table-views .ui-table-view-form {
     padding-block-start: var(--ui-space-3);
-    border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-start: ui.$border;
 }
 .ui-table .ui-pagination {
     justify-content: space-between;
     padding: var(--ui-space-3) var(--table-inset);
-    border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-start: ui.$border;
     font-variant-numeric: tabular-nums;
     @media (width < 40rem) { justify-content: center; }
 }
@@ -221,14 +226,13 @@ $wide-columns: standard, wide;
         padding-block: var(--ui-table-summary-padding);
         min-block-size: var(--ui-control-height);
         cursor: pointer;
-        font-size: var(--ui-font-secondary);
-        font-weight: var(--ui-weight-semibold);
+        @include ui.control-label;
         list-style: none;
         &::-webkit-details-marker { display: none; }
     }
     .ui-table-chevron { flex: none; color: var(--ui-color-primary); }
     &[open] .ui-table-chevron { transform: rotate(180deg); }
-    &[open] > summary { border-block-end: var(--ui-border-width) solid var(--ui-color-border); }
+    &[open] > summary { border-block-end: ui.$border; }
 }
 .ui-table-facts {
     margin: 0;
@@ -237,7 +241,7 @@ $wide-columns: standard, wide;
         @include ui.grid(space-2, minmax(0, 2fr) minmax(0, 3fr));
         padding-block: var(--ui-table-summary-padding);
         align-items: baseline;
-        &:not(:last-child) { border-block-end: var(--ui-border-width) solid var(--ui-color-border); }
+        &:not(:last-child) { border-block-end: ui.$border; }
     }
     dt {
         @include ui.centered-row(space-1);

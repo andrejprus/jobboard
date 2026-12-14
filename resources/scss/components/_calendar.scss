@@ -43,5 +43,5 @@
   pointer-events: none;
 }
 .ui-calendar-day[data-selected='true'] + .ui-calendar-event-count { color: var(--ui-color-selected); }
-.ui-calendar-events { @include ui.grid(space-1); padding: var(--ui-space-2) var(--ui-space-3); border-block-start: var(--ui-border-width) solid var(--ui-color-border); }
+.ui-calendar-events { @include ui.grid(space-1); padding: var(--ui-space-2) var(--ui-space-3); border-block-start: ui.$border; }
 .ui-calendar-event { min-block-size: max(var(--ui-control-height-compact), var(--ui-hit-area-min, 0px)); padding: var(--ui-space-1) var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-color-info); text-align: start; }

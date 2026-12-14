@@ -8,11 +8,11 @@
   .footer-navigation {
     @include ui.single-column;
     padding-block: var(--ui-space-2) var(--ui-space-4);
-    border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-end: ui.$border;
   }
 
   .footer-group {
-    border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-end: ui.$border;
   }
 
   .footer-group-toggle,
@@ -65,8 +65,7 @@
     border-radius: var(--ui-radius-md);
     color: var(--ui-color-on-primary);
     background-color: var(--ui-color-primary);
-    font-size: var(--ui-font-secondary);
-    font-weight: var(--ui-weight-semibold);
+    @include ui.control-label;
     text-align: center;
     text-wrap: balance;
 
@@ -125,8 +124,7 @@
     }
 
     .footer-app-illustration {
-      display: grid;
-      place-items: center;
+      @include ui.centered-grid;
       justify-self: center;
       inline-size: var(--ui-space-20);
       aspect-ratio: 1;
@@ -135,8 +133,7 @@
     }
 
     .footer-app-phone {
-      display: grid;
-      place-items: center;
+      @include ui.centered-grid;
       inline-size: var(--ui-space-12);
       aspect-ratio: 2 / 3;
       border: var(--ui-border-heavy-width) solid currentColor;
@@ -178,8 +175,7 @@
 }
 
 .site-footer .ui-heading.footer-heading {
-  font-size: var(--ui-font-body);
-  font-weight: var(--ui-weight-semibold);
+  @include ui.control-label(font-body);
   letter-spacing: -0.015em;
 
   @media (min-width: 40rem) {

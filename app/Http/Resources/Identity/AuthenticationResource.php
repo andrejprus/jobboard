@@ -7,8 +7,11 @@ use Illuminate\Http\Request;
 
 final class AuthenticationResource extends UnwrappedResource
 {
-    public function __construct(LegacyAccountResource $account, private readonly ?string $token)
-    {
+    public function __construct(
+        LegacyAccountResource $account,
+        private readonly ?string $token,
+        private readonly bool $verificationFailed = false,
+    ) {
         parent::__construct($account);
     }
 
@@ -17,6 +20,7 @@ final class AuthenticationResource extends UnwrappedResource
         return [
             'user' => $this->resource,
             'token' => $this->whenNotNull($this->token),
+            'verification_failed' => $this->when($this->verificationFailed, true),
         ];
     }
 }

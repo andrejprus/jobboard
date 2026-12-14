@@ -1,7 +1,7 @@
 import * as apiRoutes from '@/generated/apiRoutes';
 import api from '@/api/client';
 
-import type { SignInOptionsResponse } from '@/types/openapi.generated';
+import type { RegistrationResponse, SignInOptionsResponse } from '@/types/openapi.generated';
 
 export const loadSignInOptions = (signal: AbortSignal) =>
     api.get<SignInOptionsResponse>(apiRoutes.authSignInOptions(), { cache: false, signal, fresh: true });
@@ -29,7 +29,7 @@ export const sessionApi = {
     current: () => api.get<IdentityAccount>(apiRoutes.legacyAuthUser()),
     async submit(path: AccountAction, data?: unknown) {
         await sessionApi.csrf();
-        return api.post<{ user?: IdentityAccount; message?: string }>(actions[path](), data);
+        return api.post<Partial<RegistrationResponse> & { message?: string }>(actions[path](), data);
     },
     csrf: () => api.get(apiRoutes.sanctumCsrfCookie(), { baseURL: '' }),
     signOut: () => api.post(apiRoutes.authLogout()),

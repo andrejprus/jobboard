@@ -9,25 +9,33 @@ use Illuminate\Support\Facades\URL;
 
 final class VerifyEmailMail extends VerifyEmail
 {
-    protected function buildMailMessage($url): MailMessage
+    public function toMail($notifiable): MailMessage
     {
+        $mailer = config('mail.verification_mailer') ?: config('mail.default');
+        $transport = config('mail.mailers.'.$mailer.'.transport');
+        if (in_array($transport, ['log', 'failover'], true) || ($transport === 'array' && ! app()->runningUnitTests())) {
+            throw new \LogicException('A delivery transport is required for account verification.');
+        }
+
         $translator = app(ManagedLanguage::class)->translatorFor($this->locale ?? app()->getLocale());
-
-        return (new MailMessage)
-            ->markdown('emails.identity', ['mailTranslator' => $translator])
-            ->subject($translator->get('notifications.verify_email.subject'))
-            ->line($translator->get('notifications.verify_email.instructions'))
-            ->action($translator->get('notifications.verify_email.action'), $url)
-            ->line($translator->get('notifications.verify_email.unrequested'));
-    }
-
-    protected function verificationUrl($notifiable): string
-    {
-        $path = URL::temporarySignedRoute('verification.verify', now()->addMinutes(config('auth.verification.expire', 60)), [
+        $expires = now()->addMinutes(config('auth.verification.expire', 60));
+        $path = URL::temporarySignedRoute('verification.verify', $expires, [
             'id' => $notifiable->getKey(),
             'hash' => sha1($notifiable->getEmailForVerification()),
         ], absolute: false);
 
-        return rtrim((string) config('app.url'), '/').$path;
+        return (new MailMessage)
+            ->mailer($mailer)
+            ->markdown('emails.identity', [
+                'mailTranslator' => $translator,
+                'activation' => [
+                    'role' => $translator->get('enums.cabinet.'.$notifiable->cabinet().'.label'),
+                    'expiry' => $translator->get('notifications.verify_email.expiry', ['time' => $expires->utc()->format('Y-m-d H:i').' UTC']),
+                ],
+            ])
+            ->subject($translator->get('notifications.verify_email.subject'))
+            ->line($translator->get('notifications.verify_email.instructions'))
+            ->action($translator->get('notifications.verify_email.action'), rtrim((string) config('app.url'), '/').$path)
+            ->line($translator->get('notifications.verify_email.unrequested'));
     }
 }

@@ -111,6 +111,9 @@ $resetTokens->newQuery()->insert([
 ]);
 
 $candidate = User::where('email', 'seeker@example.com')->firstOrFail();
+// The dashboard scenario needs an incomplete introduction to exercise the editor link.
+$profile = $candidate->careerProfile()->firstOrFail();
+$profile->update(['data' => array_diff_key($profile->data, array_flip(['about', 'about_document']))]);
 $employer = User::where('email', 'employer@example.com')->firstOrFail();
 $teamEmployer = User::factory()->employer()->create([
     'name' => 'Asta Recruiter', 'email' => 'team-employer@example.com', 'password' => 'password', 'preferred_locale' => 'en',

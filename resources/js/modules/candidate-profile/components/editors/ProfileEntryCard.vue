@@ -136,11 +136,11 @@ const links = computed(() => Object.keys(urlLabels).filter((key) => safeRichText
         </div>
         <div v-if="(isWork || record.type === 'portfolio') && record.skills?.length">
             <UiHeading as="h4" class="mb-1 text-card-title text-strong">{{ t('components.ui.professional-skills') }}</UiHeading>
-            <ul class="flex flex-wrap gap-2">
+            <ul class="ui-wrap">
                 <li v-for="skill in record.skills" :key="skill.id" class="wrap-anywhere rounded-md bg-info-surface px-2 py-1 text-sm text-info">{{ skill.name }}</li>
             </ul>
         </div>
-        <dl v-if="record.type === 'language'" class="flex flex-wrap gap-3 text-sm text-secondary">
+        <dl v-if="record.type === 'language'" class="ui-wrap gap-3 text-sm text-secondary">
             <template v-for="(label, field) in languageSkills" :key="field">
                 <UiDescriptionItem v-if="details[field]" icon="document" :label="t(label)" value-class="font-medium">
                     {{ catalog[field] ?? details[field] }}
@@ -149,7 +149,7 @@ const links = computed(() => Object.keys(urlLabels).filter((key) => safeRichText
         </dl>
         <div v-if="record.evidence?.length" class="text-sm text-secondary">
             <UiHeading as="h4" class="mb-1 text-card-title text-strong">{{ t('candidate.records.supportingEvidence') }}</UiHeading>
-            <ul class="flex flex-wrap gap-2">
+            <ul class="ui-wrap">
                 <li v-for="item in record.evidence" :key="item.id" class="wrap-anywhere">{{ item.title }}</li>
             </ul>
         </div>
@@ -163,7 +163,7 @@ const links = computed(() => Object.keys(urlLabels).filter((key) => safeRichText
                 <UiLink v-else :href="asset.url" purpose="reference" :class="link" class="block break-words text-sm">{{ asset.name }}</UiLink>
             </template>
         </div>
-        <div v-if="record.document_url || links.length" class="flex flex-wrap items-center gap-3 text-sm">
+        <div v-if="record.document_url || links.length" class="ui-cluster gap-3 text-sm">
             <UiButton v-if="record.document_url" :href="record.document_url" icon="download" variant="secondary" size="sm">{{ t('candidate.ui.download-certificate') }}</UiButton>
             <UiLink v-for="key in links" :key="key" :href="details[key]" purpose="reference" :class="link" rel="noopener noreferrer" target="_blank">
                 {{ t(urlLabels[key]) }}

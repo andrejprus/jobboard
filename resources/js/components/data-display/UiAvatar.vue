@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { AvatarFallback, AvatarRoot } from 'reka-ui';
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue';
 import { imageVariant } from './imageVariants';
+
+defineOptions({ inheritAttrs: false });
 
 const namedSizes = { sm: 32, md: 40, lg: 64, xl: 96, '2xl': 128 } as const;
 const pixelSizes = [24, 32, 40, 48, 64, 96, 128, 160] as const;
@@ -62,10 +65,12 @@ const monogram = computed(() => props.initials || (props.name ?? '').trim().spli
 </script>
 
 <template>
-  <span ref="avatar" class="ui-avatar" :data-size="size" :aria-hidden="decorative || undefined" :role="!decorative && name ? 'img' : undefined" :aria-label="!decorative && name ? name : undefined">
-    <img v-if="source && !failed && isVisible" ref="image" :key="source" :width="sizePixels" :height="sizePixels"
-      alt="" loading="lazy" decoding="async" referrerpolicy="same-origin"
-      :srcset="source !== double ? `${source} 1x, ${double} 2x` : undefined" :src="source" @error="unavailable">
-    <span v-else aria-hidden="true"><slot>{{ monogram }}</slot></span>
-  </span>
+  <AvatarRoot as-child>
+    <span ref="avatar" class="ui-avatar" :data-size="size" :aria-hidden="decorative || undefined" :role="!decorative && name ? 'img' : undefined" :aria-label="!decorative && name ? name : undefined" v-bind="$attrs">
+      <img v-if="source && !failed && isVisible" ref="image" :key="source" :width="sizePixels" :height="sizePixels"
+        alt="" loading="lazy" decoding="async" referrerpolicy="same-origin"
+        :srcset="source !== double ? `${source} 1x, ${double} 2x` : undefined" :src="source" @error="unavailable">
+      <AvatarFallback v-else aria-hidden="true"><slot>{{ monogram }}</slot></AvatarFallback>
+    </span>
+  </AvatarRoot>
 </template>

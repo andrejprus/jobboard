@@ -40,6 +40,8 @@ export function flagAssetPattern(code) {
 
 export async function openInterfaceLanguages(trigger) {
     if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(trigger).toHaveAttribute('aria-controls', /\S+/);
     const menuId = await trigger.getAttribute('aria-controls');
     return trigger.page().locator(`[id="${menuId}"]`).and(trigger.page().getByRole('menu'));
 }

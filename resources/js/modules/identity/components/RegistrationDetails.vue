@@ -19,7 +19,6 @@ const questions = computed(() => [
     { id: 'company', label: t('auth.registration.companyQuestion'), content: t('auth.registration.companyAnswer') },
     { id: 'marketing', label: t('auth.registration.marketingQuestion'), content: t('auth.registration.marketingAnswer') },
 ]);
-type Question = (typeof questions.value)[number];
 </script>
 
 <template>
@@ -28,7 +27,7 @@ type Question = (typeof questions.value)[number];
       <div class="space-y-4">
         <UiHeading as="h2" :id="`${id}-next`">{{ t('auth.registration.next') }}</UiHeading>
         <ol class="space-y-4" role="list">
-          <li v-for="step in steps" :key="step.title" class="flex items-center gap-3">
+          <li v-for="step in steps" :key="step.title" class="ui-row gap-3">
             <span class="registration-step-icon"><UiIcon :name="step.icon" size="navigation" /></span>
             <div class="min-w-0 space-y-1 wrap-anywhere">
               <UiHeading as="h3" size="sm">{{ t(step.title) }}</UiHeading>
@@ -42,11 +41,7 @@ type Question = (typeof questions.value)[number];
     <UiCard :aria-labelledby="`${id}-questions`">
       <div class="space-y-4">
         <UiHeading as="h2" :id="`${id}-questions`">{{ t('auth.registration.faqTitle') }}</UiHeading>
-        <UiAccordion v-model="open" :items="questions" multiple class="faq-accordion text-sm text-secondary">
-          <template #title="{ item }">
-            <span class="faq-accordion__title wrap-anywhere">{{ (item as Question).label }}</span>
-          </template>
-        </UiAccordion>
+        <UiAccordion v-model="open" :items="questions" multiple questions class="text-sm text-secondary" />
         <UiButton icon="help" :to="{ name: 'faq' }" variant="secondary" size="sm">{{ t('public.faq.all') }}</UiButton>
       </div>
     </UiCard>

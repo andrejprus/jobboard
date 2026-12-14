@@ -52,8 +52,7 @@
     padding: var(--ui-space-2);
 
     .form-actions {
-      display: grid;
-      gap: var(--ui-space-1);
+      @include ui.grid(space-1);
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -89,7 +88,7 @@
       font-weight: 600;
       overflow: visible;
 
-      &::after { content: ''; position: absolute; inset: 0; }
+      &::after { @include ui.decoration(0); }
       &[aria-current], &[aria-current]:not(:disabled):hover { background: transparent; color: inherit; }
     }
 

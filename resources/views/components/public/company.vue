@@ -20,7 +20,7 @@ defineProps(['employer']);
     </ul>
   </UiSection>
   <UiSection v-for="(group, index) in employer.catalog ?? []" :key="index" :title="group.heading">
-    <ul class="flex flex-wrap gap-3">
+    <ul class="ui-wrap gap-3">
       <li v-for="(item, itemIndex) in group.items" :key="itemIndex">{{ item }}</li>
     </ul>
   </UiSection>
@@ -33,7 +33,7 @@ defineProps(['employer']);
   </UiSection>
   <UiSection v-if="employer.address || count(employer.links ?? {})" :title="employer.title">
     <address v-if="employer.address" class="not-italic">{{ employer.address }}</address>
-    <ul class="flex flex-wrap gap-2">
+    <ul class="ui-wrap">
       <li v-for="(label, href) in employer.links" :key="href">
         <UiContentLink v-if="startsWith(href, 'mailto:') || startsWith(href, 'tel:')" purpose="text" class="wrap-anywhere" :href="href">
           {{ label }}

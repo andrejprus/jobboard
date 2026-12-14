@@ -14,7 +14,7 @@ const { text: uiText } = useLanguageStore();
 
 <template>
     <ul class="space-y-3">
-        <li v-for="search in searches" :key="search.id" :class="card" class="flex flex-wrap items-center justify-between gap-3">
+        <li v-for="search in searches" :key="search.id" :class="card" class="ui-split gap-3">
             <div>
                 <UiLink purpose="record" :to="savedSearchLocation(search)" :class="link" class="wrap-anywhere">{{ search.title }}</UiLink>
                 <p class="mt-1 text-sm text-secondary">{{ [search.filters.q ?? search.filters.search, search.filters.location, ...(search.filter_labels ?? []).map(({ label }) => label), day(search.created_at)].filter(Boolean).join(' · ') }}</p>

@@ -4,6 +4,11 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 ## Воспроизводимые проверки
 
+### Общие компоненты, стили и активация от 14 декабря 2026 года
+
+- UI-108–UI-112 и UI-114–UI-115. Сверьте `npm run check:views`, `npm run check:types`, `npm run check:styles`, `npm run check:components` и `npm run check:visual-coverage`. Проверьте тесты `reka-*.test.js`, `HomeDiscoveryPageTest`, `PublicHomeTest` и `PartnerDiscoveryTest`. В Playwright пройдите `breadcrumbs`, `public-home`, `registration-guide`, `faq-page` и `platform-job-sections`. Сравните равные отступы, ссылки и советы в первом HTML и Vue. Проверьте редактор после сохранения, выбор с клавиатуры, возврат фокуса и режим уменьшенного движения.
+- AUTH-113. В изолированной среде запустите `node tools/testing/testing.mjs test --compact tests/Feature/Account/ActivationMailTest.php tests/Feature/Account/AccountWorkflowTest.php tests/Feature/LocalizationDocumentsTest.php`. Проверьте адрес входа, срок ссылки, повторный переход, смену адреса и сбой доставки. На рабочей установке проверяйте подключение и отключение SMTPS без массовой отправки и без вывода секретов.
+
 ### Согласование установок от 14 декабря 2026 года
 
 - REL-107. Запустите `python3 -B -m unittest discover -s tests/deployment` с установленной тестовой зависимостью `pyftpdlib`. Убедитесь в сохранении независимых записей и отказе при подмене учётной записи, изменённом файле и конфликте редакций. Проверьте `RegularSessionTest`, `AdminCabinetTest` и `AnalyticsEloquentTest` в изолированном окружении.

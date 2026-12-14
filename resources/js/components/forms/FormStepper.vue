@@ -2,8 +2,9 @@
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId } from 'vue';
+import { StepperItem, StepperRoot, StepperTrigger } from 'reka-ui';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { optionList } from './formContext';
+import { optionList, selectionValueType } from './formContext';
 import FormError from './FormError.vue';
 
 const props = defineProps({
@@ -18,7 +19,7 @@ const props = defineProps({
     beforeChange: Function,
     beforeFinish: Function,
 });
-const model = defineModel({ type: [String, Number, Boolean], default: null });
+const model = defineModel({ type: selectionValueType, default: null });
 const emit = defineEmits(['change', 'finish', 'blocked']);
 const id = useId();
 const list = ref(null);
@@ -83,35 +84,38 @@ async function finish() {
 }
 
 function focusStep(event) {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    // Reka handles horizontal navigation, including RTL. Keep vertical and boundary shortcuts.
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
     const buttons = [...(list.value?.querySelectorAll('button:not(:disabled)') ?? [])];
     const current = buttons.indexOf(event.target);
     if (current < 0) return;
     event.preventDefault();
-    const rtl = list.value.closest('[dir]')?.getAttribute('dir') === 'rtl';
-    const forward = event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
-    let target = event.key === 'Home' ? 0 : (event.key === 'End' ? buttons.length - 1 : current + (forward ? 1 : -1));
+    let target = event.key === 'Home' ? 0 : (event.key === 'End' ? buttons.length - 1 : current + (event.key === 'ArrowDown' ? 1 : -1));
     target = Math.max(0, Math.min(buttons.length - 1, target));
     buttons[target]?.focus();
 }
 </script>
 
 <template>
-    <div class="form-stack" :aria-busy="loading || pending || undefined">
+    <StepperRoot class="form-stack" :aria-busy="loading || pending || undefined" :aria-label="label ?? t('components.progress.label')"
+        :model-value="activeIndex + 1" :linear="false" :announce="false" @update:model-value="change(options[$event - 1], 'list')">
         <nav class="form-stepper-nav" :aria-label="label ?? t('components.progress.label')">
             <ol ref="list" class="form-actions" @keydown="focusStep">
-                <li v-for="(step, index) in options" :key="index" class="form-stepper-item flex min-w-0 flex-wrap items-center gap-1">
-                    <UiButton unstyled :id="`${id}-step-${index}`" type="button" class="form-action"
-                        :class="{ 'form-action-primary': index === activeIndex }" :disabled="locked || step.disabled"
-                        :aria-current="index === activeIndex ? 'step' : undefined" :aria-label="step.label"
-                        :aria-describedby="step.status ? `${id}-step-status-${index}` : undefined" @click="change(step, 'list')">
-                        <UiIcon :name="step.icon ?? 'list-details'" size="navigation" />
-                        <slot name="step" :step="step" :active="index === activeIndex"><span class="min-w-0 wrap-anywhere">{{ step.label }}</span></slot>
-                    </UiButton>
+                <StepperItem v-for="(step, index) in options" :key="index" as="li" :step="index + 1"
+                    :disabled="locked || step.disabled" :aria-current="undefined" class="form-stepper-item flex min-w-0 flex-wrap items-center gap-1">
+                    <StepperTrigger as-child :aria-label="step.label">
+                        <UiButton unstyled :id="`${id}-step-${index}`" type="button" class="form-action"
+                            :class="{ 'form-action-primary': index === activeIndex }" :disabled="locked || step.disabled"
+                            :aria-describedby="step.status ? `${id}-step-status-${index}` : undefined"
+                            @click="!$event.detail && change(step, 'list')">
+                            <UiIcon :name="step.icon ?? 'list-details'" size="navigation" />
+                            <slot name="step" :step="step" :active="index === activeIndex"><span class="min-w-0 wrap-anywhere">{{ step.label }}</span></slot>
+                        </UiButton>
+                    </StepperTrigger>
                     <span v-if="step.status" :id="`${id}-step-status-${index}`" class="form-stepper-status">
                         <slot name="step-status" :step="step">{{ step.status }}</slot>
                     </span>
-                </li>
+                </StepperItem>
             </ol>
         </nav>
         <section v-if="active" ref="panel" class="form-stepper-panel min-w-0" :aria-labelledby="`${id}-step-${activeIndex}`"
@@ -126,5 +130,5 @@ function focusStep(event) {
                 <UiButton unstyled v-else-if="finishLabel" type="button" class="form-action form-action-primary" :disabled="locked" @click="finish"><UiIcon name="confirm" size="inline" /> {{ finishLabel }}</UiButton>
             </slot>
         </div>
-    </div>
+    </StepperRoot>
 </template>

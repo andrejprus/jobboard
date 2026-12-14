@@ -1394,6 +1394,7 @@
     "auth.emailVerified": "Email verified",
     "auth.verificationComplete": "Your email verification is complete.",
     "auth.verifyEmail": "Verify your email address",
+    "auth.verificationFailed": "Your account was created, but we couldn’t send the verification email. Please try sending it again.",
     "auth.checkEmail": "Check for a verification link at {email}.",
     "auth.resend": "Resend verification email",
     "auth.continue": "Continue to your workspace",

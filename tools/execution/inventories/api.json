@@ -600,7 +600,7 @@
     "contracts": [
       "App\\Actions\\Identity\\RegisterUser"
     ],
-    "schema": null
+    "schema": "RegistrationResponse"
   },
   {
     "uri": "/api/v1/account/register/employer",
@@ -616,7 +616,7 @@
     "contracts": [
       "App\\Actions\\Identity\\RegisterUser"
     ],
-    "schema": null
+    "schema": "RegistrationResponse"
   },
   {
     "uri": "/api/v1/account/reset-password",
@@ -3725,7 +3725,7 @@
     "contracts": [
       "App\\Actions\\Identity\\RegisterUser"
     ],
-    "schema": null
+    "schema": "RegistrationResponse"
   },
   {
     "uri": "/api/v1/auth/register/employer",
@@ -3741,7 +3741,7 @@
     "contracts": [
       "App\\Actions\\Identity\\RegisterUser"
     ],
-    "schema": null
+    "schema": "RegistrationResponse"
   },
   {
     "uri": "/api/v1/auth/reset-password",

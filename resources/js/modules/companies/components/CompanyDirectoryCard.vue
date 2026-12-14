@@ -43,7 +43,7 @@ const companySize = computed(() => {
 <template>
     <UiCard as="article" class="h-full" :data-company-card-variant="variant" :aria-labelledby="titleId" data-test="company-directory-card">
         <div :class="variant === 'horizontal' ? 'grid gap-3 sm:grid-cols-2 sm:items-start' : 'space-y-3'">
-        <header class="flex min-w-0 items-center gap-3">
+        <header class="ui-row min-w-0 gap-3">
             <UiAvatar class="shrink-0" :src="company.logo ?? ''" :name="company.name" decorative />
             <div class="min-w-0 space-y-1">
                 <UiHeading as="h2" :id="titleId" size="sm" class="wrap-anywhere">{{ company.name }}</UiHeading>
@@ -54,9 +54,9 @@ const companySize = computed(() => {
         <div class="space-y-3 text-sm text-secondary wrap-anywhere">
             <p v-if="variant !== 'compact' && company.directory?.short_description">{{ company.directory.short_description }}</p>
             <dl v-if="company.directory?.industry || company.directory?.size || company.directory?.country" class="space-y-2">
-                <div v-if="company.directory.country" class="flex flex-wrap items-center gap-2">
+                <div v-if="company.directory.country" class="ui-cluster">
                     <dt class="sr-only">{{ t('geography.country') }}</dt>
-                    <dd class="flex items-center gap-2"><UiCountryFlag :code="company.directory.country_code"><UiIcon name="location" /></UiCountryFlag>{{ [company.branding?.city, company.directory.country].filter(Boolean).join(', ') }}</dd>
+                    <dd class="ui-row"><UiCountryFlag :code="company.directory.country_code"><UiIcon name="location" /></UiCountryFlag>{{ [company.branding?.city, company.directory.country].filter(Boolean).join(', ') }}</dd>
                 </div>
                 <UiDescriptionItem v-if="company.directory.industry" class="flex flex-wrap gap-x-2" icon="companies" :label="t('company.editor.field.industry')" term-class="text-muted">
                     {{ company.directory.industry }}
@@ -65,20 +65,20 @@ const companySize = computed(() => {
                     {{ companySize }}
                 </UiDescriptionItem>
             </dl>
-            <p v-if="variant !== 'compact' && company.branding?.work_modes?.length" class="flex items-center gap-2">
+            <p v-if="variant !== 'compact' && company.branding?.work_modes?.length" class="ui-row">
                 <UiIcon name="jobs" />{{ company.branding.work_modes.map((mode) => enumLabel(PublicEnumGroup.JobWorkMode, mode, t)).join(' · ') }}
             </p>
-            <p v-if="variant === 'detailed' && company.branding?.benefits?.length" class="flex items-center gap-2">
+            <p v-if="variant === 'detailed' && company.branding?.benefits?.length" class="ui-row">
                 <UiIcon name="favorites" />{{ company.branding.benefits.join(' · ') }}
             </p>
-            <p v-if="variant === 'detailed' && company.branding?.technologies?.length" class="flex items-center gap-2">
+            <p v-if="variant === 'detailed' && company.branding?.technologies?.length" class="ui-row">
                 <UiIcon name="skills" />{{ company.branding.technologies.join(' · ') }}
             </p>
             <p>{{ t('company.ui.value1-open-vacancies', undefined, { value1: formatNumber(company.jobs_count, {}, language.current) }) }}</p>
         </div>
         </div>
         <template #footer>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="ui-cluster">
                 <UiButton icon="candidate" :to="profile" variant="secondary" :aria-label="company.name + ' · ' + t('company.directory.profile')">
                     {{ t('company.directory.profile') }}
                 </UiButton>

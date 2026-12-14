@@ -1394,6 +1394,7 @@
     "auth.emailVerified": "E-Mail-Adresse bestätigt",
     "auth.verificationComplete": "Ihre E-Mail-Adresse wurde erfolgreich bestätigt.",
     "auth.verifyEmail": "Bestätigen Sie Ihre E-Mail-Adresse",
+    "auth.verificationFailed": "Ihr Konto wurde erstellt, aber die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
     "auth.checkEmail": "Öffnen Sie den Bestätigungslink, den wir an {email} gesendet haben.",
     "auth.resend": "Bestätigungs-E-Mail erneut senden",
     "auth.continue": "Weiter zu Ihrem Bereich",

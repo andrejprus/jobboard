@@ -33,7 +33,7 @@ const additionalOccupations = computed(() => {
 <template>
     <UiCard variant="surface" as="header" class="p-6">
       <ProfileCover v-if="profile.cover_url" :src="profile.cover_url" />
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="ui-cluster gap-4">
         <UiAvatar :src="profile.avatar_url ?? profile.avatar ?? candidate.avatar_url" :name="candidate.name" size="xl" decorative />
         <div class="min-w-0 flex-1">
           <p v-if="profile.headline" class="text-sm font-semibold text-info">{{ profile.headline }}</p>

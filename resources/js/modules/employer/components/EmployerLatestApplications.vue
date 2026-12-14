@@ -14,7 +14,7 @@ const { text: t } = language;
 
 <template>
     <section :class="panel" aria-labelledby="recent-applications">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="ui-split">
         <UiHeading as="h2" id="recent-applications" class="font-semibold text-strong">{{ t('common.ui.recent-applications') }}</UiHeading>
         <UiButton :to="scoped(pagePath('employer.candidates'))" icon="candidates" variant="ghost" size="sm">{{ t('employer.ui.view-all') }}</UiButton>
       </div>

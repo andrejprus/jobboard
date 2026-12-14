@@ -55,11 +55,11 @@ const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit
         <slot />
         <UiDisclosure icon="history" open :summary="uiText('resumes.ui.version-history')" class="mt-4 text-sm">
             <ol class="mt-2 divide-y divide-subtle">
-                <li v-for="version in resume.versions" :key="version.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+                <li v-for="version in resume.versions" :key="version.id" class="ui-split py-2">
                     <div class="min-w-0">
                         <span class="font-medium">{{ uiText('common.ui.version-value1', undefined, { value1: (version.version) }) }}</span>
                         <p v-if="version.occupation_label" class="wrap-anywhere"><bdi>{{ version.occupation_label }}</bdi></p>
-                        <p class="flex min-w-0 items-center gap-2 text-secondary">
+                        <p class="ui-row min-w-0 text-secondary">
                             <FileIcon :extension="version.format" />
                             <span class="min-w-0 wrap-anywhere">
                                 {{ version.format.toUpperCase() }} · {{ size(version.size_bytes) }} · {{ day(version.created_at) }}

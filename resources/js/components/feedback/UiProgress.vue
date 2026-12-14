@@ -1,5 +1,6 @@
 <script setup>
 import '../../../scss/components/_progress.scss';
+import { ProgressRoot } from 'reka-ui';
 import { computed } from 'vue';
 import { formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
@@ -27,6 +28,8 @@ const percentage = computed(() => progress.value === undefined
       <slot name="label"><span>{{ accessibleLabel }}</span></slot>
       <span v-if="showValue && percentage !== null">{{ percentage }}</span>
     </div>
-    <progress :value="progress" :max="maximum" :aria-label="accessibleLabel" />
+    <ProgressRoot as-child :model-value="progress" :max="maximum" :get-value-label="() => accessibleLabel" :get-value-text="() => percentage ?? undefined">
+      <progress :value="progress" :max="maximum" />
+    </ProgressRoot>
   </div>
 </template>

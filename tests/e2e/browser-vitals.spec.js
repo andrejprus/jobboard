@@ -197,7 +197,7 @@ for (const path of ['/job-locations', '/job-locations/regions/:id', '/faq', '/pr
                     );
                     await expect(main.locator('h1')).toHaveText(initial.title);
                     if (initial.questions.length) {
-                        await expect(main.locator('.faq-accordion__title')).toHaveText(initial.questions);
+                        await expect(main.locator('.faq-accordion .ui-accordion-label')).toHaveText(initial.questions);
                     } else {
                         await expect(main.locator('.rich-text')).toHaveText(
                             'Find answers about finding and applying for jobs.',

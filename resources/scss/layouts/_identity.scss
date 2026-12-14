@@ -2,10 +2,23 @@
 
 @layer components {
   .auth-panel-icon,
-  .sign-in-role-icon {
+  .sign-in-role-icon,
+  .registration-step-icon {
     @include ui.centered-grid(inline-grid);
+    @include ui.tone(info);
     flex: none;
-    color: var(--ui-color-info);
+    aspect-ratio: 1;
+  }
+
+  .auth-panel-icon {
+    inline-size: var(--ui-control-height-large);
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .sign-in-role-icon,
+  .registration-step-icon {
+    inline-size: var(--ui-control-height-compact);
+    border-radius: var(--ui-radius-md);
   }
 
   .auth-panel-content { gap: var(--ui-space-5); }
@@ -14,12 +27,15 @@
     line-height: var(--ui-line-form);
   }
 
-  .auth-panel-standalone {
+  .auth-panel-standalone,
+  .sign-in-layout {
     max-inline-size: var(--ui-auth-width);
     margin-inline: auto;
     box-shadow: var(--ui-shadow-overlay);
     overflow-wrap: anywhere;
+  }
 
+  .auth-panel-standalone {
     .auth-panel-heading {
       text-align: center;
       justify-items: center;
@@ -37,21 +53,10 @@
     }
   }
 
-  .auth-panel-icon {
-    inline-size: var(--ui-control-height-large);
-    aspect-ratio: 1;
-    border-radius: var(--ui-radius-lg);
-    background-color: var(--ui-color-info-bg);
-  }
-
   .sign-in-layout {
     @include ui.single-column(border-width);
-    max-inline-size: var(--ui-auth-width);
-    margin-inline: auto;
     border-radius: var(--ui-radius-xl);
     background-color: var(--ui-color-border);
-    box-shadow: var(--ui-shadow-overlay);
-    overflow-wrap: anywhere;
 
     > .ui-card {
       display: grid;
@@ -60,18 +65,22 @@
     }
   }
 
+  .registration-layout,
+  .registration-form {
+    @include ui.single-column(space-6);
+  }
+
+  .registration-layout .auth-panel-heading,
+  .registration-group:has(+ .registration-group) {
+    padding-block-end: var(--ui-space-6);
+    border-block-end: ui.$border;
+  }
+
   .registration-layout {
-    @include ui.single-column;
     align-items: start;
-    gap: var(--ui-space-6);
     overflow-wrap: anywhere;
 
-    .auth-panel-heading {
-      gap: var(--ui-space-4);
-      padding-block-end: var(--ui-space-6);
-      border-block-end: var(--ui-border-width) solid var(--ui-color-border);
-    }
-
+    .auth-panel-heading { gap: var(--ui-space-4); }
     .registration-change { justify-self: start; }
 
     .registration-next {
@@ -89,28 +98,9 @@
     }
   }
 
-  .registration-step-icon {
-    @include ui.centered-grid(inline-grid);
-    flex: none;
-    inline-size: var(--ui-control-height-compact);
-    aspect-ratio: 1;
-    color: var(--ui-color-info);
-    background-color: var(--ui-color-info-bg);
-    border-radius: var(--ui-radius-md);
-  }
-
-  .registration-form {
-    @include ui.single-column(space-6);
-  }
-
   .registration-group {
     min-inline-size: 0;
     @include ui.single-column(space-4);
-
-    &:has(+ .registration-group) {
-      padding-block-end: var(--ui-space-6);
-      border-block-end: var(--ui-border-width) solid var(--ui-color-border);
-    }
 
     legend {
       margin-block-end: var(--ui-space-4);
@@ -123,10 +113,14 @@
     }
   }
 
-  .registration-consent {
-    background-color: var(--ui-color-canvas);
+  .registration-consent,
+  .sign-in-roles > li {
     border-radius: var(--ui-radius-lg);
     padding: var(--ui-space-3) var(--ui-space-4);
+  }
+
+  .registration-consent {
+    background-color: var(--ui-color-canvas);
 
     summary {
       padding-block: var(--ui-space-2);
@@ -155,8 +149,7 @@
     color: var(--ui-color-on-primary);
 
     &::before {
-      content: '';
-      position: absolute;
+      @include ui.decoration;
       pointer-events: none;
       inset-inline-end: calc(-1 * var(--ui-space-16));
       inset-block-start: calc(-1 * var(--ui-auth-width) / 2);
@@ -169,9 +162,8 @@
 
   .sign-in-accounts {
     container: sign-in-accounts / inline-size;
-    @include ui.single-column;
+    @include ui.single-column(space-5);
     align-content: center;
-    gap: var(--ui-space-5);
     padding: clamp(var(--ui-space-4), 3vw, var(--ui-space-10));
   }
 
@@ -184,12 +176,8 @@
     @include ui.single-column(space-3);
 
     > li {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) fit-content(40%);
+      @include ui.grid(space-2, minmax(0, 1fr) fit-content(40%));
       align-items: center;
-      gap: var(--ui-space-2);
-      border-radius: var(--ui-radius-lg);
-      padding: var(--ui-space-3) var(--ui-space-4);
       background-color: var(--ui-color-surface);
       color: var(--ui-color-text);
     }
@@ -199,27 +187,12 @@
       grid-row: 1;
     }
 
-    [data-account-role='candidate'] .sign-in-role-icon {
-      background-color: var(--ui-color-success-bg);
-      color: var(--ui-color-success);
-    }
-
-    [data-account-role='employer'] .sign-in-role-icon {
-      background-color: var(--ui-color-warning-bg);
-      color: var(--ui-color-warning);
-    }
-  }
-
-  .sign-in-role-icon {
-    inline-size: var(--ui-control-height-compact);
-    aspect-ratio: 1;
-    border-radius: var(--ui-radius-md);
-    background-color: var(--ui-color-info-bg);
+    [data-account-role='candidate'] .sign-in-role-icon { @include ui.tone(success); }
+    [data-account-role='employer'] .sign-in-role-icon { @include ui.tone(warning); }
   }
 
   .sign-in-credentials {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    @include ui.grid($columns: auto minmax(0, 1fr));
     gap: var(--ui-space-1) var(--ui-space-2);
     grid-column: 1 / -1;
     align-items: center;
@@ -242,7 +215,7 @@
     .sign-in-with-accounts {
       grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
       max-inline-size: var(--ui-auth-wide-width);
-      margin-block: var(--ui-space-4);
+      margin-block-end: var(--ui-space-4);
     }
   }
 }
@@ -264,25 +237,19 @@
   .auth-panel-heading { gap: var(--ui-space-3); }
 }
 
-.registration-layout {
-  .registration-change.ui-button {
-    padding-inline: var(--ui-space-1);
-    color: var(--ui-color-info);
-  }
-
-  .registration-details .ui-card { --ui-card-padding: clamp(var(--ui-space-4), 2vw, var(--ui-space-6)); }
-  .registration-details .ui-heading { color: inherit; }
-  .registration-next p { color: inherit; }
+.registration-layout .registration-change.ui-button,
+.sign-in-layout .ui-button.sign-in-recovery {
+  padding-inline: var(--ui-space-1);
+  color: var(--ui-color-info);
 }
 
-.sign-in-layout {
-  .ui-heading.sign-in-accounts-title { color: inherit; }
+.registration-layout .registration-details .ui-card { --ui-card-padding: clamp(var(--ui-space-4), 2vw, var(--ui-space-6)); }
+.registration-layout .registration-details .ui-heading,
+.registration-layout .registration-next p,
+.sign-in-layout .ui-heading.sign-in-accounts-title { color: inherit; }
 
-  .ui-button.sign-in-recovery {
-    justify-self: end;
-    padding-inline: var(--ui-space-1);
-    color: var(--ui-color-info);
-  }
+.sign-in-layout {
+  .ui-button.sign-in-recovery { justify-self: end; }
 
   .sign-in-roles .ui-button {
     border-color: var(--ui-color-border-info);

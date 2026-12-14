@@ -122,7 +122,7 @@ async function send() {
     <p class="sr-only" aria-live="polite">{{ authorized?.name }}</p>
     <WorkspaceStatus :loading="isFetching" :refreshing="isFetching && isPlaceholderData" :error="previewError" :error-state="readFailure(error).state" @retry="refetch()">
       <div v-if="authorized" class="min-w-0 space-y-5 wrap-anywhere">
-        <div class="flex items-center gap-3">
+        <div class="ui-row gap-3">
           <UiAvatar :src="text('avatar_url') || text('avatar')" :name="authorized.name" size="lg" decorative />
           <div class="min-w-0">
             <p v-if="text('headline') || occupation" class="text-card-title font-semibold text-strong">{{ text('headline') || occupation }}</p>
@@ -152,7 +152,7 @@ async function send() {
         </div>
 
         <RichTextContent v-if="about" :value="about" class="text-sm text-secondary" />
-        <ul v-if="authorized.skills.length" class="flex flex-wrap gap-2 text-sm" :aria-label="t('common.ui.skills')">
+        <ul v-if="authorized.skills.length" class="ui-wrap text-sm" :aria-label="t('common.ui.skills')">
           <li v-for="skill in authorized.skills" :key="skill.id" class="rounded-md bg-surface-muted px-2 py-1 text-secondary">{{ skill.name }}</li>
         </ul>
         <UiButton icon="candidate" :to="{ path: pagePath('employer.candidate-detail', { id: candidate.id }), query: params }" variant="secondary" :disabled="sending">{{ t('candidate.search.openProfile') }}</UiButton>

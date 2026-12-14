@@ -46,8 +46,8 @@ onMounted(() => document.getElementById('faq-title')?.focus({ preventScroll: tru
 </script>
 
 <template>
-  <UiRegion as="section" class="faq-page grid gap-5 py-5 sm:gap-6 sm:py-8" aria-labelledby="faq-title">
-    <UiRegion v-if="failed" class="flex flex-wrap items-center gap-3">
+  <UiRegion as="section" class="faq-page grid gap-5 pb-5 sm:gap-6 sm:pb-8" aria-labelledby="faq-title">
+    <UiRegion v-if="failed" class="ui-cluster gap-3">
       <UiAlert variant="warning" :message="t('public.faq.unavailable')" />
       <UiButton icon="refresh" variant="secondary" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>
     </UiRegion>

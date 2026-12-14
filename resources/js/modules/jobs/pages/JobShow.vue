@@ -230,19 +230,19 @@ function goToApplication() {
 </script>
 
 <template>
-  <UiRegion class="bg-canvas min-h-screen py-8">
+  <UiRegion class="bg-canvas min-h-screen pb-8">
     <UiRegion>
-      <UiRegion v-if="loadingDetails" class="mt-6" data-test="loading">
+      <UiRegion v-if="loadingDetails" data-test="loading">
         <StateBlock state="loading" layout="detail" :title="t('jobs.ui.loading-job')" />
       </UiRegion>
 
-      <UiRegion v-else-if="notFound" class="mt-6 bg-surface rounded-lg shadow-sm border border-subtle p-8 text-center" data-state="not-found" data-test="not-found">
+      <UiRegion v-else-if="notFound" class="bg-surface rounded-lg shadow-sm border border-subtle p-8 text-center" data-state="not-found" data-test="not-found">
         <UiHeading as="h1" class="text-page-title text-strong">{{ t('jobs.ui.job-not-found') }}</UiHeading>
         <UiText inherit class="mt-2 text-muted">{{ t('jobs.detail.missingHint') }}</UiText>
         <UiButton icon="jobs" :to="{ name: 'jobs' }" class="mt-4">{{ t('jobs.ui.browse-all-jobs') }}</UiButton>
       </UiRegion>
 
-      <UiRegion v-else-if="jobResults.error" class="mt-6" data-test="error">
+      <UiRegion v-else-if="jobResults.error" data-test="error">
         <StateBlock :state="jobResults.errorState" :message="jobResults.error"
           :action-label="jobResults.errorState === 'forbidden' ? '' : t('common.retry')" @action="loadJob(route.params.slug)" />
       </UiRegion>

@@ -66,7 +66,7 @@ const expiry = computed(() => formatDate(props.form.expires_on, { dateStyle: 'me
 
 <template>
   <div class="space-y-4">
-    <div role="group" :aria-label="uiText('jobs.editor.preview.width')" class="flex flex-wrap gap-2">
+    <div role="group" :aria-label="uiText('jobs.editor.preview.width')" class="ui-wrap">
       <UiButton icon="document" v-for="size in previewSizes" :key="size.value"
           :variant="size.value === previewSize ? 'primary' : 'secondary'"
           :aria-pressed="size.value === previewSize" aria-controls="job-editor-preview"

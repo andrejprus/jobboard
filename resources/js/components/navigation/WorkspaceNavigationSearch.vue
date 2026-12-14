@@ -194,7 +194,7 @@ onUnmounted(() => {
 
 <template>
   <div v-if="available" class="workspace-search">
-    <div class="flex items-center gap-1">
+    <div class="ui-row gap-1">
       <UiButton variant="ghost" size="sm" class="workspace-search-trigger" :aria-label="t('navigation.workspaceSearch')"
         :title="t('navigation.workspaceSearch')" aria-haspopup="dialog" :aria-expanded="open"
         aria-keyshortcuts="Control+K Meta+K" @click="open = true">

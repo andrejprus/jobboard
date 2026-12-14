@@ -1,5 +1,7 @@
 @use 'functions' as ui;
 
+$border: ui.token(border-width) solid ui.token(color-border);
+
 // Размеры, отступы и цвета принимают имена токенов, чтобы тема оставалась динамической.
 @mixin grid($gap: null, $columns: null) {
   display: grid;
@@ -10,6 +12,48 @@
 // Колонка сжимается до доступной ширины даже при длинных подписях.
 @mixin single-column($gap: null) {
   @include grid($gap, minmax(0, 1fr));
+}
+
+@mixin column($gap: null) {
+  display: flex;
+  flex-direction: column;
+  @if $gap { gap: ui.token($gap); }
+}
+
+@mixin wrap-content {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@mixin tone($name) {
+  background-color: ui.token(color-#{$name}-bg);
+  color: ui.token(color-#{$name});
+}
+
+@mixin meta-text {
+  color: ui.token(color-text-muted);
+  font-size: ui.token(font-meta);
+}
+
+@mixin control-label($size: font-secondary) {
+  font-size: ui.token($size);
+  font-weight: ui.token(weight-semibold);
+}
+
+@mixin disabled-option {
+  color: ui.token(color-text-muted);
+  cursor: not-allowed;
+}
+
+@mixin decoration($inset: null) {
+  content: '';
+  position: absolute;
+  inset: $inset;
+}
+
+@mixin scroll-area {
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 @mixin centered-grid($display: grid) {

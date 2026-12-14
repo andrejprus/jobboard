@@ -118,7 +118,7 @@ onScopeDispose(() => controller.abort());
       </UiForm>
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
       <section v-if="task" class="space-y-3 rounded-lg border border-subtle p-4" aria-live="polite">
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="ui-cluster">
           <UiHeading as="h3" size="sm">{{ providerName(task.provider) }} · <UiFlagLabel :locale="task.locale" /></UiHeading>
           <UiBadge>{{ statusName(task.status) }}</UiBadge>
         </div>

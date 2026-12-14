@@ -15,8 +15,7 @@
         color: var(--ui-color-text);
 
         &, .form-combobox {
-            display: flex;
-            flex-direction: column;
+            @include ui.column;
             min-block-size: 0;
         }
 
@@ -27,16 +26,14 @@
             border: 0;
             padding: 0;
             max-block-size: none;
-            display: flex;
-            flex-direction: column;
+            @include ui.column;
             overflow: hidden;
             box-shadow: none;
         }
 
         [role='listbox'] {
             max-block-size: var(--ui-form-options-max-height);
-            overflow: auto;
-            overscroll-behavior: contain;
+            @include ui.scroll-area;
         }
     }
 

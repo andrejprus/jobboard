@@ -264,7 +264,7 @@ function changeStageTranslation(row, value) {
                     </FormField>
                 </UiRegion>
                 <UiRegion as="section" v-for="row in existingSelections" :key="row.reference_id" class="space-y-3 rounded-lg bg-surface-muted p-3">
-                    <header class="flex flex-wrap items-center justify-between gap-2">
+                    <header class="ui-split">
                         <UiHeading as="h3" size="sm">{{ currentReferences.find((entry) => entry.value === row.reference_id)?.label ?? row.reference_id }}</UiHeading>
                         <UiButton variant="secondary" icon="delete" size="sm" @click="removeCatalogSelection(row.reference_id)">{{ t('common.ui.remove') }}</UiButton>
                     </header>

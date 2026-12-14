@@ -81,7 +81,7 @@ function addTemplate() {
 
 <template>
   <section :class="panel" class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="ui-split">
       <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.interview-scorecards') }}</UiHeading>
       <UiButton variant="secondary" v-if="response?.can_manage" type="button" :class="secondaryButton" @click="creating = !creating"><UiIcon :name="creating ? 'close' : 'add'" size="inline" /> {{ creating ? t('editor.cancel') : t('employer.ui.add-template') }}</UiButton>
     </div>

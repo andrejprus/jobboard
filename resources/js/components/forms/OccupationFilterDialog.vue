@@ -242,7 +242,7 @@ const moreLabel = (list: Page) => t('components.selection.more', undefined, { co
             <p v-if="jobSearch" :id="id + '-help'" class="text-sm text-secondary wrap-anywhere">{{ t('jobs.search.categoryPickerHint') }}</p>
             <FormSearchInput v-model="query" :aria-describedby="jobSearch ? id + '-help' : undefined" icon="search" maxlength="100" data-autofocus autocomplete="off"
                 :aria-label="t('common.ui.search')" :placeholder="t('common.ui.search')" />
-            <div class="flex items-center gap-2 text-sm text-secondary">
+            <div class="ui-row text-sm text-secondary">
                 <div class="flex min-w-0 flex-wrap gap-x-4 gap-y-1" role="status">
                     <span v-for="kind in kinds" :key="kind" class="min-w-0 wrap-anywhere">
                         {{ t(headings[kind]) }} <strong class="tabular-nums">{{ selected[kind].size }}<template v-if="!jobSearch && (!config.registry || !config.multiple)">/{{ limit }}</template></strong>

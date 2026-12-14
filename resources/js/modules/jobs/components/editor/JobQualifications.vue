@@ -107,7 +107,7 @@ function group(field) {
       <section v-for="{ title, items } in suggestedSkills" :key="title" class="mt-3 space-y-2">
           <UiHeading as="h3" size="sm">{{ title }}</UiHeading>
           <ul class="divide-y divide-subtle" role="list">
-              <li v-for="skill in items" :key="skill.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+              <li v-for="skill in items" :key="skill.id" class="ui-split py-2">
                   <span class="min-w-0 flex-1 wrap-anywhere">{{ skill.name }}</span>
                   <div class="flex min-w-0 flex-wrap gap-1" role="group" :aria-label="skill.name">
                       <UiButton size="sm" variant="outline" icon="add"

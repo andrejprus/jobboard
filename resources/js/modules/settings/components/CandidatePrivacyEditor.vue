@@ -147,7 +147,7 @@ async function request(kind) {
             <div class="space-y-2">
                 <UiHeading as="h2" class="font-semibold text-strong">{{ uiText('settings.ui.hidden-from-these-companies') }}</UiHeading>
                 <p v-if="!hidden.length" class="text-sm text-secondary">{{ uiText('settings.ui.no-companies-selected') }}</p>
-                <ul v-else class="flex flex-wrap gap-2">
+                <ul v-else class="ui-wrap">
                     <li v-for="company in hidden" :key="company.id">
                         <UiButton variant="secondary" type="button" :class="button" @click="unblock(company)">
                             {{ company.name }} <UiIcon name="close" />
@@ -165,7 +165,7 @@ async function request(kind) {
                 </FormField>
                 <p v-if="searches.issue.value" role="alert" class="text-sm text-danger">{{ searches.issue.value }}</p>
                 <p v-if="hasSearched && !results.length" class="text-sm text-secondary">{{ uiText('settings.ui.no-matching-companies') }}</p>
-                <ul v-if="results.length" class="flex flex-wrap gap-2">
+                <ul v-if="results.length" class="ui-wrap">
                     <li v-for="company in results" :key="company.id">
                         <UiButton variant="secondary" type="button" :class="button" :disabled="form.hidden_company_ids.includes(company.id)" @click="block(company)"><UiIcon name="hide" size="inline" /> {{ uiText('settings.ui.hide-from-value1', undefined, { value1: (company.name) }) }}</UiButton>
                     </li>

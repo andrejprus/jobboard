@@ -94,7 +94,7 @@ function apply(search: SavedCompanySearch) {
             </UiForm>
             <p v-if="failure" role="alert" class="text-sm text-danger">{{ failure }}</p>
             <ul v-if="rows.length" class="divide-y divide-subtle">
-                <li v-for="row in rows" :key="row.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+                <li v-for="row in rows" :key="row.id" class="ui-split py-2">
                     <UiButton icon="search" variant="ghost" class="min-w-0 wrap-anywhere" :disabled="busy" @click="apply(row)">{{ row.title }}</UiButton>
                     <UiButton variant="secondary" icon="delete" :aria-label="t('common.ui.remove') + ' · ' + row.title"
                         :disabled="busy" @click="remove(row.id)"><span class="sr-only">{{ t('common.ui.remove') }}</span></UiButton>

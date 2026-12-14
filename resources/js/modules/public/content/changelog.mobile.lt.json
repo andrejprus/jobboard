@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-31",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 3.1 versiją. Pradžios puslapyje rasite daugiau profesijų, kategorijų ir miestų, o pagalbos skiltyje galėsite išskleisti kelis atsakymus vienu metu."
+                },
+                {
                     "id": "android-release-30",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 3.0 versiją. Norėdami matyti atnaujintus įmonių ir darbo skelbimų sąrašus, iš naujo atverkite pasirinktą skiltį."

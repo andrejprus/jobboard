@@ -10,10 +10,10 @@ import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { FormErrorSummary } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
-import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import UiEditorFields from '@/components/editors/UiEditorFields.vue';
+import { languageFields, languageFlags } from '../languageFields';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
-import FormSelect from '@/components/forms/FormSelect.vue';
 import { LocaleDirection, TranslationPermission } from '@/generated/enums';
 import { listManagedLanguages, loadTranslation, publishTranslation, saveManagedLanguage, saveTranslatorGrant } from '@/modules/admin/api';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -50,6 +50,11 @@ const grantBusy = ref(false);
 const directionOptions = computed(() => Object.values(LocaleDirection).map((value) => ({ value, label: uiText(`enums.locale_direction.${value}.label`) })));
 const fallbackOptions = computed(() => (languages.data.value ?? []).filter((row) => row.active && row.code !== model.code)
     .map((row) => ({ value: row.code, label: row.native_name ?? row.name })));
+const editorFields = computed(() => languageFields(uiText, directionOptions.value, fallbackOptions.value));
+const editorFlags = computed(() => languageFlags(uiText));
+function changeField(key, value) {
+    model[key] = value;
+}
 const columns = [
     { key: 'code', labelKey: 'admin.ui.locale' }, { key: 'name', labelKey: 'candidate.settings.language' }, { key: 'active', labelKey: 'common.ui.status' },
     { key: 'translation_percent', labelKey: 'admin.ui.coverage' }, { key: 'edit', labelKey: 'admin.ui.manage' },
@@ -182,22 +187,10 @@ onMounted(languages.load);
         <FormErrorSummary :errors="languageErrors" focus-on-error />
         <UiRegion class="ui-editor-grid">
           <FormField icon="languages" name="code" :label="uiText('admin.ui.locale')" :error="languageErrors.code" :loading="busy" required><FormInput v-model.trim="model.code" :disabled="!newLanguage" maxlength="42" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="model.code" /></template></FormInput></FormField>
-          <FormField icon="languages" name="name" :label="uiText('admin.ui.language-name')" :error="languageErrors.name" :loading="busy" required><FormInput v-model.trim="model.name" maxlength="80" /></FormField>
-          <FormField name="native_name" :label="uiText('translations.settings.native_name')" :error="languageErrors.native_name" :loading="busy"><FormInput v-model.trim="model.native_name" maxlength="80" /></FormField>
-          <FormField name="direction" :label="uiText('translations.settings.direction')" :error="languageErrors.direction" :loading="busy"><FormSelect v-model="model.direction" :options="directionOptions" :placeholder="uiText('translations.settings.automatic')" :empty-value="null" /></FormField>
-          <FormField name="fallback_locale" :label="uiText('translations.fields.fallback')" :error="languageErrors.fallback_locale" :loading="busy"><FormSelect v-model="model.fallback_locale" flag-kind="language" :options="fallbackOptions" :placeholder="uiText('translations.settings.automatic')" :empty-value="null" /></FormField>
-          <FormField name="sort_order" :label="uiText('translations.settings.sort_order')" :error="languageErrors.sort_order" :loading="busy" required><FormInput v-model="model.sort_order" type="number" min="0" max="10000" /></FormField>
+          <UiEditorFields :fields="editorFields" :values="model" :errors="languageErrors" :busy="busy" @change="changeField" />
         </UiRegion>
-        <UiRegion class="flex flex-wrap gap-4">
-          <FormField name="active" :error="languageErrors.active" :loading="busy">
-            <FormCheckbox icon="verification" v-model="model.active" :label="uiText('common.ui.active')" />
-          </FormField>
-          <FormField name="is_default" :error="languageErrors.is_default" :loading="busy">
-            <FormCheckbox icon="languages" v-model="model.is_default" :label="uiText('admin.ui.default-language')" />
-          </FormField>
-          <FormField name="is_required" :error="languageErrors.is_required" :loading="busy">
-            <FormCheckbox icon="confirm" v-model="model.is_required" :label="uiText('translations.settings.required')" />
-          </FormField>
+        <UiRegion class="ui-wrap gap-4">
+          <UiEditorFields :fields="editorFlags" :values="model" :errors="languageErrors" :busy="busy" @change="changeField" />
         </UiRegion>
         <LocalizedLanguageNames v-model="model.labels" :languages="languages.data.value ?? []" :busy="busy" :errors="languageErrors" />
         <UiRegion class="ui-editor-actions">

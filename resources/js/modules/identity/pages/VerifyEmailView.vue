@@ -42,6 +42,7 @@ async function resend() {
     message.value = '';
     try {
         message.value = (await auth.accountPost('verification/send')).message;
+        auth.verificationFailed = false;
     } catch {
         // The form displays validation and transport errors.
     } finally {
@@ -59,7 +60,8 @@ useBreadcrumbs(items => ({
   <AuthPanel standalone :title="confirmed ? t('auth.emailVerified') : t('auth.verifyEmail')" :icon="confirmed ? 'success' : 'email'">
     <UiText inherit v-if="confirmed" class="text-sm text-muted" role="status">{{ t('auth.verificationComplete') }}</UiText>
     <template v-else-if="auth.isAuthenticated">
-      <UiText inherit class="text-sm text-muted">{{ t('auth.checkEmail', undefined, { email: auth.user?.email ?? '' }) }}</UiText>
+      <UiAlert v-if="auth.verificationFailed && !auth.generalError" variant="warning" :message="t('auth.verificationFailed')" announce />
+      <UiText v-else-if="!auth.verificationFailed" inherit class="text-sm text-muted">{{ t('auth.checkEmail', undefined, { email: auth.user?.email ?? '' }) }}</UiText>
       <AuthFeedback />
       <UiAlert v-if="message" variant="success" :message="message" announce />
       <UiButton icon="refresh" type="button" :loading="sending" @click="resend">{{ sending ? t('common.sending') : t('auth.resend') }}</UiButton>

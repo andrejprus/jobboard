@@ -108,7 +108,7 @@ function movedLabel(iso: string) {
         <StateBlock v-if="!rows.length" :title="t('employer.ui.no-applications-found')" />
         <ul v-else class="grid gap-3">
           <li v-for="row in rows" :key="row.id" class="min-w-0">
-            <UiCard class="flex flex-wrap items-center justify-between gap-3">
+            <UiCard class="ui-split gap-3">
               <div class="min-w-0">
                 <UiButton variant="ghost" class="wrap-anywhere text-start" aria-haspopup="dialog" @click="emit('inspect', row)">
                   <UiAvatar :name="row.candidate.name" :src="row.candidate.avatar_url" :size="32" decorative />

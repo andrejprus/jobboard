@@ -254,7 +254,43 @@
                 "description": "Маршрут совместимости. Для новых клиентов предусмотрена операция `auth.register.candidate`.",
                 "responses": {
                     "201": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegistrationResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "409": {
                         "$ref": "#/components/responses/Response409"
@@ -290,7 +326,43 @@
                 "description": "Маршрут совместимости. Для новых клиентов предусмотрена операция `auth.register.employer`.",
                 "responses": {
                     "201": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegistrationResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "409": {
                         "$ref": "#/components/responses/Response409"
@@ -17216,7 +17288,43 @@
                 },
                 "responses": {
                     "201": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegistrationResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "409": {
                         "$ref": "#/components/responses/Response409"
@@ -17268,7 +17376,43 @@
                 },
                 "responses": {
                     "201": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegistrationResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "409": {
                         "$ref": "#/components/responses/Response409"
@@ -55971,6 +56115,179 @@
                 "required": [
                     "id",
                     "name"
+                ]
+            },
+            "RegistrationResponse": {
+                "type": "object",
+                "properties": {
+                    "user": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "email": {
+                                "type": "string"
+                            },
+                            "email_verified_at": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "first_name": {
+                                "type": "string"
+                            },
+                            "last_name": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "preferred_locale": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "country_code": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "created_at": {
+                                "type": "string"
+                            },
+                            "updated_at": {
+                                "type": "string"
+                            },
+                            "role": {
+                                "type": "string"
+                            },
+                            "avatar_url": {
+                                "type": "string"
+                            },
+                            "company": {
+                                "anyOf": [
+                                    {
+                                        "type": "object"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "skills": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "pivot": {
+                                            "type": "object",
+                                            "properties": {
+                                                "proficiency": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "years_of_experience": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "integer"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "proficiency",
+                                                "years_of_experience"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name"
+                                    ]
+                                }
+                            },
+                            "cabinet": {
+                                "type": "string"
+                            },
+                            "admin_level": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "abilities": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "email",
+                            "email_verified_at",
+                            "first_name",
+                            "last_name",
+                            "preferred_locale",
+                            "country_code",
+                            "created_at",
+                            "updated_at",
+                            "role",
+                            "company",
+                            "cabinet",
+                            "admin_level",
+                            "abilities"
+                        ]
+                    },
+                    "verification_failed": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "user"
                 ]
             },
             "AccountResponse": {

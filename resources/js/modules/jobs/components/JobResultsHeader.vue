@@ -17,7 +17,7 @@ const language = useLanguageStore();
 <template>
     <div class="job-results-header grid min-w-0 items-center gap-x-4 gap-y-2">
         <div class="job-results-summary flex min-w-0 items-center gap-2">
-            <UiHeading as="h2" size="sm" id="job-search-results" tabindex="-1" class="flex min-w-0 items-center gap-2">
+            <UiHeading as="h2" size="sm" id="job-search-results" tabindex="-1" class="ui-row min-w-0">
                 <UiIcon name="jobs" size="navigation" class="text-primary" />{{ language.text('jobs.search.results') }}
             </UiHeading>
             <p class="job-results-count flex shrink-0 items-center tabular-nums" role="status" aria-atomic="true">

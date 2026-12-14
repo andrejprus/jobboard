@@ -54,7 +54,7 @@ onScopeDispose(() => request.abort());
         <UiHeading as="h3" size="sm">{{ t('admin.translations.recentPublications') }}</UiHeading>
         <p v-if="!report.publications.length" class="text-sm text-secondary">{{ t('admin.translations.noPublications') }}</p>
         <ul v-else class="space-y-2">
-          <li v-for="publication in report.publications" :key="publication.version" class="flex flex-wrap gap-2 text-sm">
+          <li v-for="publication in report.publications" :key="publication.version" class="ui-wrap text-sm">
             <span>{{ t('common.ui.version-value1', undefined, { value1: count(publication.version) }) }}</span>
             <span>{{ date(publication.published_at) }}</span>
             <span>{{ t('admin.translations.publicationKeys') }} · {{ count(publication.translated_keys) }}</span>

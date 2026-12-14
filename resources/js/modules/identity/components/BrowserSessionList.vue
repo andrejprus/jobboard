@@ -18,7 +18,7 @@ const date = (value) => formatDate(value, { dateStyle: 'medium', timeStyle: 'sho
 <template>
     <UiCard variant="surface" class="grid w-full min-w-0 gap-4 p-4 sm:gap-5 sm:p-6">
       <header class="flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <div class="flex min-w-0 items-center gap-3">
+        <div class="ui-row min-w-0 gap-3">
           <span class="grid size-10 shrink-0 place-items-center rounded-lg border border-info-line bg-info-surface text-primary">
             <UiIcon name="lucide:monitor" size="navigation" />
           </span>

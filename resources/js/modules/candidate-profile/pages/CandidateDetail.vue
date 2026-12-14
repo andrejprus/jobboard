@@ -105,7 +105,7 @@ async function toggleFavorite() {
 </script>
 
 <template>
-  <UiRegion class="space-y-5 py-6">
+  <UiRegion class="space-y-5 pb-6">
     <UiButton v-if="isEmployer" :to="{ name: 'employer.candidate-search', query: params }" icon="back" variant="ghost" size="sm">{{ t('candidate.ui.back-to-candidate-search') }}</UiButton>
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error && resumes.length === 0" state="error" :title="t('candidate.ui.profile-unavailable')" :message="error" />

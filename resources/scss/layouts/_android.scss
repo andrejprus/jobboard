@@ -4,7 +4,7 @@
   .android-page {
     display: grid;
     gap: clamp(var(--ui-space-6), 4vw, var(--ui-space-12));
-    padding-block: clamp(var(--ui-space-4), 3vw, var(--ui-space-10));
+    padding-block-end: clamp(var(--ui-space-4), 3vw, var(--ui-space-10));
     grid-template-columns: minmax(0, 1fr);
     overflow-wrap: anywhere;
   }
@@ -15,7 +15,7 @@
     border-radius: var(--ui-radius-xl);
     background-color: var(--ui-color-surface);
     box-shadow: var(--ui-shadow-card);
-    border: var(--ui-border-width) solid var(--ui-color-border);
+    border: ui.$border;
 
     @media (width >= 52rem) {
       grid-template-columns: 1.15fr 1fr;
@@ -58,14 +58,11 @@
   .android-edition {
     border-radius: var(--ui-radius-pill);
     padding-block: var(--ui-space-1);
-    font-size: var(--ui-font-secondary);
-    font-weight: var(--ui-weight-semibold);
+    @include ui.control-label;
   }
 
   .android-download, .android-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ui-space-3);
+    @include ui.wrapping-row(space-3);
     min-inline-size: 0;
   }
 
@@ -96,8 +93,7 @@
 
     &::before {
       @include ui.decorative-rings;
-      content: '';
-      position: absolute;
+      @include ui.decoration;
       inline-size: 70%;
       pointer-events: none;
     }
@@ -189,7 +185,7 @@
     text-align: start;
 
     .ui-icon { color: var(--ui-color-primary); }
-    &::after { content: ''; position: absolute; inset: 0; }
+    &::after { @include ui.decoration(0); }
   }
 
   .android-shortcut {
@@ -205,7 +201,7 @@
 
   .android-guide {
     @include ui.grid(space-6, minmax(0, 1fr) minmax(0, 1fr));
-    border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-start: ui.$border;
     padding-block-start: var(--ui-space-8);
     align-items: start;
   }
@@ -247,8 +243,7 @@
     }
 
     .android-shortcut {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
+      @include ui.grid(null, auto minmax(0, 1fr));
       .ui-button { grid-column: 1 / -1; }
     }
   }

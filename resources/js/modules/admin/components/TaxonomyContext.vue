@@ -33,7 +33,7 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
             <UiButton icon="refresh" size="sm" variant="secondary" @click="refetch()">{{ t('components.states.refresh') }}</UiButton>
         </UiRegion>
         <template v-else-if="data">
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="ui-cluster">
                 <UiIcon name="category" />
                 <strong class="break-words">{{ data.name }}</strong>
                 <span class="text-sm text-muted">{{ t('admin.references.kinds.' + data.kind) }}</span>
@@ -42,8 +42,8 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                 </UiButton>
             </div>
             <template v-if="!catalog">
-                <dl v-if="data.description_origin && !data.sources.length" class="flex flex-wrap gap-2 text-sm text-muted">
-                    <dt class="flex items-center gap-1"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt>
+                <dl v-if="data.description_origin && !data.sources.length" class="ui-wrap text-sm text-muted">
+                    <dt class="ui-row gap-1"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt>
                     <dd class="text-foreground">{{ origin(data.description_origin) }}</dd>
                 </dl>
                 <div v-for="source in data.sources" :key="source.uri" class="space-y-1 text-sm text-muted">
@@ -52,14 +52,14 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                     </p>
                     <dl class="flex flex-wrap gap-x-4 gap-y-1">
                         <div v-if="source.label_source" class="flex gap-2">
-                            <dt class="flex items-center gap-1"><UiIcon name="lucide:tag" size="inline" />{{ t('common.ui.name') }}</dt><dd class="text-foreground">{{ origin(source.label_source) }}</dd>
+                            <dt class="ui-row gap-1"><UiIcon name="lucide:tag" size="inline" />{{ t('common.ui.name') }}</dt><dd class="text-foreground">{{ origin(source.label_source) }}</dd>
                         </div>
                         <div v-if="source.description_source" class="flex gap-2">
-                            <dt class="flex items-center gap-1"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt><dd class="text-foreground">{{ origin(source.description_source) }}</dd>
+                            <dt class="ui-row gap-1"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt><dd class="text-foreground">{{ origin(source.description_source) }}</dd>
                         </div>
                     </dl>
                 </div>
-                <div v-for="classification in data.classifications" :key="classification.registry_id" class="flex flex-wrap gap-2 text-sm">
+                <div v-for="classification in data.classifications" :key="classification.registry_id" class="ui-wrap text-sm">
                     <b>{{ t('admin.references.kinds.isco_groups') }}</b>
                     {{ classification.name }}
                 </div>
@@ -71,11 +71,11 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                                     :label="displayName(language.current, 'language', translation.locale)" />
                                 <dl class="flex flex-wrap gap-x-4 gap-y-1">
                                     <UiRegion layout="actions">
-                                        <dt class="flex items-center gap-1 text-muted"><UiIcon name="lucide:tag" size="inline" />{{ t('common.ui.name') }}</dt>
+                                        <dt class="ui-row gap-1 text-muted"><UiIcon name="lucide:tag" size="inline" />{{ t('common.ui.name') }}</dt>
                                         <dd>{{ translation.label_source ? origin(translation.label_source) : t('admin.translations.noValue') }}</dd>
                                     </UiRegion>
                                     <UiRegion layout="actions">
-                                        <dt class="flex items-center gap-1 text-muted"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt>
+                                        <dt class="ui-row gap-1 text-muted"><UiIcon name="document" size="inline" />{{ t('editor.referenceDescription') }}</dt>
                                         <dd>{{ translation.description_source ? origin(translation.description_source) : t('admin.translations.noValue') }}</dd>
                                     </UiRegion>
                                 </dl>
@@ -84,7 +84,7 @@ const origin = (status: string) => t(status === 'unverified' ? 'common.status.un
                     </template>
                 </UiAccordion>
             </template>
-            <nav class="flex flex-wrap items-center gap-2" :aria-label="t('admin.taxonomy.context')">
+            <nav class="ui-cluster" :aria-label="t('admin.taxonomy.context')">
                 <UiButton v-if="catalog !== 'jobs' && jobs.includes(data.kind) && auth.can('admin.jobs')" icon="jobs" size="sm" variant="secondary"
                     :to="{ name: 'admin.jobs', query: { reference_id: entry } }">{{ t('navigation.admin.jobs') }}</UiButton>
                 <UiButton v-if="catalog !== 'candidates' && candidates.includes(data.kind) && auth.can('admin.candidates')" icon="candidates" size="sm" variant="secondary"

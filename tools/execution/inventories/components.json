@@ -234,6 +234,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/editors/UiEditorFields.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/feedback/AuthFeedback.vue",
     "kind": "Общий",
     "typed": false,
@@ -3379,6 +3385,12 @@
     ]
   },
   {
+    "path": "resources/js/modules/settings/sections/JobSectionComposer.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/settings/sections/SectionPreview.vue",
     "kind": "Модульный",
     "typed": true,
@@ -3586,6 +3598,12 @@
   },
   {
     "path": "resources/views/components/public/home-directories.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/public/home-guides.vue",
     "kind": "Серверный",
     "typed": false,
     "routes": []

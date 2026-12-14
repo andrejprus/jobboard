@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { PaginationList, PaginationListItem, PaginationNext, PaginationPrev, PaginationRoot } from 'reka-ui';
 import UiButton from '../ui/UiButton.vue';
 import { useComponentCopy } from '../copy';
 
@@ -17,13 +17,6 @@ const props = defineProps({
 });
 const emit = defineEmits(['update:page', 'change']);
 const copy = useComponentCopy();
-const pages = computed(() => {
-    const last = Math.max(1, props.lastPage);
-    const start = Math.max(1, Math.min(props.page - 1, last - 2));
-    const end = Math.min(last, Math.max(props.page + 1, 3));
-    const values = [...new Set([1, ...Array.from({ length: end - start + 1 }, (_, index) => start + index), last])];
-    return values.flatMap((page, index) => index > 0 && page - values[index - 1] > 1 ? [`gap-${page}`, page] : [page]);
-});
 
 function go(page) {
     if (props.disabled || props.loading || page < 1 || page > props.lastPage || page === props.page) return;
@@ -33,16 +26,24 @@ function go(page) {
 </script>
 
 <template>
-  <nav v-if="lastPage > 1" class="ui-pagination" :aria-label="label ?? copy.table.pagination" :aria-busy="loading || undefined">
-    <UiButton icon="back" variant="secondary" :size="size" :disabled="disabled || loading || page <= 1" @click="go(page - 1)">{{ previousLabel ?? copy.table.previous }}</UiButton>
+  <PaginationRoot v-if="lastPage > 1" as="nav" class="ui-pagination" :page="page" :items-per-page="1"
+    :total="lastPage" show-edges :disabled="disabled || loading" :aria-label="label ?? copy.table.pagination"
+    :aria-busy="loading || undefined" @update:page="go">
+    <PaginationPrev as-child>
+      <UiButton icon="back" variant="secondary" :size="size" :disabled="disabled || loading || page <= 1">{{ previousLabel ?? copy.table.previous }}</UiButton>
+    </PaginationPrev>
     <span v-if="compact" class="text-sm text-secondary">{{ copy.table.page(page, lastPage) }}</span>
-    <template v-else>
-      <template v-for="item in pages" :key="item">
-        <span v-if="typeof item === 'string'" aria-hidden="true">…</span>
-        <UiButton icon="document" v-else variant="ghost" :size="size" :aria-label="pageLabel?.(item) ?? copy.table.page(item, lastPage)" :aria-current="item === page ? 'page' : undefined"
-          :disabled="disabled || loading" @click="go(item)">{{ copy.table.number(item) }}</UiButton>
+    <PaginationList v-else v-slot="{ items }" class="contents">
+      <template v-for="(item, index) in items" :key="item.value ?? 'gap-' + index">
+        <span v-if="item.type === 'ellipsis'" aria-hidden="true">…</span>
+        <PaginationListItem v-else as-child :value="item.value">
+          <UiButton icon="document" variant="ghost" :size="size" :aria-label="pageLabel?.(item.value) ?? copy.table.page(item.value, lastPage)"
+            :disabled="disabled || loading">{{ copy.table.number(item.value) }}</UiButton>
+        </PaginationListItem>
       </template>
-    </template>
-    <UiButton icon="forward" variant="secondary" :size="size" :disabled="disabled || loading || page >= lastPage" @click="go(page + 1)">{{ nextLabel ?? copy.table.next }}</UiButton>
-  </nav>
+    </PaginationList>
+    <PaginationNext as-child>
+      <UiButton icon="forward" variant="secondary" :size="size" :disabled="disabled || loading || page >= lastPage">{{ nextLabel ?? copy.table.next }}</UiButton>
+    </PaginationNext>
+  </PaginationRoot>
 </template>

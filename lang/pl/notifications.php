@@ -28,6 +28,7 @@ return [
         'link_help' => 'Jeśli przycisk „:action” nie działa, skopiuj poniższy link i wklej go w przeglądarce:',
     ],
     'verify_email' => [
+        'expiry' => 'Link jest ważny do :time.',
         'subject' => 'Potwierdź swój adres e-mail',
         'instructions' => 'Kliknij poniższy przycisk, aby potwierdzić adres e-mail.',
         'action' => 'Potwierdź adres e-mail',

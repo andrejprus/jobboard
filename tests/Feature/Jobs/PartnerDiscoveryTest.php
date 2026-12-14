@@ -169,6 +169,22 @@ final class PartnerDiscoveryTest extends TestCase
         $this->getJson(self::API.'professions/'.$role->id)->assertNotFound();
     }
 
+    public function test_ten_home_city_shortcuts_can_come_entirely_from_partner_listings(): void
+    {
+        $region = $this->lund->region;
+        foreach (range(1, 11) as $index) {
+            $city = $this->geographicCity($region, 'Town '.$index);
+            $this->offer($city, 500 + $index);
+        }
+        $this->offer($city, 512);
+
+        $data = $this->getJson('/api/v1/public/home')->assertOk()->assertJsonCount(10, 'data.cities')
+            ->json('data.cities');
+        $this->assertSame($city->id, $data[0]['city_id']);
+        $this->assertSame(2, $data[0]['jobs_count']);
+        $this->assertCount(10, array_unique(array_column($data, 'city_id')));
+    }
+
     public function test_home_counts_active_sources_once_and_reflects_withdrawal_and_expiry(): void
     {
         $category = app(ReferenceCatalog::class)->write('categories', null, ['name' => 'Manufacturing']);

@@ -58,7 +58,7 @@ function showPreview(event: MouseEvent) {
 
 <template>
   <article class="min-w-0 space-y-4 rounded-lg border bg-surface p-4 sm:p-5" :class="previewing ? 'border-primary ring-1 ring-primary' : 'border-subtle'">
-    <div class="flex min-w-0 items-center gap-3">
+    <div class="ui-row min-w-0 gap-3">
       <UiAvatar :src="profileText('avatar_url') || profileText('avatar')" :name="candidate.name" size="lg" decorative />
       <div class="min-w-0 flex-1 wrap-anywhere">
         <h3 class="text-card-title font-semibold">
@@ -89,7 +89,7 @@ function showPreview(event: MouseEvent) {
     </dl>
 
     <p v-if="matched.size" class="text-sm text-secondary">{{ t('components.ui.value1-matched-skills', undefined, { value1: matched.size }) }}</p>
-    <ul v-if="skills.length" class="flex flex-wrap gap-2" :aria-label="t('common.ui.skills')">
+    <ul v-if="skills.length" class="ui-wrap" :aria-label="t('common.ui.skills')">
       <li v-for="skill in skills" :key="skill.id">
         <UiBadge :variant="matched.has(skill.id) ? 'info' : 'neutral'" class="wrap-anywhere">
           <UiIcon v-if="matched.has(skill.id)" name="confirm" size="inline" />{{ skill.name }}

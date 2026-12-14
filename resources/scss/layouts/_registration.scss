@@ -2,8 +2,10 @@
 
 .registration-overview {
   --choice-inset: clamp(var(--ui-space-4), 2.2vw, var(--ui-space-8));
-  --choice-rule: var(--ui-border-width) solid var(--ui-color-border);
-  @include ui.grid(space-6);
+  --choice-rule: #{ui.$border};
+  --page-row-gap: var(--ui-space-6);
+  @include ui.grid;
+  gap: var(--page-row-gap);
   overflow-wrap: anywhere;
 }
 
@@ -18,13 +20,17 @@
   > :first-child { flex: 1 1 var(--ui-auth-width); }
 }
 
-.registration-signin {
-  @include ui.secondary-text;
-}
+.registration-signin,
+.registration-summary { @include ui.secondary-text; }
 
 .registration-choices,
 .registration-overview .registration-help {
   @include ui.single-column(space-4);
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ui-space-6);
+  }
 }
 
 .registration-choices {
@@ -48,7 +54,6 @@
   padding: var(--choice-inset);
   border: var(--choice-rule);
   border-radius: var(--ui-radius-xl);
-  background: var(--ui-color-surface);
 }
 
 .registration-option {
@@ -79,18 +84,19 @@
 }
 
 // Две миниатюры используют местные значки профиля, организации, поиска и команды.
+.registration-art,
+.role-emblem { @include ui.centered-grid; }
+
 .registration-art {
   position: relative;
   flex: none;
-  @include ui.centered-grid;
   font-size: clamp(var(--ui-font-secondary), 1.24vw, var(--ui-font-card));
   inline-size: 8em;
   block-size: 6.5em;
   color: var(--role-accent);
 
   &::before {
-    content: '';
-    position: absolute;
+    @include ui.decoration;
     inset: 4% 2%;
     border-radius: 50%;
     background: color-mix(in srgb, currentColor 8%, transparent);
@@ -126,7 +132,6 @@
   position: absolute;
   inset-inline-end: 0.3em;
   inset-block-end: 0;
-  @include ui.centered-grid;
   inline-size: 2.9em;
   aspect-ratio: 1;
   background: var(--role-fill);
@@ -145,7 +150,7 @@
 
 .registration-summary {
   gap: var(--ui-space-4);
-  @include ui.secondary-text;
+  background: var(--ui-color-surface);
   line-height: var(--ui-line-form);
 
   li {
@@ -174,12 +179,6 @@
 }
 
 @media (width >= 48rem) {
-  .registration-choices,
-  .registration-overview .registration-help {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--ui-space-6);
-  }
-
   .registration-choices { row-gap: 0; }
 
   .registration-pitch > :first-child {
@@ -212,7 +211,7 @@
 }
 
 @media (width < 40rem) {
-  .registration-overview { gap: var(--ui-space-4); }
+  .registration-overview { --page-row-gap: var(--ui-space-4); }
   .registration-intro h1.ui-heading { font-size: var(--ui-font-section); }
   .registration-signin { justify-content: space-between; inline-size: 100%; }
   .registration-option { gap: var(--ui-space-3); }

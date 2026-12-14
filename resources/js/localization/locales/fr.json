@@ -1394,6 +1394,7 @@
     "auth.emailVerified": "Adresse e-mail vérifiée",
     "auth.verificationComplete": "Votre adresse e-mail a bien été vérifiée.",
     "auth.verifyEmail": "Vérifiez votre adresse e-mail",
+    "auth.verificationFailed": "Votre compte a été créé, mais l’envoi du courriel de vérification a échoué. Essayez de le renvoyer.",
     "auth.checkEmail": "Consultez la boîte de réception de {email} pour ouvrir le lien de vérification.",
     "auth.resend": "Renvoyer l’e-mail de vérification",
     "auth.continue": "Accéder à votre espace",

@@ -80,7 +80,7 @@ watch(() => [props.row.key, props.row.locale], () => { page.value = 1; }, { flus
       <template v-else>
         <ul class="space-y-3">
           <li v-for="entry in glossary.data.value.data" :key="entry.id" class="space-y-2 border-b border-subtle pb-3 last:border-0 last:pb-0">
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="ui-cluster">
               <bdi :lang="entry.source_locale" class="wrap-anywhere font-medium">{{ entry.source_term }}</bdi>
               <UiBadge v-if="entry.is_required" variant="info">{{ t('translations.settings.terminology.required_term') }}</UiBadge>
             </div>

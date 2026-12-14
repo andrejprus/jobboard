@@ -78,15 +78,15 @@ const openings = computed(() => formatNumber(props.company.jobs_count, {}, langu
         </div>
         <dl class="flex flex-wrap items-start gap-x-8 gap-y-3 border-t border-subtle bg-surface-muted px-4 py-4 text-sm sm:px-6 lg:px-8">
             <div v-if="profile?.industry" class="min-w-0 space-y-1">
-                <dt class="flex items-center gap-2 text-secondary"><UiIcon name="category" />{{ t('company.editor.field.industry') }}</dt>
+                <dt class="ui-row text-secondary"><UiIcon name="category" />{{ t('company.editor.field.industry') }}</dt>
                 <dd class="font-semibold text-strong wrap-anywhere">{{ profile.industry }}</dd>
             </div>
             <div v-if="size" class="min-w-0 space-y-1">
-                <dt class="flex items-center gap-2 text-secondary"><UiIcon name="team" />{{ t('company.editor.field.size') }}</dt>
+                <dt class="ui-row text-secondary"><UiIcon name="team" />{{ t('company.editor.field.size') }}</dt>
                 <dd class="font-semibold text-strong wrap-anywhere">{{ size }}</dd>
             </div>
             <div class="space-y-1">
-                <dt class="flex items-center gap-2 text-secondary"><UiIcon name="jobs" />{{ t('company.public.jobs') }}</dt>
+                <dt class="ui-row text-secondary"><UiIcon name="jobs" />{{ t('company.public.jobs') }}</dt>
                 <dd class="font-semibold text-strong tabular-nums">{{ openings }}</dd>
             </div>
         </dl>

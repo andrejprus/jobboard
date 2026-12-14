@@ -126,7 +126,7 @@ async function submit() {
       {{ open ? t('media.documents.close') : t('media.documents.open') }}
     </UiButton>
     <section v-show="open" :id="panelId" class="min-w-0 space-y-3" :aria-labelledby="headingId" :aria-busy="loading || undefined">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="ui-split">
         <div ref="heading" tabindex="-1">
           <UiHeading as="h3" :id="headingId">{{ t('media.documents.title') }}</UiHeading>
         </div>

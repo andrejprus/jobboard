@@ -7,5 +7,5 @@
   background: var(--ui-color-selected-bg);
   font-weight: var(--ui-weight-semibold);
 }
-.ui-command-option[aria-disabled='true'] { color: var(--ui-color-text-muted); cursor: not-allowed; }
+.ui-command-option[aria-disabled='true'] { @include ui.disabled-option; }
 .ui-command-option small, .ui-command-empty { @include ui.secondary-text; }

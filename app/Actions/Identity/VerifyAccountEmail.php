@@ -34,7 +34,7 @@ final class VerifyAccountEmail
         $user = User::query()->find($id);
         abort_unless($user && ! $user->isBlocked() && hash_equals(sha1($user->getEmailForVerification()), $hash), 403);
 
-        $changed = User::query()->whereKey($id)->where('email', $user->email)->whereNull('blocked_at')->whereNull('email_verified_at')
+        $changed = User::query()->whereKey($id)->where('email', $user->email)->accountAvailable()->whereNull('email_verified_at')
             ->update(['email_verified_at' => now()]);
 
         if ($changed === 1) {

@@ -1,35 +1,48 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ToolbarButton, ToolbarRoot } from 'reka-ui';
+import { computed, nextTick } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import SettingsSection from '@/components/layouts/SettingsSection.vue';
 import { useLanguageStore } from '@/stores/language';
 import type { JobDetailSectionLayout } from '@/types/openapi.generated';
-import { sectionIcon, sectionLabel } from './sectionPresentation';
+import { buildJobSections, type JobSectionKey } from './sectionPresentation';
 
 const props = defineProps<{ sections: JobDetailSectionLayout['sections']; saving: boolean }>();
+const emit = defineEmits<{ select: [key: JobSectionKey]; restore: [] }>();
 const { text: t } = useLanguageStore();
-const visible = computed(() => props.sections.filter(section => section.visible));
+const visible = computed(() => buildJobSections(props.sections.filter(section => section.visible).map(section => section.key)));
 
-function focusSection(key: string) {
-    const row = document.querySelector<HTMLElement>('[data-section-key="' + CSS.escape(key) + '"]');
-    row?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
-    row?.scrollIntoView({ block: 'center' });
+function restore() {
+    emit('restore');
+    void nextTick(() => {
+        const [first] = visible.value;
+        if (first) emit('select', first.key);
+    });
 }
 </script>
 
 <template>
-    <SettingsSection class="settings-preview" :title="t('common.ui.preview')" data-test="section-preview">
-        <div class="settings-totals">
-            <UiIcon name="view" size="inline" decorative />
+    <SettingsSection class="settings-preview" icon="view" :title="t('common.ui.preview')" data-test="section-preview">
+        <div class="settings-totals" aria-live="polite" aria-atomic="true">
             <strong>{{ visible.length }} / {{ sections.length }}</strong>
             <span class="ms-auto">{{ t('jobForm.choice.hidden') }} · {{ sections.length - visible.length }}</span>
         </div>
-        <ol v-if="visible.length" class="grid gap-1" role="list">
-            <li v-for="section in visible" :key="section.key">
-                <UiButton :icon="sectionIcon(section.key)" variant="ghost" size="sm" :disabled="saving"
-                    @click="focusSection(section.key)">{{ t(sectionLabel(section.key)) }}</UiButton>
-            </li>
-        </ol>
+        <ToolbarRoot v-if="visible.length" orientation="vertical" :aria-label="t('common.ui.preview')">
+            <ol class="grid gap-1" role="list">
+                <li v-for="(section, index) in visible" :key="section.key">
+                    <ToolbarButton as-child :disabled="saving">
+                        <UiButton :icon="section.icon" variant="ghost" :disabled="saving" @click="emit('select', section.key)">
+                            <span class="min-w-0">{{ t(section.label) }}</span>
+                            <template #trailing>
+                                <span class="settings-preview-position" aria-hidden="true">{{ index + 1 }}</span>
+                            </template>
+                        </UiButton>
+                    </ToolbarButton>
+                </li>
+            </ol>
+        </ToolbarRoot>
+        <UiButton v-else icon="history" variant="secondary" :disabled="saving" @click="restore">
+            {{ t('platform_sections.restore') }}
+        </UiButton>
     </SettingsSection>
 </template>

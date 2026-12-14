@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -24,15 +25,14 @@ const { text: t } = useLanguageStore();
       <li v-for="change in history" :key="change.id" class="py-2">
         {{ change.action.replaceAll('.', ' ') }} · {{ formatDate(change.created_at) }}
         <span v-if="change.actor_id" class="text-muted"> {{ t('employer.ui.account-value1', undefined, { value1: (change.actor_id) }) }}</span>
-        <details v-if="Object.keys(change.meta?.after ?? {}).length" class="mt-1 text-secondary">
-          <summary class="cursor-pointer">{{ t('employer.ui.changed-fields') }}</summary>
+        <UiDisclosure v-if="Object.keys(change.meta?.after ?? {}).length" class="mt-1 text-secondary" summary-class="cursor-pointer" :summary="t('employer.ui.changed-fields')">
           <dl class="mt-2 space-y-2 pl-3">
             <div v-for="(value, key) in change.meta?.after" :key="key">
               <dt class="font-medium"><UiIcon :name="fieldIcon(key)" class="me-1" decorative /> {{ humanize(key) }}</dt>
               <dd class="break-words whitespace-pre-wrap text-secondary">{{ t('employer.ui.previous-value1-updated-value2', undefined, { value1: (change.meta?.before?.[key] ?? '—'), value2: (value ?? '—') }) }}</dd>
             </div>
           </dl>
-        </details>
+        </UiDisclosure>
         <p v-else-if="change.meta?.fields?.length" class="mt-1 text-secondary">{{ change.meta.fields.map(humanize).join(', ') }}</p>
       </li>
     </ol>

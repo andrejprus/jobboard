@@ -9,7 +9,7 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
     <PublicBody :content="content" />
     <PublicEurope v-if="content.europe" :groups="content.europe" :labels="labels" :lang="lang" />
 
-    <div v-if="content.about" class="flex flex-wrap gap-3">
+    <div v-if="content.about" class="ui-wrap gap-3">
       <PortalRegistrationActions
         v-if="guest()"
         :lang="lang"
@@ -59,6 +59,7 @@ defineProps(['content', 'lang', 'labels', 'androidRelease']);
       :nodes="count(content.letters ?? []) ? [] : (content.nodes ?? [])"
       :lang="lang"
     />
+    <PublicHomeGuides v-if="content.home" :labels="labels" :lang="lang" />
     <PublicPagination
       v-if="(finalPage(content.pagination) ?? content.lastPage ?? 1) > 1"
       :path="content.path"

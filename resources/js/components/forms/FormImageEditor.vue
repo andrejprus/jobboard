@@ -126,7 +126,7 @@ async function apply() {
             </div>
             <p :id="hintId" class="form-description">{{ t('components.files.cropKeyboardHelp') }}</p>
             <p v-if="!ready && !error" role="status" class="form-description">{{ t('common.ui.loading') }}</p>
-            <div v-if="ready" class="flex flex-wrap items-center gap-3">
+            <div v-if="ready" class="ui-cluster gap-3">
                 <InputActionButton action="rotate_image" :disabled="busy" @click="rotate" />
                 <FormCheckbox icon="photo" :model-value="square" :label="t('components.files.squareCrop')" :disabled="busy" @update:model-value="useSquare" />
             </div>

@@ -114,7 +114,7 @@ function remove(name: keyof CompanyDirectorySelection) {
         <div id="company-directory-advanced" v-show="advanced">
             <CompanyAdvancedFilters v-if="advanced" v-model="draft" :errors="errors" />
         </div>
-        <ul v-if="chips.length" class="flex flex-wrap gap-2">
+        <ul v-if="chips.length" class="ui-wrap">
             <li v-for="chip in chips" :key="chip.name">
                 <UiButton icon="close" size="sm" variant="secondary" :aria-description="t('company.directory.removeFilter', undefined, { filter: chip.label })" @click="remove(chip.name)">
                     {{ chip.label }}

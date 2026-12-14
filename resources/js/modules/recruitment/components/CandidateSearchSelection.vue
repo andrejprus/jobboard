@@ -94,7 +94,7 @@ onScopeDispose(() => lookup?.abort());
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="ui-cluster">
     <span v-if="ids.length" role="status" class="text-sm text-secondary">{{ t('candidate.search.selected', undefined, { count: ids.length }) }}</span>
     <UiButton icon="comparison" variant="secondary" :disabled="ids.length < 2" @click="compare">{{ t('candidate.search.compare') }}</UiButton>
     <UiButton icon="add" variant="secondary" :disabled="!ids.length" @click="openLists()">{{ t('candidate.search.addToList') }}</UiButton>

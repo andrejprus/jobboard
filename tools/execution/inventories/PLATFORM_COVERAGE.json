@@ -364,7 +364,7 @@
     {
       "module": "server-views",
       "pages": 0,
-      "components": 60,
+      "components": 61,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -373,7 +373,7 @@
     {
       "module": "settings",
       "pages": 3,
-      "components": 17,
+      "components": 18,
       "apiOperations": 22,
       "factories": 2,
       "translatedEnums": 1,
@@ -382,7 +382,7 @@
     {
       "module": "shared",
       "pages": 0,
-      "components": 182,
+      "components": 183,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -491,7 +491,7 @@
       "key": "api-schemas",
       "label": "Схема ответа в core.json",
       "unit": "Зарегистрированные операции API",
-      "numerator": 266,
+      "numerator": 270,
       "denominator": 506
     },
     {

@@ -67,14 +67,14 @@ const answers = computed(() => Array.isArray(props.application.answers)
       </template>
       <template v-if="profile.skills.length">
         <UiHeading as="h4" class="font-medium text-strong">{{ t('common.ui.skills') }}</UiHeading>
-        <ul class="flex flex-wrap gap-2">
+        <ul class="ui-wrap">
           <li v-for="skill in profile.skills" :key="skill.id"><UiBadge class="wrap-anywhere">{{ skill.name }}</UiBadge></li>
         </ul>
       </template>
     </section>
 
     <section :class="panel" class="ui-section-flow wrap-anywhere">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="ui-split">
         <UiHeading as="h3" class="font-semibold text-strong">{{ t('candidate.dashboard.upcomingInterviews') }}</UiHeading>
         <UiButton icon="calendar" :to="calendar" variant="ghost" size="sm">{{ t('navigation.employer.calendar') }}</UiButton>
       </div>

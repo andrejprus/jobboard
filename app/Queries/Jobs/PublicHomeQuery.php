@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 final readonly class PublicHomeQuery
 {
+    private const DIRECTORY_SIZE = 10;
+
     public function __construct(
         private JobQuery $jobs,
         private CompanyCatalog $companies,
@@ -37,7 +39,7 @@ final readonly class PublicHomeQuery
         $totals = $occupations['categories'];
         $professions = [];
         if ($localTotal > 0 || $occupations['professions']) {
-            $roles = $this->discovery->popularProfessions($countJobs, $occupations['professions'], size: 6);
+            $roles = $this->discovery->popularProfessions($countJobs, $occupations['professions'], size: self::DIRECTORY_SIZE);
             $legacy = $localTotal > 0 ? $this->legacyCounts($available, $roles->modelKeys()) : [];
             $professions = $roles->map(static fn (ReferenceEntry $profession): array => [
                 'id' => (int) $profession->id,
@@ -49,7 +51,7 @@ final readonly class PublicHomeQuery
             ->with('referenceEntry:id,kind,native_id,labels,icon_code,default_icon_code')
             ->where(static fn (Builder $rows) => $rows->whereHas('listedJobs', $countJobs)->orWhereIn('id', array_keys($totals)))
             ->withCount(['listedJobs as jobs_count' => $countJobs]);
-        $categories = ExternalVacancyCounts::top($query, $totals, 6)
+        $categories = ExternalVacancyCounts::top($query, $totals, self::DIRECTORY_SIZE)
             ->map(static function (Category $category) use ($locale, $fallback): array {
                 $reference = $category->getRelation('referenceEntry') ?? $category;
 
@@ -72,16 +74,16 @@ final readonly class PublicHomeQuery
             ->select('city as name', 'country')->withCount(['jobsInSameCity as jobs_count' => $sameLocation])
             ->whereDoesntHave('jobsInSameCity', fn (Builder $jobs) => $sameLocation($jobs)
                 ->whereColumn($jobs->getModel()->getQualifiedKeyName(), '<', $listing->getQualifiedKeyName()))
-            ->orderByDesc('jobs_count')->orderBy('city')->orderBy('country')->limit(8)->get();
+            ->orderByDesc('jobs_count')->orderBy('city')->orderBy('country')->limit(self::DIRECTORY_SIZE)->get();
 
         $places = $this->counts->places(JobDiscoveryKind::Cities);
         if ($places) {
-            $linked = $this->geography->popularCities($countJobs, $places)
+            $linked = $this->geography->popularCities($countJobs, $places, self::DIRECTORY_SIZE)
                 ->map(static fn ($city) => ['name' => $city->name, 'country' => $city->getAttribute('country_code'),
                     'city_id' => $city->id, 'region_id' => $city->region_id, 'jobs_count' => $city->getAttribute('jobs_count')]);
             $known = $linked->map(static fn ($city) => $city['country'].'|'.$city['name'])->flip();
             $cities = $linked->concat($cities->reject(static fn ($city) => $known->has($city->country.'|'.$city->getAttribute('name'))))
-                ->sortByDesc('jobs_count')->take(8)->values();
+                ->sortByDesc('jobs_count')->take(self::DIRECTORY_SIZE)->values();
         }
         $partners = $this->partners->page([], 1, 3);
         $external = $this->external->page([], 1, 3);

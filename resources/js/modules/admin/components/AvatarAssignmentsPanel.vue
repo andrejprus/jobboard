@@ -125,7 +125,7 @@ onMounted(accounts.load);
       <ul class="grid gap-3 lg:grid-cols-2" :aria-label="t('admin.avatar-media.assignments')">
         <li v-for="account in accounts.data.value" :key="account.id"
           class="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg border border-control bg-surface p-3">
-          <div class="flex min-w-0 items-center gap-3">
+          <div class="ui-row min-w-0 gap-3">
             <UiAvatar :name="account.name" :src="account.avatar?.preview_url ?? ''" :size="48" decorative />
             <div class="min-w-0 wrap-anywhere">
               <p class="text-sm font-semibold text-strong">{{ account.name }}</p>
@@ -142,7 +142,7 @@ onMounted(accounts.load);
       <div v-if="editing" class="ui-editor-form">
         <UiAlert v-if="assignmentError" variant="danger" :message="assignmentError" announce />
         <UiRegion layout="toolbar">
-          <div class="flex min-w-0 items-center gap-3">
+          <div class="ui-row min-w-0 gap-3">
             <UiAvatar :name="editing.name" :src="selection?.preview_url ?? ''" :size="64" decorative />
             <p class="min-w-0 wrap-anywhere text-sm">
               <span v-if="!changed" class="block text-secondary">{{ t('admin.avatar-media.current') }}</span>

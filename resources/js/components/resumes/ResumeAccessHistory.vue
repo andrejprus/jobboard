@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { onBeforeUnmount, ref } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -49,8 +50,7 @@ onBeforeUnmount(() => request?.abort());
 </script>
 
 <template>
-    <details class="text-secondary" @toggle="open">
-        <summary class="cursor-pointer">{{ t('resumes.ui.value1-previews-value2-downloads', undefined, { value1: views, value2: downloads }) }}</summary>
+    <UiDisclosure class="text-secondary" @toggle="open" summary-class="cursor-pointer" :summary="t('resumes.ui.value1-previews-value2-downloads', undefined, { value1: views, value2: downloads })">
         <UiLoadingState v-if="loading" :layout="loaded ? 'inline' : 'panel'" :label="t('common.ui.loading')" />
         <div v-if="failed" class="my-2 flex flex-wrap items-center gap-2">
             <p role="alert">{{ t('resumes.history.loadError') }}</p>
@@ -69,5 +69,5 @@ onBeforeUnmount(() => request?.abort());
             <UiButton icon="forward" v-if="next" variant="secondary" size="sm" :disabled="loading"
                 @click="load(next, page + 1)">{{ t('resumes.history.older') }}</UiButton>
         </div>
-    </details>
+    </UiDisclosure>
 </template>

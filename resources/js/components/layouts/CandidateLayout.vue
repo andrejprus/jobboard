@@ -79,7 +79,7 @@ const breadcrumbs = computed(() => workspaceBreadcrumbs(route, { sections: secti
             <NavigationLink :to="item.to"
               class="candidate-bottombar__link workspace-nav-link relative flex h-full min-h-11 items-center justify-center px-1 py-1 text-xs"
               :aria-current="isActive(item) ? 'page' : undefined" :data-item="item.id">
-              <span class="flex min-w-0 items-center gap-1">
+              <span class="ui-row min-w-0 gap-1">
                 <UiIcon :name="item.icon" size="inline" />
                 <span class="min-w-0 text-start leading-tight wrap-anywhere">{{ language.text(item.mobileLabelKey) }}</span>
               </span>
@@ -92,7 +92,7 @@ const breadcrumbs = computed(() => workspaceBreadcrumbs(route, { sections: secti
           <li ref="moreRoot" class="col-span-2 min-w-0 border-s border-subtle sm:col-span-1">
             <UiButton unstyled :ref="el => { moreToggle = el && '$el' in el ? el.$el : null }" type="button" class="flex h-full min-h-11 w-full items-center justify-center px-2 py-1 text-xs font-medium text-info"
               :class="{ 'bg-info-surface': moreTabs.some(isActive) }" :aria-expanded="moreOpen" aria-controls="candidate-more-menu" @click="flipMore()">
-              <span class="flex min-w-0 items-center gap-1">
+              <span class="ui-row min-w-0 gap-1">
                 <UiIcon name="expand" size="inline" class="rotate-180" />
                 <span class="min-w-0 text-start leading-tight wrap-anywhere">{{ language.text('navigation.candidate.more') }}</span>
               </span>

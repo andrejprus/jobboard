@@ -63,7 +63,7 @@ watch([selected, () => props.profession, () => props.specialization, () => langu
                 <p v-if="aliases.length" class="text-sm text-secondary">
                     <strong>{{ t('jobs.discovery.aliases') }}</strong> · {{ aliases.join(', ') }}
                 </p>
-                <ul v-if="profile.paths?.length" class="flex flex-wrap gap-2" role="list">
+                <ul v-if="profile.paths?.length" class="ui-wrap" role="list">
                     <li v-for="path in profile.paths" :key="path.subcategory_id ?? path.category_key" class="min-w-0">
                         <UiButton icon="category" variant="secondary" size="sm"
                             :to="discoveryLink('categories', localeQuery, path.subcategory_id
@@ -76,7 +76,7 @@ watch([selected, () => props.profession, () => props.specialization, () => langu
                 <div v-if="skills.length" class="grid gap-4 md:grid-cols-2">
                     <div v-for="group in skills" :key="group.title" class="space-y-2">
                         <UiHeading as="h4">{{ group.title }}</UiHeading>
-                        <ul class="flex flex-wrap gap-2 text-sm" role="list">
+                        <ul class="ui-wrap text-sm" role="list">
                             <li v-for="entry in group.items" :key="entry.id" class="rounded-md bg-surface-muted px-2 py-1">{{ entry.name }}</li>
                         </ul>
                     </div>

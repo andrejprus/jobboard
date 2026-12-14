@@ -1,4 +1,5 @@
 <script setup>
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -41,7 +42,7 @@ const typeByFormat = {
 
 <template>
     <div class="min-w-0 space-y-4 p-4">
-        <div class="flex items-center gap-3">
+        <div class="ui-row gap-3">
             <UiAvatar :name="partner.name ?? uiText('messages.contact')" :src="safeAvatar(partner.avatar_url ?? partner.avatar)" size="md" decorative />
             <div class="min-w-0">
                 <h3 class="wrap-anywhere font-semibold text-strong">{{ partner.name || uiText('messages.contact') }}</h3>
@@ -64,15 +65,14 @@ const typeByFormat = {
             <UiButton v-if="role === 'employer' && application.id" icon="resume" variant="secondary" size="sm" :to="{ name: 'employer.applications.show', params: { id: application.id }, query }">{{ uiText('messages.ui.open-application') }}</UiButton>
             <UiButton v-else-if="role === 'candidate' && application.id" icon="resume" variant="secondary" size="sm" :to="{ name: 'candidate.applications', query: { application_id: application.id } }">{{ uiText('navigation.candidate.applications') }}</UiButton>
             <p class="wrap-anywhere text-sm text-secondary">{{ [statusLabel(application.status), dateTime(application.created_at)].filter(Boolean).join(' · ') }}</p>
-            <details v-if="application.history?.length" class="text-sm text-secondary">
-                <summary class="cursor-pointer font-medium text-strong">{{ uiText('messages.ui.application-history') }}</summary>
+            <UiDisclosure v-if="application.history?.length" class="text-sm text-secondary" summary-class="cursor-pointer font-medium text-strong" :summary="uiText('messages.ui.application-history')">
                 <ol class="mt-2 space-y-2">
                     <li v-for="(change, index) in application.history" :key="index">
                         <span class="wrap-anywhere font-medium text-strong">{{ statusLabel(change.status) }}</span>
                         <time class="block" :datetime="change.created_at">{{ dateTime(change.created_at) }}</time>
                     </li>
                 </ol>
-            </details>
+            </UiDisclosure>
         </section>
         <section v-if="application?.interviews?.length" class="space-y-2 border-t border-subtle pt-3">
             <h3 class="text-card-title text-strong">{{ uiText('navigation.candidate.interviews') }}</h3>

@@ -36,6 +36,5 @@ html:has(.candidate-search) {
   position: sticky;
   inset-block-start: calc(var(--ui-workspace-topbar-height) + var(--ui-space-4));
   max-block-size: calc(var(--ui-available-block-size) - var(--ui-workspace-topbar-height) - 2 * var(--ui-space-4));
-  overflow: auto;
-  overscroll-behavior: contain;
+  @include ui.scroll-area;
 }

@@ -1,20 +1,20 @@
+@use '../abstracts/mixins' as ui;
+
 .admin-catalog-tabs {
   min-inline-size: 0;
 
   .ui-tab-list {
+    @include ui.frame;
     gap: var(--ui-space-1);
     padding: var(--ui-space-1);
-    border: var(--ui-border-width) solid var(--ui-color-border);
-    border-radius: var(--ui-radius-lg);
     background: var(--ui-color-surface-muted);
   }
 
   .ui-tab {
+    @include ui.wrap-content;
     border: var(--ui-border-width) solid transparent;
     border-radius: var(--ui-radius-md);
-    min-inline-size: 0;
     max-inline-size: 100%;
-    overflow-wrap: anywhere;
     justify-content: flex-start;
 
     &:not(:disabled):hover { background: var(--ui-color-surface); }
@@ -61,7 +61,7 @@
 
   > section,
   > form {
-    border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-start: ui.$border;
     padding-block-start: var(--ui-space-4);
   }
 

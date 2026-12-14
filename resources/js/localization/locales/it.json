@@ -1394,6 +1394,7 @@
     "auth.emailVerified": "Indirizzo e-mail verificato",
     "auth.verificationComplete": "La verifica del tuo indirizzo e-mail è stata completata.",
     "auth.verifyEmail": "Verifica il tuo indirizzo e-mail",
+    "auth.verificationFailed": "Il tuo account è stato creato, ma non è stato possibile inviare l’email di verifica. Prova a inviarla di nuovo.",
     "auth.checkEmail": "Cerca il link di verifica inviato a {email}.",
     "auth.resend": "Invia di nuovo l’e-mail di verifica",
     "auth.continue": "Vai alla tua area riservata",

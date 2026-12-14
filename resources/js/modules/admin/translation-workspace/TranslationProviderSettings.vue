@@ -101,7 +101,7 @@ onScopeDispose(() => cancellation.abort());
       <StateBlock v-if="loading" state="loading" />
       <StateBlock v-else-if="!settings" state="error" :message="failure" :action-label="t('common.retry')" @action="load" />
       <template v-else>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="ui-cluster">
           <UiBadge :variant="settings.enabled ? 'success' : 'neutral'">
             {{ t(settings.enabled ? 'admin.ui.enabled' : 'admin.ui.disabled') }}
           </UiBadge>

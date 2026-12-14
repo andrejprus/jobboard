@@ -100,7 +100,7 @@ function updateLocation(input: string) {
                     <UiCountryFlag :code="countryCode(place) ?? current?.country"><UiIcon name="location" size="inline" /></UiCountryFlag>
                 </template>
                 <template #option="{ option }">
-                    <span class="flex min-w-0 items-center gap-2"><UiCountryFlag :code="countryCode(option.place)" /><span class="min-w-0 wrap-anywhere">{{ option.label }}</span></span>
+                    <span class="ui-row min-w-0"><UiCountryFlag :code="countryCode(option.place)" /><span class="min-w-0 wrap-anywhere">{{ option.label }}</span></span>
                 </template>
                 <template #empty>
                     {{ t(loading ? 'jobs.search.loading' : failed ? 'common.reference.unavailable' : 'home.search.noLocations') }}

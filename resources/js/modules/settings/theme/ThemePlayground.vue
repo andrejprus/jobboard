@@ -54,7 +54,7 @@ const selectedIds = computed({
           <UiHeading as="p" size="sm" data-test="theme-playground-card-heading">{{ t('platform_theme.playground.vacancies') }}</UiHeading>
           <UiText tone="secondary" data-test="theme-playground-body-text">{{ t('platform_theme.playground.help') }}</UiText>
         </div>
-        <div class="flex flex-wrap gap-3">
+        <div class="ui-wrap gap-3">
           <FormField icon="search" class="min-w-0 grow" :label="t('common.fields.search')" :disabled="props.state === 'disabled'"
             :error="props.state === 'error' ? t('platform_theme.playground.search_error') : undefined">
             <FormSearchInput v-model="keyword" maxlength="120" />

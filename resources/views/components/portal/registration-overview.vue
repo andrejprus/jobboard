@@ -6,7 +6,7 @@ defineProps(['roles', 'labels', 'lang', 'target', 'breadcrumbs']);
   <LayoutsPage :breadcrumbs="breadcrumbs" id="portal-page-content" class="ui-container registration-overview py-8" data-size="page" data-padded="true">
     <header class="registration-intro">
       <div>
-        <div class="flex items-center gap-3">
+        <div class="ui-row gap-3">
           <span class="auth-panel-icon"><LucideIcon name="register" :size="24" /></span>
           <h1 class="ui-heading min-w-0 text-balance" data-size="xl">{{ labels['auth.registerTitle'] }}</h1>
         </div>

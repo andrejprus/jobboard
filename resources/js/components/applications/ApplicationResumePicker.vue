@@ -48,7 +48,7 @@ watch(version, (selected) => {
         <UiLoadingState v-if="loading" :layout="resumes.length ? 'inline' : 'panel'" :label="t('common.ui.loading')">
             <template #skeleton><UiSkeleton shape="control" /></template>
         </UiLoadingState>
-        <div v-if="lookupError" class="flex flex-wrap items-center gap-2">
+        <div v-if="lookupError" class="ui-cluster">
             <p role="alert" class="text-sm text-danger">{{ lookupError }}</p>
             <UiButton icon="refresh" variant="secondary" :disabled="disabled" @click="emit('load')">{{ t('common.retry') }}</UiButton>
         </div>

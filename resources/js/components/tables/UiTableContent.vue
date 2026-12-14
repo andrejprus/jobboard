@@ -1,4 +1,5 @@
 <script setup>
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import { ref, useTemplateRef, watchPostEffect } from 'vue';
 import { fieldIcon } from '../forms/fieldIcons';
 import UiSkeleton from '../feedback/UiSkeleton.vue';
@@ -53,11 +54,11 @@ watchPostEffect((cleanup) => {
     <ul v-if="rows.length" role="list" :aria-label="caption" class="grid gap-3" :class="cardGridClass">
       <li v-for="row in rows" :key="row.id" class="min-w-0">
         <slot name="card" :row="row">
-          <details class="ui-table-card" :data-selected="row.getIsSelected() || undefined">
-            <summary>
+          <UiDisclosure class="ui-table-card" :data-selected="row.getIsSelected() || undefined" summary-class="">
+            <template #summary>
               <span>{{ rowName(row.original) }}</span>
               <UiIcon name="lucide:chevron-down" class="ui-table-chevron" decorative />
-            </summary>
+            </template>
             <slot name="select" :row="row" />
             <dl class="ui-table-facts">
               <div v-for="cell in row.getVisibleCells()" :key="cell.id" :data-column="cell.column.id">
@@ -65,7 +66,7 @@ watchPostEffect((cleanup) => {
                 <dd><slot name="cell" :row="row.original" :column="cell.column.id" :value="cell.getValue()" /></dd>
               </div>
             </dl>
-          </details>
+          </UiDisclosure>
         </slot>
       </li>
     </ul>

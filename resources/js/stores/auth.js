@@ -24,6 +24,7 @@ export const useAuthStore = defineStore('auth', {
         loaded: false,
         logoutPending: hasPendingLogout(),
         signingOut: false,
+        verificationFailed: false,
         // 422 validation errors keyed by field
         errors: {},
         // any other failure (419 expired session, 500, network) as one message
@@ -55,6 +56,7 @@ export const useAuthStore = defineStore('auth', {
 
         setUser(user) {
             if (user?.id !== this.user?.id || cabinetOf(user) !== this.cabinet) this.navigationCompanyId = null;
+            if (user?.id !== this.user?.id || user?.email_verified_at) this.verificationFailed = false;
             setApiSession(user?.id ?? null);
             this.user = user ?? null;
             this.isAuthenticated = !!user;
@@ -113,6 +115,7 @@ export const useAuthStore = defineStore('auth', {
             const response = await this.accountPost(`register/${audience}`, data);
             this.updateLogoutPending(false);
             this.setUser(response.user);
+            this.verificationFailed = response.verification_failed === true;
         },
 
         async login(credentials) {

@@ -1,0 +1,14 @@
+// Reka positions the wrapper relative to the anchor. Keep the panel inside
+// it in normal flow so the wrapper measures the real size, including scroll.
+.ui-float-root > [data-reka-popper-content-wrapper] > .ui-float-panel[data-placement] {
+  position: relative;
+  inset: auto;
+  max-block-size: var(--reka-popper-available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notification-bell [data-reka-popper-content-wrapper] > .ui-popover[data-placement] {
+  inline-size: min(var(--ui-float-panel-max-width), calc(100vw - var(--ui-space-8)));
+  max-block-size: min(var(--ui-menu-max-height), var(--reka-popper-available-height));
+}

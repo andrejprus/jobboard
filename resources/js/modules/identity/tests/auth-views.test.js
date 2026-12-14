@@ -7,6 +7,7 @@ import VerifyEmailView from '@/modules/identity/pages/VerifyEmailView.vue';
 import SessionsView from '@/modules/identity/pages/SessionsView.vue';
 import FormLanguageSelect from '@/components/forms/FormLanguageSelect.vue';
 import api from '@/api/client';
+import { bundledMessages } from '@/localization/messages';
 import { useLanguageStore } from '@/stores/language';
 import { mountPage, httpError, deferred, seeker, employer, flushPromises } from '../../../../../tests/js/helpers';
 
@@ -474,6 +475,28 @@ describe('account recovery and sessions', () => {
         });
         expect(wrapper.find('[role="status"]').text()).toBe('Your password has been reset.');
         expect(localStorage.length).toBe(0);
+    });
+
+    it('keeps the registered account after a mail failure and clears the warning after a successful retry', async () => {
+        const { wrapper, auth, pinia } = await mountPage(VerifyEmailView, { path: '/email/verify', user: null });
+        api.post.mockResolvedValueOnce({ data: { user: seeker, verification_failed: true } });
+        await auth.register('candidate', {});
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('Your account was created');
+        expect(wrapper.text()).not.toContain('Check for a verification link');
+        useLanguageStore(pinia).prime({
+            languages: [{ code: 'lt' }],
+            translations: { locale: 'lt', groups: ['auth'], ...await bundledMessages('lt', ['auth']) },
+        });
+        await flushPromises();
+        expect(wrapper.text()).toContain('Paskyra sukurta');
+        api.post.mockResolvedValueOnce({ data: { message: 'Patvirtinimo laiškas išsiųstas.' } });
+        await wrapper.get('button').trigger('click');
+        await flushPromises();
+        expect(auth.verificationFailed).toBe(false);
+        expect(wrapper.text()).not.toContain('Paskyra sukurta');
+        expect(wrapper.text()).toContain('Patvirtinimo laiškas išsiųstas.');
     });
 
     it('resends a verification link and rejects an off-site continuation', async () => {

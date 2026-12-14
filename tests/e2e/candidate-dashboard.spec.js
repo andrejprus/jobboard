@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn, horizontalOverflow } from './helpers';
+import { signIn, horizontalOverflow, waitForContentArrival } from './helpers';
 
 test('candidate dashboard links real saved searches and private cabinet pages on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
@@ -20,6 +20,7 @@ test('candidate dashboard links real saved searches and private cabinet pages on
     await expect(searches.getByRole('link', { name: 'Infrastructure watch' })).toHaveAttribute('href', /\/candidate\/jobs\?q=Infrastructure\+Specialist\+E2E&saved_search_id=\d+$/);
     await expect(main.getByText('Resume checklist')).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
+    await waitForContentArrival(page);
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);
@@ -27,7 +28,7 @@ test('candidate dashboard links real saved searches and private cabinet pages on
     await main.getByRole('link', { name: 'View new jobs' }).click();
     await expect(page).toHaveURL('/candidate/saved-searches/matches');
     await expect(main.getByRole('heading', { name: 'Infrastructure Specialist E2E' })).toBeVisible();
-    await main.getByRole('link', { name: 'Saved searches', exact: true }).click();
+    await main.getByTestId('page-actions').getByRole('link', { name: 'Saved searches', exact: true }).click();
     await expect(main.getByRole('heading', { name: 'Saved searches', exact: true })).toBeVisible();
     await main.getByRole('link', { name: 'Infrastructure watch' }).click();
     await expect(main.getByRole('searchbox', { name: 'Profession or skill' })).toHaveValue('Infrastructure Specialist E2E');

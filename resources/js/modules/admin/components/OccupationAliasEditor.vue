@@ -118,7 +118,7 @@ async function save() {
             </div>
             <template v-else-if="result?.data.length">
                 <ul role="list" class="divide-y divide-subtle">
-                    <li v-for="alias in result.data" :key="alias.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <li v-for="alias in result.data" :key="alias.id" class="ui-split py-2">
                         <div class="min-w-0 flex-1 wrap-anywhere">
                             <p :lang="alias.locale" dir="auto" class="font-medium text-strong">{{ alias.name }}</p>
                             <p class="text-sm text-secondary">{{ typeName(alias.kind) }} · {{ t(alias.active ? 'admin.references.active' : 'admin.references.inactive') }}</p>

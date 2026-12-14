@@ -28,6 +28,7 @@ return [
         'link_help' => 'If you’re having trouble using the “:action” button, copy and paste the link below into your browser:',
     ],
     'verify_email' => [
+        'expiry' => 'This link expires at :time.',
         'subject' => 'Verify your email address',
         'instructions' => 'Please click the button below to verify your email address.',
         'action' => 'Verify Email Address',

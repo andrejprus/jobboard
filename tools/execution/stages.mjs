@@ -42,6 +42,7 @@ export const stages = {
     'shared-styles': stage([npm('check:styles'), [process.execPath, 'tools/assets/document-styles.mjs', '--check']], [
         feature('LocalizationDocumentsTest.php'), browser('premium-visual-audit', 'platform-theme', 'changelog'),
     ]),
+    'activation-mail': stage([feature('Account/ActivationMailTest.php', 'LocalizationDocumentsTest.php'), npm('check:views')], [feature('Account/AccountWorkflowTest.php'), browser('account')]),
     'account-sessions': stage([feature('Account/RegularSessionTest.php')], [browser('account', 'login-roles')]),
     'search-layout': stage([npm('check:styles'), npm('check:types')], [browser('jobs-layout-refactor')]),
     geography: stage([feature('GeographyApiTest.php', 'GeographyImportTest.php', 'RegionLabelsTest.php')], [
@@ -154,6 +155,14 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-115': 'faq-library',
+    'UI-114': 'shared-styles',
+    'AUTH-113': 'activation-mail',
+    'UI-112': 'public-pages',
+    'UI-111': 'public-pages',
+    'UI-110': 'page-composition',
+    'UI-109': 'release-journal',
+    'UI-108': 'shared-styles',
     'REL-107': 'deployment', 'REL-004': 'deployment', 'CLEAN-001': 'clean-assets', 'DOCS-005': 'release-journal',
     'REL-003': 'deployment',
     'REL-002': 'deployment', 'REL-005': 'deployment', 'REL-006': 'release-journal', 'REL-007': 'deployment', 'REL-008': 'deployment',

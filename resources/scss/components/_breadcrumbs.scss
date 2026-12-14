@@ -1,8 +1,9 @@
+@use '../abstracts/mixins' as ui;
+
 // The same navigation is rendered by Laravel, the Vue layouts and the error pages.
 .ui-breadcrumbs, .ui-context-path {
   min-inline-size: 0;
-  color: var(--ui-color-text-secondary);
-  font-size: var(--ui-font-secondary);
+  @include ui.secondary-text;
   line-height: var(--ui-line-control, 1.5);
 
   ol {
@@ -16,9 +17,7 @@
   }
 
   li, li > :is(a, span) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ui-space-2);
+    @include ui.centered-row(space-2, $display: inline-flex);
     min-inline-size: 0;
     max-inline-size: 100%;
     overflow-wrap: anywhere;
@@ -44,6 +43,18 @@
   }
 }
 
-.page-trail { padding-block-start: var(--ui-space-2); }
-.workspace-trail { margin-block-end: var(--ui-space-3); }
+// The trail owns both edges. Page sections keep their own bottom and inner spacing.
+.page-trail { padding-block: var(--ui-space-4); }
+.workspace-trail { margin-block-end: var(--ui-space-4); }
+
+// The initial HTML places the trail directly in the page container.
+main.ui-container:has(> .ui-breadcrumbs) {
+  padding-block-start: var(--ui-space-4);
+
+  // Account for an existing grid gap without changing the following rows.
+  > .ui-breadcrumbs { margin-block-end: calc(var(--ui-space-4) - var(--page-row-gap, 0px)); }
+}
+
+#app .recovery-shell { padding-block-start: 0; }
+main.recovery-shell { display: flow-root; }
 .recovery-shell > .ui-breadcrumbs { margin-block: var(--ui-space-4); }

@@ -1,6 +1,7 @@
 <script setup>
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watchEffect } from 'vue';
+import { TagsInputInput, TagsInputItem, TagsInputItemDelete, TagsInputItemText, TagsInputRoot } from 'reka-ui';
 import { fieldProps, useFormControl } from './formContext';
 import FormError from './FormError.vue';
 import InputActionButton from './InputActionButton.vue';
@@ -27,7 +28,9 @@ const errors = computed(() => ({
     length: t('components.tags.maxLength', undefined, { limit: props.maxLength }),
 }));
 const error = computed(() => errors.value[issue.value]);
-const selections = computed(() => model.value.map((tag, index) => ({ value: index, label: tag })));
+const selections = computed(() => model.value.map((tag, index) => ({
+    value: index, label: tag, removeLabel: t('common.actions.removeNamed', undefined, { name: tag }),
+})));
 
 watchEffect(() => input.value?.setCustomValidity(required.value && !model.value.length && !locked.value ? t('components.tags.required') : ''));
 
@@ -44,15 +47,13 @@ function add() {
         issue.value = 'length';
         return;
     }
-    model.value = [...model.value, tag];
     draft.value = '';
-    issue.value = '';
-    input.value?.focus();
+    updateTags([...model.value, tag]);
 }
 
-function remove(index) {
+function updateTags(values) {
     if (locked.value) return;
-    model.value = model.value.filter((_, position) => position !== index);
+    model.value = values;
     issue.value = '';
     input.value?.focus();
 }
@@ -65,25 +66,32 @@ function clear() {
 }
 
 function onKeydown(event) {
-    if (locked.value || event.isComposing) return;
+    if (locked.value || event.isComposing) {
+        if (['Backspace', 'Delete', 'Enter'].includes(event.key)) event.stopImmediatePropagation();
+        return;
+    }
     if ((event.key === 'Enter' || event.key === ',') && draft.value.trim()) {
         event.preventDefault();
         add();
     } else if (event.key === 'Backspace' && draft.value === '' && model.value.length) {
+        // Reka deletes a highlighted chip. Without a highlight, remove the last submitted tag,
+        // including tags outside the collapsed preview.
+        if (input.value.closest('.form-stack')?.querySelector('.form-chip[data-state="active"]')) return;
+        event.stopImmediatePropagation();
         event.preventDefault();
-        remove(model.value.length - 1);
+        updateTags(model.value.slice(0, -1));
     }
 }
-
-
 </script>
 
 <template>
-    <div class="form-stack">
+    <TagsInputRoot class="form-stack" :model-value="model" :disabled="locked" delimiter="" @update:model-value="updateTags">
         <InputGroup :icon="icon ?? 'category'">
-            <input ref="input" v-model="draft" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-tag-error` : undefined }) }"
-                :name="undefined" data-tag-input :data-validation-field="name" :required="false" :aria-required="required || undefined"
-                type="text" class="form-control" @keydown="onKeydown" @input="issue = ''">
+            <TagsInputInput as-child>
+                <input ref="input" v-model="draft" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-tag-error` : undefined }) }"
+                    :name="undefined" data-tag-input :data-validation-field="name" :required="false" :aria-required="required || undefined"
+                    type="text" class="form-control" @keydown.capture="onKeydown" @input="issue = ''">
+            </TagsInputInput>
             <template v-if="!locked" #actions>
                 <InputActionButton v-if="clearable && (draft || (model.length && !required))" action="clear"
                     :label="draft ? t('components.clearField') : t('components.selection.clearAll')" @click="clear" />
@@ -91,11 +99,18 @@ function onKeydown(event) {
             </template>
         </InputGroup>
         <FormError v-if="error" :id="`${id}-tag-error`" :messages="error" />
-        <InputSelections :items="selections" :locked="locked" :label="t('components.ui.added-tags')" @remove="remove($event.value)">
-            <template #default="{ item }"><slot name="tag" :tag="item.label">{{ item.label }}</slot></template>
+        <InputSelections :items="selections" :locked="locked" :label="t('components.ui.added-tags')">
+            <template #entry="{ item }">
+                <TagsInputItem as="li" class="form-chip" :value="item.label" :model-index="item.value">
+                    <TagsInputItemText class="min-w-0 wrap-anywhere"><slot name="tag" :tag="item.label">{{ item.label }}</slot></TagsInputItemText>
+                    <TagsInputItemDelete v-if="!locked" as-child :aria-label="item.removeLabel">
+                        <InputActionButton action="remove" :label="item.removeLabel" tabindex="0" />
+                    </TagsInputItemDelete>
+                </TagsInputItem>
+            </template>
         </InputSelections>
         <template v-if="name && !unavailable">
             <input v-for="(tag, index) in model" :key="index" type="hidden" :name="name" :value="tag">
         </template>
-    </div>
+    </TagsInputRoot>
 </template>

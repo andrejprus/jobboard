@@ -1,3 +1,5 @@
+@use '../abstracts/mixins' as ui;
+
 .support-page {
   --support-padding: clamp(var(--ui-space-4), 2vw, var(--ui-space-8));
   --support-gap: var(--policy-gap);
@@ -41,9 +43,7 @@
 }
 
 .support-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-3);
+  @include ui.centered-row(space-3);
   .ui-icon { color: var(--ui-color-info); }
 }
 
@@ -101,7 +101,7 @@
     font: inherit;
     text-align: start;
 
-    &::after { content: ''; position: absolute; inset: 0; border-radius: var(--ui-radius-lg); }
+    &::after { @include ui.decoration(0); border-radius: var(--ui-radius-lg); }
     > :first-child {
       inline-size: var(--topic-icon);
       block-size: var(--topic-icon);
@@ -143,8 +143,7 @@
 }
 
 .support-documents {
-  display: flex;
-  align-items: center;
+  @include ui.centered-row;
   flex-wrap: wrap;
   gap: var(--ui-space-2);
   background: var(--ui-color-surface);

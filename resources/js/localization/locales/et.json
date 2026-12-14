@@ -1398,6 +1398,7 @@
     "auth.emailVerified": "E-posti aadress kinnitatud",
     "auth.verificationComplete": "Sinu e-posti aadress on kinnitatud.",
     "auth.verifyEmail": "Kinnita oma e-posti aadress",
+    "auth.verificationFailed": "Konto on loodud, kuid kinnituskirja saatmine ebaõnnestus. Proovi kiri uuesti saata.",
     "auth.checkEmail": "Otsi kinnitamislinki postkastist {email}.",
     "auth.resend": "Saada kinnituskiri uuesti",
     "auth.continue": "Mine oma töölauale",

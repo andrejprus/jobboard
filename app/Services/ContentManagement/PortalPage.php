@@ -27,6 +27,7 @@ final readonly class PortalPage
         }
         if (isset($data['publicContent']['home'])) {
             $groups[] = 'home';
+            $groups[] = 'public';
         }
         $labels = (array) ($data['publicLanguages']['translations']['entries'] ?? $this->languages->publishedPageEntries(app()->getLocale(), $groups));
         $history = json_decode(file_get_contents(resource_path('js/localization/fixed/changelog.lt.json')), true, flags: JSON_THROW_ON_ERROR);

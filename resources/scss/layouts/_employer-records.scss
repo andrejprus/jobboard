@@ -1,11 +1,18 @@
+@use '../abstracts/mixins' as ui;
+
+.employer-job-filters,
+.employer-job-order {
+  @include ui.wrapping-row(space-3);
+}
+
+.employer-job-filters > *,
+.employer-job-order .form-field { flex: 1 1 var(--ui-grid-column-md); }
+
 .employer-job-filters {
-  display: flex;
-  flex-wrap: wrap;
   align-items: start;
-  gap: var(--ui-space-3);
   container: job-filters / inline-size;
 
-  > * { flex: 1 1 var(--ui-grid-column-md); min-inline-size: 0; }
+  > * { min-inline-size: 0; }
 
   .employer-job-search { flex: 2 1 100%; }
 
@@ -15,13 +22,8 @@
 }
 
 .employer-job-order {
-  display: flex;
-  flex-wrap: wrap;
   align-items: end;
-  gap: var(--ui-space-3);
   min-inline-size: 0;
-
-  .form-field { flex: 1 1 var(--ui-grid-column-md); }
 }
 
 .employer-job-cards {
@@ -37,8 +39,7 @@
 }
 
 .employer-job-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  @include ui.grid($columns: repeat(2, minmax(0, 1fr)));
   gap: var(--ui-space-2) var(--ui-space-4);
   font-size: var(--ui-font-meta);
   line-height: var(--ui-line-secondary);
@@ -50,7 +51,6 @@
 // При переходе между шагами текст остаётся тёмным на светлой заливке.
 .job-editor-stepper .form-stepper-nav .form-action[aria-current='step']:not(:disabled) {
   border-color: var(--ui-color-selected);
-  background-color: var(--ui-color-selected-bg);
-  color: var(--ui-color-selected);
+  @include ui.tone(selected);
   box-shadow: inset var(--ui-space-1) 0 var(--ui-color-selected);
 }

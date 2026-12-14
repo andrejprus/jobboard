@@ -26,13 +26,13 @@ const overviewStats = computed(() => ([
 
 <template>
     <section class="home-hero" aria-labelledby="home-title">
-        <UiContainer size="page" class="grid gap-4 pt-6 sm:pt-8">
+        <UiContainer size="page" class="grid gap-4">
             <header class="home-intro">
                 <div class="grid gap-1">
                     <UiHeading id="home-title" as="h1" size="lg" class="text-balance wrap-anywhere">{{ t('home.title') }}</UiHeading>
                     <p class="text-pretty text-body text-secondary">{{ t('home.description') }}</p>
                 </div>
-                <div class="flex flex-wrap gap-2">
+                <div class="ui-wrap">
                     <UiButton v-for="link in publicDiscoveryLinks" :key="link.to" :to="link.to" :icon="link.icon" variant="secondary">
                         {{ t(link.labelKey) }}
                     </UiButton>

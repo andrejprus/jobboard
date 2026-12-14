@@ -1,9 +1,8 @@
 @use '../abstracts/mixins' as ui;
 
 .admin-settings {
+  @include ui.wrap-content;
   container: settings / inline-size;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
   --settings-top: calc(var(--ui-workspace-topbar-height) + var(--ui-space-4));
 
   [tabindex='-1'] { scroll-margin-block-start: var(--settings-top); }
@@ -68,8 +67,7 @@
 .settings-feedback,
 .settings-totals {
   @include ui.centered-row(space-2, $wrap: wrap);
-  font-size: var(--ui-font-secondary);
-  font-weight: var(--ui-weight-semibold);
+  @include ui.control-label;
 }
 
 .settings-totals {
@@ -81,9 +79,15 @@
 
 .settings-section-list { @include ui.single-column(space-2); }
 
+.settings-preview-position {
+  @include ui.secondary-text;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
 .settings-section-row {
   @include ui.grid(space-3, auto minmax(0, 1fr) auto);
-  @include ui.frame(radius-lg);
+  @include ui.frame;
   align-items: center;
   padding: var(--ui-space-2) var(--ui-space-3);
   scroll-margin-block: var(--settings-top) calc(var(--ui-space-10) * 4);
@@ -115,7 +119,7 @@
   container: draft / inline-size;
 
   .form-group {
-    @include ui.surface(radius-lg);
+    @include ui.surface;
     padding: var(--ui-space-3);
     margin-block-start: var(--ui-space-5);
 
@@ -147,12 +151,10 @@
 
 @container settings (width >= 59rem) {
   .settings-workspace { grid-template-columns: minmax(var(--ui-grid-column-md), 22%) minmax(0, 1fr); }
-  .settings-nav-rail {
-    @include ui.sticky-panel(var(--settings-top));
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .settings-theme { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-nav-rail,
   #theme-preview-panel { @include ui.sticky-panel(var(--settings-top)); }
+  .settings-nav-rail { grid-template-columns: minmax(0, 1fr); }
+  .settings-theme { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @container settings (width >= 72rem) {

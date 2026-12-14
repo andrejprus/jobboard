@@ -4,14 +4,14 @@
   .about-page {
     container: about / inline-size;
     @include ui.grid(space-6);
-    padding-block: var(--ui-space-6) var(--ui-space-10);
+    padding-block-end: var(--ui-space-10);
     overflow-wrap: anywhere;
   }
 
   .about-introduction {
     @include ui.single-column(space-6);
-    align-items: center;
-    padding-block: var(--ui-space-4);
+    align-items: start;
+    padding-block-end: var(--ui-space-4);
   }
 
   .about-lead {
@@ -47,8 +47,7 @@
 
     &::before,
     &::after {
-      content: '';
-      position: absolute;
+      @include ui.decoration;
       border: var(--ui-border-width) solid var(--ui-color-border-info);
       border-radius: 50%;
       inline-size: 75%;
@@ -59,8 +58,7 @@
     &::after { inset-inline-end: -10%; }
 
     span {
-      display: grid;
-      place-items: center;
+      @include ui.centered-grid;
       z-index: var(--ui-layer-content);
       inline-size: clamp(var(--ui-illustration-tile-min), 7cqi, var(--ui-illustration-tile-max));
       aspect-ratio: 1;

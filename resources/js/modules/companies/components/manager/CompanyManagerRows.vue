@@ -41,7 +41,7 @@ function removeRow(index) {
     <div class="grid gap-4">
         <p v-if="!model.length" class="text-sm text-secondary">{{ t('company.manager.empty') }}</p>
         <UiRegion as="section" v-for="(row, index) in model" :key="rowKeys[index]" class="min-w-0 space-y-4 rounded-lg bg-surface-muted p-3 sm:p-4">
-            <header class="flex flex-wrap items-center justify-between gap-2">
+            <header class="ui-split">
                 <UiHeading as="h3" size="sm" class="min-w-0 wrap-anywhere">{{ row.name || row.label || row.value || t(`company.manager.section.${section}`) }}</UiHeading>
                 <UiButton variant="secondary" icon="delete" size="sm" @click="removeRow(index)">{{ t('common.ui.remove') }}</UiButton>
             </header>

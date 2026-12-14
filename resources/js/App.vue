@@ -1,4 +1,6 @@
 <script setup>
+import { ConfigProvider, TooltipProvider } from 'reka-ui';
+import { useLanguageStore } from '@/stores/language';
 import { computed, watchEffect } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import NavigationProgress from '@/components/feedback/NavigationProgress.vue';
@@ -8,6 +10,7 @@ import { providePlatformUi } from '@/composables/usePlatformUi';
 import { useVisualViewport } from '@/composables/useVisualViewport';
 import { forbiddenViewRoute, initialForbiddenPath } from '@/router';
 
+const language = useLanguageStore();
 const platform = providePlatformUi();
 const auth = useAuthStore();
 const route = useRoute();
@@ -25,7 +28,11 @@ watchEffect(() => {
 </script>
 
 <template>
-  <NavigationProgress />
-  <PendingSignOut v-if="auth.logoutPending" />
-  <RouterView v-if="recoveryRoute || canRenderRoute" :route="recoveryRoute" />
+  <ConfigProvider :dir="language.direction" :locale="language.current">
+    <TooltipProvider>
+      <NavigationProgress />
+      <PendingSignOut v-if="auth.logoutPending" />
+      <RouterView v-if="recoveryRoute || canRenderRoute" :route="recoveryRoute" />
+    </TooltipProvider>
+  </ConfigProvider>
 </template>

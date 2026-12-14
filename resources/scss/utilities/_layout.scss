@@ -26,6 +26,15 @@
 }
 
 @layer components {
+  .ui-row, .ui-wrap, .ui-cluster, .ui-split {
+    display: flex;
+    gap: var(--ui-space-2);
+  }
+
+  .ui-row, .ui-cluster, .ui-split { align-items: center; }
+  .ui-wrap, .ui-cluster, .ui-split { flex-wrap: wrap; }
+  .ui-split { justify-content: space-between; }
+
   :where(dt:has(> .ui-icon:first-child)) {
     display: flex;
     align-items: center;

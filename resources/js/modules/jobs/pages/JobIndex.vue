@@ -228,7 +228,7 @@ async function goToPage(next: number) {
 </script>
 
 <template>
-    <UiRegion class="job-search-center py-4 sm:py-6">
+    <UiRegion class="job-search-center pb-4 sm:pb-6">
         <JobSearchHero :labels="labels" @place="applyFilters" :validation-route="searchValidationRoute" :filters="filters" :errors="fieldErrors.q" :pending="loading"
             :saved-title="savedSearch?.title" :saved="Boolean(savedSearch)" :can-save="canSave" :changed="changed"
             :finding-search="findingSearch" :lookup-failed="lookupFailed" :saving-changes="savingChanges" :save-error="saveError" :notice="notice"

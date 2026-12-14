@@ -345,7 +345,7 @@ onMounted(load);
           <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
         </FormField>
         <ul class="divide-y divide-subtle">
-          <li v-for="document in record.company_documents" :key="document.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+          <li v-for="document in record.company_documents" :key="document.id" class="ui-split py-2">
             <span class="wrap-anywhere">{{ document.title }}</span>
             <UiButton icon="download" variant="secondary" :disabled="busy || justification.length < 10" @click="readCompanyDocument(document)">{{ t('common.ui.download') }}</UiButton>
           </li>
@@ -359,7 +359,7 @@ onMounted(load);
             <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
           </FormField>
           <ul class="divide-y divide-subtle">
-            <li v-for="file in record.verification_documents" :key="file.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+            <li v-for="file in record.verification_documents" :key="file.id" class="ui-split py-2">
               <span>{{ file.name }} · {{ displayValue('created_at', file.created_at) }}</span>
               <UiButton icon="download" type="button" variant="secondary" size="sm" :disabled="busy || justification.length < 10" @click="readVerificationDocument(file)">{{ t('common.ui.download') }}</UiButton>
             </li>
@@ -377,7 +377,7 @@ onMounted(load);
       <section v-if="record.status_history" class="text-sm">
         <UiHeading as="h3" class="ui-editor-heading"><UiIcon name="history" decorative />{{ t('common.ui.change-history') }}</UiHeading>
         <ul v-if="record.status_history.length" class="mt-2 divide-y divide-subtle">
-          <li v-for="event in record.status_history" :key="event.id" class="flex flex-wrap items-center justify-between gap-3 py-2">
+          <li v-for="event in record.status_history" :key="event.id" class="ui-split gap-3 py-2">
             <CatalogValue :kind="kind" field="status" :value="event.status" />
             <time :datetime="event.created_at" class="text-secondary">{{ displayValue('created_at', event.created_at) }}</time>
           </li>

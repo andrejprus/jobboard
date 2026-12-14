@@ -69,10 +69,10 @@ final class AuthController extends Controller
 
     private function registerAccount(RegistrationRequest $request, RegisterUser $registration, bool $issueToken): JsonResponse
     {
-        $user = $registration($request->registration(), $request->ip());
-        $this->startSession($request, $user);
+        $result = $registration($request->registration(), $request->ip());
+        $this->startSession($request, $result->user);
 
-        return $this->payload($user, $issueToken, 201);
+        return $this->payload($result->user, $issueToken, 201, $result->verificationFailed);
     }
 
     private function loginAccount(LoginRequest $request, AuthenticateCredentials $authenticate, bool $issueToken): JsonResponse
@@ -84,9 +84,9 @@ final class AuthController extends Controller
         return $this->payload($user, $issueToken);
     }
 
-    private function payload(User $user, bool $issueToken, int $status = 200): JsonResponse
+    private function payload(User $user, bool $issueToken, int $status = 200, bool $verificationFailed = false): JsonResponse
     {
-        return (new AuthenticationResource($this->account($user), $issueToken ? $this->tokens->legacy($user) : null))
+        return (new AuthenticationResource($this->account($user), $issueToken ? $this->tokens->legacy($user) : null, $verificationFailed))
             ->response()->setStatusCode($status)->header('Cache-Control', 'no-store');
     }
 

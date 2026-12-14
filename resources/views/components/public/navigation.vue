@@ -3,7 +3,7 @@ defineProps(['lang']);
 </script>
 
 <template>
-  <nav class="flex flex-wrap gap-2">
+  <nav class="ui-wrap">
     <template
       v-for="item in [
         { route: 'web.public.jobs', icon: 'briefcase', label: 'seo.pages.jobs_title' },

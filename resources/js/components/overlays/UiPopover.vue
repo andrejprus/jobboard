@@ -1,8 +1,8 @@
 <script setup>
+import { PopoverContent, PopoverRoot, PopoverTrigger } from 'reka-ui';
 import { useLanguageStore } from '@/stores/language';
-import { computed, useId } from 'vue';
 import UiButton from '../ui/UiButton.vue';
-import { useFloatingState } from '../../composables/useFloatingOverlay';
+import { useFloatingPanel } from './useFloatingPanel';
 
 const { text: t } = useLanguageStore();
 const props = defineProps({
@@ -13,18 +13,20 @@ const props = defineProps({
     readonly: Boolean,
 });
 const emit = defineEmits(['update:open']);
-const id = useId();
-const { open, root, trigger, set } = useFloatingState(props, emit);
-const triggerAttrs = computed(() => ({ 'aria-expanded': open.value, 'aria-controls': id, onClick: () => set(!open.value) }));
+const { id, open, locked, triggerAttrs, position, setOpen, close, escape } = useFloatingPanel(props, emit, 'dialog');
 </script>
 
 <template>
-  <div ref="root" class="ui-float-root">
-    <span ref="trigger">
-      <slot name="trigger" :attrs="triggerAttrs" :open="open"><UiButton icon="view" v-bind="triggerAttrs" variant="secondary" :disabled="disabled || readonly">{{ label ?? t('common.ui.details') }}</UiButton></slot>
-    </span>
-    <div v-if="open" :id="id" class="ui-float-panel ui-popover" :data-placement="placement">
-      <slot :close="() => set(false, true)" />
-    </div>
+  <div class="ui-float-root">
+    <PopoverRoot :open="open" @update:open="setOpen">
+      <PopoverTrigger as-child :disabled="locked">
+        <slot name="trigger" :attrs="triggerAttrs" :open="open">
+          <UiButton icon="view" v-bind="triggerAttrs" variant="secondary" :disabled="locked">{{ label ?? t('common.ui.details') }}</UiButton>
+        </slot>
+      </PopoverTrigger>
+      <PopoverContent :id="id" class="ui-float-panel ui-popover" :data-placement="placement" v-bind="position" @escape-key-down="escape">
+        <slot :close="close" />
+      </PopoverContent>
+    </PopoverRoot>
   </div>
 </template>

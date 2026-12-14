@@ -35,7 +35,7 @@ function useExample() {
           <template #actions><slot name="actions" /></template>
         </FormSearchActions>
       </FormField>
-      <div v-if="mode === 'boolean'" class="flex flex-wrap items-center gap-2 text-sm text-secondary">
+      <div v-if="mode === 'boolean'" class="ui-cluster text-sm text-secondary">
         <code class="min-w-0 wrap-anywhere">{{ expression }}</code>
         <UiButton icon="search" variant="ghost" size="sm" @click="useExample">{{ t('candidate.search.useExample') }}</UiButton>
       </div>

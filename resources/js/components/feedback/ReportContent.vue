@@ -1,4 +1,5 @@
 <script setup>
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
@@ -73,8 +74,7 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <details v-if="capable" class="ui-surface p-3 text-sm">
-    <summary class="cursor-pointer font-medium text-secondary">{{ label || uiText('components.ui.report-content') }}</summary>
+  <UiDisclosure v-if="capable" class="ui-surface p-3 text-sm" summary-class="cursor-pointer font-medium text-secondary" :summary="label || uiText('components.ui.report-content')">
     <p v-if="sent" class="mt-3 text-success" role="status">{{ uiText('components.moderation.reportSent') }}</p>
     <UiForm v-else :validation-route="validationRoute" :ref="el => { form = el && '$el' in el ? el.$el : null }" class="mt-3 grid gap-3" :aria-busy="pending || undefined" @submit="submit">
       <FormField name="reason" :label="uiText('common.ui.reason')" :error="errors.reason" :disabled="pending" required>
@@ -90,5 +90,5 @@ const { text: uiText } = useLanguageStore();
       <p v-if="failure" role="alert" tabindex="-1" class="text-danger">{{ failure }}</p>
       <UiButton icon="flag" :loading="pending" type="submit" variant="secondary" class="justify-self-start">{{ uiText('components.ui.send-report') }}</UiButton>
     </UiForm>
-  </details>
+  </UiDisclosure>
 </template>

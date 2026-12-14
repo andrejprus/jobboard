@@ -86,7 +86,7 @@ async function close() {
                 </FormField>
                 <dl v-if="selected" class="grid min-w-0 gap-2 text-sm" role="status">
                     <div class="grid min-w-0 gap-1">
-                        <dt class="flex items-center gap-1 text-secondary"><UiIcon name="lucide:git-merge" size="inline" />{{ t('admin.taxonomy.merge.target') }}</dt>
+                        <dt class="ui-row gap-1 text-secondary"><UiIcon name="lucide:git-merge" size="inline" />{{ t('admin.taxonomy.merge.target') }}</dt>
                         <dd class="wrap-anywhere font-semibold"><bdi>{{ selected.label }}</bdi></dd>
                     </div>
                 </dl>

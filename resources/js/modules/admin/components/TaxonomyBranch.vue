@@ -57,9 +57,9 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
             <TaxonomyPathNode v-for="item in paths" :key="item.path.registry_id" :node="item" :disabled="disabled"
                 @select="(row, trigger) => emit('select', row, trigger)">
               <template #match="{ node, hasPathChildren }">
-                <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="ui-split">
                     <div class="min-w-0 flex-1 basis-64">
-                        <div class="flex items-center gap-2">
+                        <div class="ui-row">
                             <UiIcon :name="(node.icon ?? 'category') as IconName" color="primary" size="navigation" />
                             <UiButton v-if="node.children_count && !hasPathChildren && !trail?.includes(node.registry_id)" unstyled
                                 class="flex min-h-10 min-w-0 items-center gap-2 rounded-md text-start font-semibold hover:text-primary"
@@ -79,19 +79,19 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
                     </div>
                     <dl class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                         <div v-if="node.kind === 'categories'">
-                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="lucide:list-tree" size="inline" />{{ kindLabel('subcategories') }}</dt><dd class="font-semibold">{{ node.branches_count }}</dd>
+                            <dt class="ui-row gap-1 text-muted"><UiIcon name="lucide:list-tree" size="inline" />{{ kindLabel('subcategories') }}</dt><dd class="font-semibold">{{ node.branches_count }}</dd>
                         </div>
                         <div v-if="node.kind === 'subcategories' || node.professions_count">
-                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="jobs" size="inline" />{{ kindLabel('professions') }}</dt><dd class="font-semibold">{{ node.professions_count }}</dd>
+                            <dt class="ui-row gap-1 text-muted"><UiIcon name="jobs" size="inline" />{{ kindLabel('professions') }}</dt><dd class="font-semibold">{{ node.professions_count }}</dd>
                         </div>
                         <div v-if="node.kind === 'professions'">
-                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="lucide:git-branch" size="inline" />{{ t('admin.taxonomy.specializations') }}</dt><dd class="font-semibold">{{ node.specializations_count }}</dd>
+                            <dt class="ui-row gap-1 text-muted"><UiIcon name="lucide:git-branch" size="inline" />{{ t('admin.taxonomy.specializations') }}</dt><dd class="font-semibold">{{ node.specializations_count }}</dd>
                         </div>
                         <div v-if="['categories', 'subcategories', 'professions', 'positions'].includes(node.kind)">
-                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="briefcase" size="inline" />{{ t('admin.dashboard.activeJobs') }}</dt><dd class="font-semibold">{{ node.jobs_count }}</dd>
+                            <dt class="ui-row gap-1 text-muted"><UiIcon name="briefcase" size="inline" />{{ t('admin.dashboard.activeJobs') }}</dt><dd class="font-semibold">{{ node.jobs_count }}</dd>
                         </div>
                         <div>
-                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="languages" size="inline" />{{ t('admin.references.localizedNames') }}</dt>
+                            <dt class="ui-row gap-1 text-muted"><UiIcon name="languages" size="inline" />{{ t('admin.references.localizedNames') }}</dt>
                             <dd class="font-semibold">
                                 {{ percent(node.coverage) }}
                                 <span v-if="node.missing_locales.length" class="font-normal text-danger">
@@ -100,7 +100,7 @@ const toggle = (id: number) => { expanded.value = expanded.value === id ? undefi
                             </dd>
                         </div>
                         <div>
-                            <dt class="flex items-center gap-1 text-muted"><UiIcon name="document" size="inline" />{{ t('admin.taxonomy.descriptions') }}</dt>
+                            <dt class="ui-row gap-1 text-muted"><UiIcon name="document" size="inline" />{{ t('admin.taxonomy.descriptions') }}</dt>
                             <dd class="font-semibold">
                                 {{ percent(node.description_coverage) }}
                                 <span v-if="node.missing_description_locales.length" class="font-normal text-danger">

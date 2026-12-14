@@ -82,7 +82,7 @@ const hasOverviewDetails = computed(() => Boolean(overviewFacts.value.length || 
         :entries="catalog.business_models" icon="companies" />
       <section v-if="company.job_directions?.length" class="ui-section-flow" aria-labelledby="job-directions">
         <UiHeading as="h2" id="job-directions" size="md">{{ label('jobDirections') }}</UiHeading>
-        <ul class="flex flex-wrap gap-2">
+        <ul class="ui-wrap">
           <li v-for="direction in company.job_directions" :key="direction.id" class="max-w-full">
             <UiButton icon="jobs" variant="secondary" class="max-w-full whitespace-normal text-start"
               :to="{ name: 'jobs', query: { company_id: String(company.id), category_id: String(direction.id) } }">

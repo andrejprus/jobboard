@@ -79,6 +79,32 @@ final class HomeDiscoveryPageTest extends TestCase
         $this->assertStringContainsString('Per paskutines 24 valandas', $translated->querySelector('main .home-quick-links')->textContent);
     }
 
+    public function test_home_lists_ten_distinct_links_in_each_directory_in_html_and_api(): void
+    {
+        $catalog = app(ReferenceCatalog::class);
+        foreach (range(1, 12) as $index) {
+            $category = $catalog->write('categories', null, ['name' => 'Sector '.$index]);
+            $role = $catalog->write('professions', null, ['name' => 'Specialist '.$index, 'parent_id' => $category->registry_id]);
+            $job = JobListing::factory()->published()->create([
+                'category_id' => $category->id, 'country' => 'LT', 'city' => 'Town '.$index,
+            ]);
+            $job->jobFormDetails()->create(['data' => ['profession_id' => $role->id]]);
+        }
+
+        $page = $this->home('/?lang=en');
+        $api = $this->getJson('/api/v1/public/home')->assertOk();
+        foreach (['categories' => 'categories', 'professions' => 'popular_professions', 'cities' => 'cities'] as $id => $field) {
+            $links = $page->querySelectorAll('main #home-'.$id.' + ul a');
+            $urls = [];
+            foreach ($links as $link) {
+                $urls[] = $link->getAttribute('href');
+            }
+            $this->assertCount(10, $links, $id);
+            $this->assertCount(10, array_unique($urls), $id);
+            $api->assertJsonCount(10, 'data.'.$field);
+        }
+    }
+
     public function test_home_respects_platform_visibility_without_removing_city_links_or_job_results(): void
     {
         $job = JobListing::factory()->published()->create(['country' => 'LT', 'city' => 'Kaunas']);
@@ -142,6 +168,10 @@ final class HomeDiscoveryPageTest extends TestCase
         $guest = $this->home('/?lang=lt');
         $this->actingAs($this->seeker());
         foreach ([$guest, $this->home('/?lang=lt')] as $page) {
+            $this->assertSame('Praktiniai patarimai', $page->querySelector('#home-guides')->textContent);
+            $this->assertCount(2, $page->querySelectorAll('main .home-guides article.home-tip'));
+            $this->assertSame('Atverti dažniausiai užduodamus klausimus', trim($page->querySelector('.home-guides-faq a')->textContent));
+            $this->assertSame('/faq', parse_url($page->querySelector('.home-guides-faq a')->getAttribute('href'), PHP_URL_PATH));
             $quick = $page->querySelector('main .home-quick-links');
             $this->assertSame('Greita paieška', $quick->getAttribute('aria-label'));
             $remote = $quick->querySelector('a[href="/jobs?work_mode=remote&lang=lt"]');

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import { FormCheckbox, FormField, FormInput, FormSelect, FormTextarea } from '@/components/forms';
+import UiEditorFields from '@/components/editors/UiEditorFields.vue';
+import { FormField, FormInput } from '@/components/forms';
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiText from '@/components/ui/UiText.vue';
@@ -20,7 +21,14 @@ const { fieldLabel, valueLabel } = useSeoLabels(section);
 const language = useLanguageStore();
 const { text: t } = language;
 const controls = computed(() => fields[section].map(field => ({
-    ...field, icon: field.key.endsWith('_path') && !field.key.endsWith('image_path') ? 'link' : fieldIcon(field.key),
+    ...field,
+    kind: field.options || field.key === 'locale' ? 'select' : field.kind ?? 'text',
+    label: fieldLabel(field.key),
+    description: field.key === 'search_path' ? t('seo_admin.search_help') : undefined,
+    flagKind: field.key === 'locale' ? 'language' : undefined,
+    placeholder: !field.required ? t('seo_admin.default_value') : undefined,
+    rows: field.key === 'body' ? 6 : 3,
+    icon: field.key.endsWith('_path') && !field.key.endsWith('image_path') ? 'link' : fieldIcon(field.key),
     options: field.key === 'locale'
         ? language.languages.map((locale) => ({ value: locale.code, label: locale.native_name || locale.name || locale.code }))
         : field.options?.map(value => ({ value, label: valueLabel(field.key, value) })),
@@ -30,16 +38,7 @@ const controls = computed(() => fields[section].map(field => ({
 <template>
     <UiText v-if="section === 'templates'" inherit class="text-sm text-secondary">{{ t('seo_admin.template_help') }}</UiText>
     <UiRegion class="ui-editor-grid">
-        <FormField v-for="field in controls" :key="field.key" :name="field.key" :icon="field.icon"
-            :description="field.key === 'search_path' ? t('seo_admin.search_help') : undefined"
-            :label="field.kind === 'flag' ? undefined : fieldLabel(field.key)" :required="field.required" :disabled="busy"
-            :error="errors[field.key]" class="min-w-0" :class="{ 'ui-editor-wide': field.kind === 'textarea' }">
-            <FormCheckbox v-if="field.kind === 'flag'" v-model="form[field.key]" :icon="field.icon" :label="fieldLabel(field.key)" />
-            <FormSelect v-else-if="field.options" v-model="form[field.key]" :icon="field.icon" :options="field.options"
-                :flag-kind="field.key === 'locale' ? 'language' : undefined" :placeholder="!field.required ? t('seo_admin.default_value') : undefined" />
-            <FormTextarea v-else-if="field.kind === 'textarea'" v-model="form[field.key]" :maxlength="field.max" :rows="field.key === 'body' ? 6 : 3" />
-            <FormInput v-else v-model="form[field.key]" :maxlength="field.max" />
-        </FormField>
+        <UiEditorFields :fields="controls" :values="form" :errors="errors" :busy="busy" @change="(key, value) => form[key] = value" />
     </UiRegion>
     <UiDisclosure v-if="section === 'templates'" icon="view" :summary="t('seo_admin.preview_context')">
         <UiRegion class="ui-editor-grid">

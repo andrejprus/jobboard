@@ -64,16 +64,41 @@
   .ui-accordion-trigger {
     font-size: var(--ui-font-body);
 
-    > svg { order: 1; }
+    > svg {
+      order: 1;
+      transition: transform var(--ui-motion-standard) var(--ui-motion-ease);
+    }
+
+    &[data-state='open'] > svg { transform: rotate(180deg); }
   }
 
   .ui-accordion-content { text-align: start; }
 
-  &__title {
+  .ui-accordion-label {
     flex: 1 1 auto;
-    min-inline-size: 0;
-    text-align: start;
+    @include ui.wrap-content;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-accordion-panel {
+      overflow: hidden;
+      animation-duration: var(--ui-motion-standard);
+      animation-timing-function: var(--ui-motion-ease);
+
+      &[data-state='open'] { animation-name: ui-accordion-open; }
+      &[data-state='closed'] { animation-name: ui-accordion-close; }
+    }
+  }
+}
+
+@keyframes ui-accordion-open {
+  from { height: 0; }
+  to { height: var(--reka-accordion-content-height); }
+}
+
+@keyframes ui-accordion-close {
+  from { height: var(--reka-accordion-content-height); }
+  to { height: 0; }
 }
 
 .faq-copy {
@@ -84,7 +109,7 @@
 .faq-group-title {
   @include ui.centered-row(space-3);
   padding: var(--ui-space-4);
-  border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+  border-block-end: ui.$border;
 
   svg { color: var(--ui-color-info); }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import { computed } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -68,21 +69,18 @@ function date(value: string) {
         <p v-if="dataset.version" class="break-all text-sm text-secondary">
           {{ t('platform_quality.version') }} <bdi>{{ dataset.version }}</bdi>
         </p>
-        <details v-if="dataset.missing_count" class="rounded-md border border-subtle bg-canvas">
-          <summary class="cursor-pointer rounded-md px-3 py-2 text-sm font-medium">
-            {{ t('platform_quality.missing', undefined, { count: number(dataset.missing_count) }) }}
-          </summary>
+        <UiDisclosure v-if="dataset.missing_count" class="rounded-md border border-subtle bg-canvas" summary-class="cursor-pointer rounded-md px-3 py-2 text-sm font-medium" :summary="t('platform_quality.missing', undefined, { count: number(dataset.missing_count) })">
           <div class="space-y-2 px-3 pb-3">
             <p v-if="dataset.missing_count > dataset.missing_keys.length" class="text-sm text-secondary">
               {{ t('platform_quality.limited', undefined, { count: number(dataset.missing_keys.length) }) }}
             </p>
-            <ul role="list" class="flex flex-wrap gap-2 text-sm">
+            <ul role="list" class="ui-wrap text-sm">
               <li v-for="key in dataset.missing_keys" :key="key" class="min-w-0">
                 <code class="break-all"><bdi>{{ key }}</bdi></code>
               </li>
             </ul>
           </div>
-        </details>
+        </UiDisclosure>
       </li>
     </ul>
   </SettingsSection>

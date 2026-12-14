@@ -31,7 +31,7 @@ const fallbacks = { privacy: 'privacyText', terms: 'termsText', cookies: 'cookie
   </div>
   <div v-else class="space-y-3">
     <p role="status" class="text-secondary">{{ t('components.errorTitle') }}</p>
-    <div class="flex flex-wrap gap-3">
+    <div class="ui-wrap gap-3">
       <UiButton icon="refresh" variant="secondary" @click="$emit('retry')">{{ t('jobs.search.retry') }}</UiButton>
     </div>
   </div>

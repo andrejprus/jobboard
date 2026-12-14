@@ -315,7 +315,7 @@ function restoreDefault(): void {
         </div>
 
         <div class="grid min-w-0 gap-3 rounded-lg border border-subtle bg-surface-muted p-3 sm:grid-cols-2">
-          <div class="flex min-w-0 items-center gap-3">
+          <div class="ui-row min-w-0 gap-3">
             <span v-if="draft" class="grid size-16 shrink-0 place-items-center rounded-lg border border-subtle bg-surface text-primary">
               <UiIcon :name="draft as IconName" :size="previewSize" :stroke="stroke" />
             </span>
@@ -340,7 +340,7 @@ function restoreDefault(): void {
         <template v-else>
           <div v-if="recents.length" class="space-y-2" data-test="recent-icons">
             <p class="text-sm font-semibold text-strong">{{ t('icons.picker.recent') }}</p>
-            <ul class="flex flex-wrap gap-2" :aria-label="t('icons.picker.recent')">
+            <ul class="ui-wrap" :aria-label="t('icons.picker.recent')">
               <li v-for="icon in recents" :key="icon.code" class="min-w-0 max-w-full">
                 <UiButton variant="secondary" size="sm" :aria-pressed="draft === icon.code" @click="draft = icon.code">
                   <template #leading><UiIcon :name="icon.code" size="button" /></template>

@@ -76,9 +76,10 @@ final class PublicHomeTest extends TestCase
         $category = $catalog->write('categories', null, ['name' => 'Design']);
         $branch = $catalog->write('subcategories', null, ['name' => 'Print', 'parent_id' => $category->registry_id]);
         $roles = [];
-        foreach (range(1, 8) as $number) {
+        foreach (range(1, 12) as $number) {
             $role = $catalog->write('professions', null, ['name' => 'Designer '.$number,
-                'parent_id' => $number === 8 ? $branch->id : $category->registry_id]);
+                'parent_id' => $number === 12 ? $branch->id : $category->registry_id]);
+            $this->assertIsInt($role->id);
             $roles[] = $role->id;
             $jobs = JobListing::factory()->published()->count($number)->create(['category_id' => $category->id]);
             foreach ($jobs as $job) {
@@ -86,10 +87,10 @@ final class PublicHomeTest extends TestCase
             }
         }
         ReferenceEntry::query()->findOrFail($branch->id)->forceFill(['active' => false])->save();
-        $results = $this->getJson('/api/v1/public/home')->assertOk()->assertJsonCount(6, 'data.popular_professions')
+        $results = $this->getJson('/api/v1/public/home')->assertOk()->assertJsonCount(10, 'data.popular_professions')
             ->json('data.popular_professions');
-        $this->assertSame(array_reverse(array_slice($roles, 1, 6)), array_column($results, 'id'));
-        $this->assertSame([7, 6, 5, 4, 3, 2], array_column($results, 'jobs_count'));
+        $this->assertSame(array_reverse(array_slice($roles, 1, 10)), array_column($results, 'id'));
+        $this->assertSame(range(11, 2), array_column($results, 'jobs_count'));
     }
 
     public function test_profession_shortcuts_count_legacy_titles_exactly_as_their_search_links_do(): void
@@ -109,6 +110,8 @@ final class PublicHomeTest extends TestCase
         $positions->create(['title' => 'Web programmer', 'closed_at' => now()]);
 
         $items = $this->getJson('/api/v1/public/home')->assertOk()->json('data.popular_professions');
+        $this->assertIsInt($developer->id);
+        $this->assertIsInt($designer->id);
         $this->assertSame([$developer->id, $designer->id], array_column($items, 'id'));
         $this->assertSame([3, 2], array_column($items, 'jobs_count'));
         foreach ($items as $item) {

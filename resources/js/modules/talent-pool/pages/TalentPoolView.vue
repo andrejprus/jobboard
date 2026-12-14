@@ -144,7 +144,7 @@ const applicationOptions = computed(() => [
             <UiText inherit v-if="!entries?.length" class="mt-2 text-sm text-secondary">{{ uiText('employer.ui.no-eligible-candidates-saved') }}</UiText>
             <UiRecordList v-else class="mt-2 divide-y divide-subtle" :items="entries"
               item-class="flex flex-wrap justify-between gap-3 py-3 text-sm" v-slot="{ item: entry }">
-              <UiRegion class="flex min-w-0 items-center gap-3">
+              <UiRegion class="ui-row min-w-0 gap-3">
                 <UiAvatar :name="entry.candidate_name" :src="entry.candidate_avatar_url" :size="40" decorative />
                 <UiRegion class="min-w-0 wrap-anywhere">
                   <UiLink :to="scoped(pagePath('employer.applications.show', { id: entry.application_id }))" purpose="record" class="font-semibold">{{ entry.candidate_name }}</UiLink>

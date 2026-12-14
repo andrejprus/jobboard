@@ -448,8 +448,7 @@
     }
 
     .form-option[aria-disabled='true'] {
-        color: var(--ui-color-text-muted);
-        cursor: not-allowed;
+        @include ui.disabled-option;
     }
 
     .form-chip-list {
@@ -465,6 +464,10 @@
         @include ui.surface(radius-md, color-border, color-surface-muted);
         color: var(--ui-color-text);
         overflow-wrap: anywhere;
+
+        &[data-state='active'] {
+            @include ui.focus-ring(var(--ui-focus-offset-compact));
+        }
     }
 
     .form-file {

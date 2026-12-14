@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import { computed } from 'vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import UiRegion from '@/components/layouts/UiRegion.vue';
@@ -41,10 +42,9 @@ const versionOptions = computed(() => props.translation.versions.length
     <FormField icon="languages" name="entries" :label="uiText('admin.ui.translations-json')" :error="importValidation.messages('entries')" :loading="busy" required>
       <FormTextarea v-model="importText" spellcheck="false" rows="9" />
     </FormField>
-    <details v-if="missing?.length" class="rounded-md bg-canvas p-3">
-      <summary class="cursor-pointer font-medium">{{ uiText('admin.ui.value1-missing-keys', undefined, { value1: (missing.length) }) }}</summary>
+    <UiDisclosure v-if="missing?.length" class="rounded-md bg-canvas p-3" summary-class="cursor-pointer font-medium" :summary="uiText('admin.ui.value1-missing-keys', undefined, { value1: (missing.length) })">
       <ul class="mt-2 max-h-56 overflow-y-auto font-mono text-xs"><li v-for="key in missing" :key="key">{{ key }}</li></ul>
-    </details>
+    </UiDisclosure>
     <UiRegion class="ui-editor-actions">
       <UiButton icon="import" :disabled="busy" type="submit">{{ uiText('admin.ui.import-as-new-version') }}</UiButton>
     </UiRegion>

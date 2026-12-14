@@ -80,7 +80,7 @@ async function share() {
         </Teleport>
         <p v-if="copied && !shareOpen" class="text-sm text-success" role="status">{{ t('jobs.detail.linkCopied') }}</p>
         <p v-if="favoriteError" class="text-sm text-danger" role="alert">{{ favoriteError }}</p>
-        <div v-if="stateError" class="flex flex-wrap items-center gap-2">
+        <div v-if="stateError" class="ui-cluster">
             <p class="text-sm text-danger" role="alert">{{ stateError }}</p>
             <UiButton icon="refresh" variant="ghost" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>
         </div>

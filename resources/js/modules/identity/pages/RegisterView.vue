@@ -138,7 +138,7 @@ async function register() {
       <template #before-title>
         <UiButton icon="back" variant="ghost" size="sm" :to="{ name: 'register', query: route.query }" class="registration-change">{{ t('auth.changeAccountType') }}</UiButton>
       </template>
-      <UiText inherit v-if="loading" class="flex items-center gap-2 text-sm text-muted" role="status">
+      <UiText inherit v-if="loading" class="ui-row text-sm text-muted" role="status">
         <UiSpinner size="sm" label="" /> {{ t('auth.loadingOptions') }}
       </UiText>
       <UiRegion v-if="lookupError" class="space-y-2 rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">
@@ -198,7 +198,7 @@ async function register() {
             <UiDisclosure v-if="termsVersion" :lang="terms.locale" class="text-sm text-secondary" :summary="terms.title">
               <RichTextContent :value="terms.body_document ?? terms.body" class="mt-2" />
             </UiDisclosure>
-            <UiText inherit v-else-if="termsLoading" class="flex items-center gap-2 text-sm text-secondary" role="status">
+            <UiText inherit v-else-if="termsLoading" class="ui-row text-sm text-secondary" role="status">
               <UiSpinner size="sm" label="" /> {{ t('components.loading') }}
             </UiText>
             <UiAlert v-else-if="termsUnavailable" variant="warning" :title="t('auth.termsUnavailable')" announce>

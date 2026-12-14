@@ -117,7 +117,9 @@ describe('shared UI library', () => {
             slots: { active: 'Active vacancies', closed: 'Closed vacancies' },
         });
 
+        await flushPromises();
         await tabs.get('[role="tab"][aria-selected="true"]').trigger('keydown', { key: 'ArrowRight' });
+        await flushPromises();
         expect(tabs.emitted('update:modelValue').at(-1)).toEqual(['closed']);
         expect(tabs.get('[role="tab"][aria-selected="true"]').text()).toBe('Closed');
         expect(document.activeElement.textContent).toBe('Closed');
@@ -129,10 +131,13 @@ describe('shared UI library', () => {
             props: { items: [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }, { id: 'three', label: 'Three' }] },
         });
 
+        await flushPromises();
         await tabs.get('[role="tab"][aria-selected="true"]').trigger('keydown', { key: 'ArrowLeft' });
+        await flushPromises();
         expect(tabs.emitted('update:modelValue').at(-1)).toEqual(['two']);
         expect(document.activeElement.textContent).toBe('Two');
         await tabs.get('[role="tab"][aria-selected="true"]').trigger('keydown', { key: 'ArrowRight' });
+        await flushPromises();
         expect(document.activeElement.textContent).toBe('One');
     });
 

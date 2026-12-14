@@ -1,5 +1,6 @@
 <script setup>
 import { inject } from 'vue';
+import { Label } from 'reka-ui';
 import UiIcon from '../icons/UiIcon.vue';
 import { formFieldKey } from './formContext';
 
@@ -12,8 +13,8 @@ function focusEditor(event) {
 </script>
 
 <template>
-    <label :id="$props.id || field?.labelId.value" :for="$props.for || field?.id.value" class="form-label" @click="focusEditor">
+    <Label :id="$props.id || field?.labelId.value" :for="$props.for || field?.id.value" class="form-label" @click="focusEditor">
         <UiIcon v-if="!field?.inlineIcons?.value" :name="icon ?? field?.icon.value ?? 'edit'" class="me-1" decorative />
         <span><slot /><span v-if="required || field?.required.value" class="form-required" aria-hidden="true"> *</span></span>
-    </label>
+    </Label>
 </template>

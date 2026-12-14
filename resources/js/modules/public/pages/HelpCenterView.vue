@@ -20,7 +20,7 @@ const documents = [...legalDocuments, { ...cookieLink, slug: 'cookies' }] as con
 </script>
 
 <template>
-  <UiRegion as="section" class="policy-page support-page py-8" aria-labelledby="help-title">
+  <UiRegion as="section" class="policy-page support-page pb-8" aria-labelledby="help-title">
     <SupportHeader banner heading-id="help-title" icon="lucide:headset" :title="t('navigation.footer.helpCenter')" :description="t('public.support.description')" />
     <SupportTopics :topics="topics" />
     <UiRegion as="nav" class="support-documents" aria-labelledby="support-documents-title">

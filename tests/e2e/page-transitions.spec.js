@@ -28,7 +28,7 @@ for (const slug of ['privacy', 'faq']) {
         });
         await page.goto('/' + slug + '?lang=lt');
         await expect(page.getByTestId('site-header')).toBeVisible();
-        const content = slug === 'privacy' ? '.policy-contents' : '.faq-accordion__title';
+        const content = slug === 'privacy' ? '.policy-contents' : '.faq-accordion .ui-accordion-label';
         await expect(page.locator('main#main ' + content).first()).toBeVisible();
         await expect(page.locator('#initial-publication, #public-settings')).toHaveCount(0);
         expect(requests).toEqual([]);

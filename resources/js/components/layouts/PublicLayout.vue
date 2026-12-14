@@ -33,7 +33,7 @@ const cabinetLabel = computed(() => CABINET_LABEL_KEYS[auth.cabinet] ? t(CABINET
       </UiContainer>
       <RouterView v-slot="{ Component }">
         <component v-if="route.name === 'home'" :is="Component" />
-        <UiContainer v-else size="page" :class="{ 'py-8': route.meta.identityPage }"><component :is="Component" /></UiContainer>
+        <UiContainer v-else size="page" :class="{ 'pb-8': route.meta.identityPage }"><component :is="Component" /></UiContainer>
       </RouterView>
     </main>
     <Footer />

@@ -236,7 +236,7 @@ function pending(field) {
                             :aria-describedby="`${id}-${field}-error`" @click="retry(field)" />
                     </template>
                     <template #option="{ option }">
-                        <span class="flex items-center gap-2">
+                        <span class="ui-row">
                             <UiCountryFlag :code="field === 'country' ? option.code : values.country" />
                             <span>{{ option.label }}<span v-if="option.secondary" class="ms-2 text-muted">{{ ' ' + option.secondary }}</span></span>
                         </span>

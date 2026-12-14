@@ -1,5 +1,5 @@
 <script setup>
-defineProps(['url', 'label', 'kind']);
+defineProps(['url', 'label', 'kind', 'icon']);
 </script>
 
 <template>
@@ -7,7 +7,7 @@ defineProps(['url', 'label', 'kind']);
   <table v-else-if="kind === 'button'" class="action" align="center" width="100%" cellpadding="0" cellspacing="0" role="presentation">
     <tbody>
       <tr>
-        <td align="center"><a :href="url" class="button button-primary" target="_blank" rel="noopener">{{ label }}</a></td>
+        <td align="center"><a :href="url" class="button button-primary" target="_blank" rel="noopener"><LucideIcon :name="icon ?? 'mail'" :size="18" /> {{ label }}</a></td>
       </tr>
     </tbody>
   </table>

@@ -36,7 +36,7 @@ const { text: t } = useLanguageStore();
             <slot name="primary" />
         </div>
         <div v-if="place || labels?.length || $slots.status" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-secondary">
-            <span v-if="place" class="flex min-w-0 items-center gap-1">
+            <span v-if="place" class="ui-row min-w-0 gap-1">
                 <UiCountryFlag :code="country"><UiIcon name="location" class="shrink-0" /></UiCountryFlag><span>{{ place }}</span>
             </span>
             <span v-for="label in labels" :key="label" class="rounded-md bg-surface-muted px-2 py-1">{{ label }}</span>

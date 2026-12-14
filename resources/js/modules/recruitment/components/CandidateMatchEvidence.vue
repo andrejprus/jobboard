@@ -1,4 +1,5 @@
 <script setup>
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 
@@ -22,10 +23,7 @@ const criteriaLabels = {
 </script>
 
 <template>
-    <details class="mx-5 mb-4 rounded-md border border-subtle px-3 py-2 text-sm text-secondary">
-        <summary class="cursor-pointer font-semibold">
-            {{ uiText('candidate.ui.value1-value2-value3-measured', undefined, { value1: (matching.percent === null ? uiText('candidate.matching.insufficientEvidence') : uiText('candidate.matching.percentMeasured', undefined, { percent: matching.percent })), value2: (matching.measured_criteria), value3: (matching.configured_criteria) }) }}
-        </summary>
+    <UiDisclosure class="mx-5 mb-4 rounded-md border border-subtle px-3 py-2 text-sm text-secondary" summary-class="cursor-pointer font-semibold" :summary="uiText('candidate.ui.value1-value2-value3-measured', undefined, { value1: (matching.percent === null ? uiText('candidate.matching.insufficientEvidence') : uiText('candidate.matching.percentMeasured', undefined, { percent: matching.percent })), value2: (matching.measured_criteria), value3: (matching.configured_criteria) })">
         <dl class="mt-3 grid gap-2 sm:grid-cols-2">
             <div v-for="(evidence, key) in matching.criteria" :key="key" class="min-w-0 wrap-anywhere">
                 <dt class="font-medium"><UiIcon name="filters" class="me-1" decorative /> {{ criteriaLabels[key] ? uiText(criteriaLabels[key]) : key }}</dt>
@@ -42,5 +40,5 @@ const criteriaLabels = {
                 </dd>
             </div>
         </dl>
-    </details>
+    </UiDisclosure>
 </template>

@@ -28,6 +28,7 @@ return [
         'link_help' => 'Jei nepavyksta paspausti mygtuko „:action“, nukopijuokite toliau pateiktą nuorodą į naršyklę:',
     ],
     'verify_email' => [
+        'expiry' => 'Nuoroda galioja iki :time.',
         'subject' => 'Patvirtinkite savo el. pašto adresą',
         'instructions' => 'Paspauskite toliau pateiktą mygtuką, kad patvirtintumėte savo el. pašto adresą.',
         'action' => 'Patvirtinti el. pašto adresą',

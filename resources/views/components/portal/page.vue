@@ -33,7 +33,7 @@ defineProps(['page', 'labels', 'lang', 'history']);
     <template v-else>
       <h1 class="text-page-title">{{ page.title }}</h1>
       <p v-if="page.intro">{{ page.intro }}</p>
-      <div class="flex flex-wrap gap-3">
+      <div class="ui-wrap gap-3">
         <UiAction v-if="page.path === 'forgot-password'" icon="login" data-variant="secondary" :href="route('web.workspace', { cabinet: 'login', ...lang })">{{ labels['navigation.login'] }}</UiAction>
         <template v-else>
           <UiAction icon="lock" data-variant="secondary" :href="route('web.workspace', { cabinet: 'forgot-password', ...lang })">{{ labels['auth.forgotPassword'] }}</UiAction>

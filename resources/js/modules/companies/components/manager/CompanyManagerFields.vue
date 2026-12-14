@@ -60,7 +60,7 @@ function updateGeography(location) {
                 :placeholder="t('company.manager.select')" @update:model-value="update(field, $event)">
                 <template #prefix><UiCountryFlag :code="options[field]?.find((country) => country.value === model[field])?.code" /></template>
                 <template #option="{ option }">
-                    <span class="flex items-center gap-2"><UiCountryFlag :code="option.code" />{{ option.label }}</span>
+                    <span class="ui-row"><UiCountryFlag :code="option.code" />{{ option.label }}</span>
                 </template>
             </FormCombobox>
             <FormSelect v-else-if="type === 'select'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []"
@@ -71,7 +71,7 @@ function updateGeography(location) {
                 :missing-label="field === 'remote_work_regions' ? t('geography.region') : t('geography.country')"
                 :model-value="model[field]" :options="options[field] ?? []" @update:model-value="update(field, $event)">
                 <template #option="{ option }">
-                    <span class="flex items-center gap-2"><UiCountryFlag :code="option.country_code ?? option.code" />{{ option.label }}</span>
+                    <span class="ui-row"><UiCountryFlag :code="option.country_code ?? option.code" />{{ option.label }}</span>
                 </template>
             </FormMultiSelect>
             <FormMultiSelect v-else-if="type === 'multi'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []" />

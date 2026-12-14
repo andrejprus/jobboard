@@ -148,7 +148,7 @@ function go(page) {
 </script>
 
 <template>
-  <UiRegion class="grid min-w-0 gap-4 py-5 sm:gap-6 sm:py-8">
+  <UiRegion class="grid min-w-0 gap-4 pb-5 sm:gap-6 sm:pb-8">
     <StateBlock v-if="loading && !company" state="loading" layout="detail" :title="label('loading')" />
     <StateBlock v-else-if="error && !company" :state="errorState" :title="errorState === 'error' ? label('unavailable') : undefined" :message="error"
       :action-label="language.text('jobs.search.retry')" @action="retry++" />

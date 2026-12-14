@@ -148,7 +148,7 @@ async function revoke(resume, record) {
                 </UiRegion>
                 <p class="text-secondary">{{ uiText('resumes.sharing.scopeHint') }}</p>
                 <ul v-if="resume.grants?.length" class="divide-y divide-subtle">
-                    <li v-for="record in resume.grants" :key="record.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <li v-for="record in resume.grants" :key="record.id" class="ui-split py-2">
                         <span>{{ uiText('common.ui.value1-version-value2', undefined, { value1: (record.company.name), value2: (resume.versions.find((entry) => entry.id === record.version_id)?.version) }) }}</span>
                         <UiRegion class="candidate-record-actions">
                             <UiButton icon="link" variant="secondary" @click="showEmployerLink(record)">{{ uiText('resumes.ui.show-employer-link') }}</UiButton>

@@ -54,7 +54,7 @@ const timeline = computed(() => (props.application.public_timeline ?? props.appl
             <StateBlock v-if="busy" state="loading" />
             <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('common.retry')" @action="refresh()" />
             <ul v-else-if="detail?.interviews?.length" class="space-y-2">
-                <li v-for="interview in detail.interviews" :key="interview.id" class="flex flex-wrap items-center gap-2">
+                <li v-for="interview in detail.interviews" :key="interview.id" class="ui-cluster">
                     <UiLink purpose="record" :to="{ path: pagePath('candidate.interviews'), query: { interview_id: interview.id } }" :class="link">
                         <time :datetime="interview.starts_at">{{ moment(interview.starts_at) }}</time>
                     </UiLink>

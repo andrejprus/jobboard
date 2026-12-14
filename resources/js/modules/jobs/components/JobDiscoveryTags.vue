@@ -14,7 +14,7 @@ defineProps<{
 <template>
     <section v-if="links.length" :aria-labelledby="headingId" class="ui-section-flow">
         <UiHeading :id="headingId" as="h2">{{ title }}</UiHeading>
-        <ul class="flex flex-wrap gap-2" role="list">
+        <ul class="ui-wrap" role="list">
             <li v-for="link in links" :key="link.id" :class="{ 'min-w-0': kind === 'professions' }">
                 <UiButton :icon="kind === 'professions' ? 'jobs' : 'skills'" variant="secondary" size="sm" :to="link.to">
                     {{ link.label }}

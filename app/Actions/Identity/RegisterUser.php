@@ -5,6 +5,7 @@ namespace App\Actions\Identity;
 use App\Actions\CandidateProfiles\CreateCandidateProfile;
 use App\Actions\Companies\CreateCompany;
 use App\Data\Identity\RegistrationData;
+use App\Data\Identity\RegistrationResult;
 use App\Enums\Identity\AuthenticationAttempt;
 use App\Enums\Identity\UserRole;
 use App\Exceptions\ApiProblem;
@@ -29,7 +30,7 @@ final class RegisterUser
         private readonly PlatformContent $content,
     ) {}
 
-    public function __invoke(#[\SensitiveParameter] RegistrationData $data, ?string $ip): User
+    public function __invoke(#[\SensitiveParameter] RegistrationData $data, ?string $ip): RegistrationResult
     {
         ApiProblem::unless(PlatformSetting::get('registration_enabled'), 403, 'jobboard_validation.registration_closed');
         $this->attempts->take(AuthenticationAttempt::Register, $data->email, $ip);
@@ -37,7 +38,7 @@ final class RegisterUser
         $passwordHash = Hash::make($data->password);
 
         try {
-            return DB::transaction(function () use ($data, $email, $passwordHash) {
+            return DB::transaction(function () use ($data, $email, $passwordHash): RegistrationResult {
                 if (AccountEmail::query($email)->exists()) {
                     $this->rejectDuplicate();
                 }
@@ -73,15 +74,17 @@ final class RegisterUser
                     ($this->createCompany)($user, $data->company);
                 }
 
-                DB::afterCommit(static function () use ($user): void {
+                $result = new RegistrationResult($user);
+                DB::afterCommit(static function () use ($result): void {
                     try {
-                        event(new Registered($user));
+                        event(new Registered($result->user));
                     } catch (Throwable $failure) {
+                        $result->verificationFailed = true;
                         logger()->warning('Registration verification notification failed.', ['type' => $failure::class]);
                     }
                 });
 
-                return $user;
+                return $result;
             }, attempts: 3);
         } catch (UniqueConstraintViolationException $exception) {
             if (AccountEmail::query($email)->exists()) {

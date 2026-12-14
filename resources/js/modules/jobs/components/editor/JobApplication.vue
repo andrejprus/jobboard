@@ -28,7 +28,7 @@ const { text: uiText } = useLanguageStore();
         :control="FormSelect" :options="enumRows(Object.values(ApplicationMethod), uiText, 'jobForm.method.')" required />
       <JobField v-if="form.application.method === ApplicationMethod.External" v-model="form.application.external_url" name="application.external_url"
         :label="uiText('jobForm.ui.application-page-url')" :errors="errors" type="url" required />
-      <div v-else class="flex flex-wrap gap-4">
+      <div v-else class="ui-wrap gap-4">
         <FormCheckbox icon="resume" v-model="form.application.resume_required" :label="uiText('jobForm.ui.require-a-r-sum')" />
         <FormCheckbox icon="file" v-model="form.application.resume_upload_allowed" :label="uiText('jobForm.application.allowResumeUpload')" />
         <FormCheckbox icon="document" v-model="form.application.cover_letter_required" :label="uiText('jobForm.ui.require-a-cover-letter')" />
@@ -49,7 +49,7 @@ const { text: uiText } = useLanguageStore();
     <FormGroup v-if="form.application.method !== ApplicationMethod.External || form.screening_questions.length" class="ui-editor-group grid gap-3" icon="document" :legend="uiText('common.ui.screening-questions')">
       <p v-if="form.application.method === ApplicationMethod.External" class="text-sm text-secondary">{{ uiText('jobForm.application.internalScreeningHint') }}</p>
       <div v-for="(item, index) in form.screening_questions" :key="item.id ?? index" class="grid min-w-0 gap-3 rounded-lg bg-surface-muted p-3 sm:p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="ui-split gap-3">
           <UiHeading as="h3" class="font-semibold">{{ uiText('common.ui.question-value1', undefined, { value1: (index + 1) }) }}</UiHeading>
           <UiButton icon="delete" variant="ghost" size="sm" :aria-label="uiText('jobForm.questions.remove', undefined, { number: index + 1 })" @click="form.screening_questions.splice(index, 1)">{{ uiText('common.ui.remove') }}</UiButton>
         </div>

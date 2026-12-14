@@ -1,4 +1,5 @@
 <script setup>
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -140,15 +141,14 @@ function showClear(field, show) {
                     </FormField>
                 </div>
             </fieldset>
-            <details class="rounded-md border border-subtle p-3" @toggle="preview = $event.currentTarget.open">
-                <summary class="cursor-pointer text-sm font-medium">{{ t('common.ui.preview') }}</summary>
+            <UiDisclosure class="rounded-md border border-subtle p-3" @toggle="preview = $event.currentTarget.open" summary-class="cursor-pointer text-sm font-medium" :summary="t('common.ui.preview')">
                 <div v-if="preview && job" class="form-stack mt-3">
                     <JobField v-model="sampleValue" :name="sampleField.key" :label="t(sampleField.labelKey)"
                         :control="jobControls[sampleField.type]" :action-settings="model"
                         v-bind="sampleField.type === 'select' ? { options: [{ value: 'sample', label: t(sampleField.labelKey) }] } : {}" />
                 </div>
                 <EditorFields v-else-if="preview" v-model="sample" :fields="previewFields" class="mt-3" />
-            </details>
+            </UiDisclosure>
         </fieldset>
     </SettingsSection>
 </template>

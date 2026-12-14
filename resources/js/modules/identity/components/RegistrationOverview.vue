@@ -16,7 +16,7 @@ const { text: t } = useLanguageStore();
   <div class="registration-overview">
     <header class="registration-intro">
       <div>
-        <div class="flex items-center gap-3">
+        <div class="ui-row gap-3">
           <span class="auth-panel-icon"><UiIcon name="register" size="primary" /></span>
           <UiHeading as="h1" size="xl" class="min-w-0 text-balance">{{ t('auth.registerTitle') }}</UiHeading>
         </div>

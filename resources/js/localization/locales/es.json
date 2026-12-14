@@ -1394,6 +1394,7 @@
     "auth.emailVerified": "Correo electrónico verificado",
     "auth.verificationComplete": "La verificación de tu correo electrónico ha finalizado.",
     "auth.verifyEmail": "Verifica tu correo electrónico",
+    "auth.verificationFailed": "Tu cuenta se ha creado, pero no hemos podido enviar el correo de verificación. Intenta enviarlo de nuevo.",
     "auth.checkEmail": "Busca el enlace de verificación en el correo enviado a {email}.",
     "auth.resend": "Reenviar correo de verificación",
     "auth.continue": "Continuar a tu área",

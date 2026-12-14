@@ -23,7 +23,7 @@ const profile = computed(() => props.company?.profile ?? {});
       </UiRegion>
       <div v-if="narrativeFields.length" class="grid gap-4 sm:gap-5 md:grid-cols-2 md:[&>:last-child:nth-child(odd)]:col-span-full">
         <UiCard variant="surface" v-for="item in narrativeFields" :key="item.field" class="ui-section-flow content-start p-4 sm:p-5">
-          <UiHeading as="h3" size="sm" class="flex items-center gap-2">
+          <UiHeading as="h3" size="sm" class="ui-row">
             <UiIcon :name="item.icon" size="navigation" class="shrink-0 text-primary" />
             {{ label(`field.${item.field}`) }}
           </UiHeading>

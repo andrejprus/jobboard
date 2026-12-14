@@ -1398,6 +1398,7 @@
     "auth.emailVerified": "Adres e-mail zweryfikowany",
     "auth.verificationComplete": "Twój adres e-mail został zweryfikowany.",
     "auth.verifyEmail": "Zweryfikuj adres e-mail",
+    "auth.verificationFailed": "Konto zostało utworzone, ale nie udało się wysłać wiadomości z potwierdzeniem. Spróbuj wysłać ją ponownie.",
     "auth.checkEmail": "Sprawdź, czy na adres {email} dotarł link weryfikacyjny.",
     "auth.resend": "Wyślij ponownie wiadomość weryfikacyjną",
     "auth.continue": "Przejdź do swojego panelu",

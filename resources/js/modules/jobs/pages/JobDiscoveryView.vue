@@ -153,7 +153,7 @@ function changePage(next: number) {
 </script>
 
 <template>
-    <UiRegion class="min-w-0 space-y-6 py-5 sm:py-6">
+    <UiRegion class="min-w-0 space-y-6 pb-5 sm:pb-6">
         <JobDiscoveryHeading :title="title" :node="activeNode" :hierarchy="data?.hierarchy ?? []" :geography="geography && (!entry || Boolean(activeNode))"
                 :locale="localizedUrl" :show-jobs="Boolean(data && (data.jobs_count || geography))" :job-search="jobSearch"
                 :jobs-count="data?.jobs_count" :place-count="data?.children.length">

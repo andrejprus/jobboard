@@ -1398,6 +1398,7 @@
     "auth.emailVerified": "El. pašto adresas patvirtintas",
     "auth.verificationComplete": "Jūsų el. pašto adresas sėkmingai patvirtintas.",
     "auth.verifyEmail": "Patvirtinkite el. pašto adresą",
+    "auth.verificationFailed": "Paskyra sukurta, bet patvirtinimo laiško išsiųsti nepavyko. Bandykite siųsti dar kartą.",
     "auth.checkEmail": "Patikrinkite, ar į adresą {email} atsiųsta patvirtinimo nuoroda.",
     "auth.resend": "Siųsti patvirtinimo laišką dar kartą",
     "auth.continue": "Pereiti į savo kabinetą",

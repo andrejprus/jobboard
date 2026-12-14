@@ -1,9 +1,8 @@
 @use '../abstracts/mixins' as ui;
 
 .dashboard-results {
+  @include ui.wrap-content;
   container: dashboard-results / inline-size;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
 }
 
 .dashboard-results,
@@ -21,10 +20,8 @@
   --stat-ink: var(--ui-color-info);
   --stat-fill: var(--ui-color-info-bg);
 
+  @include ui.column(space-2);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-2);
   justify-content: space-between;
   padding: clamp(var(--ui-space-3), 2cqi, var(--ui-space-4));
   border-radius: var(--ui-card-surface-radius);
@@ -71,9 +68,7 @@
   &:dir(rtl) > .ui-icon { transform: scaleX(-1); }
 
   &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
+    @include ui.decoration(0);
     border-radius: var(--ui-card-surface-radius);
   }
 
@@ -82,8 +77,7 @@
 }
 
 .dashboard-trend {
-  display: flex;
-  flex-direction: column;
+  @include ui.column;
   border-radius: var(--ui-card-surface-radius);
 
   > figcaption > span:first-child { font-size: var(--ui-font-card); }
@@ -119,8 +113,7 @@
 
   dl {
     @include ui.single-column(space-3);
-    font-size: var(--ui-font-secondary);
-    color: var(--ui-color-text-secondary);
+    @include ui.secondary-text;
   }
 
   dl > div { @include ui.centered-row(space-2, space-between, $wrap: wrap); }

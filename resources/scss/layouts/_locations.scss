@@ -71,8 +71,7 @@
 .discovery-branch-copy {
   @include ui.single-column(space-1);
   justify-items: start;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
+  @include ui.wrap-content;
   text-align: start;
 }
 
@@ -91,8 +90,7 @@
   font-variant-numeric: tabular-nums;
 
   &[data-active='true'] {
-    background-color: var(--ui-color-success-bg);
-    color: var(--ui-color-success);
+    @include ui.tone(success);
   }
 }
 
@@ -137,8 +135,7 @@
   @include ui.centered-row(space-4, $wrap: wrap);
   row-gap: var(--ui-space-1);
   max-inline-size: 62%;
-  font-size: var(--ui-font-secondary);
-  font-weight: var(--ui-weight-semibold);
+  @include ui.control-label;
 
   span { @include ui.centered-row(space-2); }
   .ui-icon { color: var(--ui-color-info); }
@@ -182,8 +179,7 @@
     background-color: var(--ui-color-surface-muted);
 
     &:has(:checked) {
-      background-color: var(--ui-color-info-bg);
-      color: var(--ui-color-info);
+      @include ui.tone(info);
     }
   }
 }
@@ -227,7 +223,7 @@
   @include ui.centered-row($justify: space-between);
   margin-block-end: var(--ui-space-2);
   padding-block: var(--ui-space-3);
-  border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+  border-block-end: ui.$border;
 
   h3 {
     @include ui.centered-row(space-3);
@@ -245,8 +241,7 @@
 
   span {
     font-variant-numeric: tabular-nums;
-    color: var(--ui-color-text-secondary);
-    font-size: var(--ui-font-secondary);
+    @include ui.secondary-text;
   }
 }
 
@@ -254,11 +249,9 @@
   gap: var(--ui-space-1) var(--ui-space-4);
 
   > li {
-    display: flex;
-    flex-direction: column;
+    @include ui.column;
     justify-content: center;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrap-content;
     border-block-end: var(--ui-border-width) solid var(--ui-color-surface-muted);
   }
 

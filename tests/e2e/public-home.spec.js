@@ -211,8 +211,8 @@ test('opens the FAQ from the footer and from the public URL without a fragment',
     await page.goto('/jobs');
     await page.getByRole('contentinfo').getByRole('link', { name: 'Frequently asked questions' }).click();
     await expect(page).toHaveURL('/faq');
-    // The browser fixture publishes a custom FAQ heading, including in the first HTML.
-    const heading = page.getByRole('heading', { name: 'Questions about JobBoard', level: 1 });
+    const title = process.env.JOBBOARD_E2E_VISUAL_ROUTES === '1' ? 'Questions about JobBoard' : 'Frequently asked questions';
+    const heading = page.getByRole('heading', { name: title, level: 1, exact: true });
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport();
 

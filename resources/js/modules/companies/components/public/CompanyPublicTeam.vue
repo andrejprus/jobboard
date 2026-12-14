@@ -16,7 +16,7 @@ const { text: t } = useLanguageStore();
         <UiHeading as="h2" size="md">{{ t('company.manager.field.public_team_members') }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
             <UiCard variant="surface" as="li" v-for="member in members" :key="member.id" class="ui-section-flow content-start p-4">
-                <div class="flex items-center gap-3">
+                <div class="ui-row gap-3">
                     <UiAvatar :name="member.name ?? ''" decorative />
                     <div class="grid min-w-0 gap-1">
                         <UiHeading as="h3" size="sm" class="wrap-anywhere">{{ member.name }}</UiHeading>

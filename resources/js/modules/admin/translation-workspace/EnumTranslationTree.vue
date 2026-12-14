@@ -102,7 +102,7 @@ watch(() => props.locale, () => selectModule(null));
               :action-label="t('common.retry')" @action="details.refetch()" />
             <ul v-else class="space-y-3" data-test="translation-enum-cases">
               <li v-for="enumCase in details.data.value?.data.cases" :key="enumCase.name" class="min-w-0 space-y-3 rounded-lg border border-subtle p-3">
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="ui-cluster">
                   <UiBadge :variant="enumCase.color">
                     <UiIcon v-if="enumCase.icon" :name="enumCase.icon" />
                     <bdi>{{ enumCase.name }}</bdi>

@@ -37,7 +37,7 @@ function formatDate(value: string) {
         </UiButton>
       </li>
     </ul>
-    <nav v-if="workspace.history_page > 1 || workspace.history_has_next" class="flex flex-wrap gap-3" :aria-label="t('platform_theme.history')">
+    <nav v-if="workspace.history_page > 1 || workspace.history_has_next" class="ui-wrap gap-3" :aria-label="t('platform_theme.history')">
       <UiButton icon="back" variant="secondary" size="sm" :disabled="workspace.history_page <= 1 || disabled"
         @click="$emit('navigate', workspace.history_page - 1)">{{ sharedCopy.table.previous }}</UiButton>
       <UiButton icon="forward" variant="secondary" size="sm" :disabled="!workspace.history_has_next || disabled"

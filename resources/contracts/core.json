@@ -121,8 +121,8 @@
     "audience.admin.content.revisions": {"method": "GET", "uri": "api/v1/admin/content/{slug}/{locale}/revisions", "schema": "PlatformContentRevisionPage", "middleware": ["can:admin.moderation"]},
     "audience.admin.content.draft": {"method": "PUT", "uri": "api/v1/admin/content/{slug}/{locale}/draft", "request": "PlatformContentDraftInput", "schema": "PlatformContentRevisionResponse", "status": "201", "middleware": ["can:admin.moderation"]},
     "audience.admin.content.transition": {"method": "POST", "uri": "api/v1/admin/content/{slug}/{locale}/revisions/{transition}", "request": "PlatformContentTransitionInput", "schema": "PlatformContentRevisionResponse", "status": "201", "middleware": ["can:admin.moderation"], "description": "Создаёт редакцию. Дополнительное право на перевод зависит от выбранного перехода. Проверяет актуальность expected_revision."},
-    "account.register.candidate": {"method": "POST", "uri": "api/v1/account/register/candidate"},
-    "account.register.employer": {"method": "POST", "uri": "api/v1/account/register/employer"},
+    "account.register.candidate": {"method": "POST", "uri": "api/v1/account/register/candidate", "status": "201", "schema": "RegistrationResponse"},
+    "account.register.employer": {"method": "POST", "uri": "api/v1/account/register/employer", "status": "201", "schema": "RegistrationResponse"},
     "account.login": {"method": "POST", "uri": "api/v1/account/login", "request": "CredentialLoginRequest"},
     "account.logout": {"method": "POST", "uri": "api/v1/account/logout"},
     "account.tokens.store": {"method": "POST", "uri": "api/v1/account/tokens", "schema": "ClientTokenResponse", "request": "DeviceCredentialRequest"},
@@ -132,8 +132,8 @@
     "account.sessions.index": {"method": "GET", "uri": "api/v1/account/sessions"},
     "auth.sign-in-options": {"method": "GET", "uri": "api/v1/auth/sign-in-options", "schema": "SignInOptionsResponse", "description": "Карточки входа доступны только из сети сотрудников на заданном HTTPS-узле. Ответ не кэшируется."},
     "auth.login": {"method": "POST", "uri": "api/v1/auth/login", "request": "CredentialLoginRequest"},
-    "auth.register.candidate": {"method": "POST", "uri": "api/v1/auth/register/candidate", "request": "CandidateRegistrationInput", "status": "201", "description": "Создаёт аккаунт соискателя и браузерную сессию. Требует согласие с актуальной опубликованной редакцией правил."},
-    "auth.register.employer": {"method": "POST", "uri": "api/v1/auth/register/employer", "request": "EmployerRegistrationInput", "status": "201", "description": "Создаёт аккаунт работодателя, принадлежащую ему компанию и браузерную сессию. Телефон и рабочая почта необязательны."},
+    "auth.register.candidate": {"method": "POST", "uri": "api/v1/auth/register/candidate", "request": "CandidateRegistrationInput", "status": "201", "schema": "RegistrationResponse", "description": "Создаёт аккаунт соискателя и браузерную сессию. Требует согласие с актуальной опубликованной редакцией правил."},
+    "auth.register.employer": {"method": "POST", "uri": "api/v1/auth/register/employer", "request": "EmployerRegistrationInput", "status": "201", "schema": "RegistrationResponse", "description": "Создаёт аккаунт работодателя, принадлежащую ему компанию и браузерную сессию. Телефон и рабочая почта необязательны."},
     "audience.public.content.show": {"method": "GET", "uri": "api/v1/public/content/{slug}", "schema": "PublishedLegalContentResponse"},
     "auth.two-factor.show": {"method": "GET", "uri": "api/v1/auth/two-factor", "schema": "TwoFactorResponse"},
     "auth.two-factor.setup": {"method": "POST", "uri": "api/v1/auth/two-factor/setup", "schema": "TwoFactorResponse", "request": "ConfirmPasswordRequest"},
@@ -552,6 +552,16 @@
     "TwoFactorCodeRequest": {"$extends": "ConfirmPasswordRequest", "two_factor_code": "string"},
     "TwoFactorResponse": {"data": {"enabled": "boolean", "secret?": "string", "recovery_codes?": ["string", 8]}},
     "AvatarPerson": {"id": "integer", "name": "string", "avatar_url?": "string"},
+    "RegistrationResponse": {
+      "user": {
+        "id": "integer", "name": "string", "email": "string", "email_verified_at": "string|null", "first_name": "string",
+        "last_name": "string|null", "preferred_locale": "string|null", "country_code": "string|null", "created_at": "string",
+        "updated_at": "string", "role": "string", "avatar_url?": "string", "company": "object|null",
+        "skills?": [{"id": "integer", "name": "string", "pivot?": {"proficiency": "string|null", "years_of_experience": "integer|null"}}],
+        "cabinet": "string", "admin_level": "string|null", "abilities": ["string"]
+      },
+      "verification_failed?": "boolean"
+    },
     "AccountResponse": {"data": {"id": "integer", "name": "string", "avatar_url?": "string", "email": "string", "first_name": "string|null", "last_name": "string|null", "preferred_locale": "string|null", "email_verified": "boolean", "cabinet": "string", "admin_level": "string|null", "abilities": ["string"]}},
     "PublicCompanyDirectoryResponse": {"data": ["@PublicCompanyDirectoryEntry", 15], "links": "@PageLinks", "meta": "@PageMeta"},
     "PublicCompanyDirectoryEntry": {

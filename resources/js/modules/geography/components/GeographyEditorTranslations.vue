@@ -1,4 +1,5 @@
 <script setup>
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import { computed } from 'vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -29,12 +30,12 @@ function languageName(code) {
 </script>
 
 <template>
-    <details class="geography-editor-translations" :open="invalid || undefined">
-        <summary>
+    <UiDisclosure class="geography-editor-translations" :open="invalid || undefined" summary-class="">
+        <template #summary>
             <UiIcon name="languages" decorative />
             <span>{{ text('labels') }}</span>
             <UiIcon name="expand" decorative />
-        </summary>
+        </template>
         <div class="geography-editor-grid">
             <FormField v-for="code in locales" :key="code" :name="'labels.' + code" :label="languageName(code)"
                 icon="languages" :loading="busy" :error="errors['labels.' + code]">
@@ -42,5 +43,5 @@ function languageName(code) {
                 <FormInput v-model="labels[code]" maxlength="255" :lang="code" dir="auto" />
             </FormField>
         </div>
-    </details>
+    </UiDisclosure>
 </template>

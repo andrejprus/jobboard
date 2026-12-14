@@ -1,8 +1,88 @@
+@use 'tokens' as t;
+
+.activation-mail {
+  .wrapper, .body {
+    background-color: t.$mail-canvas;
+    border: 0;
+  }
+
+  .header a {
+    color: t.$mail-link;
+    font-size: t.$mail-gap;
+  }
+
+  .inner-body {
+    table-layout: fixed;
+    width: t.$mail-width;
+    border-top: t.$mail-accent solid t.$mail-link;
+    border-radius: t.$mail-radius;
+  }
+
+  .inner-body .content-cell { padding: t.$mail-pad; }
+  .inner-body p {
+    color: t.$mail-dim;
+    line-height: 1.55;
+    text-align: start;
+  }
+
+  .mail-category span {
+    display: inline-block;
+    padding: t.$mail-accent t.$mail-button;
+    background-color: t.$mail-mark;
+    color: t.$mail-mark-ink;
+    border-radius: t.$mail-gap;
+    font-weight: 700;
+    font-size: t.$mail-small;
+  }
+
+  .inner-body h1 {
+    color: t.$ink;
+    font-size: t.$mail-title;
+    line-height: 1.22;
+    margin-bottom: t.$mail-gap;
+  }
+
+  .inner-body .mail-greeting {
+    color: t.$ink;
+    margin-bottom: t.$mail-accent;
+    font-weight: 700;
+  }
+
+  .action { margin: t.$mail-gap auto t.$mail-tight; }
+  .button-primary {
+    background-color: t.$mail-link;
+    border: t.$mail-button solid t.$mail-link;
+    border-inline-width: t.$mail-gap;
+    border-radius: t.$mail-button;
+    font-weight: 700;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+
+  .inner-body .mail-expiry {
+    margin-bottom: t.$mail-gap;
+    font-size: t.$mail-small;
+    text-align: center;
+  }
+
+  .subcopy {
+    table-layout: fixed;
+    border-top: t.$table-rule solid t.$rule;
+    p { margin-bottom: t.$mail-tight; }
+    a { font-size: t.$mail-small; color: t.$mail-link; word-break: break-all; }
+  }
+
+  .footer .content-cell p { color: t.$mail-dim; }
+}
+
+.action .button svg { vertical-align: middle; }
+
 @media (max-width: 600px) {
   .inner-body,
   .footer { width: 100% !important; }
 }
 
 @media (max-width: 500px) {
+  .activation-mail .inner-body .content-cell { padding: t.$mail-gap !important; }
   .button { width: 100% !important; }
 }

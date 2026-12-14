@@ -22,7 +22,7 @@ const { text: t } = useLanguageStore();
             <p v-if="office.location_type" class="text-sm text-secondary">{{ t('enums.company_location_type.' + office.location_type + '.label') }}</p>
             <address v-if="office.address" class="not-italic wrap-anywhere">{{ office.address }}</address>
             <p v-if="office.description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ office.description }}</p>
-            <p v-if="office.opening_hours" class="flex items-center gap-2 text-sm text-secondary">
+            <p v-if="office.opening_hours" class="ui-row text-sm text-secondary">
                 <UiIcon name="time" /><span class="whitespace-pre-line wrap-anywhere">{{ office.opening_hours }}</span>
             </p>
             <p v-if="office.accessibility_description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ office.accessibility_description }}</p>

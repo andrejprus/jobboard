@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -210,7 +211,7 @@ watch(() => props.row, (row) => {
 <template>
   <UiModal open scrollable editor-icon="languages" size="lg" :title="t('admin.translations.editor')" :busy="busy" :close-on-backdrop="false" @close="requestClose">
     <div ref="editor" class="space-y-4" data-test="translation-editor" @keydown="shortcuts">
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="ui-cluster gap-3">
         <bdi class="min-w-0 break-all text-sm text-secondary">{{ record.key }}</bdi>
         <UiBadge :variant="statusTone(record.status)">{{ statusLabel(record.status) }}</UiBadge>
         <UiFlagLabel class="text-sm text-secondary" :locale="record.locale"><bdi>{{ record.locale }}</bdi></UiFlagLabel>
@@ -226,9 +227,8 @@ watch(() => props.row, (row) => {
               <p v-if="renderedPlaceholders.length" class="text-sm text-secondary">
                 {{ t('admin.translations.parameters') }} <bdi>{{ renderedPlaceholders.join(', ') }}</bdi>
               </p>
-              <details v-if="!adapter" class="space-y-2 text-sm text-secondary" data-test="translation-usage">
-                <summary class="cursor-pointer font-medium">{{ t('admin.translations.sourceDetails') }}</summary>
-                <dl class="flex flex-wrap gap-3">
+              <UiDisclosure v-if="!adapter" class="space-y-2 text-sm text-secondary" data-test="translation-usage" summary-class="cursor-pointer font-medium" :summary="t('admin.translations.sourceDetails')">
+                <dl class="ui-wrap gap-3">
                   <UiDescriptionItem icon="languages" :label="t('admin.translations.sourceLanguage')">
                       <bdi>{{ sourceLocale }}</bdi>
                   </UiDescriptionItem>
@@ -247,7 +247,7 @@ watch(() => props.row, (row) => {
                   </li>
                 </ul>
                 <p v-else>{{ t('admin.translations.noUsageLocations') }}</p>
-              </details>
+              </UiDisclosure>
             </section>
             <UiForm validation-route="audience.admin.translation-workspace.draft" class="ui-editor-form" @submit="save()">
               <FormErrorSummary :errors="errors" focus-on-error />
@@ -305,7 +305,7 @@ watch(() => props.row, (row) => {
           <div v-else class="space-y-4">
             <ol class="space-y-4">
               <li v-for="revision in history.data.value.data" :key="revision.revision" class="space-y-2 rounded-lg border border-subtle p-4">
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="ui-cluster gap-3">
                   <UiHeading as="h3" size="sm">{{ t('admin.translations.revision', undefined, { number: revision.revision }) }}</UiHeading>
                   <UiBadge :variant="statusTone(revision.status)">{{ statusLabel(revision.status) }}</UiBadge>
                   <span v-if="revision.author" class="inline-flex min-w-0 items-center gap-2 text-sm text-secondary">

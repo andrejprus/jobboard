@@ -97,7 +97,7 @@
 }
 
 .home-discovery-list {
-  > li + li { border-block-start: var(--ui-border-width) solid var(--ui-color-border); }
+  > li + li { border-block-start: ui.$border; }
 
   .home-discovery-item {
     justify-content: start;
@@ -169,8 +169,7 @@
   }
 
   .workspace-topbar.employer-topbar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    @include ui.grid(null, auto minmax(0, 1fr));
     gap: var(--ui-space-1);
     padding-block: var(--ui-space-1);
 
@@ -265,7 +264,7 @@
 
   .job-detail-contents {
     padding-block: var(--ui-space-2);
-    border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+    border-block-end: ui.$border;
   }
 
   .job-detail-contents-link {
@@ -291,7 +290,7 @@
     overflow-wrap: anywhere;
 
     + .job-detail-section {
-      border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+      border-block-start: ui.$border;
     }
   }
 
@@ -479,7 +478,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ui-space-1);
   padding-block: var(--ui-space-2);
-  border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+  border-block-start: ui.$border;
 
   @variant lg {
     display: flex;

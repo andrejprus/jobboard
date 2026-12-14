@@ -2,6 +2,7 @@
 import type { IconName } from '../icons/registry';
 import type { PropType } from 'vue';
 import { computed } from 'vue';
+import { CheckboxRoot, Label, SwitchRoot } from 'reka-ui';
 import UiIcon from '../icons/UiIcon.vue';
 import { fieldIcon } from './fieldIcons';
 import { fieldProps, useFormControl } from './formContext';
@@ -19,10 +20,12 @@ const props = defineProps({
 });
 const model = defineModel<T>({ default: () => false as T });
 const control = useFormControl(props);
-const { readonly, locked } = control;
+const { readonly, locked, required, unavailable } = control;
 const option = computed(() => props.value ?? props.trueValue);
 const checked = computed(() => Array.isArray(model.value) ? model.value.includes(option.value) : Object.is(model.value, props.trueValue));
+const mixed = computed(() => props.indeterminate && !props.switch);
 
+// Only the native input owns the submitted name and commits a change, including autofill.
 function change(event: Event) {
     const input = event.target as HTMLInputElement;
     if (locked.value) {
@@ -34,17 +37,25 @@ function change(event: Event) {
         ? (selected ? [...new Set([...model.value, option.value])] : model.value.filter((value) => !Object.is(value, option.value)))
         : (selected ? props.trueValue : props.falseValue)) as T;
 }
+
+function enter(event: KeyboardEvent) {
+    if (props.switch && !locked.value && !event.repeat && !event.isComposing) {
+        (event.currentTarget as HTMLInputElement).click();
+    }
+}
 </script>
 
 <template>
-    <label class="form-choice form-label">
-        <input v-bind="{ ...$attrs, ...control.attributes($attrs) }" type="checkbox" class="form-choice-input"
-            :class="{ 'form-toggle': $props.switch }" :role="$props.switch ? 'switch' : undefined"
-            :checked="checked" :aria-checked="indeterminate && !$props.switch ? 'mixed' : undefined"
-            :indeterminate.prop="indeterminate && !$props.switch" :aria-readonly="readonly || undefined"
-            :value="value ?? (trueValue === true ? 'on' : trueValue)"
-            @click="readonly && $event.preventDefault()" @change="change">
+    <Label class="form-choice form-label">
+        <component :is="$props.switch ? SwitchRoot : CheckboxRoot" as-child
+            :model-value="mixed ? 'indeterminate' : checked" :disabled="unavailable" :required="required">
+            <input v-bind="{ ...$attrs, ...control.attributes($attrs) }" type="checkbox" class="form-choice-input"
+                :class="{ 'form-toggle': $props.switch }" :checked="checked"
+                :indeterminate.prop="mixed" :aria-readonly="readonly || undefined"
+                :value="value ?? (trueValue === true ? 'on' : trueValue)"
+                @click="readonly && $event.preventDefault()" @change="change" @keydown.enter="enter">
+        </component>
         <UiIcon v-if="label || $slots.default || !control.labelId?.value" :name="icon ?? fieldIcon(control.name.value, 'confirm')" decorative />
         <span v-if="label || $slots.default"><slot>{{ label }}</slot></span>
-    </label>
+    </Label>
 </template>

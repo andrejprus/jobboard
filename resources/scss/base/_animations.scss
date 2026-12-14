@@ -1,3 +1,5 @@
+@use '../abstracts/mixins' as ui;
+
 @keyframes ui-skeleton {
   from { opacity: var(--ui-opacity-disabled); }
   to { opacity: 1; }
@@ -35,9 +37,7 @@
     progress { opacity: 0; }
 
     &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
+      @include ui.decoration(0);
       background: var(--ui-color-primary);
       transform-origin: left center;
     }

@@ -1,3 +1,5 @@
+@use '../abstracts/mixins' as ui;
+
 @layer components {
   .chat-workspace {
     block-size: calc(var(--ui-available-block-size) - var(--ui-chat-wide-offset) - var(--ui-chat-compact-offset));
@@ -10,7 +12,7 @@
     min-block-size: var(--ui-chat-wide-min-height);
     grid-template-columns: minmax(var(--ui-chat-inbox-width), 0.9fr) minmax(0, 2fr) minmax(var(--ui-chat-details-width), 0.8fr);
 
-    > :not(:first-child) { border-inline-start: var(--ui-border-width) solid var(--ui-color-border); }
+    > :not(:first-child) { border-inline-start: ui.$border; }
   }
 
   .chat-feed { overflow-anchor: none; }

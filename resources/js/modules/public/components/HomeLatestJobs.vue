@@ -18,7 +18,7 @@ const { text: t } = useLanguageStore();
 
 <template>
     <section class="home-latest ui-section-flow" aria-labelledby="home-latest">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="ui-split">
             <UiHeading id="home-latest" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
             <UiButton :to="{ name: 'jobs' }" icon="jobs" variant="ghost">{{ t('home.allJobs') }}</UiButton>
         </div>

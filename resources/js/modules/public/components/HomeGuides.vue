@@ -8,21 +8,19 @@ import { faqLink } from '../footerLinks';
 
 const { text: t } = useLanguageStore();
 const guides = [
-    { icon: 'lucide:file-check-2', title: 'home.guides.resumeTitle', body: 'home.guides.resumeText' },
-    { icon: 'lucide:clipboard-list', title: 'home.guides.jobTitle', body: 'home.guides.jobText' },
+    { icon: 'resume', title: 'home.guides.resumeTitle', body: 'home.guides.resumeText' },
+    { icon: 'briefcase', title: 'home.guides.jobTitle', body: 'home.guides.jobText' },
 ] as const;
 </script>
 
 <template>
     <UiCard variant="surface" class="home-guides" aria-labelledby="home-guides">
-        <UiHeading id="home-guides" as="h2">{{ t('home.guides') }}</UiHeading>
-        <div class="home-pair">
+        <UiHeading id="home-guides" as="h2" size="lg">{{ t('home.guides') }}</UiHeading>
+        <div class="home-guide-notes">
             <article v-for="guide in guides" :key="guide.title" class="home-tip">
-                <UiIcon :name="guide.icon" size="primary" />
-                <div>
-                    <UiHeading as="h3">{{ t(guide.title) }}</UiHeading>
-                    <p class="mt-2 text-secondary">{{ t(guide.body) }}</p>
-                </div>
+                <span class="home-tip-paper" aria-hidden="true"><UiIcon :name="guide.icon" size="primary" /></span>
+                <UiHeading as="h3">{{ t(guide.title) }}</UiHeading>
+                <p>{{ t(guide.body) }}</p>
             </article>
         </div>
         <section class="home-guides-faq" aria-labelledby="home-faq">

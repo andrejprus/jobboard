@@ -95,7 +95,7 @@ function changeOpen(open: boolean) {
                 <UiHeading as="h3" class="text-card-title">{{ job.title }}</UiHeading>
                 <p class="text-sm text-secondary">{{ job.company?.name }}</p>
             </div>
-            <ul v-if="job.location || work.length" class="flex flex-wrap gap-2" role="list">
+            <ul v-if="job.location || work.length" class="ui-wrap" role="list">
                 <li v-if="job.location"><UiBadge><UiFlagLabel :code="country" :label="job.location" /></UiBadge></li>
                 <li v-for="label in work" :key="label"><UiBadge variant="info">{{ label }}</UiBadge></li>
             </ul>

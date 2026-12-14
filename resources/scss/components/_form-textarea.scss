@@ -1,8 +1,9 @@
+@use '../abstracts/mixins' as ui;
+
 @layer components {
     @media (max-width: 39.99rem) {
         .form-input-layout.form-textarea-layout:has(> .form-input-actions > *) {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
+            @include ui.grid(null, auto minmax(0, 1fr));
 
             > .form-input-actions { grid-column: 1 / -1; justify-self: end; padding-block: var(--ui-space-1); }
         }
