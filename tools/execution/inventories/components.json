@@ -1062,6 +1062,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/ui/UiFaqGroup.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/ui/UiGrid.vue",
     "kind": "Общий",
     "typed": false,
@@ -3736,6 +3742,12 @@
   },
   {
     "path": "resources/views/components/ui-content-link.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/components/ui-faq-group.vue",
     "kind": "Серверный",
     "typed": false,
     "routes": []

@@ -21,6 +21,7 @@ export { default as UiDropdownItem } from '../overlays/UiDropdownItem.vue';
 export { default as UiEmptyState } from '../feedback/UiEmptyState.vue';
 export { default as UiErrorState } from '../feedback/UiErrorState.vue';
 export { default as UiGrid } from './UiGrid.vue';
+export { default as UiFaqGroup } from './UiFaqGroup.vue';
 export { default as UiHeading } from './UiHeading.vue';
 export { default as UiIconButton } from './UiIconButton.vue';
 export { default as UiImage } from '../data-display/UiImage.vue';

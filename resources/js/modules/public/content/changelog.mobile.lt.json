@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-32",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 3.2 versiją. Pagalbos skiltyje ir registruojantis klausimus bei atsakymus lengviau skaityti mažame ekrane."
+                },
+                {
                     "id": "android-release-31",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 3.1 versiją. Pradžios puslapyje rasite daugiau profesijų, kategorijų ir miestų, o pagalbos skiltyje galėsite išskleisti kelis atsakymus vienu metu."

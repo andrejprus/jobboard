@@ -33,8 +33,8 @@ def request_source(host, key, body, bulk=False):
         part = path.read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
         imports.update(re.findall(r'^use [^;]+;', part, re.M))
         declarations.append(re.sub(r'^use [^;]+;', '', part, flags=re.M))
+    imports.update({r'use Illuminate\Database\Eloquent\Builder;', r'use Illuminate\Database\Eloquent\Model;'})
     declarations.insert(0, '\n'.join(sorted(imports)))
-    declarations.append('use Illuminate\\Database\\Eloquent\\Builder;\nuse Illuminate\\Database\\Eloquent\\Model;\n')
     declarations.append(shared[shared.index('function deploymentDataQuery('):shared.index('function deploymentDataSelect(')])
     declarations.append(shared[shared.index('function deploymentDataJson('):shared.index('function deploymentDataQuery(')])
     declarations.append(shared[shared.index('function deploymentAccountPreferences('):shared.index('function deploymentDataRow(')])
@@ -228,7 +228,9 @@ def publish_workspace(remote, project, origin):
         raise ValueError('Повторное чтение обнаружило отличия в опубликованных записях.')
     if check.get('overview') is not True:
         raise ValueError('Сводка администратора или фильтры на сервере отличаются от локальных.')
-    print('Сводка и фильтры администратора совпали.')
+    print('Сводка и фильтры администратора совпали для общих записей.')
+    if changes.get('users', {}).get('extra'):
+        print('Сохранены дополнительные регистрации на сервере:', changes['users']['extra'])
     print('Проверено записей', rows, 'добавлено', result['inserted'], 'обновлено', result['updated'],
           'сохранено дополнительных серверных записей', result['extra'])
     return result

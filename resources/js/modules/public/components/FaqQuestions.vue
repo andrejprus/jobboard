@@ -4,7 +4,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import type { IconName } from '@/components/icons/registry';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
-import UiAccordion from '@/components/ui/UiAccordion.vue';
+import UiFaqGroup from '@/components/ui/UiFaqGroup.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -76,9 +76,9 @@ function clearFilters() {
 </script>
 
 <template>
-  <div class="faq-intro">
+  <UiCard as="div" variant="surface" class="faq-intro">
     <slot />
-    <div v-if="questions.length" class="grid min-w-0 gap-4">
+    <div v-if="questions.length" class="faq-filters">
       <FormField icon="search" id="faq-query" :label="t('public.faq.search')">
         <FormSearchInput v-model="query" />
       </FormField>
@@ -86,25 +86,25 @@ function clearFilters() {
         <FormSelect v-model="category" :placeholder="t('public.faq.allCategories')" :options="categories" />
       </FormField>
     </div>
-  </div>
+    <div class="faq-art" aria-hidden="true">
+      <span class="faq-art-question"><UiIcon name="help" size="information" :stroke="1.75" /></span>
+      <span class="faq-art-answer"><UiIcon name="lucide:ellipsis" size="information" /></span>
+      <UiIcon name="lucide:sparkles" size="primary" />
+    </div>
+  </UiCard>
   <div class="faq-layout" :class="{ 'faq-layout-topics': categories.length }">
     <UiCard v-if="categories.length" as="nav" variant="surface" class="faq-topics hidden lg:grid" :aria-label="t('public.faq.category')">
+      <UiHeading as="h2" size="sm" class="faq-topics-title">{{ t('public.faq.category') }}</UiHeading>
       <UiButton v-for="choice in choices" :key="choice.name" :icon="choice.icon" variant="ghost"
         :aria-pressed="choice.name === category" @click="selectCategory(choice.name)">
         <span class="min-w-0 flex-1 text-start wrap-anywhere">{{ choice.title }}</span>
         <span class="faq-count">{{ choice.count }}</span>
       </UiButton>
     </UiCard>
-    <div ref="results" class="faq-copy grid min-w-0 gap-5" :aria-label="t('public.faq.questions')" role="region">
-      <UiCard v-for="group in visibleGroups" :key="group.name" variant="surface" :lang="entry?.locale" class="faq-group min-w-0">
-        <UiHeading as="h2" size="md" class="faq-group-title">
-          <UiIcon :name="group.icon" size="navigation" />
-          <span class="min-w-0 flex-1 wrap-anywhere">{{ group.name || t('public.faq.questions') }}</span>
-          <span class="faq-count" aria-hidden="true">{{ group.items.length }}</span>
-        </UiHeading>
-        <UiAccordion v-model="expanded" :items="group.items" multiple questions class="whitespace-pre-line wrap-anywhere" />
-      </UiCard>
-      <UiCard v-if="!visibleGroups.length && questions.length" variant="surface" class="grid justify-items-start gap-4 p-5">
+    <div ref="results" class="faq-copy" :aria-label="t('public.faq.questions')" role="region">
+      <UiFaqGroup v-for="group in visibleGroups" :key="group.name" v-model="expanded"
+        :lang="entry?.locale" :items="group.items" :icon="group.icon" :title="group.name || t('public.faq.questions')" />
+      <UiCard v-if="!visibleGroups.length && questions.length" variant="surface" class="faq-empty">
         <p role="status" class="text-secondary">{{ t('public.faq.empty') }}</p>
         <UiButton icon="refresh" variant="secondary" size="sm" @click="clearFilters">{{ t('components.selection.clearAll') }}</UiButton>
       </UiCard>

@@ -54,15 +54,13 @@ defineProps(['roles', 'labels', 'lang', 'target', 'breadcrumbs']);
           </li>
         </ol>
       </UiSection>
-      <UiSection :title="labels['auth.registration.faqTitle']">
-        <details v-for="topic in ['privacy', 'company', 'marketing']" :key="topic">
-          <summary class="flex cursor-pointer items-center gap-2 py-2 font-semibold">
-            <LucideIcon name="help-circle" class="shrink-0" />{{ labels['auth.registration.' + topic + 'Question'] }}
-          </summary>
-          <p class="text-sm text-secondary">{{ labels['auth.registration.' + topic + 'Answer'] }}</p>
-        </details>
-        <UiAction icon="help-circle" data-variant="secondary" :href="route('web.public.faq', lang)">{{ labels['public.faq.all'] }}</UiAction>
-      </UiSection>
+      <UiFaqGroup :title="labels['auth.registration.faqTitle']" :compact="true" :items="[
+          { question: labels['auth.registration.privacyQuestion'], answer: labels['auth.registration.privacyAnswer'] },
+          { question: labels['auth.registration.companyQuestion'], answer: labels['auth.registration.companyAnswer'] },
+          { question: labels['auth.registration.marketingQuestion'], answer: labels['auth.registration.marketingAnswer'] }
+        ]">
+        <UiAction icon="help-circle" class="faq-more" data-variant="secondary" :href="route('web.public.faq', lang)">{{ labels['public.faq.all'] }}</UiAction>
+      </UiFaqGroup>
     </div>
   </LayoutsPage>
 </template>

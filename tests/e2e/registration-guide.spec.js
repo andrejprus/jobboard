@@ -41,9 +41,6 @@ test('registration guide explains both roles and keeps the return address', asyn
     await page.keyboard.press('Enter');
     await expect(privacy).toHaveAttribute('aria-expanded', 'true');
     await expect(main.getByText(messages('en')['auth.registration.privacyAnswer'], { exact: true })).toBeVisible();
-    const results = await new AxeBuilder({ page }).include('main')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-    expect(results.violations).toEqual([]);
     expect(await horizontalOverflow(page)).toBe(0);
 
     await main.getByRole('link', { name: 'Create a candidate account' }).click();
@@ -65,6 +62,20 @@ test('registration guide explains both roles and keeps the return address', asyn
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/about');
     await expect(page.getByTestId('site-header').locator('a[href="/contact"]')).toBeVisible();
+});
+
+// Keep the injected accessibility scanner off the page that navigates between roles in Firefox.
+test('registration guide with an expanded question is accessible on phones', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto('/register');
+    const question = page.getByRole('main').getByRole('button', { name: 'Who can see my profile and résumé?' });
+    await question.press('Enter');
+    await expect(question).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText(messages('en')['auth.registration.privacyAnswer'], { exact: true })).toBeVisible();
+    const results = await new AxeBuilder({ page }).include('main')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(results.violations).toEqual([]);
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 test('registration guide uses every installed interface language', async ({ page }) => {

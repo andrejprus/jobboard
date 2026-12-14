@@ -4,6 +4,11 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 ## Воспроизводимые проверки
 
+### Вопросы и ответы, выпуск от 14 декабря 2026 года
+
+- UI-116. Запустите `npm run test:e2e -- --project=chromium tests/e2e/faq-spacing.spec.js tests/e2e/faq-page.spec.js tests/e2e/registration-guide.spec.js` и повторите в WebKit и Firefox. Сравните края заголовков, вопросов и ответов, промежутки между группами, поиском и меню. Проверьте переход на полный список из обеих форм и раскрытие ответов в первом HTML без JavaScript.
+- REL-117. Проверьте сохранение отдельных регистраций на сервере и снятие фильтра сравнения при исключении на изолированной базе в `tests/deployment/workspace-publication-test.php`. После публикации сверьте обе вкладки журнала, скачивание актуального APK, повторную сверку файлов, клавиатуру и вид FAQ на рабочей установке.
+
 ### Общие компоненты, стили и активация от 14 декабря 2026 года
 
 - UI-108–UI-112 и UI-114–UI-115. Сверьте `npm run check:views`, `npm run check:types`, `npm run check:styles`, `npm run check:components` и `npm run check:visual-coverage`. Проверьте тесты `reka-*.test.js`, `HomeDiscoveryPageTest`, `PublicHomeTest` и `PartnerDiscoveryTest`. В Playwright пройдите `breadcrumbs`, `public-home`, `registration-guide`, `faq-page` и `platform-job-sections`. Сравните равные отступы, ссылки и советы в первом HTML и Vue. Проверьте редактор после сохранения, выбор с клавиатуры, возврат фокуса и режим уменьшенного движения.

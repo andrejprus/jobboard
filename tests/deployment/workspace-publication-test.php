@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Users\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Schema\Blueprint;
 
@@ -86,4 +87,19 @@ try {
     installationRequire($e->getMessage() === 'destination changed companies', 'unexpected rejection');
 }
 installationRequire(deploymentDataQuery($db, 'companies')->whereKey(5)->value('name') === 'Remote', 'overwrote remote company');
+// An independent registration must survive publication and remain visible to the live dashboard.
+deploymentDataQuery($db, 'users')->insert(['id' => 28, 'email' => 'new@example.test', 'name' => 'New registration',
+    'role' => 'candidate', 'password' => 'separate']);
+$allUsers = static fn (): array => User::query()->orderBy('id')->pluck('id')->all();
+installationRequire($allUsers() === [9, 28], 'missing independent account');
+installationRequire(publicationForSharedUsers([28], $allUsers) === [9], 'independent registration skewed comparison');
+installationRequire($allUsers() === [9, 28], 'dashboard changed after comparison');
+try {
+    publicationForSharedUsers([28], static function (): never {
+        throw new InstallationMismatch('comparison interrupted');
+    });
+} catch (InstallationMismatch $error) {
+    installationRequire($error->getMessage() === 'comparison interrupted', 'unrelated error');
+}
+installationRequire($allUsers() === [9, 28], 'user filter leaked on error');
 echo 'verified';

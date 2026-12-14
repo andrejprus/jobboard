@@ -22,6 +22,7 @@ export const stages = {
     'salary-search': stage([feature('Jobs/JobSearchCenterTest.php', 'Jobs/UztImportTest.php')], [browser('jobs-layout-refactor')]),
     'regional-jobs': stage([feature('Jobs/JobDiscoveryGeographyTest.php', 'Jobs/UztGeographyTest.php', 'Jobs/UztImportTest.php')], [browser('geography')]),
     'place-labels': stage([npm('test', '--', 'resources/js/modules/geography/tests')], [browser('location-actions', 'location-flags', 'admin-geo-autocomplete', 'geography')]),
+    'faq-layout': stage([npm('check:styles'), npm('check:components')], [browser('faq-page', 'faq-spacing', 'registration-guide')]),
     'faq-library': stage([npm('test', '--', 'resources/js/modules/public/tests'), npm('check:localization')], [feature('Seo/InformationPagesTest.php'), browser('faq-page')]),
     'page-composition': stage([...gates.architecture, npm('check:visual-coverage')], [npm('check:types'), ...gates.design]),
     'mobile-release': stage([feature('Seo/InformationPagesTest.php')], [browser('app-download')]),
@@ -155,6 +156,8 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'REL-117': 'release-journal',
+    'UI-116': 'faq-layout',
     'UI-115': 'faq-library',
     'UI-114': 'shared-styles',
     'AUTH-113': 'activation-mail',

@@ -1,162 +1,147 @@
 @use '../abstracts/mixins' as ui;
 
+.faq-page,
 .faq-intro,
+.faq-layout,
+.faq-filters,
+.faq-copy,
+.faq-empty,
 .faq-contact {
-  @include ui.grid(space-4);
-  padding: var(--ui-space-4);
-  @include ui.frame;
+  @include ui.single-column;
+  gap: var(--faq-space);
 }
 
-.faq-contact { background-color: var(--ui-color-selected-bg); }
+.faq-page { padding-block-end: var(--faq-space); }
+
+.faq-contact,
+.faq-empty,
+.faq-intro {
+  padding: var(--faq-space);
+}
 
 .faq-intro {
-  align-items: center;
-  background-color: var(--ui-color-surface);
+  position: relative;
+  overflow: clip;
+  background-color: color-mix(in srgb, var(--ui-color-info-bg) 46%, var(--ui-color-surface));
 
   #faq-title {
     text-wrap: balance;
-
-    &[tabindex='-1']:focus { outline: none; }
+    &:focus { outline: none; }
   }
 
   @media (width < 40rem) {
     #faq-title { font-size: clamp(var(--ui-font-section), 6vw, var(--ui-font-page)); }
     header p { font-size: var(--ui-font-secondary); }
   }
+
+  @media (width >= 40rem) and (width < 64rem) {
+    .faq-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 }
 
-.faq-layout {
-  @include ui.grid(space-5);
-  align-items: start;
-}
+.faq-art { display: none; }
+
+.faq-layout { align-items: start; }
 
 .faq-topics {
-  padding: var(--ui-space-2);
+  --topic-inset: var(--ui-space-2);
+  padding: var(--topic-inset);
   gap: var(--ui-space-1);
+
+  .faq-topics-title {
+    padding: calc(var(--faq-row) - var(--topic-inset)) calc(var(--faq-space) - var(--topic-inset)) var(--ui-space-2);
+  }
 
   .ui-button {
     @include ui.grid(space-3, auto minmax(0, 1fr) auto);
-    padding: var(--ui-space-2) var(--ui-space-3);
+    padding: var(--ui-space-3) calc(var(--faq-space) - var(--topic-inset));
     font-size: var(--ui-font-secondary);
     line-height: var(--ui-line-form);
-  }
-}
+    text-align: start;
 
-.faq-count {
-  @include ui.centered-grid(inline-grid);
-  min-inline-size: var(--ui-space-8);
-  padding-inline: var(--ui-space-2);
-  font-size: var(--ui-font-meta);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--ui-space-6);
-  border-radius: var(--ui-radius-pill);
-  color: var(--ui-color-text-secondary);
-  background: var(--ui-color-surface-muted);
-}
-
-.faq-topics [aria-pressed='true'] .faq-count {
-  color: var(--ui-color-on-primary);
-  background: var(--ui-color-primary);
-}
-
-// Общий вид вопросов на странице помощи и в регистрации.
-.faq-accordion {
-  .ui-accordion-trigger {
-    font-size: var(--ui-font-body);
-
-    > svg {
-      order: 1;
-      transition: transform var(--ui-motion-standard) var(--ui-motion-ease);
-    }
-
-    &[data-state='open'] > svg { transform: rotate(180deg); }
-  }
-
-  .ui-accordion-content { text-align: start; }
-
-  .ui-accordion-label {
-    flex: 1 1 auto;
-    @include ui.wrap-content;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .ui-accordion-panel {
-      overflow: hidden;
-      animation-duration: var(--ui-motion-standard);
-      animation-timing-function: var(--ui-motion-ease);
-
-      &[data-state='open'] { animation-name: ui-accordion-open; }
-      &[data-state='closed'] { animation-name: ui-accordion-close; }
+    &[aria-pressed='true'] .faq-count {
+      color: var(--ui-color-on-primary);
+      background: var(--ui-color-primary);
     }
   }
-}
-
-@keyframes ui-accordion-open {
-  from { height: 0; }
-  to { height: var(--reka-accordion-content-height); }
-}
-
-@keyframes ui-accordion-close {
-  from { height: var(--reka-accordion-content-height); }
-  to { height: 0; }
 }
 
 .faq-copy {
-  text-align: start;
-  scroll-margin-block-start: var(--ui-space-4);
+  @include ui.wrap-content;
+  scroll-margin-block-start: var(--faq-space);
 }
 
-.faq-group-title {
-  @include ui.centered-row(space-3);
-  padding: var(--ui-space-4);
-  border-block-end: ui.$border;
+.faq-empty { justify-items: start; }
 
-  svg { color: var(--ui-color-info); }
+.faq-contact {
+  @include ui.frame;
+  background-color: var(--ui-color-selected-bg);
 }
 
-@media (min-width: 40rem) {
-  .faq-intro {
-    padding: var(--ui-space-6);
-    gap: var(--ui-space-6);
-  }
-}
-
-@media (min-width: 64rem) {
-  .faq-intro:has(#faq-query) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-
+@media (width >= 64rem) {
   .faq-layout-topics {
     grid-template-columns: minmax(var(--ui-layout-side-width), 28%) minmax(0, 1fr);
-    gap: var(--ui-space-6);
-
-    .faq-topics {
-      @include ui.sticky-panel;
-    }
+    .faq-topics { @include ui.sticky-panel(var(--faq-space)); }
   }
 
   .faq-contact {
     @include ui.centered-row($justify: space-between, $wrap: wrap);
   }
-}
 
-.faq-group {
-  .ui-accordion-item:last-child { border-block-end: 0; }
-  .ui-accordion-trigger {
-    gap: var(--ui-space-3);
-    padding: var(--ui-space-3) var(--ui-space-4);
-    line-height: var(--ui-line-form);
-
-    &[aria-expanded='true'] { color: var(--ui-color-selected); }
+  .faq-intro {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    .faq-filters { grid-column: 1; }
   }
 
-  .ui-accordion-content {
-    padding: 0 var(--ui-space-4) var(--ui-space-5);
-    color: var(--ui-color-text-secondary);
-    line-height: var(--ui-line-body);
-  }
-}
+  .faq-art {
+    @include ui.centered-grid;
+    @include ui.square(space-20);
+    position: absolute;
+    inset-inline-end: 16%;
+    inset-block-start: 50%;
+    transform: translate(50%, -50%);
+    pointer-events: none;
+    color: var(--ui-color-primary);
 
-@media (min-width: 64rem) {
-  .faq-group :is(.faq-group-title, .ui-accordion-trigger, .ui-accordion-content) {
-    padding-inline: var(--ui-space-6);
+    &::before {
+      @include ui.decoration(0);
+      @include ui.decorative-rings;
+    }
+
+    span {
+      @include ui.centered-grid;
+      position: absolute;
+      border-radius: var(--ui-radius-xl);
+      box-shadow: var(--ui-shadow-card);
+
+      &::after {
+        @include ui.decoration;
+        @include ui.square(space-4);
+        inset-block-end: calc(-1 * var(--ui-space-2));
+        background-color: inherit;
+        transform: skewY(-40deg);
+      }
+    }
+
+    > svg { position: absolute; inset: -35% 0 auto auto; }
+  }
+
+  .faq-art-question {
+    inline-size: 130%;
+    block-size: 100%;
+    inset: -18% auto auto -75%;
+    background-color: var(--ui-color-surface);
+    transform: rotate(-8deg);
+    &::after { inset-inline-start: var(--ui-space-5); }
+  }
+
+  .faq-art-answer {
+    inline-size: 115%;
+    block-size: 80%;
+    inset: auto -65% -12% auto;
+    transform: rotate(7deg);
+    background-color: var(--ui-color-primary);
+    color: var(--ui-color-on-primary);
+    &::after { inset-inline-end: var(--ui-space-5); }
   }
 }

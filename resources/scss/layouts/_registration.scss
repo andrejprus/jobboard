@@ -169,6 +169,9 @@
   padding-block-start: var(--ui-space-4);
 }
 
+.registration-details,
+.registration-overview .registration-help { gap: var(--faq-space); }
+
 .registration-help {
   .ui-card {
     --ui-card-padding: var(--choice-inset);

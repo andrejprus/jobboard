@@ -46,14 +46,14 @@ onMounted(() => document.getElementById('faq-title')?.focus({ preventScroll: tru
 </script>
 
 <template>
-  <UiRegion as="section" class="faq-page grid gap-5 pb-5 sm:gap-6 sm:pb-8" aria-labelledby="faq-title">
+  <UiRegion as="section" class="faq-page" aria-labelledby="faq-title">
     <UiRegion v-if="failed" class="ui-cluster gap-3">
       <UiAlert variant="warning" :message="t('public.faq.unavailable')" />
       <UiButton icon="refresh" variant="secondary" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>
     </UiRegion>
 
     <FaqQuestions v-model:expanded="expanded" :entry="entry">
-      <SupportHeader heading-id="faq-title" icon="help" focusable :locale="entry?.locale"
+      <SupportHeader heading-id="faq-title" focusable :locale="entry?.locale"
         :title="entry?.title ?? t('navigation.footer.help')" :description="t('public.faq.description')" />
     </FaqQuestions>
   </UiRegion>

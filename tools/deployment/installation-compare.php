@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Models\Users\User;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Eloquent\Builder;
 
 /** SQLite returns integers for whole decimals. MariaDB returns fixed precision strings. */
 function publicationDifference(array $source, array $target, string $table = '', ?int $pairedCandidate = null): array
@@ -82,10 +84,36 @@ function publicationRead(Connection $db, string $table, array $meta, bool $lock 
     return $rows;
 }
 
+/**
+ * Only this single-use verification request compares the common set of users.
+ * Independent registrations stay on their own installation, including their profiles.
+ *
+ * @param  list<int>  $additional
+ * @param  Closure(): array  $read
+ */
+function publicationForSharedUsers(array $additional, Closure $read): array
+{
+    if (! $additional) {
+        return $read();
+    }
+
+    $scope = static fn (Builder $users) => $users->whereKeyNot($additional);
+    installationRequire(! User::hasGlobalScope(__FUNCTION__), 'nested user comparison');
+    User::addGlobalScope(__FUNCTION__, $scope);
+    try {
+        return $read();
+    } finally {
+        $scopes = User::getAllGlobalScopes();
+        unset($scopes[User::class][__FUNCTION__]);
+        User::setAllGlobalScopes($scopes);
+    }
+}
+
 function publicationCompare(Connection $db, array $payload, array $schema): array
 {
     $changes = [];
     $total = 0;
+    $additionalUsers = [];
     foreach ($schema as $name => $meta) {
         $source = publicationRows($payload['tables'][$name], $meta);
         $total += count($source);
@@ -97,13 +125,17 @@ function publicationCompare(Connection $db, array $payload, array $schema): arra
             }
         }
         $missing = count(array_diff_key($source, $target));
-        $extra = count(array_diff_key($target, $source));
+        $additional = array_diff_key($target, $source);
+        $extra = count($additional);
+        if ($name === 'users') {
+            $additionalUsers = array_map('intval', array_column($additional, 'id'));
+        }
         if ($fields || $missing || $extra) {
             $changes[$name] = compact('missing', 'extra', 'fields');
         }
     }
 
-    $overview = publicationOverview();
+    $overview = publicationForSharedUsers($additionalUsers, publicationOverview(...));
 
     return ['rows' => $total, 'changes' => $changes, 'overview' => $overview === $payload['overview']];
 }

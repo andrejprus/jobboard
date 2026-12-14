@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "faq-reading-layout",
+                    "icon": "lucide:messages-square",
+                    "text": "Dažniausiai užduodamų klausimų paiešką rasite po antrašte. Pasirinkite temą ir išskleiskite klausimą. Klausimai ir atsakymai vienodai išdėstyti ir registracijos puslapiuose."
+                },
+                {
                     "id": "faq-answer-navigation",
                     "icon": "lucide:book-open",
                     "text": "Dažniausiai užduodamų klausimų puslapyje galite vienu metu išskleisti kelis atsakymus. Tarp tos pačios temos klausimų pereikite rodyklėmis aukštyn ir žemyn. Atsakymą išskleiskite arba suskleiskite įvesties klavišu."
@@ -335,6 +340,11 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "independent-registrations-release",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Atnaujinant svetainę išsaugomos joje sukurtos paskyros. Administratoriai ir toliau mato visas registracijas. Jei puslapis jau buvo atvertas, atnaujinkite jį."
+                },
                 {
                     "id": "common-layout-styles",
                     "icon": "lucide:layers",

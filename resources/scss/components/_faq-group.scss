@@ -1,0 +1,119 @@
+@use '../abstracts/mixins' as ui;
+
+:where(.faq-page, .faq-copy, .faq-group, .registration-details, .registration-help) {
+  --faq-space: var(--ui-space-4);
+  --faq-row: var(--ui-space-3);
+
+  @media (width >= 40rem) {
+    --faq-space: var(--ui-space-5);
+    --faq-row: var(--ui-space-4);
+  }
+}
+
+.faq-count {
+  @include ui.centered-grid(inline-grid);
+  min-inline-size: var(--ui-space-8);
+  padding-inline: var(--ui-space-2);
+  font-size: var(--ui-font-meta);
+  font-weight: var(--ui-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-space-6);
+  letter-spacing: normal;
+  border-radius: var(--ui-radius-pill);
+  color: var(--ui-color-text-secondary);
+  background: var(--ui-color-surface-muted);
+}
+
+.faq-group {
+  @include ui.wrap-content;
+  overflow: clip;
+  text-align: start;
+
+  .faq-group-title {
+    @include ui.centered-row(space-3);
+    padding: var(--faq-row) var(--faq-space);
+    border-block-end: ui.$border;
+  }
+
+  .faq-group-icon {
+    @include ui.centered-grid;
+    @include ui.square(control-height-compact);
+    @include ui.tone(info);
+    flex-shrink: 0;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .faq-more {
+    margin: var(--faq-space);
+    max-inline-size: calc(100% - 2 * var(--faq-space));
+    white-space: normal;
+    text-align: start;
+  }
+
+  .faq-accordion:last-child .ui-accordion-item:last-child { border-block-end: 0; }
+}
+
+.faq-accordion {
+  .ui-accordion-item[data-state='open'] {
+    background-color: color-mix(in srgb, var(--ui-color-selected-bg) 35%, var(--ui-color-surface));
+    box-shadow: inset var(--ui-selection-indicator-width) 0 var(--ui-color-primary);
+  }
+
+  .ui-accordion-trigger {
+    gap: var(--ui-space-3);
+    padding: var(--faq-row) var(--faq-space);
+    border-radius: 0;
+    font-size: var(--ui-font-body);
+    line-height: var(--ui-line-form);
+    outline-offset: calc(-1 * var(--ui-focus-offset));
+
+    > svg {
+      order: 1;
+      color: var(--ui-color-text-secondary);
+      transition: transform var(--ui-motion-standard) var(--ui-motion-ease);
+    }
+
+    &::-webkit-details-marker { display: none; }
+    details:not([open]) > & > svg { transform: rotate(180deg); }
+
+    &[aria-expanded='true'] {
+      color: var(--ui-color-selected);
+      &:not(:disabled):hover { background-color: transparent; }
+      > svg { color: inherit; transform: rotate(180deg); }
+    }
+  }
+
+  .ui-accordion-label {
+    flex: 1 1 auto;
+    @include ui.wrap-content;
+  }
+
+  .ui-accordion-content {
+    padding: 0 var(--faq-space) var(--faq-row);
+    text-align: start;
+    color: var(--ui-color-text-secondary);
+    line-height: var(--ui-line-body);
+    white-space: pre-line;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-accordion-panel {
+      overflow: hidden;
+      animation-duration: var(--ui-motion-standard);
+      animation-timing-function: var(--ui-motion-ease);
+
+      &[data-state='open'] { animation-name: ui-accordion-open; }
+      &[data-state='closed'] { animation-name: ui-accordion-close; }
+    }
+  }
+}
+
+@keyframes ui-accordion-open {
+  from { height: 0; }
+  to { height: var(--reka-accordion-content-height); }
+}
+
+@keyframes ui-accordion-close {
+  from { height: var(--reka-accordion-content-height); }
+  to { height: 0; }
+}
