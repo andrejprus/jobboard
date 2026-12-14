@@ -37,6 +37,46 @@ final class ProfessionFilterTest extends TestCase
         ]);
     }
 
+    public function test_picker_groups_translated_names_before_paging_and_preserves_every_matching_identifier(): void
+    {
+        $law = $this->entry('categories', 'Legal services');
+        $branch = $this->entry('subcategories', 'Legal team', $law);
+        $other = $this->entry('subcategories', 'Court', $law);
+        $lower = app(ReferenceCatalog::class)->write('professions', null, [
+            'name' => 'lawyer', 'parent_id' => $branch->registry_id, 'labels' => ['en' => 'lawyer', 'lt' => 'advokatas'],
+        ]);
+        $upper = app(ReferenceCatalog::class)->write('professions', null, [
+            'name' => 'Advocate', 'parent_id' => $other->registry_id, 'labels' => ['en' => 'Advocate', 'lt' => 'Advokatas'],
+        ]);
+        app(ReferenceCatalog::class)->write('professions', null, [
+            'name' => 'Solicitor', 'parent_id' => $branch->registry_id, 'labels' => ['en' => 'Solicitor', 'lt' => 'Solicitor'],
+        ]);
+        $query = ['group_names' => 1, 'locale' => 'lt'];
+        $this->search($query + ['per_page' => 1])->assertOk()->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('meta.last_page', 2)->assertJsonPath('data.0.name', 'Advokatas')
+            ->assertJsonPath('data.0.profession_ids', [$upper->id, $lower->id]);
+        $this->search($query + ['per_page' => 1, 'page' => 2])->assertOk()->assertJsonPath('data.0.name', 'Solicitor');
+        $this->search($query + ['q' => 'lawyer'])->assertOk()->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $lower->id)->assertJsonPath('data.0.profession_ids', [$lower->id, $upper->id]);
+        $this->search($query + ['subcategory_ids' => [$branch->id], 'q' => 'advokatas'])->assertOk()
+            ->assertJsonPath('data.0.id', $lower->id)->assertJsonMissingPath('data.0.profession_ids');
+        $this->search($query + ['ids' => [$lower->id, $upper->id]])->assertOk()->assertJsonCount(2, 'data');
+        $this->search(['group_names' => 1])->assertOk()->assertJsonPath('meta.total', 3);
+        $this->search(['locale' => 'lt'])->assertOk()->assertJsonPath('meta.total', 3);
+    }
+
+    public function test_picker_normalizes_unicode_case_and_spaces_but_preserves_diacritics_and_punctuation(): void
+    {
+        $branch = $this->entry('subcategories', 'Design team', $this->entry('categories', 'Design'));
+        foreach (["Cafe\u{301}  designer", 'CAFÉ designer', 'café designer', 'Cafe designer', 'Cafe designer+'] as $i => $name) {
+            app(ReferenceCatalog::class)->write('professions', null, [
+                'code' => 'design-'.$i, 'name' => $name, 'parent_id' => $branch->registry_id, 'labels' => ['en' => $name],
+            ]);
+        }
+        $this->search(['group_names' => 1])->assertOk()->assertJsonPath('meta.total', 3);
+        $this->search(['group_names' => 0])->assertOk()->assertJsonPath('meta.total', 5);
+    }
+
     public function test_selected_branches_narrow_only_their_own_categories_before_search_and_pagination(): void
     {
         $other = $this->entry('categories', 'Manufacturing');

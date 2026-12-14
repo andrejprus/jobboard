@@ -3122,6 +3122,7 @@ export type PublicPlatformSettingsResponse = {
 };
 
 export type PublicReferenceEntry = {
+    "profession_ids"?: Array<number>;
     "paths"?: Array<OccupationPath>;
     "related_category_ids"?: Array<number>;
     "id": number;

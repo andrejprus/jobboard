@@ -31,7 +31,7 @@ final readonly class ReferenceEntries
     public function paginate(
         string $kind, int $pageSize, int $page, bool $includeInactive = false, ?int $parentId = null, ?string $search = null, array $ids = [],
         bool $includeNarrower = false, ?string $locale = null, array $codes = [], bool $catalogOnly = false, bool $includePaths = false,
-        array $categoryIds = [], array $subcategoryIds = [],
+        array $categoryIds = [], array $subcategoryIds = [], bool $groupNames = false,
     ): LengthAwarePaginator {
         $locale ??= app()->getLocale();
         $search = filled($search) ? Str::squish((string) $search) : null;
@@ -45,13 +45,14 @@ final readonly class ReferenceEntries
             sort($subcategoryIds);
             $selection = [$categoryIds, $subcategoryIds];
         }
+        $groupNames = $groupNames && $kind === 'professions' && ! $includeInactive && ! $ids && ! $codes && ! $catalogOnly;
         $fetch = fn () => $this->page($kind, $pageSize, $page, $includeInactive, $parentId, $search, $ids, $includeNarrower,
-            $locale, $codes, $installed && $catalogOnly, $includePaths, $selection ? new ProfessionSelection(...$selection) : null);
+            $locale, $codes, $installed && $catalogOnly, $includePaths, $selection ? new ProfessionSelection(...$selection) : null, $groupNames);
         if (! $installed || $includeInactive) {
             return $fetch();
         }
         $key = 'jobboard:occupations:public:v3:'.OccupationIndex::revision().':'.hash('sha256', json_encode([
-            $kind, $pageSize, $page, $parentId, $search, $ids, $includeNarrower, $locale, $codes, $catalogOnly, $includePaths, ...$selection,
+            $kind, $pageSize, $page, $parentId, $search, $ids, $includeNarrower, $locale, $codes, $catalogOnly, $includePaths, $groupNames, ...$selection,
         ], JSON_THROW_ON_ERROR));
         $data = Cache::remember($key, 300, static function () use ($fetch): array {
             $matches = $fetch();
@@ -66,12 +67,13 @@ final readonly class ReferenceEntries
     }
 
     private function page(string $kind, int $pageSize, int $page, bool $includeInactive, ?int $parentId, ?string $search, array $ids,
-        bool $includeNarrower, string $locale, array $codes, bool $catalogOnly, bool $includePaths, ?ProfessionSelection $selection): LengthAwarePaginator
+        bool $includeNarrower, string $locale, array $codes, bool $catalogOnly, bool $includePaths, ?ProfessionSelection $selection, bool $groupNames): LengthAwarePaginator
     {
         $occupationParent = $includeNarrower && $kind === 'positions' && $parentId !== null
             && ReferenceEntry::query()->whereKey($parentId)->where('kind', 'professions')->where('active', true)
                 ->withoutInactiveAncestors()->exists() ? $parentId : null;
-        $entries = $this->catalog->entries($kind, $includeInactive, $occupationParent);
+        $picker = $groupNames ? $this->catalog->publicProfessions() : null;
+        $entries = $picker ?? $this->catalog->entries($kind, $includeInactive, $occupationParent);
         if (($includePaths || $selection) && $kind === 'professions' && ! $includeInactive) {
             $entries->with('secondaryBranches.parent');
         }
@@ -87,8 +89,13 @@ final readonly class ReferenceEntries
         if ($ids !== []) {
             $entries->whereKey($ids);
         }
+        $groups = [];
         if (in_array($kind, OccupationIndex::KINDS, true)) {
+            $branch = $picker ? clone $picker : null;
             $this->occupations($entries, $kind, $search, $locale, $codes, $catalogOnly && ! $ids && ! $codes);
+            if ($branch !== null) {
+                $groups = ProfessionNameGroups::apply($picker, $branch, $locale, $this->defaultLocale(), $search !== null);
+            }
         } else {
             if (filled($search)) {
                 $this->search($entries, $kind, (string) $search);
@@ -104,8 +111,11 @@ final readonly class ReferenceEntries
         }
 
         $pageOfEntries = $entries->paginate($pageSize, page: $page)
-            ->through(function (Model $entry) use ($kind, $occupationParent, $locale, $parentId, $includePaths, $selection): object {
+            ->through(function (Model $entry) use ($kind, $occupationParent, $locale, $parentId, $includePaths, $selection, $groups): object {
                 $row = ReferenceCatalog::present($entry, $kind, $occupationParent, $locale);
+                if (isset($groups[$row->id])) {
+                    $row->profession_ids = $groups[$row->id];
+                }
                 if ($entry instanceof ReferenceEntry && $entry->relationLoaded('secondaryBranches')) {
                     $paths = OccupationPaths::for($entry, $locale, $parentId);
                     if ($selection !== null) {

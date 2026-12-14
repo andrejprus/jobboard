@@ -13,6 +13,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { usePlatformUi } from '@/composables/usePlatformUi';
+import { professionFilters } from '../utils/professionGroups';
 import { useJobFilterRemoval } from '../composables/useJobFilterRemoval';
 import { useJobSearchResults } from '../composables/useJobSearchResults';
 import { useSavedJobSearch } from '../composables/useSavedJobSearch';
@@ -60,7 +61,8 @@ const filters = computed<SearchSelection>((previous) => {
 const activeFilterCount = computed(() =>
     scalarFilters.filter((key) => key !== 'q' && filters.value[key]).length
     + flagFilters.filter((key) => filters.value[key]).length
-    + listFilters.reduce((total, key) => total + (filters.value[key]?.length ?? 0), 0));
+    + listFilters.reduce((total, key) => total + (key === 'profession_ids'
+        ? professionFilters(filters.value[key], labels.value).length : filters.value[key]?.length ?? 0), 0));
 const filterDraft = shallowRef<SearchSelection>();
 const keywordDraft = ref<string>();
 const draft = computed<SearchSelection>(() => ({ ...(filterDraft.value ?? filters.value), q: keywordDraft.value ?? filters.value.q }));
@@ -73,7 +75,7 @@ const advanced = computed(() => route.query.advanced === '1');
 const preview = computed(() => typeof route.query.preview === 'string' ? route.query.preview : undefined);
 const { jobs, partners, external, meta, labels, updateLabels, loading, error, errorState, fieldErrors, fieldMessages, retry } =
     useJobSearchResults(filters, page, () => props.candidate, (lastPage) => resultQuery(filters.value, lastPage));
-const { rememberParents, remove, failed: removalFailed } = useJobFilterRemoval(filters, apply);
+const { rememberParents, remove, failed: removalFailed } = useJobFilterRemoval(filters, apply, labels);
 const sort = computed<SearchSort>({
     get: () => filters.value.sort ?? JobSearchSort.Relevance,
     set: (value) => {

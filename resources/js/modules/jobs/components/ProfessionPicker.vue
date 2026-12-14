@@ -5,6 +5,7 @@ import InputActionButton from '@/components/forms/lazyInputActionButton';
 import { useFormControl } from '@/components/forms/formContext';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
+import { professionGroups } from '../utils/professionGroups';
 import { jobReferences } from '../utils/jobReferences';
 
 const ProfessionDialog = defineAsyncComponent(() => import('./ProfessionDialog.vue'));
@@ -24,8 +25,9 @@ const resolving = ref(false);
 const failed = ref(false);
 const label = computed(() => {
     if (!props.selected.length) return t('candidate.search.select');
-    if (props.selected.length > 1) return t('candidate.search.selected', undefined, { count: props.selected.length });
-    return names.value[props.selected[0]] ?? t(resolving.value ? 'common.ui.loading' : 'common.reference.unavailable');
+    const groups = professionGroups(props.selected, id => names.value[id]);
+    if (groups.length > 1) return t('candidate.search.selected', undefined, { count: groups.length });
+    return groups[0]?.label ?? t(resolving.value ? 'common.ui.loading' : 'common.reference.unavailable');
 });
 
 watch([value, () => language.current, retry], async ([, locale], [, previousLocale], cleanup) => {

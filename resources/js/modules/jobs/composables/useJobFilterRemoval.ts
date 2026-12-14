@@ -2,9 +2,10 @@ import { onScopeDispose, ref, watch, type Ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { jobReferences } from '../utils/jobReferences';
 import { useLanguageStore } from '@/stores/language';
-import { withoutFilter, type FilterKey, type SearchSelection } from '../utils/searchFilters';
+import { professionFilters } from '../utils/professionGroups';
+import { withoutFilter, withProfessions, selectedIds, type FilterKey, type FilterLabels, type SearchSelection } from '../utils/searchFilters';
 
-export function useJobFilterRemoval(filters: Ref<SearchSelection>, apply: (next: SearchSelection) => Promise<unknown>) {
+export function useJobFilterRemoval(filters: Ref<SearchSelection>, apply: (next: SearchSelection) => Promise<unknown>, labels: Ref<FilterLabels>) {
     const route = useRoute();
     const language = useLanguageStore();
     const failed = ref(false);
@@ -26,6 +27,11 @@ export function useJobFilterRemoval(filters: Ref<SearchSelection>, apply: (next:
     async function remove(key: FilterKey, value?: string) {
         cancel();
         const current = filters.value;
+        if (key === 'profession_ids' && value) {
+            const ids = selectedIds(current, 'profession_id');
+            const group = professionFilters(ids, labels.value).find(item => item.ids.includes(value));
+            if (group) return apply(withProfessions(current, ids.filter(id => !group.ids.includes(id))));
+        }
         // A shared mobile link may show chips before the picker has ever mounted.
         // Removing the final child must remove its parent from the query as well.
         if ((key === 'category_ids' || key === 'subcategory_ids') && value

@@ -77,8 +77,8 @@ function preview() {
     <UiRegion v-if="data" class="grid items-start gap-5 xl:layout-report-editor">
       <UiForm validation-route="audience.employer.reports" :class="panel" class="space-y-4" @submit="preview">
         <UiRegion class="grid gap-3 sm:grid-cols-2">
-          <FormField name="from" icon="calendar" :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
-          <FormField name="to" icon="calendar" :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
+          <FormField name="from" icon="calendar" :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" :max="draft.to || undefined" /></FormField>
+          <FormField name="to" icon="calendar" :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" :min="draft.from || undefined" /></FormField>
         </UiRegion>
         <FormField name="job_id" icon="jobs" :label="uiText('common.ui.vacancy')">
           <FormSelect v-model="draft.job_id" :options="jobOptions" :placeholder="uiText('employer.ui.all-vacancies')" />

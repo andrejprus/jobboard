@@ -6,10 +6,12 @@ import FormClearButton from './FormClearButton.vue';
 import UiSpinner from '../feedback/UiSpinner.vue';
 
 defineOptions({ inheritAttrs: false });
+const FormCalendarAction = defineAsyncComponent(() => import('./FormCalendarAction.vue'));
 const FormContactActions = defineAsyncComponent(() => import('./FormContactActions.vue'));
 const props = defineProps({
     ...fieldProps, type: { type: String, default: 'text' }, clearable: { type: Boolean, default: true },
     pending: Boolean,
+    isDateUnavailable: Function,
 });
 const [model, modifiers] = defineModel();
 const emit = defineEmits(['clear']);
@@ -25,6 +27,14 @@ const showContactActions = computed(() => !control.unavailable.value && typeof m
 const numeric = computed(() => props.type === 'number' || modifiers.number);
 const clearableTypes = ['text', 'search', 'email', 'tel', 'url', 'password', 'number', 'date', 'time', 'datetime-local', 'month', 'week'];
 const canClear = computed(() => props.clearable && clearableTypes.includes(props.type) && model.value != null && model.value !== '' && !locked.value);
+
+function selectDate(value) {
+    const input = field.value;
+    if (!input || locked.value || props.pending || props.isDateUnavailable?.(value.slice(0, 10))) return;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+}
 
 function clear() {
     model.value = numeric.value ? null : '';
@@ -62,6 +72,9 @@ function finishComposition(event) {
         <template #actions>
             <UiSpinner v-if="pending" size="sm" class="form-input-spinner" />
             <slot name="before-actions" :id="id" :locked="locked" />
+            <FormCalendarAction v-if="(type === 'date' || type === 'datetime-local') && !locked"
+                :value="model" :with-time="type === 'datetime-local'" :disabled="pending" :described-by="control.labelId?.value"
+                :min="$attrs.min" :max="$attrs.max" :step="$attrs.step" :is-date-unavailable="isDateUnavailable" @select="selectDate" />
             <FormClearButton v-if="canClear" @click="clear" />
             <slot name="actions" :id="id" :locked="locked" />
             <FormContactActions v-if="showContactActions" :type="type" :value="model" />

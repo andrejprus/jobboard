@@ -13,7 +13,7 @@ import { listEmployerApplications, loadEmployerApplication } from '@/modules/app
 import { listEligibleTeam } from '@/modules/companies/api';
 import { useLanguageStore } from '@/stores/language';
 import type { EmployerApplication, EmployerInterview, ScheduleInterviewInput } from '@/types/openapi.generated';
-import { browserZone, localInput } from '../clock';
+import { browserZone, localInput, nextInterviewMinute } from '../clock';
 import { interviewTypeKey } from '../labels';
 import { schedulePeriod } from '../schemas/schedule';
 
@@ -26,8 +26,12 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ save: [input: ScheduleInterviewInput]; discard: [] }>();
 const { text: t } = useLanguageStore();
-const localErrors = ref<Record<string, string>>({});
-const zone = browserZone();
+const viewerZone = browserZone();
+const zone = computed(() => props.interview?.timezone || viewerZone);
+const earliest = ref('');
+function refreshMinimum() {
+    earliest.value = nextInterviewMinute(zone.value);
+}
 const form = reactive({
     application_id: 0,
     title: '',
@@ -43,7 +47,6 @@ const form = reactive({
     instructions: '' as string | Record<string, unknown>,
 });
 
-const errors = computed(() => ({ ...props.errors, ...localErrors.value }));
 const typeOptions = computed(() => Object.values(InterviewType).map((value) => ({ value, label: t(interviewTypeKey(value)) })));
 
 const applicants = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { request: listEmployerApplications, filters: () => ({ per_page: 50 }) });
@@ -71,21 +74,31 @@ const teamOptions = computed(() => {
         .map(([value, label]) => ({ value, label }));
 });
 
-let originalStart = '';
-let originalEnd = '';
+const original = ref({ starts_at: '', ends_at: '' });
+const schedule = computed(() => schedulePeriod(form, original.value, zone.value));
+const periodIssues = computed(() => {
+    const errors = schedule.value.errors;
+    return {
+        starts_at: form.starts_at && errors?.starts_at ? t(errors.starts_at) : undefined,
+        ends_at: form.ends_at && errors?.ends_at ? t(errors.ends_at) : undefined,
+    };
+});
+
 watch([() => props.interview, () => props.applicationId], ([row, applicationId]) => {
-    originalStart = row?.proposed_at || row?.starts_at || '';
-    originalEnd = row?.ends_at || '';
+    refreshMinimum();
+    const originalStart = row?.proposed_at || row?.starts_at || '';
+    let originalEnd = row?.ends_at || '';
     if (row?.proposed_at) {
         const duration = Date.parse(row.ends_at) - Date.parse(row.starts_at);
         originalEnd = new Date(Date.parse(row.proposed_at) + duration).toISOString();
     }
+    original.value = { starts_at: originalStart, ends_at: originalEnd };
     Object.assign(form, {
         application_id: row?.application_id ?? applicationId ?? 0,
         title: row?.title ?? '',
         interview_type: row?.interview_type ?? InterviewType.Online,
-        starts_at: originalStart ? localInput(originalStart, zone) : '',
-        ends_at: originalEnd ? localInput(originalEnd, zone) : '',
+        starts_at: originalStart ? localInput(originalStart, zone.value) : '',
+        ends_at: originalEnd ? localInput(originalEnd, zone.value) : '',
         location: row?.interview_type === InterviewType.Onsite ? row.location ?? '' : '',
         meeting_url: row?.meeting_url ?? '',
         contact: row?.contact ?? '',
@@ -94,7 +107,6 @@ watch([() => props.interview, () => props.applicationId], ([row, applicationId])
         interviewers: row?.interviewers.map(({ id }) => id) ?? [],
         instructions: row?.instructions_document ?? row?.instructions ?? '',
     });
-    localErrors.value = {};
 }, { immediate: true });
 
 function changeApplication(value: number) {
@@ -103,20 +115,16 @@ function changeApplication(value: number) {
 }
 
 function fieldError(name: string) {
-    return Object.entries(errors.value).flatMap(([path, messages]) =>
+    return Object.entries(props.errors).flatMap(([path, messages]) =>
         path === name || path.startsWith(`${name}.`) ? messages : []);
 }
 
 function save() {
-    const period = schedulePeriod(form, { starts_at: originalStart, ends_at: originalEnd }, zone);
-    localErrors.value = {};
-    if (period.errors) {
-        for (const [field, key] of Object.entries(period.errors)) localErrors.value[field] = t(key);
-        return;
-    }
+    const period = schedule.value;
+    if (period.errors) return;
     emit('save', {
         application_id: form.application_id, title: form.title,
-        interview_type: form.interview_type, timezone: zone, ...period.value,
+        interview_type: form.interview_type, timezone: zone.value, ...period.value,
         location: form.interview_type === InterviewType.Onsite ? form.location
             : form.interview_type === InterviewType.Phone && props.interview?.interview_type === InterviewType.Phone ? props.interview.location : null,
         meeting_url: form.interview_type === InterviewType.Online ? form.meeting_url : null,
@@ -129,7 +137,8 @@ function save() {
 </script>
 
 <template>
-  <UiForm :validation-route="interview ? 'audience.employer.interviews.update' : 'audience.employer.interviews.store'" :validation-values="form" class="min-w-0 space-y-4" @submit="save">
+  <UiForm :validation-route="interview ? 'audience.employer.interviews.update' : 'audience.employer.interviews.store'" :validation-values="form"
+    :validation-issues="periodIssues" class="min-w-0 space-y-4" @submit="save">
     <UiHeading as="h2" class="font-semibold">{{ t(interview ? 'employer.ui.reschedule-interview' : 'employer.ui.invite-to-interview') }}</UiHeading>
     <FormErrorSummary :errors="errors" focus-on-error />
     <FormField id="interview-application" name="application_id" :loading="saving" :label="t('common.ui.application')" :error="fieldError('application_id')" required>
@@ -147,12 +156,13 @@ function save() {
     <FormField id="interview-type" name="interview_type" :loading="saving" :label="t('common.ui.format')" :error="fieldError('interview_type')" required>
       <FormSelect v-model="form.interview_type" :options="typeOptions" />
     </FormField>
-    <div class="grid min-w-0 gap-3 sm:grid-cols-2">
+    <p v-if="interview && zone !== viewerZone" class="text-sm text-secondary wrap-anywhere">{{ t('interviews.calendar.displayZone', undefined, { zone }) }}</p>
+    <div class="grid min-w-0 gap-3 sm:grid-cols-2" @focusin="refreshMinimum">
       <FormField icon="calendar" id="interview-start" name="starts_at" :loading="saving" :label="t('interviews.start')" :error="fieldError('starts_at')" required>
-        <FormInput v-model="form.starts_at" type="datetime-local" />
+        <FormInput v-model="form.starts_at" type="datetime-local" :min="earliest" :max="form.ends_at > earliest ? form.ends_at : undefined" />
       </FormField>
       <FormField icon="calendar" id="interview-end" name="ends_at" :loading="saving" :label="t('interviews.end')" :error="fieldError('ends_at')" required>
-        <FormInput v-model="form.ends_at" type="datetime-local" />
+        <FormInput v-model="form.ends_at" type="datetime-local" :min="form.starts_at > earliest ? form.starts_at : earliest" />
       </FormField>
     </div>
     <FormField name="meeting_url" icon="link" v-if="form.interview_type === InterviewType.Online" id="interview-url" :label="t('interviews.form.meetingUrl')" :error="fieldError('meeting_url')" required>

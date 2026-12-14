@@ -28,6 +28,7 @@ class PublicReferenceFilters extends AdminPageRequest
             'codes' => FluentRule::list()->nullable()->max(20)->each(Fields::text(80)->required()->distinct()),
             'ids' => FluentRule::list()->nullable()->max(20)->each(Fields::id()->required()->distinct()),
             ...($professions ? [
+                'group_names' => FluentRule::boolean()->sometimes(),
                 'category_ids' => FluentRule::list()->sometimes(),
                 'category_ids.*' => Fields::id()->required()->distinct(),
                 'subcategory_ids' => FluentRule::list()->sometimes(),

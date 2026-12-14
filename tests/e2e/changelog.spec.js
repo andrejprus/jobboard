@@ -152,8 +152,11 @@ test('finds a Lithuanian update with combined filters and restores a shared addr
 
     const matches = journal.getByRole('region', { name: '2026-12-10', exact: true });
     await expect(matches.getByRole('heading', { level: 3 })).toHaveText('Darbo ieškantiems');
-    const bounds = await search.boundingBox();
+    const date = filters.getByLabel('Data', { exact: true });
+    await expect(filters.locator('[data-input-action="select_date"]')).toBeVisible();
     for (const action of await filters.getByRole('button').all()) {
+        const control = await action.getAttribute('data-input-action') === 'select_date' ? date : search;
+        const bounds = await control.boundingBox();
         const button = await action.boundingBox();
         expect(Math.abs(button.y + button.height / 2 - bounds.y - bounds.height / 2)).toBeLessThan(3);
     }

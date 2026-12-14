@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, defineAsyncComponent } from 'vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
@@ -8,12 +9,15 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import copy from '@/localization/fixed/changelog.lt.json';
 
+const FormCalendarAction = defineAsyncComponent(() => import('@/components/forms/FormCalendarAction.vue'));
+
 type Option = { value: string; label: string };
-defineProps<{ sectionOptions: Option[]; dateOptions: Option[]; canClear: boolean; matchCount: number; resultMessage: string; onApply: () => Promise<unknown> }>();
+const props = defineProps<{ sectionOptions: Option[]; dateOptions: Option[]; calendarDates: string[]; canClear: boolean; matchCount: number; resultMessage: string; onApply: () => Promise<unknown> }>();
 defineEmits<{ clear: [] }>();
 const query = defineModel<string>('query', { required: true });
 const section = defineModel<keyof typeof copy.sections | ''>('section', { required: true });
 const date = defineModel<string>('date', { required: true });
+const available = computed(() => new Set(props.calendarDates));
 </script>
 
 <template>
@@ -37,7 +41,12 @@ const date = defineModel<string>('date', { required: true });
         <FormSelect v-model="section" :clearable="false" :options="sectionOptions" />
       </FormField>
       <FormField icon="calendar" id="changelog-date" name="date" :label="copy.filters.date" class="min-w-0">
-        <FormSelect v-model="date" :clearable="false" :options="dateOptions" />
+        <FormSelect v-model="date" :clearable="false" :options="dateOptions">
+          <template #actions="{ locked }">
+            <FormCalendarAction :value="date" :disabled="locked || !available.size" :min="calendarDates.at(-1)"
+              :max="calendarDates[0]" :is-date-unavailable="day => !available.has(day)" @select="date = $event" />
+          </template>
+        </FormSelect>
       </FormField>
     </UiForm>
 

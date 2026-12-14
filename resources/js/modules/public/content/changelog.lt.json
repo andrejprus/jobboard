@@ -4,6 +4,16 @@
         "sections": {
             "website": [
                 {
+                    "id": "calendar-date-controls",
+                    "icon": "calendar",
+                    "text": "Prie datos laukelio paspauskite kalendoriaus piktogramą. Galite pasirinkti mėnesį, įrašyti metus ir pasirinkti dieną. Keičiant pokalbio datą išlieka jo laikas ir laiko juosta. Pakeitimų kalendoriuje galima rinktis tik dienas, kuriomis paskelbta naujienų."
+                },
+                {
+                    "id": "profession-filter-same-title",
+                    "icon": "lucide:briefcase-business",
+                    "text": "Darbo paieškoje vienodai pavadintos profesijos rodomos vieną kartą. Pažymėkite „Advokatas“ ir matysite abiejų klasifikatorių darbo pasiūlymus. Pakeitus kalbą pasirinkimas išlieka."
+                },
+                {
                     "id": "faq-reading-layout",
                     "icon": "lucide:messages-square",
                     "text": "Dažniausiai užduodamų klausimų paiešką rasite po antrašte. Pasirinkite temą ir išskleiskite klausimą. Klausimai ir atsakymai vienodai išdėstyti ir registracijos puslapiuose."

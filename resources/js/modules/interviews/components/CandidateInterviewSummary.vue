@@ -7,10 +7,12 @@ import { interviewStatusKey, interviewTypeKey } from '@/modules/interviews/label
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { useLanguageStore } from '@/stores/language';
 import { link, moment } from '../../../composables/candidateWorkspace';
+import { browserZone } from '../clock';
 
 defineProps({ entry: Object });
 const language = useLanguageStore();
 const { text: uiText } = language;
+const viewerZone = browserZone();
 
 const video = (entry) => entry.format === InterviewFormat.Remote && /^https?:\/\//i.test(entry.location || '');
 </script>
@@ -30,6 +32,10 @@ const video = (entry) => entry.format === InterviewFormat.Remote && /^https?:\/\
         </UiDescriptionItem>
         <UiDescriptionItem icon="calendar" :label="language.text('interviews.end')" term-class="font-medium">
             <time :datetime="entry.ends_at">{{ moment(entry.ends_at) }}</time>
+        </UiDescriptionItem>
+        <UiDescriptionItem v-if="entry.timezone" icon="time" :label="uiText('interviews.form.timezone')" term-class="font-medium" value-class="wrap-anywhere">
+            {{ entry.timezone }}
+            <span v-if="entry.timezone !== viewerZone"> · {{ uiText('interviews.calendar.displayZone', undefined, { zone: viewerZone }) }}</span>
         </UiDescriptionItem>
         <UiDescriptionItem icon="category" :label="uiText('common.ui.format')" term-class="font-medium">
             {{ uiText(interviewTypeKey(entry.interview_type, entry.format)) }}

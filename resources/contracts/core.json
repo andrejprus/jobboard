@@ -512,6 +512,7 @@
     "OccupationPath": {"category_id": "integer", "category_key": "string", "category_name": "string",
       "subcategory_id": "integer|null", "subcategory_code": "string|null", "subcategory_name": "string|null"},
     "PublicReferenceEntry": {
+      "profession_ids?": ["integer"],
       "paths?": ["@OccupationPath"], "related_category_ids?": ["integer"],
       "id": "integer", "registry_id": "integer|null", "code": "string", "name": "string", "description": "string|null", "icon": "string|null",
       "category_id?": "integer", "category_key?": "string", "subcategory_id?": "integer", "subcategory_code?": "string", "lpk?": "boolean", "sodra_k6?": "string",

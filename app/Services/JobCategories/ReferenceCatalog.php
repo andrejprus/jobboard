@@ -102,6 +102,18 @@ final class ReferenceCatalog
                 ->orderBy('reference_priority')->orderBy('name')->orderBy('id');
         }
 
+        return self::registryEntries($kind, $includeInactive, $occupationParent);
+    }
+
+    /** @return Builder<ReferenceEntry> */
+    public function publicProfessions(): Builder
+    {
+        return self::registryEntries('professions', false, null);
+    }
+
+    /** @return Builder<ReferenceEntry> */
+    private static function registryEntries(string $kind, bool $includeInactive, ?int $occupationParent): Builder
+    {
         return ReferenceEntry::query()->with('parent.parent.parent')
             ->when(in_array($kind, ['subcategories', 'professions'], true), fn (Builder $records) => $records
                 ->withExists(['sourceRecords as lpk' => static fn (Builder $source) => $source->where('source', LpkDataset::SOURCE)]))

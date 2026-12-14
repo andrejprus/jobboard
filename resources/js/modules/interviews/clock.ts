@@ -15,6 +15,11 @@ export function localInput(value: string | Date, zone: string): string {
     return wallTime(new Date(value), zone).slice(0, 16);
 }
 
+/** A new appointment must be in the future. Browsers enter whole minutes. */
+export function nextInterviewMinute(zone: string): string {
+    return localInput(new Date(Date.now() + 60_000), zone);
+}
+
 /** Convert the selected zone's wall time to a unique instant. Reject DST gaps and repeated times. */
 export function interviewInstant(value: string, zone: string): string | null {
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/u.test(value)) return null;

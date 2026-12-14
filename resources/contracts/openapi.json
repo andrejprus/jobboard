@@ -41165,6 +41165,19 @@
                         }
                     },
                     {
+                        "name": "group_names",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ],
+                            "description": "В фильтре профессий объединяет одинаковые названия на выбранном языке до пагинации. Поле profession_ids содержит все доступные идентификаторы группы."
+                        }
+                    },
+                    {
                         "name": "category_ids[]",
                         "in": "query",
                         "required": false,
@@ -41372,6 +41385,19 @@
                             "type": "string",
                             "maxLength": 100,
                             "description": "Поиск по коду, основному названию и его переводам."
+                        }
+                    },
+                    {
+                        "name": "group_names",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ],
+                            "description": "В фильтре профессий объединяет одинаковые названия на выбранном языке до пагинации. Поле profession_ids содержит все доступные идентификаторы группы."
                         }
                     },
                     {
@@ -46293,6 +46319,19 @@
                         }
                     },
                     {
+                        "name": "group_names",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ],
+                            "description": "В фильтре профессий объединяет одинаковые названия на выбранном языке до пагинации. Поле profession_ids содержит все доступные идентификаторы группы."
+                        }
+                    },
+                    {
                         "name": "category_ids[]",
                         "in": "query",
                         "required": false,
@@ -46520,6 +46559,19 @@
                             "type": "string",
                             "maxLength": 100,
                             "description": "Поиск по коду, основному названию и его переводам."
+                        }
+                    },
+                    {
+                        "name": "group_names",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ],
+                            "description": "В фильтре профессий объединяет одинаковые названия на выбранном языке до пагинации. Поле profession_ids содержит все доступные идентификаторы группы."
                         }
                     },
                     {
@@ -55299,6 +55351,12 @@
             "PublicReferenceEntry": {
                 "type": "object",
                 "properties": {
+                    "profession_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
                     "paths": {
                         "type": "array",
                         "items": {

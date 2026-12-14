@@ -13,6 +13,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
 import { searchDebounceMs } from '@/composables/searchDebounce';
 import { useLanguageStore } from '@/stores/language';
+import { professionGroups } from '../utils/professionGroups';
 
 const props = defineProps<{
     initial: string[]; names: Record<string, string>; resolving: boolean; categoryIds: string[]; subcategoryIds: string[];
@@ -26,9 +27,8 @@ const query = ref('');
 const term = computed(() => query.value.trim());
 const selected = ref(new Set(props.initial));
 const labels = ref<Record<string, string>>({});
-const items = computed(() => [...selected.value].map(value => ({
-    value, label: labels.value[value] ?? props.names[value] ?? t(props.resolving ? 'common.ui.loading' : 'common.reference.unavailable'),
-})));
+const items = computed(() => professionGroups(selected.value, id => labels.value[id] ?? props.names[id])
+    .map(group => ({ ...group, label: group.label ?? t(props.resolving ? 'common.ui.loading' : 'common.reference.unavailable') })));
 const pageSize = 20;
 const total = ref(0);
 const { rows, loading: pending, failed, hasMore, loadMore, retry } = useOptionSearch(
@@ -39,14 +39,14 @@ const { rows, loading: pending, failed, hasMore, loadMore, retry } = useOptionSe
             const { data } = await loadReferencePage('professions', {
                 signal,
                 params: {
-                    locale: language.current, page, per_page: pageSize, q: term.value || undefined,
+                    locale: language.current, group_names: 1, page, per_page: pageSize, q: term.value || undefined,
                     category_ids: props.categoryIds.length ? props.categoryIds : undefined,
                     subcategory_ids: props.subcategoryIds.length ? props.subcategoryIds : undefined,
                 },
             });
             if (!signal.aborted) total.value = data.meta?.total ?? data.data.length;
             return {
-                items: data.data.map(entry => ({ id: String(entry.id), name: entry.name })),
+                items: data.data.map(entry => ({ id: String(entry.id), name: entry.name, ids: (entry.profession_ids ?? [entry.id]).map(String) })),
                 last: data.meta?.last_page,
             };
         },
@@ -56,14 +56,18 @@ const { rows, loading: pending, failed, hasMore, loadMore, retry } = useOptionSe
 
 watch(() => language.current, () => { labels.value = {}; });
 watch(rows, results => {
-    for (const row of results) if (selected.value.has(row.id)) labels.value[row.id] = row.name;
+    for (const { ids, name } of results) {
+        for (const id of ids) if (selected.value.has(id)) labels.value[id] = name;
+    }
 });
 
-function toggle(id: string, name: string, checked: boolean) {
-    if (checked) {
-        selected.value.add(id);
-        labels.value[id] = name;
-    } else selected.value.delete(id);
+function toggle(ids: string[], name: string, checked: boolean) {
+    for (const id of ids) {
+        if (checked) {
+            selected.value.add(id);
+            labels.value[id] = name;
+        } else selected.value.delete(id);
+    }
 }
 
 function apply() {
@@ -80,17 +84,18 @@ function apply() {
                 :aria-label="t('common.ui.search')" :placeholder="t('common.ui.search')" @keydown.enter.prevent />
             <div class="profession-selection flex items-center justify-between gap-2 text-sm text-secondary">
                 <span class="min-w-0 wrap-anywhere tabular-nums" role="status">
-                    {{ t('candidate.search.selected', undefined, { count: selected.size }) }}
+                    {{ t('candidate.search.selected', undefined, { count: items.length }) }}
                 </span>
                 <UiIconButton icon="reset" :label="t('components.selection.clearAll')" variant="ghost" size="sm"
                     data-test="profession-clear" :disabled="!selected.size" @click="selected.clear()" />
             </div>
             <div :key="term" class="occupation-filter-results">
-                <InputSelections :items="items" @remove="selected.delete($event.value)" />
+                <InputSelections :items="items" @remove="toggle($event.ids, $event.label, false)" />
                 <ul v-if="rows.length" class="profession-options" :aria-label="t('jobs.discovery.professions')">
-                    <li v-for="{ id, name } in rows" :key="id" class="occupation-choice" :data-selected="selected.has(id)">
-                        <FormCheckbox icon="briefcase" :model-value="selected.has(id)" :label="name" :data-profession-id="id"
-                            @update:model-value="toggle(id, name, $event)" />
+                    <li v-for="{ id, name, ids } in rows" :key="id" class="occupation-choice" :data-selected="ids.some(value => selected.has(value))">
+                        <FormCheckbox icon="briefcase" :model-value="ids.every(value => selected.has(value))"
+                            :indeterminate="ids.some(value => selected.has(value)) && !ids.every(value => selected.has(value))"
+                            :label="name" :data-profession-id="id" @update:model-value="toggle(ids, name, $event)" />
                     </li>
                 </ul>
                 <div v-if="pending && !rows.length" role="status" class="grid gap-4 p-3">

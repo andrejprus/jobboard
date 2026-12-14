@@ -18,10 +18,10 @@ const to = defineModel('to', { type: String });
 <template>
     <UiDisclosure :collapsible="collapsible" summary-class="cursor-pointer rounded-sm py-2 text-sm font-medium" :summary="t('candidate.search.filters')">
       <UiForm validation-route="audience.employer.interviews.calendar" class="flex flex-wrap items-start gap-3" @submit="$emit('apply')">
-        <FormField name="from" icon="calendar" :label="t('employer.ui.from')"><FormDatePicker v-model="from" /></FormField>
-        <FormField name="to" icon="search" :label="t('employer.ui.through')">
+        <FormField name="from" icon="calendar" :label="t('employer.ui.from')"><FormDatePicker v-model="from" :max="to || undefined" /></FormField>
+        <FormField name="to" icon="calendar" :label="t('employer.ui.through')">
           <FormSearchActions>
-            <FormDatePicker v-model="to" />
+            <FormDatePicker v-model="to" :min="from || undefined" />
             <template #actions>
               <UiButton icon="confirm" type="submit" variant="secondary">{{ t('employer.ui.apply-dates') }}</UiButton>
             </template>

@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-33",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 3.3 versiją. Norėdami pasirinkti datą, palieskite kalendoriaus piktogramą. Mėnesius galite keisti braukdami per kalendorių. Vienodai pavadintas profesijas darbo paieškoje pakanka pažymėti vieną kartą."
+                },
+                {
                     "id": "android-release-32",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 3.2 versiją. Pagalbos skiltyje ir registruojantis klausimus bei atsakymus lengviau skaityti mažame ekrane."

@@ -26,11 +26,11 @@ import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import { panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
-import { asDay, dayKey, offsetDays, offsetMonths, startOfMonth } from '@/utils/calendar';
+import { adjacentPeriod, asDay, calendarPeriod, dayKey, today } from '@/utils/calendar';
 import InterviewForm from '../components/InterviewForm.vue';
 import InterviewHistory from '../components/InterviewHistory.vue';
 import { listEmployerInterviews, loadInterviewCalendar, scheduleInterview, updateInterview } from '../api';
-import { browserZone, localInput } from '../clock';
+import { browserZone } from '../clock';
 import InterviewSummary from '../components/InterviewSummary.vue';
 import InterviewDateFilters from '../components/InterviewDateFilters.vue';
 
@@ -39,9 +39,8 @@ const auth = useAuthStore();
 const language = useLanguageStore();
 const { text: t } = language;
 const viewerZone = browserZone();
-const today = localInput(new Date(), viewerZone).slice(0, 10);
-const month = ref(today.slice(0, 7));
-const anchorDay = ref(today);
+const anchorDay = ref(dayKey(today()));
+const month = ref(anchorDay.value.slice(0, 7));
 const view = ref(globalThis.matchMedia?.('(width < 40rem)').matches ? 'agenda' : 'month');
 const viewOptions = computed(() => [
     { value: 'month', label: t('interviews.calendar.month') },
@@ -56,6 +55,8 @@ const to = ref('');
 const dates = ref({});
 const selectedDay = ref('');
 const timedView = computed(() => view.value === 'week' || view.value === 'day');
+const previous = computed(() => adjacentPeriod(anchorDay.value, view.value, -1, language.current));
+const next = computed(() => adjacentPeriod(anchorDay.value, view.value, 1, language.current));
 const periodLabel = computed(() => {
     if (!timedView.value) return '';
     const start = asDay(from.value);
@@ -116,6 +117,7 @@ function applyDates() {
 }
 
 function showDay(day) {
+    month.value = day.slice(0, 7);
     selectedDay.value = day;
     anchorDay.value = day;
     from.value = day;
@@ -124,40 +126,33 @@ function showDay(day) {
 }
 
 function showMonth(day) {
-    const first = asDay(day);
-    if (!first) return;
     month.value = day.slice(0, 7);
-    anchorDay.value = day;
     selectedDay.value = '';
-    from.value = day;
-    to.value = dayKey(offsetDays(offsetMonths(first, 1), -1));
-    applyDates();
+    showPeriod(day);
 }
 
 function showPeriod(day) {
-    const date = asDay(day);
-    if (!date) return;
+    const period = calendarPeriod(day, view.value, language.current);
+    if (!period) return;
     anchorDay.value = day;
-    const week = view.value === 'week';
-    const start = week ? offsetDays(date, -((date.getUTCDay() + 6) % 7)) : date;
-    from.value = dayKey(start);
-    to.value = dayKey(week ? offsetDays(start, 6) : start);
+    from.value = period.from;
+    to.value = period.to;
     applyDates();
 }
+
+watch(() => language.current, () => {
+    if (view.value === 'week') showPeriod(anchorDay.value);
+});
 
 function chooseView(value) {
     view.value = value;
     if (timedView.value) showPeriod(anchorDay.value);
-    else if (value === 'month') showMonth(dayKey(startOfMonth(asDay(anchorDay.value))));
+    else if (value === 'month') showMonth(anchorDay.value);
     else {
         from.value = '';
         to.value = '';
         applyDates();
     }
-}
-
-function stepPeriod(direction) {
-    showPeriod(dayKey(offsetDays(asDay(anchorDay.value), direction * (view.value === 'week' ? 7 : 1))));
 }
 
 function reload() {
@@ -211,9 +206,9 @@ function updateStatus(row, status) {
       </template>
     </UiCalendar>
     <UiRegion layout="actions" v-else-if="timedView" class="items-center">
-      <UiButton icon="back" variant="secondary" @click="stepPeriod(-1)">{{ t('interviews.calendar.previousPeriod') }}</UiButton>
+      <UiButton icon="back" variant="secondary" :disabled="!previous" @click="showPeriod(previous)">{{ t('interviews.calendar.previousPeriod') }}</UiButton>
       <UiText inherit aria-live="polite" class="font-medium tabular-nums wrap-anywhere">{{ periodLabel }}</UiText>
-      <UiButton icon="forward" variant="secondary" @click="stepPeriod(1)">{{ t('interviews.calendar.nextPeriod') }}</UiButton>
+      <UiButton icon="forward" variant="secondary" :disabled="!next" @click="showPeriod(next)">{{ t('interviews.calendar.nextPeriod') }}</UiButton>
     </UiRegion>
     <StateBlock v-if="view === 'month' && calendar.isError.value" state="error" :message="errorMessage(calendar.error.value)"
       :action-label="t('jobs.search.retry')" @action="calendar.refetch()" />

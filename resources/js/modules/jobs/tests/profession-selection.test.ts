@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseQuery, stringifyQuery } from 'vue-router';
+import { professionGroups } from '../utils/professionGroups';
 import { JobSearchSort } from '@/generated/enums';
 import {
     activeFilterLabels, savedSearchLocation, savedSearchSelection, searchQuery, searchSelection, searchSignature,
@@ -9,6 +10,14 @@ import {
 const restored = (selection: SearchSelection) => searchSelection(parseQuery(stringifyQuery(searchQuery(selection))));
 
 describe('profession search selection', () => {
+    it('groups resolved translations only and keeps unknown ids independent', () => {
+        const names = ['advokatas', 'Advokatas', 'Café', 'CAFE\u0301', 'Cafe', 'Cafe+'];
+        const groups = professionGroups(['0', '1', '2', '3', '4', '5', '6', '7'], id => names[Number(id)]);
+        expect(groups.map(group => group.ids)).toEqual([['0', '1'], ['2', '3'], ['4'], ['5'], ['6'], ['7']]);
+        expect(groups[0].label).toBe('Advokatas');
+        expect(professionGroups(['0', '1'], id => ['Advocate', 'lawyer'][Number(id)])).toHaveLength(2);
+    });
+
     it('keeps the selected country and category independent of the number of professions', () => {
         const filters = searchSelection(parseQuery('country_code=SE&category_id=1'));
         const single = withProfessions(filters, [' 12 ', '', '12']);

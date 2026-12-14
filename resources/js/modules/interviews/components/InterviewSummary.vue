@@ -7,11 +7,13 @@ import UiBadge from '@/components/data-display/UiBadge.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { useLanguageStore } from '@/stores/language';
 import { formatDate } from '@/composables/employerWorkspace';
+import { browserZone } from '../clock';
 import { interviewStatusKey, interviewTypeKey } from '../labels';
 
 defineProps({ row: Object });
 const language = useLanguageStore();
 const { text: t } = language;
+const viewerZone = browserZone();
 </script>
 
 <template>
@@ -28,6 +30,10 @@ const { text: t } = language;
     </div>
     <p class="text-secondary">
       <time :datetime="row.starts_at">{{ formatDate(row.starts_at) }}</time> – <time :datetime="row.ends_at">{{ formatDate(row.ends_at) }}</time>
+    </p>
+    <p v-if="row.timezone" class="text-secondary wrap-anywhere">
+      {{ t('interviews.form.timezone') }} · {{ row.timezone }}
+      <span v-if="row.timezone !== viewerZone"> · {{ t('interviews.calendar.displayZone', undefined, { zone: viewerZone }) }}</span>
     </p>
     <p v-if="row.proposed_at" class="font-medium text-info">{{ t('interviews.proposedTime') }} <time :datetime="row.proposed_at">{{ formatDate(row.proposed_at) }}</time></p>
     <p class="text-secondary">

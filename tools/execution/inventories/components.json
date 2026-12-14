@@ -176,7 +176,7 @@
   {
     "path": "resources/js/components/data-display/UiCalendar.vue",
     "kind": "Общий",
-    "typed": false,
+    "typed": true,
     "routes": []
   },
   {
@@ -343,6 +343,18 @@
   },
   {
     "path": "resources/js/components/forms/EnumSelect.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormCalendarAction.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormCalendarDialog.vue",
     "kind": "Общий",
     "typed": true,
     "routes": []

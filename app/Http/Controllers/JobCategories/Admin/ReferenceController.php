@@ -45,6 +45,7 @@ final class ReferenceController
             includeNarrower: $request->safe()->boolean('include_narrower'), locale: $locale, codes: $data['codes'] ?? [],
             catalogOnly: $request->safe()->boolean('catalog'), includePaths: $request->safe()->boolean('include_paths', $request->routeIs('taxonomy.professions.search')),
             categoryIds: $data['category_ids'] ?? [], subcategoryIds: $data['subcategory_ids'] ?? [],
+            groupNames: $request->safe()->boolean('group_names'),
         );
         $entries->through(fn (object $entry) => new PublicReferenceEntryResource($entry, $locale, $defaultLocale));
 

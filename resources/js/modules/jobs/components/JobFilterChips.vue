@@ -5,6 +5,7 @@ import { useReferenceName } from '@/components/forms/referenceNames';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
+import { professionFilters } from '../utils/professionGroups';
 import { payModelLabels, fieldLabels, flagFilters, listFilters, scalarFilters, type FilterKey, type FilterLabels, type ListFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
 
 const props = defineProps<{ filters: SearchSelection; labels: FilterLabels }>();
@@ -18,7 +19,9 @@ const chips = computed(() => [
         const value = filterLabel(key, raw);
         return { key, label: key === 'q' ? value : t(fieldLabels[key]) + ' · ' + value, value: undefined };
     }),
-    ...listFilters.flatMap((key) => (props.filters[key] ?? []).map((value) => ({
+    ...listFilters.flatMap((key) => (key === 'profession_ids'
+        ? professionFilters(props.filters[key], props.labels).map(group => group.value)
+        : props.filters[key] ?? []).map((value) => ({
         key, value, label: t(fieldLabels[key]) + ' · ' + filterLabel(key, value),
     }))),
     ...flagFilters.filter((key) => props.filters[key]).map((key) => ({ key, label: t(fieldLabels[key]), value: undefined })),

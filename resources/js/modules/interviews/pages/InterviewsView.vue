@@ -9,7 +9,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import { FormField, FormInput } from '@/components/forms';
 import { InterviewResponse, InterviewStatus, InterviewStatusUpcoming } from '@/generated/enums';
 import { answerInterview, listCandidateInterviews } from '@/modules/interviews/api';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -17,11 +17,16 @@ import { useLanguageStore } from '@/stores/language';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import { button, card, input, primary, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 import CandidateInterviewSummary from '../components/CandidateInterviewSummary.vue';
+import { browserZone, interviewInstant, nextInterviewMinute } from '../clock';
 
 const route = useRoute();
 const language = useLanguageStore();
 const proposing = ref(null);
 const date = ref('');
+const zone = browserZone();
+const proposal = computed(() => interviewInstant(date.value, zone));
+const proposalIssues = computed(() => date.value && !proposal.value
+    ? { proposed_at: language.text('interviews.form.invalidLocalTime') } : {});
 const { data, meta, busy, error, errorState, refresh } = useCandidateResource((page) => listCandidateInterviews({ params: {
     page,
     application_id: route.query.application_id,
@@ -32,8 +37,10 @@ watch(() => route.query, () => refresh());
 const responsive = (entry) => InterviewStatusUpcoming.includes(entry.status) && new Date(entry.starts_at) > new Date();
 
 async function respond(interview, status) {
+    const rescheduling = status === InterviewResponse.RescheduleRequested;
+    if (rescheduling && !proposal.value) return;
     const done = await mutate(async () => {
-        const proposed = status === InterviewResponse.RescheduleRequested ? { proposed_at: new Date(date.value).toISOString() } : {};
+        const proposed = rescheduling ? { proposed_at: proposal.value } : {};
         const response = await answerInterview(interview.id, { status, ...proposed });
         Object.assign(interview, response.data);
     }, uiText('interviews.feedback.responseSent'));
@@ -62,9 +69,10 @@ const { text: uiText } = useLanguageStore();
             <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="respond(entry, InterviewResponse.Declined)"><UiIcon name="reject" size="inline" /> {{ uiText('interviews.ui.decline') }}</UiButton>
             <UiButton variant="secondary" type="button" :class="button" @click="proposing = entry.id; date = ''"><UiIcon name="calendar" size="inline" /> {{ uiText('interviews.ui.propose-another-time') }}</UiButton>
         </UiRegion>
-        <UiForm validation-route="audience.candidate.interviews.respond" v-if="proposing === entry.id" class="mt-3 flex flex-wrap items-end gap-2" @submit="respond(entry, InterviewResponse.RescheduleRequested)">
+        <UiForm validation-route="audience.candidate.interviews.respond" v-if="proposing === entry.id" :validation-issues="proposalIssues"
+            class="mt-3 flex flex-wrap items-end gap-2" @submit="respond(entry, InterviewResponse.RescheduleRequested)">
             <FormField name="proposed_at" icon="time" :label="language.text('interviews.proposedDateTime')" required>
-              <FormInput v-model="date" type="datetime-local" :class="input" />
+              <FormInput v-model="date" type="datetime-local" :min="nextInterviewMinute(zone)" :class="input" />
             </FormField>
             <UiButton type="submit" :class="primary" :disabled="saving"><UiIcon name="send" size="inline" /> {{ uiText('interviews.ui.send-proposal') }}</UiButton>
             <UiButton variant="secondary" type="button" :class="button" @click="proposing = null"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>

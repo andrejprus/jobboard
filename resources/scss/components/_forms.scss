@@ -195,6 +195,10 @@
         > .form-affix:first-child { padding-inline-end: 0; }
     }
 
+    .form-input-layout:has([data-input-action='select_date']) > .form-control::-webkit-calendar-picker-indicator {
+        display: none;
+    }
+
     .form-input-actions {
         @include ui.centered-row(space-1);
         flex: 0 0 auto;

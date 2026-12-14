@@ -81,6 +81,7 @@ $references = [
     'ids[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
     'codes[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $text(80)],
     'q' => [...$text(100), 'description' => 'Поиск по коду, основному названию и его переводам.'],
+    'group_names' => ['type' => 'integer', 'enum' => [0, 1], 'description' => 'В фильтре профессий объединяет одинаковые названия на выбранном языке до пагинации. Поле profession_ids содержит все доступные идентификаторы группы.'],
     'category_ids[]' => [...$paths['category_ids[]'], 'description' => 'Только для профессий. Идентификаторы категорий вакансий.'],
     'subcategory_ids[]' => [...$paths['subcategory_ids[]'], 'description' => 'Только для профессий. Ветви уточняют выбор внутри своих категорий.'],
 ];

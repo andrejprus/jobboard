@@ -72,13 +72,12 @@ onBeforeUnmount(() => clearTimeout(pending));
 const canClear = computed(() => [active.value, draft.value].some(({ q, section, date }) => q || section || date));
 const normalize = (text: string) => text.toLocaleLowerCase('lt').normalize('NFD').replace(/\p{M}/gu, '');
 
-const matches = computed(() => {
-    const { q, date } = draft.value;
+const matchingDays = computed(() => {
+    const { q } = draft.value;
     const terms = q ? normalize(q).split(/\s+/u).filter(Boolean) : [];
     const sections = availableSections.value;
 
     return days.value.flatMap((day) => {
-        if (date && day.date !== date) return [];
         const matches = sections.flatMap((key) => {
             const changes = day.sections[key] ?? [];
             const entries = terms.length ? changes.filter(({ text }) => {
@@ -91,6 +90,10 @@ const matches = computed(() => {
     });
 });
 
+const calendarDates = computed(() => matchingDays.value
+    .filter(day => !draft.value.section || day.sections.some(item => item.key === draft.value.section))
+    .map(day => day.date));
+const matches = computed(() => matchingDays.value.filter(day => !draft.value.date || day.date === draft.value.date));
 const categories = computed(() => {
     const totals = new Map<Section, number>();
     for (const day of matches.value) {
@@ -151,7 +154,7 @@ function clearFilters() {
       <template #[tab]>
         <UiRegion class="changelog-panel">
           <ChangelogFilters v-model:query="draft.q" v-model:section="draft.section" v-model:date="draft.date"
-            :section-options="sectionOptions" :date-options="dateOptions" :can-clear="canClear" :match-count="matchCount"
+            :section-options="sectionOptions" :date-options="dateOptions" :calendar-dates="calendarDates" :can-clear="canClear" :match-count="matchCount"
             :result-message="resultMessage" @apply="applyFilters" @clear="clearFilters" />
           <UiRegion class="changelog-results">
             <ChangelogCategories v-if="categories.length > 1" :model-value="draft.section" :items="categories" @update:model-value="selectCategory" />

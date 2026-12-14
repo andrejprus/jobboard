@@ -22,6 +22,8 @@ export const stages = {
     'salary-search': stage([feature('Jobs/JobSearchCenterTest.php', 'Jobs/UztImportTest.php')], [browser('jobs-layout-refactor')]),
     'regional-jobs': stage([feature('Jobs/JobDiscoveryGeographyTest.php', 'Jobs/UztGeographyTest.php', 'Jobs/UztImportTest.php')], [browser('geography')]),
     'place-labels': stage([npm('test', '--', 'resources/js/modules/geography/tests')], [browser('location-actions', 'location-flags', 'admin-geo-autocomplete', 'geography')]),
+    'calendar-controls': stage([npm('test', '--', 'tests/js/reka-calendar.test.js', 'tests/js/calendar-periods.test.js', 'tests/js/calendar-input.test.js')], [browser('calendar-controls', 'interview-calendar', 'changelog')]),
+    'profession-groups': stage([feature('JobCategories/ProfessionFilterTest.php')], [browser('profession-duplicates', 'profession-picker')]),
     'faq-layout': stage([npm('check:styles'), npm('check:components')], [browser('faq-page', 'faq-spacing', 'registration-guide')]),
     'faq-library': stage([npm('test', '--', 'resources/js/modules/public/tests'), npm('check:localization')], [feature('Seo/InformationPagesTest.php'), browser('faq-page')]),
     'page-composition': stage([...gates.architecture, npm('check:visual-coverage')], [npm('check:types'), ...gates.design]),
@@ -156,6 +158,8 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-118': 'calendar-controls',
+    'JOB-119': 'profession-groups',
     'REL-117': 'release-journal',
     'UI-116': 'faq-layout',
     'UI-115': 'faq-library',

@@ -44,7 +44,15 @@ test('recruiter schedules, confirms, reschedules and cancels an interview across
         await expect(main.locator('#interview-title')).toHaveValue(interviewTitle);
         await selectInterfaceLanguage(language, 'en');
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-        await main.getByLabel(/Start/).fill(dayAfter(4) + 'T09:30');
+        const start = main.getByLabel(/Start/);
+        const before = dayAfter(4).endsWith('-01') ? dayAfter(5) : dayAfter(3);
+        await start.fill(before + 'T09:30');
+        await start.locator('..').locator('[data-input-action="select_date"]').click();
+        const picker = page.getByRole('dialog').filter({ has: page.locator('.form-calendar') });
+        await picker.locator('[data-date="' + dayAfter(4) + '"]').click();
+        await expect(picker.locator('input[type=time]')).toHaveValue('09:30');
+        await picker.locator('[data-calendar-apply]').click();
+        await expect(start).toHaveValue(dayAfter(4) + 'T09:30');
         await main.getByLabel(/End/).fill(dayAfter(4) + 'T10:30');
         await main.getByLabel(/Meeting link/).fill('https://meet.example/calendar');
         await main.getByLabel('Message for the candidate').fill(message);
@@ -99,8 +107,13 @@ test('recruiter schedules, confirms, reschedules and cancels an interview across
             timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: '2-digit',
         }).formatToParts(new Date(interview.starts_at)).map(({ type, value }) => [type, value]));
         const expectedDay = pattern.replace(/yyyy|MM|dd/g, (token) => ({ yyyy: parts.year, MM: parts.month, dd: parts.day })[token]);
+        // WebKit can use “at” where Chromium uses a comma. Keep the date, time and zone checks independent.
+        const separator = await candidate.evaluate(value => {
+            const tokens = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).formatToParts(new Date(value));
+            return tokens[tokens.findIndex(part => part.type === 'hour') - 1].value;
+        }, interview.starts_at);
         await expect(candidate.locator('time[datetime="' + interview.starts_at + '"]'))
-            .toHaveText(`${expectedDay}, ${parts.hour}:${parts.minute} ${parts.dayPeriod}`);
+            .toHaveText(`${expectedDay}${separator}${parts.hour}:${parts.minute} ${parts.dayPeriod}`);
         await expect(candidate.getByText('Online', { exact: true })).toBeVisible();
 
         for (const [view, name] of [[page, 'employer'], [candidate, 'candidate']]) {

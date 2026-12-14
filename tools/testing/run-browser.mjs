@@ -38,7 +38,7 @@ function discover() {
         if (!includesLocaleSweep(suite)) return [{
             args: [file, '--output=' + directory],
             missingSettings: usesMissingSettings(suite.file),
-            occupations: /(?:job-category-tree|candidate-professional-records|lpk-candidates)\.spec\.js$/u.test(suite.file),
+            occupations: /(?:job-category-tree|profession-duplicates|candidate-professional-records|lpk-candidates)\.spec\.js$/u.test(suite.file),
         }];
         return [
             { args: [file, '--grep-invert=@' + localeSweep, '--output=' + directory] },
@@ -57,7 +57,7 @@ function discover() {
 // A fresh database per browser and specification isolates persisted preferences and keeps real API quotas enabled.
 const runs = isolate ? discover() : [{
     args: options, port: basePort, missingSettings: options.some(usesMissingSettings),
-    occupations: options.some((option) => /(?:job-category-tree|candidate-professional-records|lpk-candidates)/u.test(option)),
+    occupations: options.some((option) => /(?:job-category-tree|profession-duplicates|candidate-professional-records|lpk-candidates)/u.test(option)),
 }];
 if (isolate) console.log('Playwright artifacts: ' + reportRoot);
 // Use a disposable app-data directory for the bundled Firefox on macOS.
