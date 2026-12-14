@@ -306,6 +306,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "workspace-sign-in-verified",
+                    "icon": "lucide:contact-round",
+                    "text": "Patikrinome, ar pasirinkus kiekvieną iš trijų paskyrų atsidaro tinkamas kabinetas ir ar perkrovus puslapį galima tęsti darbą. Jei prisijungimo puslapį atvėrėte anksčiau, atnaujinkite jį."
+                },
+                {
                     "id": "local-code-checks",
                     "icon": "lucide:shield-check",
                     "text": "Paspartinome darbo paiešką ir atnaujinome automatines svetainės patikras. Atverkite skelbimo filtrus – prie darbo vietų skaičiaus ir savaitės darbo valandų dabar matysite atitinkamas piktogramas."

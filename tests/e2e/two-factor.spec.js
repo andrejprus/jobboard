@@ -57,6 +57,8 @@ test('a candidate can enable a second factor, sign in with a recovery code and t
         await page.locator('#password').fill('password');
         await page.getByLabel('Verification code').fill(recovery[1]);
         await page.getByRole('button', { name: 'Turn off two-factor authentication' }).click();
+        // Both submit buttons have a status spinner while the request is pending.
+        await expect(page.getByRole('button', { name: 'Turn off two-factor authentication' })).toHaveCount(0);
         await expect(page.getByRole('status')).toHaveText('Two-factor authentication was turned off.');
         expect(await horizontalOverflow(page)).toBe(0);
     } finally {

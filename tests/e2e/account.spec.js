@@ -201,13 +201,18 @@ test('password recovery accepts the request and a candidate is denied platform a
     await page.locator('.auth-panel footer a').click();
     await expect(page).toHaveURL(/login\?redirect=\/admin/);
     await page.locator('.sign-in-recovery').click();
-    const email = page.locator('#email');
+    // Both pages have #email. Wait for the recovery form before filling its field.
+    await expect(page).toHaveURL(/forgot-password\?redirect=\/admin/);
+    const recoveryPanel = page.getByRole('region', { name: 'Reset your password' });
+    const email = recoveryPanel.getByRole('textbox', { name: 'Email address', exact: true });
     await email.fill('invalid');
     await email.press('Enter');
     await expect(email).toHaveAttribute('aria-invalid', 'true');
-    await page.getByLabel('Email address').fill('seeker@example.com');
-    const recovery = page.waitForResponse((response) => response.url().endsWith('/api/v1/auth/forgot-password'));
-    await page.locator('form button[type=submit]').click();
+    await email.fill('seeker@example.com');
+    await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+    const recovery = page.waitForResponse((response) => response.request().method() === 'POST'
+        && response.url().endsWith('/api/v1/auth/forgot-password'));
+    await recoveryPanel.getByRole('button', { name: 'Send reset link' }).click();
     expect((await recovery).ok()).toBe(true);
     await signIn(page, 'seeker', '/admin/users');
     await expect(page).toHaveURL('/candidate');

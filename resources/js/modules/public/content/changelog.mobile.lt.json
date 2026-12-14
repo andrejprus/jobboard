@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-29",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 2.9 versiją. Patikrinome, kad siaurame ekrane būtų matomos visos prisijungimo kortelės. Norėdami pasirinkti paskyrą, slinkite žemyn po prisijungimo forma."
+                },
+                {
                     "id": "android-release-28",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 2.8 versiją. Mažame ekrane formų laukai išdėstyti viena skiltimi. Slinkdami ilgas formas matysite išsaugojimo mygtuką, o sąrašuose galėsite išskleisti pasirinktą įrašą."
