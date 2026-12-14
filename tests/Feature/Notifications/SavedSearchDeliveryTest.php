@@ -8,6 +8,7 @@ use App\Models\Notifications\SavedSearchDelivery;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
@@ -20,6 +21,14 @@ final class SavedSearchDeliveryTest extends TestCase
     private const SEEKER = '/api/v1/candidate/notifications/preferences';
 
     private const OWNER = '/api/v1/employer/notifications/preferences';
+
+    private function outbox(): ArrayTransport
+    {
+        $transport = Mail::mailer()->getSymfonyTransport();
+        self::assertInstanceOf(ArrayTransport::class, $transport);
+
+        return $transport;
+    }
 
     private function path(): array
     {
@@ -59,17 +68,17 @@ final class SavedSearchDeliveryTest extends TestCase
         $this->publish($path)->update(['closed_at' => now()]);
         $this->travel(1)->minute();
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
-        $this->assertCount(0, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->assertCount(0, $this->outbox()->messages());
         $this->assertDatabaseCount(CabinetNotification::class, 0);
         $this->publish($path);
         $this->travel(1)->minute();
         $this->artisan('jobboard:search-digests --dry-run')->assertSuccessful();
-        $this->assertCount(0, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->assertCount(0, $this->outbox()->messages());
         $this->assertDatabaseCount(SavedSearchDelivery::class, 0);
         $this->assertDatabaseCount(CabinetNotification::class, 0);
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
         $this->assertDatabaseHas(CabinetNotification::class, ['user_id' => $candidate->id, 'category' => 'saved_searches']);
-        $messages = Mail::mailer()->getSymfonyTransport()->messages();
+        $messages = $this->outbox()->messages();
         $this->assertCount(1, $messages);
         $message = $messages->first()->getOriginalMessage();
         $this->assertSame($candidate->email, $message->getTo()[0]->getAddress());
@@ -80,14 +89,14 @@ final class SavedSearchDeliveryTest extends TestCase
         $this->travel(25)->hours();
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
         $this->assertDatabaseCount(CabinetNotification::class, 1);
-        $this->assertCount(1, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->assertCount(1, $this->outbox()->messages());
 
         $this->patchJson(self::SEEKER, ['search_digest' => 'off'])->assertOk();
         $this->publish($path);
         $this->travel(2)->minutes();
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
         $this->assertDatabaseCount(CabinetNotification::class, 2);
-        $this->assertCount(1, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->assertCount(1, $this->outbox()->messages());
     }
 
     public function test_employer_matches_only_visible_candidates_inside_the_current_company_and_never_discloses_the_person_in_mail(): void
@@ -108,15 +117,15 @@ final class SavedSearchDeliveryTest extends TestCase
         $this->patchJson('/api/v1/candidate/privacy', ['profile_audience' => 'private'])->assertOk();
         $this->travel(1)->minute();
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
-        $this->assertCount(0, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->assertCount(0, $this->outbox()->messages());
 
         $this->patchJson('/api/v1/candidate/privacy', ['profile_audience' => 'public'])->assertOk();
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
-        $messages = Mail::mailer()->getSymfonyTransport()->messages();
+        $messages = $this->outbox()->messages();
         $this->assertCount(1, $messages);
         $message = $messages->first()->getOriginalMessage();
         $this->assertSame($employer->email, $message->getTo()[0]->getAddress());
-        $this->assertStringContainsString('/employer/saved-searches?company_id='.$employer->company->id, $message->getHtmlBody());
+        $this->assertStringContainsString('/employer/saved-searches/_/company_id/'.$employer->company->id, $message->getHtmlBody());
         $this->assertStringNotContainsString($candidate->name, $message->getHtmlBody());
         $this->assertStringNotContainsString($candidate->email, $message->getHtmlBody());
         $this->assertDatabaseHas(CabinetNotification::class, ['company_id' => $employer->company->id, 'user_id' => $employer->id, 'category' => 'saved_searches']);
@@ -126,7 +135,7 @@ final class SavedSearchDeliveryTest extends TestCase
         $this->travel(1)->minute();
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
         $this->assertDatabaseCount(CabinetNotification::class, 1);
-        $this->assertCount(1, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->assertCount(1, $this->outbox()->messages());
     }
 
     public function test_subscription_never_follows_the_account_to_a_different_address_and_delivery_requires_transport_acceptance(): void
@@ -144,23 +153,28 @@ final class SavedSearchDeliveryTest extends TestCase
         $this->travel(1)->minute();
         $this->getJson(self::SEEKER)->assertOk()->assertJsonPath('data.search_digest', 'off');
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
-        $this->assertCount(0, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->assertCount(0, $this->outbox()->messages());
         $this->patchJson(self::SEEKER, ['search_digest' => 'daily'])->assertOk()->assertJsonPath('data.search_digest', 'daily');
         $this->travel(1)->minute();
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
-        $this->assertCount(0, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->assertCount(0, $this->outbox()->messages());
         $this->publish($path);
         $this->travel(1)->minute();
-        $cancel = true;
-        Event::listen(MessageSending::class, static function () use (&$cancel): ?bool {
-            return $cancel ? false : null;
+        Event::listen(MessageSending::class, static function (): ?bool {
+            static $first = true;
+            if ($first) {
+                $first = false;
+
+                return false;
+            }
+
+            return null;
         });
         $this->artisan('jobboard:search-digests --send')->expectsOutput('{"dry_run":false,"in_app":0,"email":0}')->assertSuccessful();
         $this->assertDatabaseCount(SavedSearchDelivery::class, 0);
-        $cancel = false;
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
-        $messages = Mail::mailer()->getSymfonyTransport()->messages();
+        $messages = $this->outbox()->messages();
         $this->assertCount(1, $messages);
         $this->assertSame($candidate->email, $messages->first()->getOriginalMessage()->getTo()[0]->getAddress());
         $this->assertNotNull(SavedSearchDelivery::query()->sole()->email_until);
@@ -180,7 +194,7 @@ final class SavedSearchDeliveryTest extends TestCase
         $this->publish($path);
         $this->travel(1)->minute();
         $this->artisan('jobboard:search-digests --send')->assertSuccessful();
-        $this->assertCount(0, Mail::mailer()->getSymfonyTransport()->messages());
+        $this->assertCount(0, $this->outbox()->messages());
         $this->assertDatabaseCount(CabinetNotification::class, 0);
     }
 }

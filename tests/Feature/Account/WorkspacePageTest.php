@@ -23,7 +23,7 @@ final class WorkspacePageTest extends TestCase
         $this->actingAs($user)->get('/candidate/applications?lang=lt', ['Accept-Language' => 'en'])
             ->assertOk()->assertHeader('Content-Language', 'lt')->assertSee('id="workspace-page-content"', false)
             ->assertSee('<h1>Mano kandidatūros</h1>', false)->assertSee('<dd>0</dd>', false)
-            ->assertSee('href="/candidate/resumes?lang=lt"', false)->assertDontSee($user->email);
+            ->assertSee('href="/candidate/resumes/_/lang/lt"', false)->assertDontSee($user->email);
         foreach (['/profile' => 'My profile', '/chat' => 'Messages', '/account' => 'Account security',
             '/account/sessions' => 'Active sessions', '/candidate/saved-searches/matches' => 'New jobs from your searches'] as $url => $title) {
             $this->get($url.'?lang=en')->assertOk()->assertSee("<h1>$title</h1>", false);
@@ -40,7 +40,7 @@ final class WorkspacePageTest extends TestCase
         $foreign = JobListing::factory()->for($other->company)->create();
         $this->actingAs($owner)->get('/employer/jobs?lang=en&company_id='.$owner->company->id)
             ->assertOk()->assertSee('<h1>Jobs</h1>', false)->assertSee('<dd>1</dd>', false)
-            ->assertSee('href="/employer/jobs/new?lang=en&amp;company_id='.$owner->company->id.'"', false);
+            ->assertSee('href="/employer/jobs/new/_/lang/en/company_id/'.$owner->company->id.'"', false);
         $this->get('/jobs/create?lang=en')->assertSee('<h1>Post a job</h1>', false);
         $this->get('/jobs/'.$job->id.'/match?lang=en')->assertSee('<h1>Candidate matches</h1>', false);
         foreach (['/employer/jobs?company_id='.$other->company->id, '/jobs/'.$foreign->id.'/match', '/employer/jobs?company_id[]=1'] as $url) {

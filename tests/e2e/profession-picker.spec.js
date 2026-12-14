@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow } from './helpers';
 import { lpkPaths } from './occupation-fixture';
+import { pageAddress } from './page-address';
 
 const developer = 'Software developer';
 const engineer = 'Software engineer';
@@ -45,8 +46,7 @@ async function search(page, dialog, category, name) {
     return String(entry.id);
 }
 
-function expectFilters(url, category, ids) {
-    const query = new URL(url).searchParams;
+function expectFilters(query, category, ids) {
     expect(query.getAll('country_code')).toEqual(['SE']);
     expect(query.getAll('category_id')).toEqual([category]);
     expect(query.has('q')).toBe(false);
@@ -66,9 +66,9 @@ async function apply(page, dialog, category, ids, touch = false) {
         touch ? button.tap() : button.click(),
     ]);
     expect(response.status()).toBe(200);
-    expectFilters(response.url(), category, ids);
+    expectFilters(new URL(response.url()).searchParams, category, ids);
     await expect(dialog).toBeHidden();
-    expectFilters(page.url(), category, ids);
+    expectFilters(pageAddress(page.url()).searchParams, category, ids);
 }
 
 async function checkLayout(page, dialog, path) {
@@ -88,7 +88,7 @@ test('job search applies one profession, restores a pair and clears only profess
     expect(await search(page, dialog, category, developer)).toBe(profession);
     await checkbox(dialog, developer).press('Space');
     await expect(checkbox(dialog, developer)).toBeChecked();
-    expectFilters(page.url(), category, []);
+    expectFilters(pageAddress(page.url()).searchParams, category, []);
     await apply(page, dialog, category, [profession]);
 
     await expect(opener(page)).toContainText(developer);
@@ -104,7 +104,7 @@ test('job search applies one profession, restores a pair and clears only profess
     const second = await search(page, dialog, category, engineer);
     await checkbox(dialog, engineer).check();
     await expect(checkbox(dialog, engineer)).toBeChecked();
-    expectFilters(page.url(), category, [profession]);
+    expectFilters(pageAddress(page.url()).searchParams, category, [profession]);
     await checkLayout(page, dialog, testInfo.outputPath('profession-picker-desktop.png'));
     await apply(page, dialog, category, [profession, second]);
 
@@ -119,7 +119,7 @@ test('job search applies one profession, restores a pair and clears only profess
     }
     await dialog.getByTestId('profession-clear').click();
     await expect(checkbox(dialog, engineer)).not.toBeChecked();
-    expectFilters(page.url(), category, [profession, second]);
+    expectFilters(pageAddress(page.url()).searchParams, category, [profession, second]);
     await apply(page, dialog, category, []);
     await expect(chips).not.toContainText(developer);
     await expect(chips).not.toContainText(engineer);
@@ -155,7 +155,7 @@ test.describe('phone filters', () => {
         await expect(page.locator('dialog[open]')).toHaveCount(1);
         await expect(opener(page)).toBeFocused();
         await expect(page).toHaveURL(initial);
-        expectFilters(page.url(), category, []);
+        expectFilters(pageAddress(page.url()).searchParams, category, []);
 
         await openPicker(page, true);
         await dialog.getByRole('searchbox').fill(developer);

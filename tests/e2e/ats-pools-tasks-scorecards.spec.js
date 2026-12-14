@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { fixtureEnvironment } from '../../tools/testing/fixture.mjs';
 import { currentAccount, pdfDocument } from './helpers';
 import { anonymousJob, audienceGet, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
+import { pageAddress } from './page-address';
 
 // Seeded accounts: the employer and the SEO fixture owner run two unrelated companies.
 const company = 'employer@example.com';
@@ -164,7 +165,7 @@ test('assessments of two applicants are recorded and compared', async ({ page, b
         await expect(scores.nth(column - 1)).toHaveText(String(applicant.score));
     }
 
-    await withAccount(browser, baseURL, otherCompany, `/employer/candidates/compare${new URL(page.url()).search}`, async (other) => {
+    await withAccount(browser, baseURL, otherCompany, `/employer/candidates/compare${pageAddress(page.url()).search}`, async (other) => {
         const comparison = other.getByRole('main');
         await expect(comparison.getByRole('heading', { name: 'Compare applicant scorecards' })).toBeVisible();
         await expect(comparison.getByLabel('Template', { exact: true }).getByRole('option', { name: template })).toHaveCount(0);

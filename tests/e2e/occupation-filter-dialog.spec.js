@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow } from './helpers';
+import { pageAddress } from './page-address';
 
 async function openPicker(page) {
     const trigger = page.getByTestId('occupation-filter-open');
@@ -54,8 +55,8 @@ test('category picker loads a branch on demand, applies native IDs and discards 
     await expect(category).toBeChecked({ indeterminate: true });
     await modal.getByTestId('occupation-filter-apply').click();
     await expect(modal).toHaveCount(0);
-    await expect.poll(() => new URL(page.url()).searchParams.getAll('category_ids[]')).toEqual([id]);
-    const applied = new URL(page.url());
+    await expect.poll(() => pageAddress(page.url()).searchParams.getAll('category_ids[]')).toEqual([id]);
+    const applied = pageAddress(page.url());
     expect(applied.searchParams.getAll('subcategory_ids[]').sort()).toEqual([...siblings].sort());
     expect(applied.searchParams.get('country_code')).toBe('AD');
 
@@ -94,7 +95,7 @@ test('phone drawer keeps focus and filters when a nested category search closes'
     await expect(page.getByTestId('occupation-filter-open')).toBeFocused();
     await openPicker(page);
     await expect(first.getByRole('checkbox')).not.toBeChecked();
-    expect(new URL(page.url()).searchParams.has('category_ids[]')).toBe(false);
+    expect(pageAddress(page.url()).searchParams.has('category_ids[]')).toBe(false);
 });
 
 test('location focus lists countries without duplicate guidance and company categories expand with the registry key', async ({ page }) => {

@@ -6,6 +6,7 @@ use App\Http\Middleware\Api\ConditionalPublicResponse;
 use App\Http\Middleware\Api\RequestCorrelation;
 use App\Http\Middleware\Identity\EnsureUserHasRole;
 use App\Http\Middleware\Localization\UseManagedLanguage;
+use App\Http\Middleware\NormalizePageAddress;
 use App\Http\Middleware\SystemHealth\RecordApiMetrics;
 use App\Http\Resources\Support\MessageResource;
 use App\Http\Resources\Support\ValidationErrorsResource;
@@ -32,6 +33,7 @@ $app = Application::configure(basePath: $basePath)
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->prepend(RequestCorrelation::class);
+        $middleware->prepend(NormalizePageAddress::class);
         $middleware->trimStrings(except: [
             'form.description.*.text',
             'content.formatted.*.text',

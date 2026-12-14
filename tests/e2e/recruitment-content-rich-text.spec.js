@@ -79,10 +79,10 @@ test('interview instructions reach the candidate and the talent-pool note stays 
         await applicant.goto('/candidate/applications');
         const history = applicant.getByRole('listitem').filter({ has: applicant.getByRole('link', { name: title, exact: true }) });
         await history.getByText('Application details', { exact: true }).click();
-        const upcoming = history.locator(`a[href="/candidate/interviews?interview_id=${interview.id}"]`);
+        const upcoming = history.locator(`a[href="/candidate/interviews/_/interview_id/${interview.id}"]`);
         await expect(upcoming).toBeVisible();
         await upcoming.click();
-        await expect(applicant).toHaveURL(`/candidate/interviews?interview_id=${interview.id}`);
+        await expect(applicant).toHaveURL(`/candidate/interviews/_/interview_id/${interview.id}`);
         await expect(applicant.locator('.rich-text strong')).toHaveText(preparation);
 
         await page.goto('/employer/talent-pool');

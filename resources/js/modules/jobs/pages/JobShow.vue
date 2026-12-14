@@ -83,7 +83,7 @@ useBreadcrumbs(() => ({
 const ownsJob = computed(() => authStore.isEmployer && authStore.user.company?.id === job.value?.company?.id);
 const action = computed(() => ['apply', 'report'].includes(route.query.action) ? route.query.action : undefined);
 const actionRedirect = (action) => ({
-    redirect: router.resolve({ path: route.path, query: { ...route.query, action } }).href,
+    redirect: router.resolve({ path: route.path, query: { ...route.query, action } }).fullPath,
 });
 const redirectQuery = computed(() => actionRedirect('apply'));
 const mayReport = computed(() => isPublic.value && (!authStore.isAuthenticated || authStore.isSeeker || authStore.isEmployer));

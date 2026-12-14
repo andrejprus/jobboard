@@ -1,4 +1,5 @@
 <script setup>
+import { toPageUrl } from '@/router/pageAddress';
 import { Primitive } from 'reka-ui';
 import { computed, inject, ref } from 'vue';
 import { trackAction } from '@/api/pendingAction';
@@ -18,6 +19,7 @@ const props = defineProps({
     loadingLabel: String,
     icon: String,
     unstyled: Boolean,
+    singleLine: Boolean,
     to: { type: [String, Object], default: undefined },
     href: { type: String, default: undefined },
 });
@@ -48,7 +50,7 @@ function activate(event) {
 const element = computed(() => inactive.value ? 'button' : props.to ? RouterLink : props.href ? 'a' : 'button');
 const attributes = computed(() => {
     if (element.value === RouterLink) return { to: props.to };
-    if (element.value === 'a') return { href: props.href };
+    if (element.value === 'a') return { href: props.href && toPageUrl(props.href) };
     // Keep an asynchronous dialog's return target focused until the modal takes focus.
     if (props.ariaHaspopup === 'dialog' && busy.value && !props.disabled && !props.readonly) {
         return { type: 'button', 'aria-disabled': 'true' };
@@ -58,7 +60,7 @@ const attributes = computed(() => {
 </script>
 
 <template>
-  <Primitive :as="element" v-bind="attributes" :class="unstyled ? undefined : 'ui-button'" :data-variant="unstyled ? undefined : variant" :data-size="unstyled ? undefined : size"
+  <Primitive :as="element" v-bind="attributes" :class="unstyled ? undefined : 'ui-button'" :data-single-line="singleLine || undefined" :data-variant="unstyled ? undefined : variant" :data-size="unstyled ? undefined : size"
     :aria-haspopup="ariaHaspopup" :aria-busy="busy || undefined" @click="activate">
     <UiSpinner v-if="busy" size="sm" :label="loadingLabel" />
     <slot v-else name="leading"><UiIcon v-if="icon" :name="icon" :size="size === 'sm' ? 'inline' : 'button'" /></slot>

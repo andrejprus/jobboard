@@ -7,6 +7,7 @@ use App\Models\Seo\SeoSetting;
 use App\Models\Seo\SeoTemplate;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Seo\Social\SocialCards;
+use App\Support\PageAddress;
 use App\Support\PublicPage;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -165,7 +166,7 @@ final readonly class SeoService
         $query = array_filter(['lang' => $locale, 'page' => $page > 1 ? $page : null]);
         $url = PublicPage::absoluteUrl($path);
 
-        return $query === [] ? $url : $url.'?'.http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+        return $query === [] ? $url : PageAddress::encode($url.'?'.http_build_query($query, '', '&', PHP_QUERY_RFC3986));
     }
 
     public function canonicalPath(string $path, ?string $override, string $locale): string

@@ -25,14 +25,14 @@ test('the Lithuanian job discovery actions keep keyboard access and native new-t
     const opened = context.waitForEvent('page');
     await categories.click({ modifiers: ['ControlOrMeta'] });
     const related = await opened;
-    await expect(related).toHaveURL(/\/job-categories(?:\?|$)/);
+    await expect(related).toHaveURL(/\/job-categories(?:\/_\/|$)/);
     await related.close();
-    await expect(page).toHaveURL(/\/\?lang=lt$/);
+    await expect(page).toHaveURL('/_/lang/lt');
 
     await locations.focus();
     await expect(locations).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/job-locations(?:\?|$)/);
+    await expect(page).toHaveURL(/\/job-locations(?:\/_\/|$)/);
 
     const changelog = page.getByRole('contentinfo').getByRole('link', { name: 'Pakeitimų istorija', exact: true });
     await expectAction(changelog, '/changelog');

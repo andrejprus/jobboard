@@ -164,9 +164,9 @@ final class CompanyModernDirectoryTest extends TestCase
         $second = $this->getJson(self::API.$criteria.'&page=2')->assertOk()->assertJsonCount(2, 'data');
         $this->assertSame($companies->modelKeys(), [...array_column($first->json('data'), 'id'), ...array_column($second->json('data'), 'id')]);
         $lastPage = $this->get('/companies'.$criteria.'&page=2')->assertOk();
-        $lastPage->assertSee('/companies?q=Matched&amp;sort=company_name', false)
+        $lastPage->assertSee('/companies/_/q/Matched/sort/company_name', false)
             ->assertSee('/companies/'.$companies[16]->slug, false)->assertDontSee('/companies/'.$companies[0]->slug, false);
-        $this->get('/companies?page=2')->assertOk()->assertSee('/companies?page=2', false);
+        $this->get('/companies?page=2')->assertOk()->assertSee('/companies/_/page/2', false);
     }
 
     public function test_directory_relevance_prioritizes_exact_prefix_and_other_name_matches(): void

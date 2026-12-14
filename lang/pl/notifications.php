@@ -8,6 +8,7 @@ return [
         'action' => 'Zobacz wyniki',
         'settings' => 'Zmień lub wyłącz powiadomienia e-mail',
     ],
+    'contact' => ['title' => 'Nowe zgłoszenie', 'message' => 'Wiadomość'],
     'application' => [
         'subject' => 'Nowa aplikacja na stanowisko: :position',
         'title' => 'Otrzymano nową aplikację na stanowisko',

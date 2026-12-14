@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { checkPublicLocales, chooseCountry, sessionHeaders, signIn, horizontalOverflow } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy } from './employer-helpers';
+import { matchesPage, pageAddress } from './page-address';
 
 test('active locales render the company directory at 320 pixels', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await checkPublicLocales(page, '/companies?q=Tech+Corp', 'navigation.public.companies', async (page, catalog) => {
@@ -36,8 +37,8 @@ test('company directory filters real companies, keeps the URL state and links to
         await filters.getByRole('checkbox', { name: 'Verified companies' }).check();
         await filters.getByRole('checkbox', { name: 'Companies with open vacancies' }).check();
         await filters.getByRole('button', { name: 'Apply filters' }).click();
-        await expect(directory).toHaveURL(/country_code=LT/);
-        const url = new URL(directory.url());
+        await expect(directory).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('country_code') === 'LT'));
+        const url = pageAddress(directory.url());
         expect(Object.fromEntries(url.searchParams)).toMatchObject({
             q: 'Tech Corp', country_code: 'LT', industry_id: String(industry.id), size: '51–200', verified: '1', has_jobs: '1',
         });
@@ -66,7 +67,7 @@ test('company directory filters real companies, keeps the URL state and links to
         await expect(directory).toHaveURL(/\/companies\/tech-corp$/);
         await directory.goBack();
         await card.getByRole('link', { name: /Open vacancies/ }).click();
-        await expect(directory).toHaveURL(/\/jobs\?company_id=\d+/);
+        await expect(directory).toHaveURL(/\/jobs\/_\/company_id\/\d+/);
         await expect(directory.getByRole('heading', { name: 'Platform Engineer E2E' })).toBeVisible();
 
         await directory.goBack();
@@ -98,7 +99,7 @@ test('company vacancies use bounded pages and keep the selected page on reload',
         await expect(vacancies.getByRole('heading', { name: 'Company Listing Page Fixture 11' })).toBeVisible();
         const pagination = vacancies.getByRole('navigation', { name: 'Company vacancy pages' });
         await pagination.getByRole('button', { name: 'Next', exact: true }).click();
-        await expect(profile).toHaveURL(/\?page=2$/);
+        await expect(profile).toHaveURL(/\/_\/page\/2$/);
         await expect(vacancies.getByRole('heading', { name: 'Company Listing Page Fixture 1', exact: true })).toBeVisible();
         await expect(vacancies.getByRole('heading', { name: 'Company Listing Page Fixture 11' })).toHaveCount(0);
 

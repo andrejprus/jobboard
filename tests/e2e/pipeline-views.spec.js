@@ -33,7 +33,7 @@ test('hiring views preserve the vacancy and apply the same allowed moves', async
     await board.focus();
     await page.keyboard.press('ArrowRight');
     await expect(main.getByRole('tab', { name: 'Table' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page).toHaveURL(/[?&]view=table/);
+    await expect(page).toHaveURL(/\/view\/table(?:\/|$)/);
     await page.reload();
     await expect(vacancy).toHaveValue(String(job.id));
     const table = main.getByRole('table', { name: 'Recruitment pipeline' });

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow } from './helpers';
+import { matchesPage, pageAddress } from './page-address';
 
 const shortcuts = [
     ['today', 'Last 24 hours', 'published_within', '1'],
@@ -42,7 +43,7 @@ async function expectLink(link, name, count, query) {
         return new Set([...range.getClientRects()].map(rect => rect.top)).size;
     });
     expect(lines).toBe(1);
-    const href = new URL(await link.getAttribute('href'), link.page().url());
+    const href = pageAddress(await link.getAttribute('href'), link.page().url());
     expect(href.origin).toBe(new URL(link.page().url()).origin);
     expect(href.pathname).toBe('/jobs');
     if (href.searchParams.has('lang')) expect(href.searchParams.get('lang')).toBe('en');
@@ -59,7 +60,7 @@ async function verifyHome(page, home) {
         const count = home.quick_counts[key];
         if (count === 0) {
             await expect(link).toHaveCount(0);
-            await expect(page.locator(`main#main a[href*="${field}=${value}"]`)).toHaveCount(0);
+            await expect(page.locator(`main#main a[href*="/${field}/${value}"], main#main a[href*="${field}=${value}"]`)).toHaveCount(0);
             const response = await page.request.get('/api/jobs', { params: { [field]: value } });
             expect(response.ok()).toBe(true);
             expect(total(await response.json())).toBe(0);
@@ -102,7 +103,7 @@ async function follow(page, link, key, value, count, touch = false) {
         touch ? link.tap() : link.press('Enter'),
     ]);
     expect(response.status()).toBe(200);
-    await expect(page).toHaveURL(url => url.pathname === '/jobs' && url.searchParams.get(key) === value);
+    await expect(page).toHaveURL(matchesPage(url => url.pathname === '/jobs' && url.searchParams.get(key) === value));
     expect(new URL(response.url()).searchParams.getAll(key)).toEqual([value]);
     const results = await response.json();
     expect(total(results)).toBe(count);
@@ -153,10 +154,10 @@ test('the home search sends both selected professions to the catalogue', async (
         form.getByTestId('home-submit-search').click(),
     ]);
     expect(response.ok()).toBe(true);
-    for (const url of [response.url(), page.url()]) {
-        expect(new URL(url).searchParams.getAll('profession_ids[]').sort()).toEqual([...ids].sort());
+    for (const url of [new URL(response.url()), pageAddress(page.url())]) {
+        expect(url.searchParams.getAll('profession_ids[]').sort()).toEqual([...ids].sort());
     }
-    expect(new URL(page.url()).searchParams.get('lang')).toBe('en');
+    expect(pageAddress(page.url()).searchParams.get('lang')).toBe('en');
 });
 
 test.describe('phone home page', () => {

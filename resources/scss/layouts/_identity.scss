@@ -36,6 +36,8 @@
   }
 
   .auth-panel-standalone {
+    container-type: inline-size;
+
     .auth-panel-heading {
       text-align: center;
       justify-items: center;
@@ -50,6 +52,60 @@
     .auth-panel-icon {
       border-radius: 50%;
       box-shadow: 0 0 0 var(--ui-space-1) color-mix(in srgb, var(--ui-color-info-bg) 45%, transparent);
+    }
+  }
+
+  .auth-result {
+    border-radius: var(--ui-radius-xl);
+    background-color: var(--ui-color-surface);
+  }
+
+  .auth-result-content {
+    isolation: isolate;
+    padding: clamp(var(--ui-space-8), 5vw, var(--ui-space-12)) clamp(var(--ui-space-4), 5vw, var(--ui-space-10));
+    gap: var(--ui-space-6);
+    text-wrap: balance;
+    line-height: var(--ui-line-form);
+
+    > .ui-button { inline-size: min(100%, calc(9 * var(--ui-space-8))); }
+  }
+
+  .auth-result-symbol {
+    @include ui.centered-grid;
+    position: relative;
+    inline-size: calc(2 * var(--ui-space-12));
+    aspect-ratio: 1;
+    margin-block: var(--ui-space-2);
+    border-radius: var(--ui-radius-xl);
+    color: var(--ui-color-primary);
+    background-color: var(--ui-color-surface);
+    box-shadow: var(--ui-shadow-card);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: var(--ui-border-width) solid color-mix(in srgb, var(--ui-color-primary) 18%, transparent);
+      transform: rotate(-12deg);
+      z-index: calc(-1 * var(--ui-layer-content));
+      background-color: color-mix(in srgb, var(--ui-color-info-bg) 50%, transparent);
+    }
+
+    &::after { transform: rotate(12deg); }
+
+    > span {
+      @include ui.centered-grid;
+      position: absolute;
+      inset-inline-end: calc(-1 * var(--ui-space-2));
+      inset-block-end: calc(-1 * var(--ui-space-2));
+      inline-size: var(--ui-space-10);
+      aspect-ratio: 1;
+      color: var(--ui-color-on-primary);
+      background-color: var(--ui-color-success);
+      border-radius: 50%;
+      box-shadow: 0 0 0 var(--ui-space-1) var(--ui-color-surface);
     }
   }
 
@@ -235,6 +291,14 @@
   .sign-in-form > .ui-button { padding-block: var(--ui-space-2); }
   .auth-panel-content { gap: var(--ui-space-8); }
   .auth-panel-heading { gap: var(--ui-space-3); }
+}
+
+@container (width < 23rem) {
+  .auth-panel-standalone .ui-button[data-single-line] {
+    padding-inline: var(--ui-space-2);
+    font-size: var(--ui-font-secondary);
+    gap: var(--ui-space-1);
+  }
 }
 
 .registration-layout .registration-change.ui-button,

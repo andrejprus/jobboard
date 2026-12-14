@@ -68,7 +68,7 @@ const excerpt = computed(() => {
 const applicationLink = computed(() => {
     const destination = { ...details.value, query: { action: 'apply' } };
     return props.favoriteLink && !props.job.card?.external_application && !props.application
-        ? { name: 'login', query: { redirect: router.resolve(destination).href } }
+        ? { name: 'login', query: { redirect: router.resolve(destination).fullPath } }
         : destination;
 });
 const mayApply = computed(() => props.showApply && !props.application && props.job.status !== JobStatus.Closed

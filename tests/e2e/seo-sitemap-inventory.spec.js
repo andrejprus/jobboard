@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { pageAddress } from './page-address';
 
 test('public sitemap URLs return canonical HTML and public directories work without JavaScript', async ({ browser, baseURL, request }) => {
     test.setTimeout(180_000);
@@ -21,7 +22,7 @@ test('public sitemap URLs return canonical HTML and public directories work with
     const tab = await context.newPage();
     try {
         for (const url of urls) {
-            const parsed = new URL(url);
+            const parsed = pageAddress(url);
             expect(parsed.origin).toBe(baseURL);
             const response = await request.get(url, { maxRedirects: 0, headers: { 'User-Agent': 'Googlebot' } });
             expect(response.status(), url).toBe(200);

@@ -2,6 +2,7 @@ import { openJobPicker, applyJobPicker } from './job-picker.js';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { pdfDocument, signIn, horizontalOverflow } from './helpers';
+import { pageAddress } from './page-address';
 
 test('candidate settings offer a language preference and no time zone controls', async ({ page }) => {
     await signIn(page, 'seeker', '/candidate/settings');
@@ -21,7 +22,7 @@ test('job search applies a category and shows actual matching vacancies', async 
     await dialog.getByRole('searchbox').fill(job.category);
     await dialog.getByRole('checkbox', { name: job.category, exact: true }).check();
     await applyJobPicker(dialog);
-    await expect.poll(() => new URL(page.url()).searchParams.getAll('category_ids[]')).toEqual([String(job.category_id)]);
+    await expect.poll(() => pageAddress(page.url()).searchParams.getAll('category_ids[]')).toEqual([String(job.category_id)]);
     await expect(page.getByRole('heading', { name: job.title })).toBeVisible();
     await expect(page.getByRole('link', { name: /view details/i })).toHaveCount(1);
 });
@@ -53,7 +54,7 @@ test('keeps favorite and application state visible on shared vacancy cards', asy
     await page.keyboard.press('Enter');
     await expect(card.getByRole('button', { name: /^Remove from favorites/ })).toHaveAttribute('aria-pressed', 'true');
     await card.getByRole('link', { name: 'Apply', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/jobs/${job.slug}\\?action=apply$`));
+    await expect(page).toHaveURL(`/jobs/${job.slug}/_/action/apply`);
     const dialog = page.getByRole('dialog', { name: 'Apply for this job' });
     await expect(dialog.getByRole('heading', { level: 3 })).toBeFocused();
     await expect(dialog.getByRole('heading', { level: 3 })).toContainText(job.company.name);
@@ -102,7 +103,7 @@ test('keeps favorite and application state visible on shared vacancy cards', asy
     page.off('request', recordStateRequest);
 
     await page.getByRole('main').getByRole('link', { name: /Active applications/ }).click();
-    await expect(page).toHaveURL('/candidate/applications?status_group=active');
+    await expect(page).toHaveURL('/candidate/applications/_/status_group/active');
     const historyEntry = page.getByTestId('candidate-application').filter({ hasText: job.title });
     await expect(historyEntry.getByText(job.company.name)).toBeVisible();
     await expect(historyEntry.getByText('Last update')).toBeVisible();

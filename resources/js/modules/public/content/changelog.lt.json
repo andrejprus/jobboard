@@ -4,6 +4,51 @@
         "sections": {
             "website": [
                 {
+                    "id": "verification-mail-layout",
+                    "icon": "email",
+                    "text": "El. pašto patvirtinimo laiške po mygtuku rasite nuorodos galiojimo laiką. Jei mygtukas neveikia, įklijuokite laiško apačioje esančią nuorodą į naršyklę."
+                },
+                {
+                    "id": "workspace-action-label",
+                    "icon": "lucide:mouse-pointer-click",
+                    "text": "Mygtuko „Pereiti į savo kabinetą“ tekstas telpa vienoje eilutėje ir siaurame telefono ekrane."
+                },
+                {
+                    "id": "security-recovery-codes",
+                    "icon": "key",
+                    "text": "Paskyros saugumo puslapyje atsarginius kodus lengviau perskaityti ir telefone. Išsaugokite juos saugioje vietoje."
+                },
+                {
+                    "id": "account-security-overview",
+                    "icon": "lucide:lock",
+                    "text": "Paskyros saugumo puslapyje matysite, ar įjungtas patvirtinimas dviem veiksmais. Čia galite jį tvarkyti ir peržiūrėti naršyklės seansus."
+                },
+                {
+                    "id": "page-addresses",
+                    "icon": "link",
+                    "text": "Pasirinkti filtrai, puslapio numeris ir kalba dabar yra nuorodos kelio dalis. Nukopijuokite nuorodą, kad vėl atvertumėte tą pačią paiešką. Anksčiau išsaugotos nuorodos tebeveikia."
+                },
+                {
+                    "id": "verification-address-once",
+                    "icon": "email",
+                    "text": "Patvirtinus adresą jo įvesti dar kartą nereikia. Atnaujinę puslapį galėsite tęsti darbą savo paskyroje."
+                },
+                {
+                    "id": "verification-result",
+                    "icon": "verification",
+                    "text": "Patvirtinę el. pašto adresą matysite patvirtinimą ir vieną mygtuką. Paspauskite jį, kad prisijungtumėte arba tęstumėte darbą."
+                },
+                {
+                    "id": "contact-mail-delivery",
+                    "icon": "send",
+                    "text": "Kontaktų formos žinutės ir pranešimai apie turinį išsaugomi ir siunčiami portalo komandai el. paštu. Jei žinutė išsaugota, jos kartoti nereikia."
+                },
+                {
+                    "id": "role-access",
+                    "icon": "lucide:contact-round",
+                    "text": "Prisijungimo puslapyje pasirinkite savo vaidmenį. Jei ryšys nutrūko, sąrašą galite įkelti iš naujo neprarasdami įvestų duomenų."
+                },
+                {
                     "id": "calendar-date-controls",
                     "icon": "calendar",
                     "text": "Prie datos laukelio paspauskite kalendoriaus piktogramą. Galite pasirinkti mėnesį, įrašyti metus ir pasirinkti dieną. Keičiant pokalbio datą išlieka jo laikas ir laiko juosta. Pakeitimų kalendoriuje galima rinktis tik dienas, kuriomis paskelbta naujienų."

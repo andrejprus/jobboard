@@ -36,16 +36,16 @@ final class PublicPolicyPagesTest extends TestCase
                 }
                 $this->assertStringNotContainsString('{appName}', json_encode($document, JSON_THROW_ON_ERROR));
                 $section = $document['body_document']['content'][1]['content'][0]['text'];
-                $canonical = rtrim(config('app.url'), '/')."/$slug?lang=$locale";
+                $canonical = rtrim(config('app.url'), '/')."/$slug/_/lang/$locale";
                 $this->get("/$slug?lang=$locale")
                     ->assertOk()->assertHeader('Content-Language', $locale)->assertSee($document['title'])->assertSee(config('app.name'))
                     ->assertSee('<h2>'.e($section).'</h2>', false)
                     ->assertSee('rel="canonical" href="'.$canonical.'"', false)
                     ->assertSee('hreflang="lt"', false)->assertSee('hreflang="en"', false)
-                    ->assertSee('href="/contact?category=', false);
+                    ->assertSee('href="/contact/_/category/', false);
             }
         }
-        $this->get('/sitemaps/pages.xml')->assertOk()->assertSee('/privacy?lang=lt')->assertSee('/accessibility?lang=en');
+        $this->get('/sitemaps/pages.xml')->assertOk()->assertSee('/privacy/_/lang/lt')->assertSee('/accessibility/_/lang/en');
     }
 
     public function test_only_previous_unedited_cookie_notices_are_replaced_once(): void
@@ -134,6 +134,6 @@ final class PublicPolicyPagesTest extends TestCase
         $this->get('/privacy?lang=lt')->assertOk()->assertDontSee('Private draft')
             ->assertHeader('X-Robots-Tag', 'noindex, follow')->assertSee('lang="en"', false);
         $this->get('/privacy?lang=en')->assertOk()->assertDontSee('hreflang="lt"', false);
-        $this->get('/sitemaps/pages.xml')->assertOk()->assertDontSee('/privacy?lang=lt')->assertSee('/privacy?lang=en');
+        $this->get('/sitemaps/pages.xml')->assertOk()->assertDontSee('/privacy/_/lang/lt')->assertSee('/privacy/_/lang/en');
     }
 }

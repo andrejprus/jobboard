@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow } from './helpers';
+import { pageAddress } from './page-address';
 
 const vacancy = 'Platform Engineer E2E';
 const search = 'q=Platform+Engineer+E2E&work_mode=hybrid&lang=en';
 const groupNames = ['Vacancy details', 'Location', 'Salary', 'Skills and qualifications', 'Publication and other filters'];
 
-const parameters = (page) => Object.fromEntries(new URL(page.url()).searchParams);
+const parameters = (page) => Object.fromEntries(pageAddress(page.url()).searchParams);
 const filterParameters = (page) => Object.keys(parameters(page)).filter((key) => key !== 'lang');
 const group = (scope, name) => scope.getByRole('button', { name, exact: true });
 const jobCard = (page) => page.getByTestId('job-card').filter({ has: page.getByRole('heading', { name: vacancy, exact: true }) });

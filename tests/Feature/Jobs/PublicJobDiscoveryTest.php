@@ -191,8 +191,8 @@ final class PublicJobDiscoveryTest extends TestCase
         $this->get($path.'?lang=lt', ['Accept-Language' => 'en'])->assertOk()
             ->assertHeader('Content-Language', 'lt')
             ->assertSee('<title>Lietuva', false)
-            ->assertSee('rel="canonical" href="'.url($path).'?lang=lt"', false)
-            ->assertSee('hreflang="en" href="'.url($path).'?lang=en"', false)
+            ->assertSee('rel="canonical" href="'.url($path).'/_/lang/lt"', false)
+            ->assertSee('hreflang="en" href="'.url($path).'/_/lang/en"', false)
             ->assertSee('hreflang="x-default" href="'.url($path).'"', false)
             ->assertDontSee('noindex');
         $this->get($path.'?page=2')->assertNotFound()->assertSee('noindex');

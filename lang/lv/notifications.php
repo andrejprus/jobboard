@@ -8,6 +8,7 @@ return [
         'action' => 'Skatīt rezultātus',
         'settings' => 'Mainīt vai izslēgt e-pasta paziņojumus',
     ],
+    'contact' => ['title' => 'Jauns jautājums', 'message' => 'Ziņojums'],
     'application' => [
         'subject' => 'Jauns pieteikums vakancei: :position',
         'title' => 'Saņemts jauns pieteikums vakancei',

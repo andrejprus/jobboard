@@ -3,6 +3,7 @@
 namespace App\Notifications\Identity;
 
 use App\Services\Localization\ManagedLanguage;
+use App\Support\PageAddress;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\URL;
@@ -35,7 +36,7 @@ final class VerifyEmailMail extends VerifyEmail
             ])
             ->subject($translator->get('notifications.verify_email.subject'))
             ->line($translator->get('notifications.verify_email.instructions'))
-            ->action($translator->get('notifications.verify_email.action'), rtrim((string) config('app.url'), '/').$path)
+            ->action($translator->get('notifications.verify_email.action'), rtrim((string) config('app.url'), '/').PageAddress::encode($path))
             ->line($translator->get('notifications.verify_email.unrequested'));
     }
 }

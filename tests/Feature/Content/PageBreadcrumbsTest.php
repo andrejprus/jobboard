@@ -5,6 +5,7 @@ namespace Tests\Feature\Content;
 use App\Enums\Identity\AdminLevel;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
+use App\Support\PageAddress;
 use App\Support\PublicPage;
 use Dom\Element;
 use Dom\HTMLDocument;
@@ -105,7 +106,7 @@ final class PageBreadcrumbsTest extends TestCase
             $menu = $root->ownerDocument->querySelectorAll('#workspace-page-content nav:not(.ui-breadcrumbs) a[href]');
             $this->assertGreaterThan(0, $menu->length);
             foreach ($menu as $link) {
-                $path = $link->getAttribute('href');
+                $path = PageAddress::decode($link->getAttribute('href'));
                 if ($path === $dashboard) {
                     continue;
                 }
@@ -145,7 +146,7 @@ final class PageBreadcrumbsTest extends TestCase
             if (isset($parents[$index])) {
                 $uri = parse_url($node->getAttribute('href'));
                 $query = isset($uri['query']) ? '?'.$uri['query'] : '';
-                $this->assertSame($parents[$index], ($uri['path'] ?? '/').$query, $path);
+                $this->assertSame(PageAddress::encode($parents[$index]), ($uri['path'] ?? '/').$query, $path);
             }
         }
 

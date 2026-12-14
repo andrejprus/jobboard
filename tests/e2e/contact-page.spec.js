@@ -86,6 +86,6 @@ test('the help directory connects support, accessible contact guidance and docum
     expect(audit.violations).toEqual([]);
     await main.getByRole('link', { name: 'Report content' }).press('Enter');
     await expect(main.getByRole('combobox', { name: 'Category' })).toContainText('Report content');
-    await expect(main.getByRole('link', { name: 'Help center' })).toHaveAttribute('href', '/help');
+    await expect(main.locator('header').getByRole('link', { name: 'Help center' })).toHaveAttribute('href', '/help');
     expect(await horizontalOverflow(page)).toBe(0);
 });

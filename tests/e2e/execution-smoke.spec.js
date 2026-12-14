@@ -52,7 +52,7 @@ for (const account of accounts) {
 
 test('direct cabinet navigation preserves the authorization boundary', async ({ page }) => {
     await page.goto('/candidate/onboarding');
-    await expect(page).toHaveURL(/\/login\?redirect=/);
+    await expect(page).toHaveURL('/login/redirect/candidate/onboarding');
     await signIn(page, 'seeker', '/candidate/onboarding');
     await expect(page).toHaveURL(/\/candidate\/onboarding$/);
     await page.goto('/admin/settings');

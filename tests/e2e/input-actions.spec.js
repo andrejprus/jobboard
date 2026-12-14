@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { pageAddress } from './page-address';
 
 test('input actions clear vacancy search and update results and the URL', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -18,7 +19,7 @@ test('input actions clear vacancy search and update results and the URL', async 
     await action.press('Space');
     await expect(search).toHaveValue('');
     await expect(search).toBeFocused();
-    await expect.poll(() => new URL(page.url()).searchParams.has('q')).toBe(false);
+    await expect.poll(() => pageAddress(page.url()).searchParams.has('q')).toBe(false);
     await expect(page.getByTestId('job-card').first()).toBeVisible();
 });
 

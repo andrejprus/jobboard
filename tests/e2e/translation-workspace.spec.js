@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { sessionHeaders, signIn, selectInterfaceLanguage } from './helpers';
+import { matchesPage } from './page-address';
 
 const workspace = '/admin/translations';
 const key = 'common.ui.search';
@@ -45,7 +46,7 @@ test('publishes and restores a translation in the open public interface', async 
         const query = 'Platform Engineer';
         await expect(search.getByRole('button', { name: original, exact: true })).toBeVisible();
         await input.fill(query);
-        await expect(jobs).toHaveURL((url) => url.pathname === '/jobs' && url.searchParams.get('q') === query);
+        await expect(jobs).toHaveURL(matchesPage((url) => url.pathname === '/jobs' && url.searchParams.get('q') === query));
         const url = jobs.url();
 
         async function expectPublicText(label) {

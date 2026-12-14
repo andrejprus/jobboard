@@ -43,7 +43,7 @@ test('company sends an approved offer and the applicant accepts it from the mobi
         await expect(page.getByText('Awaiting response', { exact: true })).toBeVisible();
         await page.goto('/employer/offers');
         await page.getByRole('link', { name: title, exact: true }).click();
-        await expect(page).toHaveURL(new RegExp(`/employer/applications/${application.id}\\?panel=offers$`));
+        await expect(page).toHaveURL(`/employer/applications/${application.id}/_/panel/offers`);
         await expect(page.locator('#job-offers')).toBeFocused();
 
         await applicant.goto('/candidate');
@@ -56,7 +56,7 @@ test('company sends an approved offer and the applicant accepts it from the mobi
         for (const stage of ['dashboard', 'offer']) {
             if (stage === 'offer') {
                 await offer.click();
-                await expect(applicant).toHaveURL(/\/candidate\/offers\?offer_id=\d+$/);
+                await expect(applicant).toHaveURL(/\/candidate\/offers\/_\/offer_id\/\d+$/);
                 await expect(main.locator('.rich-text strong')).toHaveText(terms);
             }
             await expectPageReadyForContrast(applicant);

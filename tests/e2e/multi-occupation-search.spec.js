@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, sessionHeaders, signIn } from './helpers';
+import { matchesPage, pageAddress } from './page-address';
 
 const technology = 'IT, programming and data';
 const transport = 'Road and rail transport';
@@ -58,8 +59,7 @@ async function mixedSelection(dialog, technologyBranches) {
     return { category_ids: [technologyId, transportId], subcategory_ids: [clerkId, ...branches] };
 }
 
-function expectSelection(url, selection) {
-    const query = new URL(url).searchParams;
+function expectSelection(query, selection) {
     for (const [key, ids] of Object.entries(selection)) {
         expect(query.getAll(key + '[]').sort()).toEqual([...ids].sort());
     }
@@ -76,8 +76,8 @@ async function applySearch(page, submit, selection, candidate = false) {
     await submit.click();
     const response = await result;
     expect(response.status()).toBe(200);
-    expectSelection(response.url(), selection);
-    expectSelection(page.url(), selection);
+    expectSelection(new URL(response.url()).searchParams, selection);
+    expectSelection(pageAddress(page.url()).searchParams, selection);
     return (await response.json()).data.map(job => job.title);
 }
 
@@ -129,8 +129,8 @@ test('job search narrows one category to two branches without losing a second ca
     await expect(modal.getByTestId('occupation-filter-clear')).toBeDisabled();
     await modal.getByTestId('occupation-filter-apply').click();
     await expect(card(page, excluded)).toBeVisible();
-    expectSelection(page.url(), { category_ids: [], subcategory_ids: [] });
-    expect(new URL(page.url()).searchParams.get('q')).toBe('Search Fixture');
+    expectSelection(pageAddress(page.url()).searchParams, { category_ids: [], subcategory_ids: [] });
+    expect(pageAddress(page.url()).searchParams.get('q')).toBe('Search Fixture');
     await page.goBack();
     await expect(page).toHaveURL(applied);
     await expect(card(page, matched)).toBeVisible();
@@ -152,8 +152,8 @@ test('home search keeps a whole category alongside branches from two other categ
     await modal.getByTestId('occupation-filter-apply').click();
     await expect(trigger(form)).toBeFocused();
     const titles = await applySearch(page, form.getByTestId('home-submit-search'), selection);
-    expect(new URL(page.url()).pathname).toBe('/jobs');
-    expect(new URL(page.url()).searchParams.get('q')).toBe(platformJob);
+    expect(pageAddress(page.url()).pathname).toBe('/jobs');
+    expect(pageAddress(page.url()).searchParams.get('q')).toBe(platformJob);
     expect(titles).toContain(platformJob);
     await expect(card(page, platformJob)).toBeVisible();
 });
@@ -163,12 +163,12 @@ test('a candidate can save and reopen a multi-category search from the phone dra
     await signIn(page, 'seeker', '/candidate/jobs?q=Platform+Engineer+E2E');
     await expect(card(page, platformJob)).toBeVisible();
     const search = page.locator('.job-search-center');
-    await expect(search.locator('a[href*="country_code="], a[href*="country="]')).toHaveCount(0);
+    await expect(search.locator('a:is([href*="/country_code/"], [href*="country_code="]), a:is([href*="/country/"], [href*="country="])')).toHaveCount(0);
     await expect(search).not.toContainText('Jobs abroad');
     const country = page.locator('.job-search-hero').getByRole('combobox');
     await country.fill('Lithuania');
     await page.getByRole('option', { name: 'Lithuania', exact: true }).click();
-    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('country_code') === 'LT' && searchParams.get('q') === platformJob);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('country_code') === 'LT' && searchParams.get('q') === platformJob));
     await expect(card(page, platformJob)).toBeVisible();
     const filters = page.getByRole('button', { name: 'Search filters', exact: true });
     await filters.press('Enter');
@@ -207,10 +207,10 @@ test('a candidate can save and reopen a multi-category search from the phone dra
         const link = page.getByRole('link', { name, exact: true });
         await link.click();
         await expect(card(page, platformJob)).toBeVisible();
-        expectSelection(page.url(), selection);
+        expectSelection(pageAddress(page.url()).searchParams, selection);
         await expect(country).toHaveValue('Lithuania');
-        expect(new URL(page.url()).searchParams.get('country_code')).toBe('LT');
-        expect(new URL(page.url()).searchParams.get('saved_search_id')).toBe(String(data.id));
+        expect(pageAddress(page.url()).searchParams.get('country_code')).toBe('LT');
+        expect(pageAddress(page.url()).searchParams.get('saved_search_id')).toBe(String(data.id));
         await filters.click();
         await openPicker(page, drawer);
         for (const root of [technology, transport]) await partialParent(modal, root);

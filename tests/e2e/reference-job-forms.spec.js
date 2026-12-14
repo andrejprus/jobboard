@@ -64,7 +64,7 @@ test('a catalog change reaches vacancy filters, an open editor and the published
     await page.getByRole('button', { name: 'Preview', exact: true }).click();
     await expect(page.getByRole('article').getByText(benefitLabel, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Publish vacancy', exact: true }).click();
-    await expect(page).toHaveURL(/\/employer\/jobs\/\d+(?:\?|$)/);
+    await expect(page).toHaveURL(/\/employer\/jobs\/\d+(?:\/_\/|$)/);
 
     const vacancy = await anonymousJob(request, title);
     const { data: detail } = await jsonFrom(await request.get(`/api/v1/public/jobs/${vacancy.slug}`));

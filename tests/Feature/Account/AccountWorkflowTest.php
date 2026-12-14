@@ -200,7 +200,7 @@ class AccountWorkflowTest extends TestCase
         $token = $notification->token;
         $mail = $notification->toMail($user);
         $this->assertSame(
-            rtrim(config('app.frontend_url'), '/').route('password.reset', ['token' => $token, 'email' => $user->email], absolute: false),
+            rtrim(config('app.frontend_url'), '/').'/reset-password/'.$token.'/_/email/'.rawurlencode($user->email),
             $mail->actionUrl,
         );
         $update = [

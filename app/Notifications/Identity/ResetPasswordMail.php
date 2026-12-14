@@ -3,6 +3,7 @@
 namespace App\Notifications\Identity;
 
 use App\Services\Localization\ManagedLanguage;
+use App\Support\PageAddress;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -29,6 +30,6 @@ final class ResetPasswordMail extends ResetPassword
             'email' => $notifiable->getEmailForPasswordReset(),
         ], absolute: false);
 
-        return rtrim((string) config('app.frontend_url', config('app.url')), '/').$path;
+        return rtrim((string) config('app.frontend_url', config('app.url')), '/').PageAddress::encode($path);
     }
 }

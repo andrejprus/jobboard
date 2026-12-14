@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, sessionHeaders, signIn } from './helpers';
+import { matchesPage } from './page-address';
 
 async function patchProfile(page, data) {
     const csrf = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
@@ -43,7 +44,7 @@ test('published offices, candidate saved criteria and restricted visibility work
         await directory.goto('/companies');
         await directory.getByRole('button', { name: 'Saved company searches' }).click();
         await dialog.getByRole('button', { name: 'Baltic remote teams', exact: true }).click();
-        await expect(directory).toHaveURL(/size_group=medium/);
+        await expect(directory).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('size_group') === 'medium'));
         await expect(company).toBeVisible();
         await company.getByRole('link', { name: /Company profile/ }).click();
         await expect(directory.getByText('Tools for public services')).toBeVisible();

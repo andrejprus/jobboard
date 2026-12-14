@@ -15,6 +15,7 @@ use App\Models\Users\User;
 use App\Queries\Seo\PublishedLandingJobs;
 use App\Queries\Seo\PublishedLandingMetrics;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Support\PageAddress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -82,16 +83,16 @@ final class SeoLandingEnrichmentTest extends TestCase
         $this->get($path, ['User-Agent' => 'Googlebot'])->assertOk()
             ->assertSee($payload['title'])->assertSee($payload['body'])->assertSee(trans_choice('seo.landings.active_count', 11, locale: 'en'))
             ->assertSee('3000.00–3500.00 EUR')->assertSee(trans_choice('seo.landings.salary_sample', 5, locale: 'en'))
-            ->assertSee('href="/companies/'.$employers[0]->slug.'?lang=en"', false)
-            ->assertSee('href="/job-categories/categories/'.$category->id.'?lang=en"', false)
-            ->assertSee('href="/job-categories/professions/'.$profession->id.'?lang=en"', false)
-            ->assertSee('href="/job-locations/cities/'.$city->id.'?lang=en"', false)
-            ->assertSee('city_id='.$city->id)->assertSee('profession_id='.$profession->id)
+            ->assertSee('href="/companies/'.$employers[0]->slug.'/_/lang/en"', false)
+            ->assertSee('href="/job-categories/categories/'.$category->id.'/_/lang/en"', false)
+            ->assertSee('href="/job-categories/professions/'.$profession->id.'/_/lang/en"', false)
+            ->assertSee('href="/job-locations/cities/'.$city->id.'/_/lang/en"', false)
+            ->assertSee('/city_id/'.$city->id)->assertSee('/profession_id/'.$profession->id)
             ->assertDontSee('Network Engineer 11')->assertDontSee('Unrelated profession')->assertDontSee('wrong city')
             ->assertDontSee('Network Engineer deleted')->assertDontSee('Network Engineer expired')->assertDontSee('Network Engineer rejected')
             ->assertDontSee('Network Engineer due date passed')->assertDontSee('Network Engineer invalid application')
             ->assertDontSee('Hidden deleted employer')->assertDontSee('Hidden blocked employer')->assertDontSee('99999');
-        $this->get('/sitemaps/landing-pages.xml')->assertOk()->assertSee($path);
+        $this->get('/sitemaps/landing-pages.xml')->assertOk()->assertSee(PageAddress::encode($path));
 
         $city->update(['is_active' => false]);
         $this->get($path)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, follow')

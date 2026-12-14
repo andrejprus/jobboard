@@ -82,7 +82,7 @@ test('a keyboard visitor can follow a localized breadcrumb back through the loca
     await expect(trail.locator('a[aria-current]')).toHaveCount(0);
     await expect(trail.locator('.ui-breadcrumb-separator[aria-hidden="true"]')).toHaveCount(2);
     expect(await horizontalOverflow(page)).toBe(0);
-    await trail.locator('a[href="/job-locations?lang=en"]').press('Enter');
+    await trail.locator('a[href="/job-locations/_/lang/en"]').press('Enter');
     await expect(countries.first()).toBeVisible();
     await expect(current).toHaveText('Jobs by location');
 });
@@ -106,7 +106,7 @@ test('country and region share city suggestions with a flag and keep the chosen 
         expect(await horizontalOverflow(page)).toBe(0);
     }
     await main.getByRole('button', { name: 'Open', exact: true }).click();
-    await expect(page).toHaveURL(/\/job-locations\/cities\/\d+\?lang=en/u);
+    await expect(page).toHaveURL(/\/job-locations\/cities\/\d+\/_\/lang\/en/u);
     await expect(main.getByRole('heading', { name: 'Vilnius', level: 1 })).toBeVisible();
 });
 
@@ -153,7 +153,7 @@ test('regional directory preserves the complete list, keyboard search and the re
     const city = main.getByRole('link', { name: /^Vilnius Vacancies/u }).first();
     await expect(city).toBeFocused();
     await city.press('Enter');
-    await expect(page).toHaveURL(/\/job-locations\/cities\/\d+\?lang=en/u);
+    await expect(page).toHaveURL(/\/job-locations\/cities\/\d+\/_\/lang\/en/u);
     await page.goBack();
     await expect(field).toHaveValue('ViLnIuS');
     await expect(city).toBeFocused();

@@ -1,11 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { jsonFrom } from './employer-helpers';
 import { selectInterfaceLanguage } from './helpers';
+import { pageAddress } from './page-address';
 
 const catalog = '/api/v1/public/references/professions';
 const term = 'advokatas';
 const exactName = /^advokatas$/iu;
-const filterIds = url => new URL(url).searchParams.getAll('profession_ids[]').sort();
+const filterIds = url => {
+    const { pathname, searchParams } = new URL(url);
+    if (pathname.startsWith('/api/')) return searchParams.getAll('profession_ids[]').sort();
+    return pageAddress(url).searchParams.getAll('profession_ids[]').sort();
+};
 
 test('one Lithuanian profession checkbox covers the matching LPK and ESCO jobs across reload and language changes', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -63,6 +68,6 @@ test('one Lithuanian profession checkbox covers the matching LPK and ESCO jobs a
     await expect(lawyer).toHaveCount(1);
     await lawyer.getByRole('button').click();
     await expect.poll(() => filterIds(page.url())).toEqual([]);
-    expect(new URL(page.url()).searchParams.has('profession_id')).toBe(false);
+    expect(pageAddress(page.url()).searchParams.has('profession_id')).toBe(false);
     await expect(lawyer).toHaveCount(0);
 });

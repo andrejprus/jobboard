@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { expectPageReadyForContrast, chooseCountry, pdfDocument, registerCandidate, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { matchesPage } from './page-address';
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const widths = [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560];
@@ -29,7 +30,7 @@ test('a candidate continues from registration, edits the real profile and resume
     await expect(step(page, 'Main profession')).toHaveAttribute('aria-current', 'step');
 
     await main.getByRole('link', { name: 'Open settings' }).click();
-    await expect(page).toHaveURL(/\/candidate\/profile\?.*section=professional/);
+    await expect(page).toHaveURL(matchesPage(({ pathname, searchParams }) => pathname === '/candidate/profile' && searchParams.get('section') === 'professional'));
     await main.getByLabel('Main profession', { exact: true }).fill('Accessibility engineer');
     const saved = page.waitForResponse((response) =>
         response.url().endsWith('/api/v1/candidate/profile') && response.request().method() === 'PATCH');
@@ -60,7 +61,7 @@ test('a candidate continues from registration, edits the real profile and resume
         await expect(activity(step(resumed, 'Skills'))).toContainText('Skipped');
         await step(resumed, 'Privacy').click();
         await resumed.getByRole('main').getByRole('link', { name: 'Open settings' }).click();
-        await expect(resumed).toHaveURL(/\/candidate\/privacy\?setup=1$/);
+        await expect(resumed).toHaveURL('/candidate/privacy/_/setup/1');
         await resumed.getByRole('main').getByRole('link', { name: 'Return to setup' }).click();
         await resumed.getByRole('button', { name: 'I reviewed my privacy settings' }).click();
         await expect(activity(step(resumed, 'Privacy'))).toContainText('Done');
@@ -99,7 +100,7 @@ test('employer setup opens the company forms and submits a document without gran
     await main.getByRole('link', { name: 'Return to setup' }).click();
     await details.click();
     await main.getByRole('link', { name: 'Open settings' }).click();
-    await expect(page).toHaveURL(/\/employer\/company\?.*focus=legal/);
+    await expect(page).toHaveURL(matchesPage(({ pathname, searchParams }) => pathname === '/employer/company' && searchParams.get('focus') === 'legal'));
     await expect(page.locator('#company-legal-details')).toBeFocused();
     await page.getByLabel('Legal name', { exact: true }).fill('Recruiting Browser Company Ltd');
     await chooseCountry(page, 'Country', 'Lithuania');
@@ -127,7 +128,7 @@ test('employer setup opens the company forms and submits a document without gran
     await expect(main.getByRole('heading', { name: 'First vacancy' })).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath('employer-360.png') });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(main.getByRole('link', { name: 'Post a job', exact: true })).toHaveAttribute('href', /\/employer\/jobs\/new\?setup=1&company_id=\d+$/);
+    await expect(main.getByRole('link', { name: 'Post a job', exact: true })).toHaveAttribute('href', /\/employer\/jobs\/new\/_\/setup\/1\/company_id\/\d+$/);
     expect(await horizontalOverflow(page)).toBe(0);
     await expectPageReadyForContrast(page);
     expect((await new AxeBuilder({ page }).include('main').withTags(wcag).analyze()).violations).toEqual([]);

@@ -29,7 +29,7 @@ export function fixtureEnvironment(fixture, mode, baseURL = 'http://127.0.0.1') 
         SESSION_CONNECTION: 'sqlite', SESSION_STORE: '(null)', SESSION_TABLE: 'sessions',
         SANCTUM_STATEFUL_DOMAINS: new URL(baseURL).host, CACHE_STORE: browser ? 'database' : 'array',
         DB_CACHE_CONNECTION: 'sqlite', DB_CACHE_LOCK_CONNECTION: 'sqlite', DB_CACHE_TABLE: 'cache', DB_CACHE_LOCK_TABLE: 'cache_locks',
-        QUEUE_CONNECTION: 'sync', MAIL_MAILER: 'array', MAIL_VERIFICATION_MAILER: 'array', MAIL_URL: '',
+        QUEUE_CONNECTION: 'sync', MAIL_MAILER: 'array', MAIL_VERIFICATION_MAILER: 'array', MAIL_CONTACT_TO: '', MAIL_CONTACT_MAILER: 'array', MAIL_URL: '',
         MAIL_HOST: '127.0.0.1', MAIL_PORT: '2525', MAIL_SCHEME: 'smtp', MAIL_USERNAME: '', MAIL_PASSWORD: '',
         MAIL_FROM_ADDRESS: 'notification@example.test', BROADCAST_CONNECTION: 'null', FILESYSTEM_DISK: 'local',
         GOOGLE_INDEXING_ENABLED: 'false', GOOGLE_INDEXING_CREDENTIALS_FILE: '', SEO_INDEXING_SITE_URL: '',

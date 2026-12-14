@@ -125,7 +125,7 @@ test('the public company directory can retry a failed read without losing its pa
     await page.unroute(listing);
     await page.getByRole('button', { name: 'Retry' }).click();
     await expect(page.locator('main h2').first()).toBeVisible();
-    await expect(page).toHaveURL(/\/companies\?page=1$/);
+    await expect(page).toHaveURL('/companies/_/page/1');
 });
 
 test('the admin content editor opens within the viewport and publishes from its dialog', { tag: '@visual-modernization' }, async ({ page }) => {

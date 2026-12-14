@@ -2,6 +2,7 @@ import { openJobPicker, applyJobPicker } from './job-picker.js';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { sessionHeaders, signIn, selectInterfaceLanguage, openInterfaceLanguages, flagAssetPattern } from './helpers';
+import { pageAddress } from './page-address';
 
 const supported = ['en', 'lt', 'lv', 'et', 'ru', 'pl', 'uk', 'de', 'fr', 'es', 'it', 'pt'];
 const dictionary = (locale) => JSON.parse(readFileSync(new URL(`../../resources/js/localization/locales/${locale}.json`, import.meta.url), 'utf8'));
@@ -120,7 +121,7 @@ test('translates vacancy filter options and preserves the selected category', as
     const chosen = await category.getAttribute('data-occupation-id');
     await category.check();
     await applyJobPicker(dialog);
-    await expect.poll(() => new URL(page.url()).searchParams.getAll('category_ids[]')).toEqual([chosen]);
+    await expect.poll(() => pageAddress(page.url()).searchParams.getAll('category_ids[]')).toEqual([chosen]);
     await chooseLanguage(page, 'lt');
 
     const filters = page.getByRole('form', { name: 'Paieškos filtrai' });
@@ -133,7 +134,7 @@ test('translates vacancy filter options and preserves the selected category', as
     await expect(filters.getByLabel('Darbo formatas', { exact: true }).locator('option[value="remote"]')).toHaveText('Nuotolinis darbas');
     await filters.getByRole('button', { name: 'Išvalyti lauką', exact: true }).click();
     await expect(localizedCategory).toHaveAttribute('value', '');
-    await expect.poll(() => new URL(page.url()).searchParams.getAll('category_ids[]')).toEqual([]);
+    await expect.poll(() => pageAddress(page.url()).searchParams.getAll('category_ids[]')).toEqual([]);
 });
 
 test('shows a local country flag and clears the location by keyboard on mobile', async ({ page }) => {

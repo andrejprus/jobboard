@@ -2224,7 +2224,25 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/identity/components/AccountSecurityHeader.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/components/AuthContinuation.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/identity/components/AuthPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/components/AuthResult.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -3766,6 +3784,12 @@
   },
   {
     "path": "resources/views/components/ui-section.vue",
+    "kind": "Серверный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/views/emails/contact-message.vue",
     "kind": "Серверный",
     "typed": false,
     "routes": []

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { signIn, horizontalOverflow, waitForContentArrival } from './helpers';
+import { matchesPage } from './page-address';
 
 test('a candidate filters unread notices by URL and clears their unread count on mobile', async ({ page, browser, baseURL }) => {
     const subjects = ['Review the candidate account', 'Prepare for your next application'];
@@ -39,12 +40,12 @@ test('a candidate filters unread notices by URL and clears their unread count on
         await expect(bell).toBeFocused();
         const category = inbox.getByRole('combobox', { name: 'Category' });
         await category.selectOption('messages');
-        await expect(inbox).toHaveURL(/category=messages/);
+        await expect(inbox).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('category') === 'messages'));
         await expect(inbox.getByText('No notifications', { exact: true })).toBeVisible();
         await category.selectOption('');
         const unread = inbox.getByRole('link', { name: 'Unread notifications', exact: true });
         await unread.click();
-        await expect(inbox).toHaveURL(/\/candidate\/notifications\?unread=1$/);
+        await expect(inbox).toHaveURL('/candidate/notifications/_/unread/1');
         await inbox.reload();
         await expect(unread).toHaveAttribute('aria-current', 'page');
         const item = (subject) => inbox.getByRole('listitem').filter({ has: inbox.getByRole('heading', { name: subject, exact: true }) });

@@ -100,7 +100,7 @@ for (const [area, account, path] of [
                 await expectFooterIcons(page);
                 expect(await horizontalOverflow(page)).toBe(0);
             }
-            const education = groups.locator('a[href*="section=education"]');
+            const education = groups.locator('a[href*="/section/education"]');
             await education.focus();
             await page.keyboard.press('Enter');
             await expect(education).toHaveAttribute('aria-current', 'page');

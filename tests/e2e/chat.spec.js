@@ -106,8 +106,8 @@ test.describe('desktop chat', () => {
         const context = page.getByTestId('chat-context');
         await expect(inbox).toBeVisible();
         await expect(thread).toBeVisible();
-        await expect(context.getByRole('link', { name: 'Platform Engineer E2E' })).toHaveAttribute('href', /\/employer\/jobs\/\d+\?company_id=\d+/);
-        await expect(context.getByTestId('chat-candidate-profile')).toHaveAttribute('href', /\/employer\/candidates\/\d+\?company_id=\d+/);
+        await expect(context.getByRole('link', { name: 'Platform Engineer E2E' })).toHaveAttribute('href', /\/employer\/jobs\/\d+\/_\/company_id\/\d+/);
+        await expect(context.getByTestId('chat-candidate-profile')).toHaveAttribute('href', /\/employer\/candidates\/\d+\/_\/company_id\/\d+/);
         await expect(inbox.locator('time').first()).toContainText(/\d{1,2}:\d{2}/);
         const [left, center, right] = await Promise.all([inbox.boundingBox(), thread.boundingBox(), context.boundingBox()]);
         expect(left.x + left.width).toBeLessThanOrEqual(center.x + 1);

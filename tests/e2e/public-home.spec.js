@@ -1,6 +1,7 @@
 import { openJobPicker, applyJobPicker } from './job-picker.js';
 import { expect, test } from '@playwright/test';
 import { checkPublicLocales, horizontalOverflow } from './helpers';
+import { matchesPage, pageAddress } from './page-address';
 
 test('home search, vacancy list and footer align with the public navigation', async ({ page }) => {
     await page.goto('/');
@@ -101,8 +102,8 @@ test('the public home searches by all selected filters and provides real shortcu
     await form.getByLabel('Job Type').selectOption(String(job.job_type_id));
     await form.getByLabel('Work format').selectOption('hybrid');
     await form.getByRole('button', { name: 'Browse jobs' }).click();
-    await expect(page).toHaveURL(/\/jobs\?/);
-    const parameters = new URL(page.url()).searchParams;
+    await expect(page).toHaveURL(/\/jobs\/_\//);
+    const parameters = pageAddress(page.url()).searchParams;
     expect(Object.fromEntries(parameters)).toMatchObject({
         q: 'Platform Engineer E2E', country_code: 'LT', category_id: String(job.category_id),
         employment_type: String(job.job_type_id), work_mode: 'hybrid',
@@ -144,8 +145,8 @@ test('advanced search retains the current filters and opens the controls for the
         await revealFilters.click();
         await expect(workMode).toBeHidden();
         await form.getByRole('link', { name: 'Advanced search' }).click();
-        await expect(page).toHaveURL(/\/jobs\?.*\badvanced=1(?:&|$)/);
-        const parameters = new URL(page.url()).searchParams;
+        await expect(page).toHaveURL(matchesPage(({ pathname, searchParams }) => pathname === '/jobs' && searchParams.get('advanced') === '1'));
+        const parameters = pageAddress(page.url()).searchParams;
         expect(parameters.get('q')).toBe('Platform Engineer E2E');
         expect(parameters.get('work_mode')).toBe('hybrid');
         expect(new URL(page.url()).hash).toBe('');
@@ -184,8 +185,8 @@ test('location suggestions work for countries and regions as well as cities', as
         await form.getByRole('combobox', { name: 'Location' }).fill(query);
         await form.getByRole('option', { name: label, exact: true }).click();
         await form.getByRole('button', { name: 'Browse jobs' }).click();
-        await expect(page).toHaveURL(/\/jobs\?/);
-        const parameters = new URL(page.url()).searchParams;
+        await expect(page).toHaveURL(/\/jobs\/_\//);
+        const parameters = pageAddress(page.url()).searchParams;
         expect(parameters.get('country_code')).toBe('LT');
         expect(parameters.has('region_id')).toBe(region);
         expect(parameters.has('city_id')).toBe(false);

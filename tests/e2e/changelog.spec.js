@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { matchesPage, pageAddress } from './page-address';
 
 test('public page content and the changelog panels line up with the header', async ({ page }) => {
     await verifyPublicLayout(page, true);
@@ -148,7 +149,7 @@ test('finds a Lithuanian update with combined filters and restores a shared addr
     await filters.getByLabel('Sritis').selectOption({ label: 'Darbo ieškantiems' });
     await filters.getByLabel('Data').selectOption('2026-12-10');
     await search.fill('PERSKAITYTUS PRANESIMUS');
-    await expect(page).toHaveURL(/q=PERSKAITYTUS/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('q') === 'PERSKAITYTUS PRANESIMUS'));
 
     const matches = journal.getByRole('region', { name: '2026-12-10', exact: true });
     await expect(matches.getByRole('heading', { level: 3 })).toHaveText('Darbo ieškantiems');
@@ -163,7 +164,7 @@ test('finds a Lithuanian update with combined filters and restores a shared addr
     await expect(matches.getByText(/^Pranešimų sąraše/)).toBeVisible();
     await expect(journal.locator('time')).toHaveCount(1);
     await expect(journal.getByRole('status')).toHaveText('Rastas 1 įrašas.');
-    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({
+    expect(Object.fromEntries(pageAddress(page.url()).searchParams)).toEqual({
         q: 'PERSKAITYTUS PRANESIMUS', section: 'jobSeekers', date: '2026-12-10',
     });
 
@@ -175,7 +176,7 @@ test('finds a Lithuanian update with combined filters and restores a shared addr
     await expect(matches.getByText(/^Pranešimų sąraše/)).toBeVisible();
 
     await search.fill('žodis-be-rezultatų');
-    await expect(page).toHaveURL(/q=.*be-rezultat/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('q') === 'žodis-be-rezultatų'));
     await expect(journal.getByRole('status')).toHaveText('Pakeitimų nerasta.');
     await expect(journal.locator('time')).toHaveCount(0);
 
@@ -261,19 +262,19 @@ test('the tabs keep web updates and Android releases separate through filters, r
     await tabs.first().press('ArrowRight');
     await expect(tabs.last()).toBeFocused();
     await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
-    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('tab') === 'mobile' && searchParams.get('lang') === 'de');
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('tab') === 'mobile' && searchParams.get('lang') === 'de'));
     await expect(history.getByText('Puslapyje „Darbas Europoje“', { exact: false })).toHaveCount(0);
     await expect(update).toBeVisible();
     await expect(history.locator('.changelog-topic h3')).toHaveCount(0);
     await expect(history.getByText('„Android“ programėlė', { exact: true })).toHaveCount(0);
     await history.getByLabel('Data', { exact: true }).selectOption('2026-12-13');
-    await expect(page).toHaveURL(/date=2026-12-13/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('date') === '2026-12-13'));
     await page.reload();
     await expect(history.locator('time')).toHaveAttribute('datetime', '2026-12-13');
     await expect(update).toHaveCount(0);
     await history.getByRole('button', { name: 'Išvalyti filtrus' }).click();
     await expect(update).toBeVisible();
-    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('tab') === 'mobile' && !searchParams.has('date'));
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('tab') === 'mobile' && !searchParams.has('date')));
     await tabs.first().click();
     await expect(update).toHaveCount(0);
     await page.goBack();
@@ -291,7 +292,7 @@ test('category sidebar filters all days and reflects date and search counts', as
     const section = sidebar.getByRole('button', { name: /Svetainės priežiūra/ });
     await section.click();
     await expect(section).toHaveAttribute('aria-pressed', 'true');
-    await expect(page).toHaveURL(/section=maintenance/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('section') === 'maintenance'));
     const entries = page.locator('.changelog-entries li');
     await expect(section.locator('.ui-badge')).toHaveText(String(await entries.count()));
     await expect(page.locator('.changelog-topic h3')).toHaveText(['Svetainės priežiūra']);

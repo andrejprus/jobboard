@@ -41,7 +41,7 @@ final class VueViewsTest extends TestCase
                 if ($destination === $path) {
                     continue;
                 }
-                $link = $document->querySelector('main a[href="/'.$destination.'?lang=lt"]');
+                $link = $document->querySelector('main a[href="/'.$destination.'/_/lang/lt"]');
                 $this->assertNotNull($link?->querySelector('svg > *'), $path.' -> '.$destination);
                 $this->assertNotEmpty(trim($link->textContent));
             }

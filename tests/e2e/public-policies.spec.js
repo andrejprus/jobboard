@@ -22,7 +22,7 @@ test('four policies show every direct translation with JavaScript disabled', asy
                 await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
                 await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible();
                 await expect(page.getByText(intro, { exact: true })).toBeVisible();
-                await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new URL(path, baseURL).href);
+                await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new URL(`/${slug}/_/lang/${locale}`, baseURL).href);
             }
         }
     } finally {
@@ -45,7 +45,7 @@ for (const slug of slugs) {
         expect(await horizontalOverflow(page)).toBe(0);
 
         await selectInterfaceLanguage(language, 'lt');
-        await expect(page).toHaveURL(new RegExp(`/${slug}\\?lang=lt$`));
+        await expect(page).toHaveURL(`/${slug}/_/lang/lt`);
         await expect(text.getByRole('heading', { name: copy('lt', name)[slug][0], exact: true })).toHaveAttribute('lang', 'lt');
         const accessibility = await new AxeBuilder({ page }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

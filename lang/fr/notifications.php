@@ -8,6 +8,7 @@ return [
         'action' => 'Voir les résultats',
         'settings' => 'Modifier ou désactiver les alertes par e-mail',
     ],
+    'contact' => ['title' => 'Nouvelle demande', 'message' => 'Message'],
     'application' => [
         'subject' => 'Nouvelle candidature au poste de :position',
         'title' => 'Nouvelle candidature reçue',

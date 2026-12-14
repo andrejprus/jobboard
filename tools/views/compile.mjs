@@ -16,6 +16,7 @@ const binary = new Set(['??','||','&&','===','!==','>','>=','<','<=','+','-','*'
 const trusted = new Map([
     ['components/public/body.vue', 'content.bodyHtml'],
     ['components/public/paragraph.vue', 'lines(text)'],
+    ['emails/contact-message.vue', 'lines(contact.message)'],
     ['emails/job-applied.vue', 'lines(application.cover_letter ?? mailStrings.noCoverLetter)'],
 ]);
 

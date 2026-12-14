@@ -2,6 +2,7 @@
 
 namespace App\Notifications\Candidates;
 
+use App\Support\PageAddress;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -31,10 +32,10 @@ final class SavedSearchMail extends Mailable
 
     private function link(string $path): string
     {
-        return rtrim((string) config('app.frontend_url'), '/').route('web.workspace', [
+        return rtrim((string) config('app.frontend_url'), '/').PageAddress::encode(route('web.workspace', [
             'cabinet' => $this->companyId ? 'employer' : 'candidate',
             'path' => $path,
             'company_id' => $this->companyId,
-        ], absolute: false);
+        ], absolute: false));
     }
 }

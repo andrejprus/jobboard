@@ -108,7 +108,7 @@ test.describe('registration forms on a phone', () => {
             expect(account.cabinet).toBe(audience);
             if (audience === 'employer') expect(account.company.name).toBe('Workflow Test Company');
             await page.getByRole('link', { name: 'Continue to your workspace', exact: true }).click();
-            await expect(page).toHaveURL(new RegExp(`/${audience}/onboarding(?:\\?|$)`));
+            await expect(page).toHaveURL(new RegExp(`/${audience}/onboarding(?:/_/|$)`));
             await expect(page.getByRole('heading', { name: 'Getting started', level: 1 })).toBeVisible();
         });
 
@@ -121,22 +121,22 @@ test.describe('registration forms on a phone', () => {
     }
 });
 
-test('only a verified account sees the verified indicator and a copyable login address', async ({ page }) => {
+test('a verified account opens its workspace without re-entering the email address', async ({ page }) => {
     await signIn(page, 'seeker', '/email/verify');
     const account = await currentAccount(page);
     expect(account.email_verified_at).toBeTruthy();
     const main = page.getByRole('main');
-    const field = main.getByRole('textbox', { name: 'Email address', exact: true });
-    await expect(field).toHaveValue(account.email);
-    await expect(field).toHaveAttribute('readonly', '');
-    await expect(field).toHaveAccessibleDescription('Email verified');
-    await expect(main.getByRole('button', { name: 'Copy', exact: true })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'Email verified' })).toBeVisible();
+    await expect(main.locator('input, form')).toHaveCount(0);
+    await expect(main).not.toContainText(account.email);
+    await expect(main.getByRole('link', { name: 'Continue to your workspace' })).toHaveAttribute('href', '/candidate');
+    await expect(main.getByRole('button', { name: 'Copy', exact: true })).toHaveCount(0);
     await expect(main.getByRole('button', { name: 'Clear field', exact: true })).toHaveCount(0);
 });
 
 test('sign-in restores a permitted destination and sign-out closes the protected account', async ({ page }) => {
     await page.goto('/candidate/resumes');
-    await expect(page).toHaveURL(/\/login\?redirect=/);
+    await expect(page).toHaveURL('/login/redirect/candidate/resumes');
     await signIn(page, 'seeker', '/candidate/resumes');
     await expect(page).toHaveURL(/\/candidate\/resumes$/);
     const headers = sessionHeaders(page);
@@ -148,7 +148,7 @@ test('sign-in restores a permitted destination and sign-out closes the protected
     await page.getByTestId('logout').click();
     await expect(page).toHaveURL('/');
     await page.goto('/candidate/resumes');
-    await expect(page).toHaveURL(/\/login\?redirect=/);
+    await expect(page).toHaveURL('/login/redirect/candidate/resumes');
 });
 
 test('a guest can reset a password and sign in with the new passphrase', async ({ page, browserName }) => {
@@ -188,7 +188,7 @@ test('own session controls invalidate another browser session', async ({ browser
         await page.getByRole('button', { name: 'End other sessions' }).click();
         await expect(page.getByRole('button', { name: 'End other sessions' })).toHaveCount(0);
         await remote.reload();
-        await expect(remote).toHaveURL(/\/login\?redirect=/);
+        await expect(remote).toHaveURL('/login/redirect/candidate');
     } finally {
         await other.close();
     }
@@ -197,12 +197,12 @@ test('own session controls invalidate another browser session', async ({ browser
 test('password recovery accepts the request and a candidate is denied platform administration', async ({ page }) => {
     await page.goto('/login?redirect=/admin');
     await page.locator('.sign-in-recovery').click();
-    await expect(page).toHaveURL(/forgot-password\?redirect=\/admin/);
+    await expect(page).toHaveURL('/forgot-password/redirect/admin');
     await page.locator('.auth-panel footer a').click();
-    await expect(page).toHaveURL(/login\?redirect=\/admin/);
+    await expect(page).toHaveURL('/login/redirect/admin');
     await page.locator('.sign-in-recovery').click();
     // Both pages have #email. Wait for the recovery form before filling its field.
-    await expect(page).toHaveURL(/forgot-password\?redirect=\/admin/);
+    await expect(page).toHaveURL('/forgot-password/redirect/admin');
     const recoveryPanel = page.getByRole('region', { name: 'Reset your password' });
     const email = recoveryPanel.getByRole('textbox', { name: 'Email address', exact: true });
     await email.fill('invalid');

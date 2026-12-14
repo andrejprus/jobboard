@@ -6,6 +6,7 @@ use App\Enums\Seo\SeoRedirectStatus;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Seo\PublicSeoPaths;
 use App\Services\Seo\SeoConfiguration;
+use App\Support\PageAddress;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -37,6 +38,6 @@ final readonly class ApplySeoRedirect
             ? '?'.http_build_query(['lang' => $locale])
             : '';
 
-        return new RedirectResponse($rule->target_path.$query, $rule->status);
+        return new RedirectResponse(PageAddress::encode($rule->target_path.$query), $rule->status);
     }
 }

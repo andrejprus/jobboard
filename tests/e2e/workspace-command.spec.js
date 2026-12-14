@@ -86,7 +86,7 @@ test('mobile search opens from the header and retains the selected company', asy
     await page.screenshot({ path: testInfo.outputPath('workspace-command-mobile.png') });
     await input(page).fill('Hiring jobs');
     await palette(page).getByRole('group', { name: 'Hiring', exact: true }).getByRole('option', { name: 'Jobs', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/employer/jobs\\?company_id=${company.id}$`, 'u'));
+    await expect(page).toHaveURL(`/employer/jobs/_/company_id/${company.id}`);
 });
 
 test('search respects a restricted administrative role', async ({ page }) => {
@@ -191,7 +191,7 @@ test('company switching keeps distinct pins and enforces the active organization
         expect(searchUrl.searchParams.get('company_id')).toBe(String(ownCompany.id));
         const candidate = resultGroup(page, 'Candidates').getByRole('option', { name: 'Test Seeker', exact: true });
         await candidate.click();
-        await expect(page).toHaveURL(new RegExp(`/employer/candidates/\\d+\\?company_id=${ownCompany.id}$`, 'u'));
+        await expect(page).toHaveURL(new RegExp(`/employer/candidates/\\d+/_/company_id/${ownCompany.id}$`, 'u'));
         await expect(page.getByRole('heading', { level: 1, name: 'Test Seeker' })).toBeVisible();
 
         const ownerPage = await ownerContext.newPage();
@@ -216,7 +216,7 @@ test('company switching keeps distinct pins and enforces the active organization
             await page.getByRole('button', { name: 'Review invitation', exact: true }).click();
             await page.getByRole('button', { name: 'Accept invitation', exact: true }).click();
         }
-        await expect(page).toHaveURL(new RegExp(`/employer\\?company_id=${assignedCompany.id}$`, 'u'));
+        await expect(page).toHaveURL(`/employer/_/company_id/${assignedCompany.id}`);
         await openSearch(page);
         await expect(pinned(page)).toHaveCount(0);
         await expect(recent(page).getByRole('option')).toHaveText('Dashboard');
@@ -234,7 +234,7 @@ test('company switching keeps distinct pins and enforces the active organization
         await page.keyboard.press('Escape');
 
         await company.selectOption(String(ownCompany.id));
-        await expect(page).toHaveURL(new RegExp(`/employer\\?company_id=${ownCompany.id}$`, 'u'));
+        await expect(page).toHaveURL(`/employer/_/company_id/${ownCompany.id}`);
         await openSearch(page);
         await expect(pinned(page).getByRole('option', { name: 'Jobs', exact: true })).toBeVisible();
         await input(page).fill('Team');
@@ -246,10 +246,10 @@ test('company switching keeps distinct pins and enforces the active organization
         await page.keyboard.press('Escape');
 
         await company.selectOption(String(assignedCompany.id));
-        await expect(page).toHaveURL(new RegExp(`/employer\\?company_id=${assignedCompany.id}$`, 'u'));
+        await expect(page).toHaveURL(`/employer/_/company_id/${assignedCompany.id}`);
         await openSearch(page);
         await pinned(page).getByRole('option', { name: 'Jobs', exact: true }).click();
-        await expect(page).toHaveURL(new RegExp(`/employer/jobs\\?company_id=${assignedCompany.id}$`, 'u'));
+        await expect(page).toHaveURL(`/employer/jobs/_/company_id/${assignedCompany.id}`);
     } finally {
         await ownerContext.close();
     }

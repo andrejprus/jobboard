@@ -34,8 +34,8 @@ final class PublicSeoTest extends TestCase
         $this->get('/companies?lang=lt')->assertSee($company->name)->assertSee('href="'.$companyPath, false);
         $this->get($companyPath.'?lang=lt')->assertSee($company->description);
         $this->get('/?lang=lt', ['Accept-Language' => 'en'])->assertOk()
-            ->assertSee('href="'.url('/').'?lang=lt"', false)
-            ->assertSee('hreflang="en" href="'.url('/').'?lang=en"', false);
+            ->assertSee('href="'.url('/').'/_/lang/lt"', false)
+            ->assertSee('hreflang="en" href="'.url('/').'/_/lang/en"', false);
         $this->get($jobPath)->assertOk()->assertSee($job->description)->assertSee('application/ld+json');
         $this->get('/sitemap-pages.xml')->assertOk()->assertSee($companyPath)->assertSee('/job-categories/categories/'.$category->id);
     }

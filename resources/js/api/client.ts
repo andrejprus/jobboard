@@ -31,9 +31,19 @@ const queryRuntime = () => import('./queryRuntime');
 // Firefox can report an unhandled rejection when an aborted XHR hands a
 // CanceledError back through Axios' nested Promise.reject. Normalize it at
 // the transport boundary while keeping the original AbortSignal on the request.
+// The document keeps no-referrer for verification and reset links, even after
+// a Vue transition. Sanctum needs the origin on subsequent first-party reads.
+const privateDocument = typeof location !== 'undefined' && /^\/(?:email\/verified|reset-password)(?:\/|$)/u.test(location.pathname);
 const transport = axios.getAdapter(axios.defaults.adapter!);
 const abortableTransport: AxiosAdapter = async (config) => {
     try {
+        if (privateDocument && config.method === 'get' && typeof fetch === 'function') {
+            return await axios.getAdapter('fetch')({
+                ...config, fetchOptions: {
+                    ...config.fetchOptions, mode: 'same-origin', referrerPolicy: 'same-origin', referrer: location.origin + '/',
+                },
+            });
+        }
         return await transport(config);
     } catch (reason) {
         if (config.signal?.aborted && axios.isCancel(reason)) throw new ApiError('cancelled');

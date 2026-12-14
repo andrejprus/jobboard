@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toPageUrl } from '@/router/pageAddress';
 import { Primitive } from 'reka-ui';
 import { computed } from 'vue';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
@@ -18,7 +19,7 @@ const attributes = computed(() => {
     if (disabledLink.value) return { role: 'link', 'aria-disabled': true };
     if (props.to) return { to: props.to };
     if (props.external) return { href: props.href, target: '_blank', rel: 'noopener noreferrer' };
-    return { href: props.href };
+    return { href: props.href && toPageUrl(props.href) };
 });
 </script>
 

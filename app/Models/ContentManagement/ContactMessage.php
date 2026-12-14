@@ -14,6 +14,10 @@ use Illuminate\Support\Carbon;
  * @property string $message
  * @property ContactMessageCategory|null $category
  * @property string|null $subject
+ * @property string|null $mail_locale
+ * @property int $mail_attempts
+ * @property CarbonImmutable|null $mail_next_attempt_at
+ * @property CarbonImmutable|null $mail_delivered_at
  * @property Carbon|null $created_at
  * @property CarbonImmutable|null $resolved_at
  */
@@ -30,6 +34,9 @@ final class ContactMessage extends Model
             'subject' => 'encrypted',
             'category' => ContactMessageCategory::class,
             'privacy_accepted_at' => 'immutable_datetime',
+            'mail_next_attempt_at' => 'immutable_datetime',
+            'mail_delivered_at' => 'immutable_datetime',
+            'mail_attempts' => 'integer',
             'resolved_at' => 'immutable_datetime',
         ];
     }

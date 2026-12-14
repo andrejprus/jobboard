@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { currentAccount, flagAssetPattern, registerCandidate, sessionHeaders, signIn, horizontalOverflow, waitForContentArrival } from './helpers';
 import { jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
+import { matchesPage } from './page-address';
 
 async function write(page, method, path, data, status = 200) {
     const { value: csrf } = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
@@ -141,7 +142,7 @@ test('recruiter searches, previews, saves, compares, invites and messages visibl
         await drawer.getByRole('button', { name: 'Send Message' }).click();
         await drawer.getByLabel('Write a message').fill('Would you like to discuss our geospatial platform?');
         await drawer.getByRole('button', { name: 'Send', exact: true }).click();
-        await expect(page).toHaveURL(/\/employer\/messages\?.*\bid=\d+/);
+        await expect(page).toHaveURL(matchesPage(({ pathname, searchParams }) => pathname === '/employer/messages' && /^\d+$/u.test(searchParams.get('id'))));
         await expect(page.getByText('Would you like to discuss our geospatial platform?', { exact: true })).toBeVisible();
     } finally {
         await seekerContext.close();
@@ -168,7 +169,7 @@ test('candidate preview respects private fields and the active company boundary'
         await page.getByRole('textbox', { name: 'Invitation code', exact: true }).fill(await code.inputValue());
         await page.getByRole('button', { name: 'Review invitation', exact: true }).click();
         await page.getByRole('button', { name: 'Accept invitation', exact: true }).click();
-        await expect(page).toHaveURL(new RegExp(`/employer\\?company_id=${otherCompany.id}$`, 'u'));
+        await expect(page).toHaveURL(`/employer/_/company_id/${otherCompany.id}`);
 
         const seeker = await seekerContext.newPage();
         await registerCandidate(seeker, 'search-scope@example.test');
@@ -222,7 +223,7 @@ test('candidate preview respects private fields and the active company boundary'
         await write(seeker, 'PATCH', '/api/v1/candidate/privacy', privacy);
 
         await page.getByRole('combobox', { name: 'Active company' }).selectOption(String(otherCompany.id));
-        await expect(page).toHaveURL(new RegExp(`/employer\\?company_id=${otherCompany.id}$`, 'u'));
+        await expect(page).toHaveURL(`/employer/_/company_id/${otherCompany.id}`);
         await expect(unavailable).toHaveCount(0);
         await searchLink.click();
         await expect(keyword).toHaveValue('');

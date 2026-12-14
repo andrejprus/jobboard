@@ -8,6 +8,7 @@ return [
         'action' => 'Ver resultados',
         'settings' => 'Alterar ou desativar os alertas por e-mail',
     ],
+    'contact' => ['title' => 'Novo pedido de contacto', 'message' => 'Mensagem'],
     'application' => [
         'subject' => 'Nova candidatura à vaga: :position',
         'title' => 'Foi recebida uma nova candidatura',

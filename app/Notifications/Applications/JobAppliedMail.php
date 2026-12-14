@@ -5,6 +5,7 @@ namespace App\Notifications\Applications;
 use App\Models\Applications\Application;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Settings\CandidateVisibility;
+use App\Support\PageAddress;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
@@ -52,9 +53,9 @@ class JobAppliedMail extends Mailable
         return new Content(
             markdown: 'emails.job-applied',
             with: [
-                'dashboardUrl' => rtrim((string) config('app.frontend_url'), '/').route('web.workspace', [
+                'dashboardUrl' => rtrim((string) config('app.frontend_url'), '/').PageAddress::encode(route('web.workspace', [
                     'cabinet' => 'employer', 'path' => 'applications/'.$application->id, 'company_id' => $company->id,
-                ], absolute: false),
+                ], absolute: false)),
                 'candidateEmail' => $email,
             ],
         );

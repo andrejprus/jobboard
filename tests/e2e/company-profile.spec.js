@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { chooseCountry, expectPageReadyForContrast, fixturePng, flagAssetPattern, signIn, horizontalOverflow } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
+import { pageAddress } from './page-address';
 
 test('employer updates the public company profile and manages its office images @company-profile', async ({ page, browser, baseURL }) => {
     await signIn(page, 'employer', '/employer/company');
@@ -131,7 +132,7 @@ test('employer creates and reopens another company separately', async ({ page })
     await expect(name).not.toHaveValue('');
     const original = await name.inputValue();
     const create = page.getByTestId('create-company');
-    const first = new URL(await create.getAttribute('href'), page.url()).searchParams.get('company_id');
+    const first = pageAddress(await create.getAttribute('href'), page.url()).searchParams.get('company_id');
     await create.click();
     await expect(name).toHaveValue('');
     const label = 'Second office ' + Date.now();
@@ -142,7 +143,7 @@ test('employer creates and reopens another company separately', async ({ page })
     expect(response.status()).toBe(201);
     const id = (await response.json()).id;
     expect(String(id)).not.toBe(first);
-    await expect(page).toHaveURL(new RegExp('company_id=' + id + '$'));
+    await expect(page).toHaveURL(new RegExp('/company_id/' + id + '$'));
     await page.reload();
     await expect(name).toHaveValue(label);
     await page.goto('/employer/company?company_id=' + first);

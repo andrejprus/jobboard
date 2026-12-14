@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, signIn } from './helpers';
+import { matchesPage } from './page-address';
 
 const opener = '[data-input-action="select_date"]';
 const calendar = page => page.getByRole('dialog').filter({ has: page.locator('.form-calendar') });
@@ -30,7 +31,7 @@ test('the publication calendar uses the current tab and returns focus to the dat
     await expect(trigger).toBeFocused();
     await trigger.click();
     await dialog.locator('[data-date="2026-12-13"]').click();
-    await expect(page).toHaveURL(url => url.searchParams.get('date') === '2026-12-13' && url.searchParams.get('tab') === 'mobile');
+    await expect(page).toHaveURL(matchesPage(url => url.searchParams.get('date') === '2026-12-13' && url.searchParams.get('tab') === 'mobile'));
     await expect(page.locator('[data-changelog] time').first()).toHaveAttribute('datetime', '2026-12-13');
     await expect(trigger).toBeFocused();
 });

@@ -9,6 +9,7 @@ use App\Models\Jobs\PartnerVacancy;
 use App\Models\Localization\TranslationVersion;
 use App\Models\Settings\PlatformSetting;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Support\PageAddress;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -59,8 +60,10 @@ final class HomeDiscoveryPageTest extends TestCase
         $this->assertCount(count($expected), $links);
         foreach ($links as $link) {
             $href = $link->getAttribute('href');
-            $this->assertSame('/jobs', parse_url($href, PHP_URL_PATH));
-            parse_str(parse_url($href, PHP_URL_QUERY), $params);
+            $this->assertStringNotContainsString('?', $href);
+            $internal = PageAddress::decode($href);
+            $this->assertSame('/jobs', parse_url($internal, PHP_URL_PATH));
+            parse_str(parse_url($internal, PHP_URL_QUERY), $params);
             $this->assertSame('en', $params['lang']);
             unset($params['lang']);
             $query = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
@@ -113,8 +116,8 @@ final class HomeDiscoveryPageTest extends TestCase
         ]]);
         $visible = $this->home('/');
         $this->assertNotNull($visible->querySelector('main a[href="/companies/'.$job->company->slug.'"]'));
-        $this->assertNotNull($visible->querySelector('main a[href="/jobs?has_salary=1"]'));
-        $this->assertNull($visible->querySelector('main a[href="/jobs?work_mode=remote"]'));
+        $this->assertNotNull($visible->querySelector('main a[href="/jobs/_/has_salary/1"]'));
+        $this->assertNull($visible->querySelector('main a[href="/jobs/_/work_mode/remote"]'));
         foreach (['ui_home_categories', 'ui_home_companies', 'ui_search_salary'] as $setting) {
             PlatformSetting::set($setting, false);
         }
@@ -122,7 +125,7 @@ final class HomeDiscoveryPageTest extends TestCase
         $this->assertNull($page->querySelector('main #home-categories, main a[href*="category_id="], main a[href*="has_salary="]'));
         $this->assertNull($page->querySelector('main a[href="/companies/'.$job->company->slug.'"]'));
         $this->assertCount(2, $page->querySelectorAll('main .home-quick-links a'));
-        $this->assertNotNull($page->querySelector('main a[href="/jobs?city=Kaunas&country=LT"]'));
+        $this->assertNotNull($page->querySelector('main a[href="/jobs/_/city/Kaunas/country/LT"]'));
         $this->assertNotNull($page->querySelector('main a[href="/jobs/'.$job->slug.'"]'));
     }
 
@@ -140,7 +143,7 @@ final class HomeDiscoveryPageTest extends TestCase
         ]);
         $link = $this->home('/?lang=en')->querySelector('main #home-cities + ul a');
         $href = $link->getAttribute('href');
-        $this->assertSame('/jobs?country_code=LV&region_id='.$city->region_id.'&city_id='.$city->id.'&lang=en', $href);
+        $this->assertSame('/jobs/_/country_code/LV/region_id/'.$city->region_id.'/city_id/'.$city->id.'/lang/en', $href);
         $this->assertStringContainsString('Rīga', $link->textContent);
         $this->assertSame('1', trim($link->querySelector('strong')->textContent));
         $this->get($href)->assertOk()->assertSeeText('Riga town planner');
@@ -171,10 +174,10 @@ final class HomeDiscoveryPageTest extends TestCase
             $this->assertSame('Praktiniai patarimai', $page->querySelector('#home-guides')->textContent);
             $this->assertCount(2, $page->querySelectorAll('main .home-guides article.home-tip'));
             $this->assertSame('Atverti dažniausiai užduodamus klausimus', trim($page->querySelector('.home-guides-faq a')->textContent));
-            $this->assertSame('/faq', parse_url($page->querySelector('.home-guides-faq a')->getAttribute('href'), PHP_URL_PATH));
+            $this->assertSame('/faq', parse_url(PageAddress::decode($page->querySelector('.home-guides-faq a')->getAttribute('href')), PHP_URL_PATH));
             $quick = $page->querySelector('main .home-quick-links');
             $this->assertSame('Greita paieška', $quick->getAttribute('aria-label'));
-            $remote = $quick->querySelector('a[href="/jobs?work_mode=remote&lang=lt"]');
+            $remote = $quick->querySelector('a[href="/jobs/_/work_mode/remote/lang/lt"]');
             $this->assertStringContainsString('Darbas nuotoliu', $remote->textContent);
             $this->assertSame('Skelbimų skaičius 1', trim($remote->querySelector('.sr-only')->textContent));
         }

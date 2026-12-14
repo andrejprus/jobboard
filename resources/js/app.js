@@ -1,3 +1,4 @@
+import { fromPageUrl, toPageUrl } from '@/router/pageAddress';
 import { navigationMotion } from './router/navigationMotion'
 import { observeContentArrival } from './composables/contentArrival'
 import { pagePath } from './router/pagePath.ts';
@@ -59,7 +60,7 @@ app.onUnmount(() => {
     navigationMotion.clear();
 });
 
-const documentPath = window.location.pathname + window.location.search;
+const documentPath = toPageUrl(window.location.pathname + window.location.search);
 const documentTitle = document.title;
 const siteTitle = document.getElementById('site-identity')?.content;
 const pageMetadata = document.head.querySelectorAll('title ~ :not(#site-identity, #site-identity ~ *)');
@@ -67,7 +68,7 @@ router.afterEach(async (to, from, failure) => {
     if (failure || from === START_LOCATION) return;
     const path = to.fullPath.split('#')[0];
     if (path !== from.fullPath.split('#')[0]) {
-        const original = path === documentPath;
+        const original = toPageUrl(path) === documentPath;
         for (const tag of pageMetadata) {
             if (original && !tag.isConnected) document.head.append(tag);
             if (!original) tag.remove();
@@ -83,7 +84,7 @@ router.afterEach(async (to, from, failure) => {
     if (!restoreFocus) return;
     const active = document.activeElement;
     if (!active?.closest('dialog[open], [role="dialog"][aria-modal="true"]') && (!main?.contains(active)
-        || (active instanceof HTMLAnchorElement && active.pathname === to.path))) {
+        || (active instanceof HTMLAnchorElement && fromPageUrl(active.pathname).split('?')[0] === to.path))) {
         main?.focus({ preventScroll: true });
     }
 });

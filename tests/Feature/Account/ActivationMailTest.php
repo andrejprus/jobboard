@@ -5,6 +5,7 @@ namespace Tests\Feature\Account;
 use App\Models\ContentManagement\EditorialPublication;
 use App\Models\Localization\ManagedLocale;
 use App\Models\Users\User;
+use App\Support\PageAddress;
 use Carbon\CarbonImmutable;
 use Dom\HTMLDocument;
 use Illuminate\Auth\Events\Verified;
@@ -207,10 +208,17 @@ final class ActivationMailTest extends TestCase
         $action = $document->querySelector('a[href*="/email/verify/"]');
         self::assertNotNull($action);
         self::assertSame(__('notifications.verify_email.action', [], $locale), trim($action->textContent));
+        self::assertSame(1, $document->querySelectorAll('a.button')->length);
+        self::assertSame(1, $document->querySelectorAll('.mail-identity')->length);
+        self::assertSame(1, $document->querySelectorAll('.mail-expiry')->length);
+        self::assertSame(0, $document->querySelectorAll('form, input, script')->length);
         $url = $action->getAttribute('href');
+        self::assertSame($url, $document->querySelector('.subcopy a')?->getAttribute('href'));
         self::assertStringStartsWith(rtrim(config('app.url'), '/').'/email/verify/'.$user->id.'/', $url);
         self::assertTrue(str_contains($text, $url), 'The plain-text message must include the same signed link as the button.');
-        parse_str(parse_url($url, PHP_URL_QUERY), $query);
+        self::assertStringNotContainsString('?', $url);
+        self::assertStringNotContainsString('=', $url);
+        parse_str(parse_url(PageAddress::decode($url), PHP_URL_QUERY), $query);
         self::assertArrayHasKey('expires', $query);
         $expiry = CarbonImmutable::createFromTimestampUTC($query['expires'])->format('Y-m-d H:i').' UTC';
         foreach ([$text, $document->querySelector('body')->textContent] as $body) {

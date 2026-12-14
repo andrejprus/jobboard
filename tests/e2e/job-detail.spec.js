@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { registerCandidate, signIn, horizontalOverflow, selectInterfaceLanguage, expectPageReadyForContrast } from './helpers';
+import { pageAddress } from './page-address';
 
 test('a vacancy presents its sections, related vacancies and mobile actions', async ({ browserName, context, page }) => {
     const nativeClipboard = browserName === 'chromium';
@@ -136,7 +137,7 @@ test('a vacancy deep link focuses the sign-in action for a report on a narrow sc
     await page.goto(path);
     const report = page.getByRole('link', { name: 'Report vacancy', exact: true });
     await expect(report).toBeFocused();
-    const link = new URL(await report.getAttribute('href'), page.url());
+    const link = pageAddress(await report.getAttribute('href'), page.url());
     expect(link.searchParams.get('redirect')).toBe(path);
     await expect(page.getByTestId('guest').getByRole('link', { name: 'Register', exact: true })).toBeVisible();
     await expect(page.getByTestId('job-mobile-apply')).toBeHidden();

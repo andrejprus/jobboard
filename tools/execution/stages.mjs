@@ -22,6 +22,11 @@ export const stages = {
     'salary-search': stage([feature('Jobs/JobSearchCenterTest.php', 'Jobs/UztImportTest.php')], [browser('jobs-layout-refactor')]),
     'regional-jobs': stage([feature('Jobs/JobDiscoveryGeographyTest.php', 'Jobs/UztGeographyTest.php', 'Jobs/UztImportTest.php')], [browser('geography')]),
     'place-labels': stage([npm('test', '--', 'resources/js/modules/geography/tests')], [browser('location-actions', 'location-flags', 'admin-geo-autocomplete', 'geography')]),
+    'role-access': stage([npm('test', '--', 'resources/js/modules/identity/tests')], [feature('Account/RegularSessionTest.php'), browser('login-roles')]),
+    'contact-mail': stage([feature('Content/PublicContactTest.php', 'Content/ContactMailTest.php')], [browser('contact-page')]),
+    'verified-address': stage([npm('test', '--', 'resources/js/modules/identity/tests/verification-result.test.js')], [feature('Account/ActivationMailTest.php'), browser('verification-result')]),
+    'page-addresses': stage([npm('test', '--', 'tests/js/page-addresses.test.js'), feature('Navigation/PageAddressTest.php')], [browser('page-addresses')]),
+    'account-security': stage([npm('test', '--', 'resources/js/modules/identity/tests/account-security.test.js')], [browser('two-factor')]),
     'calendar-controls': stage([npm('test', '--', 'tests/js/reka-calendar.test.js', 'tests/js/calendar-periods.test.js', 'tests/js/calendar-input.test.js')], [browser('calendar-controls', 'interview-calendar', 'changelog')]),
     'profession-groups': stage([feature('JobCategories/ProfessionFilterTest.php')], [browser('profession-duplicates', 'profession-picker')]),
     'faq-layout': stage([npm('check:styles'), npm('check:components')], [browser('faq-page', 'faq-spacing', 'registration-guide')]),
@@ -158,6 +163,13 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'NOTIFY-126': 'activation-mail',
+    'UI-125': 'verified-address',
+    'UI-124': 'account-security',
+    'UI-123': 'page-addresses',
+    'UI-122': 'verified-address',
+    'NOTIFY-121': 'contact-mail',
+    'AUTH-120': 'role-access',
     'UI-118': 'calendar-controls',
     'JOB-119': 'profession-groups',
     'REL-117': 'release-journal',

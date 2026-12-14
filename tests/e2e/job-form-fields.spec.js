@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { chooseCountry, expectPageReadyForContrast, signIn, horizontalOverflow } from './helpers';
 import { audienceGet, jobFormPath, jsonFrom, responseFor } from './employer-helpers';
 import { pickJobCategory } from './job-picker';
+import { pageAddress } from './page-address';
 
 test.use({ timezoneId: 'Europe/Vilnius' });
 
@@ -71,7 +72,7 @@ test('job editor keeps location and working conditions through preview, publicat
     await page.getByLabel('Business travel required').check();
     await page.getByLabel('Travel requirement (%)').fill('15');
     await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
-    const draftId = new URL(page.url()).searchParams.get('draft_id');
+    const draftId = pageAddress(page.url()).searchParams.get('draft_id');
     await page.reload();
     await expect(page.locator('[data-editor-mode]')).toHaveAttribute('data-editor-mode', 'draft');
     await page.getByRole('button', { name: 'Working conditions', exact: true }).click();
@@ -226,7 +227,7 @@ test('job editor keeps section feedback and preserves changes when another tab s
     await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
     const savedTime = page.getByTestId('job-draft-saved-at');
     await expect(savedTime).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T/);
-    const draftId = new URL(page.url()).searchParams.get('draft_id');
+    const draftId = pageAddress(page.url()).searchParams.get('draft_id');
     expect(draftId).toBeTruthy();
 
     const second = await context.newPage();

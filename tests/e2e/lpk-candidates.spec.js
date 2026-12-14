@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { currentAccount, horizontalOverflow, registerCandidate, selectInterfaceLanguage, sessionHeaders, signIn } from './helpers';
 import { jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 import { applyJobPicker, openJobPicker } from './job-picker';
+import { matchesPage } from './page-address';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -124,7 +125,7 @@ test('candidate keeps the authored title and LPK work history while switching th
     await expect(card).toContainText('Handwritten position');
     await changeLanguage(page, 'lt');
     await expect(card).toContainText(lithuanian);
-    await expect(page).toHaveURL(/section=work/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('section') === 'work'));
     expect(await horizontalOverflow(page)).toBe(0);
     const audit = await new AxeBuilder({ page }).include('#candidate-work-' + row.id)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -342,7 +343,7 @@ test('personal resume alert keeps its path on a language change and links to the
     const linked = responseFor(page, 'PUT', '/api/v1/employer/saved-searches/' + alert.id + '/link-alert');
     await dialog.getByRole('button', { name: 'Move to saved searches' }).click();
     expect((await jsonFrom(await linked)).data.id).toBe(alert.id);
-    await expect(page).toHaveURL(new RegExp('/employer/saved-searches\\?company_id=' + company.id));
+    await expect(page).toHaveURL(new RegExp('/employer/saved-searches/_/company_id/' + company.id));
     const saved = main.getByRole('listitem').filter({ hasText: 'Server engineers' });
     await expect(saved).toContainText(english);
     await changeLanguage(page, 'lt');

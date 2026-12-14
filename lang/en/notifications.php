@@ -8,6 +8,7 @@ return [
         'action' => 'View matches',
         'settings' => 'Change or turn off email updates',
     ],
+    'contact' => ['title' => 'New enquiry', 'message' => 'Message'],
     'application' => [
         'subject' => 'New Job Application: :position',
         'title' => 'New Job Application Received',

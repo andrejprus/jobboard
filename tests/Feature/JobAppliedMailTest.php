@@ -30,7 +30,7 @@ class JobAppliedMailTest extends TestCase
         $this->assertSame('New Job Application: Vue Developer', $mail->envelope()->subject);
         $this->assertSame('emails.job-applied', $mail->content()->markdown);
         $this->assertSame([
-            'dashboardUrl' => 'https://spa.example/employer/applications/'.$application->id.'?company_id='.$application->job->company_id,
+            'dashboardUrl' => 'https://spa.example/employer/applications/'.$application->id.'/_/company_id/'.$application->job->company_id,
             'candidateEmail' => null,
         ], $mail->content()->with);
         $this->assertSame([], $mail->attachments());
@@ -49,7 +49,7 @@ class JobAppliedMailTest extends TestCase
         $this->assertMatchesRegularExpression('/<h1[^>]*>New Job Application Received<\/h1>/', $html);
         $this->assertMatchesRegularExpression('/<li[^>]*>\s*<strong[^>]*>Name:<\/strong> Sam Seeker<\/li>/', $html);
         $this->assertMatchesRegularExpression('/<strong[^>]*>Vue Developer<\/strong>/', $html);
-        $this->assertStringContainsString('https://spa.example/employer/applications/'.$mail->application->id.'?company_id=', $html);
+        $this->assertStringContainsString('https://spa.example/employer/applications/'.$mail->application->id.'/_/company_id/', $html);
 
         $mail->assertSeeInHtml('Hello Erica Employer,', false);
         $mail->assertSeeInHtml('I build SPAs.');

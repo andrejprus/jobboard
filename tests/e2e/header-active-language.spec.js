@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openInterfaceLanguages } from './helpers';
+import { matchesPage, pageAddress } from './page-address';
 
 async function selectedBackground(option) {
     await expect.poll(() => option.evaluate((element) => {
@@ -89,8 +90,8 @@ test('header language button has a visible label and preserves region filters', 
     const menu = await openInterfaceLanguages(trigger);
     await menu.locator('[data-locale=ru]').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await expect(page).toHaveURL(/lang=ru/);
-    const query = new URL(page.url()).searchParams;
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('lang') === 'ru'));
+    const query = pageAddress(page.url()).searchParams;
     expect(query.get('country_code')).toBe('LT');
     expect(query.get('region_id')).toBe('39');
     await page.reload();

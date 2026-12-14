@@ -3,6 +3,7 @@
 namespace Tests\Feature\Seo;
 
 use App\Services\ContentManagement\AndroidRelease;
+use App\Support\PageAddress;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -21,8 +22,8 @@ final class InformationPagesTest extends TestCase
             $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
             $header = $document->querySelector('header .public-navigation');
             $this->assertNotNull($header);
-            $this->assertNotNull($header->querySelector('a[href="/login?lang=en"]'));
-            $this->assertNotNull($header->querySelector('a[href="/register?lang=en"]'));
+            $this->assertNotNull($header->querySelector('a[href="/login/_/lang/en"]'));
+            $this->assertNotNull($header->querySelector('a[href="/register/_/lang/en"]'));
             $menu = [];
             foreach ($header->querySelectorAll('.public-navigation-tabs a') as $link) {
                 $this->assertNotNull($link->querySelector('svg > *'));
@@ -32,7 +33,7 @@ final class InformationPagesTest extends TestCase
             return $menu;
         };
         $about = $links('/about');
-        $this->assertSame(['/?lang=en', '/jobs?lang=en', '/job-locations?lang=en', '/companies?lang=en', '/about?lang=en', '/contact?lang=en'], array_keys($about));
+        $this->assertSame(['/_/lang/en', '/jobs/_/lang/en', '/job-locations/_/lang/en', '/companies/_/lang/en', '/about/_/lang/en', '/contact/_/lang/en'], array_keys($about));
         foreach (['/register', '/register/candidate', '/register/employer', '/login', '/forgot-password', '/faq'] as $path) {
             $this->assertSame($about, $links($path));
         }
@@ -47,7 +48,7 @@ final class InformationPagesTest extends TestCase
         Auth::shouldUse('web');
 
         $updated = $links('/about');
-        $this->assertSame(['/jobs?lang=en', '/job-locations?lang=en', '/?lang=en', '/about?lang=en'], array_keys($updated));
+        $this->assertSame(['/jobs/_/lang/en', '/job-locations/_/lang/en', '/_/lang/en', '/about/_/lang/en'], array_keys($updated));
         $this->assertSame($updated, $links('/register'));
     }
 
@@ -58,14 +59,14 @@ final class InformationPagesTest extends TestCase
         $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
         $this->assertSame(2, $page->querySelectorAll('main .registration-option')->length);
         foreach (['/login', '/register/candidate', '/register/employer'] as $path) {
-            $link = $page->querySelector('main a[href^="'.$path.'?"]');
+            $link = $page->querySelector('main a[href^="'.$path.'/_/"]');
             $this->assertNotNull($link);
-            parse_str(parse_url($link->getAttribute('href'), PHP_URL_QUERY), $query);
+            parse_str(parse_url(PageAddress::decode($link->getAttribute('href')), PHP_URL_QUERY), $query);
             $this->assertSame('en', $query['lang']);
             $this->assertSame('/jobs/example', $query['redirect']);
         }
-        $this->assertSame('View all questions and answers', trim($page->querySelector('main a[href="/faq?lang=en"]')->textContent));
-        $this->get('/register?lang=en&redirect=%2F%2Fexample.org')->assertOk()->assertDontSee('redirect=', false);
+        $this->assertSame('View all questions and answers', trim($page->querySelector('main a[href="/faq/_/lang/en"]')->textContent));
+        $this->get('/register?lang=en&redirect=%2F%2Fexample.org')->assertOk()->assertDontSee('redirect=', false)->assertDontSee('/redirect/', false);
     }
 
     public function test_document_directory_and_contact_topic_are_available_without_javascript(): void
@@ -76,11 +77,11 @@ final class InformationPagesTest extends TestCase
             $html = $this->get('/'.$slug.'?lang=en')->assertOk()->getContent();
             $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
             $this->assertNotNull($document->querySelector('main .policy-banner h1[lang="en"]'));
-            $this->assertNotNull($document->querySelector('.policy-banner a[href="/contact?category='.$category.'&lang=en"] svg > *'));
+            $this->assertNotNull($document->querySelector('.policy-banner a[href="/contact/_/category/'.$category.'/lang/en"] svg > *'));
             $this->assertNotEmpty(trim($document->querySelector('.policy-reader')->textContent));
             $this->assertSame(1, $document->querySelectorAll('.policy-directory a[aria-current="page"]')->length);
             foreach (array_keys($topics) as $page) {
-                $link = $document->querySelector('.policy-directory a[href="/'.$page.'?lang=en"]');
+                $link = $document->querySelector('.policy-directory a[href="/'.$page.'/_/lang/en"]');
                 $this->assertNotNull($link?->querySelector('svg > *'));
                 $this->assertSame($slug === $page, $link->hasAttribute('aria-current'));
             }
@@ -127,7 +128,7 @@ final class InformationPagesTest extends TestCase
                 $this->assertSame($title === $active, $link->getAttribute('aria-current') === 'page');
                 $links[$title] = $link->getAttribute('href');
             }
-            $this->assertSame(['Svetainė' => '/changelog?lang=en', 'Mobilioji programėlė' => '/changelog?tab=mobile&lang=en'], $links);
+            $this->assertSame(['Svetainė' => '/changelog/_/lang/en', 'Mobilioji programėlė' => '/changelog/_/tab/mobile/lang/en'], $links);
             $this->assertCount($active === 'Svetainė' ? count($archive[$date]) : 0, $page->querySelectorAll('main .changelog-topic h2'));
             $rows = $page->querySelectorAll('main .changelog-entries li');
             $entries = array_merge(...array_values($archive[$date]));
@@ -152,7 +153,7 @@ final class InformationPagesTest extends TestCase
         $page->assertSee($messages['auth.registration.marketingQuestion'])->assertSee($messages['faq.entries.faqSearch.answer']);
         foreach (['candidate', 'employer'] as $role) {
             $this->get('/register/'.$role.'?lang=en')->assertOk()
-                ->assertSee('href="/faq?lang=en"', false)->assertSee($messages['public.faq.all']);
+                ->assertSee('href="/faq/_/lang/en"', false)->assertSee($messages['public.faq.all']);
         }
     }
 
@@ -169,7 +170,7 @@ final class InformationPagesTest extends TestCase
             ->assertSee('changes to the website appear in the app')
             ->assertSee('Search for jobs')
             ->assertSee('APK is being prepared')
-            ->assertSee('href="/jobs?lang=en"', false)
+            ->assertSee('href="/jobs/_/lang/en"', false)
             ->assertDontSee('.apk', false)
             ->assertDontSee('rel="canonical"', false)
             ->assertDontSee('{appName}', false);
@@ -233,13 +234,13 @@ final class InformationPagesTest extends TestCase
         $this->withoutVite();
         foreach (['login', 'register', 'register/candidate', 'register/employer', 'forgot-password', 'candidate', 'admin', 'employer', 'help', 'report-content', 'changelog'] as $path) {
             $this->get('/'.$path.'?lang=lt')->assertOk()->assertHeader('Content-Language', 'lt')
-                ->assertSee('id="portal-page-content"', false)->assertSee('href="/jobs?lang=lt"', false)
+                ->assertSee('id="portal-page-content"', false)->assertSee('href="/jobs/_/lang/lt"', false)
                 ->assertDontSee('id="workspace-page-content"', false)->assertDontSee('startup-skeleton')
                 ->assertSee('noindex, nofollow');
         }
         $this->get('/forgot-password?lang=lt')->assertOk()
-            ->assertSee('href="/login?lang=lt"', false)
-            ->assertDontSee('href="/forgot-password?lang=lt"', false);
+            ->assertSee('href="/login/_/lang/lt"', false)
+            ->assertDontSee('href="/forgot-password/_/lang/lt"', false);
         $this->get('/changelog')->assertSee('Pakeitimų istorija');
     }
 }

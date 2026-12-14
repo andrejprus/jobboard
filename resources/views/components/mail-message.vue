@@ -1,5 +1,5 @@
 <script setup>
-defineProps(['category', 'title', 'copyright', 'signOff', 'help', 'actionUrl', 'displayableActionUrl']);
+defineProps(['verification', 'category', 'title', 'copyright', 'signOff', 'help', 'actionUrl', 'displayableActionUrl']);
 </script>
 
 <template>
@@ -37,10 +37,11 @@ defineProps(['category', 'title', 'copyright', 'signOff', 'help', 'actionUrl', '
                         <tbody>
                           <tr>
                             <td class="content-cell">
-                              <p v-if="category" class="mail-category"><span>{{ category }}</span></p>
-                              <h1>{{ title }}</h1>
+                              <p v-if="verification" class="mail-identity"><LucideIcon name="mail" :size="22" /> {{ category }}</p>
+                              <p v-else-if="category" class="mail-category"><span>{{ category }}</span></p>
+                              <h1 :class="verification ? 'mail-heading' : null">{{ title }}</h1>
                               <slot />
-                              <p v-if="signOff">{{ signOff }}<br>{{ appName() }}</p>
+                              <p v-if="signOff" :class="verification ? 'mail-signature' : null">{{ signOff }}<br>{{ appName() }}</p>
                               <table v-if="help" class="subcopy" width="100%" cellpadding="0" cellspacing="0" role="presentation">
                                 <tbody>
                                   <tr>

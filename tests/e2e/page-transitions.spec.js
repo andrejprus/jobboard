@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { matchesPage } from './page-address';
 
 test.use({ serviceWorkers: 'block', colorScheme: 'dark', reducedMotion: 'no-preference' });
 
@@ -86,7 +87,7 @@ test('the first HTML fades in and a search refresh animates just the result area
     await expect(results).not.toHaveAttribute('aria-busy', 'true');
     const before = await results.getAttribute('data-content-arrival');
     await input.fill('Platform Engineer');
-    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('q') === 'Platform Engineer');
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('q') === 'Platform Engineer'));
     await expect.poll(() => results.getAttribute('data-content-arrival')).not.toBe(before);
     await expect(results).toHaveCSS('animation-name', /ui-content-arrival-[ab]/);
     await expect(input).toBeFocused();

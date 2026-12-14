@@ -41,7 +41,7 @@ test('policy directory opens each publication with its own sections and contact 
         for (const [destination] of policies) {
             await expect(directory.locator(`a[href="/${destination}"]`)).toBeVisible();
         }
-        await expect(main.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact?category=' + category);
+        await expect(main.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact/_/category/' + category);
         const response = await page.request.get('/api/v1/public/content/' + slug + '?locale=en');
         expect(response.ok()).toBe(true);
         const { data } = await response.json();
@@ -129,7 +129,7 @@ test('an unpublished or empty policy explains the fallback and keeps contact ava
         await expect(main.getByText(/The published document is unavailable/)).toBeVisible();
         await expect(main.getByText(/The platform uses account and profile information/)).toBeVisible();
         await expect(main.locator('.policy-contents')).toHaveCount(0);
-        await expect(main.locator('a[href="/contact?category=privacy"]')).toBeVisible();
+        await expect(main.locator('a[href="/contact/_/category/privacy"]')).toBeVisible();
         await page.unroute(privacyEndpoint);
     }
 });

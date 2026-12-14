@@ -10,7 +10,7 @@ test('the menu opens a single sign-in form without embedded credentials at every
     await page.setViewportSize({ width: 1440, height: 900 });
     await checkPublicHtml(await page.goto('/about?lang=lt'));
     await page.getByTestId('site-header').locator('a[href="/login"]').click();
-    await expect(page).toHaveURL(/\/login(?:\?|$)/);
+    await expect(page).toHaveURL(/\/login(?:\/_\/|$)/);
     const form = page.locator('[aria-labelledby="auth-title"]');
     await expect(form).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
@@ -39,7 +39,7 @@ for (const [account, cabinet] of [['admin', 'admin'], ['seeker', 'candidate'], [
     test(`regular ${cabinet} login persists across a reload with an obsolete cookie`, async ({ page, baseURL }) => {
         await page.context().addCookies([{ name: 'jobboard_demo', value: '1', url: baseURL }]);
         await signIn(page, account);
-        await expect(page).toHaveURL(new RegExp(`/${cabinet}(?:[/?]|$)`));
+        await expect(page).toHaveURL(new RegExp(`/${cabinet}(?:/|$)`));
         expect((await currentAccount(page)).cabinet).toBe(cabinet);
         await page.reload();
         await expect(page.locator('main h1')).toBeVisible();

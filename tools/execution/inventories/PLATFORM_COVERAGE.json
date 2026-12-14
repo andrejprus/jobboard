@@ -175,7 +175,7 @@
     {
       "module": "identity",
       "pages": 10,
-      "components": 14,
+      "components": 17,
       "apiOperations": 39,
       "factories": 0,
       "translatedEnums": 3,
@@ -364,7 +364,7 @@
     {
       "module": "server-views",
       "pages": 0,
-      "components": 62,
+      "components": 63,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,

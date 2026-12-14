@@ -54,7 +54,7 @@ test('company profile prioritizes real openings and works by keyboard at narrow 
     expect(accessibility.violations).toEqual([]);
 
     await openings.press('Enter');
-    await expect(page).toHaveURL(/\btab=jobs$/u);
+    await expect(page).toHaveURL(/\/tab\/jobs$/u);
     const panel = page.getByRole('region', { name: 'Open vacancies' });
     await expect(panel).toBeFocused();
     await expect(panel.getByTestId('job-card')).toHaveCount(company.jobs.length);

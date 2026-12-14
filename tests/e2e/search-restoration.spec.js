@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { chooseCountry } from './helpers';
+import { pageAddress } from './page-address';
 
 const title = 'Platform Engineer E2E';
 const search = (page) => page.locator('#search');
 const sidebar = (page) => page.getByRole('complementary', { name: 'Search filters', exact: true });
 const card = (page) => page.getByTestId('job-card').getByRole('link', { name: title, exact: true });
-const parameters = (page) => new URL(page.url()).searchParams;
+const parameters = (page) => pageAddress(page.url()).searchParams;
 const isResults = (response) => new URL(response.url()).pathname === '/api/jobs';
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -77,7 +78,7 @@ test('one application preserves the branch, city and pay in history and on reloa
     expect(queries).toHaveLength(1);
     expect(queries[0].get('city_id')).toBe(params.get('city_id'));
     await card(page).click();
-    await expect(page).toHaveURL(/\/jobs\/[^?]+/u);
+    await expect(page).toHaveURL(/\/jobs\/(?!_\/)[^/?#]+(?:\/_\/|$)/u);
     await page.goBack();
     await expect(page).toHaveURL(filtered);
     const verifyForm = async () => {

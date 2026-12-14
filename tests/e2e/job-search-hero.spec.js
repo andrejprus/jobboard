@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow } from './helpers';
+import { matchesPage, pageAddress } from './page-address';
 
 const title = 'Platform Engineer E2E';
 
@@ -16,7 +17,7 @@ test('quick filters use the search query, keep the selected language and restore
     await salary.press('Enter');
     await expect(salary).toHaveAttribute('aria-pressed', 'true');
     await expect(card).toBeVisible();
-    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({
+    expect(Object.fromEntries(pageAddress(page.url()).searchParams)).toEqual({
         lang: 'lt', work_mode: 'hybrid', q: title, has_salary: '1',
     });
     const filtered = page.url();
@@ -33,7 +34,7 @@ test('quick filters use the search query, keep the selected language and restore
     await salary.click();
     await expect(salary).toHaveAttribute('aria-pressed', 'false');
     await expect(card).toBeVisible();
-    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ lang: 'lt', work_mode: 'hybrid', q: title });
+    expect(Object.fromEntries(pageAddress(page.url()).searchParams)).toEqual({ lang: 'lt', work_mode: 'hybrid', q: title });
 });
 
 test('narrow search and tablet layouts respect disabled salary controls', async ({ page }) => {
@@ -68,7 +69,7 @@ test('select a city by keyboard, reload and filter by country without losing the
     await page.goto('/jobs?lang=en&q=Platform');
     const hero = page.locator('.job-search-hero');
     const location = hero.getByRole('combobox');
-    await expect(page.locator('.job-search-center a[href*="country_code="], .job-search-center a[href*="country="]')).toHaveCount(0);
+    await expect(page.locator('.job-search-center a:is([href*="/country_code/"], [href*="country_code="]), .job-search-center a:is([href*="/country/"], [href*="country="])')).toHaveCount(0);
     await location.fill('Vilnius');
     const city = page.getByRole('option', { name: /^Vilnius,/u });
     await expect(city).toBeVisible();
@@ -78,18 +79,18 @@ test('select a city by keyboard, reload and filter by country without losing the
     }
     await expect(location).toHaveAttribute('aria-activedescendant', await city.getAttribute('id'));
     await location.press('Enter');
-    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('country_code') === 'LT'
-        && searchParams.has('region_id') && searchParams.has('city_id') && searchParams.get('q') === 'Platform');
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('country_code') === 'LT'
+        && searchParams.has('region_id') && searchParams.has('city_id') && searchParams.get('q') === 'Platform'));
     const selected = page.url();
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
     await page.reload();
     await expect(location).toHaveValue(/^Vilnius/u);
-    await expect(hero.locator('a[href*="country_code="]')).toHaveCount(0);
+    await expect(hero.locator('a:is([href*="/country_code/"], [href*="country_code="])')).toHaveCount(0);
     await expect(hero).not.toContainText('Jobs abroad');
     await location.fill('Lithuania');
     await page.getByRole('option', { name: 'Lithuania', exact: true }).click();
     await expect(location).toHaveValue('Lithuania');
-    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ lang: 'en', country_code: 'LT', q: 'Platform' });
+    expect(Object.fromEntries(pageAddress(page.url()).searchParams)).toEqual({ lang: 'en', country_code: 'LT', q: 'Platform' });
     await page.goBack();
     await expect(page).toHaveURL(selected);
     await expect(location).toHaveValue(/^Vilnius/u);
@@ -107,25 +108,25 @@ test('Escape discards the location draft and an unmatched location can be submit
     await location.press('Escape');
     await expect(location).toHaveValue('Lithuania');
     await submit.click();
-    await expect(page).toHaveURL(/country_code=LT/u);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('country_code') === 'LT'));
     await location.fill('West valley');
     await expect(location).toHaveAttribute('aria-expanded', 'true');
     await expect(location).not.toHaveAttribute('aria-busy', 'true');
     await location.press('Enter');
-    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('location') === 'West valley' && !searchParams.has('country_code'));
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('location') === 'West valley' && !searchParams.has('country_code')));
     await expect(location).toHaveValue('West valley');
     await location.fill('Vilnius');
     await expect(page.getByRole('option', { name: /^Vilnius,/u })).toBeVisible();
     await submit.click();
-    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('location') === 'Vilnius');
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('location') === 'Vilnius'));
     await location.fill('South valley');
     await location.press('Tab');
     await expect(location).toHaveValue('South valley');
     await submit.click();
-    await expect(page).toHaveURL(({ searchParams }) => searchParams.get('location') === 'South valley');
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('location') === 'South valley'));
     await location.fill('');
     await location.press('Enter');
-    await expect(page).toHaveURL(({ searchParams }) => !searchParams.has('location'));
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => !searchParams.has('location')));
     await expect(location).toHaveValue('');
 });
 
@@ -151,7 +152,7 @@ test('one click opens location choices without typing, supports reopening and ke
         await input.press('ArrowDown');
         await expect(input).toHaveAttribute('aria-activedescendant', /.+/u);
         await input.press('Enter');
-        await expect(page).toHaveURL(({ searchParams }) => searchParams.has('country_code') && searchParams.get('q') === 'Platform');
+        await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.has('country_code') && searchParams.get('q') === 'Platform'));
         expect(await horizontalOverflow(page)).toBe(0);
     }
 });

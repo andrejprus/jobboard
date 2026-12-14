@@ -42,6 +42,21 @@
     margin-bottom: t.$mail-gap;
   }
 
+  .inner-body .mail-identity {
+    color: t.$mail-link;
+    font-weight: 700;
+    text-align: center;
+    font-size: t.$mail-small;
+    margin-bottom: t.$mail-button;
+  }
+
+  .mail-identity svg,
+  .mail-expiry svg { vertical-align: middle; }
+
+  .inner-body .mail-heading,
+  .inner-body .mail-instructions,
+  .inner-body .mail-greeting { text-align: center; }
+
   .inner-body .mail-greeting {
     color: t.$ink;
     margin-bottom: t.$mail-accent;
@@ -56,13 +71,29 @@
     border-radius: t.$mail-button;
     font-weight: 700;
     box-sizing: border-box;
-    overflow-wrap: anywhere;
+    line-height: 1.4;
+    max-width: 100%;
   }
 
   .inner-body .mail-expiry {
+    text-wrap: balance;
     margin-bottom: t.$mail-gap;
     font-size: t.$mail-small;
     text-align: center;
+  }
+
+  .inner-body .mail-notice {
+    margin: t.$mail-gap 0 t.$mail-button;
+    padding: t.$mail-button;
+    background-color: t.$mail-canvas;
+    border-radius: t.$mail-tight;
+    font-size: t.$mail-small;
+    text-align: center;
+  }
+
+  .inner-body .mail-signature {
+    text-align: center;
+    font-size: t.$mail-small;
   }
 
   .subcopy {
@@ -84,5 +115,9 @@
 
 @media (max-width: 500px) {
   .activation-mail .inner-body .content-cell { padding: t.$mail-gap !important; }
+  .activation-mail .button-primary {
+    font-size: t.$mail-small !important;
+    border-inline-width: t.$mail-tight !important;
+  }
   .button { width: 100% !important; }
 }

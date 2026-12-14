@@ -9,6 +9,7 @@ use App\Models\Seo\SeoRedirect;
 use App\Models\Seo\SeoTemplate;
 use App\Services\Jobs\Seo\JobSeoEligibility;
 use App\Services\Localization\ManagedLanguage;
+use App\Support\PageAddress;
 use App\Support\PublicPage;
 use DOMDocument;
 use DOMElement;
@@ -388,11 +389,11 @@ final class SeoAuditService
 
     private function relative(string $url): string
     {
-        return $this->pathOnly($url).(($query = parse_url($url, PHP_URL_QUERY)) === null ? '' : '?'.$query);
+        return (parse_url($url, PHP_URL_PATH) ?: '/').(($query = parse_url($url, PHP_URL_QUERY)) === null ? '' : '?'.$query);
     }
 
     private function pathOnly(string $url): string
     {
-        return parse_url($url, PHP_URL_PATH) ?: '/';
+        return parse_url(PageAddress::decode($url), PHP_URL_PATH) ?: '/';
     }
 }

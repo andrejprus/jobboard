@@ -23,7 +23,7 @@ const staged = process.argv.includes('--staged');
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
 const readSource = (file) => staged ? git('show', `:${file}`) : readFileSync(join(root, file), 'utf8');
 const frontendIcons = JSON.parse(readSource(frontendIconsPath));
-const viewIcons = new Set([...readSource(viewIconsPath).matchAll(/name === '([\w-]+)'/gu)].map(([, name]) => name));
+const viewIcons = new Set([...readSource(viewIconsPath).matchAll(/name === '((?:lucide:)?[\w-]+)'/gu)].map(([, name]) => name));
 
 function attribute(node, name) {
     return node.props?.find(prop => prop.name === name || (prop.name === 'bind' && prop.arg?.content === name));
@@ -86,6 +86,9 @@ assert.equal(inspectVue('<template><template #actions><UiLink purpose="record" t
 assert.deepEqual(inspectVue('<template><UiButton icon="jobs" to="/jobs" /><UiLink to="/jobs/one" purpose="record" /></template>', 'demo.vue'), []);
 assert.equal(inspectVue('<template><UiAction href="/jobs">Jobs</UiAction></template>', 'demo.vue').length, 1);
 assert.deepEqual(inspectVue('<template><UiAction icon="briefcase" href="/jobs" /><UiContentLink purpose="record" href="/jobs/one" /></template>', 'demo.vue'), []);
+
+assert.deepEqual(inspectVue('<template><LucideIcon name="lucide:clock" /></template>', 'icon.vue'), []);
+assert.equal(inspectVue('<template><LucideIcon name="lucide:unknown-symbol" /></template>', 'icon.vue').length, 1);
 
 const paths = (staged ? git('diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z', '--', ...sourceDirectories).split('\0') : workingFiles())
     .filter(file => file.endsWith('.vue'));

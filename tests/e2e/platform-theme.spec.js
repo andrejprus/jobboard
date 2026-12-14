@@ -152,7 +152,7 @@ test('administrator edits, publishes, and restores the public light theme', asyn
         await expect(publishedPreview).toBeVisible();
         await expect(publishedPreview.getByTestId('theme-preview-search')).toHaveCSS('background-color', 'rgb(37, 99, 235)');
         await draftPreview.getByRole('searchbox', { name: 'Keyword' }).fill('QA analyst');
-        await expect(draftPreview.getByTestId('theme-preview-search')).toHaveAttribute('href', '/jobs?q=QA+analyst');
+        await expect(draftPreview.getByTestId('theme-preview-search')).toHaveAttribute('href', '/jobs/_/q/QA%20analyst');
         await expect(publishedPreview.getByRole('searchbox', { name: 'Keyword' })).toHaveValue('QA analyst');
 
         const colorPicker = page.getByLabel('Choose a color for Primary action', { exact: true });

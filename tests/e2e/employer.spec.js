@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { currentAccount, signIn } from './helpers';
 import { anonymousJob, audienceGet, jobFormPath, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 import { pickJobCategory } from './job-picker';
+import { pageAddress } from './page-address';
 
 test('employer saves and reloads a private vacancy draft, resolves publication errors, then edits, pauses and closes the listing', async ({ page, request }) => {
     const title = 'Employer Lifecycle Browser Vacancy';
@@ -26,8 +27,8 @@ test('employer saves and reloads a private vacancy draft, resolves publication e
     await page.getByLabel('Work format').selectOption('remote');
     await page.getByLabel('Career level').selectOption('senior');
     await page.getByRole('button', { name: /^Save (as )?draft$/ }).click();
-    await expect(page).toHaveURL(/draft_id=\d+/);
-    const draftId = new URL(page.url()).searchParams.get('draft_id');
+    await expect(page).toHaveURL(/\/draft_id\/\d+/);
+    const draftId = pageAddress(page.url()).searchParams.get('draft_id');
     const draftPath = `${jobFormPath}/drafts/${draftId}`;
     const { data: draft } = await jsonFrom(await audienceGet(page, draftPath));
     expect(draft.form).toMatchObject({ title, category_id: category.id, job_type_id: employment.id, work_format: 'remote' });
@@ -82,7 +83,7 @@ test('employer saves and reloads a private vacancy draft, resolves publication e
     await page.getByRole('button', { name: 'Publish vacancy', exact: true }).click();
     const { data: published } = await jsonFrom(await confirmed);
     const jobId = published.published_job.id;
-    await expect(page).toHaveURL(new RegExp(`/employer/jobs/${jobId}(?:\\?|$)`));
+    await expect(page).toHaveURL(new RegExp(`/employer/jobs/${jobId}(?:/_/|$)`));
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await expect(page.locator('.rich-text strong')).toHaveText(content);
     await expect(page.locator('.rich-text em')).toHaveText('Meet the team during a short workshop.');
@@ -154,7 +155,7 @@ test('employer moves an applicant through the ATS, scores an interview and recei
         await expect(card).toBeFocused();
         await card.click();
         await preview.getByRole('link', { name: /application details/i }).click();
-        await expect(page).toHaveURL(new RegExp(`/employer/applications/${application.id}(?:\\?|$)`));
+        await expect(page).toHaveURL(new RegExp(`/employer/applications/${application.id}(?:/_/|$)`));
         await page.getByRole('combobox', { name: 'Stage', exact: true }).selectOption('interview');
         await page.getByRole('button', { name: 'Update stage', exact: true }).click();
         await expect(page.getByText('Hiring stage updated.')).toBeVisible();
@@ -257,8 +258,7 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await member.setViewportSize({ width: 390, height: 844 });
         await member.goto(await link.inputValue());
         await member.getByRole('link', { name: 'Sign in', exact: true }).click();
-        await expect(member).toHaveURL(/\/login\?redirect=[^#]+$/);
-        expect(new URL(member.url()).searchParams.get('redirect')).toBe('/company-invitation');
+        await expect(member).toHaveURL('/login/redirect/company-invitation');
         await member.getByLabel('Email address').fill(memberEmail);
         await member.locator('#password').fill('password');
         await member.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -290,7 +290,7 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         const accepted = responseFor(member, 'POST', '/api/v1/employer/team/invitations/accept');
         await member.getByRole('button', { name: 'Accept invitation', exact: true }).click();
         const { data: membership } = await jsonFrom(await accepted, 201);
-        await expect(member).toHaveURL(new RegExp(`/employer\\?company_id=${companyId}$`));
+        await expect(member).toHaveURL(`/employer/_/company_id/${companyId}`);
         const account = await currentAccount(member);
         expect(account.company.name).toBe(secondCompany);
         await page.reload();
@@ -302,13 +302,13 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await expect(companies.getByRole('option', { name: secondCompany, exact: true })).toBeAttached();
         await expect(companies.getByRole('option', { name: 'Tech Corp', exact: true })).toBeAttached();
         await companies.selectOption(String(companyId));
-        await expect(member).toHaveURL(new RegExp(`/employer\\?company_id=${companyId}$`));
+        await expect(member).toHaveURL(`/employer/_/company_id/${companyId}`);
         const dashboard = member.getByRole('main');
         await expect(dashboard.getByRole('heading', { name: 'Hiring dashboard' })).toBeVisible();
         await expect(dashboard.getByRole('link', { name: 'Active vacancies', exact: true }).getByTestId('stat-value')).toHaveText('1');
         await expect(dashboard.getByRole('heading', { name: 'Recent team activity' })).toHaveCount(0);
         await member.getByRole('link', { name: 'Jobs', exact: true }).click();
-        await expect(member).toHaveURL(new RegExp(`/employer/jobs\\?company_id=${companyId}$`));
+        await expect(member).toHaveURL(`/employer/jobs/_/company_id/${companyId}`);
         const assigned = member.getByRole('link', { name: assignedTitle, exact: true });
         await expect(assigned).toBeVisible();
         await expect(member.getByRole('link', { name: 'Create vacancy', exact: true })).toHaveCount(0);
@@ -327,11 +327,11 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await expect(publicHeader.getByTestId('cabinet-link')).toHaveAttribute('href', '/employer');
         await publicCompany.selectOption(String(companyId));
         await publicHeader.getByTestId('cabinet-link').click();
-        await expect(member).toHaveURL(new RegExp(`/employer\\?company_id=${companyId}$`));
+        await expect(member).toHaveURL(`/employer/_/company_id/${companyId}`);
 
         await companies.selectOption(String(account.company.id));
         await member.getByRole('link', { name: 'Jobs', exact: true }).click();
-        await expect(member).toHaveURL(new RegExp(`/employer/jobs\\?company_id=${account.company.id}$`));
+        await expect(member).toHaveURL(`/employer/jobs/_/company_id/${account.company.id}`);
         await expect(member.getByText('No vacancies found')).toBeVisible();
         await expect(assigned).toHaveCount(0);
 

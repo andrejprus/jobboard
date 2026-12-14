@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\ContentManagement\DeliverContactMail;
 use App\Actions\Jobs\ImportUztVacancies;
 use App\Models\TalentPools\RecruitmentTalentEntry;
 use Illuminate\Support\Arr;
@@ -16,6 +17,12 @@ Schedule::call(function (): void {
         RecruitmentTalentEntry::query()->where('retain_until', '<=', now())->delete();
     }
 })->name('prune-expired-talent-entries')->daily();
+
+Artisan::command('jobboard:contact:retry', function (DeliverContactMail $delivery): void {
+    $delivery->retryDue();
+});
+
+Schedule::command('jobboard:contact:retry')->everyFiveMinutes()->withoutOverlapping();
 
 require __DIR__.'/console/jobboard.php';
 

@@ -21,14 +21,14 @@ test('public pages expose their real content and links without JavaScript', asyn
         expect((await page.goto('/?lang=en')).status()).toBe(200);
         const serverContent = page.locator('#public-page-content');
         await expect(serverContent.getByRole('heading', { level: 1 })).toHaveText('Find your next job');
-        await expect(page.locator('link[hreflang=lt]')).toHaveAttribute('href', /\?lang=lt$/);
-        await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', /\?lang=en$/);
+        await expect(page.locator('link[hreflang=lt]')).toHaveAttribute('href', /\/_\/lang\/lt$/);
+        await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', /\/_\/lang\/en$/);
         await serverContent.getByRole('link', { name: 'Companies', exact: true }).click();
         await expect(serverContent.getByRole('heading', { level: 1 })).toHaveText('Companies');
-        await expect(serverContent.locator('a[href^="/companies/"]').first()).toBeVisible();
+        await expect(serverContent.locator('a[href^="/companies/"]:not([href^="/companies/_/"])').first()).toBeVisible();
 
         expect((await page.goto(`/job-categories/categories/${job.category_id}?lang=en`)).status()).toBe(200);
-        const categoryJob = serverContent.locator('a[href^="/jobs/"]').first();
+        const categoryJob = serverContent.locator('a[href^="/jobs/"]:not([href^="/jobs/_/"])').first();
         await expect(categoryJob).toBeVisible();
         const linkedTitle = await categoryJob.innerText();
         await categoryJob.click();
@@ -64,7 +64,7 @@ test('public pages expose their real content and links without JavaScript', asyn
         await expect(serverContent.getByRole('navigation', { name: 'Breadcrumbs' })).toBeVisible();
         await expect(serverContent.getByText(/Vilnius, (Lithuania|LT)/u)).toBeVisible();
         await expect(serverContent.getByRole('link', { name: 'Apply on the employer’s website' })).toHaveAttribute('href', 'https://example.test/engineering/apply');
-        await expect(serverContent.getByRole('link', { name: 'Search Fixture Design Engineer' })).toHaveAttribute('href', '/jobs/seo-fixture-design-engineer?lang=en');
+        await expect(serverContent.getByRole('link', { name: 'Search Fixture Design Engineer' })).toHaveAttribute('href', '/jobs/seo-fixture-design-engineer/_/lang/en');
         await expect(serverContent.locator('a[href^="/job-categories/categories/"]')).toBeVisible();
         await expect(serverContent.locator('a[href^="/job-locations/cities/"]')).toBeVisible();
     } finally {

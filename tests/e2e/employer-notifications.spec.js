@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { currentAccount, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 import { anonymousJob, publishFixtureVacancy, responseFor } from './employer-helpers';
+import { matchesPage, pageAddress } from './page-address';
 
 // A service worker can forward PATCH directly past Playwright's intentional 503 response.
 test.use({ serviceWorkers: 'block' });
@@ -42,19 +43,19 @@ test('employer filters and marks hiring updates read without losing company cont
     const unread = filter.getByRole('link', { name: 'Unread notifications', exact: true });
     await unread.click();
     await expect(unread).toHaveAttribute('aria-current', 'page');
-    expect(new URLSearchParams(new URL(page.url()).search).get('company_id')).toBe(company);
-    expect(new URL(page.url()).searchParams.get('unread')).toBe('1');
+    expect(pageAddress(page.url()).searchParams.get('company_id')).toBe(company);
+    expect(pageAddress(page.url()).searchParams.get('unread')).toBe('1');
     await page.reload();
     await expect(unread).toHaveAttribute('aria-current', 'page');
     const entry = main.getByRole('link', { name: 'New application received', exact: true }).first();
     await expect(entry).toBeVisible();
-    await expect(entry).toHaveAttribute('href', new RegExp(`/employer/applications/[0-9]+\\?company_id=${company}$`));
+    await expect(entry).toHaveAttribute('href', new RegExp(`/employer/applications/[0-9]+/_/company_id/${company}$`));
 
     const language = page.getByTestId('interface-language');
     await selectInterfaceLanguage(language, 'lt');
     await expect(main.getByRole('link', { name: 'Neperskaityti pranešimai', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(main.getByRole('button', { name: 'Pažymėti visus kaip perskaitytus', exact: true })).toBeVisible();
-    expect(new URL(page.url()).searchParams.get('company_id')).toBe(company);
+    expect(pageAddress(page.url()).searchParams.get('company_id')).toBe(company);
     await selectInterfaceLanguage(language, 'en');
     await expect(entry).toBeVisible();
     await expect(main.getByRole('heading', { name: 'Vacancy published', exact: true })).toBeVisible();
@@ -63,7 +64,7 @@ test('employer filters and marks hiring updates read without losing company cont
     await category.selectOption('applications');
     await expect(main.getByRole('heading', { name: 'Vacancy published', exact: true })).toHaveCount(0);
     await expect(entry).toBeVisible();
-    await expect(page).toHaveURL(/category=applications/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('category') === 'applications'));
     await category.selectOption('');
     await expect(main.getByRole('heading', { name: 'Vacancy published', exact: true })).toBeVisible();
     const applicantUpdate = main.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'New application received', exact: true }) });
@@ -110,7 +111,7 @@ test('employer filters and marks hiring updates read without losing company cont
     await bell.press('Enter');
     const dropdown = page.getByTestId('notification-dropdown');
     await expect(dropdown.getByRole('heading', { name: 'Notifications', exact: true })).toBeVisible();
-    await expect(dropdown.getByRole('link', { name: 'All notifications', exact: true })).toHaveAttribute('href', `/employer/notifications?company_id=${company}`);
+    await expect(dropdown.getByRole('link', { name: 'All notifications', exact: true })).toHaveAttribute('href', `/employer/notifications/_/company_id/${company}`);
     await page.keyboard.press('Escape');
     await expect(dropdown).toHaveCount(0);
     await expect(bell).toBeFocused();
@@ -118,14 +119,14 @@ test('employer filters and marks hiring updates read without losing company cont
     await filter.getByRole('link', { name: 'All notifications', exact: true }).click();
     await expect(entry).toBeVisible();
     await expect(main.getByRole('button', { name: 'Mark as read', exact: true })).toHaveCount(0);
-    expect(new URLSearchParams(new URL(page.url()).search).get('company_id')).toBe(company);
-    expect(new URL(page.url()).searchParams.has('unread')).toBe(false);
+    expect(pageAddress(page.url()).searchParams.get('company_id')).toBe(company);
+    expect(pageAddress(page.url()).searchParams.has('unread')).toBe(false);
     await entry.click();
-    await expect(page).toHaveURL(/\/employer\/applications\/\d+\?company_id=\d+/);
+    await expect(page).toHaveURL(/\/employer\/applications\/\d+\/_\/company_id\/\d+/);
 
     await page.goto(`/employer/notifications?company_id=${company}`);
     await main.getByRole('link', { name: 'Notification settings', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/employer/settings\\?company_id=${company}$`));
+    await expect(page).toHaveURL(`/employer/settings/_/company_id/${company}`);
     const inApp = main.getByRole('group', { name: 'In-app notifications', exact: true });
     const jobNotices = inApp.getByRole('checkbox', { name: 'Jobs', exact: true });
     const applicationEmails = main.getByRole('checkbox', { name: 'Email me about new applications', exact: true });

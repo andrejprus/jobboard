@@ -2,6 +2,7 @@
 
 namespace App\Services\ContentManagement\Rendering;
 
+use App\Support\PageAddress;
 use Illuminate\Contracts\View\Engine;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -98,6 +99,9 @@ final class VueEngine implements Engine
                 foreach ($this->attributes($op[2], $scope) as $key => $value) {
                     if ($value === null || $value === false) {
                         continue;
+                    }
+                    if ($key === 'href' && is_string($value) && in_array($op[1], ['a', 'link'], true)) {
+                        $value = PageAddress::encode($value);
                     }
                     $html .= ' '.$key.($value === true ? '' : '="'.e($value).'"');
                 }

@@ -1,3 +1,4 @@
+import { toPageUrl } from '@/router/pageAddress';
 import { computed, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { apiValidationErrors } from '@/api/errors';
@@ -22,7 +23,7 @@ function takeInitialPage(locale: string, page: number): DirectoryPage | undefine
     node.remove();
     try {
         const payload = JSON.parse(node.textContent ?? '');
-        if (payload?.uri === location.pathname + location.search && payload.locale === locale
+        if (typeof payload?.uri === 'string' && toPageUrl(payload.uri) === toPageUrl(location.pathname + location.search) && payload.locale === locale
             && payload.meta?.current_page === page && Number.isInteger(payload.meta.last_page) && Number.isInteger(payload.meta.total)
             && Array.isArray(payload.data) && payload.data.every((row: DirectoryPage['data'][number]) =>
                 Number.isInteger(row?.id) && typeof row.name === 'string' && typeof row.slug === 'string')) {

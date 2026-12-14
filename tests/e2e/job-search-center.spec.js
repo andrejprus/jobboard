@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { checkPublicLocales, signIn, horizontalOverflow, sessionHeaders, waitForContentArrival } from './helpers';
+import { matchesPage, pageAddress } from './page-address';
 
 const fixture = 'Platform Engineer E2E';
 
@@ -21,7 +22,7 @@ test('desktop search restores URL filters and the quick preview through browser 
     await expect(page.getByRole('button', { name: 'Search filters', exact: true })).toBeHidden();
     const preview = page.getByRole('button', { name: 'Quick preview ' + fixture });
     await preview.click();
-    await expect(page).toHaveURL(/preview=/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.has('preview')));
     const panel = page.getByRole('complementary', { name: 'Quick preview' });
     await expect(panel.getByRole('heading', { name: fixture })).toBeVisible();
     await expect(panel.getByText('Hybrid', { exact: true })).toBeVisible();
@@ -38,11 +39,11 @@ test('desktop search restores URL filters and the quick preview through browser 
     await expect(workMode).toHaveText(/Hybrid/);
     await page.getByLabel('Work format', { exact: true }).selectOption('office');
     await expect(workMode).toHaveText(/Hybrid/);
-    await expect(page).toHaveURL(/work_mode=hybrid/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('work_mode') === 'hybrid'));
     await workMode.click();
-    await expect(page).not.toHaveURL(/work_mode=/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => !searchParams.has('work_mode')));
     await page.goBack();
-    await expect(page).toHaveURL(/work_mode=hybrid/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('work_mode') === 'hybrid'));
     await expect(workMode).toBeVisible();
     await page.reload();
     await expect(card).toBeVisible();
@@ -116,7 +117,7 @@ test('medium screens keep the vacancy in a keyboard-operated drawer and reuse it
     await expect(drawer.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
     await expect(drawer.getByText('Hybrid', { exact: true })).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Quick preview' })).toHaveCount(0);
-    expect(Object.fromEntries(new URL(page.url()).searchParams)).toMatchObject({
+    expect(Object.fromEntries(pageAddress(page.url()).searchParams)).toMatchObject({
         q: fixture, work_mode: 'hybrid', lang: 'en', preview: slug,
     });
     await waitForContentArrival(page);
@@ -135,7 +136,7 @@ test('medium screens keep the vacancy in a keyboard-operated drawer and reuse it
     await page.keyboard.press('Escape');
     await expect(drawer).toHaveCount(0);
     await expect(trigger).toBeFocused();
-    await expect(page).not.toHaveURL(/preview=/u);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => !searchParams.has('preview')));
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollPosition);
 
     await page.goBack();
@@ -264,23 +265,23 @@ test('radius needs city coordinates and salary sorting supplies missing units', 
     await expect(radius).toBeDisabled();
     await expect(sort.locator('option[value="salary_asc"]')).toBeEnabled();
     await sort.selectOption('salary_asc');
-    await expect(page).toHaveURL(url => url.searchParams.get('sort') === 'salary_asc'
+    await expect(page).toHaveURL(matchesPage(url => url.searchParams.get('sort') === 'salary_asc'
         && url.searchParams.get('salary_currency') === 'EUR'
-        && url.searchParams.get('salary_period') === 'reported');
+        && url.searchParams.get('salary_period') === 'reported'));
     await page.goto('/jobs?country_code=LT&region_id=' + regionIds['LT-VL'] + '&city_id=' + vilnius
         + '&salary_currency=EUR&salary_period=monthly');
     await expect(radius).toBeEnabled();
     await radius.fill('20');
     await page.getByRole('button', { name: 'Apply filters' }).click();
-    await expect(page).toHaveURL(/radius_km=20/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('radius_km') === '20'));
     await expect(page.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
     const request = page.waitForRequest((request) => new URL(request.url()).searchParams.get('sort') === 'salary_asc');
     await sort.selectOption('salary_asc');
     expect(new URL((await request).url()).searchParams.get('salary_currency')).toBe('EUR');
     await page.getByRole('button', { name: /^Remove Country/ }).click();
-    await expect(page).not.toHaveURL(/region_id=|city_id=|radius_km=/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => ['region_id', 'city_id', 'radius_km'].every(key => !searchParams.has(key))));
     await page.getByRole('button', { name: /^Remove Pay period/ }).click();
-    await expect(page).not.toHaveURL(/salary_period=|sort=salary_asc/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => !searchParams.has('salary_period') && searchParams.get('sort') !== 'salary_asc'));
     await expect(sort.locator('option[value="salary_asc"]')).toBeEnabled();
 });
 
@@ -317,7 +318,7 @@ test('mobile candidate opens the filter drawer and restores a saved search', asy
     await drawer.getByRole('button', { name: 'Apply filters', exact: true }).click();
     await expect(drawer).toBeHidden();
     await expect(filterTrigger).toBeFocused();
-    await expect(page).toHaveURL(/work_mode=hybrid/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('work_mode') === 'hybrid'));
     await expect(page.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Save changes', exact: true }).click();
@@ -331,7 +332,7 @@ test('mobile candidate opens the filter drawer and restores a saved search', asy
     await expect(page.getByText('Search saved.', { exact: false })).toBeVisible();
     await page.getByRole('status').filter({ hasText: 'Search saved.' }).getByRole('link', { name: 'Saved searches' }).click();
     await page.getByRole('link', { name: savedSearch, exact: true }).click();
-    await expect(page).toHaveURL(/\/candidate\/jobs\?.*work_mode=hybrid/);
+    await expect(page).toHaveURL(matchesPage(({ pathname, searchParams }) => pathname === '/candidate/jobs' && searchParams.get('work_mode') === 'hybrid'));
     await expect(page.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
 });
@@ -339,7 +340,7 @@ test('mobile candidate opens the filter drawer and restores a saved search', asy
 test('editing a saved search updates the named entry from a filter-only link and the saved list', async ({ page }) => {
     await signIn(page, 'seeker', '/candidate/saved-searches');
     const link = page.getByRole('link', { name: 'Infrastructure watch', exact: true });
-    const savedUrl = new URL(await link.getAttribute('href'), page.url());
+    const savedUrl = pageAddress(await link.getAttribute('href'), page.url());
     const id = savedUrl.searchParams.get('saved_search_id');
     expect(id).toMatch(/^\d+$/);
     savedUrl.searchParams.delete('saved_search_id');
@@ -359,11 +360,11 @@ test('editing a saved search updates the named entry from a filter-only link and
     await save.click();
     expect((await update).status()).toBe(200);
     await expect(save).toHaveCount(0);
-    await expect(page).toHaveURL(/work_mode=remote/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('work_mode') === 'remote'));
     await page.goto('/candidate/saved-searches');
     await expect(link).toHaveCount(1);
     await link.click();
-    await expect(page).toHaveURL(new RegExp('saved_search_id=' + id));
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('saved_search_id') === id));
     await page.reload();
     await expect(mode).toHaveValue('remote');
     await expect(save).toHaveCount(0);
@@ -374,7 +375,7 @@ test('editing a saved search updates the named entry from a filter-only link and
     await drawer.getByRole('button', { name: 'Save changes', exact: true }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Search saved.' })).toBeVisible();
     await page.reload();
-    await expect(page).toHaveURL(/work_mode=hybrid/);
+    await expect(page).toHaveURL(matchesPage(({ searchParams }) => searchParams.get('work_mode') === 'hybrid'));
 });
 
 test('a direct link shared by two saved searches leaves the choice of entry to the candidate', async ({ page }) => {
@@ -395,6 +396,6 @@ test('a direct link shared by two saved searches leaves the choice of entry to t
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await page.goto('/candidate/saved-searches');
     for (const title of ['First duplicate', 'Second duplicate']) {
-        await expect(page.getByRole('link', { name: title, exact: true })).toHaveAttribute('href', /q=duplicate-filter-e2e&saved_search_id=\d+/);
+        await expect(page.getByRole('link', { name: title, exact: true })).toHaveAttribute('href', /\/q\/duplicate-filter-e2e\/saved_search_id\/\d+/);
     }
 });

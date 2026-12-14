@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { currentAccount, expectPageReadyForContrast, signIn } from './helpers';
 import { jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
+import { matchesPage } from './page-address';
 
 test('employer searches, reviews, assigns and pauses vacancies in the management page @job-management', async ({ page }) => {
     await signIn(page, 'employer', '/employer/jobs');
@@ -55,13 +56,13 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
 
     await menu();
     await modal.getByRole('button', { name: 'Applications', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/employer/candidates\\?job_id=${first.id}$`));
+    await expect(page).toHaveURL(`/employer/candidates/_/job_id/${first.id}`);
     await expect(page.getByRole('combobox', { name: 'Vacancy', exact: true })).toHaveValue(String(first.id));
     await page.goBack();
 
     await menu();
     await modal.getByRole('button', { name: 'Analytics', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/employer/analytics\\?job_id=${first.id}$`));
+    await expect(page).toHaveURL(`/employer/analytics/_/job_id/${first.id}`);
     await expect(page.getByRole('combobox', { name: 'Vacancy', exact: true })).toHaveValue(String(first.id));
     await page.goBack();
 
@@ -76,11 +77,11 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
 
     await menu();
     await modal.getByRole('button', { name: 'Publish vacancy', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/employer/jobs/${first.id}/edit\\?intent=publish`));
+    await expect(page).toHaveURL(new RegExp(`/employer/jobs/${first.id}/edit/_/intent/publish`));
     const republished = responseFor(page, 'POST', '/api/v1/employer/job-form/drafts');
     await page.getByRole('button', { name: 'Publish vacancy', exact: true }).click();
     const { data: publicationDraft } = await jsonFrom(await republished, 201);
-    await expect(page).toHaveURL((url) => url.pathname === `/employer/jobs/${first.id}` && url.searchParams.get('company_id') === String(publicationDraft.company_id));
+    await expect(page).toHaveURL(matchesPage((url) => url.pathname === `/employer/jobs/${first.id}` && url.searchParams.get('company_id') === String(publicationDraft.company_id)));
     await expect(page.getByRole('heading', { name: 'Operations E2E Alpha', exact: true })).toBeVisible();
 
     await page.goto('/employer/jobs?search=Operations%20E2E&per_page=1&sort=title&direction=asc');
@@ -92,7 +93,7 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
     await expect(previous).toBeDisabled();
     await expect(next).toHaveCSS('min-height', '44px');
     await next.press('Enter');
-    await expect(page).toHaveURL(/[?&]page=2(?:&|$)/);
+    await expect(page).toHaveURL(/\/page\/2(?:\/|$)/);
     await expect(main.getByTestId('job-management-card')).toContainText('Operations E2E Beta');
     await expect(next).toBeDisabled();
     await previous.press('Enter');

@@ -28,7 +28,7 @@ test('the administrator opens a fresh application record through the catalog mod
     }
 
     await page.goto('/admin/applications');
-    await expect(page).toHaveURL(/\/login\?redirect=/);
+    await expect(page).toHaveURL('/login/redirect/admin/applications');
     await signIn(page, 'admin', '/admin/applications');
 
     const main = page.getByRole('main');

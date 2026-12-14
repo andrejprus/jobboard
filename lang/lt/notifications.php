@@ -8,6 +8,7 @@ return [
         'action' => 'Peržiūrėti rezultatus',
         'settings' => 'Keisti arba išjungti pranešimus el. paštu',
     ],
+    'contact' => ['title' => 'Nauja užklausa', 'message' => 'Žinutė'],
     'application' => [
         'subject' => 'Nauja paraiška į darbo vietą: :position',
         'title' => 'Gauta nauja paraiška į darbo vietą',

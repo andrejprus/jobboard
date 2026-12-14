@@ -8,6 +8,7 @@ return [
         'action' => 'Treffer ansehen',
         'settings' => 'E-Mail-Benachrichtigungen ändern oder abbestellen',
     ],
+    'contact' => ['title' => 'Neue Anfrage', 'message' => 'Nachricht'],
     'application' => [
         'subject' => 'Neue Bewerbung auf die Stelle: :position',
         'title' => 'Neue Bewerbung erhalten',

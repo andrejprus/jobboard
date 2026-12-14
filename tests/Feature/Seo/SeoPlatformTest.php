@@ -12,6 +12,7 @@ use App\Models\Seo\SeoMetadata;
 use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Seo\SeoAuditService;
+use App\Support\PageAddress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -35,9 +36,9 @@ final class SeoPlatformTest extends TestCase
     {
         $this->withoutVite();
         JobListing::factory()->published()->count(11)->for(Company::factory())->create();
-        $canonical = '<link rel="canonical" href="'.config('app.url').'/jobs?lang=en&amp;page=2" />';
+        $canonical = '<link rel="canonical" href="'.config('app.url').'/jobs/_/lang/en/page/2" />';
         $this->get('/jobs?lang=en&page=2&utm_source=campaign')
-            ->assertOk()->assertSee($canonical, false)->assertSee('rel="prev" href="/jobs?lang=en"', false)
+            ->assertOk()->assertSee($canonical, false)->assertSee('rel="prev" href="/jobs/_/lang/en"', false)
             ->assertSee('hreflang="lt"', false)->assertDontSee('utm_source');
         $this->get('/jobs?page=3')->assertNotFound();
         $this->get('/jobs?page=-2')->assertNotFound();
@@ -52,10 +53,10 @@ final class SeoPlatformTest extends TestCase
         $en = $this->get('/about?lang=en', ['User-Agent' => 'Googlebot'])->assertOk()
             ->assertSee('id="public-page-content"', false)->assertSee('AboutPage')->assertSee('twitter:card')
             ->assertSee('/pwa/jobboard-share.png')->assertDontSee('hreflang="de"', false);
-        $this->assertStringContainsString(config('app.url').'/about?lang=lt', $en->getContent());
+        $this->assertStringContainsString(config('app.url').'/about/_/lang/lt', $en->getContent());
         $this->get('/about?lang=lt')->assertOk()->assertSee('hreflang="en"', false)->assertDontSee('hreflang="de"', false);
         $this->get('/about?lang=de')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, follow');
-        $this->get('/sitemaps/pages.xml')->assertOk()->assertDontSee('/about?lang=de')->assertSee('/about?lang=lt');
+        $this->get('/sitemaps/pages.xml')->assertOk()->assertDontSee('/about/_/lang/de')->assertSee('/about/_/lang/lt');
     }
 
     public function test_seo_landing_uses_approved_content_and_real_matching_jobs(): void
@@ -75,7 +76,7 @@ final class SeoPlatformTest extends TestCase
         $path = '/landing/remote-engineering?lang=en';
         $this->get($path)->assertOk()->assertSee($publicCopy['title'])->assertSee($remote->title)->assertSee('ItemList')
             ->assertDontSee($office->title)->assertDontSee('Unpublished replacement')->assertDontSee('hreflang="lt"', false);
-        $this->get('/sitemaps/landing-pages.xml')->assertOk()->assertSee($path);
+        $this->get('/sitemaps/landing-pages.xml')->assertOk()->assertSee(PageAddress::encode($path));
         $this->get('/landing/remote-engineering?lang=lt')->assertNotFound();
         $remote->update(['status' => 'closed']);
         $this->get($path)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, follow')->assertDontSee($remote->title);
@@ -90,7 +91,7 @@ final class SeoPlatformTest extends TestCase
         $updated = app(UpdateCompany::class)($company, ['name' => 'Updated brand']);
         $current = app(UpdateCompany::class)($updated, ['name' => 'Current brand']);
         $target = '/companies/'.$current->slug;
-        $this->get('/companies/original-brand?lang=lt')->assertStatus(301)->assertHeader('Location', $target.'?lang=lt');
+        $this->get('/companies/original-brand?lang=lt')->assertStatus(301)->assertHeader('Location', $target.'/_/lang/lt');
         $this->get('/companies/'.$updated->slug)->assertStatus(301)->assertHeader('Location', $target);
         $this->get($target)->assertOk()->assertSee('rel="canonical"', false);
         $this->get('/sitemaps/companies-1.xml')->assertOk()->assertSee($target)->assertDontSee('/companies/original-brand');
@@ -118,12 +119,12 @@ final class SeoPlatformTest extends TestCase
             $record->forceFill(['slug' => 'blog-technical-interview', 'locale' => $locale, 'title' => $title,
                 'body' => 'Review the published role and explain one concrete project.', 'published_at' => $locale === 'fr' ? null : now()])->save();
         }
-        $this->get('/blog?lang=en')->assertOk()->assertSee('CollectionPage')->assertSee('href="/blog/technical-interview?lang=en"', false);
+        $this->get('/blog?lang=en')->assertOk()->assertSee('CollectionPage')->assertSee('href="/blog/technical-interview/_/lang/en"', false);
         $this->get('/blog/technical-interview?lang=en')->assertOk()->assertSee('BlogPosting')
             ->assertSee('hreflang="lt"', false)->assertDontSee('hreflang="fr"', false);
         $this->get('/blog/technical-interview?lang=fr')->assertNotFound()->assertDontSee('Brouillon');
-        $this->get('/sitemaps/articles.xml')->assertOk()->assertSee('/blog/technical-interview?lang=lt')
-            ->assertDontSee('/blog/technical-interview?lang=fr');
+        $this->get('/sitemaps/articles.xml')->assertOk()->assertSee('/blog/technical-interview/_/lang/lt')
+            ->assertDontSee('/blog/technical-interview/_/lang/fr');
     }
 
     public function test_specialization_pages_and_sitemap_prefer_verified_ids_to_a_free_form_job_title(): void

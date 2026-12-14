@@ -1,4 +1,5 @@
-import { createRouter, createWebHistory, loadRouteLocation, START_LOCATION } from 'vue-router'
+import { createWebHistory, loadRouteLocation, START_LOCATION } from 'vue-router'
+import { createPageRouter } from './pageHistory'
 import { useAuthStore } from '@/stores/auth'
 import { useFlashStore } from '@/stores/flash'
 import { safeRedirect } from './redirect'
@@ -84,15 +85,11 @@ export function sweepFlash(to, from, failure) {
     if (!failure) useFlashStore().sweep();
 }
 
-const history = createWebHistory();
+const router = createPageRouter({ history: createWebHistory(), routes, scrollBehavior });
+const history = router.options.history;
 export const initialForbiddenPath = document.getElementById('app')?.hasAttribute('data-forbidden-page')
     ? history.location.split(/[?#]/u, 1)[0] : null;
 export let forbiddenViewRoute = null;
-const router = createRouter({
-    history,
-    routes,
-    scrollBehavior,
-})
 
 const initialRoute = initialForbiddenPath ? null : withoutFragment(router.resolve(history.location));
 if (initialRoute) history.replace(router.resolve(initialRoute).fullPath);

@@ -1,3 +1,4 @@
+import { fromPageUrl } from '@/router/pageAddress';
 import type { PublishedLegalContentResponse } from '@/types/openapi.generated';
 import type { PublicPolicy } from '../api';
 
@@ -8,7 +9,7 @@ export function takeInitialPublication(slug: PublicPolicy | 'faq', locale: strin
     const node = document.getElementById('initial-publication');
     if (!node) return;
     node.remove();
-    if (node.dataset.path !== location.pathname || node.dataset.locale !== locale) return;
+    if (node.dataset.path !== fromPageUrl(location.pathname).split('?')[0] || node.dataset.locale !== locale) return;
     try {
         const payload = JSON.parse(node.textContent ?? '');
         if (payload?.slug !== slug) return;

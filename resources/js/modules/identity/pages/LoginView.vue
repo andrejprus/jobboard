@@ -2,7 +2,7 @@
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { useLanguageStore } from '@/stores/language';
-import { computed, nextTick, onMounted, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import FormEmailInput from '@/components/forms/FormEmailInput.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -17,21 +17,8 @@ import AuthPanel from '../components/AuthPanel.vue';
 
 import SignInAccounts from '../components/SignInAccounts.vue';
 import type { SignInOption } from '@/types/openapi.generated';
-import { loadSignInOptions } from '../api/session';
 
-const accounts = shallowRef<Record<string, SignInOption>>();
-const request = new AbortController();
-onScopeDispose(() => request.abort());
-onMounted(async () => {
-    if (!['https://jobboard.test', 'https://jobboard.prus.dev'].includes(window.location.origin)) return;
-    try {
-        const { data } = await loadSignInOptions(request.signal);
-        const cards = Object.fromEntries(data.data.map(account => [account.cabinet, account]));
-        if (!request.signal.aborted && cards.admin && cards.candidate && cards.employer) accounts.value = cards;
-    } catch {
-        // An unavailable shortcut must not prevent ordinary sign-in.
-    }
-});
+const showAccounts = typeof window !== 'undefined' && ['https://jobboard.test', 'https://jobboard.prus.dev'].includes(window.location.origin);
 
 const auth = useAuthStore();
 const errors = computed<Record<string, string[]>>(() => auth.errors);
@@ -81,7 +68,7 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <UiRegion class="sign-in-layout" :class="{ 'sign-in-with-accounts': accounts }">
+  <UiRegion class="sign-in-layout" :class="{ 'sign-in-with-accounts': showAccounts }">
     <AuthPanel :title="t('auth.signInTitle')" :description="t('auth.signInDescription')" icon="login">
       <UiForm validation-route="auth.login" :validation-values="{ ...form, two_factor_code: code }" class="sign-in-form" :aria-busy="submitting || undefined" @submit="signIn">
         <AuthFeedback />
@@ -104,6 +91,6 @@ const { text: t } = useLanguageStore();
         <UiLink purpose="text" :to="{ name: 'register', query: route.query }" class="font-semibold">{{ t('auth.createAnAccount') }}</UiLink>
       </template>
     </AuthPanel>
-    <SignInAccounts v-if="accounts" :accounts="accounts" :disabled="submitting" :selected-email="form.email" @select="fillAccount" />
+    <SignInAccounts v-if="showAccounts" :disabled="submitting" :selected-email="form.email" @select="fillAccount" />
   </UiRegion>
 </template>

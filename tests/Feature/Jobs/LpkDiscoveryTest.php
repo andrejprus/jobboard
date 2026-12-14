@@ -13,6 +13,7 @@ use App\Services\JobCategories\LpkDataset;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Seo\PublicSeoPaths;
 use App\Services\Seo\SitemapService;
+use App\Support\PageAddress;
 use Collator;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -89,25 +90,25 @@ final class LpkDiscoveryTest extends TestCase
         $this->getJson(self::API.'professions/'.$customRole->id)->assertOk()->assertJsonPath('data.jobs_count', 0);
         $this->get('/job-categories/professions/'.$customRole->id)->assertOk()->assertSee('noindex');
         $this->get($professionPath.'?lang=lt')->assertOk()->assertHeader('Content-Language', 'lt')
-            ->assertSee('Programinės įrangos kūrėjas')->assertSee('/jobs/'.$job->slug.'?lang=lt');
+            ->assertSee('Programinės įrangos kūrėjas')->assertSee('/jobs/'.$job->slug.'/_/lang/lt');
         $this->get('/job-categories/positions/'.$specialty->id)->assertNotFound()->assertSee('noindex');
         $this->get('/sitemaps/positions.xml')->assertNotFound();
         self::assertTrue(app(PublicSeoPaths::class)->targetExists($professionPath));
 
-        $this->get($categoryPath.'?lang=lt')->assertOk()->assertSee($branchPath.'?lang=lt')->assertSee($professionPath.'?lang=lt');
+        $this->get($categoryPath.'?lang=lt')->assertOk()->assertSee($branchPath.'/_/lang/lt')->assertSee($professionPath.'/_/lang/lt');
         $response = $this->get($branchPath.'?lang=lt')->assertOk()->assertHeader('Content-Language', 'lt')
             ->assertSee('<title>Programinės įrangos kūrėjai, IT, programavimas ir duomenys', false)
-            ->assertSee('rel="canonical" href="'.url($branchPath).'?lang=lt"', false)
-            ->assertSee('hreflang="en" href="'.url($branchPath).'?lang=en"', false)
-            ->assertSee($categoryPath.'?lang=lt')->assertSee('/jobs?'.http_build_query($filters))
-            ->assertSee('/jobs/'.$job->slug.'?lang=lt')->assertSee($professionPath.'?lang=lt');
+            ->assertSee('rel="canonical" href="'.url($branchPath).'/_/lang/lt"', false)
+            ->assertSee('hreflang="en" href="'.url($branchPath).'/_/lang/en"', false)
+            ->assertSee($categoryPath.'/_/lang/lt')->assertSee(PageAddress::encode('/jobs?'.http_build_query($filters)))
+            ->assertSee('/jobs/'.$job->slug.'/_/lang/lt')->assertSee($professionPath.'/_/lang/lt');
         $document = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
         $current = $document->querySelector('main .ui-breadcrumbs [aria-current="page"]');
         self::assertNotNull($current);
         self::assertSame('Programinės įrangos kūrėjai', trim($current->textContent));
         self::assertNotNull($current->querySelector('svg[aria-hidden="true"]'));
         $this->get($branchPath.'?lang=en')->assertOk()->assertSee('Software developers')
-            ->assertSee('hreflang="lt" href="'.url($branchPath).'?lang=lt"', false);
+            ->assertSee('hreflang="lt" href="'.url($branchPath).'/_/lang/lt"', false);
         $this->get($branchPath.'?lang=en&page=2')->assertNotFound()->assertSee('noindex');
         $this->get($branchPath.'?lang=lt&q=test')->assertOk()->assertSee('noindex');
 
@@ -155,13 +156,13 @@ final class LpkDiscoveryTest extends TestCase
             ->assertJsonPath('data.latest_jobs.0.subcategory.code', '0110')->assertJsonPath('data.latest_jobs.0.profession.code', '011001');
         $this->get($emptyPath)->assertOk()->assertSee('noindex');
         $this->get($hiddenPath)->assertOk()->assertSee('noindex')->assertDontSee('Application team lead');
-        $this->get('/sitemaps/professions.xml')->assertOk()->assertSee($legacyPath)->assertSee('/job-categories/professions/'.$officer->id.'?lang=en');
-        $this->get('/sitemaps/subcategories.xml')->assertOk()->assertSee($branchPath.'?lang=lt')
-            ->assertDontSee($emptyPath.'?')->assertDontSee($hiddenPath.'?');
+        $this->get('/sitemaps/professions.xml')->assertOk()->assertSee($legacyPath)->assertSee('/job-categories/professions/'.$officer->id.'/_/lang/en');
+        $this->get('/sitemaps/subcategories.xml')->assertOk()->assertSee($branchPath.'/_/lang/lt')
+            ->assertDontSee($emptyPath.'/_/')->assertDontSee($hiddenPath.'/_/');
 
         SeoMetadata::query()->create(['locale' => 'lt', 'path' => $branchPath, 'data' => ['robots' => 'noindex, follow']]);
         $this->get($branchPath.'?lang=lt')->assertOk()->assertSee('noindex');
-        $this->get('/sitemaps/subcategories.xml')->assertOk()->assertSee($branchPath.'?lang=en')->assertDontSee($branchPath.'?lang=lt');
+        $this->get('/sitemaps/subcategories.xml')->assertOk()->assertSee($branchPath.'/_/lang/en')->assertDontSee($branchPath.'/_/lang/lt');
         $references->write('categories', $branch->parent->native_id, ['active' => false]);
         $this->getJson(self::API.'subcategories/'.$branch->id)->assertNotFound();
         $this->get($branchPath)->assertNotFound()->assertSee('noindex');
@@ -183,7 +184,7 @@ final class LpkDiscoveryTest extends TestCase
             $children = $branches->get($root->code);
             foreach ($root->is($medical) ? $children : $children->take(1) as $child) {
                 $this->listing($child);
-                $expectedUrls[] = url('/job-categories/subcategories/'.$child->id).'?lang=en';
+                $expectedUrls[] = url('/job-categories/subcategories/'.$child->id).'/_/lang/en';
             }
         }
         $this->listing($this->entry('2240'));
@@ -203,7 +204,7 @@ final class LpkDiscoveryTest extends TestCase
             }
         }
         $this->get('/job-categories/categories/'.$medical->native_id.'?lang=en&page=2')->assertOk()
-            ->assertSee('rel="canonical" href="'.url('/job-categories/categories/'.$medical->native_id).'?lang=en&amp;page=2"', false);
+            ->assertSee('rel="canonical" href="'.url('/job-categories/categories/'.$medical->native_id).'/_/lang/en/page/2"', false);
         DB::enableQueryLog();
         try {
             $entries = app(SitemapService::class)->section('subcategories');
@@ -211,7 +212,7 @@ final class LpkDiscoveryTest extends TestCase
         } finally {
             DB::disableQueryLog();
         }
-        $english = array_filter($entries, static fn (array $entry) => str_ends_with($entry['url'], '?lang=en'));
+        $english = array_filter($entries, static fn (array $entry) => str_ends_with($entry['url'], '/_/lang/en'));
         self::assertEqualsCanonicalizing($expectedUrls, array_column($english, 'url'));
         self::assertLessThan(20, $queries);
     }

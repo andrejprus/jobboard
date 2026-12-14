@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, sessionHeaders, signIn } from './helpers';
 import { applyJobPicker, openJobPicker, pickJobCategory } from './job-picker';
+import { pageAddress } from './page-address';
 
 test('employer can look up a certificate outside the suggested list and review qualification requirements', async ({ browserName, page }, testInfo) => {
     const sizes = {
@@ -365,14 +366,14 @@ test('registry context links an occupation to scoped admin jobs, profiles and ac
     expect(await horizontalOverflow(page)).toBe(0);
     await page.screenshot({ path: testInfo.outputPath('admin-context-' + width + '.png') });
     const href = await card.getByRole('link', { name: 'Jobs' }).getAttribute('href');
-    const id = new URL(href, page.url()).searchParams.get('reference_id');
+    const id = pageAddress(href, page.url()).searchParams.get('reference_id');
     expect(id).toMatch(/^[1-9]\d*$/);
     for (const [label, resource] of [['Jobs', 'jobs'], ['Candidates', 'candidates'], ['Audit log', 'audit-log']]) {
         const response = page.waitForResponse((response) =>
             new URL(response.url()).pathname === '/api/v1/admin/' + resource && new URL(response.url()).searchParams.get('reference_id') === id);
         await card.getByRole('link', { name: label, exact: true }).click();
         expect((await response).ok()).toBe(true);
-        await expect(page).toHaveURL(new RegExp('/admin/' + resource + '\\?reference_id=' + id));
+        await expect(page).toHaveURL(new RegExp('/admin/' + resource + '/_/reference_id/' + id));
         await expect(card.getByRole('link', { name: 'Clear filters' })).toBeVisible();
         expect(await horizontalOverflow(page)).toBe(0);
     }

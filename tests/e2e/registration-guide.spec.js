@@ -32,7 +32,7 @@ test('registration guide explains both roles and keeps the return address', asyn
     const lastAction = await main.locator('.registration-start').last().boundingBox();
     const firstDetails = await main.locator('.registration-summary').first().boundingBox();
     expect(lastAction.y + lastAction.height).toBeLessThan(firstDetails.y);
-    await expect(main.getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', /^\/login\?redirect=/);
+    await expect(main.getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', '/login/redirect/jobs/example');
     await expect(main.getByText('Invite colleagues and give them access based on their role.')).toBeVisible();
     await expectPublicLinksInFooter(page);
 
@@ -44,8 +44,7 @@ test('registration guide explains both roles and keeps the return address', asyn
     expect(await horizontalOverflow(page)).toBe(0);
 
     await main.getByRole('link', { name: 'Create a candidate account' }).click();
-    await expect(page).toHaveURL(/\/register\/candidate\?redirect=/);
-    expect(new URL(page.url()).searchParams.get('redirect')).toBe('/jobs/example');
+    await expect(page).toHaveURL('/register/candidate/redirect/jobs/example');
     await expect(main.getByRole('group', { name: 'Account details' })).toBeVisible();
     await expectPublicLinksInFooter(page);
     const terms = main.locator('details');
@@ -54,8 +53,7 @@ test('registration guide explains both roles and keeps the return address', asyn
     await expect(main.getByRole('checkbox', { name: /accept the Portal Fixture terms/i })).toBeEnabled();
     await main.getByRole('link', { name: 'Change account type' }).click();
     await main.getByRole('link', { name: 'Create an employer account' }).click();
-    await expect(page).toHaveURL(/\/register\/employer\?redirect=/);
-    expect(new URL(page.url()).searchParams.get('redirect')).toBe('/jobs/example');
+    await expect(page).toHaveURL('/register/employer/redirect/jobs/example');
     await expect(main.getByRole('group', { name: 'Company details' })).toBeVisible();
     await expectPublicLinksInFooter(page);
 

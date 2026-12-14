@@ -15,6 +15,8 @@ return [
     */
 
     'default' => env('MAIL_MAILER', 'log'),
+    'contact_to' => env('MAIL_CONTACT_TO'),
+    'contact_mailer' => env('MAIL_CONTACT_MAILER', 'smtp'),
     'verification_mailer' => env('MAIL_VERIFICATION_MAILER'),
 
     /*

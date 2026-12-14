@@ -29,6 +29,12 @@
   cursor: pointer;
 }
 
+.ui-button[data-single-line] {
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
 .ui-button:hover { --ui-button-fill: var(--ui-color-primary-hover); }
 
 form .ui-button[type='submit']:not(.ui-icon-button) {

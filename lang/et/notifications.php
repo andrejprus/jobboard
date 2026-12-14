@@ -8,6 +8,7 @@ return [
         'action' => 'Vaata tulemusi',
         'settings' => 'Muuda e-posti teavitusi või lülita need välja',
     ],
+    'contact' => ['title' => 'Uus päring', 'message' => 'Sõnum'],
     'application' => [
         'subject' => 'Uus kandideerimisavaldus ametikohale :position',
         'title' => 'Saabus uus kandideerimisavaldus',

@@ -12,7 +12,7 @@ test('employer uses scoped hiring metrics, saves a search and favorites a candid
 
     await expect(main.getByRole('heading', { name: 'Hiring dashboard' })).toBeVisible();
     const active = main.getByRole('link', { name: 'Active vacancies', exact: true });
-    await expect(active).toHaveAttribute('href', '/employer/jobs?lifecycle=active');
+    await expect(active).toHaveAttribute('href', '/employer/jobs/_/lifecycle/active');
     await expect(active.getByTestId('stat-value')).toHaveText(String(dashboard.vacancies.active));
     await expect(main.getByRole('heading', { name: 'Recent team activity' })).toBeVisible();
     const publications = main.getByTestId('bar-chart').filter({ hasText: 'Vacancies published by month' });
@@ -71,7 +71,7 @@ test('employer uses scoped hiring metrics, saves a search and favorites a candid
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto(`/employer?${context}`);
         await expect(main.getByRole('heading', { name: 'Hiring dashboard' })).toBeVisible();
-        await expect(main.getByRole('link', { name: /Overdue tasks/ })).toHaveAttribute('href', `/employer/tasks?${context}`);
+        await expect(main.getByRole('link', { name: /Overdue tasks/ })).toHaveAttribute('href', `/employer/tasks/_/company_id/${companyId}`);
         expect(await horizontalOverflow(page)).toBe(0);
         const audit = await new AxeBuilder({ page }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -91,7 +91,7 @@ test('employer uses scoped hiring metrics, saves a search and favorites a candid
         const match = main.getByRole('link', { name: 'Candidate matches', exact: true }).first();
         await expect(match).toBeVisible();
         await match.click();
-        await expect(page).toHaveURL(new RegExp(`/employer/jobs/\\d+/matches\\?${context}$`));
+        await expect(page).toHaveURL(new RegExp(`/employer/jobs/\\d+/matches/_/company_id/${companyId}$`));
     } finally {
         await seekerContext.close();
     }
@@ -109,14 +109,14 @@ test('draft counter opens unpublished personal vacancies in the shared register'
 
     const main = page.getByRole('main');
     await main.getByRole('link', { name: /^Drafts/ }).click();
-    await expect(page).toHaveURL('/employer/jobs?lifecycle=draft');
+    await expect(page).toHaveURL('/employer/jobs/_/lifecycle/draft');
     const drafts = main.getByRole('region', { name: 'My vacancy drafts' });
-    await expect(drafts.getByRole('link', { name: title })).toHaveAttribute('href', `/employer/jobs/new?draft_id=${draft.id}`);
+    await expect(drafts.getByRole('link', { name: title })).toHaveAttribute('href', `/employer/jobs/new/_/draft_id/${draft.id}`);
     await main.getByRole('searchbox', { name: 'Search', exact: true }).fill('No such draft');
     await main.getByRole('button', { name: 'Apply filters' }).click();
     await expect(drafts.getByRole('link', { name: title })).toHaveCount(0);
     await main.getByRole('searchbox', { name: 'Search', exact: true }).fill('operations vacancy');
     await main.getByRole('button', { name: 'Apply filters' }).click();
     await drafts.getByRole('link', { name: title }).click();
-    await expect(page).toHaveURL(`/employer/jobs/new?draft_id=${draft.id}`);
+    await expect(page).toHaveURL(`/employer/jobs/new/_/draft_id/${draft.id}`);
 });
