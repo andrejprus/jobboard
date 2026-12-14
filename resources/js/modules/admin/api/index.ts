@@ -46,8 +46,11 @@ export const loadAdminRecord = (path: `/${string}`, ...request: [options?: Reque
 export const loadBackupStatus = (...request: [options?: RequestOptions]) =>
     adminApi.get(apiRoutes.audienceAdminBackup(), ...request);
 
+type DashboardOption = { id: number; name: string };
+type DashboardOptions = { data: { categories: DashboardOption[]; companies: DashboardOption[] } };
+
 export const loadDashboardFilters = (...request: [options?: RequestOptions]) =>
-    adminApi.get(apiRoutes.audienceAdminDashboardFilters(), ...request);
+    adminApi.get<DashboardOptions>(apiRoutes.audienceAdminDashboardFilters(), ...request);
 
 export const loadMonitoring = (...request: [options?: RequestOptions]) =>
     adminApi.get(apiRoutes.audienceAdminMonitoring(), ...request);

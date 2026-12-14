@@ -240,10 +240,6 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 2fr);
 }
 
-@utility layout-admin-dashboard {
-  grid-template-columns: minmax(0, 2fr) minmax(var(--ui-layout-side-width), 1fr);
-}
-
 @utility layout-profile-editor {
   grid-template-columns: var(--ui-workspace-nav-width) minmax(0, 1fr);
 }
@@ -500,5 +496,13 @@
 
   [aria-current="page"] {
     box-shadow: inset 0 calc(-1 * var(--ui-border-width) * 2) var(--ui-color-primary);
+  }
+}
+
+// При раскрытом меню администратора длинные названия остаются целыми.
+@media (64rem <= width < 76rem) {
+  .admin-shell[data-sidebar-collapsed='false'] .public-navigation-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
   }
 }

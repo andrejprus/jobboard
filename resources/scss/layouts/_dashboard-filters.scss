@@ -1,0 +1,79 @@
+@use '../abstracts/mixins' as ui;
+
+.dashboard-filters {
+  @include ui.single-column(space-3);
+  container: dashboard-filters / inline-size;
+  min-inline-size: 0;
+  padding: clamp(var(--ui-space-3), 2vw, var(--ui-space-5));
+  border-radius: var(--ui-radius-xl);
+}
+
+.dashboard-filters-grid {
+  @include ui.single-column(space-4);
+  column-gap: var(--ui-space-3);
+  align-items: start;
+
+  > fieldset,
+  .dashboard-filter-actions { grid-column: 1 / -1; }
+
+  .form-grid { @include ui.single-column(space-3); }
+  // Все четыре поля уже показывают пиктограмму или флаг внутри элемента.
+  > .form-field .form-label .ui-icon { display: none; }
+
+  [data-picker-control] {
+    justify-content: flex-start;
+    border-radius: var(--ui-field-radius);
+    font-size: var(--ui-font-body);
+    font-weight: var(--ui-weight-normal);
+    padding-inline: var(--ui-space-3);
+  }
+}
+
+.dashboard-filter-actions {
+  @include ui.grid(space-2, auto minmax(0, 1fr));
+  align-self: end;
+
+  .ui-button { border-radius: var(--ui-field-radius); }
+  [type='submit'] { padding-inline: var(--ui-space-2); }
+}
+
+.dashboard-filter-status {
+  @include ui.centered-row(space-2);
+  font-size: var(--ui-font-secondary);
+  color: var(--ui-color-info);
+}
+
+@container dashboard-filters (width >= 33rem) {
+  .dashboard-filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-filter-actions { justify-self: end; }
+}
+
+@container dashboard-filters (width >= 40rem) {
+  .dashboard-filters-grid .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container dashboard-filters (33rem <= width < 66rem) {
+  .dashboard-filters-grid {
+    .form-control,
+    [data-picker-control] { font-size: var(--ui-font-secondary); }
+    fieldset .form-input-layout > .form-control { padding-inline: var(--ui-space-2) var(--ui-space-1); }
+    .form-select-layout > .form-control { padding-inline: var(--ui-space-10) var(--ui-space-8); }
+    [type='submit'] { gap: var(--ui-space-1); }
+  }
+}
+
+// Учитываем реальную ширину после раскрытия бокового меню.
+@container dashboard-filters (width >= 57rem) {
+  .dashboard-filters-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.14fr);
+    > fieldset { grid-column: span 3; }
+    .dashboard-filter-actions {
+      grid-column: auto;
+      justify-self: stretch;
+    }
+  }
+}
+
+@container dashboard-filters (width >= 66rem) {
+  .dashboard-filters-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

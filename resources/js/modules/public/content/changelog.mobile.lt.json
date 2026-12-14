@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-25",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 2.5 versiją. Telefone administratoriaus suvestinės filtrai išdėstyti vienu stulpeliu. Po jais rasite mygtukus filtrams pritaikyti ir išvalyti."
+                },
+                {
                     "id": "android-release-24",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 2.4 versiją. Pradžios puslapyje bakstelėkite profesiją ar miestą, kad pamatytumėte laisvas darbo vietas. Paieškos filtruose galite pasirinkti kelias profesijas."

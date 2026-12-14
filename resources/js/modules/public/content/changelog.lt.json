@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "admin-dashboard-filters",
+                    "icon": "lucide:list-filter",
+                    "text": "Administratoriaus suvestinėje ir analizės puslapyje pasirinkite laikotarpį, kalbą, kategoriją, įmonę ar vietovę. Kompiuteryje filtrai išdėstyti dviem eilėmis. Paspauskite „Taikyti filtrus“ arba išvalykite visus pasirinkimus vienu paspaudimu."
+                },
+                {
                     "id": "home-vacancy-overview",
                     "icon": "jobs",
                     "text": "Pradžios puslapyje matysite, kiek darbo pasiūlymų paskelbta per parą ir per savaitę. Pasirinkite profesiją, miestą arba peržiūrėkite skelbimus, kuriuose nurodytas atlyginimas ar siūlomas nuotolinis darbas."

@@ -134,7 +134,7 @@
   {
     "path": "resources/js/components/dashboard/MetricBreakdown.vue",
     "kind": "Общий",
-    "typed": false,
+    "typed": true,
     "routes": []
   },
   {
@@ -1110,6 +1110,18 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/admin/components/AdminDashboardFilters.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/AdminDashboardOverview.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/admin/components/AdminPageHeader.vue",
     "kind": "Модульный",
     "typed": false,
@@ -1164,7 +1176,31 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/admin/components/DashboardBreakdowns.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/DashboardHeadline.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/admin/components/DashboardHealth.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/DashboardRegistrations.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/DashboardResults.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []
@@ -1358,7 +1394,7 @@
   {
     "path": "resources/js/modules/admin/pages/AdminDashboardView.vue",
     "kind": "Страница",
-    "typed": false,
+    "typed": true,
     "routes": [
       "admin.dashboard",
       "admin.analytics"

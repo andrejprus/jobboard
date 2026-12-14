@@ -19,6 +19,8 @@ const props = defineProps({
     label: String,
     regionId: String,
     cityId: String,
+    fieldNames: Object,
+    placeholders: Object,
     countryLabel: String,
     regionLabel: String,
     cityLabel: String,
@@ -214,7 +216,8 @@ function pending(field) {
                     :ref="(element) => { inputs[field] = element; }"
                     v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: failed(field) ? `${id}-${field}-error` : undefined }) }"
                     :id="inputId(field)"
-                    :name="name ? `${name}[${field}]` : undefined"
+                    :name="fieldNames?.[field] ?? (name ? `${name}[${field}]` : undefined)"
+                    :placeholder="placeholders?.[field] ?? $attrs.placeholder"
                     :aria-label="fieldLabel(field)"
                     :aria-autocomplete="'list'"
                     :aria-busy="pending(field) || undefined"
