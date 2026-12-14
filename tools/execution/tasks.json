@@ -1,5 +1,16 @@
 [
   {
+    "id": "UI-100",
+    "title": "На /jobs?country_code=SE&category_id=1 заменить поле «Профессия» окном с поиском и выбором галочками.",
+    "priority": "P1",
+    "status": "completed",
+    "dependencies": [],
+    "acceptance": "Одна или несколько профессий, выбор по категориям, сохранение фильтров, отмена и очистка. Проверить телефон и компьютер, обновить приложение и журналы, опубликовать на сервере.",
+    "completed_at": "2026-12-14",
+    "files": "resources/js, resources/scss, resources/contracts, resources/android, android, app, tests, tools/api, tools/testing, tools/execution, README.md",
+    "evidence": "Проверены реальные страницы /jobs?country_code=SE&category_id=1 в Chromium и WebKit, переключение языка, выбор с нескольких страниц и сохранение страны. Пройдены Laravel, проверки Vue, контракты, мобильный сценарий Playwright, сборка и Android Lint. Выпуск 2.3 и серверная сверка выполняются штатной публикацией после локальных проверок."
+  },
+  {
     "id": "AUDIT-099",
     "title": "Найти и применить инструменты для ускорения работы с кодом, диагностики и исправления ошибок по всему проекту.",
     "priority": "P1",

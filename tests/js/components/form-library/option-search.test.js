@@ -74,3 +74,27 @@ it('clears errors on a new search and cancels pending work on disposal', async (
     await vi.advanceTimersByTimeAsync(150);
     expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it('loads the initial choices and retries only the failed page without duplicate requests', async () => {
+    vi.useFakeTimers();
+    const term = ref('');
+    scope = effectScope();
+    const fetch = vi.fn()
+        .mockResolvedValueOnce({ items: ['Developer'], last: 2 })
+        .mockRejectedValueOnce(new Error('Unavailable'))
+        .mockResolvedValueOnce({ items: ['Engineer'], last: 2 });
+    const search = scope.run(() => useOptionSearch([term], () => ({ delay: 0, fetch }), { immediate: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(search.hasMore.value).toBe(true);
+    search.loadMore();
+    await nextTick();
+    expect(search.failed.value).toBe(true);
+    expect(search.rows.value).toEqual(['Developer']);
+    search.retry();
+    search.retry();
+    await nextTick();
+    expect(search.rows.value).toEqual(['Developer', 'Engineer']);
+    expect(search.failed.value).toBe(false);
+    expect(search.hasMore.value).toBe(false);
+    expect(fetch.mock.calls.map(([, page]) => page)).toEqual([1, 2, 2]);
+});

@@ -2,10 +2,12 @@
 
 namespace App\Queries\JobCategories;
 
+use App\Enums\JobCategories\OccupationLinkKind;
 use App\Filters\BooleanSearch;
 use App\Filters\JobCategories\OccupationSearch;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\JobCategories\OccupationReferenceLink;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\JobCategories\ReferenceSourceRecord;
 use App\Models\Localization\ManagedLocale;
@@ -29,17 +31,27 @@ final readonly class ReferenceEntries
     public function paginate(
         string $kind, int $pageSize, int $page, bool $includeInactive = false, ?int $parentId = null, ?string $search = null, array $ids = [],
         bool $includeNarrower = false, ?string $locale = null, array $codes = [], bool $catalogOnly = false, bool $includePaths = false,
+        array $categoryIds = [], array $subcategoryIds = [],
     ): LengthAwarePaginator {
         $locale ??= app()->getLocale();
         $search = filled($search) ? Str::squish((string) $search) : null;
         $occupational = in_array($kind, OccupationIndex::KINDS, true);
         $installed = $occupational && ReferenceSourceRecord::query()->where('source', LpkDataset::SOURCE)->exists();
-        $fetch = fn () => $this->page($kind, $pageSize, $page, $includeInactive, $parentId, $search, $ids, $includeNarrower, $locale, $codes, $installed && $catalogOnly, $includePaths);
+        $selection = [];
+        if ($kind === 'professions' && ! $includeInactive && ($categoryIds || $subcategoryIds)) {
+            $categoryIds = array_map(intval(...), $categoryIds);
+            $subcategoryIds = array_map(intval(...), $subcategoryIds);
+            sort($categoryIds);
+            sort($subcategoryIds);
+            $selection = [$categoryIds, $subcategoryIds];
+        }
+        $fetch = fn () => $this->page($kind, $pageSize, $page, $includeInactive, $parentId, $search, $ids, $includeNarrower,
+            $locale, $codes, $installed && $catalogOnly, $includePaths, $selection ? new ProfessionSelection(...$selection) : null);
         if (! $installed || $includeInactive) {
             return $fetch();
         }
         $key = 'jobboard:occupations:public:v3:'.OccupationIndex::revision().':'.hash('sha256', json_encode([
-            $kind, $pageSize, $page, $parentId, $search, $ids, $includeNarrower, $locale, $codes, $catalogOnly, $includePaths,
+            $kind, $pageSize, $page, $parentId, $search, $ids, $includeNarrower, $locale, $codes, $catalogOnly, $includePaths, ...$selection,
         ], JSON_THROW_ON_ERROR));
         $data = Cache::remember($key, 300, static function () use ($fetch): array {
             $matches = $fetch();
@@ -54,16 +66,22 @@ final readonly class ReferenceEntries
     }
 
     private function page(string $kind, int $pageSize, int $page, bool $includeInactive, ?int $parentId, ?string $search, array $ids,
-        bool $includeNarrower, string $locale, array $codes, bool $catalogOnly, bool $includePaths): LengthAwarePaginator
+        bool $includeNarrower, string $locale, array $codes, bool $catalogOnly, bool $includePaths, ?ProfessionSelection $selection): LengthAwarePaginator
     {
         $occupationParent = $includeNarrower && $kind === 'positions' && $parentId !== null
             && ReferenceEntry::query()->whereKey($parentId)->where('kind', 'professions')->where('active', true)
                 ->withoutInactiveAncestors()->exists() ? $parentId : null;
         $entries = $this->catalog->entries($kind, $includeInactive, $occupationParent);
-        if ($includePaths && $kind === 'professions' && ! $includeInactive) {
+        if (($includePaths || $selection) && $kind === 'professions' && ! $includeInactive) {
             $entries->with('secondaryBranches.parent');
         }
-        if ($parentId !== null && $occupationParent === null) {
+        if ($selection !== null) {
+            $parents = $selection->parents($parentId);
+            $linked = OccupationReferenceLink::query()->enabled()->where('kind', OccupationLinkKind::Category)
+                ->whereIn('reference_id', $parents)->select('occupation_id');
+            $entries->where(static fn (Builder $matches) => $matches
+                ->whereIn('parent_id', $parents)->orWhereIn('id', $linked));
+        } elseif ($parentId !== null && $occupationParent === null) {
             $this->forParent($entries, $kind, $parentId);
         }
         if ($ids !== []) {
@@ -86,14 +104,20 @@ final readonly class ReferenceEntries
         }
 
         $pageOfEntries = $entries->paginate($pageSize, page: $page)
-            ->through(function (Model $entry) use ($kind, $occupationParent, $locale, $parentId): object {
+            ->through(function (Model $entry) use ($kind, $occupationParent, $locale, $parentId, $includePaths, $selection): object {
                 $row = ReferenceCatalog::present($entry, $kind, $occupationParent, $locale);
                 if ($entry instanceof ReferenceEntry && $entry->relationLoaded('secondaryBranches')) {
-                    $row->related_category_ids = OccupationPaths::categoryIds($entry);
-                    $row->paths = OccupationPaths::for($entry, $locale, $parentId);
-                    if (isset($row->paths[0])) {
+                    $paths = OccupationPaths::for($entry, $locale, $parentId);
+                    if ($selection !== null) {
+                        $paths = array_values(array_filter($paths, $selection->contains(...)));
+                    }
+                    if ($includePaths) {
+                        $row->related_category_ids = OccupationPaths::categoryIds($entry);
+                        $row->paths = $paths;
+                    }
+                    if (isset($paths[0])) {
                         foreach (['category_id', 'category_key', 'subcategory_id', 'subcategory_code'] as $field) {
-                            $row->{$field} = $row->paths[0][$field];
+                            $row->{$field} = $paths[0][$field];
                         }
                     }
                 }

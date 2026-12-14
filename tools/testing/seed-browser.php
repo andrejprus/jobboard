@@ -46,6 +46,14 @@ if (config('database.connections.sqlite.database') !== $fixture.'/database.sqlit
 }
 
 $geography = require __DIR__.'/browser-geography.php';
+if ($app->environment('testing') && getenv('JOBBOARD_E2E_SWEDEN') === '1') {
+    $geography['countries.json'][] = [
+        'code' => 'SE', 'code_alpha3' => 'SWE', 'name' => 'Sweden', 'native_name' => 'Sverige',
+        'phone_code' => '+46', 'labels' => ['en' => 'Sweden'],
+    ];
+    $geography['SE/regions.json'] = [];
+    $geography['SE/cities.json'] = [];
+}
 if ($app->environment('testing') && getenv('JOBBOARD_E2E_LARGE_REGION') === '1') {
     for ($index = 1; $index <= 1024; $index++) {
         $geography['LT/cities.json'][] = [

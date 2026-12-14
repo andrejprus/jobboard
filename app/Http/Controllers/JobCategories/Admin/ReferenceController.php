@@ -44,6 +44,7 @@ final class ReferenceController
             $kind, $request->pageSize(), $request->pageNumber(), parentId: $request->safe()->nullableInteger('parent_id'), search: $data['q'] ?? null, ids: $data['ids'] ?? [],
             includeNarrower: $request->safe()->boolean('include_narrower'), locale: $locale, codes: $data['codes'] ?? [],
             catalogOnly: $request->safe()->boolean('catalog'), includePaths: $request->safe()->boolean('include_paths', $request->routeIs('taxonomy.professions.search')),
+            categoryIds: $data['category_ids'] ?? [], subcategoryIds: $data['subcategory_ids'] ?? [],
         );
         $entries->through(fn (object $entry) => new PublicReferenceEntryResource($entry, $locale, $defaultLocale));
 

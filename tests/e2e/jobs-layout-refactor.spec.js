@@ -3,7 +3,7 @@ import { horizontalOverflow } from './helpers';
 
 const vacancy = 'Platform Engineer E2E';
 const search = 'q=Platform+Engineer+E2E&work_mode=hybrid&lang=en';
-const groupNames = ['Vacancy details', 'More occupations and categories', 'Location', 'Salary', 'Skills and qualifications', 'Publication and other filters'];
+const groupNames = ['Vacancy details', 'Location', 'Salary', 'Skills and qualifications', 'Publication and other filters'];
 
 const parameters = (page) => Object.fromEntries(new URL(page.url()).searchParams);
 const filterParameters = (page) => Object.keys(parameters(page)).filter((key) => key !== 'lang');
@@ -92,9 +92,6 @@ test('desktop groups restore URL filters and keep a collapsed draft until apply'
     await page.screenshot({ path: testInfo.outputPath('jobs-filter-rail-desktop.png'), animations: 'disabled' });
 
     await vacancyGroup.press('ArrowDown');
-    const occupations = group(accordion, 'More occupations and categories');
-    await expect(occupations).toBeFocused();
-    await occupations.press('ArrowDown');
     await expect(locationGroup).toBeFocused();
     await locationGroup.press('End');
     await expect(publicationGroup).toBeFocused();

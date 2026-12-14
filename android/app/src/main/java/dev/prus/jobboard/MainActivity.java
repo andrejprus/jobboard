@@ -35,7 +35,27 @@ public final class MainActivity extends ComponentActivity {
     private final OnBackPressedCallback webHistory = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
-            webView.goBack();
+            String page = webView.getUrl();
+            if (page == null || !isAppUrl(Uri.parse(page))) {
+                webView.goBack();
+                return;
+            }
+
+            // Give the topmost Vue dialog the same cancellation path as Escape.
+            webView.evaluateJavascript("""
+                (() => {
+                    const dialogs = document.querySelectorAll('dialog.ui-dialog[open]');
+                    const active = document.activeElement?.closest('dialog.ui-dialog[open]') || dialogs[dialogs.length - 1];
+                    if (!active) return false;
+                    active.dispatchEvent(new Event('cancel', { cancelable: true }));
+                    return true;
+                })()
+                """, handled -> {
+                if (!isDestroyed() && !isFinishing() && page.equals(webView.getUrl())
+                    && !"true".equals(handled) && webView.canGoBack()) {
+                    webView.goBack();
+                }
+            });
         }
     };
 

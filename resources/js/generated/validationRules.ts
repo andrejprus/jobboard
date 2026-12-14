@@ -249,6 +249,7 @@ const schemas: readonly FormRules[] = [
     {"query":{"maxLength":100,"nullable":true,"type":"string"}},
     {"name":{"maxLength":100,"required":true,"type":"string"}},
     {"catalog":{"type":"boolean"},"codes":{"maxItems":20,"nullable":true,"type":"array"},"codes.*":{"maxLength":80,"required":true,"type":"string"},"ids":{"maxItems":20,"nullable":true,"type":"array"},"ids.*":{"min":1,"required":true,"type":"integer"},"include_narrower":{"type":"boolean"},"include_paths":{"type":"boolean"},"locale":{"maxLength":42,"nullable":true,"type":"string"},"page":{"max":1000000,"min":1,"type":"integer"},"parent_id":{"min":1,"nullable":true,"type":"integer"},"per_page":{"max":50,"min":1,"type":"integer"},"q":{"maxLength":100,"nullable":true,"type":"string"},"specialization_id":{"min":1,"nullable":true,"type":"integer"},"subcategory_id":{"min":1,"nullable":true,"type":"integer"}},
+    {"catalog":{"type":"boolean"},"category_ids":{"type":"array"},"category_ids.*":{"min":1,"required":true,"type":"integer"},"codes":{"maxItems":20,"nullable":true,"type":"array"},"codes.*":{"maxLength":80,"required":true,"type":"string"},"ids":{"maxItems":20,"nullable":true,"type":"array"},"ids.*":{"min":1,"required":true,"type":"integer"},"include_narrower":{"type":"boolean"},"include_paths":{"type":"boolean"},"locale":{"maxLength":42,"nullable":true,"type":"string"},"page":{"max":1000000,"min":1,"type":"integer"},"parent_id":{"min":1,"nullable":true,"type":"integer"},"per_page":{"max":50,"min":1,"type":"integer"},"q":{"maxLength":100,"nullable":true,"type":"string"},"subcategory_ids":{"type":"array"},"subcategory_ids.*":{"min":1,"required":true,"type":"integer"}},
     {"allows_direct_cities":{"type":"boolean"},"alternate_names":{"maxItems":100,"type":"array"},"alternate_names.*":{"maxLength":255,"required":true,"type":"string"},"code":{"maxLength":2,"minLength":2,"required":true,"type":"string"},"code_alpha3":{"nullable":true},"currency_code":{"nullable":true},"description":{"maxLength":2000,"nullable":true,"type":"string"},"is_active":{"type":"boolean"},"labels":{"maxItems":40,"type":"array"},"labels.*":{"maxLength":255,"required":true,"type":"string"},"locale":{"nullable":true,"type":"string"},"name":{"maxLength":255,"required":true,"type":"string"},"native_name":{"maxLength":255,"nullable":true,"type":"string"},"phone_code":{"nullable":true},"sort_order":{"max":100000,"min":0,"type":"integer"}},
     {"alternate_names":{"maxItems":100,"type":"array"},"alternate_names.*":{"maxLength":255,"required":true,"type":"string"},"code":{"required":true},"country_id":{"min":1,"required":true,"type":"integer"},"description":{"maxLength":2000,"nullable":true,"type":"string"},"is_active":{"type":"boolean"},"labels":{"maxItems":40,"type":"array"},"labels.*":{"maxLength":255,"required":true,"type":"string"},"locale":{"nullable":true,"type":"string"},"name":{"maxLength":255,"required":true,"type":"string"},"native_name":{"maxLength":255,"nullable":true,"type":"string"},"sort_order":{"max":100000,"min":0,"type":"integer"},"type":{"required":true,"type":"string"}},
     {"alternate_names":{"maxItems":100,"type":"array"},"alternate_names.*":{"maxLength":255,"required":true,"type":"string"},"country_id":{"min":1,"required":true,"type":"integer"},"description":{"maxLength":2000,"nullable":true,"type":"string"},"is_active":{"type":"boolean"},"is_capital":{"type":"boolean"},"is_regional_capital":{"type":"boolean"},"labels":{"maxItems":40,"type":"array"},"labels.*":{"maxLength":255,"required":true,"type":"string"},"latitude":{"max":90,"min":-90,"nullable":true,"type":"numeric"},"locale":{"nullable":true,"type":"string"},"longitude":{"max":180,"min":-180,"nullable":true,"type":"numeric"},"name":{"maxLength":255,"required":true,"type":"string"},"native_name":{"maxLength":255,"nullable":true,"type":"string"},"population":{"min":0,"nullable":true,"type":"integer"},"region_id":{"min":1,"nullable":true,"type":"integer"},"sort_order":{"max":100000,"min":0,"type":"integer"},"timezone":{"nullable":true},"type":{"required":true,"type":"string"}},
@@ -636,9 +637,9 @@ const routes: Readonly<Record<string, number>> = {
     "taxonomy.industries.index": 47,
     "taxonomy.professions.categories": 225,
     "taxonomy.professions.certifications": 225,
-    "taxonomy.professions.index": 47,
+    "taxonomy.professions.index": 226,
     "taxonomy.professions.related": 225,
-    "taxonomy.professions.search": 47,
+    "taxonomy.professions.search": 226,
     "taxonomy.professions.show": 225,
     "taxonomy.professions.skills": 225,
     "taxonomy.professions.specializations": 225,
@@ -648,48 +649,48 @@ const routes: Readonly<Record<string, number>> = {
 const variants: Readonly<Record<string, Record<string, Record<string, number>>>> = {
     "audience.admin.geography.store": {
         "kind": {
-            "countries": 226,
-            "regions": 227,
-            "cities": 228
+            "countries": 227,
+            "regions": 228,
+            "cities": 229
         }
     },
     "audience.admin.geography.update": {
         "kind": {
-            "countries": 229,
-            "regions": 230,
-            "cities": 231
+            "countries": 230,
+            "regions": 231,
+            "cities": 232
         }
     },
     "audience.admin.seo.preview": {
         "section": {
-            "settings": 232,
-            "templates": 233,
-            "metadata": 234,
-            "landings": 235,
-            "redirects": 236
+            "settings": 233,
+            "templates": 234,
+            "metadata": 235,
+            "landings": 236,
+            "redirects": 237
         }
     },
     "audience.admin.seo.publication": {
         "operation": {
-            "publish": 237
+            "publish": 238
         }
     },
     "audience.admin.seo.store": {
         "section": {
-            "settings": 238,
-            "templates": 239,
-            "metadata": 240,
-            "landings": 241,
-            "redirects": 242
+            "settings": 239,
+            "templates": 240,
+            "metadata": 241,
+            "landings": 242,
+            "redirects": 243
         }
     },
     "audience.admin.seo.update": {
         "section": {
-            "settings": 238,
-            "templates": 239,
-            "metadata": 240,
-            "landings": 241,
-            "redirects": 242
+            "settings": 239,
+            "templates": 240,
+            "metadata": 241,
+            "landings": 242,
+            "redirects": 243
         }
     }
 };

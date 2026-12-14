@@ -74,11 +74,20 @@ $jobAmount = ['type' => 'string', 'pattern' => '^(?:0|[1-9][0-9]{0,8})(?:[.][0-9
     'description' => 'Точная сумма в основных денежных единицах. Требует salary_currency и salary_period.'];
 $jobFlags = array_fill_keys(['experience_required', 'driving_license_required', 'access_to_own_car', 'has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new', 'business_travel_required'],
     ['type' => 'integer', 'enum' => [0, 1]]);
+$paths = array_fill_keys(['category_ids[]', 'subcategory_ids[]'], ['type' => 'array', 'uniqueItems' => true, 'items' => $id]);
+$references = [
+    ...$boundedPage, 'locale' => $text(42), 'parent_id' => $id,
+    ...array_fill_keys(['include_narrower', 'include_paths', 'catalog'], ['type' => 'integer', 'enum' => [0, 1]]),
+    'ids[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
+    'codes[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $text(80)],
+    'q' => [...$text(100), 'description' => 'Поиск по коду, основному названию и его переводам.'],
+    'category_ids[]' => [...$paths['category_ids[]'], 'description' => 'Только для профессий. Идентификаторы категорий вакансий.'],
+    'subcategory_ids[]' => [...$paths['subcategory_ids[]'], 'description' => 'Только для профессий. Ветви уточняют выбор внутри своих категорий.'],
+];
 $jobLists = [
-    ...array_fill_keys(['category_ids[]', 'subcategory_ids[]'],
-        ['type' => 'array', 'uniqueItems' => true, 'items' => $id]),
-    ...array_fill_keys(['profession_ids[]', 'certifications[]'],
-        ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id]),
+    ...$paths,
+    'profession_ids[]' => ['type' => 'array', 'uniqueItems' => true, 'items' => $id],
+    'certifications[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
     'skills[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
     'languages[]' => ['type' => 'array', 'maxItems' => 12, 'uniqueItems' => true, 'items' => $text(20)],
     'benefits[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $text(80)],
@@ -200,10 +209,9 @@ return [
     'audience.admin.translation-workspace.dictionaries.history' => [...$page, 'locale' => $text(42)],
     'audience.admin.translation-workspace.machine.index' => [...$page, 'locale' => $text(42)],
     'audience.admin.content.revisions' => $page,
-    'audience.public.references.index' => [...$boundedPage, 'locale' => $text(42), 'parent_id' => $id,
-        'include_narrower' => ['type' => 'integer', 'enum' => [0, 1]],
-        'ids[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
-        'q' => [...$text(100), 'description' => 'Поиск по коду, основному названию и его переводам.']],
+    'audience.public.references.index' => $references,
+    'taxonomy.professions.index' => $references,
+    'taxonomy.professions.search' => $references,
     'audience.public.references.professions.recommendations' => ['locale' => $text(42), 'specialization_id' => $id],
     'audience.admin.references.index' => [...$boundedPage, 'q' => $text(100)],
     'audience.public.translations.show' => [

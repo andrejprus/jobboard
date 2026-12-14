@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-23",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 2.3 versiją. Darbo paieškos filtruose bakstelėkite „Profesija“. Atsivėrusiame lange galite ieškoti pagal pavadinimą ir pažymėti kelias profesijas."
+                },
+                {
                     "id": "android-release-22",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 2.2 versiją. Atverkite darbo paieškos filtrus. Vietų skaičių žymi žmonių piktograma, o savaitės darbo valandas – laikrodis."

@@ -97,16 +97,20 @@ test('phone drawer keeps focus and filters when a nested category search closes'
     expect(new URL(page.url()).searchParams.has('category_ids[]')).toBe(false);
 });
 
-test('location search remains quiet until a query and company categories expand with the registry key', async ({ page }) => {
+test('location focus lists countries without duplicate guidance and company categories expand with the registry key', async ({ page }) => {
     await page.goto('/?lang=en');
     const location = page.locator('.location-search-panel input[role="combobox"]').first();
     await location.focus();
+    await expect(location).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('option', { name: 'Lithuania', exact: true })).toBeVisible();
+    await expect(page.locator('[data-live-guidance]:visible')).toHaveCount(0);
+    await location.press('Escape');
     await expect(location).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('.form-option-panel:visible, [data-live-guidance]:visible')).toHaveCount(0);
+    await expect(page.locator('.form-option-panel:visible')).toHaveCount(0);
     await location.fill('V');
-    await expect(location).toHaveAttribute('aria-expanded', 'false');
+    await expect(location).toHaveAttribute('aria-expanded', 'true');
     await location.fill('Viln');
-    await expect(page.getByRole('option').first()).toBeVisible();
+    await expect(page.getByRole('option', { name: /^Vilnius,/u })).toBeVisible();
     await page.goto('/companies?lang=en');
     await page.locator('[aria-controls="company-directory-advanced"]').click();
     await page.locator('#company-filter-category_id').click();

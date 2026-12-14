@@ -43,7 +43,10 @@ export function activeFilterLabels(selection: SearchSelection, resolved: FilterL
         const values = selection[field];
         for (const value of Array.isArray(values) ? values : values ? [values] : []) {
             const key = `${field}:${value}` as const;
-            const label = resolved[key] ?? previous[key];
+            // A profession can move between the single field and the list as chips are added or removed.
+            const alternate: keyof FilterLabels = field === 'profession_id' ? `profession_ids:${value}`
+                : field === 'profession_ids' ? `profession_id:${value}` : key;
+            const label = resolved[key] ?? resolved[alternate] ?? previous[key] ?? previous[alternate];
             if (label) labels[key] = label;
         }
     }
@@ -99,7 +102,7 @@ function uniqueIds(...raw: (LocationQuery[string] | undefined)[]) {
 }
 
 const occupationLevels = ['category_id', 'subcategory_id'] as const;
-type OccupationLevel = typeof occupationLevels[number];
+type OccupationLevel = typeof taxonomyFields[number]['primary'];
 
 // Keep a legacy scalar path intact. If either level is a list, merge every spelling
 // into the list contract so the API does not also require a separate scalar match.
@@ -142,6 +145,12 @@ export function searchSelection(query: SearchInput): SearchSelection {
         if (values.length) filters[field] = values;
     }
     mergeOccupationLists(filters, query);
+    // Profession lists must not turn a single category path into a group selection.
+    const repeated = Array.isArray(query.profession_id) ? query.profession_id : undefined;
+    if (repeated || query['profession_id[]']) {
+        const values = uniqueIds(filters.profession_ids, repeated, query['profession_id[]']);
+        if (values.length) filters.profession_ids = values;
+    }
     for (const field of flagFilters) {
         if (['1', 'true'].includes(first(query, field))) filters[field] = '1';
     }
@@ -167,7 +176,7 @@ export function searchQuery(filters: SearchSelection, page = 1, preview?: string
 }
 
 const savedKeys = [...scalarFilters, ...listFilters, ...flagFilters, 'search', 'type', 'sort',
-    ...[...listFilters, ...occupationLevels].map((key) => key + '[]')];
+    ...[...listFilters, ...taxonomyFields.map(({ primary }) => primary)].map((key) => key + '[]')];
 
 export function savedSearchSelection(filters: Record<string, unknown>): SearchSelection {
     const query: LocationQuery = {};
@@ -189,11 +198,10 @@ export function savedSearchLocation(search: { id: number; filters: Record<string
 
 export function searchSignature(selection: Record<string, unknown>): string {
     const normalized = savedSearchSelection(selection);
-    for (const field of occupationLevels) {
-        const scalar = normalized[field];
-        if (!scalar) continue;
-        normalized[`${field}s`] = [scalar];
-        delete normalized[field];
+    for (const { field, primary } of taxonomyFields) {
+        if (!normalized[primary]) continue;
+        normalized[field] = selectedIds(normalized, primary);
+        delete normalized[primary];
     }
     for (const field of listFilters) normalized[field]?.sort();
     return JSON.stringify(normalized, savedKeys);
@@ -201,6 +209,17 @@ export function searchSignature(selection: Record<string, unknown>): string {
 
 export function withoutFilter(selection: SearchSelection, key: FilterKey, value?: string, parents?: Record<string, string>): SearchSelection {
     const next = { ...selection };
+    if (key === 'profession_id' || key === 'profession_ids') {
+        // Keep unresolved legacy codes separate until an explicit picker selection replaces them.
+        if (!selection.profession_code) {
+            const removed = key === 'profession_id' ? selection.profession_id : value;
+            const ids = key === 'profession_ids' && value === undefined ? uniqueIds(selection.profession_id)
+                : selectedIds(selection, 'profession_id').filter((id) => id !== removed);
+            return withProfessions(selection, ids);
+        }
+        delete next.specialization_id;
+    }
+    if ((key === 'category_ids' || key === 'subcategory_ids') && value && !selection[key]?.includes(value)) return next;
     if (key === 'subcategory_ids' && value && parents?.[value] && next.category_ids) {
         const parent = parents[value];
         if (!next.subcategory_ids?.some(id => id !== value && parents[id] === parent)) {
@@ -214,12 +233,13 @@ export function withoutFilter(selection: SearchSelection, key: FilterKey, value?
         if (branches.length) next.subcategory_ids = branches;
         else delete next.subcategory_ids;
     }
-    if (value !== undefined) {
-        const list = listFilters.find((field) => field === key);
-        const remaining = list && selection[list]?.filter((item) => item !== value);
-        if (list && remaining?.length) return { ...next, [list]: remaining };
+    const list = value === undefined ? undefined : listFilters.find((field) => field === key);
+    const remaining = list && selection[list]?.filter((item) => item !== value);
+    if (list && remaining?.length) next[list] = remaining;
+    else delete next[key];
+    if (key === 'category_ids' || key === 'subcategory_ids') {
+        return withOccupations(selection, next.category_ids ?? [], next.subcategory_ids ?? []);
     }
-    delete next[key];
     if (key === 'category_id' || key === 'category_key') {
         delete next.subcategory_id;
         delete next.subcategory_code;
@@ -228,7 +248,7 @@ export function withoutFilter(selection: SearchSelection, key: FilterKey, value?
         delete next.category_id;
         delete next.category_key;
     }
-    if (key === 'profession_id' || key === 'profession_code') delete next.specialization_id;
+    if (key === 'profession_code') delete next.specialization_id;
     if (key === 'country_code') delete next.region_id;
     if (key === 'country_code' || key === 'region_id') delete next.city_id;
     if (key === 'country_code' || key === 'region_id' || key === 'city_id') delete next.radius_km;
@@ -255,6 +275,19 @@ export function withSalaryUnits(selection: SearchSelection): SearchSelection {
 
 export function selectedIds(selection: SearchSelection, key: OccupationLevel): string[] {
     return uniqueIds(selection[`${key}s`], selection[key]);
+}
+
+export function withProfessions(selection: SearchSelection, ids: string[]): SearchSelection {
+    const next = { ...selection };
+    const values = uniqueIds(ids);
+    const previous = selectedIds(selection, 'profession_id');
+    delete next.profession_code;
+    delete next.profession_id;
+    delete next.profession_ids;
+    if (values.length !== 1 || previous.length !== 1 || values[0] !== previous[0]) delete next.specialization_id;
+    if (values.length === 1) next.profession_id = values[0];
+    else if (values.length) next.profession_ids = values;
+    return next;
 }
 
 export function professionParent(categories: string[], branches: string[], registryId: number | null): number | null {
@@ -286,9 +319,7 @@ export function withOccupations(selection: SearchSelection, categories: string[]
     if (!groups.category_ids.length) delete next.category_ids;
     if (!groups.subcategory_ids.length) delete next.subcategory_ids;
     for (const key of ['category_id', 'subcategory_id', 'category_key', 'subcategory_code'] as const) delete next[key];
-    if (changed && (groups.category_ids.length || groups.subcategory_ids.length)) {
-        for (const key of ['profession_id', 'profession_ids', 'profession_code', 'specialization_id'] as const) delete next[key];
-    }
+    if (changed && (groups.category_ids.length || groups.subcategory_ids.length)) return withProfessions(next, []);
     return next;
 }
 

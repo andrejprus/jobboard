@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "profession-search-window",
+                    "icon": "lucide:list-filter",
+                    "text": "Darbo paieškoje atverkite filtrą „Profesija“. Įveskite pavadinimą, pažymėkite vieną ar kelias profesijas ir pritaikykite filtrus. Pasirinkta šalis ir kategorija išliks."
+                },
+                {
                     "id": "page-breadcrumb-trails",
                     "icon": "lucide:map",
                     "text": "Kiekvieno puslapio viršuje matysite kelią nuo pradžios iki dabartinės vietos. Spustelėkite ankstesnio skyriaus pavadinimą, kad į jį grįžtumėte. Skyrius padės atpažinti piktogramos, o šalis – vėliavos."

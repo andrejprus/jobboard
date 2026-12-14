@@ -2426,7 +2426,19 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/jobs/components/ProfessionDialog.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/jobs/components/ProfessionLinks.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/ProfessionPicker.vue",
     "kind": "Модульный",
     "typed": true,
     "routes": []

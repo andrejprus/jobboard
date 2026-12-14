@@ -19479,7 +19479,6 @@
                         "required": false,
                         "schema": {
                             "type": "array",
-                            "maxItems": 20,
                             "uniqueItems": true,
                             "items": {
                                 "type": "integer",
@@ -25675,7 +25674,6 @@
                                     },
                                     "profession_ids": {
                                         "type": "array",
-                                        "maxItems": 20,
                                         "uniqueItems": true,
                                         "items": {
                                             "anyOf": [
@@ -26404,7 +26402,6 @@
                                     },
                                     "profession_ids": {
                                         "type": "array",
-                                        "maxItems": 20,
                                         "uniqueItems": true,
                                         "items": {
                                             "anyOf": [
@@ -40114,9 +40111,150 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 42
+                        }
+                    },
+                    {
+                        "name": "parent_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "include_narrower",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "include_paths",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "catalog",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        }
+                    },
+                    {
+                        "name": "codes[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "string",
+                                "maxLength": 80
+                            }
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "description": "Поиск по коду, основному названию и его переводам."
+                        }
+                    },
+                    {
+                        "name": "category_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Только для профессий. Идентификаторы категорий вакансий."
+                        }
+                    },
+                    {
+                        "name": "subcategory_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Только для профессий. Ветви уточняют выбор внутри своих категорий."
+                        }
                     }
                 ],
-                "description": "Профессии с учётом видимости родительских записей и языка.",
+                "description": "Профессии с учётом видимости родительских записей и языка. Фильтры category_ids[] и subcategory_ids[] учитывают основные и дополнительные связи.",
                 "responses": {
                     "200": {
                         "description": "Операция выполнена.",
@@ -40183,9 +40321,150 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 42
+                        }
+                    },
+                    {
+                        "name": "parent_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "include_narrower",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "include_paths",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "catalog",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        }
+                    },
+                    {
+                        "name": "codes[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "string",
+                                "maxLength": 80
+                            }
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "description": "Поиск по коду, основному названию и его переводам."
+                        }
+                    },
+                    {
+                        "name": "category_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Только для профессий. Идентификаторы категорий вакансий."
+                        }
+                    },
+                    {
+                        "name": "subcategory_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Только для профессий. Ветви уточняют выбор внутри своих категорий."
+                        }
                     }
                 ],
-                "description": "Поиск q по переводу, варианту названия, специализации, коду или идентификатору ESCO. В ответе доступны подходящие ветви.",
+                "description": "Поиск q по переводу, варианту названия, специализации, коду или идентификатору ESCO. В ответе доступны подходящие ветви с учётом category_ids[] и subcategory_ids[].",
                 "responses": {
                     "200": {
                         "description": "Операция выполнена.",
@@ -44041,7 +44320,6 @@
                         "required": false,
                         "schema": {
                             "type": "array",
-                            "maxItems": 20,
                             "uniqueItems": true,
                             "items": {
                                 "type": "integer",
@@ -45013,6 +45291,30 @@
                         }
                     },
                     {
+                        "name": "include_paths",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "catalog",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
                         "name": "ids[]",
                         "in": "query",
                         "required": false,
@@ -45027,6 +45329,20 @@
                         }
                     },
                     {
+                        "name": "codes[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "string",
+                                "maxLength": 80
+                            }
+                        }
+                    },
+                    {
                         "name": "q",
                         "in": "query",
                         "required": false,
@@ -45037,10 +45353,38 @@
                         }
                     },
                     {
+                        "name": "category_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Только для профессий. Идентификаторы категорий вакансий."
+                        }
+                    },
+                    {
+                        "name": "subcategory_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Только для профессий. Ветви уточняют выбор внутри своих категорий."
+                        }
+                    },
+                    {
                         "$ref": "#/components/parameters/IfNoneMatch"
                     }
                 ],
-                "description": "Активные записи выбранной локали. Поиск q принимает название, синоним, транслитерацию или код. parent_id задаёт ветвь, catalog=1 ограничивает список каталогом LPK. Для восстановления выбора передайте до 20 ids[] либо codes[]. Размер страницы от 1 до 50.",
+                "description": "Активные записи выбранной локали. Поиск q принимает название, синоним, транслитерацию или код. Для профессий category_ids[] и subcategory_ids[] задают те же группы, что и в поиске вакансий. parent_id задаёт ветвь, catalog=1 ограничивает список каталогом LPK. Для восстановления выбора передайте до 20 ids[] либо codes[]. Размер страницы от 1 до 50.",
                 "responses": {
                     "200": {
                         "description": "Операция выполнена.",
@@ -45177,6 +45521,30 @@
                         }
                     },
                     {
+                        "name": "include_paths",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "catalog",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
                         "name": "ids[]",
                         "in": "query",
                         "required": false,
@@ -45191,6 +45559,20 @@
                         }
                     },
                     {
+                        "name": "codes[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 20,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "string",
+                                "maxLength": 80
+                            }
+                        }
+                    },
+                    {
                         "name": "q",
                         "in": "query",
                         "required": false,
@@ -45201,10 +45583,38 @@
                         }
                     },
                     {
+                        "name": "category_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Только для профессий. Идентификаторы категорий вакансий."
+                        }
+                    },
+                    {
+                        "name": "subcategory_ids[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Только для профессий. Ветви уточняют выбор внутри своих категорий."
+                        }
+                    },
+                    {
                         "$ref": "#/components/parameters/IfNoneMatch"
                     }
                 ],
-                "description": "Активные записи выбранной локали. Поиск q принимает название, синоним, транслитерацию или код. parent_id задаёт ветвь, catalog=1 ограничивает список каталогом LPK. Для восстановления выбора передайте до 20 ids[] либо codes[]. Размер страницы от 1 до 50.",
+                "description": "Активные записи выбранной локали. Поиск q принимает название, синоним, транслитерацию или код. Для профессий category_ids[] и subcategory_ids[] задают те же группы, что и в поиске вакансий. parent_id задаёт ветвь, catalog=1 ограничивает список каталогом LPK. Для восстановления выбора передайте до 20 ids[] либо codes[]. Размер страницы от 1 до 50.",
                 "responses": {
                     "200": {
                         "description": "Заголовки выбранного представления.",

@@ -4,7 +4,6 @@ import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { jobReferences } from '../utils/jobReferences';
-import type { PublicReferenceEntry } from '@/types/openapi.generated';
 import { JobDateFilter, JobScheduleType } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormCurrencyInput from '@/components/forms/FormCurrencyInput.vue';
@@ -24,11 +23,12 @@ import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 import { usePlatformUi } from '@/composables/usePlatformUi';
+import ProfessionPicker from './ProfessionPicker.vue';
 import JobFilterLookup from './JobFilterLookup.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
 import {
-    defaultSalarySearch, fieldLabels, isSalarySort, jobSearchFilterFormId, payModelLabels, payPeriods, professionParent, salaryAmount, sameFilter, sameSidebarFilters, scalarFilters,
-    searchSelection, selectedIds, taxonomyFields, withLocation, withOccupations, withoutFilter, withProfession, withSalaryUnits,
+    defaultSalarySearch, fieldLabels, isSalarySort, jobSearchFilterFormId, payModelLabels, payPeriods, salaryAmount, sameFilter, sameSidebarFilters, scalarFilters,
+    searchSelection, selectedIds, taxonomyFields, withLocation, withOccupations, withoutFilter, withProfessions, withSalaryUnits,
     type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection,
 } from '../utils/searchFilters';
 
@@ -49,11 +49,9 @@ const filterForm = useTemplateRef<InstanceType<typeof UiForm>>('filterForm');
 const draft = ref<SearchSelection>({ ...props.filters });
 const { messages, id: errorId } = useFieldValidation(() => props.errors);
 const fieldError = (field: FilterKey) => sameFilter(draft.value[field], props.filters[field]) ? messages(field) : [];
-const parentId = ref<number | null>(null);
 const locationFields = ['country_code', 'region_id', 'city_id', 'country', 'city', 'location'] as const;
 const groupFields = {
-    basics: ['min_openings', 'max_weekly_hours', 'workload_percent', 'category_id', 'subcategory_id', 'employment_type', 'work_mode', 'schedule_type', 'contract_type', 'profession_id', 'specialization_id', 'company_id'],
-    occupations: taxonomyFields.map(({ field }) => field),
+    basics: ['min_openings', 'max_weekly_hours', 'workload_percent', 'category_id', 'subcategory_id', 'employment_type', 'work_mode', 'schedule_type', 'contract_type', 'category_ids', 'subcategory_ids', 'profession_id', 'profession_ids', 'specialization_id', 'company_id'],
     location: [...locationFields, 'radius_km', 'relocation', 'visa_sponsorship', 'business_travel_required'],
     salary: ['salary_type', 'salary_currency', 'salary_period', 'salary_min', 'salary_max', 'has_salary'],
     qualifications: ['experience_required', 'driving_license_required', 'access_to_own_car', 'experience_level', 'education_level', 'skills', 'certifications', 'languages', 'benefits'],
@@ -65,7 +63,6 @@ const openGroups = ref<FilterGroup[]>([]);
 const visibleGroups = computed(() => groupNames.filter((group) => group !== 'salary' || platform.settings.ui_search_salary));
 const groupPresentation = {
     basics: { label: 'common.ui.vacancy-details', icon: 'briefcase' },
-    occupations: { label: 'jobs.search.occupationGroups', icon: 'category' },
     location: { label: 'geography.location', icon: 'location' },
     salary: { label: 'jobForm.ui.salary', icon: 'currency' },
     qualifications: { label: 'jobs.search.qualifications', icon: 'skills' },
@@ -99,6 +96,7 @@ const fieldControls: Partial<Record<FilterKey, string>> = {
     subcategory_id: 'category', subcategory_ids: 'category', subcategory_code: 'category',
     country_code: 'job-search-location', region_id: 'job-search-location-region', city_id: 'job-search-location-city',
     skills: 'job-search-skills',
+    profession_id: 'job-search-profession', profession_ids: 'job-search-profession',
 };
 // Wait for the accordion and any lazy drawer to be mounted before moving focus.
 watch([filterForm, () => props.errors], ([form, errors], _, onCleanup) => {
@@ -146,7 +144,7 @@ const location = computed(() => ({ country: draft.value.country_code ?? null, re
 
 const categoryIds = computed(() => selectedIds(draft.value, 'category_id'));
 const branchIds = computed(() => selectedIds(draft.value, 'subcategory_id'));
-const branchParent = computed(() => professionParent(categoryIds.value, branchIds.value, parentId.value));
+const professionIds = computed(() => selectedIds(draft.value, 'profession_id'));
 const employment = computed({ get: () => draft.value.employment_type ?? '', set: (value) => { draft.value.employment_type = normalized(value); } });
 const mode = computed({ get: () => draft.value.work_mode ?? '', set: (value) => { draft.value.work_mode = normalized(value); } });
 const catalog = (enabled: () => boolean, kind: string, valueKey: 'code' | 'id' = 'code') =>
@@ -268,15 +266,21 @@ function setCatalog(selection: { employment?: string; mode?: string }) {
 
 function resolveOccupations(selection: OccupationSelection) {
     if (selection.subcategoryParents) emit('parents', selection.subcategoryParents);
-    parentId.value = selection.categories.length === 1 ? selection.category?.registry_id ?? null : null;
     recordLabel('category_id', draft.value.category_id && selection.categoryLabels[draft.value.category_id]);
     recordLabel('subcategory_id', draft.value.subcategory_id && selection.subcategoryLabels[draft.value.subcategory_id]);
     groupLabels.value.category_ids = selection.categoryLabels;
     groupLabels.value.subcategory_ids = selection.subcategoryLabels;
 }
 
-function chooseProfession(entry?: PublicReferenceEntry) {
-    draft.value = withProfession(draft.value, entry);
+function resolveProfessions(names: Record<string, string>) {
+    groupLabels.value.profession_ids = names;
+    recordLabel('profession_id', draft.value.profession_id && names[draft.value.profession_id]);
+}
+
+function applyProfessions(ids: string[], names: Record<string, string>) {
+    draft.value = withProfessions(draft.value, ids);
+    resolveProfessions(names);
+    emit('apply', selection.value);
 }
 
 function updateLocation(selection: Parameters<typeof withLocation>[1]) {
@@ -353,23 +357,16 @@ watch(selection, (next) => emit('draft', next));
                         :name="field" :label="t(fieldLabels[field])" :error="fieldError(field)">
                         <FormInput v-model="draft[field]" inputmode="numeric" pattern="[0-9]+" />
                     </FormField>
-                    <JobFilterLookup :model-value="draft.profession_id" @selection="chooseProfession" :parent-id="branchParent" id="job-search-profession" name="profession_id" kind="professions" :label="t(fieldLabels.profession_id)"
-                        :error="fieldError('profession_id')" @label="recordLabel('profession_id', $event)" />
+                    <FormField icon="briefcase" id="job-search-profession" :name="draft.profession_ids?.length ? 'profession_ids' : 'profession_id'" :label="t(fieldLabels.profession_id)"
+                        :error="[...fieldError('profession_id'), ...fieldError('profession_ids')]">
+                        <ProfessionPicker :selected="professionIds" :category-ids="categoryIds" :subcategory-ids="branchIds"
+                            @apply="applyProfessions" @resolved="resolveProfessions" />
+                    </FormField>
                     <JobFilterLookup v-if="draft.profession_id || draft.specialization_id" v-model="draft.specialization_id"
                         id="job-search-specialization" name="specialization_id" kind="positions" :parent-id="Number(draft.profession_id) || null"
                         :label="t(fieldLabels.specialization_id)" :error="fieldError('specialization_id')" @label="recordLabel('specialization_id', $event)" />
                     <JobFilterLookup v-model="draft.company_id" id="job-search-company" name="company_id" kind="companies" :label="t(fieldLabels.company_id)"
                         :error="fieldError('company_id')" @label="recordLabel('company_id', $event)" />
-                </div>
-            </template>
-            <template #occupations>
-                <div class="job-filter-fields" data-filter-group="occupations">
-                    <p class="text-sm text-secondary">{{ t('jobs.search.occupationGroupsHint') }}</p>
-                    <FormField v-for="{ field, primary, kind } in taxonomyFields.filter(item => item.kind === 'professions')" :key="field" :name="field" :id="'job-search-' + field"
-                        :icon="fieldIcon(kind, 'search')" :label="t(fieldLabels[field])" :error="fieldError(field)">
-                        <FormReferenceLookup multiple :model-value="draft[field] ?? []" :kind="kind" :exclude="draft[primary] ? [draft[primary]] : []"
-                            @update:model-value="draft[field] = Array.isArray($event) ? $event : []" @labels="groupLabels[field] = $event" />
-                    </FormField>
                 </div>
             </template>
             <template #location>

@@ -35,29 +35,32 @@ test('occupation search resolves shared codes, keeps multiple professions, and r
     const { data } = await lpkPaths(page.request);
     await page.goto('/jobs?lang=en&category_key=technology&subcategory_code=2512&profession_code=251203');
     await expect.poll(() => new URL(page.url()).searchParams.get('profession_id')).toBe(String(data.profession.id));
-    await expect(page.locator('#job-search-profession')).toHaveValue('Software developer');
-    const toggle = page.getByRole('button', { name: 'More occupations and categories' });
-    await toggle.click();
-    const group = page.locator('[data-filter-group=occupations]');
-    const roles = group.locator('#job-search-profession_ids');
+    const trigger = page.getByTestId('profession-picker-open');
+    const picker = page.getByTestId('profession-picker');
+    await expect(trigger).toContainText('Software developer');
+    await trigger.click();
     for (const [code, label] of [['251202', 'Software engineer'], ['251201', 'Computer systems engineer']]) {
-        await roles.fill(code);
-        await page.getByRole('option', { name: label, exact: true }).click();
-        await roles.press('Escape');
+        await picker.getByRole('searchbox').fill(code);
+        await picker.getByRole('checkbox', { name: label, exact: true }).check();
     }
-    await page.getByRole('button', { name: 'Apply filters' }).click();
+    await page.getByTestId('profession-apply').click();
     const values = () => new URL(page.url()).searchParams.getAll('profession_ids[]');
-    await expect.poll(values).toHaveLength(2);
+    await expect.poll(values).toHaveLength(3);
     const chosen = values();
+    expect(chosen).toContain(String(data.profession.id));
     await page.reload();
-    await expect(group).toContainText('Software engineer');
-    await expect(group).toContainText('Computer systems engineer');
+    await trigger.click();
+    const selected = picker.locator('.form-chip-list');
+    for (const name of ['Software developer', 'Software engineer', 'Computer systems engineer']) await expect(selected).toContainText(name);
+    await page.keyboard.press('Escape');
     const changeLanguage = page.getByTestId('interface-language');
     await selectInterfaceLanguage(changeLanguage, 'ru');
-    await expect(group).toContainText('Инженер по программному обеспечению');
-    await expect(group).toContainText('Инженер по компьютерным системам');
+    await trigger.click();
+    for (const name of ['Разработчик программного обеспечения', 'Инженер по программному обеспечению', 'Инженер по компьютерным системам']) {
+        await expect(selected).toContainText(name);
+    }
     expect(values()).toEqual(chosen);
-    await expect(page.locator('#job-search-profession')).toHaveValue('Разработчик программного обеспечения');
+    await page.keyboard.press('Escape');
     await expect(page.getByTestId('job-card').filter({ hasText: 'Search Fixture Engineer' })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('profession-groups.png') });
     expect(await horizontalOverflow(page)).toBe(0);

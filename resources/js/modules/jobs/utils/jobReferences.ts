@@ -4,7 +4,7 @@ import type { PublicReferenceEntry } from '@/types/openapi.generated';
 // Keep each URL within the reference endpoint's page size while resolving the entire selection.
 const pageSize = 20;
 
-export async function jobReferences(kind: 'certifications' | 'skills' | 'subcategories', selection: (number | string)[], locale: string, signal: AbortSignal) {
+export async function jobReferences(kind: 'certifications' | 'professions' | 'skills' | 'subcategories', selection: (number | string)[], locale: string, signal: AbortSignal) {
     const rows: PublicReferenceEntry[] = [];
     const unique = [...new Set(selection)];
     for (let offset = 0; offset < unique.length && !signal.aborted; offset += pageSize) {
