@@ -23,6 +23,7 @@ const control = useFormControl(props);
 const { id, loading } = control;
 const choices = ref([]);
 const pending = ref(false);
+defineExpose({ optionsLoading: pending });
 const error = ref('');
 const revision = ref(0);
 const locale = computed(() => props.locale || language.current);

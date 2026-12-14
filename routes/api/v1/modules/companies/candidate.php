@@ -9,5 +9,6 @@ Route::get('/companies', [DiscoveryController::class, 'companies'])->name('compa
 
 Route::get('/company-searches', [CompanySearchController::class, 'index'])->name('company-searches.index');
 Route::post('/company-searches', [CompanySearchController::class, 'store'])->name('company-searches.store');
+Route::patch('/company-searches/{id}', [CompanySearchController::class, 'renameSearch'])->where(RouteId::constraints('id'))->name('company-searches.rename');
 Route::delete('/company-searches/{id}', [CompanySearchController::class, 'destroy'])
     ->where(RouteId::constraints('id'))->name('company-searches.delete');

@@ -49,4 +49,11 @@ test('employer uploads a real PDF from the company documents section', async ({ 
     await documents.locator('button[type="submit"]').click();
     await jsonFrom(await saved, 201);
     await expect(documents.getByRole('link', { name: 'Demo recruitment brochure', exact: true })).toBeVisible();
+    await documents.getByRole('button', { name: 'Rename document · Demo recruitment brochure', exact: true }).click();
+    const title = 'Recruitment brochure ' + Date.now();
+    await documents.locator('[data-test="editable-input"]').fill(title);
+    await documents.locator('[data-test="editable-save"]').click();
+    await expect(documents.getByRole('link', { name: title, exact: true })).toBeVisible();
+    await page.reload();
+    await expect(documents.getByRole('link', { name: title, exact: true })).toBeVisible();
 });

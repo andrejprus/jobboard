@@ -45,6 +45,7 @@ final class RestrictionsTest extends TestCase
             'resources/js/services/write.ts' => ['operation.simulated', 'const save = () => Promise.resolve({ success: true });'],
             'resources/js/Bad.vue' => ['control.dead', '<template><UiButton @click="() => {}">OK</UiButton></template>'],
             'resources/js/Absent.vue' => ['control.dead', '<template><button>Delete</button></template>'],
+            'resources/js/NoEdit.vue' => ['control.dead', '<script setup>import { EditableEditTrigger } from "reka-ui"</script><template><EditableEditTrigger><UiButton>Edit</UiButton></EditableEditTrigger></template>'],
             'resources/js/NoDelegate.vue' => ['control.dead', '<template><AlertDialogAction as-child><UiButton>OK</UiButton></AlertDialogAction></template>'],
             'resources/js/NoChild.vue' => ['control.dead', '<script setup>import { AlertDialogAction } from "reka-ui"</script><template><AlertDialogAction><UiButton>OK</UiButton></AlertDialogAction></template>'],
             'resources/js/Link.vue' => ['control.dead', '<template><UiLink href="#">Open</UiLink></template>'],
@@ -81,7 +82,7 @@ final class RestrictionsTest extends TestCase
             'resources/js/modules/accounts/tests/form.test.js' => 'const isDemo = true;',
             'resources/js/modules/accounts/form.ts' => 'const account = "https://jobboard.test"; // Never set is_demo',
             'resources/js/modules/account/Editor.vue' => <<<'VUE'
-                <script setup>import { AlertDialogCancel as Cancel } from "reka-ui"</script>
+                <script setup>import { EditableCancelTrigger as Cancel } from "reka-ui"</script>
                 <template>
                     <UiForm @submit="store">
                         <FormInput :placeholder="t('forms.placeholder')" />

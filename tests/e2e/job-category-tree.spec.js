@@ -321,7 +321,7 @@ test('localized aliases enter search immediately and an administrator can retire
     await role.getByRole('button', { name: 'Edit', exact: true }).and(role.getByTitle('Backend developer', { exact: true })).click();
     const aliases = page.getByRole('region', { name: 'Alternative titles' });
     await aliases.getByRole('button', { name: 'Alternative titles' }).click();
-    const term = 'Connected services developer ' + browserName;
+    const term = 'Connected services developer ' + testInfo.project.name + ' ' + Date.now();
     const search = async () => {
         const path = '/api/v1/professions/search?locale=en&q=' + encodeURIComponent(term);
         const response = await page.request.get(path);
@@ -329,14 +329,20 @@ test('localized aliases enter search immediately and an administrator can retire
         return (await response.json()).data.map((entry) => entry.code);
     };
     expect(await search()).toEqual([]);
-    await aliases.locator('#occupation-alias-name').fill(term);
+    const original = 'Temporary services developer ' + testInfo.project.name + ' ' + Date.now();
+    await aliases.locator('#occupation-alias-name').fill(original);
     await aliases.getByRole('button', { name: 'Add entry', exact: true }).click();
-    await expect(aliases.getByRole('status')).toContainText('Alternative title saved.');
+    await expect(aliases.getByRole('status').filter({ hasText: 'Alternative title saved.' })).toBeVisible();
+    await aliases.getByRole('button', { name: 'Rename · ' + original }).click();
+    const field = aliases.locator('[data-test="editable-input"]');
+    await field.fill(term);
+    await field.press('Enter');
+    await expect(aliases.getByRole('button', { name: 'Rename · ' + term })).toBeVisible();
     expect(await search()).toEqual(['backend-developer']);
     const row = aliases.getByRole('listitem').filter({ hasText: term });
     await expect(row).toContainText('Alternative title · Active');
     await row.getByRole('button', { name: 'Edit · ' + term }).click();
-    await aliases.getByRole('checkbox', { name: 'Status Active', exact: true }).uncheck();
+    await aliases.getByRole('checkbox', { name: 'Status', exact: true }).uncheck();
     await aliases.getByRole('button', { name: 'Save entry', exact: true }).click();
     await expect(row).toContainText('Alternative title · Inactive');
     expect(await search()).toEqual([]);

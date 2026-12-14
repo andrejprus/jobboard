@@ -63,6 +63,7 @@ const additionalGroups: Readonly<Record<string, readonly string[] | undefined>> 
     'candidate.offers': ['media'],
     'employer.applications.show': ['media'],
     'employer.interviews': ['media'],
+    'employer.company': ['media'],
     'employer.calendar': ['media'],
     'employer.tasks': ['media'],
     'employer.talent-pool': ['media'],

@@ -3,6 +3,7 @@ import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { FormCheckbox, FormField, FormInput, FormSelect } from '@/components/forms';
 import UiRegion from '@/components/layouts/UiRegion.vue';
+import FormEditable from '@/components/forms/FormEditable.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -24,7 +25,7 @@ const locale = ref(language.current);
 const locales = computed(() => language.languages.map(({ code }) => ({ value: code, label: displayName(language.current, 'language', code) })));
 const typeName = (kind: string) => t('enums.occupation_alias_kind.' + kind + '.label');
 const kinds = computed(() => Object.values(OccupationAliasKind).map((value) => ({ value, label: typeName(value) })));
-const { result, loading, readError, refresh, saveAlias, saving } = useOccupationAliases(props.entry, enabled, locale, page);
+const { result, loading, readError, refresh, saveAlias, renameAlias, saving } = useOccupationAliases(props.entry, enabled, locale, page);
 const original = shallowRef<AdminOccupationAlias>();
 const name = ref('');
 const kind = ref<OccupationAliasKind>(OccupationAliasKind.Alternative);
@@ -37,8 +38,9 @@ const validation = useFieldValidation(errors);
 const saved = ref(false);
 const message = ref('');
 const editing = computed(() => Boolean(original.value || name.value || !active.value || kind.value !== OccupationAliasKind.Alternative));
-const locked = computed(() => props.disabled || saving.value);
-watch(() => saving.value || editing.value, (value) => emit('locked', value));
+const inline = ref<number>();
+const locked = computed(() => props.disabled || saving.value || inline.value != null);
+watch(() => saving.value || editing.value || inline.value != null, (value) => emit('locked', value));
 watch(locale, () => { page.value = 1; reset(); });
 
 function reset(item?: AdminOccupationAlias) {
@@ -120,7 +122,15 @@ async function save() {
                 <ul role="list" class="divide-y divide-subtle">
                     <li v-for="alias in result.data" :key="alias.id" class="ui-split py-2">
                         <div class="min-w-0 flex-1 wrap-anywhere">
-                            <p :lang="alias.locale" dir="auto" class="font-medium text-strong">{{ alias.name }}</p>
+                            <FormEditable name="name" icon="jobs" :model-value="alias.name" :maxlength="500" required
+                                :label="t('common.ui.name')" :edit-label="t('components.editable.rename')" :readonly="alias.source !== 'editor'"
+                                :disabled="editing || (locked && inline !== alias.id)" validation-route="audience.admin.taxonomy.aliases.update"
+                                :validation-route-params="{ entry, synonym: alias.id }" :save="(value: string) => renameAlias(alias, value)"
+                                @editing="inline = $event ? alias.id : undefined; if ($event) reset()" @saved="saved = true">
+                                <template #preview="{ value }">
+                                    <p :lang="alias.locale" dir="auto" class="font-medium text-strong">{{ value }}</p>
+                                </template>
+                            </FormEditable>
                             <p class="text-sm text-secondary">{{ typeName(alias.kind) }} · {{ t(alias.active ? 'admin.references.active' : 'admin.references.inactive') }}</p>
                         </div>
                         <UiButton icon="edit" variant="secondary" type="button" size="sm" :disabled="locked || editing"

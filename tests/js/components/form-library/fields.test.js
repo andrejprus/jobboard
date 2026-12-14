@@ -7,7 +7,7 @@ import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 
 const expected = ['LocationSelector', 'InputGroup', 'InputActionButton', ...[
     'Field', 'Group', 'Label', 'Description', 'Error', 'ErrorSummary', 'Input', 'Textarea', 'Select',
-    'Autocomplete', 'Combobox', 'MultiSelect', 'Checkbox', 'CheckboxGroup', 'RadioGroup', 'Switch', 'DatePicker', 'DateRangePicker',
+    'Autocomplete', 'Combobox', 'Editable', 'MultiSelect', 'Checkbox', 'CheckboxGroup', 'RadioGroup', 'Switch', 'DatePicker', 'DateRangePicker',
     'TimePicker', 'PhoneInput', 'EmailInput', 'PasswordInput', 'NumberInput', 'CurrencyInput',
     'SalaryRange', 'FileUpload', 'ImageUpload', 'RichTextEditor', 'TagInput', 'SkillsSelect',
     'LanguageSelect', 'LocationSelect', 'SearchInput', 'Stepper',

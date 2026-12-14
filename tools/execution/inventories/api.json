@@ -4130,6 +4130,23 @@
     "schema": null
   },
   {
+    "uri": "/api/v1/candidate/company-searches/{id}",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "audience.candidate.company-searches.rename",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Candidate\\CompanySearchController@renameSearch",
+    "requests": [
+      "App\\Http\\Requests\\SavedSearches\\RenameSavedSearchRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\SavedSearches\\RenameSavedSearch",
+      "App\\Http\\Resources\\SavedSearches\\Candidate\\SavedSearchResource"
+    ],
+    "schema": "SavedJobSearchResponse"
+  },
+  {
     "uri": "/api/v1/candidate/dashboard",
     "methods": [
       "GET",
@@ -5204,6 +5221,23 @@
     "requests": [],
     "contracts": [],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/candidate/saved-searches/{id}",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "audience.candidate.saved-searches.rename",
+    "module": "saved-searches",
+    "handler": "App\\Http\\Controllers\\Candidates\\Candidate\\DiscoveryController@renameSearch",
+    "requests": [
+      "App\\Http\\Requests\\SavedSearches\\RenameSavedSearchRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\SavedSearches\\RenameSavedSearch",
+      "App\\Http\\Resources\\SavedSearches\\Candidate\\SavedSearchResource"
+    ],
+    "schema": "SavedJobSearchResponse"
   },
   {
     "uri": "/api/v1/candidate/saved-searches/{id}",
@@ -7084,6 +7118,23 @@
       "App\\Actions\\Candidates\\ManageCandidateWorkspace"
     ],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/employer/saved-searches/{search}",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "audience.employer.saved-searches.rename",
+    "module": "candidates",
+    "handler": "App\\Http\\Controllers\\Candidates\\CandidateWorkspaceController@renameSearch",
+    "requests": [
+      "App\\Http\\Requests\\Candidates\\RenameCandidateSearchRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Candidates\\RenameCandidateSearch",
+      "App\\Http\\Resources\\Candidates\\SavedCandidateSearchResource"
+    ],
+    "schema": "EmployerSavedSearchResponse"
   },
   {
     "uri": "/api/v1/employer/saved-searches/{search}",

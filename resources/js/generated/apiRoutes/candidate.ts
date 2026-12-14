@@ -11,6 +11,7 @@ export const audienceCandidateApply = (id: RouteKey) => `/v1/candidate/jobs/${se
 export const audienceCandidateCompaniesIndex = () => '/v1/candidate/companies' as const;
 export const audienceCandidateCompanySearchesDelete = (id: RouteKey) => `/v1/candidate/company-searches/${segment(id)}` as const;
 export const audienceCandidateCompanySearchesIndex = () => '/v1/candidate/company-searches' as const;
+export const audienceCandidateCompanySearchesRename = (id: RouteKey) => `/v1/candidate/company-searches/${segment(id)}` as const;
 export const audienceCandidateCompanySearchesStore = () => '/v1/candidate/company-searches' as const;
 export const audienceCandidateDashboard = () => '/v1/candidate/dashboard' as const;
 export const audienceCandidateFavoritesDelete = (id: RouteKey) => `/v1/candidate/favorites/${segment(id)}` as const;
@@ -75,6 +76,7 @@ export const audienceCandidateResumesVersionsStore = (id: RouteKey) => `/v1/cand
 export const audienceCandidateSavedMatchesIndex = () => '/v1/candidate/saved-matches' as const;
 export const audienceCandidateSavedSearchesDelete = (id: RouteKey) => `/v1/candidate/saved-searches/${segment(id)}` as const;
 export const audienceCandidateSavedSearchesIndex = () => '/v1/candidate/saved-searches' as const;
+export const audienceCandidateSavedSearchesRename = (id: RouteKey) => `/v1/candidate/saved-searches/${segment(id)}` as const;
 export const audienceCandidateSavedSearchesStore = () => '/v1/candidate/saved-searches' as const;
 export const audienceCandidateSavedSearchesUpdate = (id: RouteKey) => `/v1/candidate/saved-searches/${segment(id)}` as const;
 export const audienceCandidateSettingsShow = () => '/v1/candidate/settings' as const;

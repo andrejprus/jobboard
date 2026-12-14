@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Candidates\Candidate;
 
 use App\Actions\Candidates\UpdateSavedJobSearch;
+use App\Actions\SavedSearches\RenameSavedSearch;
+use App\Enums\SavedSearches\SavedSearchKind;
 use App\Http\Requests\Candidates\CandidateJobsPageRequest;
 use App\Http\Requests\Companies\SearchCompaniesRequest;
 use App\Http\Requests\Jobs\JobCardStatesRequest;
 use App\Http\Requests\Jobs\JobDiscoveryRequest;
+use App\Http\Requests\SavedSearches\RenameSavedSearchRequest;
 use App\Http\Requests\SavedSearches\SaveJobSearchRequest;
 use App\Http\Requests\Support\PageRequest;
 use App\Http\Resources\Candidates\Candidate\CompanyOptionResource;
@@ -100,6 +103,11 @@ class DiscoveryController
     public function updateSearch(JobDiscoveryRequest $request, int $id, UpdateSavedJobSearch $update): SavedSearchResource
     {
         return new SavedSearchResource($update->execute($request->user(), $id, $request->validated()));
+    }
+
+    public function renameSearch(RenameSavedSearchRequest $request, int $id, RenameSavedSearch $action): SavedSearchResource
+    {
+        return new SavedSearchResource($action->execute($request->user(), SavedSearchKind::Jobs, $id, $request->validated('title')));
     }
 
     public function removeSearch(Request $request, int $id): Response

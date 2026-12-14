@@ -432,6 +432,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/FormEditable.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/forms/FormEmailInput.vue",
     "kind": "Общий",
     "typed": false,

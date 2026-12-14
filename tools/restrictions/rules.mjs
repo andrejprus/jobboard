@@ -75,6 +75,7 @@ export function inspectCode(file, source, metrics, issue) {
 
 const rekaActions = new Set([
     'AlertDialogAction', 'AlertDialogCancel', 'AlertDialogTrigger',
+    'EditableEditTrigger', 'EditableSubmitTrigger', 'EditableCancelTrigger',
     'CalendarPrev', 'CalendarNext', 'PaginationNext', 'PaginationPrev', 'PaginationListItem',
 ]);
 

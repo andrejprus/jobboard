@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Companies\Candidate;
 
+use App\Actions\SavedSearches\RenameSavedSearch;
 use App\Enums\SavedSearches\SavedSearchKind;
 use App\Http\Requests\Companies\Public\SaveCompanySearchRequest;
+use App\Http\Requests\SavedSearches\RenameSavedSearchRequest;
 use App\Http\Requests\Support\PageRequest;
 use App\Http\Resources\SavedSearches\Candidate\SavedSearchResource;
 use App\Services\SavedSearches\SavedJobSearches;
@@ -25,6 +27,11 @@ final class CompanySearchController
         $search = SavedJobSearches::save($request->user(), $request->selection(), SavedSearchKind::Companies);
 
         return (new SavedSearchResource($search))->response()->setStatusCode(201);
+    }
+
+    public function renameSearch(RenameSavedSearchRequest $request, int $id, RenameSavedSearch $action): SavedSearchResource
+    {
+        return new SavedSearchResource($action->execute($request->user(), SavedSearchKind::Companies, $id, $request->validated('title')));
     }
 
     public function destroy(Request $request, int $id): Response

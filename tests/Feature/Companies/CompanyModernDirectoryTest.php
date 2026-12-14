@@ -195,9 +195,13 @@ final class CompanyModernDirectoryTest extends TestCase
         $this->getJson($route)->assertOk()->assertJsonCount(1, 'data');
         $this->getJson('/api/v1/candidate/saved-searches')->assertOk()->assertJsonCount(0, 'data');
         $this->deleteJson('/api/v1/candidate/saved-searches/'.$id)->assertNotFound();
+        $this->patchJson('/api/v1/candidate/saved-searches/'.$id, ['title' => 'Wrong kind'])->assertNotFound();
+        $this->patchJson($route.'/'.$id, ['title' => 'Studios'])->assertOk()->assertJsonPath('data.filters.work_mode', 'remote');
+        $this->getJson($route)->assertOk()->assertJsonPath('data.0.title', 'Studios');
 
         Sanctum::actingAs($this->seeker());
         $this->getJson($route)->assertOk()->assertJsonCount(0, 'data');
+        $this->patchJson($route.'/'.$id, ['title' => 'Another account'])->assertNotFound();
         $this->deleteJson($route.'/'.$id)->assertNotFound();
 
         Sanctum::actingAs($owner);

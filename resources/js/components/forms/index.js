@@ -1,3 +1,4 @@
+export { default as FormEditable } from './FormEditable.vue';
 export { default as FormField } from './FormField.vue';
 export { default as FormGroup } from './FormGroup.vue';
 export { default as InputGroup } from './InputGroup.vue';

@@ -1099,6 +1099,19 @@ export type CompanyDocument = {
     "download_url": string;
 };
 
+export type CompanyDocumentChange = {
+    "title": string;
+    "type"?: "presentation" | "brochure" | "registration_document" | "business_license" | "tax_registration_document" | "verification_document" | "certificate" | "policy" | "recruitment_document" | "onboarding_document" | "report" | "contract_template" | "other";
+    "visibility"?: "public" | "company_members" | "authorized_recruiters" | "authorized_administrators" | "private";
+    "translations"?: Record<string, unknown>;
+};
+
+export type CompanyDocumentPage = {
+    "data": Array<CompanyManagedDocument>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
 export type CompanyInvitation = {
     "id": number;
     "company_id": number;
@@ -1130,6 +1143,17 @@ export type CompanyInvitationPreviewResponse = {
 export type CompanyInvitationRequest = CompanyMemberChanges & {
     "email": string;
     "role": string;
+};
+
+export type CompanyManagedDocument = CompanyDocument & {
+    "visibility": string;
+    "translations": Record<string, unknown>;
+    "filename": string;
+    "updated_at": string | null;
+};
+
+export type CompanyManagedDocumentResponse = {
+    "data": CompanyManagedDocument;
 };
 
 export type CompanyMedia = CompanyMediaMetadata & {
@@ -3278,6 +3302,15 @@ export type RegistrationResponse = {
         "abilities": Array<string>;
     };
     "verification_failed"?: boolean;
+};
+
+export type RenameCandidateSearchInput = {
+    "name": string;
+    "company_id"?: number;
+};
+
+export type RenameSavedSearchInput = {
+    "title": string;
 };
 
 export type ResumeAccessEvent = {

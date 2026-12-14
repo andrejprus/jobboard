@@ -134,6 +134,32 @@ describe('Candidate decisions', () => {
         }, undefined);
     });
 
+    it('paginates company searches and ignores a late page response after changing accounts', async () => {
+        const previous = deferred();
+        api.get.mockResolvedValueOnce(response([{ id: 8, title: 'First page', filters: {} }], { current_page: 1, last_page: 2 }))
+            .mockImplementationOnce(() => previous.promise)
+            .mockResolvedValueOnce(response([{ id: 19, title: 'New owner', filters: {} }], { current_page: 1, last_page: 1 }));
+        const mounted = await mountPage(CompanySavedSearches, {
+            path: '/companies', user: USERS.candidate, props: { filters: {} }, attachTo: document.body,
+        });
+        wrapper = mounted.wrapper;
+        await wrapper.get('button').trigger('click');
+        await flushPromises();
+        await root.get('[role=dialog]').findAll('nav button').at(-1).trigger('click');
+        expect(api.get.mock.calls.at(-1)[1].params.page).toBe(2);
+        mounted.auth.setUser({ ...USERS.candidate, id: 401 });
+        await flushPromises();
+        await wrapper.get('button').trigger('click');
+        await flushPromises();
+        previous.resolve(response([{ id: 9, title: 'Former owner', filters: {} }], { current_page: 2, last_page: 2 }));
+        await flushPromises();
+        const dialog = root.get('[role=dialog]');
+        expect(dialog.text()).toContain('New owner');
+        expect(dialog.text()).not.toContain('Former owner');
+        await dialog.get('[data-test=editable-edit]').trigger('click');
+        expect(dialog.get('[data-test=editable-input]').element.value).toBe('New owner');
+    });
+
     it('retains the selected saved company search on error, blocks duplicate requests and retries', async () => {
         const list = [{ id: 14, title: 'Research teams', filters: {} }];
         api.get.mockResolvedValue(response(list));
@@ -145,12 +171,12 @@ describe('Candidate decisions', () => {
         await wrapper.get('button').trigger('click');
         await flushPromises();
         const row = () => root.get('[role=dialog] li');
-        await row().get('button:last-child').trigger('click');
+        await row().get('button[aria-haspopup="dialog"]').trigger('click');
         expect(alert().text()).toContain('Research teams');
         expect(api.delete).not.toHaveBeenCalled();
         await decide(false);
         expect(api.delete).not.toHaveBeenCalled();
-        await row().get('button:last-child').trigger('click');
+        await row().get('button[aria-haspopup="dialog"]').trigger('click');
         await decide(true);
         expect(alert().attributes('aria-busy')).toBe('true');
         expect(alert().get('footer button:last-child').element.disabled).toBe(true);

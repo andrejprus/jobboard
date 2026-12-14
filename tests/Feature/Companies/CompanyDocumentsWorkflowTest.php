@@ -4,9 +4,11 @@ namespace Tests\Feature\Companies;
 
 use App\Enums\Companies\CompanyDocumentType;
 use App\Enums\Companies\CompanyDocumentVisibility;
+use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Audit\AuditLog;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyDocument;
+use App\Models\CompanyTeams\CompanyMember;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +18,70 @@ use Tests\TestCase;
 final class CompanyDocumentsWorkflowTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_title_only_patch_preserves_document_metadata_and_requires_company_management(): void
+    {
+        Storage::fake('local');
+        $owner = $this->employer();
+        $company = $owner->company()->firstOrFail();
+        $document = CompanyDocument::factory()->for($company)->create([
+            'type' => CompanyDocumentType::Registration,
+            'visibility' => CompanyDocumentVisibility::Administrators,
+            'translations' => ['lt' => 'Registracija', 'en' => 'Registration'],
+        ]);
+        $parameters = ['document' => $document->id, 'company_id' => $company->id];
+        $url = route('audience.employer.company.documents.update', $parameters, false);
+        $rename = ['title' => '  Registration certificate  '];
+        Sanctum::actingAs($this->employer());
+        $this->patchJson($url, $rename)->assertForbidden();
+        $this->patchJson(route('audience.employer.company.documents.update', $document->id, false), $rename)->assertNotFound();
+        $viewer = $this->employer();
+        CompanyMember::factory()->for($company)->for($viewer, 'user')->create(['role' => TeamMemberRole::Viewer]);
+        Sanctum::actingAs($viewer);
+        $this->patchJson($url, $rename)->assertForbidden();
+
+        Sanctum::actingAs($owner);
+        $this->postJson(route('audience.employer.company.documents.store', [], false), $rename)
+            ->assertUnprocessable()->assertJsonValidationErrors(['type', 'visibility', 'file']);
+        foreach ([' ', str_repeat('a', 201)] as $title) {
+            $this->patchJson($url, ['title' => $title])->assertUnprocessable()->assertJsonValidationErrors('title');
+        }
+        $this->patchJson($url, $rename + ['visibility' => 'public'])->assertUnprocessable()->assertJsonValidationErrors('type');
+        $this->patchJson($url, $rename + ['type' => 'presentation'])->assertUnprocessable()->assertJsonValidationErrors('visibility');
+        $this->patchJson($url, $rename + ['translations' => ['lt' => null]])
+            ->assertUnprocessable()->assertJsonValidationErrors(['type', 'visibility']);
+        $this->assertSame($document->title, $company->documents()->findOrFail($document->id)->title);
+
+        $this->patchJson($url, $rename)->assertOk()->assertJsonPath('data.title', 'Registration certificate')
+            ->assertJsonPath('data.visibility', $document->visibility->value)
+            ->assertJsonPath('data.type', $document->type->value)
+            ->assertJsonPath('data.translations', $document->translations)
+            ->assertJsonMissingPath('data.path');
+        $saved = $company->documents()->findOrFail($document->id);
+        $this->assertSame('Registration certificate', $saved->title);
+        $unchanged = ['type', 'visibility', 'translations', 'path', 'filename', 'uploaded_by', 'mime', 'size_bytes'];
+        $this->assertSame($document->only($unchanged), $saved->only($unchanged));
+        $this->getJson(route('audience.employer.company.documents.index', ['company_id' => $company->id], false))
+            ->assertOk()->assertJsonPath('data.0.title', $saved->title);
+        $this->get(route('audience.employer.company.documents.download', $parameters, false))->assertDownload($document->filename);
+    }
+
+    public function test_manager_cannot_rename_another_members_private_document(): void
+    {
+        Storage::fake('local');
+        $company = Company::factory()->create();
+        $document = CompanyDocument::factory()->for($company)->create(['visibility' => CompanyDocumentVisibility::Private]);
+        $manager = $this->employer();
+        CompanyMember::factory()->for($company)->for($manager, 'user')->create(['role' => TeamMemberRole::CompanyAdministrator]);
+        Sanctum::actingAs($manager);
+        $parameters = ['document' => $document->id, 'company_id' => $company->id];
+        $url = route('audience.employer.company.documents.update', $parameters, false);
+        $this->patchJson($url, ['title' => 'New title'])->assertForbidden();
+        $this->assertSame($document->title, $company->documents()->findOrFail($document->id)->title);
+
+        $document->update(['visibility' => CompanyDocumentVisibility::Administrators]);
+        $this->patchJson($url, ['title' => 'New title'])->assertOk()->assertJsonPath('data.title', 'New title');
+    }
 
     public function test_private_registration_documents_cannot_be_published_or_read_across_companies(): void
     {
@@ -96,6 +162,7 @@ final class CompanyDocumentsWorkflowTest extends TestCase
         $this->postJson($url, $reason)->assertDownload($document->filename);
         $audit = AuditLog::query()->where('action', 'company.document_downloaded')->sole();
         $this->assertSame($admin->id, $audit->actor_id);
+        $this->assertNotNull($audit->meta);
         $this->assertSame($reason['justification'], $audit->meta['justification']);
     }
 

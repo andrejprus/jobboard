@@ -7,6 +7,7 @@ import UiLink from '@/components/ui/UiLink.vue';
 import { computed, nextTick, onScopeDispose, ref, useId, watch } from 'vue';
 import { createCompanyDocument, listCompanyDocuments, removeCompanyDocument, updateCompanyDocument } from '../../api';
 import { FormField, FormFileUpload, FormInput, FormSelect } from '@/components/forms';
+import FormEditable from '@/components/forms/FormEditable.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -29,10 +30,12 @@ const options = (values, group) => values.map((value) => ({ value, label: t(`enu
 const titleId = useId();
 const rows = ref([]);
 const metadata = ref(null);
+const renaming = ref(null);
 const translationLocale = ref('');
 const selected = ref(null);
 const busy = ref(false);
 const loading = ref(false);
+const actionsDisabled = computed(() => busy.value || loading.value || renaming.value !== null);
 const failure = ref('');
 const errors = ref({});
 const confirmation = ref(null);
@@ -49,6 +52,8 @@ const localeOptions = computed(() => language.languages.map((record) => ({
     label: record.native_name || record.name || record.code,
 })));
 const requestOptions = () => ({ params: { company_id: props.companyId } });
+const renameDisabled = id => Boolean(metadata.value || confirmation.value || (actionsDisabled.value && renaming.value !== id));
+
 function open(record = null) {
     confirmation.value = null;
     metadata.value = record
@@ -87,6 +92,14 @@ async function load() {
     } finally {
         if (loadController === controller) loading.value = false;
     }
+}
+
+async function rename(record, title) {
+    const company = props.companyId;
+    const { data } = await updateCompanyDocument(record.id, { title }, requestOptions());
+    if (data?.id !== record.id || !data.title?.trim()) throw new Error(t('errors.saveFailed'));
+    if (company === props.companyId) Object.assign(record, data);
+    return data.title;
 }
 
 async function save() {
@@ -142,6 +155,7 @@ async function remove() {
 }
 
 watch(() => props.companyId, () => {
+    renaming.value = null;
     metadata.value = null;
     confirmation.value = null;
     rows.value = [];
@@ -156,24 +170,32 @@ onScopeDispose(() => loadController?.abort());
     <UiCard variant="surface" class="space-y-4 p-4 sm:p-6" :aria-label="t('company.management.documents')">
         <UiRegion layout="toolbar">
             <UiHeading as="h2">{{ t('company.management.documents') }}</UiHeading>
-            <UiButton v-if="!readOnly" icon="add" :disabled="busy" @click="open()">{{ t('company.management.addDocument') }}</UiButton>
+            <UiButton v-if="!readOnly" icon="add" :disabled="actionsDisabled" @click="open()">{{ t('company.management.addDocument') }}</UiButton>
         </UiRegion>
         <StateBlock v-if="loading && !rows.length" state="loading" />
         <p v-else-if="!rows.length && !failure" class="text-secondary">{{ t('company.management.noDocuments') }}</p>
         <ul v-else class="divide-y divide-subtle">
-            <li v-for="document in rows" :key="document.id" class="grid min-w-0 gap-2 py-3 sm:flex sm:items-center sm:justify-between">
-                <div class="min-w-0">
-                    <UiLink purpose="record" :href="document.download_url" class="wrap-anywhere font-semibold text-info underline">{{ document.title }}</UiLink>
+            <li v-for="document in rows" :key="`${companyId}:${document.id}`" class="grid min-w-0 gap-2 py-3 sm:flex sm:items-center sm:justify-between">
+                <div class="min-w-0 flex-1">
+                    <FormEditable name="title" icon="document" :label="t('common.recordName')" :edit-label="t('media.documents.rename')"
+                        :model-value="document.title" required :maxlength="200" :readonly="readOnly"
+                        :disabled="renameDisabled(document.id)"
+                        validation-route="audience.employer.company.documents.update" :validation-route-params="{ document: document.id }"
+                        :save="title => rename(document, title)" @editing="renaming = $event ? document.id : null">
+                        <template #preview="{ value }">
+                            <UiLink purpose="record" :href="document.download_url" class="wrap-anywhere font-semibold text-info underline">{{ value }}</UiLink>
+                        </template>
+                    </FormEditable>
                     <p class="text-sm text-secondary">{{ t(`enums.company_document_type.${document.type}.label`) }} ·
                         {{ t(`enums.company_document_visibility.${document.visibility}.label`) }}</p>
                 </div>
                 <UiRegion v-if="!readOnly" layout="actions">
-                    <UiButton variant="secondary" icon="edit" :disabled="busy" @click="open(document)">{{ t('common.ui.edit') }}</UiButton>
-                    <UiButton variant="secondary" icon="delete" aria-haspopup="dialog" :disabled="busy" @click="confirmRemoval(document)">{{ t('common.ui.remove') }}</UiButton>
+                    <UiButton variant="secondary" icon="edit" :disabled="actionsDisabled" @click="open(document)">{{ t('common.ui.edit') }}</UiButton>
+                    <UiButton variant="secondary" icon="delete" aria-haspopup="dialog" :disabled="actionsDisabled" @click="confirmRemoval(document)">{{ t('common.ui.remove') }}</UiButton>
                 </UiRegion>
             </li>
         </ul>
-        <UiPagination v-model:page="page" :last-page="lastPage" :loading="loading" size="md" compact
+        <UiPagination v-model:page="page" :last-page="lastPage" :loading="loading" :disabled="actionsDisabled" size="md" compact
             :previous-label="t('jobs.search.previous')" :next-label="t('jobs.search.next')" />
         <UiForm v-if="metadata" :validation-route="metadata.id ? 'audience.employer.company.documents.update' : 'audience.employer.company.documents.store'" :validation-values="metadata" class="ui-editor-grid border-t border-subtle pt-4" @submit.stop="save">
             <FormErrorSummary :errors="errors" class="ui-editor-wide" />

@@ -1,14 +1,17 @@
 import * as apiRoutes from '@/generated/apiRoutes';
+import { ApiError } from '@/api/errors';
 import { adminApi } from '@/api/admin';
 import type { AccountResponse, AdminOccupationAlias, AdminOccupationAliasInput, AdminOccupationAliasPage, AdminOccupationAliasResponse } from '@/types/openapi.generated';
 import { useAuthStore } from '@/stores/auth';
-import { useMutation, useQuery } from '@tanstack/vue-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { computed, type Ref } from 'vue';
 
 export function useOccupationAliases(entry: number, enabled: Ref<boolean>, locale: Ref<string>, page: Ref<number>) {
     const auth = useAuthStore();
+    const client = useQueryClient();
+    const queryKey = computed(() => ['admin-occupation-aliases', (auth.user as AccountResponse['data'] | null)?.id, entry, locale.value, page.value]);
     const listing = useQuery({
-        queryKey: computed(() => ['admin-occupation-aliases', (auth.user as AccountResponse['data'] | null)?.id, entry, locale.value, page.value]),
+        queryKey,
         queryFn: ({ signal }) => adminApi.get<AdminOccupationAliasPage>(apiRoutes.audienceAdminTaxonomyAliasesIndex(entry), {
             cache: false, signal, params: { locale: locale.value, page: page.value, per_page: 10 },
         }),
@@ -22,8 +25,21 @@ export function useOccupationAliases(entry: number, enabled: Ref<boolean>, local
             : adminApi.post<AdminOccupationAliasResponse>(apiRoutes.audienceAdminTaxonomyAliasesStore(entry), values),
     });
 
+    async function renameAlias(original: AdminOccupationAlias, name: string) {
+        const key = queryKey.value;
+        const { locale, kind, active } = original;
+        const { data } = await mutation.mutateAsync({ original, values: { name, locale, kind, active } });
+        if (data?.id !== original.id || !data.name?.trim() || !data.revision) throw new ApiError('network');
+        if (key === queryKey.value) {
+            client.setQueryData<AdminOccupationAliasPage>(key, page => page && {
+                ...page, data: page.data.map(row => row.id === original.id ? data : row),
+            });
+        }
+        return data.name;
+    }
+
     return {
-        result: listing.data, loading: listing.isFetching, readError: listing.error, refresh: listing.refetch,
+        renameAlias, result: listing.data, loading: listing.isFetching, readError: listing.error, refresh: listing.refetch,
         saveAlias: mutation.mutateAsync, saving: mutation.isPending,
     };
 }

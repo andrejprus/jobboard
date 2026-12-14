@@ -154,12 +154,13 @@ test('employer can upload, rename, re-read and remove a private document with ke
     }
 
     await panel.getByRole('button', { name: 'Rename document · Screening exercise' }).click();
-    const rename = page.getByRole('dialog', { name: 'Rename document' });
+    const rename = panel.locator('[data-document="' + item.id + '"]');
     await rename.getByRole('textbox', { name: 'Document name' }).fill('Revised exercise');
     const updated = responseFor(page, 'PATCH', url + '/' + item.id);
     await rename.getByRole('button', { name: 'Save changes' }).click();
     expect((await jsonFrom(await updated)).data.name).toBe('Revised exercise');
-    await expect(rename).toHaveCount(0);
+    await expect(rename.getByRole('textbox')).toHaveCount(0);
+    await expect(rename.getByRole('button', { name: 'Rename document · Revised exercise' })).toBeVisible();
     await page.reload();
     await panel.getByRole('button', { name: 'View documents' }).click();
     const link = panel.getByRole('link', { name: 'Download · Revised exercise' });

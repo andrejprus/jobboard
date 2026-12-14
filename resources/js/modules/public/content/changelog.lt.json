@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "edit-names-in-place",
+                    "icon": "edit",
+                    "text": "Gyvenimo aprašymo, dokumento ar išsaugotos paieškos pavadinimą galite pakeisti tiesiai sąraše. Spauskite pieštuką, įrašykite pavadinimą ir pasirinkite „Išsaugoti“ arba „Atšaukti“. Jei įrašyti nepavyks, tekstas liks laukelyje ir galėsite bandyti dar kartą. Administratoriai taip pat gali keisti savo įvestus alternatyvius profesijų pavadinimus."
+                },
+                {
                     "id": "login-role-fill",
                     "icon": "login",
                     "text": "Leidžiamame tinkle prisijungimo duomenis galite įrašyti paspaudę vaidmens pavadinimą arba „Užpildyti“. Trumpam nutrūkus ryšiui, svetainė pati dar kartą pabandys įkelti duomenis."

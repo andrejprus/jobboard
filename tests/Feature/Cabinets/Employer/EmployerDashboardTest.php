@@ -123,6 +123,11 @@ final class EmployerDashboardTest extends TestCase
         $this->postJson(self::API.'/saved-searches', ['name' => 'Invalid', 'filters' => ['unknown' => 'value']])->assertUnprocessable();
         $this->getJson(self::API.'/saved-searches')->assertOk()->assertJsonPath('data.0.filters.search', 'design OR UX');
         $this->getJson(self::API.'/saved-searches/'.$search)->assertOk()->assertJsonPath('data.filters.currency', 'EUR');
+        $url = self::API.'/saved-searches/'.$search;
+        $this->patchJson($url, ['name' => str_repeat('x', 151)])->assertJsonValidationErrors('name');
+        $this->patchJson($url, ['name' => 'UX', 'filters' => []])->assertOk()
+            ->assertJsonPath('data.name', 'UX')->assertJsonPath('data.filters.currency', 'EUR');
+        $this->getJson($url)->assertOk()->assertJsonPath('data.name', 'UX')->assertJsonPath('data.filters.search', 'design OR UX');
         $this->deleteJson('/api/alerts/'.$search)->assertForbidden();
 
         Sanctum::actingAs($candidate);
@@ -133,6 +138,7 @@ final class EmployerDashboardTest extends TestCase
 
         Sanctum::actingAs($other);
         $this->getJson(self::API.'/saved-searches')->assertOk()->assertJsonCount(0, 'data');
+        $this->patchJson(self::API.'/saved-searches/'.$search, ['name' => 'Forbidden'])->assertNotFound();
         $this->deleteJson(self::API.'/saved-searches/'.$search)->assertNotFound();
         $this->getJson(self::API.'/favorite-candidates?company_id='.$owner->company->id)->assertForbidden();
 
@@ -140,6 +146,7 @@ final class EmployerDashboardTest extends TestCase
         Sanctum::actingAs($owner);
         $this->getJson(self::API.'/saved-searches?company_id='.$other->company->id)->assertOk()->assertJsonCount(0, 'data');
         $this->getJson(self::API.'/saved-searches/'.$search.'?company_id='.$other->company->id)->assertNotFound();
+        $this->patchJson($url.'?company_id='.$other->company->id, ['name' => 'Other company'])->assertNotFound();
         $this->deleteJson(self::API.'/saved-searches/'.$search)->assertNoContent();
     }
 

@@ -1,0 +1,19 @@
+.form-editable {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-inline-size: 0;
+
+    &__preview {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-2);
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .ui-button {
+        min-block-size: var(--ui-control-height);
+        min-inline-size: var(--ui-control-height);
+    }
+}

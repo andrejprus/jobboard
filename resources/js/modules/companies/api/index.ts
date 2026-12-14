@@ -1,9 +1,12 @@
 import * as apiRoutes from '@/generated/apiRoutes';
-import type { CompanyInvitationIssuedResponse, CompanyInvitationPreviewResponse, CompanyInvitationRequest, CompanyMemberResponse, CompanyTeamDepartmentPage, CompanyMediaResponse, CompanyProfileChanges, EmployerCompanyResponse, PublicCompanyDirectoryResponse, PublicCompanyResponse } from '@/types/openapi.generated';
+import type {
+    CompanyDocumentChange, CompanyDocumentPage, CompanyInvitationIssuedResponse, CompanyInvitationPreviewResponse,
+    CompanyInvitationRequest, CompanyManagedDocumentResponse, CompanyMediaResponse, CompanyMemberResponse, CompanyProfileChanges,
+    CompanyTeamDepartmentPage, EmployerCompanyResponse, PageLinks, PageMeta, PublicCompanyDirectoryResponse, PublicCompanyResponse,
+} from '@/types/openapi.generated';
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
-import type { PageLinks, PageMeta } from '@/types/openapi.generated';
 
 type WorkspaceCompany = { id: number; name: string; abilities: string[]; can_create_jobs: boolean };
 type WorkspaceCompanies = { data: WorkspaceCompany[]; default_company_id: number | null };
@@ -57,10 +60,10 @@ export const loadTeamDepartments = (options?: RequestOptions) =>
     employerApi.get<CompanyTeamDepartmentPage>(apiRoutes.audienceEmployerTeamDepartments(), options);
 
 export const listCompanyDocuments = (options?: RequestOptions) =>
-    employerApi.get(apiRoutes.audienceEmployerCompanyDocumentsIndex(), options);
+    employerApi.get<CompanyDocumentPage>(apiRoutes.audienceEmployerCompanyDocumentsIndex(), options);
 export const createCompanyDocument = (payload: FormData, options?: RequestOptions) =>
-    employerApi.post(apiRoutes.audienceEmployerCompanyDocumentsStore(), payload, options);
-export const updateCompanyDocument = (id: number, payload: unknown, options?: RequestOptions) =>
-    employerApi.patch(apiRoutes.audienceEmployerCompanyDocumentsUpdate(id), payload, options);
+    employerApi.post<CompanyManagedDocumentResponse>(apiRoutes.audienceEmployerCompanyDocumentsStore(), payload, options);
+export const updateCompanyDocument = (id: number, payload: CompanyDocumentChange, options?: RequestOptions) =>
+    employerApi.patch<CompanyManagedDocumentResponse>(apiRoutes.audienceEmployerCompanyDocumentsUpdate(id), payload, options);
 export const removeCompanyDocument = (id: number, options?: RequestOptions) =>
     employerApi.delete(apiRoutes.audienceEmployerCompanyDocumentsDestroy(id), options);

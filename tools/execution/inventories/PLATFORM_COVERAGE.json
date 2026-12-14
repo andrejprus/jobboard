@@ -113,7 +113,7 @@
       "module": "candidates",
       "pages": 0,
       "components": 0,
-      "apiOperations": 25,
+      "apiOperations": 26,
       "factories": 0,
       "translatedEnums": 3,
       "enumCases": 9
@@ -122,7 +122,7 @@
       "module": "companies",
       "pages": 5,
       "components": 30,
-      "apiOperations": 28,
+      "apiOperations": 29,
       "factories": 9,
       "translatedEnums": 18,
       "enumCases": 127
@@ -338,7 +338,7 @@
       "module": "saved-searches",
       "pages": 0,
       "components": 0,
-      "apiOperations": 5,
+      "apiOperations": 6,
       "factories": 1,
       "translatedEnums": 0,
       "enumCases": 0
@@ -382,7 +382,7 @@
     {
       "module": "shared",
       "pages": 0,
-      "components": 189,
+      "components": 190,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -491,15 +491,15 @@
       "key": "api-schemas",
       "label": "Схема ответа в core.json",
       "unit": "Зарегистрированные операции API",
-      "numerator": 270,
-      "denominator": 506
+      "numerator": 273,
+      "denominator": 509
     },
     {
       "key": "api-resource-references",
       "label": "Явная ссылка на Resource в методе",
       "unit": "Зарегистрированные операции API",
-      "numerator": 410,
-      "denominator": 506
+      "numerator": 413,
+      "denominator": 509
     }
   ],
   "enumLocales": [

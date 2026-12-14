@@ -30,10 +30,13 @@ const emit = defineEmits(['changed']);
 const router = useRouter();
 const auth = useAuthStore();
 const { data, meta, busy, error, errorState, refresh } = useCandidateResource(page => listResumes({ params: { page } }));
-const { saving, issue, notice, mutate } = useMutation();
+const { saving: mutating, issue, notice, mutate } = useMutation();
 const language = useLanguageStore();
 const { text: uiText } = language;
-watch(() => language.current, () => refresh(meta.value.current_page ?? 1));
+const titleEditor = ref(null);
+const saving = computed(() => mutating.value || busy.value || titleEditor.value !== null);
+// Keep the draft and the active field mounted while the interface language changes.
+watch(() => titleEditor.value?.locale ?? language.current, () => refresh(meta.value.current_page ?? 1));
 const editor = ref(null);
 const sharing = ref(null);
 const companyScope = computed(() => [auth.user?.id, sharing.value].join('/'));
@@ -44,6 +47,32 @@ const {
 const selectedVersion = ref('');
 const shareLink = ref(null);
 const allowsSharing = (resume) => resume.visibility === ResumeVisibility.Discoverable;
+
+watch(() => auth.user?.id, () => {
+    titleEditor.value = null;
+    editor.value = null;
+    sharing.value = null;
+    shareLink.value = null;
+    notice.value = '';
+    issue.value = '';
+    data.value = null;
+    refresh();
+});
+
+function editingTitle(id, active) {
+    titleEditor.value = active ? { id, locale: language.current } : null;
+    if (!active) return;
+    notice.value = '';
+    issue.value = '';
+}
+
+function renamed({ id, title, updated_at }) {
+    if (titleEditor.value?.id !== id) return;
+    // The list includes access history and counters that aren't loaded by the update route.
+    data.value = data.value.map(row => row.id === id ? { ...row, title, updated_at } : row);
+    notice.value = uiText('resumes.library.saved');
+    emit('changed');
+}
 
 function edit(type, resume = null) {
     editor.value = { type, resume };
@@ -132,11 +161,12 @@ async function revoke(resume, record) {
     <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <p v-if="issue && !editor && !confirmation.open" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <ResumeUploadDialog v-if="editor" :type="editor.type" :resume="editor.resume" @close="editor = null" @saved="editorSaved" />
-    <StateBlock v-if="busy" state="loading" layout="cards" />
+    <StateBlock v-if="busy && !data?.length" state="loading" layout="cards" />
     <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" :title="uiText('resumes.ui.no-resumes-yet')" :message="uiText('resumes.library.emptyHint')" />
     <ul v-else class="candidate-record-list">
-        <ResumeCard v-for="resume in data" :key="resume.id" :resume="resume" :saving="saving"
+        <ResumeCard v-for="resume in data" :key="`${auth.user?.id}/${resume.id}`" :resume="resume" :saving="saving"
+            :editing-title="titleEditor?.id === resume.id" @editing="editingTitle(resume.id, $event)" @renamed="renamed"
             @edit="edit('metadata', resume)" @version="edit('version', resume)" @primary="makePrimary(resume)"
             @copy="copy(resume)" @share="beginSharing(resume)" @remove="requestRemoval(resume)">
             <section v-if="sharing === resume.id && allowsSharing(resume)" class="mt-4 space-y-3 rounded-md bg-canvas p-3 text-sm" :aria-label="uiText('resumes.ui.company-resume-sharing')">
@@ -195,6 +225,6 @@ async function revoke(resume, record) {
             </section>
         </ResumeCard>
     </ul>
-    <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />
+    <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" :disabled="saving" size="md" compact @update:page="refresh" />
     <UiConfirmDialog v-bind="confirmation" />
 </template>

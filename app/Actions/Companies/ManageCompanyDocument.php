@@ -5,6 +5,7 @@ namespace App\Actions\Companies;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyDocument;
 use App\Models\Users\User;
+use App\Policies\Companies\CompanyDocumentPolicy;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +13,8 @@ use Throwable;
 
 final class ManageCompanyDocument
 {
+    public function __construct(private readonly CompanyDocumentPolicy $policy) {}
+
     public function create(Company $company, User $actor, UploadedFile $file, array $metadata): CompanyDocument
     {
         $path = $file->store('company-documents/'.$company->id, 'local');
@@ -30,10 +33,11 @@ final class ManageCompanyDocument
         }
     }
 
-    public function update(CompanyDocument $document, array $metadata): CompanyDocument
+    public function update(Company $company, User $actor, int $documentId, array $metadata): CompanyDocument
     {
-        return DB::transaction(static function () use ($document, $metadata): CompanyDocument {
-            $document->refresh();
+        return DB::transaction(function () use ($company, $actor, $documentId, $metadata): CompanyDocument {
+            $document = $company->documents()->lockForUpdate()->findOrFail($documentId);
+            abort_unless($this->policy->manage($actor, $company) && $this->policy->view($actor, $document, $company), 403);
             if (isset($metadata['translations'])) {
                 $metadata['translations'] = array_filter(
                     array_replace($document->translations ?? [], $metadata['translations']),
@@ -42,7 +46,7 @@ final class ManageCompanyDocument
             }
             $document->update($metadata);
 
-            return $document;
+            return $document->refresh();
         }, 3);
     }
 

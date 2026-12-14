@@ -19356,6 +19356,114 @@
             }
         },
         "/api/v1/candidate/company-searches/{id}": {
+            "patch": {
+                "operationId": "audience_candidate_company-searches_rename",
+                "summary": "audience.candidate.company-searches.rename",
+                "tags": [
+                    "candidate"
+                ],
+                "x-jobboard-module": "companies",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RenameSavedSearchInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavedJobSearchResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
             "delete": {
                 "operationId": "audience_candidate_company-searches_delete",
                 "summary": "audience.candidate.company-searches.delete",
@@ -27478,6 +27586,114 @@
                     }
                 }
             },
+            "patch": {
+                "operationId": "audience_candidate_saved-searches_rename",
+                "summary": "audience.candidate.saved-searches.rename",
+                "tags": [
+                    "candidate"
+                ],
+                "x-jobboard-module": "saved-searches",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RenameSavedSearchInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavedJobSearchResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
             "delete": {
                 "operationId": "audience_candidate_saved-searches_delete",
                 "summary": "audience.candidate.saved-searches.delete",
@@ -31964,7 +32180,9 @@
                                 "type": "object",
                                 "properties": {
                                     "title": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
                                     },
                                     "type": {
                                         "type": "string",
@@ -32008,7 +32226,19 @@
                                     "type",
                                     "visibility",
                                     "file"
-                                ]
+                                ],
+                                "dependentRequired": {
+                                    "type": [
+                                        "visibility"
+                                    ],
+                                    "visibility": [
+                                        "type"
+                                    ],
+                                    "translations": [
+                                        "type",
+                                        "visibility"
+                                    ]
+                                }
                             }
                         }
                     }
@@ -38414,6 +38644,114 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "audience_employer_saved-searches_rename",
+                "summary": "audience.employer.saved-searches.rename",
+                "tags": [
+                    "employer"
+                ],
+                "x-jobboard-module": "candidates",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "search",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RenameCandidateSearchInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmployerSavedSearchResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
                     },
                     "422": {
                         "$ref": "#/components/responses/Response422"
@@ -48716,7 +49054,9 @@
                 "type": "object",
                 "properties": {
                     "title": {
-                        "type": "string"
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
                     },
                     "type": {
                         "type": "string",
@@ -48751,10 +49091,20 @@
                     }
                 },
                 "required": [
-                    "title",
-                    "type",
-                    "visibility"
-                ]
+                    "title"
+                ],
+                "dependentRequired": {
+                    "type": [
+                        "visibility"
+                    ],
+                    "visibility": [
+                        "type"
+                    ],
+                    "translations": [
+                        "type",
+                        "visibility"
+                    ]
+                }
             },
             "RecruitmentDocument": {
                 "type": "object",
@@ -60347,6 +60697,35 @@
                     "title",
                     "filters",
                     "created_at"
+                ]
+            },
+            "RenameSavedSearchInput": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "title"
+                ]
+            },
+            "RenameCandidateSearchInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                    },
+                    "company_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "name"
                 ]
             },
             "SavedJobSearchResponse": {

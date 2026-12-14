@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 /**
  * One row of the audit trail: who (`actor_id`) did what (`action`) to which record (`subject`), from which
  * address. Rows are append-only: create them through App\Services\Audit\AuditLogger, never update or delete them.
+ *
+ * @property array<string, mixed>|null $meta
  */
 class AuditLog extends Model
 {

@@ -2088,7 +2088,8 @@
         "settings",
         "resumes",
         "onboarding",
-        "enums"
+        "enums",
+        "media"
       ],
       "fixture": "static"
     },

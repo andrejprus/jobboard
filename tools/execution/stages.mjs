@@ -12,6 +12,13 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
     'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    'inline-editable': stage([
+        npm('execution:inventory', '--', '--check'), npm('check:localization'), npm('check:api-types'),
+        npm('test', '--', 'tests/js/form-editable.test.js', 'tests/js/editable-company.test.js',
+            'tests/js/editable-recruitment.test.js', 'tests/js/editable-resumes.test.js'),
+        feature('Companies/CompanyDocumentsWorkflowTest.php', 'Media/RecruitmentDocumentsTest.php',
+            'Companies/CompanyModernDirectoryTest.php', 'Cabinets/Candidate/CareerWorkflowTest.php', 'Cabinets/Employer/EmployerDashboardTest.php'),
+    ], [browser('inline-editable', 'company-management-employer', 'recruitment-documents', 'job-category-tree')]),
     'home-performance': stage([
         npm('execution:inventory', '--', '--check'), npm('check:navigation-actions'),
         npm('test', '--', 'tests/js/home-bootstrap.test.js', 'resources/js/modules/identity/tests/sign-in-accounts.test.js'),
@@ -210,6 +217,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-138': 'inline-editable',
     'UI-137': 'home-performance',
     'UI-136': 'combobox-lookup',
     'UI-135': 'checkbox-groups',

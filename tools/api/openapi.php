@@ -356,6 +356,14 @@ $schemas['BulkJobActionRequest']['properties']['action']['enum'] = array_column(
 $schemas['JobRecruitmentChanges']['properties']['priority']['enum'] = array_column(JobPriority::cases(), 'value');
 $schemas['JobRecruitmentChanges']['properties']['openings'] += ['minimum' => 1, 'maximum' => 10000];
 $schemas['CompanyMedia']['properties']['type']['enum'] = array_column(CompanyMediaType::cases(), 'value');
+$schemas['CompanyDocumentChange']['properties']['title'] += ['minLength' => 1, 'maxLength' => 200];
+$schemas['RenameSavedSearchInput']['properties']['title'] += ['minLength' => 1, 'maxLength' => 100];
+$schemas['RenameCandidateSearchInput']['properties']['name'] += ['minLength' => 1, 'maxLength' => 150];
+$schemas['CompanyDocumentChange']['dependentRequired'] = [
+    'type' => ['visibility'],
+    'visibility' => ['type'],
+    'translations' => ['type', 'visibility'],
+];
 foreach (['CompanyDocument', 'CompanyManagedDocument', 'CompanyDocumentChange'] as $schema) {
     $schemas[$schema]['properties']['type'] = enumSchema(CompanyDocumentType::class);
 }
@@ -768,7 +776,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
         if ($name === 'audience.employer.company.documents.store') {
             $document = $schemas['CompanyDocumentChange'];
             $document['properties']['file'] = ['type' => 'string', 'format' => 'binary', 'description' => 'PDF или DOCX до 15 МиБ.'];
-            $document['required'][] = 'file';
+            $document['required'] = ['title', 'type', 'visibility', 'file'];
             $operation['requestBody'] = ['required' => true, 'content' => ['multipart/form-data' => jsonMedia($document)]];
         }
         if ($name === 'audience.admin.company-documents.download') {

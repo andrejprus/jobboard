@@ -95,6 +95,7 @@ export const audienceEmployerResumeGrantsDownload = (grant: RouteKey) => `/v1/em
 export const audienceEmployerSavedSearchesDestroy = (search: RouteKey) => `/v1/employer/saved-searches/${segment(search)}` as const;
 export const audienceEmployerSavedSearchesIndex = () => '/v1/employer/saved-searches' as const;
 export const audienceEmployerSavedSearchesLinkAlert = (search: RouteKey) => `/v1/employer/saved-searches/${segment(search)}/link-alert` as const;
+export const audienceEmployerSavedSearchesRename = (search: RouteKey) => `/v1/employer/saved-searches/${segment(search)}` as const;
 export const audienceEmployerSavedSearchesShow = (search: RouteKey) => `/v1/employer/saved-searches/${segment(search)}` as const;
 export const audienceEmployerSavedSearchesStore = () => '/v1/employer/saved-searches' as const;
 export const audienceEmployerScorecardsCompare = () => '/v1/employer/scorecards/compare' as const;

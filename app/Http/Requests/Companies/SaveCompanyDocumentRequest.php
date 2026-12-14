@@ -16,7 +16,8 @@ final class SaveCompanyDocumentRequest extends CompanyRecruitmentRequest
 
     public function rules(): array
     {
-        $locales = ManagedLocale::query()->where('active', true)->pluck('code')->all();
+        $fullMetadata = $this->isMethod('PATCH') ? $this->hasAny(['type', 'visibility', 'translations']) : true;
+        $locales = $this->has('translations') ? ManagedLocale::query()->where('active', true)->pluck('code')->all() : [];
         if ($locales === []) {
             $locales = [config('app.fallback_locale')];
         }
@@ -26,10 +27,10 @@ final class SaveCompanyDocumentRequest extends CompanyRecruitmentRequest
                 ->required()
                 ->max(200),
             'type' => FluentRule::field()
-                ->required()
+                ->requiredIf($fullMetadata)
                 ->enum(CompanyDocumentType::class),
             'visibility' => FluentRule::field()
-                ->required()
+                ->requiredIf($fullMetadata)
                 ->enum(CompanyDocumentVisibility::class),
             'file' => [$this->isMethod('POST') ? 'required' : 'prohibited', 'file', 'mimes:pdf,docx', 'extensions:pdf,docx', 'max:15360'],
             'translations' => FluentRule::field()

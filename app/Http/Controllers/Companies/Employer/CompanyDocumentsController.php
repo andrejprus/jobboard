@@ -54,10 +54,10 @@ final readonly class CompanyDocumentsController
     public function update(SaveCompanyDocumentRequest $request, int $document): CompanyManagedDocumentResource
     {
         $scope = $request->scope();
-        $file = $scope->company->documents()->findOrFail($document);
-        abort_unless($this->policy->view($scope->actor, $file, $scope->company), 403);
 
-        return new CompanyManagedDocumentResource($this->actions->update($file, $request->safe()->except('file')));
+        return new CompanyManagedDocumentResource($this->actions->update(
+            $scope->company, $scope->actor, $document, $request->safe()->only(['title', 'type', 'visibility', 'translations']),
+        ));
     }
 
     public function download(CompanyDocumentsRequest $request, int $document): StreamedResponse

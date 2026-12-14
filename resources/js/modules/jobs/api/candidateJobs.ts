@@ -3,12 +3,15 @@ import api from '@/api/client';
 import type { RequestOptions } from '@/api/client';
 import { candidateApi } from '@/api/candidate';
 import type { ApiEnvelope } from '@/types/api';
-import type { ApplicationSubmissionResponse, CandidateJobSearchPage, JobCardStatesResponse, SavedJobSearchPage, SavedJobSearchResponse } from '@/types/openapi.generated';
+import type { ApplicationSubmissionResponse, CandidateJobSearchPage, JobCardStatesResponse, RenameSavedSearchInput, SavedJobSearchPage, SavedJobSearchResponse } from '@/types/openapi.generated';
 
 export type CandidateDiscoveryMode = 'recommendations' | 'favorites' | 'saved-matches';
 
 export const addFavorite = (jobId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
     candidateApi.put<ApiEnvelope<{ is_favorite: boolean }>>(apiRoutes.audienceCandidateFavoritesStore(jobId), ...request);
+
+export const renameSavedSearch = (id: number, input: RenameSavedSearchInput) =>
+    candidateApi.patch<SavedJobSearchResponse>(apiRoutes.audienceCandidateSavedSearchesRename(id), input);
 
 export const deleteSavedSearch = (searchId: string | number, ...request: [options?: RequestOptions]) =>
     candidateApi.delete(apiRoutes.audienceCandidateSavedSearchesDelete(searchId), ...request);

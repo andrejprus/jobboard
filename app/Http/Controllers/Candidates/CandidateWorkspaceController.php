@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Candidates;
 
 use App\Actions\Candidates\LinkResumeAlert;
 use App\Actions\Candidates\ManageCandidateWorkspace;
+use App\Actions\Candidates\RenameCandidateSearch;
 use App\Http\Requests\Candidates\LinkResumeAlertRequest;
+use App\Http\Requests\Candidates\RenameCandidateSearchRequest;
 use App\Http\Requests\Candidates\SaveCandidateSearchListMembersRequest;
 use App\Http\Requests\Candidates\StoreCandidateSearchListRequest;
 use App\Http\Requests\Candidates\StoreSavedCandidateSearchRequest;
@@ -121,6 +123,13 @@ final readonly class CandidateWorkspaceController
 
         return (new SavedCandidateSearchResource($this->labels->labeled($alert)))
             ->response()->header('Cache-Control', 'private, no-store');
+    }
+
+    public function renameSearch(RenameCandidateSearchRequest $request, int $search, RenameCandidateSearch $action): SavedCandidateSearchResource
+    {
+        $record = $action->execute($this->scope($request), $search, $request->validated('name'));
+
+        return new SavedCandidateSearchResource($this->labels->labeled($record));
     }
 
     public function removeSearch(CompanyFilterRequest $request, ManageCandidateWorkspace $workspace, int $search): Response

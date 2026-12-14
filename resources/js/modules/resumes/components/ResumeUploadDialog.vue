@@ -3,7 +3,7 @@ import { useCandidateEditor } from '@/modules/candidate-profile/useCandidateEdit
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiForm from '@/components/forms/UiForm.vue';
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, useId } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, useId, useTemplateRef } from 'vue';
 import { validationErrors } from '@/components/forms/validationErrors';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
@@ -45,6 +45,7 @@ const selection = useOccupationSelection(occupation);
 const template = ref<ResumeDraftPreview['template']>(latest?.template ?? ResumeTemplate.Classic);
 const title = ref(props.resume?.title ?? '');
 const language = ref(props.resume?.language ?? 'en');
+const languageSelect = useTemplateRef('languageSelect');
 const visibility = ref(props.resume?.visibility ?? ResumeVisibility.Private);
 const defaultResume = ref(false);
 const file = ref<File | null>(null);
@@ -105,7 +106,7 @@ function selectOccupation(field: keyof ResumeOccupation, entry?: PublicReference
 }
 
 async function save() {
-    if (!saveAvailable.value || pending.value) return;
+    if (!saveAvailable.value || pending.value || languageSelect.value?.optionsLoading) return;
     if (revokesAccess.value && !await ask(() => ({
         title: t('resumes.ui.save-resume'), description: [t('confirmation.account.revokeGrants'),
             props.resume?.grants.map((grant) => grant.company?.name).filter(Boolean).join(', ')].filter(Boolean).join(' · '),
@@ -174,7 +175,7 @@ async function save() {
                         <EnumSelect v-model="visibility" :group="PublicEnumGroup.ResumeVisibility" :fallback-keys="resumeVisibilityLabels" />
                     </FormField>
                     <FormField icon="languages" id="candidate-resume-language" name="language" :label="t('resumes.language')" :error="errors.language" required :disabled="pending">
-                        <FormLanguageSelect v-model="language" :allow-legacy="type === 'metadata'" />
+                        <FormLanguageSelect ref="languageSelect" v-model="language" :allow-legacy="type === 'metadata'" />
                     </FormField>
                 </UiRegion>
                 <FormField v-if="type === 'create'" id="candidate-resume-is_default" name="is_default" :error="errors.is_default" :disabled="pending">
@@ -209,7 +210,7 @@ async function save() {
         <template #footer>
             <UiButton v-if="pending && fileUpload" icon="close" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
             <UiButton v-else icon="close" variant="secondary" :disabled="pending" @click="close">{{ t('editor.cancel') }}</UiButton>
-            <UiButton v-if="saveAvailable" icon="save" type="submit" :aria-haspopup="revokesAccess ? 'dialog' : undefined" :form="formId" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
+            <UiButton v-if="saveAvailable" icon="save" type="submit" :aria-haspopup="revokesAccess ? 'dialog' : undefined" :form="formId" :disabled="(pending && fileUpload) || languageSelect?.optionsLoading" :loading="pending && !fileUpload"
                 :loading-label="t('common.saving')">{{ t(pending && !fileUpload ? 'common.saving' : 'resumes.ui.save-resume') }}</UiButton>
         </template>
     </UiModal>

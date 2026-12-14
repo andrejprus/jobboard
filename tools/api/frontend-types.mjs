@@ -16,6 +16,8 @@ const pending = new Set([
     'WorkExperienceInput', 'ResumeDraftPreview',
     'CandidateActivityStatsResponse', 'CandidateDashboardResponse', 'CandidateJobSearchPage', 'CandidateOfferInboxResponse', 'CandidateOfferPage', 'CandidateOfferResponse', 'CandidatePrivateProfileResponse', 'CandidateProfileEntryPage', 'CandidateProfileEntryResponse', 'CandidateResumePage', 'CandidateResumeResponse', 'CandidateWorkPreferencesResponse', 'EmployerApplicationResponse', 'ResumeAccessHistoryResponse', 'ResumeMetadata', 'WorkExperienceOrderRequest', 'WorkExperienceOrderResponse',
     'ContactMessagePage', 'ContactMessageRequest', 'ContactMessageResponse', 'ContactReceiptResponse',
+    'RenameSavedSearchInput', 'RenameCandidateSearchInput',
+    'CompanyDocumentChange', 'CompanyDocumentPage', 'CompanyManagedDocumentResponse',
     'CompanyInvitationIssuedResponse', 'CompanyInvitationPreviewResponse', 'CompanyInvitationRequest', 'CompanyMemberResponse', 'CompanyTeamDepartmentPage', 'CompanyMediaResponse', 'CompanyProfileChanges', 'EmployerCompanyResponse', 'BulkJobActionRequest', 'BulkJobActionResponse', 'EmployerJobManagementPage', 'EmployerJobResponse', 'JobRecruitmentChanges', 'JobRecruitmentResponse', 'EmployerOfferResponse', 'JobCardStatesResponse', 'JobEditorDraftResponse',
     'JobEditorFormInput', 'EmployerAddCandidateSearchListMembers', 'EmployerCandidateSearchListResponse', 'EmployerCreateCandidateSearchList',
     'EmployerFavoriteCandidatesPage', 'LinkResumeAlertRequest', 'EmployerSavedSearchRequest', 'EmployerSavedSearchResponse',

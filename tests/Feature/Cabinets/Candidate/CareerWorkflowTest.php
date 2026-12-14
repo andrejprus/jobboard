@@ -277,6 +277,13 @@ class CareerWorkflowTest extends TestCase
         Sanctum::actingAs($candidate);
         $search = $this->postJson(self::API.'/saved-searches', ['title' => 'Remote', 'search' => 'Laravel'])
             ->assertCreated()->assertJsonPath('data.filters.search', 'Laravel')->json('data.id');
+        $url = self::API.'/saved-searches/'.$search;
+        $this->patchJson($url, ['title' => '  '])->assertJsonValidationErrors('title');
+        $this->patchJson($url, ['title' => str_repeat('a', 101)])->assertJsonValidationErrors('title');
+        $this->patchJson($url, ['title' => '  New name  ', 'search' => 'ignored'])
+            ->assertOk()->assertJsonPath('data.title', 'New name')->assertJsonPath('data.filters.search', 'Laravel');
+        $this->getJson(self::API.'/saved-searches')->assertOk()->assertJsonPath('data.0.title', 'New name');
+        $this->patchJson(self::API.'/company-searches/'.$search, ['title' => 'Other kind'])->assertNotFound();
         JobListing::factory()->create(['title' => 'Laravel engineer', 'created_at' => now()->addSecond()]);
         $this->getJson(self::API.'/dashboard')->assertOk()->assertJsonPath('data.stats.saved_matches', 1);
 
@@ -296,6 +303,7 @@ class CareerWorkflowTest extends TestCase
         Sanctum::actingAs($other);
         $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertNotFound();
         $this->getJson(self::API.'/saved-searches')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->patchJson(self::API.'/saved-searches/'.$search, ['title' => 'Forbidden'])->assertNotFound();
         $this->deleteJson(self::API.'/saved-searches/'.$search)->assertNotFound();
     }
 

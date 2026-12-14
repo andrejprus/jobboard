@@ -7,8 +7,9 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
-import { defineAsyncComponent, useId } from 'vue';
+import { defineAsyncComponent, useId, useTemplateRef, watch } from 'vue';
 import FileIcon from '@/components/data-display/FileIcon.vue';
+import FormEditable from '@/components/forms/FormEditable.vue';
 import { enumLabel } from '@/components/forms/enumOptions';
 import { useReferenceName } from '@/components/forms/referenceNames';
 import { PublicEnumGroup, ResumeVisibility } from '@/generated/enums';
@@ -17,29 +18,59 @@ import { formatNumber } from '@/localization/format';
 import { card, day } from '@/composables/candidateWorkspace';
 import ResumeAccessHistory from '@/components/resumes/ResumeAccessHistory.vue';
 import type { CandidateResume } from '@/types/openapi.generated';
+import { updateResume } from '../api';
 import { resumeVisibilityLabels } from '../presentation';
 
 const ResumePreview = defineAsyncComponent(() => import('@/components/resumes/ResumePreview.vue'));
 
-defineProps<{ resume: CandidateResume; saving: boolean }>();
-const emit = defineEmits(['edit', 'version', 'primary', 'copy', 'share', 'remove']);
+const props = defineProps<{ resume: CandidateResume; saving: boolean; editingTitle?: boolean }>();
+const emit = defineEmits<{
+    edit: []; version: []; primary: []; copy: []; share: []; remove: [];
+    editing: [active: boolean]; renamed: [resume: CandidateResume];
+}>();
 const { text: uiText } = useLanguageStore();
 const titleId = useId();
+const titleArea = useTemplateRef('titleArea');
 const languageName = useReferenceName('language');
 const allowsSharing = (resume: CandidateResume) => resume.visibility === ResumeVisibility.Discoverable;
 const visibilityLabel = (visibility: CandidateResume['visibility']) => enumLabel(PublicEnumGroup.ResumeVisibility, visibility,
     (key: string) => uiText(key, uiText(resumeVisibilityLabels[visibility])));
 const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 1 });
+
+// A deferred locale reload can keep the edit trigger disabled when the editor closes.
+let restoreFocus = false;
+watch(() => props.editingTitle, (editing) => { restoreFocus = !editing && props.saving; });
+watch(() => props.saving, (saving) => {
+    if (saving || !restoreFocus) return;
+    restoreFocus = false;
+    if (document.activeElement === document.body) titleArea.value?.querySelector('button')?.focus();
+}, { flush: 'post' });
+
+async function saveTitle(title: string) {
+    const { id } = props.resume;
+    const { data } = await updateResume(id, { title });
+    if (data.id !== id || !data.title?.trim()) throw new Error(uiText('errors.saveFailed'));
+    emit('renamed', data);
+    return data.title;
+}
 </script>
 
 <template>
     <li :class="card" class="candidate-record-card">
         <div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="min-w-0 wrap-anywhere">
-                <UiHeading as="h2" :id="titleId" class="ui-editor-heading">
-                    <UiIcon name="resume" size="navigation" decorative />
-                    <bdi>{{ resume.title }}</bdi>
-                </UiHeading>
+            <div ref="titleArea" class="min-w-0 grow wrap-anywhere">
+                <UiHeading v-if="editingTitle" as="h2" :id="titleId" class="sr-only"><bdi>{{ resume.title }}</bdi></UiHeading>
+                <FormEditable :key="resume.id" name="title" icon="resume" :label="uiText('resumes.library.title')"
+                    :model-value="resume.title" required :maxlength="150" :disabled="saving && !editingTitle"
+                    validation-route="audience.candidate.resumes.update" :validation-route-params="{ id: resume.id }"
+                    :save="saveTitle" @editing="emit('editing', $event)">
+                    <template #preview="{ value }">
+                        <UiHeading as="h2" :id="titleId" class="ui-editor-heading">
+                            <UiIcon name="resume" size="navigation" decorative />
+                            <bdi>{{ value }}</bdi>
+                        </UiHeading>
+                    </template>
+                </FormEditable>
                 <p class="mt-1 flex items-center gap-2 text-sm text-secondary"><UiCountryFlag :locale="resume.language" />{{ uiText('resumes.ui.value1-value2-updated-value3', undefined, { value1: languageName(resume.language), value2: visibilityLabel(resume.visibility), value3: day(resume.updated_at) }) }}</p>
             </div>
             <UiBadge v-if="resume.is_primary" variant="info">{{ uiText('resumes.ui.primary-resume') }}</UiBadge>

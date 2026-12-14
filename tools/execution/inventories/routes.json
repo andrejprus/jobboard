@@ -937,7 +937,7 @@
       "access": [
         "employer"
       ],
-      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums",
+      "group": "common, confirmation, components, navigation, errors, editor, jobs, offers, employer, dashboard, auth, candidate, company, jobForm, interviews, geography, applications, messages, notifications, settings, resumes, onboarding, enums, media",
       "redirect": false
     },
     {
@@ -4827,6 +4827,20 @@
       ]
     },
     {
+      "uri": "api/v1/candidate/company-searches/{id}",
+      "method": "PATCH",
+      "name": "audience.candidate.company-searches.rename",
+      "action": "App\\Http\\Controllers\\Companies\\Candidate\\CompanySearchController@renameSearch",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:candidate"
+      ]
+    },
+    {
       "uri": "api/v1/candidate/dashboard",
       "method": "GET|HEAD",
       "name": "audience.candidate.dashboard",
@@ -5780,6 +5794,20 @@
       "method": "DELETE",
       "name": "audience.candidate.saved-searches.delete",
       "action": "App\\Http\\Controllers\\Candidates\\Candidate\\DiscoveryController@removeSearch",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:candidate"
+      ]
+    },
+    {
+      "uri": "api/v1/candidate/saved-searches/{id}",
+      "method": "PATCH",
+      "name": "audience.candidate.saved-searches.rename",
+      "action": "App\\Http\\Controllers\\Candidates\\Candidate\\DiscoveryController@renameSearch",
       "middleware": [
         "api",
         "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
@@ -7362,6 +7390,21 @@
       "method": "GET|HEAD",
       "name": "audience.employer.saved-searches.show",
       "action": "App\\Http\\Controllers\\Candidates\\CandidateWorkspaceController@search",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer",
+        "Illuminate\\Auth\\Middleware\\Authorize:candidates.search"
+      ]
+    },
+    {
+      "uri": "api/v1/employer/saved-searches/{search}",
+      "method": "PATCH",
+      "name": "audience.employer.saved-searches.rename",
+      "action": "App\\Http\\Controllers\\Candidates\\CandidateWorkspaceController@renameSearch",
       "middleware": [
         "api",
         "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",

@@ -94,7 +94,7 @@ test('a candidate keeps the authored profession and the stable catalog value acr
 test('resume upload records the chosen language code from the public catalog', async ({ page }) => {
     await signIn(page, 'seeker', '/candidate/resumes');
     await page.getByRole('button', { name: 'Add resume', exact: true }).click();
-    await page.getByLabel('Resume title').fill('Language catalog browser fixture');
+    await page.getByRole('dialog').getByLabel('Resume title').fill('Language catalog browser fixture');
     await page.locator('#candidate-resume-language').selectOption('lt');
     await page.locator('form input[type=file]').setInputFiles({
         name: 'catalog-resume.pdf', mimeType: 'application/pdf', buffer: pdfDocument(),
