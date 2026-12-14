@@ -11,7 +11,7 @@ final class CityResource extends LocationResource
     public function toArray(Request $request): array
     {
         return [
-            ...$this->fields(),
+            ...$this->fields($request, ['timezone' => $this->timezone]),
             'type' => $this->type,
             'source' => $this->source,
             'external_id' => $this->external_id,

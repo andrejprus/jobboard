@@ -5,6 +5,7 @@ namespace App\Http\Resources\Geography;
 use App\Models\Geography\Region;
 use App\Support\Geography\GeographyNames;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -33,7 +34,7 @@ abstract class LocationResource extends JsonResource
         return static::collection($page->through(static fn (Model $record) => new static($record, $locale)));
     }
 
-    protected function fields(): array
+    protected function fields(Request $request, array $editorFields = []): array
     {
         $labels = $this->labels ?? [];
         $descriptions = $this->description_labels ?? [];
@@ -49,6 +50,7 @@ abstract class LocationResource extends JsonResource
             'label' => $name,
             'native_name' => $this->native_name,
             'description' => $descriptions[$this->locale] ?? $descriptions[$language] ?? $this->description,
+            ...($request->routeIs('audience.admin.geography.*') ? ['canonical_description' => $this->description, ...$editorFields] : []),
             'slug' => $this->slug,
             'is_active' => (bool) $this->is_active,
             'sort_order' => $this->sort_order,

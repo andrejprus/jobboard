@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "admin-geography-directory",
+                    "icon": "lucide:map",
+                    "text": "Geografijos žinyne vietoves rasite pagal pavadinimą, tipą ir būseną. Išskleiskite šalį ar regioną, kad pridėtumėte vietovę. CSV mygtukas rodo, kurios šalies duomenis atsisiųsite."
+                },
+                {
                     "id": "admin-dashboard-filters",
                     "icon": "lucide:list-filter",
                     "text": "Administratoriaus suvestinėje ir analizės puslapyje pasirinkite laikotarpį, kalbą, kategoriją, įmonę ar vietovę. Kompiuteryje filtrai išdėstyti dviem eilėmis. Paspauskite „Taikyti filtrus“ arba išvalykite visus pasirinkimus vienu paspaudimu."

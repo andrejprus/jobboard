@@ -2501,7 +2501,7 @@
         "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
         "App\\Http\\Middleware\\Identity\\RequireApiAbility",
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
-        "Illuminate\\Routing\\Middleware\\ThrottleRequests:4,1",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:4,1,admin-geography-export",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
       ]
     },
@@ -2565,7 +2565,7 @@
         "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
         "App\\Http\\Middleware\\Identity\\RequireApiAbility",
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
-        "Illuminate\\Routing\\Middleware\\ThrottleRequests:25,1",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:25,1,admin-geography-write",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
       ]
     },
@@ -2581,7 +2581,7 @@
         "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
         "App\\Http\\Middleware\\Identity\\RequireApiAbility",
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
-        "Illuminate\\Routing\\Middleware\\ThrottleRequests:25,1",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:25,1,admin-geography-write",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.references"
       ]
     },

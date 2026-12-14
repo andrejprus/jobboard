@@ -1224,6 +1224,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/admin/components/GeographyExport.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/admin/components/GlossaryTermFields.vue",
     "kind": "Модульный",
     "typed": true,
@@ -2063,6 +2069,30 @@
   },
   {
     "path": "resources/js/modules/geography/components/GeographyEditor.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/geography/components/GeographyEditorFields.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/geography/components/GeographyEditorTranslations.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/geography/components/GeographyEntry.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/geography/components/GeographyFilters.vue",
     "kind": "Модульный",
     "typed": false,
     "routes": []

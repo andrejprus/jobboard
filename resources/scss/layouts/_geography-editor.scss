@@ -1,0 +1,51 @@
+@use '../abstracts/mixins' as ui;
+
+.geography-editor {
+  @include ui.single-column(space-4);
+  container: geography-editor / inline-size;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.geography-editor-grid {
+  @include ui.single-column(space-3);
+  align-items: start;
+}
+
+.geography-editor-flags {
+  @include ui.wrapping-row(space-3);
+  padding-block: var(--ui-space-3);
+  border-block: var(--ui-border-width) solid var(--ui-color-border);
+
+  .form-choice { min-block-size: var(--ui-control-height-compact); }
+}
+
+.geography-editor-translations {
+  @include ui.frame(radius-md);
+
+  summary {
+    @include ui.centered-row(space-2);
+    padding: var(--ui-space-3);
+    background-color: var(--ui-color-surface-muted);
+    border-radius: inherit;
+    list-style: none;
+    cursor: pointer;
+    font-weight: var(--ui-weight-semibold);
+
+    &::-webkit-details-marker { display: none; }
+    &:focus-visible { @include ui.focus-ring; }
+    &:hover { color: var(--ui-color-primary-hover); }
+    .ui-icon:last-child { margin-inline-start: auto; }
+  }
+
+  &[open] summary .ui-icon:last-child { transform: rotate(180deg); }
+  .geography-editor-grid { padding: var(--ui-space-3); }
+}
+
+@container geography-editor (width >= 32rem) {
+  .geography-editor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .geography-editor-flags { column-gap: var(--ui-space-5); }
+}

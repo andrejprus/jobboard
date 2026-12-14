@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-26",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 2.6 versiją. Telefone geografijos žinyne patogiau pasieksite vietovės redagavimo mygtuką. Slinkdami formą matysite išsaugojimo mygtuką."
+                },
+                {
                     "id": "android-release-25",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 2.5 versiją. Telefone administratoriaus suvestinės filtrai išdėstyti vienu stulpeliu. Po jais rasite mygtukus filtrams pritaikyti ir išvalyti."

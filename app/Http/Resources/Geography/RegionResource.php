@@ -11,7 +11,7 @@ final class RegionResource extends LocationResource
     public function toArray(Request $request): array
     {
         return [
-            ...$this->fields(),
+            ...$this->fields($request),
             'code' => $this->code,
             'type' => $this->type,
             'source' => $this->source,

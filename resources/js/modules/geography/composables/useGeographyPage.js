@@ -1,18 +1,29 @@
-import { ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, toValue, watch } from 'vue';
 import { fetchGeography } from '../api';
 
-export function useGeographyPage({ path, scope, locale, query, debounce = 250, perPage = 25 }) {
+export function useGeographyPage({ path, scope, locale, query, filters = () => undefined, debounce = 250, perPage = 25 }) {
     const records = shallowRef([]);
     const loading = ref(false);
     const error = ref(false);
     const page = ref(1);
     const lastPage = ref(1);
+    const total = ref(0);
     const revision = ref(0);
 
-    watch([path, scope, locale, query], () => { page.value = 1; }, { flush: 'sync' });
+    const request = computed(() => ({
+        url: toValue(path), audience: toValue(scope), language: toValue(locale),
+        term: toValue(query), extra: toValue(filters), number: page.value, size: toValue(perPage),
+    }));
+    watch([path, scope, locale, query, filters], () => { page.value = 1; }, { flush: 'sync' });
 
-    watch([path, scope, locale, query, page, revision], ([url, , language, term, number], previous, onCleanup) => {
-        records.value = [];
+    watch([request, revision], ([current], [previous], onCleanup) => {
+        const { url, audience, language, term, extra, number, size } = current;
+        // A refresh of the same view keeps mounted child branches, their pages and focus.
+        if (previous !== current) {
+            records.value = [];
+            total.value = 0;
+            lastPage.value = 1;
+        }
         error.value = false;
         if (!url) {
             loading.value = false;
@@ -27,15 +38,21 @@ export function useGeographyPage({ path, scope, locale, query, debounce = 250, p
         async function load() {
             try {
                 const result = await fetchGeography(url, {
-                    signal, params: { q: term || undefined, page: number, per_page: perPage, locale: language },
+                    signal, ...(audience === 'admin' && { cache: false }),
+                    params: { ...extra, q: term || undefined, page: number, per_page: size, locale: language },
                 });
                 if (signal.aborted) return;
                 if (!Array.isArray(result?.data)) {
                     error.value = true;
                     return;
                 }
-                records.value = result.data;
                 lastPage.value = result.meta?.last_page ?? 1;
+                if (number > lastPage.value) {
+                    page.value = lastPage.value;
+                    return;
+                }
+                total.value = result.meta?.total ?? result.data.length;
+                records.value = result.data;
             } catch {
                 if (!signal.aborted) error.value = true;
             } finally {
@@ -43,7 +60,7 @@ export function useGeographyPage({ path, scope, locale, query, debounce = 250, p
             }
         }
 
-        const queryChanged = previous.length > 0 && url === previous[0] && term !== previous[3];
+        const queryChanged = previous && url === previous.url && term !== previous.term;
         const timer = queryChanged ? setTimeout(load, debounce) : null;
         onCleanup(() => {
             if (timer !== null) clearTimeout(timer);
@@ -53,5 +70,5 @@ export function useGeographyPage({ path, scope, locale, query, debounce = 250, p
         if (timer === null) load();
     }, { immediate: true });
 
-    return { records, loading, error, page, lastPage, reload: () => { revision.value += 1; } };
+    return { records, loading, error, page, lastPage, total, reload: () => { revision.value += 1; } };
 }

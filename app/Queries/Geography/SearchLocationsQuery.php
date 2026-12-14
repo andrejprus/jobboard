@@ -155,6 +155,9 @@ final class SearchLocationsQuery
     private function scope(string $kind, array $filters, bool $admin, ?Model $parent = null): Builder
     {
         $query = $this->available($kind, $admin);
+        if ($admin && isset($filters['is_active'])) {
+            $query->where('is_active', (bool) $filters['is_active']);
+        }
         if ($parent instanceof Country) {
             $query->where('country_id', $parent->id);
         }
