@@ -10,8 +10,8 @@ use SplFileObject;
 final class EditorialOccupationLabels
 {
     /**
-     * @param array<string,array<string,array<string,array<string,string>>>> $terms
-     * @param array<string,array<string,array<string,array<string,string>>>> $originalHashes
+     * @param  array<string,array<string,array<string,array<string,string>>>>  $terms
+     * @param  array<string,array<string,array<string,array<string,string>>>>  $originalHashes
      */
     private function __construct(private array $terms, private array $originalHashes = []) {}
 

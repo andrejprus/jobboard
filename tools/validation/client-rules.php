@@ -6,6 +6,7 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Routing\Router;
 
+$check = require dirname(__DIR__).'/api/check-mode.php';
 $root = dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 require __DIR__.'/ClientField.php';
@@ -129,7 +130,6 @@ $outputs = [
     'validation/loadRouteFieldRules.ts' => $loader."\n",
 ];
 $directory = $root.'/resources/js/generated';
-$check = in_array('--check', $argv, true);
 if (! $check && ! is_dir($directory.'/validation')) {
     mkdir($directory.'/validation', 0755);
 }

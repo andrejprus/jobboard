@@ -34,7 +34,7 @@ interface ReactiveReferenceRequest extends Pick<ReferenceRequest, 'valueKey' | '
 export async function fetchReferenceOptions(kind: string, { locale, parentId, valueKey = 'id', query, maxPages = Infinity, signal }: ReferenceRequest = {}): Promise<ReferenceOption[]> {
     const choices: ReferenceOption[] = [];
     let page = 1;
-    let lastPage = 1;
+    let lastPage: number;
 
     do {
         const response = await loadReferencePage(kind, {

@@ -6,8 +6,8 @@ use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\Localization\ManagedLocale;
 use App\Models\Skills\Skill;
-use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\JobCategories\OccupationIndex;
+use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
@@ -43,7 +43,7 @@ final class NativeReferences
             });
         if ($model === Category::class) {
             $index = new OccupationIndex;
-            $rows = $rows->sortBy(static fn (array $row): array => [$index->key($row['name'],$locale), $row['slug']]);
+            $rows = $rows->sortBy(static fn (array $row): array => [$index->key($row['name'], $locale), $row['slug']]);
         }
 
         return $rows->values()->all();

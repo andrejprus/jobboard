@@ -2,10 +2,10 @@
 
 namespace App\Models\Tasks;
 
-use App\Models\Media\Concerns\HasRecruitmentDocuments;
+use App\Enums\Tasks\TaskStatus;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
-use App\Enums\Tasks\TaskStatus;
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class RecruitmentTask extends Model
 {
     use HasRecruitmentDocuments;
+
     protected $guarded = ['id'];
 
     /** @param Builder<self> $tasks */

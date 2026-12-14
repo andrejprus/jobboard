@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\Candidates;
 
+use App\Actions\Candidates\LinkResumeAlert;
 use App\Actions\Candidates\ManageCandidateWorkspace;
-use App\Http\Requests\Candidates\SaveCandidateSearchListMembersRequest;
 use App\Http\Requests\Candidates\LinkResumeAlertRequest;
+use App\Http\Requests\Candidates\SaveCandidateSearchListMembersRequest;
 use App\Http\Requests\Candidates\StoreCandidateSearchListRequest;
 use App\Http\Requests\Candidates\StoreSavedCandidateSearchRequest;
 use App\Http\Requests\Companies\CompanyFilterRequest;
@@ -15,7 +16,6 @@ use App\Http\Resources\Candidates\SavedCandidateSearchResource;
 use App\Queries\Candidates\CandidateDirectory;
 use App\Queries\Candidates\CandidateWorkspace;
 use App\Queries\Candidates\ResumeAlerts;
-use App\Actions\Candidates\LinkResumeAlert;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\CompanyContext;
 use App\Services\Recruitment\RecruitmentScope;

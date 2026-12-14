@@ -79,6 +79,8 @@
             "node tools/execution/quality.mjs"
         ],
         "jobboard:verify": ["Composer\\Config::disableProcessTimeout", "@php artisan jobboard:check --full --strict"],
+        "test:parallel": ["Composer\\Config::disableProcessTimeout", "node tools/testing/parallel.mjs"],
+        "doctor": ["Composer\\Config::disableProcessTimeout", "node tools/execution/doctor.mjs"],
         "jobboard:quick": ["Composer\\Config::disableProcessTimeout", "@php artisan jobboard:check --quick"],
         "check": "@jobboard:verify",
         "check:environment": "@php artisan jobboard:environment:check",
@@ -120,8 +122,11 @@
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ],
         "validation:check": [
+            "@php vendor/bin/phpstan analyse --no-progress --memory-limit=2G",
+            "@validation:rules"
+        ],
+        "validation:rules": [
             "@php vendor/bin/rector process --dry-run --no-progress-bar",
-            "@php vendor/bin/phpstan analyse --no-progress --memory-limit=768M",
             "@php tools/validation/audit.php",
             "@php tools/validation/client-rules.php --check",
             "node tools/testing/testing.mjs test --compact tests/Feature/Validation"

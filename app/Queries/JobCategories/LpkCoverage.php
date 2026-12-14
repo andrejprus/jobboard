@@ -13,16 +13,16 @@ final class LpkCoverage
     public function inspect(LpkDataset $dataset, array $locales, bool $installed, bool $export): array
     {
         $report = [
-            'source'=>LpkDataset::SOURCE, 'counts'=>$dataset->counts(),
-            'coverage'=>array_fill_keys($locales, array_fill_keys(array_keys($dataset->rows), 0)),
-            'identical'=>$dataset->identical, 'issues'=>$dataset->issues,
+            'source' => LpkDataset::SOURCE, 'counts' => $dataset->counts(),
+            'coverage' => array_fill_keys($locales, array_fill_keys(array_keys($dataset->rows), 0)),
+            'identical' => $dataset->identical, 'issues' => $dataset->issues,
         ];
-        $scripts = array_combine($locales,array_map(LpkDataset::script(...),$locales));
+        $scripts = array_combine($locales, array_map(LpkDataset::script(...), $locales));
         $seen = [];
         if ($installed) {
-            ReferenceEntry::query()->whereHas('sourceRecords',static fn (Builder $sources) => $sources->where('source', LpkDataset::SOURCE))
-                ->with(['parent:id,kind,code','sourceRecords'=>static fn ($sources) => $sources->where('source', LpkDataset::SOURCE)])
-                ->select(['id','parent_id','native_id','kind','code','labels','active'])
+            ReferenceEntry::query()->whereHas('sourceRecords', static fn (Builder $sources) => $sources->where('source', LpkDataset::SOURCE))
+                ->with(['parent:id,kind,code', 'sourceRecords' => static fn ($sources) => $sources->where('source', LpkDataset::SOURCE)])
+                ->select(['id', 'parent_id', 'native_id', 'kind', 'code', 'labels', 'active'])
                 ->chunkById(150, static function (Collection $entries) use (&$report, &$seen, $dataset, $scripts, $export): void {
                     foreach ($entries as $entry) {
                         $code = $entry->code;
@@ -30,6 +30,7 @@ final class LpkCoverage
                         $row = $dataset->rows[$kind][$code] ?? null;
                         if (! $row || isset($seen[$kind][$code])) {
                             $report['issues'][] = "db:unexpected:$kind:$code";
+
                             continue;
                         }
                         $seen[$kind][$code] = true;
@@ -44,18 +45,19 @@ final class LpkCoverage
                         }
                         self::countLabels($labels, $scripts, $kind, $code, $report);
                         if ($export) {
-                            $report['records'][$kind][] = ['code'=>$code,'parent'=>$row['parent'],'labels'=>$labels,'active'=>(bool)$entry->active];
+                            $report['records'][$kind][] = ['code' => $code, 'parent' => $row['parent'], 'labels' => $labels, 'active' => (bool) $entry->active];
                         }
                     }
                 });
         }
 
-        foreach ($dataset->rows as $kind=>$rows) {
+        foreach ($dataset->rows as $kind => $rows) {
             foreach ($rows as $row) {
                 if ($installed) {
                     if (! isset($seen[$kind][$row['code']])) {
                         $report['issues'][] = 'db:missing:'.$kind.':'.$row['code'];
                     }
+
                     continue;
                 }
                 self::countLabels($row['labels'], $scripts, $kind, $row['code'], $report);
@@ -72,8 +74,8 @@ final class LpkCoverage
 
     private static function countLabels(array $labels, array $scripts, string $kind, string $code, array &$report): void
     {
-        foreach ($scripts as $locale=>$script) {
-            if (LpkDataset::validForScript($labels[$locale] ?? null,$script)) {
+        foreach ($scripts as $locale => $script) {
+            if (LpkDataset::validForScript($labels[$locale] ?? null, $script)) {
                 $report['coverage'][$locale][$kind]++;
             } else {
                 $report['issues'][] = $locale.':missing:'.$code;

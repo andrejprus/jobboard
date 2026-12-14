@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Models\ContentManagement\EditorialPublication;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Localization\ManagedLocale;
+use App\Models\Settings\DeploymentDataLink as ReleaseDataLink;
 use App\Models\Settings\Theme;
 use App\Models\SystemHealth\SqliteForeignKeyViolation as ReleaseForeignKeyViolation;
 use App\Models\SystemHealth\SqliteIntegrityCheck;
@@ -12,13 +13,16 @@ use App\Queries\JobCategories\LpkCoverage;
 use App\Services\JobCategories\LpkDataset;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Connection as ReleaseConnection;
 use Illuminate\Database\QueryException as ReleaseQueryException;
 
-$expectedKeyHash = '__KEY_HASH__';
-$expectedBodyHash = '__BODY_HASH__';
-$expiresAt = (int) '__EXPIRES_AT__';
-$maxPayload = (int) '__PAYLOAD_LIMIT__';
-$operation = '__OPERATION__';
+/** @return array{string, string, int, int, string} Generated for one publication request. */
+function releaseDataParameters(): array
+{
+    return ['__KEY_HASH__', '__BODY_HASH__', (int) '__EXPIRES_AT__', (int) '__PAYLOAD_LIMIT__', '__OPERATION__'];
+}
+
+[$expectedKeyHash, $expectedBodyHash, $expiresAt, $maxPayload, $operation] = releaseDataParameters();
 $key = $_SERVER['HTTP_X_JOBBOARD_RELEASE_KEY'] ?? '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || time() > $expiresAt || ! hash_equals($expectedKeyHash, hash('sha256', $key))) {
     http_response_code(404);
@@ -32,7 +36,7 @@ ini_set('display_errors', '0');
 
 /* __MERGE_ENGINE__ */
 
-function releaseIntegrity(\Illuminate\Database\Connection $database): array
+function releaseIntegrity(ReleaseConnection $database): array
 {
     $driver = $database->getDriverName();
     if ($driver === 'sqlite') {
@@ -172,7 +176,7 @@ try {
     $integrity = releaseIntegrity($database);
     $linked = [];
     foreach ($payload['tables'] as $table) {
-        $linked[$table] = DeploymentDataLink::query()->where(['source' => $payload['source'], 'table_name' => $table])->count();
+        $linked[$table] = ReleaseDataLink::query()->where(['source' => $payload['source'], 'table_name' => $table])->count();
     }
     $users = User::query()->accountAvailable();
     $roles = [

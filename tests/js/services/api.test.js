@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
+import { safeWebUrl } from '@/components/forms/safeWebUrl';
 import { audienceEmployerJobsShow, audiencePublicJobDiscoveryShow, sanctumCsrfCookie } from '@/generated/apiRoutes';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
@@ -18,6 +19,19 @@ async function capture(send) {
 }
 
 describe('services/api', () => {
+    it('rejects raw control characters, spaces and backslashes before URL normalization', async () => {
+        const adapter = vi.fn();
+        for (const delimiter of ['\0', '\t', '\n', '\r', '\x1f', ' ', '\\']) {
+            const path = '/jobs' + delimiter + '1';
+            await expect(api.get(path, { adapter, cache: false })).rejects.toMatchObject({ code: 'invalid_request_url' });
+            expect(safeWebUrl('https://example.test' + path)).toBeNull();
+        }
+        expect(adapter).not.toHaveBeenCalled();
+        expect(safeWebUrl('https://example.test/jobs\x7f1')).toBeNull();
+        expect(safeWebUrl('https://example.test/jobs%201')).toBe('https://example.test/jobs%201');
+        expect(await capture((adapter) => api.get('/jobs%201', { adapter, cache: false }))).toMatchObject({ url: '/jobs%201' });
+    });
+
     it('is configured for Sanctum SPA cookie auth on the same origin', () => {
         expect(api.defaults.baseURL).toBe('/api');
         expect(api.defaults.withCredentials).toBe(true);

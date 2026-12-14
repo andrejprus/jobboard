@@ -294,6 +294,7 @@
       "App\\Http\\Resources\\Jobs\\JobListResource",
       "App\\Http\\Resources\\Jobs\\PartnerVacancyResource",
       "App\\Http\\Resources\\Jobs\\UztVacancyResource",
+      "App\\Queries\\Jobs\\ExternalVacancyConditions",
       "App\\Queries\\Jobs\\JobFilterLabels",
       "App\\Queries\\Jobs\\JobQuery",
       "App\\Queries\\Jobs\\PartnerSearch",
@@ -4124,6 +4125,7 @@
       "App\\Http\\Resources\\Jobs\\PartnerVacancyResource",
       "App\\Http\\Resources\\Jobs\\UztVacancyResource",
       "App\\Queries\\Candidates\\CandidateDiscovery",
+      "App\\Queries\\Jobs\\ExternalVacancyConditions",
       "App\\Queries\\Jobs\\JobFilterLabels",
       "App\\Queries\\Jobs\\PartnerSearch",
       "App\\Queries\\Jobs\\UztSearch"
@@ -8072,6 +8074,7 @@
       "App\\Http\\Resources\\Jobs\\JobListResource",
       "App\\Http\\Resources\\Jobs\\PartnerVacancyResource",
       "App\\Http\\Resources\\Jobs\\UztVacancyResource",
+      "App\\Queries\\Jobs\\ExternalVacancyConditions",
       "App\\Queries\\Jobs\\JobFilterLabels",
       "App\\Queries\\Jobs\\JobQuery",
       "App\\Queries\\Jobs\\PartnerSearch",

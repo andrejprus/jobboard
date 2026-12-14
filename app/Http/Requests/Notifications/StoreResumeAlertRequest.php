@@ -4,9 +4,9 @@ namespace App\Http\Requests\Notifications;
 
 use App\Rules\Candidates\CandidateSearchFilters;
 use App\Rules\Fields;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 

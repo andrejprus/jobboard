@@ -4,8 +4,8 @@ namespace Database\Factories\Resumes;
 
 use App\Enums\Resumes\ResumeFormat;
 use App\Models\Resumes\Resume;
-use Database\Factories\JobCategories\CatalogOccupation;
 use App\Models\Resumes\ResumeVersion;
+use Database\Factories\JobCategories\CatalogOccupation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -15,7 +15,8 @@ final class ResumeVersionFactory extends Factory
     public function forOccupation(CatalogOccupation|string $choice): self
     {
         $occupation = is_string($choice) ? CatalogOccupation::find($choice) : $choice;
-        return $this->state(['content'=>$occupation->codes]);
+
+        return $this->state(['content' => $occupation->codes]);
     }
 
     /** @return array<string, mixed> */

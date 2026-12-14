@@ -108,9 +108,9 @@ final class ProfessionSpecializationsSeeder extends Seeder
     }
 
     /**
-     * @param array<string,array<string,string>> $defaults
-     * @param array<string,int> $parents
-     * @param array<string,int> $native
+     * @param  array<string,array<string,string>>  $defaults
+     * @param  array<string,int>  $parents
+     * @param  array<string,int>  $native
      * @return array<string,int>
      */
     private function synchronize(string $kind, array $defaults, OccupationIndex $index, array $parents = [], array $native = [], bool $onlyExisting = false): array
@@ -139,6 +139,7 @@ final class ProfessionSpecializationsSeeder extends Seeder
                     'name' => $labels['en'], ...$values, 'created_at' => $now, 'updated_at' => $now,
                 ];
                 $inserted[$code] = $merged;
+
                 continue;
             }
             $ids[$code] = $entry->id;

@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin RecruitmentOffer
+ *
  * @property-read string $job
  * @property-read string $company
  */

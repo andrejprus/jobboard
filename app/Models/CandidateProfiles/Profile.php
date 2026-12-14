@@ -6,14 +6,14 @@ use App\Actions\CandidateProfiles\IndexProfileOccupations;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Media\MediaAttachment;
 use App\Models\Users\User;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Support\SalaryAmounts;
 use Database\Factories\CandidateProfiles\ProfileFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 /** @property array<string, mixed>|null $data */
 class Profile extends Model

@@ -4,14 +4,14 @@ namespace App\Http\Controllers\CandidateProfiles\Candidate;
 
 use App\Actions\CandidateProfiles\ManageProfileAvatar;
 use App\Actions\CandidateProfiles\ManageProfileCover;
-use App\Http\Requests\CandidateProfiles\StoreCoverRequest;
-use App\Http\Responses\ProfileCoverImage;
 use App\Http\Requests\CandidateProfiles\EmployerAvatarRequest;
 use App\Http\Requests\CandidateProfiles\StoreAvatarRequest;
+use App\Http\Requests\CandidateProfiles\StoreCoverRequest;
 use App\Http\Requests\Companies\CompanyFilterRequest;
 use App\Http\Requests\Media\ImageVariantRequest;
 use App\Http\Resources\CandidateProfiles\Candidate\CandidatePrivateResource;
 use App\Http\Responses\AvatarImage;
+use App\Http\Responses\ProfileCoverImage;
 use App\Models\Companies\Company;
 use App\Queries\CandidateProfiles\CareerProfile;
 use App\Queries\CandidateProfiles\ProfileAssetQuery;

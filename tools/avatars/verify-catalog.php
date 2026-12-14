@@ -84,8 +84,9 @@ function verifyTablerCollection(?string $zip): array
 }
 
 try {
-    verifyPortrait($argc <= 2, 'Usage: php tools/avatars/verify-catalog.php [official.zip]');
-    echo json_encode(verifyTablerCollection($argv[1] ?? null), JSON_THROW_ON_ERROR).PHP_EOL;
+    $arguments = $_SERVER['argv'] ?? [];
+    verifyPortrait(PHP_SAPI === 'cli' && isset($arguments[0]) && count($arguments) <= 2, 'Usage: php tools/avatars/verify-catalog.php [official.zip]');
+    echo json_encode(verifyTablerCollection($arguments[1] ?? null), JSON_THROW_ON_ERROR).PHP_EOL;
 } catch (Throwable $exception) {
     fwrite(STDERR, $exception->getMessage().PHP_EOL);
     exit(1);

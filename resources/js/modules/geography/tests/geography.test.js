@@ -46,8 +46,7 @@ function respond(url, { params } = {}) {
 }
 
 function selected(modelValue = { country: null, region: null, city: null }, props = {}, pinia = createPinia()) {
-    let wrapper;
-    wrapper = mount(FormLocationSelect, {
+    const wrapper = mount(FormLocationSelect, {
         props: { modelValue, id: 'my-location', 'onUpdate:modelValue': (value) => wrapper.setProps({ modelValue: value }), ...props },
         global: { plugins: [pinia] },
     });

@@ -162,7 +162,7 @@ final class BackendArchitecture
 
     private function inspectAction(Stmt\ClassMethod $method, string $path, string $scope): void
     {
-        foreach ($this->finder->find($method, fn (Node $node) => $node instanceof Node\FunctionLike) as $function) {
+        foreach ($this->finder->findInstanceOf($method, Node\FunctionLike::class) as $function) {
             $types = [$function->getReturnType(), ...array_map(fn (Node\Param $param) => $param->type, $function->getParams())];
             foreach ($this->finder->findInstanceOf($types, Node\Name::class) as $type) {
                 if ($this->httpTransport($this->name($type))) {
@@ -170,11 +170,14 @@ final class BackendArchitecture
                 }
             }
         }
-        foreach ($this->finder->find($method, fn (Node $node) => $node instanceof Expr\FuncCall
-            || $node instanceof Expr\StaticCall || $node instanceof Expr\New_) as $expression) {
-            if ($expression instanceof Expr\FuncCall
-                ? in_array(strtolower($expression->name instanceof Node\Name ? $expression->name->getLast() : ''), ['request', 'response', 'redirect', 'back'], true)
-                : $this->httpTransport($this->name($expression->class))) {
+        foreach ($this->finder->findInstanceOf($method, Expr\CallLike::class) as $expression) {
+            $transport = match (true) {
+                $expression instanceof Expr\FuncCall => $expression->name instanceof Node\Name
+                    && in_array(strtolower($expression->name->getLast()), ['request', 'response', 'redirect', 'back'], true),
+                $expression instanceof Expr\StaticCall, $expression instanceof Expr\New_ => $this->httpTransport($this->name($expression->class)),
+                default => false,
+            };
+            if ($transport) {
                 $this->report('action-http-transport', $expression, $path, $scope);
             }
         }
@@ -329,7 +332,7 @@ final class BackendArchitecture
         if ($node instanceof Stmt\If_) {
             $this->walk($node->cond, $variables, $path, $scope, $resource, $httpReturn);
             $branches = [];
-            foreach ([$node->stmts, ...$node->elseifs, $node->else?->stmts ?? []] as $body) {
+            foreach ([$node->stmts, ...$node->elseifs, $node->else->stmts ?? []] as $body) {
                 $local = $variables;
                 $this->walk($body, $local, $path, $scope, $resource, $httpReturn);
                 $branches[] = $local;
@@ -457,8 +460,9 @@ final class BackendArchitecture
 
             return;
         }
-        if ($this->isResponseModifier($node)) {
-            $this->payload($node->var, $variables, $path, $scope, $projected);
+        $response = $this->modifiedResponse($node);
+        if ($response !== null) {
+            $this->payload($response, $variables, $path, $scope, $projected);
 
             return;
         }
@@ -486,7 +490,7 @@ final class BackendArchitecture
     private function isPayload(Expr $node): bool
     {
         return $node instanceof Expr\Array_ || $node instanceof Expr\Ternary || $node instanceof Expr\BinaryOp\Coalesce
-            || $node instanceof Expr\Match_ || $this->isResourceCollection($node) || $this->isResponse($node) || $this->isResponseModifier($node);
+            || $node instanceof Expr\Match_ || $this->isResourceCollection($node) || $this->isResponse($node) || $this->modifiedResponse($node) !== null;
     }
 
     private function isResourceCollection(Expr $node): bool
@@ -538,10 +542,11 @@ final class BackendArchitecture
         return false;
     }
 
-    private function isResponseModifier(Expr $node): bool
+    private function modifiedResponse(Expr $node): ?Expr
     {
         return $node instanceof Expr\MethodCall
-            && in_array($this->identifier($node->name), ['setstatuscode', 'header', 'withheaders', 'withcookie', 'setencodingoptions'], true);
+            && in_array($this->identifier($node->name), ['setstatuscode', 'header', 'withheaders', 'withcookie', 'setencodingoptions'], true)
+            ? $node->var : null;
     }
 
     private function parameter(?Node $type, Expr\Variable $variable): ?array
@@ -851,8 +856,9 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
         $root = dirname(__DIR__, 2);
         require_once $root.'/vendor/autoload.php';
 
-        $format = $argv[1] ?? '';
-        if (! in_array($format, ['', '--json'], true) || count($argv) > 2) {
+        $arguments = $_SERVER['argv'] ?? [];
+        $format = $arguments[1] ?? '';
+        if (! in_array($format, ['', '--json'], true) || count($arguments) > 2) {
             throw new InvalidArgumentException('Usage: php tools/architecture/backend.php [--json]');
         }
 

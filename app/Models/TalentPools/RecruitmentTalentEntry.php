@@ -2,14 +2,15 @@
 
 namespace App\Models\TalentPools;
 
-use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Models\Applications\Application;
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class RecruitmentTalentEntry extends Model
 {
     use HasRecruitmentDocuments;
+
     /** @return BelongsTo<Application, $this> */
     public function application(): BelongsTo
     {

@@ -105,7 +105,7 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
     }
 
     /** @return iterable<array{file: string, line: int, class: string, method: string, rule: string, fix: string}> */
-    public static function project(string $root): iterable
+    public static function project(string $root, ?array $paths = null): iterable
     {
         $tables = [];
         $finder = new NodeFinder;
@@ -121,9 +121,20 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
         }
 
         $rule = new self($tables);
+        $selected = $paths === null ? null : array_fill_keys($paths, true);
         foreach (self::files($root, ['app', 'artisan', 'bootstrap', 'config', 'database', 'lang', 'public/index.php',
             'rector.php', 'routes', 'resources', 'tests', 'tools']) as $path) {
+            if ($selected !== null && ! isset($selected[$path])) {
+                continue;
+            }
+
+            if ($selected !== null) {
+                unset($selected[$path]);
+            }
             yield from $rule->inspect($path, file_get_contents($root.'/'.$path));
+        }
+        if ($selected) {
+            throw new \InvalidArgumentException('За пределами проверяемых путей остались файлы PHP.');
         }
     }
 
@@ -525,7 +536,7 @@ final class DatabaseArchitecture extends NodeVisitorAbstract
                 continue;
             }
 
-            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path)) as $file) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, RecursiveDirectoryIterator::SKIP_DOTS | RecursiveDirectoryIterator::UNIX_PATHS)) as $file) {
                 if ($file->isFile() && $file->getExtension() === 'php') {
                     yield substr($file->getPathname(), strlen($root) + 1);
                 }

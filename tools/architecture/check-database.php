@@ -21,14 +21,29 @@ if (! isset($checks[$check])) {
     exit(2);
 }
 
-$violations = 0;
-foreach (DatabaseArchitecture::project($root) as $finding) {
-    if (! in_array($finding['rule'], $checks[$check], true)) {
-        continue;
+$arguments = array_slice($_SERVER['argv'] ?? [], 2);
+$paths = null;
+if ($arguments !== []) {
+    if (array_shift($arguments) !== '--' || $arguments === []) {
+        fwrite(STDERR, "Укажите проверяемые пути после --.\n");
+        exit(2);
     }
-    $violations++;
-    printf("%s:%d [%s] %s::%s — %s\n", $finding['file'], $finding['line'], $finding['rule'],
-        $finding['class'], $finding['method'], $finding['fix']);
+    $paths = $arguments;
+}
+
+$violations = 0;
+try {
+    foreach (DatabaseArchitecture::project($root, $paths) as $finding) {
+        if (! in_array($finding['rule'], $checks[$check], true)) {
+            continue;
+        }
+        $violations++;
+        printf("%s:%d [%s] %s::%s — %s\n", $finding['file'], $finding['line'], $finding['rule'],
+            $finding['class'], $finding['method'], $finding['fix']);
+    }
+} catch (InvalidArgumentException $exception) {
+    fwrite(STDERR, "Неизвестный путь PHP. Укажите существующий файл проекта после --.\n");
+    exit(2);
 }
 
 if ($violations > 0) {

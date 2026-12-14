@@ -420,6 +420,14 @@
       "rows": 619,
       "sha256": "bf56768fa5eb6a16c6ab2a9b6e278541ba96b211b54b83b0b3e3af0a6dca5db1"
     },
+    "es/desc-isco.tsv": {
+      "language": "es",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "f1ee619f3ebae3fd315e74328a75ca4d3c869eb1973dcb8a2523ca98b3c0ec52"
+    },
     "et/desc-isco.tsv": {
       "language": "et",
       "type": "isco",
@@ -427,6 +435,22 @@
       "status": "editorial",
       "rows": 619,
       "sha256": "8cec69c885cfae2403624bff736652a3e0bc7d0f4c815c10fd666988d68e4472"
+    },
+    "fr/desc-isco.tsv": {
+      "language": "fr",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "c1ca0a15dc34b65a55a8f8474409f02cae9913d1bd8c7e8e083274ec4f3eb39e"
+    },
+    "it/desc-isco.tsv": {
+      "language": "it",
+      "type": "isco",
+      "field": "descriptions",
+      "status": "editorial",
+      "rows": 619,
+      "sha256": "d4e86bc61a28b6945af6946d957501f5dee099b745dcdf242ad6538011b8e4b4"
     },
     "lt/desc-isco.tsv": {
       "language": "lt",

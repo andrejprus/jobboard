@@ -18,8 +18,8 @@ use App\Models\Settings\PlatformSetting;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
-use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\JobCategories\OccupationIndex;
+use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Jobs\JobDrafts;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -54,8 +54,8 @@ final readonly class JobFormQuery
         }
 
         $index = new OccupationIndex;
-        foreach (['categories','subcategories'] as $kind) {
-            $reference[$kind] = $reference[$kind]->sortBy(static fn (array $row): array => [$index->key($row['name'],$locale),$row['code']])->values();
+        foreach (['categories', 'subcategories'] as $kind) {
+            $reference[$kind] = $reference[$kind]->sortBy(static fn (array $row): array => [$index->key($row['name'], $locale), $row['code']])->values();
         }
         $reference += ['regions' => collect(), 'cities' => collect()];
 

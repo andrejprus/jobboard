@@ -19,7 +19,7 @@ declare(strict_types=1);
  */
 $args = [];
 $strict = false;
-foreach (array_slice($argv, 1) as $arg) {
+foreach (array_slice($argv ?? [], 1) as $arg) {
     if ($arg === '--strict') {
         $strict = true;
     } elseif ($arg === '--help' || $arg === '-h') {

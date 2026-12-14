@@ -170,7 +170,7 @@ final class ClientRuleReader
                 $condition = $this->value($stmt->cond, $env);
                 $alternates = $stmt->elseifs ? [new Stmt\If_($stmt->elseifs[0]->cond, [
                     'stmts' => $stmt->elseifs[0]->stmts, 'elseifs' => array_slice($stmt->elseifs, 1), 'else' => $stmt->else,
-                ])] : ($stmt->else?->stmts ?? []);
+                ])] : ($stmt->else->stmts ?? []);
                 if (is_scalar($condition) || $condition === null) {
                     if ($this->statements($condition ? $stmt->stmts : $alternates, $env, $returns)) {
                         return true;
@@ -236,9 +236,6 @@ final class ClientRuleReader
         if ($node instanceof Expr\Array_) {
             $result = [];
             foreach ($node->items as $item) {
-                if (! $item) {
-                    continue;
-                }
                 $value = $this->value($item->value, $env);
                 if ($item->unpack) {
                     if (is_array($value)) {

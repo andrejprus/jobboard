@@ -6,6 +6,7 @@ use App\Http\Requests\Jobs\JobSearchRequest;
 use App\Http\Requests\Support\PublicPageRequest;
 use App\Http\Resources\Jobs\PartnerVacancyResource;
 use App\Http\Resources\Jobs\UztVacancyResource;
+use App\Queries\Jobs\ExternalVacancyConditions;
 use App\Queries\Jobs\JobQuery;
 use App\Queries\Jobs\PartnerSearch;
 use App\Queries\Jobs\PublicHomeQuery;
@@ -48,17 +49,24 @@ final class PublicJobsPageController
         ]);
     }
 
-    public function index(PublicPageRequest $request, PartnerSearch $partners, UztSearch $uzt, JobQuery $jobs, PublicPage $seo): Response
-    {
+    public function index(
+        PublicPageRequest $request,
+        PartnerSearch $partners,
+        UztSearch $uzt,
+        JobQuery $jobs,
+        PublicPage $seo,
+        ExternalVacancyConditions $conditions,
+    ): Response {
         $variant = $request->isSearchVariant();
         $external = $foreign = null;
         $filters = [];
         try {
             $search = $variant ? app(JobSearchRequest::class) : null;
             $filters = $search?->safe()->except('page') ?? [];
-            $foreign = $partners->page($filters, $request->pageNumber());
-            $external = $uzt->page($filters, $request->pageNumber());
-            $page = $jobs->publicSummaryPage($request->pageNumber(), $filters, $search?->location());
+            $number = $request->pageNumber();
+            $foreign = $partners->page($filters, $number, conditions: $conditions);
+            $external = $uzt->page($filters, $number, conditions: $conditions);
+            $page = $jobs->publicSummaryPage($number, $filters, $search?->location());
         } catch (ValidationException) {
             // Let the interactive form explain invalid search parameters without redirecting.
             $external = $foreign = null;

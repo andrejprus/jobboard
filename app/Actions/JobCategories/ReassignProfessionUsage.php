@@ -2,13 +2,12 @@
 
 namespace App\Actions\JobCategories;
 
-use App\Events\JobCategories\ProfessionConsolidating;
-
-use App\Models\Notifications\ResumeAlert;
 use App\Enums\SavedSearches\SavedSearchKind;
+use App\Events\JobCategories\ProfessionConsolidating;
 use App\Models\JobCategories\ProfessionSuggestion;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
+use App\Models\Notifications\ResumeAlert;
 use App\Models\SavedSearches\SavedSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;

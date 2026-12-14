@@ -2,10 +2,11 @@
 
 namespace App\Models\JobCategories;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property \Carbon\CarbonImmutable $imported_at
+ * @property CarbonImmutable $imported_at
  * @property array<string, mixed> $statistics
  */
 final class OccupationImport extends Model

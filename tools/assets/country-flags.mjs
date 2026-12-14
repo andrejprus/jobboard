@@ -34,12 +34,15 @@ export function countryFlagAssets() {
             const codes = assets.map(({ file }) => file.slice(0, -4)).join(' ');
             const { base, build, command } = configuration;
             // Laravel and the Vite development server can use different origins.
+            // Relative URLs point to the directory emitted by buildStart next to the chunk.
+            const relative = command === 'build' && (base === './' || base === '');
             const assetDirectory = command !== 'build'
                 ? `new URL(import.meta.url).origin + ${JSON.stringify(`${base}node_modules/flag-icons/flags/4x3/`)}`
-                : base === './' || base === ''
-                    ? `new URL(${JSON.stringify('./' + directory)}, import.meta.url).href`
+                : relative
+                    ? `new URL(relativeDirectory, import.meta.url).href`
                     : JSON.stringify(`${base}${build.assetsDir}/${directory}`);
             return `export const flagCodes = new Set(${JSON.stringify(codes)}.split(' '));
+                ${relative ? 'const relativeDirectory = ' + JSON.stringify('./' + directory) + ';' : ''}
                 export const flagDirectory = ${assetDirectory};`;
         },
     };

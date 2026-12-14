@@ -31,7 +31,7 @@ final class IndexAdditionalCategories
 
     public function rebuild(): void
     {
-        JobFormDetails::query()->select(['job_id','data'])->whereJsonLength('data->additional_category_ids','>',0)
+        JobFormDetails::query()->select(['job_id', 'data'])->whereJsonLength('data->additional_category_ids', '>', 0)
             ->chunkById(100, function (Collection $details): void {
                 DB::transaction(function () use ($details): void {
                     foreach ($details as $form) {

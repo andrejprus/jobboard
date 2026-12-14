@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Candidates;
 
-use App\Http\Requests\Administration\FiltersByReference;
 use App\Enums\Candidates\CandidateAdminStatus;
+use App\Http\Requests\Administration\FiltersByReference;
 use App\Http\Requests\Users\AdminUserCatalogRequest;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\Rules\StringRule;

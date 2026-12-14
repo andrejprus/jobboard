@@ -333,12 +333,12 @@ final class PerfDataset
             $types[] = ['id' => $i + 1, 'name' => $name, 'slug' => self::slug($name), 'created_at' => $ts(400 * $day), 'updated_at' => $ts(400 * $day)];
         }
         self::insert(new JobType, $types);
-        if (count(self::SKILLS) !== $sizes['skills'] || count(array_unique(self::SKILLS)) !== $sizes['skills']) {
-            throw new LogicException('The skill list must hold exactly '.$sizes['skills'].' unique names.');
-        }
         $skills = [];
         foreach (self::SKILLS as $i => $name) {
             $skills[] = ['id' => $i + 1, 'name' => $name, 'created_at' => $ts(400 * $day), 'updated_at' => $ts(400 * $day)];
+        }
+        if (count($skills) !== $sizes['skills'] || count(array_unique(array_column($skills, 'name'))) !== $sizes['skills']) {
+            throw new LogicException('The skill list must hold exactly '.$sizes['skills'].' unique names.');
         }
         self::insert(new Skill, $skills);
 
@@ -585,7 +585,7 @@ final class PerfDataset
             ->orderBy('id')->value('id');
 
         $alertId = $employerUser->resumeAlerts()->orderBy('id')->value('id');
-        $active = static fn (Builder $jobs) => $jobs->active();
+        $active = self::activeJobs(...);
         $categoryId = Category::query()->select('id')->withCount(['jobs' => $active])->orderByDesc('jobs_count')->orderBy('id')->firstOrFail()->id;
         $typeId = JobType::query()->select('id')->withCount(['jobs' => $active])->orderByDesc('jobs_count')->orderBy('id')->firstOrFail()->id;
         $skillNames = ['PHP', 'Laravel', 'Vue.js', 'Docker', 'SQL', 'Git', 'Tailwind CSS', 'REST APIs'];
@@ -613,6 +613,12 @@ final class PerfDataset
             ],
             'search' => ['boolean' => 'PHP AND Laravel', 'word' => 'engineer', 'candidate' => 'Laravel'],
         ];
+    }
+
+    /** @param  Builder<JobListing>  $jobs */
+    private static function activeJobs(Builder $jobs): void
+    {
+        $jobs->active();
     }
 
     /**
@@ -723,10 +729,10 @@ final class PerfDataset
         $extra = [];
         $table = $model->getTable();
         foreach (Schema::getColumns($table) as $column) {
-            if (in_array($column['name'], $given, true) || $column['nullable'] || $column['default'] !== null || ($column['auto_increment'] ?? false)) {
+            if (in_array($column['name'], $given, true) || $column['nullable'] || $column['default'] !== null || $column['auto_increment']) {
                 continue;
             }
-            $type = strtolower((string) ($column['type_name'] ?? $column['type'] ?? ''));
+            $type = strtolower($column['type_name']);
             $value = match (true) {
                 str_contains($type, 'int'), str_contains($type, 'bool'), str_contains($type, 'real'), str_contains($type, 'float'), str_contains($type, 'double'), str_contains($type, 'decimal'), str_contains($type, 'numeric') => 0,
                 str_contains($type, 'date'), str_contains($type, 'time') => self::FIXED_NOW,

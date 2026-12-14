@@ -71,6 +71,7 @@ use Dedoc\Scramble\Support\EnumTransformer;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Route as Router;
 
+$check = require __DIR__.'/check-mode.php';
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
@@ -175,9 +176,6 @@ foreach ($platformUiDefaults as $key => $default) {
     $schemas['PlatformUiPreferences']['properties'][$key]['default'] = $default;
 }
 foreach (PlatformUiSettings::OPTIONS as $key => $options) {
-    if ($key === 'ui_brand_icon') {
-        continue;
-    }
     $schemas['PlatformUiPreferences']['properties'][$key]['enum'] = $options;
     $schemas['PlatformSettingsChanges']['properties'][$key]['enum'] = $options;
 }
@@ -485,6 +483,10 @@ $schemas['ScopedTokenResponse'] = ['allOf' => [reference('schemas', 'ClientToken
 ]]];
 
 $paths = [];
+$editorialTransition = enumSchema(TranslationTransition::class, array_filter(
+    TranslationTransition::cases(),
+    static fn (TranslationTransition $transition) => $transition !== TranslationTransition::Reset,
+));
 $canonicalTags = ['public', 'auth', 'candidate', 'employer', 'admin'];
 foreach (Router::getRoutes()->getRoutes() as $route) {
     if (! str_starts_with($route->uri(), 'api/v1/')) {
@@ -571,13 +573,13 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
                 $schema = enumSchema(OccupationLinkKind::class, OccupationLinkKind::editable());
             }
             if ($name === 'audience.admin.content.transition' && $parameter === 'transition') {
-                $schema = enumSchema(TranslationTransition::class, array_filter(TranslationTransition::cases(), static fn ($transition) => $transition !== TranslationTransition::Reset));
+                $schema = $editorialTransition;
             }
             if (str_starts_with($name, 'audience.admin.translation-workspace.dictionaries.')) {
                 $schema = match ($parameter) {
                     'field' => enumSchema(DictionaryTranslationField::class),
                     'kind' => ['type' => 'string', 'enum' => DictionaryTranslationCatalog::kinds()],
-                    'transition' => enumSchema(TranslationTransition::class, array_values(array_filter(TranslationTransition::cases(), static fn ($transition) => $transition !== TranslationTransition::Reset))),
+                    'transition' => $editorialTransition,
                     default => $schema,
                 };
             }
@@ -969,7 +971,7 @@ $document = [
 ];
 $json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
 $destination = base_path('resources/contracts/openapi.json');
-if (in_array('--check', $argv, true)) {
+if ($check) {
     if (! is_file($destination) || file_get_contents($destination) !== $json) {
         fwrite(STDERR, "Контракт OpenAPI устарел. Выполните php tools/api/openapi.php и проверьте изменения.\n");
         exit(1);

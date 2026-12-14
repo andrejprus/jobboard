@@ -2,9 +2,8 @@
 
 namespace App\Actions\Jobs;
 
-use App\Rules\Jobs\JobOccupationRules;
-
 use App\Data\Jobs\CreatedJobDraft;
+use App\Rules\Jobs\JobOccupationRules;
 use App\Services\Audit\AuditLogger;
 use App\Services\Jobs\JobDrafts;
 use Illuminate\Support\Facades\DB;

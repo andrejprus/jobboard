@@ -2,12 +2,13 @@
 
 namespace App\Actions\CandidateProfiles;
 
-use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\OccupationSelection;
+use App\Models\CandidateProfiles\Profile;
 use App\Models\JobCategories\ReferenceEntry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 final class IndexProfileOccupations
 {
@@ -107,10 +108,11 @@ final class IndexProfileOccupations
         }
         if ($changed) {
             // The original index migration can call rebuild before the later path columns exist.
-            $paths = \Illuminate\Support\Facades\Schema::hasColumn((new OccupationSelection)->getTable(), 'specialization_parent_id');
+            $paths = Schema::hasColumn((new OccupationSelection)->getTable(), 'specialization_parent_id');
             foreach (array_chunk($changed, 200) as $rows) {
                 if (! $paths) {
                     OccupationSelection::query()->insert(array_map(static fn (array $row) => array_slice($row, 0, 2), $rows));
+
                     continue;
                 }
                 OccupationSelection::query()->upsert($rows, ['profile_id', 'reference_id'], ['specialization_parent_id', 'independent']);

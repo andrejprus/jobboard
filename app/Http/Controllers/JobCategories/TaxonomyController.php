@@ -8,9 +8,9 @@ use App\Http\Resources\JobCategories\PublicReferenceEntryResource;
 use App\Http\Resources\JobCategories\TaxonomyEntryResource;
 use App\Http\Resources\Support\CompactPageCollection;
 use App\Models\JobCategories\ReferenceEntry;
-use App\Services\JobCategories\OccupationPaths;
 use App\Queries\JobCategories\PublicTaxonomy;
 use App\Queries\JobCategories\ReferenceEntries;
+use App\Services\JobCategories\OccupationPaths;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class TaxonomyController

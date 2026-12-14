@@ -4,7 +4,7 @@ import CandidateMatch from '@/modules/recruitment/pages/CandidateMatch.vue';
 import ResumeAlerts from '@/modules/resumes/pages/ResumeAlerts.vue';
 import ActivityView from '@/modules/notifications/pages/EmployerActivityView.vue';
 import api from '@/api/client';
-import { mountPage, respondByUrl, httpError, deferred, employer, flushPromises } from '../helpers';
+import { mountPage, httpError, deferred, employer, flushPromises } from '../helpers';
 
 vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),

@@ -2,11 +2,11 @@
 
 namespace App\Models\Interviews;
 
-use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Enums\Interviews\InterviewFormat;
 use App\Enums\Interviews\InterviewStatus;
 use App\Models\Applications\Application;
 use App\Models\Companies\Company;
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Models\Users\User;
 use Database\Factories\Interviews\RecruitmentInterviewFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,20 +14,22 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property InterviewStatus $status
  * @property InterviewFormat $format
- * @property \Illuminate\Support\Carbon $starts_at
- * @property \Illuminate\Support\Carbon $ends_at
- * @property \Illuminate\Support\Carbon|null $proposed_at
+ * @property Carbon $starts_at
+ * @property Carbon $ends_at
+ * @property Carbon|null $proposed_at
  * @property-read bool $avatar_visible
  */
 class RecruitmentInterview extends Model
 {
-    use HasRecruitmentDocuments;
     /** @use HasFactory<RecruitmentInterviewFactory> */
     use HasFactory;
+
+    use HasRecruitmentDocuments;
 
     protected $fillable = [
         'application_id', 'company_id', 'organizer_id', 'starts_at', 'ends_at', 'proposed_at',

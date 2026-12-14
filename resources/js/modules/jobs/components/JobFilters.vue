@@ -174,8 +174,8 @@ const requirements = [
     { field: 'access_to_own_car', icon: 'lucide:car' },
 ] as const;
 const workingTime = [
-    { field: 'min_openings', icon: 'users' },
-    { field: 'max_weekly_hours', icon: 'clock' },
+    { field: 'min_openings', icon: 'lucide:users-round' },
+    { field: 'max_weekly_hours', icon: 'lucide:clock' },
     { field: 'workload_percent', icon: 'lucide:percent' },
 ] as const;
 const periods = computed(() => payPeriods.map((value) => ({ value, label: t('jobs.search.salary_period.' + value) })));

@@ -50,7 +50,7 @@ export function useOnboarding(context: Ref<OnboardingContext>) {
         } catch (reason) {
             if (current !== generation) return false;
             if (reason instanceof ApiError && reason.status === 409) await refresh();
-            throw new Error(errorMessage(reason));
+            throw new Error(errorMessage(reason), { cause: reason });
         } finally {
             if (current === generation) saving.value = false;
         }

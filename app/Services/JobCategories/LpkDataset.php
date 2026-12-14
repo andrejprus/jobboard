@@ -15,7 +15,7 @@ final class LpkDataset
 {
     public const SOURCE = 'jobboard_lpk_2023';
 
-    private const SECTIONS = ['categories'=>'categories', 'subcategories'=>'subcategories', 'occupations'=>'professions'];
+    private const SECTIONS = ['categories' => 'categories', 'subcategories' => 'subcategories', 'occupations' => 'professions'];
 
     /** @var array<string, array<int|string, Row>> */
     public array $rows = [];
@@ -50,10 +50,10 @@ final class LpkDataset
                 $code = $entry['key'] ?? $entry['code'];
                 $dataset->kinds[$code] = $kind;
                 $dataset->rows[$kind][$code] = [
-                    'code'=>$code,
-                    'parent'=>$entry['category_key'] ?? $entry['subcategory_code'] ?? null,
-                    'labels'=>$entry['labels'],
-                    'hint'=>$entry['hint_ru_latn'] ?? null,
+                    'code' => $code,
+                    'parent' => $entry['category_key'] ?? $entry['subcategory_code'] ?? null,
+                    'labels' => $entry['labels'],
+                    'hint' => $entry['hint_ru_latn'] ?? null,
                 ];
             }
         }
@@ -81,14 +81,14 @@ final class LpkDataset
         }
         $seen = [];
         $children = [];
-        $minimum = ['categories'=>44, 'subcategories'=>436, 'occupations'=>2608];
-        foreach (self::SECTIONS as $section=>$kind) {
+        $minimum = ['categories' => 44, 'subcategories' => 436, 'occupations' => 2608];
+        foreach (self::SECTIONS as $section => $kind) {
             $entries = $source[$section] ?? null;
             if (! is_array($entries) || ! array_is_list($entries) || count($entries) !== ($meta['counts'][$section] ?? null)
                 || count($entries) < $minimum[$section]) {
                 throw new RuntimeException("LPK: counts.$section");
             }
-            foreach ($entries as $index=>$entry) {
+            foreach ($entries as $index => $entry) {
                 $code = $section === 'categories' ? ($entry['key'] ?? null) : ($entry['code'] ?? null);
                 $pattern = match ($section) {
                     'categories' => '/\A[a-z][a-z0-9_]{0,39}\z/',
@@ -99,9 +99,9 @@ final class LpkDataset
                     throw new RuntimeException("LPK: $section.$index.code [".json_encode($code).']');
                 }
                 $allowed = match ($section) {
-                    'categories'=>['key','labels','hint_ru_latn'],
-                    'subcategories'=>['code','labels','category_key','hint_ru_latn'],
-                    default=>['code','labels','subcategory_code'],
+                    'categories' => ['key', 'labels', 'hint_ru_latn'],
+                    'subcategories' => ['code', 'labels', 'category_key', 'hint_ru_latn'],
+                    default => ['code', 'labels', 'subcategory_code'],
                 };
                 if (array_diff(array_keys($entry), $allowed) || ! self::valid($entry['labels']['lt'] ?? null)
                     || ($section === 'categories' && ! self::valid($entry['labels']['en'] ?? null))
@@ -112,7 +112,7 @@ final class LpkDataset
                     $parent = $entry[$section === 'subcategories' ? 'category_key' : 'subcategory_code'] ?? null;
                     $parentKind = $section === 'subcategories' ? 'categories' : 'subcategories';
                     if (! is_string($parent) || ($seen[$parent] ?? null) !== $parentKind
-                        || ($section === 'occupations' && substr($code,0,4) !== $parent)) {
+                        || ($section === 'occupations' && substr($code, 0, 4) !== $parent)) {
                         throw new RuntimeException("LPK: $section.$code.parent");
                     }
                     $children[$parent] = true;
@@ -120,7 +120,7 @@ final class LpkDataset
                 $seen[$code] = $kind;
             }
         }
-        $without = array_values(array_diff(array_column($source['subcategories'],'code'), array_keys($children)));
+        $without = array_values(array_diff(array_column($source['subcategories'], 'code'), array_keys($children)));
         $expected = $meta['subcategories_without_occupations'] ?? [];
         sort($without, SORT_STRING);
         sort($expected, SORT_STRING);
@@ -137,24 +137,27 @@ final class LpkDataset
         $issues = $seen = $same = [];
         $script = self::script($locale);
         $duplicates = [];
-        foreach ($lines as $index=>$line) {
+        foreach ($lines as $index => $line) {
             $parts = explode("\t", $line);
             $code = $parts[0];
             $label = $parts[1] ?? '';
             $kind = $this->kinds[$code] ?? null;
             if ($kind === null) {
-                $issues[] = $locale.':extra:'.(preg_match('/\A[a-z0-9_]+\z/', $code) ? $code : '#'.($index+1));
+                $issues[] = $locale.':extra:'.(preg_match('/\A[a-z0-9_]+\z/', $code) ? $code : '#'.($index + 1));
+
                 continue;
             }
             if (isset($seen[$code])) {
                 $issues[] = $locale.':duplicate:'.$code;
+
                 continue;
             }
             $seen[$code] = true;
             $row = $this->rows[$kind][$code];
-            if (count($parts) !== 2 || ! self::validForScript($label,$script)
+            if (count($parts) !== 2 || ! self::validForScript($label, $script)
                 || ($locale === 'en' && $kind === 'categories' && $label !== $row['labels']['en'])) {
                 $issues[] = $locale.':invalid:'.$code;
+
                 continue;
             }
             $identity = mb_strtolower($label);
@@ -170,10 +173,10 @@ final class LpkDataset
         }
         foreach ($duplicates as $codes) {
             if (count($codes) > 3) {
-                $issues[] = $locale.':repeated:'.implode(',',$codes);
+                $issues[] = $locale.':repeated:'.implode(',', $codes);
             }
         }
-        foreach ($this->identical as $other=>$_) {
+        foreach ($this->identical as $other => $_) {
             if ($other === $locale || count($seen) < count($this->kinds)) {
                 continue;
             }
@@ -189,7 +192,7 @@ final class LpkDataset
                 $issues[] = $locale.':copied:'.$other;
             }
         }
-        foreach (array_diff_key($this->kinds, $seen) as $code=>$kind) {
+        foreach (array_diff_key($this->kinds, $seen) as $code => $kind) {
             $issues[] = $locale.':missing:'.$code;
         }
 
@@ -218,7 +221,7 @@ final class LpkDataset
     {
         return is_string($label) && mb_check_encoding($label, 'UTF-8') && $label === trim($label)
             && substr_count($label, '(') === substr_count($label, ')')
-            && ! preg_match('/[–—\-:;,\x{002F}&(\[]\z/u',$label)
+            && ! preg_match('/[–—\-:;,\x{002F}&(\[]\z/u', $label)
             && mb_strlen($label) <= 256 && preg_match('/\p{L}/u', $label)
             && ! preg_match('/[\x00-\x1f�]|\?{2}|…|\.\.\.|\b(?:TODO|TBD|FIXME|placeholder|null|undefined)\b|^(?:job_\w+\.|lpk_)/iu', $label);
     }

@@ -2,13 +2,13 @@
 
 namespace App\Filters\CandidateMatching;
 
+use App\Models\CandidateProfiles\Profile;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Users\User;
 use App\Services\CandidateProfiles\WorkPreferences;
 use App\Support\MinorUnits;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
-use App\Models\CandidateProfiles\Profile;
 
 final class DirectoryPreferenceFilters
 {
@@ -73,8 +73,8 @@ final class DirectoryPreferenceFilters
     /**
      * An explicit current null clears the saved legacy preference.
      *
-     * @param Builder<Profile> $profile
-     * @param Closure(Builder<Profile>, string): Builder<Profile> $match
+     * @param  Builder<Profile>  $profile
+     * @param  Closure(Builder<Profile>, string): Builder<Profile>  $match
      */
     private static function wherePreference(Builder $profile, string $current, string $legacy, Closure $match): void
     {

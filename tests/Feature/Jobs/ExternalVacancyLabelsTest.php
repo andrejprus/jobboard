@@ -6,7 +6,11 @@ use App\Enums\Jobs\PartnerFeed;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\PartnerVacancy;
 use App\Models\Jobs\UztVacancy;
+use App\Models\Localization\TranslationVersion;
+use App\Models\Skills\Skill;
 use App\Queries\Jobs\ExternalVacancyLabels;
+use App\Queries\Jobs\PartnerSearch;
+use App\Queries\Jobs\UztSearch;
 use App\Services\JobCategories\ReferenceCatalog;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -130,6 +134,55 @@ final class ExternalVacancyLabelsTest extends TestCase
         app()->setLocale('ru');
         $service->apply(collect([$several]));
         self::assertContains('Часов в неделю · 37,5', $several->getAttribute('filter_labels'));
+    }
+
+    public function test_search_shares_conditions_only_within_the_current_request_and_respects_published_translations(): void
+    {
+        $skill = Skill::factory()->create(['name' => 'Microhydraulics']);
+        $common = [
+            'title' => 'Engineer', 'employer' => 'Engineers', 'listed' => true,
+            'facts' => ['skills' => [$skill->id], 'internship' => true],
+        ];
+        $feed = PartnerFeed::Nva;
+        PartnerVacancy::query()->forceCreate($common + [
+            'feed' => $feed, 'number' => 'LV-972', 'original_id' => '972', 'generation' => (string) Str::uuid(),
+            'published_on' => $feed->today(), 'expires_on' => $feed->today(),
+        ]);
+        $today = now(UztVacancy::ZONE)->toDateString();
+        UztVacancy::query()->create($common + [
+            'number' => 'DV-01-972', 'municipality' => 'Vilnius', 'summary' => 'Standard',
+            'published_on' => $today, 'expires_on' => $today,
+        ]);
+        $search = fn (string $term, string $locale = 'en') => $this->getJson(
+            route('audience.public.jobs.index', ['search' => $term], false), ['Accept-Language' => $locale]
+        )->assertOk();
+        $both = function (string $term, string $label, string $locale = 'en') use ($search): void {
+            $response = $search($term, $locale);
+            foreach (['partners', 'uzt'] as $name) {
+                $response->assertJsonPath($name.'.total', 1)->assertJsonMissingPath($name.'.data.0.facts');
+                self::assertContains($label, $response->json($name.'.data.0.filter_labels'));
+            }
+        };
+        $none = fn (string $term) => $search($term)->assertJsonMissingPath('partners')->assertJsonMissingPath('uzt');
+
+        $both('Microhydraulics', 'Microhydraulics');
+        $skill->update(['name' => 'Chemomechanics']);
+        $none('Microhydraulics');
+        $both('Стажировки', 'Стажировки', 'ru');
+        $none('Стажировки');
+        $previous = 'Internships';
+        foreach ([2 => 'Practicums', 3 => 'Studentships'] as $version => $label) {
+            TranslationVersion::query()->create([
+                'locale' => 'en', 'version' => $version, 'entries' => (object) ['jobs.search.internship' => $label],
+            ]);
+            $none($previous);
+            $both($label.' AND Chemomechanics', $label);
+            $none($label.' NOT Chemomechanics');
+            foreach ([PartnerSearch::class, UztSearch::class] as $source) {
+                self::assertTrue(app($source)->query(['q' => $label])->exists());
+            }
+            $previous = $label;
+        }
     }
 
     public function test_public_search_and_first_html_show_labels_in_the_requested_language(): void

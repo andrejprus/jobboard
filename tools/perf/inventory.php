@@ -12,6 +12,11 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 
+if (! isset($argv)) {
+    fwrite(STDERR, "Не удалось прочитать аргументы командной строки.\n");
+    exit(2);
+}
+
 $root = dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';

@@ -2,7 +2,6 @@
 
 namespace App\Models\Companies;
 
-use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Enums\Companies\CompanyProfileVisibility;
 use App\Enums\Companies\CompanyStatus;
 use App\Models\Applications\Application;
@@ -10,6 +9,7 @@ use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Jobs\JobFormDepartment;
 use App\Models\Jobs\JobListing;
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Models\Moderation\Report;
 use App\Models\Notifications\RecruitmentActivity;
 use App\Models\Users\User;
@@ -23,18 +23,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property CompanyStatus $company_status
  * @property int $profile_revision
  * @property-read int $locations_count
  * @property-read int $active_recruiters_count
- * @property \Illuminate\Support\Carbon|null $verified_at
+ * @property Carbon|null $verified_at
  */
 class Company extends Model
 {
-    use HasRecruitmentDocuments;
     use HasFactory;
+    use HasRecruitmentDocuments;
 
     /**
      * Verification is set by administrators only (forceFill), never through mass assignment.

@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Verification;
 
-use App\Models\Verification\CompanyVerificationDocument;
 use App\Http\Resources\Support\ApiDate;
+use App\Models\Verification\CompanyVerificationDocument;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

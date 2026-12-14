@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Application
+ *
  * @property-read string $api_status
  * @property-read string $api_public_status
  * @property-read string|null $api_updated_at

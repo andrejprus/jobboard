@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Interviews\Employer;
 
-use App\Models\Notifications\RecruitmentActivity;
 use App\Http\Resources\Support\ApiDate;
+use App\Models\Notifications\RecruitmentActivity;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

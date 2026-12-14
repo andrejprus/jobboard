@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Companies;
 
-use App\Models\Companies\Company;
 use App\Http\Resources\Support\UnwrappedResource;
+use App\Models\Companies\Company;
 use Illuminate\Http\Request;
 
 /** @mixin Company */

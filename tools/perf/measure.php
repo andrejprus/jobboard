@@ -42,9 +42,13 @@ if (PHP_SAPI !== 'cli') {
     fwrite(STDERR, "measure.php is a command line tool.\n");
     exit(1);
 }
-if (PHP_VERSION_ID < 80300) {
-    fwrite(STDERR, 'PHP 8.3+ is required (found '.PHP_VERSION.").\n");
+if (version_compare(phpversion(), '8.5.0', '<')) {
+    fwrite(STDERR, 'PHP 8.5+ is required (found '.PHP_VERSION.").\n");
     exit(1);
+}
+if (! isset($argv)) {
+    fwrite(STDERR, "Cannot read command line arguments.\n");
+    exit(2);
 }
 
 $root = dirname(__DIR__, 2);
@@ -397,6 +401,7 @@ foreach ($selected as $entry) {
 
     $timed = [];
     $warmupStatements = [];
+    $warmupQueries = null;
     for ($i = 0; $i <= $runs; $i++) {
         $request = perf_build_request($entry, $entry['_path'], $query, $body, $token, $ctx);
         $one = perf_run_once($kernel, $state, $request, $setup);
@@ -417,6 +422,9 @@ foreach ($selected as $entry) {
         $timed[] = $one;
     }
 
+    if ($warmupQueries === null || $timed === []) {
+        throw new LogicException("Missing warmup or timed runs for {$entry['name']}.");
+    }
     $last = end($timed);
     $counts = array_map(static fn (array $r): int => count($r['queries']), $timed);
     $summary = perf_summarize_queries($last['queries']);

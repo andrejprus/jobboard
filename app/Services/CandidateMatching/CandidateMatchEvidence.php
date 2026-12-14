@@ -96,8 +96,7 @@ final class CandidateMatchEvidence
                 $entry->id => ReferenceCatalog::label($entry, app()->getLocale()),
             ])->all();
             $today = today()->toDateString();
-            $held = $candidate->careerEntries->where('type', 'certificate')->pluck('data')->filter(static fn (array $data) =>
-                isset($data['certification_id']) && ($data['issued_at'] ?? $today) <= $today
+            $held = $candidate->careerEntries->where('type', 'certificate')->pluck('data')->filter(static fn (array $data) => isset($data['certification_id']) && ($data['issued_at'] ?? $today) <= $today
                 && (($data['does_not_expire'] ?? false) || ($data['expires_at'] ?? $today) >= $today))
                 ->pluck('certification_id')->flip()->all();
             foreach (['required', 'preferred'] as $priority) {

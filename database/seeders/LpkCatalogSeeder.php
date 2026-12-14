@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\CandidateProfiles\IndexProfileOccupations;
 use App\Actions\JobCategories\ImportLpkCatalog;
 use App\Services\JobCategories\LpkDataset;
 use App\Services\JobCategories\ReferenceCatalog;
@@ -14,10 +15,10 @@ final class LpkCatalogSeeder extends Seeder
         $report = $import->run(LpkDataset::read(LpkDataset::locales()));
         ReferenceCatalog::initializeCategoryIcons();
         if ($report['added'] > 0) {
-            app(\App\Actions\CandidateProfiles\IndexProfileOccupations::class)->rebuild();
+            app(IndexProfileOccupations::class)->rebuild();
         }
         if ($report['conflicts']) {
-            $this->command?->warn(json_encode($report['conflicts'],JSON_THROW_ON_ERROR));
+            $this->command?->warn(json_encode($report['conflicts'], JSON_THROW_ON_ERROR));
         }
     }
 }

@@ -7,8 +7,8 @@ use App\Models\Candidates\RecruitmentCandidateListMember;
 use App\Models\Candidates\RecruitmentSavedCandidate;
 use App\Models\Notifications\ResumeAlert;
 use App\Models\Skills\Skill;
-use App\Services\Recruitment\RecruitmentScope;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Database\Eloquent\Builder;
 
 final class CandidateWorkspace

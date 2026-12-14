@@ -25,9 +25,10 @@ final class LatestQualityReport
     private const DATE_FORMAT = 'Y-m-d\TH:i:s.v\Z';
 
     private const GATES = [
-        'environment', 'architecture', 'php', 'frontend', 'database', 'seeders', 'platform-quality', 'menus', 'pages',
+        'environment', 'architecture', 'static-analysis', 'php', 'frontend', 'database', 'seeders', 'taxonomy',
+        'platform-quality', 'menus', 'pages',
         'forms', 'fields', 'design-system', 'api', 'security', 'localization', 'design', 'browser',
-        'compatibility', 'accessibility', 'visual', 'seo', 'structured-data', 'performance',
+        'compatibility', 'accessibility', 'visual', 'visual-routes', 'seo', 'structured-data', 'performance',
         'documentation', 'git', 'validation', 'enums', 'translations', 'dependencies', 'platform-acceptance',
     ];
 

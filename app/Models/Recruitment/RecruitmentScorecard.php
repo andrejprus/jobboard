@@ -2,8 +2,8 @@
 
 namespace App\Models\Recruitment;
 
-use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Models\Applications\Application;
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class RecruitmentScorecard extends Model
 {
     use HasRecruitmentDocuments;
+
     /** @return BelongsTo<RecruitmentScorecardTemplate, $this> */
     public function template(): BelongsTo
     {

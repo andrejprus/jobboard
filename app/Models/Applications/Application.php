@@ -2,13 +2,13 @@
 
 namespace App\Models\Applications;
 
-use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Enums\Applications\ApplicationStatus;
 use App\Models\AtsPipeline\RecruitmentCase;
 use App\Models\AtsPipeline\RecruitmentNote;
 use App\Models\AtsPipeline\RecruitmentStageTransition;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -29,12 +30,12 @@ use Illuminate\Support\Facades\Schema;
  * @property-read bool $avatar_visible
  * @property-read int $company_id
  * @property-read bool $api_has_resume
- * @property \Illuminate\Support\Carbon|null $withdrawn_at
+ * @property Carbon|null $withdrawn_at
  */
 class Application extends Model
 {
-    use HasRecruitmentDocuments;
     use HasFactory;
+    use HasRecruitmentDocuments;
 
     protected $guarded = ['id'];
 

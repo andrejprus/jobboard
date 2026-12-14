@@ -17,13 +17,13 @@ final class OccupationSynonym extends Model
 
     protected static function booted(): void
     {
-        static::saving(static function (self $alias): void {
+        self::saving(static function (self $alias): void {
             if ($alias->isDirty('name')) {
                 $alias->normalized = OccupationIndex::normalize($alias->name);
             }
         });
-        static::saved(static fn () => OccupationIndex::invalidate());
-        static::deleted(static fn () => OccupationIndex::invalidate());
+        self::saved(static fn () => OccupationIndex::invalidate());
+        self::deleted(static fn () => OccupationIndex::invalidate());
     }
 
     public function revision(): string

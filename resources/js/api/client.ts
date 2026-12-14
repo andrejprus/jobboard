@@ -1,5 +1,6 @@
 import { trackRead, trackRequest } from './pendingAction';
 import * as apiRoutes from '@/generated/apiRoutes';
+import { hasUnsafeUrlCharacters } from '@/utils/url';
 import axios, { AxiosHeaders } from 'axios';
 import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse } from 'axios';
 import type { App } from 'vue';
@@ -121,7 +122,7 @@ function verifyAfterCsrfFailure(adapter?: Adapter) {
 http.interceptors.request.use(async (config) => {
     const requestScope = scope;
     const url = config.url ?? '';
-    if (!/^\/(?!\/)/.test(url) || /[\\\u0000-\u0020]/.test(url) || (config.baseURL !== '/api' && !(url === csrfPath && config.baseURL === ''))) {
+    if (!/^\/(?!\/)/.test(url) || hasUnsafeUrlCharacters(url) || (config.baseURL !== '/api' && !(url === csrfPath && config.baseURL === ''))) {
         throw new ApiError('network', undefined, 'invalid_request_url');
     }
 

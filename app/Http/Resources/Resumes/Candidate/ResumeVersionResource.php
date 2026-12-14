@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Resumes\Candidate;
 
-use App\Models\Resumes\ResumeVersion;
 use App\Enums\Resumes\ResumeFormat;
+use App\Models\Resumes\ResumeVersion;
 use App\Rules\Resumes\ResumeOccupation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

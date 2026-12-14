@@ -16,6 +16,7 @@ use Spatie\TypeScriptTransformer\TypeScriptTransformer;
 use Spatie\TypeScriptTransformer\TypeScriptTransformerConfigFactory;
 use Spatie\TypeScriptTransformer\Writers\FlatModuleWriter;
 
+$check = require dirname(__DIR__).'/api/check-mode.php';
 $root = dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 require __DIR__.'/ConstObjectTransformer.php';
@@ -92,7 +93,7 @@ if ($unclassified !== [] || $missing !== []) {
 }
 
 $files = ['index.ts' => $output, 'bootstrap.ts' => $bootstrap];
-if (in_array('--check', $argv, true)) {
+if ($check) {
     foreach ($files as $file => $contents) {
         $path = $destination.'/'.$file;
         if (! is_file($path) || file_get_contents($path) !== $contents) {

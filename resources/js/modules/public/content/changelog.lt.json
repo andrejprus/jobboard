@@ -176,6 +176,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "local-code-checks",
+                    "icon": "lucide:shield-check",
+                    "text": "Paspartinome darbo paiešką ir atnaujinome automatines svetainės patikras. Atverkite skelbimo filtrus – prie darbo vietų skaičiaus ir savaitės darbo valandų dabar matysite atitinkamas piktogramas."
+                },
+                {
                     "id": "system-settings-focus",
                     "icon": "lucide:keyboard",
                     "text": "Uždarę trūkstamų nustatymų peržiūrą klavišu „Esc“, grįšite prie peržiūros mygtuko. Kol laukiama atsakymo, pakartotinai spausti nereikia."

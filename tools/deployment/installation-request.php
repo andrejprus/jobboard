@@ -5,23 +5,30 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 
 // One-use request for a single HTTPS origin, nonce and compressed payload.
+/** @return array{string, string, int, string} Generated for one publication request. */
+function installationParameters(): array
+{
+    return ['__KEY_HASH__', '__BODY_HASH__', (int) '__EXPIRES_AT__', '__BULK__'];
+}
+
+[$expectedKeyHash, $expectedBodyHash, $expiresAt, $mode] = installationParameters();
 ini_set('display_errors', '0');
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
     || ($_SERVER['HTTP_HOST'] ?? '') !== '__HOST__'
-    || time() > (int) '__EXPIRES_AT__'
-    || ! hash_equals('__KEY_HASH__', hash('sha256', $_SERVER['HTTP_X_JOBBOARD_RELEASE_KEY'] ?? ''))) {
+    || time() > $expiresAt
+    || ! hash_equals($expectedKeyHash, hash('sha256', $_SERVER['HTTP_X_JOBBOARD_RELEASE_KEY'] ?? ''))) {
     http_response_code(404);
     exit;
 }
 @set_time_limit(240);
 $step = 'payload';
 try {
-    if (! hash_equals('__BODY_HASH__', hash_file('sha256', 'php://input')) || ! unlink(__FILE__)) {
+    if (! hash_equals($expectedBodyHash, hash_file('sha256', 'php://input')) || ! unlink(__FILE__)) {
         throw new RuntimeException;
     }
-    $bulk = '__BULK__' === 'yes';
+    $bulk = $mode === 'yes';
     if ($bulk) {
         $incoming = fopen('php://input', 'rb');
         if (! $incoming || ! stream_filter_append($incoming, 'zlib.inflate', STREAM_FILTER_READ, ['window' => 31])) {

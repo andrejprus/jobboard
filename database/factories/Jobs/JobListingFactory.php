@@ -28,7 +28,7 @@ class JobListingFactory extends Factory
 
         return [
             'company_id' => Company::factory(),
-            'category_id' => static fn () => Category::query()->visibleForDiscovery()->where('slug','technology')->value('id') ?? Category::factory(),
+            'category_id' => static fn () => Category::query()->visibleForDiscovery()->where('slug', 'technology')->value('id') ?? Category::factory(),
             'job_type_id' => JobType::factory(), // Will likely be overridden
             'title' => $title,
             'slug' => Str::slug($title).'-'.Str::random(6),
@@ -42,12 +42,13 @@ class JobListingFactory extends Factory
     public function forOccupation(CatalogOccupation|string $choice, array $details = []): self
     {
         $occupation = is_string($choice) ? CatalogOccupation::find($choice) : $choice;
-        return $this->state(['category_id'=>$occupation->ids['category_id'],'title'=>$occupation->name])
-            ->afterCreating(static function (JobListing $job) use ($occupation,$details): void {
+
+        return $this->state(['category_id' => $occupation->ids['category_id'], 'title' => $occupation->name])
+            ->afterCreating(static function (JobListing $job) use ($occupation, $details): void {
                 if ($job->category_id !== $occupation->ids['category_id']) {
                     throw new \InvalidArgumentException('LPK: '.$occupation->codes['profession_code']);
                 }
-                $job->jobFormDetails()->create(['data'=>[...$details,...$occupation->ids]]);
+                $job->jobFormDetails()->create(['data' => [...$details, ...$occupation->ids]]);
             });
     }
 

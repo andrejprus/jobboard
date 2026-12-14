@@ -1,7 +1,22 @@
 import { randomUUID } from 'node:crypto';
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { compileAsync } from 'sass-embedded';
+
+// The service worker and the offline HTML need these same stable public URLs.
+export const pwaAssets = [
+    '/pwa/fonts/MedeoSans.woff2',
+    '/pwa/fonts/MedeoSans-Italic.woff2',
+    '/pwa/fonts/MedeoMono.woff2',
+    '/pwa/wayfinder.svg',
+];
+
+export async function assertPwaAssets(root = new URL('../../public/', import.meta.url)) {
+    for (const asset of pwaAssets) {
+        const file = await stat(new URL(asset.slice(1), root));
+        if (!file.isFile() || !file.size) throw new Error('Проверьте файл ' + asset);
+    }
+}
 
 const sources = ['medeo', 'offline'].map((name) => ({
     source: fileURLToPath(new URL(`../../resources/pwa/${name}.scss`, import.meta.url)),
@@ -24,6 +39,7 @@ export function pwaStyles() {
     return {
         name: 'jobboard-pwa-styles',
         async buildStart() {
+            await assertPwaAssets();
             for (const asset of sources) {
                 await publish(asset);
                 for (const dependency of asset.dependencies) this.addWatchFile(dependency);

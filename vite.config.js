@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
 import { serverViews } from './tools/views/compile.mjs';
-import { pwaStyles } from './tools/assets/pwa-styles.mjs';
+import { pwaAssets, pwaStyles } from './tools/assets/pwa-styles.mjs';
 import { documentStyles } from './tools/assets/document-styles.mjs';
 import { lucideCatalogPlugin } from './tools/icons/vite-plugin.mjs';
 import { countryFlagAssets } from './tools/assets/country-flags.mjs';
@@ -53,6 +53,7 @@ export default defineConfig(async ({ mode }) => ({
     build: {
         target: ['chrome111', 'edge111', 'firefox128', 'safari16.4', 'ios16.4'],
         license: true,
+        rolldownOptions: { external: pwaAssets },
     },
     server: {
         watch: {

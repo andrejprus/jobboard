@@ -190,7 +190,7 @@ const cases = Object.entries(viewIcons).map(([name, icon]) => {
         assert.match(tag, /^(path|line|polyline|polygon|circle|rect|ellipse)$/);
         const attributes = Object.entries(properties).filter(([attr]) => attr !== 'key').map(([attr, value]) => {
             assert.match(attr, /^[a-z0-9-]+$/);
-            assert.match(String(value), /^[a-zA-Z0-9., +\-]+$/);
+            assert.match(String(value), /^[a-zA-Z0-9., +-]+$/);
             return `${attr}="${value}"`;
         }).join(' ');
         return `            <${tag} ${attributes} />`;

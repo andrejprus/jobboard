@@ -3,9 +3,9 @@
 namespace App\Filters\JobCategories;
 
 use App\Filters\BooleanSearch;
-use App\Models\JobCategories\ReferenceEntry;
-use App\Models\JobCategories\OccupationSynonym;
 use App\Models\JobCategories\OccupationMerge;
+use App\Models\JobCategories\OccupationSynonym;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Services\JobCategories\LpkDataset;
 use App\Services\JobCategories\OccupationIndex;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,10 +21,10 @@ final class OccupationSearch
             $text = str_replace(' ', '', $text);
         }
         $normalized = OccupationIndex::normalize($text);
-        $entries->where(static function (Builder $matches) use ($text,$normalized): void {
-            BooleanSearch::whereContainsAny($matches, ['code','name','search_terms'], [$text]);
+        $entries->where(static function (Builder $matches) use ($text, $normalized): void {
+            BooleanSearch::whereContainsAny($matches, ['code', 'name', 'search_terms'], [$text]);
             if ($normalized !== $text) {
-                BooleanSearch::whereContains($matches,'search_terms',$normalized,'or');
+                BooleanSearch::whereContains($matches, 'search_terms', $normalized, 'or');
             }
             $matches->orWhereIn($matches->getModel()->getQualifiedKeyName(), OccupationMerge::query()
                 ->whereIn('duplicate_id', ReferenceEntry::query()->where('code', $text)->select('id'))

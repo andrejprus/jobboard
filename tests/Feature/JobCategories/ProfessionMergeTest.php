@@ -4,10 +4,10 @@ namespace Tests\Feature\JobCategories;
 
 use App\Actions\JobCategories\WriteReference;
 use App\Filters\JobCategories\OccupationSearch;
-use App\Models\Notifications\ResumeAlert;
 use App\Models\JobCategories\OccupationMerge;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobListing;
+use App\Models\Notifications\ResumeAlert;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\SavedSearches\SavedSearch;
 use App\Services\JobCategories\ReferenceCatalog;

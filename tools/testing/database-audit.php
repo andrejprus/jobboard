@@ -16,8 +16,9 @@ use Illuminate\Database\Capsule\Manager;
 use Illuminate\Database\Connection;
 use Pdo\Sqlite;
 
-$path = $argv[1] ?? '';
-$check = $argv[2] ?? '';
+$arguments = $_SERVER['argv'] ?? [];
+$path = $arguments[1] ?? '';
+$check = $arguments[2] ?? '';
 
 if (! is_file($path) || ! in_array($check, ['relationships', 'indexes', 'duplicates', 'orphaned-records'], true)) {
     fwrite(STDERR, "Укажите проверяемую фикстуру SQLite и поддерживаемую проверку.\n");
@@ -44,7 +45,7 @@ $passed = match ($check) {
     'indexes' => $report['indexes'] !== [] && $report['query_plan']['indexes'] !== [] && ! $report['query_plan']['temporary_sort'],
 };
 $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE;
-echo json_encode(['passed' => $passed, ...$report], $flags | (in_array('--json', $argv, true) ? 0 : JSON_PRETTY_PRINT)).PHP_EOL;
+echo json_encode(['passed' => $passed, ...$report], $flags | (in_array('--json', $arguments, true) ? 0 : JSON_PRETTY_PRINT)).PHP_EOL;
 exit($passed ? 0 : 1);
 
 function databaseRelationships(Connection $database): array

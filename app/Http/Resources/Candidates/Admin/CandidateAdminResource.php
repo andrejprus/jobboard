@@ -2,13 +2,14 @@
 
 namespace App\Http\Resources\Candidates\Admin;
 
-use App\Models\Users\User;
 use App\Http\Resources\Support\ApiDate;
+use App\Models\Users\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin User
+ *
  * @property-read string|null $profile_category
  * @property-read bool|int|null $profile_hidden
  * @property-read string $profile_visibility

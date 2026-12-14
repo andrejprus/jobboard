@@ -190,7 +190,8 @@ final class SearchLocationsQuery
 
     /**
      * @template TBuilder of Builder
-     * @param TBuilder $query
+     *
+     * @param  TBuilder  $query
      * @return TBuilder
      */
     public function decorate(Builder $query, string $kind, bool $admin, bool $context = false): Builder

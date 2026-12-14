@@ -53,7 +53,7 @@ function value(expr) {
     try {
         return expression(babelParse('(' + code + ')').program.body[0].expression);
     } catch (error) {
-        throw new Error(code + ': ' + error.message);
+        throw new Error(code + ': ' + error.message, { cause: error });
     }
 }
 

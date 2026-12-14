@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, pdfDocument, registerCandidate, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { expectPageReadyForContrast, chooseCountry, pdfDocument, registerCandidate, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const widths = [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560];
@@ -44,6 +44,7 @@ test('a candidate continues from registration, edits the real profile and resume
     await expect(activity(step(page, 'Skills'))).toContainText('Skipped');
     await expect(step(page, 'Work preferences')).toHaveAttribute('aria-current', 'step');
     expect(await horizontalOverflow(page)).toBe(0);
+    await expectPageReadyForContrast(page);
     expect((await new AxeBuilder({ page }).include('main').withTags(wcag).analyze()).violations).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('candidate-320.png'), fullPage: true });
 
@@ -128,6 +129,7 @@ test('employer setup opens the company forms and submits a document without gran
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(main.getByRole('link', { name: 'Post a job', exact: true })).toHaveAttribute('href', /\/employer\/jobs\/new\?setup=1&company_id=\d+$/);
     expect(await horizontalOverflow(page)).toBe(0);
+    await expectPageReadyForContrast(page);
     expect((await new AxeBuilder({ page }).include('main').withTags(wcag).analyze()).violations).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('employer-1440.png'), fullPage: true });
 });

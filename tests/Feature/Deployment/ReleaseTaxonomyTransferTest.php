@@ -5,17 +5,17 @@ namespace Tests\Feature\Deployment;
 use App\Actions\JobCategories\WriteReference;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Jobs\JobSkill;
-use App\Models\JobCategories\JobType;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\Settings\UserSetting;
 use App\Models\Skills\Skill;
-use App\Models\Users\User;
 use Illuminate\Database\Connection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 final class ReleaseTaxonomyTransferTest extends TestCase
@@ -122,7 +122,7 @@ final class ReleaseTaxonomyTransferTest extends TestCase
 
     public function test_an_unavailable_occupation_in_a_resume_version_is_rejected(): void
     {
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         deploymentCheckOccupations(app(Connection::class), (new ResumeVersion)->getTable(), [], [
             'content' => json_encode(['profession_code' => 'missing-profession']),
         ]);

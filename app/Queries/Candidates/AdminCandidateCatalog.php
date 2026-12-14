@@ -2,11 +2,11 @@
 
 namespace App\Queries\Candidates;
 
-use App\Filters\Candidates\AdminReferenceFilter;
 use App\Enums\CandidateProfiles\ProfileEntryType;
 use App\Enums\Candidates\CandidateAdminStatus;
 use App\Enums\Identity\Cabinet;
 use App\Filters\BooleanSearch;
+use App\Filters\Candidates\AdminReferenceFilter;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Resumes\Resume;

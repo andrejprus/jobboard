@@ -21,14 +21,14 @@ final class LpkCatalogCommand extends Command
     /** @return list<InputOption> */
     protected function getOptions(): array
     {
-        return array_map(static fn (string $key): InputOption => new InputOption($key,null,InputOption::VALUE_NONE,__('console.lpk.'.$key)), [
-            'check','dry-run','apply','sync-missing','installed','export',
+        return array_map(static fn (string $key): InputOption => new InputOption($key, null, InputOption::VALUE_NONE, __('console.lpk.'.$key)), [
+            'check', 'dry-run', 'apply', 'sync-missing', 'installed', 'export',
         ]);
     }
 
     public function handle(ImportLpkCatalog $import, LpkCoverage $coverage): int
     {
-        $modes = array_filter(['check','dry-run','apply','sync-missing','export'], fn (string $key): bool => (bool)$this->option($key));
+        $modes = array_filter(['check', 'dry-run', 'apply', 'sync-missing', 'export'], fn (string $key): bool => (bool) $this->option($key));
         if (count($modes) > 1 || ($this->option('installed') && ($this->option('apply') || $this->option('sync-missing') || $this->option('dry-run')))) {
             $this->error(__('console.lpk.mode'));
 
@@ -37,12 +37,12 @@ final class LpkCatalogCommand extends Command
         $locales = LpkDataset::locales();
         $dataset = LpkDataset::read($locales);
         if ($dataset->issues || $this->option('check') || $this->option('installed') || $this->option('export')) {
-            $report = $coverage->inspect($dataset, $locales, (bool)$this->option('installed'), (bool)$this->option('export'));
+            $report = $coverage->inspect($dataset, $locales, (bool) $this->option('installed'), (bool) $this->option('export'));
         } else {
-            $report = $import->run($dataset, dryRun: ! $this->option('apply') && ! $this->option('sync-missing'), missingOnly: (bool)$this->option('sync-missing'));
+            $report = $import->run($dataset, dryRun: ! $this->option('apply') && ! $this->option('sync-missing'), missingOnly: (bool) $this->option('sync-missing'));
         }
-        $this->output->writeln(json_encode($report, JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),OutputInterface::OUTPUT_RAW);
-        if (!empty($report['issues']) || !empty($report['conflicts'])) {
+        $this->output->writeln(json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), OutputInterface::OUTPUT_RAW);
+        if (! empty($report['issues']) || ! empty($report['conflicts'])) {
             return self::FAILURE;
         }
         if ($this->option('check')) {

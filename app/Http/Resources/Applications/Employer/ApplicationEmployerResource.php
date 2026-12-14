@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Applications\Employer;
 
-use App\Models\Applications\Application;
 use App\Enums\Applications\ApplicationStatus;
 use App\Http\Resources\Support\ApiDate;
+use App\Models\Applications\Application;
 use App\Services\Avatars\AvatarUrls;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

@@ -70,6 +70,7 @@ final readonly class WebpImage
     {
         $disk = Storage::disk('local');
         abort_unless($disk->exists($path), 404);
+
         return self::encodeFile($disk->path($path), $width);
     }
 

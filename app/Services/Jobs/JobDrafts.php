@@ -126,7 +126,7 @@ final readonly class JobDrafts
             && $new['hiring_process'] !== ($previous['hiring_process'] ?? null)) {
             $new['hiring_process_document'] = null;
         }
-        $data = JobOccupationRules::merge($previous,$new);
+        $data = JobOccupationRules::merge($previous, $new);
         JobFormValidation::assertSkillLists($data);
         $this->assertAvailableOffice($new, isset($previous['company_office_id']) ? (int) $previous['company_office_id'] : null);
         $updated = $this->query()->where(['id' => $draft->id, 'status' => JobDraftStatus::Draft, 'revision' => $revision])->update([

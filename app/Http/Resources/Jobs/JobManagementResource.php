@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 
 /**
  * @mixin JobListing
+ *
  * @property-read array<string, mixed>|null $editor_salary
  * @property-read list<string> $management_actions
  * @property-read int $openings

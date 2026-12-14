@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\CandidateProfiles;
 
+use App\Rules\Fields;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
@@ -19,7 +20,7 @@ final class ReorderWorkExperienceRequest extends FormRequest
     {
         return [
             'ids' => FluentRule::list()->required()->min(2),
-            'ids.*' => FluentRule::integer()->required()->min(1)->distinct(),
+            'ids.*' => Fields::id()->required()->distinct(),
         ];
     }
 }

@@ -246,15 +246,21 @@ function writeBundle(ZipArchive $archive, array $images, array $review, string $
 }
 
 try {
-    $mode = $argv[1] ?? '';
-    if (($mode !== 'inventory' || $argc !== 3) && ($mode !== 'prepare' || $argc !== 5)) {
+    $arguments = $_SERVER['argv'] ?? [];
+    $mode = $arguments[1] ?? '';
+    $expected = match ($mode) {
+        'inventory' => 3,
+        'prepare' => 5,
+        default => null,
+    };
+    if (PHP_SAPI !== 'cli' || count($arguments) !== $expected) {
         throw new RuntimeException("Usage:\n  php tools/avatars/prepare-tabler.php inventory ARCHIVE.zip\n  php tools/avatars/prepare-tabler.php prepare ARCHIVE.zip REVIEW.json OUTPUT_DIRECTORY");
     }
     if (! class_exists(ZipArchive::class) || ! function_exists('imagewebp') || ! (imagetypes() & IMG_WEBP)) {
         throw new RuntimeException('PHP ZIP and GD with WebP support are required.');
     }
 
-    $archivePath = $argv[2];
+    $archivePath = $arguments[2];
     $archiveSha256 = is_file($archivePath) ? @hash_file('sha256', $archivePath) : false;
     $archive = new ZipArchive;
     if ($archiveSha256 === false || $archive->open($archivePath, ZipArchive::RDONLY | ZipArchive::CHECKCONS) !== true) {
@@ -275,8 +281,8 @@ try {
             }, $images)),
         ]);
     } else {
-        $review = readReview($argv[3], $archiveSha256, $images);
-        writeBundle($archive, $images, $review, $argv[4]);
+        $review = readReview($arguments[3], $archiveSha256, $images);
+        writeBundle($archive, $images, $review, $arguments[4]);
         echo "Tabler bundle prepared.\n";
     }
     $archive->close();

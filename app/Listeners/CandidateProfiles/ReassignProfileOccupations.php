@@ -4,9 +4,9 @@ namespace App\Listeners\CandidateProfiles;
 
 use App\Actions\CandidateProfiles\IndexProfileOccupations;
 use App\Enums\CandidateProfiles\ProfileEntryType;
+use App\Events\JobCategories\ProfessionConsolidating;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
-use App\Events\JobCategories\ProfessionConsolidating;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 

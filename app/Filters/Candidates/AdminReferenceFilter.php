@@ -2,8 +2,8 @@
 
 namespace App\Filters\Candidates;
 
-use App\Models\JobCategories\ReferenceEntry;
 use App\Enums\CandidateProfiles\ProfileEntryType;
+use App\Models\JobCategories\ReferenceEntry;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -20,8 +20,7 @@ final class AdminReferenceFilter
         }
 
         if ($entry->kind === 'industries') {
-            $candidates->whereHas('careerProfile', static fn (Builder $profile) =>
-                $profile->whereJsonContains('data->job_preferences->preferred_industries', $id));
+            $candidates->whereHas('careerProfile', static fn (Builder $profile) => $profile->whereJsonContains('data->job_preferences->preferred_industries', $id));
 
             return;
         }

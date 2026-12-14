@@ -2,11 +2,11 @@
 
 namespace App\Queries\Jobs;
 
-use App\Filters\Jobs\AdminReferenceFilter;
 use App\Enums\Jobs\JobAdminSort;
 use App\Enums\Jobs\JobLifecycle;
 use App\Enums\Moderation\ModerationStatus;
 use App\Enums\System\SortDirection;
+use App\Filters\Jobs\AdminReferenceFilter;
 use App\Filters\Jobs\JobKeywords;
 use App\Models\Jobs\JobListing;
 use App\Queries\Audit\AdminHistory;
@@ -47,7 +47,7 @@ final class AdminJobs
 
     public function details(JobListing $job): JobListing
     {
-        $record = $this->query()->with(['jobFormDetails'=>static fn ($form)=>$form->withOccupation()])->whereKey($job->id)->firstOrFail();
+        $record = $this->query()->with(['jobFormDetails' => static fn ($form) => $form->withOccupation()])->whereKey($job->id)->firstOrFail();
         $record->setAttribute('adminHistory', AdminHistory::for($record, ['job']));
 
         return $record;
@@ -56,7 +56,7 @@ final class AdminJobs
     /** @return Builder<JobListing> */
     private function query(): Builder
     {
-        return JobListing::query()->with(['company:id,name', 'category:id,name','category.referenceEntry:id,kind,native_id,labels,active', 'jobType:id,name','jobFormDetails'=>static fn ($form)=>$form->select(['job_id','subcategory_id','profession_id'])->withOccupation()])
+        return JobListing::query()->with(['company:id,name', 'category:id,name', 'category.referenceEntry:id,kind,native_id,labels,active', 'jobType:id,name', 'jobFormDetails' => static fn ($form) => $form->select(['job_id', 'subcategory_id', 'profession_id'])->withOccupation()])
             ->withCount(['applications', 'reports']);
     }
 }

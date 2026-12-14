@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Routing\Router;
 
+$check = require __DIR__.'/check-mode.php';
 $root = dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
@@ -54,7 +55,6 @@ foreach ($groups as $group => $routes) {
 }
 $outputs['apiRoutes/segment.ts'] = $header."export type RouteKey = number | string;\n\nexport function segment(value: RouteKey): string {\n    return encodeURIComponent(value);\n}\n";
 $outputs['apiRoutes.ts'] = $header.implode("\n", $exports)."\n";
-$check = in_array('--check', $argv, true);
 if (! $check && ! is_dir($directory.'/apiRoutes')) {
     mkdir($directory.'/apiRoutes', 0777, true);
 }

@@ -20,9 +20,13 @@ final class UztSearch
 
     /** @param array<string,mixed> $filters
      * @return LengthAwarePaginator<int,UztVacancy>|null */
-    public function page(array $filters, int $page, int $size = 10): ?LengthAwarePaginator
-    {
-        $query = $this->query($filters);
+    public function page(
+        array $filters,
+        int $page,
+        int $size = 10,
+        ?ExternalVacancyConditions $conditions = null,
+    ): ?LengthAwarePaginator {
+        $query = $this->query($filters, $conditions);
         if (! $query) {
             return null;
         }
@@ -39,7 +43,7 @@ final class UztSearch
     }
 
     /** @return Builder<UztVacancy>|null */
-    public function query(array $filters): ?Builder
+    public function query(array $filters, ?ExternalVacancyConditions $conditions = null): ?Builder
     {
         if (! ExternalJobFilters::supported($filters) ||
             strtoupper($filters['country_code'] ?? 'LT') !== 'LT' ||
@@ -72,7 +76,8 @@ final class UztSearch
         ExternalJobFilters::apply($query, $filters);
         $text = trim($filters['q'] ?? $filters['search'] ?? '');
         if ($text !== '') {
-            BooleanSearch::apply($query, ExternalTaxonomy::expression($text), static function (Builder $q, string $term) {
+            $conditions ??= new ExternalVacancyConditions($this->labels, requestLanguages: null);
+            BooleanSearch::apply($query, ExternalTaxonomy::expression($text), static function (Builder $q, string $term) use ($conditions) {
                 if (preg_match('/^C\s*\+?\s*E$/iD', $term)) {
                     $q->where(static fn (Builder $codes) => $codes->whereNotNull('facts->driving_licenses')
                         ->whereJsonContains('facts->driving_licenses', 'CE'));
@@ -86,7 +91,7 @@ final class UztSearch
                     BooleanSearch::whereContainsAny($present, ['lpk'], [$term]);
                 });
                 ExternalTaxonomy::orWhereProfessionContains($q, $term);
-                ExternalTaxonomy::orWhereConditionsMatch($q, $term);
+                ExternalTaxonomy::orWhereConditionsMatch($q, $term, $conditions);
             });
         }
         if (! empty($filters['location'])) {

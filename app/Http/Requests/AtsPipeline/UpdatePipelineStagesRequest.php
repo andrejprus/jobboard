@@ -4,11 +4,13 @@ namespace App\Http\Requests\AtsPipeline;
 
 use App\Enums\Applications\ApplicationStatus;
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
+use App\Rules\Fields;
 use App\Rules\JobOffers\ValidApplicationStatusTransition;
 use App\Services\CompanyTeams\CompanyAccess;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\Rules\ArrayRule;
 
 final class UpdatePipelineStagesRequest extends CompanyRecruitmentRequest
 {
@@ -32,15 +34,20 @@ final class UpdatePipelineStagesRequest extends CompanyRecruitmentRequest
     {
         return [
             'stages' => FluentRule::array()->required()->min(2),
-            'stages.*' => FluentRule::array(['key', 'name', 'public_status'])->required()->children([
-                'key' => FluentRule::string()->required()->distinct()->max(40)->regex(ValidApplicationStatusTransition::STAGE_KEY),
-                'name' => FluentRule::string()->required()->max(60),
-                'public_status' => FluentRule::enum(
-                    ApplicationStatus::class,
-                    static fn (Enum $rule) => $rule->only(ApplicationStatus::PIPELINE),
-                )->nullable(),
-            ]),
+            'stages.*' => self::stageDefinition(),
         ];
+    }
+
+    private static function stageDefinition(): ArrayRule
+    {
+        return FluentRule::array(['key', 'name', 'public_status'])->required()->children([
+            'key' => Fields::text(40)->required()->distinct()->regex(ValidApplicationStatusTransition::STAGE_KEY),
+            'name' => Fields::text(60)->required(),
+            'public_status' => FluentRule::enum(
+                ApplicationStatus::class,
+                static fn (Enum $rule) => $rule->only(ApplicationStatus::PIPELINE),
+            )->nullable(),
+        ]);
     }
 
     /** @return list<array{key: string, name: string, public_status: ?ApplicationStatus}> */

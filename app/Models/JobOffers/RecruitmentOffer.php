@@ -2,27 +2,29 @@
 
 namespace App\Models\JobOffers;
 
-use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use App\Enums\JobOffers\OfferStatus;
 use App\Models\Applications\Application;
 use App\Models\Companies\Company;
+use App\Models\Media\Concerns\HasRecruitmentDocuments;
 use Database\Factories\JobOffers\RecruitmentOfferFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property OfferStatus $status
  * @property-read OfferStatus $display_status
- * @property \Illuminate\Support\Carbon|null $sent_at
- * @property \Illuminate\Support\Carbon|null $responded_at
+ * @property Carbon|null $sent_at
+ * @property Carbon|null $responded_at
  * @property-read bool $avatar_visible
  */
 final class RecruitmentOffer extends Model
 {
-    use HasRecruitmentDocuments;
     /** @use HasFactory<RecruitmentOfferFactory> */
     use HasFactory;
+
+    use HasRecruitmentDocuments;
 
     public const TERMS_LIMIT = 20000;
 

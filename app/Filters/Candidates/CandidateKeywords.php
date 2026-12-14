@@ -41,6 +41,6 @@ final class CandidateKeywords
         $terms = SearchTerms::expand($term);
         $candidate->where(static fn (Builder $match) => $match
             ->whereHas('careerProfile', static fn (Builder $profile) => BooleanSearch::whereContainsAny($profile, self::PROFESSIONS, $terms))
-            ->orWhere(static fn (Builder $catalog) => CandidateOccupations::byText($catalog,$term,lpkOnly: true)));
+            ->orWhere(static fn (Builder $catalog) => CandidateOccupations::byText($catalog, $term, lpkOnly: true)));
     }
 }

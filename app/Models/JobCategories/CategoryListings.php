@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  * assignment twice. Changes go through the listing and its validated form.
  *
  * @template TParent of Category|ReferenceEntry
+ *
  * @extends Relation<JobListing, TParent, Collection<int, JobListing>>
  */
 final class CategoryListings extends Relation

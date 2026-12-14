@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Skills;
 
-use App\Models\Skills\Skill;
 use App\Http\Resources\Support\UnwrappedResource;
+use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Http\Request;
 

@@ -79,6 +79,9 @@ final class PlatformQualityTest extends TestCase
             'gates' => [
                 ['code' => 'architecture', 'status' => 'passed'],
                 ['code' => 'translations', 'status' => 'failed'],
+                ['code' => 'visual-routes', 'status' => 'skipped'],
+                ['code' => 'taxonomy', 'status' => 'blocked'],
+                ['code' => 'static-analysis', 'status' => 'passed'],
             ],
         ];
         $report = ['schema' => 1, ...$summary, 'output' => 'fixture-private-output'];

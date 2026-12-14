@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Companies\Admin;
 
-use App\Models\Companies\Company;
 use App\Enums\Companies\CompanyVerificationStatus;
+use App\Models\Companies\Company;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

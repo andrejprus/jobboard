@@ -5,12 +5,19 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException;
 
+/** @return array{string, string, int} Generated for one publication request. */
+function mysqlRequestParameters(): array
+{
+    return ['__KEY_HASH__', '__BODY_HASH__', (int) '__EXPIRES_AT__'];
+}
+
+[$expectedKeyHash, $expectedBodyHash, $expiresAt] = mysqlRequestParameters();
 ini_set('display_errors', '0');
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_SERVER['HTTP_HOST'] ?? '') !== '__HOST__'
-    || time() > (int) '__EXPIRES_AT__'
-    || ! hash_equals('__KEY_HASH__', hash('sha256', $_SERVER['HTTP_X_JOBBOARD_RELEASE_KEY'] ?? ''))) {
+    || time() > $expiresAt
+    || ! hash_equals($expectedKeyHash, hash('sha256', $_SERVER['HTTP_X_JOBBOARD_RELEASE_KEY'] ?? ''))) {
     http_response_code(404);
     exit;
 }
@@ -18,7 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_SERVER['HTTP_HOST'] ?? '
 $phase = 'payload';
 try {
     $body = file_get_contents('php://input', length: 6 * 1024 * 1024 + 1);
-    if (! hash_equals('__BODY_HASH__', hash('sha256', $body)) || ! unlink(__FILE__)) {
+    if (! hash_equals($expectedBodyHash, hash('sha256', $body)) || ! unlink(__FILE__)) {
         throw new RuntimeException;
     }
     $input = json_decode($body, true, flags: JSON_THROW_ON_ERROR);

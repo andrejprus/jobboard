@@ -11,9 +11,9 @@ use App\Services\Security\SecurityEventRecorder;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\Contracts\HasAbilities;
 use Laravel\Sanctum\NewAccessToken;
 use Laravel\Sanctum\PersonalAccessToken;
-use Laravel\Sanctum\Contracts\HasAbilities;
 
 final class AccessTokens
 {

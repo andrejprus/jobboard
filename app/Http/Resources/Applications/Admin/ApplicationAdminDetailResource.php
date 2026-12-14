@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Applications\Admin;
 
-use App\Models\Applications\Application;
 use App\Http\Resources\Support\ApiDate;
+use App\Models\Applications\Application;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

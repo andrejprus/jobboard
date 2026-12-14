@@ -12,7 +12,8 @@ use PhpParser\ParserFactory;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
-$root = realpath($argv[1] ?? dirname(__DIR__, 2));
+$arguments = $_SERVER['argv'] ?? [];
+$root = realpath($arguments[1] ?? dirname(__DIR__, 2));
 if ($root === false) {
     fwrite(STDERR, "Project directory does not exist.\n");
     exit(1);
@@ -54,7 +55,7 @@ function catalogEntries(Expr\Array_ $array, string $prefix, string $file, array 
 {
     $seen = [];
     foreach ($array->items as $item) {
-        if (! $item || ! ($item->key instanceof Scalar\String_ || $item->key instanceof Scalar\Int_)) {
+        if (! ($item->key instanceof Scalar\String_ || $item->key instanceof Scalar\Int_)) {
             $findings[] = ['code' => 'dynamic-catalog-entry', 'source' => 'php', 'file' => $file, 'line' => $array->getStartLine(), 'key' => $prefix];
 
             continue;
@@ -100,7 +101,7 @@ foreach (glob($root.'/lang/*', GLOB_ONLYDIR) as $directory) {
     $catalogs[$locale] = $messages;
 }
 
-if (in_array('--catalogs-only', $argv, true)) {
+if (in_array('--catalogs-only', $arguments, true)) {
     echo json_encode(compact('catalogs', 'errors', 'findings'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), "\n";
 
     exit(0);

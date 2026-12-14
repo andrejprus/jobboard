@@ -13,13 +13,18 @@ class LookupTest extends TestCase
 
     public function test_categories_are_public(): void
     {
-        $categories = Category::factory()->count(3)->create();
+        $categories = Category::factory()->count(3)->sequence(
+            ['name' => 'Transport', 'slug' => 'transport'],
+            ['name' => 'Accounting', 'slug' => 'accounting'],
+            ['name' => 'Logistics', 'slug' => 'logistics'],
+        )->create();
 
         $this->getJson('/api/categories')
             ->assertOk()
             ->assertJsonCount(3)
             ->assertJsonStructure([['id', 'name', 'slug']])
-            ->assertJsonPath('0.name', $categories[0]->name);
+            ->assertJsonPath('*.name', ['Accounting', 'Logistics', 'Transport'])
+            ->assertJsonPath('*.id', [$categories[1]->id, $categories[2]->id, $categories[0]->id]);
     }
 
     public function test_job_types_are_public(): void

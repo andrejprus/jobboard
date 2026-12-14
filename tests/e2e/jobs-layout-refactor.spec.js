@@ -84,6 +84,8 @@ test('desktop groups restore URL filters and keep a collapsed draft until apply'
     const salaryGroup = group(accordion, 'Salary');
     const publicationGroup = group(accordion, 'Publication and other filters');
     await expect(vacancyGroup).toHaveAttribute('aria-expanded', 'true');
+    await expect(accordion.locator('[data-form-field="min_openings"] svg.lucide-users-round')).toBeVisible();
+    await expect(accordion.locator('[data-form-field="max_weekly_hours"] svg.lucide-clock')).toBeVisible();
     await expect(locationGroup).toHaveAttribute('aria-expanded', 'false');
     await expect(salaryGroup).toHaveAttribute('aria-expanded', 'true');
     await expect(accordion.getByRole('region', { name: 'Salary', exact: true }).getByLabel('Pay period', { exact: true })).toHaveValue('monthly');

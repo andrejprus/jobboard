@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Audit;
 
-use App\Http\Requests\Administration\FiltersByReference;
 use App\Http\Requests\Administration\AdminPageRequest;
+use App\Http\Requests\Administration\FiltersByReference;
 use App\Rules\Fields;
 
 final class SearchAuditLogRequest extends AdminPageRequest

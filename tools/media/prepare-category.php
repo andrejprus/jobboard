@@ -5,11 +5,12 @@ use App\Support\Integrations\WebpImage;
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
 // Encode a reviewed local original. This tool is never invoked by a seeder or HTTP request.
-if (PHP_SAPI !== 'cli' || $argc !== 3 || ! preg_match('/^[a-z][a-z0-9-]+$/D', $argv[1])) {
+$arguments = $_SERVER['argv'] ?? [];
+if (PHP_SAPI !== 'cli' || count($arguments) !== 3 || ! preg_match('/^[a-z][a-z0-9-]+$/D', $arguments[1])) {
     throw new InvalidArgumentException('Usage: php tools/media/prepare-category.php category-code path/to/original.png');
 }
 
-[, $code, $input] = $argv;
+[, $code, $input] = $arguments;
 $folder = dirname(__DIR__, 2).'/database/data/media/studio';
 $manifest = $folder.'/manifest.json';
 $data = json_decode(file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);

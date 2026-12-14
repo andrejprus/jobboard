@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * An authentication or account event (login, logout, block, token). Rows are append-only: create them through
  * App\Services\Security\SecurityEventRecorder, never update or delete them. Credentials are never stored.
+ *
  * @property SecurityEventType $type
  */
 class SecurityEvent extends Model

@@ -30,15 +30,15 @@ final class OccupationAliases
                 $ambiguous[$code] = true;
             }
             $vocabulary[$code] = [
-                'esco'=>$record['uri'],
-                'terms'=>array_values(array_unique(Arr::flatten([$record['labels'], $record['synonyms'] ?? []]))),
+                'esco' => $record['uri'],
+                'terms' => array_values(array_unique(Arr::flatten([$record['labels'], $record['synonyms'] ?? []]))),
             ];
         }
-        $vocabulary = array_diff_key($vocabulary,$ambiguous);
-        $extra = json_decode(file_get_contents(database_path('data/occupations/lpk/aliases.json')),true,flags:JSON_THROW_ON_ERROR);
-        foreach ($extra as $code=>$terms) {
+        $vocabulary = array_diff_key($vocabulary, $ambiguous);
+        $extra = json_decode(file_get_contents(database_path('data/occupations/lpk/aliases.json')), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($extra as $code => $terms) {
             if (! isset($dataset->rows['professions'][$code]) || ! is_array($terms) || ! array_is_list($terms)
-                || array_filter($terms,static fn ($term) => ! is_string($term) || trim($term) === '')) {
+                || array_filter($terms, static fn ($term) => ! is_string($term) || trim($term) === '')) {
                 throw new \RuntimeException("LPK: aliases.$code");
             }
             $vocabulary[$code]['terms'] = [...($vocabulary[$code]['terms'] ?? []), ...$terms];

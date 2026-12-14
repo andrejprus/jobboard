@@ -14,7 +14,7 @@ final class JobOccupationRules
 {
     public static function normalize(array $form): array
     {
-        foreach (['category_id','subcategory_id','profession_id', 'specialization_id'] as $field) {
+        foreach (['category_id', 'subcategory_id', 'profession_id', 'specialization_id'] as $field) {
             if (isset($form[$field])) {
                 $form[$field] = (int) $form[$field];
             }
@@ -29,7 +29,7 @@ final class JobOccupationRules
     }
 
     /** Validate the combined record, including partial updates and restored drafts. */
-    public static function merge(array $previous, array $patch, string $prefix='form.'): array
+    public static function merge(array $previous, array $patch, string $prefix = 'form.'): array
     {
         $patch = self::normalize($patch);
         $previous = self::normalize($previous);
@@ -46,10 +46,10 @@ final class JobOccupationRules
         }
         $form = array_replace($previous, $patch);
         $errors = [];
-        self::validate($form,$errors);
+        self::validate($form, $errors);
         if ($errors !== []) {
             $messages = [];
-            foreach ($errors as $key=>$error) {
+            foreach ($errors as $key => $error) {
                 $field = substr($key, 5);
                 if (str_starts_with($field, 'preferred_certification_ids.') && ! array_key_exists('preferred_certification_ids', $patch)
                     && isset($patch['required_certification_ids'])) {

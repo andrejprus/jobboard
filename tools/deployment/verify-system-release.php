@@ -27,7 +27,7 @@ if ($lpk->issues !== []) {
 }
 
 $report = (new OccupationRelease)->inspect(EscoDataset::open(database_path('data/occupations')));
-if (! EditorialBranches::read() || ! LucideIconCatalog::manifest()) {
+if (! EditorialBranches::read() || ! LucideIconCatalog::manifest()['icons']) {
     throw new RuntimeException('Missing taxonomy branches or icons.');
 }
 if ($errors = StudioMedia::check()) {

@@ -39,7 +39,7 @@ final readonly class ExternalVacancyLabels
     ];
 
     /** @return array<string,string|true> */
-    public function namedConditions(string $term): array
+    public function namedConditions(string $term, ?array $messages = null): array
     {
         $needle = mb_strtolower($term);
         $matches = [];
@@ -48,7 +48,7 @@ final readonly class ExternalVacancyLabels
                 $matches['schedule_type'] = $schedule->value;
             }
         }
-        $messages = $this->languages->publishedPageEntries(app()->getLocale(), ['jobs', 'jobForm']);
+        $messages ??= $this->languages->publishedPageEntries(app()->getLocale(), ['jobs', 'jobForm']);
         foreach (self::FLAGS as $flag => $key) {
             if ($needle === mb_strtolower($messages[$key] ?? '')) {
                 $matches[$flag] = true;

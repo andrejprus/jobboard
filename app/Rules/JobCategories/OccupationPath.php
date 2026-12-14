@@ -8,24 +8,24 @@ use Illuminate\Validation\ValidationException;
 final class OccupationPath
 {
     private const MAP = [
-        'category_key'=>['categories','category_id'],
-        'subcategory_code'=>['subcategories','subcategory_id'],
-        'profession_code'=>['professions','profession_id'],
+        'category_key' => ['categories', 'category_id'],
+        'subcategory_code' => ['subcategories', 'subcategory_id'],
+        'profession_code' => ['professions', 'profession_id'],
     ];
 
     /** Codes are external identifiers. Application forms persist only the canonical IDs. */
     public static function resolve(array $values, string $prefix = '', bool $infer = true): array
     {
-        foreach (self::MAP as $codeField=>[$kind,$idField]) {
+        foreach (self::MAP as $codeField => [$kind,$idField]) {
             $code = $values[$codeField] ?? null;
             unset($values[$codeField]);
             if ($code === null || $code === '') {
                 continue;
             }
-            $id = is_string($code) && strlen($code)<=80 ? ReferenceEntry::query()
-                ->where('kind',$kind)->where('active',true)->withoutInactiveAncestors()->where('code',$code)
-                ->value($kind === 'categories'?'native_id':'id') : null;
-            if ($id === null || (isset($values[$idField]) && ! self::same($values[$idField],$id))) {
+            $id = is_string($code) && strlen($code) <= 80 ? ReferenceEntry::query()
+                ->where('kind', $kind)->where('active', true)->withoutInactiveAncestors()->where('code', $code)
+                ->value($kind === 'categories' ? 'native_id' : 'id') : null;
+            if ($id === null || (isset($values[$idField]) && ! self::same($values[$idField], $id))) {
                 self::invalid($prefix.$codeField);
             }
             $values[$idField] = $id;
@@ -38,21 +38,21 @@ final class OccupationPath
             return $values;
         }
         $id = $profession ?? $subcategory;
-        if ((!is_int($id) && !is_string($id)) || !ctype_digit((string)$id)) {
+        if ((! is_int($id) && ! is_string($id)) || ! ctype_digit((string) $id)) {
             return $values;
         }
-        $kind = $profession !== null ? 'professions':'subcategories';
-        $entry = ReferenceEntry::query()->where('kind',$kind)->where('active',true)->withoutInactiveAncestors()
-            ->with(['parent:id,kind,native_id,parent_id','parent.parent:id,kind,native_id'])
-            ->find((int)$id);
-        $field = $profession !== null ? 'profession_id':'subcategory_id';
+        $kind = $profession !== null ? 'professions' : 'subcategories';
+        $entry = ReferenceEntry::query()->where('kind', $kind)->where('active', true)->withoutInactiveAncestors()
+            ->with(['parent:id,kind,native_id,parent_id', 'parent.parent:id,kind,native_id'])
+            ->find((int) $id);
+        $field = $profession !== null ? 'profession_id' : 'subcategory_id';
         if (! $entry) {
             self::invalid($prefix.$field);
         }
         $branch = $profession !== null ? $entry->parent : $entry;
         $root = $branch?->kind === 'categories' ? $branch : $branch?->parent;
-        $wrongBranch = $subcategory !== null && ($branch?->kind !== 'subcategories' || ! self::same($subcategory,$branch->id));
-        $wrongRoot = $category !== null && ($root?->kind !== 'categories' || ! self::same($category,$root->native_id));
+        $wrongBranch = $subcategory !== null && ($branch?->kind !== 'subcategories' || ! self::same($subcategory, $branch->id));
+        $wrongRoot = $category !== null && ($root?->kind !== 'categories' || ! self::same($category, $root->native_id));
         if ($wrongBranch || $wrongRoot) {
             if ($profession === null || ReferenceEntry::query()->whereKey($entry->id)->fromLpk()->exists()) {
                 self::invalid($prefix.$field);
@@ -77,13 +77,14 @@ final class OccupationPath
                 $values['subcategory_id'] = $branch->id;
             }
         }
+
         return $values;
     }
 
     /** Preserve only stable codes in candidate data, including four-digit groups without job titles. */
     public static function codes(array $patch, array $original = []): array
     {
-        $selection = array_intersect_key($patch,self::MAP);
+        $selection = array_intersect_key($patch, self::MAP);
         $changed = $selection && array_diff_assoc($selection, $original);
         $specialization = $patch['specialization_id'] ?? null;
         if ($specialization !== null) {
@@ -104,8 +105,8 @@ final class OccupationPath
         }
         $field = isset($selection['profession_code']) ? 'profession_code' : (isset($selection['subcategory_code']) ? 'subcategory_code' : null);
         if ($field !== null) {
-            $entry = ReferenceEntry::query()->where('kind',self::MAP[$field][0])->where('code',$selection[$field])
-                ->where('active',true)->withoutInactiveAncestors()->with('parent.parent')->first();
+            $entry = ReferenceEntry::query()->where('kind', self::MAP[$field][0])->where('code', $selection[$field])
+                ->where('active', true)->withoutInactiveAncestors()->with('parent.parent')->first();
             if (! $entry) {
                 self::invalid($field);
             }
@@ -125,10 +126,10 @@ final class OccupationPath
                 $category = $branch?->kind === 'categories' ? $branch : $branch?->parent;
             }
             $inferred = [
-                'category_key'=>$category?->code,
-                'subcategory_code'=>$branch?->kind === 'subcategories' ? $branch->code : null,
+                'category_key' => $category?->code,
+                'subcategory_code' => $branch?->kind === 'subcategories' ? $branch->code : null,
             ];
-            foreach ($inferred as $key=>$value) {
+            foreach ($inferred as $key => $value) {
                 if (isset($selection[$key]) && $selection[$key] !== $value) {
                     self::invalid($field);
                 }
@@ -155,11 +156,11 @@ final class OccupationPath
 
     private static function same(mixed $value, ?int $id): bool
     {
-        return $id !== null && (is_int($value) || is_string($value)) && (string)$value === (string)$id;
+        return $id !== null && (is_int($value) || is_string($value)) && (string) $value === (string) $id;
     }
 
     private static function invalid(string $field): never
     {
-        throw ValidationException::withMessages([$field=>__('jobboard_validation.occupation_branch')]);
+        throw ValidationException::withMessages([$field => __('jobboard_validation.occupation_branch')]);
     }
 }

@@ -769,6 +769,12 @@ export const OnboardingStepState = {
 } as const;
 export type OnboardingStepState = (typeof OnboardingStepState)[keyof typeof OnboardingStepState];
 
+export const PartnerFeed = {
+    Nva: "LV",
+    JobStream: "SE",
+} as const;
+export type PartnerFeed = (typeof PartnerFeed)[keyof typeof PartnerFeed];
+
 export const PrivacyRequestKind = {
     Export: "export",
     Deletion: "deletion",

@@ -42,10 +42,16 @@ function deploymentDataQuery(Connection $database, string $table): Builder
         throw new RuntimeException('Invalid deployment data identifier');
     }
 
-    return (new class extends Model
+    return deploymentDynamicModel()->setConnection($database->getName())->setTable($table)->newQuery();
+}
+
+// The generated request loads Composer only after validating the signed payload.
+function deploymentDynamicModel(): Model
+{
+    return new class extends Model
     {
         public $timestamps = false;
-    })->setConnection($database->getName())->setTable($table)->newQuery();
+    };
 }
 
 /**
@@ -431,10 +437,11 @@ function deploymentDataWriteFiles(string $table, array $row, array $files, strin
         if ($table === 'candidate_profiles' && CareerFileStorage::isCoverPath($path)) {
             $asset = json_decode($row['data'], true, flags: JSON_THROW_ON_ERROR)['cover_file'];
             $bytes = $value ?? (is_file($target) ? file_get_contents($target) : false);
-            if (! is_string($bytes) || ! hash_equals($asset['sha256'] ?? '', hash('sha256', $bytes))
+            $image = is_string($bytes) ? @getimagesizefromstring($bytes) : false;
+            if (! is_string($bytes) || $image === false || ! hash_equals($asset['sha256'] ?? '', hash('sha256', $bytes))
                 || strlen($bytes) !== ($asset['size_bytes'] ?? null)
                 || ($asset['mime'] ?? null) !== 'image/webp'
-                || (@getimagesizefromstring($bytes)['mime'] ?? null) !== 'image/webp') {
+                || $image['mime'] !== 'image/webp') {
                 throw new DeploymentDataConflict('media-checksum');
             }
         }
@@ -589,6 +596,7 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                             if (! $link && $identity) {
                                 $remote = deploymentDataSelect($database, $table, array_intersect_key($row, array_flip($identity)));
                             }
+                            $changes = [];
                             if (! $remote) {
                                 if ($primary === ['id'] && deploymentDataSelect($database, $table, ['id' => $row['id']])) {
                                     unset($row['id']);
@@ -627,7 +635,6 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                 $status = 'inserted';
                             } else {
                                 $key = array_intersect_key($remote, array_flip([...$primary, 'created_at']));
-                                $changes = [];
                                 $immutable = [...$primary, 'created_at', 'updated_at', 'password'];
                                 if ($table === 'job_listings') {
                                     $immutable[] = 'views_count';

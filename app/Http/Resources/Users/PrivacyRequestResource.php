@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Users;
 
-use App\Models\Users\CandidatePrivacyRequest;
 use App\Http\Resources\Support\ApiDate;
+use App\Models\Users\CandidatePrivacyRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

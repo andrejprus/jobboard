@@ -46,10 +46,10 @@ final class OccupationIndex
 
         $phonetic = [];
         foreach ($folded as $label) {
-            if (preg_match('/\p{Cyrillic}/u',$label)) {
+            if (preg_match('/\p{Cyrillic}/u', $label)) {
                 $phonetic[] = self::normalize(strtr($label, [
-                    'ж'=>'zh','ч'=>'ch','ш'=>'sh','щ'=>'shch','х'=>'kh','ц'=>'ts','й'=>'y','ю'=>'yu','я'=>'ya',
-                    'ё'=>'yo','э'=>'e','ы'=>'y','є'=>'ye','ї'=>'yi','і'=>'i','ъ'=>'','ь'=>'',
+                    'ж' => 'zh', 'ч' => 'ch', 'ш' => 'sh', 'щ' => 'shch', 'х' => 'kh', 'ц' => 'ts', 'й' => 'y', 'ю' => 'yu', 'я' => 'ya',
+                    'ё' => 'yo', 'э' => 'e', 'ы' => 'y', 'є' => 'ye', 'ї' => 'yi', 'і' => 'i', 'ъ' => '', 'ь' => '',
                 ]));
             }
         }
@@ -74,16 +74,16 @@ final class OccupationIndex
     public function update(array $translations): void
     {
         $rows = [];
-        foreach ($translations as $id=>$labels) {
-            foreach ($labels as $locale=>$label) {
+        foreach ($translations as $id => $labels) {
+            foreach ($labels as $locale => $label) {
                 $rows[] = [
-                    'reference_id'=>$id,'locale'=>$locale,'normalized'=>self::normalize($label),
-                    'sort_key'=>$this->key($label,$locale),
+                    'reference_id' => $id, 'locale' => $locale, 'normalized' => self::normalize($label),
+                    'sort_key' => $this->key($label, $locale),
                 ];
             }
         }
-        foreach (array_chunk($rows,200) as $batch) {
-            OccupationTerm::query()->upsert($batch,['reference_id','locale'],['normalized','sort_key']);
+        foreach (array_chunk($rows, 200) as $batch) {
+            OccupationTerm::query()->upsert($batch, ['reference_id', 'locale'], ['normalized', 'sort_key']);
         }
     }
 }

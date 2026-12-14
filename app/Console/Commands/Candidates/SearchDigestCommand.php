@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputOption;
 final class SearchDigestCommand extends Command implements Isolatable
 {
     protected $name = 'jobboard:search-digests';
+
     protected $isolated = true;
 
     protected function configureDefaults(): void

@@ -46,7 +46,7 @@ try {
         $pending = 0;
         $batch = [];
         $size = 0;
-        $flush = static function () use (&$batch, &$size, &$verified, &$pending) {
+        $flush = static function (array &$batch, int &$size) use (&$verified, &$pending): void {
             if (! $batch) {
                 return;
             }
@@ -60,7 +60,7 @@ try {
         $append = static function ($table, $row) use (&$batch, &$size, $flush) {
             $bytes = strlen(serialize($row));
             if ($bytes + $size > 1200000 || count($batch[$table]['rows'] ?? []) >= 600) {
-                $flush();
+                $flush($batch, $size);
             }
             $batch[$table]['table'] = $table;
             $batch[$table]['rows'][] = $row;
@@ -127,7 +127,7 @@ try {
                 }
             } while ($rows);
         }
-        $flush();
+        $flush($batch, $size);
         bridgeRequire($total === $verified, 'verification count');
         clearstatcache();
         bridgeRequire(! glob($file.'-*') && $inode === fileinode($file) && hash_equals($sha, hash_file('sha256', $file)), 'source changed');

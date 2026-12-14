@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\ContentManagement;
 
-use App\Models\ContentManagement\PlatformContentRevision;
 use App\Http\Resources\Support\ApiDate;
+use App\Models\ContentManagement\PlatformContentRevision;
 use Illuminate\Http\Request;
 
 /** @mixin PlatformContentRevision */

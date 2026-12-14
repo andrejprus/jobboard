@@ -2,8 +2,8 @@
 
 namespace App\Models\CandidateProfiles;
 
-use App\Models\Users\User;
 use App\Enums\CandidateProfiles\ProfileEntryType;
+use App\Models\Users\User;
 use Database\Factories\CandidateProfiles\ProfileEntryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

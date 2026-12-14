@@ -10,10 +10,12 @@ const identifiers = read('../../resources/js/components/icons/codes.generated.js
 const { icons } = read('../../resources/js/components/icons/catalog.generated.json');
 const entry = suffix => manifest['virtual:lucide-icon-' + suffix].file;
 const root = new URL('https://localhost/subdirectory/');
-const files = new Map(Object.values(manifest).map(({ file }) => [
+// Vite places styles imported by a dynamic chunk in its css array.
+const localAssets = Object.values(manifest).flatMap(({ file, css = [] }) => [file, ...css]);
+const files = new Map(localAssets.map(file => [
     new URL(file, root).href, fileURLToPath(new URL(dist + file, import.meta.url)),
 ]));
-const unexpectedScripts = new Set();
+const unexpectedAssets = new Set();
 const buckets = new Set();
 const browser = await chromium.launch();
 try {
@@ -25,7 +27,7 @@ try {
         if (url === root.href) return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Local</title>' });
         const path = files.get(url);
         if (!path) {
-            if (request.resourceType() === 'script') unexpectedScripts.add(url);
+            if (['script', 'stylesheet'].includes(request.resourceType())) unexpectedAssets.add(url);
             return route.abort();
         }
         if (url.includes('lucide-icon-bucket-')) buckets.add(url);
@@ -55,7 +57,7 @@ try {
         return errors;
     }, { file: './' + entry('loader'), index: identifiers, entries: icons.map(({ code, variant }) => [code, variant === 'filled']) });
     assert.deepEqual(invalid, []);
-    assert.deepEqual([...unexpectedScripts], []);
+    assert.deepEqual([...unexpectedAssets], []);
     assert.equal(buckets.size, Object.keys(manifest).filter(key => key.startsWith('virtual:lucide-icon-bucket-')).length);
     console.log('LOCAL CAPACITOR ICONS VERIFIED', icons.length, 'variants,', Object.keys(identifiers).length, 'identifiers,', buckets.size, 'buckets');
 } finally {

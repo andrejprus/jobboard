@@ -13,8 +13,9 @@ final class ProfileFactory extends Factory
     public function forOccupation(CatalogOccupation|string $choice): self
     {
         $occupation = is_string($choice) ? CatalogOccupation::find($choice) : $choice;
+
         return $this->state(fn (array $attributes) => [
-            'data'=>array_replace($attributes['data'], $occupation->profile()),
+            'data' => array_replace($attributes['data'], $occupation->profile()),
         ]);
     }
 

@@ -8,6 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
+use SanderMuller\FluentValidation\Rules\ArrayRule;
 
 final class SaveTranslatorGrantRequest extends FormRequest
 {
@@ -16,11 +17,17 @@ final class SaveTranslatorGrantRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'locales' => FluentRule::list()->present()->rule(Rule::exists(ManagedLocale::class, 'code')),
+            'locales' => self::managedLocales(),
             'locales.*' => FluentRule::string()->required()->distinct(),
             'domains' => FluentRule::list()->present()->max(count(TranslationDomain::cases()))->each(
                 FluentRule::enum(TranslationDomain::class)->required()->distinct()
             ),
         ];
+    }
+
+    private static function managedLocales(): ArrayRule
+    {
+        // Check the entire list in one query, including grants for inactive languages.
+        return FluentRule::list()->present()->rule(Rule::exists(ManagedLocale::class, 'code'));
     }
 }

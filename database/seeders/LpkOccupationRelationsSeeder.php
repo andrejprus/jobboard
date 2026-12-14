@@ -45,6 +45,7 @@ final class LpkOccupationRelationsSeeder extends Seeder
                             foreach ($defaults->get($match['id'], []) as $link) {
                                 $links[] = $this->link($id, $link->reference_id, $link->kind);
                             }
+
                             continue;
                         }
                     }
@@ -65,8 +66,8 @@ final class LpkOccupationRelationsSeeder extends Seeder
     }
 
     /**
-     * @param array<string|int,int> $local
-     * @param array<string,int> $references
+     * @param  array<string|int,int>  $local
+     * @param  array<string,int>  $references
      * @return array<string|int,array{id:int,aligned:bool}>
      */
     private function matches(array $local, array $references): array

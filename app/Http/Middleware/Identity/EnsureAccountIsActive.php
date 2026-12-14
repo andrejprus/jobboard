@@ -4,11 +4,11 @@ namespace App\Http\Middleware\Identity;
 
 use App\Exceptions\ApiProblem;
 use App\Exceptions\Identity\AccountSuspended;
+use App\Services\Identity\AccessTokens;
 use App\Services\Identity\BrowserSessions;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Services\Identity\AccessTokens;
 use Symfony\Component\HttpFoundation\Response;
 
 /**

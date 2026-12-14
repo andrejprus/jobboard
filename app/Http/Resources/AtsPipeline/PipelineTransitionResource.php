@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\AtsPipeline;
 
-use App\Models\AtsPipeline\RecruitmentStageTransition;
 use App\Http\Resources\Support\ApiDate;
+use App\Models\AtsPipeline\RecruitmentStageTransition;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

@@ -2,10 +2,11 @@
 
 namespace App\Models\Seo;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @property \Carbon\CarbonImmutable $started_at
+ * @property CarbonImmutable $started_at
  */
 final class SeoAuditRun extends Model
 {

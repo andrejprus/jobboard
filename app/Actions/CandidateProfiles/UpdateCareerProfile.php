@@ -25,7 +25,7 @@ final class UpdateCareerProfile
                 $changes['preferences'] = array_replace($data['preferences'] ?? [], $changes['preferences']);
             }
 
-            $changes = OccupationPath::codes($changes,$data);
+            $changes = OccupationPath::codes($changes, $data);
             $profile->data = ProfileTaxonomy::withLocation(array_replace($data, $changes), $changes, $data);
             $profile->save();
             if ($preferredLocale !== null) {

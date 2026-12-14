@@ -56,8 +56,8 @@ final readonly class UpdateOccupationLinks
         if ($added === []) {
             return;
         }
-        if ($kind === OccupationLinkKind::Category && $profession->sourceRecords()->where('source',LpkDataset::SOURCE)->exists()) {
-            throw ValidationException::withMessages(['reference_ids'=>__('jobboard_validation.occupation_branch')]);
+        if ($kind === OccupationLinkKind::Category && $profession->sourceRecords()->where('source', LpkDataset::SOURCE)->exists()) {
+            throw ValidationException::withMessages(['reference_ids' => __('jobboard_validation.occupation_branch')]);
         }
         if ($kind === OccupationLinkKind::Related && (in_array($profession->id, $added, true)
             || $profession->linkedOccupations()->wherePivot('kind', $kind)->whereKey($added)->exists())) {

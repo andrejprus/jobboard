@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests\Jobs;
 
-use App\Http\Requests\Administration\FiltersByReference;
 use App\Enums\Jobs\JobAdminSort;
 use App\Enums\Jobs\JobLifecycle;
 use App\Enums\Moderation\ModerationStatus;
 use App\Enums\System\SortDirection;
 use App\Http\Requests\Administration\AdminPageRequest;
+use App\Http\Requests\Administration\FiltersByReference;
 use App\Rules\Fields;
 
 final class SearchAdminJobsRequest extends AdminPageRequest
