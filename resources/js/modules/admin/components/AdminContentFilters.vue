@@ -9,22 +9,31 @@ import FormNumberInput from '@/components/forms/FormNumberInput.vue';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import { useLanguageStore } from '@/stores/language';
 
-defineProps({ loading: Boolean });
+const props = defineProps({ loading: Boolean, rows: { type: Array, required: true } });
 const emit = defineEmits(['apply']);
 const language = useLanguageStore();
 const { text: t } = language;
 const defaults = () => ({ q: '', locale: '', status: '', slug: '', title: '', body: '', id: null, created_at: '', updated_at: '', published_at: '' });
 const form = ref(defaults());
 const locales = computed(() => language.languages.map(item => ({ value: item.code, label: item.native_name ?? item.name })));
+const titles = computed(() => {
+    if (props.loading) return [];
+    const { locale, status } = form.value;
+    return props.rows
+        .filter(row => (!locale || row.locale === locale) && (!status || Boolean(row.published_at) === (status === 'published')))
+        .map(row => ({
+            value: row.title, icon: 'document',
+            group: locales.value.find(option => option.value === row.locale)?.label,
+        }));
+});
 const statuses = computed(() => [
     { value: 'published', label: t('common.ui.published'), icon: 'verification' },
     { value: 'draft', label: t('offers.status.draft'), icon: 'edit' },
 ]);
 const texts = [
-    { key: 'title', label: 'common.ui.title', icon: 'document', max: 150 },
     { key: 'slug', label: 'admin.ui.slug', icon: 'link', max: 80 },
     { key: 'body', label: 'navigation.admin.content', icon: 'document', max: 255 },
 ];
@@ -47,7 +56,8 @@ function reset() {
     <UiForm validation-route="audience.admin.content.index" :validation-values="form" class="grid gap-3 rounded-lg border border-subtle bg-surface p-4" @submit="apply">
         <FormSearchActions>
             <FormField icon="search" name="q" :label="t('common.fields.search')">
-                <FormSearchInput v-model="form.q" :maxlength="255" @clear="apply" />
+                <FormAutocomplete v-model="form.q" type="search" icon="search" dir="auto" :suggestions="titles"
+                    :pending="loading" maxlength="255" @clear="apply" />
             </FormField>
             <template #actions>
                 <UiButton icon="filters" type="submit" :loading="loading">{{ t('common.ui.apply-filters') }}</UiButton>
@@ -64,6 +74,9 @@ function reset() {
         </div>
         <UiDisclosure :summary="t('admin.ui.catalog-filters')">
             <div class="mt-3 grid gap-3 md:grid-cols-3">
+                <FormField name="title" icon="document" :label="t('common.ui.title')">
+                    <FormAutocomplete v-model="form.title" icon="document" dir="auto" :suggestions="titles" :pending="loading" maxlength="150" />
+                </FormField>
                 <FormField v-for="field in texts" :key="field.key" :name="field.key" :icon="field.icon" :label="t(field.label)">
                     <FormInput v-model="form[field.key]" :maxlength="field.max" />
                 </FormField>

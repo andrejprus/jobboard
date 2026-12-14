@@ -1078,6 +1078,7 @@
     "candidate.status.cancelled": "Atcelts",
     "candidate.status.approved": "Apstiprināts",
     "common.brand.name": "{appName}",
+    "components.professions.other": "Citas profesijas",
     "components.combobox.options": "Opcijas",
     "components.progress.label": "Norise",
     "components.combobox.required": "Izvēlieties opciju.",

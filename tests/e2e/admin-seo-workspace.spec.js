@@ -37,8 +37,11 @@ test('creates, finds, edits and deletes a redirect and protects an unsaved desti
     await target.fill('/jobs');
     await save(editor);
 
-    const search = list.getByRole('searchbox');
+    const search = list.getByRole('combobox', { name: 'Search', exact: true });
     await search.fill('legacy-workspace');
+    await expect(page.locator('.form-autocomplete-panel').getByRole('option', { name: path })).toBeVisible();
+    await search.press('Escape');
+    await expect(search).toHaveValue('legacy-workspace');
     const response = await applyFilter(page, 'redirects', 'q', 'legacy-workspace', () => search.press('Enter'));
     expect(response.data).toMatchObject([{ source_path: path, target_path: '/jobs' }]);
     await button(list, 'Edit').click();

@@ -16,7 +16,7 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     async function openRole(title, company, start) {
         await add.click();
         await main.getByRole('textbox', { name: 'Company name', exact: true }).fill(company);
-        await main.getByRole('textbox', { name: 'Job title', exact: true }).fill(title);
+        await main.getByRole('combobox', { name: 'Job title', exact: true }).fill(title);
         await main.getByLabel(/^Start date/).fill(start);
     }
 
@@ -107,12 +107,12 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     expect(await horizontalOverflow(page)).toBe(0);
 
     await secondCard.getByRole('button', { name: 'Edit', exact: true }).click();
-    await expect(main.getByRole('textbox', { name: 'Job title', exact: true })).toBeVisible();
+    await expect(main.getByRole('combobox', { name: 'Job title', exact: true })).toBeVisible();
     await secondCard.getByRole('button', { name: 'Remove', exact: true }).click();
     const removed = responseFor(page, 'DELETE', `${entryApi}/${second.id}`);
     await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm removal', exact: true }).click();
     expect((await removed).status()).toBe(204);
     await expect(secondCard).toHaveCount(0);
-    await expect(main.getByRole('textbox', { name: 'Job title', exact: true })).toHaveCount(0);
+    await expect(main.getByRole('combobox', { name: 'Job title', exact: true })).toHaveCount(0);
     await expect(firstCard).toBeVisible();
 });

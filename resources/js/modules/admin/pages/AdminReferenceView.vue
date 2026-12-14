@@ -21,7 +21,7 @@ import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormIdentifierInput from '@/components/forms/FormIdentifierInput.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
@@ -128,6 +128,10 @@ const canEdit = computed(() => authorized.value && errorState.value !== 'forbidd
 const hasTaxonomyIcon = computed(() => occupational.value || companyKinds.includes(kind.value));
 const inheritedIcon = computed(() => !form.icon_code && form.parent_id === (record.value?.parent_id ?? null) ? record.value?.default_icon : null);
 const localizedName = (row) => row.labels?.[language.current] || row.name;
+const referenceNames = computed(() => {
+    if (!authorized.value || searching.value || loadError.value) return [];
+    return rows.value.map(row => ({ value: localizedName(row), icon: row.icon || 'category' }));
+});
 const rowLabel = (row) => [localizedName(row), row.missing_locales?.length ? t('admin.translations.missing') : '']
     .filter(Boolean).join(' · ');
 const columns = computed(() => [
@@ -337,7 +341,8 @@ async function save() {
             <FormField name="q" id="reference-search" icon="search" :label="t('common.fields.search')"
               :description="occupational ? t('admin.references.searchByCodeOrTranslation') : undefined" :disabled="busy">
               <FormSearchActions>
-                <FormSearchInput v-model="search" :pending="searching" maxlength="100" />
+                <FormAutocomplete v-model="search" type="search" icon="search" dir="auto" :suggestions="referenceNames" prefiltered
+                  :context-key="kind" :pending="searching" maxlength="100" @select="apply" />
                 <template #actions>
                   <UiButton icon="search" type="submit" :disabled="busy" :loading="searching">{{ t('common.fields.search') }}</UiButton>
                 </template>

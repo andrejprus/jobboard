@@ -29,6 +29,12 @@ async function choose(dialog, field, code, name) {
     const option = dialog.getByRole('listbox').getByRole('option').first();
     await expect(option).not.toContainText(code);
     await expect(option).toContainText(name);
+    if (field === 'profession_code') {
+        const group = dialog.getByRole('listbox').locator('.profession-category-title').first();
+        await expect(group).toBeVisible();
+        await expect(group).toHaveText(/^[^\p{L}]*\p{Lu}/u);
+        await expect(option).toHaveAttribute('aria-description', /\S/u);
+    }
     await expect(input).toHaveAttribute('aria-activedescendant', await option.getAttribute('id'));
     await input.press('Enter');
     await expect(input).toHaveValue(name);

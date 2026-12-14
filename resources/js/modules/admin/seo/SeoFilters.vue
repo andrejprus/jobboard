@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { FormField, FormSearchInput, FormSelect } from '@/components/forms';
+import { FormAutocomplete, FormField, FormSearchInput, FormSelect } from '@/components/forms';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -12,6 +12,7 @@ const { section, applied } = defineProps({
     section: { type: String, required: true },
     applied: { type: Object, required: true },
     loading: Boolean,
+    suggestions: Array,
 });
 const emit = defineEmits(['apply']);
 const language = useLanguageStore();
@@ -54,7 +55,9 @@ function clear() {
         :validation-route-params="searchable ? { section } : undefined" class="seo-filters flex flex-wrap items-end gap-3" @submit="apply()">
         <FormField v-if="searchable" name="q" icon="search" class="min-w-0 flex-1 basis-64" :label="t('common.fields.search')">
             <FormSearchActions>
-                <FormSearchInput v-model="search" maxlength="120" />
+                <FormAutocomplete v-if="suggestions" v-model="search" type="search" icon="search" dir="auto"
+                    :suggestions="suggestions" :pending="loading" :context-key="section" maxlength="120" />
+                <FormSearchInput v-else v-model="search" maxlength="120" />
                 <template #actions>
                     <UiButton icon="search" type="submit" variant="secondary" :disabled="loading">{{ t('common.ui.search') }}</UiButton>
                 </template>

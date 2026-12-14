@@ -57,6 +57,20 @@ async function showPage(next) {
     }
 }
 
+// Only include visible text columns which the search endpoint matches.
+const searchColumns = {
+    metadata: ['path'], landings: ['title', 'slug'], redirects: ['source_path', 'target_path'], audit: ['path'],
+}[section];
+const suggestions = computed(() => {
+    if (!searchColumns) return undefined;
+    if (loading.value || listError.value) return [];
+    return searchColumns.flatMap(key => (data.value ?? []).flatMap(row => {
+        const value = row[key];
+        return typeof value === 'string' && value.trim()
+            ? [{ value, group: fieldLabel(key), icon: key === 'title' ? 'document' : 'link' }] : [];
+    }));
+});
+
 function apply(filtersToApply) {
     filters.value = filtersToApply;
     error.value = '';
@@ -99,7 +113,7 @@ defineExpose({ focus: () => heading.value?.$el.focus() });
                 <UiButton v-if="editable" icon="add" aria-haspopup="dialog" @click="selected = {}">{{ t('admin.ui.add-entry') }}</UiButton>
             </UiRegion>
         </UiRegion>
-        <SeoFilters :section="section" :applied="filters" :loading="loading" @apply="apply" />
+        <SeoFilters :section="section" :suggestions="suggestions" :applied="filters" :loading="loading" @apply="apply" />
         <UiAlert v-if="error" variant="danger" :message="error" announce />
         <UiAlert v-if="feedback" :message="t(feedback)" announce />
         <UiDataTable :table-key="`admin.seo.${section}`" :caption="sectionLabel(section)" :columns="columns" :rows="data ?? []" :row-label="rowLabel"

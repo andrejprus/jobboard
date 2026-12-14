@@ -8,6 +8,7 @@ import FormCombobox from './FormCombobox.vue';
 import FormMultiSelect from './FormMultiSelect.vue';
 import InputActionButton from './lazyInputActionButton';
 import { fieldIcon } from './fieldIcons';
+import { professionCategories, professionLabel } from './professionCategories';
 import { useOptionSearch } from './useOptionSearch';
 
 defineOptions({ inheritAttrs: false });
@@ -26,7 +27,10 @@ const emit = defineEmits<{
     selection: [entry?: PublicReferenceEntry];
     resolved: [entry?: PublicReferenceEntry];
 }>();
-type Choice = { value: string; label: string; entry?: PublicReferenceEntry; key?: string; description?: string; ariaLabel?: string };
+type Choice = {
+    value: string; label: string; entry?: PublicReferenceEntry; key?: string; description?: string; ariaLabel?: string;
+    sectionTitle?: string; sectionId?: string;
+};
 const language = useLanguageStore();
 const query = ref('');
 const opened = ref(false);
@@ -47,9 +51,18 @@ const selected = shallowRef<Choice[]>([]);
 const catalog = computed(() => ['categories', 'subcategories', 'professions'].includes(props.kind));
 const icon = computed(() => fieldIcon(props.kind, 'search'));
 const choices = computed(() => {
-    if (!props.exclude?.length) return rows.value;
     const excluded = new Set(props.exclude);
-    return rows.value.filter(({ value }) => !excluded.has(value));
+    const available = rows.value.filter(({ value }) => !excluded.has(value));
+    if (props.kind !== 'professions') return available;
+
+    const entries = available.map(option => {
+        const path = option.entry?.paths?.find(item => item.category_id === option.entry?.category_id) ?? option.entry?.paths?.[0];
+        return { option, name: option.label, categoryId: path?.category_id.toString(), categoryName: path?.category_name };
+    });
+    return professionCategories(entries, language.current, language.text('components.professions.other'))
+        .flatMap(group => group.items.map(({ option, name }) => ({
+            ...option, label: name, sectionId: group.id, sectionTitle: group.name,
+        })));
 });
 const multipleOptions = computed(() => {
     const chosen = new Set(selected.value.map(({ value }) => value));
@@ -89,13 +102,14 @@ type Page = { items: Choice[]; last: number };
 
 function options(entry: PublicReferenceEntry, key: 'id' | 'code'): Choice[] {
     const value = String(entry[key]);
-    if (props.multiple || !entry.paths?.length) return [{ value, label: entry.name, entry }];
+    const label = props.kind === 'professions' ? professionLabel(entry.name, language.current) : entry.name;
+    if (props.multiple || !entry.paths?.length) return [{ value, label, entry }];
     return entry.paths.map((path, index) => {
         const description = [path.category_name, path.subcategory_name].filter(Boolean).join(' / ');
         return {
             value: index ? value + ':' + path.category_id + ':' + (path.subcategory_id ?? '') : value,
-            key: value, label: entry.name, description,
-            ariaLabel: entry.paths!.length === 1 ? entry.name : description + ' / ' + entry.name,
+            key: value, label, description,
+            ariaLabel: entry.paths!.length === 1 ? label : description + ' / ' + label,
             entry: { ...entry, category_id: path.category_id, category_key: path.category_key,
                 subcategory_id: path.subcategory_id ?? undefined, subcategory_code: path.subcategory_code ?? undefined },
         };
@@ -113,7 +127,7 @@ async function fetchPage(signal: AbortSignal, keys?: string[], term?: string, pa
         params: {
             [key === 'code' ? 'codes' : 'ids']: keys, q: term, page,
             parent_id: keys && props.kind !== 'positions' ? undefined : props.parentId,
-            include_paths: !props.multiple && props.kind === 'professions' ? 1 : undefined,
+            include_paths: props.kind === 'professions' ? 1 : undefined,
             per_page: keys ? keys.length : props.kind === 'categories' ? 50 : 15, locale: language.current,
             catalog: catalog.value && !keys && !term && !props.parentId ? 1 : undefined,
             include_narrower: props.kind === 'positions' && props.parentId ? 1 : undefined,

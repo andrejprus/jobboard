@@ -1074,6 +1074,7 @@
     "candidate.status.cancelled": "Cancelado",
     "candidate.status.approved": "Aprobado",
     "common.brand.name": "{appName}",
+    "components.professions.other": "Otras profesiones",
     "components.combobox.options": "Opciones",
     "components.progress.label": "Progreso",
     "components.combobox.required": "Elige una opción.",

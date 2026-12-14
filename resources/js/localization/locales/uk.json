@@ -1078,6 +1078,7 @@
     "candidate.status.cancelled": "Скасовано",
     "candidate.status.approved": "Схвалено",
     "common.brand.name": "{appName}",
+    "components.professions.other": "Інші професії",
     "components.combobox.options": "Варіанти",
     "components.progress.label": "Хід виконання",
     "components.combobox.required": "Виберіть варіант.",

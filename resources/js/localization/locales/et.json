@@ -1078,6 +1078,7 @@
     "candidate.status.cancelled": "Tühistatud",
     "candidate.status.approved": "Heaks kiidetud",
     "common.brand.name": "{appName}",
+    "components.professions.other": "Muud ametid",
     "components.combobox.options": "Valikud",
     "components.progress.label": "Edenemine",
     "components.combobox.required": "Vali suvand.",

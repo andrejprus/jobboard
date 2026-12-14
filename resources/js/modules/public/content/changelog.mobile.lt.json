@@ -4,6 +4,16 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-professions-by-category",
+                    "icon": "briefcase",
+                    "text": "Profesijų sąrašas suskirstytas į kategorijas. Kiekvienoje jų pavadinimai prasideda didžiąja raide ir pateikiami abėcėlės tvarka. Palieskite norimas profesijas ir pritaikykite filtrus."
+                },
+                {
+                    "id": "android-release-41",
+                    "icon": "smartphone",
+                    "text": "„Android“ programėlės 4.1 versijoje lengviau rasti miestą, pildyti profilį ir skelbti darbo pasiūlymą. Palieskite siūlomą pavadinimą arba įrašykite savo. Naują versiją atsisiųskite iš programėlės puslapio."
+                },
+                {
                     "id": "android-release-40",
                     "icon": "smartphone",
                     "text": "„Android“ programėlės 4.0 versijoje paieškos pasiūlymus galite pasirinkti palietę arba įvesti savo tekstą. Išsaugojimo mygtukai mėlyni, o šalinimo – raudoni. Naują versiją atsisiųskite iš programėlės puslapio."

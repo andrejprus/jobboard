@@ -287,18 +287,24 @@ function keyboard(event) {
         </InputGroup>
         <div v-show="opened" class="form-option-panel" @scroll.passive="onScroll">
             <ListboxContent as="ul" :id="listId" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">
-                <ComboboxItem v-for="(item, index) in visibleChoices" :id="itemId(index)" :key="choiceKey(item.value)"
-                    as="li" :value="choiceKey(item.value)" :disabled="item.disabled" :text-value="item.label"
-                    class="form-option" :aria-label="item.ariaLabel" :aria-description="item.description"
-                    :data-index="index" :data-active="index === active" @mousedown.prevent @select.prevent="choose(item)">
-                    <slot name="option" :option="item">
-                        <span v-if="showOptionIcons" class="form-select-choice">
-                            <UiIcon :name="item.icon ?? icon ?? context?.icon.value ?? 'search'" decorative />
-                            <span>{{ item.label }}</span>
-                        </span>
-                        <template v-else>{{ item.label }}</template>
-                    </slot>
-                </ComboboxItem>
+                <template v-for="(item, index) in visibleChoices" :key="choiceKey(item.value)">
+                    <li v-if="item.sectionTitle && item.sectionId !== visibleChoices[index - 1]?.sectionId"
+                        role="presentation" aria-hidden="true" class="profession-category-title ui-row">
+                        <UiIcon name="category" decorative /><bdi>{{ item.sectionTitle }}</bdi>
+                    </li>
+                    <ComboboxItem :id="itemId(index)"
+                        as="li" :value="choiceKey(item.value)" :disabled="item.disabled" :text-value="item.label"
+                        class="form-option" :aria-label="item.ariaLabel" :aria-description="item.description ?? item.sectionTitle"
+                        :data-index="index" :data-active="index === active" @mousedown.prevent @select.prevent="choose(item)">
+                        <slot name="option" :option="item">
+                            <span v-if="showOptionIcons" class="form-select-choice">
+                                <UiIcon :name="item.icon ?? icon ?? context?.icon.value ?? 'search'" decorative />
+                                <span>{{ item.label }}</span>
+                            </span>
+                            <template v-else>{{ item.label }}</template>
+                        </slot>
+                    </ComboboxItem>
+                </template>
             </ListboxContent>
             <p v-if="opened && !visibleChoices.length" class="form-hint px-3 py-2" role="status"><slot name="empty">{{ emptyMessage ?? t(optionsLoading ? 'common.ui.loading' : 'components.ui.no-matching-options') }}</slot></p>
         </div>

@@ -4,6 +4,16 @@
         "sections": {
             "website": [
                 {
+                    "id": "professions-by-category",
+                    "icon": "briefcase",
+                    "text": "Rinkdamiesi profesiją matysite kategorijas. Kiekvienoje kategorijoje profesijos išdėstytos pagal pasirinktos kalbos abėcėlę ir prasideda didžiąja raide. Galite ieškoti pagal pavadinimą ir pažymėti kelias profesijas."
+                },
+                {
+                    "id": "autocomplete-professional-fields",
+                    "icon": "search",
+                    "text": "Rašydami miesto, profesijos ar pareigų pavadinimą galite pasirinkti siūlomą variantą arba palikti savo tekstą. Pasiūlymą palieskite arba pažymėkite rodyklėmis ir paspauskite „Enter“. Sąrašą užversite klavišu „Esc“."
+                },
+                {
                     "id": "autocomplete-search",
                     "icon": "search",
                     "text": "Ieškodami darbo, įmonės ar atsakymo į klausimą matysite pasiūlymus. Pasirinkite tinkamą variantą paliesdami arba rodyklėmis ir klavišu „Enter“. Galite ieškoti ir pagal savo įvestą tekstą."

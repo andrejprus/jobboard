@@ -3,10 +3,10 @@ import { computed, onMounted, ref } from 'vue';
 import { onBeforeRouteUpdate, useRouter } from 'vue-router';
 import { formatNumber } from '@/localization/format';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -57,9 +57,12 @@ const indexed = computed(() => {
 });
 
 const hasOpenings = computed(() => props.nodes.some(node => node.jobs_count));
+const minSuggestionLength = 2;
 const results = computed(() => {
     const value = normalize(query.value);
     const groups = new Map<string, typeof indexed.value>();
+    const suggest = query.value.trim().length >= minSuggestionLength;
+    const suggestions: string[] = [];
     let count = 0;
     for (const item of indexed.value) {
         if (openings.value && !item.node.jobs_count) continue;
@@ -67,9 +70,10 @@ const results = computed(() => {
         const group = groups.get(item.letter);
         if (group) group.push(item);
         else groups.set(item.letter, [item]);
+        if (suggest) suggestions.push(item.node.name);
         count++;
     }
-    return { groups, count };
+    return { groups, count, suggestions };
 });
 
 function jump(id: string) {
@@ -100,8 +104,9 @@ function reset() {
             </div>
             <UiForm role="search" :aria-label="t('geography.cities')" @submit="focusFirstMatch">
                 <FormSearchActions class="location-filters">
-                    <FormField id="location-query" name="location" icon="search" :label="t('geography.findCity')">
-                        <FormSearchInput v-model="query" autocomplete="off" @keydown.esc.prevent="reset" />
+                    <FormField id="location-query" name="location" icon="location" :label="t('geography.findCity')">
+                        <FormAutocomplete v-model="query" type="search" icon="location" :suggestions="results.suggestions"
+                            prefiltered :min-chars="minSuggestionLength" @keydown.esc.prevent="reset" />
                     </FormField>
                     <template v-if="hasOpenings" #actions>
                         <FormCheckbox v-model="openings" icon="jobs" :label="t('geography.withJobs')" />

@@ -10,7 +10,7 @@ test('employer can select a vacancy by keyboard in a custom mobile card and clea
     await publishFixtureVacancy(page, title);
     await page.goto('/employer/jobs');
     const main = page.getByRole('main');
-    await main.getByRole('searchbox', { name: 'Search', exact: true }).fill(title);
+    await main.getByRole('combobox', { name: 'Search', exact: true }).fill(title);
     await main.getByRole('button', { name: 'Apply filters', exact: true }).click();
     const card = page.getByTestId('job-management-card').filter({ hasText: title });
     const mobile = card.getByRole('checkbox');

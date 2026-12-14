@@ -208,7 +208,7 @@ test('job editor keeps section feedback and preserves changes when another tab s
     const navigation = page.getByRole('navigation', { name: 'Progress' });
     const basics = navigation.getByRole('button', { name: 'Vacancy details', exact: true });
     const description = navigation.getByRole('button', { name: 'Description', exact: true });
-    const title = page.getByRole('textbox', { name: 'Job title', exact: true });
+    const title = page.getByRole('combobox', { name: 'Job title', exact: true });
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(title).toBeFocused();
     await expect(basics).toHaveAccessibleDescription(/Fields to review/);
@@ -233,7 +233,7 @@ test('job editor keeps section feedback and preserves changes when another tab s
     const second = await context.newPage();
     try {
         await second.goto(page.url());
-        await second.getByRole('textbox', { name: 'Job title', exact: true }).fill('Change saved in the second tab');
+        await second.getByRole('combobox', { name: 'Job title', exact: true }).fill('Change saved in the second tab');
         await expect(second.getByTestId('job-draft-status')).toHaveText('Draft saved');
 
         await page.setViewportSize({ width: 1440, height: 900 });

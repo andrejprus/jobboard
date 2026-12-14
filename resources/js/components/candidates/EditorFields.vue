@@ -1,6 +1,8 @@
 <script setup>
 import { fieldIcon } from '@/components/forms/fieldIcons';
 import { defineAsyncComponent, computed, ref, watch } from 'vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
+import { useProfessionalSuggestions } from '@/components/forms/useProfessionalSuggestions';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormEmailInput from '@/components/forms/FormEmailInput.vue';
@@ -41,6 +43,12 @@ const props = defineProps({
 const emit = defineEmits(['image-ready']);
 const model = defineModel({ type: Object, default: () => ({}) });
 const occupation = useOccupationSelection(model);
+const { forField } = useProfessionalSuggestions({ profession: () => occupation.parent('specialization_id') });
+function textOptions(field) {
+    if (field.type !== 'text') return;
+    const source = forField(field.suggestionKey ?? field.key);
+    if (source) return { ...source, maxSuggestionLength: field.maxSuggestionLength };
+}
 const remote = (field) => ['categories', 'subcategories', 'professions', 'positions'].includes(field.catalog);
 const languageStore = useLanguageStore();
 const languageName = useReferenceName('language');
@@ -156,7 +164,7 @@ function issue(field) {
             :error="issue(field)" :required="field.required && !(field.type === 'language' && model.language && !model.language_code)" :disabled="busy"
             :action-appearance="field"
             :class="{ 'ui-editor-wide': ['rich-text', 'text-list', 'skills', 'location', 'image', 'file', 'tags'].includes(field.type) }">
-            <component :is="field.type === 'number' ? FormNumberInput : FormInput" v-if="['text', 'url', 'number'].includes(field.type)" :model-value="model[field.key]"
+            <component :is="field.type === 'number' ? FormNumberInput : textOptions(field) ? FormAutocomplete : FormInput" v-bind="textOptions(field)" v-if="['text', 'url', 'number'].includes(field.type)" :model-value="model[field.key]"
                 :type="field.type" :maxlength="field.maxlength" :autocomplete="field.autocomplete" :clearable="field.clearable ?? true"
                 :min="field.min" :max="field.max" @update:model-value="set(field.key, $event)">
                 <template v-if="field.copyable && model[field.key] != null && model[field.key] !== ''" #[actionSlot(field)]="{ locked }">

@@ -33,7 +33,7 @@ const model = defineModel<string | null, string, string | null | undefined, stri
 const emit = defineEmits<{ clear: []; select: [item: Suggestion]; submitText: [event: KeyboardEvent] }>();
 const { text: t } = useLanguageStore();
 const control = useFormControl(props);
-const { locked } = control;
+const { id: inputId, locked } = control;
 const field = useTemplateRef<HTMLInputElement>('field');
 const target = shallowRef<HTMLElement>();
 const text = computed(() => model.value ?? '');
@@ -63,19 +63,26 @@ function update(value: string) {
     toggle(Boolean(value.trim()));
 }
 
+// The panel can be teleported outside UiForm. Notify live validation on its
+// actual named input after Vue syncs the selected (or cleared) text.
+function commit(value: string) {
+    const changed = text.value !== value;
+    model.value = value;
+    toggle(false);
+    if (changed) void nextTick(() => field.value?.dispatchEvent(new Event('change', { bubbles: true })));
+    focus();
+}
+
 function select(item: typeof items.value[number]) {
     if (locked.value || !open.value || !items.value.includes(item)) return;
-    model.value = item.value;
-    toggle(false);
+    commit(item.value);
     emit('select', item);
-    focus();
 }
 
 function clear() {
     if (locked.value) return;
-    update('');
+    commit('');
     emit('clear');
-    focus();
 }
 
 // Reka highlights a match while typing. A search form must still submit the
@@ -107,12 +114,23 @@ function keyboard(event: KeyboardEvent) {
         }
         return;
     }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        active.value = -1;
+        return;
+    }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.stopImmediatePropagation();
     const boundary = event.key === 'Home' || event.key === 'End';
-    if (boundary && (!open.value || !(event.ctrlKey || event.metaKey))) return;
-    if (!eligible.value) return;
+    if (event.shiftKey || (boundary && (!open.value || !(event.ctrlKey || event.metaKey)))) {
+        active.value = -1;
+        return;
+    }
+    if (!eligible.value || (event.altKey && event.key === 'ArrowUp' && !open.value)) return;
     event.preventDefault();
+    if (event.altKey) {
+        toggle(event.key === 'ArrowDown');
+        return;
+    }
     if (!open.value) toggle(true);
     const step = event.key === 'ArrowDown' || event.key === 'Home' ? 1 : -1;
     const length = items.value.length;
@@ -136,12 +154,15 @@ watch(items, (rows, previous) => {
             <InputGroup :icon="icon">
                 <AutocompleteInput as-child :model-value="text">
                     <input ref="field" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :type="type" :maxlength="maxlength"
-                        class="form-control" :aria-activedescendant="selected ? optionId(selected) : undefined"
-                        :aria-busy="busy || $attrs['aria-busy'] || undefined" @keydown.capture="keyboard">
+                        class="form-control" :enterkeyhint="type === 'search' ? 'search' : undefined"
+                        :aria-activedescendant="selected ? optionId(selected) : undefined"
+                        :aria-busy="busy || $attrs['aria-busy'] || undefined" @pointerdown="active = -1" @keydown.capture="keyboard">
                 </AutocompleteInput>
                 <template #actions>
                     <UiSpinner v-if="busy" size="sm" class="form-input-spinner" />
+                    <slot name="before-actions" :id="inputId" :locked="locked" />
                     <FormClearButton v-if="clearable && text && !locked" @click="clear" />
+                    <slot name="actions" :id="inputId" :locked="locked" />
                     <AutocompleteTrigger v-if="trigger && !locked" as-child>
                         <InputActionButton :action="open ? 'collapse' : 'expand'" keep-focus tabindex="0" />
                     </AutocompleteTrigger>
@@ -160,14 +181,14 @@ watch(items, (rows, previous) => {
                             @mousedown.prevent @select.prevent="select(item)">
                             <span class="ui-row text-sm">
                                 <UiIcon :name="(item.icon || icon) as IconName" decorative />
-                                <span v-if="item.match">{{ item.match.before }}<strong>{{ item.match.hit }}</strong>{{ item.match.after }}</span>
-                                <span v-else>{{ item.label }}</span>
+                                <span v-if="item.match" dir="auto">{{ item.match.before }}<strong>{{ item.match.hit }}</strong>{{ item.match.after }}</span>
+                                <span v-else dir="auto">{{ item.label }}</span>
                             </span>
                         </AutocompleteItem>
                     </AutocompleteGroup>
                     <div v-if="!items.length" role="option" aria-disabled="true" aria-selected="false" class="form-hint px-3 py-2">
                         <span role="status">
-                            {{ loading ? t('common.ui.loading') : failed ? t('common.reference.unavailable') : t('components.ui.no-matching-options') }}
+                            {{ busy ? t('common.ui.loading') : failed ? t('common.reference.unavailable') : t('components.ui.no-matching-options') }}
                         </span>
                     </div>
                 </AutocompleteViewport>

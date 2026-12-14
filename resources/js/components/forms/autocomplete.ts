@@ -17,6 +17,8 @@ export interface SuggestionSource {
     loadSuggestions?: SuggestionLoader;
     contextKey?: string | number;
     minChars?: number;
+    prefiltered?: boolean;
+    maxSuggestionLength?: number;
     maxlength?: string | number;
 }
 
@@ -31,7 +33,7 @@ function displayMatch(label: string, term: string) {
 }
 
 type Option = Suggestion & { match?: ReturnType<typeof displayMatch> };
-export function suggestionGroups(source: Suggestions, query: string, maxlength?: number | string, remote = false) {
+export function suggestionGroups(source: Suggestions, query: string, maxlength?: number | string, prefiltered = false) {
     const term = query.trim().toLowerCase();
     const groups = new Map<string, Option[]>();
     const seen = new Set<string>();
@@ -42,7 +44,7 @@ export function suggestionGroups(source: Suggestions, query: string, maxlength?:
         const label = item.label?.trim() || item.value;
         const key = label.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
         if (seen.has(key)) continue;
-        if (!remote && words.length) {
+        if (!prefiltered && words.length) {
             const index = fold([label, item.value, ...item.keywords ?? []].join(' '));
             if (!words.every(word => index.includes(word))) continue;
         }
@@ -64,10 +66,11 @@ export function useSuggestions(props: SuggestionSource, input: () => string, loc
     const remote = shallowRef<Suggestions>([]);
     const query = computed(() => input().trim());
     const eligible = computed(() => !locked()
-        && query.value.length >= (props.minChars ?? (props.loadSuggestions ? 2 : 0)));
+        && Array.from(query.value).length >= (props.minChars ?? (props.loadSuggestions ? 2 : 0)));
     const open = computed(() => requested.value && eligible.value);
     const groups = computed(() => !open.value ? [] : suggestionGroups(
-        props.loadSuggestions ? remote.value : props.suggestions ?? [], query.value, props.maxlength, Boolean(props.loadSuggestions),
+        props.loadSuggestions ? remote.value : props.suggestions ?? [], query.value,
+        props.maxSuggestionLength ?? props.maxlength, Boolean(props.loadSuggestions || props.prefiltered),
     ));
 
     watch([locked, () => props.contextKey], () => { requested.value = false; });

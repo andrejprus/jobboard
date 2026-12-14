@@ -241,7 +241,8 @@ const { text: uiText } = useLanguageStore();
     <UiAlert v-if="saved" variant="success" :message="uiText('admin.content.saved')" announce />
     <FaqLanguagePanel v-if="faq" v-model="faqLocale" :revision="faqRevision" :loading="loading" :busy="busy"
       :load-error="resultError" :edit-error="!editing ? error : ''" :reload="load" :edit="editFaq" />
-    <AdminContentFilters v-if="!faq" :loading="loading" @apply="filters = $event; showPage(1)" />
+    <AdminContentFilters v-if="!faq" :loading="loading" :rows="resultError || !auth.can('admin.moderation') ? [] : data ?? []"
+      @apply="filters = $event; showPage(1)" />
     <UiDataTable table-key="admin.content" v-if="!faq" :columns="columns" :rows="data ?? []" :loading="loading" :error="resultError" :caption="uiText('admin.ui.public-content')"
       :page="meta?.current_page ?? 1" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" @retry="load" @update:page="showPage">
       <template #cell-locale="{ value }"><UiFlagLabel :locale="value" :label="value" /></template>

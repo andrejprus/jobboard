@@ -1078,6 +1078,7 @@
     "candidate.status.cancelled": "Atšaukta",
     "candidate.status.approved": "Patvirtinta",
     "common.brand.name": "{appName}",
+    "components.professions.other": "Kitos profesijos",
     "components.combobox.options": "Parinktys",
     "components.progress.label": "Eiga",
     "components.combobox.required": "Pasirinkite parinktį.",

@@ -24,7 +24,7 @@ test('the published professional headline limit applies in the candidate editor'
     const candidate = await browser.newPage({ baseURL });
     try {
         await signIn(candidate, 'seeker', '/candidate/profile?section=professional');
-        const headline = candidate.getByRole('textbox', { name: 'Professional headline' });
+        const headline = candidate.getByRole('combobox', { name: 'Professional headline' });
         await expect(headline).toHaveAccessibleDescription('Use 100 characters or fewer.');
         await headline.fill('a'.repeat(101));
         const submit = candidate.getByRole('button', { name: 'Save changes', exact: true });

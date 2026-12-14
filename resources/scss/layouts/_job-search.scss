@@ -287,6 +287,20 @@
     }
   }
 
+  .profession-category {
+    @include ui.single-column(space-1);
+    min-inline-size: 0;
+  }
+
+  .profession-category-title {
+    border-radius: var(--ui-radius-md);
+    padding: var(--ui-space-2);
+    background-color: var(--ui-color-surface-muted);
+    overflow-wrap: anywhere;
+
+    .ui-icon { color: var(--ui-color-primary); }
+  }
+
   .profession-options {
     @include ui.grid(space-2);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-job-search-filter-max-width)), 1fr));

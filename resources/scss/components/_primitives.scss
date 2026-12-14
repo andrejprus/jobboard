@@ -10,9 +10,12 @@
   initial-value: transparent;
 }
 
-// Low specificity lets tabs, calendar cells and pressed controls keep their states.
-:where(button, .ui-button, .form-action):not(:where(.workspace-backdrop)) {
+// Form actions already define their state colours in the components layer.
+:where(button, .ui-button):not(:where(.workspace-backdrop, .form-action)) {
   background-color: var(--ui-action-subtle);
+}
+
+:where(button, .ui-button, .form-action):not(:where(.workspace-backdrop)) {
   border-radius: var(--ui-radius-sm);
   box-shadow: var(--ui-shadow-control);
 }

@@ -44,7 +44,7 @@ const headlineMax = computed(() => props.profile.field_limits?.headline);
 const fields = computed(() => {
     const registered = props.section === 'professional' ? props.profile.professional_form?.fields : undefined;
     return (registered ?? identityFields[props.section]).map((field) => field.key === 'headline' && Number.isInteger(headlineMax.value)
-        ? { ...field, maxlength: undefined, description: uiText('candidate.profile.maxCharacters', undefined, { limit: headlineMax.value }) }
+        ? { ...field, maxlength: undefined, maxSuggestionLength: headlineMax.value, description: uiText('candidate.profile.maxCharacters', undefined, { limit: headlineMax.value }) }
         : field);
 });
 

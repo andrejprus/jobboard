@@ -12,6 +12,16 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
     'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    'profession-categories': stage([
+        npm('execution:inventory', '--', '--check'), npm('check:localization'),
+        npm('test', '--', 'tests/js/profession-categories.test.js', 'resources/js/modules/jobs/tests/profession-selection.test.ts'),
+    ], [browser('profession-categories', 'profession-picker', 'profession-duplicates', 'lpk-resumes')]),
+    'autocomplete-expansion': stage([
+        npm('execution:inventory', '--', '--check'), npm('check:localization'),
+        npm('test', '--', 'tests/js/ac-shared.test.js', 'tests/js/ac-professional.test.js',
+            'tests/js/ac-more-1.test.js', 'tests/js/ac-more-2.test.js', 'tests/js/ac-more-3.test.js', 'tests/js/location-directory.test.js'),
+    ], [browser('autocomplete-buttons', 'professional-autocomplete', 'location-actions', 'translation-terminology',
+        'translation-dictionaries', 'translation-workspace', 'platform-forms', 'admin-seo-workspace')]),
     autocomplete: stage([
         npm('execution:inventory', '--', '--check'), npm('check:localization'),
         npm('test', '--', 'tests/js/ac-shared.test.js', 'tests/js/ac-domain-1.test.js',
@@ -186,6 +196,8 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-134': 'profession-categories',
+    'UI-133': 'autocomplete-expansion',
     'UI-132': 'autocomplete',
     'UI-131': 'autocomplete',
     'UI-130': 'alert-expansion',

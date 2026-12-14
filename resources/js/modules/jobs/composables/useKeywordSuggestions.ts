@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import { loadReferencePage } from '@/api/references';
+import { searchReferenceNames } from '@/api/references';
 import { searchSkills } from '@/api/skills';
 import { useLanguageStore } from '@/stores/language';
 import { selectedIds, type SearchSelection } from '../utils/searchFilters';
@@ -22,16 +22,14 @@ export function useKeywordSuggestions(filters: () => SearchSelection | undefined
         if (signal.aborted || Array.from(query).length > 100) return [];
         const locale = language.current;
         const [professions, skills] = await Promise.allSettled([
-            loadReferencePage('professions', {
-                params: { locale, q: query, group_names: 1, ...scope.value }, signal,
-            }),
+            searchReferenceNames(query, locale, signal, { kind: 'professions', scope: scope.value }),
             searchSkills(query, locale, signal),
         ]);
         if (signal.aborted || locale !== language.current) return [];
         const suggestions = [];
         if (professions.status === 'fulfilled') {
             const group = language.text('jobs.discovery.professions');
-            for (const { name } of professions.value.data.data) suggestions.push({ value: name, group, icon: 'briefcase' });
+            for (const name of professions.value) suggestions.push({ value: name, group, icon: 'briefcase' });
         }
         if (skills.status === 'fulfilled') {
             const group = language.text('common.ui.skills');

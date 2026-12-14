@@ -160,6 +160,9 @@ test('regional directory preserves the complete list, keyboard search and the re
     await field.fill('no-such-location-xyz');
     await expect(directory).toHaveCount(0);
     await field.press('Escape');
+    await expect(field).toHaveValue('no-such-location-xyz');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await field.press('Escape');
     await expect(directory).toHaveCount(links.length);
     expect(await horizontalOverflow(page)).toBe(0);
 });

@@ -79,7 +79,7 @@ test('candidate narrative format survives reload and appears in a public profile
     await page.getByRole('link', { name: 'Work history', exact: true }).click();
     await page.getByRole('button', { name: 'Add position', exact: true }).click();
     await page.getByRole('textbox', { name: 'Company name', exact: true }).fill('Browser fixture company');
-    await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Accessible software developer');
+    await page.getByRole('combobox', { name: 'Job title', exact: true }).fill('Accessible software developer');
     await page.getByLabel(/Start date/).fill('2020-03-01');
     await enterBold(page, 'Description', description);
     await enterBold(page, 'Responsibilities', responsibilities);
@@ -178,7 +178,7 @@ test('candidate edits personal, contact and regional settings from a mobile prof
     await expect.poll(() => avatar.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
 
     await main.getByRole('link', { name: 'Professional profile', exact: true }).click();
-    await expect(main.getByRole('textbox', { name: 'Professional headline' }))
+    await expect(main.getByRole('combobox', { name: 'Professional headline' }))
         .toHaveAccessibleDescription('Use 150 characters or fewer.');
     const summary = main.getByRole('textbox', { name: 'Professional summary', exact: true });
     await summary.fill('a'.repeat(5001));

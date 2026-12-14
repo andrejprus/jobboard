@@ -11,14 +11,14 @@ import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { FormField, FormInput, FormAutocomplete, FormSelect } from '@/components/forms';
 import { copyResume, deleteResume, grantResumeAccess, listResumes, revokeResumeGrant, searchResumeGrantCompanies, updateResume } from '@/modules/resumes/api';
 import { useLanguageStore } from '@/stores/language';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { ResumeVisibility } from '@/generated/enums';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
-import { companySuggestions, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
+import { useCompanyLookup, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 
 import ResumeUploadDialog from './ResumeUploadDialog.vue';
 import ResumeCard from './ResumeCard.vue';
@@ -29,7 +29,6 @@ const emit = defineEmits(['changed']);
 
 const router = useRouter();
 const auth = useAuthStore();
-const suggestCompanies = companySuggestions(searchResumeGrantCompanies);
 const { data, meta, busy, error, errorState, refresh } = useCandidateResource(page => listResumes({ params: { page } }));
 const { saving, issue, notice, mutate } = useMutation();
 const language = useLanguageStore();
@@ -37,9 +36,11 @@ const { text: uiText } = language;
 watch(() => language.current, () => refresh(meta.value.current_page ?? 1));
 const editor = ref(null);
 const sharing = ref(null);
-const companies = ref([]);
-const shareSearch = ref('');
-const selectedCompany = ref(null);
+const companyScope = computed(() => [auth.user?.id, sharing.value].join('/'));
+const {
+    search: shareSearch, suggestCompanies, lookup: findCompanies, pending: searching, selectedCompany,
+    results: companies, issue: searchError, hasSearched, reset: resetLookup,
+} = useCompanyLookup(searchResumeGrantCompanies, () => companyScope.value);
 const selectedVersion = ref('');
 const shareLink = ref(null);
 const allowsSharing = (resume) => resume.visibility === ResumeVisibility.Discoverable;
@@ -92,16 +93,8 @@ function beginSharing(resume) {
     sharing.value = resume.id;
     shareLink.value = null;
     selectedVersion.value = resume.versions[0]?.id ?? '';
-    selectedCompany.value = null;
     shareSearch.value = '';
-    companies.value = [];
-}
-
-async function findCompanies() {
-    await mutate(async () => {
-        companies.value = (await searchResumeGrantCompanies({ params: { search: shareSearch.value } })).data;
-        selectedCompany.value = null;
-    });
+    resetLookup();
 }
 
 function grant(resume) {
@@ -170,13 +163,15 @@ async function revoke(resume, record) {
                 <UiForm validation-route="audience.candidate.companies.index" class="ui-editor-form" @submit="findCompanies">
                     <FormField name="search" icon="companies" :label="uiText('auth.companyName')" required>
                       <FormSearchActions>
-                        <FormAutocomplete type="search" icon="companies" :context-key="auth.user?.id" :load-suggestions="suggestCompanies" v-model="shareSearch" maxlength="150" />
+                        <FormAutocomplete type="search" icon="companies" :context-key="companyScope" :load-suggestions="suggestCompanies" v-model="shareSearch" maxlength="150" />
                         <template #actions>
-                          <UiButton icon="companies" type="submit" variant="secondary" :disabled="saving">{{ uiText('resumes.ui.find-companies') }}</UiButton>
+                          <UiButton icon="companies" type="submit" variant="secondary" :loading="searching" :disabled="saving || !shareSearch.trim()">{{ uiText('resumes.ui.find-companies') }}</UiButton>
                         </template>
                       </FormSearchActions>
                     </FormField>
                 </UiForm>
+                <p v-if="searchError" role="alert" class="text-sm text-danger">{{ searchError }}</p>
+                <p v-if="hasSearched && !companies.length" role="status" class="text-sm text-secondary">{{ uiText('settings.ui.no-matching-companies') }}</p>
                 <UiForm validation-route="audience.candidate.resumes.grants.store" v-if="companies.length" class="ui-editor-grid" @submit="grant(resume)">
                     <FormField name="company_id" icon="companies" :label="uiText('navigation.employer.section.company')" required>
                       <FormSelect v-model="selectedCompany">

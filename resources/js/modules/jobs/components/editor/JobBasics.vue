@@ -2,11 +2,12 @@
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import { createJobDepartment, loadJobEditorChoicePage } from '@/modules/jobs/api';
 import { computed, onScopeDispose, ref } from 'vue';
-import { FormInput, FormNumberInput, FormSelect } from '@/components/forms';
+import { FormAutocomplete, FormInput, FormNumberInput, FormSelect } from '@/components/forms';
 import { UiButton, UiDisclosure, UiHeading, UiIcon } from '@/components/ui';
 import { errorMessage } from '@/localization/apiErrors';
 import { JobWorkMode } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
+import { useProfessionalSuggestions } from '@/components/forms/useProfessionalSuggestions';
 import JobField from '@/components/jobs/JobField.vue';
 import JobCategorySelector from './JobCategorySelector.vue';
 import ProfessionSuggestionForm from '../ProfessionSuggestionForm.vue';
@@ -20,6 +21,7 @@ const props = defineProps({
     params: { type: Object, required: true },
 });
 const emit = defineEmits(['occupation-change']);
+const { loadTitles, titleScope } = useProfessionalSuggestions({ filters: () => props.form });
 const choices = computed(() => props.options.references);
 const mode = computed({
     get: () => canonicalWorkMode(props.form.work_format) ?? props.form.work_format,
@@ -83,7 +85,8 @@ async function addDepartment() {
 <template>
   <section class="ui-editor-form">
     <UiHeading as="h2" class="ui-editor-heading"><UiIcon name="jobs" decorative />{{ t('common.ui.vacancy-details') }}</UiHeading>
-    <JobField v-model="form.title" name="title" :label="t('jobForm.ui.job-title')" :errors="errors" :minlength="3" :maxlength="150" required />
+    <JobField v-model="form.title" name="title" :control="FormAutocomplete" icon="jobs" :load-suggestions="loadTitles" :context-key="titleScope"
+        :label="t('jobForm.ui.job-title')" :errors="errors" :minlength="3" :maxlength="150" required />
     <JobCategorySelector :form="form" :categories="choices.categories" :errors="errors" @change="chooseTaxonomy" />
     <ProfessionSuggestionForm v-if="options.company?.id" :key="options.company.id" :company-id="options.company.id"
         :category-id="form.category_id" :subcategory-id="form.subcategory_id" />

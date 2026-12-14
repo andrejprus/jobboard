@@ -1,12 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow, selectInterfaceLanguage, sessionHeaders, signIn } from './helpers';
+import { expectPageReadyForContrast, horizontalOverflow, selectInterfaceLanguage, sessionHeaders, signIn } from './helpers';
 
 const api = '/api/v1/admin/references';
 const editor = (page) => page.locator('form[aria-labelledby="reference-title"]');
 const title = (page, locale) => editor(page).locator(`textarea[name="labels.${locale}"]`);
-const search = (page) => page.getByRole('searchbox', { name: 'Search', exact: true });
+const search = (page) => page.getByRole('combobox', { name: 'Search', exact: true });
 const selectKind = (page, kind) => page.getByRole('combobox', { name: 'Reference list', exact: true }).selectOption(kind);
 const save = (page) => editor(page).getByRole('button', { name: 'Save entry', exact: true });
 
@@ -117,6 +117,7 @@ test('official occupations retain source fields, unsaved edits and leading zeros
     await expect(editor(page).locator('#reference-parent')).toHaveValue('Software developers');
     expect(await horizontalOverflow(page)).toBe(0);
     if (browserName !== 'firefox') {
+        await expectPageReadyForContrast(page);
         const audit = await new AxeBuilder({ page }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);

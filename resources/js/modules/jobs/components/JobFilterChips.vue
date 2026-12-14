@@ -5,12 +5,14 @@ import { useReferenceName } from '@/components/forms/referenceNames';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
+import { professionLabel } from '@/components/forms/professionCategories';
 import { professionFilters } from '../utils/professionGroups';
 import { payModelLabels, fieldLabels, flagFilters, listFilters, scalarFilters, type FilterKey, type FilterLabels, type ListFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
 
 const props = defineProps<{ filters: SearchSelection; labels: FilterLabels }>();
 const emit = defineEmits<{ remove: [filter: FilterKey, value?: string]; reset: [] }>();
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
 const languageName = useReferenceName('language');
 const countryName = useReferenceName('region');
 const chips = computed(() => [
@@ -29,7 +31,8 @@ const chips = computed(() => [
 
 function filterLabel(key: ScalarFilter | ListFilter, raw: string) {
     const label = props.labels[`${key}:${raw}`];
-    if (label && label !== raw) return label;
+    if (label && label !== raw) return key === 'profession_ids' || key === 'profession_id'
+        ? professionLabel(label, language.current) : label;
     if (key === 'languages') return languageName(raw);
     if (key === 'country_code') return countryName(raw);
     if (['min_openings', 'max_weekly_hours', 'workload_percent', 'q', 'country', 'city', 'location', 'salary_min', 'salary_max', 'salary_currency', 'radius_km'].includes(key)) return raw;

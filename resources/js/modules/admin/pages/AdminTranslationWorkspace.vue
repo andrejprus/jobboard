@@ -82,6 +82,17 @@ const languages = computed(() => overview.data.value?.data.languages ?? []);
 const summary = computed(() => overview.data.value?.data);
 const current = computed(() => languages.value.find(({ code }) => code === locale.value));
 const translation = (row: unknown) => row as TranslationRow;
+const searchPhrases = computed(() => {
+    if (workspace.isFetching.value || workspace.error.value) return [];
+    const rows = workspace.data.value?.data ?? [];
+    return (['source_text', 'text'] as const).flatMap(field => {
+        const group = t(field === 'text' ? 'admin.translations.target' : 'admin.translations.source');
+        return rows.flatMap(row => {
+            const value = row[field]?.trim();
+            return value && !/[\r\n]/u.test(value) ? [{ value, group, icon: 'languages' }] : [];
+        });
+    });
+});
 const count = (value: number) => formatNumber(value, undefined, language.current);
 const statusLabel = (value: TranslationStatus) => t(`enums.translation_status.${value}.label`, value);
 const domainLabel = (value: string) => t(`admin.translations.domain.${value}`, value);
@@ -319,6 +330,8 @@ async function openEnumEditor(key: string) {
             </FormField>
           </UiRegion>
           <TranslationSearchField id="translation-search" v-model="search" :label="t('admin.translations.search')"
+            :suggestions="searchPhrases" :pending="workspace.isFetching.value"
+            :context-key="[...rootKey, locale, filters.domain, filters.group, filters.status, page].join('/')"
             :maxlength="160" clearable @clear="setQueue()" />
         </UiForm>
         <UiRegion class="mt-4 flex flex-wrap gap-2">

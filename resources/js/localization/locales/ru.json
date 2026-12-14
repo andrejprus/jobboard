@@ -1078,6 +1078,7 @@
     "candidate.status.cancelled": "Отменено",
     "candidate.status.approved": "Одобрено",
     "common.brand.name": "{appName}",
+    "components.professions.other": "Другие профессии",
     "components.combobox.options": "Варианты",
     "components.progress.label": "Ход выполнения",
     "components.combobox.required": "Выберите вариант.",

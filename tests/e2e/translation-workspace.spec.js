@@ -17,6 +17,29 @@ async function publicText(page) {
     return (await response.json()).data.entries[key];
 }
 
+test('translation search accepts a key and suggests the visible translated phrase without submitting', async ({ page }) => {
+    await signIn(page, 'admin', workspace);
+    await page.locator('#translation-language').selectOption(locale);
+    const field = page.locator('#translation-search');
+    await expect(field).toHaveRole('combobox');
+    await field.fill(key);
+    await field.press('Enter');
+    const edit = page.getByRole('button', { name: `Open translation for ${key}`, exact: true });
+    await expect(edit).toBeVisible();
+    const phrase = await publicText(page);
+    const reads = [];
+    page.on('request', request => {
+        if (new URL(request.url()).pathname === '/api/v1/admin/translation-workspace') reads.push(request.method());
+    });
+    await field.fill(phrase.slice(0, 3));
+    const choice = page.locator('.form-autocomplete-panel').getByRole('option', { name: phrase, exact: true });
+    await expect(choice).toBeVisible();
+    await choice.click();
+    await expect(field).toHaveValue(phrase);
+    await expect(edit).toBeVisible();
+    expect(reads).toEqual([]);
+});
+
 test('publishes and restores a translation in the open public interface', async ({ page, browser, baseURL }) => {
     test.setTimeout(120_000);
     await signIn(page, 'admin', workspace);
@@ -41,7 +64,7 @@ test('publishes and restores a translation in the open public interface', async 
         await selectInterfaceLanguage(jobs.getByTestId('interface-language'), locale);
         await expect(jobs.locator('html')).toHaveAttribute('lang', locale);
         const search = jobs.getByRole('search');
-        const input = search.getByRole('searchbox');
+        const input = search.locator('input[name=q][role=combobox]');
         const original = await publicText(page);
         const query = 'Platform Engineer';
         await expect(search.getByRole('button', { name: original, exact: true })).toBeVisible();

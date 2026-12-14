@@ -3,6 +3,40 @@ import { chooseCountry, horizontalOverflow } from './helpers';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+test('a phone visitor can refine the regional directory by tapping a local suggestion', async ({ page }) => {
+    await page.goto('/job-locations?lang=en');
+    const main = page.locator('main#main');
+    await main.getByRole('link', { name: /^Lithuania Vacancies/u }).tap();
+    await main.getByRole('link', { name: /^Vilnius County Vacancies/u }).tap();
+    const field = main.getByRole('combobox', { name: 'Find a settlement', exact: true });
+    const links = main.locator('.location-index .discovery-branch');
+    await expect(field).toBeVisible();
+    await expect(links.first()).toBeVisible();
+    const count = await links.count();
+    const region = page.url();
+    const requests = [];
+    page.on('request', request => {
+        const { pathname } = new URL(request.url());
+        if (pathname.startsWith('/api/v1/') && /\/(job-discovery|cities|locations)(\/|$)/u.test(pathname)) requests.push(pathname);
+    });
+
+    await field.tap();
+    await field.fill('viln');
+    const suggestion = page.getByRole('option').filter({ hasText: /^Vilnius$/u });
+    await expect(suggestion).toBeVisible();
+    expect(await horizontalOverflow(page)).toBe(0);
+    await suggestion.tap();
+    await expect(field).toHaveValue('Vilnius');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await expect(main.getByRole('link', { name: /^Vilnius Vacancies/u }).first()).toBeVisible();
+    await expect(page).toHaveURL(region);
+
+    await main.locator('.location-browser [data-input-action="clear"]').tap();
+    await expect(field).toHaveValue('');
+    await expect(links).toHaveCount(count);
+    expect(requests).toEqual([]);
+});
+
 test('location input actions clear the requested level on a phone without opening the list or submitting registration', async ({ page }, testInfo) => {
     const registrationRequests = [];
     page.on('request', (request) => {

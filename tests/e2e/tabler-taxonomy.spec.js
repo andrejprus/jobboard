@@ -62,7 +62,7 @@ test('administrators save and reset a category icon shown on the public site', a
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, 'admin', '/admin/references');
-    await page.getByRole('searchbox', { name: 'Search', exact: true }).fill(category.name);
+    await page.getByRole('combobox', { name: 'Search', exact: true }).fill(category.name);
     const edit = page.getByRole('row').filter({ has: page.getByRole('cell', { name: category.name, exact: true }) })
         .getByRole('button', { name: 'Edit', exact: true });
     const openPicker = page.getByRole('button', { name: 'Choose icon', exact: true });
@@ -106,7 +106,7 @@ test('administrators save and reset a category icon shown on the public site', a
         }
 
         await page.reload();
-        await page.getByRole('searchbox', { name: 'Search', exact: true }).fill(category.name);
+        await page.getByRole('combobox', { name: 'Search', exact: true }).fill(category.name);
         await edit.click();
         await openPicker.click();
         await dialog.getByRole('button', { name: 'Clear icon', exact: true }).click();

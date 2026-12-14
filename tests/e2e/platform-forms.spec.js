@@ -12,7 +12,7 @@ test('a configured headline label and limit reach the candidate profile through 
     const candidate = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 } });
     try {
         await signIn(candidate, 'seeker', '/candidate/profile?section=professional');
-        const headline = candidate.getByRole('textbox', { name: 'Profile title' });
+        const headline = candidate.getByRole('combobox', { name: 'Profile title' });
         await expect(headline).toHaveAccessibleDescription('Use 80 characters or fewer.');
         await headline.fill('a'.repeat(81));
         const save = candidate.getByRole('button', { name: 'Save changes', exact: true });
@@ -33,7 +33,7 @@ test('a configured headline label and limit reach the candidate profile through 
         const languages = candidate.getByRole('banner').getByTestId('interface-language');
         await selectInterfaceLanguage(languages, 'lt');
         await expect(candidate.locator('html')).toHaveAttribute('lang', 'lt');
-        await expect(candidate.getByRole('textbox', { name: 'Profilio antraštė' })).toHaveValue(value);
+        await expect(candidate.getByRole('combobox', { name: 'Profilio antraštė' })).toHaveValue(value);
         expect(await horizontalOverflow(candidate)).toBe(0);
         await selectInterfaceLanguage(languages, 'en');
         await expect(headline).toHaveValue(value);
@@ -66,7 +66,7 @@ test('the configured clear action updates the candidate field without clearing i
     const candidate = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 } });
     try {
         await signIn(candidate, 'seeker', '/candidate/profile?section=professional');
-        const headline = candidate.getByRole('textbox', { name: 'Professional headline' });
+        const headline = candidate.getByRole('combobox', { name: 'Professional headline' });
         const field = candidate.locator('.form-field').filter({ has: headline });
         const clear = field.getByRole('button', { name: 'Clear field' });
         const value = 'Senior data engineer';
@@ -96,7 +96,7 @@ test('the configured clear action updates the candidate field without clearing i
         const languages = candidate.getByRole('banner').getByTestId('interface-language');
         await selectInterfaceLanguage(languages, 'lt');
         await expect(candidate.locator('html')).toHaveAttribute('lang', 'lt');
-        const localizedHeadline = candidate.getByRole('textbox', { name: 'Profesinė antraštė' });
+        const localizedHeadline = candidate.getByRole('combobox', { name: 'Profesinė antraštė' });
         await expect(localizedHeadline).toHaveValue(value);
         await expect(candidate.locator('.form-field').filter({ has: localizedHeadline })
             .getByRole('button', { name: 'Išvalyti lauką' })).toBeVisible();
@@ -142,8 +142,8 @@ test('configured professional actions appear in the preview and in the candidate
         if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
         const candidate = await context.newPage();
         await signIn(candidate, 'seeker', '/candidate/profile?section=professional');
-        const headline = candidate.getByRole('textbox', { name: 'Professional headline' });
-        const profession = candidate.getByRole('textbox', { name: 'Main profession' });
+        const headline = candidate.getByRole('combobox', { name: 'Professional headline' });
+        const profession = candidate.getByRole('combobox', { name: 'Main profession' });
         await headline.fill('Browser fixture headline');
         await profession.fill('Interaction designer');
         const headlineField = candidate.locator('.form-field').filter({ has: headline });
@@ -171,8 +171,8 @@ test('configured professional actions appear in the preview and in the candidate
         const localizedClear = candidate.getByRole('button', { name: 'Išvalyti lauką „Profesinė antraštė“' });
         await expect(localizedClear).toBeVisible();
         await localizedClear.press('Enter');
-        await expect(candidate.getByRole('textbox', { name: 'Profesinė antraštė' })).toBeFocused();
-        await expect(candidate.getByRole('textbox', { name: 'Profesinė antraštė' })).toBeEmpty();
+        await expect(candidate.getByRole('combobox', { name: 'Profesinė antraštė' })).toBeFocused();
+        await expect(candidate.getByRole('combobox', { name: 'Profesinė antraštė' })).toBeEmpty();
         await selectInterfaceLanguage(language, 'en');
     } finally {
         await context.close();
@@ -210,7 +210,7 @@ test('vacancy input actions reach the preview and the employer editor', async ({
         if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
         const editor = await context.newPage();
         await signIn(editor, 'employer', '/employer/jobs/new');
-        const title = editor.getByRole('textbox', { name: 'Job title' });
+        const title = editor.getByRole('combobox', { name: 'Job title' });
         const titleGroup = editor.locator('.form-field').filter({ has: title });
         await title.fill('Accessibility engineer');
         const copy = titleGroup.getByRole('button', { name: 'Copy', exact: true });

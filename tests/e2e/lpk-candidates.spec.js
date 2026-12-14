@@ -105,7 +105,7 @@ test('candidate keeps the authored title and LPK work history while switching th
     const main = page.getByRole('main');
     await main.getByRole('button', { name: 'Add position', exact: true }).click();
     await main.getByRole('textbox', { name: 'Company name', exact: true }).fill('Studio');
-    await main.getByRole('textbox', { name: 'Job title', exact: true }).fill('Handwritten position');
+    await main.getByRole('combobox', { name: 'Job title', exact: true }).fill('Handwritten position');
     await main.getByLabel(/^Start date/).fill('2025-03-15');
     await main.getByRole('checkbox', { name: 'I currently work here', exact: true }).check();
     const field = page.locator('#candidate-entry-profession_code');

@@ -56,6 +56,9 @@ describe('full location directory', () => {
             expect(document.activeElement).toBe(field.element);
             await field.setValue('other');
             await field.trigger('keydown', { key: 'Escape' });
+            expect(field.element.value).toBe('other');
+            expect(field.attributes('aria-expanded')).toBe('false');
+            await field.trigger('keydown', { key: 'Escape' });
             expect(names()).toHaveLength(nodes.length);
         } finally {
             wrapper.unmount();

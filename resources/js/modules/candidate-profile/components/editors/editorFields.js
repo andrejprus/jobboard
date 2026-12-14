@@ -99,7 +99,7 @@ export const educationFields = [
 
 export const certificateFields = [
     reference('certification_id', null, 'certifications', { labelKey: 'candidate.profile.catalogCertification', valueKey: 'id' }),
-    localized('name', 'candidate.records.fields.certificateName', 'text', { maxlength: 150, required: true }),
+    localized('name', 'candidate.records.fields.certificateName', 'text', { maxlength: 150, required: true, suggestionKey: 'certificate' }),
     localized('issuer', 'candidate.records.fields.issuer', 'text', { maxlength: 150, required: true }),
     localized('issue_date', 'candidate.records.fields.issueDate', 'date'),
     localized('does_not_expire', 'candidate.records.doesNotExpire', 'checkbox'),

@@ -10,7 +10,7 @@ import { apiValidationErrors } from '@/api/errors';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
+import FormAutocomplete from '@/components/forms/FormAutocomplete.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
 import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
@@ -50,6 +50,13 @@ const domain = ref<TranslationDomain | ''>('');
 const includeSimilar = ref(false);
 const memoryInput = ref<MemorySearch | null>(null);
 const results = useAdminQuery((signal: AbortSignal) => terminologyApi.glossary({ target_locale: target.value, q: termQuery.value, page: page.value }, signal));
+const terms = computed(() => {
+    if (!auth.can(TranslationPermission.View) || results.loading.value || results.error.value) return [];
+    return ((results.data.value ?? []) as Term[]).filter(row => row.target_locale === target.value).flatMap(row => [
+        { value: row.source_term, icon: 'address-book', group: label('source_term') },
+        { value: row.preferred_translation, icon: 'languages', group: label('preferred_translation') },
+    ]);
+});
 const resultMeta = computed(() => results.meta.value as TermPage['meta'] | null);
 const memory = useAdminQuery((signal: AbortSignal) => terminologyApi.memory(memoryInput.value!, signal));
 const memoryRows = computed(() => memoryInput.value?.target_locale === target.value ? (memory.data.value ?? []) as MemoryRow[] : []);
@@ -183,7 +190,8 @@ onMounted(loadLanguages);
             <UiForm validation-route="audience.admin.translation-terminology.glossary" class="flex flex-wrap items-start gap-3" @submit="searchGlossary">
               <FormField name="q" icon="search" :label="label('search')">
                 <FormSearchActions>
-                  <FormSearchInput v-model="search" maxlength="200" />
+                  <FormAutocomplete v-model="search" type="search" icon="search" dir="auto" :suggestions="terms"
+                    :context-key="target" :pending="results.loading.value" maxlength="200" />
                   <template #actions>
                     <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
                   </template>

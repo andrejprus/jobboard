@@ -63,7 +63,7 @@ test('the candidate work editor explains an end date before the start and saves 
     await page.getByRole('link', { name: 'Work history', exact: true }).click();
     await page.getByRole('button', { name: 'Add position', exact: true }).click();
     await page.getByRole('textbox', { name: 'Company name', exact: true }).fill('Browser validation fixture');
-    await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Design engineer');
+    await page.getByRole('combobox', { name: 'Job title', exact: true }).fill('Design engineer');
     const start = page.locator('#candidate-entry-start_date');
     const end = page.locator('#candidate-entry-end_date');
     await start.fill('2024-06-01');

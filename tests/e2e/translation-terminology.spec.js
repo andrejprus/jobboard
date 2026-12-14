@@ -22,9 +22,23 @@ test('manages glossary terms and searches memory from the admin panel on a narro
     const collapsed = row.locator('details:not([open]) > summary').filter({ hasText: /^Interview panel$/ });
     await collapsed.click();
     await expect(row.getByText('Pokalbio komisija', { exact: true })).toBeVisible();
-    await glossary.getByRole('searchbox', { name: 'Search terms' }).fill('INTERVIEW PANEL');
-    await glossary.getByRole('button', { name: 'Search', exact: true }).click();
-    await expect(row).toBeVisible();
+    const search = glossary.getByRole('combobox', { name: 'Search terms' });
+    const filter = async (value, submit) => {
+        const filtered = page.waitForResponse(response => {
+            const url = new URL(response.url());
+            return url.pathname === '/api/v1/admin/translation-terminology/glossary'
+                && url.searchParams.get('q') === value && url.searchParams.get('target_locale') === 'lt';
+        });
+        await submit();
+        expect((await filtered).ok()).toBe(true);
+        await expect(row).toBeVisible();
+    };
+    await search.fill('pokalbio kom');
+    await page.locator('.form-autocomplete-panel').getByRole('option').filter({ hasText: 'Pokalbio komisija' }).click();
+    await expect(search).toHaveValue('Pokalbio komisija');
+    await filter('Pokalbio komisija', () => glossary.getByRole('button', { name: 'Search', exact: true }).click());
+    await search.fill('INTERVIEW PANEL');
+    await filter('INTERVIEW PANEL', () => search.press('Enter'));
     if (await collapsed.isVisible()) await collapsed.click();
 
     await row.getByRole('button', { name: 'Edit', exact: true }).click();

@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { ApplicationStatus } from '@/generated/enums';
 import { errorMessage } from '@/localization/apiErrors';
 import { formatDate } from '@/localization/format';
@@ -21,6 +21,62 @@ export function companySuggestions(request) {
         const { data } = await request({ params: { search: query }, signal });
         return data.map(({ name }) => name);
     };
+}
+
+/**
+ * Results are valid only for the current text, user and sharing dialog.
+ * A request may still complete after abort when it was shared by the API cache.
+ * @param {(config: { params: { search: string }, signal: AbortSignal }) => Promise<{ data: { id: number, name: string }[] }>} request
+ * @param {() => string | number | undefined} context
+ */
+export function useCompanyLookup(request, context) {
+    const language = useLanguageStore();
+    const search = ref('');
+    const results = shallowRef([]);
+    const selectedCompany = ref(null);
+    const pending = ref(false);
+    const issue = ref('');
+    const hasSearched = ref(false);
+    const suggestCompanies = companySuggestions(request);
+    let active;
+
+    function reset() {
+        active?.abort();
+        active = undefined;
+        results.value = [];
+        selectedCompany.value = null;
+        pending.value = false;
+        issue.value = '';
+        hasSearched.value = false;
+    }
+
+    watch(context, () => { search.value = ''; reset(); }, { flush: 'sync' });
+    watch([search, () => language.current], reset, { flush: 'sync' });
+    onBeforeUnmount(reset);
+
+    async function lookup() {
+        const term = search.value.trim();
+        if (!term || pending.value) return;
+        reset();
+        active = new AbortController();
+        const { signal } = active;
+        pending.value = true;
+        try {
+            const response = await request({ params: { search: term }, signal });
+            if (signal.aborted) return;
+            results.value = response.data;
+            hasSearched.value = true;
+        } catch (error) {
+            if (!signal.aborted) issue.value = failure(error, language.text('common.reference.unavailable'));
+        } finally {
+            if (!signal.aborted) {
+                pending.value = false;
+                active = undefined;
+            }
+        }
+    }
+
+    return { search, suggestCompanies, lookup, pending, selectedCompany, results, issue, hasSearched, reset };
 }
 
 export function failure(error, fallback) {

@@ -4,7 +4,8 @@ import { computed } from 'vue';
 import FormReferenceLookup from '@/components/forms/FormReferenceLookup.vue';
 import OccupationPicker from '@/components/forms/OccupationPicker.vue';
 import { occupationFields, useOccupationSelection } from '@/components/forms/useOccupationSelection';
-import { FormField, FormInput, FormSelect } from '@/components/forms';
+import { useProfessionalSuggestions } from '@/components/forms/useProfessionalSuggestions';
+import { FormAutocomplete, FormField, FormInput, FormSelect } from '@/components/forms';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -70,6 +71,7 @@ const booleanOptions = computed(() => [
     { value: '1', label: t('candidate.search.yes') }, { value: '0', label: t('candidate.search.no') },
 ]);
 const occupation = useOccupationSelection(filters);
+const { forField } = useProfessionalSuggestions({ profession: () => occupation.parent('specialization_id') });
 const catalogError = computed(() => Object.values(catalogOptions).some(({ error }) => error.value));
 
 function options(filter) {
@@ -113,6 +115,7 @@ function reloadCatalogs() {
               :parent-id="occupation.parent(name)" @resolved="occupation.resolved(name, $event)" @selection="occupation.select(name, $event)" />
             <FormSelect v-else-if="filter.kind || filter.choices || filter.boolean" v-model="filters[name]" :options="options(filter)"
               :placeholder="t('candidate.search.any')" :loading="catalogOptions[filter.kind]?.loading.value" />
+            <FormAutocomplete v-else-if="forField(name)" v-bind="forField(name)" v-model="filters[name]" :maxlength="filter.maxlength" />
             <FormInput v-else v-model="filters[name]" :type="filter.type ?? 'text'" :min="filter.min" :max="filter.max"
               :step="filter.step" :inputmode="filter.inputmode" :maxlength="filter.maxlength" />
           </FormField>

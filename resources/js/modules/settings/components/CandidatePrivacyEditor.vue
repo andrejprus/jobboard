@@ -21,7 +21,7 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
-import { button, card, day, link, primary, statusLabel, companySuggestions, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
+import { button, card, day, link, primary, statusLabel, useCompanyLookup, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 import { contacts } from '../../candidate-profile/schemas/profileFields';
 
 defineProps({ embedded: Boolean });
@@ -29,10 +29,8 @@ defineProps({ embedded: Boolean });
 const form = ref({});
 const hidden = ref([]);
 const auth = useAuthStore();
-const suggestCompanies = companySuggestions(searchPrivacyCompanies);
-const search = ref('');
-const results = ref([]);
-const hasSearched = ref(false);
+const { search, suggestCompanies, lookup, pending: searching, results, issue: searchError, hasSearched } =
+    useCompanyLookup(searchPrivacyCompanies, () => auth.user?.id);
 const previous = ref(null);
 const previousCompanies = ref([]);
 const audienceLabels = {
@@ -97,7 +95,6 @@ const settings = useCandidateResource(async () => {
 });
 const requests = useCandidateResource((page) => listPrivacyRequests({ params: { page } }));
 const changes = useMutation();
-const searches = useMutation();
 const dataRequest = useMutation();
 function settingsKey(settings) {
     return JSON.stringify({
@@ -116,13 +113,6 @@ const expanded = computed(() => {
     }
     return details;
 });
-
-async function lookup() {
-    await searches.mutate(async () => {
-        results.value = (await searchPrivacyCompanies({ params: { search: search.value } })).data;
-        hasSearched.value = true;
-    });
-}
 
 function block(company) {
     if (!form.value.hidden_company_ids.includes(company.id)) {
@@ -204,11 +194,11 @@ async function request(kind) {
                   <FormSearchActions>
                     <FormAutocomplete type="search" icon="companies" :context-key="auth.user?.id" :load-suggestions="suggestCompanies" v-model="search" maxlength="150" :placeholder="uiText('auth.companyName')" @submit-text.prevent="lookup" />
                     <template #actions>
-                      <UiButton variant="secondary" type="button" :class="button" :disabled="searches.saving.value || !search.trim()" @click="lookup"><UiIcon name="candidate-search" size="inline" /> {{ uiText('settings.ui.search-companies') }}</UiButton>
+                      <UiButton variant="secondary" type="button" :class="button" :loading="searching" :disabled="!search.trim()" @click="lookup"><UiIcon name="candidate-search" size="inline" /> {{ uiText('settings.ui.search-companies') }}</UiButton>
                     </template>
                   </FormSearchActions>
                 </FormField>
-                <p v-if="searches.issue.value" role="alert" class="text-sm text-danger">{{ searches.issue.value }}</p>
+                <p v-if="searchError" role="alert" class="text-sm text-danger">{{ searchError }}</p>
                 <p v-if="hasSearched && !results.length" class="text-sm text-secondary">{{ uiText('settings.ui.no-matching-companies') }}</p>
                 <ul v-if="results.length" class="ui-wrap">
                     <li v-for="company in results" :key="company.id">

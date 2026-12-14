@@ -145,7 +145,8 @@ test.describe('phone filters', () => {
         await more.tap();
         await expect.poll(() => rows.count()).toBeGreaterThan(firstPage.length);
         const bothPages = await ids();
-        expect(bothPages.slice(0, firstPage.length)).toEqual(firstPage);
+        // New matches can sort before older ones within a category.
+        expect(bothPages.filter(id => firstPage.includes(id))).toEqual(firstPage);
         expect(new Set(bothPages).size).toBe(bothPages.length);
         expect(await search(page, dialog, category, developer)).toBe(profession);
         await checkbox(dialog, developer).tap();

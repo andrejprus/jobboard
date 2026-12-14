@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue';
+import { computed, provide, ref, useId, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
 import UiSkeleton from '@/components/feedback/UiSkeleton.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -9,6 +9,9 @@ import { useOptionSearch } from '@/components/forms/useOptionSearch';
 import { formFieldKey } from '@/components/forms/formContext';
 import { liveFormKey } from '@/components/forms/liveValidation';
 import UiModal from '@/components/overlays/UiModal.vue';
+import { professionCategories, professionLabel } from '@/components/forms/professionCategories';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
 import { searchDebounceMs } from '@/composables/searchDebounce';
@@ -29,6 +32,7 @@ const selected = ref(new Set(props.initial));
 const labels = ref<Record<string, string>>({});
 const items = computed(() => professionGroups(selected.value, id => labels.value[id] ?? props.names[id])
     .map(group => ({ ...group, label: group.label ?? t(props.resolving ? 'common.ui.loading' : 'common.reference.unavailable') })));
+const headingId = useId();
 const pageSize = 20;
 const total = ref(0);
 const { rows, loading: pending, failed, hasMore, loadMore, retry } = useOptionSearch(
@@ -39,14 +43,22 @@ const { rows, loading: pending, failed, hasMore, loadMore, retry } = useOptionSe
             const { data } = await loadReferencePage('professions', {
                 signal,
                 params: {
-                    locale: language.current, group_names: 1, page, per_page: pageSize, q: term.value || undefined,
+                    locale: language.current, group_names: 1, include_paths: 1, page, per_page: pageSize, q: term.value || undefined,
                     category_ids: props.categoryIds.length ? props.categoryIds : undefined,
                     subcategory_ids: props.subcategoryIds.length ? props.subcategoryIds : undefined,
                 },
             });
             if (!signal.aborted) total.value = data.meta?.total ?? data.data.length;
             return {
-                items: data.data.map(entry => ({ id: String(entry.id), name: entry.name, ids: (entry.profession_ids ?? [entry.id]).map(String) })),
+                items: data.data.map(entry => {
+                    // The server restricts these paths to the active category filter.
+                    // Keep a single checkbox for a title shared by several paths.
+                    const category = entry.paths?.[0];
+                    return {
+                        id: String(entry.id), name: entry.name, ids: (entry.profession_ids ?? [entry.id]).map(String),
+                        categoryId: category?.category_id.toString(), categoryName: category?.category_name,
+                    };
+                }),
                 last: data.meta?.last_page,
             };
         },
@@ -54,9 +66,13 @@ const { rows, loading: pending, failed, hasMore, loadMore, retry } = useOptionSe
     { immediate: true },
 );
 
+const sections = computed(() => professionCategories(rows.value, language.current, t('components.professions.other')));
+
 watch(() => language.current, () => { labels.value = {}; });
 watch(rows, results => {
-    for (const { ids, name } of results) {
+    for (const row of results) {
+        const ids = row.ids;
+        const name = professionLabel(row.name, language.current);
         for (const id of ids) if (selected.value.has(id)) labels.value[id] = name;
     }
 });
@@ -91,13 +107,19 @@ function apply() {
             </div>
             <div :key="term" class="occupation-filter-results">
                 <InputSelections :items="items" @remove="toggle($event.ids, $event.label, false)" />
-                <ul v-if="rows.length" class="profession-options" :aria-label="t('jobs.discovery.professions')">
-                    <li v-for="{ id, name, ids } in rows" :key="id" class="occupation-choice" :data-selected="ids.some(value => selected.has(value))">
-                        <FormCheckbox icon="briefcase" :model-value="ids.every(value => selected.has(value))"
-                            :indeterminate="ids.some(value => selected.has(value)) && !ids.every(value => selected.has(value))"
-                            :label="name" :data-profession-id="id" @update:model-value="toggle(ids, name, $event)" />
-                    </li>
-                </ul>
+                <section v-for="group in sections" :key="group.id" class="profession-category"
+                    :aria-labelledby="headingId + '-' + group.id">
+                    <UiHeading as="h3" :id="headingId + '-' + group.id" class="profession-category-title ui-row">
+                        <UiIcon name="category" decorative /><bdi>{{ group.name }}</bdi>
+                    </UiHeading>
+                    <ul class="profession-options" :aria-labelledby="headingId + '-' + group.id">
+                        <li v-for="{ id, name, ids } in group.items" :key="id" class="occupation-choice" :data-selected="ids.some(value => selected.has(value))">
+                            <FormCheckbox icon="briefcase" :model-value="ids.every(value => selected.has(value))"
+                                :indeterminate="ids.some(value => selected.has(value)) && !ids.every(value => selected.has(value))"
+                                :label="name" :data-profession-id="id" @update:model-value="toggle(ids, name, $event)" />
+                        </li>
+                    </ul>
+                </section>
                 <div v-if="pending && !rows.length" role="status" class="grid gap-4 p-3">
                     <span class="sr-only">{{ t('common.ui.loading') }}</span>
                     <UiSkeleton v-for="width in ['75%', '45%', '85%', '62%']" :key="width" :width="width" />

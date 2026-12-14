@@ -25,7 +25,7 @@ async function findReference(page, kind, code) {
     await expect(page.getByRole('heading', { name: 'Dictionary translations', exact: true })).toBeVisible();
     await page.getByRole('combobox', { name: 'Dictionary', exact: true }).selectOption(kind);
     await page.locator('#dictionary-translation-locale').selectOption('lt');
-    await page.getByRole('searchbox', { name: 'Search by name or code', exact: true }).fill(code);
+    await page.getByRole('combobox', { name: 'Search by name or code', exact: true }).fill(code);
     const request = page.waitForRequest((request) => {
         const url = new URL(request.url());
         return url.pathname === `${api}/admin/translation-workspace/dictionaries/${kind}`
@@ -55,6 +55,12 @@ test('publishes a dictionary name after approval and restores an older revision 
     const first = 'Šiltnamio bandymai';
     const published = 'Šiltnamių tyrimai';
     await findReference(page, 'categories', item.code);
+    const field = page.locator('#dictionary-translation-search');
+    await field.fill('greenh');
+    await expect(page.locator('.form-autocomplete-panel').getByRole('option', { name: item.name, exact: true })).toBeVisible();
+    await field.press('ArrowDown');
+    await field.press('Enter');
+    await expect(field).toHaveValue(item.name);
     await page.getByRole('button', { name: 'Open · Edit Name for Greenhouse testing', exact: true }).click();
     const editor = page.getByRole('dialog', { name: 'Translation editor' });
     const target = editor.getByLabel('Translated text', { exact: true });

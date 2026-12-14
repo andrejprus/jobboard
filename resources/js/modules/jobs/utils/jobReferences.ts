@@ -1,3 +1,4 @@
+import { professionLabel } from '@/components/forms/professionCategories';
 import { loadReferencePage } from '@/api/references';
 import type { PublicReferenceEntry } from '@/types/openapi.generated';
 
@@ -10,7 +11,9 @@ export async function jobReferences(kind: 'certifications' | 'professions' | 'sk
     for (let offset = 0; offset < unique.length && !signal.aborted; offset += pageSize) {
         const ids = unique.slice(offset, offset + pageSize);
         const { data } = await loadReferencePage(kind, { signal, params: { ids, locale, per_page: ids.length } });
-        rows.push(...data.data);
+        for (const entry of data.data) {
+            rows.push(kind === 'professions' ? { ...entry, name: professionLabel(entry.name, locale) } : entry);
+        }
     }
     return rows;
 }

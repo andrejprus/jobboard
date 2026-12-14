@@ -12,7 +12,7 @@ test('employer can look up a certificate outside the suggested list and review q
     };
     await page.setViewportSize(sizes[browserName]);
     await signIn(page, 'employer', '/employer/jobs/new');
-    await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Senior building architect');
+    await page.getByRole('combobox', { name: 'Job title', exact: true }).fill('Senior building architect');
     await pickJobCategory(page, 'Architecture and planning', 'Building architecture');
     await page.getByRole('combobox', { name: 'Profession', exact: true }).fill('Architect');
     await page.getByRole('option', { name: /^architect$/i }).click();
@@ -125,7 +125,7 @@ test('administrator edits an additional occupation branch and sees it after relo
     const locateEditor = async () => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.getByRole('combobox', { name: 'Reference list' }).selectOption('professions');
-        await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('backend-developer');
+        await page.getByRole('combobox', { name: 'Search', exact: true }).fill('backend-developer');
         await page.getByRole('row').filter({
             has: page.getByRole('cell', { name: 'Backend developer', exact: true }),
         }).getByRole('button', { name: 'Edit', exact: true }).click();
@@ -160,7 +160,7 @@ test('administrator edits an additional occupation branch and sees it after relo
 test('occupation tree clears dependent selections and keeps independently selected skills', async ({ browserName, page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, 'employer', '/employer/jobs/new');
-    await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Senior server engineer');
+    await page.getByRole('combobox', { name: 'Job title', exact: true }).fill('Senior server engineer');
     const category = page.locator('#job-form-category_id');
     const branch = page.locator('#job-form-subcategory_id');
     const occupation = page.getByRole('combobox', { name: 'Profession', exact: true });
@@ -247,7 +247,7 @@ test('occupation tree clears dependent selections and keeps independently select
 test('global profession lookup selects a secondary path and restores that branch from the saved draft', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, 'employer', '/employer/jobs/new');
-    await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Senior API engineer');
+    await page.getByRole('combobox', { name: 'Job title', exact: true }).fill('Senior API engineer');
     const profession = page.getByRole('combobox', { name: 'Profession', exact: true });
     const category = page.locator('#job-form-category_id');
     const branch = page.locator('#job-form-subcategory_id');
@@ -281,7 +281,7 @@ test('global profession lookup selects a secondary path and restores that branch
 test('the editor only offers active related categories and reloads a saved secondary category', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, 'employer', '/employer/jobs/new');
-    await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Pastry chef for a restaurant');
+    await page.getByRole('combobox', { name: 'Job title', exact: true }).fill('Pastry chef for a restaurant');
     const profession = page.getByRole('combobox', { name: 'Profession', exact: true });
     await profession.fill('pastry chef');
     await page.getByRole('option', { name: /Restaurants and catering \/ Pastry chefs \/ pastry chef$/i }).click();

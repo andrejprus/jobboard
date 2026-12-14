@@ -64,6 +64,8 @@ const locales = computed(() => metadata.data.value?.data.locales ?? []);
 const kindOptions = computed(() => groups.value.map(({ id }) => ({ value: id, label: kindLabel(id) })));
 const localeOptions = computed(() => locales.value.map(({ code, name }) => ({ value: code, label: name })));
 const fields = computed(() => groups.value.find(({ id }) => id === kind.value)?.fields ?? []);
+const searchNames = computed(() => entries.isFetching.value || entries.error.value
+    ? [] : (entries.data.value?.data ?? []).map(row => row.name));
 const columns = computed(() => [
     { key: 'source', labelKey: 'admin.translations.source' },
     ...fields.value.map((field) => ({ key: field, labelKey: dictionaryFieldLabels[field] })),
@@ -116,6 +118,7 @@ function open(row: unknown, field: DictionaryField) {
             </FormField>
           </UiRegion>
           <TranslationSearchField id="dictionary-translation-search" v-model="search" :label="t('admin.translations.dictionaries.search')"
+            :suggestions="searchNames" :pending="entries.isFetching.value" :context-key="[viewer, kind, locale, page].join('/')"
             :maxlength="100" :clearable="Boolean(search || query)" @clear="clear" />
         </UiForm>
       </UiCard>

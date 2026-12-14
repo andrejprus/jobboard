@@ -142,10 +142,18 @@ test('the home search sends both selected professions to the catalogue', async (
     const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('profession-picker') });
     const ids = [];
     for (const name of ['Software developer', 'Software engineer']) {
+        const results = page.waitForResponse(response => {
+            const url = new URL(response.url());
+            return url.pathname.endsWith('/references/professions') && url.searchParams.get('q') === name;
+        });
         await dialog.getByRole('searchbox').fill(name);
+        const { data } = await (await results).json();
+        const entry = data.find(row => row.name.toLowerCase() === name.toLowerCase());
+        expect(entry.paths.length).toBeGreaterThan(0);
         const box = dialog.getByRole('checkbox', { name, exact: true });
+        await expect(box).toHaveAttribute('data-profession-id', String(entry.id));
         await box.check();
-        ids.push(await box.getAttribute('data-profession-id'));
+        ids.push(...(entry.profession_ids ?? [entry.id]).map(String));
     }
     await dialog.getByTestId('profession-apply').click();
     await expect(form.getByTestId('profession-picker-open')).toBeFocused();

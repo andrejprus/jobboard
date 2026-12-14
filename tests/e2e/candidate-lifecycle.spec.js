@@ -25,7 +25,7 @@ test('a newly registered candidate builds a profile and submits their uploaded r
     await section('Work history');
     await press('Add position');
     await main.getByRole('textbox', { name: 'Company name', exact: true }).fill('Browser fixture studio');
-    await main.getByRole('textbox', { name: 'Job title', exact: true }).fill('Frontend engineer');
+    await main.getByRole('combobox', { name: 'Job title', exact: true }).fill('Frontend engineer');
     await main.getByLabel(/^Start date/).fill('2020-03-01');
     expect(await saveEntry('Save position')).toMatchObject({ company_name: 'Browser fixture studio' });
 

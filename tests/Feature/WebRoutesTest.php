@@ -185,7 +185,9 @@ class WebRoutesTest extends TestCase
 
         $pages = simplexml_load_string($this->get('/sitemap-pages.xml')->assertOk()->getContent());
         $this->assertSame('urlset', $pages->getName());
-        $this->assertContains(url('/jobs').'?lang=en', array_map(fn (\SimpleXMLElement $entry) => (string) $entry->loc, iterator_to_array($pages->url, false)));
+        $urls = array_map(fn (\SimpleXMLElement $entry) => (string) $entry->loc, iterator_to_array($pages->url, false));
+        $this->assertContains(url('/jobs/_/lang/en'), $urls);
+        $this->assertNotContains(url('/jobs').'?lang=en', $urls);
 
         $this->get('/sitemap-jobs-1.xml')->assertOk()->assertSee(url('/jobs/'.$open->slug), false)->assertDontSee($anotherShard->slug);
         $this->get('/sitemap-jobs-2001.xml')->assertOk()->assertSee(url('/jobs/'.$anotherShard->slug), false)

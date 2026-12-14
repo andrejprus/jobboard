@@ -269,7 +269,7 @@ test(
                 );
             });
         const search = waitForSearch(null);
-        await page.getByRole('searchbox').first().fill(keyword);
+        await page.locator('input[name=q][role=combobox]').first().fill(keyword);
         expect((await search).ok()).toBe(true);
         await expect(result).toBeVisible();
         timings.search = performance.now() - start;
@@ -288,7 +288,7 @@ test(
         await page.goBack();
         await expect(page).toHaveURL(url);
         await expect(result).toBeVisible();
-        await expect(page.getByRole('searchbox').first()).toHaveValue(keyword);
+        await expect(page.locator('input[name=q][role=combobox]').first()).toHaveValue(keyword);
         timings.back = performance.now() - start;
         console.log(JSON.stringify({ kind: 'search', timings }));
     },
