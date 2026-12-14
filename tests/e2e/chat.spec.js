@@ -92,6 +92,15 @@ test('a narrow phone keeps the conversation and composer inside the available wi
     await expect(workspace.getByTestId('chat-feed')).toBeVisible();
     await page.getByRole('textbox', { name: 'Message' }).fill('Checking the narrow layout');
     await expect(workspace.getByTestId('send-message')).toBeInViewport();
+    const send = await workspace.getByTestId('send-message').boundingBox();
+    const dock = await page.getByTestId('bottom-bar').boundingBox();
+    expect(send.y + send.height).toBeLessThanOrEqual(dock.y);
+    const dashboard = page.locator('.workspace-brand:visible').first();
+    await dashboard.click();
+    const alert = page.getByRole('alertdialog', { name: 'Discard changes?' });
+    await expect(alert.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('Checking the narrow layout');
     expect(await workspace.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
     expect(await workspace.getByTestId('chat-feed').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
 });

@@ -4,7 +4,9 @@ import UiForm from '@/components/forms/UiForm.vue';
 import { OfferAction, OfferStatus } from '@/generated/enums';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { changeOfferStatus, createOffer, offerCollection, updateOffer } from '@/modules/offers/api';
-import { defineAsyncComponent, ref, watch } from 'vue';
+import { useConfirmation } from '@/composables/useConfirmation';
+import { richTextPlain } from '@/components/forms/richTextContent';
+import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -28,10 +30,32 @@ const { data, meta, loading, error, load, params } = useWorkspaceData(base, { fi
 const form = ref(null);
 const pending = ref(null);
 const saving = ref(false);
+const { ask, confirmation, cancel } = useConfirmation();
+let original;
+function draftKey() {
+    const { terms, ...values } = form.value;
+    return JSON.stringify([values, richTextPlain(terms).trim() ? terms : '']);
+}
+const dirty = computed(() => Boolean(form.value && original !== draftKey()));
+const confirming = computed(() => Boolean(pending.value || confirmation.value.open));
+defineExpose({ dirty, saving, confirming });
+
+async function closeEditor(reload = false) {
+    if (saving.value) return;
+    if (dirty.value && !await ask(() => ({
+        title: language.text('confirmation.discardTitle'),
+        description: [form.value?.title, language.text('confirmation.discardDescription')].filter(Boolean).join(' · '),
+        confirmLabel: language.text('confirmation.discard'), confirmIcon: 'delete',
+    }))) return;
+    form.value = null;
+    problem.value = '';
+    if (reload) await load();
+}
 const errors = ref({});
 const notice = ref('');
 const problem = ref('');
 watch([() => props.applicationId, () => params.value.company_id], () => {
+    cancel();
     pending.value = null;
     form.value = null;
     problem.value = '';
@@ -46,6 +70,7 @@ function edit(offer) {
         id: offer.id, revision: offer.revision, title: offer.title,
         terms: offer.terms_document ?? offer.terms, expires_on: offer.expires_on,
     } : { title: '', terms: '', expires_on: '' };
+    original = draftKey();
 }
 
 const actionIcons = {
@@ -117,9 +142,7 @@ function change(offer, action) {
 }
 
 function reload() {
-    problem.value = '';
-    form.value = null;
-    load();
+    return closeEditor(true);
 }
 </script>
 
@@ -147,7 +170,7 @@ function reload() {
             </FormField>
             <div class="ui-editor-actions">
                 <UiButton icon="save" type="submit" :loading="saving" :loading-label="label('loading')">{{ label('save') }}</UiButton>
-                <UiButton icon="close" variant="secondary" :disabled="saving" @click="form = null">{{ label('cancel') }}</UiButton>
+                <UiButton icon="close" variant="secondary" :disabled="saving" :aria-haspopup="dirty ? 'dialog' : undefined" @click="closeEditor()">{{ label('cancel') }}</UiButton>
             </div>
         </UiForm>
         <UiSpinner v-if="loading" :label="label('loading')" />
@@ -163,6 +186,7 @@ function reload() {
                 </div>
             </template>
         </OfferVersions>
+        <UiConfirmDialog v-bind="confirmation" />
         <UiConfirmDialog :open="!!pending" :title="pending ? label(`action.${pending.action}`) : ''"
             :description="pending ? [recipient, pending.offer.title, label(`confirm.${pending.action}`)].filter(Boolean).join(' · ') : ''"
             :confirm-icon="actionIcons[pending?.action]" :disabled="pending?.conflict" :error="problem"

@@ -10,6 +10,18 @@ test('candidate settings offer a language preference and no time zone controls',
     await expect(page.getByLabel('Preferred language')).toBeVisible();
     await expect(page.getByText(/time zone|timezone|Europe\/Vilnius/i)).toHaveCount(0);
     await expect(page.locator('[name="timezone"], #timezone')).toHaveCount(0);
+    const locale = page.getByLabel('Preferred language');
+    const changed = await locale.inputValue() === 'lt' ? 'en' : 'lt';
+    await locale.selectOption(changed);
+    const back = page.getByTestId('back-to-site').first();
+    await back.click();
+    const prompt = page.getByRole('alertdialog', { name: 'Discard changes?' });
+    await expect(prompt.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(locale).toHaveValue(changed);
+    await back.click();
+    await prompt.getByRole('button', { name: 'Discard changes' }).click();
+    await expect(page).toHaveURL('/');
 });
 
 test('job search applies a category and shows actual matching vacancies', async ({ page }) => {

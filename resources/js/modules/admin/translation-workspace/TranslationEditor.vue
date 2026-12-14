@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { useRevisionEditor } from '../composables/useRevisionEditor';
 import UiDisclosure from '@/components/ui/UiDisclosure.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
-import { computed, defineAsyncComponent, nextTick, onMounted, onScopeDispose, ref, useTemplateRef, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
@@ -56,7 +57,6 @@ const message = ref('');
 const tab = ref('edit');
 const comparisonLocale = ref('');
 const historyPage = ref(1);
-const confirmation = ref<'close' | typeof TranslationTransition.Publish | typeof TranslationTransition.Reset | null>(null);
 const cancellation = new AbortController();
 const changedText = computed(() => value.value !== (record.value.text ?? ''));
 const dirty = computed(() => changedText.value || comment.value !== '');
@@ -98,17 +98,17 @@ const comparison = useQuery({
 const compared = computed(() => comparison.data.value?.data.find(({ key }) => key === record.value.key));
 const date = (value: string | null) => value ? formatDate(value, { dateStyle: 'medium', timeStyle: 'short' }, language.current) : '';
 
-function requestClose() {
-    if (busy.value) return;
-    if (dirty.value) confirmation.value = 'close';
-    else emit('close');
+const { confirmation, canLeave, restore, runConfirmed, cancel } = useRevisionEditor({
+    dirty: () => dirty.value,
+    busy: () => busy.value,
+    subject: () => [props.languages?.find(row => row.code === record.value.locale)?.name ?? record.value.locale, record.value.key].join(' · '),
+    error: () => problem.value,
+    discardHint: 'admin.translations.discardDescription',
+});
+async function requestClose() {
+    if (await canLeave()) emit('close');
 }
 
-function beforeUnload(event: BeforeUnloadEvent) {
-    if (!dirty.value) return;
-    event.preventDefault();
-    event.returnValue = '';
-}
 function requestPayload(): EditRequest {
     return {
         locale: record.value.locale,
@@ -133,7 +133,6 @@ async function run(operation: () => Promise<{ data: TranslationRevision | Transl
         };
         value.value = data.text ?? '';
         comment.value = '';
-        confirmation.value = null;
         message.value = t(successKey);
         emit('updated', publicChanged);
         if (tab.value === 'history') await history.refetch();
@@ -155,10 +154,30 @@ function transition(action: Transition, restore?: number) {
     return run(() => (props.adapter ?? workspaceApi).transition(action, { ...requestPayload(), ...(restore ? { restore_revision: restore } : {}) },
         { signal: cancellation.signal }), 'admin.translations.changeSaved', false, action === TranslationTransition.Publish || action === TranslationTransition.Reset);
 }
-function confirm() {
-    if (confirmation.value === 'close') emit('close');
-    else if (confirmation.value) void transition(confirmation.value);
+function requestTransition(action: typeof TranslationTransition.Publish | typeof TranslationTransition.Reset) {
+    const publishing = action === TranslationTransition.Publish;
+    problem.value = '';
+    void runConfirmed(() => ({
+        title: t(publishing ? 'admin.translations.publish' : 'admin.translations.reset'),
+        description: [props.languages?.find(row => row.code === record.value.locale)?.name ?? record.value.locale, record.value.key,
+            t(publishing ? 'admin.translations.publishDescription' : 'admin.translations.resetDescription')].join(' · '),
+        variant: publishing ? 'primary' : 'danger', confirmIcon: publishing ? 'send' : 'restore',
+        confirmLabel: t('offers.confirm'),
+    }), async () => {
+        if (changedText.value || !(publishing ? canPublish.value : canReset.value)) return false;
+        await transition(action);
+        return problem.value || true;
+    });
 }
+
+function restoreRevision(version: number) {
+    if (!canRestore.value || changedText.value || busy.value) return;
+    void restore(version, async () => {
+        if (!canRestore.value || changedText.value) throw new Error(t('admin.translations.unsaved'));
+        await transition(TranslationTransition.Restore, version);
+    });
+}
+
 function shortcuts(event: KeyboardEvent) {
     if (tab.value !== 'edit' || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 's') return;
     event.preventDefault();
@@ -189,13 +208,9 @@ function insertTerm(term: string) {
     });
 }
 
-onMounted(() => window.addEventListener('beforeunload', beforeUnload));
-onScopeDispose(() => {
-    cancellation.abort();
-    window.removeEventListener('beforeunload', beforeUnload);
-});
+onScopeDispose(() => cancellation.abort());
 watch(() => props.row, (row) => {
-    confirmation.value = null;
+    cancel();
     record.value = row;
     value.value = row.text ?? '';
     comment.value = '';
@@ -327,7 +342,7 @@ watch(() => props.row, (row) => {
                 </div>
                 <p v-if="revision.comment" class="text-sm text-secondary wrap-anywhere">{{ revision.comment }}</p>
                 <UiButton icon="restore" v-if="canRestore && revision.revision !== record.revision && revision.text"
-                  variant="secondary" :disabled="changedText || busy" @click="transition(TranslationTransition.Restore, revision.revision)">
+                  variant="secondary" :disabled="changedText || busy" aria-haspopup="dialog" @click="restoreRevision(revision.revision)">
                   {{ t('admin.translations.restoreDraft') }}
                 </UiButton>
               </li>
@@ -362,18 +377,13 @@ watch(() => props.row, (row) => {
       <UiButton icon="confirm" v-if="canApprove" :disabled="changedText || busy" data-test="translation-approve" @click="transition(TranslationTransition.Approve)">
         {{ t('admin.ui.approve') }}
       </UiButton>
-      <UiButton icon="send" v-if="canPublish" :disabled="changedText || busy" data-test="translation-publish" aria-haspopup="dialog" @click="problem = ''; confirmation = TranslationTransition.Publish">
+      <UiButton icon="send" v-if="canPublish" :disabled="changedText || busy" data-test="translation-publish" aria-haspopup="dialog" @click="requestTransition(TranslationTransition.Publish)">
         {{ t('admin.translations.publish') }}
       </UiButton>
-      <UiButton icon="restore" v-if="canReset" variant="secondary" :disabled="changedText || busy" aria-haspopup="dialog" @click="problem = ''; confirmation = TranslationTransition.Reset">
+      <UiButton icon="restore" v-if="canReset" variant="secondary" :disabled="changedText || busy" aria-haspopup="dialog" @click="requestTransition(TranslationTransition.Reset)">
         {{ t('admin.translations.reset') }}
       </UiButton>
     </template>
   </UiModal>
-  <UiConfirmDialog :open="confirmation !== null" :title="t(confirmation === 'close' ? 'admin.translations.discard' : confirmation === TranslationTransition.Reset ? 'admin.translations.reset' : 'admin.translations.publish')"
-    :description="[languages?.find(row => row.code === record.locale)?.name ?? record.locale, record.key,
-      t(confirmation === 'close' ? 'admin.translations.discardDescription' : confirmation === TranslationTransition.Reset ? 'admin.translations.resetDescription' : 'admin.translations.publishDescription')].join(' · ')"
-    :variant="confirmation === TranslationTransition.Publish ? 'primary' : 'danger'" :error="confirmation === 'close' ? '' : problem"
-    :confirm-label="t('offers.confirm')" :loading="busy" :close-on-confirm="false"
-    @confirm="confirm" @cancel="confirmation = null" />
+  <UiConfirmDialog v-bind="confirmation" />
 </template>

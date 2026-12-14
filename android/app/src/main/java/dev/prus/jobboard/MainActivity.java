@@ -32,30 +32,47 @@ public final class MainActivity extends ComponentActivity {
 
     private WebView webView;
     private ValueCallback<Uri[]> filePickerCallback;
+    private boolean checkingDialog;
     private final OnBackPressedCallback webHistory = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
+            if (checkingDialog) return;
             String page = webView.getUrl();
             if (page == null || !isAppUrl(Uri.parse(page))) {
-                webView.goBack();
+                navigateBack();
                 return;
             }
 
             // Give the topmost Vue dialog the same cancellation path as Escape.
+            checkingDialog = true;
             webView.evaluateJavascript("""
                 (() => {
                     const dialogs = document.querySelectorAll('dialog.ui-dialog[open]');
-                    const active = document.activeElement?.closest('dialog.ui-dialog[open]') || dialogs[dialogs.length - 1];
+                    const active = dialogs[dialogs.length - 1];
                     if (!active) return false;
+                    if (active.getAttribute('aria-busy') === 'true') return true;
                     active.dispatchEvent(new Event('cancel', { cancelable: true }));
                     return true;
                 })()
                 """, handled -> {
-                if (!isDestroyed() && !isFinishing() && page.equals(webView.getUrl())
-                    && !"true".equals(handled) && webView.canGoBack()) {
-                    webView.goBack();
-                }
+                checkingDialog = false;
+                if (isDestroyed() || isFinishing() || !page.equals(webView.getUrl())) return;
+                if (!"true".equals(handled)) navigateBack();
             });
+        }
+
+        private void navigateBack() {
+            if (webView.canGoBack()) {
+                webView.goBack();
+                return;
+            }
+            // Delegate the root gesture without invoking this callback recursively.
+            setEnabled(false);
+            try {
+                getOnBackPressedDispatcher().onBackPressed();
+            } finally {
+                if (!isFinishing() && !isDestroyed()) updateBackHandler(webView);
+            }
         }
     };
 
@@ -199,10 +216,10 @@ public final class MainActivity extends ComponentActivity {
         }
     }
 
-    // Vue router changes the WebView history without a full page load.
-    // Let Android handle the root gesture when there is no page to return to.
+    // Vue can open a modal even before the first history entry is added.
     private void updateBackHandler(WebView view) {
-        webHistory.setEnabled(view.canGoBack());
+        String page = view.getUrl();
+        webHistory.setEnabled(view.canGoBack() || (page != null && isAppUrl(Uri.parse(page))));
     }
 
     @Override

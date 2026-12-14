@@ -14,6 +14,7 @@
     "confirmation.admin.archive": "Вакансия будет закрыта и перенесена в архив.",
     "confirmation.admin.disableLanguage": "Посетители больше не смогут выбрать этот язык.",
     "confirmation.admin.email": "Пользователь выйдет из аккаунта на всех устройствах. Новый адрес почты потребуется подтвердить.",
+    "confirmation.admin.restoreRevision": "Из версии {version} будет создан новый черновик. Опубликованный текст останется без изменений.",
     "confirmation.admin.grant": "Выбранные языки и разделы заменят прежние настройки доступа переводчика.",
     "confirmation.admin.import": "Будет создана новая версия переводов. Записей для импорта — {count}.",
     "confirmation.admin.registrationClosed": "Посетители больше не смогут регистрироваться.",

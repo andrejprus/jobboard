@@ -76,10 +76,15 @@ function removeFile(index) {
     document.getElementById('chat-message-body')?.focus();
 }
 
+function revealComposer(event) {
+    if (event.target instanceof HTMLTextAreaElement) {
+        event.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
+}
 </script>
 
 <template>
-    <div class="chat-composer shrink-0 overflow-y-auto border-t border-subtle bg-surface p-3 sm:p-4">
+    <div class="chat-composer shrink-0 overflow-y-auto border-t border-subtle bg-surface p-3 sm:p-4" @focusin="revealComposer">
         <p v-if="unavailable && !uploading" role="status" class="mb-2 text-sm text-secondary">
             {{ blockedByMe ? uiText('messages.ui.you-blocked-this-contact') : uiText('messages.thread.composerUnavailable') }}
         </p>
@@ -112,7 +117,7 @@ function removeFile(index) {
                 <UiProgress v-if="draft.files.length" :label="progressText" :value="draft.progress ?? undefined" size="sm" />
             </div>
             <div class="flex flex-wrap items-start justify-between gap-2">
-                <div v-if="!legacy" class="relative">
+                <div v-if="!legacy" class="relative min-w-0 flex-1 wrap-anywhere">
                     <FormFileUpload icon="file" id="chat-attachment-input" name="attachments" :accept="attachmentAccept" multiple picker
                         :disabled="!enabled" :loading="uploading"
                         :aria-invalid="draft.fileError || validation.messages('attachments').length ? 'true' : undefined"

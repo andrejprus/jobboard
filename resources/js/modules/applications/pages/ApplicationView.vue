@@ -20,7 +20,9 @@ import { ApplicationStatus } from '@/generated/enums';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import { addApplicationNote, assignApplication, loadEmployerApplication, markApplicationViewed, moveApplication } from '@/modules/applications/api';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useDraftGuard } from '@/composables/useDraftGuard';
+import { richTextPlain } from '@/components/forms/richTextContent';
+import { onBeforeRouteUpdate, useRoute } from 'vue-router';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
@@ -42,9 +44,9 @@ const route = useRoute();
 const language = useLanguageStore();
 const { text: t } = language;
 const id = computed(() => route.params.id);
-const { data, loading, error, errorState, load, params, scoped } = useWorkspaceData(() => apiRoutes.audienceEmployerApplicationsShow(id.value), {
+const { data, loading, refreshing, stale, error, errorState, refresh, params, scoped } = useWorkspaceData(() => apiRoutes.audienceEmployerApplicationsShow(id.value), {
     request: (options) => loadEmployerApplication(id.value, options),
-    locale: () => language.current,
+    locale: () => language.current, preserveOnLocaleChange: true,
 });
 const stages = computed(() => data.value?.stages.filter(({ key }) => data.value.allowed_stage_keys.includes(key)) ?? []);
 const stageOptions = computed(() => [
@@ -61,6 +63,21 @@ const assignee = ref(null);
 const closingReason = ref('');
 const reasonCode = ref(null);
 const viewed = ref(null);
+const offers = ref(null);
+const assessment = ref(null);
+const hasChanges = computed(() => Boolean(
+    offers.value?.dirty || assessment.value?.dirty || richTextPlain(note.value).trim()
+    || stage.value || (data.value && (assignee.value ?? null) !== (data.value.assigned_to ?? null)),
+));
+const { canLeave } = useDraftGuard(
+    () => hasChanges.value,
+    () => Boolean(offers.value?.saving || assessment.value?.saving || offers.value?.confirming
+        || assessment.value?.confirming || (saving.value && hasChanges.value)),
+    dialog,
+);
+onBeforeRouteUpdate((next, previous) => (
+    next.params.id === previous.params.id && next.query.company_id === previous.query.company_id
+) || canLeave());
 const selectedStage = computed(() => stages.value?.find((item) => item.key === stage.value));
 const closingStage = computed(() => [ApplicationStatus.Closed, ApplicationStatus.Rejected].includes(selectedStage.value?.public_status));
 const reasons = useReferenceOptions(() => closingStage.value ? 'rejection_reasons' : null, { locale: () => language.current, valueKey: 'code' });
@@ -78,12 +95,16 @@ watch([id, () => params.value.company_id], () => {
     closingReason.value = '';
     reasonCode.value = null;
 });
-watch(data, (application) => {
-    if (!application) return;
-    assignee.value = application.assigned_to;
+function resetStage() {
     stage.value = '';
     closingReason.value = '';
     reasonCode.value = null;
+}
+watch(data, (application, previous) => {
+    if (!application) return;
+    const same = previous?.id === application.id;
+    if (!same || assignee.value === previous.assigned_to) assignee.value = application.assigned_to;
+    if (!same || !selectedStage.value) resetStage();
     if (application.can_manage && application.status === ApplicationStatus.Pending && viewed.value !== application.id) {
         viewed.value = application.id;
         submit(() => markApplicationViewed(application.id, {}, { params: params.value }));
@@ -102,17 +123,20 @@ function move() {
         try {
             await moveApplication(application, payload, { params: selection });
         } catch (issue) {
-            if ((issue.status ?? issue.response?.status) === 409 && unchanged()) await load();
+            if ((issue.status ?? issue.response?.status) === 409 && unchanged()) await refresh();
             throw issue;
         }
-        if (unchanged()) await load();
+        if (unchanged()) {
+            resetStage();
+            await refresh();
+        }
     }, t('employer.ui.hiring-stage-updated'));
 }
 
 function assign() {
     submit(async () => {
         await assignApplication(id.value, { assigned_to: assignee.value }, { params: params.value });
-        await load();
+        await refresh();
     }, t('employer.ui.recruiter-assignment-saved'));
 }
 
@@ -127,7 +151,7 @@ function addNote() {
             throw issue;
         }
         note.value = '';
-        await load();
+        await refresh();
     }, t('employer.ui.internal-note-added'));
 }
 </script>
@@ -143,7 +167,7 @@ function addNote() {
     </template>
   </PageHeader>
 
-  <WorkspaceStatus layout="detail" :loading="loading" :error="error" :error-state="errorState" @retry="load">
+  <WorkspaceStatus layout="detail" :loading="loading" :refreshing="refreshing" :stale="stale" :error="error" :error-state="errorState" @retry="refresh">
     <UiRegion v-if="data" class="space-y-5">
       <OperationNotice :notice="notice" :problem="problem" />
       <UiRegion class="grid items-start gap-5 xl:grid-cols-2">
@@ -193,7 +217,7 @@ function addNote() {
         </UiRegion>
 
         <UiRegion class="space-y-5">
-          <OfferPanel v-if="data.can_view_offers" id="job-offers" tabindex="-1" :application-id="id" :recipient="data.candidate.name" @stage-changed="load" />
+          <OfferPanel v-if="data.can_view_offers" ref="offers" :key="[params.company_id, id].join('-')" id="job-offers" tabindex="-1" :application-id="id" :recipient="data.candidate.name" @stage-changed="refresh" />
           <UiRegion as="section" v-if="data.can_write_notes || data.notes.length" :class="panel">
             <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.internal-notes') }}</UiHeading>
             <UiRecordList v-if="data.notes.length" class="my-3 divide-y divide-subtle" :items="data.notes" item-class="py-2 text-sm" v-slot="{ item: entry }">
@@ -212,7 +236,7 @@ function addNote() {
               <UiButton variant="secondary" type="submit" :class="secondaryButton" :disabled="saving"><UiIcon name="add" size="inline" /> {{ t('employer.ui.add-note') }}</UiButton>
             </UiForm>
           </UiRegion>
-          <ScorecardPanel v-if="data.can_score" :application-id="id" />
+          <ScorecardPanel v-if="data.can_score" ref="assessment" :key="[params.company_id, id].join('-')" :application-id="id" />
         </UiRegion>
       </UiRegion>
     </UiRegion>

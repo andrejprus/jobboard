@@ -124,7 +124,7 @@ watch(() => props.outboundRevision, async () => {
                 :label="uiText('messages.ui.back-to-conversations')" icon="back" data-test="chat-back" />
             <UiAvatar v-if="selected" :name="partner.name || uiText('messages.contact')" :src="safeAvatar(partner.avatar_url ?? partner.avatar)" size="sm" decorative />
             <div class="min-w-0 flex-1">
-                <component :is="desktop ? 'h2' : 'h1'" id="chat-thread-heading" tabindex="-1" class="wrap-anywhere font-semibold text-strong" data-test="chat-partner">
+                <component :is="desktop ? 'h2' : 'h1'" id="chat-thread-heading" tabindex="-1" class="wrap-anywhere text-base font-semibold text-strong" data-test="chat-partner">
                     {{ partner.name || uiText('messages.conversation') }}
                 </component>
                 <p v-if="jobTitle" class="wrap-anywhere text-sm text-secondary">{{ jobTitle }}</p>

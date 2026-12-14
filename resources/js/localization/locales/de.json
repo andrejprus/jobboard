@@ -14,6 +14,7 @@
     "confirmation.admin.archive": "Die Stelle wird geschlossen und archiviert.",
     "confirmation.admin.disableLanguage": "Besucher können diese Sprache nicht mehr auswählen.",
     "confirmation.admin.email": "Der Benutzer wird auf allen Geräten abgemeldet und muss die neue E-Mail-Adresse bestätigen.",
+    "confirmation.admin.restoreRevision": "Aus Version {version} wird ein neuer Entwurf erstellt. Der veröffentlichte Text bleibt unverändert.",
     "confirmation.admin.grant": "Diese Auswahl ersetzt die bisherigen Zugriffsrechte der übersetzenden Person.",
     "confirmation.admin.import": "Eine neue Übersetzungsversion wird erstellt. Anzahl der Einträge – {count}.",
     "confirmation.admin.registrationClosed": "Besucher können sich nicht mehr registrieren.",

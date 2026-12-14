@@ -14,6 +14,7 @@
     "confirmation.admin.archive": "Vakance tiks slēgta un arhivēta.",
     "confirmation.admin.disableLanguage": "Apmeklētāji vairs nevarēs izvēlēties šo valodu.",
     "confirmation.admin.email": "Lietotājs tiks izrakstīts no konta visās ierīcēs, un viņam būs jāapstiprina jaunā e-pasta adrese.",
+    "confirmation.admin.restoreRevision": "No versijas {version} tiks izveidots jauns melnraksts. Publicētais teksts nemainīsies.",
     "confirmation.admin.grant": "Šī izvēle aizstās tulkotāja iepriekšējās piekļuves tiesības.",
     "confirmation.admin.import": "Tiks izveidota jauna tulkojumu versija. Ierakstu skaits – {count}.",
     "confirmation.admin.registrationClosed": "Apmeklētāji vairs nevarēs reģistrēties.",

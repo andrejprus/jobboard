@@ -8,7 +8,9 @@ import { computed, inject, nextTick, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import StateBlock from '@/components/feedback/StateBlock.vue';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
+import { useDraftGuard } from '@/composables/useDraftGuard';
 import ReportContent from '@/components/feedback/ReportContent.vue';
 import ChatInbox from '@/components/messages/ChatInbox.vue';
 import ChatComposer from '@/components/messages/ChatComposer.vue';
@@ -27,6 +29,7 @@ const {
 } = workspace;
 const drafts = useChatDrafts(currentKey, client, selected, canSend, workspace.onConfirmed);
 const { draft } = drafts;
+const { confirmation } = useDraftGuard(drafts.hasUnsent, () => draft.value.state === 'uploading');
 workspace.observeMessages(drafts.acknowledge);
 
 const contextOpen = ref(false);
@@ -104,5 +107,6 @@ const { text: uiText } = useLanguageStore();
             <ReportContent v-if="reported != null" :key="reported" open target-type="message" :target-id="reported"
                 :conversation-id="selected" :company-id="company" />
         </UiModal>
+        <UiConfirmDialog v-bind="confirmation" />
     </UiCard>
 </template>

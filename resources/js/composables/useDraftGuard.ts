@@ -1,12 +1,7 @@
-import { watch } from 'vue';
-import { onBeforeRouteLeave } from 'vue-router';
+import { inject, watch } from 'vue';
+import { matchedRouteKey, onBeforeRouteLeave } from 'vue-router';
 import { useLanguageStore } from '@/stores/language';
 import { useConfirmation } from './useConfirmation';
-
-function beforeUnload(event: BeforeUnloadEvent) {
-    event.preventDefault();
-    event.returnValue = '';
-}
 
 export function useDraftGuard(
     changed: () => boolean,
@@ -15,6 +10,12 @@ export function useDraftGuard(
     prompt?: Parameters<typeof dialog.ask>[0],
 ) {
     const { text: t } = useLanguageStore();
+    // Each active editor must be able to remove only its own unload listener.
+    function beforeUnload(event: BeforeUnloadEvent) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+
     async function canLeave() {
         if (busy()) return false;
         if (!changed()) return true;
@@ -27,7 +28,7 @@ export function useDraftGuard(
         return discard && !busy();
     }
 
-    onBeforeRouteLeave(canLeave);
+    if (inject(matchedRouteKey, null)?.value) onBeforeRouteLeave(canLeave);
     watch(() => busy() || changed(), (protect, _, cleanup) => {
         if (!protect || typeof window === 'undefined') return;
         window.addEventListener('beforeunload', beforeUnload);

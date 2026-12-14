@@ -39,8 +39,35 @@ const { data, isPending: loading, error: loadError, refetch } = useQuery({
     gcTime: 0,
     refetchOnWindowFocus: false,
 });
-watch(data, (response) => {
-    draft.value = response ? { search_digest: response.data.search_digest, in_app: { ...response.data.in_app }, email: { ...response.data.email } } : null;
+function editable(preferences: NotificationPreferences): NotificationPreferences {
+    return { search_digest: preferences.search_digest, in_app: { ...preferences.in_app }, email: { ...preferences.email } };
+}
+
+const dirty = computed(() => {
+    const form = draft.value;
+    const saved = data.value?.data;
+    return Boolean(form && saved && (form.search_digest !== saved.search_digest
+        || form.email.applications !== saved.email.applications
+        || categories.some(category => form.in_app[category] !== saved.in_app[category])));
+});
+
+watch([data, queryKey], ([response, key], [previous, previousKey]) => {
+    if (!response) {
+        draft.value = null;
+        return;
+    }
+    const next = editable(response.data);
+    const form = draft.value;
+    // Refresh untouched fields without transferring edits to a different account.
+    if (form && previous && key === previousKey) {
+        const saved = previous.data;
+        if (form.search_digest !== saved.search_digest) next.search_digest = form.search_digest;
+        if (form.email.applications !== saved.email.applications) next.email.applications = form.email.applications;
+        for (const category of categories) {
+            if (form.in_app[category] !== saved.in_app[category]) next.in_app[category] = form.in_app[category];
+        }
+    }
+    draft.value = next;
 }, { immediate: true });
 
 const { mutate, error: saveError, isSuccess: saved, isPending: saving, reset } = useMutation({
@@ -50,12 +77,16 @@ const { mutate, error: saveError, isSuccess: saved, isPending: saving, reset } =
         ...(Object.hasOwn(preferences.email, 'applications') ? { email: { ...preferences.email } } : {}),
     }),
     onSuccess: async (response, { key }) => {
+        await cache.cancelQueries({ queryKey: key, exact: true });
         if (key[1] !== accountId.value || key[2] !== props.audience) return;
+        draft.value = editable(response.data);
         cache.setQueryData(key, response);
         refreshWorkspaceIndicators();
         await cache.invalidateQueries({ queryKey: ['notification-feed', accountId.value, props.audience] });
     },
 });
+watch(queryKey, () => reset());
+defineExpose({ dirty, saving });
 </script>
 
 <template>

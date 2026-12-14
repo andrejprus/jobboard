@@ -14,6 +14,7 @@
     "confirmation.admin.archive": "The vacancy will be closed and archived.",
     "confirmation.admin.disableLanguage": "Visitors will no longer be able to select this language.",
     "confirmation.admin.email": "The user will be signed out on all devices and will need to verify the new email address.",
+    "confirmation.admin.restoreRevision": "Version {version} will become a new draft. The published text will stay unchanged.",
     "confirmation.admin.grant": "This selection will replace the translator’s previous access settings.",
     "confirmation.admin.import": "A new translation version will be created. Entries to import — {count}.",
     "confirmation.admin.registrationClosed": "Visitors will no longer be able to register.",

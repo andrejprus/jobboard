@@ -12,6 +12,12 @@ const interviewScenarios = ['interview-calendar', 'offers'];
 export const stages = {
     audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
     'clean-assets': stage([npm('check:unused-files')], [npm('build'), ...gates.git]),
+    'alert-expansion': stage([
+        npm('execution:inventory', '--', '--check'), npm('check:localization'),
+        npm('test', '--', 'tests/js/alert-platform.test.js', 'tests/js/alert-confirmation.test.js',
+            'tests/js/alert-extra-1.test.js', 'tests/js/alert-extra-2.test.js', 'tests/js/alert-extra-3.test.js'),
+    ], [browser('chat', 'candidate', 'employer', 'offers', 'interview-calendar', 'translation-dictionaries',
+        'translation-workspace', 'rich-text', 'admin-faq-editor')]),
     'alert-confirmation': stage([
         npm('execution:inventory', '--', '--check'), npm('check:localization'),
         npm('test', '--', 'tests/js/reka-overlays.test.js', 'tests/js/alert-confirmation.test.js',
@@ -175,6 +181,7 @@ const stagesByGroup = {
 };
 
 const taskOverrides = {
+    'UI-130': 'alert-expansion',
     'UI-129': 'alert-confirmation',
     'AUDIT-128': 'alert-dialog-audit',
     'REL-127': 'release-journal',

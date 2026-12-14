@@ -45,6 +45,8 @@ final class RestrictionsTest extends TestCase
             'resources/js/services/write.ts' => ['operation.simulated', 'const save = () => Promise.resolve({ success: true });'],
             'resources/js/Bad.vue' => ['control.dead', '<template><UiButton @click="() => {}">OK</UiButton></template>'],
             'resources/js/Absent.vue' => ['control.dead', '<template><button>Delete</button></template>'],
+            'resources/js/NoDelegate.vue' => ['control.dead', '<template><AlertDialogAction as-child><UiButton>OK</UiButton></AlertDialogAction></template>'],
+            'resources/js/NoChild.vue' => ['control.dead', '<script setup>import { AlertDialogAction } from "reka-ui"</script><template><AlertDialogAction><UiButton>OK</UiButton></AlertDialogAction></template>'],
             'resources/js/Link.vue' => ['control.dead', '<template><UiLink href="#">Open</UiLink></template>'],
             'resources/js/Disabled.vue' => ['control.dead', '<template><UiButton disabled @click="save">OK</UiButton></template>'],
             'resources/js/Empty.vue' => ['control.dead', '<script setup>const agree = () => {}</script><template><UiButton @click="agree">OK</UiButton></template>'],
@@ -79,11 +81,13 @@ final class RestrictionsTest extends TestCase
             'resources/js/modules/accounts/tests/form.test.js' => 'const isDemo = true;',
             'resources/js/modules/accounts/form.ts' => 'const account = "https://jobboard.test"; // Never set is_demo',
             'resources/js/modules/account/Editor.vue' => <<<'VUE'
+                <script setup>import { AlertDialogCancel as Cancel } from "reka-ui"</script>
                 <template>
                     <UiForm @submit="store">
                         <FormInput :placeholder="t('forms.placeholder')" />
                         <UiButton type="submit" :disabled="saving">Save</UiButton>
                         <UiButton @click="close">Close</UiButton>
+                        <Cancel as-child><UiButton>Cancel</UiButton></Cancel>
                         <UiLink :to="{ name: 'user' }">Profile</UiLink>
                     </UiForm>
                 </template>
@@ -96,8 +100,8 @@ final class RestrictionsTest extends TestCase
         self::assertSame([], $report['findings']);
         self::assertSame(6, $report['metrics']['files']);
         self::assertSame(1, $report['metrics']['seeders']);
-        self::assertSame(3, $report['metrics']['controls']);
-        self::assertSame(3, $report['metrics']['connected']);
+        self::assertSame(4, $report['metrics']['controls']);
+        self::assertSame(4, $report['metrics']['connected']);
         self::assertSame(1, $report['metrics']['forms']);
         self::assertSame(1, $report['metrics']['linkedPages']);
         self::assertSame(1, $report['metrics']['linkedEndpoints']);

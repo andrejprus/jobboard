@@ -79,7 +79,7 @@ function moveFocus(event) {
                             </div>
                             <p v-if="thread.job_listing || thread.job" class="wrap-anywhere text-xs text-secondary">{{ (thread.job_listing ?? thread.job).title }}</p>
                             <p class="line-clamp-2 wrap-anywhere text-sm text-secondary">{{ preview(thread) }}</p>
-                            <time v-if="thread.messages?.[0]?.created_at" :datetime="thread.messages[0].created_at" class="block text-xs text-muted">
+                            <time v-if="thread.messages?.[0]?.created_at" :datetime="thread.messages[0].created_at" class="block text-xs text-secondary">
                                 {{ displayDate(thread.messages[0].created_at, { dateStyle: 'medium', timeStyle: 'short' }, language.current) }}
                             </time>
                         </div>

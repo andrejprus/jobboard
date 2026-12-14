@@ -72,6 +72,13 @@ test('publishes a dictionary name after approval and restores an older revision 
     await editor.getByRole('tab', { name: 'Translation history' }).click();
     const old = editor.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Revision 1', exact: true }) });
     await old.getByRole('button', { name: 'Restore as draft', exact: true }).click();
+    const restore = page.getByRole('alertdialog', { name: 'Restore as draft' });
+    await expect(restore.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(restore).toHaveCount(0);
+    await old.getByRole('button', { name: 'Restore as draft', exact: true }).click();
+    await restore.getByRole('button', { name: 'Restore as draft', exact: true }).click();
+    await expect(restore).toHaveCount(0);
     await editor.getByRole('tab', { name: 'Edit', exact: true }).click();
     await expect(target).toHaveValue(first);
     expect(await publicReference(page, 'categories', item.code)).toMatchObject({ id: item.id, name: published });

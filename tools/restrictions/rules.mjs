@@ -1,4 +1,4 @@
-import { parse } from 'vue/compiler-sfc';
+import { babelParse, parse } from 'vue/compiler-sfc';
 
 // Word boundaries include the two common ways of naming fields (is_demo and isDemo).
 // Keep streaming limits, pagination, form field lengths and upstream provider throttling independent.
@@ -73,7 +73,24 @@ export function inspectCode(file, source, metrics, issue) {
     }
 }
 
-function inspectControl(node, metrics, issue, script, delegated) {
+const rekaActions = new Set([
+    'AlertDialogAction', 'AlertDialogCancel', 'AlertDialogTrigger',
+    'CalendarPrev', 'CalendarNext', 'PaginationNext', 'PaginationPrev', 'PaginationListItem',
+]);
+
+function delegatedComponents(script) {
+    const components = new Set();
+    if (!script.includes('reka-ui')) return components;
+    for (const statement of babelParse(script, { sourceType: 'module', plugins: ['typescript'] }).program.body) {
+        if (statement.type !== 'ImportDeclaration' || statement.source.value !== 'reka-ui' || statement.importKind === 'type') continue;
+        for (const specifier of statement.specifiers) {
+            if (specifier.importKind !== 'type' && rekaActions.has(specifier.imported?.name)) components.add(specifier.local.name);
+        }
+    }
+    return components;
+}
+
+function inspectControl(node, metrics, issue, script, delegated, receivesAction) {
     const properties = new Map(node.props.map(prop => [prop.arg?.content ?? prop.name, prop]));
     const value = (key) => properties.get(key)?.exp?.content ?? properties.get(key)?.value?.content ?? '';
     const action = value('click').replace(/\/\*[\s\S]*?\*\//gu, '').trim();
@@ -86,7 +103,8 @@ function inspectControl(node, metrics, issue, script, delegated) {
     const inert = properties.has('disabled') && (properties.get('disabled').type === 6 || value('disabled') === 'true');
     const tooltip = properties.has('aria-describedby') && properties.has('aria-label') && script.includes('tooltip');
     const wrapper = node.tag === 'UiButton' && node.children.some(child => child.tag === 'slot') && /defineProps/u.test(script);
-    const connected = destination || inputs || forwarded || wrapper || tooltip || ['pointerdown', 'mousedown', 'click', 'keydown'].some(key => properties.has(key));
+    const connected = destination || inputs || forwarded || wrapper || tooltip || receivesAction
+        || ['pointerdown', 'mousedown', 'click', 'keydown'].some(key => properties.has(key));
     metrics.controls++;
     const handler = /^(\w+)(?:\(\))?$/u.exec(action)?.[1];
     const emptyHandler = handler && new RegExp('(?:function\\s+' + handler + '\\s*\\([^)]*\\)|\\b' + handler + '\\s*=\\s*(?:async\\s*)?\\([^)]*\\)\\s*=>)\\s*\\{\\s*\\}').test(script);
@@ -99,12 +117,17 @@ export function inspectVue(file, source, metrics, issue, delegated) {
     const { descriptor, errors } = parse(source, { filename: file });
     for (const error of errors) issue(error.loc?.start?.line ?? 1, 'source.invalid', 'Исправьте синтаксис компонента для проверки.');
     const script = descriptor.scriptSetup?.content ?? descriptor.script?.content ?? '';
-    function visit(node) {
+    const components = delegatedComponents(script);
+    function visit(node, receivesAction = false) {
         if (['button', 'UiButton', 'UiIconButton', 'a', 'UiLink', 'UiAction', 'UiContentLink'].includes(node.tag) || node.props?.some?.(prop => prop.name === 'role' && prop.value?.content === 'button')) {
-            inspectControl(node, metrics, issue, script, delegated);
+            inspectControl(node, metrics, issue, script, delegated, receivesAction);
         }
         if (node.tag === 'UiForm' || node.tag === 'form') metrics.forms++;
-        if (Array.isArray(node.children)) node.children.forEach(visit);
+        if (!Array.isArray(node.children)) return;
+        const asChild = components.has(node.tag)
+            && node.props.some(prop => prop.name === 'as-child' && !prop.value)
+            && node.children.filter(child => child.type === 1).length === 1;
+        for (const child of node.children) visit(child, asChild);
     }
     if (descriptor.template?.ast) visit(descriptor.template.ast);
     const withoutComments = source.replace(/<!--[\s\S]*?-->/gu, text => text.replace(/[^\n]/gu, ' '));

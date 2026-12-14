@@ -36,7 +36,7 @@ const { text: uiText } = language;
           </time>
           <UiButton icon="view" size="sm" variant="ghost" :disabled="busy" @click="$emit('preview', revision)">{{ uiText('common.ui.preview') }}</UiButton>
           <UiButton icon="restore" v-if="revision.version !== currentVersion && canRestore" size="sm" variant="secondary" :disabled="busy || dirty"
-            @click="restore(revision.version)">{{ uiText('admin.translations.restoreDraft') }}</UiButton>
+            aria-haspopup="dialog" @click="restore(revision.version)">{{ uiText('admin.translations.restoreDraft') }}</UiButton>
         </li>
       </ul>
       <UiPagination :page="page" :last-page="lastPage" :disabled="busy" @update:page="$emit('navigate', $event)" />

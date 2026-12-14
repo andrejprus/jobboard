@@ -14,6 +14,7 @@
     "confirmation.admin.archive": "Darbo skelbimas bus uždarytas ir perkeltas į archyvą.",
     "confirmation.admin.disableLanguage": "Lankytojai nebegalės pasirinkti šios kalbos.",
     "confirmation.admin.email": "Naudotojas bus atjungtas visuose įrenginiuose. Naują el. pašto adresą reikės patvirtinti.",
+    "confirmation.admin.restoreRevision": "Pagal {version} versiją bus sukurtas naujas juodraštis. Paskelbtas tekstas nepasikeis.",
     "confirmation.admin.grant": "Šis pasirinkimas pakeis ankstesnes vertėjo prieigos teises.",
     "confirmation.admin.import": "Bus sukurta nauja vertimų versija. Įrašų skaičius – {count}.",
     "confirmation.admin.registrationClosed": "Lankytojai nebegalės kurti paskyrų.",

@@ -82,6 +82,13 @@ test('publishes and restores a translation in the open public interface', async 
             .filter({ has: page.getByText('Published', { exact: true }) })
             .filter({ has: page.locator('ins', { hasText: earlier }) });
         await earlierRevision.getByRole('button', { name: 'Restore as draft' }).click();
+        const restore = page.getByRole('alertdialog', { name: 'Restore as draft' });
+        await expect(restore.getByRole('button', { name: 'Cancel' })).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(restore).toHaveCount(0);
+        await earlierRevision.getByRole('button', { name: 'Restore as draft' }).click();
+        await restore.getByRole('button', { name: 'Restore as draft', exact: true }).click();
+        await expect(restore).toHaveCount(0);
         await publish(earlier);
         await editor.getByRole('tab', { name: 'Compare languages' }).click();
         const comparison = editor.getByRole('tabpanel', { name: 'Compare languages' });

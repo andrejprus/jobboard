@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-39",
+                    "icon": "smartphone",
+                    "text": "„Android“ programėlės 3.9 versijoje mygtuku „Atgal“ galite užverti viršutinį patvirtinimo langą net pradiniame puslapyje. Kol duomenys saugomi, langas lieka atvertas. Naują versiją atsisiųskite iš programėlės puslapio."
+                },
+                {
                     "id": "android-release-38",
                     "icon": "smartphone",
                     "text": "„Android“ programėlės 3.8 versijoje svarbius veiksmus galite patvirtinti arba atšaukti atskirame lange. Kol pakeitimai saugomi, antrą kartą jų pateikti negalėsite. Atnaujinimą rasite programėlės puslapyje."

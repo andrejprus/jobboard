@@ -3,6 +3,7 @@ import UiRegion from '@/components/layouts/UiRegion.vue';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
+import { richTextFromPlain } from '@/components/forms/richTextContent';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { computed, defineAsyncComponent, reactive, ref, watch, type Ref } from 'vue';
 import { FormErrorSummary, FormField, FormInput, FormMultiSelect, FormSelect, FormTextarea } from '@/components/forms';
@@ -48,6 +49,12 @@ const form = reactive({
 });
 
 const typeOptions = computed(() => Object.values(InterviewType).map((value) => ({ value, label: t(interviewTypeKey(value)) })));
+const values = computed(() => JSON.stringify({
+    ...form, instructions: typeof form.instructions === 'string' ? richTextFromPlain(form.instructions) : form.instructions,
+}));
+const baseline = ref('');
+const dirty = computed(() => values.value !== baseline.value);
+defineExpose({ dirty });
 
 const applicants = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { request: listEmployerApplications, filters: () => ({ per_page: 50 }) });
 const applicationRows = applicants.data as Ref<EmployerApplication[] | null>;
@@ -107,6 +114,7 @@ watch([() => props.interview, () => props.applicationId], ([row, applicationId])
         interviewers: row?.interviewers.map(({ id }) => id) ?? [],
         instructions: row?.instructions_document ?? row?.instructions ?? '',
     });
+    baseline.value = values.value;
 }, { immediate: true });
 
 function changeApplication(value: number) {
@@ -165,10 +173,10 @@ function save() {
         <FormInput v-model="form.ends_at" type="datetime-local" :min="form.starts_at > earliest ? form.starts_at : earliest" />
       </FormField>
     </div>
-    <FormField name="meeting_url" icon="link" v-if="form.interview_type === InterviewType.Online" id="interview-url" :label="t('interviews.form.meetingUrl')" :error="fieldError('meeting_url')" required>
+    <FormField name="meeting_url" icon="link" v-if="form.interview_type === InterviewType.Online" id="interview-url" :loading="saving" :label="t('interviews.form.meetingUrl')" :error="fieldError('meeting_url')" required>
       <FormInput v-model.trim="form.meeting_url" type="url" :maxlength="500" />
     </FormField>
-    <FormField name="location" icon="location" v-if="form.interview_type === InterviewType.Onsite" id="interview-address" :label="t('common.ui.location')" :error="fieldError('location')" required>
+    <FormField name="location" icon="location" v-if="form.interview_type === InterviewType.Onsite" id="interview-address" :loading="saving" :label="t('common.ui.location')" :error="fieldError('location')" required>
       <FormInput v-model.trim="form.location" :maxlength="500" />
     </FormField>
     <FormField icon="messages" id="interview-contact" name="contact" :loading="saving" :label="t('employer.ui.candidate-contact-person')" :error="fieldError('contact')">
@@ -193,7 +201,7 @@ function save() {
     </FormField>
     <UiRegion layout="actions">
       <UiButton icon="send" type="submit" :loading="saving" :disabled="!form.application_id">{{ t(interview ? 'employer.ui.send-new-time' : 'common.ui.send-invitation') }}</UiButton>
-      <UiButton icon="close" v-if="interview" variant="secondary" :disabled="saving" @click="emit('discard')">{{ t('employer.ui.discard') }}</UiButton>
+      <UiButton icon="close" v-if="interview" variant="secondary" :disabled="saving" :aria-haspopup="dirty ? 'dialog' : undefined" @click="emit('discard')">{{ t('employer.ui.discard') }}</UiButton>
     </UiRegion>
   </UiForm>
 </template>

@@ -14,6 +14,7 @@
     "confirmation.admin.archive": "Oferta pracy zostanie zamknięta i zarchiwizowana.",
     "confirmation.admin.disableLanguage": "Odwiedzający nie będą mogli wybrać tego języka.",
     "confirmation.admin.email": "Użytkownik zostanie wylogowany na wszystkich urządzeniach i będzie musiał potwierdzić nowy adres e-mail.",
+    "confirmation.admin.restoreRevision": "Z wersji {version} powstanie nowy szkic. Opublikowany tekst pozostanie bez zmian.",
     "confirmation.admin.grant": "Ten wybór zastąpi dotychczasowe uprawnienia tłumacza.",
     "confirmation.admin.import": "Powstanie nowa wersja tłumaczeń. Liczba wpisów do zaimportowania to {count}.",
     "confirmation.admin.registrationClosed": "Odwiedzający nie będą mogli się rejestrować.",

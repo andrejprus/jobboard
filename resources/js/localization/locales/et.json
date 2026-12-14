@@ -14,6 +14,7 @@
     "confirmation.admin.archive": "Tööpakkumine suletakse ja arhiveeritakse.",
     "confirmation.admin.disableLanguage": "Külastajad ei saa enam seda keelt valida.",
     "confirmation.admin.email": "Kasutaja logitakse kõigist seadmetest välja ja tal tuleb kinnitada uus e-posti aadress.",
+    "confirmation.admin.restoreRevision": "Versioonist {version} luuakse uus mustand. Avaldatud tekst ei muutu.",
     "confirmation.admin.grant": "See valik asendab tõlkija varasemad juurdepääsuõigused.",
     "confirmation.admin.import": "Luuakse uus tõlkeversioon. Imporditavate kirjete arv on {count}.",
     "confirmation.admin.registrationClosed": "Külastajad ei saa enam registreeruda.",

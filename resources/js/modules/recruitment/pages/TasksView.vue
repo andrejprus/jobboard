@@ -6,7 +6,11 @@ import { pagePath } from '../../../router/pagePath.ts';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
+import { useDraftGuard } from '@/composables/useDraftGuard';
 import UiForm from '@/components/forms/UiForm.vue';
+import { richTextFromPlain } from '@/components/forms/richTextContent';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -15,7 +19,9 @@ import { FormInput } from '@/components/forms';
 import { TaskPriority, TaskStatus } from '@/generated/enums';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { createRecruitmentTask, updateRecruitmentTask } from '@/modules/recruitment/api';
-import { defineAsyncComponent, computed, reactive, ref } from 'vue';
+import { defineAsyncComponent, computed, inject, reactive, ref, watch } from 'vue';
+import { matchedRouteKey, onBeforeRouteUpdate } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -30,6 +36,7 @@ const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms
 const page = ref(1);
 const filter = ref('');
 const editing = ref(null);
+const auth = useAuthStore();
 const language = useLanguageStore();
 const form = reactive({ title: '', description: '', priority: TaskPriority.Normal, status: TaskStatus.Open, job_id: null, application_id: null, assigned_to: null, due_at: '' });
 const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerTasksIndex(), { filters: () => ({ page: page.value, status: filter.value || undefined }) });
@@ -40,8 +47,30 @@ const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
 const columns = [{ key: 'title', labelKey: 'employer.ui.task' }, { key: 'status', labelKey: 'common.ui.status' }, { key: 'priority', labelKey: 'common.ui.priority' }, { key: 'due_at', labelKey: 'employer.ui.due' }, { key: 'actions', labelKey: 'common.ui.actions' }];
 
-function edit(row) {
+const values = computed(() => JSON.stringify({
+    ...form, description: typeof form.description === 'string' ? richTextFromPlain(form.description) : form.description,
+}));
+const baseline = ref(values.value);
+const dirty = computed(() => values.value !== baseline.value);
+const dialog = useConfirmation();
+const { confirmation, canLeave } = useDraftGuard(() => dirty.value, () => saving.value, dialog);
+if (inject(matchedRouteKey, null)?.value) {
+    onBeforeRouteUpdate((next, previous) => next.query.company_id === previous.query.company_id || canLeave());
+}
+watch([() => params.value.company_id, () => auth.user?.id], () => {
+    dialog.cancel();
+    setTask(null);
+});
+
+async function edit(row) {
+    if (await canLeave()) setTask(row);
+}
+
+function setTask(row) {
     editing.value = row?.id ?? null;
+    errors.value = {};
+    problem.value = '';
+    notice.value = '';
     const date = row?.due_at ? new Date(row.due_at) : null;
     form.title = row?.title ?? '';
     form.description = row?.description_document ?? row?.description ?? '';
@@ -51,6 +80,7 @@ function edit(row) {
     form.application_id = row?.application_id ?? null;
     form.assigned_to = row?.assigned_to ?? null;
     form.due_at = date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+    baseline.value = values.value;
 }
 
 function save() {
@@ -61,7 +91,7 @@ function save() {
         else input.description_document = description;
         if (editing.value) await updateRecruitmentTask(editing.value, input, { params: params.value });
         else await createRecruitmentTask(input, { params: params.value });
-        edit(null);
+        setTask(null);
         await load();
     }, uiText('employer.ui.task-saved'));
 }
@@ -96,7 +126,7 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
       <UiDataTable table-key="employer.tasks" :columns="columns" :rows="data ?? []" :caption="uiText('employer.ui.company-tasks')" :loading="loading" :error="error" :error-state="errorState"
         :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" @retry="load" @update:page="page = $event">
         <template #cell-title="{ row }">
-          <UiButton unstyled type="button" class="font-semibold text-info hover:underline" @click="edit(row)"><UiIcon name="edit" size="inline" /> {{ row.title }}</UiButton>
+          <UiButton unstyled type="button" class="font-semibold text-info hover:underline" :disabled="saving" :aria-haspopup="dirty ? 'dialog' : undefined" @click="edit(row)"><UiIcon name="edit" size="inline" /> {{ row.title }}</UiButton>
           <RichTextContent v-if="row.description" :value="row.description_document ?? row.description" class="mt-1 text-xs text-secondary" />
           <UiText inherit v-if="row.assignee?.name" class="mt-2 flex items-center gap-2 text-sm text-secondary">
             <UiAvatar :name="row.assignee.name" :src="row.assignee.avatar_url" :size="24" decorative />
@@ -150,8 +180,9 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
       <UiText inherit v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</UiText>
       <UiRegion class="ui-editor-actions">
         <UiButton type="submit" :class="primaryButton" :loading="saving"><UiIcon name="save" size="inline" /> {{ uiText('employer.ui.save-task') }}</UiButton>
-        <UiButton variant="secondary" v-if="editing" type="button" :class="secondaryButton" @click="edit(null)"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
+        <UiButton variant="secondary" v-if="editing" type="button" :class="secondaryButton" :disabled="saving" :aria-haspopup="dirty ? 'dialog' : undefined" @click="edit(null)"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
       </UiRegion>
     </UiForm>
   </UiRegion>
+  <UiConfirmDialog v-bind="confirmation" />
 </template>

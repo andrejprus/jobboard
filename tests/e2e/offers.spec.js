@@ -29,6 +29,19 @@ test('company sends an approved offer and the applicant accepts it from the mobi
         await page.locator('.form-field').filter({ has: termsEditor }).getByRole('button', { name: 'Bold', exact: true }).click();
         const deadline = new Date(Date.now() + 7 * 86400 * 1000).toISOString().slice(0, 10);
         await page.getByLabel('Response deadline').fill(deadline);
+        const discard = page.getByRole('alertdialog', { name: 'Discard changes?' });
+        await page.locator('#job-offers').getByRole('button', { name: 'Cancel' }).click();
+        await expect(discard).toContainText(title);
+        await page.keyboard.press('Escape');
+        await page.getByLabel('New note').fill('Offer draft is still being prepared.');
+        await page.getByRole('button', { name: 'Add note', exact: true }).click();
+        await expect(page.getByText('Internal note added.', { exact: true })).toBeVisible();
+        await page.getByRole('main').getByRole('link', { name: 'Interviews', exact: true }).click();
+        await expect(discard.getByRole('button', { name: 'Cancel' })).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(page.getByLabel('Offer title')).toHaveValue(title);
+        await expect(termsEditor.locator('strong')).toHaveText(terms);
+        await expect(page.getByLabel('Response deadline')).toHaveValue(deadline);
         await page.getByRole('button', { name: 'Save draft' }).click();
 
         await applicant.goto('/candidate/applications');

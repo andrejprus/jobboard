@@ -14,6 +14,7 @@
     "confirmation.admin.archive": "La vacante se cerrará y se archivará.",
     "confirmation.admin.disableLanguage": "Los visitantes ya no podrán seleccionar este idioma.",
     "confirmation.admin.email": "Se cerrará la sesión en todos los dispositivos y el usuario deberá verificar la nueva dirección de correo.",
+    "confirmation.admin.restoreRevision": "Se creará un borrador a partir de la versión {version}. El texto publicado no cambiará.",
     "confirmation.admin.grant": "Esta selección sustituirá los permisos de acceso anteriores del traductor.",
     "confirmation.admin.import": "Se creará una nueva versión de las traducciones con {count} entradas.",
     "confirmation.admin.registrationClosed": "Los visitantes ya no podrán registrarse.",

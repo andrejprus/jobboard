@@ -23,6 +23,13 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
     }
     const draft = computed(() => key.value ? (drafts.get(key.value) ?? placeholder) : placeholder);
 
+    function hasUnsent() {
+        for (const { body, files } of drafts.values()) {
+            if (body.trim() || files.length) return true;
+        }
+        return false;
+    }
+
     function edit(current, changes, fields) {
         if (current.state === 'uploading') return;
         const errors = Object.fromEntries(Object.entries(current.errors).filter(([field]) => !fields.includes(field.split('.')[0])));
@@ -127,5 +134,5 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
         Object.assign(current, empty());
     }
 
-    return { draft, body, choose, replaceImage, remove, send, cancel, acknowledge };
+    return { draft, hasUnsent, body, choose, replaceImage, remove, send, cancel, acknowledge };
 }

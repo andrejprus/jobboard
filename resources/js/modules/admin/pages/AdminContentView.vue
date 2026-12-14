@@ -1,4 +1,5 @@
 <script setup>
+import { useRevisionEditor } from '../composables/useRevisionEditor';
 import UiText from '@/components/ui/UiText.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
 import FaqLanguagePanel from '../components/FaqLanguagePanel.vue';
@@ -53,17 +54,30 @@ const current = ref(null);
 const faqIndex = ref(0);
 const faqMode = ref('edit');
 const original = ref('');
-const discard = ref(false);
 const dirty = computed(() => editing.value && JSON.stringify(form) !== original.value);
 const incomplete = computed(() => props.faq && !isFaqComplete(form.body));
 
-function closeEditor() {
-    if (busy.value) return;
-    if (dirty.value) discard.value = true;
-    else editing.value = false;
+const { confirmation, canLeave, restore, runConfirmed } = useRevisionEditor({
+    dirty: () => dirty.value,
+    busy: () => editing.value && busy.value,
+    subject: () => form.title,
+    error: () => error.value,
+    discardHint: 'admin.catalog.discardHint',
+});
+
+async function closeEditor() {
+    if (await canLeave()) editing.value = false;
+}
+
+async function restoreRevision(version) {
+    if (!current.value || dirty.value || busy.value || !allowed(TranslationTransition.Restore)) return;
+    const source = current.value;
+    await restore(version, async () => {
+        if (source !== current.value || dirty.value) throw new Error(uiText('admin.translations.unsaved'));
+        await move(TranslationTransition.Restore, version);
+    });
 }
 const preview = ref(null);
-const confirmation = ref(false);
 const request = new AbortController();
 
 function allowed(operation) {
@@ -177,7 +191,15 @@ function save() {
 function requestTransition(operation) {
     if (operation !== TranslationTransition.Publish) return move(operation);
     error.value = '';
-    confirmation.value = true;
+    void runConfirmed(() => ({
+        title: uiText('admin.content.publishTitle'),
+        description: [form.title, uiText('admin.content.publishDescription')].join(' · '),
+        variant: 'primary', confirmIcon: 'send', confirmLabel: uiText('admin.translations.publish'),
+    }), async () => {
+        if (dirty.value || !allowed(operation) || !actions.value.includes(operation)) return false;
+        await move(operation);
+        return error.value || true;
+    });
 }
 
 function move(operation, historicalVersion) {
@@ -187,7 +209,6 @@ function move(operation, historicalVersion) {
             expected_revision: current.value.version,
             ...(historicalVersion !== undefined && { restore_revision: historicalVersion }),
         }, { signal: request.signal });
-        confirmation.value = false;
         useRevision(data);
         preview.value = null;
         saved.value = true;
@@ -258,7 +279,7 @@ const { text: uiText } = useLanguageStore();
       <ContentRevisionHistory v-if="current" :revisions="revisions" :current-version="current.version"
         :page="historyPage" :last-page="historyMeta?.last_page ?? 1" :faq="faq" :preview="preview"
         :busy="busy" :dirty="dirty" :can-restore="allowed(TranslationTransition.Restore)"
-        :restore="(version) => move(TranslationTransition.Restore, version)"
+        :restore="restoreRevision"
         @preview="preview = $event" @navigate="(next) => run(() => loadHistory(next))" @translate="edit({ slug: form.slug }, true)" />
       <template #footer>
         <UiButton icon="close" variant="secondary" :disabled="busy" @click="closeEditor">{{ uiText('editor.cancel') }}</UiButton>
@@ -266,10 +287,6 @@ const { text: uiText } = useLanguageStore();
           :loading-label="uiText('components.loading')">{{ uiText('admin.ui.save-content') }}</UiButton>
       </template>
     </UiModal>
-    <UiConfirmDialog v-if="discard" open :title="uiText('admin.translations.discard')" :description="uiText('admin.catalog.discardHint')"
-      :confirm-label="uiText('admin.translations.discard')" @cancel="discard = false" @confirm="discard = false; editing = false" />
-    <UiConfirmDialog v-if="confirmation" open :title="uiText('admin.content.publishTitle')" :description="[form.title, uiText('admin.content.publishDescription')].join(' · ')"
-      variant="primary" confirm-icon="send" :loading="busy" :error="error" :close-on-confirm="false"
-      :confirm-label="uiText('admin.translations.publish')" @cancel="confirmation = false" @confirm="move(TranslationTransition.Publish)" />
+    <UiConfirmDialog v-bind="confirmation" />
   </UiRegion>
 </template>

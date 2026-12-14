@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, onScopeDispose, ref, useId } from 'vue';
+import { useDraftGuard } from '@/composables/useDraftGuard';
 import { useConfirmation } from '@/composables/useConfirmation';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import { removedCompanyRows } from '@/components/companies/removedCompanyRows';
@@ -25,13 +26,13 @@ const props = defineProps({ kind: { type: String, required: true }, record: Obje
 const emit = defineEmits(['close', 'saved']);
 const language = useLanguageStore();
 const { text: t } = language;
-const { confirmation, runConfirmed, dismiss } = useConfirmation();
+const dialog = useConfirmation();
+const { confirmation, runConfirmed, dismiss } = dialog;
 const saving = ref(false);
 const errors = ref({});
 const failure = ref('');
 const fields = ref({});
 const formId = useId();
-const discard = ref(false);
 let initialPayload;
 const creating = !props.record;
 const account = ['users', 'candidates'].includes(props.kind);
@@ -68,10 +69,13 @@ function payloadForSave() {
     return { ...fields.value };
 }
 
-function closeEditor() {
-    if (saving.value) return;
-    if (data.value && initialPayload !== JSON.stringify(payloadForSave())) discard.value = true;
-    else emit('close');
+const dirty = computed(() => Boolean(data.value && initialPayload !== JSON.stringify(payloadForSave())));
+const { canLeave } = useDraftGuard(() => dirty.value, () => saving.value, dialog, () => ({
+    title: t('admin.translations.discard'), description: [title.value, t('admin.catalog.discardHint')].join(' · '),
+    confirmLabel: t('admin.translations.discard'), confirmIcon: 'delete',
+}));
+async function closeEditor() {
+    if (await canLeave()) emit('close');
 }
 
 const normalize = email => email?.trim().toLowerCase();
@@ -152,6 +156,4 @@ onScopeDispose(() => controller.abort());
     </template>
   </UiModal>
   <UiConfirmDialog v-bind="confirmation" />
-  <UiConfirmDialog v-if="discard" open :title="t('admin.translations.discard')" :description="t('admin.catalog.discardHint')"
-    :confirm-label="t('admin.translations.discard')" @cancel="discard = false" @confirm="emit('close')" />
 </template>

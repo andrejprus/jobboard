@@ -68,10 +68,20 @@ test('the resume builder keeps formatting in saved content and its private previ
 test('an administrator can publish formatted terms that appear in registration', async ({ page, browser, baseURL }) => {
     const text = 'Read the terms before you continue.';
     await signIn(page, 'admin', '/admin/content');
-    await page.getByRole('button', { name: 'New content' }).click();
-    await page.getByLabel('Slug').fill('terms');
-    await page.getByLabel('Locale').fill('en');
-    await page.getByLabel('Title').fill('Terms for browser verification');
+    const main = page.getByRole('main');
+    await main.getByText('Catalog filters', { exact: true }).click();
+    await main.getByRole('textbox', { name: 'Slug', exact: true }).fill('terms');
+    await main.getByRole('button', { name: 'Apply filters', exact: true }).click();
+    const terms = main.getByRole('row').filter({ has: page.getByRole('cell', { name: 'terms', exact: true }) })
+        .filter({ has: page.getByRole('cell', { name: 'English', exact: true }) });
+    await terms.getByRole('button', { name: 'Edit', exact: true }).click();
+    const editor = page.getByRole('dialog', { name: 'Public content' });
+    await expect(editor).not.toHaveAttribute('aria-busy', 'true');
+    await editor.getByRole('textbox', { name: 'Title' }).fill('Terms for browser verification');
+    const body = editor.getByRole('textbox', { name: 'Content', exact: true });
+    await body.press('ControlOrMeta+a');
+    await body.press('Backspace');
+    await expect(body).toHaveText('');
     await bold(page, page.getByRole('textbox', { name: 'Content', exact: true }), text);
     const saved = responseFor(page, 'PUT', '/api/v1/admin/content/terms/en/draft');
     await page.getByRole('button', { name: 'Save content' }).click();

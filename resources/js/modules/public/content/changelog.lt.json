@@ -4,6 +4,11 @@
         "sections": {
             "website": [
                 {
+                    "id": "keep-workspace-drafts",
+                    "icon": "lucide:shield-check",
+                    "text": "Prieš išeidami iš pokalbių, nustatymų ar atrankos formų galite grįžti prie neišsaugotų pakeitimų. Jei norite tęsti darbą, pasirinkite „Atšaukti“. Atkurdami ankstesnę teksto versiją matysite, kuri versija taps nauju juodraščiu."
+                },
+                {
                     "id": "confirm-important-changes",
                     "icon": "lucide:shield-check",
                     "text": "Prieš šalindami įrašą, keisdami prieigos teises ar išeidami iš formos su neišsaugotais pakeitimais matysite, kas pasikeis. Jei norite tęsti redagavimą, pasirinkite „Atšaukti“ arba paspauskite „Esc“."

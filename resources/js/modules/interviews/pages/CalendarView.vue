@@ -14,10 +14,12 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiCalendar from '@/components/data-display/UiCalendar.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
+import { useDraftGuard } from '@/composables/useDraftGuard';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { useQuery } from '@tanstack/vue-query';
-import { computed, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, inject, ref, watch } from 'vue';
+import { matchedRouteKey, onBeforeRouteUpdate, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { formatDate as formatLocaleDate } from '@/localization/format';
@@ -68,10 +70,11 @@ const periodLabel = computed(() => {
         ? startLabel
         : `${startLabel} – ${formatLocaleDate(end, formatOptions, language.current)}`;
 });
-const selectedApplication = computed(() => {
-    const id = Number(route.query.application_id);
+function applicationId(query) {
+    const id = Number(query.application_id);
     return Number.isSafeInteger(id) && id > 0 ? id : null;
-});
+}
+const selectedApplication = computed(() => applicationId(route.query));
 const calendarFilters = computed(() => ({
     application_id: selectedApplication.value,
     participant_id: mine.value ? auth.user?.id : null,
@@ -91,29 +94,62 @@ const events = computed(() => calendar.data.value?.data.map(({ date, count }) =>
 })) ?? []);
 const { saving, notice, problem, errors, submit } = useOperation();
 const editing = ref(null);
+const editor = ref(null);
+const editorReady = ref(false);
 const formRevision = ref(0);
 const statusChange = ref(null);
+const dirty = computed(() => Boolean(editor.value?.dirty));
+const dialog = useConfirmation();
+const { confirmation, canLeave } = useDraftGuard(
+    () => dirty.value, () => saving.value || (dirty.value && !!statusChange.value), dialog,
+);
+if (inject(matchedRouteKey, null)?.value) {
+    onBeforeRouteUpdate((next, previous) => (
+        next.query.company_id === previous.query.company_id && applicationId(next.query) === applicationId(previous.query)
+    ) || canLeave());
+}
 const completing = computed(() => statusChange.value?.status === InterviewStatus.Completed);
 const statusAction = computed(() => t(completing.value ? 'employer.ui.mark-completed' : 'employer.ui.cancel-interview'));
 const statusDescription = computed(() => {
     const row = statusChange.value?.row;
     if (!row) return '';
     return [row.candidate?.name, row.title ?? row.job?.title, formatDate(row.starts_at), viewerZone,
-        row.proposed_at && !completing.value ? t('confirmation.hiring.clearProposal') : ''].filter(Boolean).join(' · ');
+        row.proposed_at && !completing.value ? t('confirmation.hiring.clearProposal') : '',
+        editing.value?.id === row.id && dirty.value ? t('confirmation.discardDescription') : ''].filter(Boolean).join(' · ');
 });
 const history = ref(null);
 
-watch([() => params.value.company_id, selectedApplication], () => {
+watch([() => params.value.company_id, () => auth.user?.id, selectedApplication], () => {
+    dialog.cancel();
+    editorReady.value = false;
     editing.value = null;
     formRevision.value++;
     statusChange.value = null;
     history.value = null;
     page.value = 1;
+    notice.value = '';
     problem.value = '';
     errors.value = {};
 });
 
-function edit(row) {
+// List filters temporarily clear the response metadata. Keep the form mounted
+// across the refresh, but show it only with current management permission.
+watch([loading, meta], () => {
+    if (loading.value || (error.value && !['forbidden', 'not-found'].includes(errorState.value))) return;
+    editorReady.value = Boolean(meta.value.can_manage);
+    if (!editorReady.value) {
+        dialog.cancel();
+        statusChange.value = null;
+        editing.value = null;
+    }
+});
+
+async function edit(row) {
+    if (row === editing.value || !await canLeave()) return;
+    setInterview(row);
+}
+
+function setInterview(row) {
     editing.value = row;
     problem.value = '';
     errors.value = {};
@@ -168,6 +204,7 @@ function reload() {
 }
 
 function save(input) {
+    if (!meta.value.can_manage) return;
     const row = editing.value;
     submit(async () => {
         if (row) {
@@ -177,7 +214,7 @@ function save(input) {
             await scheduleInterview(input, { params: params.value });
             formRevision.value++;
         }
-        edit(null);
+        setInterview(null);
         await reload();
     }, t(row ? 'interviews.feedback.updated' : 'interviews.feedback.invitationCreated'));
 }
@@ -193,7 +230,7 @@ function updateStatus() {
     submit(async () => {
         await updateInterview(row.id, { status }, { params: params.value });
         statusChange.value = null;
-        if (editing.value?.id === row.id) edit(null);
+        if (editing.value?.id === row.id) setInterview(null);
         await reload();
     }, t(status === InterviewStatus.Completed ? 'interviews.feedback.completed' : 'interviews.feedback.cancelled'));
 }
@@ -246,7 +283,7 @@ function updateStatus() {
             <UiButton icon="resume" :to="scoped(pagePath('employer.applications.show', { id: row.application_id }))" variant="secondary">{{ t('common.ui.application') }}</UiButton>
             <UiButton icon="history" variant="ghost" aria-haspopup="dialog" @click="history = row">{{ t('interviews.history.title') }}</UiButton>
             <template v-if="meta.can_manage && ![InterviewStatus.Cancelled, InterviewStatus.Completed].includes(row.status)">
-              <UiButton icon="calendar" variant="secondary" :disabled="saving" @click="edit(row)">{{ row.proposed_at ? t('employer.ui.use-proposed-time') : t('employer.ui.reschedule') }}</UiButton>
+              <UiButton icon="calendar" variant="secondary" :disabled="saving" :aria-haspopup="dirty && row !== editing ? 'dialog' : undefined" @click="edit(row)">{{ row.proposed_at ? t('employer.ui.use-proposed-time') : t('employer.ui.reschedule') }}</UiButton>
               <UiButton icon="confirm" v-if="new Date(row.starts_at) <= new Date()" variant="secondary" :disabled="saving" aria-haspopup="dialog" @click="chooseStatus(row, InterviewStatus.Completed)">{{ t('employer.ui.mark-completed') }}</UiButton>
               <UiButton icon="close" variant="ghost" :disabled="saving" aria-haspopup="dialog" @click="chooseStatus(row, InterviewStatus.Cancelled)">{{ t('employer.ui.cancel-interview') }}</UiButton>
             </template>
@@ -256,10 +293,11 @@ function updateStatus() {
         <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
       </WorkspaceStatus>
     </UiRegion>
-    <InterviewForm v-if="meta.can_manage" :key="formRevision" :class="panel" :interview="editing" :application-id="selectedApplication"
+    <InterviewForm v-if="editorReady" v-show="meta.can_manage" ref="editor" :key="formRevision" :class="panel" :interview="editing" :application-id="selectedApplication"
       :saving="saving" :errors="errors" @save="save" @discard="edit(null)" />
   </UiRegion>
   <InterviewHistory v-if="history" :key="history.id" :interview="history" @close="history = null" />
+  <UiConfirmDialog v-bind="confirmation" />
   <UiConfirmDialog :open="Boolean(statusChange)" :title="statusAction" :description="statusDescription" :error="problem"
     :variant="completing ? 'primary' : 'danger'" :confirm-icon="completing ? 'confirm' : 'status-cancelled'" :confirm-label="statusAction"
     :loading="saving" :close-on-confirm="false" @cancel="statusChange = null" @confirm="updateStatus" />

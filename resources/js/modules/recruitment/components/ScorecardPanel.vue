@@ -3,7 +3,10 @@ import { RecruitmentDocuments } from '@/modules/media/components/documents';
 import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiButton from '@/components/ui/UiButton.vue';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import { useConfirmation } from '@/composables/useConfirmation';
 import UiForm from '@/components/forms/UiForm.vue';
+import { richTextPlain } from '@/components/forms/richTextContent';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -28,7 +31,7 @@ const props = defineProps({ applicationId: { type: [Number, String], required: t
 const language = useLanguageStore();
 const { text: t } = language;
 const { data: scores, loading, error, errorState, load, params } = useWorkspaceData(() => apiRoutes.audienceEmployerScorecardsIndex(props.applicationId));
-const { data: templates, response, load: loadTemplates } = useWorkspaceData(apiRoutes.audienceEmployerScorecardsTemplates());
+const { data: templates, response, refresh: loadTemplates } = useWorkspaceData(apiRoutes.audienceEmployerScorecardsTemplates());
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
 const templateId = ref(null);
@@ -37,6 +40,15 @@ const ratings = ref([]);
 const ratingErrors = ref({});
 const creating = ref(false);
 const draft = reactive({ name: '', criteria: '', category_id: null });
+const { confirmation, ask } = useConfirmation();
+const ratingValues = computed(() => JSON.stringify(ratings.value.map(({ score, comment_document }) => [
+    score, richTextPlain(comment_document).trim() ? comment_document : null,
+])));
+const baseline = ref(ratingValues.value);
+const ratingsChanged = computed(() => ratingValues.value !== baseline.value);
+const dirty = computed(() => ratingsChanged.value || Boolean(draft.name || draft.criteria || draft.category_id));
+const confirming = computed(() => confirmation.value.open);
+defineExpose({ dirty, saving, confirming });
 const editingTemplate = computed(() => creating.value && !!response.value?.can_manage);
 const { data: categories, isFetching: categoryLoading, isError: categoryError, refetch: retryCategories } = useQuery({
     queryKey: () => ['scorecard-categories', language.current],
@@ -49,16 +61,31 @@ const { data: categories, isFetching: categoryLoading, isError: categoryError, r
     refetchOnWindowFocus: false,
 });
 
-watch(template, (value) => {
-    ratings.value = (value?.criteria ?? []).map((criterion) => ({ criterion, score: ScorecardRating.Three, comment_document: null }));
+// Refreshing the list after template creation must not reset an assessment.
+watch(templateId, () => {
+    ratings.value = (template.value?.criteria ?? []).map((criterion) => ({ criterion, score: ScorecardRating.Three, comment_document: null }));
+    baseline.value = ratingValues.value;
     ratingErrors.value = {};
 });
+
+async function chooseTemplate(id) {
+    if (saving.value || confirming.value || id === templateId.value) return;
+    if (ratingsChanged.value && !await ask(() => ({
+        title: t('confirmation.discardTitle'),
+        description: [template.value?.name, t('confirmation.discardDescription')].filter(Boolean).join(' · '),
+        confirmLabel: t('confirmation.discard'),
+        confirmIcon: 'delete',
+    }))) return;
+    templateId.value = id;
+}
 
 function save() {
     submit(async () => {
         ratingErrors.value = {};
+        const submitted = ratingValues.value;
         try {
             await saveScorecard(props.applicationId, { template_id: templateId.value, ratings: ratings.value }, { params: params.value });
+            baseline.value = submitted;
         } catch (issue) {
             ratingErrors.value = validationErrors(issue);
             throw issue;
@@ -72,7 +99,7 @@ function addTemplate() {
         const criteria = draft.criteria.split(/\r?\n/).map((text) => text.trim()).filter(Boolean);
         const result = await createScorecardTemplate({ name: draft.name, criteria, category_id: draft.category_id }, { params: params.value });
         await loadTemplates();
-        templateId.value = result.data.id;
+        if (!ratingsChanged.value) templateId.value = result.data.id;
         creating.value = false;
         Object.assign(draft, { name: '', criteria: '', category_id: null });
     }, t('employer.ui.scorecard-template-added'));
@@ -83,7 +110,7 @@ function addTemplate() {
   <section :class="panel" class="space-y-4">
     <div class="ui-split">
       <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.interview-scorecards') }}</UiHeading>
-      <UiButton variant="secondary" v-if="response?.can_manage" type="button" :class="secondaryButton" @click="creating = !creating"><UiIcon :name="creating ? 'close' : 'add'" size="inline" /> {{ creating ? t('editor.cancel') : t('employer.ui.add-template') }}</UiButton>
+      <UiButton variant="secondary" v-if="response?.can_manage" type="button" :class="secondaryButton" :disabled="saving" @click="creating = !creating"><UiIcon :name="creating ? 'close' : 'add'" size="inline" /> {{ creating ? t('editor.cancel') : t('employer.ui.add-template') }}</UiButton>
     </div>
 
     <OperationNotice :notice="notice" :problem="problem" />
@@ -109,7 +136,7 @@ function addTemplate() {
     <UiForm validation-route="audience.employer.scorecards.save" v-if="templates?.length" class="space-y-3" @submit="save">
       <FormErrorSummary :errors="ratingErrors" focus-on-error />
       <FormField name="template_id" :error="ratingErrors.template_id" :loading="saving" :label="t('employer.ui.assessment-template')">
-        <FormSelect v-model="templateId">
+        <FormSelect :model-value="templateId" :aria-busy="confirming || undefined" @update:model-value="chooseTemplate">
           <template #options>
             <option :value="null">{{ t('employer.ui.choose-a-template') }}</option>
             <option v-for="item in templates" :key="item.id" :value="item.id">{{ item.name }}</option>
@@ -149,5 +176,6 @@ function addTemplate() {
         </li>
       </ul>
     </WorkspaceStatus>
+    <UiConfirmDialog v-bind="confirmation" />
   </section>
 </template>

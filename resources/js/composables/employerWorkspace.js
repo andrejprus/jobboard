@@ -53,7 +53,10 @@ export function useWorkspaceData(path, options = {}) {
         controller = active;
         const endpoint = typeof path === 'function' ? path() : path;
         const values = { ...params.value, ...options.filters?.() };
-        const scope = JSON.stringify([auth.user?.id, endpoint, values, options.locale?.() ?? language.current]);
+        // An editor may keep mounted fields while its labels refresh. Any change
+        // to the user, company, record or filters must still invalidate its data.
+        const locale = options.preserveOnLocaleChange ? null : options.locale?.() ?? language.current;
+        const scope = JSON.stringify([auth.user?.id, endpoint, values, locale]);
         if (scope !== loadedScope || (!append && !preserve)) clear();
         error.value = '';
         errorState.value = 'error';
@@ -91,7 +94,8 @@ export function useWorkspaceData(path, options = {}) {
     const load = () => fetchPage(false);
     const refresh = () => fetchPage(false, true);
     const loadNext = () => hasNext.value && !loading.value ? fetchPage(true) : undefined;
-    watch([companyId, () => auth.user?.id, () => typeof path === 'function' ? path() : path, () => options.filters?.(), () => options.locale?.()], load, { immediate: true });
+    watch([companyId, () => auth.user?.id, () => typeof path === 'function' ? path() : path, () => options.filters?.(), () => options.locale?.()],
+        options.preserveOnLocaleChange ? refresh : load, { immediate: true });
     onScopeDispose(() => controller?.abort());
 
     return { data, meta, response, loading, refreshing, error, errorState, stale, load, refresh, hasNext, loadNext, params, scoped };
